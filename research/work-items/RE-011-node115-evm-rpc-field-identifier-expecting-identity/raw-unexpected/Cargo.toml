@@ -1,0 +1,14 @@
+[package]
+name="unexpected3922"
+version="0.0.0"
+edition="2021"
+license="MIT"
+[workspace]
+[dependencies]
+serde_core="=1.0.229"
+zmij="=1.0.23"
+[lib]
+path="../../../../src/node115-evm-rpc-field-identifier-expecting/raw_unexpected.rs"
+[[bin]]
+name="tokens"
+path="probe.rs"

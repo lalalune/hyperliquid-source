@@ -1,0 +1,5783 @@
+[
+  {
+    "id": "node115-i3917-bridge-cid-registry-chain-collect-1533700",
+    "label": "Contract registry per-chain collect, BTreeMap<EvmChain, BTreeMap<Cid, H160>> FromIterator with stable sort via GOT, 0x1533700",
+    "start": 22230784,
+    "end": 22231544,
+    "target_body_sha256": "4fe02eadf01b71f8411349e546151693542cba66c57bf912fc77db107fa37363",
+    "source_path": "research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/outer_collect.o.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "920e7777d115d3f3b59897c016e2df535764970e4db9b825de7dc970b48e33d3",
+    "relocations": [
+      {
+        "offset": 117,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "alloc::raw_vec::handle_error"
+      },
+      {
+        "offset": 142,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_malloc"
+      },
+      {
+        "offset": 279,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<core::iter::adapters::map::Map<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>>, arb_probe::contract_addresses::{closure#0}> as core::iter::traits::iterator::Iterator>::fold::<(), core::iter::traits::iterator::Iterator::for_each::call<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>), <alloc::vec::Vec<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>)>>::extend_trusted<core::iter::adapters::map::Map<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>>, arb_probe::contract_addresses::{closure#0}>>::{closure#0}>::{closure#0}>"
+      },
+      {
+        "offset": 359,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_malloc"
+      },
+      {
+        "offset": 468,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>, alloc::vec::into_iter::IntoIter<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>)>>, alloc::alloc::Global>"
+      },
+      {
+        "offset": 532,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "offset": 573,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+      },
+      {
+        "offset": 609,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "core::slice::sort::shared::smallsort::insertion_sort_shift_left::<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>), <[(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>)]>::sort_by<<alloc::collections::btree::map::BTreeMap<ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>> as core::iter::traits::collect::FromIterator<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>)>>::from_iter<core::iter::adapters::map::Map<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>>, arb_probe::contract_addresses::{closure#0}>>::{closure#0}>::{closure#0}>"
+      },
+      {
+        "offset": 630,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "alloc::alloc::handle_alloc_error"
+      },
+      {
+        "offset": 643,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::slice::sort::stable::driftsort_main::<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>), <[(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>)]>::sort_by<<alloc::collections::btree::map::BTreeMap<ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>> as core::iter::traits::collect::FromIterator<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>)>>::from_iter<core::iter::adapters::map::Map<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>>, arb_probe::contract_addresses::{closure#0}>>::{closure#0}>::{closure#0}, alloc::vec::Vec<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>)>>"
+      },
+      {
+        "offset": 661,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": ".text._RINvNtCs_4core3ptr13drop_in_placeINtNtCs_5alloc3vec3VecTNtCs_3ext8EvmChainINtNtNtNtBL_11collections5btree3map8BTreeMapNtCs_9arb_probe3CidNtB2r_4H160EEEEB2r_"
+      },
+      {
+        "offset": 669,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::panicking::panic_in_cleanup"
+      },
+      {
+        "offset": 682,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>> as core::ops::drop::Drop>::drop"
+      },
+      {
+        "offset": 690,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::panicking::panic_in_cleanup"
+      },
+      {
+        "offset": 703,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": ".text._RINvNtCs_4core3ptr13drop_in_placeINtNtCs_5alloc3vec3VecTNtCs_3ext8EvmChainINtNtNtNtBL_11collections5btree3map8BTreeMapNtCs_9arb_probe3CidNtB2r_4H160EEEEB2r_"
+      },
+      {
+        "offset": 718,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": ".text._RINvNtCs_4core3ptr13drop_in_placeINtNtCs_5alloc3vec3VecTNtCs_3ext8EvmChainINtNtNtNtBL_11collections5btree3map8BTreeMapNtCs_9arb_probe3CidNtB2r_4H160EEEEB2r_"
+      },
+      {
+        "offset": 726,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::panicking::panic_in_cleanup"
+      },
+      {
+        "offset": 742,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>> as core::ops::drop::Drop>::drop"
+      },
+      {
+        "offset": 750,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      },
+      {
+        "offset": 756,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::panicking::panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-cid-registry-row-collect-1533a00",
+    "label": "Contract registry row collect, BTreeMap<Cid, H160> FromIterator with stable sort via GOT, 0x1533a00",
+    "start": 22231552,
+    "end": 22232369,
+    "target_body_sha256": "fc443f28d062a8653486249752f206949aba9e4251cd3f440bab2623145ae7cc",
+    "source_path": "research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/from_iter.o.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "84e1477370e61e4f79b9890c92cfd13e700bd7962bc44b81f67a686251166feb",
+    "relocations": [
+      {
+        "offset": 106,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "alloc::raw_vec::handle_error"
+      },
+      {
+        "offset": 131,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_malloc"
+      },
+      {
+        "offset": 268,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<core::iter::adapters::map::Map<alloc::collections::btree::map::IntoIter<&str, &str>, arb_probe::contract_addresses::{closure#0}::{closure#0}> as core::iter::traits::iterator::Iterator>::fold::<(), core::iter::traits::iterator::Iterator::for_each::call<(arb_probe::Cid, arb_probe::H160), <alloc::vec::Vec<(arb_probe::Cid, arb_probe::H160)>>::extend_trusted<core::iter::adapters::map::Map<alloc::collections::btree::map::IntoIter<&str, &str>, arb_probe::contract_addresses::{closure#0}::{closure#0}>>::{closure#0}>::{closure#0}>"
+      },
+      {
+        "offset": 323,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_malloc"
+      },
+      {
+        "offset": 465,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, arb_probe::Cid, arb_probe::H160, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<arb_probe::Cid, arb_probe::H160, alloc::vec::into_iter::IntoIter<(arb_probe::Cid, arb_probe::H160)>>, alloc::alloc::Global>"
+      },
+      {
+        "offset": 526,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "offset": 567,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>"
+      },
+      {
+        "offset": 609,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "core::slice::sort::shared::smallsort::insertion_sort_shift_left::<(arb_probe::Cid, arb_probe::H160), <[(arb_probe::Cid, arb_probe::H160)]>::sort_by<<alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160> as core::iter::traits::collect::FromIterator<(arb_probe::Cid, arb_probe::H160)>>::from_iter<core::iter::adapters::map::Map<alloc::collections::btree::map::IntoIter<&str, &str>, arb_probe::contract_addresses::{closure#0}::{closure#0}>>::{closure#0}>::{closure#0}>"
+      },
+      {
+        "offset": 630,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "alloc::alloc::handle_alloc_error"
+      },
+      {
+        "offset": 649,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::slice::sort::stable::driftsort_main::<(arb_probe::Cid, arb_probe::H160), <[(arb_probe::Cid, arb_probe::H160)]>::sort_by<<alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160> as core::iter::traits::collect::FromIterator<(arb_probe::Cid, arb_probe::H160)>>::from_iter<core::iter::adapters::map::Map<alloc::collections::btree::map::IntoIter<&str, &str>, arb_probe::contract_addresses::{closure#0}::{closure#0}>>::{closure#0}>::{closure#0}, alloc::vec::Vec<(arb_probe::Cid, arb_probe::H160)>>"
+      },
+      {
+        "offset": 680,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::IntoIter<&str, &str>>::dying_next"
+      },
+      {
+        "offset": 696,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::panicking::panic_in_cleanup"
+      },
+      {
+        "offset": 743,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "offset": 751,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      },
+      {
+        "offset": 791,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::IntoIter<&str, &str>>::dying_next"
+      },
+      {
+        "offset": 807,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      },
+      {
+        "offset": 813,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::panicking::panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-arbitrum-contract-registry-154d390",
+    "label": "Arbitrum Bridge2 and Usdc2 contract-address registry with the per-chain contract_addresses json overlay, 0x154d390",
+    "start": 22336400,
+    "end": 22341994,
+    "target_body_sha256": "9c085884276c17db02ceaf7873fced4c81c938552df7570d6be1718c9889d512",
+    "source_path": "research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/contract_addresses.o.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "b73a357e5e6ffd1ca84db7d98bf5be9ae1858f374bb096f854e80ec574c962b2",
+    "relocations": [
+      {
+        "offset": 70,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.9"
+      },
+      {
+        "offset": 109,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.10"
+      },
+      {
+        "offset": 132,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::entry::VacantEntry<&str, &str>>::insert_entry"
+      },
+      {
+        "offset": 166,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.11"
+      },
+      {
+        "offset": 248,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "memcmp"
+      },
+      {
+        "offset": 355,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.12"
+      },
+      {
+        "offset": 394,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.11"
+      },
+      {
+        "offset": 444,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.12"
+      },
+      {
+        "offset": 467,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::entry::VacantEntry<&str, &str>>::insert_entry"
+      },
+      {
+        "offset": 815,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::entry::VacantEntry<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>>>::insert_entry"
+      },
+      {
+        "offset": 871,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::IntoIter<&str, &str>>::dying_next"
+      },
+      {
+        "offset": 907,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.13"
+      },
+      {
+        "offset": 946,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.14"
+      },
+      {
+        "offset": 972,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::entry::VacantEntry<&str, &str>>::insert_entry"
+      },
+      {
+        "offset": 1078,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.15"
+      },
+      {
+        "offset": 1084,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "memcmp"
+      },
+      {
+        "offset": 1193,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.16"
+      },
+      {
+        "offset": 1232,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.15"
+      },
+      {
+        "offset": 1282,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.16"
+      },
+      {
+        "offset": 1305,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::entry::VacantEntry<&str, &str>>::insert_entry"
+      },
+      {
+        "offset": 1647,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::entry::VacantEntry<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>>>::insert_entry"
+      },
+      {
+        "offset": 1703,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::IntoIter<&str, &str>>::dying_next"
+      },
+      {
+        "offset": 1825,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::BTreeMap<ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>> as core::iter::traits::collect::FromIterator<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>)>>::from_iter::<core::iter::adapters::map::Map<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>>, arb_probe::contract_addresses::{closure#0}>>"
+      },
+      {
+        "offset": 1844,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "ext::CFG"
+      },
+      {
+        "offset": 1863,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "offset": 1907,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "ext::CFG"
+      },
+      {
+        "offset": 1938,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".text._RNvXsq_NtCs_5alloc6stringNtB5_6StringNtNtCs_4core3fmt7Display3fmt"
+      },
+      {
+        "offset": 1960,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "<ext::EvmChain as core::fmt::Display>::fmt"
+      },
+      {
+        "offset": 1975,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".Lanon.17"
+      },
+      {
+        "offset": 1986,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "alloc::fmt::format::format_inner"
+      },
+      {
+        "offset": 2030,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "ext::file_exists"
+      },
+      {
+        "offset": 2036,
+        "width": 4,
+        "kind": 2,
+        "addend": 20,
+        "symbol": ".data._RNvCs_9arb_probe5TOUCH"
+      },
+      {
+        "offset": 2066,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.19"
+      },
+      {
+        "offset": 2071,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "ext::read_json::<alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>>"
+      },
+      {
+        "offset": 2148,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::BTreeMap<_, _, _> as core::clone::Clone>::clone::clone_subtree::<arb_probe::Cid, arb_probe::H160, alloc::alloc::Global>"
+      },
+      {
+        "offset": 2171,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".data._RNvCs_9arb_probe5TOUCH"
+      },
+      {
+        "offset": 2191,
+        "width": 4,
+        "kind": 2,
+        "addend": 20,
+        "symbol": ".data._RNvCs_9arb_probe5TOUCH"
+      },
+      {
+        "offset": 2208,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.3"
+      },
+      {
+        "offset": 2215,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.2"
+      },
+      {
+        "offset": 2221,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "<std::sys::sync::once::futex::Once>::call"
+      },
+      {
+        "offset": 2810,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Dying, arb_probe::Cid, arb_probe::H160, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::Edge>>::deallocating_next::<alloc::alloc::Global>"
+      },
+      {
+        "offset": 3146,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::entry::VacantEntry<ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>>>::insert_entry"
+      },
+      {
+        "offset": 3343,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "offset": 3379,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "offset": 3402,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "offset": 3514,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "offset": 3823,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Dying, arb_probe::Cid, arb_probe::H160, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::Edge>>::deallocating_next::<alloc::alloc::Global>"
+      },
+      {
+        "offset": 3940,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "offset": 4160,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "offset": 4495,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::node::Handle<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Dying, arb_probe::Cid, arb_probe::H160, alloc::collections::btree::node::marker::Leaf>, alloc::collections::btree::node::marker::Edge>>::deallocating_next::<alloc::alloc::Global>"
+      },
+      {
+        "offset": 4628,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "offset": 4885,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "offset": 5002,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "ext::CFG"
+      },
+      {
+        "offset": 5036,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.0"
+      },
+      {
+        "offset": 5043,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.2"
+      },
+      {
+        "offset": 5049,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "<std::sys::sync::once::futex::Once>::call"
+      },
+      {
+        "offset": 5061,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".data._RNvCs_9arb_probe5TOUCH"
+      },
+      {
+        "offset": 5081,
+        "width": 4,
+        "kind": 2,
+        "addend": 20,
+        "symbol": ".data._RNvCs_9arb_probe5TOUCH"
+      },
+      {
+        "offset": 5098,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.3"
+      },
+      {
+        "offset": 5105,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.2"
+      },
+      {
+        "offset": 5111,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "<std::sys::sync::once::futex::Once>::call"
+      },
+      {
+        "offset": 5176,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.6.llvm"
+      },
+      {
+        "offset": 5182,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::option::unwrap_failed"
+      },
+      {
+        "offset": 5194,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.6.llvm"
+      },
+      {
+        "offset": 5200,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::option::unwrap_failed"
+      },
+      {
+        "offset": 5212,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.6.llvm"
+      },
+      {
+        "offset": 5218,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::option::unwrap_failed"
+      },
+      {
+        "offset": 5240,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.8"
+      },
+      {
+        "offset": 5247,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.7"
+      },
+      {
+        "offset": 5254,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".data.rel.ro..Lanon.20"
+      },
+      {
+        "offset": 5273,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::result::unwrap_failed"
+      },
+      {
+        "offset": 5282,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.7.llvm"
+      },
+      {
+        "offset": 5288,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::option::unwrap_failed"
+      },
+      {
+        "offset": 5297,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.1.llvm"
+      },
+      {
+        "offset": 5303,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::option::unwrap_failed"
+      },
+      {
+        "offset": 5312,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.1.llvm"
+      },
+      {
+        "offset": 5318,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::option::unwrap_failed"
+      },
+      {
+        "offset": 5327,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.1.llvm"
+      },
+      {
+        "offset": 5333,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::option::unwrap_failed"
+      },
+      {
+        "offset": 5350,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::BTreeMap<&str, &str> as core::ops::drop::Drop>::drop"
+      },
+      {
+        "offset": 5365,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::BTreeMap<&str, &str> as core::ops::drop::Drop>::drop"
+      },
+      {
+        "offset": 5390,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::BTreeMap<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>> as core::ops::drop::Drop>::drop"
+      },
+      {
+        "offset": 5447,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::IntoIter<arb_probe::Cid, arb_probe::H160>>::dying_next"
+      },
+      {
+        "offset": 5479,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::panicking::panic_in_cleanup"
+      },
+      {
+        "offset": 5514,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160> as core::ops::drop::Drop>::drop"
+      },
+      {
+        "offset": 5551,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "_rjem_sdallocx"
+      },
+      {
+        "offset": 5564,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::BTreeMap<ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>> as core::ops::drop::Drop>::drop"
+      },
+      {
+        "offset": 5572,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      },
+      {
+        "offset": 5578,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::panicking::panic_in_cleanup"
+      },
+      {
+        "offset": 5584,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::panicking::panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-cid-registry-chain-fold-155c8d0",
+    "label": "Contract registry per-chain conversion fold over the EvmChain map IntoIter, 0x155c8d0",
+    "start": 22399184,
+    "end": 22399570,
+    "target_body_sha256": "8e64dc57c6533557d245f830004047b8ee0076a9966fa72125dd096a85bf0e47",
+    "source_path": "research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/outer_fold.o.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "9bc242b6b03c8a19bc9f3ad483434c8e678710b862540f0fe8adb49d7be74a77",
+    "relocations": [
+      {
+        "offset": 119,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>>>::dying_next"
+      },
+      {
+        "offset": 246,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160> as core::iter::traits::collect::FromIterator<(arb_probe::Cid, arb_probe::H160)>>::from_iter::<core::iter::adapters::map::Map<alloc::collections::btree::map::IntoIter<&str, &str>, arb_probe::contract_addresses::{closure#0}::{closure#0}>>"
+      },
+      {
+        "offset": 330,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>> as core::ops::drop::Drop>::drop"
+      },
+      {
+        "offset": 368,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>> as core::ops::drop::Drop>::drop"
+      },
+      {
+        "offset": 376,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      },
+      {
+        "offset": 382,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::panicking::panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-cid-registry-row-fold-155cd10",
+    "label": "Contract registry row fold, short-string key and 20-byte address parse per entry, 0x155cd10",
+    "start": 22400272,
+    "end": 22400711,
+    "target_body_sha256": "f48e8df2b75f6b6475d44c3b01b985d168505f99cb847ad37f6c041d93142558",
+    "source_path": "research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/inner_fold.o.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "6bcf3753f69d05dfea8aecf8acfcd9a917744a96c951273ffc947112193769f7",
+    "relocations": [
+      {
+        "offset": 107,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::IntoIter<&str, &str>>::dying_next"
+      },
+      {
+        "offset": 157,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "ext::short_key"
+      },
+      {
+        "offset": 180,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "ext::parse_h160"
+      },
+      {
+        "offset": 279,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::IntoIter<&str, &str>>::dying_next"
+      },
+      {
+        "offset": 322,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.3.llvm"
+      },
+      {
+        "offset": 329,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.2.llvm"
+      },
+      {
+        "offset": 336,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.1.llvm"
+      },
+      {
+        "offset": 352,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::result::unwrap_failed"
+      },
+      {
+        "offset": 407,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<alloc::collections::btree::map::IntoIter<&str, &str>>::dying_next"
+      },
+      {
+        "offset": 423,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "_Unwind_Resume"
+      },
+      {
+        "offset": 429,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::panicking::panic_in_cleanup"
+      },
+      {
+        "offset": 435,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "core::panicking::panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-evm-chain-display-1603620",
+    "label": "EvmChain Display (strum derive): jump table over 11 chain names, Formatter::pad per arm, 0x1603620",
+    "start": 23082528,
+    "end": 23082781,
+    "target_body_sha256": "65e8488cd17f6b7d51551b85b6c0046eb9b3fa0463032c69a6f24dea8604afcb",
+    "source_path": "research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/evm_chain_display.o.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "72daa190f829f816c8cd4bda9f9e782c1f06df8160b06be8943175a45822e536",
+    "relocations": [
+      {
+        "offset": 9,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata._ZN52_$LT$ext..EvmChain$u20$as$u20$core..fmt..Display$GT$3fmt17h34edfd7cec687b82E"
+      },
+      {
+        "offset": 25,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.3"
+      },
+      {
+        "offset": 39,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "<core::fmt::Formatter>::pad"
+      },
+      {
+        "offset": 46,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".Lanon.7"
+      },
+      {
+        "offset": 60,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "<core::fmt::Formatter>::pad"
+      },
+      {
+        "offset": 67,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.12"
+      },
+      {
+        "offset": 81,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "<core::fmt::Formatter>::pad"
+      },
+      {
+        "offset": 88,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".Lanon.5"
+      },
+      {
+        "offset": 102,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "<core::fmt::Formatter>::pad"
+      },
+      {
+        "offset": 109,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.6"
+      },
+      {
+        "offset": 123,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "<core::fmt::Formatter>::pad"
+      },
+      {
+        "offset": 130,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.10"
+      },
+      {
+        "offset": 144,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "<core::fmt::Formatter>::pad"
+      },
+      {
+        "offset": 151,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.4"
+      },
+      {
+        "offset": 165,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "<core::fmt::Formatter>::pad"
+      },
+      {
+        "offset": 172,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".Lanon.8"
+      },
+      {
+        "offset": 186,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "<core::fmt::Formatter>::pad"
+      },
+      {
+        "offset": 193,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.9"
+      },
+      {
+        "offset": 207,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "<core::fmt::Formatter>::pad"
+      },
+      {
+        "offset": 214,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.13"
+      },
+      {
+        "offset": 228,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "<core::fmt::Formatter>::pad"
+      },
+      {
+        "offset": 235,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.11"
+      },
+      {
+        "offset": 249,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "<core::fmt::Formatter>::pad"
+      }
+    ]
+  },
+  {
+    "id": "node115-fde-comptwin-301b5a0",
+    "label": "Release signature entry (0x36d5a80) [FDE twin of 0x36d5a80; every relocation destination equals the canonical one]",
+    "start": 50443680,
+    "end": 50443884,
+    "target_body_sha256": "24086b987a4927c7581758c641d1382ea86c49b3f7a1420515b57c41ec4b101d",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-20/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 3253,
+    "source_body_sha256": "4461c2f1577d4e0adc218e222fd3a848a7e29ced533fb6315ac719e5d7c161f0",
+    "relocations": [
+      {
+        "offset": 91,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "VecDeque$LT$T$C$A$GT$$u20$as"
+      },
+      {
+        "offset": 125,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "3map7release"
+      },
+      {
+        "offset": 192,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 200,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "_Unwind_Resume"
+      }
+    ]
+  },
+  {
+    "id": "node115-fde-comptwin-301cac0",
+    "label": "Release a vote row (0x36d6610) [FDE twin of 0x36d6610; every relocation destination equals the canonical one]",
+    "start": 50449088,
+    "end": 50449292,
+    "target_body_sha256": "75365f7d427ba352539d107bde4da7fcc4b936276b11367fdd89f83a330f96a5",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-21/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 10979,
+    "source_body_sha256": "4cce2042cfa9bfaa3e9f573da321984b6bc45acd3ee71214d5eef55f9b2c9c9f",
+    "relocations": [
+      {
+        "offset": 91,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 125,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 192,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 200,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-fde-comptwin-301f8b0",
+    "label": "Release a signature row (0x36d85a0) [FDE twin of 0x36d85a0; every relocation destination equals the canonical one]",
+    "start": 50460848,
+    "end": 50461052,
+    "target_body_sha256": "59dce34d0d5d6d1460cab1bf7908c3aaaabda3949464566ee1a22e1c3954cc8c",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-21/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 10775,
+    "source_body_sha256": "3b8ff4f5c3d01671ab2bc36a9b69e332055d090e849cb3a1747cdd2ebe7114c2",
+    "relocations": [
+      {
+        "offset": 91,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 125,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 192,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 200,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-fde-comptwin-34a6790",
+    "label": "Release signature entry (0x36d5a80) [FDE twin of 0x36d5a80; every relocation destination equals the canonical one]",
+    "start": 55207824,
+    "end": 55208028,
+    "target_body_sha256": "e3d5eb4800216db7283a2def22f1f0313733b3f587eb03be554cea77ed9c6266",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-20/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 3253,
+    "source_body_sha256": "4461c2f1577d4e0adc218e222fd3a848a7e29ced533fb6315ac719e5d7c161f0",
+    "relocations": [
+      {
+        "offset": 91,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "VecDeque$LT$T$C$A$GT$$u20$as"
+      },
+      {
+        "offset": 125,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "3map7release"
+      },
+      {
+        "offset": 192,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 200,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "_Unwind_Resume"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-removal-34a6ad0",
+    "label": "Release a vote row, second copy (0x34a6ad0)",
+    "start": 55208656,
+    "end": 55208860,
+    "target_body_sha256": "d9cc28ccedef5efff659f67c4e6848c40291a164450779c477f9c803d33b3d0a",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-21/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 11387,
+    "source_body_sha256": "4cce2042cfa9bfaa3e9f573da321984b6bc45acd3ee71214d5eef55f9b2c9c9f",
+    "relocations": [
+      {
+        "offset": 91,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 125,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 192,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 200,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-removal-34a76d0",
+    "label": "Release a signature row, second copy (0x34a76d0)",
+    "start": 55211728,
+    "end": 55211932,
+    "target_body_sha256": "43ee4956220510e10d56bc5bd512e7de476e279d51a1e316870afce8f3360f91",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-21/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 11183,
+    "source_body_sha256": "3b8ff4f5c3d01671ab2bc36a9b69e332055d090e849cb3a1747cdd2ebe7114c2",
+    "relocations": [
+      {
+        "offset": 91,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 125,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 192,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 200,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-quorum-check-34affe0",
+    "label": "Panic for a hard voter row (0x34affe0)",
+    "start": 55246816,
+    "end": 55246835,
+    "target_body_sha256": "e752a50e935b1576bfbbd0afe5e21b63556da40e5cc2b79c1bda0ba8a06a4103",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-22/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 1675,
+    "source_body_sha256": "6eeeb6fe3f1f0ea3b1fb793afa8901c074a28993c52c05854350525f5a5e6d2d",
+    "relocations": [
+      {
+        "offset": 4,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 15,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "9panicking14panic_nounwind"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-removal-35ad220",
+    "label": "Remove a signature row from a leaf (0x35ad220)",
+    "start": 56283680,
+    "end": 56287033,
+    "target_body_sha256": "ac92295ed2dcef8b9e43dc81419dea3c8ff54c2b7e52443bc3cc305a85b75d12",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-21/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 1439,
+    "source_body_sha256": "5f1d5cfc399f519a92be7af6ec90ca4d743f7aec47980d3f3be865f0d705ee3d",
+    "relocations": [
+      {
+        "offset": 117,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memmove"
+      },
+      {
+        "offset": 569,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memmove"
+      },
+      {
+        "offset": 621,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memcpy"
+      },
+      {
+        "offset": 744,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memmove"
+      },
+      {
+        "offset": 915,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memmove"
+      },
+      {
+        "offset": 1226,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memcpy"
+      },
+      {
+        "offset": 1428,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 1597,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 1609,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 1632,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 1657,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 1831,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 2267,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memmove"
+      },
+      {
+        "offset": 2325,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memcpy"
+      },
+      {
+        "offset": 2446,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memmove"
+      },
+      {
+        "offset": 2609,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memmove"
+      },
+      {
+        "offset": 2913,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memcpy"
+      },
+      {
+        "offset": 3190,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 3233,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 3245,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 3252,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 3263,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "9panicking5panic"
+      },
+      {
+        "offset": 3272,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 3279,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 3290,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "9panicking9panic_fmt"
+      },
+      {
+        "offset": 3299,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 3311,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 3317,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "9panicking5panic"
+      },
+      {
+        "offset": 3335,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 3343,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 3349,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-removal-35adf40",
+    "label": "Remove a vote row from a leaf (0x35adf40)",
+    "start": 56287040,
+    "end": 56290393,
+    "target_body_sha256": "72ccc8e32a5e64e13cbb96f7f4b40ee722a3335f8080061c24447c39f0ad6750",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-21/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 4792,
+    "source_body_sha256": "5f1d5cfc399f519a92be7af6ec90ca4d743f7aec47980d3f3be865f0d705ee3d",
+    "relocations": [
+      {
+        "offset": 117,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memmove"
+      },
+      {
+        "offset": 569,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memmove"
+      },
+      {
+        "offset": 621,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memcpy"
+      },
+      {
+        "offset": 744,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memmove"
+      },
+      {
+        "offset": 915,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memmove"
+      },
+      {
+        "offset": 1226,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memcpy"
+      },
+      {
+        "offset": 1428,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 1597,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 1609,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 1632,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 1657,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 1831,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 2267,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memmove"
+      },
+      {
+        "offset": 2325,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memcpy"
+      },
+      {
+        "offset": 2446,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memmove"
+      },
+      {
+        "offset": 2609,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memmove"
+      },
+      {
+        "offset": 2913,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memcpy"
+      },
+      {
+        "offset": 3190,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 3233,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 3245,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 3252,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 3263,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "9panicking5panic"
+      },
+      {
+        "offset": 3272,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 3279,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 3290,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "9panicking9panic_fmt"
+      },
+      {
+        "offset": 3299,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 3311,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 3317,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "9panicking5panic"
+      },
+      {
+        "offset": 3335,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 3343,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 3349,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-vote-key-state-ser-367e750",
+    "label": "Bridge2 UniqueKeyState MessagePack serialize (qst: QuorumStatus Q(H256 hex)/N, vts: L1Map), withdrawal tracker, 0x367e750",
+    "start": 57141072,
+    "end": 57141736,
+    "target_body_sha256": "2821ed148f14075367cd51379663a1a25e75b3ecd5f36906fbb41aaf334aacc9",
+    "source_path": "research/work-items/RE-001-i3917-bridge-vote-tracker-serializers/withdrawal_votes_h256.o.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "8a77c03514b8cdce0b0379f989db4024b3c7a3eeee38d9118789de63b7b7fbda",
+    "relocations": [
+      {
+        "offset": 48,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_map_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 95,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_array_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 119,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.8.llvm"
+      },
+      {
+        "offset": 132,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 156,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.2.llvm"
+      },
+      {
+        "offset": 169,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 193,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.9.llvm"
+      },
+      {
+        "offset": 206,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 283,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_map_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 300,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.1.llvm"
+      },
+      {
+        "offset": 313,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 374,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "impl_serde::serialize::to_hex_raw"
+      },
+      {
+        "offset": 385,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 610,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<primitive_types::H256, vt_probe::bridge::ValueState<[u8; 32: usize], [u8; 20: usize], ()>>, <base::l1_map::L1Map<primitive_types::H256, vt_probe::bridge::ValueState<[u8; 32: usize], [u8; 20: usize], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>>>::{closure#0}>>"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-vote-key-state-ser-367ee80",
+    "label": "Bridge2 UniqueKeyState MessagePack serialize (qst: QuorumStatus Q(())/N, vts: L1Map), unit ValueState rows, 0x367ee80",
+    "start": 57142912,
+    "end": 57143542,
+    "target_body_sha256": "b971bd6cca96f0c74724507633686df1faf3def6189ce3895dffa53f1ee37a0b",
+    "source_path": "research/work-items/RE-001-i3917-bridge-vote-tracker-serializers/validator_set_votes_unit.o.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "576af78fa88663104e9fae7a5f615652f77798408e8f0fb35b6df159e77d68f6",
+    "relocations": [
+      {
+        "offset": 50,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_map_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 97,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_array_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 121,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.8.llvm"
+      },
+      {
+        "offset": 134,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.2.llvm"
+      },
+      {
+        "offset": 167,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 208,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.0.llvm"
+      },
+      {
+        "offset": 215,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.1.llvm"
+      },
+      {
+        "offset": 237,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_newtype_variant::<()>"
+      },
+      {
+        "offset": 314,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.9.llvm"
+      },
+      {
+        "offset": 327,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 571,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<(), vt_probe::bridge::ValueState<[u8; 32: usize], [u8; 20: usize], ()>>, <base::l1_map::L1Map<(), vt_probe::bridge::ValueState<[u8; 32: usize], [u8; 20: usize], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>>>::{closure#0}>>"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-vote-key-state-ser-36811f0",
+    "label": "Bridge2 UniqueKeyState MessagePack serialize (qst: QuorumStatus Q(())/N, vts: L1Map), signature ValueState rows, 0x36811f0",
+    "start": 57151984,
+    "end": 57152614,
+    "target_body_sha256": "81568cbc7717b8dc79150825060052d3946f27fbc80d4049e99fb668f734479c",
+    "source_path": "research/work-items/RE-001-i3917-bridge-vote-tracker-serializers/validator_set_votes_sig.o.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "576af78fa88663104e9fae7a5f615652f77798408e8f0fb35b6df159e77d68f6",
+    "relocations": [
+      {
+        "offset": 50,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_map_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 97,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_array_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 121,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.8.llvm"
+      },
+      {
+        "offset": 134,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.2.llvm"
+      },
+      {
+        "offset": 167,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 208,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.0.llvm"
+      },
+      {
+        "offset": 215,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.1.llvm"
+      },
+      {
+        "offset": 237,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::serialize_newtype_variant::<()>"
+      },
+      {
+        "offset": 314,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": "anon.9.llvm"
+      },
+      {
+        "offset": 327,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 571,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<(), vt_probe::bridge::ValueState<[u8; 32: usize], [u8; 20: usize], vt_probe::bridge::Sig>>, <base::l1_map::L1Map<(), vt_probe::bridge::ValueState<[u8; 32: usize], [u8; 20: usize], vt_probe::bridge::Sig>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>>>::{closure#0}>>"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-vote-tracker-ser-3683980",
+    "label": "Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 104-byte L1Map rows, 0x3683980",
+    "start": 57162112,
+    "end": 57162697,
+    "target_body_sha256": "7395c6c9f48bbae631c9633dfaf4600709e045d54e99b4b84b1964e136edf013",
+    "source_path": "research/work-items/RE-001-i3917-bridge-vote-tracker-serializers/withdrawal_row104_a.o.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "a9b772285b8f9fafded4477903d3a30d1319a217d4999f952859f3251f2ac6c4",
+    "relocations": [
+      {
+        "offset": 53,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_map_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 103,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_array_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 136,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".Lanon.12"
+      },
+      {
+        "offset": 149,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 173,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 197,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.13"
+      },
+      {
+        "offset": 210,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 231,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_array_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 256,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.14"
+      },
+      {
+        "offset": 269,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 531,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<[u8; 32: usize], vt_probe::bridge::UniqueKeyState<([u8; 20: usize], u64), [u8; 32: usize], [u8; 20: usize], ()>>, <base::l1_map::L1Map<[u8; 32: usize], vt_probe::bridge::UniqueKeyState<([u8; 20: usize], u64), [u8; 32: usize], [u8; 20: usize], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>>>::{closure#0}>>"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-vote-tracker-ser-3683bd0",
+    "label": "Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 104-byte L1Map rows, 0x3683bd0",
+    "start": 57162704,
+    "end": 57163289,
+    "target_body_sha256": "a75dd90bd1e76b4a0470bccdf0de55a82bdbf069d3835c49ced3b039358d4e09",
+    "source_path": "research/work-items/RE-001-i3917-bridge-vote-tracker-serializers/withdrawal_row104_b.o.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "a9b772285b8f9fafded4477903d3a30d1319a217d4999f952859f3251f2ac6c4",
+    "relocations": [
+      {
+        "offset": 53,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_map_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 103,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_array_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 136,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".Lanon.12"
+      },
+      {
+        "offset": 149,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 173,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 197,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.13"
+      },
+      {
+        "offset": 210,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 231,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_array_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 256,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.14"
+      },
+      {
+        "offset": 269,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 531,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<[u8; 32: usize], vt_probe::bridge::UniqueKeyState<primitive_types::H256, [u8; 32: usize], [u8; 20: usize], ()>>, <base::l1_map::L1Map<[u8; 32: usize], vt_probe::bridge::UniqueKeyState<primitive_types::H256, [u8; 32: usize], [u8; 20: usize], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>>>::{closure#0}>>"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-vote-tracker-ser-36842c0",
+    "label": "Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 48-byte L1Map rows, 0x36842c0",
+    "start": 57164480,
+    "end": 57165080,
+    "target_body_sha256": "ff0f709c85d29ecbc9c7f825097f3bda1f6e3061208c213b9716e47b7182575b",
+    "source_path": "research/work-items/RE-001-i3917-bridge-vote-tracker-serializers/validator_set_row48_a.o.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "ec8be454e52f7b50a324f99e818a44991b20ad136a9dffb9211209905a210a8f",
+    "relocations": [
+      {
+        "offset": 53,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_map_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 103,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_array_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 136,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".Lanon.12"
+      },
+      {
+        "offset": 149,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 173,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 197,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.13"
+      },
+      {
+        "offset": 210,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 231,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_array_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 256,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.14"
+      },
+      {
+        "offset": 269,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 546,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<u64, vt_probe::bridge::UniqueKeyState<(), [u8; 32: usize], [u8; 20: usize], vt_probe::bridge::Sig>>, <base::l1_map::L1Map<u64, vt_probe::bridge::UniqueKeyState<(), [u8; 32: usize], [u8; 20: usize], vt_probe::bridge::Sig>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>>>::{closure#0}>>"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-vote-tracker-ser-3685e30",
+    "label": "Bridge2 VoteTrackerInner MessagePack serialize (name, hsc, i), 48-byte L1Map rows, 0x3685e30",
+    "start": 57171504,
+    "end": 57172104,
+    "target_body_sha256": "83e3e368085420770eeeb0649f9d7b05ce9713c4eae55645fa698bc0468d501c",
+    "source_path": "research/work-items/RE-001-i3917-bridge-vote-tracker-serializers/validator_set_row48_b.o.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "ec8be454e52f7b50a324f99e818a44991b20ad136a9dffb9211209905a210a8f",
+    "relocations": [
+      {
+        "offset": 53,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_map_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 103,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_array_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 136,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".Lanon.12"
+      },
+      {
+        "offset": 149,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 173,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 197,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.13"
+      },
+      {
+        "offset": 210,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 231,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::write_array_len::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 256,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "symbol": ".rodata..Lanon.14"
+      },
+      {
+        "offset": 269,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "rmp::encode::str::write_str::<&mut alloc::vec::Vec<u8>>"
+      },
+      {
+        "offset": 546,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "symbol": "<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>> as serde_core::ser::Serializer>::collect_seq::<core::iter::adapters::map::Map<base::l1_map::L1Iter<u64, vt_probe::bridge::UniqueKeyState<(), [u8; 32: usize], [u8; 20: usize], ()>>, <base::l1_map::L1Map<u64, vt_probe::bridge::UniqueKeyState<(), [u8; 32: usize], [u8; 20: usize], ()>> as serde_core::ser::Serialize>::serialize<&mut rmp_serde::encode::Serializer<&mut alloc::vec::Vec<u8>>>::{closure#0}>>"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-quorum-check-3686d90",
+    "label": "Quorum check over signatures (0x3686d90)",
+    "start": 57175440,
+    "end": 57175994,
+    "target_body_sha256": "0162fa8683501c1426a3a08482a9294225726da03845c46a2e686af3c9198949",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-22/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "5c271b3459f01264c702095b07e524211aeb3be9e64eba06478c089c79af632c",
+    "relocations": [
+      {
+        "offset": 212,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 227,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 239,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 475,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 508,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 536,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 544,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 550,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-quorum-check-36872c0",
+    "label": "Quorum check over votes (0x36872c0)",
+    "start": 57176768,
+    "end": 57177297,
+    "target_body_sha256": "e7eff20748ecfba6dd2dcbd63b38aaad358db0ba368aeacb684eb0eabcec7b18",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-22/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 554,
+    "source_body_sha256": "c71029b57a87add8bb06d5627fc4e418cd03c7e6721405f4d68cd170c01eb13c",
+    "relocations": [
+      {
+        "offset": 210,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 225,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 237,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 450,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 483,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 511,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 519,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 525,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-remove-votes-36898b0",
+    "label": "Remove votes (0x36898b0)",
+    "start": 57186480,
+    "end": 57188293,
+    "target_body_sha256": "6b4d3b71586b0e7e0482f450931dcdf1b20c3a285655a753e148684380ab4f89",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-20/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 1440,
+    "source_body_sha256": "f6cbbd7f1b002d9e9362d253dec5cdeb54ed6d6b0c38a03f5d2d2aafa6739844",
+    "relocations": [
+      {
+        "offset": 40,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "Map$LT$K$C$V$GT$6remove"
+      },
+      {
+        "offset": 203,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memcmp"
+      },
+      {
+        "offset": 375,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "16binary_search_by"
+      },
+      {
+        "offset": 665,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "Iterator$GT$4next"
+      },
+      {
+        "offset": 841,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "VecDeque$LT$T$C$A$GT$$u20$as"
+      },
+      {
+        "offset": 920,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memcmp"
+      },
+      {
+        "offset": 1139,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "16binary_search_by"
+      },
+      {
+        "offset": 1438,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "Iterator$GT$4next"
+      },
+      {
+        "offset": 1475,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop"
+      },
+      {
+        "offset": 1575,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "3map7release"
+      },
+      {
+        "offset": 1587,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "VecDeque$LT$T$C$A$GT$$u20$as"
+      },
+      {
+        "offset": 1623,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 1734,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 1749,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "drop_in_place"
+      },
+      {
+        "offset": 1769,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "drop_in_place"
+      },
+      {
+        "offset": 1789,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop"
+      },
+      {
+        "offset": 1797,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "_Unwind_Resume"
+      },
+      {
+        "offset": 1803,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "panic_in_cleanup"
+      },
+      {
+        "offset": 1809,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-remove-signatures-3689fd0",
+    "label": "Remove signatures (0x3689fd0)",
+    "start": 57188304,
+    "end": 57189744,
+    "target_body_sha256": "679dfbe92c249043ae59992d10135c731b97cb802618bea52026c227ba0b6407",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-20/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "b739ee7fcbe2f9365e141c3f7165d26ca456eddd670acbfdf84199545480665f",
+    "relocations": [
+      {
+        "offset": 28,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "Map$LT$K$C$V$GT$6remove"
+      },
+      {
+        "offset": 194,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "11search_tree"
+      },
+      {
+        "offset": 305,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "16binary_search_by"
+      },
+      {
+        "offset": 544,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "Iterator$GT$4next"
+      },
+      {
+        "offset": 694,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "VecDeque$LT$T$C$A$GT$$u20$as"
+      },
+      {
+        "offset": 750,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "11search_tree"
+      },
+      {
+        "offset": 856,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "16binary_search_by"
+      },
+      {
+        "offset": 1093,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "Iterator$GT$4next"
+      },
+      {
+        "offset": 1130,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop"
+      },
+      {
+        "offset": 1243,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "3map7release"
+      },
+      {
+        "offset": 1253,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "VecDeque$LT$T$C$A$GT$$u20$as"
+      },
+      {
+        "offset": 1282,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 1360,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 1383,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "drop_in_place"
+      },
+      {
+        "offset": 1398,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "drop_in_place"
+      },
+      {
+        "offset": 1416,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop"
+      },
+      {
+        "offset": 1424,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "_Unwind_Resume"
+      },
+      {
+        "offset": 1430,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "panic_in_cleanup"
+      },
+      {
+        "offset": 1436,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-release-vote-entry-36d42f0",
+    "label": "Release vote entry (0x36d42f0)",
+    "start": 57492208,
+    "end": 57492410,
+    "target_body_sha256": "10693f5f7573666afde9e9bc459d057477f839e28eae9706997116def8277a93",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-20/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 3457,
+    "source_body_sha256": "59d912e2af6493313169f5afea2c3052adb124fe0302763452a19e3a35194ef7",
+    "relocations": [
+      {
+        "offset": 89,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "VecDeque$LT$T$C$A$GT$$u20$as"
+      },
+      {
+        "offset": 123,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 152,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "3map7release"
+      },
+      {
+        "offset": 190,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 198,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "_Unwind_Resume"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-release-signature-entry-36d5a80",
+    "label": "Release signature entry (0x36d5a80)",
+    "start": 57498240,
+    "end": 57498444,
+    "target_body_sha256": "03646b2d4721a0f0ffaa50f3d1e19c2da82d28dc5fd0edf8f79433e0a83ecb35",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-20/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 3253,
+    "source_body_sha256": "4461c2f1577d4e0adc218e222fd3a848a7e29ced533fb6315ac719e5d7c161f0",
+    "relocations": [
+      {
+        "offset": 91,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "VecDeque$LT$T$C$A$GT$$u20$as"
+      },
+      {
+        "offset": 125,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "3map7release"
+      },
+      {
+        "offset": 192,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 200,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "_Unwind_Resume"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-removal-36d6610",
+    "label": "Release a vote row (0x36d6610)",
+    "start": 57501200,
+    "end": 57501404,
+    "target_body_sha256": "3edbd6b1f4cc13051281f5b167130160a41a667e27009655ff871d6570a1dc87",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-21/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 10979,
+    "source_body_sha256": "4cce2042cfa9bfaa3e9f573da321984b6bc45acd3ee71214d5eef55f9b2c9c9f",
+    "relocations": [
+      {
+        "offset": 91,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 125,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 192,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 200,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-removal-36d85a0",
+    "label": "Release a signature row (0x36d85a0)",
+    "start": 57509280,
+    "end": 57509484,
+    "target_body_sha256": "1d714be43f284eb1f652af15df874f126350ad7d71aa818aae844185893b661f",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-21/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 10775,
+    "source_body_sha256": "3b8ff4f5c3d01671ab2bc36a9b69e332055d090e849cb3a1747cdd2ebe7114c2",
+    "relocations": [
+      {
+        "offset": 91,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 125,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 192,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 200,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-removal-3712690",
+    "label": "Remove a vote row from the tree (0x3712690)",
+    "start": 57747088,
+    "end": 57747438,
+    "target_body_sha256": "edcdb12797b52e00d5c7465b5fe335f3778191c6b6829d9c969a794e68914b45",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-21/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 1089,
+    "source_body_sha256": "fcce5d776f1c8a15df9068e2dce57506aed54c2375911f85e0ea6fbf4adc260d",
+    "relocations": [
+      {
+        "offset": 32,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 201,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 284,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 290,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "6option13unwrap_failed"
+      },
+      {
+        "offset": 299,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 306,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 317,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "9panicking5panic"
+      },
+      {
+        "offset": 332,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 340,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 346,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-removal-37127f0",
+    "label": "Remove a signature row from the tree (0x37127f0)",
+    "start": 57747440,
+    "end": 57747790,
+    "target_body_sha256": "791c83a822b1b62e51349a3966079d23a7d5858a8bf91d65d8f38f71a7ad4503",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-21/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 739,
+    "source_body_sha256": "fcce5d776f1c8a15df9068e2dce57506aed54c2375911f85e0ea6fbf4adc260d",
+    "relocations": [
+      {
+        "offset": 32,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 201,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 284,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 290,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "6option13unwrap_failed"
+      },
+      {
+        "offset": 299,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 306,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 317,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "9panicking5panic"
+      },
+      {
+        "offset": 332,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 340,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 346,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-quorum-check-37c6450",
+    "label": "Next hard voter with a signature (0x37c6450)",
+    "start": 58483792,
+    "end": 58484108,
+    "target_body_sha256": "e022ed380f7c2cb82a74c5298d8fa72f9681a597edd7ea1e7b2a96609457f3a2",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-22/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 1083,
+    "source_body_sha256": "21687af2b4bb25e22eff571278fe81cdfc9b54b685512b2f55dbdce3080a028d",
+    "relocations": [
+      {
+        "offset": 81,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 87,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "6option13unwrap_failed"
+      },
+      {
+        "offset": 287,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 295,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 302,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 308,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "6option13unwrap_failed"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-quorum-check-37c9b00",
+    "label": "Next hard voter without a value (0x37c9b00)",
+    "start": 58497792,
+    "end": 58498068,
+    "target_body_sha256": "6bf7bcc51af1f6e9e82cacdc2c4506399b83adb386e97aaa7b0717903672ecab",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-22/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 1399,
+    "source_body_sha256": "b90574de35e72836df91097b9937358eed7f1c38729569fc3cb5953608ca9068",
+    "relocations": [
+      {
+        "offset": 77,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 83,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "6option13unwrap_failed"
+      },
+      {
+        "offset": 247,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 255,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 262,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "constant"
+      },
+      {
+        "offset": 268,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "6option13unwrap_failed"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-entry-387ee10",
+    "label": "Build a tree from signature rows (0x387ee10)",
+    "start": 59239952,
+    "end": 59240421,
+    "target_body_sha256": "f9d4dae71f4be69bf9f021cfb279bd38cda0731e5acc6fe46758542271c7d43e",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-23/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 4474,
+    "source_body_sha256": "a5049ccaa5326b2d3bda0b9e4000227eb1187e13bbc48dbdc5c8cb02c542c7a6",
+    "relocations": [
+      {
+        "offset": 45,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 110,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_malloc"
+      },
+      {
+        "offset": 230,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 274,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 301,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 340,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 361,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "18handle_alloc_error"
+      },
+      {
+        "offset": 374,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "driftsort_main"
+      },
+      {
+        "offset": 392,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 400,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      },
+      {
+        "offset": 430,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 438,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 451,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 459,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 465,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-entry-388d4b0",
+    "label": "Build a tree from vote rows (0x388d4b0)",
+    "start": 59298992,
+    "end": 59299467,
+    "target_body_sha256": "f92b31e6a194c53930ed5ef8cc48c22fde45eb5df6dad21d35e980fa65aed678",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-23/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 4943,
+    "source_body_sha256": "4c8b4259057cedb12e91c0e0334cc72359e466deec2b17f329bb85e6a5331911",
+    "relocations": [
+      {
+        "offset": 45,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 110,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_malloc"
+      },
+      {
+        "offset": 236,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 280,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 307,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 346,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 367,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "18handle_alloc_error"
+      },
+      {
+        "offset": 380,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "driftsort_main"
+      },
+      {
+        "offset": 398,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 406,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      },
+      {
+        "offset": 436,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 444,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 457,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 465,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 471,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-removal-38f5cc0",
+    "label": "Unwind guard of 0x393ed40 (0x38f5cc0)",
+    "start": 59727040,
+    "end": 59727363,
+    "target_body_sha256": "632b8c4b6f184dd09c99e3a28a6918114fd682c5387246373efd13f0ff15ecaf",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-21/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 10452,
+    "source_body_sha256": "ccfdf973a4dc4ce49380d15ba2e100a77feabc1886c2090707adee8e9af3d15c",
+    "relocations": [
+      {
+        "offset": 26,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 60,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 166,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 177,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 229,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 311,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 319,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-removal-38f61e0",
+    "label": "Unwind guard of 0x393b810 (0x38f61e0)",
+    "start": 59728352,
+    "end": 59728672,
+    "target_body_sha256": "c17da8f77b96ee15d6aacf98ec7032094037f532c8ccc572eea1b0fa51facff9",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-21/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 10132,
+    "source_body_sha256": "5dd63d48af86317cdf5fe45fe191d7d445335bac9c494737086c3f7bcd4bfcf1",
+    "relocations": [
+      {
+        "offset": 26,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 147,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 158,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 221,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 250,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 308,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 316,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-member-equality-392b930",
+    "label": "Validator set member equality (0x392b930)",
+    "start": 59947312,
+    "end": 59948576,
+    "target_body_sha256": "3b0e3177424750b3fa0e8cbf9b8caf08566558b68f1eee06fca3e1511bf38a25",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-19/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "46b94ef4d0aceed391b79ec3dd2d867b195ce2c84493d754dc3f1242f38b7c49",
+    "relocations": [
+      {
+        "offset": 1220,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47"
+      },
+      {
+        "offset": 1226,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "unwrap failure"
+      },
+      {
+        "offset": 1235,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:534:47"
+      },
+      {
+        "offset": 1241,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "unwrap failure"
+      },
+      {
+        "offset": 1250,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs:161:36"
+      },
+      {
+        "offset": 1256,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "unwrap failure"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-removal-393b810",
+    "label": "Release remaining signature rows (0x393b810)",
+    "start": 60012560,
+    "end": 60012899,
+    "target_body_sha256": "1b4d5df0ce8933763e335ecc2158774828db68254a31161add7e0beb8e41faab",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-21/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 9451,
+    "source_body_sha256": "0a4339cbe5aa4a1db3cab7ae4571afcc909166f780590956ab547386948636d2",
+    "relocations": [
+      {
+        "offset": 26,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 147,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 158,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 221,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 250,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 308,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 321,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 329,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 335,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-removal-393ed40",
+    "label": "Release remaining vote rows (0x393ed40)",
+    "start": 60026176,
+    "end": 60026518,
+    "target_body_sha256": "964c3ffdf065eef92a300ca7d9f0608d86805964d2178f22323136495d176143",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-21/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 9790,
+    "source_body_sha256": "a328fe79cc0ad02231b1c6398a784a9daa234c1d4777f3e26b3c2cf7c52a3ef2",
+    "relocations": [
+      {
+        "offset": 26,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 60,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 166,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 177,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 229,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 311,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 324,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 332,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 338,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-entry-3ccc690",
+    "label": "Find or place a signature entry (0x3ccc690)",
+    "start": 63751824,
+    "end": 63753053,
+    "target_body_sha256": "0f872d1dcfe6f9f7f8f83afc7cd81d9f6ed2611f2e2ebeeb5c83639ef2907589",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-23/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "b97f0e180d77daa1e803d7b3d3673ae70b725fea66c20d2a4c42303dbcbdc54a",
+    "relocations": [
+      {
+        "offset": 194,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 300,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 354,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 438,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 661,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 688,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 699,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 722,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 803,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memcmp"
+      },
+      {
+        "offset": 1129,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 1152,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 1160,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      },
+      {
+        "offset": 1198,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 1225,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-entry-3cd0480",
+    "label": "Find or place a vote entry (0x3cd0480)",
+    "start": 63767680,
+    "end": 63768909,
+    "target_body_sha256": "fcf5f2e9606d85dbab7295a6107cf79927d6b3ff46755da91edb378165919c60",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-23/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 1229,
+    "source_body_sha256": "b97f0e180d77daa1e803d7b3d3673ae70b725fea66c20d2a4c42303dbcbdc54a",
+    "relocations": [
+      {
+        "offset": 194,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 300,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 354,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 438,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 661,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 688,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 699,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 722,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 803,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memcmp"
+      },
+      {
+        "offset": 1129,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 1152,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 1160,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      },
+      {
+        "offset": 1198,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 1225,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-upper-twin-3cfb7c0",
+    "label": "masked twin of FDE 0x36d42f0 (0x3cfb7c0)",
+    "start": 63944640,
+    "end": 63944842,
+    "target_body_sha256": "4a8ac22c2de1fe51fbc1ab2a5b1f7e8b04db92951bc4a1ddaac79fe94156e94f",
+    "source_path": "research/work-items/RE-001-node115-upper-twins-6/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 597,
+    "source_body_sha256": "59d912e2af6493313169f5afea2c3052adb124fe0302763452a19e3a35194ef7",
+    "relocations": [
+      {
+        "offset": 89,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "VecDeque$LT$T$C$A$GT$$u20$as"
+      },
+      {
+        "offset": 123,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 152,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "3map7release"
+      },
+      {
+        "offset": 190,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 198,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "_Unwind_Resume"
+      }
+    ]
+  },
+  {
+    "id": "node115-upper-twin-3cfff90",
+    "label": "masked twin of FDE 0x36d5a80 (0x3cfff90)",
+    "start": 63963024,
+    "end": 63963228,
+    "target_body_sha256": "99adcf73d9220fec9bea7687d14eb80e51b7794e9a6aa383b48e88e1d0817009",
+    "source_path": "research/work-items/RE-001-node115-upper-twins-6/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 799,
+    "source_body_sha256": "4461c2f1577d4e0adc218e222fd3a848a7e29ced533fb6315ac719e5d7c161f0",
+    "relocations": [
+      {
+        "offset": 91,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "VecDeque$LT$T$C$A$GT$$u20$as"
+      },
+      {
+        "offset": 125,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "3map7release"
+      },
+      {
+        "offset": 192,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 200,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "_Unwind_Resume"
+      }
+    ]
+  },
+  {
+    "id": "node115-upper-twin-3d56900",
+    "label": "masked twin of FDE 0x34a6ad0 (0x3d56900)",
+    "start": 64317696,
+    "end": 64317900,
+    "target_body_sha256": "f9a4aecef9b30082891b66e74f15d33ac4f9da69bf2c2d9987db59ba71015b90",
+    "source_path": "research/work-items/RE-001-node115-upper-twins-9/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "4cce2042cfa9bfaa3e9f573da321984b6bc45acd3ee71214d5eef55f9b2c9c9f",
+    "relocations": [
+      {
+        "offset": 91,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 125,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 192,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 200,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-upper-twin-3d57190",
+    "label": "masked twin of FDE 0x34a76d0 (0x3d57190)",
+    "start": 64319888,
+    "end": 64320092,
+    "target_body_sha256": "aed2cf406938e2793cdaebb97e9401b7c587502ffb86a1bd0d498c346caf3906",
+    "source_path": "research/work-items/RE-001-node115-upper-twins-9/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 204,
+    "source_body_sha256": "3b8ff4f5c3d01671ab2bc36a9b69e332055d090e849cb3a1747cdd2ebe7114c2",
+    "relocations": [
+      {
+        "offset": 91,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 125,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 192,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 200,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-entry-3d8a730",
+    "label": "Release a vote row, vector copy (0x3d8a730)",
+    "start": 64530224,
+    "end": 64530428,
+    "target_body_sha256": "d283e045f48b150e1fba06dd47a7bbf4c192893f539b69968d1f1064c445c60b",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-23/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 4270,
+    "source_body_sha256": "4cce2042cfa9bfaa3e9f573da321984b6bc45acd3ee71214d5eef55f9b2c9c9f",
+    "relocations": [
+      {
+        "offset": 91,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 125,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 192,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 200,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-entry-3d8bc80",
+    "label": "Release a signature row, vector copy (0x3d8bc80)",
+    "start": 64535680,
+    "end": 64535884,
+    "target_body_sha256": "35d5f1b41ffa97705a0b39813323b3c81936116c4e22407fa03c75f8eceb2323",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-23/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 4066,
+    "source_body_sha256": "3b8ff4f5c3d01671ab2bc36a9b69e332055d090e849cb3a1747cdd2ebe7114c2",
+    "relocations": [
+      {
+        "offset": 91,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 125,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 192,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 200,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-entry-3da3970",
+    "label": "Release a vector of vote rows (0x3da3970)",
+    "start": 64633200,
+    "end": 64633508,
+    "target_body_sha256": "3ba923bd5d8779dcdde0b155d9347edf8e12bb5990474f5cc57c4d10ecc5c3e0",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-23/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 3350,
+    "source_body_sha256": "8b9e9acde1851ef8d4fdde3415bf6ca45ad803fd467be2959b20788a566306fa",
+    "relocations": [
+      {
+        "offset": 44,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 142,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 169,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 248,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 285,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 298,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 304,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-entry-3da77d0",
+    "label": "Release a vector of signature rows (0x3da77d0)",
+    "start": 64649168,
+    "end": 64649460,
+    "target_body_sha256": "c7ee7dc169cf44e0a07f508389d1cf657712879d45a2a597424bd42a10965676",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-23/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 3058,
+    "source_body_sha256": "20bbc61f0026908748b6158d37d0f989f02bdf91ad372f6fbdc8dcdf48e38f0e",
+    "relocations": [
+      {
+        "offset": 45,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 143,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 165,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 243,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 269,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 282,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 288,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-removal-3db4bb0",
+    "label": "Collect vote rows (0x3db4bb0)",
+    "start": 64703408,
+    "end": 64704061,
+    "target_body_sha256": "17b6e4441cb0488917314c19954894d63630a52693d22ebe4aea61ddb3a06cfa",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-21/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 8798,
+    "source_body_sha256": "59e06c20aef689152dcfd5145e59f584f19fd0981a44a7bcfc11e39218b164a8",
+    "relocations": [
+      {
+        "offset": 47,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "7raw_vec12handle_error"
+      },
+      {
+        "offset": 69,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_malloc"
+      },
+      {
+        "offset": 295,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 480,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 541,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 572,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 580,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      },
+      {
+        "offset": 606,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 616,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 624,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      },
+      {
+        "offset": 635,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 643,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 649,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-removal-3dbbcd0",
+    "label": "Collect signature rows (0x3dbbcd0)",
+    "start": 64732368,
+    "end": 64733021,
+    "target_body_sha256": "a4dab97e77151bb40c1c2e56a3a9c9ca345036439218476aceda472bcc9a8853",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-21/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 8145,
+    "source_body_sha256": "aff759a7e5c381fd529acd0b6fe7ea928c475f932c87858c8b2d1f22e7df16d5",
+    "relocations": [
+      {
+        "offset": 46,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "7raw_vec12handle_error"
+      },
+      {
+        "offset": 68,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_malloc"
+      },
+      {
+        "offset": 295,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 481,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 541,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 572,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 580,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      },
+      {
+        "offset": 606,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 616,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 624,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      },
+      {
+        "offset": 635,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 643,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 649,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-epoch-vote-decision-3f0e920",
+    "label": "Validator set vote decision (0x3f0e920)",
+    "start": 66119968,
+    "end": 66120456,
+    "target_body_sha256": "3420534d61872b609ed04187c614e30076dc0a99fffdb33bba35153a3feab06f",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-18/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "8e6b868c968b175e0589dc02039867cfb06ed9fc5f1b9bdab952b39ed9fe98ea",
+    "relocations": [
+      {
+        "offset": 51,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "record"
+      },
+      {
+        "offset": 225,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "free"
+      },
+      {
+        "offset": 279,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "first map iterator"
+      },
+      {
+        "offset": 423,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "second map iterator"
+      },
+      {
+        "offset": 470,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "second map release"
+      },
+      {
+        "offset": 478,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "resume"
+      },
+      {
+        "offset": 484,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "cleanup panic"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-withdrawal-vote-decision-3f0eb10",
+    "label": "Withdrawal vote decision (0x3f0eb10)",
+    "start": 66120464,
+    "end": 66121082,
+    "target_body_sha256": "8313f45b25f701fb6bb0621c62abf84ab4760cef9e0361d66a35b6edaeb2eb7a",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-18/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 488,
+    "source_body_sha256": "e8866a9d42fb173f31278d2a12cd5cd8614a21575b1fc5e2ce5742ec213f7760",
+    "relocations": [
+      {
+        "offset": 51,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "record"
+      },
+      {
+        "offset": 303,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "free"
+      },
+      {
+        "offset": 359,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "first map iterator"
+      },
+      {
+        "offset": 503,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "second map iterator"
+      },
+      {
+        "offset": 600,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "second map release"
+      },
+      {
+        "offset": 608,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "resume"
+      },
+      {
+        "offset": 614,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "cleanup panic"
+      }
+    ]
+  },
+  {
+    "id": "node115-upper-twin-3f312a0",
+    "label": "masked twin of FDE 0x36d42f0 (0x3f312a0)",
+    "start": 66261664,
+    "end": 66261866,
+    "target_body_sha256": "60b0d5a384167d010d1575e40533288ffb65928867e5c6b107d67ed373fbd3a3",
+    "source_path": "research/work-items/RE-001-node115-upper-twins-6/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 597,
+    "source_body_sha256": "59d912e2af6493313169f5afea2c3052adb124fe0302763452a19e3a35194ef7",
+    "relocations": [
+      {
+        "offset": 89,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "VecDeque$LT$T$C$A$GT$$u20$as"
+      },
+      {
+        "offset": 123,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 152,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "3map7release"
+      },
+      {
+        "offset": 190,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 198,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "_Unwind_Resume"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-finalized-validator-set-vote-step-44d7f10",
+    "label": "Validator set finalization vote state step (0x44d7f10)",
+    "start": 72187664,
+    "end": 72188898,
+    "target_body_sha256": "b3596b34c67f25d9b15516c94636121f81114c24310a86ad20abd5e1e7f64396",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-17/body.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "66efac55b530090c0868ed9599bdd86d68d1713d645794143674a187ba11e166",
+    "relocations": [
+      {
+        "offset": 49,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "validator"
+      },
+      {
+        "offset": 173,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "set check"
+      },
+      {
+        "offset": 247,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "recorded set"
+      },
+      {
+        "offset": 310,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "member comparison"
+      },
+      {
+        "offset": 333,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "release recorded set"
+      },
+      {
+        "offset": 434,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "vote"
+      },
+      {
+        "offset": 446,
+        "width": 4,
+        "kind": 2,
+        "addend": 20,
+        "role": "lazy state"
+      },
+      {
+        "offset": 477,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "location 385:43"
+      },
+      {
+        "offset": 502,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "signature pruning"
+      },
+      {
+        "offset": 529,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "free"
+      },
+      {
+        "offset": 716,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "release checked set"
+      },
+      {
+        "offset": 1048,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "release set"
+      },
+      {
+        "offset": 1076,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "lazy value"
+      },
+      {
+        "offset": 1104,
+        "width": 4,
+        "kind": 2,
+        "addend": 20,
+        "role": "lazy state"
+      },
+      {
+        "offset": 1111,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "closure vtable"
+      },
+      {
+        "offset": 1118,
+        "width": 4,
+        "kind": 2,
+        "addend": -4,
+        "role": "location once.rs"
+      },
+      {
+        "offset": 1134,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "Once::call"
+      },
+      {
+        "offset": 1155,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "unwind release"
+      },
+      {
+        "offset": 1163,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "cleanup panic"
+      },
+      {
+        "offset": 1179,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "unwind release"
+      },
+      {
+        "offset": 1197,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "unwind release"
+      },
+      {
+        "offset": 1205,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "cleanup panic"
+      },
+      {
+        "offset": 1216,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "unwind release"
+      },
+      {
+        "offset": 1224,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "resume"
+      },
+      {
+        "offset": 1230,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "cleanup panic"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-entry-451d640",
+    "label": "Collect ordinary voters (0x451d640)",
+    "start": 72472128,
+    "end": 72472551,
+    "target_body_sha256": "e27859e925c170d6ab07b696106091f928b0ada86979309a03f9ca228c7785f0",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-23/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 5841,
+    "source_body_sha256": "c901a89204de4ddb323cc3ff4523f76e924b1969775873978d5abd420c2b32e0",
+    "relocations": [
+      {
+        "offset": 75,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 120,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_malloc"
+      },
+      {
+        "offset": 224,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 285,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 330,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 351,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "18handle_alloc_error"
+      },
+      {
+        "offset": 370,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "driftsort_main"
+      },
+      {
+        "offset": 411,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 419,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-entry-451e6e0",
+    "label": "Collect ordinary voters with signatures (0x451e6e0)",
+    "start": 72476384,
+    "end": 72476807,
+    "target_body_sha256": "99edbabddbe3db68700d89687321076ade8700fc4132da1c34f08a174eade36b",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-23/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 5418,
+    "source_body_sha256": "c901a89204de4ddb323cc3ff4523f76e924b1969775873978d5abd420c2b32e0",
+    "relocations": [
+      {
+        "offset": 75,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 120,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_malloc"
+      },
+      {
+        "offset": 224,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 285,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 330,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 351,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "18handle_alloc_error"
+      },
+      {
+        "offset": 370,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "driftsort_main"
+      },
+      {
+        "offset": 411,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 419,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-entry-4530f10",
+    "label": "Release a vote row, slice copy (0x4530f10)",
+    "start": 72552208,
+    "end": 72552412,
+    "target_body_sha256": "be9f5f21b7915755397933b90006053c38df1e2c68e56bdffb18bb074c5aca9b",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-23/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 3862,
+    "source_body_sha256": "4cce2042cfa9bfaa3e9f573da321984b6bc45acd3ee71214d5eef55f9b2c9c9f",
+    "relocations": [
+      {
+        "offset": 91,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 125,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 192,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 200,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-entry-4531b70",
+    "label": "Release a slice of vote rows (0x4531b70)",
+    "start": 72555376,
+    "end": 72555668,
+    "target_body_sha256": "126ff7c16f14c9032d824347ac3249ea2e5df2916ed9550bb185825dffd32283",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-23/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 2766,
+    "source_body_sha256": "a318535ba48b765201478cec20cd288278c31b6af67c3fcf03c0971eaa0ba286",
+    "relocations": [
+      {
+        "offset": 40,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 131,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 161,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 247,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 269,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 282,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 288,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-entry-4532890",
+    "label": "Release a signature row, slice copy (0x4532890)",
+    "start": 72558736,
+    "end": 72558940,
+    "target_body_sha256": "bba9005256e4c6c59e8006cb15bcc27499809a49a8e359385225dc69aae72cec",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-23/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 3658,
+    "source_body_sha256": "3b8ff4f5c3d01671ab2bc36a9b69e332055d090e849cb3a1747cdd2ebe7114c2",
+    "relocations": [
+      {
+        "offset": 91,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 125,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 154,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 192,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 200,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-entry-4532de0",
+    "label": "Release a slice of signature rows (0x4532de0)",
+    "start": 72560096,
+    "end": 72560404,
+    "target_body_sha256": "bd365e8d6e46eb58913e8b3a269b12fa9363ce2735204cb6c3acd68341ff8176",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-23/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 2458,
+    "source_body_sha256": "a6d663be243ca48177dfc02945318378d4ef8bcdd24b7e7484a4e9760c7c60fd",
+    "relocations": [
+      {
+        "offset": 40,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 131,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 159,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 245,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "_rjem_sdallocx"
+      },
+      {
+        "offset": 285,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 298,
+        "width": 4,
+        "kind": 4,
+        "addend": -4,
+        "role": "call"
+      },
+      {
+        "offset": 304,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "16panic_in_cleanup"
+      }
+    ]
+  },
+  {
+    "id": "node115-i3917-bridge-map-removal-4557cc0",
+    "label": "Find a vote row by key (0x4557cc0)",
+    "start": 72711360,
+    "end": 72712099,
+    "target_body_sha256": "1035e19768fe5d09f4e30d7c4230f0f2bc4ba00b5ab8c81b8f3e70de6425e58d",
+    "source_path": "research/work-items/RE-011-node115-bridge-identity-batch-21/bodies.bin",
+    "source_encoding": "binary",
+    "source_offset": 0,
+    "source_body_sha256": "0caa12835cbf12c350a72abf2ebb48899c3ef3dbfed30a0645a8746d6d1e0f0b",
+    "relocations": [
+      {
+        "offset": 80,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memcmp"
+      },
+      {
+        "offset": 211,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memcmp"
+      },
+      {
+        "offset": 363,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memcmp"
+      },
+      {
+        "offset": 499,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memcmp"
+      },
+      {
+        "offset": 672,
+        "width": 4,
+        "kind": 9,
+        "addend": -4,
+        "role": "memcmp"
+      }
+    ]
+  }
+]

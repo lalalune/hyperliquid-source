@@ -1,0 +1,68 @@
+   Compiling bincode-fork v0.1.0 (PROJECT/src/bincode-fork)
+error[E0277]: the trait bound `ReplayWire: bincode_fork::Decode` is not satisfied
+  --> tests/block_calendar.rs:15:42
+   |
+15 |         let (r, n) = decode_from_slice::<ReplayWire>(&replay, standard()).unwrap();
+   |                                          ^^^^^^^^^^ the trait `bincode_fork::Decode` is not implemented for `ReplayWire`
+   |
+   = help: the following other types implement trait `bincode_fork::Decode`:
+             ()
+             (A, B)
+             (A, B, C)
+             Attachment
+             BTreeMap<K, V>
+             BTreeSet<T>
+             BlockParentWire
+             BlockSignature
+           and 45 others
+note: required by a bound in `bincode_fork::decode_from_slice`
+  --> src/lib.rs:66:29
+   |
+66 | pub fn decode_from_slice<D: Decode>(
+   |                             ^^^^^^ required by this bound in `decode_from_slice`
+
+error[E0277]: the trait bound `GossipResponse: bincode_fork::Decode` is not satisfied
+  --> tests/block_calendar.rs:27:42
+   |
+27 |         let (g, n) = decode_from_slice::<GossipResponse>(&gossip, standard()).unwrap();
+   |                                          ^^^^^^^^^^^^^^ the trait `bincode_fork::Decode` is not implemented for `GossipResponse`
+   |
+   = help: the following other types implement trait `bincode_fork::Decode`:
+             ()
+             (A, B)
+             (A, B, C)
+             Attachment
+             BTreeMap<K, V>
+             BTreeSet<T>
+             BlockParentWire
+             BlockSignature
+           and 45 others
+note: required by a bound in `bincode_fork::decode_from_slice`
+  --> src/lib.rs:66:29
+   |
+66 | pub fn decode_from_slice<D: Decode>(
+   |                             ^^^^^^ required by this bound in `decode_from_slice`
+
+error[E0599]: no variant or associated item named `decode` found for enum `ReplayWire` in the current scope
+    --> tests/block_calendar.rs:48:21
+     |
+  48 |         ReplayWire::decode(&mut d),
+     |                     ^^^^^^ variant or associated item not found in `ReplayWire`
+     |
+note: if you're trying to build a new `ReplayWire`, consider using `ReplayWire::decode_with_calendar` which returns `Result<ReplayWire, bincode_fork::DecodeError>`
+    --> src/de.rs:1826:5
+     |
+1826 | /     pub fn decode_with_calendar<R: Reader>(
+1827 | |         decoder: &mut DecoderImpl<R>,
+1828 | |         date_from_ce_days: impl FnMut(i32) -> u32,
+1829 | |     ) -> Result<Self, DecodeError> {
+     | |__________________________________^
+help: there is a method `encode` with a similar name
+     |
+  48 -         ReplayWire::decode(&mut d),
+  48 +         ReplayWire::encode(&mut d),
+     |
+
+Some errors have detailed explanations: E0277, E0599.
+For more information about an error, try `rustc --explain E0277`.
+error: could not compile `bincode-fork` (test "block_calendar") due to 3 previous errors

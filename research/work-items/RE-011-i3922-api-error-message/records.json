@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-i3922-api-error-message",
+  "component": "evm-rpc",
+  "target": "node115",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units default",
+  "summary": {
+    "windows": 1,
+    "total_bytes": 653,
+    "raw_equal_bytes": 546,
+    "relocation_bytes": 108,
+    "relocation_qualified_windows": 1,
+    "non_relocation_differences": 0
+  },
+  "records": [
+    {
+      "symbol": "rpc_174c930",
+      "start": 24430896,
+      "end": 24431549,
+      "source_offset": 0,
+      "start_va": "0x174c930",
+      "end_va": "0x174cbbd",
+      "size": 653,
+      "target_body_sha256": "62331a4c00d9963c8acacb2e8ea87cd4160c1214899f62191a4ba62fabf24a20",
+      "source_body_sha256": "8ba6746e51e934db678b2f9835b0cba4cb2fedc72c497de607521b63043d6d69",
+      "raw_equal_bytes": 546,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 37,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 104,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 186,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 198,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 205,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 221,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 245,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 257,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 264,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 280,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 291,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 298,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 305,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 321,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 336,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 362,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 387,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 439,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 464,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 476,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 492,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 514,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 574,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 581,
+          "type": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 597,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 641,
+          "type": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 649,
+          "type": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "callers": [
+        "0x1705105"
+      ],
+      "caller_fde": "0x1705060 (288 B; builds a JSON-RPC error object with codes -32005/-32603/-32001 around this call)",
+      "jump_table": "0x480500: index = tag-0x24 if tag>=0x25 else 0; entries 0,2 -> Display path, 1 -> code 50001, 3 -> Inner2 path",
+      "rodata": {
+        "0x48089c": "Missing request IP",
+        "0x4808ae": "rate limited",
+        "0x4401e1": "fmt template API error: + one argument",
+        "0x43b857": "fmt template one argument only",
+        "0x449bd4": "fmt template Unexpected error (code= + u32 + )",
+        "0x480cd4": "u32 code table 40001, 40003, 40004 indexed by Inner2 niche tag - 2"
+      },
+      "lazy_static_got": "0x64e0918 -> 0x64f06c0 (same LazyLock as 0x174c7b0)",
+      "std_location": "0x6411248 once.rs:219:20"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+running 2 tests
+test skips_the_entire_first_minute_each_hour ... FAILED
+test matches_monitor_branch_for_every_second_of_the_day ... FAILED
+
+failures:
+
+---- skips_the_entire_first_minute_each_hour stdout ----
+
+thread 'skips_the_entire_first_minute_each_hour' (104182) panicked at tests/production_client_hour.rs:31:9:
+assertion failed: client_age_window_open(start + 60)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- matches_monitor_branch_for_every_second_of_the_day stdout ----
+
+thread 'matches_monitor_branch_for_every_second_of_the_day' (104181) panicked at tests/production_client_hour.rs:20:9:
+assertion `left == right` failed: second 60
+  left: false
+ right: true
+
+
+failures:
+    matches_monitor_branch_for_every_second_of_the_day
+    skips_the_entire_first_minute_each_hour
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test production_client_hour`

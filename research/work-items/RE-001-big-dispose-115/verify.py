@@ -396,8 +396,8 @@ def check_records(segments, data, records):
         fail("records relocation total != 17")
     if records["census"]["callers_tsv_rows"] != 14995:
         fail("records callers.tsv row count != 14995")
-    if records["test_checks"] != 152:
-        fail("records test_checks != 152")
+    if records["test_checks"] != 154:
+        fail("records test_checks != 154")
 
     # The control-slot relative records: each target's RELATIVE
     # site and its stored-qword file offset re-derive from a
@@ -591,9 +591,9 @@ def check_model_tests():
     out = subprocess.run(
         [sys.executable, "tests/test_big_dispose_115.py"],
         capture_output=True, text=True, cwd=ROOT)
-    if out.returncode != 0 or "all 152 checks passed" not in out.stdout:
+    if out.returncode != 0 or "all 154 checks passed" not in out.stdout:
         fail("model tests failed:\n%s\n%s" % (out.stdout, out.stderr))
-    print("model tests ok (152 checks)")
+    print("model tests ok (154 checks)")
 
 
 def main():

@@ -582,8 +582,9 @@ class Value:
 
 def trim(text):
     """0x61d11f0: copy ``text`` with leading and trailing
-    isspace() removed; empty or all-whitespace becomes ""."""
-    return text.strip(" \t\n\v\f\r")
+    isspace() removed. Both scans stop where they meet, so
+    all-whitespace text keeps its last character."""
+    return text.strip(" \t\n\v\f\r") or text[-1:]
 
 
 def value_extract(text, start, cursor_out):

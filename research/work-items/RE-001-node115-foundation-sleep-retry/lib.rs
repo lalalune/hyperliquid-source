@@ -1,0 +1,14 @@
+#![allow(dead_code)]
+#[path = "../../../src/node115-base/src/cadence.rs"]
+pub mod cadence;
+#[global_allocator]
+static ALLOCATOR: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;
+pub struct Spec(pub String, pub u8);
+impl Spec {
+    #[track_caller]
+    #[inline(never)]
+    pub fn wait(&self) -> anyhow::Result<()> {
+        std::hint::black_box((self, std::panic::Location::caller()));
+        std::hint::black_box(Ok(()))
+    }
+}

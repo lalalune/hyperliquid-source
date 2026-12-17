@@ -1,0 +1,17 @@
+[package]
+name = "evm_identity_batch_8"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+evm_identity_batch_8_ext = { path = "ext" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[workspace]
+members = ["ext"]

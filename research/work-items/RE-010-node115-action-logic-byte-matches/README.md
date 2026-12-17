@@ -53,3 +53,34 @@ PYTHONDONTWRITEBYTECODE=1 CARGO_BUILD_JOBS=4 python3 research/work-items/RE-010-
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_action_logic_byte_matches_115 -v
 (cd research/work-items/RE-010-node115-action-logic-byte-matches && sha256sum -c MANIFEST.sha256)
 ```
+
+## Nonce decoder ownership after consolidation
+
+Replay on `1b7c4cd91877344a9bf5a7543de8cdc89910b7dd` exposed a collision
+in this packet's interval scan. The [downstream nonce packet](../RE-010-node115-l1-shared-nonce-set-byte-matches/records.json)
+includes the defining-crate copy under `sibling` for comparison. Its
+two counted records are 0x2923c30..0x2923d91 and 0x5b07c50..0x5b07db1.
+The scan originally rejected the reference as another claim.
+
+The sole registered owner of 0x4227d30..0x4227e81 is
+`node115-fp-w8-l1-shared-4227d30`. The target FDE hashes to
+`78d6d1d67ea54aedc582cb4befa04eb8a259d9080fd33fe9c9389cc886e6f91c`.
+This packet's bodies.bin offset 1686, the downstream offset 353 and the
+Wave 8 prior candidate offset 33337 give identical 337-byte compiler slices
+with SHA-256 `dd7f9ea1537e18e49a8d7fb90359a4247787e86f0f3c1803dd55df9a8c7416eb`.
+All three agree on 309 raw bytes and all 309 bytes outside the seven
+four-byte fields at offsets 15, 30, 279, 286, 297, 325 and 333.
+The subsequent placed source at offset 5236 agrees on 329 raw bytes.
+
+The check now loads the registry shards and validates that single citation
+against the original candidate. A copy under a counted record or a nested
+interval still enters the overlap scan. No windows or bytes were added.
+The offline replay used the first command above and the following command.
+
+```sh
+python3 -B -m unittest -v tests.test_action_logic_byte_matches_115 tests.test_l1_shared_nonce_set_byte_matches_115
+```
+
+```text
+PASS: 17/17 relocation-qualified, 3426 B (3082 raw-equal, 1 100%-raw; l1-shared 7w/2023B, action-wire 10w/1403B; rebuild=False), 5/5 negative controls rejected
+```

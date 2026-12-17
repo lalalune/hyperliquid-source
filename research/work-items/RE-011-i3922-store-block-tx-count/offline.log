@@ -1,0 +1,26 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ python3 research/work-items/RE-011-i3922-store-block-tx-count/verify.py --rebuild
+window 0x2a0c2d0..0x2a0c919 1609 B raw_equal 1465 relocations 36 non_relocation_diffs 0
+relocation map: 36 fields, 18 candidate symbols, 18 #115 destinations, one-to-one
+Location 0x6445028: evm_rpc/src/evm_store.rs:225:31
+state jump table 0x6012cc: 4 entries equal candidate .rodata PC32 targets ['0x2e', '0x50e', '0x501', '0xa2']
+direct callers ['0x2a2901c', '0x2a2954b']
+PASS (SELF-TEST): 1/1 window relocation-qualified, 1609 B
+PASS (REBUILD): body 1609 B and 36 relocation symbols equal the committed candidate
+
+$ python3 research/work-items/RE-011-i3922-store-block-tx-count/variants.py
+variant final                      1609 B raw_equal 1465 non_relocation_diffs 0 qualified True
+variant let_else_into_header       1612 B != 1609 B
+variant question_map_into_header   1756 B != 1609 B
+variant match_some_pattern         1609 B raw_equal 773 non_relocation_diffs 692 qualified False
+variant map_pattern_closure        1804 B != 1609 B
+variant flat_tail_types            1385 B != 1609 B
+variant bytes_1_12_2               1609 B raw_equal 1458 non_relocation_diffs 7 qualified False
+
+$ sha256sum (target window, candidate body)
+8f2e6d9d80d5422b00f5f9feeed419b6541ebbb904b60fea2f480fba6c92cc8d  target 0x2a0c2d0..0x2a0c919
+86b3cc13c18430084632c746e1148c45bcd0c8f4cca27eda956f0b9ab17b364d  research/work-items/RE-011-i3922-store-block-tx-count/bodies.bin

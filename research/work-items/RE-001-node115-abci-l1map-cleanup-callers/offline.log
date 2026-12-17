@@ -1,0 +1,28 @@
+0x22ee0bd 6681bc24b0000000a201 cmp word ptr [rsp + 0xb0], 0x1a2
+0x22ee0c7 741b je 0x22ee0e4
+0x22ee0e4 488d7c2410 lea rdi, [rsp + 0x10]
+0x22ee0e9 e8923e0100 call 0x2301f80
+0x22ee0ee 40b501 mov bpl, 1
+0x22ee0f9 4084ed test bpl, bpl
+0x22ee0fc 741f je 0x22ee11d
+0x22ee0fe 488b842428010000 mov rax, qword ptr [rsp + 0x128]
+0x22ee106 4839842450010000 cmp qword ptr [rsp + 0x150], rax
+0x22ee10e 740d je 0x22ee11d
+0x22ee110 488dbc2450010000 lea rdi, [rsp + 0x150]
+0x22ee118 e8f35b0100 call 0x2303d10
+0x22ee11d 488b842428010000 mov rax, qword ptr [rsp + 0x128]
+0x22ee125 48390424 cmp qword ptr [rsp], rax
+0x22ee129 0f95c0 setne al
+0x22ee12c 8444240c test byte ptr [rsp + 0xc], al
+0x22ee130 740d je 0x22ee13f
+0x22ee132 488dbc2430010000 lea rdi, [rsp + 0x130]
+0x22ee13a e8413e0100 call 0x2301f80
+0x22ee142 e809291004 call 0x63f0a50
+0x2d242e3 31d2 xor edx, edx
+0x2d242e5 41837d0002 cmp dword ptr [r13], 2
+0x2d242ea 0f94c2 sete dl
+0x2d242ed 488dbc24a0010000 lea rdi, [rsp + 0x1a0]
+0x2d242f5 488bb424f0010000 mov rsi, qword ptr [rsp + 0x1f0]
+0x2d242fd e8fe955cff call 0x22ed900
+PASS 26 decoded anchors; 9 direct branch destinations and displacement controls
+PASS pinned #115 ELF and four unwind extents; no captured code executed

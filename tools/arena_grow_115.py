@@ -357,6 +357,8 @@ class ArenaGrow:
         deque-append failures; the produced region is unmapped by
         the cleanup pad in that case and the object is unchanged.
         """
+        if type(size) is not int or not 0 <= size <= U64:
+            raise ValueError("size must be an exact qword")
         slot = self._create_region(size)
         result = slot[0]
         if result == 0:

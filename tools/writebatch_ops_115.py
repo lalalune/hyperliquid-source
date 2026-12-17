@@ -208,6 +208,16 @@ class WriteBatch:
         Returns (record bytes, path) where path is "inner" or
         "tail"."""
         _slot, type_default, type_cf, flag, _inner = OPS[op]
+        # The record shape is fixed per op (module docstring):
+        # put/merge/putentity carry a value and deleterange its
+        # second key, so a missing one must refuse before the
+        # batch is touched instead of appending a truncated
+        # record; delete/singledelete ignore the value slot.
+        if op in ("put", "merge", "putentity", "deleterange"):
+            if value is None:
+                raise ValueError("%s record requires a value" % op)
+        else:
+            value = None
         cf_id = _exact(cf_id, 0xFFFFFFFF, "column-family id")
         ts_size = _ts_size(ts_size)
         if op == "putentity" or ts_size > 0:

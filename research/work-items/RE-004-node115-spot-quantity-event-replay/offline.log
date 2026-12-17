@@ -1,0 +1,138 @@
+# RE-004 #3908 offline checks, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# base 1d7c1c8d62a6d42fdd774fcb47edfdcc34ed2ecb; Linux x86_64; Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14); rustc 1.94.1 (e408947bf 2026-03-25)
+$ python3 -B research/work-items/RE-004-node115-spot-quantity-event-replay/verify.py --check
+verify: committed vectors and records reproduced
+{
+ "clock": {
+  "cases": 2048,
+  "coverage": {
+   "clamped": 1078,
+   "nonpositive_years_all_zero": 1020
+  },
+  "mutant_effects": {
+   "no_clamp": 1078,
+   "round_nanos": 419,
+   "signed_seconds": 363,
+   "unsigned_year": 1012
+  },
+  "patch_effects": {
+   "cmovg -> cmovne": 1078,
+   "sar 0xd -> sar 0xc": 986
+  },
+  "vectors_sha256": "b379c4bfbb050e1c7898779d0d08aa8f0be51c719be23f0cfba7fd651606e413"
+ },
+ "event": {
+  "calls": {
+   "-": 654,
+   "convert": 333,
+   "drop": 165,
+   "grow": 108,
+   "next": 1061,
+   "push": 333,
+   "remove": 333
+  },
+  "cases": 2048,
+  "coverage": {
+   "changed_destinations": 346,
+   "negative_word_bypass": 257,
+   "negative_word_convert": 72,
+   "ring_wrapped_hits": 199,
+   "saturated_destinations": 300,
+   "tree_hits_by_height": {
+    "0": 258,
+    "1": 309,
+    "2": 157
+   }
+  },
+  "diagnostic_calls": {
+   "0x642d228": 549,
+   "0x642d3e0": 555,
+   "0x6432f40": 257,
+   "0x64374f8": 232
+  },
+  "interpreted": {
+   "bytes": [
+    1559,
+    1662
+   ],
+   "display_error_cases": 72,
+   "instructions": [
+    322,
+    348
+   ],
+   "uninterpreted": [
+    [
+     "0x2d307c7",
+     "0x2d3082e"
+    ]
+   ]
+  },
+  "mutant_effects": {
+   "bt32": 87,
+   "ignore_key": 118,
+   "inclusive": 197,
+   "no_sign": 58,
+   "per_row": 100,
+   "wrapping": 172
+  },
+  "patch_effects": {
+   "cmovs -> cmovns": 130,
+   "destination saturation cmovae -> cmovb": 232,
+   "error drop test jne -> je": 168,
+   "grow test jne -> je": 333,
+   "ja -> jae (amount == fixed)": 197,
+   "mask bit 0 cleared": 3,
+   "record tag 4 -> 5": 333,
+   "ring cmovae -> cmovb": 313,
+   "row key jne -> je": 130
+  },
+  "routes": {
+   "ring/accumulate": 294,
+   "ring/bypass": 215,
+   "ring/convert": 161,
+   "ring/missing": 354,
+   "tree/accumulate": 339,
+   "tree/bypass": 213,
+   "tree/convert": 172,
+   "tree/missing": 300
+  },
+  "vectors_sha256": "23a3cc7513b3229f5aa6c91d0fa6c81a8627daefc86d402a5a34b1edb623135d"
+ }
+}
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --test event_vectors
+running 4 tests
+test batch_clock_matches_machine_replay ... ok
+test converted_route_removes_like_machine_replay ... ok
+test corrupted_expectations_are_rejected ... ok
+test event_quantities_match_machine_replay ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+$ cargo +1.94.1 test --offline --locked --release --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --test event_vectors
+running 4 tests
+test batch_clock_matches_machine_replay ... ok
+test converted_route_removes_like_machine_replay ... ok
+test event_quantities_match_machine_replay ... ok
+test corrupted_expectations_are_rejected ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --all-targets -- -D warnings
+exit 0
+$ python3 -B research/work-items/RE-004-node115-spot-quantity-event-replay/controls.py
+unmodified: exit 0, passed ['batch_clock_matches_machine_replay', 'converted_route_removes_like_machine_replay', 'corrupted_expectations_are_rejected', 'event_quantities_match_machine_replay'], failed []
+control tag 200 mask indexed by five bits: exit 101, rejected, failed ['converted_route_removes_like_machine_replay', 'event_quantities_match_machine_replay']
+control tag 200 sign test dropped: exit 101, rejected, failed ['converted_route_removes_like_machine_replay', 'event_quantities_match_machine_replay']
+control tag 418 routed like any other tag: exit 101, rejected, failed ['converted_route_removes_like_machine_replay', 'event_quantities_match_machine_replay']
+control equal totals rejected: exit 101, rejected, failed ['event_quantities_match_machine_replay']
+control row sums wrap: exit 101, rejected, failed ['event_quantities_match_machine_replay']
+control row key mismatch ignored: exit 101, rejected, failed ['event_quantities_match_machine_replay']
+control destination stores wrap: exit 101, rejected, failed ['event_quantities_match_machine_replay']
+control clock rounds nanoseconds: exit 101, rejected, failed ['batch_clock_matches_machine_replay']
+control clock reads signed seconds: exit 101, rejected, failed ['batch_clock_matches_machine_replay']
+control clock not clamped at zero: exit 101, rejected, failed ['batch_clock_matches_machine_replay']
+control conversion keeps the key: exit 101, rejected, failed ['converted_route_removes_like_machine_replay']
+controls ok

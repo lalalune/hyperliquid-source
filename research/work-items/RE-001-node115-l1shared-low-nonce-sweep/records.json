@@ -1,0 +1,84 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target": {
+    "fde": {
+      "fde": 15083972,
+      "cie": 13266648,
+      "start": 64583824,
+      "end": 64584326,
+      "lsda": null
+    },
+    "calls": {
+      "0x3be8475": "e876af2e00",
+      "0x3ed3405": "e88644ecff"
+    },
+    "slot": 105772192,
+    "dealloc": 104193584,
+    "entry": "f30f1efa4881fe001000000f878f00000085d20f8587000000f7c7ff0f0000747f"
+  },
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "cargo": [
+    "cargo",
+    "+1.95.0",
+    "rustc",
+    "--bin",
+    "nonce_sweep",
+    "--offline",
+    "--locked",
+    "--release",
+    "--",
+    "-Ccodegen-units=8",
+    "-Clink-arg=-Wl,--emit-relocs"
+  ],
+  "sources": {
+    "Cargo.toml": "1fa5ab559761366329998eba58a058b473fdd1e33fb5ce12fee9b0cba60e3323",
+    "Cargo.lock": "ff0f004c53d0b56160b9b91ae11e497f4fbc385d87516f46dd651068d3f18798",
+    "src/main.rs": "bfef51f3cbb0e42ae4580b0824a424b3f694486fc8603393afa6adf57bc4b1a9"
+  },
+  "builds": 2,
+  "compiled": {
+    "name": "_ZN5alloc3vec16Vec$LT$T$C$A$GT$10retain_mut17h3539af28ce8f8c09E",
+    "start": 203824,
+    "slot": 771048,
+    "dealloc": 471120,
+    "text_sha256": "306926dd34672413ca1edff71da18cb2f1e4334a9c585bdcb884a7df776017df"
+  },
+  "relocations": [
+    {
+      "offset": 209,
+      "type": 9,
+      "width": 4,
+      "addend": -4,
+      "symbol": "_rjem_sdallocx"
+    },
+    {
+      "offset": 229,
+      "type": 9,
+      "width": 4,
+      "addend": -4,
+      "symbol": "_rjem_sdallocx"
+    }
+  ],
+  "raw_target_hex": "55415741564155415453504c8b77104d85f60f84ba0100004889fb4c8b67084c8b2e4531ff4c89f948c1e106498d040c498b4c0c184885c90f84a3010000498b5500488b30488b78084c8b401048ffc9eb2266666666662e0f1f8400000000004989f14d29c84c894010488948184883c1ff734d4939f072174989f14d89c24d29ca4a3914d77217eb26660f1f4400004531c94d89c24d29ca4a3914d7731149ffc04939f073b94531c9ebb70f1f400049ffc74d39f70f8569ffffffe911010000498d6f01488b780848c1e60331d2ff153b7b740248891c244c39f50f83e8000000488b1d277b7402eb410f1f4400004c89f948c1e1060f10000f1048100f1050200f105830410f115c0c30410f11540c20410f114c0c10410f11040c49ffc748ffc54c39f50f849e0000004889e948c1e106498d040c498b340c498b4c0c184885c9746b498b5500488b78084c8b401048ffc9eb1e662e0f1f8400000000004989f14d29c84c894010488948184883c1ff73454939f072174989f14d89c24d29ca4a3914d7721be963ffffff0f1f004531c94d89c24d29ca4a3914d70f834dffffff49ffc04939f073b54531c9ebb34885f60f8467ffffff488b780848c1e60331d2ffd3e956ffffff488b04244c8978104883c4085b415c415d415e415f5dc3488b30498d6f014885f60f85d4feffffe9dffeffff",
+  "comparison": {
+    "bytes": 502,
+    "raw_equal_bytes": 494,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 494,
+    "equal_non_relocation_bytes": 494,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      209,
+      210,
+      211,
+      212,
+      229,
+      230,
+      231,
+      232
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "rejected": 1010
+}

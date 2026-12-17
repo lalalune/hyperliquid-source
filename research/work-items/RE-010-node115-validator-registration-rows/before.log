@@ -1,0 +1,21 @@
+test a_failed_self_delegation_keeps_registration_and_writes_no_ledger_row ... FAILED
+test front_end_and_registration_failures_write_nothing ... FAILED
+test registration_replaces_a_runtime_row_and_clears_its_flag ... FAILED
+test self_delegation_is_the_first_ledger_mutation ... FAILED
+test replays_every_interpreted_row ... ok
+test staking_front_end_agrees_with_every_row_that_reaches_or_stops_before_registration ... ok
+test wrong_models_are_rejected_by_the_table ... ok
+test the_table_fixes_the_front_end_order_and_the_native_byte_test ... ok
+thread 'a_failed_self_delegation_keeps_registration_and_writes_no_ledger_row' panicked at tests/validator_register.rs:600:5:
+  left: Registered(Discarded(149))
+ right: Registered(Discarded(155))
+thread 'front_end_and_registration_failures_write_nothing' panicked at tests/validator_register.rs:680:5:
+  left: Registered(Discarded(149))
+ right: Registered(Applied)
+thread 'registration_replaces_a_runtime_row_and_clears_its_flag' panicked at tests/validator_register.rs:625:5:
+  left: Registered(Discarded(149))
+ right: Registered(Applied)
+thread 'self_delegation_is_the_first_ledger_mutation' panicked at tests/validator_register.rs:571:5:
+  left: Registered(Discarded(149))
+ right: Registered(Applied)
+test result: FAILED. 4 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s

@@ -331,11 +331,13 @@ pub enum UserOutcome<'a> {
     },
     MergeOutcome {
         outcome: u64,
-        amount: &'a str,
+        /// None still occupies the amount field as MessagePack nil.
+        amount: Option<&'a str>,
     },
     MergeQuestion {
         question: u64,
-        amount: &'a str,
+        /// None still occupies the amount field as MessagePack nil.
+        amount: Option<&'a str>,
     },
     NegateOutcome {
         question: u64,
@@ -623,14 +625,13 @@ impl<'a> NestedAction<'a> {
                 w.column("input", *input)?;
             }
             Self::UserOutcome(action) => match action {
-                UserOutcome::SplitOutcome { outcome, amount }
-                | UserOutcome::MergeOutcome { outcome, amount } => {
-                    let name = if matches!(action, UserOutcome::SplitOutcome { .. }) {
-                        "splitOutcome"
-                    } else {
-                        "mergeOutcome"
-                    };
-                    w.tagged_child(name, mode, 2)?;
+                UserOutcome::SplitOutcome { outcome, amount } => {
+                    w.tagged_child("splitOutcome", mode, 2)?;
+                    w.entry("outcome", *outcome)?;
+                    w.entry("amount", *amount)?;
+                }
+                UserOutcome::MergeOutcome { outcome, amount } => {
+                    w.tagged_child("mergeOutcome", mode, 2)?;
                     w.entry("outcome", *outcome)?;
                     w.entry("amount", *amount)?;
                 }

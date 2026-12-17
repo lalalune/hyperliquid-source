@@ -1,0 +1,173 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+422cb8bd0a1ebd2a38def7e6d67d50dfcb76d4ae37fb7040b392c53f9863b98c  src/node115-staking/src/snapshot/membership.rs
+0e0820bea60494e15f50df18357d303ebe9759bf8ce1e25476aee8801b572ff8  src/node115-staking/tests/epoch_rate_input.rs
+[base history_membership reward_snapshot]
+running 2 tests
+test reward_snapshot_distinguishes_missing_empty_and_overflow ... ok
+test reward_snapshot_uses_the_pre_capture_row_and_its_own_cap ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out; finished in 0.00s
+[new test against base]
+error[E0599]: no method named `stage_reward_rate` found for struct `StakingView<'a>` in the current scope
+  --> tests/epoch_rate_input.rs:40:6
+   |
+34 | /     StakingView {
+35 | |         history,
+36 | |         clock,
+37 | |         delegations: &DelegationState::default(),
+...  |
+40 | |     .stage_reward_rate(tag, key, references, 60_000)
+   | |     -^^^^^^^^^^^^^^^^^ method not found in `StakingView<'_>`
+   | |_____|
+   |
+
+error[E0599]: no method named `stage_reward_rate` found for struct `StakingView<'a>` in the current scope
+  --> tests/epoch_rate_input.rs:97:14
+   |
+97 |         view.stage_reward_rate(1, 7, &refs, 1).map(f64::to_bits),
+   |              ^^^^^^^^^^^^^^^^^ method not found in `StakingView<'_>`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-staking` (test "epoch_rate_input") due to 2 previous errors
+exit=101
+[epoch_rate_input]
+running 2 tests
+test exact_reference_and_lagged_stake_use_separate_keys ... ok
+test missing_epoch_precedes_disabled_rate_and_overflow ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+[isolated CARGO_HOME retry without rustdoc in PATH]
+error: doctest failed, to rerun pass `--doc`
+  No such file or directory (os error 2)
+[full suite with explicit 1.95.0 rustdoc]
+     Running unittests src/lib.rs (work/target/debug/deps/node115_staking-a6a42524210f8d41)
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/behavior_emulation_115.rs (work/target/debug/deps/behavior_emulation_115-eb373d4866cf7e6d)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/change_input_bounds.rs (work/target/debug/deps/change_input_bounds-23025e7ce39065eb)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/cooldown_deadline_115.rs (work/target/debug/deps/cooldown_deadline_115-88872dcb9e5c7c3e)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/delegate_balance_frontier.rs (work/target/debug/deps/delegate_balance_frontier-a409a796a408b218)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/delegate_commit.rs (work/target/debug/deps/delegate_commit-fe15c44502f98ef2)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/delegate_refusal_frontier.rs (work/target/debug/deps/delegate_refusal_frontier-dfa618d2730dc197)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/eligibility.rs (work/target/debug/deps/eligibility-3a5983c01490a0fa)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/epoch_rate_input.rs (work/target/debug/deps/epoch_rate_input-b196e356bf370e18)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/history_lookup.rs (work/target/debug/deps/history_lookup-8c65c708a7f834ed)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/history_membership.rs (work/target/debug/deps/history_membership-40a96880d6594b0d)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/target/debug/deps/integration-b8429e263badcbf3)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/live_jailing.rs (work/target/debug/deps/live_jailing-5dd73bd0b0388333)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/live_membership.rs (work/target/debug/deps/live_membership-fe3d91f2680a56b4)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/manual_unjail.rs (work/target/debug/deps/manual_unjail-05a25647373468bc)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/no_lockup_validator.rs (work/target/debug/deps/no_lockup_validator-fe3a99cdcd81a878)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/optional_profile.rs (work/target/debug/deps/optional_profile-f1608b1321b173dc)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/owner_weights.rs (work/target/debug/deps/owner_weights-5ad5217eb684b891)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/profile_change_entry.rs (work/target/debug/deps/profile_change_entry-1212683abf2a0b8a)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/profile_clock_deadline_115.rs (work/target/debug/deps/profile_clock_deadline_115-13a1444f3cdb38a7)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/profile_conflicts.rs (work/target/debug/deps/profile_conflicts-b97d769bee989905)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/profile_ip_jail.rs (work/target/debug/deps/profile_ip_jail-61e0576f75b85ec2)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/protected_signer.rs (work/target/debug/deps/protected_signer-f3a54dabafae3ae3)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/ranking.rs (work/target/debug/deps/ranking-ef786cf7bb9fc4c8)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/registration_jail.rs (work/target/debug/deps/registration_jail-77205803d770bfe1)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/registration_profile_precedence.rs (work/target/debug/deps/registration_profile_precedence-ffdc29278f289720)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reward_delegation.rs (work/target/debug/deps/reward_delegation-17852c7989e4d71f)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reward_rate_115.rs (work/target/debug/deps/reward_rate_115-37ece96bb21249e0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/self_exit.rs (work/target/debug/deps/self_exit-57bacaf81bff9082)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/snapshot_jailing.rs (work/target/debug/deps/snapshot_jailing-46e7666b5a39c916)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/supplied_cooldown.rs (work/target/debug/deps/supplied_cooldown-9d673914fab3f463)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/token_delegate_deadline.rs (work/target/debug/deps/token_delegate_deadline-201bdb23d74dc281)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_completion_115.rs (work/target/debug/deps/withdrawal_completion_115-1f077d13a169f465)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/withdrawal_deadline_115.rs (work/target/debug/deps/withdrawal_deadline_115-a3820519471d08e9)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests node115_staking
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+135 tests passed
+[negative controls]
+tag
+test exact_reference_and_lagged_stake_use_separate_keys ... FAILED
+thread 'exact_reference_and_lagged_stake_use_separate_keys' (720124) panicked at tests/epoch_rate_input.rs:68:13:
+  left: Some(4494140006381886702)
+ right: Some(0)
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+ring
+test exact_reference_and_lagged_stake_use_separate_keys ... FAILED
+thread 'exact_reference_and_lagged_stake_use_separate_keys' (720297) panicked at tests/epoch_rate_input.rs:65:13:
+  left: Some(4494140006381886702)
+ right: Some(0)
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+tree
+test exact_reference_and_lagged_stake_use_separate_keys ... FAILED
+thread 'exact_reference_and_lagged_stake_use_separate_keys' (720548) panicked at tests/epoch_rate_input.rs:65:13:
+  left: Some(4494140006381886702)
+ right: Some(0)
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+payload
+test exact_reference_and_lagged_stake_use_separate_keys ... FAILED
+test missing_epoch_precedes_disabled_rate_and_overflow ... FAILED
+thread 'exact_reference_and_lagged_stake_use_separate_keys' (720748) panicked at tests/epoch_rate_input.rs:60:9:
+  left: Some(4501245066283992004)
+ right: Some(4494140006381886702)
+thread 'missing_epoch_precedes_disabled_rate_and_overflow' (720749) panicked at tests/epoch_rate_input.rs:96:5:
+  left: Some(4387316176939722215)
+ right: Some(4425778755103448648)
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+stake
+test exact_reference_and_lagged_stake_use_separate_keys ... FAILED
+test missing_epoch_precedes_disabled_rate_and_overflow ... FAILED
+thread 'exact_reference_and_lagged_stake_use_separate_keys' (720968) panicked at tests/epoch_rate_input.rs:60:9:
+  left: Some(4517081792825818517)
+ right: Some(4494140006381886702)
+thread 'missing_epoch_precedes_disabled_rate_and_overflow' (720969) panicked at tests/epoch_rate_input.rs:83:9:
+  left: Some(4517081792825818517)
+ right: Some(0)
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+clock
+test exact_reference_and_lagged_stake_use_separate_keys ... FAILED
+test missing_epoch_precedes_disabled_rate_and_overflow ... FAILED
+thread 'exact_reference_and_lagged_stake_use_separate_keys' (721413) panicked at tests/epoch_rate_input.rs:61:9:
+  left: Some(4496119035405406953)
+ right: Some(4492579861313190896)
+thread 'missing_epoch_precedes_disabled_rate_and_overflow' (721414) panicked at tests/epoch_rate_input.rs:83:9:
+  left: Some(4517081792825818517)
+ right: Some(0)
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+absent
+test exact_reference_and_lagged_stake_use_separate_keys ... FAILED
+test missing_epoch_precedes_disabled_rate_and_overflow ... FAILED
+thread 'exact_reference_and_lagged_stake_use_separate_keys' (721600) panicked at tests/epoch_rate_input.rs:65:13:
+  left: None
+ right: Some(0)
+thread 'missing_epoch_precedes_disabled_rate_and_overflow' (721601) panicked at tests/epoch_rate_input.rs:83:9:
+  left: None
+ right: Some(0)
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

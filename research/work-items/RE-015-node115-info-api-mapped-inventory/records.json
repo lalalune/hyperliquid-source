@@ -1,0 +1,192 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-015-node115-info-api-mapped-inventory",
+  "component": "info-api",
+  "issue": 3921,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "total_function_windows_for_identity": null,
+  "source_counts": {
+    "closure_location_fdes": 131,
+    "registered_info_api_windows": 417,
+    "registered_info_api_bytes": 172526,
+    "registered_extent_mismatches": 0,
+    "dispatcher_map_fdes": 79,
+    "query_chain_fdes": 184,
+    "state_reader_fdes": 21,
+    "response_wrapper_fdes": 53,
+    "response_serializer_fdes": 53,
+    "src_cited_fdes": 59,
+    "bracketed_residual_fdes": 47,
+    "unified_owned_fdes": 569,
+    "unified_owned_bytes": 483549,
+    "owned_nonpanic_fdes": 438,
+    "registered_elsewhere_fdes": 87,
+    "registered_elsewhere_bytes": 123315,
+    "registered_elsewhere_by_component": {
+      "assets": 1,
+      "dex-registry": 8,
+      "exchange": 4,
+      "fees": 3,
+      "foundation": 67,
+      "risk": 3,
+      "staking": 1
+    },
+    "total_inventory_rows": 656
+  },
+  "implementation_paths_checked": [
+    "src/info-api",
+    "src/node115-position-integer",
+    "src/node115-risk-candidate-scan",
+    "src/node115-info-request-value",
+    "src/node115-replica-response-json",
+    "src/node115-json-string-scanner",
+    "src/node115-json-error-position"
+  ],
+  "key_entrypoints_verified": {
+    "InfoRequest_serialize": {
+      "va": "0x273bf30",
+      "end": "0x273ebc0",
+      "size": 11408,
+      "in_owned_set": true
+    },
+    "InfoRequest_deserialize_visit_str": {
+      "va": "0x2744200",
+      "end": "0x2744bfa",
+      "size": 2554,
+      "in_owned_set": true
+    },
+    "info_service_dispatcher_poll_55_arms": {
+      "va": "0x29738e0",
+      "end": "0x2977559",
+      "size": 15481,
+      "in_owned_set": true
+    },
+    "info_service_dispatcher_drop_56_states": {
+      "va": "0x29ebca0",
+      "end": "0x29ebd83",
+      "size": 227,
+      "in_owned_set": true
+    },
+    "http_info_router_handler_rate_limiter_user_ip": {
+      "va": "0x2e3ed10",
+      "end": "0x2e414d3",
+      "size": 10179,
+      "in_owned_set": true
+    },
+    "InfoResponse_serialize_dispatch_55_variants": {
+      "va": "0x2f00c30",
+      "end": "0x2f018b9",
+      "size": 3209,
+      "in_owned_set": true
+    },
+    "vaultSummaries_inline_future_poll": {
+      "va": "0x2969340",
+      "end": "0x29698c1",
+      "size": 1409,
+      "in_owned_set": true
+    },
+    "deploy_auction_status_inline_future_poll": {
+      "va": "0x29691a0",
+      "end": "0x2969331",
+      "size": 401,
+      "in_owned_set": true
+    },
+    "userRole_inline_future_poll": {
+      "va": "0x2969e50",
+      "end": "0x296a38d",
+      "size": 1341,
+      "in_owned_set": true
+    },
+    "settledOutcome_inline_future_poll": {
+      "va": "0x29698d0",
+      "end": "0x2969e48",
+      "size": 1400,
+      "in_owned_set": true
+    },
+    "save_l4_snapshots_worker_1": {
+      "va": "0x22b6490",
+      "end": "0x22b6cc3",
+      "size": 2099,
+      "in_owned_set": true
+    }
+  },
+  "binary_anchors": {
+    "source_files": [
+      "info_server/src/abci_state_info_handler.rs",
+      "info_server/src/f_types/position.rs",
+      "info_server/src/handle_request.rs",
+      "info_server/src/handler.rs",
+      "info_server/src/router.rs",
+      "info_server/src/save_l4_snapshots.rs",
+      "info_server/src/user_ip.rs"
+    ],
+    "locations_verified": 43,
+    "info_request_variants_verified": 55,
+    "rodata_literals_verified": 14,
+    "instruction_anchors_verified": 4,
+    "jump_tables": [
+      {
+        "name": "info_request_serialize_jt",
+        "table_va": "0x5f45d0",
+        "owner_fde": "0x273bf30",
+        "entries": 55,
+        "distinct_targets": 55
+      },
+      {
+        "name": "dispatcher_poll_state_jt",
+        "table_va": "0x5fff80",
+        "owner_fde": "0x29738e0",
+        "entries": 56,
+        "distinct_targets": 56
+      },
+      {
+        "name": "dispatcher_arm_variant_jt",
+        "table_va": "0x600060",
+        "owner_fde": "0x29738e0",
+        "entries": 55,
+        "distinct_targets": 55
+      },
+      {
+        "name": "dispatcher_drop_state_jt",
+        "table_va": "0x600a70",
+        "owner_fde": "0x29ebca0",
+        "entries": 56,
+        "distinct_targets": 9
+      },
+      {
+        "name": "info_response_serialize_jt",
+        "table_va": "0x642598",
+        "owner_fde": "0x2f00c30",
+        "entries": 55,
+        "distinct_targets": 54
+      }
+    ]
+  },
+  "info_response_dispatch_entries": 55,
+  "call_graph": {
+    "internal_e8_edges": 244,
+    "outbound_to_registered_components": {
+      "abci": 5,
+      "action-dispatch": 4,
+      "action-wire": 5,
+      "assets": 6,
+      "consensus": 2,
+      "dex-registry": 11,
+      "evm": 17,
+      "exchange": 4,
+      "fees": 7,
+      "foundation": 980,
+      "node-runtime": 20,
+      "orderbook": 5,
+      "risk": 5,
+      "staking": 2,
+      "storage": 2,
+      "transport": 12,
+      "vaults": 1
+    },
+    "distinct_uncompared_outbound_callees": 286
+  }
+}

@@ -1,0 +1,50 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ RE015_TILDE_TARGET_DIR=/tmp/re015-tilde-log python3 research/work-items/RE-015-node115-tilde-expander/verify.py --build
+build: fn _ZN4awsb12expand_tilde17h037e29b301ac0eaeE 266 B sha256 f612737a255f84da1a6b97ead550cf76003439005f32ffe9143c86781f56f259 relocations 11
+fn 0x1500c10..0x1500d1a 266 B relocation_fields=11 raw_equal_bytes=225 relocation_qualified=True internal_branches=1
+  +52 call .got -> 0x6355830: registered window node115-native-w3-tls-0315 (foundation)
+  +79 call .got -> memcpy: GLOB_DAT import memcpy
+  +130 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +150 lea .text -> 0x14fcb40: code address; registered window node115-foundation-restart-14fcb40 (foundation)
+  +172 lea .text -> 0x15ebba0: code address; registered window node115-sysroot-storage-shard-15ebba0 (storage)
+  +184 lea .rodata -> 0x43aa84: rodata format template 5 B equal to the harness: c0012fc000
+  +198 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
+  +223 lea .data.rel.ro -> 0x63fc070: STATIC_CONFIG force vtable, listed in RE-015 static-config-force-instances
+  +230 lea .data.rel.ro -> 0x63fc008: force Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+  +246 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +262 call .got -> 0x141e264: registered window node115-std-141e264 (foundation)
+masked-equal twins: []
+
+$ python3 research/work-items/RE-015-node115-tilde-expander/verify.py --check
+check: records.json reproduces
+fn 0x1500c10..0x1500d1a 266 B relocation_fields=11 raw_equal_bytes=225 relocation_qualified=True internal_branches=1
+  +52 call .got -> 0x6355830: registered window node115-native-w3-tls-0315 (foundation)
+  +79 call .got -> memcpy: GLOB_DAT import memcpy
+  +130 mov .got -> 0x64f06c0: STATIC_CONFIG LazyLock cell
+  +150 lea .text -> 0x14fcb40: code address; registered window node115-foundation-restart-14fcb40 (foundation)
+  +172 lea .text -> 0x15ebba0: code address; registered window node115-sysroot-storage-shard-15ebba0 (storage)
+  +184 lea .rodata -> 0x43aa84: rodata format template 5 B equal to the harness: c0012fc000
+  +198 call .got -> 0x141e3a0: registered window node115-thinlto-141e3a0 (foundation)
+  +223 lea .data.rel.ro -> 0x63fc070: STATIC_CONFIG force vtable, listed in RE-015 static-config-force-instances
+  +230 lea .data.rel.ro -> 0x63fc008: force Location /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs:219:20
+  +246 call .got -> 0x5c87d50: registered window node115-std-5c87d50 (foundation)
+  +262 call .got -> 0x141e264: registered window node115-std-141e264 (foundation)
+masked-equal twins: []
+
+$ python3 -c "import sys; sys.path.insert(0,'research/work-items/RE-015-node115-tilde-expander'); import verify as v, hashlib; from pathlib import Path; e=v.Elf(Path('/tmp/re015-tilde-log/release/app').read_bytes()); va,n,s=e.symbol('4base11binary_path17h'); b=e.read(va,n); import json; f=[r['offset'] for r in json.loads(Path('research/work-items/RE-015-node115-binary-path/ours.json').read_text())['fn']['relocations']]; o=Path('research/work-items/RE-015-node115-binary-path/ours.bin').read_bytes(); print(s,n,'raw-equal to binary-path ours.bin:',b==o,'masked-equal over its 30 relocation fields:',len(b)==len(o) and v.masked(b,f)==v.masked(o,f))"
+_ZN4base11binary_path17h79136c79b2b2e24cE 699 raw-equal to binary-path ours.bin: False masked-equal over its 30 relocation fields: True
+
+$ python3 research/work-items/RE-015-node115-tilde-expander/variants.py
+committed                          size 266/266 instructions-matched 68/68
+match-strip-prefix                 size 266/266 instructions-matched 67/68
+match-strip-prefix-ref-rest        size 273/266 instructions-matched 66/68
+map-unwrap-or-else                 size 266/266 instructions-matched 67/68
+if-let-early-return                size 266/266 instructions-matched 67/68
+starts-with-get-unchecked          size 274/266 instructions-matched 52/68
+codegen-units-16                   size 266/266 instructions-matched 68/68
+

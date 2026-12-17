@@ -6,6 +6,10 @@ use node115_consensus::{
     nested_certificate::stake::{StakeMap, StakeSet},
 };
 
+#[cfg(unix)]
+#[path = "gossip_batch/worker.rs"]
+mod worker;
+
 struct Execution(Option<StakeSet>);
 impl StakeSetProvider for Execution {
     fn stake_set(&self, _: &Context, round: u64) -> Option<&StakeSet> {
@@ -49,6 +53,22 @@ fn retained_batch_requires_the_local_stake_set_and_authentic_signature() {
     });
     assert_eq!(
         verify_client_batch(&clients, 41, &ctx, &execution, &execution),
+        Err(ClientBatchError::SignedBlock(
+            BlockAdmissionError::InvalidSigner
+        ))
+    );
+
+    use hl_node::gossip::{BatchProposers, verify_execution_batch};
+    use node_runtime::peer_sync::NvExecution;
+    use node115_consensus::nested_certificate::history::{Rounds, StakeHistory};
+    let state = NvExecution {
+        context: ctx,
+        history: StakeHistory::new(Rounds::tree([(0, execution.0.unwrap())]), 0, 0, 0),
+        proposers: BatchProposers::default(),
+    };
+    // Missing jailed history must not mask the earlier signer failure.
+    assert_eq!(
+        verify_execution_batch(&clients, 41, &state),
         Err(ClientBatchError::SignedBlock(
             BlockAdmissionError::InvalidSigner
         ))
@@ -204,4 +224,126 @@ fn proof_bearing_rpc_batch_fails_before_first_publication() {
         drop(session);
         assert_eq!((stream.pending(), stream.last_send_round()), (0, base));
     }
+}
+
+#[test]
+fn batch_schedule_uses_execution_history_in_lookup_order() {
+    use hl_node::gossip::{BatchProposers, BatchSchedule};
+    use node_runtime::peer_sync::NvExecution;
+    use node115_consensus::{
+        ProposerError::{InvalidSnapshot, MissingHistory},
+        nested_certificate::history::{Rounds, StakeHistory},
+        stake_predicate::Row,
+    };
+    let mut state = NvExecution {
+        context: Context {
+            pair: [3, 11],
+            quorum_fraction_bits: 0,
+        },
+        history: StakeHistory::new(Rounds::tree([]), 0, 0, 0),
+        proposers: BatchProposers::default(),
+    };
+    for jailed_present in [false, true] {
+        if jailed_present {
+            state.proposers.jailed.insert(0, vec![]);
+        }
+        state.history.warnings.set(0);
+        let result = BatchSchedule(&state).proposer_for_block(7, 2000);
+        println!(
+            "jailed_present={jailed_present} result={result:?} warnings={}",
+            state.history.warnings.get()
+        );
+        assert_eq!(result, Err(MissingHistory));
+        assert_eq!(
+            state.history.warnings.get(),
+            if jailed_present { 2 } else { 1 }
+        );
+    }
+
+    let a = [1; 20];
+    let b = [2; 20];
+    let set = |stakes, validators: Vec<_>| StakeSet {
+        stakes,
+        validator_count: validators.len() as u64,
+        validators: validators.into_iter().collect(),
+    };
+    let ring = StakeMap::ring(
+        vec![Row { key: b, weight: 1 }, Row { key: a, weight: 1 }],
+        1,
+        2,
+    )
+    .unwrap();
+    state.history.rounds = Rounds::tree([
+        (0, set(StakeMap::tree([(a, 1)]), vec![a])),
+        (1800, set(ring, vec![a, b])),
+    ]);
+    state.proposers.jailed.insert(0, vec![b]);
+    state.proposers.jailed.insert(1800, vec![a]);
+    state.history.warnings.set(u64::MAX);
+    assert_eq!(BatchSchedule(&state).proposer_for_block(7, 1999), Ok(a));
+    assert_eq!(state.history.warnings.get(), u64::MAX);
+    assert_eq!(BatchSchedule(&state).proposer_for_block(7, 2000), Ok(b));
+    assert_eq!(state.history.warnings.get(), 1);
+
+    // A later jailed base delays only that lookup's change of snapshot.
+    state.proposers.jailed_base = 1;
+    assert_eq!(BatchSchedule(&state).proposer_for_block(7, 2000), Ok(a));
+    assert_eq!(BatchSchedule(&state).proposer_for_block(7, 2001), Ok(b));
+
+    state.history.rounds = Rounds::tree([(
+        0,
+        set(
+            StakeMap::Ring {
+                rows: vec![],
+                head: 1,
+                len: 1,
+            },
+            vec![],
+        ),
+    )]);
+    assert_eq!(
+        BatchSchedule(&state).proposer_for_block(7, 2000),
+        Err(InvalidSnapshot)
+    );
+}
+
+#[test]
+fn batch_schedule_counts_live_zero_weight_rows_across_the_ring_seam() {
+    use hl_node::gossip::{BatchProposers, BatchSchedule};
+    use node_runtime::peer_sync::NvExecution;
+    use node115_consensus::{
+        nested_certificate::history::{Rounds, StakeHistory},
+        stake_predicate::Row,
+    };
+
+    let [zero, a, b, spare] = [1, 2, 3, 4].map(|byte| [byte; 20]);
+    let first = |len, jailed| {
+        let row = |key, weight| Row { key, weight };
+        let rows = vec![row(b, 3), row(spare, 9), row(zero, 0), row(a, 1)];
+        let set = StakeSet {
+            stakes: StakeMap::ring(rows, 2, len).unwrap(),
+            validators: [zero, a, b, spare][..len].iter().copied().collect(),
+            validator_count: len as u64,
+        };
+        let state = NvExecution {
+            context: Context {
+                pair: [3, 11],
+                quorum_fraction_bits: 0,
+            },
+            history: StakeHistory::new(Rounds::tree([(0, set)]), 0, 0, 0),
+            proposers: BatchProposers {
+                jailed: [(0, jailed)].into(),
+                ..Default::default()
+            },
+        };
+        BatchSchedule(&state).proposer_for_block(0, 1)
+    };
+
+    // 0x595d8d5 skips events for zero weight but still advances the row
+    // index at 0x595d779. B starts at 2/27, before A at 1/9.
+    assert_eq!(first(3, vec![]), Ok(b));
+    // Jailing the zero row removes its index. A now starts at zero.
+    assert_eq!(first(3, vec![zero]), Ok(a));
+    // Only extending the wrapped prefix makes the spare eligible (3/108).
+    assert_eq!(first(4, vec![]), Ok(spare));
 }

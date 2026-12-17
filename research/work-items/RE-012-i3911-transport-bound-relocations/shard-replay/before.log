@@ -1,0 +1,33 @@
+$ python3 -B -m unittest -v tests/test_tcp_compression_collector_115.py tests/test_tcp_error_payload_drop_115.py tests/test_transport_i3911_lz4_error_and_limited_display_115.py tests/test_transport_i3911_rwlock_delay_entry_115.py
+test_first_row_call_and_literals (tests.test_tcp_compression_collector_115.TcpCompressionCollectorTests.test_first_row_call_and_literals) ... ERROR
+test_complete_compiler_body_and_rejected_candidates (tests.test_tcp_error_payload_drop_115.TcpErrorPayloadDrop115Tests.test_complete_compiler_body_and_rejected_candidates) ... ERROR
+test_manifest_integrity (tests.test_transport_i3911_lz4_error_and_limited_display_115.TestTransportLz4ErrorAndLimitedDisplay115.test_manifest_integrity) ... ok
+test_self_test_and_negative_controls (tests.test_transport_i3911_lz4_error_and_limited_display_115.TestTransportLz4ErrorAndLimitedDisplay115.test_self_test_and_negative_controls) ... ok
+test_staged_byte_progress_coverage (tests.test_transport_i3911_lz4_error_and_limited_display_115.TestTransportLz4ErrorAndLimitedDisplay115.test_staged_byte_progress_coverage) ... ok
+test_manifest_integrity (tests.test_transport_i3911_rwlock_delay_entry_115.TestTransportRwLockDelayEntry115.test_manifest_integrity) ... ok
+test_self_test_and_negative_controls (tests.test_transport_i3911_rwlock_delay_entry_115.TestTransportRwLockDelayEntry115.test_self_test_and_negative_controls) ... ok
+test_staged_byte_progress_coverage (tests.test_transport_i3911_rwlock_delay_entry_115.TestTransportRwLockDelayEntry115.test_staged_byte_progress_coverage) ... ok
+
+======================================================================
+ERROR: test_first_row_call_and_literals (tests.test_tcp_compression_collector_115.TcpCompressionCollectorTests.test_first_row_call_and_literals)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<root>/tests/test_tcp_compression_collector_115.py", line 28, in test_first_row_call_and_literals
+    old = rows[caller]['prior_candidate']
+          ~~~~^^^^^^^^
+KeyError: 74963312
+
+======================================================================
+ERROR: test_complete_compiler_body_and_rejected_candidates (tests.test_tcp_error_payload_drop_115.TcpErrorPayloadDrop115Tests.test_complete_compiler_body_and_rejected_candidates)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<root>/tests/test_tcp_error_payload_drop_115.py", line 23, in test_complete_compiler_body_and_rejected_candidates
+    w = rows[0x4ece0b0]
+        ~~~~^^^^^^^^^^^
+KeyError: 82632880
+
+----------------------------------------------------------------------
+Ran 8 tests in 48.602s
+
+FAILED (errors=2)
+exit=1

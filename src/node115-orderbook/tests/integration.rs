@@ -9,7 +9,7 @@ use node115_orderbook::matching::{
     OrderStatus, RestingCancelReason, UnboundedRiskOracle, cancel_oid_hash, would_cross,
 };
 use node115_orderbook::relations::{detach_from_parent, link_peers};
-use node115_orderbook::slab::{Level, OrderRecord, OrderSlab};
+use node115_orderbook::slab::{Level, OrderBuilder, OrderRecord, OrderSlab};
 use node115_orderbook::tif_name_codec::Tif;
 use node115_orderbook::{open_interest_cap, twap_limit_price};
 
@@ -36,6 +36,7 @@ fn order_req(
         reduce_only,
         timestamp: oid * 10,
         cloid: None,
+        builder: None,
     }
 }
 
@@ -140,11 +141,18 @@ fn resting_reduce_only_and_margin_clamping() {
         fn signed_position(&self, user: &node115_fees::UserAddress) -> Szi {
             self.inner.signed_position(user)
         }
-        fn max_trade_sz(&self, user: &node115_fees::UserAddress, side: Side, px: Px, requested: Sz) -> Sz {
+        fn max_trade_sz(
+            &self,
+            user: &node115_fees::UserAddress,
+            side: Side,
+            px: Px,
+            requested: Sz,
+            builder: Option<&OrderBuilder>,
+        ) -> Sz {
             if *user == [9; 20] {
                 Sz(requested.raw().min(self.maker_cap.raw()))
             } else {
-                self.inner.max_trade_sz(user, side, px, requested)
+                self.inner.max_trade_sz(user, side, px, requested, builder)
             }
         }
         fn on_fill(&mut self, t: &node115_fees::UserAddress, m: &node115_fees::UserAddress, s: Side, px: Px, sz: Sz) {
@@ -202,6 +210,7 @@ fn slab_recycling_peer_links_cancel_modify_and_books() {
         limit_px: Px(50),
         sz: Sz(sz),
         orig_sz: Sz(sz),
+        tif: None,
         reduce_only: false,
         timestamp: 0,
         cloid: None,
@@ -210,6 +219,7 @@ fn slab_recycling_peer_links_cancel_modify_and_books() {
         peer_oid: None,
         parent_oid: None,
         child_oids: Vec::new(),
+        builder: None,
     };
     let s0 = slab.insert_and_link(mk(1, 10), &mut lvl, None, &mut total, &mut sink).unwrap();
     let s1 = slab.insert_and_link(mk(2, 20), &mut lvl, Some(s0), &mut total, &mut sink).unwrap();
@@ -497,6 +507,8 @@ fn priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115() {
     let mut book_total = Sz::ZERO;
     let mut diffs = Vec::new();
     let mut sink = RecordingOverflowSink::default();
+    // Book `asset` (`[book+0x110]`), the value both records carry at `+0x28`.
+    let asset = 10_005;
 
     let mk = |oid: u64, sz: u64| OrderRecord {
         oid,
@@ -505,6 +517,7 @@ fn priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115() {
         limit_px: Px(1_000),
         sz: Sz(sz),
         orig_sz: Sz(sz),
+        tif: None,
         reduce_only: false,
         timestamp: oid,
         cloid: None,
@@ -513,31 +526,45 @@ fn priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115() {
         peer_oid: None,
         parent_oid: None,
         child_oids: Vec::new(),
+        builder: None,
     };
 
     // 1. Non-priority order 100 initializes `level.cursor` (first non-priority).
     let s100 = queue
-        .insert_resting(&mut slab, mk(100, 10), None, 1, &mut book_total, &mut diffs, &mut sink)
+        .insert_resting(&mut slab, mk(100, 10), None, 1, asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap();
     assert_eq!(queue.level.cursor, Some(s100));
+    // Insert record `+0x28` is the book asset (`0x58df4b2`); the record has no timestamp.
+    assert_eq!(
+        diffs.last().copied(),
+        Some(LevelDiffEvent::OrderInserted {
+            oid: 100,
+            user: user(1),
+            side: Side::Bid,
+            px: Px(1_000),
+            sz: Sz(10),
+            insert_before_oid: None,
+            asset,
+        })
+    );
 
     // 2. Non-priority order 101 appends after 100; cursor stays at s100.
     let s101 = queue
-        .insert_resting(&mut slab, mk(101, 20), None, 2, &mut book_total, &mut diffs, &mut sink)
+        .insert_resting(&mut slab, mk(101, 20), None, 2, asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap();
     assert_eq!(queue.level.cursor, Some(s100));
 
     // 3. Priority-2 order 102 splices before first non-priority (s100).
     let s102 = queue
-        .insert_resting(&mut slab, mk(102, 5), Some(2), 3, &mut book_total, &mut diffs, &mut sink)
+        .insert_resting(&mut slab, mk(102, 5), Some(2), 3, asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap();
     // 4. Priority-5 order 103 splices before priority-2 (s102).
     let s103 = queue
-        .insert_resting(&mut slab, mk(103, 7), Some(5), 4, &mut book_total, &mut diffs, &mut sink)
+        .insert_resting(&mut slab, mk(103, 7), Some(5), 4, asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap();
     // 5. Priority-5 order 104 (higher OID) splices after 103 and before priority-2 (s102).
     let s104 = queue
-        .insert_resting(&mut slab, mk(104, 8), Some(5), 5, &mut book_total, &mut diffs, &mut sink)
+        .insert_resting(&mut slab, mk(104, 8), Some(5), 5, asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap();
 
     // Expected queue order: [103 (p=5), 104 (p=5), 102 (p=2), 100 (none), 101 (none)].
@@ -550,13 +577,38 @@ fn priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115() {
     assert_eq!(queue.priority_ring.len(), 3);
     assert_eq!(book_total, Sz(50));
     assert_eq!(queue.level.total_sz, Sz(50));
+    // Every insert record, both ring append arms. Steps 3-5 take the `[order+0xd8] == 1`
+    // arm: RDX = `[rsp+0x18]` = `[book+0x110]` (`0x5911a29`) at call `0x5911a3f`, and the
+    // insert-before slot is the range hit or `level.cursor` (`0x591197d..0x5911a03`). The
+    // shared insert stores the oid of that slot at record `+0x10` (`0x58df400`, `0x58df49e`).
+    let inserted = |oid: u64, sz: u64, insert_before_oid: Option<u64>| {
+        LevelDiffEvent::OrderInserted {
+            oid,
+            user: user(1),
+            side: Side::Bid,
+            px: Px(1_000),
+            sz: Sz(sz),
+            insert_before_oid,
+            asset,
+        }
+    };
+    assert_eq!(
+        diffs,
+        vec![
+            inserted(100, 10, None),
+            inserted(101, 20, None),
+            inserted(102, 5, Some(100)),
+            inserted(103, 7, Some(102)),
+            inserted(104, 8, Some(102)),
+        ]
+    );
 
     // 6. Modify size (`0x25da200`): no-op on identical size; updates totals & emits diff on change.
     assert!(!queue
-        .modify_order_sz(&mut slab, s104, Sz(8), 6, &mut book_total, &mut diffs, &mut sink)
+        .modify_order_sz(&mut slab, s104, Sz(8), asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap());
     assert!(queue
-        .modify_order_sz(&mut slab, s104, Sz(18), 7, &mut book_total, &mut diffs, &mut sink)
+        .modify_order_sz(&mut slab, s104, Sz(18), asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap());
     assert_eq!(book_total, Sz(60));
     assert_eq!(queue.level.total_sz, Sz(60));
@@ -569,21 +621,32 @@ fn priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115() {
             px: Px(1_000),
             old_sz: Sz(8),
             new_sz: Sz(18),
-            timestamp: 7,
+            asset,
         })
     );
 
     // 7. Removing cursor (`s100`) advances `level.cursor` to `s101` (`0x58dfbc0`).
     let removed_100 = queue
-        .remove_order(&mut slab, s100, None, &mut book_total, &mut diffs, &mut sink)
+        .remove_order(&mut slab, s100, None, asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap()
         .unwrap();
     assert!(!removed_100.level_emptied);
     assert_eq!(queue.level.cursor, Some(s101));
+    // Removal record `+0x28` is the book asset (`0x58e0017`); the record has no size.
+    assert_eq!(
+        diffs.last().copied(),
+        Some(LevelDiffEvent::OrderRemoved {
+            oid: 100,
+            user: user(1),
+            side: Side::Bid,
+            px: Px(1_000),
+            asset,
+        })
+    );
 
     // Removing priority order `s103` removes it from `priority_orders`.
     queue
-        .remove_order(&mut slab, s103, Some(5), &mut book_total, &mut diffs, &mut sink)
+        .remove_order(&mut slab, s103, Some(5), asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap()
         .unwrap();
     assert!(!queue.priority_orders.contains_key(&PriorityKey { oid: 103, priority: 5 }));
@@ -864,12 +927,12 @@ fn twap_advances_when_plan_yields_no_slice() {
     let mut sink = NoopOverflowSink;
     let mut risk = UnboundedRiskOracle::default();
 
-    // Spot book with only 60 of depth at 10_000.
+    // Spot book with only 70 of depth at 10_000.
     let mut spot = Book::new_with_kind(BookKind::Spot);
-    spot.insert_order(order_req(300, user(2), Side::Ask, 10_000, 60, Tif::Gtc, false), &mut risk, &mut sink)
+    spot.insert_order(order_req(300, user(2), Side::Ask, 10_000, 70, Tif::Gtc, false), &mut risk, &mut sink)
         .unwrap();
 
-    // TWAP Bid for 100 over 60s: 3 slices, targets 0 / 33 / 66.
+    // TWAP Bid for 100 over 60s: 3 slices, targets 33 / 66 / 100.
     let mut twap = TwapEngine::new();
     let now1 = twap_advance::Moment::new(739_000, 100, 0).unwrap();
     twap.add_twap(
@@ -886,36 +949,292 @@ fn twap_advances_when_plan_yields_no_slice() {
         now1,
     );
 
-    // Slice 1 fills only 60 (thin book): filled (60) now exceeds the
-    // slice-2 target (33), so the next plan yields no slice.
+    // Slice 1 fills only 70 (thin book): filled (70) now exceeds the
+    // slice-2 target (66), so the next plan yields no slice.
     let exec1 = twap
         .execute_slice(user(4), 500, 501, now1, 1_700_000_000_000, Some(Px(9_900)), &mut spot, &mut risk, &mut sink)
         .unwrap();
     assert_eq!(exec1.slice_sz, Sz(100));
-    assert_eq!(exec1.filled_sz, Sz(60));
+    assert_eq!(exec1.filled_sz, Sz(70));
     assert!(!exec1.finished);
 
-    // Fresh Ask 40 @ 10_000 arrives between slices.
-    spot.insert_order(order_req(301, user(2), Side::Ask, 10_000, 40, Tif::Gtc, false), &mut risk, &mut sink)
+    // Fresh Ask 30 @ 10_000 arrives between slices.
+    spot.insert_order(order_req(301, user(2), Side::Ask, 10_000, 30, Tif::Gtc, false), &mut risk, &mut sink)
         .unwrap();
 
     // Slice 2: no slice is planned, but the TWAP must still advance
-    // (counter 1 -> 2) instead of stalling with no execution ever again.
+    // (counter 2 -> 3) instead of stalling with no execution ever again.
     let now2 = twap_advance::Moment::new(739_000, 130, 0).unwrap();
     assert!(twap
         .execute_slice(user(4), 500, 502, now2, 1_700_000_030_000, Some(Px(9_900)), &mut spot, &mut risk, &mut sink)
         .is_none());
     let order = twap.tracker.users.get(&user(4)).and_then(|m| m.get(&500)).unwrap();
-    assert_eq!(order.counter, 2);
+    assert_eq!(order.counter, 3);
 
-    // Slice 3: target 66 >= filled 60, so the remaining 40 executes and
+    // Slice 3: target 100 >= filled 70, so the remaining 30 executes and
     // the TWAP finishes.
     let now3 = twap_advance::Moment::new(739_000, 160, 0).unwrap();
     let exec3 = twap
         .execute_slice(user(4), 500, 503, now3, 1_700_000_060_000, Some(Px(9_900)), &mut spot, &mut risk, &mut sink)
         .unwrap();
-    assert_eq!(exec3.slice_sz, Sz(40));
-    assert_eq!(exec3.filled_sz, Sz(40));
+    assert_eq!(exec3.slice_sz, Sz(30));
+    assert_eq!(exec3.filled_sz, Sz(30));
     assert!(exec3.finished);
     assert!(twap.tracker.users.get(&user(4)).is_none());
+}
+
+#[test]
+fn partial_fill_after_saturation_replaces_the_old_size() {
+    use node115_assets::qtys::OverflowKind::UnsignedSub;
+    use node115_orderbook::matching::MAX_ORDER_CAP as CAP;
+
+    // Saturate both totals at one price, then only the book across two prices.
+    for (other_px, reports, level_remainder) in [(100, 2, CAP - 1), (101, 1, CAP + 6)] {
+        let mut book = Book::new();
+        let mut risk = UnboundedRiskOracle::default();
+        let mut setup = NoopOverflowSink;
+        let count = u64::MAX / CAP;
+        let owner = |oid: u64| {
+            let mut address = user(1);
+            address[12..].copy_from_slice(&oid.to_be_bytes());
+            address
+        };
+        for oid in 1..=count + 1 {
+            let px = if oid == 1 { 100 } else { other_px };
+            let req = order_req(oid, owner(oid), Side::Ask, px, CAP, Tif::Gtc, false);
+            book.insert_order(req, &mut risk, &mut setup).unwrap();
+        }
+        assert_eq!(book.total_sz(), Sz(u64::MAX));
+        for oid in 2..=count + 1 {
+            book.cancel_order(&owner(oid), oid, &mut setup).unwrap();
+        }
+        assert_eq!(book.total_sz(), Sz(u64::MAX % CAP));
+
+        // A second order survives in the level total only if that level never saturated.
+        let ask = order_req(count + 2, user(1), Side::Ask, 100, 7, Tif::Gtc, false);
+        book.insert_order(ask, &mut risk, &mut setup).unwrap();
+
+        // #115 0x25da4ae and 0x25da4ed subtract CAP, even for a one-unit fill.
+        let mut sink = RecordingOverflowSink::default();
+        let bid = order_req(count + 3, user(2), Side::Bid, 100, 1, Tif::Ioc, false);
+        book.insert_order(bid, &mut risk, &mut sink).unwrap();
+        let remaining = Sz(CAP - 1);
+        assert_eq!(book.get_order(1).unwrap().sz, remaining);
+        assert_eq!(book.total_sz(), remaining);
+        assert_eq!(book.l2_levels(Side::Ask, 1)[0].sz, Sz(level_remainder));
+        assert_eq!(sink.events, vec![UnsignedSub; reports]);
+    }
+}
+
+#[derive(Default)]
+struct BuilderQuotes(std::cell::RefCell<Vec<Option<OrderBuilder>>>);
+impl BookRiskOracle for BuilderQuotes {
+    fn signed_position(&self, _: &[u8; 20]) -> Szi {
+        Szi::ZERO
+    }
+    fn max_trade_sz(
+        &self,
+        _: &[u8; 20],
+        _: Side,
+        _: Px,
+        requested: Sz,
+        builder: Option<&OrderBuilder>,
+    ) -> Sz {
+        self.0.borrow_mut().push(builder.cloned());
+        requested
+    }
+}
+
+#[test]
+fn maker_and_taker_quote_their_own_builder_across_a_crossing_remainder() {
+    let mut book = Book::new();
+    let mut quotes = BuilderQuotes::default();
+    let mut sink = NoopOverflowSink;
+    let zero = Some(OrderBuilder { recipient: user(7), fee: 0, shares: vec![] });
+    let split = Some(OrderBuilder { recipient: user(8), fee: 13, shares: vec![(user(9), 500)] });
+    let mut maker = order_req(1, user(1), Side::Ask, 100, 2, Tif::Gtc, false);
+    maker.builder = zero.clone();
+    book.insert_order(maker, &mut quotes, &mut sink).unwrap();
+    let mut cross = order_req(2, user(2), Side::Bid, 100, 3, Tif::Gtc, false);
+    cross.builder = split.clone();
+    book.insert_order(cross, &mut quotes, &mut sink).unwrap();
+    assert_eq!(quotes.0.take(), [zero, split.clone()]);
+    assert!(book.get_order(1).is_none());
+    assert_eq!(book.get_order(2).unwrap().builder, split);
+
+    let last = order_req(3, user(3), Side::Ask, 100, 1, Tif::Ioc, false);
+    book.insert_order(last, &mut quotes, &mut sink).unwrap();
+    assert_eq!(quotes.0.take(), [split, None]);
+    assert!(book.get_order(2).is_none());
+}
+
+#[test]
+fn modify_keeps_builder_for_both_roles_and_clears_priority() {
+    let zero = OrderBuilder { recipient: user(7), fee: 0, shares: vec![] };
+    let split = OrderBuilder {
+        recipient: user(8),
+        fee: 13,
+        shares: vec![(user(9), 500), (user(10), 750)],
+    };
+    for terms in [None, Some(zero), Some(split)] {
+        for cross in [false, true] {
+            let mut book = Book::new();
+            let mut risk = BuilderQuotes::default();
+            let mut sink = NoopOverflowSink;
+            let mut old = order_req(1, user(1), Side::Bid, 90, 4, Tif::Alo, false);
+            old.builder = terms.clone();
+            book.append_resting(&old, old.sz, Some(7), &mut sink).unwrap();
+            assert_eq!(book.order_priority(1), Some(7));
+            if cross {
+                let ask = order_req(2, user(2), Side::Ask, 100, 1, Tif::Gtc, false);
+                book.insert_order(ask, &mut risk, &mut sink).unwrap();
+            }
+
+            let request = ModifyOrderRequest {
+                old_oid: 1,
+                new_oid: 3,
+                user: old.user,
+                new_side: old.side,
+                new_limit_px: Px(100),
+                new_sz: Sz(3),
+                new_tif: if cross { Tif::Gtc } else { Tif::Alo },
+                new_reduce_only: false,
+                timestamp: 30,
+                new_cloid: None,
+            };
+            let (removed, _) = book.modify_order(request, &mut risk, &mut sink).unwrap();
+            assert_eq!(removed.builder, terms);
+            assert!(book.get_order(1).is_none());
+            if cross {
+                assert_eq!(risk.0.take(), [None, terms.clone()]);
+            } else {
+                assert!(risk.0.take().is_empty());
+            }
+            let row = book.get_order(3).unwrap();
+            assert_eq!(row.builder, terms);
+            assert_eq!(row.sz, Sz(if cross { 2 } else { 3 }));
+            assert_eq!(book.order_priority(3), None);
+
+            let take = order_req(4, user(3), Side::Ask, 100, 1, Tif::Ioc, false);
+            book.insert_order(take, &mut risk, &mut sink).unwrap();
+            assert_eq!(risk.0.take(), [terms.clone(), None]);
+            assert_eq!(book.get_order(3).unwrap().builder, terms);
+        }
+    }
+}
+
+// RE-006 #3915, node #115 0x59121b0..0x59121f2. Bound each taker quote
+// independently so a spurious retry cannot masquerade as a single fill.
+struct TakerBound(u64);
+
+impl BookRiskOracle for TakerBound {
+    fn signed_position(&self, _: &[u8; 20]) -> Szi {
+        panic!("self-cross must precede the reduce-only check")
+    }
+
+    fn max_trade_sz(
+        &self,
+        owner: &[u8; 20],
+        _: Side,
+        px: Px,
+        requested: Sz,
+        _: Option<&OrderBuilder>,
+    ) -> Sz {
+        if *owner == user(4) {
+            Sz(3.min(requested.0))
+        } else if *owner == user(1) && px == Px(100) {
+            Sz(self.0.min(requested.0))
+        } else {
+            requested
+        }
+    }
+}
+
+#[test]
+fn taker_bound_stops_at_equal_price_after_better_fill_and_self_cross() {
+    for (side, better) in [(Side::Bid, 99), (Side::Ask, 101)] {
+        for cap in [2, 0] {
+            let mut book = Book::new();
+            let mut risk = TakerBound(cap);
+            let mut sink = NoopOverflowSink;
+            for (oid, owner, px, size) in [(1, 1, 100, 3), (2, 2, 100, 5), (3, 3, better, 1)] {
+                let order = order_req(oid, user(owner), side.opposite(), px, size, Tif::Gtc, owner == 1);
+                book.insert_order(order, &mut risk, &mut sink).unwrap();
+            }
+            let taker = order_req(4, user(1), side, 100, 9, Tif::Gtc, false);
+            let out = book.insert_order(taker, &mut risk, &mut sink).unwrap();
+            assert_eq!(out.cancelled_resting, [(1, RestingCancelReason::SelfTrade)]);
+            assert_eq!(out.fills[0].maker_oid, 3);
+            assert_eq!(out.fills.len(), if cap == 0 { 1 } else { 2 });
+            if cap != 0 {
+                assert_eq!((out.fills[1].maker_oid, out.fills[1].sz), (2, Sz(cap)));
+            }
+            assert_eq!(
+                out.status,
+                OrderStatus::TakerLimit { filled: Sz(1 + cap), cancelled: Sz(8 - cap) }
+            );
+            assert_eq!(book.total_sz(), Sz(5 - cap));
+            assert_eq!(book.get_order(2).unwrap().sz, Sz(5 - cap));
+            assert!(book.get_order(4).is_none());
+            book.assert_not_crossed();
+        }
+    }
+}
+
+#[test]
+fn taker_bound_no_fill_preserves_self_cross_and_best_maker() {
+    let mut book = Book::new();
+    let mut risk = TakerBound(0);
+    let mut sink = NoopOverflowSink;
+    for (oid, px) in [(1, 99), (2, 100)] {
+        let maker = order_req(oid, user(oid as u8), Side::Ask, px, 5, Tif::Gtc, oid == 1);
+        book.insert_order(maker, &mut risk, &mut sink).unwrap();
+    }
+    let taker = order_req(3, user(1), Side::Bid, 100, 3, Tif::Gtc, false);
+    let result = book.insert_order(taker, &mut risk, &mut sink);
+    assert_eq!(result, Err(InsertError::TakerLimit));
+    assert_eq!(book.best_order(Side::Ask).unwrap().oid, 1);
+    assert_eq!(book.total_sz(), Sz(10));
+    assert_eq!(book.last_trade_px(), None);
+    book.assert_not_crossed();
+}
+
+#[test]
+fn taker_bound_equal_candidate_allows_uncrossed_residual() {
+    let mut book = Book::new();
+    let mut risk = TakerBound(3);
+    let mut sink = NoopOverflowSink;
+    for (oid, px) in [(1, 101), (2, 100)] {
+        let maker = order_req(oid, user(2), Side::Ask, px, 3, Tif::Gtc, false);
+        book.insert_order(maker, &mut risk, &mut sink).unwrap();
+    }
+    let taker = order_req(3, user(1), Side::Bid, 100, 5, Tif::Gtc, false);
+    let out = book.insert_order(taker, &mut risk, &mut sink).unwrap();
+    assert_eq!(out.status, OrderStatus::Resting { oid: 3, remaining: Sz(2) });
+    assert_eq!(book.bbo(), (Some(Px(100)), Some(Px(101))));
+}
+
+#[test]
+fn taker_bound_after_maker_clip_keeps_prior_fill_and_maker_tag() {
+    for cap in [0, 2, 3] {
+        let mut book = Book::new();
+        let mut risk = TakerBound(cap);
+        let mut sink = NoopOverflowSink;
+        for (oid, owner, px, size) in [(1, 2, 99, 1), (2, 4, 100, 5)] {
+            let maker = order_req(oid, user(owner), Side::Ask, px, size, Tif::Gtc, false);
+            book.insert_order(maker, &mut risk, &mut sink).unwrap();
+        }
+        let taker = order_req(3, user(1), Side::Bid, 100, 8, Tif::Ioc, false);
+        let out = book.insert_order(taker, &mut risk, &mut sink).unwrap();
+        assert_eq!(out.cancelled_resting, [(2, RestingCancelReason::InsufficientMargin)]);
+        assert_eq!(book.total_open_orders(), 0);
+        let filled = Sz(1 + cap);
+        let cancelled = Sz(7 - cap);
+        let expected = if cap == 3 {
+            OrderStatus::IocRemainderCancelled { filled, cancelled }
+        } else {
+            OrderStatus::TakerLimit { filled, cancelled }
+        };
+        assert_eq!(out.status, expected);
+    }
 }

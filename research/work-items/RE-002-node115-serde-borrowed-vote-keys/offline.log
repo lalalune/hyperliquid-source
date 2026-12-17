@@ -1,0 +1,51 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Independent offline vote harness builds with locked dependencies
+Build 1
+    Finished `release` profile [optimized] target(s) in 3m 45s
+Retained optimized object count and SHA256 of sorted object checksums
+46
+df4b778d1a2d8e656ae5c25103d14053f3f252572789d0967b6d88c5ad462570  -
+running 2 tests
+test unique_key_state ... ok
+test vote_tracker_inner ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+UniqueKeyState caller 1952 3b0c756e74d97794382a0278c0bb2c31c7d700a7110cfa239033b5b7943da535 alt_state_decode_bin-451aadd846ac51c0.alt_state_decode-87e91d7269283d07.alt_state_decode.cd3d9c87db7a05aa-cgu.00.rcgu.o.rcgu.o
+VoteTrackerInner caller 2003 3b0c756e74d97794382a0278c0bb2c31c7d700a7110cfa239033b5b7943da535 alt_state_decode_bin-451aadd846ac51c0.alt_state_decode-87e91d7269283d07.alt_state_decode.cd3d9c87db7a05aa-cgu.00.rcgu.o.rcgu.o
+UniqueKeyState visitor 70 3b0c756e74d97794382a0278c0bb2c31c7d700a7110cfa239033b5b7943da535 alt_state_decode_bin-451aadd846ac51c0.alt_state_decode-87e91d7269283d07.alt_state_decode.cd3d9c87db7a05aa-cgu.00.rcgu.o.rcgu.o
+VoteTrackerInner visitor 85 3b0c756e74d97794382a0278c0bb2c31c7d700a7110cfa239033b5b7943da535 alt_state_decode_bin-451aadd846ac51c0.alt_state_decode-87e91d7269283d07.alt_state_decode.cd3d9c87db7a05aa-cgu.00.rcgu.o.rcgu.o
+UniqueKeyState 70 raw, zero fields ['0x17fbc80', '0x2f801b0', '0x47d2ff0']
+VoteTrackerInner 85 raw, zero fields ['0x17fbe30', '0x2f80070', '0x47d2f00']
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+6 exact FDEs, 465 raw bytes, 0 fields, 465 one-bit controls, 12 shifts and 6 call controls
+8964e83f8520b2e2ee449ef7e65a4d96c859edd0968506ad8b4b228c6e43e429 bodies.bin
+3f8965306a13f9a7ff6300f3b04c4c91fcb64325cb614d1ecab56efe7d4bf6df comparison.json
+Build 2
+    Finished `release` profile [optimized] target(s) in 4m 04s
+Retained optimized object count and SHA256 of sorted object checksums
+46
+df4b778d1a2d8e656ae5c25103d14053f3f252572789d0967b6d88c5ad462570  -
+running 2 tests
+test unique_key_state ... ok
+test vote_tracker_inner ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+UniqueKeyState caller 1952 3b0c756e74d97794382a0278c0bb2c31c7d700a7110cfa239033b5b7943da535 alt_state_decode_bin-451aadd846ac51c0.alt_state_decode-87e91d7269283d07.alt_state_decode.cd3d9c87db7a05aa-cgu.00.rcgu.o.rcgu.o
+VoteTrackerInner caller 2003 3b0c756e74d97794382a0278c0bb2c31c7d700a7110cfa239033b5b7943da535 alt_state_decode_bin-451aadd846ac51c0.alt_state_decode-87e91d7269283d07.alt_state_decode.cd3d9c87db7a05aa-cgu.00.rcgu.o.rcgu.o
+UniqueKeyState visitor 70 3b0c756e74d97794382a0278c0bb2c31c7d700a7110cfa239033b5b7943da535 alt_state_decode_bin-451aadd846ac51c0.alt_state_decode-87e91d7269283d07.alt_state_decode.cd3d9c87db7a05aa-cgu.00.rcgu.o.rcgu.o
+VoteTrackerInner visitor 85 3b0c756e74d97794382a0278c0bb2c31c7d700a7110cfa239033b5b7943da535 alt_state_decode_bin-451aadd846ac51c0.alt_state_decode-87e91d7269283d07.alt_state_decode.cd3d9c87db7a05aa-cgu.00.rcgu.o.rcgu.o
+UniqueKeyState 70 raw, zero fields ['0x17fbc80', '0x2f801b0', '0x47d2ff0']
+VoteTrackerInner 85 raw, zero fields ['0x17fbe30', '0x2f80070', '0x47d2f00']
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+6 exact FDEs, 465 raw bytes, 0 fields, 465 one-bit controls, 12 shifts and 6 call controls
+8964e83f8520b2e2ee449ef7e65a4d96c859edd0968506ad8b4b228c6e43e429 bodies.bin
+3f8965306a13f9a7ff6300f3b04c4c91fcb64325cb614d1ecab56efe7d4bf6df comparison.json

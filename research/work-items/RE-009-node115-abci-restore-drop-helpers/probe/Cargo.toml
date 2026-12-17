@@ -1,0 +1,18 @@
+[package]
+name = "abci-restore-drop-probe"
+version="0.1.0"
+edition="2024"
+publish=false
+license="MIT"
+[lib]
+name="bridge"
+[dependencies]
+chrono="=0.4.38"
+anyhow="=1.0.105"
+tikv-jemallocator="=0.6.0"
+[profile.release]
+opt-level=3
+overflow-checks=true
+lto="thin"
+codegen-units=256
+[workspace]

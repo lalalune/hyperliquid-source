@@ -1,0 +1,304 @@
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+8993df68321ccbc49bf92ee68ae5bc75e7665141ad8c21970c05dd21cdd4e14e  research/work-items/RE-010-node115-dex-disable-precedence/record-push/probe.rs
+baf5f1917b9f6f29fc380ae453db4de6f65f95c95ae14d2e94cfe7f78d3fb928  src/dex-registry/src/registry/asset.rs
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+  [18] .plt              PROGBITS        00000000063f0a30 63efa30 001170 00  AX  0   0 16
+001fd948 0000000000000028 001fd94c FDE cie=00000000 pc=00000000043bbe20..00000000043bbe84
+00386af0 0000000000000010 00386af4 FDE cie=00000000 pc=000000000635de30..000000000635ded5
+0059d574 0000000000000050 00206e4c FDE cie=0039672c pc=0000000003c42130..0000000003c4265d
+005b272c 000000000000002c 0021c004 FDE cie=0039672c pc=0000000003d16b20..0000000003d16b84
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064e60f0  0000000000000008 R_X86_64_RELATIVE                         43bbe20
+00000000064ee178  0000000600000007 R_X86_64_JUMP_SLOT     0000000000000000 _Unwind_Resume@GCC_3.0 + 0
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000003c422ec <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2106144>:
+ 3c422ec:	48 8d 74 24 40       	lea    rsi,[rsp+0x40]
+ 3c422f1:	4c 89 ff             	mov    rdi,r15
+ 3c422f4:	e8 27 48 0d 00       	call   3d16b20 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2031910>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000003d16b20 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2031910>:
+ 3d16b20:	41 57                	push   r15
+ 3d16b22:	41 56                	push   r14
+ 3d16b24:	53                   	push   rbx
+ 3d16b25:	48 89 f3             	mov    rbx,rsi
+ 3d16b28:	49 89 fe             	mov    r14,rdi
+ 3d16b2b:	4c 8b 7f 10          	mov    r15,QWORD PTR [rdi+0x10]
+ 3d16b2f:	4c 3b 3f             	cmp    r15,QWORD PTR [rdi]
+ 3d16b32:	75 09                	jne    3d16b3d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x20318f3>
+ 3d16b34:	4c 89 f7             	mov    rdi,r14
+ 3d16b37:	ff 15 b3 f5 7c 02    	call   QWORD PTR [rip+0x27cf5b3]        # 64e60f0 <__register_atfork@plt+0xf4560>
+ 3d16b3d:	49 8b 46 08          	mov    rax,QWORD PTR [r14+0x8]
+ 3d16b41:	4c 89 f9             	mov    rcx,r15
+ 3d16b44:	48 c1 e1 05          	shl    rcx,0x5
+ 3d16b48:	0f 10 03             	movups xmm0,XMMWORD PTR [rbx]
+ 3d16b4b:	0f 10 4b 10          	movups xmm1,XMMWORD PTR [rbx+0x10]
+ 3d16b4f:	0f 11 4c 08 10       	movups XMMWORD PTR [rax+rcx*1+0x10],xmm1
+ 3d16b54:	0f 11 04 08          	movups XMMWORD PTR [rax+rcx*1],xmm0
+ 3d16b58:	49 ff c7             	inc    r15
+ 3d16b5b:	4d 89 7e 10          	mov    QWORD PTR [r14+0x10],r15
+ 3d16b5f:	5b                   	pop    rbx
+ 3d16b60:	41 5e                	pop    r14
+ 3d16b62:	41 5f                	pop    r15
+ 3d16b64:	c3                   	ret
+ 3d16b65:	49 89 c6             	mov    r14,rax
+ 3d16b68:	48 8b 33             	mov    rsi,QWORD PTR [rbx]
+ 3d16b6b:	48 85 f6             	test   rsi,rsi
+ 3d16b6e:	74 0c                	je     3d16b7c <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x20318b4>
+ 3d16b70:	48 8b 7b 08          	mov    rdi,QWORD PTR [rbx+0x8]
+ 3d16b74:	31 d2                	xor    edx,edx
+ 3d16b76:	ff 15 24 89 7c 02    	call   QWORD PTR [rip+0x27c8924]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 3d16b7c:	4c 89 f7             	mov    rdi,r14
+ 3d16b7f:	e8 cc 9e 6d 02       	call   63f0a50 <_Unwind_Resume@plt>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .plt:
+
+00000000063f0a50 <_Unwind_Resume@plt>:
+ 63f0a50:	ff 25 22 d7 0f 00    	jmp    QWORD PTR [rip+0xfd722]        # 64ee178 <__register_atfork@plt+0xfc5e8>
+ 63f0a56:	68 01 00 00 00       	push   0x1
+ 63f0a5b:	e9 d0 ff ff ff       	jmp    63f0a30 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x6a8600>
+
+Disassembly of section .text._ZN5probe5asset19append_asset_record17hc4f439f66d575663E:
+
+0000000000000000 <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E>:
+   0:	41 57                	push   r15
+   2:	41 56                	push   r14
+   4:	53                   	push   rbx
+   5:	48 89 f3             	mov    rbx,rsi
+   8:	49 89 fe             	mov    r14,rdi
+   b:	4c 8b 7f 10          	mov    r15,QWORD PTR [rdi+0x10]
+   f:	4c 3b 3f             	cmp    r15,QWORD PTR [rdi]
+  12:	75 09                	jne    1d <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x1d>
+  14:	4c 89 f7             	mov    rdi,r14
+  17:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 1d <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x1d>
+			19: R_X86_64_GOTPCREL	_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h767c5ceb28af76e9E-0x4
+  1d:	49 8b 46 08          	mov    rax,QWORD PTR [r14+0x8]
+  21:	4c 89 f9             	mov    rcx,r15
+  24:	48 c1 e1 05          	shl    rcx,0x5
+  28:	0f 10 03             	movups xmm0,XMMWORD PTR [rbx]
+  2b:	0f 10 4b 10          	movups xmm1,XMMWORD PTR [rbx+0x10]
+  2f:	0f 11 4c 08 10       	movups XMMWORD PTR [rax+rcx*1+0x10],xmm1
+  34:	0f 11 04 08          	movups XMMWORD PTR [rax+rcx*1],xmm0
+  38:	49 ff c7             	inc    r15
+  3b:	4d 89 7e 10          	mov    QWORD PTR [r14+0x10],r15
+  3f:	5b                   	pop    rbx
+  40:	41 5e                	pop    r14
+  42:	41 5f                	pop    r15
+  44:	c3                   	ret
+  45:	49 89 c6             	mov    r14,rax
+  48:	48 8b 33             	mov    rsi,QWORD PTR [rbx]
+  4b:	48 85 f6             	test   rsi,rsi
+  4e:	74 0f                	je     5f <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x5f>
+  50:	48 8b 7b 08          	mov    rdi,QWORD PTR [rbx+0x8]
+  54:	ba 01 00 00 00       	mov    edx,0x1
+  59:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 5f <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x5f>
+			5b: R_X86_64_GOTPCREL	_RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x4
+  5f:	4c 89 f7             	mov    rdi,r14
+  62:	e8 00 00 00 00       	call   67 <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x67>
+			63: R_X86_64_PLT32	_Unwind_Resume-0x4
+0000000000000000 0000000000000067 T _ZN5probe5asset19append_asset_record17hc4f439f66d575663E
+
+Disassembly of section .text._ZN5probe5asset19append_asset_record17hc4f439f66d575663E:
+
+0000000000000000 <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E>:
+   0:	41 57                	push   r15
+   2:	41 56                	push   r14
+   4:	53                   	push   rbx
+   5:	48 89 f3             	mov    rbx,rsi
+   8:	49 89 fe             	mov    r14,rdi
+   b:	4c 8b 7f 10          	mov    r15,QWORD PTR [rdi+0x10]
+   f:	4c 3b 3f             	cmp    r15,QWORD PTR [rdi]
+  12:	75 09                	jne    1d <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x1d>
+  14:	4c 89 f7             	mov    rdi,r14
+  17:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 1d <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x1d>
+			19: R_X86_64_GOTPCREL	_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h767c5ceb28af76e9E-0x4
+  1d:	49 8b 46 08          	mov    rax,QWORD PTR [r14+0x8]
+  21:	4c 89 f9             	mov    rcx,r15
+  24:	48 c1 e1 05          	shl    rcx,0x5
+  28:	0f 10 03             	movups xmm0,XMMWORD PTR [rbx]
+  2b:	0f 10 4b 10          	movups xmm1,XMMWORD PTR [rbx+0x10]
+  2f:	0f 11 4c 08 10       	movups XMMWORD PTR [rax+rcx*1+0x10],xmm1
+  34:	0f 11 04 08          	movups XMMWORD PTR [rax+rcx*1],xmm0
+  38:	49 ff c7             	inc    r15
+  3b:	4d 89 7e 10          	mov    QWORD PTR [r14+0x10],r15
+  3f:	5b                   	pop    rbx
+  40:	41 5e                	pop    r14
+  42:	41 5f                	pop    r15
+  44:	c3                   	ret
+  45:	49 89 c6             	mov    r14,rax
+  48:	48 8b 33             	mov    rsi,QWORD PTR [rbx]
+  4b:	48 85 f6             	test   rsi,rsi
+  4e:	74 0c                	je     5c <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x5c>
+  50:	48 8b 7b 08          	mov    rdi,QWORD PTR [rbx+0x8]
+  54:	31 d2                	xor    edx,edx
+  56:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 5c <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x5c>
+			58: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+  5c:	4c 89 f7             	mov    rdi,r14
+  5f:	e8 00 00 00 00       	call   64 <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x64>
+			60: R_X86_64_PLT32	_Unwind_Resume-0x4
+0000000000000000 0000000000000064 T _ZN5probe5asset19append_asset_record17hc4f439f66d575663E
+
+Disassembly of section .text._ZN5probe5asset19append_asset_record17hc4f439f66d575663E:
+
+0000000000000000 <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E>:
+   0:	41 57                	push   r15
+   2:	41 56                	push   r14
+   4:	53                   	push   rbx
+   5:	48 89 f3             	mov    rbx,rsi
+   8:	49 89 fe             	mov    r14,rdi
+   b:	4c 8b 7f 10          	mov    r15,QWORD PTR [rdi+0x10]
+   f:	4c 3b 3f             	cmp    r15,QWORD PTR [rdi]
+  12:	75 09                	jne    1d <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x1d>
+  14:	4c 89 f7             	mov    rdi,r14
+  17:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 1d <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x1d>
+			19: R_X86_64_GOTPCREL	_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h767c5ceb28af76e9E-0x4
+  1d:	49 8b 46 08          	mov    rax,QWORD PTR [r14+0x8]
+  21:	4c 89 f9             	mov    rcx,r15
+  24:	48 c1 e1 05          	shl    rcx,0x5
+  28:	0f 10 03             	movups xmm0,XMMWORD PTR [rbx]
+  2b:	0f 10 4b 10          	movups xmm1,XMMWORD PTR [rbx+0x10]
+  2f:	0f 11 4c 08 10       	movups XMMWORD PTR [rax+rcx*1+0x10],xmm1
+  34:	0f 11 04 08          	movups XMMWORD PTR [rax+rcx*1],xmm0
+  38:	49 ff c7             	inc    r15
+  3b:	4d 89 7e 10          	mov    QWORD PTR [r14+0x10],r15
+  3f:	5b                   	pop    rbx
+  40:	41 5e                	pop    r14
+  42:	41 5f                	pop    r15
+  44:	c3                   	ret
+  45:	49 89 c6             	mov    r14,rax
+  48:	48 8b 33             	mov    rsi,QWORD PTR [rbx]
+  4b:	48 85 f6             	test   rsi,rsi
+  4e:	74 0f                	je     5f <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x5f>
+  50:	48 8b 7b 08          	mov    rdi,QWORD PTR [rbx+0x8]
+  54:	ba 01 00 00 00       	mov    edx,0x1
+  59:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 5f <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x5f>
+			5b: R_X86_64_GOTPCREL	_RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x4
+  5f:	4c 89 f7             	mov    rdi,r14
+  62:	e8 00 00 00 00       	call   67 <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x67>
+			63: R_X86_64_PLT32	_Unwind_Resume-0x4
+0000000000000000 0000000000000067 T _ZN5probe5asset19append_asset_record17hc4f439f66d575663E
+
+Disassembly of section .text._ZN5probe5asset19append_asset_record17hc4f439f66d575663E:
+
+0000000000000000 <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E>:
+   0:	41 57                	push   r15
+   2:	41 56                	push   r14
+   4:	53                   	push   rbx
+   5:	48 89 f3             	mov    rbx,rsi
+   8:	49 89 fe             	mov    r14,rdi
+   b:	4c 8b 7f 10          	mov    r15,QWORD PTR [rdi+0x10]
+   f:	4c 3b 3f             	cmp    r15,QWORD PTR [rdi]
+  12:	75 09                	jne    1d <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x1d>
+  14:	4c 89 f7             	mov    rdi,r14
+  17:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 1d <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x1d>
+			19: R_X86_64_GOTPCREL	_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h767c5ceb28af76e9E-0x4
+  1d:	49 8b 46 08          	mov    rax,QWORD PTR [r14+0x8]
+  21:	4c 89 f9             	mov    rcx,r15
+  24:	48 c1 e1 05          	shl    rcx,0x5
+  28:	0f 10 03             	movups xmm0,XMMWORD PTR [rbx]
+  2b:	0f 10 4b 10          	movups xmm1,XMMWORD PTR [rbx+0x10]
+  2f:	0f 11 4c 08 10       	movups XMMWORD PTR [rax+rcx*1+0x10],xmm1
+  34:	0f 11 04 08          	movups XMMWORD PTR [rax+rcx*1],xmm0
+  38:	49 ff c7             	inc    r15
+  3b:	4d 89 7e 10          	mov    QWORD PTR [r14+0x10],r15
+  3f:	5b                   	pop    rbx
+  40:	41 5e                	pop    r14
+  42:	41 5f                	pop    r15
+  44:	c3                   	ret
+  45:	49 89 c6             	mov    r14,rax
+  48:	48 8b 33             	mov    rsi,QWORD PTR [rbx]
+  4b:	48 85 f6             	test   rsi,rsi
+  4e:	74 0c                	je     5c <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x5c>
+  50:	48 8b 7b 08          	mov    rdi,QWORD PTR [rbx+0x8]
+  54:	31 d2                	xor    edx,edx
+  56:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 5c <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x5c>
+			58: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+  5c:	4c 89 f7             	mov    rdi,r14
+  5f:	e8 00 00 00 00       	call   64 <_ZN5probe5asset19append_asset_record17hc4f439f66d575663E+0x64>
+			60: R_X86_64_PLT32	_Unwind_Resume-0x4
+0000000000000000 0000000000000064 T _ZN5probe5asset19append_asset_record17hc4f439f66d575663E
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "dex-registry",
+  "dependency": "rust-alloc",
+  "label": "Vec<AssetRecord>::push via append_asset_record",
+  "address": "0x3d16b20",
+  "target_size": 100,
+  "target_body_sha256": "35d4416e6b1d1ae7a3b7d05510a150ac911796a63b5151d97b2ae41f5393da22",
+  "rust_sha256": "baf5f1917b9f6f29fc380ae453db4de6f65f95c95ae14d2e94cfe7f78d3fb928",
+  "probe_sha256": "8993df68321ccbc49bf92ee68ae5bc75e7665141ad8c21970c05dd21cdd4e14e",
+  "default": {
+    "source_size": 103,
+    "source_body_sha256": "6ecbfae427a700b571b9ff7c7821d74ede5139bfc1f453b72c58703f04ebb3de",
+    "source_offset": 0,
+    "compiler_hex": "41574156534889f34989fe4c8b7f104c3b3f75094c89f7ff1500000000498b46084c89f948c1e1050f10030f104b100f114c08100f11040849ffc74d897e105b415e415fc34989c6488b334885f6740f488b7b08ba01000000ff15000000004c89f7e800000000",
+    "symbol": "_ZN5probe5asset19append_asset_record17hc4f439f66d575663E",
+    "builds_equal": true,
+    "result": "extent-mismatch"
+  },
+  "jemalloc": {
+    "source_size": 100,
+    "source_body_sha256": "0d94561d7844bba8d6c51b370be3534ef9d8e07152b5d8afb404089ed7767899",
+    "source_offset": 0,
+    "compiler_hex": "41574156534889f34989fe4c8b7f104c3b3f75094c89f7ff1500000000498b46084c89f948c1e1050f10030f104b100f114c08100f11040849ffc74d897e105b415e415fc34989c6488b334885f6740c488b7b0831d2ff15000000004c89f7e800000000",
+    "symbol": "_ZN5probe5asset19append_asset_record17hc4f439f66d575663E",
+    "builds_equal": true,
+    "relocations": [
+      {
+        "offset": 25,
+        "width": 4,
+        "kind": "GOTPCREL",
+        "addend": -4,
+        "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h767c5ceb28af76e9E",
+        "binding": "0x64e60f0",
+        "helper": "0x43bbe20"
+      },
+      {
+        "offset": 88,
+        "width": 4,
+        "kind": "GOTPCREL",
+        "addend": -4,
+        "symbol": "_rjem_sdallocx",
+        "binding": "0x64df4a0",
+        "helper": "0x635de30"
+      },
+      {
+        "offset": 96,
+        "width": 4,
+        "kind": "PLT32",
+        "addend": -4,
+        "symbol": "_Unwind_Resume",
+        "binding": "0x63f0a50",
+        "helper": "dynamic"
+      }
+    ],
+    "raw_equal_bytes": 88,
+    "result": "relocation-qualified",
+    "placed_equal_bytes": 100,
+    "placed_sha256": "35d4416e6b1d1ae7a3b7d05510a150ac911796a63b5151d97b2ae41f5393da22",
+    "detected_single_byte_mutations": 100,
+    "wrong_bindings_rejected": 3
+  }
+}

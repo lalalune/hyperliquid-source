@@ -1,0 +1,183 @@
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+70a90cf1c90583ef9427b4af7ad922e16d4ddfd6bd2b7ddb420b49de5b22e328  research/work-items/RE-010-node115-exchange-funding/right-wake/model.rs
+315e7c70bfa9e203be85daba1265df161c0ea43eebce1f5d4080929df1c59aac  research/work-items/RE-010-node115-exchange-funding/right-wake/wake.py
+68f19d83fd06fc4a518665c3b74971e961cab0bb0febe0812adf68b51a5a10a4  research/work-items/RE-010-node115-exchange-funding/right-wake/../right-handoff/right.py
+b7bfa7ae4c75dfb5ddd9e8c9aad33b5de0daa262cedee494ae71dc2b5a7f3569  research/work-items/RE-010-node115-exchange-funding/right-wake/../queue-order/order.py
+ac2c1c497c80b6538c0623692029a2d08aa873feca81eb4ed2e21e40f7c18072  research/work-items/RE-010-node115-exchange-funding/right-wake/../local-join/join.py
+383f5222176df2364766c480f46f83c817762995a475367e074f4e5367dfa9d6  research/work-items/RE-010-node115-exchange-funding/right-wake/../serial-transfer/trace.py
+961a8f2438c6ddf9d30b9bf5b70e4de40fa3f26aad80d9b8e141f5ce90a84f4d  research/work-items/RE-010-node115-exchange-funding/right-wake/../settlement.py
+550a26bcc8a52bbfd784bbdb5effdc507ee9b65b1558efcc5c55c8ddcc67b9f3  research/work-items/RE-010-node115-exchange-funding/right-wake/../root-growth/growth.py
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+da5f6a98dc97f57b6d8c89e8acdb23abb1138005f1cbcc46c06e1da3f0c51e36  tools/bole_rate115.py
+0055a424 0000000000000088 001c3cfc FDE cie=0039672c pc=000000000371d950..000000000371db92
+00598d3c 0000000000000050 00202614 FDE cie=0039672c pc=0000000003b8b8c0..0000000003b8bd86
+0071fd64 0000000000000044 0038963c FDE cie=0039672c pc=0000000005bc0de0..0000000005bc0f59
+00000000064df620  0000000000000008 R_X86_64_RELATIVE                         1680cbf
+00000000064dfe90  0000000000000008 R_X86_64_RELATIVE                         6500090
+00000000064e06b8  0000002b00000006 R_X86_64_GLOB_DAT      0000000000000000 syscall@GLIBC_2.2.5 + 0
+ 3b8b8dc:	48 8d 82 10 01 00 00 	lea    rax,[rdx+0x110]
+ 3b8b8e3:	48 8b 8a 00 01 00 00 	mov    rcx,QWORD PTR [rdx+0x100]
+ 3b8b8ea:	48 89 84 24 a0 00 00 00 	mov    QWORD PTR [rsp+0xa0],rax
+ 3b8b8f2:	48 c7 84 24 a8 00 00 00 00 00 00 00 	mov    QWORD PTR [rsp+0xa8],0x0
+ 3b8b8fe:	48 89 8c 24 b0 00 00 00 	mov    QWORD PTR [rsp+0xb0],rcx
+ 3b8b906:	c6 84 24 b8 00 00 00 00 	mov    BYTE PTR [rsp+0xb8],0x0
+ 371da44:	0f b6 6b 70          	movzx  ebp,BYTE PTR [rbx+0x70]
+ 371da48:	48 8b 43 58          	mov    rax,QWORD PTR [rbx+0x58]
+ 371da4c:	48 8b 38             	mov    rdi,QWORD PTR [rax]
+ 371da4f:	40 80 fd 01          	cmp    bpl,0x1
+ 371da53:	75 0f                	jne    371da64
+ 371da55:	f0 48 ff 07          	lock inc QWORD PTR [rdi]
+ 371da59:	0f 8e 2b 01 00 00    	jle    371db8a
+ 371da5f:	48 89 7c 24 10       	mov    QWORD PTR [rsp+0x10],rdi
+ 371da64:	48 8b 73 68          	mov    rsi,QWORD PTR [rbx+0x68]
+ 371da68:	b8 03 00 00 00       	mov    eax,0x3
+ 371da6d:	48 87 43 60          	xchg   QWORD PTR [rbx+0x60],rax
+ 371da71:	48 83 f8 02          	cmp    rax,0x2
+ 371da75:	75 0c                	jne    371da83
+ 371da77:	48 81 c7 d8 01 00 00 	add    rdi,0x1d8
+ 371da7e:	e8 5d 33 4a 02       	call   5bc0de0
+ 371da83:	40 84 ed             	test   bpl,bpl
+ 371da86:	74 16                	je     371da9e
+ 371da88:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 371da8d:	f0 48 ff 08          	lock dec QWORD PTR [rax]
+ 371da91:	75 0b                	jne    371da9e
+ 371da93:	48 8d 7c 24 10       	lea    rdi,[rsp+0x10]
+ 371da98:	ff 15 42 31 dc 02    	call   QWORD PTR [rip+0x2dc3142]        # 64e0be0
+ 371da9e:	48 83 c4 38          	add    rsp,0x38
+ 371daa2:	5b                   	pop    rbx
+ 371daa3:	41 5c                	pop    r12
+ 371daa5:	41 5d                	pop    r13
+ 371daa7:	41 5e                	pop    r14
+ 371daa9:	41 5f                	pop    r15
+ 371daab:	5d                   	pop    rbp
+ 371daac:	c3                   	ret
+ 5bc0de0:	55                   	push   rbp
+ 5bc0de1:	41 57                	push   r15
+ 5bc0de3:	41 56                	push   r14
+ 5bc0de5:	41 54                	push   r12
+ 5bc0de7:	53                   	push   rbx
+ 5bc0de8:	48 83 ec 10          	sub    rsp,0x10
+ 5bc0dec:	48 8b 47 10          	mov    rax,QWORD PTR [rdi+0x10]
+ 5bc0df0:	48 39 c6             	cmp    rsi,rax
+ 5bc0df3:	0f 83 34 01 00 00    	jae    5bc0f2d
+ 5bc0df9:	49 89 fe             	mov    r14,rdi
+ 5bc0dfc:	48 8b 4f 08          	mov    rcx,QWORD PTR [rdi+0x8]
+ 5bc0e00:	48 c1 e6 07          	shl    rsi,0x7
+ 5bc0e04:	48 8d 1c 31          	lea    rbx,[rcx+rsi*1]
+ 5bc0e08:	ba 01 00 00 00       	mov    edx,0x1
+ 5bc0e0d:	31 c0                	xor    eax,eax
+ 5bc0e0f:	f0 0f b1 14 31       	lock cmpxchg DWORD PTR [rcx+rsi*1],edx
+ 5bc0e14:	0f 85 8b 00 00 00    	jne    5bc0ea5
+ 5bc0e1a:	4c 8b 25 6f f0 91 00 	mov    r12,QWORD PTR [rip+0x91f06f]        # 64dfe90
+ 5bc0e21:	49 8b 04 24          	mov    rax,QWORD PTR [r12]
+ 5bc0e25:	48 d1 e0             	shl    rax,1
+ 5bc0e28:	48 85 c0             	test   rax,rax
+ 5bc0e2b:	0f 85 82 00 00 00    	jne    5bc0eb3
+ 5bc0e31:	45 31 ff             	xor    r15d,r15d
+ 5bc0e34:	0f b6 43 04          	movzx  eax,BYTE PTR [rbx+0x4]
+ 5bc0e38:	84 c0                	test   al,al
+ 5bc0e3a:	0f 85 8c 00 00 00    	jne    5bc0ecc
+ 5bc0e40:	0f b6 6b 05          	movzx  ebp,BYTE PTR [rbx+0x5]
+ 5bc0e44:	40 84 ed             	test   bpl,bpl
+ 5bc0e47:	74 28                	je     5bc0e71
+ 5bc0e49:	c6 43 05 00          	mov    BYTE PTR [rbx+0x5],0x0
+ 5bc0e4d:	48 8d 73 08          	lea    rsi,[rbx+0x8]
+ 5bc0e51:	f0 ff 43 08          	lock inc DWORD PTR [rbx+0x8]
+ 5bc0e55:	bf ca 00 00 00       	mov    edi,0xca
+ 5bc0e5a:	ba 81 00 00 00       	mov    edx,0x81
+ 5bc0e5f:	b9 01 00 00 00       	mov    ecx,0x1
+ 5bc0e64:	31 c0                	xor    eax,eax
+ 5bc0e66:	ff 15 4c f8 91 00    	call   QWORD PTR [rip+0x91f84c]        # 64e06b8
+ 5bc0e6c:	f0 49 ff 4e 18       	lock dec QWORD PTR [r14+0x18]
+ 5bc0e71:	45 84 ff             	test   r15b,r15b
+ 5bc0e74:	75 17                	jne    5bc0e8d
+ 5bc0e76:	48 b8 ff ff ff ff ff ff ff 7f 	movabs rax,0x7fffffffffffffff
+ 5bc0e80:	49 8b 0c 24          	mov    rcx,QWORD PTR [r12]
+ 5bc0e84:	48 85 c1             	test   rcx,rax
+ 5bc0e87:	0f 85 89 00 00 00    	jne    5bc0f16
+ 5bc0e8d:	31 c0                	xor    eax,eax
+ 5bc0e8f:	87 03                	xchg   DWORD PTR [rbx],eax
+ 5bc0e91:	83 f8 02             	cmp    eax,0x2
+ 5bc0e94:	74 64                	je     5bc0efa
+ 5bc0e96:	89 e8                	mov    eax,ebp
+ 5bc0e98:	48 83 c4 10          	add    rsp,0x10
+ 5bc0e9c:	5b                   	pop    rbx
+ 5bc0e9d:	41 5c                	pop    r12
+ 5bc0e9f:	41 5e                	pop    r14
+ 5bc0ea1:	41 5f                	pop    r15
+ 5bc0ea3:	5d                   	pop    rbp
+ 5bc0ea4:	c3                   	ret
+ 5bc0f2d:	48 8d 15 64 cb 8f 00 	lea    rdx,[rip+0x8fcb64]        # 64bda98
+ 5bc0f34:	48 89 f7             	mov    rdi,rsi
+ 5bc0f37:	48 89 c6             	mov    rsi,rax
+ 5bc0f3a:	ff 15 e0 e6 91 00    	call   QWORD PTR [rip+0x91e6e0]        # 64df620
+baseline ([4, 3, 2, 1], [0, 31, 0], [0, 4, 9223372036854775808, 0, 0, 1, 2250000, 2, 18446744073707301616, 3, 750000, 4, 18446744073708801616, 2250100, 18446744073707301717, 750102, 18446744073708801719])
+0 0 0 0 0 : 0 0 2 0 0 4295163906
+0 0 0 0 1 : 0 0 2 0 0 4295163906
+0 0 0 4294967295 0 : 0 0 2 0 4294967295 4295163906
+0 0 0 4294967295 1 : 0 0 2 0 4294967295 4295163906
+0 0 1 0 0 : 0 0 2 1 0 4295163906
+0 0 1 0 1 : 0 0 2 1 0 4295163906
+0 0 1 4294967295 0 : 0 0 2 1 4294967295 4295163906
+0 0 1 4294967295 1 : 0 0 2 1 4294967295 4295163906
+0 3 0 0 0 : 0 0 2 0 0 4295163906
+0 3 0 0 1 : 0 0 2 0 0 4295163906
+0 3 0 4294967295 0 : 0 0 2 0 4294967295 4295163906
+0 3 0 4294967295 1 : 0 0 2 0 4294967295 4295163906
+0 3 1 0 0 : 0 0 2 1 0 4295163906
+0 3 1 0 1 : 0 0 2 1 0 4295163906
+0 3 1 4294967295 0 : 0 0 2 1 4294967295 4295163906
+0 3 1 4294967295 1 : 0 0 2 1 4294967295 4295163906
+1 0 0 0 0 : 0 0 2 0 0 4295163906
+1 0 0 0 1 : 0 0 2 0 0 4295163906
+1 0 0 4294967295 0 : 0 0 2 0 4294967295 4295163906
+1 0 0 4294967295 1 : 0 0 2 0 4294967295 4295163906
+1 0 1 0 0 : 0 0 2 1 0 4295163906
+1 0 1 0 1 : 0 0 2 1 0 4295163906
+1 0 1 4294967295 0 : 0 0 2 1 4294967295 4295163906
+1 0 1 4294967295 1 : 0 0 2 1 4294967295 4295163906
+1 3 0 0 0 : 0 0 2 0 0 4295163906
+1 3 0 0 1 : 0 0 2 0 0 4295163906
+1 3 0 4294967295 0 : 0 0 2 0 4294967295 4295163906
+1 3 0 4294967295 1 : 0 0 2 0 4294967295 4295163906
+1 3 1 0 0 : 0 0 2 1 0 4295163906
+1 3 1 0 1 : 0 0 2 1 0 4295163906
+1 3 1 4294967295 0 : 0 0 2 1 4294967295 4295163906
+1 3 1 4294967295 1 : 0 0 2 1 4294967295 4295163906
+2 0 0 0 0 : 1 0 0 0 0 4295163906
+2 0 0 0 1 : 1 0 0 0 0 4295163906
+2 0 0 4294967295 0 : 1 0 0 0 4294967295 4295163906
+2 0 0 4294967295 1 : 1 0 0 0 4294967295 4295163906
+2 0 1 0 0 : 1 1 1 1 0 1 4295163905
+2 0 1 0 1 : 1 1 1 1 0 1 4295163905
+2 0 1 4294967295 0 : 1 1 0 1 0 0 4295163905
+2 0 1 4294967295 1 : 1 1 0 1 0 0 4295163905
+2 3 0 0 0 : 1 0 0 0 0 4295163906
+2 3 0 0 1 : 1 0 0 0 0 4295163906
+2 3 0 4294967295 0 : 1 0 0 0 4294967295 4295163906
+2 3 0 4294967295 1 : 1 0 0 0 4294967295 4295163906
+2 3 1 0 0 : 1 1 1 1 0 1 4295163905
+2 3 1 0 1 : 1 1 1 1 0 1 4295163905
+2 3 1 4294967295 0 : 1 1 0 1 0 0 4295163905
+2 3 1 4294967295 1 : 1 1 0 1 0 0 4295163905
+2 4 1 0 1 : bounds 4 4
+2 18446744073709551615 1 0 1 : bounds 18446744073709551615 4
+rejected 0x5bc0e03 7 6 stride
+rejected 0x5bc0e5b 129 128 wake
+mutated total and first user 0 1
+diverged 0x5bc0e54 8 12 1 1 4294967295 1 0 4294967295 4295163905
+mutated total and first user 0 1
+diverged 0x5bc0e70 24 32 1 1 0 1 0 0 4295163906
+e43e2e464f1e6264ccca8ae957e2382411dacdd509180ac405d229cd7586596c  work/i3919/right-wake/target
+e43e2e464f1e6264ccca8ae957e2382411dacdd509180ac405d229cd7586596c  work/i3919/right-wake/rust0
+e43e2e464f1e6264ccca8ae957e2382411dacdd509180ac405d229cd7586596c  work/i3919/right-wake/rust3

@@ -1,0 +1,107 @@
+{
+  "work_item": "RE-007-node115-dex-registry-pdi-dispatch",
+  "issue": 3920,
+  "component": "dex-registry",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "bodies_sha256": "1b135fbb11428f014a3b23ed6e0fd0386965d7bc592f94196fc71a59242caec0",
+  "bodies_bytes": 202,
+  "records": [
+    {
+      "id": "node115-fp-dexreg-pdi-dispatch-2a88a20",
+      "label": "l1/dex_registry pdi -> clearinghouse lookup and tail dispatch to 0x2a88650 (0x2a88a20)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 44599840,
+      "end": 44600042,
+      "start_hex": "0x2a88a20",
+      "end_hex": "0x2a88aea",
+      "bytes": 202,
+      "unit": "main",
+      "compiled_symbol": "_ZN4main8Exchange19dexreg_pdi_dispatch17h4c7d882a5a7356ebE",
+      "source_offset": 0,
+      "source_body_sha256": "1b135fbb11428f014a3b23ed6e0fd0386965d7bc592f94196fc71a59242caec0",
+      "target_body_sha256": "905c244ea9fe33f3851399326686469b26efa532995e6ad54330197c85d3109e",
+      "raw_equal": false,
+      "raw_equal_bytes": 166,
+      "relocation_bytes": 36,
+      "non_relocation_bytes": 166,
+      "equal_non_relocation_bytes": 166,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 60,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 143,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 150,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 192,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=yes first-party rebuild"
+    }
+  ],
+  "summary": {
+    "window_count": 1,
+    "first_party_windows": 1,
+    "first_party_bytes": 202,
+    "dependency_windows": 0,
+    "dependency_bytes": 0,
+    "raw_equal_windows": 0,
+    "total_bytes": 202,
+    "raw_equal_bytes": 166,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 166
+  }
+}

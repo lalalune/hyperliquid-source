@@ -1,0 +1,103 @@
+--- a/main.rs
++++ b/main.rs
+@@ -117 +117,5 @@
+-    _pad0: [u8; 0xb78 - 0x6c],
++    _pad0: [u8; 0xb8 - 0x6c],
++    token_count: usize,
++    _pad_tokens: [u8; 0x7d0 - 0xc0],
++    dex_count: usize,
++    _pad_dex: [u8; 0xb78 - 0x7d8],
+@@ -128,0 +133,2 @@
++    pub last: [u8; 0x42ac - 0x40a1],
++    pub disabled: bool,
+@@ -808 +814 @@
+-    if t.len() > 100 {
++    if t.len().min(101) == 101 {
+@@ -851,0 +858,47 @@
++#[inline]
++pub(crate) fn keys(token: usize, from: Option<usize>, to: Option<usize>) -> AuxSet {
++    let endpoints = std::iter::once(from).chain(std::iter::once(to));
++    std::iter::once(AuxKey::Token(token))
++        .chain(endpoints.filter_map(|dex| dex.map(AuxKey::Dex)))
++        .collect()
++}
++#[repr(C)]
++pub struct Spot {
++    pub prefix: [u64; 3],
++    pub name: String,
++}
++#[inline(never)]
++fn send_spot(act: &Spot, mut caller: User, ex: &mut Exchange) -> Reply {
++    black_box((act, &mut caller, ex));
++    black_box(Ok(Success::Unit))
++}
++
++#[inline(never)]
++pub fn e2b_spot_send(ex: &mut Exchange, user: &User, act: &Spot) -> Reply {
++    admit_transfer!(
++        ex,
++        user,
++        (|| {
++            let name = bounded(&act.name)?;
++            let token = lookup_spot(ex, name)?;
++            spot_key(token)
++        })()?
++    );
++    send_spot(act, *user, ex)
++}
++
++fn spot_key(token: usize) -> Result<AuxSet, ActionError> {
++    Ok(keys(token, None, None))
++}
++
++#[inline]
++fn lookup_spot(ex: &Exchange, name: &str) -> Result<usize, ActionError> {
++    if ex.disabled {
++        return Err(ActionError::SendsDisabled);
++    }
++    boundary::lookup(
++        name,
++        (&ex._pad0[0x90 - 0x6c..0xb8 - 0x6c]).try_into().unwrap(),
++    )
++    .ok_or_else(|| ActionError::MissingToken(std::mem::ManuallyDrop::new(name.to_owned())))
++}
+@@ -856 +909,5 @@
+-        _pad0: [0; 0xb78 - 0x6c],
++        _pad0: [0; 0xb8 - 0x6c],
++        token_count: 2,
++        _pad_tokens: [0; 0x7d0 - 0xc0],
++        dex_count: 2,
++        _pad_dex: [0; 0xb78 - 0x7d8],
+@@ -867,0 +925,2 @@
++        last: [0; 0x42ac - 0x40a1],
++        disabled: false,
+@@ -870,6 +929,8 @@
+-    let asset = Asset {
+-        prefix: [0; 3],
+-        names: std::array::from_fn(|_| String::new()),
+-    };
+-    let _ = black_box(e2b_send_asset(&mut ex, &u, black_box(&asset)));
+-    let _ = black_box(e2b_agent_send_asset(&mut ex, &u, black_box(&asset)));
++    let _ = black_box(e2b_spot_send(
++        &mut ex,
++        &u,
++        black_box(&Spot {
++            prefix: [0; 3],
++            name: String::new(),
++        }),
++    ));
+--- a/boundary.rs
++++ b/boundary.rs
+@@ -5,0 +6,5 @@
++    MissingToken(std::mem::ManuallyDrop<String>) = 0x107,
++    SendsDisabled = 0x108,
++    BadToken = 0xfa,
++    BadDex = 0x156,
++    Zero = 0x172,
+@@ -100,0 +106,6 @@
++}
++
++#[inline(never)]
++pub fn lookup(name: &str, state: &[u8; 40]) -> Option<usize> {
++    black_box((name, state));
++    black_box(Some(0))

@@ -1,0 +1,22 @@
+[package]
+name = "evm_identity_batch_2"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+alloy-primitives = "=1.6.1"
+alloy-sol-types = "=1.6.1"
+bytes = "=1.10.1"
+indexmap = "=2.5.0"
+node_state = { path = "state" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[workspace]
+members = ["state"]

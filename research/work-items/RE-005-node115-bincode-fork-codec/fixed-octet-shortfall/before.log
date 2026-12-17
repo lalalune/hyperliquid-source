@@ -1,0 +1,34 @@
+   Compiling bincode-fork v0.1.0 (PROJECT/src/bincode-fork)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running tests/fixed_octet_shortfall.rs (src/bincode-fork/target/debug/deps/fixed_octet_shortfall-3d63b00dafed5001)
+
+running 3 tests
+test non_octets_still_validate_each_element ... ok
+test fixed32_shortfall_and_budget ... FAILED
+test bulk_record_every_payload_cut ... FAILED
+
+failures:
+
+---- fixed32_shortfall_and_budget stdout ----
+
+thread 'fixed32_shortfall_and_budget' (20747) panicked at tests/fixed_octet_shortfall.rs:16:13:
+assertion `left == right` failed
+  left: UnexpectedEnd { additional: 1 }
+ right: UnexpectedEnd { additional: 32 }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- bulk_record_every_payload_cut stdout ----
+
+thread 'bulk_record_every_payload_cut' (20746) panicked at tests/fixed_octet_shortfall.rs:59:13:
+assertion `left == right` failed
+  left: UnexpectedEnd { additional: 1 }
+ right: UnexpectedEnd { additional: 2048 }
+
+
+failures:
+    bulk_record_every_payload_cut
+    fixed32_shortfall_and_budget
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test fixed_octet_shortfall`

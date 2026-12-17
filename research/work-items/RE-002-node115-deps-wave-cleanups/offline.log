@@ -1,0 +1,61 @@
+RE-002-node115-deps-wave-cleanups #3929
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash research/work-items/RE-002-node115-deps-wave-cleanups/build.sh --base work/remote42.json
+research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/harness/jem_abi.rs: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling drop-layouts v0.1.0 (research/work-items/RE-002-node115-deps-wave-cleanups)
+    Finished `release` profile [optimized] target(s) in 4.97s
+     Running unittests probe.rs (work/drop-layouts.5TNjRh/release/deps/probe-e008578ddd0f7f0a)
+
+running 2 tests
+test optional_storage ... ok
+test string_offsets_and_independent_capacities ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+fcca6a75b860fcd3ce9ef7d5ac490e303a437753132b330f6b9e54e9005dc54a placed.bin
+b2ab48fcec42afdf6a11bfa5bc3a45ffc8e585f886f6e3d349df449f15407e5a comparison.json
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x64df4a0 -> 0x635de30
+902 sections, 36 matched shapes, 210 exact FDEs
+7022 -> 8283 unmasked equal bytes
+333 shift controls
+bash research/work-items/RE-002-node115-deps-wave-cleanups/build.sh
+research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/harness/jem_abi.rs: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling drop-layouts v0.1.0 (research/work-items/RE-002-node115-deps-wave-cleanups)
+    Finished `release` profile [optimized] target(s) in 5.96s
+     Running unittests probe.rs (work/drop-layouts.GAMmKz/release/deps/probe-e008578ddd0f7f0a)
+
+running 2 tests
+test optional_storage ... ok
+test string_offsets_and_independent_capacities ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+fcca6a75b860fcd3ce9ef7d5ac490e303a437753132b330f6b9e54e9005dc54a placed.bin
+b2ab48fcec42afdf6a11bfa5bc3a45ffc8e585f886f6e3d349df449f15407e5a comparison.json
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x64df4a0 -> 0x635de30
+902 sections, 36 matched shapes, 210 exact FDEs
+7022 -> 8283 unmasked equal bytes
+333 shift controls
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_deps_wave_cleanups_115.py -v
+test_damage_and_extent_drift (test_deps_wave_cleanups_115.CleanupTests.test_damage_and_extent_drift) ... ok
+test_exact_replay_and_reversal (test_deps_wave_cleanups_115.CleanupTests.test_exact_replay_and_reversal) ... ok
+test_wrong_symbol_addend_and_overlap (test_deps_wave_cleanups_115.CleanupTests.test_wrong_symbol_addend_and_overlap) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.112s
+
+OK

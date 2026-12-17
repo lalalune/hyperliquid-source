@@ -1,0 +1,44 @@
+pub const DEFAULT_PRIORITY_WINDOW_SECONDS: f64 = 0.0;
+
+running 1 test
+priority_level::default_priority_window_expires_at_400_ms --- FAILED
+
+failures:
+
+---- priority_level::default_priority_window_expires_at_400_ms stdout ----
+
+thread 'priority_level::default_priority_window_expires_at_400_ms' (250310) panicked at src/priority_level.rs:382:5:
+assertion `left == right` failed
+  left: 0
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    priority_level::default_priority_window_expires_at_400_ms
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+exit=101
+pub const DEFAULT_PRIORITY_WINDOW_SECONDS: f64 = 400.0;
+
+running 1 test
+priority_level::default_priority_window_expires_at_400_ms --- FAILED
+
+failures:
+
+---- priority_level::default_priority_window_expires_at_400_ms stdout ----
+
+thread 'priority_level::default_priority_window_expires_at_400_ms' (250401) panicked at src/priority_level.rs:384:5:
+assertion failed: queue.priority_ring.is_empty()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    priority_level::default_priority_window_expires_at_400_ms
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+exit=101

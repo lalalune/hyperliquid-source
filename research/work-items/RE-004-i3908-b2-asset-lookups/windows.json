@@ -1,0 +1,465 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-i3908-b2-asset-lookups",
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_i3908_b2_l1] codegen-units=256 (0 external crates); RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 5,
+    "unique_bodies": 5,
+    "bytes": 1663,
+    "raw_equal_bytes": 1576,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 1575,
+    "bodies_bin_sha256": "cde5be3504c25ca05201d8e72b749f9b5ea6c161d17f604211880574515c460e"
+  },
+  "windows": [
+    {
+      "id": "node115-fp-i3908-b2-assets-37c18f0",
+      "label": "spot_meta::next_other_quote (RE-004 i3908-b2 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 58464496,
+      "end": 58464753,
+      "target_body_sha256": "9e62a92b2a8847db69b2cbc829ada7a28c85f0de0420d634193cb7197f03ba43",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b2-asset-lookups/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "dda42e2849d7663b7f247db2afcabfd909b8210ea5e62ac218ef96ec00f23fa8"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b2-asset-lookups)",
+      "evidence": "research/work-items/RE-004-i3908-b2-asset-lookups/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b2-asset-lookups/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b2-assets-3c11a70",
+      "label": "spot_meta::quote_token_flag (RE-004 i3908-b2 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 62986864,
+      "end": 62987142,
+      "target_body_sha256": "cc01c636c96e6540e39e00b9d76be5190b8ae1bf53f6c297a19bf48aad18cd43",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b2-asset-lookups/bodies.bin",
+        "encoding": "binary",
+        "offset": 257,
+        "body_sha256": "6be34db09427fe712d65ca1f13883718b8ed0b88cf6c257f2a18d87c398ac705"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b2-asset-lookups)",
+      "evidence": "research/work-items/RE-004-i3908-b2-asset-lookups/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b2-asset-lookups/windows.json",
+        "pointer": [
+          "relocations",
+          1
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b2-assets-421a8b0",
+      "label": "perp_meta::asset_by_name (RE-004 i3908-b2 reconstruction; lead l1/src/asset/pdi.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 69314736,
+      "end": 69315020,
+      "target_body_sha256": "6f1a63aad6cfbcc1635d94d4cb57cd28153f4714301d3b23da4711bf1e8cc967",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b2-asset-lookups/bodies.bin",
+        "encoding": "binary",
+        "offset": 535,
+        "body_sha256": "62d56eaea55110666c76d2eb107f999ab847a8a60273b6640c1d625aabf10a0a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b2-asset-lookups)",
+      "evidence": "research/work-items/RE-004-i3908-b2-asset-lookups/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b2-asset-lookups/windows.json",
+        "pointer": [
+          "relocations",
+          2
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b2-assets-434f580",
+      "label": "spot_meta::wei_to_sz (RE-004 i3908-b2 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 70579584,
+      "end": 70579804,
+      "target_body_sha256": "f2b8746ba71774f8761ab6975a191fb44120e38f966ee1bd61da0aef6e8cbfe3",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b2-asset-lookups/bodies.bin",
+        "encoding": "binary",
+        "offset": 819,
+        "body_sha256": "413bf84da1f433bc5f69f681d640c1fa2cd8b62d066f7356b91bf5c60e32b664"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b2-asset-lookups)",
+      "evidence": "research/work-items/RE-004-i3908-b2-asset-lookups/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b2-asset-lookups/windows.json",
+        "pointer": [
+          "relocations",
+          3
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b2-assets-4553d60",
+      "label": "alloc VecDeque::binary_search_by over ([u8; 16], usize) instantiated by reconstructed l1 code (RE-004 i3908-b2; callee of 0x3c49540)",
+      "component": "assets",
+      "target": "node115",
+      "start": 72695136,
+      "end": 72695760,
+      "target_body_sha256": "16b000e134e2c8230afdd7c6fb8a4cc10a093da036f9bb3a94b5c1909169bc67",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b2-asset-lookups/bodies.bin",
+        "encoding": "binary",
+        "offset": 1039,
+        "body_sha256": "16b000e134e2c8230afdd7c6fb8a4cc10a093da036f9bb3a94b5c1909169bc67"
+      },
+      "source_kind": "sysroot-crate rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b2-asset-lookups)",
+      "evidence": "research/work-items/RE-004-i3908-b2-asset-lookups/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b2-asset-lookups/windows.json",
+        "pointer": [
+          "relocations",
+          4
+        ]
+      },
+      "dependency": "rust-alloc"
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 158,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 170,
+        "kind": 2,
+        "addend": 0,
+        "width": 4
+      },
+      {
+        "offset": 217,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 223,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 244,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 253,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 187,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 262,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 274,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 123,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 159,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 170,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 195,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 247,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 253,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 260,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 266,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 280,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 189,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 195,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 210,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 216,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    []
+  ],
+  "comparisons": [
+    {
+      "id": "node115-fp-i3908-b2-assets-37c18f0",
+      "start_hex": "0x37c18f0",
+      "end_hex": "0x37c19f1",
+      "lead": "l1/src/spot_meta.rs:590:25, 119:33",
+      "compiled_symbol": "_ZN14hl_i3908_b2_l19spot_meta24next_other_quote_37c18f017ha6642ce2b746e593E",
+      "bytes": 257,
+      "raw_equal_bytes": 233,
+      "relocation_bytes": 24,
+      "non_relocation_bytes": 233,
+      "relocation_count": 6,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        158,
+        159,
+        160,
+        161,
+        170,
+        171,
+        172,
+        173,
+        217,
+        218,
+        219,
+        220,
+        223,
+        224,
+        225,
+        226,
+        244,
+        245,
+        246,
+        247,
+        253,
+        254,
+        255,
+        256
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b2-assets-3c11a70",
+      "start_hex": "0x3c11a70",
+      "end_hex": "0x3c11b86",
+      "lead": "l1/src/spot_meta.rs:590:25",
+      "compiled_symbol": "_ZN14hl_i3908_b2_l19spot_meta24quote_token_flag_3c11a7017hcbfdc8fe5701cb69E",
+      "bytes": 278,
+      "raw_equal_bytes": 267,
+      "relocation_bytes": 12,
+      "non_relocation_bytes": 266,
+      "relocation_count": 3,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        187,
+        188,
+        189,
+        262,
+        263,
+        264,
+        265,
+        274,
+        275,
+        276,
+        277
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b2-assets-421a8b0",
+      "start_hex": "0x421a8b0",
+      "end_hex": "0x421a9cc",
+      "lead": "l1/src/asset/pdi.rs:32:14",
+      "compiled_symbol": "_ZN14hl_i3908_b2_l19perp_meta21asset_by_name_421a8b017h88b87d99128c6919E",
+      "bytes": 284,
+      "raw_equal_bytes": 248,
+      "relocation_bytes": 36,
+      "non_relocation_bytes": 248,
+      "relocation_count": 9,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        123,
+        124,
+        125,
+        126,
+        159,
+        160,
+        161,
+        162,
+        170,
+        171,
+        172,
+        173,
+        195,
+        196,
+        197,
+        198,
+        247,
+        248,
+        249,
+        250,
+        253,
+        254,
+        255,
+        256,
+        260,
+        261,
+        262,
+        263,
+        266,
+        267,
+        268,
+        269,
+        280,
+        281,
+        282,
+        283
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b2-assets-434f580",
+      "start_hex": "0x434f580",
+      "end_hex": "0x434f65c",
+      "lead": "l1/src/spot_meta.rs:119:33, 1206:57",
+      "compiled_symbol": "_ZN14hl_i3908_b2_l19spot_meta17wei_to_sz_434f58017hcec96b8c6d827c91E",
+      "bytes": 220,
+      "raw_equal_bytes": 204,
+      "relocation_bytes": 16,
+      "non_relocation_bytes": 204,
+      "relocation_count": 4,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        189,
+        190,
+        191,
+        192,
+        195,
+        196,
+        197,
+        198,
+        210,
+        211,
+        212,
+        213,
+        216,
+        217,
+        218,
+        219
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b2-assets-4553d60",
+      "start_hex": "0x4553d60",
+      "end_hex": "0x4553fd0",
+      "lead": "callee of registered assets FDE 0x3c49540",
+      "compiled_symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h8b17842340d5cbaeE",
+      "bytes": 624,
+      "raw_equal_bytes": 624,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 624,
+      "relocation_count": 0,
+      "raw_equal": true,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

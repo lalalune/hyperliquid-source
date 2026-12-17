@@ -1,0 +1,564 @@
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+00015b48 0000000000000014 00015b4c FDE cie=00000000 pc=00000000015ed960..00000000015edb81
+00017f50 0000000000000044 00017f54 FDE cie=00000000 pc=00000000016290d0..00000000016292fc
+000183cc 0000000000000018 000183d0 FDE cie=00000000 pc=000000000162a9a0..000000000162ab02
+001b9308 0000000000000028 001b930c FDE cie=00000000 pc=0000000003d66200..0000000003d6631e
+0059d3d8 0000000000000050 00206cb0 FDE cie=0039672c pc=0000000003c3d480..0000000003c3f412
+00000000064e0aa0  0000000000000008 R_X86_64_RELATIVE                         16290d0
+00000000064e0f70  0000000000000008 R_X86_64_RELATIVE                         15ed960
+00000000064e0f78  0000000000000008 R_X86_64_RELATIVE                         162a9a0
+00000000064e7e88  0000000000000008 R_X86_64_RELATIVE                         3d66200
+ 3c3eb24:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 3c3eb29:	48 8d b8 88 02 00 00 	lea    rdi,[rax+0x288]
+ 3c3eb30:	48 8b 74 24 08       	mov    rsi,QWORD PTR [rsp+0x8]
+ 3c3eb35:	e8 d6 c3 0a 00       	call   3ceaf10
+ 3c3eb3a:	49 89 c7             	mov    r15,rax
+ 3c3eb3d:	48 85 c0             	test   rax,rax
+ 3c3eb40:	0f 84 1d 05 00 00    	je     3c3f063
+ 3c3eb46:	41 8b 47 14          	mov    eax,DWORD PTR [r15+0x14]
+ 3c3eb4a:	89 44 24 58          	mov    DWORD PTR [rsp+0x58],eax
+ 3c3eb4e:	49 8b 47 0c          	mov    rax,QWORD PTR [r15+0xc]
+ 3c3eb52:	48 89 44 24 50       	mov    QWORD PTR [rsp+0x50],rax
+ 3c3eb57:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 3c3eb5c:	f3 0f 7e 80 48 03 00 00 	movq   xmm0,QWORD PTR [rax+0x348]
+ 3c3eb64:	48 8d bc 24 e0 00 00 00 	lea    rdi,[rsp+0xe0]
+ 3c3eb6c:	48 8d 74 24 50       	lea    rsi,[rsp+0x50]
+ 3c3eb71:	ff 15 11 93 8a 02    	call   QWORD PTR [rip+0x28a9311]        # 64e7e88
+ 3c3eb77:	48 8b 8c 24 68 01 00 00 	mov    rcx,QWORD PTR [rsp+0x168]
+ 3c3eb7f:	8b 19                	mov    ebx,DWORD PTR [rcx]
+ 3c3eb81:	39 9c 24 e0 00 00 00 	cmp    DWORD PTR [rsp+0xe0],ebx
+ 3c3eb88:	0f 9f c0             	setg   al
+ 3c3eb8b:	0f 85 bf 04 00 00    	jne    3c3f050
+ 3c3eb91:	8b 84 24 e4 00 00 00 	mov    eax,DWORD PTR [rsp+0xe4]
+ 3c3eb98:	3b 41 04             	cmp    eax,DWORD PTR [rcx+0x4]
+ 3c3eb9b:	0f 97 c0             	seta   al
+ 3c3eb9e:	0f 85 ac 04 00 00    	jne    3c3f050
+ 3c3eba4:	8b 84 24 e8 00 00 00 	mov    eax,DWORD PTR [rsp+0xe8]
+ 3c3ebab:	3b 41 08             	cmp    eax,DWORD PTR [rcx+0x8]
+ 3c3ebae:	0f 87 a4 04 00 00    	ja     3c3f058
+ 3c3ebb4:	48 8b 4c 24 10       	mov    rcx,QWORD PTR [rsp+0x10]
+ 3c3ebb9:	8b 81 58 03 00 00    	mov    eax,DWORD PTR [rcx+0x358]
+ 3c3ebbf:	89 44 24 58          	mov    DWORD PTR [rsp+0x58],eax
+ 3c3ebc3:	48 8b 81 50 03 00 00 	mov    rax,QWORD PTR [rcx+0x350]
+ 3c3ebca:	48 89 44 24 50       	mov    QWORD PTR [rsp+0x50],rax
+ 3c3ebcf:	f3 0f 7e 81 40 03 00 00 	movq   xmm0,QWORD PTR [rcx+0x340]
+ 3c3ebd7:	48 8d bc 24 e0 00 00 00 	lea    rdi,[rsp+0xe0]
+ 3c3ebdf:	48 8d 74 24 50       	lea    rsi,[rsp+0x50]
+ 3c3ebe4:	ff 15 9e 92 8a 02    	call   QWORD PTR [rip+0x28a929e]        # 64e7e88
+ 3c3ebea:	39 9c 24 e0 00 00 00 	cmp    DWORD PTR [rsp+0xe0],ebx
+ 3c3ebf1:	0f 9f c0             	setg   al
+ 3c3ebf4:	0f 85 7c 04 00 00    	jne    3c3f076
+ 3c3ebfa:	8b 84 24 e4 00 00 00 	mov    eax,DWORD PTR [rsp+0xe4]
+ 3c3ec01:	48 8b 8c 24 68 01 00 00 	mov    rcx,QWORD PTR [rsp+0x168]
+ 3c3ec09:	3b 41 04             	cmp    eax,DWORD PTR [rcx+0x4]
+ 3c3ec0c:	0f 97 c0             	seta   al
+ 3c3ec0f:	0f 85 61 04 00 00    	jne    3c3f076
+ 3c3ec15:	8b 84 24 e8 00 00 00 	mov    eax,DWORD PTR [rsp+0xe8]
+ 3c3ec1c:	48 8b 8c 24 68 01 00 00 	mov    rcx,QWORD PTR [rsp+0x168]
+ 3c3ec24:	3b 41 08             	cmp    eax,DWORD PTR [rcx+0x8]
+ 3c3ec27:	48 8b 5c 24 48       	mov    rbx,QWORD PTR [rsp+0x48]
+ 3c3ec2c:	0f 87 51 04 00 00    	ja     3c3f083
+ 3c3ec32:	49 83 c7 0c          	add    r15,0xc
+ 3c3ec36:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 3c3ec3b:	48 05 50 03 00 00    	add    rax,0x350
+ 3c3ec41:	48 8b 94 24 68 01 00 00 	mov    rdx,QWORD PTR [rsp+0x168]
+ 3c3ec49:	8b 4a 08             	mov    ecx,DWORD PTR [rdx+0x8]
+ 3c3ec4c:	41 89 4f 08          	mov    DWORD PTR [r15+0x8],ecx
+ 3c3ec50:	48 8b 0a             	mov    rcx,QWORD PTR [rdx]
+ 3c3ec53:	49 89 0f             	mov    QWORD PTR [r15],rcx
+ 3c3ec56:	8b 4a 08             	mov    ecx,DWORD PTR [rdx+0x8]
+ 3c3ec59:	89 48 08             	mov    DWORD PTR [rax+0x8],ecx
+ 3c3ec5c:	48 8b 0a             	mov    rcx,QWORD PTR [rdx]
+ 3c3ec5f:	48 89 08             	mov    QWORD PTR [rax],rcx
+ 3c3ec62:	e9 1a fd ff ff       	jmp    3c3e981
+ 3c3f050:	84 c0                	test   al,al
+ 3c3f052:	0f 84 5c fb ff ff    	je     3c3ebb4
+ 3c3f058:	66 b9 35 01          	mov    cx,0x135
+ 3c3f05c:	48 8b 5c 24 48       	mov    rbx,QWORD PTR [rsp+0x48]
+ 3c3f061:	eb 24                	jmp    3c3f087
+ 3c3f063:	66 b9 55 01          	mov    cx,0x155
+ 3c3f067:	48 8b 5c 24 48       	mov    rbx,QWORD PTR [rsp+0x48]
+ 3c3f06c:	eb 19                	jmp    3c3f087
+ 3c3f06e:	45 31 ff             	xor    r15d,r15d
+ 3c3f071:	e9 ef fe ff ff       	jmp    3c3ef65
+ 3c3f076:	84 c0                	test   al,al
+ 3c3f078:	48 8b 5c 24 48       	mov    rbx,QWORD PTR [rsp+0x48]
+ 3c3f07d:	0f 84 af fb ff ff    	je     3c3ec32
+ 3c3f083:	66 b9 36 01          	mov    cx,0x136
+ 3d66200:	41 56                	push   r14
+ 3d66202:	53                   	push   rbx
+ 3d66203:	48 83 ec 38          	sub    rsp,0x38
+ 3d66207:	48 89 fb             	mov    rbx,rdi
+ 3d6620a:	8b 46 08             	mov    eax,DWORD PTR [rsi+0x8]
+ 3d6620d:	89 44 24 18          	mov    DWORD PTR [rsp+0x18],eax
+ 3d66211:	48 8b 06             	mov    rax,QWORD PTR [rsi]
+ 3d66214:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 3d66219:	ff 15 51 ad 77 02    	call   QWORD PTR [rip+0x277ad51]        # 64e0f70
+ 3d6621f:	89 d6                	mov    esi,edx
+ 3d66221:	b9 00 ca 9a 3b       	mov    ecx,0x3b9aca00
+ 3d66226:	48 f7 e1             	mul    rcx
+ 3d66229:	48 89 c1             	mov    rcx,rax
+ 3d6622c:	89 f0                	mov    eax,esi
+ 3d6622e:	48 01 c1             	add    rcx,rax
+ 3d66231:	48 83 d2 00          	adc    rdx,0x0
+ 3d66235:	48 b8 ff ff ff ff ff ff ff 7f 	movabs rax,0x7fffffffffffffff
+ 3d6623f:	48 39 c1             	cmp    rcx,rax
+ 3d66242:	48 0f 43 c8          	cmovae rcx,rax
+ 3d66246:	48 85 d2             	test   rdx,rdx
+ 3d66249:	48 0f 45 c8          	cmovne rcx,rax
+ 3d6624d:	48 ba b3 94 d6 26 e8 0b 2e 11 	movabs rdx,0x112e0be826d694b3
+ 3d66257:	48 89 c8             	mov    rax,rcx
+ 3d6625a:	48 f7 e2             	mul    rdx
+ 3d6625d:	48 c1 ea 1a          	shr    rdx,0x1a
+ 3d66261:	69 c2 00 ca 9a 3b    	imul   eax,edx,0x3b9aca00
+ 3d66267:	29 c1                	sub    ecx,eax
+ 3d66269:	48 8d 74 24 14       	lea    rsi,[rsp+0x14]
+ 3d6626e:	49 89 e6             	mov    r14,rsp
+ 3d66271:	4c 89 f7             	mov    rdi,r14
+ 3d66274:	ff 15 fe ac 77 02    	call   QWORD PTR [rip+0x277acfe]        # 64e0f78
+ 3d6627a:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 3d6627f:	48 b9 08 ac 1c 5a 64 3b df ff 	movabs rcx,0xffdf3b645a1cac08
+ 3d66289:	48 01 c1             	add    rcx,rax
+ 3d6628c:	48 ba 10 58 39 b4 c8 76 be ff 	movabs rdx,0xffbe76c8b4395810
+ 3d66296:	48 39 d1             	cmp    rcx,rdx
+ 3d66299:	76 5d                	jbe    3d662f8
+ 3d6629b:	48 b9 00 00 00 00 40 57 ff ff 	movabs rcx,0xffff574000000000
+ 3d662a5:	48 01 c1             	add    rcx,rax
+ 3d662a8:	48 ba 81 ae fe ff 7f ae fe ff 	movabs rdx,0xfffeae7ffffeae81
+ 3d662b2:	48 39 d1             	cmp    rcx,rdx
+ 3d662b5:	72 41                	jb     3d662f8
+ 3d662b7:	f2 0f 10 04 24       	movsd  xmm0,QWORD PTR [rsp]
+ 3d662bc:	0f 29 44 24 20       	movaps XMMWORD PTR [rsp+0x20],xmm0
+ 3d662c1:	8b 7c 24 10          	mov    edi,DWORD PTR [rsp+0x10]
+ 3d662c5:	48 b9 57 29 51 ce a0 c8 45 18 	movabs rcx,0x1845c8a0ce512957
+ 3d662cf:	48 f7 e9             	imul   rcx
+ 3d662d2:	48 89 d6             	mov    rsi,rdx
+ 3d662d5:	48 c1 ee 3f          	shr    rsi,0x3f
+ 3d662d9:	48 c1 ea 0d          	shr    rdx,0xd
+ 3d662dd:	01 d6                	add    esi,edx
+ 3d662df:	ff 15 bb a7 77 02    	call   QWORD PTR [rip+0x277a7bb]        # 64e0aa0
+ 3d662e5:	85 c0                	test   eax,eax
+ 3d662e7:	74 0f                	je     3d662f8
+ 3d662e9:	89 04 24             	mov    DWORD PTR [rsp],eax
+ 3d662ec:	0f 28 44 24 20       	movaps xmm0,XMMWORD PTR [rsp+0x20]
+ 3d662f1:	0f 13 44 24 04       	movlps QWORD PTR [rsp+0x4],xmm0
+ 3d662f6:	eb 0e                	jmp    3d66306
+ 3d662f8:	c7 04 24 00 00 00 00 	mov    DWORD PTR [rsp],0x0
+ 3d662ff:	4c 8d 35 ca 16 70 fc 	lea    r14,[rip+0xfffffffffc7016ca]        # 4679d0
+ 3d66306:	41 8b 46 08          	mov    eax,DWORD PTR [r14+0x8]
+ 3d6630a:	89 43 08             	mov    DWORD PTR [rbx+0x8],eax
+ 3d6630d:	49 8b 06             	mov    rax,QWORD PTR [r14]
+ 3d66310:	48 89 03             	mov    QWORD PTR [rbx],rax
+ 3d66313:	48 89 d8             	mov    rax,rbx
+ 3d66316:	48 83 c4 38          	add    rsp,0x38
+ 3d6631a:	5b                   	pop    rbx
+ 3d6631b:	41 5e                	pop    r14
+ 3d6631d:	c3                   	ret
+ 15ed960:	66 0f 57 c9          	xorpd  xmm1,xmm1
+ 15ed964:	66 0f 2e c8          	ucomisd xmm1,xmm0
+ 15ed968:	0f 86 cb 00 00 00    	jbe    15eda39
+ 15eda39:	66 48 0f 7e c6       	movq   rsi,xmm0
+ 15eda3e:	48 89 f1             	mov    rcx,rsi
+ 15eda41:	48 c1 e9 34          	shr    rcx,0x34
+ 15eda45:	81 e1 ff 07 00 00    	and    ecx,0x7ff
+ 15eda4b:	31 d2                	xor    edx,edx
+ 15eda4d:	81 f9 e0 03 00 00    	cmp    ecx,0x3e0
+ 15eda53:	73 03                	jae    15eda58
+ 15eda55:	31 c0                	xor    eax,eax
+ 15eda57:	c3                   	ret
+ 15eda58:	49 b8 ff ff ff ff ff ff 0f 00 	movabs r8,0xfffffffffffff
+ 15eda62:	48 89 f0             	mov    rax,rsi
+ 15eda65:	4c 21 c0             	and    rax,r8
+ 15eda68:	4c 01 c0             	add    rax,r8
+ 15eda6b:	48 ff c0             	inc    rax
+ 15eda6e:	0f b7 f9             	movzx  edi,cx
+ 15eda71:	81 ff ff 03 00 00    	cmp    edi,0x3ff
+ 15eda77:	73 6e                	jae    15edae7
+ 15edae7:	81 ff 33 04 00 00    	cmp    edi,0x433
+ 15edaed:	73 7f                	jae    15edb6e
+ 15edaef:	8d 91 01 fc ff ff    	lea    edx,[rcx-0x3ff]
+ 15edaf5:	40 b7 33             	mov    dil,0x33
+ 15edaf8:	40 28 cf             	sub    dil,cl
+ 15edafb:	89 f9                	mov    ecx,edi
+ 15edafd:	48 d3 e8             	shr    rax,cl
+ 15edb00:	48 89 c7             	mov    rdi,rax
+ 15edb03:	89 d1                	mov    ecx,edx
+ 15edb05:	48 d3 e6             	shl    rsi,cl
+ 15edb08:	4c 21 c6             	and    rsi,r8
+ 15edb0b:	b9 00 ca 9a 3b       	mov    ecx,0x3b9aca00
+ 15edb10:	48 89 f0             	mov    rax,rsi
+ 15edb13:	48 f7 e1             	mul    rcx
+ 15edb16:	c1 e2 0c             	shl    edx,0xc
+ 15edb19:	48 89 c6             	mov    rsi,rax
+ 15edb1c:	48 c1 ee 34          	shr    rsi,0x34
+ 15edb20:	09 d6                	or     esi,edx
+ 15edb22:	31 c9                	xor    ecx,ecx
+ 15edb24:	48 0f ba e0 33       	bt     rax,0x33
+ 15edb29:	ba 00 00 00 00       	mov    edx,0x0
+ 15edb2e:	73 26                	jae    15edb56
+ 15edb30:	48 ba 00 fe ff ff ff ff 0f 00 	movabs rdx,0xffffffffffe00
+ 15edb3a:	48 21 d0             	and    rax,rdx
+ 15edb3d:	48 ba 00 00 00 00 00 00 08 00 	movabs rdx,0x8000000000000
+ 15edb47:	48 39 d0             	cmp    rax,rdx
+ 15edb4a:	0f 95 c0             	setne  al
+ 15edb4d:	40 08 f0             	or     al,sil
+ 15edb50:	0f b6 d0             	movzx  edx,al
+ 15edb53:	83 e2 01             	and    edx,0x1
+ 15edb56:	01 f2                	add    edx,esi
+ 15edb58:	31 f6                	xor    esi,esi
+ 15edb5a:	81 fa 00 ca 9a 3b    	cmp    edx,0x3b9aca00
+ 15edb60:	40 0f 94 c6          	sete   sil
+ 15edb64:	0f 44 d1             	cmove  edx,ecx
+ 15edb67:	48 89 f8             	mov    rax,rdi
+ 15edb6a:	48 01 f0             	add    rax,rsi
+ 15edb6d:	c3                   	ret
+ 15edb6e:	81 ff 3f 04 00 00    	cmp    edi,0x43f
+ 15edb74:	0f 83 f4 fd ff ff    	jae    15ed96e
+ 15edb7a:	80 c1 cd             	add    cl,0xcd
+ 15edb7d:	48 d3 e0             	shl    rax,cl
+ 15edb80:	c3                   	ret
+ 162a9a0:	50                   	push   rax
+ 162a9a1:	44 8b 06             	mov    r8d,DWORD PTR [rsi]
+ 162a9a4:	8b 76 04             	mov    esi,DWORD PTR [rsi+0x4]
+ 162a9a7:	48 85 d2             	test   rdx,rdx
+ 162a9aa:	0f 98 c0             	sets   al
+ 162a9ad:	85 c9                	test   ecx,ecx
+ 162a9af:	41 0f 9f c1          	setg   r9b
+ 162a9b3:	41 20 c1             	and    r9b,al
+ 162a9b6:	45 0f b6 c9          	movzx  r9d,r9b
+ 162a9ba:	4c 01 ca             	add    rdx,r9
+ 162a9bd:	8d 81 00 36 65 c4    	lea    eax,[rcx-0x3b9aca00]
+ 162a9c3:	45 84 c9             	test   r9b,r9b
+ 162a9c6:	0f 44 c1             	cmove  eax,ecx
+ 162a9c9:	81 fe 00 ca 9a 3b    	cmp    esi,0x3b9aca00
+ 162a9cf:	7c 41                	jl     162aa12
+ 162a9d1:	48 85 d2             	test   rdx,rdx
+ 162a9d4:	7f 36                	jg     162aa0c
+ 162a9d6:	85 c0                	test   eax,eax
+ 162a9d8:	0f 9e c1             	setle  cl
+ 162a9db:	41 b9 00 94 35 77    	mov    r9d,0x77359400
+ 162a9e1:	41 29 c1             	sub    r9d,eax
+ 162a9e4:	44 39 ce             	cmp    esi,r9d
+ 162a9e7:	41 0f 9c c1          	setl   r9b
+ 162a9eb:	41 08 c9             	or     r9b,cl
+ 162a9ee:	41 80 f9 01          	cmp    r9b,0x1
+ 162a9f2:	75 18                	jne    162aa0c
+ 162a9f4:	48 85 d2             	test   rdx,rdx
+ 162a9f7:	0f 88 a5 00 00 00    	js     162aaa2
+ 162a9fd:	01 c6                	add    esi,eax
+ 162a9ff:	0f 80 f0 00 00 00    	jo     162aaf5
+ 162aa05:	31 c0                	xor    eax,eax
+ 162aa07:	e9 87 00 00 00       	jmp    162aa93
+ 162aa0c:	81 c6 00 36 65 c4    	add    esi,0xc4653600
+ 162aa12:	49 01 d0             	add    r8,rdx
+ 162aa15:	0f 80 99 00 00 00    	jo     162aab4
+ 162aa1b:	01 c6                	add    esi,eax
+ 162aa1d:	0f 80 9e 00 00 00    	jo     162aac1
+ 162aa23:	78 19                	js     162aa3e
+ 162aa25:	81 fe ff c9 9a 3b    	cmp    esi,0x3b9ac9ff
+ 162aa2b:	76 20                	jbe    162aa4d
+ 162aa2d:	49 ff c0             	inc    r8
+ 162aa30:	0f 80 b2 00 00 00    	jo     162aae8
+ 162aa36:	81 c6 00 36 65 c4    	add    esi,0xc4653600
+ 162aa3c:	eb 0f                	jmp    162aa4d
+ 162aa3e:	49 ff c8             	dec    r8
+ 162aa41:	0f 80 94 00 00 00    	jo     162aadb
+ 162aa47:	81 c6 00 ca 9a 3b    	add    esi,0x3b9aca00
+ 162aa4d:	48 b9 57 29 51 ce a0 c8 45 18 	movabs rcx,0x1845c8a0ce512957
+ 162aa57:	4c 89 c0             	mov    rax,r8
+ 162aa5a:	48 f7 e9             	imul   rcx
+ 162aa5d:	48 89 d0             	mov    rax,rdx
+ 162aa60:	48 c1 e8 3f          	shr    rax,0x3f
+ 162aa64:	48 c1 fa 0d          	sar    rdx,0xd
+ 162aa68:	48 01 c2             	add    rdx,rax
+ 162aa6b:	48 69 c2 80 51 01 00 	imul   rax,rdx,0x15180
+ 162aa72:	4c 89 c2             	mov    rdx,r8
+ 162aa75:	48 29 c2             	sub    rdx,rax
+ 162aa78:	48 89 d1             	mov    rcx,rdx
+ 162aa7b:	48 c1 f9 3f          	sar    rcx,0x3f
+ 162aa7f:	81 e1 80 51 01 00    	and    ecx,0x15180
+ 162aa85:	48 01 d1             	add    rcx,rdx
+ 162aa88:	49 29 c8             	sub    r8,rcx
+ 162aa8b:	70 41                	jo     162aace
+ 162aa8d:	4c 89 c0             	mov    rax,r8
+ 162aa90:	41 89 c8             	mov    r8d,ecx
+ 162aa93:	44 89 07             	mov    DWORD PTR [rdi],r8d
+ 162aa96:	89 77 04             	mov    DWORD PTR [rdi+0x4],esi
+ 162aa99:	48 89 47 08          	mov    QWORD PTR [rdi+0x8],rax
+ 162aa9d:	48 89 f8             	mov    rax,rdi
+ 162aaa0:	59                   	pop    rcx
+ 162aaa1:	c3                   	ret
+ 16290d0:	55                   	push   rbp
+ 16290d1:	53                   	push   rbx
+ 16290d2:	50                   	push   rax
+ 16290d3:	89 f9                	mov    ecx,edi
+ 16290d5:	c1 e9 04             	shr    ecx,0x4
+ 16290d8:	81 e1 ff 01 00 00    	and    ecx,0x1ff
+ 16290de:	89 c8                	mov    eax,ecx
+ 16290e0:	01 f0                	add    eax,esi
+ 16290e2:	0f 90 c2             	seto   dl
+ 16290e5:	85 c0                	test   eax,eax
+ 16290e7:	41 0f 9e c0          	setle  r8b
+ 16290eb:	41 08 d0             	or     r8b,dl
+ 16290ee:	75 16                	jne    1629106
+ 16290f0:	89 fa                	mov    edx,edi
+ 16290f2:	c1 e2 1c             	shl    edx,0x1c
+ 16290f5:	c1 fa 1f             	sar    edx,0x1f
+ 16290f8:	81 c2 6e 01 00 00    	add    edx,0x16e
+ 16290fe:	39 d0                	cmp    eax,edx
+ 1629100:	0f 86 96 01 00 00    	jbe    162929c
+ 1629106:	c1 ff 0d             	sar    edi,0xd
+ 1629109:	48 63 c7             	movsxd rax,edi
+ 162910c:	48 69 d0 1f 85 eb 51 	imul   rdx,rax,0x51eb851f
+ 1629113:	48 89 d7             	mov    rdi,rdx
+ 1629116:	48 c1 ef 3f          	shr    rdi,0x3f
+ 162911a:	48 c1 fa 27          	sar    rdx,0x27
+ 162911e:	01 fa                	add    edx,edi
+ 1629120:	69 fa 90 01 00 00    	imul   edi,edx,0x190
+ 1629126:	29 f8                	sub    eax,edi
+ 1629128:	41 89 c0             	mov    r8d,eax
+ 162912b:	41 c1 f8 1f          	sar    r8d,0x1f
+ 162912f:	45 89 c1             	mov    r9d,r8d
+ 1629132:	41 81 e1 90 01 00 00 	and    r9d,0x190
+ 1629139:	41 01 c1             	add    r9d,eax
+ 162913c:	41 69 f9 6d 01 00 00 	imul   edi,r9d,0x16d
+ 1629143:	4c 8d 1d 60 2b e4 fe 	lea    r11,[rip+0xfffffffffee42b60]        # 46bcaa
+ 162914a:	43 0f b6 04 19       	movzx  eax,BYTE PTR [r9+r11*1]
+ 162914f:	01 cf                	add    edi,ecx
+ 1629151:	01 c7                	add    edi,eax
+ 1629153:	0f 84 55 01 00 00    	je     16292ae
+ 1629159:	ff cf                	dec    edi
+ 162915b:	31 c0                	xor    eax,eax
+ 162915d:	01 f7                	add    edi,esi
+ 162915f:	0f 80 b6 00 00 00    	jo     162921b
+ 1629165:	48 63 ff             	movsxd rdi,edi
+ 1629168:	48 69 f7 bd 06 6b 39 	imul   rsi,rdi,0x396b06bd
+ 162916f:	48 89 f1             	mov    rcx,rsi
+ 1629172:	48 c1 e9 3f          	shr    rcx,0x3f
+ 1629176:	48 c1 ee 20          	shr    rsi,0x20
+ 162917a:	c1 fe 0f             	sar    esi,0xf
+ 162917d:	01 ce                	add    esi,ecx
+ 162917f:	69 ce b1 3a 02 00    	imul   ecx,esi,0x23ab1
+ 1629185:	29 cf                	sub    edi,ecx
+ 1629187:	41 89 f9             	mov    r9d,edi
+ 162918a:	41 c1 f9 1f          	sar    r9d,0x1f
+ 162918e:	44 89 c9             	mov    ecx,r9d
+ 1629191:	81 e1 b1 3a 02 00    	and    ecx,0x23ab1
+ 1629197:	01 f9                	add    ecx,edi
+ 1629199:	4c 69 d1 61 f3 19 67 	imul   r10,rcx,0x6719f361
+ 16291a0:	49 c1 ea 20          	shr    r10,0x20
+ 16291a4:	89 cf                	mov    edi,ecx
+ 16291a6:	44 29 d7             	sub    edi,r10d
+ 16291a9:	d1 ef                	shr    edi,1
+ 16291ab:	44 01 d7             	add    edi,r10d
+ 16291ae:	c1 ef 08             	shr    edi,0x8
+ 16291b1:	69 df 6d 01 00 00    	imul   ebx,edi,0x16d
+ 16291b7:	41 89 ca             	mov    r10d,ecx
+ 16291ba:	41 29 da             	sub    r10d,ebx
+ 16291bd:	42 0f b6 2c 1f       	movzx  ebp,BYTE PTR [rdi+r11*1]
+ 16291c2:	44 89 d3             	mov    ebx,r10d
+ 16291c5:	29 eb                	sub    ebx,ebp
+ 16291c7:	73 59                	jae    1629222
+ 16291c9:	81 f9 6d 01 00 00    	cmp    ecx,0x16d
+ 16291cf:	0f 82 e6 00 00 00    	jb     16292bb
+ 16291d5:	ff cf                	dec    edi
+ 16291d7:	89 f9                	mov    ecx,edi
+ 16291d9:	81 ff 91 01 00 00    	cmp    edi,0x191
+ 16291df:	0f 83 f5 00 00 00    	jae    16292da
+ 16291e5:	46 0f b6 1c 19       	movzx  r11d,BYTE PTR [rcx+r11*1]
+ 16291ea:	44 89 db             	mov    ebx,r11d
+ 16291ed:	f7 db                	neg    ebx
+ 16291ef:	44 01 d3             	add    ebx,r10d
+ 16291f2:	81 c3 6d 01 00 00    	add    ebx,0x16d
+ 16291f8:	44 39 d3             	cmp    ebx,r10d
+ 16291fb:	0f 82 ee 00 00 00    	jb     16292ef
+ 1629201:	45 29 da             	sub    r10d,r11d
+ 1629204:	41 81 c2 6e 01 00 00 	add    r10d,0x16e
+ 162920b:	45 8d 9a 91 fe ff ff 	lea    r11d,[r10-0x16f]
+ 1629212:	41 81 fb 92 fe ff ff 	cmp    r11d,0xfffffe92
+ 1629219:	73 2b                	jae    1629246
+ 162921b:	48 83 c4 08          	add    rsp,0x8
+ 162921f:	5b                   	pop    rbx
+ 1629220:	5d                   	pop    rbp
+ 1629221:	c3                   	ret
+ 1629222:	81 f9 4f 3a 02 00    	cmp    ecx,0x23a4f
+ 1629228:	0f 87 9a 00 00 00    	ja     16292c8
+ 162922e:	ff c3                	inc    ebx
+ 1629230:	48 89 f9             	mov    rcx,rdi
+ 1629233:	41 89 da             	mov    r10d,ebx
+ 1629236:	45 8d 9a 91 fe ff ff 	lea    r11d,[r10-0x16f]
+ 162923d:	41 81 fb 92 fe ff ff 	cmp    r11d,0xfffffe92
+ 1629244:	72 d5                	jb     162921b
+ 1629246:	41 01 d0             	add    r8d,edx
+ 1629249:	41 01 f0             	add    r8d,esi
+ 162924c:	45 01 c8             	add    r8d,r9d
+ 162924f:	41 69 d0 90 01 00 00 	imul   edx,r8d,0x190
+ 1629256:	8d 34 17             	lea    esi,[rdi+rdx*1]
+ 1629259:	81 c6 01 00 fc ff    	add    esi,0xfffc0001
+ 162925f:	81 fe 02 00 f8 ff    	cmp    esi,0xfff80002
+ 1629265:	72 b4                	jb     162921b
+ 1629267:	01 d7                	add    edi,edx
+ 1629269:	48 8d 05 cb 2b e4 fe 	lea    rax,[rip+0xfffffffffee42bcb]        # 46be3b
+ 1629270:	0f b6 04 01          	movzx  eax,BYTE PTR [rcx+rax*1]
+ 1629274:	c1 e7 0d             	shl    edi,0xd
+ 1629277:	09 c7                	or     edi,eax
+ 1629279:	41 c1 e2 04          	shl    r10d,0x4
+ 162927d:	41 09 fa             	or     r10d,edi
+ 1629280:	44 89 d1             	mov    ecx,r10d
+ 1629283:	81 e1 f8 1f 00 00    	and    ecx,0x1ff8
+ 1629289:	31 c0                	xor    eax,eax
+ 162928b:	81 f9 e1 16 00 00    	cmp    ecx,0x16e1
+ 1629291:	41 0f 42 c2          	cmovb  eax,r10d
+ 1629295:	48 83 c4 08          	add    rsp,0x8
+ 1629299:	5b                   	pop    rbx
+ 162929a:	5d                   	pop    rbp
+ 162929b:	c3                   	ret
+ 162929c:	81 e7 0f e0 ff ff    	and    edi,0xffffe00f
+ 16292a2:	c1 e0 04             	shl    eax,0x4
+ 16292a5:	09 f8                	or     eax,edi
+ 16292a7:	48 83 c4 08          	add    rsp,0x8
+ 16292ab:	5b                   	pop    rbx
+ 16292ac:	5d                   	pop    rbp
+ 16292ad:	c3                   	ret
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 4679d0 ded6ff7f 7f510100 ffc99a3b           .....Q.....;
+fallback 95745399 86399 999999999 cap 9223372036854775807
+9223372036 (825914, 86399, 200000000)
+9223372037 (825915, 0, 54775807)
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.94s
+     Running unittests src/lib.rs (src/node115-staking/target/debug/deps/node115_staking-f21c7317092c225b)
+
+running 24 tests
+test admission::tests::class_table_counts_and_niche_match_node115_packet ... ok
+test delegation::tests::lockup_bits_match_rodata_constants ... ok
+test admission::tests::admission_gate_enforces_all_five_classes_and_chain_selection ... ok
+test delegation::tests::self_undelegation_enforces_1yr_lock_and_auto_disables_below_threshold ... ok
+test delegation::tests::delegate_enforces_available_balance_lockup_and_epoch_min ... ok
+test governance::tests::proposal_gate_enforces_exact_order_bounds_and_durations ... ok
+test jailing::tests::manual_unjail_enforces_disabled_jail_until_cooldown_and_exempt_bypass ... ok
+test jailing::tests::cooldown_clamps_to_the_last_representable_instant ... ok
+test jailing::tests::weighted_median_matches_none_short_circuit_and_2x_threshold ... ok
+test jailing::tests::vote_jail_keeps_later_jail_until_on_revote_with_earlier_time ... ok
+test jailing::tests::peer_votes_jail_when_all_stake_votes_and_prune_removes_expired ... ok
+test rewards::tests::reward_rate_matches_inverse_sqrt_quadratic_curve_and_floor ... ok
+test snapshot::tests::exact_epoch_matching_rejects_nearest_lower_and_32bit_alias ... ok
+test rewards::tests::periodic_buckets_staging_commission_split_and_decay_work_end_to_end ... ok
+test snapshot::tests::key_for_signer_returns_largest_key_for_duplicate_signer ... ok
+test stake_requirement::tests::compute_requirements_bumps_target_and_detects_mul_overflow ... ok
+test snapshot::tests::quorum_and_profile_extraction_match_staking_rs_semantics ... ok
+test stake_requirement::tests::rollup_validator_stakes_uses_saturating_sum ... ok
+test stake_requirement::tests::unit_table_matches_node115_rodata_constants ... ok
+test validator_lifecycle::tests::ipv4_global_and_commission_rules_match_0x469b540 ... ok
+test validator_lifecycle::tests::register_cooldown_and_unregister_enforce_native_tags ... ok
+test withdrawal_queue::tests::delay_bits_match_rodata_0x450d00 ... ok
+test withdrawal_queue::tests::withdrawal_queue_enforces_lockup_cap5_balance_and_7d_drain ... ok
+test jailing::tests::peer_vote_limit_counts_only_pending_targets_for_this_signer ... ok
+
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/change_input_bounds.rs (src/node115-staking/target/debug/deps/change_input_bounds-50a88be284d15c67)
+
+running 1 test
+test change_preflight_tags_and_precedence ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/node115-staking/target/debug/deps/integration-9a4af5882f85defe)
+
+running 2 tests
+test stake_requirements_and_validator_rollup_end_to_end ... ok
+test gov_vote_order_lockup_boost_and_boundary_asymmetry_with_pruning ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/optional_profile.rs (src/node115-staking/target/debug/deps/optional_profile-3fd321251bbbb31c)
+
+running 2 tests
+test inherited_invalid_name_skips_input_bound_but_reaches_profile_validation ... ok
+test all_field_masks_preserve_omissions_and_gate_both_timestamp_writes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/profile_conflicts.rs (src/node115-staking/target/debug/deps/profile_conflicts-3d2fa4c0032a2493)
+
+running 16 tests
+test each_row_checks_address_alias_before_ip_before_signer ... ok
+test active_conflicts_precede_both_cooldown_errors ... ok
+test first_conflicting_row_is_selected_by_all_twenty_address_bytes ... ok
+test ip_only_change_does_not_retire_the_current_signer ... ok
+test own_row_is_skipped_and_own_address_can_be_a_signer ... ok
+test primitive_profile_errors_precede_active_conflicts ... ok
+test private_ip_exemption_does_not_allow_another_validators_ip ... ok
+test profile_changes_use_the_same_active_conflict_rules ... ok
+test registration_rejects_both_address_signer_alias_directions ... ok
+test registration_rejects_duplicate_ip_and_duplicate_signer ... ok
+test rejected_profile_change_does_not_retire_either_signer ... ok
+test rejected_unregister_does_not_retire_the_current_signer ... ok
+test retired_signer_check_runs_after_the_entire_active_scan ... ok
+test successful_signer_change_retires_the_previous_signer ... ok
+test successful_unregister_retires_signer_for_same_and_other_validators ... ok
+test capacity_precedes_profile_and_active_conflict_errors ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/profile_ip_jail.rs (src/node115-staking/target/debug/deps/profile_ip_jail-ac2212600690c115)
+
+running 2 tests
+test blocked_jail_keeps_profile_but_failed_cooldown_keeps_everything ... ok
+test ip_call_uses_merged_signer_and_does_not_retire_it ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/protected_signer.rs (src/node115-staking/target/debug/deps/protected_signer-c0c9f52b018c7f74)
+
+running 4 tests
+test another_protected_current_signer_in_jail_blocks_rotation ... ok
+test retirement_filter_compares_the_owner_field_ignoring_the_retired_signer_key ... ok
+test unchanged_signer_bypasses_protection_and_other_failures_keep_their_order ... ok
+test retirement_by_another_protected_owner_survives_removal ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/registration_jail.rs (src/node115-staking/target/debug/deps/registration_jail-0c35319aba48e899)
+
+running 2 tests
+test duplicate_does_not_jail_and_unprotected_owner_bypasses_guard ... ok
+test registration_jail_blocks_another_protected_rotation ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/registration_profile_precedence.rs (src/node115-staking/target/debug/deps/registration_profile_precedence-a761cb3005cc4a51)
+
+running 6 tests
+test front_end_guards_stay_before_profile_validation ... ok
+test invalid_duplicate_profiles_return_profile_errors_without_mutation ... ok
+test private_ip_exemption_skips_only_the_ip_error ... ok
+test multiple_profile_failures_preserve_profile_check_order ... ok
+test valid_duplicate_does_not_replace_the_existing_validator ... ok
+test capacity_guard_stays_before_profile_and_duplicate_guards ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/supplied_cooldown.rs (src/node115-staking/target/debug/deps/supplied_cooldown-15fbbabcc08fea3d)
+
+running 4 tests
+test registration_does_not_spend_the_first_change ... ok
+test date_overflow_unlocks_at_last_representable_instant ... ok
+test repeated_full_input_consumes_both_cooldowns_without_retirement ... ok
+test duration_cap_carries_fraction_across_midnight ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_staking
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

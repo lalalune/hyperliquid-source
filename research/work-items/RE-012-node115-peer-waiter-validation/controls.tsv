@@ -1,0 +1,11 @@
+release_branch_inverted	0x5ce9201=74	changed 11/25 rows: waiting_empty,waiting_replace_old,waiting_replace_old_wake_during_clone,waiting_empty_wake_during_clone,send_in_old_drop,no_send_replace_old,send_in_new_clone,send_in_new_clone_empty_slot,first_registration_no_send,rx_closed_idle,rx_closed_permit_held
+old_waker_woken_not_dropped	0x5ce920f=08	changed 5/25 rows: waiting_replace_old,send_in_old_drop,no_send_replace_old,rx_closed_idle,rx_closed_permit_held
+waking_arm_consumes	0x5ce921b=08	changed 1/25 rows: waking
+failed_release_skips_old	0x5ce9249=eb	changed 2/25 rows: waiting_replace_old_wake_during_clone,send_in_new_clone
+send_wake_drops	0x2cee1e5=18	changed 3/25 rows: open_waiting_waker,open_position_5,send_in_old_drop
+send_ready_bit_elsewhere	0x2cee190=18	changed 9/25 rows: open_waiting_waker,open_waiting_no_waker,open_registering,open_waking,open_registering_waking,open_position_5,send_in_old_drop,send_in_new_clone,send_in_new_clone_empty_slot
+send_takes_when_busy	0x2cee1ba=74	changed 8/25 rows: open_waiting_waker,open_waiting_no_waker,open_registering,open_waking,open_registering_waking,open_position_5,send_in_old_drop,send_in_new_clone
+repoll_removed	0x2ced7d3=90,0x2ced7d4=90,0x2ced7d5=90,0x2ced7d6=90,0x2ced7d7=90	rejected: Panicked: abort slot 0x64e02e8
+repoll_result_ignored	0x2ced7dc=eb	changed 3/25 rows: send_in_old_drop,send_in_new_clone,send_in_new_clone_empty_slot
+meter_incremented	0x2ced801=40	changed 4/25 rows: send_in_old_drop,send_in_new_clone,send_in_new_clone_empty_slot,value_already_queued
+xadd_site_changed	0x2cee16b=c0	rejected: Mismatch: xadd encoding at 0x2cee168

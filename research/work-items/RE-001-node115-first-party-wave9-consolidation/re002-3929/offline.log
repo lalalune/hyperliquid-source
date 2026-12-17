@@ -1,0 +1,63 @@
+RE-002 #3929 | Linux x86-64 #115 | base with test patch
+$ git rev-parse HEAD
+b2dc3b292de675810b303e2a6de041d341db16a6
+$ python3 --version && cargo +stable --version && rustc +stable --version
+Python 3.12.3
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+$ sha256sum artifacts/node/115/hl-node research/byte-windows.json tests/test_first_party_wave9_consolidation_115.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+adc74bfebd5173aba9416417bff6331629de4c51a1a15f3847c9efd070dc4aab  research/byte-windows.json
+92b1f61cb9580a368f48c03f7a9253e82cb572c3d5b2d9d7de9a6e563fab11c8  tests/test_first_party_wave9_consolidation_115.py
+$ (cd research/work-items/RE-001-node115-first-party-wave9-consolidation && sha256sum -c MANIFEST.sha256)
+README.md: OK
+bodies.bin: OK
+census.json: OK
+consolidate.py: OK
+$ python3 -B research/work-items/RE-001-node115-first-party-wave9-consolidation/consolidate.py --verify
+VERIFIED RE-001-node115-first-party-wave9-consolidation: 94 windows, 46,579 bytes across 13 components (0 raw-equal, 0 relaxed)
+$ PYTHONPATH=. python3 -Bu - <<'PY'
+import json
+from collections import Counter
+from pathlib import Path
+from unittest.mock import patch
+from tests.test_first_party_wave9_consolidation_115 import FirstPartyWave9Consolidation115Tests, byte_progress as bp
+test = FirstPartyWave9Consolidation115Tests('test_registered_first_party_windows_and_zero_overlap')
+test.setUp()
+path = 'research/byte-windows.json'
+def wave(rows):
+    return [r for r in rows if r['id'].startswith('node115-fp-w9-')]
+d = json.loads(Path(path).read_text())
+print('inline', len(wave(d['windows'])), 'of', len(d['windows']), 'shards', len(d['shards']))
+cov = bp.load_coverage('.', path, test.components)
+print(cov['targets']['node115']['sha256'])
+rows = wave(cov['windows'])
+print(bp.summarize(rows), 'extent mismatches', len(wave(cov.get('extent_mismatches', []))))
+depths, kinds = Counter(), Counter()
+for r in rows:
+    ref = r['relocations']
+    if ref:
+        fields = json.loads(Path(ref['path']).read_text())
+        for k in ref['pointer']:
+            fields = fields[k]
+        for f in fields:
+            assert 'relaxation' not in f
+            kinds[f.get('kind', f.get('type'))] += 1
+    depth = 0
+    while 'prior_candidate' in r:
+        r = r['prior_candidate']
+        depth += 1
+    depths[depth] += 1
+print('archive depth', depths, 'current relocation kinds', kinds)
+row = next(r for r in rows if 'prior_candidate' in r.get('prior_candidate', {}))
+src = row['prior_candidate']['prior_candidate']['source']
+with patch.object(bp, 'load_coverage', return_value=cov), patch.dict(src, offset=src['offset']+1):
+    with test.assertRaises(AssertionError) as err:
+        test.test_registered_first_party_windows_and_zero_overlap()
+    print(row['id'], 'archived offset +1 rejected:', err.exception)
+PY
+inline 0 of 3977 shards 55
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{'bytes': 46579, 'raw_equal_bytes': 44386, 'relocation_bytes': 2344, 'non_relocation_bytes': 44235, 'equal_non_relocation_bytes': 44235, 'windows': 94, 'raw_equal_windows': 19, 'relocation_qualified_windows': 94} extent mismatches 0
+archive depth Counter({1: 48, 0: 34, 2: 12}) current relocation kinds Counter({2: 259, 4: 222, 9: 105})
+node115-fp-w9-info-api-2968330 archived offset +1 rejected: 3102 != 3101

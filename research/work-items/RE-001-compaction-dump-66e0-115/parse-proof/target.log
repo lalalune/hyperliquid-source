@@ -1,0 +1,68 @@
+RE-001 #3906 Linux x86-64 #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+  [18] .plt              PROGBITS        00000000063f0a30 63efa30 001170 00  AX  0   0 16
+00000000064ee478  0000011c00000007 R_X86_64_JUMP_SLOT     0000000000000000 _ZSt20__throw_out_of_rangePKc@GLIBCXX_3.4 + 0
+00000000064ee908  000001d800000007 R_X86_64_JUMP_SLOT     0000000000000000 __isoc23_strtoull@GLIBC_2.38 + 0
+00000000064ee910  000001d900000007 R_X86_64_JUMP_SLOT     0000000000000000 _ZSt24__throw_invalid_argumentPKc@GLIBCXX_3.4 + 0
+ 61d15cd:	ba 0a 00 00 00       	mov    $0xa,%edx
+ 61d15dd:	c7 03 00 00 00 00    	movl   $0x0,(%rbx)
+ 61d15e7:	e8 84 03 22 00       	call   63f1970 <__isoc23_strtoull@plt>
+ 61d15f4:	49 39 c4             	cmp    %rax,%r12
+ 61d15f7:	0f 84 59 01 00 00    	je     61d1756 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x489326>
+ 61d15ff:	83 f9 22             	cmp    $0x22,%ecx
+ 61d1602:	0f 84 11 01 00 00    	je     61d1719 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x4892e9>
+ 61d1630:	4c 3b 75 08          	cmp    0x8(%rbp),%r14
+ 61d1646:	48 8d 0d 4b d3 7a fa 	lea    -0x5852cb5(%rip),%rcx        # 97e998 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x53c9a98>
+ 61d1730:	e8 1b f9 21 00       	call   63f1050 <_ZSt20__throw_out_of_rangePKc@plt>
+ 61d176d:	e8 0e 02 22 00       	call   63f1980 <_ZSt24__throw_invalid_argumentPKc@plt>
+ 5ef60c8:	e8 a3 98 e5 ff       	call   5d4f970 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x7540>
+ 5ef60cd:	e8 fe 3d 0d 00       	call   5fc9ed0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x281aa0>
+ 5ef6109:	e8 62 98 e5 ff       	call   5d4f970 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x7540>
+ 5ef610e:	e8 6d 3e 0d 00       	call   5fc9f80 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x281b50>
+ 5ef62e9:	e8 52 fa ff ff       	call   5ef5d40 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x1ad910>
+ 5ef6388:	74 48                	je     5ef63d2 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x1adfa2>
+ 5ef63a2:	e8 99 b1 2d 00       	call   61d1540 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x489110>
+ 5ef63bd:	e8 7e b1 2d 00       	call   61d1540 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x489110>
+ 5ef63c6:	48 01 d8             	add    %rbx,%rax
+ 5ef63c9:	48 89 01             	mov    %rax,(%rcx)
+ 63f1050:	ff 25 22 d4 0f 00    	jmp    *0xfd422(%rip)        # 64ee478 <__register_atfork@plt+0xfc8e8>
+ 63f1970:	ff 25 92 cf 0f 00    	jmp    *0xfcf92(%rip)        # 64ee908 <__register_atfork@plt+0xfcd78>
+ 63f1980:	ff 25 8a cf 0f 00    	jmp    *0xfcf8a(%rip)        # 64ee910 <__register_atfork@plt+0xfcd80>
+ 5ef65e8:	31 d2                	xor    %edx,%edx
+ 5ef65ea:	e8 91 fc ff ff       	call   5ef6280 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x1ade50>
+ 5ef7889:	48 8d 54 24 78       	lea    0x78(%rsp),%rdx
+ 5ef78a1:	e8 da e9 ff ff       	call   5ef6280 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x1ade50>
+ 5ef80ec:	be 01 00 00 00       	mov    $0x1,%esi
+ 5ef80f7:	e8 e4 e5 ff ff       	call   5ef66e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x1ae2b0>
+ 5ef818b:	31 f6                	xor    %esi,%esi
+ 5ef818d:	e8 4e e5 ff ff       	call   5ef66e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x1ae2b0>
+ 5ef81ab:	31 f6                	xor    %esi,%esi
+ 5ef81b5:	e8 26 e5 ff ff       	call   5ef66e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x1ae2b0>
+ 5d4f996:	48 83 fe 09          	cmp    $0x9,%rsi
+ 5d4f99a:	0f 86 08 03 00 00    	jbe    5d4fca8 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x7878>
+ 5d4f9c4:	48 bf 4b 59 86 38 d6 c5 6d 34 	movabs $0x346dc5d63886594b,%rdi
+ 5d4fa3f:	48 bf c3 f5 28 5c 8f c2 f5 28 	movabs $0x28f5c28f5c28f5c3,%rdi
+ 5d4fb0a:	48 f7 e7             	mul    %rdi
+ 5d4fb17:	49 c1 e8 02          	shr    $0x2,%r8
+ 5d4fb26:	48 29 d0             	sub    %rdx,%rax
+ 5d4fb35:	44 0f b6 4c 04 01    	movzbl 0x1(%rsp,%rax,1),%r9d
+ 5d4fb3b:	0f b6 04 04          	movzbl (%rsp,%rax,1),%eax
+ 5d4fb64:	83 c3 30             	add    $0x30,%ebx
+ 5d4fb67:	88 1e                	mov    %bl,(%rsi)
+ 5d4fc60:	48 01 db             	add    %rbx,%rbx
+ 5d4fc6c:	88 46 01             	mov    %al,0x1(%rsi)
+node115-vendor-5d4f970 0x5d4fcdd da48e60511dc215345aecb22f6d41f5a189d6ef0b8ee2797dbe28a171a924b0b
+node115-vendor-5ef5d40 0x5ef621d da7799bce7394559659c84ff99b947710fa69d6f22fec251fceb0c97f6bc581a
+node115-vendor-5ef6280 0x5ef65de 6901ead8efea8c0ce15a113edb142c120f2ae8aef88ea63f1cba7ee3a8b26377
+node115-rocksdb-link-5ef65e0 0x5ef65f9 316eaf2644035c3e5eddd01c39f1da027ba9fb498916af3ded8d94c6e3abdd7c
+node115-vendor-5ef66e0 0x5ef8049 24a66017c5617328c8e9bf87ac8ae1a91116980ec32939abf80b449597e9f857
+node115-vendor-5ef8050 0x5ef8174 958047cb9146d8dd3045e85cb9b0353507a5cd8487a2a2355524f54bdd10bb9b
+node115-rocksdb-link-5ef8180 0x5ef819c 22864a37944723cd9c9e06d94e57743e4e309cc14f3fe75aca779169c0ef9214
+node115-vendor-5ef81a0 0x5ef81cb 404f2842639eb4f9647b04f8176b28a56e36c89f7abb7bb09c76275171a570cc
+node115-vendor-61d1540 0x61d178b 72e7bbb00f2e65b8150de5ac034e713cf4a82b39130d0b704f30c028d2aa8432
+b'stoull\x00'
+default 38 others [('G', '0x61d1710'), ('K', '0x61d1700'), ('M', '0x61d16f0'), ('T', '0x61d1680'), ('g', '0x61d1710'), ('k', '0x61d1700'), ('m', '0x61d16f0'), ('t', '0x61d1680')]
+bytearray(b'00010203040506070809101112131415161718192021222324252627282930313233343536373839404142434445464748495051525354555657585960616263646566676869707172737475767778798081828384858687888990919293949596979899\x00')

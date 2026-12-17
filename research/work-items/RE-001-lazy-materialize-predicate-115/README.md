@@ -44,9 +44,14 @@ phase 2).
   0). The oracle writes a status byte and, on success, a result
   object pointer plus two buffers; the oracle's own semantics are
   NOT claimed — the model takes it as a callable returning
-  (status_byte, result or None). The flag is set to 1 BEFORE the
-  status byte is read, so every attempt — success, error, or
-  null result — marks the element attempted.
+  (status_byte, result or None). The comparison at 0x5f77214 reads
+  the status byte at [rsp + 0x10]. The store at 0x5f77219 sets
+  the element flag to 1 and preserves ZF. The branch at 0x5f77220
+  takes the error path at 0x5f772a0 on nonzero status. Otherwise
+  the result pointer is read at 0x5f77222. Every normal return
+  from the oracle marks the attempt. The native byte gives no
+  evidence for a malformed Python oracle return. See order.log
+  for the prior interpretation, raw bytes and replay.
   * Error path (status nonzero): report through callee 0x5fcf060
     with code 3, the target at [obj + 0x1020] + 0xd0 + 0x30, the
     element's + 0x08 field masked with 0x3fffffffffffffff, and

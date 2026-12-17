@@ -1,0 +1,20 @@
+running 1 test
+test missing_reference_reschedules_then_finishes ... FAILED
+
+failures:
+
+---- missing_reference_reschedules_then_finishes stdout ----
+
+thread 'missing_reference_reschedules_then_finishes' (16841) panicked at tests/twap_reference.rs:65:17:
+assertion `left == right` failed
+  left: (0, 0, Moment { days: 739000, seconds: 86380, nanos: 7 })
+ right: (1, 0, Moment { days: 739001, seconds: 10, nanos: 7 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    missing_reference_reschedules_then_finishes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test twap_reference`

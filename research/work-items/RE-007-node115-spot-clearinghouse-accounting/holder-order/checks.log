@@ -1,0 +1,63 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils) 2.47
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+8a0e89c0385c767ed1da9231f993f2698a6fa769e82067c1d2f1a657a347117c  src/clearinghouse/Cargo.lock
+base
+c86264a52a0185c9ca3d05dbc255dbff6dfb3b449062246e7ab2d1ac5c39a31c  src/clearinghouse/src/spot_clearinghouse.rs
+e58899cbc8d164c836e4a8b9edbc1725b26c2d78c82b4a0b1b6bbcca66708acb  src/clearinghouse/tests/integration.rs
+new
+dfa64db9c2a2fa801456fbe3e681c36ccb163a7bd6ad419d741d51982013614f  src/clearinghouse/src/spot_clearinghouse.rs
+aacae3ed3bd864091b5808c7f258872b23be46df29e10b879f608d4682c8a247  src/clearinghouse/tests/integration.rs
+test_binary_sha256_and_fde_extents (tests.test_spot_clearinghouse_accounting_115.TestSpotClearinghouseAccounting115.test_binary_sha256_and_fde_extents) ... ok
+test_negative_controls (tests.test_spot_clearinghouse_accounting_115.TestSpotClearinghouseAccounting115.test_negative_controls) ... ok
+test_rodata_literals_constants_instructions_and_panic_locations (tests.test_spot_clearinghouse_accounting_115.TestSpotClearinghouseAccounting115.test_rodata_literals_constants_instructions_and_panic_locations) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.227s
+
+OK
+new-full
+warning: enum `TextOutput` is never used
+warning: function `scan_utf8` is never used
+warning: variant `Bytes` is never constructed
+warning: function `scan_bytes` is never used
+warning: `node115-outcome-payload` (lib) generated 4 warnings
+     Running unittests src/lib.rs (/tmp/holder-new/debug/deps/clearinghouse-debc612ac4db4c27)
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+     Running tests/adversarial_risk.rs (/tmp/holder-new/debug/deps/adversarial_risk-55be7a84513bb062)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (/tmp/holder-new/debug/deps/integration-e9a66f064b6f7a10)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/margin_search.rs (/tmp/holder-new/debug/deps/margin_search-f01146f0afb7a5df)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/margin_table_ids.rs (/tmp/holder-new/debug/deps/margin_table_ids-367f5ec845ac4b0b)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/margin_table_snapshot.rs (/tmp/holder-new/debug/deps/margin_table_snapshot-fc798f2b2f32880c)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/position_readers.rs (/tmp/holder-new/debug/deps/position_readers-a3228577af2d1900)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests clearinghouse
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+new-release
+warning: enum `TextOutput` is never used
+warning: function `scan_utf8` is never used
+warning: variant `Bytes` is never constructed
+warning: function `scan_bytes` is never used
+warning: `node115-outcome-payload` (lib) generated 4 warnings
+     Running unittests src/lib.rs (/tmp/holder-new/release/deps/clearinghouse-bb9a1950fff46a79)
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/adversarial_risk.rs (/tmp/holder-new/release/deps/adversarial_risk-951dc338cdfcc9b9)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (/tmp/holder-new/release/deps/integration-8d72c702f3a7d1b7)
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/margin_search.rs (/tmp/holder-new/release/deps/margin_search-414a054f5b96c361)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/margin_table_ids.rs (/tmp/holder-new/release/deps/margin_table_ids-2f41d960b9dcf4a9)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/margin_table_snapshot.rs (/tmp/holder-new/release/deps/margin_table_snapshot-4a465c333b1892cd)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/position_readers.rs (/tmp/holder-new/release/deps/position_readers-ee4824b92ec2f1c1)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests clearinghouse
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s

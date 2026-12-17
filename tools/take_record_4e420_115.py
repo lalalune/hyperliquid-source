@@ -20,22 +20,24 @@ Order, exactly as in the binary:
      old-pointer check runs)
   3a. slot non-null: fill a temp record from the slot object, move
       the temp into out field by field (temp zeroed as it is moved),
-      clear source + 0x650, destroy the slot object, delete it with
-      size 0x38
-  3b. slot null: report into a temp record (level 5, message and
-      path below), move-assign out from the temp with the 0x5d49b10
-      helper semantics (temp zeroed; the temp-pointer delete check
-      then finds None), source + 0x650 untouched (already null),
-      no destroy, no delete
-  4. release(source + 0x658); return the out pointer
+      delete a live old out pointer seen after fill, then reload and clear
+      source + 0x650. Destroy and delete the reload only if non-null.
+  3b. slot null: construct an IOError (code 5, primary message and
+      empty detail) in a temp record. Move it into out via 0x5d49b10,
+      check the moved-from pointer and leave source + 0x650 alone.
+  4. release(source + 0x658) and return the out pointer.
+
+Fill and report exceptions model an unwind into the landing pad.
+It deletes a live out pointer, releases the guard and resumes the
+exception. Cleanup hooks are assumed to return normally.
 """
 
 REPORT_MESSAGE = "No trace file to close"
 REPORT_MESSAGE_LENGTH = 22
-# The block stores the path pointer 0x4376fd, whose byte is NUL; the
-# path string itself begins at the next byte, 0x4376fe.
-REPORT_PATH = "/home/ubuntu/hl/code_Mainnet/z_vendor/futures-channel/src/oneshot.rs"
-REPORT_LEVEL = 5
+# EndTrace passes two length-delimited slices to Status at 0x5d4e563.
+# The second is (0x4376fd, 0). No bytes are read through that pointer.
+REPORT_DETAIL = ""
+REPORT_CODE = 5  # ESI. Subcode (EDX) and severity (R9D) are zero.
 SLOT_DELETE_SIZE = 0x38
 # Native field widths: value is the dword at +0x00, flags the word
 # at +0x04. Every copy of the record reads exactly those widths
@@ -44,6 +46,17 @@ SLOT_DELETE_SIZE = 0x38
 # above them never reach the destination record.
 VALUE_MASK = 0xFFFFFFFF
 FLAGS_MASK = 0xFFFF
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_pointer(value):
+    # The +0x650 slot and the record +0x08 field are qword
+    # pointers: a plain integer 0 (or 2**64 wrapping to it) is
+    # the null the binary tests for, exactly like None. Opaque
+    # tokens stay live.
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
 
 def _exact(value, name):
     if type(value) is not int:
@@ -97,42 +110,63 @@ def move_assign(dest, src, delete_array):
     src.value = 0
     src.flags = 0
     src.pointer = None
-    if old_pointer is not None:
+    if not _is_null_pointer(old_pointer):
         delete_array(old_pointer)
 
 
 def run(out, source, acquire, release, fill, destroy, delete_object,
         report, delete_array):
     """Run the take, returning the out record."""
+    # None-only model guard: the target has no out/source null test.
     if out is None or source is None:
         raise ModelError("null out or source")
     guard = source.guard
     acquire(guard)
     out.value = 0
     out.flags = 0
-    out.pointer = None
     slot = source.slot
-    if slot is not None:
-        temp = Record()
-        fill(temp, slot)
+    out.pointer = None
+    taking = not _is_null_pointer(slot)
+    temp = Record()
+    # Only the fill and report call sites have the 0x5d4e590 landing pad.
+    try:
+        if taking:
+            fill(temp, slot)
+        else:
+            report(temp, REPORT_CODE, REPORT_MESSAGE, REPORT_DETAIL)
+    except Exception:
+        # 0x5d4e3ea reads the current out pointer and releases via r12.
+        pointer = out.pointer
+        if not _is_null_pointer(pointer):
+            delete_array(pointer)
+        release(guard)
+        raise
+    if taking:
         # mov 0x20(%rsp),%eax / movzwl 0x24(%rsp),%eax, then
         # mov %eax,(%rbx) / mov %ax,0x4(%rbx): dword + word only.
         value = _exact(temp.value, "value") & VALUE_MASK
+        old_pointer = out.pointer  # 0x5d4e485, after fill
         flags = _exact(temp.flags, "flags") & FLAGS_MASK
+        temp.value = 0
         out.value = value
         out.flags = flags
-        out.pointer = temp.pointer
-        temp.value = 0
         temp.flags = 0
+        pointer = temp.pointer
         temp.pointer = None
+        out.pointer = pointer
+        if not _is_null_pointer(old_pointer):
+            delete_array(old_pointer)
+            if not _is_null_pointer(temp.pointer):
+                delete_array(temp.pointer)
+        # 0x5d4e4ce reloads r13 after all calls, then clears even a null slot.
+        taken = source.slot
         source.slot = None
-        destroy(slot)
-        delete_object(slot, SLOT_DELETE_SIZE)
+        if not _is_null_pointer(taken):
+            destroy(taken)
+            delete_object(taken, SLOT_DELETE_SIZE)
     else:
-        temp = Record()
-        report(temp, REPORT_LEVEL, REPORT_MESSAGE, REPORT_PATH)
         move_assign(out, temp, delete_array)
-        if temp.pointer is not None:
+        if not _is_null_pointer(temp.pointer):
             delete_array(temp.pointer)
     release(guard)
     return out

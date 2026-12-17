@@ -1,0 +1,42 @@
+[package]
+name = "node115-risk-question-json"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "risk_question_json"
+path = "src/main.rs"
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+codegen-units = 16
+lto = "thin"
+overflow-checks = true
+
+[workspace]
+
+[patch.crates-io]
+cc = { path = "../node115-risk-spot-keyed-refresh/vendor/cc-1.14.0" }
+find-msvc-tools = { path = "../node115-risk-spot-keyed-refresh/vendor/find-msvc-tools-0.1.18" }
+libc = { path = "../net-utils/vendor/libc-0.2.191" }
+shlex = { path = "../node115-consensus/vendor/shlex-2.0.1" }
+tikv-jemalloc-sys = { path = "../node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+tikv-jemallocator = { path = "../node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
+itoa = { path = "../node-runtime/vendor/itoa-1.0.19" }
+memchr = { path = "../node-runtime/vendor/memchr-2.8.3" }
+proc-macro2 = { path = "../node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../node-runtime/vendor/quote-1.0.47" }
+serde = { path = "../node-runtime/vendor/serde-1.0.229" }
+serde_core = { path = "../node-runtime/vendor/serde_core-1.0.229" }
+serde_derive = { path = "../node-runtime/vendor/serde_derive-1.0.229" }
+serde_json = { path = "../node-runtime/vendor/serde_json-1.0.154" }
+syn = { path = "../node-runtime/vendor/syn-3.0.10" }
+unicode-ident = { path = "../node-runtime/vendor/unicode-ident-1.0.27" }
+zmij = { path = "../node-runtime/vendor/zmij-1.0.23" }

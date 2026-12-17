@@ -2,6 +2,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 
@@ -229,6 +230,16 @@ def verify(release):
                 records=records, excluded=excluded), rebuilt.hex()+"\n"
 
 
+def same_export(saved, fresh):
+    # The probe's first-party crates are path dependencies outside this packet's
+    # workspace, so Cargo hashes their absolute checkout path into crate metadata.
+    # Legacy symbol hashes (17h<16 hex>E) and ThinLTO .llvm.<N> suffixes therefore
+    # differ between clones; every other byte must match.
+    def stable(text):
+        return re.sub(r"17h[0-9a-f]{16}E", "17hE", re.sub(r"\.llvm\.[0-9]+", ".llvm", text))
+    return stable(saved) == stable(fresh)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("release", type=Path)
@@ -242,9 +253,9 @@ def main():
     for row in report["excluded"]:
         print(hex(row["start"]), len(row["code"])//2, "against", row["size"], "excluded")
     for path, body in [("records.json", json.dumps(report, indent=2)+"\n"), ("rebuilt.hex", text)]:
-        if args.write:
+        if args.write and not same_export((HERE/path).read_text(), body):
             (HERE/path).write_text(body)
-        require((HERE/path).read_text() == body, path)
+        require(same_export((HERE/path).read_text(), body), path)
 
 
 if __name__ == "__main__":

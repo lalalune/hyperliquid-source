@@ -1,0 +1,23 @@
+before
+RE-010 #3919 Linux x86-64 node #115
+a48b6a360802718c636c1e94511d371eaa6811bb
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test --locked --offline --manifest-path src/node115-orderbook/Cargo.toml --test integration -- --test-threads=1
+test owner_target_snapshot_survives_slot_reuse_and_partial_fills ... ok
+test partial_fill_after_saturation_replaces_the_old_size ... ok
+test slab_recycling_peer_links_cancel_modify_and_books ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+after (packet applied, precommit)
+RE-010 #3919 Linux x86-64 node #115
+a2c7947ad9f0aa7f76f9eb3725edda0faaa8c016
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test --locked --offline --manifest-path src/node115-orderbook/Cargo.toml --test integration -- --test-threads=1
+test owner_target_snapshot_survives_slot_reuse_and_partial_fills ... ok
+test partial_fill_after_saturation_replaces_the_old_size ... ok
+test slab_recycling_peer_links_cancel_modify_and_books ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+python3 -B "$d/trace.py" | diff - "$d/static.log"  exit 0

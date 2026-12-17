@@ -1,0 +1,37 @@
+RE-010 #3914 Linux x86-64 node #115
+Cargo +1.95.0, --locked --offline --release, two builds per replay
+
+Original verifier, old and new displacement fields (offset, stored, linked, delta)
+error ValueError('drift in records.json')
+saved 8088baca332f550466e63d27f14557004a5023f4ab0f0532ed1c307ab00e7493 current 6361f004e38135d635b220011171623923efff7fc8e69f7bed934a45097ce621
+report ef6f4772a8605139c64dda0543b4651aba0de988f81b7088b19b77310f5155ef
+source_body_sha256 8088baca332f550466e63d27f14557004a5023f4ab0f0532ed1c307ab00e7493 6361f004e38135d635b220011171623923efff7fc8e69f7bed934a45097ce621
+bytes 569 changed 17 unmasked []
+0x26 -106 -106 0
+0x90 237132 237116 -16
+0xc2 -76166 -76182 -16
+0xca -76286 -76302 -16
+0xde -72130 -72146 -16
+0xe4 237072 237056 -16
+0xf4 -72184 -72200 -16
+0xfe -72178 -72194 -16
+0x10c -72192 -72208 -16
+0x124 -72192 -72208 -16
+0x148 -72276 -72292 -16
+0x162 -422 -422 0
+0x22d 236055 236039 -16
+0x235 224391 224375 -16
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 FDE {'fde': 18997464, 'cie': 17028612, 'start': 59497968, 'end': 59498537, 'lsda': 2949136} comparison 513 19
+
+Replayed verifier
+verified alternate ladder link 6361f004e38135d635b220011171623923efff7fc8e69f7bed934a45097ce621
+[569, 513, 513]
+
+test_packet_replays (test_l1_shared_ladder_115.LadderIdentity115Tests.test_packet_replays) ... ok
+test_registry_row (test_l1_shared_ladder_115.LadderIdentity115Tests.test_registry_row) ... ok
+test_reject_unrecognized_layouts (test_l1_shared_ladder_115.LadderIdentity115Tests.test_reject_unrecognized_layouts) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 7.904s
+
+OK

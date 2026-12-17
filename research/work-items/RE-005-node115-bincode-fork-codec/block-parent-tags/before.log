@@ -1,0 +1,26 @@
+   Compiling bincode-fork v0.1.0 (src/bincode-fork)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running tests/block_parent.rs (src/bincode-fork/target/debug/deps/block_parent-6192d3a1725fa7df)
+
+running 3 tests
+test parent_preserves_full_discriminant ... ok
+test some_reads_an_independent_quorum ... ok
+test timeout_option_is_one_raw_byte ... FAILED
+
+failures:
+
+---- timeout_option_is_one_raw_byte stdout ----
+
+thread 'timeout_option_is_one_raw_byte' (38464) panicked at tests/block_parent.rs:48:9:
+assertion `left == right` failed
+  left: Err(UnexpectedVariant { type_name: "Option", allowed: Range { min: 0, max: 1 }, found: 2 })
+ right: Err(UnexpectedVariant { type_name: "core::option::Option<node::consensus::types::Qc>", allowed: Range { min: 0, max: 1 }, found: 2 })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    timeout_option_is_one_raw_byte
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test block_parent`

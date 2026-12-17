@@ -1,0 +1,34 @@
+running 2 tests
+test cross_margin_tier_threshold ... FAILED
+test margin_table_store_and_position_risk_boundaries ... FAILED
+
+failures:
+
+---- cross_margin_tier_threshold stdout ----
+
+thread 'cross_margin_tier_threshold' (132982) panicked at tests/adversarial_risk.rs:322:13:
+assertion `left == right` failed
+  left: Err(ZeroLeverage)
+ right: Err(NoMatchingTier { ntl: 1018 })
+
+---- margin_table_store_and_position_risk_boundaries stdout ----
+
+thread 'margin_table_store_and_position_risk_boundaries' (132983) panicked at tests/adversarial_risk.rs:339:33:
+called `Result::unwrap()` on an `Err` value: ZeroLeverage
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cross_margin_tier_threshold
+    margin_table_store_and_position_risk_boundaries
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test adversarial_risk`
+running 2 tests
+test cross_margin_tier_threshold ... ok
+test margin_table_store_and_position_risk_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+ValueError: source digest src/clearinghouse/src/margin_user_state.rs

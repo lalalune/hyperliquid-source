@@ -1,0 +1,84 @@
+   Compiling node115-agent-erase-state v0.1.0 (ROOT/src/node115-agent-erase-state)
+   Compiling l1-shared v0.1.0 (ROOT/src/l1-shared)
+   Compiling action-wire v0.1.0 (ROOT/src/action-wire)
+error[E0432]: unresolved import `action_wire::user::BorrowedWrite`
+ --> tests/borrowed_delayed.rs:3:12
+  |
+3 |     user::{BorrowedWrite, ContainerMode, DataMode, DelayedWrite},
+  |            ^^^^^^^^^^^^^ no `BorrowedWrite` in `user`
+
+error[E0531]: cannot find tuple struct or tuple variant `Header` in this scope
+  --> tests/borrowed_delayed.rs:49:21
+   |
+49 |                     Header(n) => {
+   |                     ^^^^^^ not found in this scope
+
+error[E0531]: cannot find tuple struct or tuple variant `Field` in this scope
+  --> tests/borrowed_delayed.rs:57:21
+   |
+57 |                     Field(Key(k)) => {
+   |                     ^^^^^ not found in this scope
+
+error[E0531]: cannot find tuple struct or tuple variant `Field` in this scope
+  --> tests/borrowed_delayed.rs:61:21
+   |
+61 |                     Field(User(_)) => "0x2277b70",
+   |                     ^^^^^ not found in this scope
+
+error[E0531]: cannot find tuple struct or tuple variant `Field` in this scope
+  --> tests/borrowed_delayed.rs:62:21
+   |
+62 |                     Field(Action(_)) => "0x2bce570",
+   |                     ^^^^^ not found in this scope
+
+error[E0531]: cannot find tuple struct or tuple variant `Field` in this scope
+  --> tests/borrowed_delayed.rs:63:21
+   |
+63 |                     Field(Unsigned(n)) => {
+   |                     ^^^^^ not found in this scope
+
+error[E0531]: cannot find tuple struct or tuple variant `Field` in this scope
+  --> tests/borrowed_delayed.rs:67:21
+   |
+67 |                     Field(Frontend(_)) => "0x226a240",
+   |                     ^^^^^ not found in this scope
+
+error[E0531]: cannot find tuple struct or tuple variant `Field` in this scope
+  --> tests/borrowed_delayed.rs:68:21
+   |
+68 |                     Field(Nil) => "0x226a420",
+   |                     ^^^^^ not found in this scope
+
+error[E0531]: cannot find tuple struct or tuple variant `Field` in this scope
+  --> tests/borrowed_delayed.rs:69:21
+   |
+69 |                     Field(Broadcaster(_)) => "0x282f570",
+   |                     ^^^^^ not found in this scope
+
+error[E0599]: no method named `try_append_borrowed` found for struct `DelayedActionRecord<'a>` in the current scope
+  --> tests/borrowed_delayed.rs:42:34
+   |
+42 |             let result = delayed.try_append_borrowed(&mut out, mode, |buf, v| {
+   |                          --------^^^^^^^^^^^^^^^^^^^
+   |
+help: there is a method `try_append` with a similar name
+   |
+42 -             let result = delayed.try_append_borrowed(&mut out, mode, |buf, v| {
+42 +             let result = delayed.try_append(&mut out, mode, |buf, v| {
+   |
+
+error[E0599]: no method named `try_append_borrowed` found for struct `DelayedActionRecord<'a>` in the current scope
+  --> tests/borrowed_delayed.rs:96:21
+   |
+96 |             invalid.try_append_borrowed(&mut out, mode, |_, _| -> Result<(), ()> { panic!() }),
+   |                     ^^^^^^^^^^^^^^^^^^^
+   |
+help: there is a method `try_append` with a similar name
+   |
+96 -             invalid.try_append_borrowed(&mut out, mode, |_, _| -> Result<(), ()> { panic!() }),
+96 +             invalid.try_append(&mut out, mode, |_, _| -> Result<(), ()> { panic!() }),
+   |
+
+Some errors have detailed explanations: E0432, E0531, E0599.
+For more information about an error, try `rustc --explain E0432`.
+error: could not compile `action-wire` (test "borrowed_delayed") due to 11 previous errors

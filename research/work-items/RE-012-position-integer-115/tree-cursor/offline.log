@@ -1,0 +1,190 @@
+RE-012 #3921 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+0x6426a0 256 c52e69e38a80111925c9dceceeb51ea0820b66a8619b1dc946a63449dbd70e09
+0x455200 2 b74fce6cd8bcafd014a1ce8c6585beac59c5f4098a6d499f5d1d42d464146633
+0x4599a0 1 54f990820c814e288e9e21aeb269ba6bfaeeb00f177b62ad44e8e4e76eb2c42c
+0x459128 1 3c6de36181281b8f7081eefc591d84bc0262a856cf164768afd21fa96ab4a694
+0x4592b0 1 6c3c396ed6b5c36dcae172271f462051b1266b851e92df3deea8ac65478fd712
+004597b8 0000000000000024 000c3090 FDE cie=0039672c pc=000000000238ddb0..000000000238dfd4
+00457064 0000000000000050 000c093c FDE cie=0039672c pc=0000000002370ff0..00000000023714de
+00000000064df830  0000000000000008 R_X86_64_RELATIVE                         1680c10
+ 238ddb0:	50                   	push   rax
+ 238ddb1:	48 8b 47 40          	mov    rax,QWORD PTR [rdi+0x40]
+ 238ddb5:	48 85 c0             	test   rax,rax
+ 238ddb8:	74 39                	je     238ddf3
+ 238ddba:	48 ff c8             	dec    rax
+ 238ddbd:	48 89 47 40          	mov    QWORD PTR [rdi+0x40],rax
+ 238ddc1:	83 3f 01             	cmp    DWORD PTR [rdi],0x1
+ 238ddc4:	0f 85 fb 01 00 00    	jne    238dfc5
+ 238ddca:	48 8b 47 08          	mov    rax,QWORD PTR [rdi+0x8]
+ 238ddce:	48 85 c0             	test   rax,rax
+ 238ddd1:	74 24                	je     238ddf7
+ 238ddd3:	48 8b 77 10          	mov    rsi,QWORD PTR [rdi+0x10]
+ 238ddd7:	48 8b 57 18          	mov    rdx,QWORD PTR [rdi+0x18]
+ 238dddb:	0f b7 88 22 03 00 00 	movzx  ecx,WORD PTR [rax+0x322]
+ 238dde2:	48 39 ca             	cmp    rdx,rcx
+ 238dde5:	0f 83 c5 00 00 00    	jae    238deb0
+ 238ddeb:	48 89 c1             	mov    rcx,rax
+ 238ddee:	e9 e3 00 00 00       	jmp    238ded6
+ 238ddf3:	31 c0                	xor    eax,eax
+ 238ddf5:	59                   	pop    rcx
+ 238ddf6:	c3                   	ret
+ 238ddf7:	48 8d 4f 10          	lea    rcx,[rdi+0x10]
+ 238ddfb:	48 8b 47 10          	mov    rax,QWORD PTR [rdi+0x10]
+ 238ddff:	48 8b 57 18          	mov    rdx,QWORD PTR [rdi+0x18]
+ 238de03:	48 85 d2             	test   rdx,rdx
+ 238de06:	74 76                	je     238de7e
+ 238de08:	48 89 d6             	mov    rsi,rdx
+ 238de0b:	48 83 e6 07          	and    rsi,0x7
+ 238de0f:	0f 84 8f 01 00 00    	je     238dfa4
+ 238de15:	45 31 c0             	xor    r8d,r8d
+ 238de18:	0f 1f 84 00 00 00 00 00 	nop    DWORD PTR [rax+rax*1+0x0]
+ 238de20:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 238de27:	49 ff c0             	inc    r8
+ 238de2a:	4c 39 c6             	cmp    rsi,r8
+ 238de2d:	75 f1                	jne    238de20
+ 238de2f:	48 89 d6             	mov    rsi,rdx
+ 238de32:	4c 29 c6             	sub    rsi,r8
+ 238de35:	48 83 fa 08          	cmp    rdx,0x8
+ 238de39:	72 43                	jb     238de7e
+ 238de3b:	0f 1f 44 00 00       	nop    DWORD PTR [rax+rax*1+0x0]
+ 238de40:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 238de47:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 238de4e:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 238de55:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 238de5c:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 238de63:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 238de6a:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 238de71:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 238de78:	48 83 c6 f8          	add    rsi,0xfffffffffffffff8
+ 238de7c:	75 c2                	jne    238de40
+ 238de7e:	48 c7 07 01 00 00 00 	mov    QWORD PTR [rdi],0x1
+ 238de85:	48 89 47 08          	mov    QWORD PTR [rdi+0x8],rax
+ 238de89:	0f 57 c0             	xorps  xmm0,xmm0
+ 238de8c:	0f 11 01             	movups XMMWORD PTR [rcx],xmm0
+ 238de8f:	31 d2                	xor    edx,edx
+ 238de91:	31 f6                	xor    esi,esi
+ 238de93:	0f b7 88 22 03 00 00 	movzx  ecx,WORD PTR [rax+0x322]
+ 238de9a:	48 39 ca             	cmp    rdx,rcx
+ 238de9d:	0f 82 48 ff ff ff    	jb     238ddeb
+ 238dea3:	66 66 66 66 2e 0f 1f 84 00 00 00 00 00 	data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+ 238deb0:	48 8b 88 c0 02 00 00 	mov    rcx,QWORD PTR [rax+0x2c0]
+ 238deb7:	48 85 c9             	test   rcx,rcx
+ 238deba:	0f 84 f6 00 00 00    	je     238dfb6
+ 238dec0:	48 ff c6             	inc    rsi
+ 238dec3:	0f b7 90 20 03 00 00 	movzx  edx,WORD PTR [rax+0x320]
+ 238deca:	48 89 c8             	mov    rax,rcx
+ 238decd:	66 3b 91 22 03 00 00 	cmp    dx,WORD PTR [rcx+0x322]
+ 238ded4:	73 da                	jae    238deb0
+ 238ded6:	48 85 f6             	test   rsi,rsi
+ 238ded9:	74 47                	je     238df22
+ 238dedb:	48 8d 04 d1          	lea    rax,[rcx+rdx*8]
+ 238dedf:	48 05 30 03 00 00    	add    rax,0x330
+ 238dee5:	49 89 f1             	mov    r9,rsi
+ 238dee8:	49 83 e1 07          	and    r9,0x7
+ 238deec:	74 3d                	je     238df2b
+ 238deee:	45 31 d2             	xor    r10d,r10d
+ 238def1:	66 66 66 66 66 66 2e 0f 1f 84 00 00 00 00 00 	data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+ 238df00:	4c 8b 00             	mov    r8,QWORD PTR [rax]
+ 238df03:	49 8d 80 28 03 00 00 	lea    rax,[r8+0x328]
+ 238df0a:	49 ff c2             	inc    r10
+ 238df0d:	4d 39 d1             	cmp    r9,r10
+ 238df10:	75 ee                	jne    238df00
+ 238df12:	49 89 f1             	mov    r9,rsi
+ 238df15:	4d 29 d1             	sub    r9,r10
+ 238df18:	48 83 fe 08          	cmp    rsi,0x8
+ 238df1c:	73 16                	jae    238df34
+ 238df1e:	31 f6                	xor    esi,esi
+ 238df20:	eb 5f                	jmp    238df81
+ 238df22:	48 8d 72 01          	lea    rsi,[rdx+0x1]
+ 238df26:	49 89 c8             	mov    r8,rcx
+ 238df29:	eb 56                	jmp    238df81
+ 238df2b:	49 89 f1             	mov    r9,rsi
+ 238df2e:	48 83 fe 08          	cmp    rsi,0x8
+ 238df32:	72 ea                	jb     238df1e
+ 238df34:	31 f6                	xor    esi,esi
+ 238df36:	66 2e 0f 1f 84 00 00 00 00 00 	cs nop WORD PTR [rax+rax*1+0x0]
+ 238df40:	48 8b 00             	mov    rax,QWORD PTR [rax]
+ 238df43:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 238df4a:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 238df51:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 238df58:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 238df5f:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 238df66:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 238df6d:	4c 8b 80 28 03 00 00 	mov    r8,QWORD PTR [rax+0x328]
+ 238df74:	49 8d 80 28 03 00 00 	lea    rax,[r8+0x328]
+ 238df7b:	49 83 c1 f8          	add    r9,0xfffffffffffffff8
+ 238df7f:	75 bf                	jne    238df40
+ 238df81:	48 8d 04 d1          	lea    rax,[rcx+rdx*8]
+ 238df85:	48 05 c8 02 00 00    	add    rax,0x2c8
+ 238df8b:	48 c1 e2 06          	shl    rdx,0x6
+ 238df8f:	48 01 ca             	add    rdx,rcx
+ 238df92:	4c 89 47 08          	mov    QWORD PTR [rdi+0x8],r8
+ 238df96:	48 c7 47 10 00 00 00 00 	mov    QWORD PTR [rdi+0x10],0x0
+ 238df9e:	48 89 77 18          	mov    QWORD PTR [rdi+0x18],rsi
+ 238dfa2:	59                   	pop    rcx
+ 238dfa3:	c3                   	ret
+ 238dfa4:	48 89 d6             	mov    rsi,rdx
+ 238dfa7:	48 83 fa 08          	cmp    rdx,0x8
+ 238dfab:	0f 83 8f fe ff ff    	jae    238de40
+ 238dfb1:	e9 c8 fe ff ff       	jmp    238de7e
+ 238dfb6:	48 8d 3d 03 1c 0a 04 	lea    rdi,[rip+0x40a1c03]        # 642fbc0
+ 238dfbd:	ff 15 6d 18 15 04    	call   QWORD PTR [rip+0x415186d]        # 64df830
+ 238dfc3:	0f 0b                	ud2
+ 238dfc5:	48 8d 3d 4c 03 0a 04 	lea    rdi,[rip+0x40a034c]        # 642e318
+ 238dfcc:	ff 15 5e 18 15 04    	call   QWORD PTR [rip+0x415185e]        # 64df830
+ 238dfd2:	0f 0b                	ud2
+ 2371070:	4c 89 ff             	mov    rdi,r15
+ 2371073:	e8 38 cd 01 00       	call   238ddb0
+ 2371078:	48 89 d1             	mov    rcx,rdx
+ 237107b:	48 85 c0             	test   rax,rax
+ 237107e:	74 29                	je     23710a9
+ 2371080:	48 8b 10             	mov    rdx,QWORD PTR [rax]
+ 2371083:	4c 89 f7             	mov    rdi,r14
+ 2371086:	4c 89 e6             	mov    rsi,r12
+ 2371089:	e8 f2 ec 90 00       	call   2c7fd80
+ 237108e:	48 8b ac 24 38 01 00 00 	mov    rbp,QWORD PTR [rsp+0x138]
+ 2371096:	48 83 fd 02          	cmp    rbp,0x2
+ 237109a:	74 94                	je     2371030
+ 23712c0:	48 8d 7c 24 50       	lea    rdi,[rsp+0x50]
+ 23712c5:	e8 e6 ca 01 00       	call   238ddb0
+ 23712ca:	48 89 d1             	mov    rcx,rdx
+ 23712cd:	48 85 c0             	test   rax,rax
+ 23712d0:	0f 84 7b 01 00 00    	je     2371451
+ 23712d6:	48 8b 10             	mov    rdx,QWORD PTR [rax]
+ 23712d9:	4c 89 e7             	mov    rdi,r12
+ 23712dc:	4c 89 ee             	mov    rsi,r13
+ 23712df:	e8 9c ea 90 00       	call   2c7fd80
+ 23712e4:	48 8b 9c 24 38 01 00 00 	mov    rbx,QWORD PTR [rsp+0x138]
+ 23712ec:	48 83 fb 02          	cmp    rbx,0x2
+ 23712f0:	0f 84 7a ff ff ff    	je     2371270
+capstone 5.0.7 126 instructions
+tree 0 0 1 1 1
+tree 0 0 11 1 11
+tree 1 1 5 3 11
+tree 1 11 11 13 143
+tree 2 5 5 43 215
+tree 3 2 3 40 107
+tree 8 1 1 511 511
+tree 9 1 1 1023 1023
+cursor runs 157
+sample 10000/102132435465768798a9bacbdcedfe0f2031425364758697a8b9cadbecfd0e1f30415263748596a7b8c9daebfc0d1e2f405162738495a6b7c8d9eafb@[1, 1024, 0, 1, 111, 222, 333, 444, 0] end@[1, 1024, 0, 1, 111, 222, 333, 444, 0]
+1802 4ffb162c345d2e8b1abec21c057a5725904a102a2e70fe5351bd8ccebd2e064f b961807950e647290649f1626b98e0ddaac0120d55543856f3fb09f66d3bd19f
+src/node115-risk-candidate-scan/base.rs f995cecf0b9fe08366917561416ae2460b2b9da6446f9ef444b59204f3a62585
+src/node115-risk-candidate-scan/tree.rs 346780116e980725691ad788652066e097565228ba39d5ab2303401a446c2d11
+src/node115-risk-candidate-scan/rows.rs 7aa96cb92bdc67e28c07e7cf315ce154a6eebff70c1b1674d6ccb59fa2fd27fb
+src/node115-position-integer/position_cursor.rs 6d0f4e44c55631571330a852883258bef48443625a2cc0ddf54a6b60e91bc419
+driver.rs 6857d03ca332b7ba1501b1ad81213cd6bccc505563d10c160b5a92dad668c1a7
+0 '' '' mismatches 0
+3 '' '' mismatches 0
+3 '712 + 8 * i' '704 + 8 * i' mismatches 108
+3 '64 * i' '60 * i' mismatches 64
+3 '816 + 8 * i' '808 + 8 * i' mismatches 66
+3 'node, 800' 'node, 802' mismatches 60
+3 'node, 802' 'node, 800' mismatches 100
+3 'index + 1' 'index' mismatches 95
+3 'height - 1' 'height' mismatches 66
+3 'state[0] as u32 != 1' 'state[0] as u32 == 1' mismatches 119

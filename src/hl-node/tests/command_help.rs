@@ -81,3 +81,30 @@ fn missing_subcommand_reports_root_help_as_a_failure() {
         assert_eq!(missing.stderr, explicit.stdout, "{args:?}");
     }
 }
+
+#[test]
+fn unknown_help_target_names_the_first_unmatched_command_and_shows_help_usage() {
+    for (args, target) in [
+        (&["help", "absent"][..], "absent"),
+        (&["help", "run-Validator", "run-validator"], "run-Validator"),
+        (&["help", "run-validator", "extra"], "extra"),
+        (&["help", ""], ""),
+    ] {
+        let output = run(args);
+        assert_eq!(output.status.code(), Some(2), "{args:?}");
+        assert!(output.stdout.is_empty());
+        assert_eq!(
+            String::from_utf8(output.stderr).unwrap(),
+            format!(
+                "error: The subcommand '{target}' wasn't recognized\n\nUSAGE:\n\thl-node help <subcommands>...\n\nFor more information try --help\n"
+            ),
+            "{args:?}"
+        );
+    }
+    let bare = run(&["absent"]);
+    assert!(
+        !String::from_utf8(bare.stderr)
+            .unwrap()
+            .contains("help <subcommands>")
+    );
+}

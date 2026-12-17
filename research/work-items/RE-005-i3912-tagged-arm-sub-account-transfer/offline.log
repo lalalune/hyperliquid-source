@@ -1,0 +1,20 @@
+$ date -u
+Thu Dec 17 11:03:47 AM UTC 2026
+$ uname -m
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-tagged-arm-sub-account-transfer/build.sh work/i3912/tagged-arm-sub-account-transfer-build
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 0.18s
+ok
+ok
+Both offline builds and behavioral checks passed under work/i3912/tagged-arm-sub-account-transfer-build/{1,2}.
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-sub-account-transfer/verify.py --generate work/i3912/tagged-arm-sub-account-transfer-build --self-test
+SubAccountTransferAction::serialize 0x46d5940: rebuilt 682 B vs target 682 B, relocation_qualified=True
+Action::serialize 0x36b1600 calls it at ['0x36b333f']; bound literals ['isDeposit', 'subAccountUser', 'usd']
+generated 1 record (682 B)
+PASS: SubAccountTransferAction::serialize 0x46d5940 relocation-qualified (682 B, 618/618 non-reloc B, 16 relocations, literals ['isDeposit', 'subAccountUser', 'usd']); 618/618 non-relocation byte flips rejected
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-sub-account-transfer/controls.py
+control usd-bare-u64: SubAccountTransferAction::serialize 0x46d5940: rebuilt 685 B vs target 682 B, relocation_qualified=False

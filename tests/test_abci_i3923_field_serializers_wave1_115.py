@@ -1,0 +1,138 @@
+"""Tests for node #115 ABCI field-serializer Wave 1 byte matches (+103 FDEs, Refs #3923)."""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+PACKET_DIR = ROOT / "research" / "work-items" / "RE-009-i3923-abci-field-serializers-wave1"
+PACKET_REL = PACKET_DIR.relative_to(ROOT).as_posix()
+
+sys.path.insert(0, str(ROOT / "tools"))
+import byte_progress  # noqa: E402
+import verify_packets  # noqa: E402
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+class AbciFieldSerializersWave1Test(unittest.TestCase):
+    def test_manifest_and_forbid_unsafe(self) -> None:
+        manifest = PACKET_DIR / "MANIFEST.sha256"
+        self.assertTrue(manifest.is_file())
+        rows = verify_packets.parse_manifest(manifest)
+        self.assertEqual(len(rows), 6)
+        for want, rel in rows:
+            target = (PACKET_DIR / rel).resolve()
+            self.assertTrue(target.is_relative_to(ROOT))
+            self.assertTrue(target.is_file(), rel)
+            self.assertEqual(_sha256(target), want, rel)
+        rs_text = (PACKET_DIR / "field_serializers.rs").read_text(encoding="utf-8")
+        self.assertIn("#![forbid(unsafe_code)]", rs_text)
+
+    def test_verify_self_test_live_rebuild_and_negative_controls(self) -> None:
+        proc = subprocess.run(
+            [sys.executable, "-O", str(PACKET_DIR / "verify.py"), "--self-test", "--rebuild"],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        self.assertEqual(proc.returncode, 0, msg=proc.stdout + proc.stderr)
+        self.assertIn("PASS: 103/103 abci Wave 1 field-serializer FDEs verified (rebuild+verify)", proc.stdout)
+        self.assertIn("9552 B total", proc.stdout)
+        self.assertIn("raw_equal=8304 B", proc.stdout)
+        self.assertIn("non_reloc_diffs=0", proc.stdout)
+        self.assertIn("negative_controls=6/6", proc.stdout)
+
+    def test_staged_byte_progress_coverage_zero_overlaps(self) -> None:
+        doc = json.loads((PACKET_DIR / "records.json").read_text(encoding="utf-8"))
+        records = doc["records"]
+        self.assertEqual(len(records), 103)
+        self.assertEqual(doc["summary"]["bytes"], 9552)
+        self.assertEqual(doc["summary"]["relocation_qualified_windows"], 103)
+        self.assertEqual(doc["summary"]["non_relocation_diffs"], 0)
+
+        bw = byte_progress.load_registry(ROOT)
+        bw.pop("shards", None)
+        own_ids = {r["id"] for r in records}
+        own_spans = {(int(r["start"]), int(r["end"])) for r in records}
+        existing_ranges = []
+        for w in bw["windows"]:
+            if w.get("target") != "node115":
+                continue
+            if w.get("id") in own_ids or str(w.get("evidence", "")).startswith(PACKET_REL):
+                continue
+            ws = int(w["start"], 16) if isinstance(w["start"], str) else int(w["start"])
+            we = int(w["end"], 16) if isinstance(w["end"], str) else int(w["end"])
+            if (ws, we) in own_spans:
+                continue
+            existing_ranges.append((ws, we, w.get("id", "")))
+        components = json.loads((ROOT / "research" / "components.json").read_text(encoding="utf-8"))["components"]
+
+        added_windows = []
+        for idx, r in enumerate(records):
+            rs, re = int(r["start"]), int(r["end"])
+            for es, ee, eid in existing_ranges:
+                self.assertFalse(
+                    rs < ee and es < re,
+                    "Wave 1 window %s (%#x..%#x) overlaps %s (%#x..%#x)" % (r["id"], rs, re, eid, es, ee),
+                )
+            added_windows.append(
+                {
+                    "id": r["id"],
+                    "label": r["label"],
+                    "component": "abci",
+                    "target": "node115",
+                    "start": rs,
+                    "end": re,
+                    "target_body_sha256": r["target_body_sha256"],
+                    "source": {
+                        "path": f"{PACKET_REL}/bodies.bin",
+                        "encoding": "binary",
+                        "offset": r["source_offset"],
+                        "body_sha256": r["source_body_sha256"],
+                    },
+                    "source_kind": "first-party clean-room rebuild",
+                    "boundary_basis": r["boundary_basis"],
+                    "evidence": f"{PACKET_REL}/records.json",
+                    "relocations": {
+                        "path": f"{PACKET_REL}/records.json",
+                        "pointer": ["records", idx, "relocations"],
+                    },
+                }
+            )
+
+        staged = {
+            "schema_version": 1,
+            "targets": {"node115": bw["targets"]["node115"]},
+            "evidence_sha256": {
+                f"{PACKET_REL}/bodies.bin": _sha256(PACKET_DIR / "bodies.bin"),
+                f"{PACKET_REL}/records.json": _sha256(PACKET_DIR / "records.json"),
+            },
+            "windows": added_windows,
+        }
+        work_dir = ROOT / "work"
+        work_dir.mkdir(exist_ok=True)
+        with tempfile.NamedTemporaryFile(
+            mode="w", suffix=".json", dir=str(work_dir), delete=True, encoding="utf-8"
+        ) as tmp:
+            json.dump(staged, tmp)
+            tmp.flush()
+            rel_tmp = Path(tmp.name).resolve().relative_to(ROOT.resolve()).as_posix()
+            cov = byte_progress.load_coverage(ROOT, rel_tmp, components)
+        by_id = {w["id"]: w for w in cov["windows"]}
+        for r in records:
+            self.assertIn(r["id"], by_id)
+            self.assertTrue(by_id[r["id"]]["relocation_qualified"], r["id"])
+            self.assertEqual(by_id[r["id"]]["non_relocation_difference_offsets"], [], r["id"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,15 @@
+RE-002 node #115 TCP counter collection and mutex initialization
+First offline replay
+b61979103187438dde2ddd5558d7cb558e0149874b8832f3809e60a2144abb4f linked-code.bin
+d839202f412732e2a3f3a649f2acfdc9257f96bedef7b41d87ba0766e4aa645d linked-comparison.json
+Second offline replay
+b61979103187438dde2ddd5558d7cb558e0149874b8832f3809e60a2144abb4f linked-code.bin
+d839202f412732e2a3f3a649f2acfdc9257f96bedef7b41d87ba0766e4aa645d linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+upgrade 0x477d440 0x477d6d9 639 to 665 fields 8
+upgrade 0x4780920 0x4780981 73 to 97 fields 5
+upgrade 0x47834c0 0x4783521 73 to 97 fields 5
+upgrade 3 unlinked 785 linked 859 different 0
+Shifted fields 18 changed bytes 18 alternatives 144 changed bytes 410
+Single-bit failures 859

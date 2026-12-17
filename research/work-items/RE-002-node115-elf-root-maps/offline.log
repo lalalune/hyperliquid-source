@@ -1,0 +1,27 @@
+++ for d in work/maps-{a,b}
+++ bash research/work-items/RE-002-node115-elf-root-maps/build.sh work/maps-a
+++ for d in work/maps-{a,b}
+++ bash research/work-items/RE-002-node115-elf-root-maps/build.sh work/maps-b
+++ work/maps-a/maps-test
+
+running 1 test
+test tests::keys_then_values_then_length ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+++ python3 -B research/work-items/RE-002-node115-elf-root-maps/replay.py work/maps-a work/maps-b
+RE-002-node115-elf-root-maps a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 180 models 59 matches 139
+bytes 132246 relocation 8896 raw equal 123496
+B-tree steps 83 group functions 3 resume stubs 1
+lengths [(950, 9), (951, 126), (966, 1), (967, 2), (970, 1)]
+++ python3 -B -m unittest -v tests/test_elf_root_maps_115.py
+test_node_header (tests.test_elf_root_maps_115.MapTests.test_node_header) ... ok
+test_population (tests.test_elf_root_maps_115.MapTests.test_population) ... ok
+test_reject_body_and_edge_changes (tests.test_elf_root_maps_115.MapTests.test_reject_body_and_edge_changes) ... ok
+test_reject_wrong_leaf_or_node_sizes (tests.test_elf_root_maps_115.MapTests.test_reject_wrong_leaf_or_node_sizes) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 9.933s
+
+OK

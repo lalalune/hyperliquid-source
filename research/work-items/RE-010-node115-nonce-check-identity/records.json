@@ -1,0 +1,172 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "cargo": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--offline",
+    "--locked",
+    "--release"
+  ],
+  "profile": "[profile.release]\nlto = \"thin\"\ncodegen-units = 16\noverflow-checks = true\n\n[workspace]",
+  "builds": 2,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "windows": [
+    {
+      "name": "check",
+      "start": "0x4228080",
+      "end": "0x4228309",
+      "fde": {
+        "fde": 15254296,
+        "cie": 13266648,
+        "start": 69369984,
+        "end": 69370633,
+        "lsda": null
+      },
+      "body_offset": 0,
+      "relocations": [
+        {
+          "offset": 404,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_byE",
+          "target_va": "0x4551530"
+        },
+        {
+          "offset": 583,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN109_$LT$alloc..collections..vec_deque..iter..Iter$LT$T$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_foldE",
+          "target_va": "0x450c430"
+        }
+      ],
+      "target_body_sha256": "1960f443d4b966385167415f9686627b95ad6b68f051cea86632033c0c62cc48",
+      "source_body_sha256": "99c2682075bbecc89b7b6112a03bd03ca5852da815e367325be3256ae1f4f1b2",
+      "comparison": {
+        "bytes": 649,
+        "raw_equal_bytes": 643,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 641,
+        "equal_non_relocation_bytes": 641,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          404,
+          405,
+          406,
+          583,
+          584,
+          585
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_mutations": 6
+    },
+    {
+      "name": "search",
+      "start": "0x4551530",
+      "end": "0x4551640",
+      "fde": {
+        "fde": 15530864,
+        "cie": 13266648,
+        "start": 72684848,
+        "end": 72685120,
+        "lsda": null
+      },
+      "body_offset": 649,
+      "relocations": [],
+      "target_body_sha256": "a198e0eb79e77ae6055605367cb457aa4cf3ef30e4698eabd6e8841bea1c5f11",
+      "source_body_sha256": "a198e0eb79e77ae6055605367cb457aa4cf3ef30e4698eabd6e8841bea1c5f11",
+      "comparison": {
+        "bytes": 272,
+        "raw_equal_bytes": 272,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 272,
+        "equal_non_relocation_bytes": 272,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_mutations": 4
+    },
+    {
+      "name": "fold",
+      "start": "0x450c430",
+      "end": "0x450c75c",
+      "fde": {
+        "fde": 15501628,
+        "cie": 13266648,
+        "start": 72401968,
+        "end": 72402780,
+        "lsda": null
+      },
+      "body_offset": 921,
+      "relocations": [
+        {
+          "offset": 123,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_treeE",
+          "target_va": "0x35bd8a0"
+        },
+        {
+          "offset": 223,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_byE",
+          "target_va": "0x4555f40"
+        },
+        {
+          "offset": 444,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_treeE",
+          "target_va": "0x35bd8a0"
+        },
+        {
+          "offset": 548,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_byE",
+          "target_va": "0x4555f40"
+        }
+      ],
+      "target_body_sha256": "b3320778c8daebf09ab5d059088b1e4d7a85afb3df29baf55cf1e86f08bbcdfa",
+      "source_body_sha256": "87bfc07025b65f0e46a847737c4779f7ef6b4170a21d6ad527b2b7e6bde3b6a8",
+      "comparison": {
+        "bytes": 812,
+        "raw_equal_bytes": 798,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 796,
+        "equal_non_relocation_bytes": 796,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          123,
+          124,
+          125,
+          126,
+          223,
+          224,
+          225,
+          444,
+          445,
+          446,
+          447,
+          548,
+          549,
+          550
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "rejected_mutations": 8
+    }
+  ]
+}

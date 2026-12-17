@@ -1,0 +1,71 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+290176f6f7d4556e8de83bc936d0f4781178faadca5aad4b3b56466edb169a9b  src/hl-node/Cargo.lock
+a5feebcab68fab3508a9bded5510ebf7118ab2d6c3fd873a708cfbb7ac5271ea  src/hl-node/src/cli.rs
+bf57e297e9212927a10006927e196dda6fcefd211f9b91dca7472115085dc34e  src/hl-node/tests/nonvalidator_startup.rs
+25f61e466d72215cfaddcdd4b88544b61c66d5ca2880ee99317a8b2b5133f5ba  src/node-runtime/src/local_abci_state.rs
+running 6 tests
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test workspace_health_links_all_26_first_party_crates ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 1 test
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+running 9 tests
+test chain_gate_precedes_loading_and_listener ... ok
+test alerter_records_use_provider_order_and_independent_fallbacks ... ok
+test checkpoint::root_deadline_and_freeze_are_applied_once_before_retries ... ok
+test decimal_rejections_do_not_replace_an_earlier_index ... ok
+test mode_two_checks_both_directories_only_after_explicit_enable ... ok
+test checkpoint::selected_override_survives_file_removal_and_wait_interruption ... ok
+test required_policy_crosses_first_poll_or_stops_startup ... ok
+test ready::absent_vector_selects_chain_table_after_bind ... ok
+test ready::pending_listener_defers_override_and_retains_policy ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test pending_child_values_preserve_scan_errors_and_command_actions ... ok
+test attached_switch_spelling_is_a_path_but_separate_switch_is_not ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test recursive_results_precede_the_parent_callback ... ok
+test chain_callbacks_precede_occurrence_limit ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+test sandbox_health_does_not_report_the_local_chain_address ... ok
+test workspace_health_links_all_26_first_party_crates ... ok
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test compiled_hl_node_binary_runs_offline_version_help_and_dry_run ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 1 test
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 9 tests
+test alerter_records_use_provider_order_and_independent_fallbacks ... ok
+test decimal_rejections_do_not_replace_an_earlier_index ... ok
+test checkpoint::root_deadline_and_freeze_are_applied_once_before_retries ... ok
+test chain_gate_precedes_loading_and_listener ... ok
+test checkpoint::selected_override_survives_file_removal_and_wait_interruption ... ok
+test ready::absent_vector_selects_chain_table_after_bind ... ok
+test mode_two_checks_both_directories_only_after_explicit_enable ... ok
+test required_policy_crosses_first_poll_or_stops_startup ... ok
+test ready::pending_listener_defers_override_and_retains_policy ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test attached_switch_spelling_is_a_path_but_separate_switch_is_not ... ok
+test pending_child_values_preserve_scan_errors_and_command_actions ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 2 tests
+test chain_callbacks_precede_occurrence_limit ... ok
+test recursive_results_precede_the_parent_callback ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'fdes': 30, 'edges': 111, 'instructions': 1834, 'slots': 11, 'jumps': 8, 'branch_controls': 15}
+{'StaleHardfork': 453, 'InitializeForUpgrade': 102, 'Immediate': 24, 'UseLocal': 211, 'InsufficientRpcStatuses': 4, 'StaleTooFarBehind': 672}
+717 projected rows agree
+717 projected rows agree

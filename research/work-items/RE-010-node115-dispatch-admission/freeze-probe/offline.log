@@ -1,0 +1,34 @@
+$ python3 -B research/work-items/RE-010-node115-dispatch-admission/freeze-probe/probe.py
+RE-010 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+target 0x2c202b0 1019 e6626dfb6af548c4814ac4f71069b3bbe9159947e5e1215b9ad4415b66a9f884
+variant base      size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
+variant wild      size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
+variant spotfirst size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
+variant iflet     size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
+variant flatfull  size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
+variant flat      size  950 hunks 41 tag-test rcx, 1,al, 1 sha 71e318d29d7d450c
+variant flat3     size  950 hunks 41 tag-test rcx, 1,al, 1 sha 71e318d29d7d450c
+variant ref       size 1017 hunks 21 tag-test dl, 1 sha f980419a16afa3dd
+variant letelse   size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
+variant guard     size  982 hunks 30 tag-test rcx, 1,al, 1 sha 240ef3f0fbf54c97
+variant guard2    size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
+variant iflets    size  950 hunks 40 tag-test rcx, 1,rax, 1 sha 613c9b8c3d858a27
+variant contarm   size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
+variant any       size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
+variant copied    size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
+variant iterfor   size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
+variant tryfe     size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
+variant h_spot    size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
+variant h_iflet   size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
+variant h_mapor   size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
+variant h_ref     size 1017 hunks 15 tag-test al, 1 sha d8590fd7ccdd0934
+variant isspot    size 1017 hunks 14 tag-test rax, 1 sha 3e4538dd9f431d2f
+variant notperp   size 1017 hunks 15 tag-test  sha 6fe43b5bc33f857f
+variant ifspot    size 1017 hunks 14 tag-test rax, 1 sha 3e4538dd9f431d2f
+variant eqdisc    size 1017 hunks 14 tag-test rax, 1 sha 3e4538dd9f431d2f
+identical to base: 16 of 25 any base contarm copied flatfull guard2 h_iflet h_mapor h_ref h_spot iflet iterfor letelse spotfirst tryfe wild
+ir-probe base    size 1019 hunks 15 tag-test al, 1
+ir-probe patched size 1019 hunks 14 tag-test rax, 1
+mir before inner Market switch: switchInt(move _20) -> [1: bb9, otherwise: bb8];
+mir after  inner Market switch: switchInt(move _20) -> [1: bb9, 0: bb8, otherwise: bb2];
+mir-probe wild -UnreachableEnumBranching size 1017 hunks 14 tag-test rax, 1

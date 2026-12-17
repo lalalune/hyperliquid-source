@@ -1,0 +1,364 @@
+{
+ "conclusion": {
+  "debug_open_close": {
+   "reserved_peer_ips": "{}",
+   "root_node_ips": "[]"
+  },
+  "n_gossip_peers": "Option of an 8-byte payload (16 bytes; tag 1 = Some, otherwise None)",
+  "reserved_peer_ips": "B-tree set of a 4-byte key printed as four octets (BTreeSet<Ipv4Addr>; Debug {..}; nodes 0x38 leaf / 0x98 internal)",
+  "root_element_debug_name": "Ip",
+  "root_node_ips": "Vec of 4-byte entries printed as the tuple Ip(..) (Debug [..])"
+ },
+ "corruption_controls": [
+  {
+   "mutation": "set opening byte becomes [",
+   "patch": "5b",
+   "rejected": "text at 0x46eadb (DebugSet opening): b'['",
+   "va": "0x46eadb"
+  },
+  {
+   "mutation": "root entry tuple name becomes IP",
+   "patch": "50",
+   "rejected": "text at 0x93a200 (tuple name): b'IP'",
+   "va": "0x93a201"
+  },
+  {
+   "mutation": "set elements formatted through another slot",
+   "patch": "15",
+   "rejected": "bytes at 0x50ee34f: element Debug: call [0x64e1068](element, formatter)",
+   "va": "0x50ee357"
+  },
+  {
+   "mutation": "reserved field passed with the root vtable 0x64ab550",
+   "patch": "b8",
+   "rejected": "field binding {'root_node_ips': (16, 1, 105559376), 'try_new_peers': (64, 1, 105558512), 'chain': (66, 1, 105559408), 'reserved_peer_ips': (40, 1, 105559376), 'n_gossip_peers': (0, 1, 105559472), 'split_client_blocks': (65, 2, 105558480)}",
+   "va": "0x5656a94"
+  },
+  {
+   "mutation": "reserved field data at +0x20",
+   "patch": "20",
+   "rejected": "field binding {'root_node_ips': (16, 1, 105559376), 'try_new_peers': (64, 1, 105558512), 'chain': (66, 1, 105559408), 'reserved_peer_ips': (32, 1, 105559440), 'n_gossip_peers': (0, 1, 105559472), 'split_client_blocks': (65, 2, 105558480)}",
+   "va": "0x5656a40"
+  },
+  {
+   "mutation": "leaf node size 0x40",
+   "patch": "40",
+   "rejected": "bytes at 0x5249eaa: leaf node size 0x38",
+   "va": "0x5249eac"
+  },
+  {
+   "mutation": "node length read at +0x34",
+   "patch": "34",
+   "rejected": "bytes at 0x5249ed9: node length: u16 at +0x36",
+   "va": "0x5249edc"
+  },
+  {
+   "mutation": "root list stride 8",
+   "patch": "03",
+   "rejected": "bytes at 0x5b3e4b8: len * 4",
+   "va": "0x5b3e4bb"
+  },
+  {
+   "mutation": "Option tag compared with 0",
+   "patch": "00",
+   "rejected": "bytes at 0x564d210: tag dword 1 -> the value at +8",
+   "va": "0x564d212"
+  }
+ ],
+ "engine": {
+  "path": "research/work-items/RE-012-node115-startup-join-input-sources/verify.py",
+  "sha256": "12fb39c4d0aeec7f4e9de28d6f9cb6e1f3f48ebf9867a8ca949675e118cadf07"
+ },
+ "formatter": {
+  "dyn_wrapper_vtable": "0x6407988",
+  "fde": [
+   "0x5656a20",
+   "0x5656bee"
+  ],
+  "field_slot": "0x64dfad0",
+  "fields_in_call_order": [
+   {
+    "align": 8,
+    "drop": "0x563a5b0",
+    "field": "root_node_ips",
+    "fmt": "0x5b3e470",
+    "offset": "0x10",
+    "size": "0x18",
+    "value_indirections": 1,
+    "vtable": "0x64ab550"
+   },
+   {
+    "align": 1,
+    "drop": null,
+    "field": "try_new_peers",
+    "fmt": "0x543c5d0",
+    "offset": "0x40",
+    "size": "0x1",
+    "value_indirections": 1,
+    "vtable": "0x64ab1f0"
+   },
+   {
+    "align": 1,
+    "drop": null,
+    "field": "chain",
+    "fmt": "0x564d360",
+    "offset": "0x42",
+    "size": "0x1",
+    "value_indirections": 1,
+    "vtable": "0x64ab570"
+   },
+   {
+    "align": 8,
+    "drop": "0x5643c60",
+    "field": "reserved_peer_ips",
+    "fmt": "0x5431a50",
+    "offset": "0x28",
+    "size": "0x18",
+    "value_indirections": 1,
+    "vtable": "0x64ab590"
+   },
+   {
+    "align": 8,
+    "drop": null,
+    "field": "n_gossip_peers",
+    "fmt": "0x564d200",
+    "offset": "0x0",
+    "size": "0x10",
+    "value_indirections": 1,
+    "vtable": "0x64ab5b0"
+   },
+   {
+    "align": 8,
+    "drop": null,
+    "field": "split_client_blocks",
+    "fmt": "0x56162e0",
+    "offset": "0x41",
+    "size": "0x8",
+    "value_indirections": 2,
+    "vtable": "0x64ab1d0"
+   }
+  ]
+ },
+ "n_gossip_peers_fmt": [
+  {
+   "bytes": "833f01753c4883c708",
+   "meaning": "tag dword 1 -> the value at +8",
+   "va": "0x564d210"
+  },
+  {
+   "bytes": "488d3580cde0faba04000000",
+   "meaning": "write 4 bytes at 0x459fb0",
+   "va": "0x564d229"
+  },
+  {
+   "meaning": "the tag-1 arm",
+   "text": "Some",
+   "va": "0x459fb0"
+  },
+  {
+   "bytes": "488d355dcee0faba04000000",
+   "meaning": "write 4 bytes at 0x45a0c0",
+   "va": "0x564d25c"
+  },
+  {
+   "meaning": "the other arm",
+   "text": "None",
+   "va": "0x45a0c0"
+  }
+ ],
+ "reserved_peer_ips_drop": [
+  {
+   "bytes": "e91b62c0ff",
+   "meaning": "drop glue tail-calls 0x5249e80",
+   "va": "0x5643c60"
+  },
+  {
+   "bytes": "488b1f4885db0f84b40100004c8b6f084c8b7710",
+   "meaning": "root = +0 (null: nothing to free), height = +8, length = +0x10",
+   "va": "0x5249e8b"
+  },
+  {
+   "bytes": "41bf38000000",
+   "meaning": "leaf node size 0x38",
+   "va": "0x5249eaa"
+  },
+  {
+   "bytes": "0fb74f36",
+   "meaning": "node length: u16 at +0x36",
+   "va": "0x5249ed9"
+  },
+  {
+   "bytes": "488b7f38",
+   "meaning": "descend through the first edge at +0x38",
+   "va": "0x5249f20"
+  },
+  {
+   "bytes": "440fb76f34",
+   "meaning": "parent index: u16 at +0x34",
+   "va": "0x5249fa0"
+  },
+  {
+   "bytes": "be98000000490f44f731d241ffd4",
+   "meaning": "free 0x98 (internal) or 0x38 (leaf, height 0) through slot 0x64df4a0",
+   "va": "0x5249fa8"
+  },
+  {
+   "bytes": "4c8b25e9552901",
+   "meaning": "r12 = [0x64df4a0], the deallocation slot",
+   "va": "0x5249eb0"
+  }
+ ],
+ "reserved_peer_ips_element": [
+  {
+   "bytes": "488d7c2440e8b3aa0400",
+   "meaning": "next element from the B-tree iterator (call 0x5138db0)",
+   "va": "0x50ee2f3"
+  },
+  {
+   "bytes": "4889c74c89f6ff150d2d3f01",
+   "meaning": "element Debug: call [0x64e1068](element, formatter)",
+   "va": "0x50ee34f"
+  },
+  {
+   "meaning": "RELATIVE relocation of the element slot",
+   "slot": "0x64e1068",
+   "target": "0x16885f0"
+  },
+  {
+   "bytes": "8b078945f4f64613180f8481000000",
+   "meaning": "load the 4-byte value; no width/precision flag (bits 27, 28) -> the plain path",
+   "va": "0x16885fc"
+  },
+  {
+   "bytes": "488d45f5488d4df6488d55f7488d75f4",
+   "meaning": "pointers to its four bytes, one per octet",
+   "va": "0x1688613"
+  }
+ ],
+ "reserved_peer_ips_fmt": [
+  {
+   "bytes": "488d3570d003fbba01000000ff5018",
+   "meaning": "write_str(0x46eadb, 1): the set opening",
+   "va": "0x5431a64"
+  },
+  {
+   "meaning": "DebugSet opening",
+   "text": "{",
+   "va": "0x46eadb"
+  },
+  {
+   "bytes": "488b03488b4b0831d24889c64885c00f95c27404488b7310",
+   "meaning": "root = +0, height = +8; root non-null selects length = +0x10",
+   "va": "0x5431a80"
+  },
+  {
+   "bytes": "488954241048c744241800000000488944242048894c2428488954243048c744243800000000488944244048894c24484889742450",
+   "meaning": "iterator: front (some, 0, root, height), back (some, 0, root, height), length",
+   "va": "0x5431a98"
+  },
+  {
+   "bytes": "e8d6c7cbff",
+   "meaning": "call 0x50ee2b0 (entries over the iterator)",
+   "va": "0x5431ad5"
+  },
+  {
+   "bytes": "488d3557cd03fbba01000000ff5018",
+   "meaning": "write_str(0x46e84c, 1): the set closing",
+   "va": "0x5431aee"
+  },
+  {
+   "meaning": "DebugSet closing",
+   "text": "}",
+   "va": "0x46e84c"
+  }
+ ],
+ "root_node_ips_element": [
+  {
+   "bytes": "488d1d8d319600",
+   "meaning": "element vtable 0x64a1650 for each list entry",
+   "va": "0x5b3e4bc"
+  },
+  {
+   "bytes": "488b07",
+   "meaning": "element reference",
+   "va": "0x5a2d210"
+  },
+  {
+   "bytes": "488d35d6cff0faba02000000",
+   "meaning": "write_str(0x93a200, 2)",
+   "va": "0x5a2d223"
+  },
+  {
+   "meaning": "tuple name",
+   "text": "Ip",
+   "va": "0x93a200"
+  },
+  {
+   "bytes": "488d356b15a4faba01000000",
+   "meaning": "write_str(0x46e7c4, 1)",
+   "va": "0x5a2d252"
+  },
+  {
+   "meaning": "field opening",
+   "text": "(",
+   "va": "0x46e7c4"
+  },
+  {
+   "bytes": "488d7c24084c89fee80bba6aff",
+   "meaning": "field Debug through 0x50d8c80 on the same reference",
+   "va": "0x5a2d268"
+  },
+  {
+   "bytes": "488d353715a4faba01000000",
+   "meaning": "write_str(0x46e84d, 1)",
+   "va": "0x5a2d30f"
+  },
+  {
+   "meaning": "field closing",
+   "text": ")",
+   "va": "0x46e84d"
+  }
+ ],
+ "root_node_ips_fmt": [
+  {
+   "bytes": "4c8b67084c8b6f10",
+   "meaning": "ptr = +8, len = +0x10",
+   "va": "0x5b3e481"
+  },
+  {
+   "bytes": "488d35410693faba01000000",
+   "meaning": "write_str(0x46eadc, 1): the list opening",
+   "va": "0x5b3e494"
+  },
+  {
+   "meaning": "DebugList opening",
+   "text": "[",
+   "va": "0x46eadc"
+  },
+  {
+   "bytes": "49c1e502",
+   "meaning": "len * 4",
+   "va": "0x5b3e4b8"
+  },
+  {
+   "bytes": "4c896424104983c404",
+   "meaning": "entry pointer, then advance by 4",
+   "va": "0x5b3e4e0"
+  },
+  {
+   "bytes": "488d352b0393faba01000000",
+   "meaning": "write_str(0x46e84e, 1): the list closing",
+   "va": "0x5b3e51c"
+  },
+  {
+   "meaning": "DebugList closing",
+   "text": "]",
+   "va": "0x46e84e"
+  }
+ ],
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "size": 105896032
+ }
+}

@@ -1,0 +1,42 @@
+{
+  "node115_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "evm",
+  "dependency": "hashbrown",
+  "label": "transient address_entry",
+  "va": "0x5be1e70",
+  "size": 341,
+  "offset": 0,
+  "source_sha256": "efdc4ae7db4c4eab70b5be6eb2c8df7115033d6bc4cf4bc70794c1aa9b85d779",
+  "rust_source_sha256": "c03d8ccd8e5c3f5b710ea60043344e037220cac3d1f736a71fdbbd715972b7be",
+  "raw_hex": "41574156415453504989d64889fb488b0a488b0500000000488b38448b421048334e20488b42084831f848f7e14931d04c31c048f7e74831c24889d748c1ef39488b06488b4e08660f6ec7660f60c0f20f70c000660f70c04431ff660f76c94989d04921c8f3420f6f1400660f6fda660f74d866440fd7cb4585c97453f3450fbcd94d01c34921cb49c1e3064989c24d29daf3410f6f5ac0f3410f6f26660f74e366410f6e5ad066410f6e6e10660f74eb660fdbec66440fd7dd4181fbffff0000742b458d51ff664521ca4589d175ad660f74d166440fd7ca4585c975214901f84983c0104883c710e974ffffff4c8953084889731048c70300000000eb1f48837e10007427418b4610894320f3410f6f06f30f7f4310488933488953084889d84883c4085b415c415e415fc3488d46204989f7be010000004c89ff4989d44889c2b901000000ff15000000004c89e24c89feebb1",
+  "raw_equal": 335,
+  "raw_differences": [
+    20,
+    21,
+    22,
+    329,
+    330,
+    331
+  ],
+  "placed_equal": 341,
+  "placed_sha256": "8e60a30b018c6384e4d43e174211ae5a076355ad35336507d7830af8e5b9275c",
+  "relocations": [
+    {
+      "offset": 20,
+      "symbol": "GLOBAL_SEED_STORAGE",
+      "got": "0x64dfa78",
+      "destination": "0x64ffe90",
+      "type": "GOTPCREL",
+      "addend": -4
+    },
+    {
+      "offset": 329,
+      "symbol": "reserve_rehash",
+      "got": "0x64e6d78",
+      "destination": "0x5be16e0",
+      "type": "GOTPCREL",
+      "addend": -4
+    }
+  ],
+  "local_reserve_unmatched": 1869
+}

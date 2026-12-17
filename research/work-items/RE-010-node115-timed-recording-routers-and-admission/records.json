@@ -1,0 +1,2017 @@
+{
+  "schema_version": 1,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "rebuilt_sha256": "b414a12ba2a9b04a8fd77836fdddd92358329f7732c4220597c419bb77cb861e",
+  "records": [
+    {
+      "start": 88750592,
+      "end": 88753256,
+      "size": 2664,
+      "table_va": 9595020,
+      "table_arms_verified": 92,
+      "target_body_sha256": "f02bd6cc6871e509be0303089384463a1ae9c510ce82c2896ea9d019b7eb792d",
+      "source_body_sha256": "f383bc4a58930b78c3806b325ed63eec0213cfc83222cfba819b33ad5b700b2d",
+      "raw_equal_bytes": 2361,
+      "non_reloc_equal_bytes": 2264,
+      "non_reloc_total_bytes": 2264,
+      "relocations": [
+        {
+          "offset": 76,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5slots7feature17h3bd3ca09324ba655E",
+          "target_va": 105779240,
+          "got_target_va": 22421792
+        },
+        {
+          "offset": 90,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN5roots5clock17h0e46ea2547b0c1a1E",
+          "target_va": 97010400
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata._ZN5roots8dispatch7central17h0d28051ddac94f22E",
+          "target_va": 9595020
+        },
+        {
+          "offset": 150,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$4noop17hee4b250c9d2ef9afE",
+          "target_va": 89447248
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$20authorize_aqav2_role17h98fcc24f8be418a9E",
+          "target_va": 89135952
+        },
+        {
+          "offset": 202,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$32l1_validator_vote_bridge_deposit17h5d6f5acca30714c8E",
+          "target_va": 89340432
+        },
+        {
+          "offset": 228,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$9cdeposit217h4106d5b9b7e251d4E",
+          "target_va": 89110736
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$12user_outcome17h6f4ebb0f93fa2041E",
+          "target_va": 89269744
+        },
+        {
+          "offset": 280,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$26system_approve_builder_fee17h1593902eeb1cc69bE",
+          "target_va": 89263264
+        },
+        {
+          "offset": 306,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$20user_set_abstraction17h92e42ded6e381055E",
+          "target_va": 89420528
+        },
+        {
+          "offset": 332,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$8gov_vote17h20ca208f0f03f7c1E",
+          "target_va": 89434576
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$25activate_outcome_deployer17h0c62224753d411faE",
+          "target_va": 89090032
+        },
+        {
+          "offset": 384,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$12vault_modify17hf16fcee84a228522E",
+          "target_va": 89112976
+        },
+        {
+          "offset": 410,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$22reserve_request_weight17h110f525b30b4dcd1E",
+          "target_va": 89191936
+        },
+        {
+          "offset": 436,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$19gossip_priority_bid17hee05d07b80cea612E",
+          "target_va": 89430480
+        },
+        {
+          "offset": 462,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$17system_send_asset17h5f0a81649910d6e3E",
+          "target_va": 89282176
+        },
+        {
+          "offset": 488,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$22update_isolated_margin17hda7b3af5e2f835acE",
+          "target_va": 89377136
+        },
+        {
+          "offset": 514,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$25convert_to_multi_sig_user17hfd24240380c8c0b3E",
+          "target_va": 89346160
+        },
+        {
+          "offset": 540,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$29vote_eth_finalized_withdrawal17hec85dbc41ea3642eE",
+          "target_va": 89257232
+        },
+        {
+          "offset": 566,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$11system_bole17hb789e00e3e2c788dE",
+          "target_va": 89259248
+        },
+        {
+          "offset": 592,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$21send_to_evm_with_data17h1fe36b2ebfee6a41E",
+          "target_va": 89108576
+        },
+        {
+          "offset": 619,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$11twap_cancel17h31b8078db2aef514E",
+          "target_va": 89418272
+        },
+        {
+          "offset": 645,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$10twap_order17h1859efa31026547dE",
+          "target_va": 89440976
+        },
+        {
+          "offset": 671,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$10send_asset17h0570dd144f08aabdE",
+          "target_va": 89304672
+        },
+        {
+          "offset": 697,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$11spot_deploy17h0df217c6c8679c29E",
+          "target_va": 89190032
+        },
+        {
+          "offset": 723,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$14token_delegate17h634f571a9f4021f0E",
+          "target_va": 89406144
+        },
+        {
+          "offset": 749,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$18register_validator17hde0e88614df3896cE",
+          "target_va": 89202144
+        },
+        {
+          "offset": 775,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$21finalize_evm_contract17ha657383a34fecd52E",
+          "target_va": 89131808
+        },
+        {
+          "offset": 801,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$14vault_transfer17h52bf3871ab4ef4cfE",
+          "target_va": 89133888
+        },
+        {
+          "offset": 827,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$5order17h50e6ade9ee439084E",
+          "target_va": 89311344
+        },
+        {
+          "offset": 853,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$25sub_account_spot_transfer17h600b98e3fa24d8b6E",
+          "target_va": 89342352
+        },
+        {
+          "offset": 879,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$9withdraw317hfa83103bfd1ff5eeE",
+          "target_va": 89216512
+        },
+        {
+          "offset": 905,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$36deployer_send_to_evm_for_frozen_user17ha816856c49f7d6b8E",
+          "target_va": 89449072
+        },
+        {
+          "offset": 931,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$24hip3_liquidator_transfer17hb5d9fe7d2bee1027E",
+          "target_va": 89385600
+        },
+        {
+          "offset": 957,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$17link_staking_user17h6d95c05aefb8ef1bE",
+          "target_va": 89085632
+        },
+        {
+          "offset": 983,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$16agent_send_asset17h04e74cd94f8fcbaaE",
+          "target_va": 89220960
+        },
+        {
+          "offset": 1009,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$11gov_propose17hd7db6a41475f33bdE",
+          "target_va": 89459136
+        },
+        {
+          "offset": 1035,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$15cancel_by_cloid17hcc38f98a3990a1f1E",
+          "target_va": 89445328
+        },
+        {
+          "offset": 1061,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$8usd_send17h53467bf0c528f9d4E",
+          "target_va": 89354336
+        },
+        {
+          "offset": 1087,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$7csigner17hd872f92da62a1afaE",
+          "target_va": 89170960
+        },
+        {
+          "offset": 1106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$13reassess_fees17h3b2efe0361058240E",
+          "target_va": 89296608
+        },
+        {
+          "offset": 1132,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$6modify17hc8f8d83dcf05730dE",
+          "target_va": 89237632
+        },
+        {
+          "offset": 1158,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$20force_increase_epoch17hfeb335b68f756ccaE",
+          "target_va": 89416352
+        },
+        {
+          "offset": 1184,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$10set_global17h96b743b1e1ee4420E",
+          "target_va": 89225200
+        },
+        {
+          "offset": 1210,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$36validator_l1_update_reference_oracle17he2ff332861fff930E",
+          "target_va": 89395952
+        },
+        {
+          "offset": 1236,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$12batch_modify17ha67a09dfb564ba28E",
+          "target_va": 89364368
+        },
+        {
+          "offset": 1262,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$17register_referrer17h15088d3897b7ad8bE",
+          "target_va": 89127696
+        },
+        {
+          "offset": 1288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$12cuser_modify17h83e6bd59a42eefeaE",
+          "target_va": 89200176
+        },
+        {
+          "offset": 1314,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$6cancel17h0427accb61419b87E",
+          "target_va": 89329952
+        },
+        {
+          "offset": 1340,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$12create_vault17h2ec1b3c14ed17acdE",
+          "target_va": 89402064
+        },
+        {
+          "offset": 1366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$14approve_agent317h474e08ab29db7199E",
+          "target_va": 89366784
+        },
+        {
+          "offset": 1392,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$18sub_account_modify17h5cccf2089d01b422E",
+          "target_va": 89383392
+        },
+        {
+          "offset": 1418,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$10cvalidator17h9c729a18f4409f77E",
+          "target_va": 89428480
+        },
+        {
+          "offset": 1444,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$25validator_sign_withdrawal17h993c7b63f63da70cE",
+          "target_va": 89381360
+        },
+        {
+          "offset": 1470,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$21user_portfolio_margin17hc23f6c7d50e0ecf0E",
+          "target_va": 89372992
+        },
+        {
+          "offset": 1492,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$11vote_global17hb45e69d0d7b35b8cE",
+          "target_va": 89164656
+        },
+        {
+          "offset": 1515,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$9cwithdraw17h9a6425ca3b3c419aE",
+          "target_va": 89375184
+        },
+        {
+          "offset": 1534,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$13claim_rewards17h05c40c198c6ba6b5E",
+          "target_va": 89160576
+        },
+        {
+          "offset": 1557,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$15evm_user_modify17hb7a3ef57066fba97E",
+          "target_va": 89336192
+        },
+        {
+          "offset": 1583,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$8cdeposit17h65f87997b4fdc405E",
+          "target_va": 89079072
+        },
+        {
+          "offset": 1609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$17validator_l1_vote17heabb68d70c0fbb7eE",
+          "target_va": 89358464
+        },
+        {
+          "offset": 1635,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$25net_child_vault_positions17h2780fe3098dad66cE",
+          "target_va": 89298544
+        },
+        {
+          "offset": 1661,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$18create_sub_account17hf77a821a8b7acb5eE",
+          "target_va": 89145952
+        },
+        {
+          "offset": 1688,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$15schedule_cancel17haa17c7d83926b389E",
+          "target_va": 89348272
+        },
+        {
+          "offset": 1714,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$9liquidate17hdd18cf78daf9ff48E",
+          "target_va": 89100368
+        },
+        {
+          "offset": 1740,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$10evm_raw_tx17h485f2182da643613E",
+          "target_va": 89455168
+        },
+        {
+          "offset": 1766,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$25sign_validator_set_update17h6080625bb49bdd36E",
+          "target_va": 89317824
+        },
+        {
+          "offset": 1792,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$20sub_account_transfer17h712623cc70d907bbE",
+          "target_va": 89129728
+        },
+        {
+          "offset": 1818,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$16vote_eth_deposit17h4e1bbfbf6d803b1aE",
+          "target_va": 89223296
+        },
+        {
+          "offset": 1844,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$33staking_link_disable_trading_user17h9f13b4b0295e4421E",
+          "target_va": 89229520
+        },
+        {
+          "offset": 1871,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$19validator_l1_stream17hff4d081855383422E",
+          "target_va": 89265360
+        },
+        {
+          "offset": 1897,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$12vote_l1_hash17hb50b9db926618882E",
+          "target_va": 89188112
+        },
+        {
+          "offset": 1923,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$20update_user_leverage17hb0fcbfadb8ac5416E",
+          "target_va": 89154096
+        },
+        {
+          "offset": 1949,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$16set_display_name17hb574b4fe79b00dcdE",
+          "target_va": 89196048
+        },
+        {
+          "offset": 1975,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$16system_spot_send17h81ee0e2cd4e46679E",
+          "target_va": 89233472
+        },
+        {
+          "offset": 2001,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$16vault_distribute17h841029d1a35540dcE",
+          "target_va": 89300608
+        },
+        {
+          "offset": 2027,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$25system_usd_class_transfer17h0a82d5a3f846e7c4E",
+          "target_va": 89294528
+        },
+        {
+          "offset": 2053,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$19validator_l1_status17hcdca9b9dc8eb10e3E",
+          "target_va": 89451104
+        },
+        {
+          "offset": 2079,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$9spot_user17h593ae9a00cf88d54E",
+          "target_va": 89390080
+        },
+        {
+          "offset": 2105,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$9spot_send17h71f9528afe5627ddE",
+          "target_va": 89279760
+        },
+        {
+          "offset": 2131,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$29top_up_strict_isolated_margin17hf018645c3c824abdE",
+          "target_va": 89193856
+        },
+        {
+          "offset": 2157,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$12set_referrer17hb4b1a555881b81bfE",
+          "target_va": 89212272
+        },
+        {
+          "offset": 2183,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$19approve_builder_fee17hf831eb8ea5526232E",
+          "target_va": 89338176
+        },
+        {
+          "offset": 2202,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$28agent_enable_dex_abstraction17h11682ea1fa7bc00eE",
+          "target_va": 89231440
+        },
+        {
+          "offset": 2228,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$15start_fee_trial17he354baa57adb21cbE",
+          "target_va": 89083728
+        },
+        {
+          "offset": 2254,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$9multi_sig17h0fcdfb51a53c1213E",
+          "target_va": 89352048
+        },
+        {
+          "offset": 2280,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$39vote_eth_finalized_validator_set_update17h4de87e34d90fc342E",
+          "target_va": 89436704
+        },
+        {
+          "offset": 2306,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$20user_dex_abstraction17hd73d10e1c70579c2E",
+          "target_va": 89119152
+        },
+        {
+          "offset": 2332,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$16vote_abci_digest17he113e4919efbf997E",
+          "target_va": 89426560
+        },
+        {
+          "offset": 2358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$4bole17hef5d08062b8e856fE",
+          "target_va": 89166768
+        },
+        {
+          "offset": 2381,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$18usd_class_transfer17h0a98e71d69bd9e14E",
+          "target_va": 89198112
+        },
+        {
+          "offset": 2401,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$21agent_set_abstraction17h63f64c3f5b6eccf9E",
+          "target_va": 89350016
+        },
+        {
+          "offset": 2424,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$11hip3_deploy17hdb1e74fc3ab7bd8eE",
+          "target_va": 89251056
+        },
+        {
+          "offset": 2447,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$14outcome_deploy17h1d82ee41d4ab36b7E",
+          "target_va": 89292448
+        },
+        {
+          "offset": 2470,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$19trailing_stop_order17ha3e628b3e3602e1eE",
+          "target_va": 89087840
+        },
+        {
+          "offset": 2488,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN5roots5clock17h0e46ea2547b0c1a1E",
+          "target_va": 97010400
+        },
+        {
+          "offset": 2547,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN5roots7elapsed17haad30ec3f9d037c9E",
+          "target_va": 97010192
+        },
+        {
+          "offset": 2646,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr75drop_in_place$LT$core..result..Result$LT$slots..Resp$C$slots..Error$GT$$GT$17h87b05ad67a87cdc2E",
+          "target_va": 90311328
+        },
+        {
+          "offset": 2654,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target_va": 104794704
+        },
+        {
+          "offset": 2660,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "target_va": 105772224,
+          "got_target_va": 23596203
+        }
+      ],
+      "id": "node115-fp-action-dispatch-timed-outer-54a3a00",
+      "label": "Action dispatch timed outer 92-arm router at 0x54a3a00",
+      "symbol": "_ZN5roots8dispatch7central17h0d28051ddac94f22E",
+      "source_offset": 0,
+      "rebuilt_offset": 0,
+      "rebuilt_length": 2664
+    },
+    {
+      "start": 88747920,
+      "end": 88750584,
+      "size": 2664,
+      "table_va": 9594652,
+      "table_arms_verified": 92,
+      "target_body_sha256": "01c85a8ccd8782ff8b0164a8f2454db4aef04b2e1c2a51b2f5583ac32d4e1570",
+      "source_body_sha256": "f383bc4a58930b78c3806b325ed63eec0213cfc83222cfba819b33ad5b700b2d",
+      "raw_equal_bytes": 2361,
+      "non_reloc_equal_bytes": 2264,
+      "non_reloc_total_bytes": 2264,
+      "relocations": [
+        {
+          "offset": 76,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5slots7feature17h3bd3ca09324ba655E",
+          "target_va": 105779240,
+          "got_target_va": 22421792
+        },
+        {
+          "offset": 90,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN5roots5clock17h0e46ea2547b0c1a1E",
+          "target_va": 97010400
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata._ZN5roots8dispatch7central17h0d28051ddac94f22E",
+          "target_va": 9594652
+        },
+        {
+          "offset": 150,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$4noop17hee4b250c9d2ef9afE",
+          "target_va": 89261440
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$20authorize_aqav2_role17h98fcc24f8be418a9E",
+          "target_va": 89286560
+        },
+        {
+          "offset": 202,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$32l1_validator_vote_bridge_deposit17h5d6f5acca30714c8E",
+          "target_va": 89115120
+        },
+        {
+          "offset": 228,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$9cdeposit217h4106d5b9b7e251d4E",
+          "target_va": 89214272
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$12user_outcome17h6f4ebb0f93fa2041E",
+          "target_va": 89141888
+        },
+        {
+          "offset": 280,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$26system_approve_builder_fee17h1593902eeb1cc69bE",
+          "target_va": 89387984
+        },
+        {
+          "offset": 306,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$20user_set_abstraction17h92e42ded6e381055E",
+          "target_va": 89168784
+        },
+        {
+          "offset": 332,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$8gov_vote17h20ca208f0f03f7c1E",
+          "target_va": 89242384
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$25activate_outcome_deployer17h0c62224753d411faE",
+          "target_va": 89235568
+        },
+        {
+          "offset": 384,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$12vault_modify17hf16fcee84a228522E",
+          "target_va": 89438832
+        },
+        {
+          "offset": 410,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$22reserve_request_weight17h110f525b30b4dcd1E",
+          "target_va": 89394032
+        },
+        {
+          "offset": 436,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$19gossip_priority_bid17hee05d07b80cea612E",
+          "target_va": 89344256
+        },
+        {
+          "offset": 462,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$17system_send_asset17h5f0a81649910d6e3E",
+          "target_va": 89313632
+        },
+        {
+          "offset": 488,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$22update_isolated_margin17hda7b3af5e2f835acE",
+          "target_va": 89158368
+        },
+        {
+          "offset": 514,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$25convert_to_multi_sig_user17hfd24240380c8c0b3E",
+          "target_va": 89253216
+        },
+        {
+          "offset": 540,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$29vote_eth_finalized_withdrawal17hec85dbc41ea3642eE",
+          "target_va": 89244512
+        },
+        {
+          "offset": 566,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$11system_bole17hb789e00e3e2c788dE",
+          "target_va": 89092096
+        },
+        {
+          "offset": 592,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$21send_to_evm_with_data17h1fe36b2ebfee6a41E",
+          "target_va": 89370832
+        },
+        {
+          "offset": 619,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$11twap_cancel17h31b8078db2aef514E",
+          "target_va": 89179456
+        },
+        {
+          "offset": 645,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$10twap_order17h1859efa31026547dE",
+          "target_va": 89267472
+        },
+        {
+          "offset": 671,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$10send_asset17h0570dd144f08aabdE",
+          "target_va": 89147856
+        },
+        {
+          "offset": 697,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$11spot_deploy17h0df217c6c8679c29E",
+          "target_va": 89414448
+        },
+        {
+          "offset": 723,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$14token_delegate17h634f571a9f4021f0E",
+          "target_va": 89208352
+        },
+        {
+          "offset": 749,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$18register_validator17hde0e88614df3896cE",
+          "target_va": 89379344
+        },
+        {
+          "offset": 775,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$21finalize_evm_contract17ha657383a34fecd52E",
+          "target_va": 89408144
+        },
+        {
+          "offset": 801,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$14vault_transfer17h52bf3871ab4ef4cfE",
+          "target_va": 89206288
+        },
+        {
+          "offset": 827,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$5order17h50e6ade9ee439084E",
+          "target_va": 89185824
+        },
+        {
+          "offset": 853,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$25sub_account_spot_transfer17h600b98e3fa24d8b6E",
+          "target_va": 89121344
+        },
+        {
+          "offset": 879,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$9withdraw317hfa83103bfd1ff5eeE",
+          "target_va": 89156304
+        },
+        {
+          "offset": 905,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$36deployer_send_to_evm_for_frozen_user17ha816856c49f7d6b8E",
+          "target_va": 89410224
+        },
+        {
+          "offset": 931,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$24hip3_liquidator_transfer17hb5d9fe7d2bee1027E",
+          "target_va": 89218576
+        },
+        {
+          "offset": 957,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$17link_staking_user17h6d95c05aefb8ef1bE",
+          "target_va": 89309136
+        },
+        {
+          "offset": 983,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$16agent_send_asset17h04e74cd94f8fcbaaE",
+          "target_va": 89240048
+        },
+        {
+          "offset": 1009,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$11gov_propose17hd7db6a41475f33bdE",
+          "target_va": 89183904
+        },
+        {
+          "offset": 1035,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$15cancel_by_cloid17hcc38f98a3990a1f1E",
+          "target_va": 89362448
+        },
+        {
+          "offset": 1061,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$8usd_send17h53467bf0c528f9d4E",
+          "target_va": 89284464
+        },
+        {
+          "offset": 1087,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$7csigner17hd872f92da62a1afaE",
+          "target_va": 89398032
+        },
+        {
+          "offset": 1106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$13reassess_fees17h3b2efe0361058240E",
+          "target_va": 89321968
+        },
+        {
+          "offset": 1132,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$6modify17hc8f8d83dcf05730dE",
+          "target_va": 89081312
+        },
+        {
+          "offset": 1158,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$20force_increase_epoch17hfeb335b68f756ccaE",
+          "target_va": 89453248
+        },
+        {
+          "offset": 1184,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$10set_global17h96b743b1e1ee4420E",
+          "target_va": 89400160
+        },
+        {
+          "offset": 1210,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$36validator_l1_update_reference_oracle17he2ff332861fff930E",
+          "target_va": 89323904
+        },
+        {
+          "offset": 1236,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$12batch_modify17ha67a09dfb564ba28E",
+          "target_va": 89125280
+        },
+        {
+          "offset": 1262,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$17register_referrer17h15088d3897b7ad8bE",
+          "target_va": 89106544
+        },
+        {
+          "offset": 1288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$12cuser_modify17h83e6bd59a42eefeaE",
+          "target_va": 89273888
+        },
+        {
+          "offset": 1314,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$6cancel17h0427accb61419b87E",
+          "target_va": 89210352
+        },
+        {
+          "offset": 1340,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$12create_vault17h2ec1b3c14ed17acdE",
+          "target_va": 89334128
+        },
+        {
+          "offset": 1366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$14approve_agent317h474e08ab29db7199E",
+          "target_va": 89424656
+        },
+        {
+          "offset": 1392,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$18sub_account_modify17h5cccf2089d01b422E",
+          "target_va": 89177248
+        },
+        {
+          "offset": 1418,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$10cvalidator17h9c729a18f4409f77E",
+          "target_va": 89143952
+        },
+        {
+          "offset": 1444,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$25validator_sign_withdrawal17h993c7b63f63da70cE",
+          "target_va": 89123248
+        },
+        {
+          "offset": 1470,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$21user_portfolio_margin17hc23f6c7d50e0ecf0E",
+          "target_va": 89181712
+        },
+        {
+          "offset": 1492,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$11vote_global17hb45e69d0d7b35b8cE",
+          "target_va": 89139776
+        },
+        {
+          "offset": 1515,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$9cwithdraw17h9a6425ca3b3c419aE",
+          "target_va": 89422704
+        },
+        {
+          "offset": 1534,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$13claim_rewards17h05c40c198c6ba6b5E",
+          "target_va": 89173088
+        },
+        {
+          "offset": 1557,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$15evm_user_modify17hb7a3ef57066fba97E",
+          "target_va": 89275856
+        },
+        {
+          "offset": 1583,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$8cdeposit17h65f87997b4fdc405E",
+          "target_va": 89151856
+        },
+        {
+          "offset": 1609,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$17validator_l1_vote17heabb68d70c0fbb7eE",
+          "target_va": 89328048
+        },
+        {
+          "offset": 1635,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$25net_child_vault_positions17h2780fe3098dad66cE",
+          "target_va": 89457072
+        },
+        {
+          "offset": 1661,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$18create_sub_account17hf77a821a8b7acb5eE",
+          "target_va": 89255328
+        },
+        {
+          "offset": 1688,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$15schedule_cancel17haa17c7d83926b389E",
+          "target_va": 89150112
+        },
+        {
+          "offset": 1714,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$9liquidate17hdd18cf78daf9ff48E",
+          "target_va": 89162576
+        },
+        {
+          "offset": 1740,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$10evm_raw_tx17h485f2182da643613E",
+          "target_va": 89104640
+        },
+        {
+          "offset": 1766,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$25sign_validator_set_update17h6080625bb49bdd36E",
+          "target_va": 89248816
+        },
+        {
+          "offset": 1792,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$20sub_account_transfer17h712623cc70d907bbE",
+          "target_va": 89443248
+        },
+        {
+          "offset": 1818,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$16vote_eth_deposit17h4e1bbfbf6d803b1aE",
+          "target_va": 89320064
+        },
+        {
+          "offset": 1844,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$33staking_link_disable_trading_user17h9f13b4b0295e4421E",
+          "target_va": 89288464
+        },
+        {
+          "offset": 1871,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$19validator_l1_stream17hff4d081855383422E",
+          "target_va": 89117040
+        },
+        {
+          "offset": 1897,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$12vote_l1_hash17hb50b9db926618882E",
+          "target_va": 89096352
+        },
+        {
+          "offset": 1923,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$20update_user_leverage17hb0fcbfadb8ac5416E",
+          "target_va": 89306928
+        },
+        {
+          "offset": 1949,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$16set_display_name17hb574b4fe79b00dcdE",
+          "target_va": 89325984
+        },
+        {
+          "offset": 1975,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$16system_spot_send17h81ee0e2cd4e46679E",
+          "target_va": 89098272
+        },
+        {
+          "offset": 2001,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$16vault_distribute17h841029d1a35540dcE",
+          "target_va": 89094288
+        },
+        {
+          "offset": 2027,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$25system_usd_class_transfer17h0a82d5a3f846e7c4E",
+          "target_va": 89360368
+        },
+        {
+          "offset": 2053,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$19validator_l1_status17hcdca9b9dc8eb10e3E",
+          "target_va": 89368688
+        },
+        {
+          "offset": 2079,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$9spot_user17h593ae9a00cf88d54E",
+          "target_va": 89137856
+        },
+        {
+          "offset": 2105,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$9spot_send17h71f9528afe5627ddE",
+          "target_va": 89227104
+        },
+        {
+          "offset": 2131,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$29top_up_strict_isolated_margin17hf018645c3c824abdE",
+          "target_va": 89102448
+        },
+        {
+          "offset": 2157,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$12set_referrer17hb4b1a555881b81bfE",
+          "target_va": 89302672
+        },
+        {
+          "offset": 2183,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$19approve_builder_fee17hf831eb8ea5526232E",
+          "target_va": 89331872
+        },
+        {
+          "offset": 2202,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$28agent_enable_dex_abstraction17h11682ea1fa7bc00eE",
+          "target_va": 89392000
+        },
+        {
+          "offset": 2228,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$15start_fee_trial17he354baa57adb21cbE",
+          "target_va": 89315920
+        },
+        {
+          "offset": 2254,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$9multi_sig17h0fcdfb51a53c1213E",
+          "target_va": 89246528
+        },
+        {
+          "offset": 2280,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$39vote_eth_finalized_validator_set_update17h4de87e34d90fc342E",
+          "target_va": 89204160
+        },
+        {
+          "offset": 2306,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$20user_dex_abstraction17hd73d10e1c70579c2E",
+          "target_va": 89432384
+        },
+        {
+          "offset": 2332,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$16vote_abci_digest17he113e4919efbf997E",
+          "target_va": 89277840
+        },
+        {
+          "offset": 2358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$4bole17hef5d08062b8e856fE",
+          "target_va": 89404128
+        },
+        {
+          "offset": 2381,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$18usd_class_transfer17h0a98e71d69bd9e14E",
+          "target_va": 89290384
+        },
+        {
+          "offset": 2401,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$21agent_set_abstraction17h63f64c3f5b6eccf9E",
+          "target_va": 89356432
+        },
+        {
+          "offset": 2424,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$11hip3_deploy17hdb1e74fc3ab7bd8eE",
+          "target_va": 89175088
+        },
+        {
+          "offset": 2447,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$14outcome_deploy17h1d82ee41d4ab36b7E",
+          "target_va": 89271808
+        },
+        {
+          "offset": 2470,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN134_$LT$roots..State$LT$_$GT$$u20$as$u20$roots..dispatch..Central$LT$$u5b$core..cell..Cell$LT$u64$GT$$u3b$$u20$29$u5d$$C$roots..V$GT$$GT$19trailing_stop_order17ha3e628b3e3602e1eE",
+          "target_va": 89412256
+        },
+        {
+          "offset": 2488,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN5roots5clock17h0e46ea2547b0c1a1E",
+          "target_va": 97010400
+        },
+        {
+          "offset": 2547,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN5roots7elapsed17haad30ec3f9d037c9E",
+          "target_va": 97010192
+        },
+        {
+          "offset": 2646,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN4core3ptr75drop_in_place$LT$core..result..Result$LT$slots..Resp$C$slots..Error$GT$$GT$17h87b05ad67a87cdc2E",
+          "target_va": 90311328
+        },
+        {
+          "offset": 2654,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target_va": 104794704
+        },
+        {
+          "offset": 2660,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "target_va": 105772224,
+          "got_target_va": 23596203
+        }
+      ],
+      "id": "node115-fp-action-dispatch-recording-outer-54a2f90",
+      "label": "Action dispatch recording outer 92-arm router at 0x54a2f90",
+      "symbol": "_ZN5roots8dispatch7central17h0d28051ddac94f22E",
+      "source_offset": 2664,
+      "rebuilt_offset": 2664,
+      "rebuilt_length": 2664
+    },
+    {
+      "start": 89461056,
+      "end": 89462075,
+      "size": 1019,
+      "table_va": 9595692,
+      "table_arms_verified": 5,
+      "target_body_sha256": "7fd80e0f7934d58a3606828dfe8f8405009fd84b1aba1959f364a20d41dcd246",
+      "source_body_sha256": "d56a0e34080495717ee2f5d5f87df316eb25992bb029251d787a8d62f551d673",
+      "raw_equal_bytes": 993,
+      "non_reloc_equal_bytes": 987,
+      "non_reloc_total_bytes": 987,
+      "relocations": [
+        {
+          "offset": 529,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata._ZN4main9admission12check_frozen17h6b81b72c64fb9a5aE",
+          "target_va": 9595692
+        },
+        {
+          "offset": 597,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata._ZN4main9admission12check_frozen17h6b81b72c64fb9a5aE",
+          "target_va": 9595692
+        },
+        {
+          "offset": 658,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "pair",
+          "target_va": 105806472,
+          "got_target_va": 63211808
+        },
+        {
+          "offset": 853,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "memcmp",
+          "target_va": 105773904
+        },
+        {
+          "offset": 992,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.3f40cfd0e3dd874727d9ad5805e86b26.1.llvm.8453860232090972372",
+          "target_va": 105343192,
+          "got_target_va": 4402031
+        },
+        {
+          "offset": 998,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "target_va": 105773104,
+          "got_target_va": 23596048
+        },
+        {
+          "offset": 1005,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.58e5e8abcb7c4ee0ec4a7140891d7fe3.2.llvm.16857139504818991365",
+          "target_va": 105527064,
+          "got_target_va": 4434262
+        },
+        {
+          "offset": 1011,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "target_va": 105773104,
+          "got_target_va": 23596048
+        }
+      ],
+      "id": "node115-fp-action-dispatch-timed-freeze-5551140",
+      "label": "Action dispatch timed/recording token and pair freeze check at 0x5551140",
+      "symbol": "_ZN4main9admission12check_frozen17h6b81b72c64fb9a5aE",
+      "source_offset": 5328,
+      "rebuilt_offset": 5328,
+      "rebuilt_length": 1019
+    },
+    {
+      "start": 89462080,
+      "end": 89463060,
+      "size": 980,
+      "table_va": 9595712,
+      "table_arms_verified": 5,
+      "target_body_sha256": "70bc11144ab588c0a05464c9975b972d33f07c48378f3a07b287021a01f91b2d",
+      "source_body_sha256": "b1ef7b5162874a061f3f0d3d6956e3fb298efc700b8dc29a71fde871b8ddd65a",
+      "raw_equal_bytes": 932,
+      "non_reloc_equal_bytes": 924,
+      "non_reloc_total_bytes": 924,
+      "relocations": [
+        {
+          "offset": 210,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata._ZN4main9admission11check_class17h542295840e42dc97E",
+          "target_va": 9595712
+        },
+        {
+          "offset": 253,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "token",
+          "target_va": 105795272,
+          "got_target_va": 62944768
+        },
+        {
+          "offset": 272,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h03c1c095cc5cefddE.llvm.3892729826768408902",
+          "target_va": 85871744
+        },
+        {
+          "offset": 360,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "pair",
+          "target_va": 105806344,
+          "got_target_va": 63217264
+        },
+        {
+          "offset": 421,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "dex",
+          "target_va": 105806480,
+          "got_target_va": 72513136
+        },
+        {
+          "offset": 489,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "dex",
+          "target_va": 105806480,
+          "got_target_va": 72513136
+        },
+        {
+          "offset": 574,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h03c1c095cc5cefddE.llvm.3892729826768408902",
+          "target_va": 85871744
+        },
+        {
+          "offset": 652,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "special",
+          "target_va": 105806488,
+          "got_target_va": 69207824
+        },
+        {
+          "offset": 706,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4main7wallets3get17h9da2b26821f103ebE",
+          "target_va": 82791424
+        },
+        {
+          "offset": 731,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN53_$LT$main..Error$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0c844c62b8615b8dE",
+          "target_va": 90374144
+        },
+        {
+          "offset": 894,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h03c1c095cc5cefddE.llvm.3892729826768408902",
+          "target_va": 85871744
+        },
+        {
+          "offset": 951,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h03c1c095cc5cefddE.llvm.3892729826768408902",
+          "target_va": 85871744
+        },
+        {
+          "offset": 970,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target_va": 104794704
+        },
+        {
+          "offset": 976,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "target_va": 105772224,
+          "got_target_va": 23596203
+        }
+      ],
+      "id": "node115-fp-action-dispatch-timed-user-class-5551540",
+      "label": "Action dispatch timed user-class admission check at 0x5551540",
+      "symbol": "_ZN4main9admission11check_class17h542295840e42dc97E",
+      "source_offset": 6347,
+      "rebuilt_offset": 6347,
+      "rebuilt_length": 980
+    },
+    {
+      "start": 89463072,
+      "end": 89464052,
+      "size": 980,
+      "table_va": 9595732,
+      "table_arms_verified": 5,
+      "target_body_sha256": "47b99f832fd3758885599270bd2a6dce018c513fcfe3b80f7a6177f9b9d91f68",
+      "source_body_sha256": "f4c48f5b476060e67f3dfce6aaa9d24dccc7289205ec5a9c34e35a1de47aab60",
+      "raw_equal_bytes": 932,
+      "non_reloc_equal_bytes": 924,
+      "non_reloc_total_bytes": 924,
+      "relocations": [
+        {
+          "offset": 210,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata._ZN4main9admission11check_class17h542295840e42dc97E",
+          "target_va": 9595732
+        },
+        {
+          "offset": 253,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "token",
+          "target_va": 105795272,
+          "got_target_va": 62944768
+        },
+        {
+          "offset": 272,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h03c1c095cc5cefddE.llvm.3892729826768408902",
+          "target_va": 85871744
+        },
+        {
+          "offset": 360,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "pair",
+          "target_va": 105806344,
+          "got_target_va": 63217264
+        },
+        {
+          "offset": 421,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "dex",
+          "target_va": 105806480,
+          "got_target_va": 72513136
+        },
+        {
+          "offset": 489,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "dex",
+          "target_va": 105806480,
+          "got_target_va": 72513136
+        },
+        {
+          "offset": 574,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h03c1c095cc5cefddE.llvm.3892729826768408902",
+          "target_va": 85871744
+        },
+        {
+          "offset": 652,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "special",
+          "target_va": 105806488,
+          "got_target_va": 69207824
+        },
+        {
+          "offset": 706,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN4main7wallets3get17h9da2b26821f103ebE",
+          "target_va": 82791424
+        },
+        {
+          "offset": 731,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN53_$LT$main..Error$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0c844c62b8615b8dE",
+          "target_va": 90374144
+        },
+        {
+          "offset": 894,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h03c1c095cc5cefddE.llvm.3892729826768408902",
+          "target_va": 85871744
+        },
+        {
+          "offset": 951,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h03c1c095cc5cefddE.llvm.3892729826768408902",
+          "target_va": 85871744
+        },
+        {
+          "offset": 970,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "target_va": 104794704
+        },
+        {
+          "offset": 976,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "target_va": 105772224,
+          "got_target_va": 23596203
+        }
+      ],
+      "id": "node115-fp-action-dispatch-recording-user-class-5551920",
+      "label": "Action dispatch recording user-class admission check at 0x5551920",
+      "symbol": "_ZN4main9admission11check_class17h542295840e42dc97E",
+      "source_offset": 7327,
+      "rebuilt_offset": 7327,
+      "rebuilt_length": 980
+    }
+  ]
+}

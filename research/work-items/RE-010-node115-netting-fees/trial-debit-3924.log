@@ -1,0 +1,101 @@
+RE-010 #3924 | action-dispatch | accepted trial with zero fee distribution
+Linux x86-64 node #115, SHA-256
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Source and packet base 7edef1012c9498b0841be932e695f84cf6a296ad.
+Test only, tests/handler_admission/vault/netting/trial.rs and its module
+declaration under src/action-dispatch. Production already agrees.
+
+Observations (linked ELF VAs, packet records.json files checked below)
+Arm 55 stores the caller row at 0x3c189e0..0x3c18a46 and sets success at
+0x3c18a4b. Arm 13 calls 0x3c15ba0 at 0x4485d69. For the add side,
+0x3c15c98 is the +0x58 displacement for the saved rate. 0x3c15e9a
+(f20f5cec) subtracts the current rate sum, then 0x3c15ea2..0x3c15ea6
+floors at zero and scales by notional before 0x3c15ee5 truncates.
+0x4485dc1 saves quote +0x70 independently of debit minus rebate
+at 0x4485dd1. After the charge call at 0x4486085, 0x448622e skips
+the +0x4a8 subtraction for zero. 0x44862b2..0x44862df accumulates
++0x78 and +0x80. For ordinary users 0x448652b..0x448653a tests
+their sum before adding fill +0x258 to +0x4e8 at 0x4486563.
+
+Implication tested with saved add 3/4096, active 1/4096, cross zero
+Admission changes rates without debiting the ledger. At 2047 the
+trial difference rounds down to zero even though truncating the old
+and current products separately would give a difference of one.
+At 2048 the trial alone debits one and reduces the aggregate by one,
+yet the full notional counts toward zero-fee volume. At 4096 one
+unit is distributed, so volume stops accruing. Settings survive all
+three fills. The existing positive fee plus referral case misses this
+boundary.
+
+Static replay from repository root (Python 3.12.3). Existing quotes.py
+interprets only the quote with a synthetic keyed lookup. Output fields
+are debit, rebate, trial, two distribution amounts, referral tag and
+reward. The control changes subsd to addsd in interpreter memory only.
+PYTHONPATH=research/work-items/RE-010-node115-netting-fees python3 -B - <<'PY'
+import json
+from quotes import *
+image = cpu.load_image(expected=SHA)
+print(hashlib.sha256(image.blob).hexdigest())
+for packet in ('fee-trial-dispatch', 'netting-fees', 'netting-settlement'):
+    sites = json.loads((HERE.parent / ('RE-010-node115-'+packet) / 'records.json').read_text())['sites']
+    for s in sites:
+        i = image.offset(int(s['va'],16))
+        v = bytes.fromhex(s['raw'])
+        assert i == s['offset'] and image.blob[i:i+len(v)] == v
+    print(packet, len(sites), 'raw sites match')
+assert image.blob[image.offset(0x3c15e9c)] == 0x5c
+for patch in ({}, {0x3c15e9c:0x58}):
+    m = cpu.Machine(image, patch)
+    m.real = {DISCOUNT, REWARD}
+    for slot, target in SLOTS.items():
+        assert image.relative()[slot] == target
+        m.memory.statics[slot] = target
+    print('addsd control' if patch else 'original')
+    for n in (2047,2048,4096):
+        print(n,reference(m,(6,0,n,0,0,0,2,0.,1/4096,0.,3/4096,0.,0.,1.,0.,0.,0.,0)))
+PY
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fee-trial-dispatch 2373 raw sites match
+netting-fees 1895 raw sites match
+netting-settlement 3684 raw sites match
+original
+2047 (0, 0, 0, 0, 0, 0, 0)
+2048 (1, 0, 1, 0, 0, 0, 0)
+4096 (3, 0, 2, 0, 1, 0, 0)
+addsd control
+2047 (1, 0, 1, 0, 0, 0, 0)
+2048 (2, 0, 2, 0, 0, 0, 0)
+4096 (5, 0, 4, 0, 1, 0, 0)
+
+Locked debug tests, installed Rust/Cargo 1.97.1 (1.95.0 unavailable).
+Only stdout excerpts below. Dependency warnings omitted. Initial module
+lookup failed until the path relative to vault/netting.rs was explicit.
+For base and negative runs use an ignored copy of src/action-dispatch
+at work/trial4/src/action-dispatch with sibling dependencies linked to
+the checkout. After archive extraction rebuild from fresh timestamps
+(an earlier cached run reused the mutant and was discarded).
+RUSTUP_TOOLCHAIN=stable cargo test -q --offline --locked --manifest-path work/trial4/src/action-dispatch/Cargo.toml --lib --test handler_admission netting -- --test-threads=1
+Base
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.02s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.01s
+With new test and this extra condition on the combined == 0 branch
+in the copied src/vault/netting/settlement.rs (exit 101)
+&& fill.fees.iter().flatten().all(|f| f.trial == 0)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.03s
+vault::netting::trial::accepted_trial_debit_can_still_count_as_zero_fee_volume --- FAILED
+assertion `left == right` failed
+  left: 0
+ right: 2048
+test result: FAILED. 13 passed; 1 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.02s
+Unmodified settlement with new test
+RUSTUP_TOOLCHAIN=stable cargo test -q --offline --locked --manifest-path src/action-dispatch/Cargo.toml --lib --test handler_admission netting -- --test-threads=1
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.03s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 98 filtered out; finished in 0.04s
+RUSTUP_TOOLCHAIN=stable cargo test -q --offline --locked --manifest-path src/action-dispatch/Cargo.toml --lib --test handler_admission -- --test-threads=1
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.33s
+test result: ok. 112 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
+
+Scope is an ordinary no-builder fill after a synthetic accepted action.
+The quote interpreter and static settlement trace do not establish
+full handler equivalence. Expiry and external event effects remain open.
+No captured execution, normalization, byte credit or gate change.

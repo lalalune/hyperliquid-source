@@ -1,0 +1,95 @@
+17a18,21
+> mov    rax,QWORD PTR [rdi+0x10]
+> mov    QWORD PTR [rsp+0x50],rax
+> movups xmm0,XMMWORD PTR [rdi]
+> movaps XMMWORD PTR [rsp+0x40],xmm0
+20,23d23
+< mov    rdx,QWORD PTR [rdi+0x10]
+< mov    QWORD PTR [rsp+0x40],rdx
+< movups xmm0,XMMWORD PTR [rdi]
+< movaps XMMWORD PTR [rsp+0x30],xmm0
+30c30
+< lea    rax,[rsp+0x38]
+---
+> lea    rax,[rsp+0x48]
+39d38
+< add    rsp,0x20
+46d44
+< mov    QWORD PTR [rsp+0x8],rsi
+48,52c46,51
+< movups XMMWORD PTR [rsp+0x10],xmm0
+< lea    rax,[rsp+0x8]
+< mov    QWORD PTR [rsp+0x20],rax
+< lea    r13,[rsp+0x50]
+< lea    rbp,[rsp+0x10]
+---
+> mov    QWORD PTR [rsp],rsi
+> movups XMMWORD PTR [rsp+0x8],xmm0
+> mov    rax,rsp
+> mov    QWORD PTR [rsp+0x18],rax
+> lea    r13,[rsp+0x28]
+> lea    rbp,[rsp+0x8]
+59c58
+< mov    QWORD PTR [rsp+0x8],rbp
+---
+> mov    QWORD PTR [rsp],rbp
+62,64c61,63
+< mov    QWORD PTR [rsp+0x50],r15
+< lea    rax,[rsp+0x8]
+< mov    QWORD PTR [rsp+0x58],rax
+---
+> mov    QWORD PTR [rsp+0x28],r15
+> mov    rax,rsp
+> mov    QWORD PTR [rsp+0x30],rax
+66c65
+< lea    rdi,[rsp+0x50]
+---
+> lea    rdi,[rsp+0x28]
+70c69,70
+< movabs rbx,0x8000000000000000
+---
+> test   rax,rax
+> jne T
+76c76
+< lea    rax,[rsp+0x38]
+---
+> lea    rax,[rsp+0x48]
+88c88
+< lea    rdi,[rsp+0x8]
+---
+> mov    rdi,rsp
+92d91
+< movabs rbx,0x8000000000000000
+98c97,98
+< cmp    QWORD PTR [rsp+0x10],rbx
+---
+> movabs rax,0x8000000000000000
+> cmp    QWORD PTR [rsp+0x8],rax
+100c100
+< lea    rdi,[rsp+0x18]
+---
+> lea    rdi,[rsp+0x10]
+103c103
+< lea    rdi,[rsp+0x10]
+---
+> lea    rdi,[rsp+0x8]
+105c105
+< mov    rax,QWORD PTR [rsp+0x10]
+---
+> mov    rax,QWORD PTR [rsp+0x8]
+108c108
+< mov    rdi,QWORD PTR [rsp+0x18]
+---
+> mov    rdi,QWORD PTR [rsp+0x10]
+122c122
+< mov    rax,QWORD PTR [rsp+0x10]
+---
+> mov    rax,QWORD PTR [rsp+0x8]
+125c125
+< mov    rdi,QWORD PTR [rsp+0x18]
+---
+> mov    rdi,QWORD PTR [rsp+0x10]
+133c133
+< lea    rdi,[rsp+0x10]
+---
+> lea    rdi,[rsp+0x8]

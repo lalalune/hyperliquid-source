@@ -1,0 +1,14 @@
+running 12 tests
+test ancestor_hit_stops_vote_before_state_updates ... ok
+test committed_header_is_compared_but_its_parent_is_ignored ... ok
+test availability_precedes_time_on_the_same_header_only ... ok
+test every_uncommitted_batch_must_be_local_but_only_candidate_bytes_count ... ok
+test fallback_supplies_ancestor_and_current_batch ... ok
+test later_ancestor_hit_precedes_final_size_check_but_follows_availability ... ok
+test state_batch_hit_blocks_vote_without_an_ancestor_match ... ok
+test primary_shadows_fallback_even_for_zero_and_over_budget_sizes ... ok
+test state_lookup_checks_all_bytes_and_preserves_batch_order ... ok
+test timestamps_must_increase_on_every_uncommitted_edge ... ok
+test committed_boundary_and_each_single_bit_miss_allow_vote ... ok
+test physical_batch_lookup_drives_both_vote_passes ... ok
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

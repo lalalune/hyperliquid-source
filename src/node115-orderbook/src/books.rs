@@ -44,6 +44,22 @@ impl<A: Ord> Books<A> {
         self.books.is_empty()
     }
 
+    /// Iterate over all `(asset, book)` pairs in ascending asset order.
+    pub fn iter(&self) -> impl Iterator<Item = (&A, &Book)> {
+        self.books.iter()
+    }
+
+    /// Collect all resting orders for `user` across every asset in deterministic `(asset, oid)` order.
+    pub fn open_orders_for_user(&self, user: &UserAddress) -> Vec<(&A, &OrderRecord)> {
+        let mut out = Vec::new();
+        for (asset, book) in &self.books {
+            for order in book.open_orders_for_user(user) {
+                out.push((asset, order));
+            }
+        }
+        out
+    }
+
     pub fn bbo(&self, asset: &A) -> (Option<Px>, Option<Px>) {
         self.books
             .get(asset)

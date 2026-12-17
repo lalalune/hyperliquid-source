@@ -74,7 +74,9 @@ DEP_META = {
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
+sys.path.insert(0, str(HERE.parent / 'RE-002-node115-rmp-serde-any-inner-census/reader-overlap'))
+from rmp_reader_evidence import ReaderEvidence  # noqa: E402
 from census_evidence import own_placements  # noqa: E402
 
 
@@ -215,9 +217,33 @@ def audit_locations(data: bytes, text: dict, rodata: dict, datarelro: dict, rel_
     return sorted(locs)
 
 
+def repeats_own_window(row, mine, registered):
+    """A peer row that only repeats one of this census's registered windows.
+
+    Both cases need this census's window and its registry row at exactly the
+    row's extent under the same id, and a stated target digest must equal the
+    registered one. A row with that id naming this census's compiled body as
+    its unlinked input only places relocations in the same body. A row without
+    an id that compiled to the very same body is an identical rebuild. Neither
+    claims another range; any other row at the extent still counts.
+    """
+    if mine is None or registered is None or registered['id'] != mine['id']:
+        return False
+    if row.get('target_body_sha256', registered['target_body_sha256']) != registered['target_body_sha256']:
+        return False
+    body = mine['source_body_sha256']
+    if 'id' in row:
+        return row['id'] == mine['id'] and row.get('unlinked_sha256') == body
+    return row.get('source_body_sha256') == body
+
+
 def load_occupied_intervals():
     intervals = []
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = load_registry(ROOT)
+    readers = ReaderEvidence(ROOT, HERE, bw, WINDOW_PREFIX)
+    mine = {(w['start'], w['end']): w for w in json.loads((HERE / 'census.json').read_text())['windows']}
+    registered = {(w['start'], w['end']): w for w in bw['windows']
+                  if w.get('id', '').startswith(WINDOW_PREFIX)}
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     # The publication probe independently rebuilt one serializer in this
     # census. Require the pinned report and both complete body hashes.
@@ -228,6 +254,19 @@ def load_occupied_intervals():
         if hashlib.sha256(raw).hexdigest() == bw['evidence_sha256'][publication]:
             shared = {(w['start'], w['end'], w['source']['body_sha256'], w['target_body_sha256'])
                       for w in bw['windows'] if w['id'].startswith(WINDOW_PREFIX)}
+            # The publication recorded the unlinked serializer. Compare it
+            # with the preserved input of the very same complete placement.
+            for w in bw['windows']:
+                if w['id'] != WINDOW_PREFIX + '520a2f0' or not w.get('prior_candidate'):
+                    continue
+                prior = w.get('prior_candidate', {})
+                a, b, target = w['start'], w['end'], w['target_body_sha256']
+                key = (ROOT / w['evidence'], w['id'], a, b, target)
+                if (key in placements and w['source']['body_sha256'] == target
+                        and w['relocations'] is None and prior.get('id') == w['id']
+                        and (prior['start'], prior['end'], prior['target_body_sha256']) == (a, b, target)
+                        and prior['evidence'] == f'research/work-items/{HERE.name}/census.json'):
+                    shared.add((a, b, prior['source']['body_sha256'], target))
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
             continue
@@ -238,7 +277,8 @@ def load_occupied_intervals():
         if p.parent.name == own_dir_name or p.name == 'licenses.json':
             continue
         try:
-            d = json.loads(p.read_text())
+            raw = p.read_bytes()
+            d = json.loads(raw)
         except Exception:
             continue
         rows = None
@@ -251,7 +291,10 @@ def load_occupied_intervals():
             rows = d
         if not rows:
             continue
-        for w in rows:
+        repeated = readers.repeats(p, raw, d)
+        for index, w in enumerate(rows):
+            if index in repeated:
+                continue
             s = w.get('start', w.get('start_va'))
             e = w.get('end', w.get('end_va'))
             if s is None or e is None:
@@ -271,6 +314,8 @@ def load_occupied_intervals():
                     continue
                 if (p == ROOT / publication and 'id' not in w
                         and (s, e, w.get('source_body_sha256'), w.get('target_body_sha256')) in shared):
+                    continue
+                if repeats_own_window(w, mine.get((s, e)), registered.get((s, e))):
                     continue
                 intervals.append((s, e))
     intervals.sort()

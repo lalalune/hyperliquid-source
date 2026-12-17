@@ -1,0 +1,47 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+    Finished `release` profile [optimized] target(s) in 3.31s
+0000000000179568 0000000000000025 t <net_utils::gossip::greeting::TcpId as core::fmt::Debug>::fmt
+0000000000179600 0000000000000051 t <net_utils::gossip::greeting::BroadcastGroup as core::fmt::Debug>::fmt
+    Finished `release` profile [optimized] target(s) in 3.31s
+0000000000179568 0000000000000025 t <net_utils::gossip::greeting::TcpId as core::fmt::Debug>::fmt
+0000000000179600 0000000000000051 t <net_utils::gossip::greeting::BroadcastGroup as core::fmt::Debug>::fmt
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.33s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.22s
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B research/work-items/RE-012-node115-transport-greeting-formatters/rebuild.py --target-dir work/transport3911/build
+RE-012-node115-transport-greeting-formatters a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c7bc50 TcpId 21 -> 25 raw equal
+0x2cd48d0 BroadcastGroup 43 -> 51 raw equal
+0x57d1010 TcpId 21 -> 25 raw equal
+0x581ea50 BroadcastGroup 43 -> 51 raw equal
+0x5aa92e0 BroadcastGroup 43 -> 51 raw equal
+python3 -B research/work-items/RE-012-node115-transport-greeting-formatters/rebuild.py --target-dir work/transport3911/independent
+RE-012-node115-transport-greeting-formatters a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2c7bc50 TcpId 21 -> 25 raw equal
+0x2cd48d0 BroadcastGroup 43 -> 51 raw equal
+0x57d1010 TcpId 21 -> 25 raw equal
+0x581ea50 BroadcastGroup 43 -> 51 raw equal
+0x5aa92e0 BroadcastGroup 43 -> 51 raw equal
+test_all_bytes_and_competing_literals (tests.test_transport_greeting_formatters_115.GreetingFields.test_all_bytes_and_competing_literals) ... ok
+test_reject_ties_and_missing_pairs (tests.test_transport_greeting_formatters_115.GreetingFields.test_reject_ties_and_missing_pairs) ... ok
+test_vtable_fan_in (tests.test_transport_greeting_formatters_115.GreetingFields.test_vtable_fan_in) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.269s
+
+OK

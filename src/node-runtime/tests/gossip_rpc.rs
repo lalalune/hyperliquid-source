@@ -189,7 +189,7 @@ fn peers_are_keyed_by_octets_before_applying_capacity() {
     let mut cfg =
         GossipConfigInner::default_for_chain(node_runtime::Chain::Testnet, vec![LOCAL]).unwrap();
     cfg.try_new_peers = true;
-    cfg.n_gossip_peers = 1;
+    cfg.n_gossip_peers = Some(1);
     cfg.root_node_ips.clear();
     let mut table = PeerTable::from_config(&cfg);
     assert_eq!(table.merge_discovered(&[high, low, last]), 1);

@@ -1,0 +1,162 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--release",
+    "--offline",
+    "--locked",
+    "-q"
+  ],
+  "profile": "staticlib, release, lto=thin, codegen-units=7, opt-level 3, overflow-checks; rayon 1.10.0, rayon-core 1.12.1, indexmap 2.10.0",
+  "harness_sha256": {
+    "harness/Cargo.lock": "ba84be4526cc8e80c2b3573913e779c252635fdfc2e176c4c035bd6efc95c0c7",
+    "harness/Cargo.toml": "0282bcc5f60c6ede3344c32e0303e15c2df98409eb4e945396749488e403ac78",
+    "harness/src/lib.rs": "1b5b6315f2f1c5bf930da1951f536ca6b4191579d898eaaf6743b7ff4f7ced7e"
+  },
+  "records": [
+    {
+      "name": "rayon Map::drive_unindexed for an IndexMap par_iter().for_each (5b5bc90)",
+      "start": 95796368,
+      "end": 95796693,
+      "source_symbol": "_ZN84_$LT$rayon..iter..map..Map$LT$I$C$F$GT$$u20$as$u20$rayon..iter..ParallelIterator$GT$15drive_unindexed17h7bd4b58cff8a32dfE",
+      "source_offset": 0,
+      "source_body_sha256": "698962fb9376ae2a7c62996036096580bb68f68660a2d054b42356cb78f62ebe",
+      "target_body_sha256": "f362f979f3e6cf98385fcb9534f16ad1da14c8eef7aa0ead28c68885b40895fd",
+      "prediction_sha256": "f362f979f3e6cf98385fcb9534f16ad1da14c8eef7aa0ead28c68885b40895fd",
+      "direct_callers": [
+        "0x58e89f9"
+      ],
+      "destinations": [
+        "+0x22 _ZN4core3ops8function6FnOnce9call_once17h836c21d: call 5bbd780, registered: Rust _ZN4core3ops8function6FnOnce9call_once",
+        "+0x38 _ZN10rayon_core8registry15global_registry17hf3cd: GOT 64e4e70 RELATIVE -> 5bbc210, registered: rayon-core 1.12.1/1.13.0: one of 6 identical bodies, e.g. _ZN10rayon_core8registry15global",
+        "+0xf8 _ZN10rayon_core8registry9in_worker17h3a6ad0edbbb: call 59ef3e0 (complete FDE, registered as foundation node115-i3929-tr2-59ef3e0 (0x59ef3e0); candidate symbol rayon_core::registry::in_worker)",
+        "+0x12b _ZN4core3ops8function5impls71_$LT$impl$u20$core.: call 5943160 (complete FDE, unregistered; candidate symbol <&F as FnMut>::call_mut, user closure not identified)"
+      ],
+      "comparison": {
+        "bytes": 325,
+        "raw_equal_bytes": 311,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 309,
+        "equal_non_relocation_bytes": 309,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          34,
+          35,
+          36,
+          56,
+          57,
+          58,
+          248,
+          249,
+          250,
+          251,
+          299,
+          300,
+          301,
+          302
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 34,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 299,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "rayon Map::drive_unindexed for an IndexMap par_iter().for_each (5b5bde0)",
+      "start": 95796704,
+      "end": 95797029,
+      "source_symbol": "_ZN84_$LT$rayon..iter..map..Map$LT$I$C$F$GT$$u20$as$u20$rayon..iter..ParallelIterator$GT$15drive_unindexed17h7bd4b58cff8a32dfE",
+      "source_offset": 0,
+      "source_body_sha256": "698962fb9376ae2a7c62996036096580bb68f68660a2d054b42356cb78f62ebe",
+      "target_body_sha256": "1a5646ba9f2bdaf52146fcd79c2df8eb41df9dbb3150e433a350387cc3cd2f8a",
+      "prediction_sha256": "1a5646ba9f2bdaf52146fcd79c2df8eb41df9dbb3150e433a350387cc3cd2f8a",
+      "direct_callers": [
+        "0x58e7549"
+      ],
+      "destinations": [
+        "+0x22 _ZN4core3ops8function6FnOnce9call_once17h836c21d: call 5bbd780, registered: Rust _ZN4core3ops8function6FnOnce9call_once",
+        "+0x38 _ZN10rayon_core8registry15global_registry17hf3cd: GOT 64e4e70 RELATIVE -> 5bbc210, registered: rayon-core 1.12.1/1.13.0: one of 6 identical bodies, e.g. _ZN10rayon_core8registry15global",
+        "+0xf8 _ZN10rayon_core8registry9in_worker17h3a6ad0edbbb: call 59ef5f0 (complete FDE, registered as foundation node115-i3929-tr2-59ef5f0 (0x59ef5f0); candidate symbol rayon_core::registry::in_worker)",
+        "+0x12b _ZN4core3ops8function5impls71_$LT$impl$u20$core.: call 5943850 (complete FDE, unregistered; candidate symbol <&F as FnMut>::call_mut, user closure not identified)"
+      ],
+      "comparison": {
+        "bytes": 325,
+        "raw_equal_bytes": 311,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 309,
+        "equal_non_relocation_bytes": 309,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          34,
+          35,
+          36,
+          56,
+          57,
+          58,
+          248,
+          249,
+          250,
+          251,
+          299,
+          300,
+          301,
+          302
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 34,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 299,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

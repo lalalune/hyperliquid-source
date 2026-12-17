@@ -1,0 +1,36 @@
+python3 research/work-items/RE-012-i3921-info-api-reference-placements/meta-polls/probe.py
+RE-012 #3921 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3 GNU objdump (GNU Binutils for Ubuntu) 2.42
+297b777:	4c 8b 66 10          	mov    r12,QWORD PTR [rsi+0x10]
+297b77b:	49 83 fc 65          	cmp    r12,0x65
+297b77f:	72 1f                	jb     297b7a0
+297b794:	4d 89 67 18          	mov    QWORD PTR [r15+0x18],r12
+297b798:	66 41 c7 07 58 01    	mov    WORD PTR [r15],0x158
+297b7a3:	48 8d b2 30 13 00 00 	lea    rsi,[rdx+0x1330]
+297b7b3:	ff 15 af b2 b6 03    	call   QWORD PTR [rip+0x3b6b2af]        # 64e6a68
+297b7c4:	48 8b 74 24 08       	mov    rsi,QWORD PTR [rsp+0x8]
+297b7d6:	ff 15 b4 98 b6 03    	call   QWORD PTR [rip+0x3b698b4]        # 64e5090
+446af81:	48 85 c9             	test   rcx,rcx
+446af84:	74 68                	je     446afee
+446aff5:	4c 8b 66 08          	mov    r12,QWORD PTR [rsi+0x8]
+446b007:	4c 89 63 08          	mov    QWORD PTR [rbx+0x8],r12
+446b00b:	66 b9 a2 01          	mov    cx,0x1a2
+2a544b4:	e8 a7 72 f2 ff       	call   297b760
+2a548ac:	e8 af 6e f2 ff       	call   297b760
+29b56eb:	e8 20 ec 09 00       	call   2a54310
+29b5e8c:	e8 7f e4 09 00       	call   2a54310
+inner poll=0x2978cd0 vtable=0x6442ce0 drop=0x29e1380
+2973988:	48 8d 0d d1 c6 c8 fd 	lea    rcx,[rip+0xfffffffffdc8c6d1]        # 600060
+2973f3e:	ff 50 18             	call   QWORD PTR [rax+0x18]
+297611a:	49 89 d7             	mov    r15,rdx
+2976141:	e8 7a 6a 00 00       	call   297cbc0
+2976150:	48 8d 05 19 d1 ac 03 	lea    rax,[rip+0x3acd119]        # 6443270
+2976161:	e9 d3 dd ff ff       	jmp    2973f39
+0x2978cd0..0x2978dc9 kind=4 +0x71 S=0x29b5660 00000000->1bc90300 native=1bc90300
+raw 246/249 -> 249/249 masks=0 shift+8 and bit flip rejected f93b4e98a2cd44808d6ee95798a830204f05fba9c657f628c3a31b587a0f18e1
+0x297e5d0..0x297e83e kind=2 +0x86 S=0x6442ce0 00000000->8646ac03 native=8646ac03
+vtable candidates ['0x6442780', '0x6442b20', '0x6442b80', '0x6442c80', '0x6442ce0', '0x6442dc0'] 5 alternatives rejected
+raw 618/622 -> 622/622 masks=0 shift+8 and bit flip rejected cc4334c8a159c4a84424290e636fbfe79ff686cc256358641994af3d61ef0969
+python3 -O research/work-items/RE-012-i3921-info-api-reference-placements/meta-polls/probe.py
+Refusing Python -O: validation requires assertions
+exit=1

@@ -1,0 +1,32 @@
+$ census.py --verify --rebuild
+warning: fields `cash`, `positions`, and `rest` are never read
+  --> base/src/lib.rs:74:5
+   |
+73 | pub struct PerpAccount {
+   |            ----------- fields in this struct
+74 |     cash: i64,
+   |     ^^^^
+75 |     positions: Map<u64, [u64; 5]>,
+   |     ^^^^^^^^^
+76 |     rest: [u64; 10],
+   |     ^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `hl_i3925_b5_base` (lib) generated 1 warning
+    Finished `release` profile [optimized] target(s) in <time>
+Verified 1 complete first-party vaults FDEs (1630 B, raw_equal=1504 B / 92.27%)
+
+$ python3 -m unittest -v tests/test_vaults_i3925_identity_batch5_115.py
+test_corrupted_non_relocation_byte_fails (tests.test_vaults_i3925_identity_batch5_115.VaultsI3925IdentityBatch5Test.test_corrupted_non_relocation_byte_fails) ... ok
+test_digest_prefix_and_first_party_metadata (tests.test_vaults_i3925_identity_batch5_115.VaultsI3925IdentityBatch5Test.test_digest_prefix_and_first_party_metadata) ... ok
+test_manifest_hashes_match (tests.test_vaults_i3925_identity_batch5_115.VaultsI3925IdentityBatch5Test.test_manifest_hashes_match) ... ok
+test_no_overlap_with_registry_or_self (tests.test_vaults_i3925_identity_batch5_115.VaultsI3925IdentityBatch5Test.test_no_overlap_with_registry_or_self) ... ok
+test_shifted_fde_bounds_fail (tests.test_vaults_i3925_identity_batch5_115.VaultsI3925IdentityBatch5Test.test_shifted_fde_bounds_fail) ... ok
+test_staged_byte_progress_load_coverage (tests.test_vaults_i3925_identity_batch5_115.VaultsI3925IdentityBatch5Test.test_staged_byte_progress_load_coverage) ... ok
+test_verifier_passes (tests.test_vaults_i3925_identity_batch5_115.VaultsI3925IdentityBatch5Test.test_verifier_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in <time>
+
+OK

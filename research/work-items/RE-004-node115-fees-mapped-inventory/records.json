@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-node115-fees-mapped-inventory",
+  "component": "fees",
+  "issue": 3913,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "coordinate_system": "ELF virtual address"
+  },
+  "source_counts": {
+    "closure_fdes": 32,
+    "registered_fees_windows": 216,
+    "src_cited_fees_fdes": 52,
+    "fees_bracketed_residual_fdes": 22,
+    "unified_distinct_fdes": 270,
+    "unified_total_bytes": 173292,
+    "outside_feetracker_range_fdes": 255
+  },
+  "dec11_named_nonpanic_checks": {
+    "fees_solvency_check_0x36a58d0": true,
+    "FeeSchedule_validate_0x36a1c20": true,
+    "fees_settlement_0x44896f0": true,
+    "fees_volume_gate_1_0x2c2cb40": true,
+    "fees_volume_gate_2_0x2c59480": true
+  },
+  "rodata_literals": [
+    {
+      "name": "err_0xa4_referral_code_too_long",
+      "va": "0x7dcbed",
+      "ascii": "Referral code too long"
+    },
+    {
+      "name": "err_0xa7_referral_code_taken",
+      "va": "0x7dcc64",
+      "ascii": "Referral code already registered by another user"
+    },
+    {
+      "name": "err_0xa8_referrer_already_registered",
+      "va": "0x7dcc94",
+      "ascii": "Referral code already registered for this user"
+    },
+    {
+      "name": "err_0xa9_insufficient_volume",
+      "va": "0x7dccc2",
+      "ascii": "Cannot generate referral code until enough volume traded"
+    }
+  ],
+  "rodata_constants": [
+    {
+      "name": "zero_fee_addr_ff_tail_mask",
+      "va": "0x453b70",
+      "hex": "ffffffff000000000000000000000000"
+    },
+    {
+      "name": "zero_fee_addr_fe_head_mask",
+      "va": "0x4543c0",
+      "hex": "fefefefefefefefefefefefefefefefe"
+    },
+    {
+      "name": "zero_fee_addr_fe_tail_mask",
+      "va": "0x455bb0",
+      "hex": "fefefefe000000000000000000000000"
+    },
+    {
+      "name": "default_fee_scale_one_f64",
+      "va": "0x4592b0",
+      "hex": "000000000000f03f"
+    }
+  ],
+  "instruction_anchors": [
+    {
+      "name": "zero_fee_sys_addr_cmp_0x3c154ee",
+      "va": "0x3c154ee",
+      "hex": "660f76d2660f74d0660f740d72e683fc"
+    },
+    {
+      "name": "referrer_reward_cap_1b_0x3c15a11",
+      "va": "0x3c15a11",
+      "hex": "49c1ef0b4981ffdc0ee902"
+    },
+    {
+      "name": "referrer_stake_delta_0x3c15b82",
+      "va": "0x3c15b82",
+      "hex": "f20f5cd9f20f59c3f20f5fc2"
+    },
+    {
+      "name": "user_fee_state_default_scale_1_0_0x3c18343",
+      "va": "0x3c18343",
+      "hex": "48b8000000000000f03f48894370"
+    },
+    {
+      "name": "register_referrer_min_vlm_10k_0x3c1961a",
+      "va": "0x3c1961a",
+      "hex": "4881fb40420f00730b66c74500a900"
+    },
+    {
+      "name": "register_referrer_max_code_len_100_0x3c193fc",
+      "va": "0x3c193fc",
+      "hex": "4983fc640f8742020000"
+    },
+    {
+      "name": "register_referrer_err_0xa4_0x3c19648",
+      "va": "0x3c19648",
+      "hex": "66c74500a400"
+    },
+    {
+      "name": "register_referrer_err_0xa8_0x3c19674",
+      "va": "0x3c19674",
+      "hex": "66c74500a800"
+    },
+    {
+      "name": "register_referrer_err_0xa7_0x3c196fc",
+      "va": "0x3c196fc",
+      "hex": "66c74500a700"
+    },
+    {
+      "name": "fees_rs_monotonic_entry_0x36e1b10",
+      "va": "0x36e1b10",
+      "hex": "50488b7710488b17488b4f08"
+    },
+    {
+      "name": "compute_rs_fill_fee_entry_0x46a6860",
+      "va": "0x46a6860",
+      "hex": "41574156534883ec40488b5e"
+    },
+    {
+      "name": "raw_vlm_saturating_cmovae_0x2a8b082",
+      "va": "0x2a8b082",
+      "hex": "4c01e348c7c2ffffffff480f43d3"
+    }
+  ],
+  "call_graph_summary": {
+    "internal_e8_edges": 41,
+    "outbound_e8_edges_by_registered_component": {
+      "abci": 1,
+      "action-dispatch": 15,
+      "action-wire": 8,
+      "assets": 4,
+      "evm": 11,
+      "evm-rpc": 2,
+      "exchange": 4,
+      "foundation": 554,
+      "node-runtime": 3,
+      "staking": 1
+    },
+    "outbound_e8_distinct_uncompared_callees": 68,
+    "note": "Unifies the 32-FDE closure, all registered fees windows, all non-panicking fees/raw_vlm/scaled_vlm FDEs cited in src/node115-fees* (including all 5 Dec 11 named functions), and all strictly fees-bracketed residual FDEs. total_function_windows for identity stays null pending uncompared outbound callee attribution."
+  },
+  "inventory_tsv_sha256": "594243a8e6f035e5ec39386c36041210fb8758ddcac85738254ffa8163c78cbd"
+}

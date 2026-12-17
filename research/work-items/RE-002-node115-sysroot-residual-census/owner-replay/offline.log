@@ -1,0 +1,102 @@
+Linux x86-64 node #115 SHA256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+Before
+test_external_fields (test_sysroot_import_placements_115.SysrootImportPlacements.test_external_fields) ... ok
+test_external_symbols_are_registered_jemalloc (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_external_symbols_are_registered_jemalloc) ... ok
+test_harness_descriptions (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_harness_descriptions) ... ok
+test_manifest_covers_every_harness_file (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_manifest_covers_every_harness_file) ... ok
+test_names_root_in_sysroot_crates (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_names_root_in_sysroot_crates)
+The recorded (hash-stripped) names root every path in a sysroot crate or a harness stand-in. ... ok
+test_referenced_locations_are_sysroot (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_referenced_locations_are_sysroot)
+Every panic Location a matched #115 function takes the address of is rustc library or std's vendored deps. ... ok
+test_residual_verdicts_agree_with_census_and_registry (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry) ... FAIL
+test_sysroot_peer_predictions (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_sysroot_peer_predictions)
+Reconstruct the relative operands from separate FDEs and compare the complete output. ... ok
+test_tls_offsets_consistent_and_in_segment (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_tls_offsets_consistent_and_in_segment) ... ok
+test_tpoff32_is_a_plain_field (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_tpoff32_is_a_plain_field) ... ok
+test_windows_do_not_overlap (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_windows_do_not_overlap) ... ok
+test_windows_registered_and_qualified (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_windows_registered_and_qualified) ... FAIL
+
+======================================================================
+FAIL: test_residual_verdicts_agree_with_census_and_registry (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_sysroot_residual_census_115.py", line 443, in test_residual_verdicts_agree_with_census_and_registry
+    self.assertEqual(len(later), 62 + len(twins) + len(deptwins) + sum(map(len, additions.values())))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 338 != 124
+
+======================================================================
+FAIL: test_windows_registered_and_qualified (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_windows_registered_and_qualified)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_sysroot_residual_census_115.py", line 171, in test_windows_registered_and_qualified
+    self.assertEqual(len(shared), 148)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+AssertionError: 143 != 148
+
+----------------------------------------------------------------------
+Ran 12 tests in 5.463s
+
+FAILED (failures=2)
+
+Git registry comparison
+Historical registry 731b97ed2c52bd4bdcc120b068a0555002410f98
+Live registry f097a6dede96df2b81c5e5a28c77ac7cd7e805aa
+Candidate identities 340 SHA256 24b6334643a9fea906027da4b9ea03a7015e1ef2fa1d1bbb63aaf011437531d7
+previous_id identities 124 bytes 136204
+active_id identities 338 bytes 459167
+Added 216 withdrawn 0x4548960 0x454c750 replaced 0x4ca7b90 0x4cc9db0 0x4ce89f0 0x4d04680
+Prior 0x246e590 node115-rsc-246e590 True
+Prior 0x2470e10 node115-rsc-2470e10 True
+Prior 0x2474870 node115-rsc-2474870 True
+Prior 0x3d9e820 node115-sysroot-storage-checkpoint-hash-3d9e820 True
+Prior 0x43cd5b0 node115-sysroot-storage-shard-43cd5b0 True
+Prior 0x44e56d0 node115-sysroot-storage-scan-44e56d0 True
+Prior 0x5953240 node115-re008-cleanup-5953240 True
+Prior 0x59dbff0 node115-sysroot-storage-shard-59dbff0 True
+PASS authentic prior records 8 of 3221 census addresses
+
+After
+test_external_fields (test_sysroot_import_placements_115.SysrootImportPlacements.test_external_fields) ... ok
+test_external_symbols_are_registered_jemalloc (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_external_symbols_are_registered_jemalloc) ... ok
+test_harness_descriptions (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_harness_descriptions) ... ok
+test_manifest_covers_every_harness_file (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_manifest_covers_every_harness_file) ... ok
+test_names_root_in_sysroot_crates (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_names_root_in_sysroot_crates)
+The recorded (hash-stripped) names root every path in a sysroot crate or a harness stand-in. ... ok
+test_referenced_locations_are_sysroot (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_referenced_locations_are_sysroot)
+Every panic Location a matched #115 function takes the address of is rustc library or std's vendored deps. ... ok
+test_residual_verdicts_agree_with_census_and_registry (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry) ... ok
+test_sysroot_peer_predictions (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_sysroot_peer_predictions)
+Reconstruct the relative operands from separate FDEs and compare the complete output. ... ok
+test_tls_offsets_consistent_and_in_segment (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_tls_offsets_consistent_and_in_segment) ... ok
+test_tpoff32_is_a_plain_field (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_tpoff32_is_a_plain_field) ... ok
+test_windows_do_not_overlap (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_windows_do_not_overlap) ... ok
+test_windows_registered_and_qualified (test_sysroot_residual_census_115.SysrootResidualCensus115Tests.test_windows_registered_and_qualified) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 14.736s
+
+OK
+
+In-memory negative controls
+REJECT changed prior ID 0x3d9e820
+REJECT changed prior ID 0x43cd5b0
+REJECT changed prior ID 0x44e56d0
+REJECT changed prior ID 0x59dbff0
+REJECT changed prior ID 0x5953240
+REJECT changed prior ID 0x246e590
+REJECT changed current ID 0x4ca7b90
+REJECT changed current ID 0x1498ed0
+REJECT false qualification 0x26dfaf0
+REJECT false qualification 0x26dfbe0
+REJECT false qualification 0x26dfcd0
+REJECT false qualification 0x26e0340
+REJECT false qualification 0x26e06a0
+REJECT false qualification 0x26e0f10
+REJECT false qualification 0x2a018e0
+REJECT false qualification 0x2a01ee0
+REJECT false qualification 0x2a01f70
+REJECT incomplete mismatch offsets 0x26dfaf0
+REJECT changed source digest 0x4ca7b90
+PASS rejected 19 controls

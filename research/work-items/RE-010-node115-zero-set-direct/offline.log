@@ -1,0 +1,14 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit=0
+$ python3 research/work-items/RE-010-node115-zero-set-direct/verify.py
+{"start": "0x283c0b0", "router": "direct dispatcher 0x2bdb920", "layout": "a", "raw_equal": 113, "size": 129, "relocation_bytes": 16, "fields": [["insert_entry", "0x26d59a0", "direct"], ["btree_map_drop", "0x24722c0", "direct"], ["_Unwind_Resume", "0x63f0a50", "direct"], ["panic_in_cleanup", "0x64df4c0", "RELATIVE 0x1680cab"]]}
+{"start": "0x283c800", "router": "direct dispatcher 0x2bdb920", "layout": "a", "raw_equal": 113, "size": 129, "relocation_bytes": 16, "fields": [["insert_entry", "0x26d59a0", "direct"], ["btree_map_drop", "0x24722c0", "direct"], ["_Unwind_Resume", "0x63f0a50", "direct"], ["panic_in_cleanup", "0x64df4c0", "RELATIVE 0x1680cab"]]}
+exit=0
+$ python3 research/work-items/RE-010-node115-zero-set-direct/verify.py --negative
+{"variant": "without the global allocator", "size": 105, "relocations": 4, "relocation_qualified": false}
+exit=0
+$ python3 -m pytest -q tests/test_action_dispatch_zero_set_direct_115.py
+...                                                                      [100%]
+3 passed in 1.66s
+exit=0

@@ -1,0 +1,34 @@
+[package]
+name = "evm-hub"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[lib]
+name = "evm_hub"
+path = "hub.rs"
+
+[[bin]]
+name = "evm-hub"
+path = "main.rs"
+
+[dependencies]
+hub-handles = { package = "core-hub", path = "../RE-009-node115-core-hub" }
+node115-db = { path = "../../../src/node115-db" }
+hub-ownership = { path = "../RE-009-node115-db-hub-ownership" }
+rocksdb = "=0.21.0"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]
+
+[profile.release.package.evm-hub]
+codegen-units = 5
+
+[[bin]]
+name = "direct"
+path = "direct.rs"

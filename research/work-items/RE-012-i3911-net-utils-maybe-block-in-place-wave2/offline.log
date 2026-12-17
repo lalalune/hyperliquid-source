@@ -1,0 +1,60 @@
+offline.log for RE-012-i3911-net-utils-maybe-block-in-place-wave2 (recorded 2026-12-17, audit follow-up)
+
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+$ python3 -B research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave2/verify.py --double-build
+{
+  "summary": {
+    "windows": 4,
+    "bytes": 3485,
+    "total_relocations": 133,
+    "placed_relocations": 118,
+    "masked_relocations": 15,
+    "unlinked_raw_equal_bytes": 2956,
+    "placed_raw_equal_bytes": 3440,
+    "placement_gain_bytes": 484,
+    "all_relocation_qualified": true,
+    "non_relocation_diffs": 0
+  },
+  "negative_controls": {
+    "wrong_digest_rejected": true,
+    "shifted_va_rejections": 4,
+    "non_reloc_bitflip_rejections": 3425
+  },
+  "staging": {
+    "already_promoted": 4,
+    "staged_net_new": 0,
+    "staged_transport_windows": 4,
+    "staged_raw_equal_bytes": 3440
+  }
+}
+exit=0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave2/Cargo.toml
+     Running unittests lib.rs (research/work-items/RE-012-i3911-net-utils-maybe-block-in-place-wave2/target/debug/deps/blocking-876224bb6ae85bb0)
+
+running 3 tests
+test tests::decode_return_layouts_match_node115_frames ... ok
+test tests::nonblocking_mode_bypasses_tokio_on_current_thread_runtime ... ok
+test tests::blocking_mode_runs_on_multithread_and_rejects_current_thread ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests blocking
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit=0
+$ python3 -B -O -m unittest -v tests/test_transport_i3911_net_utils_maybe_block_in_place_wave2_115.py
+test_committed_artifacts_match_node115_and_stage_cleanly (tests.test_transport_i3911_net_utils_maybe_block_in_place_wave2_115.TestTransportNetUtilsMaybeBlockInPlaceWave2115.test_committed_artifacts_match_node115_and_stage_cleanly) ... ok
+test_live_double_build_and_rust_unit_tests (tests.test_transport_i3911_net_utils_maybe_block_in_place_wave2_115.TestTransportNetUtilsMaybeBlockInPlaceWave2115.test_live_double_build_and_rust_unit_tests) ... ok
+test_manifest_and_committed_comparison_are_consistent (tests.test_transport_i3911_net_utils_maybe_block_in_place_wave2_115.TestTransportNetUtilsMaybeBlockInPlaceWave2115.test_manifest_and_committed_comparison_are_consistent) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 16.670s
+
+OK
+exit=0

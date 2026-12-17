@@ -1,0 +1,71 @@
+
+work/hl-node-115.bin:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005f0e955 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x1c6525>:
+ 5f0e955:	41 03 7d 6c                                     	add    0x6c(%r13),%edi
+ 5f0e959:	49 8d 85 58 0a 00 00                            	lea    0xa58(%r13),%rax
+ 5f0e960:	89 4c 24 4c                                     	mov    %ecx,0x4c(%rsp)
+ 5f0e964:	48 c7 44 24 68 00 00 00 00                      	movq   $0x0,0x68(%rsp)
+ 5f0e96d:	01 cf                                           	add    %ecx,%edi
+ 5f0e96f:	01 f7                                           	add    %esi,%edi
+ 5f0e971:	41 80 ff 0f                                     	cmp    $0xf,%r15b
+ 5f0e975:	8d 34 17                                        	lea    (%rdi,%rdx,1),%esi
+ 5f0e978:	49 8d 95 50 0a 00 00                            	lea    0xa50(%r13),%rdx
+ 5f0e97f:	48 0f 45 c2                                     	cmovne %rdx,%rax
+ 5f0e983:	48 8d 15 36 64 ff ff                            	lea    -0x9bca(%rip),%rdx        # 5f04dc0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x1bc990>
+ 5f0e98a:	89 74 24 20                                     	mov    %esi,0x20(%rsp)
+ 5f0e98e:	48 89 74 24 08                                  	mov    %rsi,0x8(%rsp)
+ 5f0e993:	48 8b 38                                        	mov    (%rax),%rdi
+ 5f0e996:	48 89 44 24 38                                  	mov    %rax,0x38(%rsp)
+ 5f0e99b:	48 8b 07                                        	mov    (%rdi),%rax
+ 5f0e99e:	48 8b 00                                        	mov    (%rax),%rax
+ 5f0e9a1:	48 39 d0                                        	cmp    %rdx,%rax
+ 5f0e9a4:	0f 85 06 06 00 00                               	jne    5f0efb0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x1c6b80>
+ 5f0e9aa:	48 8b 7f 08                                     	mov    0x8(%rdi),%rdi
+ 5f0e9ae:	48 8b 07                                        	mov    (%rdi),%rax
+ 5f0e9b1:	ff 50 10                                        	call   *0x10(%rax)
+ 5f0e9b4:	8b 4c 24 4c                                     	mov    0x4c(%rsp),%ecx
+ 5f0e9b8:	48 89 44 24 40                                  	mov    %rax,0x40(%rsp)
+ 5f0e9bd:	48 89 c7                                        	mov    %rax,%rdi
+ 5f0e9c0:	48 89 44 24 68                                  	mov    %rax,0x68(%rsp)
+ 5f0e9c5:	89 ce                                           	mov    %ecx,%esi
+ 5f0e9c7:	45 89 f6                                        	mov    %r14d,%r14d
+ 5f0e9ca:	e8 41 ea 2a 00                                  	call   61bd410 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x474fe0>
+ 5f0e9cf:	48 8b 75 00                                     	mov    0x0(%rbp),%rsi
+ 5f0e9d3:	4c 89 f2                                        	mov    %r14,%rdx
+ 5f0e9d6:	48 89 c7                                        	mov    %rax,%rdi
+ 5f0e9d9:	e8 82 20 4e 00                                  	call   63f0a60 <memcpy@plt>
+ 5f0e9de:	41 0f b6 d7                                     	movzbl %r15b,%edx
+ 5f0e9e2:	4c 89 74 24 78                                  	mov    %r14,0x78(%rsp)
+ 5f0e9e7:	8b 74 24 18                                     	mov    0x18(%rsp),%esi
+ 5f0e9eb:	48 89 44 24 70                                  	mov    %rax,0x70(%rsp)
+ 5f0e9f0:	48 89 c7                                        	mov    %rax,%rdi
+ 5f0e9f3:	48 89 d8                                        	mov    %rbx,%rax
+ 5f0e9f6:	48 c1 e0 08                                     	shl    $0x8,%rax
+ 5f0e9fa:	4c 01 f7                                        	add    %r14,%rdi
+ 5f0e9fd:	45 0f b6 f7                                     	movzbl %r15b,%r14d
+ 5f0ea01:	48 09 d0                                        	or     %rdx,%rax
+ 5f0ea04:	48 83 c7 08                                     	add    $0x8,%rdi
+ 5f0ea08:	48 89 47 f8                                     	mov    %rax,-0x8(%rdi)
+ 5f0ea0c:	e8 ff e9 2a 00                                  	call   61bd410 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x474fe0>
+ 5f0ea11:	48 8b 54 24 28                                  	mov    0x28(%rsp),%rdx
+ 5f0ea16:	49 8b 34 24                                     	mov    (%r12),%rsi
+ 5f0ea1a:	48 89 c7                                        	mov    %rax,%rdi
+ 5f0ea1d:	e8 3e 20 4e 00                                  	call   63f0a60 <memcpy@plt>
+ 5f0ea22:	48 83 ec 08                                     	sub    $0x8,%rsp
+ 5f0ea26:	41 8b 55 6c                                     	mov    0x6c(%r13),%edx
+ 5f0ea2a:	4c 89 e1                                        	mov    %r12,%rcx
+ 5f0ea2d:	48 8b 44 24 10                                  	mov    0x10(%rsp),%rax
+ 5f0ea32:	45 89 f0                                        	mov    %r14d,%r8d
+ 5f0ea35:	4c 89 ef                                        	mov    %r13,%rdi
+ 5f0ea38:	49 89 d9                                        	mov    %rbx,%r9
+ 5f0ea3b:	48 29 d0                                        	sub    %rdx,%rax
+ 5f0ea3e:	48 03 44 24 70                                  	add    0x70(%rsp),%rax
+ 5f0ea43:	48 89 ea                                        	mov    %rbp,%rdx
+ 5f0ea46:	50                                              	push   %rax
+ 5f0ea47:	4c 8b 64 24 40                                  	mov    0x40(%rsp),%r12
+ 5f0ea4c:	4c 89 e6                                        	mov    %r12,%rsi
+ 5f0ea4f:	e8 3c b4 ff ff                                  	call   5f09e90 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x1c1a60>

@@ -1,0 +1,74 @@
+$ python3 -B research/work-items/RE-011-node115-fee-history-block-entries/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 105896032 bytes; python 3.12.3
+tool x86_115.py 9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f
+tool elf_index.py 3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03
+tool fde_extents.py d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2
+fde fee-history future 0x2a1fd20..0x2a21c6d
+fde blob fee helper 0x14258d0..0x14268dc
+fde wide division 0x1437400..0x143986f
+fde next excess blob gas 0x1426c40..0x1426dba
+fde next base fee 0x143e6d0..0x143e8fe
+slot 0x64df858 -> 0x1437400
+slot 0x64df860 -> 0x143e6d0
+slot 0x64df868 -> 0x1426c40
+slot 0x64df6b8 panic -> 0x1680e80
+slot 0x64df520 add-overflow -> 0x1681da0
+slot 0x64df848 sub-overflow -> 0x1681e40
+slot 0x64df870 mul-overflow -> 0x1681dc0
+slot 0x64df878 div-zero -> 0x1681d60
+import 0x64df508 GLOB_DAT memcpy
+import 0x64df568 GLOB_DAT memmove
+import 0x64df750 GLOB_DAT memset
+location 0x63f4358 z_vendor/alloy-eips/src/eip4844/mod.rs:491:5
+location 0x63f4668 z_vendor/ruint/src/algorithms/mul.rs:73:24
+location 0x63f4370 z_vendor/alloy-eips/src/eip7840.rs:138:36
+location 0x63f4388 z_vendor/alloy-eips/src/eip7840.rs:126:9
+location 0x63f43a0 z_vendor/alloy-eips/src/eip7840.rs:147:49
+location 0x63f43b8 z_vendor/alloy-eips/src/eip7840.rs:147:33
+location 0x63f43d0 z_vendor/alloy-eips/src/eip7840.rs:149:13
+location 0x63f5490 z_vendor/alloy-eips/src/eip1559/helpers.rs:125:13
+location 0x63f5478 z_vendor/alloy-eips/src/eip1559/helpers.rs:130:27
+location 0x63f5418 z_vendor/alloy-eips/src/eip1559/helpers.rs:139:23
+location 0x63f5448 z_vendor/alloy-eips/src/eip1559/helpers.rs:129:40
+location 0x63f5400 z_vendor/alloy-eips/src/eip1559/helpers.rs:138:37
+location 0x63f5460 z_vendor/alloy-eips/src/eip1559/helpers.rs:129:21
+location 0x63f5430 z_vendor/alloy-eips/src/eip1559/helpers.rs:138:17
+constant 0x4590b0 0000000000002841
+constant 0x451210 0000304300003045
+constant 0x450170 00000000000030430000000000003045
+immediate 0x2a20c3c mov 0x32f0ed
+immediate 0x2a21512 mov 0x32f0ed
+immediate 0x2a214b1 mov 0x32f0ed
+immediate 0x2a2148d mov 0x3
+immediate 0x2a21499 mov 0x6
+immediate 0x2a214a5 mov 0x0
+immediate 0x2a214bd mov 0x0
+immediate 0x2a214c9 mov 0x1
+immediate 0x2a214d5 mov 0x6
+immediate 0x2a214e1 mov 0x0
+immediate 0x2a20b12 add 0x3e0
+immediate 0x2a212c9 add -0x3e0
+immediate 0x1425b44 mov 0x1
+call 0x2a20c49 -> 0x14258d0
+call 0x2a2151f -> 0x14258d0
+call 0x1426cdd -> 0x14258d0
+call 0x142638b -> [0x64df858]
+call 0x1426842 -> [0x64df858]
+call 0x2a2143a -> [0x64df860]
+call 0x2a214f8 -> [0x64df868]
+cases 610 body/ok=266 helper/ok=117 helper/panic panic 0x14268d6=2 tail/ok=202 tail/panic add-overflow 0x1426d80=1 tail/panic add-overflow 0x143e805=4 tail/panic mul-overflow 0x143e8d1=6 tail/panic mul-overflow 0x143e8de=12
+emulated instructions 18563307; distinct addresses 2732
+local decode 0x1437674:490fa5dc 0x143781a:490fa5d5 0x1437943:480fa5d6 0x14380e3:490fa5eb
+fill independence: every body/tail outcome equal under fills 0x5a and 0xc3
+helper: all 119 interpreted results equal the 512-bit checked series of the numerator's low qword; 31 cases have a numerator >= 2^64, of which 14 differ from the series of the full u128 numerator
+vectors.tsv 5d81222b62e82164d8301d8933f7d0628767288408a3e3b647885128cad3214f (matches)
+control ratio-numerator-from-limit (gas ratio reads +0x228 for the numerator): first differing case zero-limit-used
+control blob-divisor-393216 (blob ratio divides by 393216.0): first differing case u64-max-ratio
+control fraction-plus-one (per-block blob fee uses update fraction 3338478): first differing case excess-near-saturation
+control excess-tag-zero (blob fee computed when the excess tag is 0): first differing case all-none
+control blob-used-tag-ignored (blob ratio kept when blob_gas_used is None): first differing case all-none
+control tail-target-four (next excess uses a four-blob target): first differing case blob-over-target
+control tail-cmove (next base fee kept only when the base-fee tag byte is zero): first differing case base-none
+control helper-counter-from-2 (the loop counter stored at 0x1425b49 starts at 2): first differing case one-one-one
+control shld-as-shrd (the local 0f a5 form executed as a right shift): first differing case cancun-near-saturation
+exit 0

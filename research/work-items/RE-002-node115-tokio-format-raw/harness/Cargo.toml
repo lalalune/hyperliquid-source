@@ -1,0 +1,14 @@
+[package]
+name = "hl_format_probe"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+http = "=0.2.12"
+serde_core = "=1.0.229"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 1

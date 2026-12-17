@@ -1,0 +1,24 @@
+running 5 tests
+test ready_exchange_wins_on_the_retry_tick_even_when_the_timer_is_due ... ok
+test only_connect_retries_and_the_two_deadlines_have_distinct_errors ... ok
+test failed_dial_outlives_retry_timer_on_cancellation_and_resume ... FAILED
+test verification_discards_all_decoded_replies_before_the_second_dial ... ok
+test peer_rows_are_charged_before_deduplication_or_element_decode ... ok
+
+failures:
+
+---- failed_dial_outlives_retry_timer_on_cancellation_and_resume stdout ----
+
+thread 'failed_dial_outlives_retry_timer_on_cancellation_and_resume' (202087) panicked at tests/verify_peer.rs:281:13:
+assertion `left == right` failed
+  left: ["dial", "error dropped"]
+ right: ["dial"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    failed_dial_outlives_retry_timer_on_cancellation_and_resume
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test verify_peer`

@@ -1,0 +1,30 @@
+[package]
+name = "save-height"
+edition = "2024"
+version = "0.1.0"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "save-height"
+path = "save.rs"
+
+[dependencies]
+anyhow = "=1.0.86"
+hub-ownership = { path = "../RE-009-node115-db-hub-ownership" }
+tikv-jemallocator = "=0.6.0"
+# Match the transitive versions used for the probe.
+rmp = "=0.8.14"
+rmp-serde = "=1.3.0"
+serde = { version = "=1.0.228", features = ["derive"] }
+serde_json = { version = "=1.0.157", features = ["raw_value", "float_roundtrip"] }
+itoa = "=1.0.11"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]
+
+[lib]
+path = "bytes.rs"

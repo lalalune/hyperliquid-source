@@ -1,0 +1,505 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=cdylib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Clto=thin",
+  "-Csave-temps",
+  "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "delegate",
+   "start": 69345088,
+   "end": 69347155,
+   "source_offset": 0,
+   "source_body_sha256": "a57b9a465e7e9d4ac8a51ad49995325688489f2263957cdfb7fe1c0b68beea67",
+   "target_body_sha256": "4f3120cb5beb5cc7478e7594b6d49b997ffcb315964f048f4519b67adb68100b",
+   "relocations": [
+    {
+     "offset": 147,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 176,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 186,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 200,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 262,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 270,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 309,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 506,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 599,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 709,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 747,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 875,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 981,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 989,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1061,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1154,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1264,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1302,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1420,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1462,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1470,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1514,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1716,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1916,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1965,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1976,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2005,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2012,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2023,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2030,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2041,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 147,
+     "target": "0x3f166d0",
+     "role": "account row (contract)"
+    },
+    {
+     "offset": 176,
+     "target": "0x6487478",
+     "role": "report location, qtys/impl_wei.rs:6"
+    },
+    {
+     "offset": 186,
+     "target": "0x64e4ea8",
+     "role": "overflow report, 0x4524e40 (contract)"
+    },
+    {
+     "offset": 200,
+     "target": "0x4578a0",
+     "role": "lockups by chain"
+    },
+    {
+     "offset": 262,
+     "target": "0x3cd4220",
+     "role": "user entry (contract)"
+    },
+    {
+     "offset": 270,
+     "target": "0x3f15960",
+     "role": "user row (contract)"
+    },
+    {
+     "offset": 309,
+     "target": "0x3cc7c40",
+     "role": "delegation entry (contract)"
+    },
+    {
+     "offset": 506,
+     "target": "0x64e0f70",
+     "role": "seconds to duration (contract)"
+    },
+    {
+     "offset": 599,
+     "target": "0x64e0f78",
+     "role": "time of day add (contract)"
+    },
+    {
+     "offset": 709,
+     "target": "0x64e0aa0",
+     "role": "date add (contract)"
+    },
+    {
+     "offset": 747,
+     "target": "0x4679d0",
+     "role": "latest representable time"
+    },
+    {
+     "offset": 875,
+     "target": "0x3708bb0",
+     "role": "B-tree insert, delegation"
+    },
+    {
+     "offset": 981,
+     "target": "0x6487460",
+     "role": "report location, qtys/mod.rs:835"
+    },
+    {
+     "offset": 989,
+     "target": "0x64e4ea8",
+     "role": "overflow report, 0x4524e40 (contract)"
+    },
+    {
+     "offset": 1061,
+     "target": "0x64e0f70",
+     "role": "seconds to duration (contract)"
+    },
+    {
+     "offset": 1154,
+     "target": "0x64e0f78",
+     "role": "time of day add (contract)"
+    },
+    {
+     "offset": 1264,
+     "target": "0x64e0aa0",
+     "role": "date add (contract)"
+    },
+    {
+     "offset": 1302,
+     "target": "0x4679d0",
+     "role": "latest representable time"
+    },
+    {
+     "offset": 1420,
+     "target": "0x45466b0",
+     "role": "ring insert, delegation"
+    },
+    {
+     "offset": 1462,
+     "target": "0x3cce6e0",
+     "role": "validator entry (contract)"
+    },
+    {
+     "offset": 1470,
+     "target": "0x3f14a50",
+     "role": "validator row (contract)"
+    },
+    {
+     "offset": 1514,
+     "target": "0x3ccd210",
+     "role": "delegator entry (contract)"
+    },
+    {
+     "offset": 1716,
+     "target": "0x370a030",
+     "role": "B-tree insert, delegator"
+    },
+    {
+     "offset": 1916,
+     "target": "0x4547890",
+     "role": "ring insert, delegator"
+    },
+    {
+     "offset": 1965,
+     "target": "0x6487460",
+     "role": "report location, qtys/mod.rs:835"
+    },
+    {
+     "offset": 1976,
+     "target": "0x64e4ea8",
+     "role": "overflow report, 0x4524e40 (contract)"
+    },
+    {
+     "offset": 2005,
+     "target": "0x7c624d",
+     "role": "panic text"
+    },
+    {
+     "offset": 2012,
+     "target": "0x647dc88",
+     "role": "panic location, l1_map/entry.rs:64:17"
+    },
+    {
+     "offset": 2023,
+     "target": "0x64df770",
+     "role": "panic"
+    },
+    {
+     "offset": 2030,
+     "target": "0x6487460",
+     "role": "report location, qtys/mod.rs:835"
+    },
+    {
+     "offset": 2041,
+     "target": "0x64e4ea8",
+     "role": "overflow report, 0x4524e40 (contract)"
+    }
+   ],
+   "comparison": {
+    "bytes": 2067,
+    "raw_equal_bytes": 1945,
+    "relocation_bytes": 124,
+    "non_relocation_bytes": 1943,
+    "equal_non_relocation_bytes": 1943,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     147,
+     148,
+     149,
+     150,
+     176,
+     177,
+     178,
+     179,
+     186,
+     187,
+     188,
+     189,
+     200,
+     201,
+     202,
+     203,
+     262,
+     263,
+     264,
+     265,
+     270,
+     271,
+     272,
+     273,
+     309,
+     310,
+     311,
+     312,
+     506,
+     507,
+     508,
+     509,
+     599,
+     600,
+     601,
+     602,
+     709,
+     710,
+     711,
+     712,
+     747,
+     748,
+     749,
+     750,
+     875,
+     876,
+     877,
+     878,
+     981,
+     982,
+     983,
+     984,
+     989,
+     990,
+     991,
+     992,
+     1061,
+     1062,
+     1063,
+     1064,
+     1154,
+     1155,
+     1156,
+     1157,
+     1264,
+     1265,
+     1266,
+     1267,
+     1302,
+     1303,
+     1304,
+     1305,
+     1420,
+     1421,
+     1422,
+     1462,
+     1463,
+     1464,
+     1465,
+     1470,
+     1471,
+     1472,
+     1473,
+     1514,
+     1515,
+     1516,
+     1517,
+     1716,
+     1717,
+     1718,
+     1719,
+     1916,
+     1917,
+     1918,
+     1965,
+     1966,
+     1967,
+     1968,
+     1976,
+     1977,
+     1978,
+     1979,
+     2005,
+     2006,
+     2007,
+     2008,
+     2012,
+     2013,
+     2014,
+     2015,
+     2023,
+     2024,
+     2025,
+     2026,
+     2030,
+     2031,
+     2032,
+     2033,
+     2041,
+     2042,
+     2043,
+     2044
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

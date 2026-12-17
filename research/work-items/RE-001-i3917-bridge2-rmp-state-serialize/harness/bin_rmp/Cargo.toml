@@ -1,0 +1,11 @@
+[package]
+name = "hl_i3917_bridge2_rmp"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+hybrid_lib = { path = "../hybrid_lib" }
+rmp = "=0.8.14"
+rmp-serde = "=1.3.0"
+serde = { version = "=1.0.229", features = ["derive"] }
+tikv-jemallocator = "=0.6.0"

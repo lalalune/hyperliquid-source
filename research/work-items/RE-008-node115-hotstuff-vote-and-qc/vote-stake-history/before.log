@@ -1,0 +1,25 @@
+error[E0308]: mismatched types
+   --> tests/vote_stakes.rs:74:44
+    |
+ 74 |     let result = state.try_vote(&round, 5, history, &Leader);
+    |                        --------            ^^^^^^^ expected `&BTreeSet<[u8; 20]>`, found `&StakeHistory`
+    |                        |
+    |                        arguments to this method are incorrect
+    |
+    = note: expected reference `&BTreeSet<[u8; 20]>`
+               found reference `&StakeHistory`
+note: method defined here
+   --> src/voting.rs:196:12
+    |
+196 |     pub fn try_vote<P: BlockProposerProvider>(
+    |            ^^^^^^^^
+
+error[E0599]: no variant named `MissingStakeSet` found for enum `TryVoteOutcome<_>`
+   --> tests/vote_stakes.rs:120:25
+    |
+120 |         TryVoteOutcome::MissingStakeSet { round: 2010 }
+    |                         ^^^^^^^^^^^^^^^ variant not found in `TryVoteOutcome<_>`
+
+Some errors have detailed explanations: E0308, E0599.
+For more information about an error, try `rustc --explain E0308`.
+error: could not compile `node115-consensus` (test "vote_stakes") due to 2 previous errors

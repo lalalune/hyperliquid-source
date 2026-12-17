@@ -1,0 +1,28 @@
+#![forbid(unsafe_code)]
+//! Checked quantity whose overflowing addition alerts, then saturates.
+
+use std::hint::black_box;
+use std::ops::AddAssign;
+use std::panic::Location;
+
+/// Exported (GOT-called) boundary for the arithmetic alert sink `0x4524e40`.
+#[inline(never)]
+pub fn quantity_alert(kind: u32, location: &'static Location<'static>) {
+    black_box((kind, location));
+}
+
+#[derive(Clone, Copy, Default)]
+pub struct Qty(pub u64);
+
+impl AddAssign for Qty {
+    #[track_caller]
+    fn add_assign(&mut self, rhs: Self) {
+        self.0 = match self.0.checked_add(rhs.0) {
+            Some(value) => value,
+            None => {
+                quantity_alert(0, Location::caller());
+                self.0.saturating_add(rhs.0)
+            }
+        };
+    }
+}

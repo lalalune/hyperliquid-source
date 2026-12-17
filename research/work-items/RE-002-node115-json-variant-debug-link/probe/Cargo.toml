@@ -1,0 +1,15 @@
+[package]
+name = "json-format-check"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+serde = "=1.0.229"
+serde_json = { version = "=1.0.154", features = ["raw_value", "preserve_order", "unbounded_depth"] }
+indexmap = "=2.10.0"
+hashbrown = "=0.15.2"
+
+[profile.release]
+overflow-checks = true
+lto = "thin"

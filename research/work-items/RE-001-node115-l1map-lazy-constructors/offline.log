@@ -1,0 +1,75 @@
+Base 69242c0efaec8b3dd5ffbca0bcb3619130bb0107
+Linux x86-64, offline source builds, static ELF reads
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+bash research/work-items/RE-001-node115-l1map-lazy-constructors/build.sh <out>
+    Finished `release` profile [optimized] target(s) in 23.56s
+Pass 1
+0x24226c0 279 bytes, 259 equal, 6 operands, 279 single-byte controls rejected
+0x2422930 263 bytes, 242 equal, 6 operands, 263 single-byte controls rejected
+0x4da4790 279 bytes, 259 equal, 6 operands, 279 single-byte controls rejected
+0x4da5330 263 bytes, 241 equal, 6 operands, 263 single-byte controls rejected
+7b7e2a3cdf2bfef93597264952155347d430785fee52005eea6e659cdf399194 rebuilt.bin
+44afc88d15949ec415c5ae7f798766dc78ec421ce863073207d2998d8545eec3 comparison.json
+Clean rebuild
+0x24226c0 279 bytes, 259 equal, 6 operands, 279 single-byte controls rejected
+0x2422930 263 bytes, 242 equal, 6 operands, 263 single-byte controls rejected
+0x4da4790 279 bytes, 259 equal, 6 operands, 279 single-byte controls rejected
+0x4da5330 263 bytes, 241 equal, 6 operands, 263 single-byte controls rejected
+7b7e2a3cdf2bfef93597264952155347d430785fee52005eea6e659cdf399194 rebuilt.bin
+44afc88d15949ec415c5ae7f798766dc78ec421ce863073207d2998d8545eec3 comparison.json
+Without inline(always) on the two value methods
+0000000000000000 0000000000000279 t node115_base::l1_map::Entry<K,V>::or_insert_with
+0000000000000000 0000000000000266 t node115_base::l1_map::Entry<K,V>::or_insert_with
+ValueError: method mismatch
+cargo +1.95.0 test --release -j2 --offline --locked --manifest-path src/node115-base/Cargo.toml
+     Running tests/map_lazy_values.rs
+
+running 3 tests
+test failed_construction_after_lookup_does_not_publish_a_row ... ok
+test hit_skips_constructor_and_miss_returns_the_inserted_slot ... ok
+test wrapped_hits_and_bad_occupied_indexes_never_invoke_the_constructor ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+157 passed, 0 failed, 0 ignored
+
+Integration 1fa8693c2492c6f20cccc8f3aba22e38e610b48c
+   Compiling zmij v1.0.23
+   Compiling node115-checkpoint-clock-text v0.1.0
+    Finished `release` profile [optimized] target(s) in 26.30s
+First locked build on this base
+error: cannot update the lock file src/node115-base/Cargo.lock because --locked was passed to prevent this
+cargo +1.95.0 metadata --format-version 1 --offline --manifest-path src/node115-base/Cargo.toml
+First report replay on the new lock after the body digest passed
+ValueError: replay drift in comparison.json
++      "symbol": "_ZN12node115_base6l1_map18Entry$LT$K$C$V$GT$14or_insert_with17h3ff213a5ba7084f7E",
++      "symbol": "_ZN12node115_base6l1_map18Entry$LT$K$C$V$GT$14or_insert_with17h779db31a026b4972E",
+-      "symbol": "_ZN12node115_base6l1_map18Entry$LT$K$C$V$GT$14or_insert_with17h84986765d81ffa59E",
+-      "symbol": "_ZN12node115_base6l1_map18Entry$LT$K$C$V$GT$14or_insert_with17ha568d9f3a3d94c55E",
+Report with disambiguators excluded
+0x24226c0 279 bytes, 259 equal, 6 operands, 279 single-byte controls rejected
+0x2422930 263 bytes, 242 equal, 6 operands, 263 single-byte controls rejected
+0x4da4790 279 bytes, 259 equal, 6 operands, 279 single-byte controls rejected
+0x4da5330 263 bytes, 241 equal, 6 operands, 263 single-byte controls rejected
+7b7e2a3cdf2bfef93597264952155347d430785fee52005eea6e659cdf399194 rebuilt.bin
+6bd6e43dadb379eac8d19947734bc9289743e064edad8295784c824d1728a585 comparison.json
+0x24226c0 279 bytes, 259 equal, 6 operands, 279 single-byte controls rejected
+0x2422930 263 bytes, 242 equal, 6 operands, 263 single-byte controls rejected
+0x4da4790 279 bytes, 259 equal, 6 operands, 279 single-byte controls rejected
+0x4da5330 263 bytes, 241 equal, 6 operands, 263 single-byte controls rejected
+7b7e2a3cdf2bfef93597264952155347d430785fee52005eea6e659cdf399194 rebuilt.bin
+6bd6e43dadb379eac8d19947734bc9289743e064edad8295784c824d1728a585 comparison.json
+Clean repeat on latest lock
+0x24226c0 279 bytes, 259 equal, 6 operands, 279 single-byte controls rejected
+0x2422930 263 bytes, 242 equal, 6 operands, 263 single-byte controls rejected
+0x4da4790 279 bytes, 259 equal, 6 operands, 279 single-byte controls rejected
+0x4da5330 263 bytes, 241 equal, 6 operands, 263 single-byte controls rejected
+7b7e2a3cdf2bfef93597264952155347d430785fee52005eea6e659cdf399194 rebuilt.bin
+6bd6e43dadb379eac8d19947734bc9289743e064edad8295784c824d1728a585 comparison.json
+cargo +1.95.0 test --release -j2 --offline --locked --manifest-path src/node115-base/Cargo.toml
+157 passed, 0 failed, 0 ignored

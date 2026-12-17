@@ -1,0 +1,6570 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "coordinate": "ELF linked VA; exclusive ends",
+  "polls": [
+    {
+      "start": "0x2a64130",
+      "end": "0x2a64bd7",
+      "fde": "0x116e4d0",
+      "file_offset": "0x2a63130",
+      "body_sha256": "47d0de50cc7f08adfa5cbdefe717183ed09312286acf00abe1a037d25cdfa161",
+      "secondary_unwind": [
+        {
+          "call_pc": "0x2a64614",
+          "lsda_row": [
+            "0x2a64611",
+            "0x2a64619",
+            "0x2a64bd1",
+            "0x1"
+          ],
+          "landing": [
+            "0x2a64bd1",
+            "ff15e9a8a703",
+            "call qword ptr [rip + 0x3a7a8e9]"
+          ],
+          "binding": {
+            "kind": "relative-slot",
+            "slot": "0x64df4c0",
+            "destination": "0x1680cab"
+          }
+        },
+        {
+          "call_pc": "0x2a64643",
+          "lsda_row": null
+        },
+        {
+          "call_pc": "0x2a64657",
+          "lsda_row": [
+            "0x2a64652",
+            "0x2a6465c",
+            "0x2a64673",
+            "0x1"
+          ],
+          "landing": [
+            "0x2a64673",
+            "ff1547aea703",
+            "call qword ptr [rip + 0x3a7ae47]"
+          ],
+          "binding": {
+            "kind": "relative-slot",
+            "slot": "0x64df4c0",
+            "destination": "0x1680cab"
+          }
+        }
+      ],
+      "alias_facts": [
+        [
+          "0x2a641d7",
+          "488d9388010000",
+          "lea rdx, [rbx + 0x188]"
+        ],
+        [
+          "0x2a641e7",
+          "488d9388010000",
+          "lea rdx, [rbx + 0x188]"
+        ],
+        [
+          "0x2a642bc",
+          "488d7350",
+          "lea rsi, [rbx + 0x50]"
+        ],
+        [
+          "0x2a64209",
+          "4889542418",
+          "mov qword ptr [rsp + 0x18], rdx"
+        ],
+        [
+          "0x2a642ce",
+          "4889542418",
+          "mov qword ptr [rsp + 0x18], rdx"
+        ],
+        [
+          "0x2a642d3",
+          "4889742458",
+          "mov qword ptr [rsp + 0x58], rsi"
+        ],
+        [
+          "0x2a643e4",
+          "4c8da358010000",
+          "lea r12, [rbx + 0x158]"
+        ],
+        [
+          "0x2a64754",
+          "4c8da358010000",
+          "lea r12, [rbx + 0x158]"
+        ],
+        [
+          "0x2a643f2",
+          "4c8dabd0000000",
+          "lea r13, [rbx + 0xd0]"
+        ],
+        [
+          "0x2a64738",
+          "4c8dabd0000000",
+          "lea r13, [rbx + 0xd0]"
+        ],
+        [
+          "0x2a64413",
+          "4c8dbb50010000",
+          "lea r15, [rbx + 0x150]"
+        ],
+        [
+          "0x2a64792",
+          "4c8dbb50010000",
+          "lea r15, [rbx + 0x150]"
+        ],
+        [
+          "0x2a644c4",
+          "4989d7",
+          "mov r15, rdx"
+        ],
+        [
+          "0x2a644d9",
+          "4989d7",
+          "mov r15, rdx"
+        ]
+      ],
+      "tables": [
+        {
+          "field": "0x195",
+          "table": "0x603058",
+          "raw": "101146025f144602521446028f114602",
+          "targets": [
+            "0x2a64168",
+            "0x2a644b7",
+            "0x2a644aa",
+            "0x2a641e7"
+          ],
+          "dispatch": [
+            [
+              "0x2a6414c",
+              "0fb68695010000",
+              "movzx eax, byte ptr [rsi + 0x195]"
+            ],
+            [
+              "0x2a64153",
+              "488d0dfeeeb9fd",
+              "lea rcx, [rip - 0x2461102]"
+            ],
+            [
+              "0x2a6415a",
+              "48630481",
+              "movsxd rax, dword ptr [rcx + rax*4]"
+            ],
+            [
+              "0x2a6415e",
+              "4801c8",
+              "add rax, rcx"
+            ],
+            [
+              "0x2a64161",
+              "48897c2470",
+              "mov qword ptr [rsp + 0x70], rdi"
+            ],
+            [
+              "0x2a64166",
+              "ffe0",
+              "jmp rax"
+            ]
+          ],
+          "terminals": [
+            {
+              "state": 1,
+              "trace": [
+                [
+                  "0x2a644b7",
+                  "488d3d821d9e03",
+                  "lea rdi, [rip + 0x39e1d82]"
+                ],
+                [
+                  "0x2a644be",
+                  "ff15a4cea703",
+                  "call qword ptr [rip + 0x3a7cea4]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1368",
+                "destination": "0x1681e60"
+              },
+              "location": {
+                "va": "0x6446240",
+                "raw": "00000000000000001500000000000000200000003f000000",
+                "path_va": "0x44bba7",
+                "path": "node/src/node_port.rs",
+                "line": 32,
+                "column": 63
+              },
+              "lsda_row": [
+                "0x2a644a5",
+                "0x2a644c4",
+                "0x0",
+                "0x0"
+              ]
+            },
+            {
+              "state": 2,
+              "trace": [
+                [
+                  "0x2a644aa",
+                  "488d3d8f1d9e03",
+                  "lea rdi, [rip + 0x39e1d8f]"
+                ],
+                [
+                  "0x2a644b1",
+                  "ff15a9cea703",
+                  "call qword ptr [rip + 0x3a7cea9]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1360",
+                "destination": "0x1681e80"
+              },
+              "location": {
+                "va": "0x6446240",
+                "raw": "00000000000000001500000000000000200000003f000000",
+                "path_va": "0x44bba7",
+                "path": "node/src/node_port.rs",
+                "line": 32,
+                "column": 63
+              },
+              "lsda_row": [
+                "0x2a644a5",
+                "0x2a644c4",
+                "0x0",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        {
+          "field": "0x188",
+          "table": "0x603068",
+          "raw": "9d114602711446025c14460246124602",
+          "targets": [
+            "0x2a64205",
+            "0x2a644d9",
+            "0x2a644c4",
+            "0x2a642ae"
+          ],
+          "dispatch": [
+            [
+              "0x2a641ee",
+              "0fb68388010000",
+              "movzx eax, byte ptr [rbx + 0x188]"
+            ],
+            [
+              "0x2a641f5",
+              "488d0d6ceeb9fd",
+              "lea rcx, [rip - 0x2461194]"
+            ],
+            [
+              "0x2a641fc",
+              "48630481",
+              "movsxd rax, dword ptr [rcx + rax*4]"
+            ],
+            [
+              "0x2a64200",
+              "4801c8",
+              "add rax, rcx"
+            ],
+            [
+              "0x2a64203",
+              "ffe0",
+              "jmp rax"
+            ]
+          ],
+          "terminals": [
+            {
+              "state": 1,
+              "trace": [
+                [
+                  "0x2a644d9",
+                  "4989d7",
+                  "mov r15, rdx"
+                ],
+                [
+                  "0x2a644dc",
+                  "488d3ded699e03",
+                  "lea rdi, [rip + 0x39e69ed]"
+                ],
+                [
+                  "0x2a644e3",
+                  "ff157fcea703",
+                  "call qword ptr [rip + 0x3a7ce7f]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1368",
+                "destination": "0x1681e60"
+              },
+              "location": {
+                "va": "0x644aed0",
+                "raw": "000000000000000022000000000000001e0000002c000000",
+                "path_va": "0x436a80",
+                "path": "net_utils/src/async_sleep_retry.rs",
+                "line": 30,
+                "column": 44
+              },
+              "lsda_row": [
+                "0x2a644c4",
+                "0x2a644e9",
+                "0x2a645d1",
+                "0x0"
+              ]
+            },
+            {
+              "state": 2,
+              "trace": [
+                [
+                  "0x2a644c4",
+                  "4989d7",
+                  "mov r15, rdx"
+                ],
+                [
+                  "0x2a644c7",
+                  "488d3d026a9e03",
+                  "lea rdi, [rip + 0x39e6a02]"
+                ],
+                [
+                  "0x2a644ce",
+                  "ff158ccea703",
+                  "call qword ptr [rip + 0x3a7ce8c]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1360",
+                "destination": "0x1681e80"
+              },
+              "location": {
+                "va": "0x644aed0",
+                "raw": "000000000000000022000000000000001e0000002c000000",
+                "path_va": "0x436a80",
+                "path": "net_utils/src/async_sleep_retry.rs",
+                "line": 30,
+                "column": 44
+              },
+              "lsda_row": [
+                "0x2a644c4",
+                "0x2a644e9",
+                "0x2a645d1",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        {
+          "field": "0xca",
+          "table": "0x603078",
+          "raw": "6712460288144602761446026c13460296134602",
+          "targets": [
+            "0x2a642df",
+            "0x2a64500",
+            "0x2a644ee",
+            "0x2a643e4",
+            "0x2a6440e"
+          ],
+          "dispatch": [
+            [
+              "0x2a642b5",
+              "0fb683ca000000",
+              "movzx eax, byte ptr [rbx + 0xca]"
+            ],
+            [
+              "0x2a642bc",
+              "488d7350",
+              "lea rsi, [rbx + 0x50]"
+            ],
+            [
+              "0x2a642c0",
+              "488d0db1edb9fd",
+              "lea rcx, [rip - 0x246124f]"
+            ],
+            [
+              "0x2a642c7",
+              "48630481",
+              "movsxd rax, dword ptr [rcx + rax*4]"
+            ],
+            [
+              "0x2a642cb",
+              "4801c8",
+              "add rax, rcx"
+            ],
+            [
+              "0x2a642ce",
+              "4889542418",
+              "mov qword ptr [rsp + 0x18], rdx"
+            ],
+            [
+              "0x2a642d3",
+              "4889742458",
+              "mov qword ptr [rsp + 0x58], rsi"
+            ],
+            [
+              "0x2a642d8",
+              "4c89442460",
+              "mov qword ptr [rsp + 0x60], r8"
+            ],
+            [
+              "0x2a642dd",
+              "ffe0",
+              "jmp rax"
+            ]
+          ],
+          "terminals": [
+            {
+              "state": 1,
+              "trace": [
+                [
+                  "0x2a64500",
+                  "488d3df9699e03",
+                  "lea rdi, [rip + 0x39e69f9]"
+                ],
+                [
+                  "0x2a64507",
+                  "ff155bcea703",
+                  "call qword ptr [rip + 0x3a7ce5b]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1368",
+                "destination": "0x1681e60"
+              },
+              "location": {
+                "va": "0x644af00",
+                "raw": "00000000000000002200000000000000290000003e000000",
+                "path_va": "0x436a80",
+                "path": "net_utils/src/async_sleep_retry.rs",
+                "line": 41,
+                "column": 62
+              },
+              "lsda_row": [
+                "0x2a644ee",
+                "0x2a6450d",
+                "0x2a645a0",
+                "0x0"
+              ]
+            },
+            {
+              "state": 2,
+              "trace": [
+                [
+                  "0x2a644ee",
+                  "488d3d0b6a9e03",
+                  "lea rdi, [rip + 0x39e6a0b]"
+                ],
+                [
+                  "0x2a644f5",
+                  "ff1565cea703",
+                  "call qword ptr [rip + 0x3a7ce65]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1360",
+                "destination": "0x1681e80"
+              },
+              "location": {
+                "va": "0x644af00",
+                "raw": "00000000000000002200000000000000290000003e000000",
+                "path_va": "0x436a80",
+                "path": "net_utils/src/async_sleep_retry.rs",
+                "line": 41,
+                "column": 62
+              },
+              "lsda_row": [
+                "0x2a644ee",
+                "0x2a6450d",
+                "0x2a645a0",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        {
+          "field": "0x158",
+          "table": "0x60308c",
+          "raw": "7d134602981446028614460287134602",
+          "targets": [
+            "0x2a64409",
+            "0x2a64524",
+            "0x2a64512",
+            "0x2a64413"
+          ],
+          "dispatch": [
+            [
+              "0x2a643eb",
+              "0fb68358010000",
+              "movzx eax, byte ptr [rbx + 0x158]"
+            ],
+            [
+              "0x2a643f2",
+              "4c8dabd0000000",
+              "lea r13, [rbx + 0xd0]"
+            ],
+            [
+              "0x2a643f9",
+              "488d0d8cecb9fd",
+              "lea rcx, [rip - 0x2461374]"
+            ],
+            [
+              "0x2a64400",
+              "48630481",
+              "movsxd rax, dword ptr [rcx + rax*4]"
+            ],
+            [
+              "0x2a64404",
+              "4801c8",
+              "add rax, rcx"
+            ],
+            [
+              "0x2a64407",
+              "ffe0",
+              "jmp rax"
+            ]
+          ],
+          "terminals": [
+            {
+              "state": 1,
+              "trace": [
+                [
+                  "0x2a64524",
+                  "488d3d4d6a9e03",
+                  "lea rdi, [rip + 0x39e6a4d]"
+                ],
+                [
+                  "0x2a6452b",
+                  "ff1537cea703",
+                  "call qword ptr [rip + 0x3a7ce37]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1368",
+                "destination": "0x1681e60"
+              },
+              "location": {
+                "va": "0x644af78",
+                "raw": "000000000000000021000000000000000b00000039000000",
+                "path_va": "0x448179",
+                "path": "net_utils/src/tcp/tcp_listener.rs",
+                "line": 11,
+                "column": 57
+              },
+              "lsda_row": [
+                "0x2a64512",
+                "0x2a64531",
+                "0x2a6459b",
+                "0x0"
+              ]
+            },
+            {
+              "state": 2,
+              "trace": [
+                [
+                  "0x2a64512",
+                  "488d3d5f6a9e03",
+                  "lea rdi, [rip + 0x39e6a5f]"
+                ],
+                [
+                  "0x2a64519",
+                  "ff1541cea703",
+                  "call qword ptr [rip + 0x3a7ce41]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1360",
+                "destination": "0x1681e80"
+              },
+              "location": {
+                "va": "0x644af78",
+                "raw": "000000000000000021000000000000000b00000039000000",
+                "path_va": "0x448179",
+                "path": "net_utils/src/tcp/tcp_listener.rs",
+                "line": 11,
+                "column": 57
+              },
+              "lsda_row": [
+                "0x2a64512",
+                "0x2a64531",
+                "0x2a6459b",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        {
+          "field": "0x150",
+          "table": "0x60309c",
+          "raw": "95134602ac1446029a1446029a134602",
+          "targets": [
+            "0x2a64431",
+            "0x2a64548",
+            "0x2a64536",
+            "0x2a64436"
+          ],
+          "dispatch": [
+            [
+              "0x2a6441a",
+              "0fb68350010000",
+              "movzx eax, byte ptr [rbx + 0x150]"
+            ],
+            [
+              "0x2a64421",
+              "488d0d74ecb9fd",
+              "lea rcx, [rip - 0x246138c]"
+            ],
+            [
+              "0x2a64428",
+              "48630481",
+              "movsxd rax, dword ptr [rcx + rax*4]"
+            ],
+            [
+              "0x2a6442c",
+              "4801c8",
+              "add rax, rcx"
+            ],
+            [
+              "0x2a6442f",
+              "ffe0",
+              "jmp rax"
+            ]
+          ],
+          "terminals": [
+            {
+              "state": 1,
+              "trace": [
+                [
+                  "0x2a64548",
+                  "488d3d594e9e03",
+                  "lea rdi, [rip + 0x39e4e59]"
+                ],
+                [
+                  "0x2a6454f",
+                  "ff1513cea703",
+                  "call qword ptr [rip + 0x3a7ce13]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1368",
+                "destination": "0x1681e60"
+              },
+              "location": {
+                "va": "0x64493a8",
+                "raw": "000000000000000043000000000000006600000051000000",
+                "path_va": "0x43cfc7",
+                "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/net/tcp/listener.rs",
+                "line": 102,
+                "column": 81
+              },
+              "lsda_row": [
+                "0x2a64536",
+                "0x2a64555",
+                "0x2a6456c",
+                "0x0"
+              ]
+            },
+            {
+              "state": 2,
+              "trace": [
+                [
+                  "0x2a64536",
+                  "488d3d6b4e9e03",
+                  "lea rdi, [rip + 0x39e4e6b]"
+                ],
+                [
+                  "0x2a6453d",
+                  "ff151dcea703",
+                  "call qword ptr [rip + 0x3a7ce1d]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1360",
+                "destination": "0x1681e80"
+              },
+              "location": {
+                "va": "0x64493a8",
+                "raw": "000000000000000043000000000000006600000051000000",
+                "path_va": "0x43cfc7",
+                "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/net/tcp/listener.rs",
+                "line": 102,
+                "column": 81
+              },
+              "lsda_row": [
+                "0x2a64536",
+                "0x2a64555",
+                "0x2a6456c",
+                "0x0"
+              ]
+            }
+          ]
+        }
+      ],
+      "landing_paths": [
+        {
+          "level": 1,
+          "state": 1,
+          "retained_flag": 0,
+          "dispatch_prefix": [
+            "0x2a64130",
+            "0x2a64131",
+            "0x2a64133",
+            "0x2a64135",
+            "0x2a64137",
+            "0x2a64139",
+            "0x2a6413a",
+            "0x2a64141",
+            "0x2a64149",
+            "0x2a6414c",
+            "0x2a64153",
+            "0x2a6415a",
+            "0x2a6415e",
+            "0x2a64161",
+            "0x2a64166",
+            "0x2a641e7",
+            "0x2a641ee",
+            "0x2a641f5",
+            "0x2a641fc",
+            "0x2a64200",
+            "0x2a64203",
+            "0x2a644d9",
+            "0x2a644dc"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2a645d1",
+                "0x2a645d4",
+                "0x2a645d8",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a645d8",
+                  "jne",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "state": 1,
+          "retained_flag": 1,
+          "dispatch_prefix": [
+            "0x2a64130",
+            "0x2a64131",
+            "0x2a64133",
+            "0x2a64135",
+            "0x2a64137",
+            "0x2a64139",
+            "0x2a6413a",
+            "0x2a64141",
+            "0x2a64149",
+            "0x2a6414c",
+            "0x2a64153",
+            "0x2a6415a",
+            "0x2a6415e",
+            "0x2a64161",
+            "0x2a64166",
+            "0x2a641e7",
+            "0x2a641ee",
+            "0x2a641f5",
+            "0x2a641fc",
+            "0x2a64200",
+            "0x2a64203",
+            "0x2a644d9",
+            "0x2a644dc"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2a645d1",
+                "0x2a645d4",
+                "0x2a645d8",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a645d8",
+                  "jne",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "state": 2,
+          "retained_flag": 0,
+          "dispatch_prefix": [
+            "0x2a64130",
+            "0x2a64131",
+            "0x2a64133",
+            "0x2a64135",
+            "0x2a64137",
+            "0x2a64139",
+            "0x2a6413a",
+            "0x2a64141",
+            "0x2a64149",
+            "0x2a6414c",
+            "0x2a64153",
+            "0x2a6415a",
+            "0x2a6415e",
+            "0x2a64161",
+            "0x2a64166",
+            "0x2a641e7",
+            "0x2a641ee",
+            "0x2a641f5",
+            "0x2a641fc",
+            "0x2a64200",
+            "0x2a64203",
+            "0x2a644c4",
+            "0x2a644c7"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2a645d1",
+                "0x2a645d4",
+                "0x2a645d8",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a645d8",
+                  "jne",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "state": 2,
+          "retained_flag": 1,
+          "dispatch_prefix": [
+            "0x2a64130",
+            "0x2a64131",
+            "0x2a64133",
+            "0x2a64135",
+            "0x2a64137",
+            "0x2a64139",
+            "0x2a6413a",
+            "0x2a64141",
+            "0x2a64149",
+            "0x2a6414c",
+            "0x2a64153",
+            "0x2a6415a",
+            "0x2a6415e",
+            "0x2a64161",
+            "0x2a64166",
+            "0x2a641e7",
+            "0x2a641ee",
+            "0x2a641f5",
+            "0x2a641fc",
+            "0x2a64200",
+            "0x2a64203",
+            "0x2a644c4",
+            "0x2a644c7"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2a645d1",
+                "0x2a645d4",
+                "0x2a645d8",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a645d8",
+                  "jne",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "state": 1,
+          "retained_flag": 0,
+          "dispatch_prefix": [
+            "0x2a64130",
+            "0x2a64131",
+            "0x2a64133",
+            "0x2a64135",
+            "0x2a64137",
+            "0x2a64139",
+            "0x2a6413a",
+            "0x2a64141",
+            "0x2a64149",
+            "0x2a6414c",
+            "0x2a64153",
+            "0x2a6415a",
+            "0x2a6415e",
+            "0x2a64161",
+            "0x2a64166",
+            "0x2a641e7",
+            "0x2a641ee",
+            "0x2a641f5",
+            "0x2a641fc",
+            "0x2a64200",
+            "0x2a64203",
+            "0x2a642ae",
+            "0x2a642b5",
+            "0x2a642bc",
+            "0x2a642c0",
+            "0x2a642c7",
+            "0x2a642cb",
+            "0x2a642ce",
+            "0x2a642d3",
+            "0x2a642d8",
+            "0x2a642dd",
+            "0x2a64500"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2a645a0",
+                "0x2a645a3",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": []
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "state": 1,
+          "retained_flag": 1,
+          "dispatch_prefix": [
+            "0x2a64130",
+            "0x2a64131",
+            "0x2a64133",
+            "0x2a64135",
+            "0x2a64137",
+            "0x2a64139",
+            "0x2a6413a",
+            "0x2a64141",
+            "0x2a64149",
+            "0x2a6414c",
+            "0x2a64153",
+            "0x2a6415a",
+            "0x2a6415e",
+            "0x2a64161",
+            "0x2a64166",
+            "0x2a641e7",
+            "0x2a641ee",
+            "0x2a641f5",
+            "0x2a641fc",
+            "0x2a64200",
+            "0x2a64203",
+            "0x2a642ae",
+            "0x2a642b5",
+            "0x2a642bc",
+            "0x2a642c0",
+            "0x2a642c7",
+            "0x2a642cb",
+            "0x2a642ce",
+            "0x2a642d3",
+            "0x2a642d8",
+            "0x2a642dd",
+            "0x2a64500"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2a645a0",
+                "0x2a645a3",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": []
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "state": 2,
+          "retained_flag": 0,
+          "dispatch_prefix": [
+            "0x2a64130",
+            "0x2a64131",
+            "0x2a64133",
+            "0x2a64135",
+            "0x2a64137",
+            "0x2a64139",
+            "0x2a6413a",
+            "0x2a64141",
+            "0x2a64149",
+            "0x2a6414c",
+            "0x2a64153",
+            "0x2a6415a",
+            "0x2a6415e",
+            "0x2a64161",
+            "0x2a64166",
+            "0x2a641e7",
+            "0x2a641ee",
+            "0x2a641f5",
+            "0x2a641fc",
+            "0x2a64200",
+            "0x2a64203",
+            "0x2a642ae",
+            "0x2a642b5",
+            "0x2a642bc",
+            "0x2a642c0",
+            "0x2a642c7",
+            "0x2a642cb",
+            "0x2a642ce",
+            "0x2a642d3",
+            "0x2a642d8",
+            "0x2a642dd",
+            "0x2a644ee"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2a645a0",
+                "0x2a645a3",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": []
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "state": 2,
+          "retained_flag": 1,
+          "dispatch_prefix": [
+            "0x2a64130",
+            "0x2a64131",
+            "0x2a64133",
+            "0x2a64135",
+            "0x2a64137",
+            "0x2a64139",
+            "0x2a6413a",
+            "0x2a64141",
+            "0x2a64149",
+            "0x2a6414c",
+            "0x2a64153",
+            "0x2a6415a",
+            "0x2a6415e",
+            "0x2a64161",
+            "0x2a64166",
+            "0x2a641e7",
+            "0x2a641ee",
+            "0x2a641f5",
+            "0x2a641fc",
+            "0x2a64200",
+            "0x2a64203",
+            "0x2a642ae",
+            "0x2a642b5",
+            "0x2a642bc",
+            "0x2a642c0",
+            "0x2a642c7",
+            "0x2a642cb",
+            "0x2a642ce",
+            "0x2a642d3",
+            "0x2a642d8",
+            "0x2a642dd",
+            "0x2a644ee"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2a645a0",
+                "0x2a645a3",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": []
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "state": 1,
+          "retained_flag": 0,
+          "dispatch_prefix": [
+            "0x2a64130",
+            "0x2a64131",
+            "0x2a64133",
+            "0x2a64135",
+            "0x2a64137",
+            "0x2a64139",
+            "0x2a6413a",
+            "0x2a64141",
+            "0x2a64149",
+            "0x2a6414c",
+            "0x2a64153",
+            "0x2a6415a",
+            "0x2a6415e",
+            "0x2a64161",
+            "0x2a64166",
+            "0x2a641e7",
+            "0x2a641ee",
+            "0x2a641f5",
+            "0x2a641fc",
+            "0x2a64200",
+            "0x2a64203",
+            "0x2a642ae",
+            "0x2a642b5",
+            "0x2a642bc",
+            "0x2a642c0",
+            "0x2a642c7",
+            "0x2a642cb",
+            "0x2a642ce",
+            "0x2a642d3",
+            "0x2a642d8",
+            "0x2a642dd",
+            "0x2a643e4",
+            "0x2a643eb",
+            "0x2a643f2",
+            "0x2a643f9",
+            "0x2a64400",
+            "0x2a64404",
+            "0x2a64407",
+            "0x2a64524"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2a6459b",
+                "0x2a6459e",
+                "0x2a64611",
+                "0x2a64614",
+                "0x2a64619",
+                "0x2a64620",
+                "0x2a64649",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64614",
+                  "kind": "direct",
+                  "destination": "0x2ac88f0",
+                  "first_tag": 1,
+                  "bypass_facts": [
+                    [
+                      "0x2ac88f0",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2ac88f7",
+                      "7519",
+                      "jne 0x2ac8912"
+                    ],
+                    [
+                      "0x2ac8912",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a64649",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a64620",
+                  "je",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "state": 1,
+          "retained_flag": 1,
+          "dispatch_prefix": [
+            "0x2a64130",
+            "0x2a64131",
+            "0x2a64133",
+            "0x2a64135",
+            "0x2a64137",
+            "0x2a64139",
+            "0x2a6413a",
+            "0x2a64141",
+            "0x2a64149",
+            "0x2a6414c",
+            "0x2a64153",
+            "0x2a6415a",
+            "0x2a6415e",
+            "0x2a64161",
+            "0x2a64166",
+            "0x2a641e7",
+            "0x2a641ee",
+            "0x2a641f5",
+            "0x2a641fc",
+            "0x2a64200",
+            "0x2a64203",
+            "0x2a642ae",
+            "0x2a642b5",
+            "0x2a642bc",
+            "0x2a642c0",
+            "0x2a642c7",
+            "0x2a642cb",
+            "0x2a642ce",
+            "0x2a642d3",
+            "0x2a642d8",
+            "0x2a642dd",
+            "0x2a643e4",
+            "0x2a643eb",
+            "0x2a643f2",
+            "0x2a643f9",
+            "0x2a64400",
+            "0x2a64404",
+            "0x2a64407",
+            "0x2a64524"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2a6459b",
+                "0x2a6459e",
+                "0x2a64611",
+                "0x2a64614",
+                "0x2a64619",
+                "0x2a64620",
+                "0x2a64622",
+                "0x2a64626",
+                "0x2a64630",
+                "0x2a64633",
+                "0x2a64635",
+                "0x2a64638",
+                "0x2a6463a",
+                "0x2a64641",
+                "0x2a64643",
+                "0x2a64649",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64614",
+                  "kind": "direct",
+                  "destination": "0x2ac88f0",
+                  "first_tag": 1,
+                  "bypass_facts": [
+                    [
+                      "0x2ac88f0",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2ac88f7",
+                      "7519",
+                      "jne 0x2ac8912"
+                    ],
+                    [
+                      "0x2ac8912",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2a64643",
+                  "kind": "relative-slot",
+                  "slot": "0x64df4a0",
+                  "destination": "0x635de30"
+                },
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a64649",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a64620",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2a64633",
+                  "je",
+                  null
+                ],
+                [
+                  "0x2a64638",
+                  "je",
+                  null
+                ]
+              ]
+            },
+            {
+              "pcs": [
+                "0x2a6459b",
+                "0x2a6459e",
+                "0x2a64611",
+                "0x2a64614",
+                "0x2a64619",
+                "0x2a64620",
+                "0x2a64622",
+                "0x2a64626",
+                "0x2a64630",
+                "0x2a64633",
+                "0x2a64635",
+                "0x2a64638",
+                "0x2a64649",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64614",
+                  "kind": "direct",
+                  "destination": "0x2ac88f0",
+                  "first_tag": 1,
+                  "bypass_facts": [
+                    [
+                      "0x2ac88f0",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2ac88f7",
+                      "7519",
+                      "jne 0x2ac8912"
+                    ],
+                    [
+                      "0x2ac8912",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a64649",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a64620",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2a64633",
+                  "je",
+                  null
+                ],
+                [
+                  "0x2a64638",
+                  "je",
+                  null
+                ]
+              ]
+            },
+            {
+              "pcs": [
+                "0x2a6459b",
+                "0x2a6459e",
+                "0x2a64611",
+                "0x2a64614",
+                "0x2a64619",
+                "0x2a64620",
+                "0x2a64622",
+                "0x2a64626",
+                "0x2a64630",
+                "0x2a64633",
+                "0x2a64649",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64614",
+                  "kind": "direct",
+                  "destination": "0x2ac88f0",
+                  "first_tag": 1,
+                  "bypass_facts": [
+                    [
+                      "0x2ac88f0",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2ac88f7",
+                      "7519",
+                      "jne 0x2ac8912"
+                    ],
+                    [
+                      "0x2ac8912",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a64649",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a64620",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2a64633",
+                  "je",
+                  null
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "state": 2,
+          "retained_flag": 0,
+          "dispatch_prefix": [
+            "0x2a64130",
+            "0x2a64131",
+            "0x2a64133",
+            "0x2a64135",
+            "0x2a64137",
+            "0x2a64139",
+            "0x2a6413a",
+            "0x2a64141",
+            "0x2a64149",
+            "0x2a6414c",
+            "0x2a64153",
+            "0x2a6415a",
+            "0x2a6415e",
+            "0x2a64161",
+            "0x2a64166",
+            "0x2a641e7",
+            "0x2a641ee",
+            "0x2a641f5",
+            "0x2a641fc",
+            "0x2a64200",
+            "0x2a64203",
+            "0x2a642ae",
+            "0x2a642b5",
+            "0x2a642bc",
+            "0x2a642c0",
+            "0x2a642c7",
+            "0x2a642cb",
+            "0x2a642ce",
+            "0x2a642d3",
+            "0x2a642d8",
+            "0x2a642dd",
+            "0x2a643e4",
+            "0x2a643eb",
+            "0x2a643f2",
+            "0x2a643f9",
+            "0x2a64400",
+            "0x2a64404",
+            "0x2a64407",
+            "0x2a64512"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2a6459b",
+                "0x2a6459e",
+                "0x2a64611",
+                "0x2a64614",
+                "0x2a64619",
+                "0x2a64620",
+                "0x2a64649",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64614",
+                  "kind": "direct",
+                  "destination": "0x2ac88f0",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2ac88f0",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2ac88f7",
+                      "7519",
+                      "jne 0x2ac8912"
+                    ],
+                    [
+                      "0x2ac8912",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a64649",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a64620",
+                  "je",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "state": 2,
+          "retained_flag": 1,
+          "dispatch_prefix": [
+            "0x2a64130",
+            "0x2a64131",
+            "0x2a64133",
+            "0x2a64135",
+            "0x2a64137",
+            "0x2a64139",
+            "0x2a6413a",
+            "0x2a64141",
+            "0x2a64149",
+            "0x2a6414c",
+            "0x2a64153",
+            "0x2a6415a",
+            "0x2a6415e",
+            "0x2a64161",
+            "0x2a64166",
+            "0x2a641e7",
+            "0x2a641ee",
+            "0x2a641f5",
+            "0x2a641fc",
+            "0x2a64200",
+            "0x2a64203",
+            "0x2a642ae",
+            "0x2a642b5",
+            "0x2a642bc",
+            "0x2a642c0",
+            "0x2a642c7",
+            "0x2a642cb",
+            "0x2a642ce",
+            "0x2a642d3",
+            "0x2a642d8",
+            "0x2a642dd",
+            "0x2a643e4",
+            "0x2a643eb",
+            "0x2a643f2",
+            "0x2a643f9",
+            "0x2a64400",
+            "0x2a64404",
+            "0x2a64407",
+            "0x2a64512"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2a6459b",
+                "0x2a6459e",
+                "0x2a64611",
+                "0x2a64614",
+                "0x2a64619",
+                "0x2a64620",
+                "0x2a64622",
+                "0x2a64626",
+                "0x2a64630",
+                "0x2a64633",
+                "0x2a64635",
+                "0x2a64638",
+                "0x2a6463a",
+                "0x2a64641",
+                "0x2a64643",
+                "0x2a64649",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64614",
+                  "kind": "direct",
+                  "destination": "0x2ac88f0",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2ac88f0",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2ac88f7",
+                      "7519",
+                      "jne 0x2ac8912"
+                    ],
+                    [
+                      "0x2ac8912",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2a64643",
+                  "kind": "relative-slot",
+                  "slot": "0x64df4a0",
+                  "destination": "0x635de30"
+                },
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a64649",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a64620",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2a64633",
+                  "je",
+                  null
+                ],
+                [
+                  "0x2a64638",
+                  "je",
+                  null
+                ]
+              ]
+            },
+            {
+              "pcs": [
+                "0x2a6459b",
+                "0x2a6459e",
+                "0x2a64611",
+                "0x2a64614",
+                "0x2a64619",
+                "0x2a64620",
+                "0x2a64622",
+                "0x2a64626",
+                "0x2a64630",
+                "0x2a64633",
+                "0x2a64635",
+                "0x2a64638",
+                "0x2a64649",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64614",
+                  "kind": "direct",
+                  "destination": "0x2ac88f0",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2ac88f0",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2ac88f7",
+                      "7519",
+                      "jne 0x2ac8912"
+                    ],
+                    [
+                      "0x2ac8912",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a64649",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a64620",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2a64633",
+                  "je",
+                  null
+                ],
+                [
+                  "0x2a64638",
+                  "je",
+                  null
+                ]
+              ]
+            },
+            {
+              "pcs": [
+                "0x2a6459b",
+                "0x2a6459e",
+                "0x2a64611",
+                "0x2a64614",
+                "0x2a64619",
+                "0x2a64620",
+                "0x2a64622",
+                "0x2a64626",
+                "0x2a64630",
+                "0x2a64633",
+                "0x2a64649",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64614",
+                  "kind": "direct",
+                  "destination": "0x2ac88f0",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2ac88f0",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2ac88f7",
+                      "7519",
+                      "jne 0x2ac8912"
+                    ],
+                    [
+                      "0x2ac8912",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a64649",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a64620",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2a64633",
+                  "je",
+                  null
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "state": 1,
+          "retained_flag": 0,
+          "dispatch_prefix": [
+            "0x2a64130",
+            "0x2a64131",
+            "0x2a64133",
+            "0x2a64135",
+            "0x2a64137",
+            "0x2a64139",
+            "0x2a6413a",
+            "0x2a64141",
+            "0x2a64149",
+            "0x2a6414c",
+            "0x2a64153",
+            "0x2a6415a",
+            "0x2a6415e",
+            "0x2a64161",
+            "0x2a64166",
+            "0x2a641e7",
+            "0x2a641ee",
+            "0x2a641f5",
+            "0x2a641fc",
+            "0x2a64200",
+            "0x2a64203",
+            "0x2a642ae",
+            "0x2a642b5",
+            "0x2a642bc",
+            "0x2a642c0",
+            "0x2a642c7",
+            "0x2a642cb",
+            "0x2a642ce",
+            "0x2a642d3",
+            "0x2a642d8",
+            "0x2a642dd",
+            "0x2a643e4",
+            "0x2a643eb",
+            "0x2a643f2",
+            "0x2a643f9",
+            "0x2a64400",
+            "0x2a64404",
+            "0x2a64407",
+            "0x2a64413",
+            "0x2a6441a",
+            "0x2a64421",
+            "0x2a64428",
+            "0x2a6442c",
+            "0x2a6442f",
+            "0x2a64548"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2a6456c",
+                "0x2a6456f",
+                "0x2a64573",
+                "0x2a6460c",
+                "0x2a64611",
+                "0x2a64614",
+                "0x2a64619",
+                "0x2a64620",
+                "0x2a64649",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64614",
+                  "kind": "direct",
+                  "destination": "0x2ac88f0",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2ac88f0",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2ac88f7",
+                      "7519",
+                      "jne 0x2ac8912"
+                    ],
+                    [
+                      "0x2ac8912",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a6460c",
+                  "0x158",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64649",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a64573",
+                  "jne",
+                  true
+                ],
+                [
+                  "0x2a64620",
+                  "je",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "state": 1,
+          "retained_flag": 1,
+          "dispatch_prefix": [
+            "0x2a64130",
+            "0x2a64131",
+            "0x2a64133",
+            "0x2a64135",
+            "0x2a64137",
+            "0x2a64139",
+            "0x2a6413a",
+            "0x2a64141",
+            "0x2a64149",
+            "0x2a6414c",
+            "0x2a64153",
+            "0x2a6415a",
+            "0x2a6415e",
+            "0x2a64161",
+            "0x2a64166",
+            "0x2a641e7",
+            "0x2a641ee",
+            "0x2a641f5",
+            "0x2a641fc",
+            "0x2a64200",
+            "0x2a64203",
+            "0x2a642ae",
+            "0x2a642b5",
+            "0x2a642bc",
+            "0x2a642c0",
+            "0x2a642c7",
+            "0x2a642cb",
+            "0x2a642ce",
+            "0x2a642d3",
+            "0x2a642d8",
+            "0x2a642dd",
+            "0x2a643e4",
+            "0x2a643eb",
+            "0x2a643f2",
+            "0x2a643f9",
+            "0x2a64400",
+            "0x2a64404",
+            "0x2a64407",
+            "0x2a64413",
+            "0x2a6441a",
+            "0x2a64421",
+            "0x2a64428",
+            "0x2a6442c",
+            "0x2a6442f",
+            "0x2a64548"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2a6456c",
+                "0x2a6456f",
+                "0x2a64573",
+                "0x2a6460c",
+                "0x2a64611",
+                "0x2a64614",
+                "0x2a64619",
+                "0x2a64620",
+                "0x2a64622",
+                "0x2a64626",
+                "0x2a64630",
+                "0x2a64633",
+                "0x2a64635",
+                "0x2a64638",
+                "0x2a6463a",
+                "0x2a64641",
+                "0x2a64643",
+                "0x2a64649",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64614",
+                  "kind": "direct",
+                  "destination": "0x2ac88f0",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2ac88f0",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2ac88f7",
+                      "7519",
+                      "jne 0x2ac8912"
+                    ],
+                    [
+                      "0x2ac8912",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2a64643",
+                  "kind": "relative-slot",
+                  "slot": "0x64df4a0",
+                  "destination": "0x635de30"
+                },
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a6460c",
+                  "0x158",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64649",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a64573",
+                  "jne",
+                  true
+                ],
+                [
+                  "0x2a64620",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2a64633",
+                  "je",
+                  null
+                ],
+                [
+                  "0x2a64638",
+                  "je",
+                  null
+                ]
+              ]
+            },
+            {
+              "pcs": [
+                "0x2a6456c",
+                "0x2a6456f",
+                "0x2a64573",
+                "0x2a6460c",
+                "0x2a64611",
+                "0x2a64614",
+                "0x2a64619",
+                "0x2a64620",
+                "0x2a64622",
+                "0x2a64626",
+                "0x2a64630",
+                "0x2a64633",
+                "0x2a64635",
+                "0x2a64638",
+                "0x2a64649",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64614",
+                  "kind": "direct",
+                  "destination": "0x2ac88f0",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2ac88f0",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2ac88f7",
+                      "7519",
+                      "jne 0x2ac8912"
+                    ],
+                    [
+                      "0x2ac8912",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a6460c",
+                  "0x158",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64649",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a64573",
+                  "jne",
+                  true
+                ],
+                [
+                  "0x2a64620",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2a64633",
+                  "je",
+                  null
+                ],
+                [
+                  "0x2a64638",
+                  "je",
+                  null
+                ]
+              ]
+            },
+            {
+              "pcs": [
+                "0x2a6456c",
+                "0x2a6456f",
+                "0x2a64573",
+                "0x2a6460c",
+                "0x2a64611",
+                "0x2a64614",
+                "0x2a64619",
+                "0x2a64620",
+                "0x2a64622",
+                "0x2a64626",
+                "0x2a64630",
+                "0x2a64633",
+                "0x2a64649",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64614",
+                  "kind": "direct",
+                  "destination": "0x2ac88f0",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2ac88f0",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2ac88f7",
+                      "7519",
+                      "jne 0x2ac8912"
+                    ],
+                    [
+                      "0x2ac8912",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a6460c",
+                  "0x158",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64649",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a64573",
+                  "jne",
+                  true
+                ],
+                [
+                  "0x2a64620",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2a64633",
+                  "je",
+                  null
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "state": 2,
+          "retained_flag": 0,
+          "dispatch_prefix": [
+            "0x2a64130",
+            "0x2a64131",
+            "0x2a64133",
+            "0x2a64135",
+            "0x2a64137",
+            "0x2a64139",
+            "0x2a6413a",
+            "0x2a64141",
+            "0x2a64149",
+            "0x2a6414c",
+            "0x2a64153",
+            "0x2a6415a",
+            "0x2a6415e",
+            "0x2a64161",
+            "0x2a64166",
+            "0x2a641e7",
+            "0x2a641ee",
+            "0x2a641f5",
+            "0x2a641fc",
+            "0x2a64200",
+            "0x2a64203",
+            "0x2a642ae",
+            "0x2a642b5",
+            "0x2a642bc",
+            "0x2a642c0",
+            "0x2a642c7",
+            "0x2a642cb",
+            "0x2a642ce",
+            "0x2a642d3",
+            "0x2a642d8",
+            "0x2a642dd",
+            "0x2a643e4",
+            "0x2a643eb",
+            "0x2a643f2",
+            "0x2a643f9",
+            "0x2a64400",
+            "0x2a64404",
+            "0x2a64407",
+            "0x2a64413",
+            "0x2a6441a",
+            "0x2a64421",
+            "0x2a64428",
+            "0x2a6442c",
+            "0x2a6442f",
+            "0x2a64536"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2a6456c",
+                "0x2a6456f",
+                "0x2a64573",
+                "0x2a6460c",
+                "0x2a64611",
+                "0x2a64614",
+                "0x2a64619",
+                "0x2a64620",
+                "0x2a64649",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64614",
+                  "kind": "direct",
+                  "destination": "0x2ac88f0",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2ac88f0",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2ac88f7",
+                      "7519",
+                      "jne 0x2ac8912"
+                    ],
+                    [
+                      "0x2ac8912",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a6460c",
+                  "0x158",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64649",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a64573",
+                  "jne",
+                  true
+                ],
+                [
+                  "0x2a64620",
+                  "je",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "state": 2,
+          "retained_flag": 1,
+          "dispatch_prefix": [
+            "0x2a64130",
+            "0x2a64131",
+            "0x2a64133",
+            "0x2a64135",
+            "0x2a64137",
+            "0x2a64139",
+            "0x2a6413a",
+            "0x2a64141",
+            "0x2a64149",
+            "0x2a6414c",
+            "0x2a64153",
+            "0x2a6415a",
+            "0x2a6415e",
+            "0x2a64161",
+            "0x2a64166",
+            "0x2a641e7",
+            "0x2a641ee",
+            "0x2a641f5",
+            "0x2a641fc",
+            "0x2a64200",
+            "0x2a64203",
+            "0x2a642ae",
+            "0x2a642b5",
+            "0x2a642bc",
+            "0x2a642c0",
+            "0x2a642c7",
+            "0x2a642cb",
+            "0x2a642ce",
+            "0x2a642d3",
+            "0x2a642d8",
+            "0x2a642dd",
+            "0x2a643e4",
+            "0x2a643eb",
+            "0x2a643f2",
+            "0x2a643f9",
+            "0x2a64400",
+            "0x2a64404",
+            "0x2a64407",
+            "0x2a64413",
+            "0x2a6441a",
+            "0x2a64421",
+            "0x2a64428",
+            "0x2a6442c",
+            "0x2a6442f",
+            "0x2a64536"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2a6456c",
+                "0x2a6456f",
+                "0x2a64573",
+                "0x2a6460c",
+                "0x2a64611",
+                "0x2a64614",
+                "0x2a64619",
+                "0x2a64620",
+                "0x2a64622",
+                "0x2a64626",
+                "0x2a64630",
+                "0x2a64633",
+                "0x2a64635",
+                "0x2a64638",
+                "0x2a6463a",
+                "0x2a64641",
+                "0x2a64643",
+                "0x2a64649",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64614",
+                  "kind": "direct",
+                  "destination": "0x2ac88f0",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2ac88f0",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2ac88f7",
+                      "7519",
+                      "jne 0x2ac8912"
+                    ],
+                    [
+                      "0x2ac8912",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2a64643",
+                  "kind": "relative-slot",
+                  "slot": "0x64df4a0",
+                  "destination": "0x635de30"
+                },
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a6460c",
+                  "0x158",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64649",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a64573",
+                  "jne",
+                  true
+                ],
+                [
+                  "0x2a64620",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2a64633",
+                  "je",
+                  null
+                ],
+                [
+                  "0x2a64638",
+                  "je",
+                  null
+                ]
+              ]
+            },
+            {
+              "pcs": [
+                "0x2a6456c",
+                "0x2a6456f",
+                "0x2a64573",
+                "0x2a6460c",
+                "0x2a64611",
+                "0x2a64614",
+                "0x2a64619",
+                "0x2a64620",
+                "0x2a64622",
+                "0x2a64626",
+                "0x2a64630",
+                "0x2a64633",
+                "0x2a64635",
+                "0x2a64638",
+                "0x2a64649",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64614",
+                  "kind": "direct",
+                  "destination": "0x2ac88f0",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2ac88f0",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2ac88f7",
+                      "7519",
+                      "jne 0x2ac8912"
+                    ],
+                    [
+                      "0x2ac8912",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a6460c",
+                  "0x158",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64649",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a64573",
+                  "jne",
+                  true
+                ],
+                [
+                  "0x2a64620",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2a64633",
+                  "je",
+                  null
+                ],
+                [
+                  "0x2a64638",
+                  "je",
+                  null
+                ]
+              ]
+            },
+            {
+              "pcs": [
+                "0x2a6456c",
+                "0x2a6456f",
+                "0x2a64573",
+                "0x2a6460c",
+                "0x2a64611",
+                "0x2a64614",
+                "0x2a64619",
+                "0x2a64620",
+                "0x2a64622",
+                "0x2a64626",
+                "0x2a64630",
+                "0x2a64633",
+                "0x2a64649",
+                "0x2a64652",
+                "0x2a64657",
+                "0x2a6465c",
+                "0x2a64661",
+                "0x2a64664",
+                "0x2a6466b",
+                "0x2a6466e"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2a64614",
+                  "kind": "direct",
+                  "destination": "0x2ac88f0",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2ac88f0",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2ac88f7",
+                      "7519",
+                      "jne 0x2ac8912"
+                    ],
+                    [
+                      "0x2ac8912",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2a64657",
+                  "kind": "direct",
+                  "destination": "0x2ab0370"
+                },
+                {
+                  "pc": "0x2a6466e",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2a6460c",
+                  "0x158",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64649",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2a64661",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2a64664",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2a64573",
+                  "jne",
+                  true
+                ],
+                [
+                  "0x2a64620",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2a64633",
+                  "je",
+                  null
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "landing_instructions": [
+        [
+          "0x2a6456c",
+          "4989c6",
+          "mov r14, rax"
+        ],
+        [
+          "0x2a6456f",
+          "41803f03",
+          "cmp byte ptr [r15], 3"
+        ],
+        [
+          "0x2a64573",
+          "0f8593000000",
+          "jne 0x2a6460c"
+        ],
+        [
+          "0x2a6459b",
+          "4989c6",
+          "mov r14, rax"
+        ],
+        [
+          "0x2a6459e",
+          "eb71",
+          "jmp 0x2a64611"
+        ],
+        [
+          "0x2a645a0",
+          "4989c6",
+          "mov r14, rax"
+        ],
+        [
+          "0x2a645a3",
+          "e9aa000000",
+          "jmp 0x2a64652"
+        ],
+        [
+          "0x2a645d1",
+          "4989c6",
+          "mov r14, rax"
+        ],
+        [
+          "0x2a645d4",
+          "41803f03",
+          "cmp byte ptr [r15], 3"
+        ],
+        [
+          "0x2a645d8",
+          "0f8586000000",
+          "jne 0x2a64664"
+        ],
+        [
+          "0x2a6460c",
+          "41c6042402",
+          "mov byte ptr [r12], 2"
+        ],
+        [
+          "0x2a64611",
+          "4c89ef",
+          "mov rdi, r13"
+        ],
+        [
+          "0x2a64614",
+          "e8d7420600",
+          "call 0x2ac88f0"
+        ],
+        [
+          "0x2a64619",
+          "80bbc900000000",
+          "cmp byte ptr [rbx + 0xc9], 0"
+        ],
+        [
+          "0x2a64620",
+          "7427",
+          "je 0x2a64649"
+        ],
+        [
+          "0x2a64622",
+          "488b7378",
+          "mov rsi, qword ptr [rbx + 0x78]"
+        ],
+        [
+          "0x2a64626",
+          "48b80000000000000080",
+          "movabs rax, 0x8000000000000000"
+        ],
+        [
+          "0x2a64630",
+          "4839c6",
+          "cmp rsi, rax"
+        ],
+        [
+          "0x2a64633",
+          "7414",
+          "je 0x2a64649"
+        ],
+        [
+          "0x2a64635",
+          "4885f6",
+          "test rsi, rsi"
+        ],
+        [
+          "0x2a64638",
+          "740f",
+          "je 0x2a64649"
+        ],
+        [
+          "0x2a6463a",
+          "488bbb80000000",
+          "mov rdi, qword ptr [rbx + 0x80]"
+        ],
+        [
+          "0x2a64641",
+          "31d2",
+          "xor edx, edx"
+        ],
+        [
+          "0x2a64643",
+          "ff1557aea703",
+          "call qword ptr [rip + 0x3a7ae57]"
+        ],
+        [
+          "0x2a64649",
+          "66c783c90000000002",
+          "mov word ptr [rbx + 0xc9], 0x200"
+        ],
+        [
+          "0x2a64652",
+          "488b7c2458",
+          "mov rdi, qword ptr [rsp + 0x58]"
+        ],
+        [
+          "0x2a64657",
+          "e814bd0400",
+          "call 0x2ab0370"
+        ],
+        [
+          "0x2a6465c",
+          "488b442418",
+          "mov rax, qword ptr [rsp + 0x18]"
+        ],
+        [
+          "0x2a64661",
+          "c60002",
+          "mov byte ptr [rax], 2"
+        ],
+        [
+          "0x2a64664",
+          "c6839501000002",
+          "mov byte ptr [rbx + 0x195], 2"
+        ],
+        [
+          "0x2a6466b",
+          "4c89f7",
+          "mov rdi, r14"
+        ],
+        [
+          "0x2a6466e",
+          "e8ddc39803",
+          "call 0x63f0a50"
+        ]
+      ]
+    },
+    {
+      "start": "0x2b905a0",
+      "end": "0x2b91042",
+      "fde": "0x1186504",
+      "file_offset": "0x2b8f5a0",
+      "body_sha256": "1211adcc8256be7e443381a98b92f2078c58730332bcd2efc1837eddfe29939f",
+      "secondary_unwind": [
+        {
+          "call_pc": "0x2b90a79",
+          "lsda_row": [
+            "0x2b90a76",
+            "0x2b90a7e",
+            "0x2b9103c",
+            "0x1"
+          ],
+          "landing": [
+            "0x2b9103c",
+            "ff157ee49403",
+            "call qword ptr [rip + 0x394e47e]"
+          ],
+          "binding": {
+            "kind": "relative-slot",
+            "slot": "0x64df4c0",
+            "destination": "0x1680cab"
+          }
+        },
+        {
+          "call_pc": "0x2b90aa1",
+          "lsda_row": [
+            "0x2b90a7e",
+            "0x2b90ac9",
+            "0x0",
+            "0x0"
+          ]
+        },
+        {
+          "call_pc": "0x2b90ace",
+          "lsda_row": [
+            "0x2b90ac9",
+            "0x2b90ad3",
+            "0x2b90add",
+            "0x1"
+          ],
+          "landing": [
+            "0x2b90add",
+            "ff15dde99403",
+            "call qword ptr [rip + 0x394e9dd]"
+          ],
+          "binding": {
+            "kind": "relative-slot",
+            "slot": "0x64df4c0",
+            "destination": "0x1680cab"
+          }
+        }
+      ],
+      "alias_facts": [
+        [
+          "0x2b90647",
+          "488d9388010000",
+          "lea rdx, [rbx + 0x188]"
+        ],
+        [
+          "0x2b90657",
+          "488d9388010000",
+          "lea rdx, [rbx + 0x188]"
+        ],
+        [
+          "0x2b9072c",
+          "488d7350",
+          "lea rsi, [rbx + 0x50]"
+        ],
+        [
+          "0x2b90679",
+          "4889542418",
+          "mov qword ptr [rsp + 0x18], rdx"
+        ],
+        [
+          "0x2b9073e",
+          "4889542418",
+          "mov qword ptr [rsp + 0x18], rdx"
+        ],
+        [
+          "0x2b90743",
+          "4889742458",
+          "mov qword ptr [rsp + 0x58], rsi"
+        ],
+        [
+          "0x2b90854",
+          "4c8da358010000",
+          "lea r12, [rbx + 0x158]"
+        ],
+        [
+          "0x2b90bb6",
+          "4c8da358010000",
+          "lea r12, [rbx + 0x158]"
+        ],
+        [
+          "0x2b90862",
+          "4c8dabd0000000",
+          "lea r13, [rbx + 0xd0]"
+        ],
+        [
+          "0x2b90b9a",
+          "4c8dabd0000000",
+          "lea r13, [rbx + 0xd0]"
+        ],
+        [
+          "0x2b90883",
+          "4c8dbb50010000",
+          "lea r15, [rbx + 0x150]"
+        ],
+        [
+          "0x2b90bf4",
+          "4c8dbb50010000",
+          "lea r15, [rbx + 0x150]"
+        ],
+        [
+          "0x2b90934",
+          "4989d7",
+          "mov r15, rdx"
+        ],
+        [
+          "0x2b90949",
+          "4989d7",
+          "mov r15, rdx"
+        ]
+      ],
+      "tables": [
+        {
+          "field": "0x195",
+          "table": "0x607308",
+          "raw": "d09258021f965802129658024f935802",
+          "targets": [
+            "0x2b905d8",
+            "0x2b90927",
+            "0x2b9091a",
+            "0x2b90657"
+          ],
+          "dispatch": [
+            [
+              "0x2b905bc",
+              "0fb68695010000",
+              "movzx eax, byte ptr [rsi + 0x195]"
+            ],
+            [
+              "0x2b905c3",
+              "488d0d3e6da7fd",
+              "lea rcx, [rip - 0x25892c2]"
+            ],
+            [
+              "0x2b905ca",
+              "48630481",
+              "movsxd rax, dword ptr [rcx + rax*4]"
+            ],
+            [
+              "0x2b905ce",
+              "4801c8",
+              "add rax, rcx"
+            ],
+            [
+              "0x2b905d1",
+              "48897c2470",
+              "mov qword ptr [rsp + 0x70], rdi"
+            ],
+            [
+              "0x2b905d6",
+              "ffe0",
+              "jmp rax"
+            ]
+          ],
+          "terminals": [
+            {
+              "state": 1,
+              "trace": [
+                [
+                  "0x2b90927",
+                  "488d3dc2bf8b03",
+                  "lea rdi, [rip + 0x38bbfc2]"
+                ],
+                [
+                  "0x2b9092e",
+                  "ff15340a9503",
+                  "call qword ptr [rip + 0x3950a34]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1368",
+                "destination": "0x1681e60"
+              },
+              "location": {
+                "va": "0x644c8f0",
+                "raw": "00000000000000001500000000000000200000003f000000",
+                "path_va": "0x44bba7",
+                "path": "node/src/node_port.rs",
+                "line": 32,
+                "column": 63
+              },
+              "lsda_row": [
+                "0x2b90915",
+                "0x2b90934",
+                "0x0",
+                "0x0"
+              ]
+            },
+            {
+              "state": 2,
+              "trace": [
+                [
+                  "0x2b9091a",
+                  "488d3dcfbf8b03",
+                  "lea rdi, [rip + 0x38bbfcf]"
+                ],
+                [
+                  "0x2b90921",
+                  "ff15390a9503",
+                  "call qword ptr [rip + 0x3950a39]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1360",
+                "destination": "0x1681e80"
+              },
+              "location": {
+                "va": "0x644c8f0",
+                "raw": "00000000000000001500000000000000200000003f000000",
+                "path_va": "0x44bba7",
+                "path": "node/src/node_port.rs",
+                "line": 32,
+                "column": 63
+              },
+              "lsda_row": [
+                "0x2b90915",
+                "0x2b90934",
+                "0x0",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        {
+          "field": "0x188",
+          "table": "0x607318",
+          "raw": "5d935802319658021c96580206945802",
+          "targets": [
+            "0x2b90675",
+            "0x2b90949",
+            "0x2b90934",
+            "0x2b9071e"
+          ],
+          "dispatch": [
+            [
+              "0x2b9065e",
+              "0fb68388010000",
+              "movzx eax, byte ptr [rbx + 0x188]"
+            ],
+            [
+              "0x2b90665",
+              "488d0dac6ca7fd",
+              "lea rcx, [rip - 0x2589354]"
+            ],
+            [
+              "0x2b9066c",
+              "48630481",
+              "movsxd rax, dword ptr [rcx + rax*4]"
+            ],
+            [
+              "0x2b90670",
+              "4801c8",
+              "add rax, rcx"
+            ],
+            [
+              "0x2b90673",
+              "ffe0",
+              "jmp rax"
+            ]
+          ],
+          "terminals": [
+            {
+              "state": 1,
+              "trace": [
+                [
+                  "0x2b90949",
+                  "4989d7",
+                  "mov r15, rdx"
+                ],
+                [
+                  "0x2b9094c",
+                  "488d3d7deb8b03",
+                  "lea rdi, [rip + 0x38beb7d]"
+                ],
+                [
+                  "0x2b90953",
+                  "ff150f0a9503",
+                  "call qword ptr [rip + 0x3950a0f]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1368",
+                "destination": "0x1681e60"
+              },
+              "location": {
+                "va": "0x644f4d0",
+                "raw": "000000000000000022000000000000001e0000002c000000",
+                "path_va": "0x436a80",
+                "path": "net_utils/src/async_sleep_retry.rs",
+                "line": 30,
+                "column": 44
+              },
+              "lsda_row": [
+                "0x2b90934",
+                "0x2b90959",
+                "0x2b90a3a",
+                "0x0"
+              ]
+            },
+            {
+              "state": 2,
+              "trace": [
+                [
+                  "0x2b90934",
+                  "4989d7",
+                  "mov r15, rdx"
+                ],
+                [
+                  "0x2b90937",
+                  "488d3d92eb8b03",
+                  "lea rdi, [rip + 0x38beb92]"
+                ],
+                [
+                  "0x2b9093e",
+                  "ff151c0a9503",
+                  "call qword ptr [rip + 0x3950a1c]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1360",
+                "destination": "0x1681e80"
+              },
+              "location": {
+                "va": "0x644f4d0",
+                "raw": "000000000000000022000000000000001e0000002c000000",
+                "path_va": "0x436a80",
+                "path": "net_utils/src/async_sleep_retry.rs",
+                "line": 30,
+                "column": 44
+              },
+              "lsda_row": [
+                "0x2b90934",
+                "0x2b90959",
+                "0x2b90a3a",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        {
+          "field": "0xca",
+          "table": "0x607328",
+          "raw": "2794580248965802369658022c95580256955802",
+          "targets": [
+            "0x2b9074f",
+            "0x2b90970",
+            "0x2b9095e",
+            "0x2b90854",
+            "0x2b9087e"
+          ],
+          "dispatch": [
+            [
+              "0x2b90725",
+              "0fb683ca000000",
+              "movzx eax, byte ptr [rbx + 0xca]"
+            ],
+            [
+              "0x2b9072c",
+              "488d7350",
+              "lea rsi, [rbx + 0x50]"
+            ],
+            [
+              "0x2b90730",
+              "488d0df16ba7fd",
+              "lea rcx, [rip - 0x258940f]"
+            ],
+            [
+              "0x2b90737",
+              "48630481",
+              "movsxd rax, dword ptr [rcx + rax*4]"
+            ],
+            [
+              "0x2b9073b",
+              "4801c8",
+              "add rax, rcx"
+            ],
+            [
+              "0x2b9073e",
+              "4889542418",
+              "mov qword ptr [rsp + 0x18], rdx"
+            ],
+            [
+              "0x2b90743",
+              "4889742458",
+              "mov qword ptr [rsp + 0x58], rsi"
+            ],
+            [
+              "0x2b90748",
+              "4c89442460",
+              "mov qword ptr [rsp + 0x60], r8"
+            ],
+            [
+              "0x2b9074d",
+              "ffe0",
+              "jmp rax"
+            ]
+          ],
+          "terminals": [
+            {
+              "state": 1,
+              "trace": [
+                [
+                  "0x2b90970",
+                  "488d3d89eb8b03",
+                  "lea rdi, [rip + 0x38beb89]"
+                ],
+                [
+                  "0x2b90977",
+                  "ff15eb099503",
+                  "call qword ptr [rip + 0x39509eb]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1368",
+                "destination": "0x1681e60"
+              },
+              "location": {
+                "va": "0x644f500",
+                "raw": "00000000000000002200000000000000290000003e000000",
+                "path_va": "0x436a80",
+                "path": "net_utils/src/async_sleep_retry.rs",
+                "line": 41,
+                "column": 62
+              },
+              "lsda_row": [
+                "0x2b9095e",
+                "0x2b9097d",
+                "0x2b90a06",
+                "0x0"
+              ]
+            },
+            {
+              "state": 2,
+              "trace": [
+                [
+                  "0x2b9095e",
+                  "488d3d9beb8b03",
+                  "lea rdi, [rip + 0x38beb9b]"
+                ],
+                [
+                  "0x2b90965",
+                  "ff15f5099503",
+                  "call qword ptr [rip + 0x39509f5]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1360",
+                "destination": "0x1681e80"
+              },
+              "location": {
+                "va": "0x644f500",
+                "raw": "00000000000000002200000000000000290000003e000000",
+                "path_va": "0x436a80",
+                "path": "net_utils/src/async_sleep_retry.rs",
+                "line": 41,
+                "column": 62
+              },
+              "lsda_row": [
+                "0x2b9095e",
+                "0x2b9097d",
+                "0x2b90a06",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        {
+          "field": "0x158",
+          "table": "0x60733c",
+          "raw": "3d955802589658024696580247955802",
+          "targets": [
+            "0x2b90879",
+            "0x2b90994",
+            "0x2b90982",
+            "0x2b90883"
+          ],
+          "dispatch": [
+            [
+              "0x2b9085b",
+              "0fb68358010000",
+              "movzx eax, byte ptr [rbx + 0x158]"
+            ],
+            [
+              "0x2b90862",
+              "4c8dabd0000000",
+              "lea r13, [rbx + 0xd0]"
+            ],
+            [
+              "0x2b90869",
+              "488d0dcc6aa7fd",
+              "lea rcx, [rip - 0x2589534]"
+            ],
+            [
+              "0x2b90870",
+              "48630481",
+              "movsxd rax, dword ptr [rcx + rax*4]"
+            ],
+            [
+              "0x2b90874",
+              "4801c8",
+              "add rax, rcx"
+            ],
+            [
+              "0x2b90877",
+              "ffe0",
+              "jmp rax"
+            ]
+          ],
+          "terminals": [
+            {
+              "state": 1,
+              "trace": [
+                [
+                  "0x2b90994",
+                  "488d3dadeb8b03",
+                  "lea rdi, [rip + 0x38bebad]"
+                ],
+                [
+                  "0x2b9099b",
+                  "ff15c7099503",
+                  "call qword ptr [rip + 0x39509c7]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1368",
+                "destination": "0x1681e60"
+              },
+              "location": {
+                "va": "0x644f548",
+                "raw": "000000000000000021000000000000000b00000039000000",
+                "path_va": "0x448179",
+                "path": "net_utils/src/tcp/tcp_listener.rs",
+                "line": 11,
+                "column": 57
+              },
+              "lsda_row": [
+                "0x2b90982",
+                "0x2b909a1",
+                "0x2b90a01",
+                "0x0"
+              ]
+            },
+            {
+              "state": 2,
+              "trace": [
+                [
+                  "0x2b90982",
+                  "488d3dbfeb8b03",
+                  "lea rdi, [rip + 0x38bebbf]"
+                ],
+                [
+                  "0x2b90989",
+                  "ff15d1099503",
+                  "call qword ptr [rip + 0x39509d1]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1360",
+                "destination": "0x1681e80"
+              },
+              "location": {
+                "va": "0x644f548",
+                "raw": "000000000000000021000000000000000b00000039000000",
+                "path_va": "0x448179",
+                "path": "net_utils/src/tcp/tcp_listener.rs",
+                "line": 11,
+                "column": 57
+              },
+              "lsda_row": [
+                "0x2b90982",
+                "0x2b909a1",
+                "0x2b90a01",
+                "0x0"
+              ]
+            }
+          ]
+        },
+        {
+          "field": "0x150",
+          "table": "0x60734c",
+          "raw": "559558026c9658025a9658025a955802",
+          "targets": [
+            "0x2b908a1",
+            "0x2b909b8",
+            "0x2b909a6",
+            "0x2b908a6"
+          ],
+          "dispatch": [
+            [
+              "0x2b9088a",
+              "0fb68350010000",
+              "movzx eax, byte ptr [rbx + 0x150]"
+            ],
+            [
+              "0x2b90891",
+              "488d0db46aa7fd",
+              "lea rcx, [rip - 0x258954c]"
+            ],
+            [
+              "0x2b90898",
+              "48630481",
+              "movsxd rax, dword ptr [rcx + rax*4]"
+            ],
+            [
+              "0x2b9089c",
+              "4801c8",
+              "add rax, rcx"
+            ],
+            [
+              "0x2b9089f",
+              "ffe0",
+              "jmp rax"
+            ]
+          ],
+          "terminals": [
+            {
+              "state": 1,
+              "trace": [
+                [
+                  "0x2b909b8",
+                  "488d3d79e48b03",
+                  "lea rdi, [rip + 0x38be479]"
+                ],
+                [
+                  "0x2b909bf",
+                  "ff15a3099503",
+                  "call qword ptr [rip + 0x39509a3]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1368",
+                "destination": "0x1681e60"
+              },
+              "location": {
+                "va": "0x644ee38",
+                "raw": "000000000000000043000000000000006600000051000000",
+                "path_va": "0x43cfc7",
+                "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/net/tcp/listener.rs",
+                "line": 102,
+                "column": 81
+              },
+              "lsda_row": [
+                "0x2b909a6",
+                "0x2b909c5",
+                "0x2b909d2",
+                "0x0"
+              ]
+            },
+            {
+              "state": 2,
+              "trace": [
+                [
+                  "0x2b909a6",
+                  "488d3d8be48b03",
+                  "lea rdi, [rip + 0x38be48b]"
+                ],
+                [
+                  "0x2b909ad",
+                  "ff15ad099503",
+                  "call qword ptr [rip + 0x39509ad]"
+                ]
+              ],
+              "call": {
+                "kind": "relative-slot",
+                "slot": "0x64e1360",
+                "destination": "0x1681e80"
+              },
+              "location": {
+                "va": "0x644ee38",
+                "raw": "000000000000000043000000000000006600000051000000",
+                "path_va": "0x43cfc7",
+                "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/net/tcp/listener.rs",
+                "line": 102,
+                "column": 81
+              },
+              "lsda_row": [
+                "0x2b909a6",
+                "0x2b909c5",
+                "0x2b909d2",
+                "0x0"
+              ]
+            }
+          ]
+        }
+      ],
+      "landing_paths": [
+        {
+          "level": 1,
+          "state": 1,
+          "retained_flag": 0,
+          "dispatch_prefix": [
+            "0x2b905a0",
+            "0x2b905a1",
+            "0x2b905a3",
+            "0x2b905a5",
+            "0x2b905a7",
+            "0x2b905a9",
+            "0x2b905aa",
+            "0x2b905b1",
+            "0x2b905b9",
+            "0x2b905bc",
+            "0x2b905c3",
+            "0x2b905ca",
+            "0x2b905ce",
+            "0x2b905d1",
+            "0x2b905d6",
+            "0x2b90657",
+            "0x2b9065e",
+            "0x2b90665",
+            "0x2b9066c",
+            "0x2b90670",
+            "0x2b90673",
+            "0x2b90949",
+            "0x2b9094c"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2b90a3a",
+                "0x2b90a3d",
+                "0x2b90a41",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2b90a41",
+                  "jne",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "state": 1,
+          "retained_flag": 1,
+          "dispatch_prefix": [
+            "0x2b905a0",
+            "0x2b905a1",
+            "0x2b905a3",
+            "0x2b905a5",
+            "0x2b905a7",
+            "0x2b905a9",
+            "0x2b905aa",
+            "0x2b905b1",
+            "0x2b905b9",
+            "0x2b905bc",
+            "0x2b905c3",
+            "0x2b905ca",
+            "0x2b905ce",
+            "0x2b905d1",
+            "0x2b905d6",
+            "0x2b90657",
+            "0x2b9065e",
+            "0x2b90665",
+            "0x2b9066c",
+            "0x2b90670",
+            "0x2b90673",
+            "0x2b90949",
+            "0x2b9094c"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2b90a3a",
+                "0x2b90a3d",
+                "0x2b90a41",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2b90a41",
+                  "jne",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "state": 2,
+          "retained_flag": 0,
+          "dispatch_prefix": [
+            "0x2b905a0",
+            "0x2b905a1",
+            "0x2b905a3",
+            "0x2b905a5",
+            "0x2b905a7",
+            "0x2b905a9",
+            "0x2b905aa",
+            "0x2b905b1",
+            "0x2b905b9",
+            "0x2b905bc",
+            "0x2b905c3",
+            "0x2b905ca",
+            "0x2b905ce",
+            "0x2b905d1",
+            "0x2b905d6",
+            "0x2b90657",
+            "0x2b9065e",
+            "0x2b90665",
+            "0x2b9066c",
+            "0x2b90670",
+            "0x2b90673",
+            "0x2b90934",
+            "0x2b90937"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2b90a3a",
+                "0x2b90a3d",
+                "0x2b90a41",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2b90a41",
+                  "jne",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 1,
+          "state": 2,
+          "retained_flag": 1,
+          "dispatch_prefix": [
+            "0x2b905a0",
+            "0x2b905a1",
+            "0x2b905a3",
+            "0x2b905a5",
+            "0x2b905a7",
+            "0x2b905a9",
+            "0x2b905aa",
+            "0x2b905b1",
+            "0x2b905b9",
+            "0x2b905bc",
+            "0x2b905c3",
+            "0x2b905ca",
+            "0x2b905ce",
+            "0x2b905d1",
+            "0x2b905d6",
+            "0x2b90657",
+            "0x2b9065e",
+            "0x2b90665",
+            "0x2b9066c",
+            "0x2b90670",
+            "0x2b90673",
+            "0x2b90934",
+            "0x2b90937"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2b90a3a",
+                "0x2b90a3d",
+                "0x2b90a41",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2b90a41",
+                  "jne",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "state": 1,
+          "retained_flag": 0,
+          "dispatch_prefix": [
+            "0x2b905a0",
+            "0x2b905a1",
+            "0x2b905a3",
+            "0x2b905a5",
+            "0x2b905a7",
+            "0x2b905a9",
+            "0x2b905aa",
+            "0x2b905b1",
+            "0x2b905b9",
+            "0x2b905bc",
+            "0x2b905c3",
+            "0x2b905ca",
+            "0x2b905ce",
+            "0x2b905d1",
+            "0x2b905d6",
+            "0x2b90657",
+            "0x2b9065e",
+            "0x2b90665",
+            "0x2b9066c",
+            "0x2b90670",
+            "0x2b90673",
+            "0x2b9071e",
+            "0x2b90725",
+            "0x2b9072c",
+            "0x2b90730",
+            "0x2b90737",
+            "0x2b9073b",
+            "0x2b9073e",
+            "0x2b90743",
+            "0x2b90748",
+            "0x2b9074d",
+            "0x2b90970"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2b90a06",
+                "0x2b90a09",
+                "0x2b90ac9",
+                "0x2b90ace",
+                "0x2b90ad3",
+                "0x2b90ad8",
+                "0x2b90adb",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90ace",
+                  "kind": "direct",
+                  "destination": "0x2c96930"
+                },
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b90ad8",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": []
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "state": 1,
+          "retained_flag": 1,
+          "dispatch_prefix": [
+            "0x2b905a0",
+            "0x2b905a1",
+            "0x2b905a3",
+            "0x2b905a5",
+            "0x2b905a7",
+            "0x2b905a9",
+            "0x2b905aa",
+            "0x2b905b1",
+            "0x2b905b9",
+            "0x2b905bc",
+            "0x2b905c3",
+            "0x2b905ca",
+            "0x2b905ce",
+            "0x2b905d1",
+            "0x2b905d6",
+            "0x2b90657",
+            "0x2b9065e",
+            "0x2b90665",
+            "0x2b9066c",
+            "0x2b90670",
+            "0x2b90673",
+            "0x2b9071e",
+            "0x2b90725",
+            "0x2b9072c",
+            "0x2b90730",
+            "0x2b90737",
+            "0x2b9073b",
+            "0x2b9073e",
+            "0x2b90743",
+            "0x2b90748",
+            "0x2b9074d",
+            "0x2b90970"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2b90a06",
+                "0x2b90a09",
+                "0x2b90ac9",
+                "0x2b90ace",
+                "0x2b90ad3",
+                "0x2b90ad8",
+                "0x2b90adb",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90ace",
+                  "kind": "direct",
+                  "destination": "0x2c96930"
+                },
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b90ad8",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": []
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "state": 2,
+          "retained_flag": 0,
+          "dispatch_prefix": [
+            "0x2b905a0",
+            "0x2b905a1",
+            "0x2b905a3",
+            "0x2b905a5",
+            "0x2b905a7",
+            "0x2b905a9",
+            "0x2b905aa",
+            "0x2b905b1",
+            "0x2b905b9",
+            "0x2b905bc",
+            "0x2b905c3",
+            "0x2b905ca",
+            "0x2b905ce",
+            "0x2b905d1",
+            "0x2b905d6",
+            "0x2b90657",
+            "0x2b9065e",
+            "0x2b90665",
+            "0x2b9066c",
+            "0x2b90670",
+            "0x2b90673",
+            "0x2b9071e",
+            "0x2b90725",
+            "0x2b9072c",
+            "0x2b90730",
+            "0x2b90737",
+            "0x2b9073b",
+            "0x2b9073e",
+            "0x2b90743",
+            "0x2b90748",
+            "0x2b9074d",
+            "0x2b9095e"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2b90a06",
+                "0x2b90a09",
+                "0x2b90ac9",
+                "0x2b90ace",
+                "0x2b90ad3",
+                "0x2b90ad8",
+                "0x2b90adb",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90ace",
+                  "kind": "direct",
+                  "destination": "0x2c96930"
+                },
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b90ad8",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": []
+            }
+          ]
+        },
+        {
+          "level": 2,
+          "state": 2,
+          "retained_flag": 1,
+          "dispatch_prefix": [
+            "0x2b905a0",
+            "0x2b905a1",
+            "0x2b905a3",
+            "0x2b905a5",
+            "0x2b905a7",
+            "0x2b905a9",
+            "0x2b905aa",
+            "0x2b905b1",
+            "0x2b905b9",
+            "0x2b905bc",
+            "0x2b905c3",
+            "0x2b905ca",
+            "0x2b905ce",
+            "0x2b905d1",
+            "0x2b905d6",
+            "0x2b90657",
+            "0x2b9065e",
+            "0x2b90665",
+            "0x2b9066c",
+            "0x2b90670",
+            "0x2b90673",
+            "0x2b9071e",
+            "0x2b90725",
+            "0x2b9072c",
+            "0x2b90730",
+            "0x2b90737",
+            "0x2b9073b",
+            "0x2b9073e",
+            "0x2b90743",
+            "0x2b90748",
+            "0x2b9074d",
+            "0x2b9095e"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2b90a06",
+                "0x2b90a09",
+                "0x2b90ac9",
+                "0x2b90ace",
+                "0x2b90ad3",
+                "0x2b90ad8",
+                "0x2b90adb",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90ace",
+                  "kind": "direct",
+                  "destination": "0x2c96930"
+                },
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b90ad8",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": []
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "state": 1,
+          "retained_flag": 0,
+          "dispatch_prefix": [
+            "0x2b905a0",
+            "0x2b905a1",
+            "0x2b905a3",
+            "0x2b905a5",
+            "0x2b905a7",
+            "0x2b905a9",
+            "0x2b905aa",
+            "0x2b905b1",
+            "0x2b905b9",
+            "0x2b905bc",
+            "0x2b905c3",
+            "0x2b905ca",
+            "0x2b905ce",
+            "0x2b905d1",
+            "0x2b905d6",
+            "0x2b90657",
+            "0x2b9065e",
+            "0x2b90665",
+            "0x2b9066c",
+            "0x2b90670",
+            "0x2b90673",
+            "0x2b9071e",
+            "0x2b90725",
+            "0x2b9072c",
+            "0x2b90730",
+            "0x2b90737",
+            "0x2b9073b",
+            "0x2b9073e",
+            "0x2b90743",
+            "0x2b90748",
+            "0x2b9074d",
+            "0x2b90854",
+            "0x2b9085b",
+            "0x2b90862",
+            "0x2b90869",
+            "0x2b90870",
+            "0x2b90874",
+            "0x2b90877",
+            "0x2b90994"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2b90a01",
+                "0x2b90a04",
+                "0x2b90a76",
+                "0x2b90a79",
+                "0x2b90a7e",
+                "0x2b90a85",
+                "0x2b91016",
+                "0x2b9101f",
+                "0x2b90ac9",
+                "0x2b90ace",
+                "0x2b90ad3",
+                "0x2b90ad8",
+                "0x2b90adb",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90a79",
+                  "kind": "direct",
+                  "destination": "0x2cab610",
+                  "first_tag": 1,
+                  "bypass_facts": [
+                    [
+                      "0x2cab610",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2cab617",
+                      "7519",
+                      "jne 0x2cab632"
+                    ],
+                    [
+                      "0x2cab632",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2b90ace",
+                  "kind": "direct",
+                  "destination": "0x2c96930"
+                },
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b91016",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2b90ad8",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2b90a85",
+                  "je",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "state": 1,
+          "retained_flag": 1,
+          "dispatch_prefix": [
+            "0x2b905a0",
+            "0x2b905a1",
+            "0x2b905a3",
+            "0x2b905a5",
+            "0x2b905a7",
+            "0x2b905a9",
+            "0x2b905aa",
+            "0x2b905b1",
+            "0x2b905b9",
+            "0x2b905bc",
+            "0x2b905c3",
+            "0x2b905ca",
+            "0x2b905ce",
+            "0x2b905d1",
+            "0x2b905d6",
+            "0x2b90657",
+            "0x2b9065e",
+            "0x2b90665",
+            "0x2b9066c",
+            "0x2b90670",
+            "0x2b90673",
+            "0x2b9071e",
+            "0x2b90725",
+            "0x2b9072c",
+            "0x2b90730",
+            "0x2b90737",
+            "0x2b9073b",
+            "0x2b9073e",
+            "0x2b90743",
+            "0x2b90748",
+            "0x2b9074d",
+            "0x2b90854",
+            "0x2b9085b",
+            "0x2b90862",
+            "0x2b90869",
+            "0x2b90870",
+            "0x2b90874",
+            "0x2b90877",
+            "0x2b90994"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2b90a01",
+                "0x2b90a04",
+                "0x2b90a76",
+                "0x2b90a79",
+                "0x2b90a7e",
+                "0x2b90a85",
+                "0x2b90a8b",
+                "0x2b90a8f",
+                "0x2b90a92",
+                "0x2b90a98",
+                "0x2b90a9f",
+                "0x2b90aa1",
+                "0x2b90aa7",
+                "0x2b90ab0",
+                "0x2b90ac9",
+                "0x2b90ace",
+                "0x2b90ad3",
+                "0x2b90ad8",
+                "0x2b90adb",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90a79",
+                  "kind": "direct",
+                  "destination": "0x2cab610",
+                  "first_tag": 1,
+                  "bypass_facts": [
+                    [
+                      "0x2cab610",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2cab617",
+                      "7519",
+                      "jne 0x2cab632"
+                    ],
+                    [
+                      "0x2cab632",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2b90aa1",
+                  "kind": "relative-slot",
+                  "slot": "0x64df4a0",
+                  "destination": "0x635de30"
+                },
+                {
+                  "pc": "0x2b90ace",
+                  "kind": "direct",
+                  "destination": "0x2c96930"
+                },
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b90aa7",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2b90ad8",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2b90a85",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2b90a92",
+                  "jle",
+                  null
+                ]
+              ]
+            },
+            {
+              "pcs": [
+                "0x2b90a01",
+                "0x2b90a04",
+                "0x2b90a76",
+                "0x2b90a79",
+                "0x2b90a7e",
+                "0x2b90a85",
+                "0x2b90a8b",
+                "0x2b90a8f",
+                "0x2b90a92",
+                "0x2b91016",
+                "0x2b9101f",
+                "0x2b90ac9",
+                "0x2b90ace",
+                "0x2b90ad3",
+                "0x2b90ad8",
+                "0x2b90adb",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90a79",
+                  "kind": "direct",
+                  "destination": "0x2cab610",
+                  "first_tag": 1,
+                  "bypass_facts": [
+                    [
+                      "0x2cab610",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2cab617",
+                      "7519",
+                      "jne 0x2cab632"
+                    ],
+                    [
+                      "0x2cab632",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2b90ace",
+                  "kind": "direct",
+                  "destination": "0x2c96930"
+                },
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b91016",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2b90ad8",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2b90a85",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2b90a92",
+                  "jle",
+                  null
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "state": 2,
+          "retained_flag": 0,
+          "dispatch_prefix": [
+            "0x2b905a0",
+            "0x2b905a1",
+            "0x2b905a3",
+            "0x2b905a5",
+            "0x2b905a7",
+            "0x2b905a9",
+            "0x2b905aa",
+            "0x2b905b1",
+            "0x2b905b9",
+            "0x2b905bc",
+            "0x2b905c3",
+            "0x2b905ca",
+            "0x2b905ce",
+            "0x2b905d1",
+            "0x2b905d6",
+            "0x2b90657",
+            "0x2b9065e",
+            "0x2b90665",
+            "0x2b9066c",
+            "0x2b90670",
+            "0x2b90673",
+            "0x2b9071e",
+            "0x2b90725",
+            "0x2b9072c",
+            "0x2b90730",
+            "0x2b90737",
+            "0x2b9073b",
+            "0x2b9073e",
+            "0x2b90743",
+            "0x2b90748",
+            "0x2b9074d",
+            "0x2b90854",
+            "0x2b9085b",
+            "0x2b90862",
+            "0x2b90869",
+            "0x2b90870",
+            "0x2b90874",
+            "0x2b90877",
+            "0x2b90982"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2b90a01",
+                "0x2b90a04",
+                "0x2b90a76",
+                "0x2b90a79",
+                "0x2b90a7e",
+                "0x2b90a85",
+                "0x2b91016",
+                "0x2b9101f",
+                "0x2b90ac9",
+                "0x2b90ace",
+                "0x2b90ad3",
+                "0x2b90ad8",
+                "0x2b90adb",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90a79",
+                  "kind": "direct",
+                  "destination": "0x2cab610",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2cab610",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2cab617",
+                      "7519",
+                      "jne 0x2cab632"
+                    ],
+                    [
+                      "0x2cab632",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2b90ace",
+                  "kind": "direct",
+                  "destination": "0x2c96930"
+                },
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b91016",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2b90ad8",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2b90a85",
+                  "je",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 3,
+          "state": 2,
+          "retained_flag": 1,
+          "dispatch_prefix": [
+            "0x2b905a0",
+            "0x2b905a1",
+            "0x2b905a3",
+            "0x2b905a5",
+            "0x2b905a7",
+            "0x2b905a9",
+            "0x2b905aa",
+            "0x2b905b1",
+            "0x2b905b9",
+            "0x2b905bc",
+            "0x2b905c3",
+            "0x2b905ca",
+            "0x2b905ce",
+            "0x2b905d1",
+            "0x2b905d6",
+            "0x2b90657",
+            "0x2b9065e",
+            "0x2b90665",
+            "0x2b9066c",
+            "0x2b90670",
+            "0x2b90673",
+            "0x2b9071e",
+            "0x2b90725",
+            "0x2b9072c",
+            "0x2b90730",
+            "0x2b90737",
+            "0x2b9073b",
+            "0x2b9073e",
+            "0x2b90743",
+            "0x2b90748",
+            "0x2b9074d",
+            "0x2b90854",
+            "0x2b9085b",
+            "0x2b90862",
+            "0x2b90869",
+            "0x2b90870",
+            "0x2b90874",
+            "0x2b90877",
+            "0x2b90982"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2b90a01",
+                "0x2b90a04",
+                "0x2b90a76",
+                "0x2b90a79",
+                "0x2b90a7e",
+                "0x2b90a85",
+                "0x2b90a8b",
+                "0x2b90a8f",
+                "0x2b90a92",
+                "0x2b90a98",
+                "0x2b90a9f",
+                "0x2b90aa1",
+                "0x2b90aa7",
+                "0x2b90ab0",
+                "0x2b90ac9",
+                "0x2b90ace",
+                "0x2b90ad3",
+                "0x2b90ad8",
+                "0x2b90adb",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90a79",
+                  "kind": "direct",
+                  "destination": "0x2cab610",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2cab610",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2cab617",
+                      "7519",
+                      "jne 0x2cab632"
+                    ],
+                    [
+                      "0x2cab632",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2b90aa1",
+                  "kind": "relative-slot",
+                  "slot": "0x64df4a0",
+                  "destination": "0x635de30"
+                },
+                {
+                  "pc": "0x2b90ace",
+                  "kind": "direct",
+                  "destination": "0x2c96930"
+                },
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b90aa7",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2b90ad8",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2b90a85",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2b90a92",
+                  "jle",
+                  null
+                ]
+              ]
+            },
+            {
+              "pcs": [
+                "0x2b90a01",
+                "0x2b90a04",
+                "0x2b90a76",
+                "0x2b90a79",
+                "0x2b90a7e",
+                "0x2b90a85",
+                "0x2b90a8b",
+                "0x2b90a8f",
+                "0x2b90a92",
+                "0x2b91016",
+                "0x2b9101f",
+                "0x2b90ac9",
+                "0x2b90ace",
+                "0x2b90ad3",
+                "0x2b90ad8",
+                "0x2b90adb",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90a79",
+                  "kind": "direct",
+                  "destination": "0x2cab610",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2cab610",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2cab617",
+                      "7519",
+                      "jne 0x2cab632"
+                    ],
+                    [
+                      "0x2cab632",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2b90ace",
+                  "kind": "direct",
+                  "destination": "0x2c96930"
+                },
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b91016",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2b90ad8",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2b90a85",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2b90a92",
+                  "jle",
+                  null
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "state": 1,
+          "retained_flag": 0,
+          "dispatch_prefix": [
+            "0x2b905a0",
+            "0x2b905a1",
+            "0x2b905a3",
+            "0x2b905a5",
+            "0x2b905a7",
+            "0x2b905a9",
+            "0x2b905aa",
+            "0x2b905b1",
+            "0x2b905b9",
+            "0x2b905bc",
+            "0x2b905c3",
+            "0x2b905ca",
+            "0x2b905ce",
+            "0x2b905d1",
+            "0x2b905d6",
+            "0x2b90657",
+            "0x2b9065e",
+            "0x2b90665",
+            "0x2b9066c",
+            "0x2b90670",
+            "0x2b90673",
+            "0x2b9071e",
+            "0x2b90725",
+            "0x2b9072c",
+            "0x2b90730",
+            "0x2b90737",
+            "0x2b9073b",
+            "0x2b9073e",
+            "0x2b90743",
+            "0x2b90748",
+            "0x2b9074d",
+            "0x2b90854",
+            "0x2b9085b",
+            "0x2b90862",
+            "0x2b90869",
+            "0x2b90870",
+            "0x2b90874",
+            "0x2b90877",
+            "0x2b90883",
+            "0x2b9088a",
+            "0x2b90891",
+            "0x2b90898",
+            "0x2b9089c",
+            "0x2b9089f",
+            "0x2b909b8"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2b909d2",
+                "0x2b909d5",
+                "0x2b909d9",
+                "0x2b90a71",
+                "0x2b90a76",
+                "0x2b90a79",
+                "0x2b90a7e",
+                "0x2b90a85",
+                "0x2b91016",
+                "0x2b9101f",
+                "0x2b90ac9",
+                "0x2b90ace",
+                "0x2b90ad3",
+                "0x2b90ad8",
+                "0x2b90adb",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90a79",
+                  "kind": "direct",
+                  "destination": "0x2cab610",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2cab610",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2cab617",
+                      "7519",
+                      "jne 0x2cab632"
+                    ],
+                    [
+                      "0x2cab632",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2b90ace",
+                  "kind": "direct",
+                  "destination": "0x2c96930"
+                },
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b90a71",
+                  "0x158",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b91016",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2b90ad8",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2b909d9",
+                  "jne",
+                  true
+                ],
+                [
+                  "0x2b90a85",
+                  "je",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "state": 1,
+          "retained_flag": 1,
+          "dispatch_prefix": [
+            "0x2b905a0",
+            "0x2b905a1",
+            "0x2b905a3",
+            "0x2b905a5",
+            "0x2b905a7",
+            "0x2b905a9",
+            "0x2b905aa",
+            "0x2b905b1",
+            "0x2b905b9",
+            "0x2b905bc",
+            "0x2b905c3",
+            "0x2b905ca",
+            "0x2b905ce",
+            "0x2b905d1",
+            "0x2b905d6",
+            "0x2b90657",
+            "0x2b9065e",
+            "0x2b90665",
+            "0x2b9066c",
+            "0x2b90670",
+            "0x2b90673",
+            "0x2b9071e",
+            "0x2b90725",
+            "0x2b9072c",
+            "0x2b90730",
+            "0x2b90737",
+            "0x2b9073b",
+            "0x2b9073e",
+            "0x2b90743",
+            "0x2b90748",
+            "0x2b9074d",
+            "0x2b90854",
+            "0x2b9085b",
+            "0x2b90862",
+            "0x2b90869",
+            "0x2b90870",
+            "0x2b90874",
+            "0x2b90877",
+            "0x2b90883",
+            "0x2b9088a",
+            "0x2b90891",
+            "0x2b90898",
+            "0x2b9089c",
+            "0x2b9089f",
+            "0x2b909b8"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2b909d2",
+                "0x2b909d5",
+                "0x2b909d9",
+                "0x2b90a71",
+                "0x2b90a76",
+                "0x2b90a79",
+                "0x2b90a7e",
+                "0x2b90a85",
+                "0x2b90a8b",
+                "0x2b90a8f",
+                "0x2b90a92",
+                "0x2b90a98",
+                "0x2b90a9f",
+                "0x2b90aa1",
+                "0x2b90aa7",
+                "0x2b90ab0",
+                "0x2b90ac9",
+                "0x2b90ace",
+                "0x2b90ad3",
+                "0x2b90ad8",
+                "0x2b90adb",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90a79",
+                  "kind": "direct",
+                  "destination": "0x2cab610",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2cab610",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2cab617",
+                      "7519",
+                      "jne 0x2cab632"
+                    ],
+                    [
+                      "0x2cab632",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2b90aa1",
+                  "kind": "relative-slot",
+                  "slot": "0x64df4a0",
+                  "destination": "0x635de30"
+                },
+                {
+                  "pc": "0x2b90ace",
+                  "kind": "direct",
+                  "destination": "0x2c96930"
+                },
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b90a71",
+                  "0x158",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90aa7",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2b90ad8",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2b909d9",
+                  "jne",
+                  true
+                ],
+                [
+                  "0x2b90a85",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2b90a92",
+                  "jle",
+                  null
+                ]
+              ]
+            },
+            {
+              "pcs": [
+                "0x2b909d2",
+                "0x2b909d5",
+                "0x2b909d9",
+                "0x2b90a71",
+                "0x2b90a76",
+                "0x2b90a79",
+                "0x2b90a7e",
+                "0x2b90a85",
+                "0x2b90a8b",
+                "0x2b90a8f",
+                "0x2b90a92",
+                "0x2b91016",
+                "0x2b9101f",
+                "0x2b90ac9",
+                "0x2b90ace",
+                "0x2b90ad3",
+                "0x2b90ad8",
+                "0x2b90adb",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90a79",
+                  "kind": "direct",
+                  "destination": "0x2cab610",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2cab610",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2cab617",
+                      "7519",
+                      "jne 0x2cab632"
+                    ],
+                    [
+                      "0x2cab632",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2b90ace",
+                  "kind": "direct",
+                  "destination": "0x2c96930"
+                },
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b90a71",
+                  "0x158",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b91016",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2b90ad8",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2b909d9",
+                  "jne",
+                  true
+                ],
+                [
+                  "0x2b90a85",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2b90a92",
+                  "jle",
+                  null
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "state": 2,
+          "retained_flag": 0,
+          "dispatch_prefix": [
+            "0x2b905a0",
+            "0x2b905a1",
+            "0x2b905a3",
+            "0x2b905a5",
+            "0x2b905a7",
+            "0x2b905a9",
+            "0x2b905aa",
+            "0x2b905b1",
+            "0x2b905b9",
+            "0x2b905bc",
+            "0x2b905c3",
+            "0x2b905ca",
+            "0x2b905ce",
+            "0x2b905d1",
+            "0x2b905d6",
+            "0x2b90657",
+            "0x2b9065e",
+            "0x2b90665",
+            "0x2b9066c",
+            "0x2b90670",
+            "0x2b90673",
+            "0x2b9071e",
+            "0x2b90725",
+            "0x2b9072c",
+            "0x2b90730",
+            "0x2b90737",
+            "0x2b9073b",
+            "0x2b9073e",
+            "0x2b90743",
+            "0x2b90748",
+            "0x2b9074d",
+            "0x2b90854",
+            "0x2b9085b",
+            "0x2b90862",
+            "0x2b90869",
+            "0x2b90870",
+            "0x2b90874",
+            "0x2b90877",
+            "0x2b90883",
+            "0x2b9088a",
+            "0x2b90891",
+            "0x2b90898",
+            "0x2b9089c",
+            "0x2b9089f",
+            "0x2b909a6"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2b909d2",
+                "0x2b909d5",
+                "0x2b909d9",
+                "0x2b90a71",
+                "0x2b90a76",
+                "0x2b90a79",
+                "0x2b90a7e",
+                "0x2b90a85",
+                "0x2b91016",
+                "0x2b9101f",
+                "0x2b90ac9",
+                "0x2b90ace",
+                "0x2b90ad3",
+                "0x2b90ad8",
+                "0x2b90adb",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90a79",
+                  "kind": "direct",
+                  "destination": "0x2cab610",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2cab610",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2cab617",
+                      "7519",
+                      "jne 0x2cab632"
+                    ],
+                    [
+                      "0x2cab632",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2b90ace",
+                  "kind": "direct",
+                  "destination": "0x2c96930"
+                },
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b90a71",
+                  "0x158",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b91016",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2b90ad8",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2b909d9",
+                  "jne",
+                  true
+                ],
+                [
+                  "0x2b90a85",
+                  "je",
+                  true
+                ]
+              ]
+            }
+          ]
+        },
+        {
+          "level": 4,
+          "state": 2,
+          "retained_flag": 1,
+          "dispatch_prefix": [
+            "0x2b905a0",
+            "0x2b905a1",
+            "0x2b905a3",
+            "0x2b905a5",
+            "0x2b905a7",
+            "0x2b905a9",
+            "0x2b905aa",
+            "0x2b905b1",
+            "0x2b905b9",
+            "0x2b905bc",
+            "0x2b905c3",
+            "0x2b905ca",
+            "0x2b905ce",
+            "0x2b905d1",
+            "0x2b905d6",
+            "0x2b90657",
+            "0x2b9065e",
+            "0x2b90665",
+            "0x2b9066c",
+            "0x2b90670",
+            "0x2b90673",
+            "0x2b9071e",
+            "0x2b90725",
+            "0x2b9072c",
+            "0x2b90730",
+            "0x2b90737",
+            "0x2b9073b",
+            "0x2b9073e",
+            "0x2b90743",
+            "0x2b90748",
+            "0x2b9074d",
+            "0x2b90854",
+            "0x2b9085b",
+            "0x2b90862",
+            "0x2b90869",
+            "0x2b90870",
+            "0x2b90874",
+            "0x2b90877",
+            "0x2b90883",
+            "0x2b9088a",
+            "0x2b90891",
+            "0x2b90898",
+            "0x2b9089c",
+            "0x2b9089f",
+            "0x2b909a6"
+          ],
+          "paths": [
+            {
+              "pcs": [
+                "0x2b909d2",
+                "0x2b909d5",
+                "0x2b909d9",
+                "0x2b90a71",
+                "0x2b90a76",
+                "0x2b90a79",
+                "0x2b90a7e",
+                "0x2b90a85",
+                "0x2b90a8b",
+                "0x2b90a8f",
+                "0x2b90a92",
+                "0x2b90a98",
+                "0x2b90a9f",
+                "0x2b90aa1",
+                "0x2b90aa7",
+                "0x2b90ab0",
+                "0x2b90ac9",
+                "0x2b90ace",
+                "0x2b90ad3",
+                "0x2b90ad8",
+                "0x2b90adb",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90a79",
+                  "kind": "direct",
+                  "destination": "0x2cab610",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2cab610",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2cab617",
+                      "7519",
+                      "jne 0x2cab632"
+                    ],
+                    [
+                      "0x2cab632",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2b90aa1",
+                  "kind": "relative-slot",
+                  "slot": "0x64df4a0",
+                  "destination": "0x635de30"
+                },
+                {
+                  "pc": "0x2b90ace",
+                  "kind": "direct",
+                  "destination": "0x2c96930"
+                },
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b90a71",
+                  "0x158",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90aa7",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2b90ad8",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2b909d9",
+                  "jne",
+                  true
+                ],
+                [
+                  "0x2b90a85",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2b90a92",
+                  "jle",
+                  null
+                ]
+              ]
+            },
+            {
+              "pcs": [
+                "0x2b909d2",
+                "0x2b909d5",
+                "0x2b909d9",
+                "0x2b90a71",
+                "0x2b90a76",
+                "0x2b90a79",
+                "0x2b90a7e",
+                "0x2b90a85",
+                "0x2b90a8b",
+                "0x2b90a8f",
+                "0x2b90a92",
+                "0x2b91016",
+                "0x2b9101f",
+                "0x2b90ac9",
+                "0x2b90ace",
+                "0x2b90ad3",
+                "0x2b90ad8",
+                "0x2b90adb",
+                "0x2b90ab8",
+                "0x2b90abf",
+                "0x2b90ac2"
+              ],
+              "calls": [
+                {
+                  "pc": "0x2b90a79",
+                  "kind": "direct",
+                  "destination": "0x2cab610",
+                  "first_tag": 2,
+                  "bypass_facts": [
+                    [
+                      "0x2cab610",
+                      "80bf8800000003",
+                      "cmp byte ptr [rdi + 0x88], 3"
+                    ],
+                    [
+                      "0x2cab617",
+                      "7519",
+                      "jne 0x2cab632"
+                    ],
+                    [
+                      "0x2cab632",
+                      "c3",
+                      "ret "
+                    ]
+                  ]
+                },
+                {
+                  "pc": "0x2b90ace",
+                  "kind": "direct",
+                  "destination": "0x2c96930"
+                },
+                {
+                  "pc": "0x2b90ac2",
+                  "kind": "direct",
+                  "destination": "0x63f0a50"
+                }
+              ],
+              "writes": [
+                [
+                  "0x2b90a71",
+                  "0x158",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b91016",
+                  "0xc9",
+                  2,
+                  512
+                ],
+                [
+                  "0x2b90ad8",
+                  "0x188",
+                  1,
+                  2
+                ],
+                [
+                  "0x2b90ab8",
+                  "0x195",
+                  1,
+                  2
+                ]
+              ],
+              "guards": [
+                [
+                  "0x2b909d9",
+                  "jne",
+                  true
+                ],
+                [
+                  "0x2b90a85",
+                  "je",
+                  false
+                ],
+                [
+                  "0x2b90a92",
+                  "jle",
+                  null
+                ]
+              ]
+            }
+          ]
+        }
+      ],
+      "landing_instructions": [
+        [
+          "0x2b909d2",
+          "4989c6",
+          "mov r14, rax"
+        ],
+        [
+          "0x2b909d5",
+          "41803f03",
+          "cmp byte ptr [r15], 3"
+        ],
+        [
+          "0x2b909d9",
+          "0f8592000000",
+          "jne 0x2b90a71"
+        ],
+        [
+          "0x2b90a01",
+          "4989c6",
+          "mov r14, rax"
+        ],
+        [
+          "0x2b90a04",
+          "eb70",
+          "jmp 0x2b90a76"
+        ],
+        [
+          "0x2b90a06",
+          "4989c6",
+          "mov r14, rax"
+        ],
+        [
+          "0x2b90a09",
+          "e9bb000000",
+          "jmp 0x2b90ac9"
+        ],
+        [
+          "0x2b90a3a",
+          "4989c6",
+          "mov r14, rax"
+        ],
+        [
+          "0x2b90a3d",
+          "41803f03",
+          "cmp byte ptr [r15], 3"
+        ],
+        [
+          "0x2b90a41",
+          "7575",
+          "jne 0x2b90ab8"
+        ],
+        [
+          "0x2b90a71",
+          "41c6042402",
+          "mov byte ptr [r12], 2"
+        ],
+        [
+          "0x2b90a76",
+          "4c89ef",
+          "mov rdi, r13"
+        ],
+        [
+          "0x2b90a79",
+          "e892ab1100",
+          "call 0x2cab610"
+        ],
+        [
+          "0x2b90a7e",
+          "80bbc900000000",
+          "cmp byte ptr [rbx + 0xc9], 0"
+        ],
+        [
+          "0x2b90a85",
+          "0f848b050000",
+          "je 0x2b91016"
+        ],
+        [
+          "0x2b90a8b",
+          "488b7378",
+          "mov rsi, qword ptr [rbx + 0x78]"
+        ],
+        [
+          "0x2b90a8f",
+          "4885f6",
+          "test rsi, rsi"
+        ],
+        [
+          "0x2b90a92",
+          "0f8e7e050000",
+          "jle 0x2b91016"
+        ],
+        [
+          "0x2b90a98",
+          "488bbb80000000",
+          "mov rdi, qword ptr [rbx + 0x80]"
+        ],
+        [
+          "0x2b90a9f",
+          "31d2",
+          "xor edx, edx"
+        ],
+        [
+          "0x2b90aa1",
+          "ff15f9e99403",
+          "call qword ptr [rip + 0x394e9f9]"
+        ],
+        [
+          "0x2b90aa7",
+          "66c783c90000000002",
+          "mov word ptr [rbx + 0xc9], 0x200"
+        ],
+        [
+          "0x2b90ab0",
+          "eb17",
+          "jmp 0x2b90ac9"
+        ],
+        [
+          "0x2b90ab8",
+          "c6839501000002",
+          "mov byte ptr [rbx + 0x195], 2"
+        ],
+        [
+          "0x2b90abf",
+          "4c89f7",
+          "mov rdi, r14"
+        ],
+        [
+          "0x2b90ac2",
+          "e889ff8503",
+          "call 0x63f0a50"
+        ],
+        [
+          "0x2b90ac9",
+          "488b7c2458",
+          "mov rdi, qword ptr [rsp + 0x58]"
+        ],
+        [
+          "0x2b90ace",
+          "e85d5e1000",
+          "call 0x2c96930"
+        ],
+        [
+          "0x2b90ad3",
+          "488b442418",
+          "mov rax, qword ptr [rsp + 0x18]"
+        ],
+        [
+          "0x2b90ad8",
+          "c60002",
+          "mov byte ptr [rax], 2"
+        ],
+        [
+          "0x2b90adb",
+          "ebdb",
+          "jmp 0x2b90ab8"
+        ],
+        [
+          "0x2b91016",
+          "66c783c90000000002",
+          "mov word ptr [rbx + 0xc9], 0x200"
+        ],
+        [
+          "0x2b9101f",
+          "e9a5faffff",
+          "jmp 0x2b90ac9"
+        ]
+      ]
+    }
+  ],
+  "helpers": [
+    {
+      "start": "0x1681e60",
+      "end": "0x1681e79",
+      "fde": "0xcc333c",
+      "instructions": [
+        [
+          "0x1681e60",
+          "55",
+          "push rbp"
+        ],
+        [
+          "0x1681e61",
+          "4889e5",
+          "mov rbp, rsp"
+        ],
+        [
+          "0x1681e64",
+          "4889fa",
+          "mov rdx, rdi"
+        ],
+        [
+          "0x1681e67",
+          "488d3d7fd4defe",
+          "lea rdi, [rip - 0x1212b81]"
+        ],
+        [
+          "0x1681e6e",
+          "be47000000",
+          "mov esi, 0x47"
+        ],
+        [
+          "0x1681e73",
+          "ff153fd8e504",
+          "call qword ptr [rip + 0x4e5d83f]"
+        ]
+      ],
+      "literal_va": "0x46f2ed",
+      "literal_hex": "606173796e6320666e6020726573756d656420616674657220636f6d706c6574696f6e606173796e6320666e6020726573756d65642061667465722070616e69636b696e670000",
+      "literal": "`async fn` resumed after completion`async fn` resumed after panicking\u0000\u0000"
+    },
+    {
+      "start": "0x1681e80",
+      "end": "0x1681e99",
+      "fde": "0xcc3358",
+      "instructions": [
+        [
+          "0x1681e80",
+          "55",
+          "push rbp"
+        ],
+        [
+          "0x1681e81",
+          "4889e5",
+          "mov rbp, rsp"
+        ],
+        [
+          "0x1681e84",
+          "4889fa",
+          "mov rdx, rdi"
+        ],
+        [
+          "0x1681e87",
+          "488d3d82d4defe",
+          "lea rdi, [rip - 0x1212b7e]"
+        ],
+        [
+          "0x1681e8e",
+          "be45000000",
+          "mov esi, 0x45"
+        ],
+        [
+          "0x1681e93",
+          "ff151fd8e504",
+          "call qword ptr [rip + 0x4e5d81f]"
+        ]
+      ],
+      "literal_va": "0x46f310",
+      "literal_hex": "606173796e6320666e6020726573756d65642061667465722070616e69636b696e670000000801080308061009100d10121817181d1824202b2033203c20462850285b2867",
+      "literal": "`async fn` resumed after panicking\u0000\u0000\u0000\b\u0001\b\u0003\b\u0006\u0010\t\u0010\r\u0010\u0012\u0018\u0017\u0018\u001d\u0018$ + 3 < F(P([(g"
+    }
+  ],
+  "controls_rejected": 94,
+  "tools": {
+    "python": "3.12.3",
+    "capstone": "5.0.7"
+  },
+  "prior_reader_sha256": "73873f422ea5eee7fe17af50d66cd02dee249c20561a5fea2dcb53d5e8f05201"
+}

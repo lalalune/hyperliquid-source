@@ -1,0 +1,39 @@
+     Running tests/checkpoint_file_inventory.rs (work/re009/target/debug/deps/checkpoint_file_inventory-33eb5721532eaa29)
+
+running 6 tests
+test excludes_names_outside_the_supported_syntax ... ok
+test options_consume_a_decimal_prefix_after_testing_the_temporary_suffix ... ok
+test classifies_checkpoint_filenames_and_preserves_archive_identity ... ok
+test read_only_options_probe_only_the_canonical_unsigned_maximum ... ok
+test read_only_options_skip_zero_and_propagate_the_selected_size_error ... ok
+test retains_rocksdb_aliases_without_treating_them_as_unique_paths ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_options_layout.rs (work/re009/target/debug/deps/checkpoint_options_layout-e57439faa91fe47a)
+
+running 3 tests
+test compare_with_reference_loader ... ok
+test checks_persisted_layout_ranges ... ok
+test rejects_unbound_tables_missing_values_and_unknown_versions ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_transfer.rs (work/re009/target/debug/deps/checkpoint_transfer-c30da8b21d97e48a)
+
+running 5 tests
+test copy_error_is_terminal_even_when_it_is_enotsup ... ok
+test last_accepted_log_can_precede_a_filtered_entry ... ok
+test link_tables_and_earlier_logs_but_copy_the_last_sorted_log ... ok
+test unsupported_link_copies_this_and_subsequent_rows_only_in_this_checkpoint ... ok
+test other_link_failures_stop_without_copying ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/current_manifest_pointer.rs (work/re009/target/debug/deps/current_manifest_pointer-25b3c0886a50114e)
+
+running 2 tests
+test preserves_newline_and_descriptor_error_classes ... ok
+test matches_the_pinned_version_set_on_every_reference_input ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

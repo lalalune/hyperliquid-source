@@ -1,0 +1,62 @@
+$ python3 check.py
+64 anchors match, and each rejects a changed byte
+
+$ cargo test --test info_request
+
+running 4 tests
+test a_refused_body_is_data_or_syntax ... ok
+test the_members_of_a_snapshot_request_are_read_too ... ok
+test each_type_needs_the_members_that_node_115_needs ... ok
+test a_refused_request_gets_the_status_and_text_of_node_115 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+
+# Deliberate faults, one at a time, and the tests that then fail
+FAULT: Self::Data => (422, "Unprocessable Entity") -> Self::Data => (400, "Bad Request")
+test a_refused_request_gets_the_status_and_text_of_node_115 ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+FAULT: error.is_data() -> !error.is_syntax()
+test a_refused_body_is_data_or_syntax ... FAILED
+test a_refused_request_gets_the_status_and_text_of_node_115 ... FAILED
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: !content_type.is_some_and(is_json) -> content_type.is_some_and(|t| !is_json(t))
+test a_refused_request_gets_the_status_and_text_of_node_115 ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: subtype.ends_with("+json") -> false
+test a_refused_request_gets_the_status_and_text_of_node_115 ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+FAULT: subtype == "json" -> subtype.starts_with("json")
+test a_refused_request_gets_the_status_and_text_of_node_115 ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+FAULT: PerpDexLimits { dex: String } -> PerpDexLimits { #[serde(default)] dex: String }
+test each_type_needs_the_members_that_node_115_needs ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+FAULT:     Meta { #[serde(default)] dex: String } ->     Meta { dex: String }
+test each_type_needs_the_members_that_node_115_needs ... FAILED
+test a_refused_body_is_data_or_syntax ... FAILED
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+FAULT:         include_trigger_orders: bool, ->         #[serde(default)] include_trigger_orders: bool,
+test the_members_of_a_snapshot_request_are_read_too ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+FAULT: rejection.text().to_owned()), TEXT) -> rejection.text().to_owned()), JSON)
+test a_refused_request_gets_the_status_and_text_of_node_115 ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+# acceptance.sh of RE-012-i3929-container-sync, on an image of this source built with --network none
+image sha256:30c78cf10092fb52d0175a023bc022d25a74fce3c02f6bfbc2f6713504c7a4a6 linux/amd64 user=hluser
+interfaces: lo
+== follower starts before its peer
+port 3002: height 1 root 0xa944069f7042eb2b6d2545623403a4ecddfce385e3f2a7a10cfa1010ea8f900b
+port 3002: open order ids: 1 2
+uid=10000(hluser) gid=10000(hluser) groups=10000(hluser)
+== seed starts: the follower fetches block 2 with the signed cancel
+port 3002: height 2 root 0x1b42282e6f7be866c444323b59e881698eba005b9d7cc37c19be2cda07e1c168
+port 3002: open order ids: 2
+== both killed; the follower restarts alone
+port 3002: height 2 root 0x1b42282e6f7be866c444323b59e881698eba005b9d7cc37c19be2cda07e1c168
+port 3002: open order ids: 2
+== negative control: one byte of every stored ledgers.bin changed
+error: checkpoint restore failed: checkpoint load error: /home/hluser/hl/data/checkpoint/2/ledgers.bin: UnexpectedEnd { additional: 20 }
+exit 4
+PASS
+exit 0

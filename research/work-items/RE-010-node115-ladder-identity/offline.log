@@ -1,0 +1,9 @@
+RE-010 #3914 Linux x86-64 #115 python3 research/work-items/RE-010-node115-ladder-identity/verify.py
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+[569, 513, 513]
+control: same probe with CARGO_PROFILE_RELEASE_LTO=false (generate_ladder symbol size, target 569)
+569
+control: same probe with CARGO_PROFILE_RELEASE_OPT_LEVEL=2 (generate_ladder symbol size, target 569)
+553

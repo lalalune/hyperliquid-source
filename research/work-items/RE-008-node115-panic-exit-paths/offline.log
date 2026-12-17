@@ -1,0 +1,15 @@
+# RE-008 #3928 panic exit paths: offline log
+# base 5f80b1e6a; Python 3.12.3; capstone 5.0.7
+# static only; binary never executed; target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+$ python3 -B research/work-items/RE-008-node115-panic-exit-paths/verify.py
+ok: 29 reference sets, 32 no-catch call edges (one indirect), 4 catch-all rows, 92 instruction witnesses, 11 slots, 4 vtables, 6 locations
+control lang_start 101 -> 102                    rejected: operands at 0x5c99f92: ebx, 0x66
+control JobResult niche base 0x80.. -> 0x40..    rejected: operands at 0x565dd91: r12, 0x4000000000000000
+control crasher delay 20.0 -> 21.0               rejected: operands at 0x15ec1f9: rax, 0x4035000000000000
+control C main lea of Rust main +1               rejected: references to 0x2cd8370: []
+control tokio poll catch row -> cleanup          rejected: catch-all at 0x2b1e3ee: cleanup 0x2b1f26b ()
+control rayon cold catch row -> cleanup          rejected: catch-all at 0x565de5a: cleanup 0x565dfba ()
+control thread main catch row -> cleanup         rejected: catch-all at 0x15b8e7b: cleanup 0x15b8f6b ()
+control digest                                   rejected: artifact SHA-256 mismatch
+exit=0

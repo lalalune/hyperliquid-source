@@ -15,8 +15,6 @@ checksum = "b3d1d046238990b9cf5bcde22a3fb3584ee5cf65fb2765f454ed428c7a0063da"
 [[package]]
 name = "autocfg"
 version = "1.5.1"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53"
 
 [[package]]
 name = "bincode-fork"
@@ -233,6 +231,14 @@ name = "node115-certificate-long-sort"
 version = "0.1.0"
 
 [[package]]
+name = "node115-checkpoint-clock-text"
+version = "0.1.0"
+dependencies = [
+ "node115-date-time-display",
+ "node115-time-producer",
+]
+
+[[package]]
 name = "node115-command-construction"
 version = "0.1.0"
 dependencies = [
@@ -321,6 +327,10 @@ version = "0.1.0"
 [[package]]
 name = "node115-latency-ema-projection"
 version = "0.1.0"
+dependencies = [
+ "node115-checkpoint-clock-text",
+ "zmij",
+]
 
 [[package]]
 name = "node115-listener-prefix"
@@ -523,8 +533,6 @@ version = "0.1.0"
 [[package]]
 name = "num-traits"
 version = "0.2.19"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841"
 dependencies = [
  "autocfg",
 ]
@@ -708,3 +716,7 @@ checksum = "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc"
 dependencies = [
  "windows-link",
 ]
+
+[[package]]
+name = "zmij"
+version = "1.0.23"

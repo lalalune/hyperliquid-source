@@ -1,0 +1,70 @@
+Raw log (review follow-up, issue #3906): two clean builds of the probe and the stored replay. Host Linux x86-64;
+commands prefixed with +; cargo Compiling lines dropped; $REPO is the repository root.
+Probe object hashes equal across the two builds: True (16 objects per build).
+
++ uname -m
+x86_64
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ for k in 1 2
++ rm -rf work/l1map-rows-1
++ python3 -B research/work-items/RE-001-node115-alt-l1map-rows/rebuild.py --build work/l1map-rows-1
+    Finished `release` profile [optimized] target(s) in 22.38s
+{"functions": 114, "windows": 222, "bytes": 134593, "relocation_fields": 2012, "binary_search_by": {"windows": 37, "bytes": 17346}, "bulk_push": {"windows": 7, "bytes": 16366}, "driftsort": {"windows": 7, "bytes": 2254}, "drop": {"windows": 12, "bytes": 2782}, "drop_in_place": {"windows": 33, "bytes": 7198}, "entry": {"windows": 2, "bytes": 1851}, "from_iter": {"windows": 93, "bytes": 61098}, "insert_in_place": {"windows": 4, "bytes": 4678}, "insert_recursing": {"windows": 3, "bytes": 11716}, "next": {"windows": 13, "bytes": 5558}, "smallsort": {"windows": 10, "bytes": 2931}, "wrap_copy": {"windows": 1, "bytes": 815}}
++ echo rebuild_rc=0
+rebuild_rc=0
++ cd work/l1map-rows-1/x86_64-unknown-linux-gnu/release/deps
++ sha256sum l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.00.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.01.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.02.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.03.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.04.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.05.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.06.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.07.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.08.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.09.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.10.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.11.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.12.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.13.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.14.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.15.rcgu.o
+e0deebca7624282bff381ac491baf0b44f215d4a0ac80d513eb2f4667f96ac47  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.00.rcgu.o
+1e7938934c33ba1a68ca764f2f5214b8b6bff7c623463525ceaab9f6d561fd13  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.01.rcgu.o
+cb9dbbf851ccd5e0c9e332489fb63d474ec4f7c1f3348a19e599abe2dbb6c208  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.02.rcgu.o
+30fe3f1d6649a0beb332f47551e6b9780be2fa665af63f74fc8b7c328824fabf  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.03.rcgu.o
+69ffef72c07eddda634eb7570122e338b489c362a418f0a6af652cdb7e8ceb98  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.04.rcgu.o
+feb839a138e410b247fda0683df9d1b16519789b8893885054a72fff5e07f185  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.05.rcgu.o
+08dad54d8d84c1e33b9884f1dcb82672d58920152b10c78a0f7b1ea673a2082c  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.06.rcgu.o
+872ed627541586d48bc09a5bf01efe7e78d5785e9e7068b30dba3cbc558bf279  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.07.rcgu.o
+1bc188bf9b447b174034d7716363fa751e1713265370400464223cb88ea34fd1  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.08.rcgu.o
+5fa724d2574108c8879a248268dedad70b5c31a6fd2bc3bf8a792ab9946304ec  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.09.rcgu.o
+168aa901187e1197b6bf152f5360407de749c0457241d37c2995618cc3b91f64  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.10.rcgu.o
+a1e4dc24def9933ee47091be4a70c776ad56f63d557ff7586657ab4700080bad  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.11.rcgu.o
+aa86a895728f9cebab8c508c8c8b77e48c31eb9a4fa4400c1c75240dde2ea991  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.12.rcgu.o
+0249b71b4df16b168c10c5fdda1c13bf9050ab61e83675fc8fd7ca57ad111518  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.13.rcgu.o
+da78f8d865e2b37cb3d79573614b5fcf7d09099343a4fd2618fb9eaeb4e8461a  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.14.rcgu.o
+11ed022ef83ed1babe68304d306be9840f96199d69a5b9d255954dcbb06663f0  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.15.rcgu.o
++ for k in 1 2
++ rm -rf work/l1map-rows-2
++ python3 -B research/work-items/RE-001-node115-alt-l1map-rows/rebuild.py --build work/l1map-rows-2
+    Finished `release` profile [optimized] target(s) in 21.86s
+{"functions": 114, "windows": 222, "bytes": 134593, "relocation_fields": 2012, "binary_search_by": {"windows": 37, "bytes": 17346}, "bulk_push": {"windows": 7, "bytes": 16366}, "driftsort": {"windows": 7, "bytes": 2254}, "drop": {"windows": 12, "bytes": 2782}, "drop_in_place": {"windows": 33, "bytes": 7198}, "entry": {"windows": 2, "bytes": 1851}, "from_iter": {"windows": 93, "bytes": 61098}, "insert_in_place": {"windows": 4, "bytes": 4678}, "insert_recursing": {"windows": 3, "bytes": 11716}, "next": {"windows": 13, "bytes": 5558}, "smallsort": {"windows": 10, "bytes": 2931}, "wrap_copy": {"windows": 1, "bytes": 815}}
++ echo rebuild_rc=0
+rebuild_rc=0
++ cd work/l1map-rows-2/x86_64-unknown-linux-gnu/release/deps
++ sha256sum l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.00.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.01.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.02.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.03.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.04.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.05.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.06.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.07.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.08.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.09.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.10.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.11.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.12.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.13.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.14.rcgu.o l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.15.rcgu.o
+e0deebca7624282bff381ac491baf0b44f215d4a0ac80d513eb2f4667f96ac47  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.00.rcgu.o
+1e7938934c33ba1a68ca764f2f5214b8b6bff7c623463525ceaab9f6d561fd13  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.01.rcgu.o
+cb9dbbf851ccd5e0c9e332489fb63d474ec4f7c1f3348a19e599abe2dbb6c208  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.02.rcgu.o
+30fe3f1d6649a0beb332f47551e6b9780be2fa665af63f74fc8b7c328824fabf  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.03.rcgu.o
+69ffef72c07eddda634eb7570122e338b489c362a418f0a6af652cdb7e8ceb98  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.04.rcgu.o
+feb839a138e410b247fda0683df9d1b16519789b8893885054a72fff5e07f185  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.05.rcgu.o
+08dad54d8d84c1e33b9884f1dcb82672d58920152b10c78a0f7b1ea673a2082c  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.06.rcgu.o
+872ed627541586d48bc09a5bf01efe7e78d5785e9e7068b30dba3cbc558bf279  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.07.rcgu.o
+1bc188bf9b447b174034d7716363fa751e1713265370400464223cb88ea34fd1  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.08.rcgu.o
+5fa724d2574108c8879a248268dedad70b5c31a6fd2bc3bf8a792ab9946304ec  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.09.rcgu.o
+168aa901187e1197b6bf152f5360407de749c0457241d37c2995618cc3b91f64  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.10.rcgu.o
+a1e4dc24def9933ee47091be4a70c776ad56f63d557ff7586657ab4700080bad  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.11.rcgu.o
+aa86a895728f9cebab8c508c8c8b77e48c31eb9a4fa4400c1c75240dde2ea991  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.12.rcgu.o
+0249b71b4df16b168c10c5fdda1c13bf9050ab61e83675fc8fd7ca57ad111518  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.13.rcgu.o
+da78f8d865e2b37cb3d79573614b5fcf7d09099343a4fd2618fb9eaeb4e8461a  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.14.rcgu.o
+11ed022ef83ed1babe68304d306be9840f96199d69a5b9d255954dcbb06663f0  l1map_rows_probe-f3bbc9793e1b5521.l1map_rows_probe.c07aab3289ecdfcf-cgu.15.rcgu.o
++ python3 -B research/work-items/RE-001-node115-alt-l1map-rows/rebuild.py
+{"functions": 114, "windows": 222, "bytes": 134593, "relocation_fields": 2012, "binary_search_by": {"windows": 37, "bytes": 17346}, "bulk_push": {"windows": 7, "bytes": 16366}, "driftsort": {"windows": 7, "bytes": 2254}, "drop": {"windows": 12, "bytes": 2782}, "drop_in_place": {"windows": 33, "bytes": 7198}, "entry": {"windows": 2, "bytes": 1851}, "from_iter": {"windows": 93, "bytes": 61098}, "insert_in_place": {"windows": 4, "bytes": 4678}, "insert_recursing": {"windows": 3, "bytes": 11716}, "next": {"windows": 13, "bytes": 5558}, "smallsort": {"windows": 10, "bytes": 2931}, "wrap_copy": {"windows": 1, "bytes": 815}}
++ echo replay_rc=0
+replay_rc=0

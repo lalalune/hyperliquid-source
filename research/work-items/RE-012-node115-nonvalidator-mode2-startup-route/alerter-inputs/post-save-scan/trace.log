@@ -1,0 +1,203 @@
+RE-012 #3927 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 4.0.2
+5a35f50..5a39623 9f434f9107494c07a95c2138bb33151fe487d13f7889f87916f70a34a7b06293
+5a69e60..5a6a635 b31826b262a180ba0717d1e16249fb14a7b12163a7afbe29285d6779e2c1231d
+50dee20..50df104 066d12841dc290daf0a241593a3221a529e7e4422532fea7cb15e83bfce78532
+record save failed 5a37e53 -> 5a36630
+record save succeeded 5a36420 -> 5a36430
+after last store 5a36430 -> 5a360f0 5a36630
+active entry 5a37a34 -> 5a37a7d 5a37cd8
+active stride 5a37a70 -> 5a37a7d 5a37cd8
+active item 5a37a7d -> 5a37a70 5a381d7
+load error 5a37b4b -> 5a37a70
+hash mismatch 5a37cb9 -> 5a37a70
+hash equal 5a381d7 -> 5a369dc 5a3832a
+denied 5a369dc -> 5a36a9a
+active save failed 5a3880e -> 5a36a9a
+active save succeeded 5a38a1e -> 5a38a4e
+after active store 5a38a4e -> 5a36a9a
+fresh lookup 5a36a9a -> 5a36b25 5a36c70
+after collection 5a36c70 -> 5a36b5b 5a36cb0
+audit entry 5a36cb0 -> 5a36d02 5a36ef0
+audit stride 5a36cf0 -> 5a36d02 5a36ef0
+audit item 5a36d02 -> 5a36d91
+audit exhausted 5a36ef0 -> 5a36f09
+audit decision 5a36d91 -> 5a36cf0 5a36dfd 5a36ea1
+audit load error 5a36da6 -> 5a36dfd
+audit unverified 5a36e63 -> 5a36ea1
+after load diagnostic 5a36dfd -> 5a36cf0
+after flag diagnostic 5a36ea1 -> 5a36cf0
+audit cleanup 5a36ed0 -> 5a36cf0
+rejected take first slot at startup 5a69fef 4d8b7c2400 mov r15, qword ptr [r12] != mov r15, qword ptr [r12 + rbx*8 - 8]
+rejected keep looking on equal hash 5a37cb3 0f84b7fdffff active item 5a37a7d -> 5a37a70
+rejected continue after denial 5a38230 e93bf8ffff hash equal 5a381d7 -> 5a37a70 5a3832a
+rejected retry next hash on save failure 5a38946 e925f1ffff active save failed 5a3880e -> 5a36a9a 5a37a70
+rejected publish on failure 5a38935 0f8413010000 active save failed 5a3880e -> 5a36a9a 5a38a4e
+rejected overwrite last on active success 5a38a46 488b8c24e0000000 mov rcx, qword ptr [rsp + 0xe0] != mov rcx, qword ptr [rsp + 0x420]
+rejected skip audit on success 5a38a51 e9e8edffff after active store 5a38a4e -> 5a3783e
+rejected skip alternate indices 5a36cf0 4883c510 add rbp, 0x10 != add rbp, 8
+rejected stop after first audit item 5a36eeb e900000000 audit decision 5a36d91 -> 5a36cf0 5a36dfd 5a36ea1 5a36ef0
+rejected invert verification predicate 5a36e61 756d jne 0x5a36ed0 != je 0x5a36ed0
+rejected continue after record save failure 5a3802c e9bfe0ffff record save failed 5a37e53 -> 5a360f0 5a36630
+restored PASS
+5a69fe9 0f84da040000 je 0x5a6a4c9
+5a69fef 4d8b7cdcf8 mov r15, qword ptr [r12 + rbx*8 - 8]
+5a35f6d 488d4708 lea rax, [rdi + 8]
+5a35f71 4889842420040000 mov qword ptr [rsp + 0x420], rax
+5a35f91 4889bc24e0000000 mov qword ptr [rsp + 0xe0], rdi
+5a35fe1 ff1591b3aa00 call qword ptr [rip + 0xaab391]
+5a35feb 0f85cf000000 jne 0x5a360c0
+5a360c0 4d8b2c24 mov r13, qword ptr [r12]
+5a360c4 49ffc5 inc r13
+5a360c7 48c7c0ffffffff mov rax, -1
+5a360ce 4c0f44e8 cmove r13, rax
+5a360d2 4939d5 cmp r13, rdx
+5a360d5 0f8755050000 ja 0x5a36630
+5a360db 4c89ed mov rbp, r13
+5a360f0 4939d5 cmp r13, rdx
+5a360f3 4883d500 adc rbp, 0
+5a360f7 4c89ac24b0020000 mov qword ptr [rsp + 0x2b0], r13
+5a36176 ff15d4b2aa00 call qword ptr [rip + 0xaab2d4]
+5a36184 0f848b030000 je 0x5a36515
+5a3619b 498b0c24 mov rcx, qword ptr [r12]
+5a361b0 ff158ab2aa00 call qword ptr [rip + 0xaab28a]
+5a361be 0f846b030000 je 0x5a3652f
+5a36371 488b8424b0020000 mov rax, qword ptr [rsp + 0x2b0]
+5a36379 4889442458 mov qword ptr [rsp + 0x58], rax
+5a363c1 488d35383ba0fa lea rsi, [rip - 0x55fc4c8]
+5a36401 488d0df823a800 lea rcx, [rip + 0xa823f8]
+5a36408 e8138a6aff call 0x50dee20
+50df011 ff1511104001 call qword ptr [rip + 0x1401011]
+50df017 4885c0 test rax, rax
+50df01a 7515 jne 0x50df031
+50df02b ff15b7194001 call qword ptr [rip + 0x14019b7]
+50df03e 4889c3 mov rbx, rax
+50df047 4889d8 mov rax, rbx
+5a36417 4885c0 test rax, rax
+5a3641a 0f85331a0000 jne 0x5a37e53
+5a36420 488b8424b0020000 mov rax, qword ptr [rsp + 0x2b0]
+5a36428 488b8c24e0000000 mov rcx, qword ptr [rsp + 0xe0]
+5a36430 488901 mov qword ptr [rcx], rax
+5a364ee 488b542430 mov rdx, qword ptr [rsp + 0x30]
+5a364f3 4939d5 cmp r13, rdx
+5a364fe 0f832c010000 jae 0x5a36630
+5a36504 4989ed mov r13, rbp
+5a36507 4839d5 cmp rbp, rdx
+5a3650a 0f86e0fbffff jbe 0x5a360f0
+5a37ea3 488d05f9c3a0fa lea rax, [rip - 0x55f3c07]
+5a37f52 ff15c08baa00 call qword ptr [rip + 0xaa8bc0]
+5a37fcf 4c8ba424e0000000 mov r12, qword ptr [rsp + 0xe0]
+5a37fd7 0f8453e6ffff je 0x5a36630
+5a38018 0f8412e6ffff je 0x5a36630
+5a3802c e9ffe5ffff jmp 0x5a36630
+5a3663c 498b442408 mov rax, qword ptr [r12 + 8]
+5a36641 4889442430 mov qword ptr [rsp + 0x30], rax
+5a3812e ff15d490aa00 call qword ptr [rip + 0xaa90d4]
+5a38194 e89798f2ff call 0x5961a30
+5a381a1 4c8ba424c8020000 mov r12, qword ptr [rsp + 0x2c8]
+5a381a9 488b8424d0020000 mov rax, qword ptr [rsp + 0x2d0]
+5a381b1 4889842440040000 mov qword ptr [rsp + 0x440], rax
+5a37a47 0f848b020000 je 0x5a37cd8
+5a37a5f 4c8d34c500000000 lea r14, [rax*8]
+5a37a67 4531ff xor r15d, r15d
+5a37a6a eb11 jmp 0x5a37a7d
+5a37a70 4983c708 add r15, 8
+5a37a74 4d39fe cmp r14, r15
+5a37a77 0f845b020000 je 0x5a37cd8
+5a37a7d 4b8b043c mov rax, qword ptr [r12 + r15]
+5a37a81 4889842428040000 mov qword ptr [rsp + 0x428], rax
+5a37a89 483b442430 cmp rax, qword ptr [rsp + 0x30]
+5a37a8e 72e0 jb 0x5a37a70
+5a37b36 e8654f6aff call 0x50dcaa0
+5a37b45 0f8505010000 jne 0x5a37c50
+5a37c46 eb71 jmp 0x5a37cb9
+5a37cad 81f9ffff0000 cmp ecx, 0xffff
+5a37cb3 0f841e050000 je 0x5a381d7
+5a37cc0 0f84aafdffff je 0x5a37a70
+5a37cd3 e998fdffff jmp 0x5a37a70
+5a381db 4c8bbc2428040000 mov r15, qword ptr [rsp + 0x428]
+5a38227 0f84fd000000 je 0x5a3832a
+5a38230 e9a7e7ffff jmp 0x5a369dc
+5a3832a 4c89bc24b8020000 mov qword ptr [rsp + 0x2b8], r15
+5a389fa 4c8bbc2428040000 mov r15, qword ptr [rsp + 0x428]
+5a387e5 ff15fd81aa00 call qword ptr [rip + 0xaa81fd]
+5a387eb 4989c4 mov r12, rax
+5a38802 4d85e4 test r12, r12
+5a38808 0f8410020000 je 0x5a38a1e
+5a38917 ff15fb81aa00 call qword ptr [rip + 0xaa81fb]
+5a38935 0f845fe1ffff je 0x5a36a9a
+5a38946 e94fe1ffff jmp 0x5a36a9a
+5a38a3e 488b8424b8020000 mov rax, qword ptr [rsp + 0x2b8]
+5a38a46 488b8c2420040000 mov rcx, qword ptr [rsp + 0x420]
+5a38a4e 488901 mov qword ptr [rcx], rax
+5a38a51 e944e0ffff jmp 0x5a36a9a
+5a36a9a 488b442478 mov rax, qword ptr [rsp + 0x78]
+5a36aa2 48c784248000000000000000 mov qword ptr [rsp + 0x80], 0
+5a36ac6 f30f7f01 movdqu xmmword ptr [rcx], xmm0
+5a36ad6 e835310300 call 0x5a69c10
+5a36adb 488d05b143f0fa lea rax, [rip - 0x50fbc4f]
+5a36b09 ff15c19eaa00 call qword ptr [rip + 0xaa9ec1]
+5a36b1f 0f85bb000000 jne 0x5a36be0
+5a36b55 0f8555010000 jne 0x5a36cb0
+5a36c0d 4c8d057f42f0fa lea r8, [rip - 0x50fbd81]
+5a36c14 ff15eea5aa00 call qword ptr [rip + 0xaaa5ee]
+5a36c70 e8bbadf2ff call 0x5961a30
+5a36c79 488b442408 mov rax, qword ptr [rsp + 8]
+5a36c7e 4889442430 mov qword ptr [rsp + 0x30], rax
+5a36c83 488b442410 mov rax, qword ptr [rsp + 0x10]
+5a36c88 4889842448040000 mov qword ptr [rsp + 0x448], rax
+5a36cb5 4883bc244804000000 cmp qword ptr [rsp + 0x448], 0
+5a36cc8 0f8422020000 je 0x5a36ef0
+5a36cd6 4c8d24c500000000 lea r12, [rax*8]
+5a36cde 31ed xor ebp, ebp
+5a36ce8 eb18 jmp 0x5a36d02
+5a36cf0 4883c508 add rbp, 8
+5a36cf4 4939ec cmp r12, rbp
+5a36cf7 488b7c2430 mov rdi, qword ptr [rsp + 0x30]
+5a36cfc 0f84ee010000 je 0x5a36ef0
+5a36d02 4c8b2c2f mov r13, qword ptr [rdi + rbp]
+5a36d06 4c896c2440 mov qword ptr [rsp + 0x40], r13
+5a36d14 e8f72e0300 call 0x5a69c10
+5a36d4f 488d35aa31a0fa lea rsi, [rip - 0x55fce56]
+5a36d8a 488d0d771ba800 lea rcx, [rip + 0xa81b77]
+5a36d91 e80a5d6aff call 0x50dcaa0
+5a36d96 0fb68424ed020000 movzx eax, byte ptr [rsp + 0x2ed]
+5a36d9e 3c02 cmp al, 2
+5a36da0 0f85aa000000 jne 0x5a36e50
+5a36dd9 488d35f9a7a0fa lea rsi, [rip - 0x55f5807]
+5a36def 488db42480000000 lea rsi, [rsp + 0x80]
+5a36df7 4c89ea mov rdx, r13
+5a36dfd e82e423aff call 0x4ddb030
+5a36e39 4989dc mov r12, rbx
+5a36e47 e984000000 jmp 0x5a36ed0
+5a36e50 89c1 mov ecx, eax
+5a36e52 80f101 xor cl, 1
+5a36e55 3a8424ec020000 cmp al, byte ptr [rsp + 0x2ec]
+5a36e5c 0f94c0 sete al
+5a36e5f 84c8 test al, cl
+5a36e61 746d je 0x5a36ed0
+5a36e7b 488d35bd87a0fa lea rsi, [rip - 0x55f7843]
+5a36e8e 488db42480000000 lea rsi, [rsp + 0x80]
+5a36e96 4c89ea mov rdx, r13
+5a36ea1 e88a413aff call 0x4ddb030
+5a36ed8 0f8412feffff je 0x5a36cf0
+5a36eeb e900feffff jmp 0x5a36cf0
+5a36f09 4883bc249800000000 cmp qword ptr [rsp + 0x98], 0
+5a36f1d 0f85b91b0000 jne 0x5a38adc
+5a38afb 488d3d5941a1fa lea rdi, [rip - 0x55ebea7]
+5a38b05 e846050700 call 0x5aa9050
+5a38b11 e90fe4ffff jmp 0x5a36f25
+5a372d2 4c8ba424e0000000 mov r12, qword ptr [rsp + 0xe0]
+5a37306 0f8574040000 jne 0x5a37780
+5a3730c e92d050000 jmp 0x5a3783e
+5a3782e ff15e492aa00 call qword ptr [rip + 0xaa92e4]
+5a3783e 41be58020000 mov r14d, 0x258
+5a37860 0f843ae7ffff je 0x5a35fa0
+5a37890 ff155299aa00 call qword ptr [rip + 0xaa9952]
+5a3789f 74af je 0x5a37850
+43bec9 b'node/src/visor_time_lock.rs\x00'
+439f00 b'\xc0\x01/\xc0\x05.json\x00'
+4442a3 b'\x0fcould not save \xc0\x02: \xc0\x00'
+4415d9 b'\x15could not load file: \xc0\x00'
+43f63f b'eNot socially verified. Confirm the staging release is genuine, then set socially_verified to true in \xc0\x00'
+44cc5b b'\x16visor index to error: \xc0\x00'
+93ae93 b'.json'

@@ -303,6 +303,30 @@ def test_native_width_exactness():
         raise AssertionError("bool dispatch return accepted")
 
 
+def test_dispatch_exception_still_releases():
+    # The acquire/release pair wraps the dispatch on the
+    # first-byte-zero path: a dispatch callee that raises must
+    # still see the matching release, with the same argument.
+    calls, lookup, dispose, produce, acquire, _dispatch, release = \
+        harness(LookupResult(0, 7))
+
+    def dispatch(target, lookup_value, third, fourth):
+        calls.append(("dispatch-callee", target))
+        raise RuntimeError("dispatch failed")
+
+    try:
+        run(0x1000, "obj", 7, FourthStruct(None),
+            lookup, dispose, produce, acquire, dispatch, release)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("dispatch exception swallowed")
+    check("release runs when dispatch raises",
+          calls == [("acquire-callee", 0x1700),
+                    ("dispatch-callee", "target-8d8"),
+                    ("release-callee", 0x1700)])
+
+
 def main():
     test_empty_chain_flag_zero()
     test_chain_teardown_order_and_sso()
@@ -315,6 +339,7 @@ def main():
     test_teardown_reloads_link_and_clears_head_before_produce()
     test_saved_address_and_return_register_widths()
     test_native_width_exactness()
+    test_dispatch_exception_still_releases()
     print("ALL MODEL TESTS PASSED")
 
 

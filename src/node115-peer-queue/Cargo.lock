@@ -53,9 +53,18 @@ name = "node115-lz4-decode"
 version = "0.1.0"
 
 [[package]]
+name = "node115-owned-frame-send"
+version = "0.1.0"
+dependencies = [
+ "node115-tcp-frame-plan",
+ "node115-write-progress",
+]
+
+[[package]]
 name = "node115-peer-queue"
 version = "0.1.0"
 dependencies = [
+ "node115-owned-frame-send",
  "node115-peers-response-set",
 ]
 
@@ -90,4 +99,8 @@ version = "0.1.0"
 
 [[package]]
 name = "node115-u64-reader-state"
+version = "0.1.0"
+
+[[package]]
+name = "node115-write-progress"
 version = "0.1.0"

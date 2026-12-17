@@ -1,0 +1,18 @@
+comparison	flip_non_relocation_byte_0	raw 324/383, non-relocation 310/311, outside fields 0
+comparison	flip_equal_field_byte_31	raw 324/383, non-relocation 311/311, outside fields -
+record	shift_field_28_to_29	rejected: field 29 is not the last four bytes of an instruction
+record	swap_now_and_sub_timespec	rejected: one #115 address per symbol: {'_RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now': 
+record	addend_115_to_minus_4	rejected: one #115 address per symbol: {'_ZN12node115_base10build_mode9ARGUMENTS': ['0x64f01c0', '0x
+record	kind_227_to_plt32	rejected: relocation kind 4 does not fit call [rip+slot] at 0x5861a91
+record	kind_28_to_pc32	rejected: relocation kind 2 does not fit call rel32 at 0x58619cb
+encoder	ok_tag_compare_7	0x5861a36=07	changed 9/23 rows (6 refused): tag7,tag8,tag8_kind4,tag8_kind5,tag8_three_bytes,mode1_once3_tag7,mode1_once3_tag8,mode1_once0_tag7,mode1_once0_tag8
+encoder	empty_vec_pointer_2	0x5861a61=02	changed 17/23 rows (0 refused): tag0,tag1,tag2,tag3,tag4,tag5,tag6,tag7,tag3_cap0,mode1_once3_tag0,mode1_once3_tag3,mode1_once3_tag5,mode1_once3_tag7,mode1_once0_tag0,mode1_once0_tag3,mode1_once0_tag5,mode1_once0_tag7
+encoder	box_free_size_8	0x5861a88=08	changed 3/23 rows (0 refused): tag7,mode1_once3_tag7,mode1_once0_tag7
+encoder	string_cap_test_jne	0x5861a80=75	changed 4/23 rows (0 refused): tag3,tag3_cap0,mode1_once3_tag3,mode1_once0_tag3
+encoder	mode_test_jne	0x5861a1f=75	changed 18/23 rows (0 refused): tag0,tag1,tag2,tag3,tag4,tag5,tag6,tag7,tag8,tag3_cap0,tag8_kind4,tag8_kind5,tag8_three_bytes,mode1_once3_tag0,mode1_once3_tag3,mode1_once3_tag5,mode1_once3_tag7,mode1_once3_tag8
+encoder	once_complete_test_je	0x5861a2a=84	changed 10/23 rows (0 refused): mode1_once3_tag0,mode1_once3_tag3,mode1_once3_tag5,mode1_once3_tag7,mode1_once3_tag8,mode1_once0_tag0,mode1_once0_tag3,mode1_once0_tag5,mode1_once0_tag7,mode1_once0_tag8
+encoder	ok_len_from_0x10	0x5861a3d=10	changed 6/23 rows (0 refused): tag8,tag8_kind4,tag8_kind5,tag8_three_bytes,mode1_once3_tag8,mode1_once0_tag8
+encoder	helper_slot_0x28	0x58619dd=28	changed 23/23 rows (23 refused): tag0,tag1,tag2,tag3,tag4,tag5,tag6,tag7,tag8,tag3_cap0,tag8_kind4,tag8_kind5,tag8_three_bytes,mode1_once3_tag0,mode1_once3_tag3,mode1_once3_tag5,mode1_once3_tag7,mode1_once3_tag8,mode1_once0_tag0,mode1_once0_tag3,mode1_once0_tag5,mode1_once0_tag7,mode1_once0_tag8
+table	table3_to_return	[3]->0x58619b0+241	changed 3/23 rows (0 refused): tag3,mode1_once3_tag3,mode1_once0_tag3
+table	table5_to_box_arm	[5]->0x58619b0+215	changed 3/23 rows (0 refused): tag5,mode1_once3_tag5,mode1_once0_tag5
+table	table7_to_string_arm	[7]->0x58619b0+205	changed 3/23 rows (0 refused): tag7,mode1_once3_tag7,mode1_once0_tag7

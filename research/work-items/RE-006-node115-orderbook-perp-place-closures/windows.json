@@ -1,0 +1,72 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-006-node115-orderbook-perp-place-closures",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "profile": "rustc +1.95.0 --edition=2021; stubs.rs: --crate-type=rlib -C opt-level=3; lib_<pool>.rs: --crate-type=lib -C opt-level=3 -C overflow-checks=yes -C codegen-units=256 -C save-temps (one codegen unit per module, crate-local ThinLTO; pool \"pie\" adds -C relocation-model=pie); bodies are the post-ThinLTO *.rcgu.o function sections; pool \"jem\": lib_jem.rs --crate-type=rlib -C opt-level=3 -C overflow-checks=yes -C embed-bitcode=yes -C relocation-model=pie -C codegen-units=1, then a bin with -C lto=thin -C save-temps --emit=obj,link (jemalloc-shaped global allocator shim, unresolved externs ignored); bodies are the post-ThinLTO ob_jem object",
+ "window_prefix": "node115-re006-obplace-",
+ "summary": {
+  "windows": 0,
+  "bytes": 0,
+  "raw_equal_bytes": 0,
+  "unique_bodies": 0,
+  "bodies_bin_bytes": 0,
+  "bodies_bin_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+ },
+ "windows": [],
+ "relocations": [],
+ "records": [],
+ "unmatched_attempts": [
+  {
+   "target_start": "0x2c3cb80",
+   "target_bytes": 944,
+   "compiled_symbol": "_ZN6ob_pie5place9m_2c3cb8024ob_place_nested_t2c3cb8017hddf2480d8de8124bE",
+   "pool": "pie",
+   "built_bytes": 944,
+   "non_relocation_differences": 22
+  },
+  {
+   "target_start": "0x2c3cf30",
+   "target_bytes": 936,
+   "compiled_symbol": "_ZN6ob_pie5place9m_2c3cf3017ob_place_t2c3cf3017h3dfc80a51f8a422bE",
+   "pool": "pie",
+   "built_bytes": 936,
+   "non_relocation_differences": 22
+  },
+  {
+   "target_start": "0x5598040",
+   "target_bytes": 936,
+   "compiled_symbol": "_ZN6ob_pie5place9m_559804017ob_place_t559804017hc9e99f80e839e321E",
+   "pool": "pie",
+   "built_bytes": 936,
+   "non_relocation_differences": 22
+  },
+  {
+   "target_start": "0x559c760",
+   "target_bytes": 944,
+   "compiled_symbol": "_ZN6ob_pie5place9m_559c76024ob_place_nested_t559c76017h58326ae3f43d1ec2E",
+   "pool": "pie",
+   "built_bytes": 944,
+   "non_relocation_differences": 22
+  },
+  {
+   "target_start": "0x559cd60",
+   "target_bytes": 936,
+   "compiled_symbol": "_ZN6ob_pie5place9l_559cd6017ob_place_t559cd6017h3869018671d37fc4E",
+   "pool": "pie",
+   "built_bytes": 936,
+   "non_relocation_differences": 22
+  },
+  {
+   "target_start": "0x559d110",
+   "target_bytes": 944,
+   "compiled_symbol": "_ZN6ob_pie5place9l_559d11024ob_place_nested_t559d11017h77fce3c867574e76E",
+   "pool": "pie",
+   "built_bytes": 944,
+   "non_relocation_differences": 22
+  }
+ ]
+}

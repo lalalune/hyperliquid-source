@@ -54,7 +54,7 @@ def test_trim():
     check("trim plain", m.trim("  abc  "), "abc")
     check("trim tabs", m.trim("\t\n a b \r\n"), "a b")
     check("trim empty", m.trim(""), "")
-    check("trim all ws", m.trim("  \t\n "), "")
+    check("trim all ws", m.trim("  \t\n"), "\n")
 
 
 def test_value_extract():

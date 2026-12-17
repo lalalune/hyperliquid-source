@@ -1,0 +1,147 @@
+{
+ "work_item": "RE-007-node115-risk-indexmap-lookups",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-indexmap-lookups",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "command": [
+   "cargo",
+   "+1.95.0",
+   "rustc",
+   "--offline",
+   "--locked",
+   "--release",
+   "--bin",
+   "risk_lookup",
+   "-q",
+   "--",
+   "--emit=obj"
+  ],
+  "profile": [
+   "opt-level=3",
+   "codegen-units=1",
+   "overflow-checks=true",
+   "relocation-model=pie (cargo default)"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 2,
+  "target_bytes": 301,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 2,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 281,
+  "relocation_bytes": 24,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-indexmap-require-row-3c06c10",
+   "function": "require_row",
+   "component": "risk",
+   "role": "IndexMap<u64, V> contains_key check returning Result<(), E> (Ok tag 0x1a2, Err tag 0xfc)",
+   "attribution": "Only direct caller 0x46dbba0 (call at 0x46dbfcf) tests the returned u16 tag against 0x1a2 and copies the error out otherwise; the map at self+0x90 shares IndexMap::hash 0x47172c0 with 0x3c048f0; core get_index_of 0x3ed2280 is a registered foundation window. Placement next to the risk spot functions is the only risk attribution; the owning type is not identified.",
+   "start": 62942224,
+   "end": 62942357,
+   "start_hex": "0x3c06c10",
+   "end_hex": "0x3c06c95",
+   "target_fde_bytes": 133,
+   "built_bytes": 133,
+   "source_offset": 0,
+   "source_body_sha256": "12564a87762a904f2b284969da5bd8f251edae93553999fc6cc0e9078096e3c8",
+   "target_body_sha256": "232b000ffa87a042508e047a583adc1a72faf62e6092625bf125ada9fe72b85b",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 76,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h1c0696c454512351E",
+     "resolved": "0x47172c0"
+    },
+    {
+     "offset": 90,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h68f44e4de5792a7bE",
+     "resolved": "0x3ed2280"
+    }
+   ],
+   "bytes": 133,
+   "raw_equal_bytes": 127,
+   "relocation_bytes": 8,
+   "non_relocation_bytes": 125,
+   "equal_non_relocation_bytes": 125,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-indexmap-value-of-3c048f0",
+   "function": "value_of",
+   "component": "risk",
+   "role": "IndexMap<u64, u64>::get(&key).copied() returning Option<u64>",
+   "attribution": "Bounds-check Location 0x6493b30 = z_vendor/indexmap/src/map.rs:762:26 (IndexMap::get as_entries()[i]); IndexMap::hash 0x47172c0 and core get_index_of 0x3ed2180 are registered foundation windows. No rel32 call site; one indirect call through GOT slot 0x64e9578 at 0x38e73db in unregistered 0x38e6d40, which passes an f64 saturated to u64 as the key. Placement next to the risk spot functions is the only risk attribution.",
+   "start": 62933232,
+   "end": 62933400,
+   "start_hex": "0x3c048f0",
+   "end_hex": "0x3c04998",
+   "target_fde_bytes": 168,
+   "built_bytes": 168,
+   "source_offset": 133,
+   "source_body_sha256": "f90931550b41d173157f54f6d32b2fc6b5f59cb1002a3a3e5e0111d031fd3adb",
+   "target_body_sha256": "f24e7bd45ea83cc1c8fd60b804c5bd28fd98bd2107af17290c52051933611cdc",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 82,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h1c0696c454512351E",
+     "resolved": "0x47172c0"
+    },
+    {
+     "offset": 98,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h378df3a2c59d25b4E",
+     "resolved": "0x3ed2180"
+    },
+    {
+     "offset": 152,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7662aa0b6253f81651c9a32540811ec4.2",
+     "resolved": "0x6493b30"
+    },
+    {
+     "offset": 164,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "resolved": "0x64df620"
+    }
+   ],
+   "bytes": 168,
+   "raw_equal_bytes": 154,
+   "relocation_bytes": 16,
+   "non_relocation_bytes": 152,
+   "equal_non_relocation_bytes": 152,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

@@ -1,0 +1,169 @@
+{
+ "target": {
+  "start": "0x5a64350",
+  "end": "0x5a645dd",
+  "bytes": 653,
+  "body_sha256": "e8639c8d10721a151b0ef2e91773b6daa4942a964b7f9055c631cf3885658406"
+ },
+ "source_body_sha256": "22a023cdfa889d62da6ba59383ccde3bd9afa09603826a2d008a014031029550",
+ "comparison": {
+  "bytes": 653,
+  "raw_equal_bytes": 568,
+  "relocation_bytes": 103,
+  "non_relocation_bytes": 550,
+  "equal_non_relocation_bytes": 550,
+  "relocation_qualified": true
+ },
+ "operands": [
+  {
+   "offset": 48,
+   "kind": "GOTPCREL",
+   "symbol": "memcpy",
+   "target": "GOT slot 0x64df508"
+  },
+  {
+   "offset": 82,
+   "kind": "GOTPCREL",
+   "symbol": "_ZN5tokio7runtime4task2id2Id4next7NEXT_ID17h74fb026cadc15dc8E",
+   "target": "GOT slot 0x64e16c0"
+  },
+  {
+   "offset": 165,
+   "kind": "GOTPCREL",
+   "symbol": "memcpy",
+   "target": "GOT slot 0x64df508"
+  },
+  {
+   "offset": 195,
+   "kind": "GOTTPOFF",
+   "symbol": "_ZN5tokio7runtime7context7CONTEXT29_$u7b$$u7b$constant$u7d$$u7d$28_$u7b$$u7b$closure$u7d$$u7d$23__RUST_STD_INTERNAL_VAL17hf33a18cf37605e39E",
+   "target": "relaxed to a thread-pointer immediate (link-time TLS layout)"
+  },
+  {
+   "offset": 231,
+   "kind": "PLT32",
+   "symbol": "drop_in_place",
+   "target": "0x5a3d8e0"
+  },
+  {
+   "offset": 263,
+   "kind": "GOTPCREL",
+   "symbol": "_ZN78_$LT$tokio..runtime..handle..TryCurrentError$u20$as$u20$core..fmt..Display$GT$3fmt17h6882252fe7836b2fE",
+   "target": "GOT slot 0x64e16c8"
+  },
+  {
+   "offset": 278,
+   "kind": "PC32",
+   "symbol": ".Lanon.63bc283f856555c74857b00d6711ab57.10",
+   "target": "0x43b857"
+  },
+  {
+   "offset": 285,
+   "kind": "PC32",
+   "symbol": ".data.rel.ro..Lanon.63bc283f856555c74857b00d6711ab57.1",
+   "target": "0x64b8678"
+  },
+  {
+   "offset": 299,
+   "kind": "GOTPCREL",
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt",
+   "target": "GOT slot 0x64df6b8"
+  },
+  {
+   "offset": 306,
+   "kind": "PC32",
+   "symbol": "_ZN3std3sys12thread_local6native5eager7destroy17h0fdf6bacacc4bcb9E",
+   "target": "0x4e39140"
+  },
+  {
+   "offset": 315,
+   "kind": "GOTPCREL",
+   "symbol": "_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local11destructors10linux_like8register",
+   "target": "GOT slot 0x64e0510"
+  },
+  {
+   "offset": 348,
+   "kind": "GOTPCREL",
+   "symbol": "memcpy",
+   "target": "GOT slot 0x64df508"
+  },
+  {
+   "offset": 410,
+   "kind": "GOTPCREL",
+   "symbol": "memcpy",
+   "target": "GOT slot 0x64df508"
+  },
+  {
+   "offset": 455,
+   "kind": "GOTPCREL",
+   "symbol": "memcpy",
+   "target": "GOT slot 0x64df508"
+  },
+  {
+   "offset": 485,
+   "kind": "PLT32",
+   "symbol": "_ZN5tokio7runtime9scheduler12multi_thread6handle6Handle13bind_new_task17hd3a05b239f0ab503E",
+   "target": "0x5aa6ca0"
+  },
+  {
+   "offset": 503,
+   "kind": "PLT32",
+   "symbol": "_ZN5tokio7runtime9scheduler14current_thread6Handle5spawn17h77b8ed168270c349E",
+   "target": "0x5aa7320"
+  },
+  {
+   "offset": 556,
+   "kind": "PC32",
+   "symbol": ".data.rel.ro..Lanon.63bc283f856555c74857b00d6711ab57.12",
+   "target": "0x64ba550"
+  },
+  {
+   "offset": 562,
+   "kind": "GOTPCREL",
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core4cell30panic_already_mutably_borrowed",
+   "target": "GOT slot 0x64e1090"
+  },
+  {
+   "offset": 577,
+   "kind": "PLT32",
+   "symbol": "drop_in_place",
+   "target": "0x5a3d8e0"
+  },
+  {
+   "offset": 599,
+   "kind": "PLT32",
+   "symbol": "drop_in_place",
+   "target": "0x5a3d8e0"
+  },
+  {
+   "offset": 607,
+   "kind": "GOTPCREL",
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "GOT slot 0x64df4c0"
+  },
+  {
+   "offset": 619,
+   "kind": "PLT32",
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50"
+  },
+  {
+   "offset": 635,
+   "kind": "PLT32",
+   "symbol": "drop_in_place",
+   "target": "0x5a3d8e0"
+  },
+  {
+   "offset": 643,
+   "kind": "PLT32",
+   "symbol": "_Unwind_Resume",
+   "target": "0x63f0a50"
+  },
+  {
+   "offset": 649,
+   "kind": "GOTPCREL",
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "target": "GOT slot 0x64df4c0"
+  }
+ ]
+}

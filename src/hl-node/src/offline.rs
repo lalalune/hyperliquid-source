@@ -1,0 +1,140 @@
+//! Run a local node without live peers: restore state, serve the local APIs,
+//! follow the gossip override file and any loopback peers until the process is
+//! stopped.
+//!
+//! Like node #115, this installs no SIGTERM or SIGINT handler
+//! (`RE-012-node115-process-signal-census`), so a signal is always a kill, and
+//! `checkpoint_dir` keeps the stored state valid across one. The local
+//! `POST /shutdown` stores the state and ends the process.
+
+use std::fs::{self, File, TryLockError};
+use std::net::{Ipv4Addr, SocketAddr};
+use std::path::{Path, PathBuf};
+use std::process;
+use std::sync::{Arc, RwLock};
+use std::thread;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use chrono::DateTime;
+use global_constants::ChainName;
+use node_runtime::GossipConfigReloader;
+
+use crate::cli::VERSION;
+use crate::engine::NodeEngine;
+use crate::http_server::{HttpServerConfig, LocalHttpServer};
+use crate::loopback_sync::{self, Follower};
+
+const LOCK_FILE: &str = "hl-node.lock";
+
+pub struct OfflineNode {
+    pub chain: ChainName,
+    pub subcommand: &'static str,
+    pub data_dir: PathBuf,
+    pub bind_addr: SocketAddr,
+    pub serve_info: bool,
+    pub serve_evm_rpc: bool,
+    pub gossip_override: Option<GossipConfigReloader>,
+    /// Address on which other local nodes may fetch this node's blocks.
+    pub loopback_listen: Option<Ipv4Addr>,
+    pub loopback_peers: Vec<Ipv4Addr>,
+}
+
+/// Two writers would replace each other's checkpoints.
+fn lock(data_dir: &Path) -> Result<File, String> {
+    fs::create_dir_all(data_dir).map_err(|e| format!("{}: {e}", data_dir.display()))?;
+    let path = data_dir.join(LOCK_FILE);
+    let file = File::create(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+    match file.try_lock() {
+        Ok(()) => Ok(file),
+        Err(TryLockError::WouldBlock) => {
+            Err(format!("{} is in use by another hl-node", data_dir.display()))
+        }
+        Err(TryLockError::Error(e)) => Err(format!("{}: {e}", path.display())),
+    }
+}
+
+impl OfflineNode {
+    /// Returns after `POST /shutdown`, or when startup fails.
+    pub fn run(self) -> Result<(), String> {
+        // The kernel releases the lock when the process ends, however it ends.
+        let _lock = lock(&self.data_dir)?;
+        let engine = NodeEngine::open_or_restore(self.chain, &self.data_dir)
+            .map_err(|e| format!("checkpoint restore failed: {e}"))?;
+        let (chain, height, root) =
+            (engine.chain_display(), engine.latest_height(), engine.abci_state_root_hex());
+        let engine = Arc::new(RwLock::new(engine));
+        if let Some(ip) = self.loopback_listen {
+            loopback_sync::serve(ip, &engine)?;
+        }
+        let server = LocalHttpServer::start(
+            Arc::clone(&engine),
+            HttpServerConfig {
+                bind_addr: self.bind_addr,
+                serve_info: self.serve_info,
+                serve_evm_rpc: self.serve_evm_rpc,
+            },
+        )
+        .map_err(|e| format!("cannot listen on {}: {e}", self.bind_addr))?;
+        println!(
+            "hl-node {VERSION} serving: bind={} chain={chain} subcommand={} height={height} abci_root={root} serve_info={} serve_evm_rpc={} live_peers=disabled loopback_peers={}",
+            server.local_addr(),
+            self.subcommand,
+            self.serve_info,
+            self.serve_evm_rpc,
+            self.loopback_peers.len()
+        );
+        if let Some(mut reloader) = self.gossip_override {
+            thread::spawn(move || {
+                loop {
+                    thread::sleep(Duration::from_secs(1));
+                    poll_gossip_override(&mut reloader);
+                }
+            });
+        }
+        let mut follower = Follower::new(Arc::clone(&engine), self.loopback_peers);
+        thread::spawn(move || {
+            loop {
+                if let Err(error) = follower.poll() {
+                    // The stored checkpoint is valid, and a restart resumes from it.
+                    eprintln!("error: {error}");
+                    process::exit(4);
+                }
+                thread::sleep(Duration::from_secs(1));
+            }
+        });
+        server.wait_until_shutdown();
+        let engine = engine.read().unwrap();
+        engine
+            .persist_checkpoint()
+            .map_err(|e| format!("checkpoint on shutdown failed: {e}"))?;
+        println!(
+            "hl-node {VERSION} shutdown complete: height={} abci_root={}",
+            engine.latest_height(),
+            engine.abci_state_root_hex()
+        );
+        Ok(())
+    }
+}
+
+/// The reloader applies the #115 five-second gate itself.
+fn poll_gossip_override(reloader: &mut GossipConfigReloader) {
+    let now = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .ok()
+        .and_then(|age| DateTime::from_timestamp(age.as_secs().try_into().ok()?, age.subsec_nanos()));
+    let Some(now) = now else {
+        return;
+    };
+    let failed_before = reloader.last_load_error().is_some();
+    if reloader.poll_override_at(now.naive_utc()) {
+        let config = reloader.current();
+        println!(
+            "gossip override reloaded: chain={} roots={} reserved={}",
+            config.chain.as_str(),
+            config.root_node_ips.len(),
+            config.reserved_peer_ips.len()
+        );
+    } else if let (false, Some(error)) = (failed_before, reloader.last_load_error()) {
+        eprintln!("gossip override rejected, previous configuration kept: {error}");
+    }
+}

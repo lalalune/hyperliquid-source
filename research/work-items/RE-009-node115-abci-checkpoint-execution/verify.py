@@ -13,7 +13,7 @@ from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import compare, require
+from byte_progress import compare, load_registry, require
 from elf_index import unwind_index
 from fde_extents import eh_frame_records
 
@@ -189,9 +189,16 @@ def path_evidence(target, tables):
 
 
 def audit(target, tables):
-    registry = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+    registry = load_registry(ROOT)
     windows = {w["start"]:w for w in registry["windows"]
                if w["component"] == "abci" and "dependency" not in w}
+    # Replay the original candidates after independent restore and visitor placements.
+    for start, window in windows.items():
+        if window["evidence"].split("/")[-2] in (
+            "RE-009-node115-abci-restore-placement", "RE-009-node115-abci-visitor-placement",
+            "RE-009-node115-abci-quorum-placement",
+        ):
+            windows[start] = {**window, **window["prior_candidate"]}
     # Pin this packet's set of candidates. Subsequent independent additions
     # should not change the denominator of this snapshot.
     # The follow-up hash comparison replaced the three shorter probes at

@@ -1,0 +1,23 @@
+# work item: RE-015-node115-info-api-identity-batch-1
+# target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-015-node115-info-api-identity-batch-1/verify.py --rebuild --self-test
+rebuild: identical bodies and records
+rejected: target digest
+rejected: flipped body
+rejected: rehashed instruction change
+rejected: dropped relocation
+rejected: moved relocation
+rejected: shortened extent
+rejected: swapped list offset
+7 negative controls rejected
+PASS: 2 FDEs, 1042 B compared, 906 raw-equal, 144 relocation bytes, 0 other differences
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml save_l4
+test save_l4_snapshots::tests::name_limit_is_bytes_and_inclusive ... ok
+test save_l4_snapshots::tests::selection_routes_to_the_observed_producer ... ok
+test save_l4_snapshots::tests::path_selects_format ... ok
+test save_l4_snapshots::tests::last_duplicate_wins_in_address_order ... ok
+test save_l4_snapshots::tests::height_leads_the_pair_only_when_requested ... ok
+test save_l4_snapshots::tests::container_switches_after_64_unique_rows ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s

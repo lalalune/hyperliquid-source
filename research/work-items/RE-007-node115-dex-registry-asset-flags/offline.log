@@ -1,0 +1,52 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ python3 -c "import rebuild as r; f=r.load_fde_map(); print([(hex(s), hex(f[s]), f[s]-s) for s in (0x2c42360, 0x55a27e0)])"
+[('0x2c42360', '0x2c425c3', 611), ('0x55a27e0', '0x55a2a43', 611)]
+
+$ python3 rebuild.py --write --self-test --source-negatives --write-delta /tmp/assetflags-delta.json 2>/dev/null
+neg_align8 negative node115-fp-dexreg-asset-flags-2c42360: compiled lengths [593] vs target 611, qualified=0
+neg_align8 negative node115-fp-dexreg-asset-flags-55a27e0: compiled lengths [593] vs target 611, qualified=0
+neg_checked_index negative node115-fp-dexreg-asset-flags-2c42360: compiled lengths [628] vs target 611, qualified=0
+neg_checked_index negative node115-fp-dexreg-asset-flags-55a27e0: compiled lengths [628] vs target 611, qualified=0
+neg_direct_param negative node115-fp-dexreg-asset-flags-2c42360: compiled lengths [627] vs target 611, qualified=0
+neg_direct_param negative node115-fp-dexreg-asset-flags-55a27e0: compiled lengths [627] vs target 611, qualified=0
+PASS: 2/2 dex-registry asset-flags FDEs verified (1222 B first-party; raw_equal=1121/1222 B, reloc=112 B, negative_controls=6/6)
+
+$ python3 rebuild.py --verify-only --self-test
+PASS: 2/2 dex-registry asset-flags FDEs verified (1222 B first-party; raw_equal=1121/1222 B, reloc=112 B, negative_controls=6/6)
+
+$ objdump -d -M intel --start-address=0x2c42360 --stop-address=0x2c425c3 ../../../artifacts/node/115/hl-node | grep -E "rdx\+0x|rdx\]|neg +rax|cmove|0x346dc5d63886594b|0x156|0x64$|0x510|0x2710|rax\+0x50|rax\+0x10|rcx\*8\+0x8|rcx\+0x64|rcx\+0x1c|call|shl"
+ 2c42377:	48 8b 3a             	mov    rdi,QWORD PTR [rdx]
+ 2c4237a:	48 8b 4a 08          	mov    rcx,QWORD PTR [rdx+0x8]
+ 2c4237e:	48 8b 72 10          	mov    rsi,QWORD PTR [rdx+0x10]
+ 2c42382:	48 8b 52 18          	mov    rdx,QWORD PTR [rdx+0x18]
+ 2c42389:	48 f7 d8             	neg    rax
+ 2c42399:	4c 0f 44 c1          	cmove  r8,rcx
+ 2c423f4:	48 c1 e1 05          	shl    rcx,0x5
+ 2c42414:	e8 87 1d 80 ff       	call   24441a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3904290>
+ 2c4242c:	4c 8b 6c c8 08       	mov    r13,QWORD PTR [rax+rcx*8+0x8]
+ 2c4243a:	48 b9 4b 59 86 38 d6 	movabs rcx,0x346dc5d63886594b
+ 2c42457:	66 c7 44 24 50 56 01 	mov    WORD PTR [rsp+0x50],0x156
+ 2c42461:	e8 aa e3 89 01       	call   44e0810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1867c20>
+ 2c42466:	48 69 c5 10 05 00 00 	imul   rax,rbp,0x510
+ 2c42470:	48 3b 68 50          	cmp    rbp,QWORD PTR [rax+0x50]
+ 2c42476:	48 69 d5 10 27 00 00 	imul   rdx,rbp,0x2710
+ 2c42483:	48 3b 48 10          	cmp    rcx,QWORD PTR [rax+0x10]
+ 2c4248d:	66 c7 44 24 50 64 00 	mov    WORD PTR [rsp+0x50],0x64
+ 2c4249c:	e8 5f 2a 05 00       	call   2c94f00 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30b3530>
+ 2c424f0:	48 c1 e1 04          	shl    rcx,0x4
+ 2c42519:	48 c1 e6 04          	shl    rsi,0x4
+ 2c4251f:	ff 15 7b cf 89 03    	call   QWORD PTR [rip+0x389cf7b]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 2c42546:	e8 55 1c 80 ff       	call   24441a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3904290>
+ 2c42565:	66 c7 44 24 50 56 01 	mov    WORD PTR [rsp+0x50],0x156
+ 2c4258b:	ff 15 0f d1 89 03    	call   QWORD PTR [rip+0x389d10f]        # 64df6a0 <__register_atfork@plt+0xedb10>
+ 2c4259b:	e8 70 e2 89 01       	call   44e0810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1867c20>
+ 2c425a2:	ff 15 18 cf 89 03    	call   QWORD PTR [rip+0x389cf18]        # 64df4c0 <__register_atfork@plt+0xed930>
+ 2c425b0:	e8 2b 34 04 00       	call   2c859e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30c2a50>
+ 2c425b8:	e8 93 e4 7a 03       	call   63f0a50 <_Unwind_Resume@plt>
+ 2c425bd:	ff 15 fd ce 89 03    	call   QWORD PTR [rip+0x389cefd]        # 64df4c0 <__register_atfork@plt+0xed930>
+

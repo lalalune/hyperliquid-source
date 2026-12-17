@@ -1,0 +1,19 @@
+[workspace]
+[package]
+name = "formatter-probe"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "formatter"
+path = "probe.rs"
+
+[dependencies]
+der = { version = "=0.7.10", default-features = false }
+openssl = { version = "=0.10.82", default-features = false }
+
+[profile.release]
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

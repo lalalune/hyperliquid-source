@@ -1,0 +1,1405 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-010-i3912-action-wire-len-guards-wave1",
+  "issue": 3912,
+  "target_artifact": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc +1.95.0 (clean-room #![forbid(unsafe_code)], tikv-jemallocator 0.6.0, cgu=4, thin-lto)",
+  "anchors": {
+    "sdallocx_got": "0x64df4a0"
+  },
+  "summary": {
+    "fdes_matched": 28,
+    "action_wire_fdes": 28,
+    "total_bytes": 9384,
+    "raw_equal_bytes": 9206,
+    "raw_equal_fdes": 2,
+    "non_reloc_mismatch_bytes": 0,
+    "placed_relocations": 68,
+    "surviving_relocations": 46,
+    "bodies_sha256": "4a68c37da7d02f892dd6c9a1da2b32cc2113fce4f0f5a0dc6966684583b68702"
+  },
+  "negative_controls": {
+    "wrong_digest_rejected": 1,
+    "start_shift_tested": 28,
+    "start_shift_rejected": 28,
+    "reloc_shift_tested": 68,
+    "reloc_shift_rejected": 68,
+    "bitflip_tested": 28,
+    "bitflip_rejected": 28
+  },
+  "records": [
+    {
+      "id": "node115-action-wire-len-guard-24a44b0",
+      "component": "action-wire",
+      "family": "guard_set_u64",
+      "description": "CGU1 BTreeSet<u64> <= 10_000 guard",
+      "start": 38421680,
+      "end": 38421856,
+      "size": 176,
+      "source_offset": 0,
+      "source_body_sha256": "b6d02bcf5661683e145621d0c41ef6132a355c2fbff32e2334d28f8005034e6e",
+      "target_body_sha256": "0eec4a69c2411f795d6d59d4dfa8da0e609f7482929bd2d6eaf4f32279bba290",
+      "placed_relocations": [],
+      "relocations": [
+        {
+          "offset": 151,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha309bace14765711E.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 172,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-24a4560",
+      "component": "action-wire",
+      "family": "guard_vec_u64",
+      "description": "CGU1 Vec<u64> <= 10_000 guard",
+      "start": 38421856,
+      "end": 38421931,
+      "size": 75,
+      "source_offset": 176,
+      "source_body_sha256": "362cd1382f6ca800d9993b7024978508b89a2aa1c32bcec0425149b0106b0a18",
+      "target_body_sha256": "362cd1382f6ca800d9993b7024978508b89a2aa1c32bcec0425149b0106b0a18",
+      "placed_relocations": [
+        {
+          "offset": 45,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67350287
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 75,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-24a45b0",
+      "component": "action-wire",
+      "family": "guard_l1_str_u64",
+      "description": "CGU1 L1Map<String, u64> <= 10_000 guard #1",
+      "start": 38421936,
+      "end": 38422461,
+      "size": 525,
+      "source_offset": 251,
+      "source_body_sha256": "d8fbe6e67698a8f3b72b52d9a318dc40097b8b246a341786387f617b4fc00cea",
+      "target_body_sha256": "ef766008a87b5bf6ed6311bdef65f5e18aadd649ddc38cc1b17177c94e089816",
+      "placed_relocations": [
+        {
+          "offset": 223,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67350029
+        },
+        {
+          "offset": 296,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67349956
+        },
+        {
+          "offset": 331,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67349921
+        },
+        {
+          "offset": 442,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67349810
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 517,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-24a47c0",
+      "component": "action-wire",
+      "family": "guard_l1_str_u64",
+      "description": "CGU1 L1Map<String, u64> <= 10_000 guard #2",
+      "start": 38422464,
+      "end": 38422989,
+      "size": 525,
+      "source_offset": 776,
+      "source_body_sha256": "df21b6c344b9e55fd306226d1a42d2b4ee7c74807e34d99821ca9dbefc943bc7",
+      "target_body_sha256": "205ec6255d906ca6ab3301788a4b59b39cb666711c9983aefc1db4f30fe0a8cb",
+      "placed_relocations": [
+        {
+          "offset": 223,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67349501
+        },
+        {
+          "offset": 296,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67349428
+        },
+        {
+          "offset": 331,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67349393
+        },
+        {
+          "offset": 442,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67349282
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 517,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-24a49d0",
+      "component": "action-wire",
+      "family": "guard_l1_drop56",
+      "description": "CGU1 L1Map<K, V> (56B outlined drop) <= 10_000 guard",
+      "start": 38422992,
+      "end": 38423103,
+      "size": 111,
+      "source_offset": 1301,
+      "source_body_sha256": "ef4772e22424197dab155bf235fad6ec3869dd06dd3e853541d71035f0e2e88c",
+      "target_body_sha256": "2a0028a3bda8a8918d6e70a0be0a158ea3e368dc08d3b30be7e1627d2e8cbd60",
+      "placed_relocations": [
+        {
+          "offset": 98,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67349098
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 42,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hef84f24f9bce94b8E"
+        },
+        {
+          "offset": 77,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h35f09e0797108ef5E"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 104,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-24a4a40",
+      "component": "action-wire",
+      "family": "guard_l1_str_u64",
+      "description": "CGU1 L1Map<String, u64> <= 10_000 guard #3",
+      "start": 38423104,
+      "end": 38423629,
+      "size": 525,
+      "source_offset": 1412,
+      "source_body_sha256": "a9333efebad0f13920f090b76c8fab643b02db3686b642382ac3fc96ad820806",
+      "target_body_sha256": "a3cf937213173ff0fbb9ec4be3f136069fb860143b993b0a0cd50fa2c9a37475",
+      "placed_relocations": [
+        {
+          "offset": 223,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67348861
+        },
+        {
+          "offset": 296,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67348788
+        },
+        {
+          "offset": 331,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67348753
+        },
+        {
+          "offset": 442,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67348642
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 517,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-24a4c50",
+      "component": "action-wire",
+      "family": "guard_l1_str_u64",
+      "description": "CGU1 L1Map<String, u64> <= 10_000 guard #4",
+      "start": 38423632,
+      "end": 38424157,
+      "size": 525,
+      "source_offset": 1937,
+      "source_body_sha256": "6a8bae0bdcf5bd2b39423844cf815129c14451f7fc3f65dd1d04f9275188d51c",
+      "target_body_sha256": "c43bd9b73fb9bc5a478421acf470759219b3ebef010a8b65588c2d4423ce437e",
+      "placed_relocations": [
+        {
+          "offset": 223,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67348333
+        },
+        {
+          "offset": 296,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67348260
+        },
+        {
+          "offset": 331,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67348225
+        },
+        {
+          "offset": 442,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67348114
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 517,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-24a4e60",
+      "component": "action-wire",
+      "family": "guard_l1_str_pair",
+      "description": "CGU1 L1Map<String, (u64, u64)> <= 10_000 guard",
+      "start": 38424160,
+      "end": 38424690,
+      "size": 530,
+      "source_offset": 2462,
+      "source_body_sha256": "3ba1dd824c5f87802fdacb9afc91c1cf67cf0a0effea20931f11866d9acd2993",
+      "target_body_sha256": "4622c4b1dc45ccefe53244a5c5ad3e55007a9881fb3f0203283a00cf70dd06f1",
+      "placed_relocations": [
+        {
+          "offset": 223,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67347805
+        },
+        {
+          "offset": 297,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67347731
+        },
+        {
+          "offset": 340,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67347688
+        },
+        {
+          "offset": 442,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67347586
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcd251dd8099129aaE.llvm.12175621170224204863"
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcd251dd8099129aaE.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 522,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-24a5080",
+      "component": "action-wire",
+      "family": "guard_l1_addr20_u8",
+      "description": "CGU1 L1Map<[u8; 20], u8> (21B POD) <= 10_000 guard",
+      "start": 38424704,
+      "end": 38424912,
+      "size": 208,
+      "source_offset": 2992,
+      "source_body_sha256": "f83c6d6cfcce9d46279015a492a47b4e03cb3f8a336ee915fb8b8ce7d95a6af3",
+      "target_body_sha256": "e1af412930d6e140b0a55b02aafa2a741a0c550cc052b292d447f97872e539dc",
+      "placed_relocations": [
+        {
+          "offset": 138,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67347346
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 183,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hab12fe77c40aa1d2E.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 204,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-24a5150",
+      "component": "action-wire",
+      "family": "guard_l1_u64_optstr",
+      "description": "CGU1 L1Map<u64, VOptStr> (56B Option<String>) <= 10_000 guard",
+      "start": 38424912,
+      "end": 38425441,
+      "size": 529,
+      "source_offset": 3200,
+      "source_body_sha256": "aea9b411f3f5104cba3b833de05e34c86b9ef0302105fd023d8a66db8b2ae384",
+      "target_body_sha256": "c01aefe08dfa3bfb02448579f533e1b93a0006dece3ee7bd1dcdb09a783a9aa2",
+      "placed_relocations": [
+        {
+          "offset": 233,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67347043
+        },
+        {
+          "offset": 299,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67346977
+        },
+        {
+          "offset": 370,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67346906
+        },
+        {
+          "offset": 434,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67346842
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 407,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h8df4062e447c9a71E.llvm.12175621170224204863"
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h8df4062e447c9a71E.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 521,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-24a5370",
+      "component": "action-wire",
+      "family": "guard_l1_drop48",
+      "description": "CGU1 L1Map<K, V> (48B outlined drop) <= 10_000 guard",
+      "start": 38425456,
+      "end": 38425571,
+      "size": 115,
+      "source_offset": 3729,
+      "source_body_sha256": "244b3aba649f22bd2449f5af5a4266e1582d0578f77f30057de113729c6f13a9",
+      "target_body_sha256": "19a997cc202d20f8f516907b6aa849a4b8a5af0fb0ff10ccb444033a03bd4d35",
+      "placed_relocations": [
+        {
+          "offset": 102,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67346630
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 42,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h088f4bebb0dc0c1bE"
+        },
+        {
+          "offset": 77,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17he710b7c33f7826ceE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 108,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-24a53f0",
+      "component": "action-wire",
+      "family": "guard_l1_str_u64",
+      "description": "CGU1 L1Map<String, u64> <= 10_000 guard #5",
+      "start": 38425584,
+      "end": 38426109,
+      "size": 525,
+      "source_offset": 3844,
+      "source_body_sha256": "94b434f1072f9a4d1bfa4a9eac171bb6ecd15c4879ac53ecee03bd0be0003b63",
+      "target_body_sha256": "5966efb7f91d350e3a67a2a1947d50a192e932a50e83a0e2af0f831e765e4f62",
+      "placed_relocations": [
+        {
+          "offset": 223,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67346381
+        },
+        {
+          "offset": 296,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67346308
+        },
+        {
+          "offset": 331,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67346273
+        },
+        {
+          "offset": 442,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67346162
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 517,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-24a5600",
+      "component": "action-wire",
+      "family": "guard_l1_drop72",
+      "description": "CGU1 L1Map<K, V> (72B outlined drop) <= 10_000 guard",
+      "start": 38426112,
+      "end": 38426227,
+      "size": 115,
+      "source_offset": 4369,
+      "source_body_sha256": "0d9914f14d989a1f5f80f81d5884e5d2a63e84ea2401021ffce195241e80e252",
+      "target_body_sha256": "7426341b6cbd01c4305f3ea70b78f467d0fe2fe891b16b2d4790b682e7672c79",
+      "placed_relocations": [
+        {
+          "offset": 102,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67345974
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 42,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h10777e0b752fb31dE"
+        },
+        {
+          "offset": 77,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h13b8c2514d8fca3cE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 108,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-24a5680",
+      "component": "action-wire",
+      "family": "guard_l1_hash32_u8",
+      "description": "CGU1 L1Map<[u8; 32], u8> (33B POD) <= 10_000 guard",
+      "start": 38426240,
+      "end": 38426448,
+      "size": 208,
+      "source_offset": 4484,
+      "source_body_sha256": "d4c45c2d74e4815a36ba99750d3c52f63476a7da77094e86ad3b32f5364fe35f",
+      "target_body_sha256": "1f0d0d24822e9deae5b974f1c697ad06753f50045e3d876d73df826cd61f0522",
+      "placed_relocations": [
+        {
+          "offset": 140,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 67345808
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 183,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hb2aa1bad05070be6E.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 204,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-57c7a80",
+      "component": "action-wire",
+      "family": "guard_set_u64",
+      "description": "CGU2 BTreeSet<u64> <= 10_000 guard",
+      "start": 92043904,
+      "end": 92044080,
+      "size": 176,
+      "source_offset": 4692,
+      "source_body_sha256": "b6d02bcf5661683e145621d0c41ef6132a355c2fbff32e2334d28f8005034e6e",
+      "target_body_sha256": "73bce6d8a0735b435f0e21efc3e68dddb4adbb8fe6aa3ccb663206ea0adde752",
+      "placed_relocations": [],
+      "relocations": [
+        {
+          "offset": 151,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17ha309bace14765711E.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 172,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-57c7b30",
+      "component": "action-wire",
+      "family": "guard_vec_u64",
+      "description": "CGU2 Vec<u64> <= 10_000 guard",
+      "start": 92044080,
+      "end": 92044155,
+      "size": 75,
+      "source_offset": 4868,
+      "source_body_sha256": "52a76418eabee82a3f8e0da0b5b81b69002fb1a91bb48d7853949ccdaafbd3d3",
+      "target_body_sha256": "52a76418eabee82a3f8e0da0b5b81b69002fb1a91bb48d7853949ccdaafbd3d3",
+      "placed_relocations": [
+        {
+          "offset": 45,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13728063
+        }
+      ],
+      "relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 75,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-57c7b80",
+      "component": "action-wire",
+      "family": "guard_l1_drop72",
+      "description": "CGU2 L1Map<K, V> (72B outlined drop) <= 10_000 guard",
+      "start": 92044160,
+      "end": 92044275,
+      "size": 115,
+      "source_offset": 4943,
+      "source_body_sha256": "242688dc71a93cab1e9f31501c8752bd45b6366bca7798f8ae9cd6744725981c",
+      "target_body_sha256": "63f1bb54b2dc6b679d9239a83dac30e8cd5ca9d2c008a1a453e1dc3f162d04b3",
+      "placed_relocations": [
+        {
+          "offset": 102,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13727926
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 42,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h10777e0b752fb31dE"
+        },
+        {
+          "offset": 77,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h13b8c2514d8fca3cE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 108,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-57c7c00",
+      "component": "action-wire",
+      "family": "guard_l1_str_u64",
+      "description": "CGU2 L1Map<String, u64> <= 10_000 guard #1",
+      "start": 92044288,
+      "end": 92044813,
+      "size": 525,
+      "source_offset": 5058,
+      "source_body_sha256": "2cdd372ce5ab19a87515de05f323718f13d33ba589faacefc73f9554d6ca597c",
+      "target_body_sha256": "8e8cb7763f1bb5fe737b662d4b7e662fa0d05555f88d04450376203e3a338323",
+      "placed_relocations": [
+        {
+          "offset": 223,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13727677
+        },
+        {
+          "offset": 296,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13727604
+        },
+        {
+          "offset": 331,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13727569
+        },
+        {
+          "offset": 442,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13727458
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 517,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-57c7e10",
+      "component": "action-wire",
+      "family": "guard_l1_str_u64",
+      "description": "CGU2 L1Map<String, u64> <= 10_000 guard #2",
+      "start": 92044816,
+      "end": 92045341,
+      "size": 525,
+      "source_offset": 5583,
+      "source_body_sha256": "2f2f1728bb6a6ae8f426630fd6dd9111b8713d9ebc00d5f445050af2c2e988cd",
+      "target_body_sha256": "a02cce38ae3cf8d94732c5b0cdf3cce248e14512e34a62cf3f430ad73421fea6",
+      "placed_relocations": [
+        {
+          "offset": 223,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13727149
+        },
+        {
+          "offset": 296,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13727076
+        },
+        {
+          "offset": 331,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13727041
+        },
+        {
+          "offset": 442,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13726930
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 517,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-57c8020",
+      "component": "action-wire",
+      "family": "guard_l1_addr20_u8",
+      "description": "CGU2 L1Map<[u8; 20], u8> (21B POD) <= 10_000 guard",
+      "start": 92045344,
+      "end": 92045552,
+      "size": 208,
+      "source_offset": 6108,
+      "source_body_sha256": "c5e6a4734d9fd2a318226b164667e4126093ab41426d0b26af7d896dc76b35ba",
+      "target_body_sha256": "afc1fd86b1473f69e16143e161f383943c8c0a15679772c7afec5bbb9b137819",
+      "placed_relocations": [
+        {
+          "offset": 138,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13726706
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 183,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hab12fe77c40aa1d2E.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 204,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-57c80f0",
+      "component": "action-wire",
+      "family": "guard_l1_u64_optstr",
+      "description": "CGU2 L1Map<u64, VOptStr> (56B Option<String>) <= 10_000 guard",
+      "start": 92045552,
+      "end": 92046081,
+      "size": 529,
+      "source_offset": 6316,
+      "source_body_sha256": "771d59ca0c13a22de7bdbd67b953ffe47105c9d86ebc84728aa8d5d9b47e4ed5",
+      "target_body_sha256": "89c6a465ccc5aba0f52e01234dfc53803a2f5ed353a6ef4624deed84f718afd2",
+      "placed_relocations": [
+        {
+          "offset": 233,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13726403
+        },
+        {
+          "offset": 299,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13726337
+        },
+        {
+          "offset": 370,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13726266
+        },
+        {
+          "offset": 434,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13726202
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 407,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h8df4062e447c9a71E.llvm.12175621170224204863"
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h8df4062e447c9a71E.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 521,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-57c8310",
+      "component": "action-wire",
+      "family": "guard_l1_str_u64",
+      "description": "CGU2 L1Map<String, u64> <= 10_000 guard #3",
+      "start": 92046096,
+      "end": 92046621,
+      "size": 525,
+      "source_offset": 6845,
+      "source_body_sha256": "6f9733b5b2b24ab5e3334916bb2919828e9cd8bce596f254354f2db1087ffa82",
+      "target_body_sha256": "1f1a63cf613cb67be00562617d629565c5d03d9b8037cb13b8cdd397a7dd2101",
+      "placed_relocations": [
+        {
+          "offset": 223,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13725869
+        },
+        {
+          "offset": 296,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13725796
+        },
+        {
+          "offset": 331,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13725761
+        },
+        {
+          "offset": 442,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13725650
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 517,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-57c8520",
+      "component": "action-wire",
+      "family": "guard_l1_drop56",
+      "description": "CGU2 L1Map<K, V> (56B outlined drop) <= 10_000 guard",
+      "start": 92046624,
+      "end": 92046735,
+      "size": 111,
+      "source_offset": 7370,
+      "source_body_sha256": "4f6026a42dd49e35daf945197c976f4707f2239b1a1830a75f69bd2c6579cff2",
+      "target_body_sha256": "647e36348d50a2a7bce324a348a3a645c428a1c52c511eff13d1856252d6013d",
+      "placed_relocations": [
+        {
+          "offset": 98,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13725466
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 42,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hef84f24f9bce94b8E"
+        },
+        {
+          "offset": 77,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h35f09e0797108ef5E"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 104,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-57c8590",
+      "component": "action-wire",
+      "family": "guard_l1_str_pair",
+      "description": "CGU2 L1Map<String, (u64, u64)> <= 10_000 guard",
+      "start": 92046736,
+      "end": 92047266,
+      "size": 530,
+      "source_offset": 7481,
+      "source_body_sha256": "2a8a56b88af69d2ec3ef90b478543c37fdab9af323a1a7822060b5354aabe452",
+      "target_body_sha256": "98cde8f29e65324ac09b0e5fbffc92d1e31444aab43d03b54c2608ccb3b0d990",
+      "placed_relocations": [
+        {
+          "offset": 223,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13725229
+        },
+        {
+          "offset": 297,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13725155
+        },
+        {
+          "offset": 340,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13725112
+        },
+        {
+          "offset": 442,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13725010
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcd251dd8099129aaE.llvm.12175621170224204863"
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hcd251dd8099129aaE.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 522,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-57c87b0",
+      "component": "action-wire",
+      "family": "guard_l1_hash32_u8",
+      "description": "CGU2 L1Map<[u8; 32], u8> (33B POD) <= 10_000 guard",
+      "start": 92047280,
+      "end": 92047488,
+      "size": 208,
+      "source_offset": 8011,
+      "source_body_sha256": "55b352dfccbdc89882b20b3dba463bcc1b6738d10e9c846e924fdf6bf3208439",
+      "target_body_sha256": "2dd717d8ddf9e7068ff1ec7a7a29a74cd9565bbe24af0386bfb27acd597bdafe",
+      "placed_relocations": [
+        {
+          "offset": 140,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13724768
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 183,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hb2aa1bad05070be6E.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 204,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-57c8880",
+      "component": "action-wire",
+      "family": "guard_l1_str_u64",
+      "description": "CGU2 L1Map<String, u64> <= 10_000 guard #4",
+      "start": 92047488,
+      "end": 92048013,
+      "size": 525,
+      "source_offset": 8219,
+      "source_body_sha256": "f48e1fcfbc1eef7058f6c8b440023bd9afef8546657d1adb518329ae387df60f",
+      "target_body_sha256": "7250396220fa083d784c4d1dc98d39c84fcb42e768b085cc89f102a90456a7a6",
+      "placed_relocations": [
+        {
+          "offset": 223,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13724477
+        },
+        {
+          "offset": 296,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13724404
+        },
+        {
+          "offset": 331,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13724369
+        },
+        {
+          "offset": 442,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13724258
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 517,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-57c8a90",
+      "component": "action-wire",
+      "family": "guard_l1_str_u64",
+      "description": "CGU2 L1Map<String, u64> <= 10_000 guard #5",
+      "start": 92048016,
+      "end": 92048541,
+      "size": 525,
+      "source_offset": 8744,
+      "source_body_sha256": "0c674aa8126bc09f328a7d53d1e18b885cfe3d70c17210af4703eda3235d03b2",
+      "target_body_sha256": "ab612dd5caf5166356578a8ba41f5e77b76776cdbe50e18612d57bd2ca0e10d1",
+      "placed_relocations": [
+        {
+          "offset": 223,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13723949
+        },
+        {
+          "offset": 296,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13723876
+        },
+        {
+          "offset": 331,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13723841
+        },
+        {
+          "offset": 442,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13723730
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 415,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        },
+        {
+          "offset": 455,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h867b5bab4025dd1aE.llvm.12175621170224204863"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 517,
+      "non_reloc_mismatch_bytes": 0
+    },
+    {
+      "id": "node115-action-wire-len-guard-57c8ca0",
+      "component": "action-wire",
+      "family": "guard_l1_drop48",
+      "description": "CGU2 L1Map<K, V> (48B outlined drop) <= 10_000 guard",
+      "start": 92048544,
+      "end": 92048659,
+      "size": 115,
+      "source_offset": 9269,
+      "source_body_sha256": "c220f847c7c6da06ef15e1f32a4c0dfb53ce2b3ca6cececdef4c1c1e2b9347c1",
+      "target_body_sha256": "c4d4461bd9814bb5b0d294564a35a4d272ccbab1faf3e883e7cfeac6eb807257",
+      "placed_relocations": [
+        {
+          "offset": 102,
+          "symbol": "_rjem_sdallocx@got",
+          "rule": "elf_rela_dyn_relative_got",
+          "target_va": 105772192,
+          "disp32": 13723542
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 42,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h088f4bebb0dc0c1bE"
+        },
+        {
+          "offset": 77,
+          "width": 4,
+          "type": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17he710b7c33f7826ceE"
+        }
+      ],
+      "raw_equal": false,
+      "raw_equal_bytes": 108,
+      "non_reloc_mismatch_bytes": 0
+    }
+  ]
+}

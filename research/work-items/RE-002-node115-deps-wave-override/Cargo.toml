@@ -1,0 +1,16 @@
+[package]
+name = "connector-probe"
+version = "0.1.0"
+license = "MIT"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "connector_probe"
+path = "main.rs"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

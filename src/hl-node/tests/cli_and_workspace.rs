@@ -93,7 +93,8 @@ fn cli_rejects_invalid_node115_validator_inputs() {
         parse_args(["--chain=Testnet", "staking-deposit", "--wei", "-10"]),
         Err(CliError::InvalidU64 {
             option: "wei",
-            value: "-10".to_string()
+            value: "-10".to_string(),
+            reason: "invalid digit found in string",
         })
     );
     assert_eq!(
@@ -107,7 +108,8 @@ fn cli_rejects_invalid_node115_validator_inputs() {
         ]),
         Err(CliError::InvalidBool {
             option: "disable-delegations",
-            value: "True".to_string()
+            value: "True".to_string(),
+            reason: "provided string was not `true` or `false`",
         })
     );
     assert_eq!(
@@ -149,8 +151,58 @@ fn cli_rejects_invalid_node115_validator_inputs() {
     assert!(!aux.stream_with_block_info);
     assert_eq!(
         aux.enabled_streams,
-        vec!["node_trades", "node_fills", "node_order_statuses"]
+        [
+            "node_trades",
+            "node_fills",
+            "node_twap_statuses",
+            "node_order_statuses",
+            "evm_block_and_receipts",
+        ]
     );
+}
+
+#[test]
+fn cli_aux_writers_follow_setter_order_with_and_without_rpc() {
+    for run in ["run-validator", "run-non-validator"] {
+        let CliAction::Command(defaults) = parse_args(["--chain=Testnet", run]).unwrap() else {
+            panic!("expected command");
+        };
+        assert_eq!(
+            defaults.aux_config.unwrap().enabled_streams,
+            ["evm_block_and_receipts"]
+        );
+
+        let CliAction::Command(cmd) = parse_args([
+            "--chain=Testnet",
+            run,
+            "--serve-evm-rpc",
+            "--write-raw-book-diffs",
+            "--write-user-clearinghouse-states=",
+            "--write-fills",
+            "--stream-with-block-info",
+        ])
+        .unwrap() else {
+            panic!("expected command");
+        };
+        let settings = cmd.output_settings.unwrap();
+        assert!(settings.serve_evm_rpc);
+        assert_eq!(
+            settings.enabled_writer_names().collect::<Vec<_>>(),
+            ["node_fills", "node_raw_book_diffs"]
+        );
+        let config = cmd.aux_config.unwrap();
+        assert!(config.stream_with_block_info);
+        assert_eq!(
+            config.enabled_streams,
+            [
+                "node_fills",
+                "node_twap_statuses",
+                "node_raw_book_diffs",
+                "evm_block_and_receipts",
+                "dex_user_clearinghouse_states",
+            ]
+        );
+    }
 }
 
 #[test]
@@ -194,4 +246,26 @@ fn compiled_hl_node_binary_runs_offline_version_help_and_dry_run() {
 
     let bad = Command::new(bin).arg("no-such-command").output().unwrap();
     assert_eq!(bad.status.code(), Some(2));
+}
+
+#[test]
+fn address_options_use_the_same_fixed_width_reader_as_the_runtime() {
+    let digits = "AbfEDa0012".repeat(4);
+    for (command, required, key) in [
+        ("delegate", "--wei=13", "validator"),
+        ("change-validator-profile", "--abci-state-fln=sample", "signer"),
+    ] {
+        for text in [digits.clone(), format!("0x00{digits}"), format!("0{digits}")] {
+            let flag = format!("--{key}");
+            let args = ["--chain=Local", command, required, &flag, &text];
+            assert!(matches!(parse_args(args), Ok(CliAction::Command(_))));
+            assert!(node_runtime::parse_args(&args).is_ok());
+        }
+        for text in ["f".repeat(39), format!("0X{digits}"), format!("1{digits}"), "x".repeat(40)] {
+            let flag = format!("--{key}={text}");
+            let args = ["--chain=Local", command, required, &flag];
+            assert_eq!(parse_args(args), Err(CliError::InvalidAddress { option: key, value: text }));
+            assert!(node_runtime::parse_args(&args).is_err());
+        }
+    }
 }

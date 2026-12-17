@@ -1,0 +1,201 @@
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+00015b48 0000000000000014 00015b4c FDE cie=00000000 pc=00000000015ed960..00000000015edb81
+00017f50 0000000000000044 00017f54 FDE cie=00000000 pc=00000000016290d0..00000000016292fc
+000183cc 0000000000000018 000183d0 FDE cie=00000000 pc=000000000162a9a0..000000000162ab02
+001b9308 0000000000000028 001b930c FDE cie=00000000 pc=0000000003d66200..0000000003d6631e
+0059d384 0000000000000050 00206c5c FDE cie=0039672c pc=0000000003c3c260..0000000003c3cfb1
+0059d3d8 0000000000000050 00206cb0 FDE cie=0039672c pc=0000000003c3d480..0000000003c3f412
+00000000064e0aa0  0000000000000008 R_X86_64_RELATIVE                         16290d0
+00000000064e0f70  0000000000000008 R_X86_64_RELATIVE                         15ed960
+00000000064e0f78  0000000000000008 R_X86_64_RELATIVE                         162a9a0
+00000000064e7e88  0000000000000008 R_X86_64_RELATIVE                         3d66200
+ 3d66200:	41 56                	push   r14
+ 3d66202:	53                   	push   rbx
+ 3d66203:	48 83 ec 38          	sub    rsp,0x38
+ 3d66207:	48 89 fb             	mov    rbx,rdi
+ 3d6620a:	8b 46 08             	mov    eax,DWORD PTR [rsi+0x8]
+ 3d6620d:	89 44 24 18          	mov    DWORD PTR [rsp+0x18],eax
+ 3d66211:	48 8b 06             	mov    rax,QWORD PTR [rsi]
+ 3d66214:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 3d66219:	ff 15 51 ad 77 02    	call   QWORD PTR [rip+0x277ad51]        # 64e0f70
+ 3d6621f:	89 d6                	mov    esi,edx
+ 3d66221:	b9 00 ca 9a 3b       	mov    ecx,0x3b9aca00
+ 3d66226:	48 f7 e1             	mul    rcx
+ 3d66229:	48 89 c1             	mov    rcx,rax
+ 3d6622c:	89 f0                	mov    eax,esi
+ 3d6622e:	48 01 c1             	add    rcx,rax
+ 3d66231:	48 83 d2 00          	adc    rdx,0x0
+ 3d66235:	48 b8 ff ff ff ff ff ff ff 7f 	movabs rax,0x7fffffffffffffff
+ 3d6623f:	48 39 c1             	cmp    rcx,rax
+ 3d66242:	48 0f 43 c8          	cmovae rcx,rax
+ 3d66246:	48 85 d2             	test   rdx,rdx
+ 3d66249:	48 0f 45 c8          	cmovne rcx,rax
+ 3d6624d:	48 ba b3 94 d6 26 e8 0b 2e 11 	movabs rdx,0x112e0be826d694b3
+ 3d66257:	48 89 c8             	mov    rax,rcx
+ 3d6625a:	48 f7 e2             	mul    rdx
+ 3d6625d:	48 c1 ea 1a          	shr    rdx,0x1a
+ 3d66261:	69 c2 00 ca 9a 3b    	imul   eax,edx,0x3b9aca00
+ 3d66267:	29 c1                	sub    ecx,eax
+ 3d66269:	48 8d 74 24 14       	lea    rsi,[rsp+0x14]
+ 3d6626e:	49 89 e6             	mov    r14,rsp
+ 3d66271:	4c 89 f7             	mov    rdi,r14
+ 3d66274:	ff 15 fe ac 77 02    	call   QWORD PTR [rip+0x277acfe]        # 64e0f78
+ 3d6627a:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 3d6627f:	48 b9 08 ac 1c 5a 64 3b df ff 	movabs rcx,0xffdf3b645a1cac08
+ 3d66289:	48 01 c1             	add    rcx,rax
+ 3d6628c:	48 ba 10 58 39 b4 c8 76 be ff 	movabs rdx,0xffbe76c8b4395810
+ 3d66296:	48 39 d1             	cmp    rcx,rdx
+ 3d66299:	76 5d                	jbe    3d662f8
+ 3d6629b:	48 b9 00 00 00 00 40 57 ff ff 	movabs rcx,0xffff574000000000
+ 3d662a5:	48 01 c1             	add    rcx,rax
+ 3d662a8:	48 ba 81 ae fe ff 7f ae fe ff 	movabs rdx,0xfffeae7ffffeae81
+ 3d662b2:	48 39 d1             	cmp    rcx,rdx
+ 3d662b5:	72 41                	jb     3d662f8
+ 3d662b7:	f2 0f 10 04 24       	movsd  xmm0,QWORD PTR [rsp]
+ 3d662bc:	0f 29 44 24 20       	movaps XMMWORD PTR [rsp+0x20],xmm0
+ 3d662c1:	8b 7c 24 10          	mov    edi,DWORD PTR [rsp+0x10]
+ 3d662c5:	48 b9 57 29 51 ce a0 c8 45 18 	movabs rcx,0x1845c8a0ce512957
+ 3d662cf:	48 f7 e9             	imul   rcx
+ 3d662d2:	48 89 d6             	mov    rsi,rdx
+ 3d662d5:	48 c1 ee 3f          	shr    rsi,0x3f
+ 3d662d9:	48 c1 ea 0d          	shr    rdx,0xd
+ 3d662dd:	01 d6                	add    esi,edx
+ 3d662df:	ff 15 bb a7 77 02    	call   QWORD PTR [rip+0x277a7bb]        # 64e0aa0
+ 3d662e5:	85 c0                	test   eax,eax
+ 3d662e7:	74 0f                	je     3d662f8
+ 3d662e9:	89 04 24             	mov    DWORD PTR [rsp],eax
+ 3d662ec:	0f 28 44 24 20       	movaps xmm0,XMMWORD PTR [rsp+0x20]
+ 3d662f1:	0f 13 44 24 04       	movlps QWORD PTR [rsp+0x4],xmm0
+ 3d662f6:	eb 0e                	jmp    3d66306
+ 3d662f8:	c7 04 24 00 00 00 00 	mov    DWORD PTR [rsp],0x0
+ 3d662ff:	4c 8d 35 ca 16 70 fc 	lea    r14,[rip+0xfffffffffc7016ca]        # 4679d0
+ 3d66306:	41 8b 46 08          	mov    eax,DWORD PTR [r14+0x8]
+ 3d6630a:	89 43 08             	mov    DWORD PTR [rbx+0x8],eax
+ 3d6630d:	49 8b 06             	mov    rax,QWORD PTR [r14]
+ 3d66310:	48 89 03             	mov    QWORD PTR [rbx],rax
+ 3d66313:	48 89 d8             	mov    rax,rbx
+ 3d66316:	48 83 c4 38          	add    rsp,0x38
+ 3d6631a:	5b                   	pop    rbx
+ 3d6631b:	41 5e                	pop    r14
+ 3d6631d:	c3                   	ret
+ 3c3ce45:	f3 0f 7e 05 f3 c0 81 fc 	movq   xmm0,QWORD PTR [rip+0xfffffffffc81c0f3]        # 458f40
+ 3c3ce4d:	ff 15 35 b0 8a 02    	call   QWORD PTR [rip+0x28ab035]        # 64e7e88
+ 3c3eb71:	ff 15 11 93 8a 02    	call   QWORD PTR [rip+0x28a9311]        # 64e7e88
+ 3c3ebe4:	ff 15 9e 92 8a 02    	call   QWORD PTR [rip+0x28a929e]        # 64e7e88
+19db33bc83f54ae8ead1d5d09077d21744d1f67c08fbdbbf67f96058974d3eab  deadline.rs
+59f02849269f5437c34ee13ccecddf1da2b72093828e690fb96cb89c2c546deb  duration.rs
+aead7ff43214156fbdd9fb6b129318f7edf997a76f109cc4cefd4779855e6494  chrono/naive/datetime/mod.rs
+c84f1253184b9945d008cf6177f4d825e287e3240136c8af9ec190780411339b  chrono/naive/date/mod.rs
+     4: 0000000000000000   160 FUNC    GLOBAL DEFAULT    3 deadline
+0000000000000075  0000000600000009 R_X86_64_GOTPCREL      0000000000000000 _ZN6chrono5naive8datetime13NaiveDateTime18checked_add_signed17hb7dad44d33bd746dE - 4
+9970724b195704f1b2b5747715391882ad4074707ff5d25247fed834354d79b6  chrono/naive/datetime/mod.rs
+d16d9b7e873cb80d75d1ef5bafb394b9b0b3318525f94b58670df61347fd09e8  chrono/naive/date/mod.rs
+f31df9165e36b1a4c9e2c5877ce9a8396188d085bb82fa89ec7b0bc6a212b442  one.o
+f31df9165e36b1a4c9e2c5877ce9a8396188d085bb82fa89ec7b0bc6a212b442  two.o
+     4: 0000000000000000   286 FUNC    GLOBAL DEFAULT    3 deadline
+
+Relocation section '.rela.text.deadline' at offset 0x2a8 contains 4 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000000001b  0000000500000009 R_X86_64_GOTPCREL      0000000000000000 _ZN8duration16profile_duration17ha05cb8d8a33c1acbE - 4
+0000000000000076  0000000600000009 R_X86_64_GOTPCREL      0000000000000000 _ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h910cc9b7bd4d476bE - 4
+00000000000000e1  0000000700000009 R_X86_64_GOTPCREL      0000000000000000 _ZN6chrono5naive4date9NaiveDate8add_days17hdffbc12f99194ed0E - 4
+0000000000000102  0000000300000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.30e482a8ab57cfc19075dece53b0a56b.0 - 4
+
+Relocation section '.rela.eh_frame' at offset 0x308 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000020  0000000200000002 R_X86_64_PC32          0000000000000000 .text.deadline + 0
+
+one.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.deadline:
+
+0000000000000000 <deadline>:
+   0:	41 56                	push   r14
+   2:	53                   	push   rbx
+   3:	48 83 ec 38          	sub    rsp,0x38
+   7:	48 89 fb             	mov    rbx,rdi
+   a:	8b 46 08             	mov    eax,DWORD PTR [rsi+0x8]
+   d:	89 44 24 18          	mov    DWORD PTR [rsp+0x18],eax
+  11:	48 8b 06             	mov    rax,QWORD PTR [rsi]
+  14:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+  19:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 1f <deadline+0x1f>	1b: R_X86_64_GOTPCREL	_ZN8duration16profile_duration17ha05cb8d8a33c1acbE-0x4
+  1f:	89 d6                	mov    esi,edx
+  21:	b9 00 ca 9a 3b       	mov    ecx,0x3b9aca00
+  26:	48 f7 e1             	mul    rcx
+  29:	48 89 c1             	mov    rcx,rax
+  2c:	89 f0                	mov    eax,esi
+  2e:	48 01 c1             	add    rcx,rax
+  31:	48 83 d2 00          	adc    rdx,0x0
+  35:	48 b8 ff ff ff ff ff ff ff 7f 	movabs rax,0x7fffffffffffffff
+  3f:	48 39 c1             	cmp    rcx,rax
+  42:	48 0f 43 c8          	cmovae rcx,rax
+  46:	48 85 d2             	test   rdx,rdx
+  49:	48 0f 45 c8          	cmovne rcx,rax
+  4d:	48 ba b3 94 d6 26 e8 0b 2e 11 	movabs rdx,0x112e0be826d694b3
+  57:	48 89 c8             	mov    rax,rcx
+  5a:	48 f7 e2             	mul    rdx
+  5d:	48 c1 ea 1a          	shr    rdx,0x1a
+  61:	69 c2 00 ca 9a 3b    	imul   eax,edx,0x3b9aca00
+  67:	29 c1                	sub    ecx,eax
+  69:	48 8d 74 24 14       	lea    rsi,[rsp+0x14]
+  6e:	49 89 e6             	mov    r14,rsp
+  71:	4c 89 f7             	mov    rdi,r14
+  74:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # 7a <deadline+0x7a>	76: R_X86_64_GOTPCREL	_ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h910cc9b7bd4d476bE-0x4
+  7a:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+  7f:	48 b9 08 ac 1c 5a 64 3b df ff 	movabs rcx,0xffdf3b645a1cac08
+  89:	48 01 c1             	add    rcx,rax
+  8c:	48 ba 10 58 39 b4 c8 76 be ff 	movabs rdx,0xffbe76c8b4395810
+  96:	48 39 d1             	cmp    rcx,rdx
+  99:	76 5d                	jbe    f8 <deadline+0xf8>
+  9b:	48 b9 00 00 00 00 40 57 ff ff 	movabs rcx,0xffff574000000000
+  a5:	48 01 c1             	add    rcx,rax
+  a8:	48 ba 81 ae fe ff 7f ae fe ff 	movabs rdx,0xfffeae7ffffeae81
+  b2:	48 39 d1             	cmp    rcx,rdx
+  b5:	72 41                	jb     f8 <deadline+0xf8>
+  b7:	f2 0f 10 04 24       	movsd  xmm0,QWORD PTR [rsp]
+  bc:	0f 29 44 24 20       	movaps XMMWORD PTR [rsp+0x20],xmm0
+  c1:	8b 7c 24 10          	mov    edi,DWORD PTR [rsp+0x10]
+  c5:	48 b9 57 29 51 ce a0 c8 45 18 	movabs rcx,0x1845c8a0ce512957
+  cf:	48 f7 e9             	imul   rcx
+  d2:	48 89 d6             	mov    rsi,rdx
+  d5:	48 c1 ee 3f          	shr    rsi,0x3f
+  d9:	48 c1 ea 0d          	shr    rdx,0xd
+  dd:	01 d6                	add    esi,edx
+  df:	ff 15 00 00 00 00    	call   QWORD PTR [rip+0x0]        # e5 <deadline+0xe5>	e1: R_X86_64_GOTPCREL	_ZN6chrono5naive4date9NaiveDate8add_days17hdffbc12f99194ed0E-0x4
+  e5:	85 c0                	test   eax,eax
+  e7:	74 0f                	je     f8 <deadline+0xf8>
+  e9:	89 04 24             	mov    DWORD PTR [rsp],eax
+  ec:	0f 28 44 24 20       	movaps xmm0,XMMWORD PTR [rsp+0x20]
+  f1:	0f 13 44 24 04       	movlps QWORD PTR [rsp+0x4],xmm0
+  f6:	eb 0e                	jmp    106 <deadline+0x106>
+  f8:	c7 04 24 00 00 00 00 	mov    DWORD PTR [rsp],0x0
+  ff:	4c 8d 35 00 00 00 00 	lea    r14,[rip+0x0]        # 106 <deadline+0x106>	102: R_X86_64_PC32	.rodata..Lanon.30e482a8ab57cfc19075dece53b0a56b.0-0x4
+ 106:	41 8b 46 08          	mov    eax,DWORD PTR [r14+0x8]
+ 10a:	89 43 08             	mov    DWORD PTR [rbx+0x8],eax
+ 10d:	49 8b 06             	mov    rax,QWORD PTR [r14]
+ 110:	48 89 03             	mov    QWORD PTR [rbx],rax
+ 113:	48 89 d8             	mov    rax,rbx
+ 116:	48 83 c4 38          	add    rsp,0x38
+ 11a:	5b                   	pop    rbx
+ 11b:	41 5e                	pop    r14
+ 11d:	c3                   	ret
+running 1 test
+test packed_deadlines ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+profile_duration 545 b80077ab85958fcd1a5b68681e4480e152c5307d9fb48ec373b65d9a028f562f b80077ab85958fcd1a5b68681e4480e152c5307d9fb48ec373b65d9a028f562f
+overflowing_add_signed 354 57bc67818bfac9957447d65a8df999214121a76a6f58da2a711b5413b3ce1bcb 57bc67818bfac9957447d65a8df999214121a76a6f58da2a711b5413b3ce1bcb
+add_days 556 d7459c5e36211423f1f6326bd9a9543ec081a88e8170b528588dd8f8a55eb859 d7459c5e36211423f1f6326bd9a9543ec081a88e8170b528588dd8f8a55eb859
+target 4156534883ec384889fb8b460889442418488b064889442410ff1551ad770289d6b900ca9a3b48f7e14889c189f04801c14883d20048b8ffffffffffffff7f4839c1480f43c84885d2480f45c848bab394d626e80b2e114889c848f7e248c1ea1a69c200ca9a3b29c1488d7424144989e64c89f7ff15feac7702488b44240848b908ac1c5a643bdfff4801c148ba105839b4c876beff4839d1765d48b9000000004057ffff4801c148ba81aefeff7faefeff4839d17241f20f1004240f294424208b7c241048b9572951cea0c8451848f7e94889d648c1ee3f48c1ea0d01d6ff15bba7770285c0740f8904240f284424200f13442404eb0ec70424000000004c8d35ca1670fc418b4608894308498b064889034889d84883c4385b415ec3
+raw mismatch offsets [27, 28, 29, 30, 118, 119, 120, 121, 225, 226, 227, 228, 258, 259, 260, 261]
+rejected changed byte 0x0
+rejected changed byte 0x1b
+rejected changed byte 0x76
+rejected changed byte 0xe1
+rejected changed byte 0x102
+rejected changed byte 0x11d
+raw 270 resolved 286

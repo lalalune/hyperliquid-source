@@ -1,0 +1,201 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "1.95.0",
+  "records": [
+    {
+      "name": "try_collect_l1map_outlined",
+      "start": 41440432,
+      "end": 41441182,
+      "source_offset": 0,
+      "source_body_sha256": "03ab1204c29cbfdcb2cfafe179970a3a2efe8e5c2bdf985bfa9be5fa3e97173f",
+      "target_body_sha256": "e4d8410a0c11e82ea4e5b72dbeea30c348cd95d3678b797044466f542aa76ad2",
+      "target_hex": "554157415641554154534881ec180100004889fb66c78424a0000000a201488b464048894424700f10060f104e100f1056200f105e300f295c24600f295424500f294c24400f29442430488d8424a000000048894424784889e7488d742430e8ec7957006681bc24a0000000a201751b0f1004240f104c24100f114b180f11430866c703a201e9e60100000f288424000100000f2943600f288424f00000000f2943500f288424e00000000f2943400f288424a00000000f288c24b00000000f289424c00000000f289c24d00000000f295b300f2953200f294b100f29034c8b34244c89f048f7d87148488b4c24084885c90f84e6000000488b542410488b44241848c74424380000000048894c2440488954244848c74424580000000048894c24604889542468b901000000e9b00000004c8b6424184d85e40f847c0000004c8b7c2408488b44241031d24c39f04c89f1480f42ca4889c64829ce4c89f74829f74a8d2c264c8964242848897c24204929fc4c0f42e2490f47ee4829f50f8502010000488b442420483b442428732c4983c7084c8b2d559ed503eb0c0f1f004983c72049ffcc7413498b77f84885f674ee498b3f31d241ffd5ebe44d85f60f84ac000000488b7c240849c1e6054c89f631d2ff15179ed503e99300000031c931c048894c243048894c24504889442470488dbc2488000000488d742430e85dc2cbff488b8424880000004885c074614c8db424880000004c8d7c24304c8b25cc9dd503eb22662e0f1f8400000000004c89f74c89fee825c2cbff488b8424880000004885c07429488b8c2498000000488d0c49488b74c8084885f674d2488d04c84883c008488b780831d241ffd4ebbf4889d84881c4180100005b415c415d415e415f5dc348c1e00548c1e1054829c84d8d2c074983c508eb120f1f4400004983c52048ffcd0f84d7feffff498b75f84885f674ea498b7d0031d2ff152e9dd503ebdc4889c36681bc24a0000000a201740d488dbc24a0000000e8008cffff4889dfe8b8b2c603ff15229dd503",
+      "relocations": [
+        {
+          "offset": 96,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 407,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 469,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 511,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 544,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 567,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 702,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 732,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 740,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 746,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 96,
+          "role": "l1map_from_iter",
+          "address": "0x2cfcf00"
+        },
+        {
+          "offset": 407,
+          "role": "_rjem_sdallocx",
+          "address": "0x64df4a0",
+          "slot_value": "0x635de30",
+          "callee_window": "node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 469,
+          "role": "_rjem_sdallocx",
+          "address": "0x64df4a0",
+          "slot_value": "0x635de30",
+          "callee_window": "node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 511,
+          "role": "dying_next",
+          "address": "0x2441910",
+          "callee_window": "node115-w20-sysroot-mono-2441910"
+        },
+        {
+          "offset": 544,
+          "role": "_rjem_sdallocx",
+          "address": "0x64df4a0",
+          "slot_value": "0x635de30",
+          "callee_window": "node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 567,
+          "role": "dying_next",
+          "address": "0x2441910",
+          "callee_window": "node115-w20-sysroot-mono-2441910"
+        },
+        {
+          "offset": 702,
+          "role": "_rjem_sdallocx",
+          "address": "0x64df4a0",
+          "slot_value": "0x635de30",
+          "callee_window": "node115-native-w3-tls-0320"
+        },
+        {
+          "offset": 732,
+          "role": "drop_err",
+          "address": "0x277e390"
+        },
+        {
+          "offset": 740,
+          "role": "_Unwind_Resume",
+          "address": "0x63f0a50"
+        },
+        {
+          "offset": 746,
+          "role": "panic_in_cleanup",
+          "address": "0x64df4c0",
+          "slot_value": "0x1680cab",
+          "callee_window": "node115-std-1680cab"
+        }
+      ],
+      "comparison": {
+        "bytes": 750,
+        "raw_equal_bytes": 712,
+        "relocation_bytes": 40,
+        "non_relocation_bytes": 710,
+        "equal_non_relocation_bytes": 710,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          96,
+          97,
+          98,
+          407,
+          408,
+          409,
+          410,
+          469,
+          470,
+          471,
+          472,
+          511,
+          512,
+          513,
+          514,
+          544,
+          545,
+          546,
+          547,
+          567,
+          568,
+          569,
+          570,
+          702,
+          703,
+          704,
+          705,
+          733,
+          734,
+          735,
+          740,
+          741,
+          742,
+          743,
+          746,
+          747,
+          748,
+          749
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 710,
+        "linked operand": 40,
+        "source symbol": 10
+      },
+      "dependency": "rust-core",
+      "direct_callers": [
+        "0x28d2835"
+      ]
+    }
+  ],
+  "unclaimed_controls": []
+}

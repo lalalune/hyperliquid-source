@@ -1,0 +1,119 @@
+artifacts/node/115/hl-node: OK
+RE-010 #3919 Linux x86-64 #115
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+fc7c9c8ee82474997cc7be629583fce38be67b4664566e85cef79f6d13d2b862  research/work-items/RE-010-node115-exchange-funding/paired-ledgers/../read-frontier/probe.py
+823208497bec40debf566ad823093d1bf4cdd68f2c965ab7f05d347b48b1745f  research/work-items/RE-010-node115-exchange-funding/paired-ledgers/check.py
+bb8f12f16eb1d68e52e6662cff398ef13802f030931a6862234b274ce2931683  research/work-items/RE-010-node115-exchange-funding/paired-ledgers/compare.rs
+a779abb64f8f5743b5e5810a502b41cd44d1fe03bbaacedbde437a69cb4d21dd  research/work-items/RE-010-node115-exchange-funding/paired-ledgers/../tree-distribution/probe.py
+d72935557e05a3cdca595ab3efd775be12cb8fa439da2da98f8e44a5502accac  src/node115-funding-read-reset/lib.rs
+4e4da7295fbd8035370b5d5326ee8c2f8008fc86ef6951623ee80f8a0d3e8221  src/node115-funding-read-reset/producer.rs
+dc5de26ee854ef8aadc865ad32ece0f07bec7814c4721cc0e1107d3b1e3c7dce  src/node115-funding-read-reset/Cargo.lock
+66e50c75adac0731f447082877d9a0ea61f1e4c068e353b295053f93655e1fd7  src/node115-funding-rate/lib.rs
+da5f6a98dc97f57b6d8c89e8acdb23abb1138005f1cbcc46c06e1da3f0c51e36  tools/bole_rate115.py
+98ed2d88afa0eae69abc57c2c404007855d6a54fef11f136137e9b4c13638b26  tools/funding_rate115.py
+33c766c81b50bdb9f2561add49976b5132be3f84cdbb584c2b1916292030154f  research/work-items/RE-010-node115-exchange-transitions/periodic.py
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064e4ea8  0000000000000008 R_X86_64_RELATIVE                         4524e40
+00000000064e7898  0000000000000008 R_X86_64_RELATIVE                         44d8590
+00000000064e78a8  0000000000000008 R_X86_64_RELATIVE                         44770f0
+ 2bdfbb8:	48 8b 8b d0 3a 00 00 	mov    rcx,QWORD PTR [rbx+0x3ad0]
+ 2bdfbbf:	48 3b 8b d0 07 00 00 	cmp    rcx,QWORD PTR [rbx+0x7d0]
+ 2bdfbc6:	74 2c                	je     2bdfbf4
+ 2bdfbc8:	48 8d 35 a9 bd 8a 03 	lea    rsi,[rip+0x38abda9]        # 648b978
+ 2bdfbcf:	bf 05 00 00 00       	mov    edi,0x5
+ 2bdfbd4:	ff 15 ce 52 90 03    	call   QWORD PTR [rip+0x39052ce]        # 64e4ea8
+ 2bdfbda:	48 8b 44 24 18       	mov    rax,QWORD PTR [rsp+0x18]
+ 2bdfbdf:	48 8b 88 d0 3a 00 00 	mov    rcx,QWORD PTR [rax+0x3ad0]
+ 2bdfbe6:	48 8b 80 d0 07 00 00 	mov    rax,QWORD PTR [rax+0x7d0]
+ 2bdfbed:	48 39 c8             	cmp    rax,rcx
+ 2bdfbf0:	48 0f 42 c8          	cmovb  rcx,rax
+ 2bdfbf4:	89 ac 24 e8 01 00 00 	mov    DWORD PTR [rsp+0x1e8],ebp
+ 2bdfbfb:	4c 89 bc 24 20 01 00 00 	mov    QWORD PTR [rsp+0x120],r15
+ 2bdfc03:	48 85 c9             	test   rcx,rcx
+ 2bdfc06:	0f 84 9d 01 00 00    	je     2bdfda9
+ 2bdfda9:	66 0f 10 44 24 60    	movupd xmm0,XMMWORD PTR [rsp+0x60]
+ 2bdfdaf:	66 0f 10 4c 24 70    	movupd xmm1,XMMWORD PTR [rsp+0x70]
+ 2bdfdb5:	66 0f 29 8c 24 00 02 00 00 	movapd XMMWORD PTR [rsp+0x200],xmm1
+ 2bdfdbe:	66 0f 29 84 24 f0 01 00 00 	movapd XMMWORD PTR [rsp+0x1f0],xmm0
+ 2bdfdc7:	48 8b b4 24 80 02 00 00 	mov    rsi,QWORD PTR [rsp+0x280]
+ 2bdfdcf:	48 85 f6             	test   rsi,rsi
+ 2bdfdd2:	74 14                	je     2bdfde8
+ 2bdfdd4:	48 8b bc 24 88 02 00 00 	mov    rdi,QWORD PTR [rsp+0x288]
+ 2bdfddc:	48 c1 e6 03          	shl    rsi,0x3
+ 2bdfde0:	31 d2                	xor    edx,edx
+ 2bdfde2:	ff 15 b8 f6 8f 03    	call   QWORD PTR [rip+0x38ff6b8]        # 64df4a0
+ 2bdfde8:	48 8b 44 24 18       	mov    rax,QWORD PTR [rsp+0x18]
+ 2bdfded:	48 8b 98 d0 3a 00 00 	mov    rbx,QWORD PTR [rax+0x3ad0]
+ 2bdfdf4:	48 3b 98 d0 07 00 00 	cmp    rbx,QWORD PTR [rax+0x7d0]
+ 2bdfdfb:	74 2c                	je     2bdfe29
+ 2bdfdfd:	48 8d 35 74 bb 8a 03 	lea    rsi,[rip+0x38abb74]        # 648b978
+ 2bdfe04:	bf 05 00 00 00       	mov    edi,0x5
+ 2bdfe09:	ff 15 99 50 90 03    	call   QWORD PTR [rip+0x3905099]        # 64e4ea8
+ 2bdfe0f:	48 8b 44 24 18       	mov    rax,QWORD PTR [rsp+0x18]
+ 2bdfe14:	48 8b 98 d0 3a 00 00 	mov    rbx,QWORD PTR [rax+0x3ad0]
+ 2bdfe1b:	48 8b 80 d0 07 00 00 	mov    rax,QWORD PTR [rax+0x7d0]
+ 2bdfe22:	48 39 d8             	cmp    rax,rbx
+ 2bdfe25:	48 0f 42 d8          	cmovb  rbx,rax
+ 2bdfe29:	48 85 db             	test   rbx,rbx
+ 2bdfe2c:	0f 84 82 03 00 00    	je     2be01b4
+ 2bdfe32:	48 8b 44 24 18       	mov    rax,QWORD PTR [rsp+0x18]
+ 2bdfe37:	48 8b a8 c8 3a 00 00 	mov    rbp,QWORD PTR [rax+0x3ac8]
+ 2bdfe3e:	4c 8b a8 c8 07 00 00 	mov    r13,QWORD PTR [rax+0x7c8]
+ 2bdfe45:	45 31 e4             	xor    r12d,r12d
+ 2bdfe48:	44 0f b6 bc 24 58 04 00 00 	movzx  r15d,BYTE PTR [rsp+0x458]
+ 2bdfe51:	4c 8d b4 24 f0 01 00 00 	lea    r14,[rsp+0x1f0]
+ 2bdfe59:	eb 0e                	jmp    2bdfe69
+ 2bdfe5b:	0f 1f 44 00 00       	nop    DWORD PTR [rax+rax*1+0x0]
+ 2bdfe60:	49 39 dc             	cmp    r12,rbx
+ 2bdfe63:	0f 84 4b 03 00 00    	je     2be01b4
+ 2bdfe69:	49 69 f4 10 05 00 00 	imul   rsi,r12,0x510
+ 2bdfe70:	4c 01 ee             	add    rsi,r13
+ 2bdfe73:	8b 84 24 08 03 00 00 	mov    eax,DWORD PTR [rsp+0x308]
+ 2bdfe7a:	89 44 24 68          	mov    DWORD PTR [rsp+0x68],eax
+ 2bdfe7e:	48 8b 84 24 00 03 00 00 	mov    rax,QWORD PTR [rsp+0x300]
+ 2bdfe86:	48 89 44 24 60       	mov    QWORD PTR [rsp+0x60],rax
+ 2bdfe8b:	48 8d bc 24 f0 03 00 00 	lea    rdi,[rsp+0x3f0]
+ 2bdfe93:	44 89 fa             	mov    edx,r15d
+ 2bdfe96:	48 8d 4c 24 60       	lea    rcx,[rsp+0x60]
+ 2bdfe9b:	4d 89 f0             	mov    r8,r14
+ 2bdfe9e:	ff 15 04 7a 90 03    	call   QWORD PTR [rip+0x3907a04]        # 64e78a8
+ 2bdfea4:	48                   	rex.W
+ 2bdfea5:	8b                   	.byte 0x8b
+ 2bdfea6:	84 24 f0             	test   BYTE PTR [rax+rsi*8],ah
+ 2bdfea9:	03                   	.byte 0x3
+FDE 0x2bdf8f0 0x2beafa1 0x4524e40
+0 0 0 : lengths 1 2 3 1 2 3 1 1 2 3
+0 1 0 read settle : lengths 1 2 3 1 2 3 1 1 2 3
+0 2 0 read settle : lengths 1 2 3 1 2 3 1 1 2 3
+1 0 0 read settle : lengths 1 2 3 1 2 3 1 1 2 3
+1 1 0 : 0 4533496323136832301 4537999922764202797 4540658847984202338 4542503522391573293 4544240110407887356 4545162447611572834 4546084784815258311 lengths 1 2 3 1 2 3 1 1 2 3
+1 1 1 : 0 4533496323136832301 4537999922764202797 4540658847984202338 4542503522391573293 4544240110407887356 4545162447611572834 4546084784815258311 lengths 0 0 0 0 0 0 0 1 2 3
+1 2 0 read settle : 0 4533496323136832301 4537999922764202797 4540658847984202338 4542503522391573293 4544240110407887356 4545162447611572834 4546084784815258311 lengths 1 2 3 1 2 3 1 1 2 3
+1 2 1 read settle : 0 4533496323136832301 4537999922764202797 4540658847984202338 4542503522391573293 4544240110407887356 4545162447611572834 4546084784815258311 lengths 0 0 0 0 0 0 0 1 2 3
+2 0 0 read settle : lengths 1 2 3 1 2 3 1 1 2 3
+2 1 0 read settle : 0 4533496323136832301 4537999922764202797 4540658847984202338 4542503522391573293 4544240110407887356 4545162447611572834 4546084784815258311 lengths 1 2 3 1 2 3 1 1 2 3
+2 1 1 read settle : 0 4533496323136832301 4537999922764202797 4540658847984202338 4542503522391573293 4544240110407887356 4545162447611572834 4546084784815258311 lengths 0 0 0 0 0 0 0 1 2 3
+2 2 0 : 0 13772115746890033660 13776619346517404156 13778925189526617851 0 4544240110407887356 4545162447611572834 4546084784815258311 lengths 1 2 3 1 2 3 1 1 2 3
+2 2 1 : 0 13772115746890033660 13776619346517404156 13778925189526617851 0 4544240110407887356 4545162447611572834 4546084784815258311 1 13772115746890033660 13776619346517404156 13778925189526617851 0 4544240110407887356 4545162447611572834 4546084784815258311 lengths 0 0 0 0 0 0 0 1 2 3
+2 2 2 : 0 13772115746890033660 13776619346517404156 13778925189526617851 0 4544240110407887356 4545162447611572834 4546084784815258311 1 13772115746890033660 13776619346517404156 13778925189526617851 0 4544240110407887356 4545162447611572834 4546084784815258311 lengths 0 0 0 0 0 0 0 0 0 0
+detected 0x2bdfbf2 66 71 ['read', 'settle', ':', 0, 13772115746890033660, 13776619346517404156, 13778925189526617851, 0, 4544240110407887356, 4545162447611572834, 4546084784815258311, 'lengths', 0, 0, 0, 0, 0, 0, 0, 1, 2, 3]
+detected 0x2bdfe27 66 71 ['read', 'settle', ':', 0, 4533496323136832301, 4537999922764202797, 4540658847984202338, 4542503522391573293, 4544240110407887356, 4545162447611572834, 4546084784815258311, 1, 4533496323136832301, 4537999922764202797, 4540658847984202338, 4542503522391573293, 4544240110407887356, 4545162447611572834, 4546084784815258311, 'lengths', 0, 0, 0, 0, 0, 0, 0, 1, 2, 3]
+detected 0x2bdfbd0 5 4 diagnostic
+detected 0x2bdfe05 5 4 diagnostic
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+626c7dd33c969223e4446f502f94c405b4fd831265fa3fb847602fd126c02e07  work/i3919/paired/target
+626c7dd33c969223e4446f502f94c405b4fd831265fa3fb847602fd126c02e07  work/i3919/paired/debug.txt
+626c7dd33c969223e4446f502f94c405b4fd831265fa3fb847602fd126c02e07  work/i3919/paired/release.txt
+tree-distribution replay identical except recorded library digest

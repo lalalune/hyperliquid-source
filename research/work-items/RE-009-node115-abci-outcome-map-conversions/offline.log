@@ -1,0 +1,47 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+tree_rows 0x2372650 926 842/842 21 bound apply_block only
+ring_rows 0x23729f0 1008 956/956 13 bound apply_block only
+dedup_iter_drop 0x1c5b790 261 241/241 5 bound apply_block only
+pair_drop 0x2302b90 96 88/88 2 bound apply_block only
+pair_drop 0x5b13cb0 96 88/88 2 bound apply_block only
+pair_drop 0x1c55900 96 88/88 2 bound apply_block only
+second_tree_rows 0x5b98a90 776 708/708 17 bound apply_block only
+second_ring_rows 0x5b759a0 597 557/557 10 bound apply_block only
+second_tree_from_ring 0x515f660 462 402/402 15 bound apply_block only
+second_bulk_push 0x4d016b0 2433 2281/2281 38 bound apply_block only
+second_dedup_next 0x4d5f920 571 547/547 6 bound apply_block only
+second_dedup_iter_drop 0x4c30d10 236 200/200 9 bound apply_block only
+second_peeked_drop 0x4c2cd40 188 164/164 6 bound apply_block only
+second_ring_drop 0x5859480 674 606/606 17 bound apply_block only
+second_ring_slice_drop 0x57e0c40 298 266/266 8 bound apply_block only
+second_ring_search 0x57fb600 289 289/289 0 bound shared
+second_tree_iter_drop 0x52545b0 307 267/267 10 bound apply_block only
+second_tree_guard_drop 0x51bfa60 293 261/261 8 bound apply_block only
+second_pair_into_iter_drop 0x59d35b0 374 334/334 10 bound apply_block only
+second_pair_into_iter_drop 0x59ce6e0 374 334/334 10 bound apply_block only
+second_pair_vec_glue 0x5b161e0 183 171/171 3 bound apply_block only
+second_vec_drop 0x5b4dae0 126 118/118 2 bound shared
+second_vec_drop 0x5b4f1c0 126 118/118 2 bound shared
+second_bundle_drop 0x4dec130 173 149/149 6 bound apply_block only
+second_bundle_drop 0x4c2a570 173 149/149 6 bound apply_block only
+second_bundle_drop 0x51b63e0 173 149/149 6 bound apply_block only
+second_pair_drop 0x594c730 173 149/149 6 bound apply_block only
+second_pair_drop 0x57da4e0 173 149/149 6 bound apply_block only
+second_pair_drop 0x4c2afc0 173 149/149 6 bound apply_block only
+second_pair_drop 0x594c7e0 173 149/149 6 bound apply_block only
+second_insert 0x4dd0010 1289 1205/1205 21 bound apply_block only
+slot_vec_into_iter_drop 0x2825a30 436 396/396 10 bound apply_block only
+slot_vec_into_iter_drop 0x59ce450 436 396/396 10 bound apply_block only
+slot_vec_drop 0x2324d70 128 112/112 4 bound apply_block only
+slot_vec_drop 0x5b4f0f0 128 112/112 4 bound apply_block only
+35 bodies 14418 bytes
+rejected {'control': '24-byte bundle head', 'start': '0x4d016b0', 'native_bytes': 2433, 'body_bytes': [2401]}
+rejected {'control': 'signed round key', 'start': '0x57fb600', 'native_bytes': 289, 'body_bytes': [326]}
+rejected {'control': 'no other vector type in the crate', 'start': '0x2372650', 'native_bytes': 926, 'body_bytes': []}
+rejected {'control': 'outcome drop that may unwind', 'start': '0x2372650', 'native_bytes': 926, 'body_bytes': [610, 1014]}
+rejected {'control': 'tree result live across the ring insert', 'start': '0x4dd0010', 'native_bytes': 1289, 'body_bytes': [1301]}
+rejected {'control': 'promotion at 63 rows', 'start': '0x4dd0010', 'native_bytes': 1289, 'body_bytes': [1289]}
+rejected {'control': 'demotion below 31 rows', 'start': '0x4dd0010', 'native_bytes': 1289, 'body_bytes': [1289]}
+rejected {'control': 'one code fewer', 'start': '0x2825a30', 'native_bytes': 436, 'body_bytes': [436]}
+bodies.bin bf788731ec35862766be1e094af10a01584d5f9cfcbf78dda0e045d29fafce3b
+compiled.json d5b4d474a47462e1b218c9560bab76d97fe2d0373ed1f5414684c118221b73a4

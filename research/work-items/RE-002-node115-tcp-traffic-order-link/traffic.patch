@@ -1,0 +1,104 @@
+--- a/src/net-utils/src/tcp/asynchronous/logs.rs
++++ b/src/net-utils/src/tcp/asynchronous/logs.rs
+@@ -3,6 +3,8 @@
+ use super::{CompressionSample, Direction, Key, sample_compression, traffic_report};
+ use node115_base::{daily_liner::DailyLiner, time::utc_now};
+ use serde::{Serialize, Serializer};
++use super::RegistryKey;
++#[cfg(test)]
+ use std::net::Ipv4Addr;
+ use std::sync::{LazyLock, OnceLock};
+ use std::time::Duration;
+@@ -40,19 +42,27 @@
+     }
+ });
+
+-fn endpoint((ip, port, direction): Key) -> (&'static str, Ipv4Addr, u16) {
+-    let name = match direction {
+-        Direction::In => "In",
+-        Direction::Out => "Out",
+-    };
+-    (name, ip, port)
++impl Serialize for RegistryKey {
++    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
++        use serde::ser::SerializeTuple;
++
++        let (ip, port, direction) = &self.0;
++        let mut fields = serializer.serialize_tuple(3)?;
++        match direction {
++            Direction::In => fields.serialize_element("In")?,
++            Direction::Out => fields.serialize_element("Out")?,
++        }
++        fields.serialize_element(ip)?;
++        fields.serialize_element(port)?;
++        fields.end()
++    }
+ }
+
+ struct TrafficRows(Vec<(Key, f64)>);
+
+ impl Serialize for TrafficRows {
+     fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+-        serializer.collect_seq(self.0.iter().map(|&(key, rate)| (endpoint(key), rate)))
++        serializer.collect_seq(self.0.iter().map(|&(key, rate)| (RegistryKey(key), rate)))
+     }
+ }
+
+@@ -63,7 +73,7 @@
+         serializer.collect_seq(
+             self.0
+                 .iter()
+-                .map(|&(key, s)| (endpoint(key), s.raw, s.blocks, s.ratio)),
++                .map(|&(key, s)| (RegistryKey(key), s.raw, s.blocks, s.ratio)),
+         )
+     }
+ }
+--- a/src/net-utils/src/tcp/asynchronous/reporting.rs
++++ b/src/net-utils/src/tcp/asynchronous/reporting.rs
+@@ -11,15 +11,38 @@
+     rows
+ }
+
++struct RateKey(f64);
++
++impl RateKey {
++    fn rank(&self) -> u64 {
++        const SIGN: u64 = 1 << 63;
++        let bits = self.0.to_bits();
++        if bits & SIGN == 0 { bits | SIGN } else { !bits }
++    }
++}
++
++impl PartialEq for RateKey {
++    fn eq(&self, rhs: &Self) -> bool {
++        self.rank() == rhs.rank()
++    }
++}
++
++impl Eq for RateKey {}
++
++impl Ord for RateKey {
++    fn cmp(&self, rhs: &Self) -> std::cmp::Ordering {
++        self.rank().cmp(&rhs.rank())
++    }
++}
++
++impl PartialOrd for RateKey {
++    fn partial_cmp(&self, rhs: &Self) -> Option<std::cmp::Ordering> {
++        Some(self.cmp(rhs))
++    }
++}
++
+ fn sort_traffic(rows: &mut [(Key, f64)]) {
+-    rows.sort_by_key(|(_, rate)| {
+-        let bits = rate.to_bits();
+-        if rate.is_sign_negative() {
+-            bits
+-        } else {
+-            bits ^ (i64::MAX as u64)
+-        }
+-    });
++    rows.sort_by_key(|(_, rate)| RateKey(-*rate));
+ }
+
+ /// One nonempty interval. The ratio includes the LZ4 size field.

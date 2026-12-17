@@ -1,0 +1,84 @@
+RE-008 #3926 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  src/node115-consensus/Cargo.lock
+6bda0c3c6e9026640fc44e277d70b5539eefa01e
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test --locked --offline --manifest-path src/node115-consensus/Cargo.toml --test timeout_ingress proposal_missing_parent_time --quiet
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.00s
+
+exit 0
+RE-008 #3926 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  src/node115-consensus/Cargo.lock
+6bda0c3c6e9026640fc44e277d70b5539eefa01e
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test --locked --offline --manifest-path src/node115-consensus/Cargo.toml --lib voting::proposal_time
+
+running 4 tests
+test voting::proposal_time::tests::block_time_compares_clamped_milliseconds_and_keeps_the_fraction ... ok
+test voting::proposal_time::tests::positive_delta_consumes_leap_second_and_rolls_year_zero ... ok
+test voting::proposal_time::tests::one_nanosecond_past_deadline_removes_oversized_head ... ok
+test voting::proposal_time::saturated_deadlines_keep_original_order_and_defer_size ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 36 filtered out; finished in 0.00s
+
+exit 0
+RE-008 #3926 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  src/node115-consensus/Cargo.lock
+6bda0c3c6e9026640fc44e277d70b5539eefa01e
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test --locked --offline --manifest-path src/node115-consensus/Cargo.toml --test timeout_ingress --test highest_qc --test vote_order --test vote_receipt --test advance_round_vectors
+
+running 1 test
+test advance_round_matches_emulated_target ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test summary_replacement_cannot_leave_stale_signatures ... ok
+test retention_and_round_advance_have_distinct_thresholds ... ok
+test maximum_round_repeats_advance_without_replacing_payload ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 12 tests
+test handler_keeps_store_on_last_tied_stake_lookup_failure ... ok
+test proposal_order_uses_unsigned_ties_and_preserves_equal_keys ... ok
+test proposal_justification_uses_saturating_successors_and_strict_extra_qc ... ok
+test proposal_refresh_precedes_both_round_loads_and_skips_equal_tc ... ok
+test proposal_uses_stake_keys_only_after_leader_and_unsigned_watermark ... ok
+test timeout_caps_by_local_round_only_after_qc_fails_to_advance ... ok
+test handler_amplifies_once_before_count_quorum_and_builds_local_tc ... ok
+test timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash ... ok
+test handler_distinguishes_stake_boundaries_and_qc_short_circuit ... ok
+test prefilter_precedes_admission_and_replacement_is_strict ... ok
+test zero_hash_compares_both_state_rounds ... ok
+test proposal_missing_parent_time_preserves_tc_after_watermark ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test every_split_chooses_first_live_match_and_resolves_parent ... ok
+test failed_first_match_never_falls_through ... ok
+test invalid_ring_does_not_replace_snapshot ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test admission_precedes_signer_update_then_last_vote_guard ... ok
+test stale_vote_skips_admission_except_before_the_same_round_cutoff ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0

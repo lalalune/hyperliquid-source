@@ -1,0 +1,40 @@
+RE-009 | static #115 DB-hub byte-key replay
+target_sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fde_body_bytes=841
+selected_windows=3
+cases=1284
+
+Before verifier change
+1f62b7b91c8386a81031f8c172355b7632d9e56a
+Python 3.14.10
+genuine accepted 1284
+empty alone accepted 1284
+replace empty 255 by 511 accepted 1284
+replace empty 255 by 00 accepted 1284
+remove high bits accepted 1284
+lose height zero miss 8 accepted 1284
+
+After verifier change
+genuine accepted 1284
+empty alone rejected expected byte query: ('empty', 256)
+replace empty 255 by 511 rejected expected byte query: ('empty', 511)
+replace empty 255 by 00 rejected duplicate case row: ('empty', 0)
+remove high bits rejected wrong probe query: ('high_bits_low_ff', 255)
+lose height zero miss 8 rejected wrong probe query: ('height_zero_miss', 10)
+
+python3 -B tests/test_re009_db_hub_lookup115.py -v
+test_duplicate_row_cannot_replace_a_distinct_case (__main__.CaseTableIntegrityTests.test_duplicate_row_cannot_replace_a_distinct_case) ... ok
+test_frozen_queries_in_any_order (__main__.CaseTableIntegrityTests.test_frozen_queries_in_any_order) ... ok
+test_height_and_extra_column_are_checked (__main__.CaseTableIntegrityTests.test_height_and_extra_column_are_checked) ... ok
+test_matching_results_cannot_replace_distinct_inputs (__main__.CaseTableIntegrityTests.test_matching_results_cannot_replace_distinct_inputs) ... ok
+test_one_family_cannot_stand_in_for_all_five (__main__.CaseTableIntegrityTests.test_one_family_cannot_stand_in_for_all_five) ... ok
+test_authenticated_target_body_windows_and_cases (__main__.DbHubLookupEvidenceTests.test_authenticated_target_body_windows_and_cases) ... ok
+test_changed_body_is_rejected_after_digest_update (__main__.DbHubLookupEvidenceTests.test_changed_body_is_rejected_after_digest_update) ... ok
+test_changed_native_window_is_rejected (__main__.DbHubLookupEvidenceTests.test_changed_native_window_is_rejected) ... ok
+test_malformed_or_changed_cases_are_rejected (__main__.DbHubLookupEvidenceTests.test_malformed_or_changed_cases_are_rejected) ... ok
+test_wrong_target_digest_is_rejected (__main__.DbHubLookupEvidenceTests.test_wrong_target_digest_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.377s
+
+OK

@@ -1,0 +1,36 @@
+$ verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+error_drop 0x189d310..0x189d65a raw 788/842, 16 operands placed
+error_drop 0x2436940..0x2436c8a raw 789/842, 16 operands placed
+error_drop 0x2931e00..0x293214a raw 788/842, 16 operands placed
+error_drop 0x38f6320..0x38f666a raw 788/842, 16 operands placed
+error_drop 0x3d08df0..0x3d0913a raw 788/842, 16 operands placed
+error_drop 0x3d8d370..0x3d8d6ba raw 788/842, 16 operands placed
+error_drop 0x44e0810..0x44e0b5a raw 788/842, 16 operands placed
+error_drop 0x4871560..0x48718aa raw 788/842, 16 operands placed
+error_drop 0x4f32560..0x4f328aa raw 788/842, 16 operands placed
+error_drop 0x51c0fd0..0x51c131a raw 788/842, 16 operands placed
+error_drop 0x53db290..0x53db5da raw 788/842, 16 operands placed
+error_drop 0x57e1600..0x57e194a raw 795/842, 16 operands placed
+12 FDEs 10104 bytes
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+error_drop 0x189d310..0x189d65a raw 788/842, 16 operands placed
+error_drop 0x2436940..0x2436c8a raw 789/842, 16 operands placed
+error_drop 0x2931e00..0x293214a raw 788/842, 16 operands placed
+error_drop 0x38f6320..0x38f666a raw 788/842, 16 operands placed
+error_drop 0x3d08df0..0x3d0913a raw 788/842, 16 operands placed
+error_drop 0x3d8d370..0x3d8d6ba raw 788/842, 16 operands placed
+error_drop 0x44e0810..0x44e0b5a raw 788/842, 16 operands placed
+error_drop 0x4871560..0x48718aa raw 788/842, 16 operands placed
+error_drop 0x4f32560..0x4f328aa raw 788/842, 16 operands placed
+error_drop 0x51c0fd0..0x51c131a raw 788/842, 16 operands placed
+error_drop 0x53db290..0x53db5da raw 788/842, 16 operands placed
+error_drop 0x57e1600..0x57e194a raw 795/842, 16 operands placed
+12 FDEs 10104 bytes
+$ unittest
+.....
+----------------------------------------------------------------------
+Ran 5 tests
+
+OK

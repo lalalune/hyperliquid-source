@@ -1,0 +1,3080 @@
+{
+ "work_item": "RE-015-node115-info-api-identity-batch-11",
+ "component": "info-api",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "rustc",
+  "-p",
+  "mybin",
+  "--bin",
+  "mybin",
+  "--release",
+  "--offline",
+  "--locked",
+  "--",
+  "-C",
+  "save-temps"
+ ],
+ "bodies_sha256": "7e0790e88037ce9f94c0de1ee2ef127328b9b30813dc2d814a84505dc3fa8175",
+ "sources": {
+  "harness/Cargo.lock": "8ccd6576adbd0307dc334032d12b68ed5f6240db596de75bc748ff7eb35cf08b",
+  "harness/Cargo.toml": "4da1990cd67f3ca1289e71531d97b26ff5c7bf28562f1083fdd554a2509703a2",
+  "harness/mybin/Cargo.toml": "d8841e1a4ef70163d2339748f7763e2d31073f78046d4cbf0a974ebf5f2d8ee5",
+  "harness/mybin/src/main.rs": "7a45ce870be9a10dc8a42c756219ef6eb49579b866e8b0f0d913c279268e42b2",
+  "harness/myinner/Cargo.toml": "e09e7ff7190b305c2dfe2d252d3274989d1abab135957a0efb4ec505bb41ce5b",
+  "harness/myinner/src/error.rs": "46e7f01f3bdf45163c1d7d9a4c073c2a81b96c872f0a00e7af226061e1f7681c",
+  "harness/myinner/src/lib.rs": "5a1a8f50c905a99c96e845e7573b65b9d2257232bbb5490d72076fc2757e60b2",
+  "harness/myinner/src/types.rs": "f75d96ee84b576421b7cc3fdd9924b9825632f06033064c08594cc0a69f9cfc6",
+  "harness/mylib/Cargo.toml": "04d31c8d4e7b26764d64d33ab91a2e458374f65811911835c3d8cb8ed514cee2",
+  "harness/mylib/src/lib.rs": "9da570aa91639f2ba40b7c92db9efd3d3a8dbd140b9bcec90e637f5f2bf1e8a8"
+ },
+ "records": [
+  {
+   "id": "node115-info-api-i3921-29738e0",
+   "start": 43464928,
+   "end": 43480409,
+   "symbol": "info service body",
+   "rebuilt_symbol": "_ZN5mylib7Service6handle28_$u7b$$u7b$closure$u7d$$u7d$",
+   "source_offset": 0,
+   "target_sha256": "32b39d0c78b33e1a45c828cf3d8f8eda7a6ac8d17972f8bdbda0da6f6807b505",
+   "source_body_sha256": "7e0790e88037ce9f94c0de1ee2ef127328b9b30813dc2d814a84505dc3fa8175",
+   "relocations": [
+    {
+     "offset": 33,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 171,
+     "kind": 2,
+     "addend": 220,
+     "width": 4
+    },
+    {
+     "offset": 240,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 307,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 356,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 818,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1800,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 3140,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 3264,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 3320,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 3397,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 3438,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 3497,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 3636,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 3789,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 3871,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 3943,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 3999,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 4058,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 4106,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 4240,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 4351,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 4408,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 4529,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 4573,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 4640,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 4717,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 4773,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 4907,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 4982,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 5109,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 5186,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 5248,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 5315,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 5452,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 5557,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 5734,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 5910,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 5982,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 6027,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 6123,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 6183,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 6322,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 6480,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 6499,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 6536,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 6571,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 6705,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 6852,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 6916,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 6967,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 7101,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 7246,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 7329,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 7468,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 7688,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 7749,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 7784,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 7834,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8013,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8139,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8156,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8215,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8232,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8289,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8306,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8341,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8358,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8389,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8406,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8437,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8454,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8485,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8502,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8559,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8576,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8648,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8665,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8722,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8739,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8770,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8787,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8907,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 8953,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9074,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9119,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9136,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9219,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9360,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9368,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9395,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9515,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9532,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9571,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9588,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9623,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9640,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9675,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9692,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9812,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9829,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9910,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9927,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 9984,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10001,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10065,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10135,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10188,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10205,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10262,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10279,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10338,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10355,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10436,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10453,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10509,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10526,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10591,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10608,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10665,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10682,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10713,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10730,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10787,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10804,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10837,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10877,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10889,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10955,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10972,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 10998,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11074,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11091,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11172,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11189,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11220,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11237,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11302,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11319,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11463,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11523,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11633,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11650,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11681,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11698,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11755,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11772,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11829,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11846,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11903,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11920,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11977,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 11994,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12058,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12128,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12223,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12240,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12297,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12314,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12379,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12396,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12453,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12470,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12527,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12544,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12575,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12592,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12627,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12644,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12675,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12692,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12742,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12818,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12833,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12880,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12895,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12902,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 12921,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 13019,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 13036,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 13059,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 13065,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 13072,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 13078,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 13934,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 13962,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 13997,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14059,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14093,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14131,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14165,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14192,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14219,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14246,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14273,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14300,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14327,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14354,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14381,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14408,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14435,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14462,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14489,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14516,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14543,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14570,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14597,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14624,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14651,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14678,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14705,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14732,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14759,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14786,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14813,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14840,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14867,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14894,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14921,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14948,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 14975,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15002,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15029,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15056,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15083,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15110,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15137,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15164,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15191,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15218,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15245,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15272,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15299,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15326,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15350,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15374,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15387,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15400,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15413,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15426,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15439,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15456,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15471,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 15477,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "relocation_symbols": [
+    ".rodata._ZN5mylib7Service6handle28_$u7b$$u7b$closure$u7d$$u7d$",
+    ".rodata._ZN5mylib7Service6handle28_$u7b$$u7b$closure$u7d$$u7d$",
+    ".LCPI199_1",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    ".LCPI199_0",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "memcpy",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "memcpy",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr48drop_in_place$LT$myinner..types..InfoRequest$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    "_ZN4core3ptr45drop_in_place$LT$myinner..types..Question$GT$",
+    "_ZN5mylib7Service11delegations",
+    ".data.rel.ro..Lanon.71",
+    "_ZN5mylib7Service15perp_annotation",
+    ".data.rel.ro..Lanon.51",
+    "_ZN5mylib7Service11delegations",
+    ".data.rel.ro..Lanon.89",
+    "_ZN5mylib7Service16token_annotation",
+    ".data.rel.ro..Lanon.91",
+    "_ZN5mylib7Service14all_perp_metas",
+    ".data.rel.ro..Lanon.101",
+    "_ZN5mylib7Service14all_perp_metas",
+    ".data.rel.ro..Lanon.126",
+    "_ZN5mylib7Service14all_perp_metas",
+    ".data.rel.ro..Lanon.39",
+    "_ZN5mylib7Service11delegations",
+    ".data.rel.ro..Lanon.73",
+    "_ZN5mylib7Service12margin_table",
+    ".data.rel.ro..Lanon.30",
+    "_ZN5mylib7Service11delegations",
+    ".data.rel.ro..Lanon.41",
+    "_ZN5mylib7Service14all_perp_metas",
+    ".data.rel.ro..Lanon.53",
+    "_ZN5mylib21small_vault_summaries28_$u7b$$u7b$closure$u7d$$u7d$",
+    "_ZN4core3ptr78drop_in_place$LT$mylib..small_vault_summaries..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+    "memcpy",
+    "_ZN5mylib7Service14all_perp_metas",
+    ".data.rel.ro..Lanon.81",
+    "_ZN5mylib7Service8combined28_$u7b$$u7b$closure$u7d$$u7d$",
+    "memcpy",
+    "_ZN4core3ptr74drop_in_place$LT$mylib..Service..combined..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+    "memcpy",
+    "_ZN5mylib7Service11open_orders",
+    ".data.rel.ro..Lanon.87",
+    "_ZN5mylib7Service16settled_question",
+    ".data.rel.ro..Lanon.63",
+    "_ZN5mylib7Service9spot_meta",
+    ".data.rel.ro..Lanon.128",
+    "_ZN5mylib7Service16token_annotation",
+    ".data.rel.ro..Lanon.79",
+    "_ZN5mylib7Service11open_orders",
+    ".data.rel.ro..Lanon.69",
+    "_ZN5mylib7Service11open_orders",
+    ".data.rel.ro..Lanon.24",
+    "_ZN5mylib7Service11delegations",
+    ".data.rel.ro..Lanon.111",
+    "_ZN5mylib7Service7auction28_$u7b$$u7b$closure$u7d$$u7d$",
+    "_ZN4core3ptr73drop_in_place$LT$mylib..Service..auction..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+    "_ZN5mylib7Service11delegations",
+    ".data.rel.ro..Lanon.139",
+    "_ZN5mylib7Service11delegations",
+    ".data.rel.ro..Lanon.85",
+    "_ZN5mylib7Service15perp_annotation",
+    ".data.rel.ro..Lanon.109",
+    "_ZN5mylib7Service11open_orders",
+    ".data.rel.ro..Lanon.83",
+    "_ZN5mylib7Service24spot_clearinghouse_state",
+    ".data.rel.ro..Lanon.137",
+    "_ZN5mylib7Service15perp_dex_limits",
+    ".data.rel.ro..Lanon.105",
+    "_ZN5mylib7Service11delegations",
+    ".data.rel.ro..Lanon.26",
+    "_ZN5mylib7Service14all_perp_metas",
+    ".data.rel.ro..Lanon.93",
+    "_ZN5mylib7Service11delegations",
+    ".data.rel.ro..Lanon.130",
+    ".rodata..Lanon.117",
+    ".data.rel.ro..Lanon.118",
+    "_ZN7myinner5types5track",
+    "_ZN5mylib7Service11delegations",
+    ".data.rel.ro..Lanon.59",
+    "_ZN7myinner5types21max_market_order_ntls",
+    "_ZN5mylib7Service15perp_annotation",
+    ".data.rel.ro..Lanon.95",
+    "_ZN5mylib7Service11open_orders",
+    ".data.rel.ro..Lanon.33",
+    "_ZN5mylib7Service14all_perp_metas",
+    ".data.rel.ro..Lanon.47",
+    "_ZN5mylib7Service24spot_clearinghouse_state",
+    ".data.rel.ro..Lanon.99",
+    "_ZN5mylib7Service9user_role28_$u7b$$u7b$closure$u7d$$u7d$",
+    "_ZN4core3ptr75drop_in_place$LT$mylib..Service..user_role..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+    "_ZN5mylib7Service15perp_dex_limits",
+    ".data.rel.ro..Lanon.55",
+    "_ZN5mylib7Service14all_perp_metas",
+    ".data.rel.ro..Lanon.97",
+    "_ZN5mylib7Service11delegations",
+    ".data.rel.ro..Lanon.77",
+    "_ZN5mylib7Service11delegations",
+    ".data.rel.ro..Lanon.45",
+    "_ZN5mylib7Service11delegations",
+    ".data.rel.ro..Lanon.37",
+    "_ZN5mylib7Service11delegations",
+    ".data.rel.ro..Lanon.67",
+    "_ZN5mylib7Service7auction28_$u7b$$u7b$closure$u7d$$u7d$",
+    "_ZN4core3ptr73drop_in_place$LT$mylib..Service..auction..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+    "_ZN5mylib7Service15max_builder_fee",
+    ".data.rel.ro..Lanon.49",
+    "_ZN5mylib7Service11delegations",
+    ".data.rel.ro..Lanon.103",
+    "_ZN5mylib7Service15perp_dex_limits",
+    ".data.rel.ro..Lanon.57",
+    "_ZN5mylib7Service11delegations",
+    ".data.rel.ro..Lanon.20",
+    "_ZN5mylib7Service11delegations",
+    ".data.rel.ro..Lanon.61",
+    "_ZN5mylib7Service14all_perp_metas",
+    ".data.rel.ro..Lanon.75",
+    "_ZN5mylib7Service16token_annotation",
+    ".data.rel.ro..Lanon.65",
+    "_ZN5mylib7Service14all_perp_metas",
+    ".data.rel.ro..Lanon.107",
+    "_rjem_sdallocx",
+    "_RNvXs2_NtNtCsgEmfK2I1SDS_4core3net7ip_addrNtB5_6IpAddrNtNtB9_3fmt7Display3fmt",
+    ".Lanon.114",
+    "_ZN71_$LT$myinner..types..Limited$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt",
+    ".Lanon.115",
+    ".data.rel.ro..Lanon.116",
+    "_ZN7myinner5types3log",
+    "_ZN5mylib7Service13file_snapshot",
+    ".data.rel.ro..Lanon.35",
+    ".data.rel.ro..Lanon.119",
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_async_fn_resumed_panic",
+    ".data.rel.ro..Lanon.119",
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const28panic_const_async_fn_resumed",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_rjem_sdallocx",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr156drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$u64$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_ZN4core3ptr73drop_in_place$LT$mylib..Service..auction..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+    "_ZN4core3ptr75drop_in_place$LT$mylib..Service..user_role..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+    "_ZN4core3ptr73drop_in_place$LT$mylib..Service..auction..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+    "_ZN4core3ptr78drop_in_place$LT$mylib..small_vault_summaries..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+    "_ZN4core3ptr74drop_in_place$LT$mylib..Service..combined..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+    "_ZN4core3ptr48drop_in_place$LT$myinner..types..InfoRequest$GT$",
+    "_Unwind_Resume",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   ],
+   "comparison": {
+    "bytes": 15481,
+    "raw_equal_bytes": 14703,
+    "relocation_bytes": 976,
+    "raw_equal": false,
+    "relocation_qualified": true
+   },
+   "jump_tables": [
+    46,
+    13069,
+    13056,
+    1666,
+    1753,
+    1291,
+    1611,
+    2035,
+    1931,
+    1172,
+    1984,
+    2141,
+    1825,
+    2247,
+    2483,
+    1558,
+    8891,
+    2088,
+    1405,
+    961,
+    731,
+    2192,
+    2538,
+    1458,
+    1121,
+    12042,
+    10049,
+    2589,
+    2752,
+    914,
+    1077,
+    1880,
+    11447,
+    2642,
+    2310,
+    2697,
+    2805,
+    615,
+    786,
+    511,
+    564,
+    393,
+    668,
+    1708,
+    2976,
+    851,
+    2355,
+    448,
+    1014,
+    9203,
+    2418,
+    2860,
+    1342,
+    1505,
+    1227,
+    2913,
+    184,
+    10472,
+    10150,
+    10298,
+    9607,
+    10823,
+    11034,
+    10374,
+    11256,
+    9848,
+    11208,
+    9453,
+    9711,
+    10991,
+    8806,
+    10224,
+    8684,
+    10627,
+    11110,
+    11865,
+    10749,
+    10917,
+    11717,
+    12013,
+    10020,
+    9946,
+    12415,
+    8521,
+    12163,
+    12259,
+    11338,
+    10545,
+    11587,
+    9107,
+    8595,
+    8425,
+    8473,
+    8251,
+    12333,
+    11791,
+    9659,
+    10701,
+    11939,
+    8175,
+    8758,
+    11669,
+    12611,
+    8377,
+    9155,
+    9551,
+    8101,
+    12663,
+    12563,
+    8325,
+    12489
+   ],
+   "constants": {
+    "0x43596f": "456e6f742077726974696e6720736e617073686f7420746f2066696c652062656361757365207265717565737420776173206e6f742066726f6d206c6f63616c686f73743a20c000",
+    "0x43b857": "c000",
+    "0x452990": "02000000000000000000000000000000",
+    "0x453120": "00000000000000000000000000000001",
+    "0x601891": "6f7574636f6d655f6d6574615f72656164"
+   },
+   "vtables": {
+    "0x6441a28": [
+     72,
+     8
+    ],
+    "0x6441a48": [
+     72,
+     8
+    ],
+    "0x6441a68": [
+     72,
+     8
+    ],
+    "0x6441a88": [
+     72,
+     8
+    ],
+    "0x6442e10": [
+     48,
+     8
+    ],
+    "0x6442e70": [
+     56,
+     8
+    ],
+    "0x6442e90": [
+     64,
+     8
+    ],
+    "0x6442eb0": [
+     48,
+     8
+    ],
+    "0x6442ef0": [
+     64,
+     8
+    ],
+    "0x6442f10": [
+     48,
+     8
+    ],
+    "0x6442f30": [
+     64,
+     8
+    ],
+    "0x6442f50": [
+     88,
+     8
+    ],
+    "0x6442f70": [
+     64,
+     8
+    ],
+    "0x6442f90": [
+     64,
+     8
+    ],
+    "0x6442fb0": [
+     64,
+     8
+    ],
+    "0x6442fd0": [
+     64,
+     8
+    ],
+    "0x6442ff0": [
+     48,
+     8
+    ],
+    "0x6443010": [
+     48,
+     8
+    ],
+    "0x6443030": [
+     112,
+     8
+    ],
+    "0x6443050": [
+     64,
+     8
+    ],
+    "0x6443070": [
+     48,
+     8
+    ],
+    "0x6443090": [
+     64,
+     8
+    ],
+    "0x64430b0": [
+     96,
+     8
+    ],
+    "0x64430d0": [
+     48,
+     8
+    ],
+    "0x6443110": [
+     56,
+     8
+    ],
+    "0x6443130": [
+     64,
+     8
+    ],
+    "0x6443150": [
+     64,
+     8
+    ],
+    "0x6443170": [
+     48,
+     8
+    ],
+    "0x6443190": [
+     48,
+     8
+    ],
+    "0x64431d0": [
+     64,
+     8
+    ],
+    "0x64431f0": [
+     48,
+     8
+    ],
+    "0x6443210": [
+     72,
+     8
+    ],
+    "0x6443250": [
+     64,
+     8
+    ],
+    "0x6443270": [
+     72,
+     8
+    ],
+    "0x6443290": [
+     48,
+     8
+    ],
+    "0x64432b0": [
+     64,
+     8
+    ],
+    "0x64432d0": [
+     56,
+     8
+    ],
+    "0x64432f0": [
+     72,
+     8
+    ],
+    "0x6443310": [
+     96,
+     8
+    ],
+    "0x6443350": [
+     96,
+     8
+    ],
+    "0x6443370": [
+     64,
+     8
+    ],
+    "0x64433b0": [
+     64,
+     8
+    ],
+    "0x64433d0": [
+     64,
+     8
+    ],
+    "0x64433f0": [
+     64,
+     8
+    ],
+    "0x6443430": [
+     64,
+     8
+    ],
+    "0x6443470": [
+     64,
+     8
+    ],
+    "0x6443490": [
+     96,
+     8
+    ],
+    "0x64434b0": [
+     96,
+     8
+    ]
+   },
+   "call_sites": [
+    [
+     407,
+     8,
+     15356,
+     0
+    ],
+    [
+     462,
+     8,
+     15332,
+     0
+    ],
+    [
+     525,
+     8,
+     15308,
+     0
+    ],
+    [
+     578,
+     8,
+     15281,
+     0
+    ],
+    [
+     629,
+     8,
+     15254,
+     0
+    ],
+    [
+     682,
+     8,
+     15227,
+     0
+    ],
+    [
+     745,
+     8,
+     15200,
+     0
+    ],
+    [
+     800,
+     8,
+     15173,
+     0
+    ],
+    [
+     865,
+     8,
+     15146,
+     0
+    ],
+    [
+     928,
+     8,
+     15119,
+     0
+    ],
+    [
+     975,
+     8,
+     15092,
+     0
+    ],
+    [
+     1028,
+     8,
+     15065,
+     0
+    ],
+    [
+     1091,
+     6,
+     15038,
+     0
+    ],
+    [
+     1135,
+     8,
+     15011,
+     0
+    ],
+    [
+     1186,
+     8,
+     14984,
+     0
+    ],
+    [
+     1241,
+     8,
+     14957,
+     0
+    ],
+    [
+     1305,
+     8,
+     14930,
+     0
+    ],
+    [
+     1356,
+     8,
+     14903,
+     0
+    ],
+    [
+     1419,
+     8,
+     14876,
+     0
+    ],
+    [
+     1472,
+     8,
+     14849,
+     0
+    ],
+    [
+     1519,
+     8,
+     14822,
+     0
+    ],
+    [
+     1572,
+     8,
+     14075,
+     0
+    ],
+    [
+     1625,
+     8,
+     14795,
+     0
+    ],
+    [
+     1680,
+     6,
+     13916,
+     0
+    ],
+    [
+     1722,
+     6,
+     14768,
+     0
+    ],
+    [
+     1767,
+     6,
+     14741,
+     0
+    ],
+    [
+     1799,
+     5,
+     13908,
+     0
+    ],
+    [
+     1839,
+     8,
+     14714,
+     0
+    ],
+    [
+     1894,
+     8,
+     14687,
+     0
+    ],
+    [
+     1945,
+     8,
+     14660,
+     0
+    ],
+    [
+     1998,
+     8,
+     14633,
+     0
+    ],
+    [
+     2049,
+     8,
+     14606,
+     0
+    ],
+    [
+     2102,
+     8,
+     14579,
+     0
+    ],
+    [
+     2155,
+     8,
+     14552,
+     0
+    ],
+    [
+     2206,
+     8,
+     14525,
+     0
+    ],
+    [
+     2261,
+     8,
+     14498,
+     0
+    ],
+    [
+     2324,
+     6,
+     14471,
+     0
+    ],
+    [
+     2369,
+     8,
+     14444,
+     0
+    ],
+    [
+     2432,
+     8,
+     14417,
+     0
+    ],
+    [
+     2497,
+     8,
+     14390,
+     0
+    ],
+    [
+     2552,
+     8,
+     14363,
+     0
+    ],
+    [
+     2603,
+     8,
+     14336,
+     0
+    ],
+    [
+     2656,
+     8,
+     14309,
+     0
+    ],
+    [
+     2711,
+     8,
+     14282,
+     0
+    ],
+    [
+     2766,
+     8,
+     14255,
+     0
+    ],
+    [
+     2819,
+     8,
+     14228,
+     0
+    ],
+    [
+     2874,
+     8,
+     14201,
+     0
+    ],
+    [
+     2927,
+     8,
+     14174,
+     0
+    ],
+    [
+     2990,
+     8,
+     14147,
+     0
+    ],
+    [
+     3139,
+     5,
+     13860,
+     0
+    ],
+    [
+     3263,
+     5,
+     13852,
+     0
+    ],
+    [
+     3319,
+     5,
+     13844,
+     0
+    ],
+    [
+     3396,
+     5,
+     13836,
+     0
+    ],
+    [
+     3437,
+     5,
+     13828,
+     0
+    ],
+    [
+     3496,
+     5,
+     13820,
+     0
+    ],
+    [
+     3635,
+     5,
+     13812,
+     0
+    ],
+    [
+     3788,
+     5,
+     13804,
+     0
+    ],
+    [
+     3870,
+     5,
+     13796,
+     0
+    ],
+    [
+     3942,
+     5,
+     13788,
+     0
+    ],
+    [
+     3998,
+     5,
+     13780,
+     0
+    ],
+    [
+     4057,
+     5,
+     13772,
+     0
+    ],
+    [
+     4105,
+     5,
+     13764,
+     0
+    ],
+    [
+     4239,
+     5,
+     13756,
+     0
+    ],
+    [
+     4350,
+     5,
+     13748,
+     0
+    ],
+    [
+     4407,
+     5,
+     13740,
+     0
+    ],
+    [
+     4528,
+     5,
+     13732,
+     0
+    ],
+    [
+     4572,
+     5,
+     13724,
+     0
+    ],
+    [
+     4639,
+     5,
+     13716,
+     0
+    ],
+    [
+     4716,
+     5,
+     13708,
+     0
+    ],
+    [
+     4772,
+     5,
+     13700,
+     0
+    ],
+    [
+     4906,
+     5,
+     13692,
+     0
+    ],
+    [
+     4981,
+     5,
+     13684,
+     0
+    ],
+    [
+     5108,
+     5,
+     13676,
+     0
+    ],
+    [
+     5185,
+     5,
+     13668,
+     0
+    ],
+    [
+     5247,
+     5,
+     13660,
+     0
+    ],
+    [
+     5314,
+     5,
+     13652,
+     0
+    ],
+    [
+     5451,
+     5,
+     13644,
+     0
+    ],
+    [
+     5556,
+     5,
+     13636,
+     0
+    ],
+    [
+     5733,
+     5,
+     13628,
+     0
+    ],
+    [
+     5909,
+     5,
+     13620,
+     0
+    ],
+    [
+     5981,
+     5,
+     13612,
+     0
+    ],
+    [
+     6026,
+     5,
+     13604,
+     0
+    ],
+    [
+     6122,
+     5,
+     13596,
+     0
+    ],
+    [
+     6182,
+     5,
+     13588,
+     0
+    ],
+    [
+     6321,
+     5,
+     13580,
+     0
+    ],
+    [
+     6326,
+     172,
+     0,
+     0
+    ],
+    [
+     6498,
+     5,
+     13572,
+     0
+    ],
+    [
+     6503,
+     67,
+     0,
+     0
+    ],
+    [
+     6570,
+     5,
+     13564,
+     0
+    ],
+    [
+     6704,
+     5,
+     13556,
+     0
+    ],
+    [
+     6851,
+     5,
+     13548,
+     0
+    ],
+    [
+     6915,
+     5,
+     13540,
+     0
+    ],
+    [
+     6966,
+     5,
+     13532,
+     0
+    ],
+    [
+     7100,
+     5,
+     13524,
+     0
+    ],
+    [
+     7328,
+     5,
+     13516,
+     0
+    ],
+    [
+     7467,
+     5,
+     13508,
+     0
+    ],
+    [
+     7687,
+     5,
+     13500,
+     0
+    ],
+    [
+     7748,
+     5,
+     13492,
+     0
+    ],
+    [
+     8007,
+     10,
+     13484,
+     0
+    ],
+    [
+     8133,
+     10,
+     13476,
+     0
+    ],
+    [
+     8209,
+     10,
+     13468,
+     0
+    ],
+    [
+     8283,
+     10,
+     13460,
+     0
+    ],
+    [
+     8340,
+     5,
+     13452,
+     0
+    ],
+    [
+     8388,
+     5,
+     13444,
+     0
+    ],
+    [
+     8436,
+     5,
+     13436,
+     0
+    ],
+    [
+     8484,
+     5,
+     13428,
+     0
+    ],
+    [
+     8553,
+     10,
+     13420,
+     0
+    ],
+    [
+     8639,
+     13,
+     13412,
+     0
+    ],
+    [
+     8716,
+     10,
+     13404,
+     0
+    ],
+    [
+     8769,
+     5,
+     13396,
+     0
+    ],
+    [
+     8898,
+     13,
+     15419,
+     0
+    ],
+    [
+     8949,
+     8,
+     13900,
+     0
+    ],
+    [
+     8957,
+     161,
+     0,
+     0
+    ],
+    [
+     9118,
+     5,
+     13388,
+     0
+    ],
+    [
+     9210,
+     13,
+     15432,
+     0
+    ],
+    [
+     9223,
+     141,
+     0,
+     0
+    ],
+    [
+     9364,
+     8,
+     13892,
+     0
+    ],
+    [
+     9372,
+     137,
+     0,
+     0
+    ],
+    [
+     9509,
+     10,
+     13380,
+     0
+    ],
+    [
+     9570,
+     5,
+     13372,
+     0
+    ],
+    [
+     9622,
+     5,
+     13364,
+     0
+    ],
+    [
+     9674,
+     5,
+     13356,
+     0
+    ],
+    [
+     9806,
+     10,
+     13095,
+     0
+    ],
+    [
+     9904,
+     10,
+     13348,
+     0
+    ],
+    [
+     9978,
+     10,
+     13340,
+     0
+    ],
+    [
+     10056,
+     13,
+     15406,
+     0
+    ],
+    [
+     10131,
+     8,
+     13884,
+     0
+    ],
+    [
+     10182,
+     10,
+     13332,
+     0
+    ],
+    [
+     10256,
+     10,
+     13324,
+     0
+    ],
+    [
+     10332,
+     10,
+     13316,
+     0
+    ],
+    [
+     10430,
+     10,
+     13308,
+     0
+    ],
+    [
+     10503,
+     10,
+     13300,
+     0
+    ],
+    [
+     10582,
+     13,
+     13292,
+     0
+    ],
+    [
+     10659,
+     10,
+     13284,
+     0
+    ],
+    [
+     10712,
+     5,
+     13276,
+     0
+    ],
+    [
+     10781,
+     10,
+     13268,
+     0
+    ],
+    [
+     10874,
+     19,
+     13260,
+     0
+    ],
+    [
+     10949,
+     10,
+     13252,
+     0
+    ],
+    [
+     10991,
+     11,
+     13244,
+     0
+    ],
+    [
+     11068,
+     10,
+     13236,
+     0
+    ],
+    [
+     11166,
+     10,
+     13228,
+     0
+    ],
+    [
+     11219,
+     5,
+     13220,
+     0
+    ],
+    [
+     11296,
+     10,
+     13212,
+     0
+    ],
+    [
+     11454,
+     13,
+     15393,
+     0
+    ],
+    [
+     11519,
+     8,
+     13876,
+     0
+    ],
+    [
+     11624,
+     13,
+     13204,
+     0
+    ],
+    [
+     11680,
+     5,
+     13196,
+     0
+    ],
+    [
+     11749,
+     10,
+     13188,
+     0
+    ],
+    [
+     11823,
+     10,
+     13180,
+     0
+    ],
+    [
+     11897,
+     10,
+     13172,
+     0
+    ],
+    [
+     11971,
+     10,
+     13164,
+     0
+    ],
+    [
+     12049,
+     13,
+     15380,
+     0
+    ],
+    [
+     12124,
+     8,
+     13868,
+     0
+    ],
+    [
+     12217,
+     10,
+     13156,
+     0
+    ],
+    [
+     12291,
+     10,
+     13148,
+     0
+    ],
+    [
+     12370,
+     13,
+     13140,
+     0
+    ],
+    [
+     12447,
+     10,
+     13132,
+     0
+    ],
+    [
+     12521,
+     10,
+     13124,
+     0
+    ],
+    [
+     12574,
+     5,
+     13116,
+     0
+    ],
+    [
+     12626,
+     5,
+     13108,
+     0
+    ],
+    [
+     12674,
+     5,
+     13100,
+     0
+    ],
+    [
+     12892,
+     33,
+     13087,
+     0
+    ],
+    [
+     13013,
+     10,
+     13082,
+     0
+    ],
+    [
+     13023,
+     910,
+     0,
+     0
+    ],
+    [
+     13933,
+     1510,
+     15475,
+     1
+    ],
+    [
+     15443,
+     38,
+     0,
+     0
+    ]
+   ]
+  }
+ ]
+}

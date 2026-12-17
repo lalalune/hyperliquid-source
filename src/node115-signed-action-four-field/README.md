@@ -21,6 +21,14 @@ the 32-byte variant at the MessagePack str8 boundary. The target output hashes
 are `66e40da6e6d47af0308678a7983947843f1dba6dd6c8714c7b1a4f7e26266cff`
 (case 0), `a3907d5dcd9583e867943d84037558416722f0c023621d4803e78026360975d8`
 (case 25), and `0631a23b4c33f63895fe071783dcb786c89b69d3909c75ba2cb4a600991cb098`
-(case 300). The crate covers this body only; it does not
-encode the other 16 action bodies, implement the external signing/hash path, or
-execute the captured binary. It has no external dependencies.
+(case 300).
+
+For a nested native action record, `FourFieldAction::from_record` binds
+`cWithdraw` and `cDeposit` to their actual wire names and fields.
+`encode_string_record` handles `convertToMultiSigUser` and
+`usdClassTransfer` with a supplied snapshot for the referenced bytes.
+Both start at the in-memory action word. See the
+[wei dispatch](../../research/work-items/RE-005-node115-delayed-action-wire/wei-record-dispatch/README.md)
+and [string bodies](../../research/work-items/RE-005-node115-delayed-action-wire/string-record-bodies/README.md)
+for exact spans, validation limits and replay. The crate covers successful
+writes in three bodies and excludes hashing, signing and native error handling.

@@ -1,0 +1,57 @@
+lazy-volume-fold replayed
+segmented-fold replayed
+RE-004 #3913 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xf7f058 0x543e100 1188 c907c5004120b6e45dcdc6654d32fd001c1326b4dc4cf495786e48d7fb1cc05c
+changed scaled lane rejected
+0x5ab7f71 4889542410 mov qword ptr [rsp + 0x10], rdx
+0x5ab7fb3 e8e85bb6ff call 0x561dba0
+0x5ab7fdc 488b4c2410 mov rcx, qword ptr [rsp + 0x10]
+0x5ab7fe1 48894c2408 mov qword ptr [rsp + 8], rcx
+0x5ab803c e85f5bb6ff call 0x561dba0
+0x5ab8059 488d542408 lea rdx, [rsp + 8]
+0x5ab8064 e8976098ff call 0x543e100
+0x5ab80ae e8ed5ab6ff call 0x561dba0
+0x543e12c 488b12 mov rdx, qword ptr [rdx]
+0x543e138 488d82f0030000 lea rax, [rdx + 0x3f0]
+0x543e174 0f10440618 movups xmm0, xmmword ptr [rsi + rax + 0x18]
+0x543e198 488b82d0070000 mov rax, qword ptr [rdx + 0x7d0]
+0x543e1a8 488b92c8070000 mov rdx, qword ptr [rdx + 0x7c8]
+0x543e1af 4869f010050000 imul rsi, rax, 0x510
+0x543e1c4 4531e4 xor r12d, r12d
+0x543e1c7 4531f6 xor r14d, r14d
+0x543e25e 4c8b7850 mov r15, qword ptr [rax + 0x50]
+0x543e262 488b6858 mov rbp, qword ptr [rax + 0x58]
+0x543e269 4d01e5 add r13, r12
+0x543e275 4d01f7 add r15, r14
+0x543e2b8 e883912dff call 0x4717440
+0x543e2ed e84e84aafe call 0x3ee6740
+0x543e36a ff1580160a01 call qword ptr [rip + 0x10a1680]
+0x543e3c0 ff15e26a0a01 call qword ptr [rip + 0x10a6ae2]
+0x543e3fe ff15a46a0a01 call qword ptr [rip + 0x10a6aa4]
+0x543e430 49f7d7 not r15
+0x543e457 e864882dff call 0x4716cc0
+0x543e474 4c8b6040 mov r12, qword ptr [rax + 0x40]
+0x543e478 4c8b7048 mov r14, qword ptr [rax + 0x48]
+0x543e47f 4c01eb add rbx, r13
+0x543e488 4d39fe cmp r14, r15
+0x543e49c 4c01f0 add rax, r14
+0x543e4b0 4889c6 mov rsi, rax
+0x543e4bd 0f858dfcffff jne 0x543e150
+0x543e500 ff15ea140a01 call qword ptr [rip + 0x10a14ea]
+0x543e517 ff158b690a01 call qword ptr [rip + 0x10a698b]
+0x543e540 ff1562690a01 call qword ptr [rip + 0x10a6962]
+0x543e563 ff153f690a01 call qword ptr [rip + 0x10a693f]
+0x543e59e ff157c100a01 call qword ptr [rip + 0x10a107c]
+zero seeds 288 0x24de1cc795c400b0 bucket 16
+zero seeds 128 0xfdd71ea6c55b36e bucket 14
+zero seeds 287 0xde2e9aa62f57c88b bucket 11
+shared 1 1 7 0 0 1600 0
+shared 1 1 7 0 18446744073709550838 18446744073709551615 3
+shared 1 1 7 0 18446744073709551615 18446744073709551615 6
+shared 1 1 7 1 0 1616 6
+shared 1 1 7 1 18446744073709550838 18446744073709551615 9
+shared 1 1 7 1 18446744073709551615 18446744073709551615 12
+shared 1 1 7 2 0 1776 12
+shared 1 1 7 2 18446744073709550838 18446744073709551615 15
+shared 1 1 7 2 18446744073709551615 18446744073709551615 18
+matched 1080 / 1080

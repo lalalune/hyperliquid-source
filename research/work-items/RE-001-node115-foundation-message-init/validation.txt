@@ -1,0 +1,29 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+build a
+
+running 2 tests
+test tests::empty_log_and_cache_layouts ... ok
+test tests::second_loader_panic_releases_the_first_error_once ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Three bodies, 13 changed code bytes and six redirects rejected.
+Critical state 432 versus 446, six target unwind regions, excluded.
+{'bytes': 455, 'raw_equal_bytes': 432, 'relocation_bytes': 24, 'non_relocation_bytes': 431, 'equal_non_relocation_bytes': 431, 'windows': 3, 'raw_equal_windows': 1, 'relocation_qualified_windows': 3}
+build b
+
+running 2 tests
+test tests::empty_log_and_cache_layouts ... ok
+test tests::second_loader_panic_releases_the_first_error_once ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Three bodies, 13 changed code bytes and six redirects rejected.
+Critical state 432 versus 446, six target unwind regions, excluded.
+{'bytes': 455, 'raw_equal_bytes': 432, 'relocation_bytes': 24, 'non_relocation_bytes': 431, 'equal_non_relocation_bytes': 431, 'windows': 3, 'raw_equal_windows': 1, 'relocation_qualified_windows': 3}

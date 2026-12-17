@@ -1,0 +1,150 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+build c
+104 calls in 92 FDEs. Six cleanup regions, 48 identical LSDA bytes.
+Rejected seven code changes and 16 redirects.
+Constructor {'bytes': 342, 'raw_equal_bytes': 280, 'relocation_bytes': 64, 'non_relocation_bytes': 278, 'equal_non_relocation_bytes': 278, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Error drop {'bytes': 8, 'raw_equal_bytes': 8, 'relocation_bytes': 0, 'non_relocation_bytes': 8, 'equal_non_relocation_bytes': 8, 'windows': 1, 'raw_equal_windows': 1, 'relocation_qualified_windows': 1}
+Rechecked {'bytes': 755, 'raw_equal_bytes': 676, 'relocation_bytes': 92, 'non_relocation_bytes': 663, 'equal_non_relocation_bytes': 663, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+Local directory, initializer and buffer lengths 209/210, 44/349 and 494/133.
+build d
+104 calls in 92 FDEs. Six cleanup regions, 48 identical LSDA bytes.
+Rejected seven code changes and 16 redirects.
+Constructor {'bytes': 342, 'raw_equal_bytes': 280, 'relocation_bytes': 64, 'non_relocation_bytes': 278, 'equal_non_relocation_bytes': 278, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Error drop {'bytes': 8, 'raw_equal_bytes': 8, 'relocation_bytes': 0, 'non_relocation_bytes': 8, 'equal_non_relocation_bytes': 8, 'windows': 1, 'raw_equal_windows': 1, 'relocation_qualified_windows': 1}
+Rechecked {'bytes': 755, 'raw_equal_bytes': 676, 'relocation_bytes': 92, 'non_relocation_bytes': 663, 'equal_non_relocation_bytes': 663, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+Local directory, initializer and buffer lengths 209/210, 44/349 and 494/133.
+Regression against earlier writer
+running 1 test
+test rejected_period_never_opens_the_destination ... FAILED
+
+failures:
+
+---- rejected_period_never_opens_the_destination stdout ----
+
+thread 'rejected_period_never_opens_the_destination' panicked at tests/record_writer.rs:81:13:
+bad 
+thread 'rejected_period_never_opens_the_destination' panicked at src/cadence.rs:27:49:
+called `Result::unwrap()` on an `Err` value: ParseFloatError { kind: Invalid }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'rejected_period_never_opens_the_destination' panicked at tests/record_writer.rs:101:13:
+unwinding the initial failure opened the file
+
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    rejected_period_never_opens_the_destination
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test record_writer`
+tests
+test result: ok. 43 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test rejected_period_never_opens_the_destination ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+169 passed
+feature
+test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.46s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test rejected_period_never_opens_the_destination ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+187 passed
+    Finished `dev` profile [unoptimized] target(s) in 2.56s
+    Finished `dev` profile [unoptimized] target(s) in 1.47s
+records 0x476f920 621 621 (573, 569, 0) {'unmasked': 569, 'redirects': 13}
+records 0x476f4a0 621 621 (573, 569, 0) {'unmasked': 569, 'redirects': 13}
+supporting 0x476f710 521 521 (481, 477, 0) {'unmasked': 477, 'redirects': 11}
+supporting 0x1546570 387 387 (349, 347, 0) 
+supporting 0x4770570 213 213 (163, 161, 0) 
+supporting 0x14c3950 354 354 (316, 310, 0) 
+supporting 0x14c4d00 209 209 (189, 189, 0) 
+other 0x1629690 261 264 extent mismatch 
+other 0x14c3b30 342 263 extent mismatch 
+other 0x47742b0 555 547 extent mismatch 
+other 0x1533e80 346 325 extent mismatch 
+other 0x4774080 555 547 extent mismatch 
+other 0x4774800 1103 1069 extent mismatch 
+LSDA 0x476f4a0 5 36
+LSDA 0x476f710 3 24
+LSDA 0x476f920 5 36
+2d04850a737ba776dba5a412b915e9e3149022cd621ce8ef45d8760007c66285  src/node115-base/src/record_writer.rs
+77848eef53707fb0f59106dada407d3a4f1a4a63247c3e680078509ab0476db9  src/node115-base/src/cadence.rs
+74c83f10ff7a35dd9611e279bccab3eea17da05724d7b0f4d64b775d02c2a039  src/node115-base/tests/record_writer.rs

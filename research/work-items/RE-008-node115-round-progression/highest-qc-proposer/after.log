@@ -1,0 +1,38 @@
+RE-008 #3926 Linux x86-64 node #115
+c59a3606497bfa1c130d24527c95d3b32927dc75
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  src/node115-consensus/Cargo.lock
+d1bb715b357bbd98fdc8b8b896f204196fe3785fe4d18c730594479e5d0923be  src/node115-consensus/src/round_progression.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+CARGO_TARGET_DIR=work/round3926/target cargo +stable test --locked --offline --manifest-path src/node115-consensus/Cargo.toml --lib highest_qc_history_selects_round_leader
+
+running 1 test
+test round_progression::tests::highest_qc_history_selects_round_leader ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 39 filtered out; finished in 0.00s
+
+exit 0
+RE-008 #3926 Linux x86-64 node #115
+c59a3606497bfa1c130d24527c95d3b32927dc75
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  src/node115-consensus/Cargo.lock
+d1bb715b357bbd98fdc8b8b896f204196fe3785fe4d18c730594479e5d0923be  src/node115-consensus/src/round_progression.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+CARGO_TARGET_DIR=work/round3926/target cargo +stable test --locked --offline --manifest-path src/node115-consensus/Cargo.toml --test advance_round_vectors --test highest_qc
+
+running 1 test
+test advance_round_matches_emulated_target ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test maximum_round_repeats_advance_without_replacing_payload ... ok
+test summary_replacement_cannot_leave_stale_signatures ... ok
+test retention_and_round_advance_have_distinct_thresholds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0

@@ -1,0 +1,42 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-001-node115-foundation-l1pair-drop-variants/build.py --generate
+pairs 8
+$ rm -rf work/l1pair-target  (clean build)
+$ python3 research/work-items/RE-001-node115-foundation-l1pair-drop-variants/build.py --build
+    Finished `release` profile [optimized] target(s) in 19.19s
+objects 2 bodies 16 bytes 5792
+$ sha256sum research/work-items/RE-001-node115-foundation-l1pair-drop-variants/bodies.bin
+00766975d8d35355a04fa479ab68a4a29c699300b9a7b562bb43e217e39cfc98  research/work-items/RE-001-node115-foundation-l1pair-drop-variants/bodies.bin
+$ python3 research/work-items/RE-001-node115-foundation-l1pair-drop-variants/build.py --register
+{
+ "windows": 51,
+ "bytes": 18462,
+ "raw_equal_bytes": 17112,
+ "by_kind_length": {
+  "32/12/+0x20/362": 8,
+  "32/20/+0x20/362": 21,
+  "32/24/+0x20/362": 5,
+  "72/24/+0x28/362": 9,
+  "96/96/+0x20/362": 8
+ },
+ "compiled_bodies": 16,
+ "registered_windows_reproduced": 16,
+ "binding_sets": 1,
+ "rejected_on_destination": 0
+}
+$ per-record statistics from windows.json
+windows per (element sizes, second value offset) [(((32, 12), '0x20'), 8), (((32, 20), '0x20'), 21), (((32, 24), '0x20'), 5), (((72, 24), '0x28'), 9), (((96, 96), '0x20'), 8)]
+binding windows {'node115-rsc-18a1900': 51}
+relocation fields bound to a registered window / local direct call {'True': 204, 'False': 153}
+local call fields by harness symbol kind [('.text._ZN4core3ptr201drop_in_place$LT$core..result..Result$LT$alloc..collections..vec_deque..V', 43), ('.text._ZN4core3ptr202drop_in_place$LT$core..result..Result$LT$alloc..collections..vec_deque..V', 8), ('.text._ZN5alloc11collections5btree3map25', 102)]
+distinct local call destinations 56
+registered windows reproduced by this harness 16 ['node115-rsc-18a1900', 'node115-rsc-1c5cd80', 'node115-rsc-1daf2b0', 'node115-rsc-2437a70', 'node115-rsc-26b0780', 'node115-rsc-3011c00', 'node115-rsc-34a4f20', 'node115-rsc-36d2cb0', 'node115-rsc-3cf7870', 'node115-rsc-3d55ec0', 'node115-rsc-3d88f50', 'node115-rsc-3f2b4b0', 'node115-rsc-452f650', 'node115-rsc-4875db0', 'node115-rsc-4c32340', 'node115-rsc-51c3ad0']
+$ all complete .text FDEs relocation-qualified against a compiled body, by registration (window id prefix)
+[('node115-l1pair-variant', 51), ('node115-rsc', 16)]
+$ second clean build: rm -rf work/l1pair-target; build.py --build; sha256sum bodies.bin
+00766975d8d35355a04fa479ab68a4a29c699300b9a7b562bb43e217e39cfc98  research/work-items/RE-001-node115-foundation-l1pair-drop-variants/bodies.bin
+$ python3 -m unittest tests/test_foundation_l1pair_drop_variants_115.py
+Ran 4 tests in 1.689s
+
+OK

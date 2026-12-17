@@ -4,10 +4,14 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "tools"))
+import byte_progress  # noqa: E402
+
 PACKET_DIR = (
     REPO_ROOT
     / "research"
@@ -40,6 +44,18 @@ class TestBincodeForkCgu100Pct115(unittest.TestCase):
         self.assertEqual(summary["tables"]["integer_types_verified"], 13)
         self.assertEqual(summary["tables"]["decode_error_arms_verified"], 18)
         self.assertEqual(summary["negative_controls_rejected"], 4)
+
+    def test_only_the_reclassified_io_error_drop_can_overlap(self) -> None:
+        orig = json.loads((PACKET_DIR / "records.json").read_bytes())["windows"]
+        registry = byte_progress.load_registry(REPO_ROOT)
+        entry, = [r for r in registry["windows"] if r["id"] == "node115-fp-w4-1609960"]
+        self.assertEqual(entry["dependency"], "rust-core")
+        cgu100_verify.check_disjointness(orig, {"windows": [entry]}, [])
+        for mutation in ({"id": "other"}, {"start": entry["start"] + 1}, {"dependency": "rust-std"},
+                         {"source": {"body_sha256": "0" * 64}}, {"target_body_sha256": "0" * 64},
+                         {"target": "other"}, {"prior_candidate": {}}, {"relocations": []}):
+            with self.subTest(mutation=mutation), self.assertRaisesRegex(AssertionError, "overlaps dependency"):
+                cgu100_verify.check_disjointness(orig, {"windows": [{**entry, **mutation}]}, [])
 
     def test_records_schema_and_disjointness(self) -> None:
         rec = json.loads((PACKET_DIR / "records.json").read_text(encoding="utf-8"))

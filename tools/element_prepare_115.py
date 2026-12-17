@@ -59,8 +59,14 @@ def element_prepare(holder, collection, prepare, *, guard_log=None):
         if len(collection["second"]) < max(0, total - 8):
             raise IndexError("second array index out of range")
         counter = holder.get("counter")
-        if not isinstance(counter, int) or isinstance(counter, bool):
+        # Exact int only, checked before the guard acquire: an int
+        # subclass passes isinstance here but the loop's _exact
+        # store refuses it only after the first element is zeroed
+        # and prepare has run, leaving a partial window behind.
+        if type(counter) is not int:
             raise ValueError("holder must carry an integer counter")
+        if not callable(prepare):
+            raise ValueError("prepare must be callable")
 
     if guard_log is None:
         guard_log = []

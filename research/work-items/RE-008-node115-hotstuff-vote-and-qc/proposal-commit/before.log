@@ -1,0 +1,48 @@
+RE-008 #3926 Linux x86-64 #115
+751a7625d5d3e169f792525d60779c8e720b02cc
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  work/receipt3926/mutant/Cargo.lock
+b8c38e1d704feb0366be0e0efda2e38e547472fe248242269707b012d7164617  work/receipt3926/mutant/src/voting.rs
+06e24079290d2c69e4208bf8e97d427371d530cbc8575950debf239cde69b05d  work/receipt3926/mutant/tests/commit_batches.rs
+cargo +stable test --locked --offline --manifest-path work/receipt3926/mutant/Cargo.toml --test commit_batches proposal_commit
+error[E0599]: no method named `handle_admitted_proposal` found for struct `HotStuffVoteState` in the current scope
+   --> tests/commit_batches.rs:243:35
+    |
+243 |     let (receipt, commit) = state.handle_admitted_proposal(
+    |                             ------^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: there is a method `process_admitted_proposal` with a similar name, but with different arguments
+   --> src/voting.rs:346:5
+    |
+346 | /     pub fn process_admitted_proposal<P: ProposerProvider, E>(
+347 | |         &mut self,
+348 | |         rounds: &mut RoundState<Certificate>,
+349 | |         proposers: &P,
+350 | |         block: &ConsensusBlock,
+351 | |         store: impl FnOnce(&mut Self, &ConsensusBlock) -> Result<(), E>,
+352 | |     ) -> Result<ProcessQcOutcome, E> {
+    | |____________________________________^
+
+error[E0599]: no method named `handle_admitted_proposal` found for struct `HotStuffVoteState` in the current scope
+   --> tests/commit_batches.rs:288:39
+    |
+288 |         let (receipt, commit) = state.handle_admitted_proposal(
+    |                                 ------^^^^^^^^^^^^^^^^^^^^^^^^
+    |
+help: there is a method `process_admitted_proposal` with a similar name, but with different arguments
+   --> src/voting.rs:346:5
+    |
+346 | /     pub fn process_admitted_proposal<P: ProposerProvider, E>(
+347 | |         &mut self,
+348 | |         rounds: &mut RoundState<Certificate>,
+349 | |         proposers: &P,
+350 | |         block: &ConsensusBlock,
+351 | |         store: impl FnOnce(&mut Self, &ConsensusBlock) -> Result<(), E>,
+352 | |     ) -> Result<ProcessQcOutcome, E> {
+    | |____________________________________^
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-consensus` (test "commit_batches") due to 2 previous errors
+exit 101

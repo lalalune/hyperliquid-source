@@ -132,3 +132,81 @@ def test_fields_read_at_qword_width():
         pass
     else:
         raise AssertionError("bool heap capacity accepted")
+
+
+def test_exact_shapes_refused_and_unread_slots_stay_unread():
+    class EvilAnd(int):
+        def __and__(self, other):
+            return 0
+
+    class SubString(String):
+        pass
+
+    class SubNode(Node):
+        pass
+
+    class SubDict(dict):
+        pass
+
+    class SubStr(str):
+        pass
+
+    def refused(mutate):
+        obj = empty_obj()
+        mutate(obj)
+        try:
+            object_teardown(obj)
+        except ValueError:
+            return
+        raise AssertionError("malformed shape accepted: %r" % (obj,))
+
+    # An int subclass with a lying __and__ must not mask a qword to 0.
+    refused(lambda o: o.update(str_160=String(0x1000, EvilAnd(15), True)))
+    refused(lambda o: o.update(str_160=String(EvilAnd(0x1000), 15, True)))
+    refused(lambda o: o.update(buf_110=(EvilAnd(0x5000), 0x5040)))
+    refused(lambda o: o.update(buf_110=(0x5000, EvilAnd(0x5040))))
+    refused(lambda o: o.update(list_a8=Node(EvilAnd(0x800), "arg")))
+    # is_heap is a plain bool; strings/nodes are plain instances.
+    refused(lambda o: o.update(str_160=String(0x1000, 15, 1)))
+    refused(lambda o: o.update(str_160=String(0x1000, 15, "yes")))
+    refused(lambda o: o.update(str_160=SubString(0x1000, 15, True)))
+    refused(lambda o: o.update(str_160=(0x1000, 15, True)))
+    refused(lambda o: o.update(list_a8=SubNode(0x800, "arg")))
+    refused(lambda o: o.update(list_a8=Node(0x800, "arg", "next")))
+    # Buffers are plain 2-tuples; element vectors are plain lists of
+    # plain dicts carrying every read member under a plain-str key.
+    refused(lambda o: o.update(buf_110=[0x5000, 0x5040]))
+    refused(lambda o: o.update(buf_110={0x5000: 1, 0x5040: 2}))
+    refused(lambda o: o.update(
+        elems_e0=({"str_38": short(), "str_18": short()},)))
+    refused(lambda o: o.update(elems_80=[SubDict(str_08=short())]))
+    refused(lambda o: o.update(elems_e0=[{"str_38": short()}]))
+    refused(lambda o: o.update(elems_80=[{SubStr("str_08"): short()}]))
+    refused(lambda o: o.pop("str_08"))
+    refused(lambda o: o.update({SubStr("str_08"): o.pop("str_08")}))
+    obj = empty_obj()
+    node = Node(0x800, "arg")
+    node.next = node  # cycle: refused, not a hang
+    obj["list_a8"] = node
+    try:
+        object_teardown(obj)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("cyclic list accepted")
+    try:
+        object_teardown(SubDict(empty_obj()))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("dict-subclass object accepted")
+    # Slots the routine never reads stay unread.
+    obj = empty_obj()
+    obj["str_160"] = String("junk", True, False)  # short: unread
+    obj["buf_110"] = (None, "junk")  # null begin: end unread
+    obj["buf_f8"] = (1 << 64, True)  # begin reads null: end unread
+    obj["extra"] = object()
+    obj["elems_80"] = [{"str_08": short(), "extra": object()}]
+    obj["list_a8"] = Node(0x800, object())  # field_18 as-is
+    ops = object_teardown(obj)
+    assert len(ops) == 2 and ops[1] == ("delete", 0x800, 0x30)

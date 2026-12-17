@@ -49,6 +49,9 @@ pub const HASH_SIGNATURE_TRACKER_WIRE_FIELDS: [&str; 6] = [
     "h",
 ];
 
+mod quorum_tag;
+pub use quorum_tag::QuorumTag;
+
 /// Binary-proven 2-variant `QuorumStatus` wire encoding (`0x28a05e0..0x28a0856`, `.rodata 0x5ff063`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum QuorumStatus {

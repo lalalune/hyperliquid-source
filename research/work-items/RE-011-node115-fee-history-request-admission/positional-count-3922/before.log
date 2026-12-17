@@ -1,0 +1,36 @@
+     Running tests/fee_history_handler.rs (work/w7/target/debug/deps/fee_history_handler-ee154cf42c13f28f)
+
+running 3 tests
+test positional_count_rejects_invalid_digits_and_overflow_before_capping ... FAILED
+test positional_count_selects_rows_before_reward_encoding ... FAILED
+test positional_count_zero_skips_bad_pairs_and_omits_reward ... FAILED
+
+failures:
+
+---- positional_count_rejects_invalid_digits_and_overflow_before_capping stdout ----
+
+thread 'positional_count_rejects_invalid_digits_and_overflow_before_capping' (47126) panicked at tests/fee_history_handler.rs:381:9:
+["0x+1","0x6"] -> {"jsonrpc":"2.0","id":7,"result":{"baseFeePerGas":["0x7","0x7"],"gasUsedRatio":[0.5],"baseFeePerBlobGas":["0x0","0x0"],"blobGasUsedRatio":[0.0],"oldestBlock":"0x6"}}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- positional_count_selects_rows_before_reward_encoding stdout ----
+
+thread 'positional_count_selects_rows_before_reward_encoding' (47127) panicked at tests/fee_history_handler.rs:363:9:
+["_1_","0x6",[]] -> {"jsonrpc":"2.0","id":7,"error":{"code":-32602,"message":"Invalid params"}}
+
+---- positional_count_zero_skips_bad_pairs_and_omits_reward stdout ----
+
+thread 'positional_count_zero_skips_bad_pairs_and_omits_reward' (47128) panicked at tests/fee_history_handler.rs:342:9:
+assertion `left == right` failed: ["0","0x6",[90,10]]
+  left: "{\"jsonrpc\":\"2.0\",\"id\":7,\"error\":{\"code\":-32602,\"message\":\"Invalid params\"}}"
+ right: "{\"jsonrpc\":\"2.0\",\"id\":7,\"result\":{\"gasUsedRatio\":[],\"oldestBlock\":\"0x0\"}}"
+
+
+failures:
+    positional_count_rejects_invalid_digits_and_overflow_before_capping
+    positional_count_selects_rows_before_reward_encoding
+    positional_count_zero_skips_bad_pairs_and_omits_reward
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test fee_history_handler`

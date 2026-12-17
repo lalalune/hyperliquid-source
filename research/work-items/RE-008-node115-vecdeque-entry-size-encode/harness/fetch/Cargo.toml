@@ -1,0 +1,10 @@
+[package]
+name = "fetch-bincode"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+bincode = { version = "=2.0.1", default-features = false, features = ["std", "derive"] }
+
+[workspace]

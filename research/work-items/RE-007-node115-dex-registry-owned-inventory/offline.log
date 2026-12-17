@@ -1,0 +1,10 @@
+c1 binary byte flip (sha-256): rejected (Reject: target SHA-256 mismatch)
+c2 retargeted Location lea sites: rejected (Reject: closure Location FDEs differ: closure=373 inventory=372)
+c3 .eh_frame pc_begin corruption: rejected (Reject: dex-registry window 0x17fcbe0 is not an exact FDE)
+c4 dropped Location relocation: rejected (Reject: closure Location FDEs differ: closure=373 inventory=355)
+c5 window start shifted +1: rejected (Reject: dex-registry window 0x159b5b1 is not an exact FDE)
+c6 dropped registered window: rejected (Reject: records.json differs from the independently derived records)
+c7 excluded row relabelled owned: rejected (Reject: inventory.tsv differs from the independently derived invento)
+c8 excluded row deleted: rejected (Reject: inventory.tsv differs from the independently derived invento)
+c9 tampered summary count: rejected (Reject: records.json differs from the independently derived records)
+PASS: registered_windows=527 (all exact FDEs; first-party 457 = 410,078 B, dependency helpers 70), location_fdes=373 (1,177,785 B) classes={'caller:other-first-party': 165, 'caller:registered-elsewhere': 7, 'owned': 66, 'unattributed': 135}, post-snapshot dex-registry windows not yet inventoried=0, controls=9/9 rejected

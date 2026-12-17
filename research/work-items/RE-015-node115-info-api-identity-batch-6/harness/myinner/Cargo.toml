@@ -1,0 +1,8 @@
+[package]
+name = "myinner"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+chrono = { path = "../../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }
+

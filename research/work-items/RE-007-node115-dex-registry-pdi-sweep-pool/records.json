@@ -1,0 +1,309 @@
+{
+  "work_item": "RE-007-node115-dex-registry-pdi-sweep-pool",
+  "issue": 3920,
+  "component": "dex-registry",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "bodies_sha256": "333642a44f35c165e33bb81cf5ed1a97a25ecb63605dcfc9fb8dcaf9e77d74bf",
+  "bodies_bytes": 1288,
+  "records": [
+    {
+      "id": "node115-fp-dexreg-pdi-sweep-pool-st-2bf8ae0",
+      "label": "l1/dex_registry sweep: collect clearinghouse +0x50 values into a Vec, per value look up the 0x200-byte record at state +0x3ac0 (Err 0x156 unwrap), fill an empty Vec from record +0x188 (direct callee) and pass it with the value to a second direct callee, then fill a Vec from state +0x3ce8 and pass it to a third direct callee (0x2bf8ae0)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 46107360,
+      "end": 46108004,
+      "start_hex": "0x2bf8ae0",
+      "end_hex": "0x2bf8d64",
+      "bytes": 644,
+      "unit": "main",
+      "instance": "St",
+      "compiled_symbol": "_ZN21dexreg_pdi_sweep_pool17dexreg_sweep_pool",
+      "source_offset": 0,
+      "source_body_sha256": "bcc7db5beddbd139ae384a0c27e06e53fe2fe04c3bc4df420ea3fce23d1fb206",
+      "target_body_sha256": "1e23d7ebaa18c780932febd757da42ec0a003cfa76726316c73eed41487ab7c7",
+      "raw_equal": false,
+      "raw_equal_bytes": 573,
+      "relocation_bytes": 76,
+      "non_relocation_bytes": 568,
+      "equal_non_relocation_bytes": 568,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 57,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 367,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 396,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 443,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 476,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 508,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 522,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 538,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 555,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 568,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 583,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 591,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 606,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 614,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 632,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 640,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild (generic monomorph)"
+    },
+    {
+      "id": "node115-fp-dexreg-pdi-sweep-pool-st2-54db710",
+      "label": "l1/dex_registry sweep: collect clearinghouse +0x50 values into a Vec, per value look up the 0x200-byte record at state +0x4630 (Err 0x156 unwrap), fill an empty Vec from record +0x188 (direct callee) and pass it with the value to a second direct callee, then fill a Vec from state +0x4858 and pass it to a third direct callee (0x54db710)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 88979216,
+      "end": 88979860,
+      "start_hex": "0x54db710",
+      "end_hex": "0x54db994",
+      "bytes": 644,
+      "unit": "main",
+      "instance": "St2",
+      "compiled_symbol": "_ZN21dexreg_pdi_sweep_pool17dexreg_sweep_pool",
+      "source_offset": 644,
+      "source_body_sha256": "5a0a88b54a1b994f7cc6329aeb78a1f55b2dfd8ba2755c186518143cc66cdf12",
+      "target_body_sha256": "2b4e268fcdc45b4a096cd6dce980feb57e61fefe32102e1b769a801fd32159c2",
+      "raw_equal": false,
+      "raw_equal_bytes": 585,
+      "relocation_bytes": 76,
+      "non_relocation_bytes": 568,
+      "equal_non_relocation_bytes": 568,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 57,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 367,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 396,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 443,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 476,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 508,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 515,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 522,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 538,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 555,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 568,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 583,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 591,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 606,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 614,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 632,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 640,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild (generic monomorph)"
+    }
+  ],
+  "summary": {
+    "window_count": 2,
+    "first_party_windows": 2,
+    "first_party_bytes": 1288,
+    "dependency_windows": 0,
+    "dependency_bytes": 0,
+    "raw_equal_windows": 0,
+    "total_bytes": 1288,
+    "raw_equal_bytes": 1158,
+    "relocation_bytes": 152,
+    "non_relocation_bytes": 1136
+  }
+}

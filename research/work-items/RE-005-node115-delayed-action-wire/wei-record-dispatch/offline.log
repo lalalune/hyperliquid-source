@@ -1,0 +1,144 @@
+RE-005 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0x2755c50 0x275611c b1d1bf2572db2924f02b3989bd222851a0de7d3f10b32a4a8c75ca43c7e4364d
+0x2755c61 4989f6 mov r14, rsi
+0x2755d03 498d7610 lea rsi, [r14 + 0x10]
+0x2755d56 e8955e4700 call 0x2bcbbf0
+FDE 0x2bcbbf0 0x2bce565 fa2c1fb689b1e61663b483354b1319e6e5354188c8739cf046bb0cef288e7b94
+0x2bcbbf0 53 push rbx
+0x2bcbbf1 4883ec50 sub rsp, 0x50
+0x2bcbbf5 488b06 mov rax, qword ptr [rsi]
+0x2bcbbf8 482d86000000 sub rax, 0x86
+0x2bcbbfe b914000000 mov ecx, 0x14
+0x2bcbc03 480f43c8 cmovae rcx, rax
+0x2bcbc07 4889fb mov rbx, rdi
+0x2bcbc0a 488d05cbd9a3fd lea rax, [rip - 0x25c2635]
+0x2bcbc11 48630c88 movsxd rcx, dword ptr [rax + rcx*4]
+0x2bcbc15 4801c1 add rcx, rax
+0x2bcbc18 ffe1 jmp rcx
+FDE 0x2406120 0x24064e4 c08ee5f968e9578e6e7524c7a3f6e2f04e9831b6744a24e04ad65bb43a722cbc
+0x2406120 55 push rbp
+0x2406121 4157 push r15
+0x2406123 4156 push r14
+0x2406125 4155 push r13
+0x2406127 4154 push r12
+0x2406129 53 push rbx
+0x240612a 4881ec88000000 sub rsp, 0x88
+0x2406131 4989f7 mov r15, rsi
+0x2406134 4889fb mov rbx, rdi
+0x2406137 4c8b7240 mov r14, qword ptr [rdx + 0x40]
+0x240613b 450fb6661b movzx r12d, byte ptr [r14 + 0x1b]
+0x2406140 498b7610 mov rsi, qword ptr [r14 + 0x10]
+0x2406144 4180f401 xor r12b, 1
+0x2406148 41c0e404 shl r12b, 4
+0x240614c 4180cc85 or r12b, 0x85
+0x2406150 493936 cmp qword ptr [r14], rsi
+0x2406153 0f8477020000 je 0x24063d0
+0x2406159 48bd0000000000000080 movabs rbp, 0x8000000000000000
+0x2406163 498b4608 mov rax, qword ptr [r14 + 8]
+0x2406167 44882430 mov byte ptr [rax + rsi], r12b
+0x240616b 48ffc6 inc rsi
+0x240616e 49897610 mov qword ptr [r14 + 0x10], rsi
+0x2406172 4c8b6230 mov r12, qword ptr [rdx + 0x30]
+0x2406176 4c8b6a38 mov r13, qword ptr [rdx + 0x38]
+0x240617a 41807e1b01 cmp byte ptr [r14 + 0x1b], 1
+0x240617f 751a jne 0x240619b
+0x2406181 488b7220 mov rsi, qword ptr [rdx + 0x20]
+0x2406185 488b5228 mov rdx, qword ptr [rdx + 0x28]
+0x2406189 4c89f7 mov rdi, r14
+0x240618c e85f2a1e00 call 0x25e8bf0
+0x2406191 4883f802 cmp rax, 2
+0x2406195 0f8515020000 jne 0x24063b0
+0x240619b 4c89f7 mov rdi, r14
+0x240619e 4c89e6 mov rsi, r12
+0x24061a1 4c89ea mov rdx, r13
+0x24061a4 e8472a1e00 call 0x25e8bf0
+0x24061a9 4883f802 cmp rax, 2
+0x24061ad 0f85fd010000 jne 0x24063b0
+0x2406216 498b4718 mov rax, qword ptr [r15 + 0x18]
+0x2406222 498b4710 mov rax, qword ptr [r15 + 0x10]
+0x240622e 498b4708 mov rax, qword ptr [r15 + 8]
+0x240623a 498b07 mov rax, qword ptr [r15]
+0x2406263 e8d8b02200 call 0x2631340
+0x2406277 498d7730 lea rsi, [r15 + 0x30]
+0x24062c7 e8b4e82600 call 0x2674b80
+0x240631c 498b5720 mov rdx, qword ptr [r15 + 0x20]
+0x2406326 e8e53b1e00 call 0x25e9f10
+0x240634b e8a0281e00 call 0x25e8bf0
+0x2406356 498b5728 mov rdx, qword ptr [r15 + 0x28]
+0x2406360 e8ab3b1e00 call 0x25e9f10
+0x24063e6 e8657cf1ff call 0x231e050
+0x240640a e8417cf1ff call 0x231e050
+0x240642e e81d7cf1ff call 0x231e050
+0x2406459 e8f27bf1ff call 0x231e050
+0x2406486 e8c57bf1ff call 0x231e050
+0x24064ae e89d7bf1ff call 0x231e050
+0x24064d2 e8797bf1ff call 0x231e050
+slot 61 0x6096d0 013e5c02 0x2bcd3dd
+0x2bcd3dd 4883c608 add rsi, 8
+0x2bcd3e1 488d05a208a4fd lea rax, [rip - 0x25bf75e]
+0x2bcd3e8 4889442408 mov qword ptr [rsp + 8], rax
+0x2bcd3ed 48c744241006000000 mov qword ptr [rsp + 0x10], 6
+0x2bcd3f6 488d057c0ba4fd lea rax, [rip - 0x25bf484]
+0x2bcd3fd 4889442418 mov qword ptr [rsp + 0x18], rax
+0x2bcd402 48c744242009000000 mov qword ptr [rsp + 0x20], 9
+0x2bcd40b 488d0532cd88fd lea rax, [rip - 0x27732ce]
+0x2bcd412 4889442428 mov qword ptr [rsp + 0x28], rax
+0x2bcd417 48c744243004000000 mov qword ptr [rsp + 0x30], 4
+0x2bcd420 488d054ef3a3fd lea rax, [rip - 0x25c0cb2]
+0x2bcd427 4889442438 mov qword ptr [rsp + 0x38], rax
+0x2bcd42c 48c744244009000000 mov qword ptr [rsp + 0x40], 9
+0x2bcd435 4889542448 mov qword ptr [rsp + 0x48], rdx
+0x2bcd43a 488d542408 lea rdx, [rsp + 8]
+0x2bcd43f 4889df mov rdi, rbx
+0x2bcd442 e8d98c83ff call 0x2406120
+0x45a144 4 b'type'
+0x60c775 9 b'cWithdraw'
+61 0 map 83 restored 66e40da6e6d47af0308678a7983947843f1dba6dd6c8714c7b1a4f7e26266cff short-name rejected, swap detected True
+61 25 array 62 restored a3907d5dcd9583e867943d84037558416722f0c023621d4803e78026360975d8 short-name rejected, swap detected True
+61 100 map 138 restored ad3faff569a33db68459b962b2eb685b08077c22389069aec6e06acbb8047bb0 short-name rejected, swap detected True
+61 125 array 51 restored 7ca7966747a02e2a0a4a76b76f882367765947631dcc652ede577eba64de3d99 short-name rejected, swap detected False
+61 200 map 110 restored 66ca185d6412f5b7156ee4d0db692e05c8783cfe004fc4402f75960d13813705 short-name rejected, swap detected True
+61 225 array 66 restored 1588fd99cd1eee6a582b2af4ad954e3582f6f9fd553953c47e05625acf0b6877 short-name rejected, swap detected True
+61 300 map 88 restored 0631a23b4c33f63895fe071783dcb786c89b69d3909c75ba2cb4a600991cb098 short-name rejected, swap detected True
+61 325 array 93 restored df3a7c2d5216930f22c9ad72cc7fccbefb2eb1d16e3e331ff2e7ba1886e69f1a short-name rejected, swap detected True
+61 350 map 89 restored e3b81e3d5db05661ed054a112109cdcc04a84ce80703d3ef72d9eddb49351857 short-name rejected, swap detected True
+61 400 map 91 restored 697016c5d23e5dc961c7e738715a97c119613e7f5abf65907ac285f1aa3ef956 short-name rejected, swap detected True
+61 425 array 56 restored bb17b0b0d19d80c8d7e151fa090489f0a6dd740184a21cb0d4ea87799b9191a3 short-name rejected, swap detected True
+61 500 map 141 restored 35d2bb698dce96e528b657920a29366788c0d855e3423c181ceb688b47c2a9e0 short-name rejected, swap detected True
+61 525 array 34 restored 0aad840746aa72b02329e8498bb6f9454fd618c5b81fe0a020e95901896b59fa short-name rejected, swap detected True
+61 575 array 78 restored 2a0256ec97ebe05f8719c1db265ae56cd41c90a3dac9aa0dd194a88f3d159554 short-name rejected, swap detected True
+slot 62 0x6096d4 563f5c02 0x2bcd532
+0x2bcd532 4883c608 add rsi, 8
+0x2bcd536 488d054d07a4fd lea rax, [rip - 0x25bf8b3]
+0x2bcd53d 4889442408 mov qword ptr [rsp + 8], rax
+0x2bcd542 48c744241006000000 mov qword ptr [rsp + 0x10], 6
+0x2bcd54b 488d0556bc88fd lea rax, [rip - 0x27743aa]
+0x2bcd552 4889442418 mov qword ptr [rsp + 0x18], rax
+0x2bcd557 48c744242008000000 mov qword ptr [rsp + 0x20], 8
+0x2bcd560 488d05ddcb88fd lea rax, [rip - 0x2773423]
+0x2bcd567 4889442428 mov qword ptr [rsp + 0x28], rax
+0x2bcd56c 48c744243004000000 mov qword ptr [rsp + 0x30], 4
+0x2bcd575 488d053cc188fd lea rax, [rip - 0x2773ec4]
+0x2bcd57c 4889442438 mov qword ptr [rsp + 0x38], rax
+0x2bcd581 48c744244008000000 mov qword ptr [rsp + 0x40], 8
+0x2bcd58a 4889542448 mov qword ptr [rsp + 0x48], rdx
+0x2bcd58f 488d542408 lea rdx, [rsp + 8]
+0x2bcd594 4889df mov rdi, rbx
+0x2bcd597 e8848b83ff call 0x2406120
+0x45a144 4 b'type'
+0x4596b8 8 b'cDeposit'
+62 0 map 82 restored 66e40da6e6d47af0308678a7983947843f1dba6dd6c8714c7b1a4f7e26266cff short-name rejected, swap detected True
+62 25 array 61 restored a3907d5dcd9583e867943d84037558416722f0c023621d4803e78026360975d8 short-name rejected, swap detected True
+62 100 map 137 restored ad3faff569a33db68459b962b2eb685b08077c22389069aec6e06acbb8047bb0 short-name rejected, swap detected True
+62 125 array 50 restored 7ca7966747a02e2a0a4a76b76f882367765947631dcc652ede577eba64de3d99 short-name rejected, swap detected False
+62 200 map 109 restored 66ca185d6412f5b7156ee4d0db692e05c8783cfe004fc4402f75960d13813705 short-name rejected, swap detected True
+62 225 array 65 restored 1588fd99cd1eee6a582b2af4ad954e3582f6f9fd553953c47e05625acf0b6877 short-name rejected, swap detected True
+62 300 map 87 restored 0631a23b4c33f63895fe071783dcb786c89b69d3909c75ba2cb4a600991cb098 short-name rejected, swap detected True
+62 325 array 92 restored df3a7c2d5216930f22c9ad72cc7fccbefb2eb1d16e3e331ff2e7ba1886e69f1a short-name rejected, swap detected True
+62 350 map 88 restored e3b81e3d5db05661ed054a112109cdcc04a84ce80703d3ef72d9eddb49351857 short-name rejected, swap detected True
+62 400 map 90 restored 697016c5d23e5dc961c7e738715a97c119613e7f5abf65907ac285f1aa3ef956 short-name rejected, swap detected True
+62 425 array 55 restored bb17b0b0d19d80c8d7e151fa090489f0a6dd740184a21cb0d4ea87799b9191a3 short-name rejected, swap detected True
+62 500 map 140 restored 35d2bb698dce96e528b657920a29366788c0d855e3423c181ceb688b47c2a9e0 short-name rejected, swap detected True
+62 525 array 33 restored 0aad840746aa72b02329e8498bb6f9454fd618c5b81fe0a020e95901896b59fa short-name rejected, swap detected True
+62 575 array 77 restored 2a0256ec97ebe05f8719c1db265ae56cd41c90a3dac9aa0dd194a88f3d159554 short-name rejected, swap detected True

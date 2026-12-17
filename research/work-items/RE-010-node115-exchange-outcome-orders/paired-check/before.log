@@ -1,0 +1,44 @@
+error[E0599]: no method named `spot_pair_reply_status` found for struct `Exchange` in the current scope
+   --> tests/spot_orders.rs:514:12
+    |
+514 |         ex.spot_pair_reply_status(&order, Some(&reply), &s, &mut sink),
+    |            ^^^^^^^^^^^^^^^^^^^^^^ method not found in `Exchange`
+
+error[E0599]: no method named `spot_pair_reply_status` found for struct `Exchange` in the current scope
+   --> tests/spot_orders.rs:519:12
+    |
+519 |         ex.spot_pair_reply_status(&order, None, &s, &mut sink),
+    |            ^^^^^^^^^^^^^^^^^^^^^^ method not found in `Exchange`
+
+error[E0599]: no method named `spot_pair_reply_status` found for struct `Exchange` in the current scope
+   --> tests/spot_orders.rs:525:12
+    |
+525 |         ex.spot_pair_reply_status(&order, Some(&reply), &s, &mut sink),
+    |            ^^^^^^^^^^^^^^^^^^^^^^ method not found in `Exchange`
+
+error[E0599]: no method named `spot_pair_reply_status` found for struct `Exchange` in the current scope
+   --> tests/spot_orders.rs:530:12
+    |
+530 |         ex.spot_pair_reply_status(&order, Some(&reply), &s, &mut sink),
+    |            ^^^^^^^^^^^^^^^^^^^^^^ method not found in `Exchange`
+
+error[E0599]: no method named `spot_pair_reply_status` found for struct `Exchange` in the current scope
+   --> tests/spot_orders.rs:535:12
+    |
+535 |         ex.spot_pair_reply_status(&order, Some(&reply), &s, &mut sink),
+    |            ^^^^^^^^^^^^^^^^^^^^^^ method not found in `Exchange`
+
+error[E0599]: no method named `spot_pair_reply_status` found for reference `&Exchange` in the current scope
+   --> tests/spot_orders.rs:548:12
+    |
+548 |         ex.spot_pair_reply_status(&order, None, s, &mut NoopOverflowSink)
+    |            ^^^^^^^^^^^^^^^^^^^^^^ method not found in `&Exchange`
+
+error[E0599]: no method named `spot_pair_reply_status` found for reference `&Exchange` in the current scope
+   --> tests/spot_orders.rs:576:12
+    |
+576 |         ex.spot_pair_reply_status(&order, Some(&empty), s, &mut NoopOverflowSink)
+    |            ^^^^^^^^^^^^^^^^^^^^^^ method not found in `&Exchange`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `exchange` (test "spot_orders") due to 7 previous errors

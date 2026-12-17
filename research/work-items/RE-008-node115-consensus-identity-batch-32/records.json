@@ -1,0 +1,942 @@
+{
+  "schema_version": 1,
+  "task": "RE-008",
+  "packet": "RE-008-node115-consensus-identity-batch-32",
+  "component": "consensus",
+  "issue": "#3926",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14) + ThinLTO + overflow-checks=true",
+  "bodies_sha256": "fcf7a5ab2470a1f956100e8d6b9dffb71e15a837286eca4adf70ccffb9f1298e",
+  "window_count": 6,
+  "total_bytes": 3539,
+  "raw_equal_bytes": 3096,
+  "total_relocations": 119,
+  "records": [
+    {
+      "id": "node115-fp-consensus-b32-2cb1e00",
+      "label": "SentryIps::deserialize (rmp_serde::Deserializer) (0x2cb1e00)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 46865920,
+      "end": 46866081,
+      "start_va": "0x2cb1e00",
+      "end_va": "0x2cb1ea1",
+      "size": 161,
+      "build_profile": "b32_vote:cgu=3",
+      "symbol": "_ZN22consensus_json_batch321_91_$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$consensus_json_batch32..SentryIps$GT$11deserialize17h409e2ac791608318E",
+      "authenticated_keys": [
+        "SentryIps can only have at most 2 IPs"
+      ],
+      "target_body_sha256": "1f9c1805e7db426413a0bf8703eb16eaa972f2e0ca6d2ceb06bd76d4107b8ef0",
+      "source_offset": 0,
+      "source_body_sha256": "9d6c6e298df721acf0f4cef2881d41a56cbd649e45bfe7d7e4f7d4f8a90259ff",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-32/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 161,
+        "body_sha256": "9d6c6e298df721acf0f4cef2881d41a56cbd649e45bfe7d7e4f7d4f8a90259ff"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored serde_json 1.0.154 / indexmap 2.10.0 / rmp-serde 1.3.0)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x2cb1e00..0x2cb1ea1) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-32/records.json",
+      "raw_equal_bytes": 145,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 155,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-consensus-b32-4ec8c00",
+      "label": "LogBlock::serialize (serde_json::value::Serializer) (0x4ec8c00)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 82611200,
+      "end": 82611840,
+      "start_va": "0x4ec8c00",
+      "end_va": "0x4ec8e80",
+      "size": 640,
+      "build_profile": "b32_log:cgu=3",
+      "symbol": "_ZN79_$LT$consensus_json_batch32..LogBlock$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hb373fd9d41edabd9E",
+      "authenticated_keys": [
+        "hash",
+        "proposer",
+        "qc",
+        "round",
+        "tc",
+        "time",
+        "tx_hashes"
+      ],
+      "target_body_sha256": "cb1e9f37459b159218da34de6e6842112a97486ae96e76091efc970c2e068dd1",
+      "source_offset": 161,
+      "source_body_sha256": "0e22e3ed67cdccc4f102b354386b81c65856bdae19e24c018aad933e7bba51b1",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-32/bodies.bin",
+        "encoding": "binary",
+        "offset": 161,
+        "length": 640,
+        "body_sha256": "0e22e3ed67cdccc4f102b354386b81c65856bdae19e24c018aad933e7bba51b1"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored serde_json 1.0.154 / indexmap 2.10.0 / rmp-serde 1.3.0)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x4ec8c00..0x4ec8e80) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-32/records.json",
+      "raw_equal_bytes": 551,
+      "relocations": [
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 176,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 212,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 261,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 280,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 293,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 350,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 369,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 428,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 441,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 477,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 567,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 603,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 611,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 622,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 630,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 636,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-consensus-b32-4ec8e80",
+      "label": "LogEvent::serialize (serde_json::value::Serializer) (0x4ec8e80)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 82611840,
+      "end": 82613006,
+      "start_va": "0x4ec8e80",
+      "end_va": "0x4ec930e",
+      "size": 1166,
+      "build_profile": "b32_log:cgu=3",
+      "symbol": "_ZN22consensus_json_batch321_89_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$consensus_json_batch32..LogEvent$GT$9serialize17h4a6680e8d83a4888E",
+      "authenticated_keys": [
+        "external_tx",
+        "msg",
+        "request",
+        "response",
+        "rpc_failed",
+        "sender"
+      ],
+      "target_body_sha256": "bb060784279dc418e7a4c090db96e94f27ae34d0d9f12d2404e4b3d1dbf4cc7e",
+      "source_offset": 801,
+      "source_body_sha256": "4521eb1cdf00032e4c66d83b95c14981fd22dba712000c60cedf9ce621eb8a8a",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-32/bodies.bin",
+        "encoding": "binary",
+        "offset": 801,
+        "length": 1166,
+        "body_sha256": "4521eb1cdf00032e4c66d83b95c14981fd22dba712000c60cedf9ce621eb8a8a"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored serde_json 1.0.154 / indexmap 2.10.0 / rmp-serde 1.3.0)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x4ec8e80..0x4ec930e) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-32/records.json",
+      "raw_equal_bytes": 1045,
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 90,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 199,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 212,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 240,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 279,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 315,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 421,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 434,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 450,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 466,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 505,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 541,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 647,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 702,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 738,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 857,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 873,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 917,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1004,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1014,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1042,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1090,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1098,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1109,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1122,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1135,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1148,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1156,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1162,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-consensus-b32-4ec9dc0",
+      "label": "RoundAdvanceReason::serialize (serde_json::value::Serializer) (0x4ec9dc0)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 82615744,
+      "end": 82616318,
+      "start_va": "0x4ec9dc0",
+      "end_va": "0x4ec9ffe",
+      "size": 574,
+      "build_profile": "b32_log:cgu=3",
+      "symbol": "_ZN89_$LT$consensus_json_batch32..RoundAdvanceReason$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h3bb77ad04fe848ddE",
+      "authenticated_keys": [
+        "last_vote_round",
+        "next_proposer",
+        "proposer",
+        "suspect"
+      ],
+      "target_body_sha256": "48931338e74d358d61a20b5f9d68fe72e181e77f0e39fd23142cbc867cf1b13a",
+      "source_offset": 1967,
+      "source_body_sha256": "bd506a2cd048a30e35993938e38fac74214469f6f1c24eb001a3e61152530d00",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-32/bodies.bin",
+        "encoding": "binary",
+        "offset": 1967,
+        "length": 574,
+        "body_sha256": "bd506a2cd048a30e35993938e38fac74214469f6f1c24eb001a3e61152530d00"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored serde_json 1.0.154 / indexmap 2.10.0 / rmp-serde 1.3.0)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x4ec9dc0..0x4ec9ffe) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-32/records.json",
+      "raw_equal_bytes": 487,
+      "relocations": [
+        {
+          "offset": 34,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 120,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "kind": 2,
+          "addend": 12
+        },
+        {
+          "offset": 162,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 175,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 249,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 265,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 322,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 330,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 343,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 491,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 509,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 516,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 522,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 535,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 543,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 562,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 570,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-consensus-b32-595f490",
+      "label": "ConsensusEpochStakes::serialize (serde_json::value::Serializer) (0x595f490)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 93713552,
+      "end": 93713993,
+      "start_va": "0x595f490",
+      "end_va": "0x595f649",
+      "size": 441,
+      "build_profile": "b32_vote:cgu=2",
+      "symbol": "_ZN91_$LT$consensus_json_batch32..ConsensusEpochStakes$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hb22b4463a69de34aE",
+      "authenticated_keys": [
+        "jailed_validators",
+        "stakes"
+      ],
+      "target_body_sha256": "b28f8af18656a51bdac0be602020114942ed2112dc96540af89fae6c18dc1687",
+      "source_offset": 2541,
+      "source_body_sha256": "c27cef8b5a00e22c19432a903263a3b488e1a0e241f6b216e35d47adea9ef7dd",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-32/bodies.bin",
+        "encoding": "binary",
+        "offset": 2541,
+        "length": 441,
+        "body_sha256": "c27cef8b5a00e22c19432a903263a3b488e1a0e241f6b216e35d47adea9ef7dd"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored serde_json 1.0.154 / indexmap 2.10.0 / rmp-serde 1.3.0)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x595f490..0x595f649) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-32/records.json",
+      "raw_equal_bytes": 392,
+      "relocations": [
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 199,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 242,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 252,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 362,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 404,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 412,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 423,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 431,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 437,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-consensus-b32-595f650",
+      "label": "ConsensusVotePayload::serialize (serde_json::value::Serializer) (0x595f650)",
+      "component": "consensus",
+      "target": "node115",
+      "start": 93714000,
+      "end": 93714557,
+      "start_va": "0x595f650",
+      "end_va": "0x595f87d",
+      "size": 557,
+      "build_profile": "b32_vote:cgu=2",
+      "symbol": "_ZN91_$LT$consensus_json_batch32..ConsensusVotePayload$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h226d1d6441916b40E",
+      "authenticated_keys": [
+        "block_hash",
+        "certified_parent_round",
+        "committed_round",
+        "hardfork",
+        "round",
+        "validator"
+      ],
+      "target_body_sha256": "30ce1793d7940e7236c04144b11aaea62ef7c70c5d31f911a123a01fb9fa38de",
+      "source_offset": 2982,
+      "source_body_sha256": "d19d801e29e14eee842ed43469490883731bef449898ae6feb6ef2413afdf564",
+      "source": {
+        "path": "research/work-items/RE-008-node115-consensus-identity-batch-32/bodies.bin",
+        "encoding": "binary",
+        "offset": 2982,
+        "length": 557,
+        "body_sha256": "d19d801e29e14eee842ed43469490883731bef449898ae6feb6ef2413afdf564"
+      },
+      "source_kind": "first-party clean-room rebuild (rustc 1.95.0 ThinLTO + vendored serde_json 1.0.154 / indexmap 2.10.0 / rmp-serde 1.3.0)",
+      "boundary_basis": "Complete node #115 .eh_frame FDE (0x595f650..0x595f87d) and whole rustc 1.95.0 STT_FUNC",
+      "evidence": "research/work-items/RE-008-node115-consensus-identity-batch-32/records.json",
+      "raw_equal_bytes": 476,
+      "relocations": [
+        {
+          "offset": 45,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 158,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 233,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 249,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 262,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 278,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 303,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 319,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 368,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 391,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 492,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 520,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 528,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 539,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 547,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 553,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

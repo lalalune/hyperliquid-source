@@ -1,0 +1,165 @@
+Linux x86_64 | isolated user + network namespace, loopback only | no server started
+node115 sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+base d449a7bfb9ef97b0fa94157b99dcfc77c3869234
+Pinned src, research/components.json and rust-toolchain.toml Git blob/path list sha256=1fa58c6be461399609ba6a904be82d399fc5e51d3914d555f926f7a2e5ba2e34
+Input list: git ls-tree --full-tree -r $BASE -- src research/components.json rust-toolchain.toml | awk '$2=="blob"{print $3" "$4}'
+Both archives had separate empty CARGO_HOME and CARGO_TARGET_DIR directories.
+RUSTUP_TOOLCHAIN=1.95.0 CARGO_NET_OFFLINE=true CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=3 RUST_TEST_THREADS=2
+Selected command, test and probe lines. Paths reduced to $OUT. Test times omitted.
+Preserved setup failures
+error: couldn't read `tests/../../../research/work-items/RE-012-node115-vault-summaries-response/records.json`: No such file or directory (os error 2)
+error: couldn't read `../../research/work-items/RE-012-position-integer-115/client_fixture.rs`: No such file or directory (os error 2)
+error: cannot update the lock file $OUT/latest/src/hl-node/Cargo.lock because --locked was passed to prevent this
+First two arose from incomplete scratch archives. Restored all included files from the pinned tree.
+Third at c2990f4fa91c88153c1a001ebdeb04d44f51fffd had stale hl-node lock for evm-rpc and peer-queue.
+A separate temporary dependency resolution produced exactly the lock committed at 8385ddd79.
+The tested d449a7bfb lock matched that digest. Neither measured build generated a lock.
+
+before
+src/info-api/src/response.rs bdc80964f2035878634978cffb1c8a05c62d33b801d736a8070d6a3e5af9eadc
+src/info-api/src/handler.rs 1de904df40f5f6e07f6f284c70c06f335b2b9454820a966a46555e7dd4fc4acd
+src/hl-node/src/http_server.rs 1256d941988f5245f7b9899354b74c14e8a09d29a6c5e6a9bb413e0e9908ec0c
+src/info-api/tests/handler_and_variants.rs 05ec5e063bdfc241952802024883169d06dc4248c4070f566c6147cf52ee7c8c
+src/hl-node/Cargo.lock bfcedf31bf8d344e055f68fe0e0d71035e208efe187d89ffa5b16feecef6688a
+rustc 1.95.0 (59807616e 2026-04-14)
+host: x86_64-unknown-linux-gnu
+LLVM version: 22.1.2
++ cargo -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ cargo metadata --manifest-path src/info-api/Cargo.toml --format-version 1 --offline --locked
++ cargo build --manifest-path src/info-api/Cargo.toml --release --offline --locked
++ cargo test --manifest-path src/info-api/Cargo.toml --release --offline --locked
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
++ cargo metadata --manifest-path src/node115-position-integer/Cargo.toml --format-version 1 --offline --locked
++ cargo build --manifest-path src/node115-position-integer/Cargo.toml --release --offline --locked
++ cargo test --manifest-path src/node115-position-integer/Cargo.toml --release --offline --locked
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
++ cargo metadata --manifest-path src/node115-risk-candidate-scan/Cargo.toml --format-version 1 --offline --locked
++ cargo build --manifest-path src/node115-risk-candidate-scan/Cargo.toml --release --offline --locked
++ cargo test --manifest-path src/node115-risk-candidate-scan/Cargo.toml --release --offline --locked
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
++ cargo metadata --manifest-path src/node115-info-request-value/Cargo.toml --format-version 1 --offline --locked
++ cargo build --manifest-path src/node115-info-request-value/Cargo.toml --release --offline --locked
++ cargo test --manifest-path src/node115-info-request-value/Cargo.toml --release --offline --locked
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
++ cargo metadata --manifest-path src/hl-node/Cargo.toml --format-version 1 --offline --locked
++ cargo rustc --manifest-path src/hl-node/Cargo.toml --offline --locked --bin hl-node --release -- -Clink-arg=-Wl,-Map=$OUT/finallogs/hl-node.map
++ cargo test --release --offline --locked --manifest-path src/hl-node/Cargo.toml --test wired_node115_modules
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+registered tests 49 wired tests 1
+warning: secp256k1-sys@0.10.0: /usr/include/x86_64-linux-gnu/bits/stdio2.h:85:1: error: expected identifier or '(' before '{' token
+secp256k1-sys build.rs:57-61 retries with the vendored sysroot, link succeeds.
+hl-node release sha256 238c4d90c7aeafe6db65a5aed271c9247f71aa5030438766571656600eec1562
+resolved packages 325 external sources 0
+info-api dependencies global-constants node115-json-error-position node115-json-string-scanner node115-replica-response-json node115-risk-candidate-scan
+info-api hl-node direct True link map archive rows 68
+node115-info-request-value hl-node direct True link map archive rows 0
+node115-position-integer hl-node direct True link map archive rows 0
+node115-risk-candidate-scan hl-node direct False link map archive rows 0
++ nm -S -C $OUT/target/release/hl-node (selected)
+000000000007dd20 0000000000004d6c t hl_node::http_server::handle_info_request
++ cargo test --release --offline --locked --manifest-path src/hl-node/Cargo.toml --test info_query_link -- --exact query_link_probe --nocapture
+clearinghouseState integrated={"abciStateRoot":"0x8080dc2d091b8f7b3ba9fb3269d13c295aa98fb4104cdc259f3bf5ba06ff5d4b","assetPositions":[],"chain":"Local","height":0,"marginSummary":{"accountValue":"0.0","totalMarginUsed":"0.0"},"type":"clearinghouseState"} model={"assetPositions":[],"marginSummary":{"accountValue":"42.0","totalNtlPos":"7.0","totalRawUsd":"35.0"},"time":999,"withdrawable":"31.0"}
+maxMarketOrderNtls integrated={"type":"maxMarketOrderNtls","chain":"Local","height":0,"abciStateRoot":"0x8080dc2d091b8f7b3ba9fb3269d13c295aa98fb4104cdc259f3bf5ba06ff5d4b","evmKvCount":0} model={"type":"maxMarketOrderNtls","chain":"Local","height":73}
+test query_link_probe ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out;
+bodies.tsv sha256 0da688a00cd6e4312f7dd300737d521ac2ab1a246ef5b370cb0b5357a0f362ea
+
+after
+src/info-api/src/response.rs 6ac5a9a96d76056ee78c5ca1d4e352ab48a27bb9bf40078049db62e5b5426e92
+src/info-api/src/handler.rs 32531a806ea06e45cc3f451be334d8be312987aa00f91f9aea93582a94a99810
+src/hl-node/src/http_server.rs 944a00d8707c42e86b11f471c5ae8c9b31986ed601b129cf0d32b60a06244155
+src/info-api/tests/handler_and_variants.rs 3f5bda3ff685125f0a004633caac7b6cc72546d82f40beae6f2c605c4303241a
+src/hl-node/Cargo.lock bfcedf31bf8d344e055f68fe0e0d71035e208efe187d89ffa5b16feecef6688a
+rustc 1.95.0 (59807616e 2026-04-14)
+host: x86_64-unknown-linux-gnu
+LLVM version: 22.1.2
++ cargo -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ cargo metadata --manifest-path src/info-api/Cargo.toml --format-version 1 --offline --locked
++ cargo build --manifest-path src/info-api/Cargo.toml --release --offline --locked
++ cargo test --manifest-path src/info-api/Cargo.toml --release --offline --locked
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test max_market_order_ntls_preserves_pair_order_and_amount_strings ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
++ cargo metadata --manifest-path src/node115-position-integer/Cargo.toml --format-version 1 --offline --locked
++ cargo build --manifest-path src/node115-position-integer/Cargo.toml --release --offline --locked
++ cargo test --manifest-path src/node115-position-integer/Cargo.toml --release --offline --locked
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
++ cargo metadata --manifest-path src/node115-risk-candidate-scan/Cargo.toml --format-version 1 --offline --locked
++ cargo build --manifest-path src/node115-risk-candidate-scan/Cargo.toml --release --offline --locked
++ cargo test --manifest-path src/node115-risk-candidate-scan/Cargo.toml --release --offline --locked
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
++ cargo metadata --manifest-path src/node115-info-request-value/Cargo.toml --format-version 1 --offline --locked
++ cargo build --manifest-path src/node115-info-request-value/Cargo.toml --release --offline --locked
++ cargo test --manifest-path src/node115-info-request-value/Cargo.toml --release --offline --locked
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
++ cargo metadata --manifest-path src/hl-node/Cargo.toml --format-version 1 --offline --locked
++ cargo rustc --manifest-path src/hl-node/Cargo.toml --offline --locked --bin hl-node --release -- -Clink-arg=-Wl,-Map=$OUT/triallogs/hl-node.map
++ cargo test --release --offline --locked --manifest-path src/hl-node/Cargo.toml --test wired_node115_modules
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+registered tests 50 wired tests 1
+warning: secp256k1-sys@0.10.0: /usr/include/x86_64-linux-gnu/bits/stdio2.h:85:1: error: expected identifier or '(' before '{' token
+secp256k1-sys build.rs:57-61 retries with the vendored sysroot, link succeeds.
+hl-node release sha256 e4009ee7fc7d224aa1de30c38b9d57b1641ee9f3a1e1efe1660a0712c94b19d7
+resolved packages 325 external sources 0
+info-api dependencies global-constants node115-json-error-position node115-json-string-scanner node115-replica-response-json node115-risk-candidate-scan
+info-api hl-node direct True link map archive rows 91
+node115-info-request-value hl-node direct True link map archive rows 0
+node115-position-integer hl-node direct True link map archive rows 0
+node115-risk-candidate-scan hl-node direct False link map archive rows 0
++ nm -S -C $OUT/target/release/hl-node (selected)
+000000000007e580 000000000000484c t hl_node::http_server::handle_info_request
+00000000000c05f0 00000000000003dc T info_api::response::max_market_order_ntls_json
++ readelf -rW (selected)
+000000000014b9a8  0000000000000008 R_X86_64_RELATIVE                         c05f0
++ objdump -d -Mintel --start-address=0x7e580 --stop-address=0x82dcc (selected)
+   7e701:	ff 15 a1 d2 0c 00    	call   QWORD PTR [rip+0xcd2a1]        # 14b9a8 <_DYNAMIC+0x768>
+   7e707:	66 41 c7 46 10 c8 00 	mov    WORD PTR [r14+0x10],0xc8
++ cargo test --release --offline --locked --manifest-path src/hl-node/Cargo.toml --test info_query_link -- --exact query_link_probe --nocapture
+clearinghouseState integrated={"abciStateRoot":"0x8080dc2d091b8f7b3ba9fb3269d13c295aa98fb4104cdc259f3bf5ba06ff5d4b","assetPositions":[],"chain":"Local","height":0,"marginSummary":{"accountValue":"0.0","totalMarginUsed":"0.0"},"type":"clearinghouseState"} model={"assetPositions":[],"marginSummary":{"accountValue":"42.0","totalNtlPos":"7.0","totalRawUsd":"35.0"},"time":999,"withdrawable":"31.0"}
+maxMarketOrderNtls integrated=[[25,"30000000.0"],[20,"5000000.0"],[10,"2000000.0"],[1,"500000.0"]] model=[[25,"30000000.0"],[20,"5000000.0"],[10,"2000000.0"],[1,"500000.0"]]
+test query_link_probe ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 5 filtered out;
+bodies.tsv sha256 ed9e586b2f0f8c94eeb57184cea041a5a7ffe492637ee28fb21abda6490b362d
+
+Compared full unnormalized JSON response bytes from both Rust handlers across 55 synthetic requests.
+54 unchanged on both. Only #13 changed. Both candidate bodies equal the static expected bytes.
+
+Fault controls in isolated source copies. Last run restores the unmodified candidate.
+cargo test --manifest-path src/info-api/Cargo.toml --release --offline --locked --test handler_and_variants -- --exact max_market_order_ntls_preserves_pair_order_and_amount_strings
+order exit 101
+  left: "[[20,\"5000000.0\"],[25,\"30000000.0\"],[10,\"2000000.0\"],[1,\"500000.0\"]]"
+ right: "[[25,\"30000000.0\"],[20,\"5000000.0\"],[10,\"2000000.0\"],[1,\"500000.0\"]]"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out;
+divisor exit 101
+  left: "[[25,\"300000000.0\"],[20,\"50000000.0\"],[10,\"20000000.0\"],[1,\"5000000.0\"]]"
+ right: "[[25,\"30000000.0\"],[20,\"5000000.0\"],[10,\"2000000.0\"],[1,\"500000.0\"]]"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out;
+quotes exit 101
+  left: "[[25,30000000.0],[20,5000000.0],[10,2000000.0],[1,500000.0]]"
+ right: "[[25,\"30000000.0\"],[20,\"5000000.0\"],[10,\"2000000.0\"],[1,\"500000.0\"]]"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out;
+baseline exit 0
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out;

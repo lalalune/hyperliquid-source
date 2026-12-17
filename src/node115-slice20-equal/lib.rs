@@ -2,6 +2,23 @@
 //! Safe logical model of the #115 20-byte record equality leaf.
 //! This is not the original ABI or a complete raw-signature-tracker model.
 
+pub mod byte_slices;
+pub mod inline_fields;
+pub mod optional_tail;
+pub mod optional_widths;
+pub mod paired_bytes;
+pub mod queue;
+pub mod sentinel_pair;
+pub mod tag95;
+pub mod tag95_drain;
+pub mod tag95_headers;
+pub mod tag95_native;
+pub mod tag95_order;
+pub mod tag95_payload;
+pub mod tag95_records;
+pub mod tag95_tracker;
+pub mod tracker;
+
 /// Compare equal-length sequences of fixed 20-byte records.
 ///
 /// The target returns false before reading either sequence when counts differ,

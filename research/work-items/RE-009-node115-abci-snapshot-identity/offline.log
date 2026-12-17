@@ -1,0 +1,718 @@
+RE-009 node #115 Linux x86-64 static comparison. Base 043140db1f03cf49f10d462436a5f385ad28abb3 plus concurrent changes. Paths redacted.
+
+$ make doctor (excerpt)
+python3 tools/doctor.py
+{
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+  "missing_rebuild_evidence": [
+    "Recovered Cargo manifests and dependency locks",
+    "Target Linux build flags and exact LLVM/fork provenance",
+    "Accepted reconstructed implementation and comparison harness"
+  ],
+
+$ make verify (initial)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 6044 evidence-packet manifests and 41685 entries (0 grandfathered rows reference no committed file).
+
+$ python3 -B research/work-items/RE-009-node115-abci-snapshot-identity/audit.py --out work/abci-23/fresh --write
+    Finished `release` profile [optimized] target(s) in 1.11s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+live 0x22ed1f0 1306 raw equal 1148 outside RELA 1138 bound 42 writer 0x26a23d0 source 1327cfe1540d44962fa6b5ef6a783217551578160344150fb59830694b8d6a3b target 62ab7f4ded9c4346a53d9d67a188e7e90573eb090c41e04076ef1da8cd9c5e4b
+slow_1 0x5485a60 1311 raw equal 1153 outside RELA 1143 bound 42 writer 0x4e49960 source 0b7a03c83da157480b8c9fab24cecd643349e2f53924dd4beff3daae7ae02a89 target 8b5974d4336d50147887c07620e07cfe5cabfaddc1663871fddb201df854b147
+slow_2 0x5485f80 1311 raw equal 1154 outside RELA 1143 bound 42 writer 0x4e45a30 source 0b7a03c83da157480b8c9fab24cecd643349e2f53924dd4beff3daae7ae02a89 target 82b029af57791165de5028016f93a72f1485b432886d427ad2abceeb3ebf4fe3
+Rejected changed opcode, detected destination change and rejected wrong replay writer.
+bodies.bin a59572bb1b2e20daa981e966798b78ffafe0ec2a799c1538600e5517068dca5a
+compiled.json c7a847f48f29cb5965df810ffb9a588a5b8c31941aa45a5bb678a1f464a185c2
+
+$ python3 -B research/work-items/RE-009-node115-abci-snapshot-identity/audit.py --out work/abci-23/rebuilt
+    Finished `release` profile [optimized] target(s) in 0.43s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+live 0x22ed1f0 1306 raw equal 1148 outside RELA 1138 bound 42 writer 0x26a23d0 source 1327cfe1540d44962fa6b5ef6a783217551578160344150fb59830694b8d6a3b target 62ab7f4ded9c4346a53d9d67a188e7e90573eb090c41e04076ef1da8cd9c5e4b
+slow_1 0x5485a60 1311 raw equal 1153 outside RELA 1143 bound 42 writer 0x4e49960 source 0b7a03c83da157480b8c9fab24cecd643349e2f53924dd4beff3daae7ae02a89 target 8b5974d4336d50147887c07620e07cfe5cabfaddc1663871fddb201df854b147
+slow_2 0x5485f80 1311 raw equal 1154 outside RELA 1143 bound 42 writer 0x4e45a30 source 0b7a03c83da157480b8c9fab24cecd643349e2f53924dd4beff3daae7ae02a89 target 82b029af57791165de5028016f93a72f1485b432886d427ad2abceeb3ebf4fe3
+Rejected changed opcode, detected destination change and rejected wrong replay writer.
+bodies.bin a59572bb1b2e20daa981e966798b78ffafe0ec2a799c1538600e5517068dca5a
+compiled.json c7a847f48f29cb5965df810ffb9a588a5b8c31941aa45a5bb678a1f464a185c2
+
+$ Offline Rust checks and existing formatting differences in state.rs
++ rustdoc -V
+rustdoc 1.95.0 (59807616e 2026-04-14)
++ rustc -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ cargo test --locked --offline --manifest-path src/node115-abci/Cargo.toml
+   Compiling node115-abci v0.1.0 (<repo>/src/node115-abci)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 23.84s
+     Running unittests src/lib.rs (work/abci-close/checks/debug/deps/node115_abci-b233b4fa0c4cc78b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/action_execution.rs (work/abci-close/checks/debug/deps/action_execution-549de9f9e8e8aa74)
+
+running 3 tests
+test distinct_keys_short_circuit_at_the_correct_gate_and_all_items_consume_an_index ... ok
+test group_rejection_keeps_only_the_attempted_precheck_store ... ok
+test precheck_and_item_increment_both_saturating_counters_independently ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_execution.rs (work/abci-close/checks/debug/deps/checkpoint_execution-ed38977b7c649e68)
+
+running 16 tests
+test both_legacy_paths_stop_before_the_round_check_at_or_past_freeze ... ok
+test compact_state_rotates_clocks_before_actions_and_publishes_updated_state ... ok
+test empty_batches_reuse_maxima_and_saturating_successors_keep_max_key ... ok
+test filtered_rows_do_not_advance_the_raw_watermark ... ok
+test freeze_overrides_interval_and_selects_the_token_even_at_fixed_height ... ok
+test guards_use_the_materialized_pair_and_actual_rows_before_any_mutation ... ok
+test mismatch_preserves_both_histories_after_observing_the_entire_batch ... ok
+test missing_clock_input_state_is_an_error_before_begin ... ok
+test mode_two_drains_without_sinking_comparing_pruning_or_publishing ... ok
+test mode_two_wraps_the_shared_height_after_finalizing_a_saturated_state ... ok
+test raw_hash_line_preserves_nested_empty_arrays_and_unsigned_indices ... ok
+test restored_h_and_successor_compare_before_pruning_and_hash_the_exact_serialization ... ok
+test serialization_failure_leaves_only_the_raw_publication ... ok
+test standalone_replay_preflights_all_tags_and_carries_the_highest_reference ... ok
+test validator_recheck_uses_promoted_height_for_seal_and_cutoff ... ok
+test both_publications_evict_on_the_fifty_first_distinct_key ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deferred_successor_root.rs (work/abci-close/checks/debug/deps/deferred_successor_root-a48174e2aa09552e)
+
+running 1 test
+test capture_happens_only_at_the_eligible_successor_after_state_advance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/evm_checkpoint_filter.rs (work/abci-close/checks/debug/deps/evm_checkpoint_filter-1d442ab9f415c6fd)
+
+running 2 tests
+test unsigned_bounds_and_empty_windows ... ok
+test native_row_layout_and_marker_branch_keep_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/evm_maintenance.rs (work/abci-close/checks/debug/deps/evm_maintenance-cb69abb8b96fbff8)
+
+running 4 tests
+test daily_releases_files_before_followup ... ok
+test daily_warns_and_continues_after_error ... ok
+test initializer_panic_releases_batch_and_task_without_followup ... ok
+test prune_has_no_daily_side_effects ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/abci-close/checks/debug/deps/integration-00f79bc8acfe94fc)
+
+running 18 tests
+test checkpoint_format_folds_ascii_case_in_the_last_extension ... ok
+test apply_block_six_ordered_guards_and_history_split_off_cutoff ... ok
+test real_blake3_state_root_and_timer_maturity_end_to_end ... ok
+test engine_offline_replay_freeze_guard_and_checkpoint_maintenance ... ok
+test daily_evm_archive_completion_prefers_final_regular_file ... ok
+test reduction_tree_preimage_matches_re017_msgpack_vectors ... ok
+test checkpoint_output_requires_exact_null_path_spelling ... ok
+test restored_compact_timer_fixture_uses_materialized_delay_word ... ok
+test first_replay_block_dispatches_the_actual_prepared_rows_after_the_count_guard ... ok
+test evm_deletion_marker_requires_regular_file_before_bypassing_height_checks ... ok
+test restored_compact_timer_fixture_checks_layout_height_and_delay ... ok
+test state_serialize_buffer_elapsed_seconds_and_zip_exact_slices ... ok
+test tracker_rounds_fractional_delays_to_nearest_nanosecond ... ok
+test lthash_big_endian_homomorphic_arithmetic_and_hardfork_version_check ... ok
+test tracker_watermark_seal_prune_window_and_recheck ... ok
+test tracker_wire_schema_checkpoint_format_and_straggler_filter ... ok
+test checkpoint_restore_accepts_json_spacing_around_colons ... ok
+test snapshot_hardfork_compat_bundle_roundtrip_and_7_stage_apply_block_pipeline ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/linked_checkpoint_digest.rs (work/abci-close/checks/debug/deps/linked_checkpoint_digest-101a2cf079ae6a15)
+
+running 2 tests
+test binds_active_span_and_preserves_raw_digest_order ... ok
+test matches_independent_linked_l1_vectors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lthash_compact_restore.rs (work/abci-close/checks/debug/deps/lthash_compact_restore-1148459ae4efa803)
+
+running 2 tests
+test compact_input_must_have_the_exact_size_and_requested_height ... ok
+test materialized_records_feed_the_existing_rust_lthash_operations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lthash_native_sidecar.rs (work/abci-close/checks/debug/deps/lthash_native_sidecar-b342626524e3e399)
+
+running 2 tests
+test sidecar_writer_propagates_partial_write_failure ... ok
+test named_sidecar_uses_decimal_arrays_and_ordered_counter_fields ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lthash_rebuild.rs (work/abci-close/checks/debug/deps/lthash_rebuild-b169362409bfab99)
+
+running 2 tests
+test empty_input_yields_native_zero_record ... ok
+test native_batch_records_preserve_all_lanes_and_saturate_counters_independently ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/native_lthash_sidecar_read.rs (work/abci-close/checks/debug/deps/native_lthash_sidecar_read-813db261292b7ccb)
+
+running 1 test
+test checkpoint_bundle_loads_native_byte_arrays_alongside_legacy_hex ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/post_restore_image.rs (work/abci-close/checks/debug/deps/post_restore_image-e7ff691a7db6200a)
+
+running 1 test
+test pinned_post_restore_image_supplies_first_replay_state_without_rewriting_the_pair ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/prepare_action_group.rs (work/abci-close/checks/debug/deps/prepare_action_group-ef53fdbab5cfee8d)
+
+running 4 tests
+test mixed_rows_keep_action_reference_index_and_first_error ... ok
+test unequal_lengths_fail_before_checking_any_item ... ok
+test unwind_releases_written_and_unconsumed_rows ... ok
+test no_check_for_empty_or_rejected_groups ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_mismatch_stop.rs (work/abci-close/checks/debug/deps/replay_mismatch_stop-135451a6fcdebb24)
+
+running 1 test
+test both_replay_paths_keep_history_and_skip_successor_root_after_mismatch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_pair_guard.rs (work/abci-close/checks/debug/deps/replay_pair_guard-e35e9dbea2cbea41)
+
+running 2 tests
+test second_pair_word_mismatch_precedes_begin_action_and_end ... ok
+test first_pair_word_mismatch_precedes_begin_action_and_end ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/restored_root.rs (work/abci-close/checks/debug/deps/restored_root-c8cf5499dfe38e70)
+
+running 2 tests
+test restored_root_outside_cadence_does_not_enter_selector ... ok
+test restored_height_root_is_available_before_successor_root ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/retention_row_count.rs (work/abci-close/checks/debug/deps/retention_row_count-82b0090b00cc001a)
+
+running 1 test
+test checkpoint_retention_counts_rows_with_equal_heights ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/root_context_mode.rs (work/abci-close/checks/debug/deps/root_context_mode-60033a0b559681d2)
+
+running 1 test
+test mode_two_finishes_successor_without_publishing_a_raw_root ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_history_order.rs (work/abci-close/checks/debug/deps/root_history_order-0d3276a2e41431e2)
+
+running 3 tests
+test direct_block_entry_keeps_the_existing_history ... ok
+test direct_entry_derives_the_split_from_drained_rows_without_an_external_watermark ... ok
+test pipeline_prunes_old_history_before_recording_the_eligible_successor_root ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_node.rs (work/abci-close/checks/debug/deps/root_node-1f0daf5e2a18c00b)
+
+running 3 tests
+test recursive_row_matches_both_node115_drop_loops ... ok
+test nested_root_uses_the_existing_reduction_tree_contract ... ok
+test root_leaf_is_hashed_as_a_messagepack_string ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/snapshot_publication.rs (work/abci-close/checks/debug/deps/snapshot_publication-7ddea1473d9bae63)
+
+running 3 tests
+test both_outputs_survive_the_report_even_when_link_fails ... ok
+test panic_reporting_after_failed_link_unwinds_in_reverse_order ... ok
+test failed_preparation_stops_publication_and_unwinds_both_outputs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/timed_drain.rs (work/abci-close/checks/debug/deps/timed_drain-f8a3e215d889b42d)
+
+running 1 test
+test timed_drain_uses_snapshot_budget_and_independently_delivers_primary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/top_level_root_capture.rs (work/abci-close/checks/debug/deps/top_level_root_capture-237843bfd01a5fe9)
+
+running 2 tests
+test omitted_top_level_slots_leave_an_empty_reduction_array ... ok
+test capture_preserves_sparse_native_indices_and_nested_rows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_abci
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo test --locked --offline --release --manifest-path src/node115-abci/Cargo.toml
+   Compiling node115-abci v0.1.0 (<repo>/src/node115-abci)
+    Finished `release` profile [optimized] target(s) in 22.34s
+     Running unittests src/lib.rs (work/abci-close/checks/release/deps/node115_abci-c7a0b377124436f7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/action_execution.rs (work/abci-close/checks/release/deps/action_execution-10dd0e6307eb01bb)
+
+running 3 tests
+test distinct_keys_short_circuit_at_the_correct_gate_and_all_items_consume_an_index ... ok
+test group_rejection_keeps_only_the_attempted_precheck_store ... ok
+test precheck_and_item_increment_both_saturating_counters_independently ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_execution.rs (work/abci-close/checks/release/deps/checkpoint_execution-3c00cda34aa5b1ee)
+
+running 16 tests
+test both_legacy_paths_stop_before_the_round_check_at_or_past_freeze ... ok
+test both_publications_evict_on_the_fifty_first_distinct_key ... ok
+test freeze_overrides_interval_and_selects_the_token_even_at_fixed_height ... ok
+test guards_use_the_materialized_pair_and_actual_rows_before_any_mutation ... ok
+test mismatch_preserves_both_histories_after_observing_the_entire_batch ... ok
+test empty_batches_reuse_maxima_and_saturating_successors_keep_max_key ... ok
+test mode_two_wraps_the_shared_height_after_finalizing_a_saturated_state ... ok
+test validator_recheck_uses_promoted_height_for_seal_and_cutoff ... ok
+test standalone_replay_preflights_all_tags_and_carries_the_highest_reference ... ok
+test serialization_failure_leaves_only_the_raw_publication ... ok
+test restored_h_and_successor_compare_before_pruning_and_hash_the_exact_serialization ... ok
+test raw_hash_line_preserves_nested_empty_arrays_and_unsigned_indices ... ok
+test mode_two_drains_without_sinking_comparing_pruning_or_publishing ... ok
+test filtered_rows_do_not_advance_the_raw_watermark ... ok
+test missing_clock_input_state_is_an_error_before_begin ... ok
+test compact_state_rotates_clocks_before_actions_and_publishes_updated_state ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deferred_successor_root.rs (work/abci-close/checks/release/deps/deferred_successor_root-37aa71f933c72561)
+
+running 1 test
+test capture_happens_only_at_the_eligible_successor_after_state_advance ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/evm_checkpoint_filter.rs (work/abci-close/checks/release/deps/evm_checkpoint_filter-3001bd765715f178)
+
+running 2 tests
+test native_row_layout_and_marker_branch_keep_order ... ok
+test unsigned_bounds_and_empty_windows ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/evm_maintenance.rs (work/abci-close/checks/release/deps/evm_maintenance-2ca80ab1761643cc)
+
+running 4 tests
+test initializer_panic_releases_batch_and_task_without_followup ... ok
+test daily_releases_files_before_followup ... ok
+test daily_warns_and_continues_after_error ... ok
+test prune_has_no_daily_side_effects ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/abci-close/checks/release/deps/integration-20f034d9efbccbe8)
+
+running 18 tests
+test checkpoint_format_folds_ascii_case_in_the_last_extension ... ok
+test checkpoint_output_requires_exact_null_path_spelling ... ok
+test first_replay_block_dispatches_the_actual_prepared_rows_after_the_count_guard ... ok
+test lthash_big_endian_homomorphic_arithmetic_and_hardfork_version_check ... ok
+test real_blake3_state_root_and_timer_maturity_end_to_end ... ok
+test reduction_tree_preimage_matches_re017_msgpack_vectors ... ok
+test restored_compact_timer_fixture_uses_materialized_delay_word ... ok
+test state_serialize_buffer_elapsed_seconds_and_zip_exact_slices ... ok
+test restored_compact_timer_fixture_checks_layout_height_and_delay ... ok
+test tracker_watermark_seal_prune_window_and_recheck ... ok
+test tracker_rounds_fractional_delays_to_nearest_nanosecond ... ok
+test evm_deletion_marker_requires_regular_file_before_bypassing_height_checks ... ok
+test apply_block_six_ordered_guards_and_history_split_off_cutoff ... ok
+test engine_offline_replay_freeze_guard_and_checkpoint_maintenance ... ok
+test daily_evm_archive_completion_prefers_final_regular_file ... ok
+test tracker_wire_schema_checkpoint_format_and_straggler_filter ... ok
+test checkpoint_restore_accepts_json_spacing_around_colons ... ok
+test snapshot_hardfork_compat_bundle_roundtrip_and_7_stage_apply_block_pipeline ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/linked_checkpoint_digest.rs (work/abci-close/checks/release/deps/linked_checkpoint_digest-a0b47dc06787b3ae)
+
+running 2 tests
+test binds_active_span_and_preserves_raw_digest_order ... ok
+test matches_independent_linked_l1_vectors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lthash_compact_restore.rs (work/abci-close/checks/release/deps/lthash_compact_restore-492efcad524aa722)
+
+running 2 tests
+test compact_input_must_have_the_exact_size_and_requested_height ... ok
+test materialized_records_feed_the_existing_rust_lthash_operations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lthash_native_sidecar.rs (work/abci-close/checks/release/deps/lthash_native_sidecar-e1d1828b1db59297)
+
+running 2 tests
+test sidecar_writer_propagates_partial_write_failure ... ok
+test named_sidecar_uses_decimal_arrays_and_ordered_counter_fields ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/lthash_rebuild.rs (work/abci-close/checks/release/deps/lthash_rebuild-15ac6eddaf836f89)
+
+running 2 tests
+test native_batch_records_preserve_all_lanes_and_saturate_counters_independently ... ok
+test empty_input_yields_native_zero_record ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/native_lthash_sidecar_read.rs (work/abci-close/checks/release/deps/native_lthash_sidecar_read-df6561d0cbcb0f88)
+
+running 1 test
+test checkpoint_bundle_loads_native_byte_arrays_alongside_legacy_hex ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/post_restore_image.rs (work/abci-close/checks/release/deps/post_restore_image-f383cc143021351d)
+
+running 1 test
+test pinned_post_restore_image_supplies_first_replay_state_without_rewriting_the_pair ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/prepare_action_group.rs (work/abci-close/checks/release/deps/prepare_action_group-8b0b725242988ea7)
+
+running 4 tests
+test mixed_rows_keep_action_reference_index_and_first_error ... ok
+test no_check_for_empty_or_rejected_groups ... ok
+test unwind_releases_written_and_unconsumed_rows ... ok
+test unequal_lengths_fail_before_checking_any_item ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_mismatch_stop.rs (work/abci-close/checks/release/deps/replay_mismatch_stop-5ac9a2f89f894d0c)
+
+running 1 test
+test both_replay_paths_keep_history_and_skip_successor_root_after_mismatch ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay_pair_guard.rs (work/abci-close/checks/release/deps/replay_pair_guard-8594eea2003d5328)
+
+running 2 tests
+test first_pair_word_mismatch_precedes_begin_action_and_end ... ok
+test second_pair_word_mismatch_precedes_begin_action_and_end ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/restored_root.rs (work/abci-close/checks/release/deps/restored_root-385cff2085b618f9)
+
+running 2 tests
+test restored_height_root_is_available_before_successor_root ... ok
+test restored_root_outside_cadence_does_not_enter_selector ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/retention_row_count.rs (work/abci-close/checks/release/deps/retention_row_count-6fdee8e888b10681)
+
+running 1 test
+test checkpoint_retention_counts_rows_with_equal_heights ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_context_mode.rs (work/abci-close/checks/release/deps/root_context_mode-3f96f057d94846c1)
+
+running 1 test
+test mode_two_finishes_successor_without_publishing_a_raw_root ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_history_order.rs (work/abci-close/checks/release/deps/root_history_order-136741f7188833ae)
+
+running 3 tests
+test direct_block_entry_keeps_the_existing_history ... ok
+test pipeline_prunes_old_history_before_recording_the_eligible_successor_root ... ok
+test direct_entry_derives_the_split_from_drained_rows_without_an_external_watermark ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/root_node.rs (work/abci-close/checks/release/deps/root_node-c9748826aae54d65)
+
+running 3 tests
+test recursive_row_matches_both_node115_drop_loops ... ok
+test nested_root_uses_the_existing_reduction_tree_contract ... ok
+test root_leaf_is_hashed_as_a_messagepack_string ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/snapshot_publication.rs (work/abci-close/checks/release/deps/snapshot_publication-8206ac17faf525a8)
+
+running 3 tests
+test both_outputs_survive_the_report_even_when_link_fails ... ok
+test panic_reporting_after_failed_link_unwinds_in_reverse_order ... ok
+test failed_preparation_stops_publication_and_unwinds_both_outputs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/timed_drain.rs (work/abci-close/checks/release/deps/timed_drain-456ca6c1ef8fb4ac)
+
+running 1 test
+test timed_drain_uses_snapshot_budget_and_independently_delivers_primary_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/top_level_root_capture.rs (work/abci-close/checks/release/deps/top_level_root_capture-4288a7c253af0825)
+
+running 2 tests
+test capture_preserves_sparse_native_indices_and_nested_rows ... ok
+test omitted_top_level_slots_leave_an_empty_reduction_array ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_abci
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo clippy --locked --offline --no-deps --all-targets --manifest-path src/node115-abci/Cargo.toml -- -D warnings
+    Checking node115-abci v0.1.0 (<repo>/src/node115-abci)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.18s
++ rustfmt --edition 2024 --config skip_children=true --check src/node115-abci/src/state.rs src/node115-abci/src/state/publication.rs src/node115-abci/tests/snapshot_publication.rs research/work-items/RE-009-node115-abci-snapshot-identity/boundary.rs research/work-items/RE-009-node115-abci-snapshot-identity/snapshot.rs
+Diff in <repo>/src/node115-abci/src/state.rs:16:
+
+ use node115_db::db_home::find_checkpoint;
+
+-pub use node115_checkpoint_clock_text::{CheckpointClocks, ClockWords};
+ use node115_checkpoint_clock_text::read_compact_checkpoint_clocks;
++pub use node115_checkpoint_clock_text::{CheckpointClocks, ClockWords};
+
+ mod publication;
+ pub use publication::{SnapshotPublisher, publish_snapshot};
+Diff in <repo>/src/node115-abci/src/state.rs:469:
+         image: &[u8],
+     ) -> Result<Self, PostRestoreImageError> {
+         if image.len() != COMPACT_STATE_BYTES {
+-            return Err(PostRestoreImageError::WrongSize { actual: image.len() });
++            return Err(PostRestoreImageError::WrongSize {
++                actual: image.len(),
++            });
+         }
+         let word = |offset: usize| u64::from_le_bytes(image[offset..][..8].try_into().unwrap());
+         let height = word(0x28);
+Diff in <repo>/src/node115-abci/src/state.rs:476:
+         if height != requested_height {
+-            return Err(PostRestoreImageError::Checkpoint(RestoreError::HeightMismatch {
+-                requested: requested_height,
+-                persisted: height,
+-            }));
++            return Err(PostRestoreImageError::Checkpoint(
++                RestoreError::HeightMismatch {
++                    requested: requested_height,
++                    persisted: height,
++                },
++            ));
+         }
+         let tag = u32::from_le_bytes(image[0x10e8..0x10ec].try_into().unwrap());
+         let hardfork_height = match tag {
+Diff in <repo>/src/node115-abci/src/state.rs:486:
+             _ => return Err(PostRestoreImageError::InvalidFreezeTag { tag }),
+         };
+         let candidate = find_checkpoint(checkpoints_dir, requested_height).ok_or(
+-            PostRestoreImageError::Checkpoint(RestoreError::CheckpointNotFound { requested_height }),
++            PostRestoreImageError::Checkpoint(RestoreError::CheckpointNotFound {
++                requested_height,
++            }),
+         )?;
+         let round = word(0x30);
+         let mut state = Self::new(
+Diff in <repo>/src/node115-abci/src/state.rs:512:
+         };
+         let [current, previous] = read_compact_checkpoint_clocks(image, height)
+             .expect("compact size and restored height checked above")
+-            .map(|[date_word, seconds, nanos]| ClockWords { date_word, seconds, nanos });
++            .map(|[date_word, seconds, nanos]| ClockWords {
++                date_word,
++                seconds,
++                nanos,
++            });
+         state.clocks = Some(CheckpointClocks { current, previous });
+         Ok(state)
+     }
+
+$ New files, rustfmt exited 0
++ rustfmt --edition 2024 --config skip_children=true --check src/node115-abci/src/state/publication.rs src/node115-abci/tests/snapshot_publication.rs research/work-items/RE-009-node115-abci-snapshot-identity/boundary.rs research/work-items/RE-009-node115-abci-snapshot-identity/snapshot.rs
+
+$ First-party registry integration
+Before [(5306, 1915913), (63783, 24608446), (140, 36506)]
+Added node115-fp-abci-state-publish-snapshot-live-22ed1f0 1306
+Added node115-fp-abci-state-publish-snapshot-slow-1-5485a60 1311
+Added node115-fp-abci-state-publish-snapshot-slow-2-5485f80 1311
+After [(5309, 1919841), (63783, 24608446), (143, 40434)]
+Updated pinned totals test_first_party_byte_census_115.py
+Updated pinned totals test_node115_catalogue.py
+
+$ Diagnostic subset readback
+143 40434
+all 41
+True 24 16494
+False 17 72736
+0x22ec9b0 state_exec_action_status_0x1a2_live
+0x26a2c80 state_serialize_dev_null_rmp_json_live
+0x27606d0 tracker_record_vote_live_l1
+0x2760bc0 tracker_record_vote_live_abci
+0x2ae41e0 state_restore_loader_init_live_1
+0x2cde430 state_restore_loader_init_live_2
+0x2d23610 engine_apply_block_live
+0x2d25620 engine_end_block_root_live
+0x38c40f0 engine_tar_daily_evm_checkpoints
+0x54848e0 state_exec_action_status_0x1a2_slow_1
+0x54851a0 state_exec_action_status_0x1a2_slow_2
+0x5a04e40 engine_apply_block_slow_1
+0x5a06600 engine_apply_block_slow_2
+0x5a07ec0 engine_end_block_root_slow_1
+0x5a08720 engine_end_block_root_slow_2
+0x5afa7f0 tracker_record_vote_slow_1
+0x5afadd0 tracker_record_vote_slow_2
+
+$ make catalogue
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+
+$ PYTHONPATH=tests python3 -B -m unittest -v test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party test_first_party_byte_census_115 test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources
+test_dependency_bytes_do_not_count_as_first_party (test_node115_catalogue.CatalogueTests.test_dependency_bytes_do_not_count_as_first_party) ... ok
+test_committed_packet_verifies_against_authenticated_node115 (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_committed_packet_verifies_against_authenticated_node115) ... ok
+test_local_exec_tls_displacements_in_generated_name (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_local_exec_tls_displacements_in_generated_name) ... ok
+test_negative_controls_reject_non_relocation_byte_mutation (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_negative_controls_reject_non_relocation_byte_mutation) ... ok
+test_panic_cleanup_tls_pair_in_supervised_thread (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_panic_cleanup_tls_pair_in_supervised_thread) ... ok
+test_registry_registers_first_party_windows_separately_from_dependencies (test_first_party_byte_census_115.FirstPartyByteCensus115Tests.test_registry_registers_first_party_windows_separately_from_dependencies) ... ok
+test_cargo_lock_has_zero_external_sources (test_hl_node_workspace_115.TestHlNodeWorkspace115.test_cargo_lock_has_zero_external_sources) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 31.329s
+
+OK
+
+$ make -k verify catalogue-check reproduce
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 32 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 6048 evidence-packet manifests and 41725 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+$ CARGO_NET_OFFLINE=true make test (incomplete at capture, excerpts)
+python3 tools/run_tests.py
+
+[1/1815] test_abci_apply_block_guards_115.py
+test_all_four_negative_controls_are_rejected (test_abci_apply_block_guards_115.AbciApplyBlockGuards115Tests.test_all_four_negative_controls_are_rejected) ... ok
+test_committed_records_verify_against_node115 (test_abci_apply_block_guards_115.AbciApplyBlockGuards115Tests.test_committed_records_verify_against_node115) ... ok
+[145/1815] test_bincode_fork_cross_cgu_identity_115.py
+[146/1815] test_bincode_fork_gate_closure_115.py
+[147/1815] test_bisect_leaf_115.py
+[148/1815] test_bit9_arms_static.py
+[149/1815] test_bit9_f1_trace_static.py
+[150/1815] test_bit9_f2_trace_static.py
+
+$ PYTHONPATH=tests CARGO_NET_OFFLINE=true python3 -B -m unittest -v test_concrete_crates_wave17_census_115.TestConcreteCratesWave17Census115.test_verify_packet_end_to_end
+test_verify_packet_end_to_end (test_concrete_crates_wave17_census_115.TestConcreteCratesWave17Census115.test_verify_packet_end_to_end) ... ERROR
+
+======================================================================
+ERROR: test_verify_packet_end_to_end (test_concrete_crates_wave17_census_115.TestConcreteCratesWave17Census115.test_verify_packet_end_to_end)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "<repo>/tests/test_concrete_crates_wave17_census_115.py", line 42, in test_verify_packet_end_to_end
+    self.mod.verify(rebuild=False)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "<repo>/research/work-items/RE-002-node115-concrete-crates-wave17-census/census.py", line 488, in verify
+    raise SystemExit(f'Window {wid} ({s:#x}..{e:#x}) overlaps occupied windows')
+SystemExit: Window node115-conc-w17-4778320 (0x4778320..0x4778548) overlaps occupied windows
+
+----------------------------------------------------------------------
+Ran 1 test in 12.479s
+
+FAILED (errors=1)
+
+$ Earlier readback of occupied windows
+research/work-items/RE-002-node115-concrete-crates-wave17-census/census.json 0x4778320 0x4778548
+research/work-items/RE-012-node115-tcp-reports/records.json 0x4778320 0x4778548
+
+$ PYTHONPATH=tests python3 -B -m unittest -v test_hl_storage_owned_home_path_115.EvidenceShape.test_packet_has_no_server_paths (excerpt)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: '<home-base>/' unexpectedly found in '/usr/bin/python3 -B -m unittest discover -s <home>/.codex/worktrees/merge-20261213/hyperliquid-source/tests -p te
+
+----------------------------------------------------------------------
+Ran 1 test in 1224.005s
+
+FAILED (failures=1)

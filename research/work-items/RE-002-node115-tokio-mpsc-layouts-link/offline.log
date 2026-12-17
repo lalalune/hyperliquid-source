@@ -1,0 +1,37 @@
+RE-002 node #115 Tokio MPSC block layouts
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils) 2.47
+Compiler objects
+f39dfe2767cd11a111a517a9423a91ad5ba87c0a7db1d7fb35487878cacb07bb  work/sf71/canon-a/1/queueprobe.queueprobe.5a5bf92a42020410-cgu.0.rcgu.o
+5cf64c34836d9de1fb66f4800293ab5506f5b68bcfbc7c49643256198068414e  work/sf71/canon-a/16/queueprobe.queueprobe.5a5bf92a42020410-cgu.0.rcgu.o
+f39dfe2767cd11a111a517a9423a91ad5ba87c0a7db1d7fb35487878cacb07bb  work/sf71/canon-b/1/queueprobe.queueprobe.5a5bf92a42020410-cgu.0.rcgu.o
+5cf64c34836d9de1fb66f4800293ab5506f5b68bcfbc7c49643256198068414e  work/sf71/canon-b/16/queueprobe.queueprobe.5a5bf92a42020410-cgu.0.rcgu.o
+Replay output
+First offline replay
+01099c549653bed189fd9ed2ccc8a537ad213ad94bdec6469f360d69a664c9fa unlinked-code.bin
+c1287db7cd92516c0015532c1617f999abc202a251994fccdca85ce0e23dda20 linked-code.bin
+c10b807cc5bd56c70cefdbabaa432527bbfaab948d793ebff16462f835f69480 linked-comparison.json
+Second offline replay
+01099c549653bed189fd9ed2ccc8a537ad213ad94bdec6469f360d69a664c9fa unlinked-code.bin
+c1287db7cd92516c0015532c1617f999abc202a251994fccdca85ce0e23dda20 linked-code.bin
+c10b807cc5bd56c70cefdbabaa432527bbfaab948d793ebff16462f835f69480 linked-comparison.json
+Independent ELF and corruption check
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+new 0x2ccf750 0x2ccf902 418 to 434 fields 4
+new 0x2ccfad0 0x2ccfc82 418 to 434 fields 4
+new 0x2ccfe50 0x2cd0002 418 to 434 fields 4
+new 0x2cd0010 0x2cd01c2 418 to 434 fields 4
+new 0x2cd0390 0x2cd0542 418 to 434 fields 4
+new 0x581ba80 0x581bc3b 431 to 443 fields 4
+new 0x581bc40 0x581bdfb 431 to 443 fields 4
+new 0x581be00 0x581bfbb 431 to 443 fields 4
+new 0x581bfc0 0x581c17b 431 to 443 fields 4
+new 9 unlinked 3814 linked 3942 different 0
+Shifted fields 36 changed bytes 36 other layouts 90 changed bytes 1940
+Single-bit failures 3942

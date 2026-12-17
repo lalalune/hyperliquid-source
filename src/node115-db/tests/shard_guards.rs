@@ -81,3 +81,46 @@ fn writer_names_follow_the_configuration_mask_and_table_kind() {
         }
     }
 }
+
+#[test]
+fn default_hub_spelling_preserves_the_literal_separator() {
+    use node115_db::db_hub::default_db_hub_path;
+
+    // Path equality would hide the extra separator in the registration key.
+    for (cham, expected) in [
+        ("", "/hyperliquid_data/db_hub"),
+        ("/", "//hyperliquid_data/db_hub"),
+        ("α//", "α///hyperliquid_data/db_hub"),
+        ("./data", "./data/hyperliquid_data/db_hub"),
+    ] {
+        assert_eq!(default_db_hub_path(Path::new(cham)).as_os_str(), expected);
+    }
+}
+
+#[test]
+fn auxiliary_open_uses_the_default_home_only_for_nonzero_input() {
+    use node115_db::db_hub::auxiliary_db_hub_path;
+
+    let base = std::env::temp_dir().join(format!("db-aux-{}", std::process::id()));
+    fs::create_dir(&base).unwrap();
+    let cham = base.join("cham/");
+    assert!(auxiliary_db_hub_path(&cham, 0).is_none());
+    assert!(!cham.exists());
+
+    let expected = base.join("cham//hyperliquid_data/db_hub");
+    for flag in [1, 2, 0x80, 0xff] {
+        let home = auxiliary_db_hub_path(&cham, flag).unwrap();
+        assert_eq!(home.as_os_str(), expected.as_os_str());
+    }
+    let home = auxiliary_db_hub_path(&cham, 1).unwrap();
+    for shard in [RocksDbShard::Exchange, RocksDbShard::Rpc] {
+        let store = PersistentShardKvStore::open(&home, shard).unwrap();
+        assert_eq!(
+            store.root_dir().as_os_str(),
+            expected.join(shard.dir_name()).as_os_str()
+        );
+        assert!(store.root_dir().is_dir());
+    }
+    assert!(!home.join("EvmState").exists());
+    fs::remove_dir_all(base).unwrap();
+}

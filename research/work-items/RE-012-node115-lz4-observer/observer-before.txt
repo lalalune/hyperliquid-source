@@ -1,0 +1,142 @@
+use chrono::{NaiveDate, NaiveDateTime};
+use node115_base::{bucket_guard::observer::Totals, daily_liner::DailyLiner, time::utc_now};
+use std::collections::VecDeque;
+
+// 0x1548bb0, 0x1547530 and 0x4770650. This is the initial state only.
+// No record or output operation is reached by the per-IP acquisition.
+#[repr(C)]
+pub struct Observer {
+    secondary: Option<f64>,
+    last_window: Option<(u64, u64)>,
+    name: String,
+    recent: VecDeque<f64>,
+    pending: Vec<f64>,
+    window: Totals,
+    maximum: f64,
+    daily_stream: Option<DailyLiner>,
+    interval_stream: Option<DailyLiner>,
+    capacity: usize,
+    day: Totals,
+    primary_input: f64,
+    interval_seconds: f64,
+    interval_start: NaiveDateTime,
+    limit: usize,
+    date: NaiveDate,
+    day_start: NaiveDateTime,
+    last_report: NaiveDateTime,
+    scaled: bool,
+    mode: bool,
+}
+
+impl Observer {
+    // Preserve the input to 0x1548cc2. No node configuration is loaded by
+    // this transport module and neither setting is read on this path.
+    #[inline(never)]
+    pub fn new(mode: bool, name: &str, primary_input: f64) -> Self {
+        Self::with_clock(mode, name, primary_input, utc_now)
+    }
+
+    fn with_clock(
+        mode: bool,
+        name: &str,
+        primary_input: f64,
+        mut clock: impl FnMut() -> NaiveDateTime,
+    ) -> Self {
+        let now = clock();
+        let name = name.to_owned();
+        let date = clock().date();
+        Self {
+            secondary: None,
+            last_window: None,
+            name,
+            recent: VecDeque::new(),
+            pending: Vec::new(),
+            window: Totals::default(),
+            maximum: 0.0,
+            daily_stream: None,
+            interval_stream: None,
+            capacity: 2000,
+            day: Totals::default(),
+            primary_input,
+            interval_seconds: 30.0,
+            interval_start: now,
+            limit: 1000,
+            date,
+            day_start: now,
+            last_report: now,
+            scaled: false,
+            mode,
+        }
+    }
+
+    #[inline]
+    pub fn sampled(mut self, secondary: f64) -> Self {
+        self.secondary = Some(secondary);
+        self.scaled = true;
+        self
+    }
+}
+#[cfg(test)]
+impl Observer {
+    pub(super) fn check_initial(&self, name: &str, secondary: f64) {
+        assert_eq!(self.name, name);
+        assert_eq!(self.primary_input, 1.0);
+        assert_eq!(self.secondary, Some(secondary));
+        assert!(!self.mode && self.scaled);
+        assert_eq!(self.capacity, 2000);
+        assert_eq!(self.interval_seconds, 30.0);
+        assert_eq!(self.limit, 1000);
+        assert!(self.last_window.is_none());
+        assert!(self.interval_stream.is_none() && self.daily_stream.is_none());
+        assert!(self.recent.is_empty() && self.pending.is_empty());
+        assert_eq!(self.maximum, 0.0);
+        assert_eq!(self.window, Totals::default());
+        assert_eq!(self.day, Totals::default());
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn elapsed_anchor_precedes_the_date_read_even_at_midnight() {
+    let midnight = NaiveDate::from_ymd_opt(2026, 1, 1)
+        .unwrap()
+        .and_hms_opt(0, 0, 0)
+        .unwrap();
+    let before = midnight - chrono::TimeDelta::nanoseconds(1);
+    let mut readings = [before, midnight].into_iter();
+    let initial = Observer::with_clock(false, "", 1.0, || readings.next().unwrap());
+    assert_eq!(readings.next(), None);
+    assert_eq!(initial.date, midnight.date());
+    assert_eq!(initial.interval_start, before);
+    assert_eq!(initial.day_start, before);
+    assert_eq!(initial.last_report, before);
+    assert_eq!(initial.secondary, None);
+    assert!(!initial.scaled);
+}
+
+#[cfg(test)]
+#[test]
+fn observer_configuration_and_owned_fields_match_115() {
+    use std::mem::offset_of;
+    assert_eq!(size_of::<Observer>(), 0x260);
+    assert_eq!(offset_of!(Observer, secondary), 0);
+    assert_eq!(offset_of!(Observer, last_window), 0x10);
+    assert_eq!(offset_of!(Observer, name), 0x28);
+    assert_eq!(offset_of!(Observer, recent), 0x40);
+    assert_eq!(offset_of!(Observer, pending), 0x60);
+    assert_eq!(offset_of!(Observer, window), 0x78);
+    assert_eq!(offset_of!(Observer, maximum), 0x90);
+    assert_eq!(offset_of!(Observer, daily_stream), 0x98);
+    assert_eq!(offset_of!(Observer, interval_stream), 0x148);
+    assert_eq!(offset_of!(Observer, capacity), 0x1f8);
+    assert_eq!(offset_of!(Observer, day), 0x200);
+    assert_eq!(offset_of!(Observer, primary_input), 0x218);
+    assert_eq!(offset_of!(Observer, interval_seconds), 0x220);
+    assert_eq!(offset_of!(Observer, interval_start), 0x228);
+    assert_eq!(offset_of!(Observer, limit), 0x238);
+    assert_eq!(offset_of!(Observer, date), 0x240);
+    assert_eq!(offset_of!(Observer, day_start), 0x244);
+    assert_eq!(offset_of!(Observer, last_report), 0x250);
+    assert_eq!(offset_of!(Observer, scaled), 0x25c);
+    assert_eq!(offset_of!(Observer, mode), 0x25d);
+}

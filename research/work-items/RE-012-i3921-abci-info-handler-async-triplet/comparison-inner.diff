@@ -1,0 +1,99 @@
+7c7
+< sub    rsp,0x108
+---
+> sub    rsp,0xf8
+19,22c19,22
+< mov    rbp,QWORD PTR [rbx+0x10]
+< movups xmm0,XMMWORD PTR [rbx+0x18]
+< movaps XMMWORD PTR [rsp+0x10],xmm0
+< mov    r15,QWORD PTR [rbx+0x28]
+---
+> mov    r15,QWORD PTR [rbx+0x10]
+> mov    rbp,QWORD PTR [rbx+0x18]
+> movups xmm0,XMMWORD PTR [rbx+0x20]
+> movaps XMMWORD PTR [rsp+0x80],xmm0
+30,31c30,31
+< mov    QWORD PTR [rax+0x10],rbp
+< movaps xmm0,XMMWORD PTR [rsp+0x10]
+---
+> mov    QWORD PTR [rax+0x10],r15
+> movaps xmm0,XMMWORD PTR [rsp+0x80]
+33c33
+< mov    QWORD PTR [rax+0x28],r15
+---
+> mov    QWORD PTR [rax+0x28],rbp
+42c42,43
+< lea    rdi,[rsp+0x90]
+---
+> lea    r15,[rbx+0x30]
+> lea    rdi,[rsp+0x80]
+44c45
+< cmp    WORD PTR [rsp+0x90],0x1a3
+---
+> cmp    WORD PTR [rsp+0x80],0x1a3
+49,50d49
+< movaps xmm0,XMMWORD PTR [rsp+0xf0]
+< movaps XMMWORD PTR [rsp+0x80],xmm0
+55,62c54,63
+< movaps xmm0,XMMWORD PTR [rsp+0x90]
+< movaps xmm1,XMMWORD PTR [rsp+0xa0]
+< movaps xmm2,XMMWORD PTR [rsp+0xb0]
+< movaps xmm3,XMMWORD PTR [rsp+0xc0]
+< movaps XMMWORD PTR [rsp+0x50],xmm3
+< movaps XMMWORD PTR [rsp+0x40],xmm2
+< movaps XMMWORD PTR [rsp+0x30],xmm1
+< movaps XMMWORD PTR [rsp+0x20],xmm0
+---
+> movaps xmm0,XMMWORD PTR [rsp+0xc0]
+> movaps XMMWORD PTR [rsp+0x50],xmm0
+> movaps xmm0,XMMWORD PTR [rsp+0x80]
+> movaps xmm1,XMMWORD PTR [rsp+0x90]
+> movaps xmm2,XMMWORD PTR [rsp+0xa0]
+> movaps xmm3,XMMWORD PTR [rsp+0xb0]
+> movaps XMMWORD PTR [rsp+0x40],xmm3
+> movaps XMMWORD PTR [rsp+0x30],xmm2
+> movaps XMMWORD PTR [rsp+0x20],xmm1
+> movaps XMMWORD PTR [rsp+0x10],xmm0
+82,83d82
+< movaps xmm0,XMMWORD PTR [rsp+0x80]
+< movaps XMMWORD PTR [r14+0x60],xmm0
+85c84
+< movaps XMMWORD PTR [r14+0x50],xmm0
+---
+> movaps XMMWORD PTR [r14+0x60],xmm0
+86a86,87
+> movaps XMMWORD PTR [r14+0x50],xmm0
+> movaps xmm0,XMMWORD PTR [rsp+0x50]
+88,91c89,92
+< movaps xmm0,XMMWORD PTR [rsp+0x20]
+< movaps xmm1,XMMWORD PTR [rsp+0x30]
+< movaps xmm2,XMMWORD PTR [rsp+0x40]
+< movaps xmm3,XMMWORD PTR [rsp+0x50]
+---
+> movaps xmm0,XMMWORD PTR [rsp+0x10]
+> movaps xmm1,XMMWORD PTR [rsp+0x20]
+> movaps xmm2,XMMWORD PTR [rsp+0x30]
+> movaps xmm3,XMMWORD PTR [rsp+0x40]
+99c100
+< add    rsp,0x108
+---
+> add    rsp,0xf8
+116,125d116
+< mov    rsi,QWORD PTR [r12+0x8]
+< test   rsi,rsi
+< je T
+< mov    rax,QWORD PTR [r12+0x10]
+< tzcnt  rcx,rax
+< xor    edx,edx
+< cmp    rax,rsi
+< cmova  edx,ecx
+< cmp    rax,0x11
+< cmovae edx,ecx
+126a118,119
+> mov    rsi,r12
+> call T
+129,130c122
+< mov    rdi,QWORD PTR [rbx+0x30]
+< mov    rsi,QWORD PTR [rbx+0x38]
+---
+> mov    rdi,r15

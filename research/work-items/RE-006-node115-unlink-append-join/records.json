@@ -1,0 +1,95 @@
+{
+  "work_item": "RE-006-node115-unlink-append-join",
+  "target_binary": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rows": [
+    {
+      "caller": "0x5901dd0",
+      "caller_end": "0x5905ce9",
+      "caller_size": 16153,
+      "unlink_wrapper_calls": [
+        {
+          "site": "0x5903a91",
+          "wrapper": "0x58e2a80",
+          "wrapper_size": 3136,
+          "unlink_targets": [
+            "0x58dff20"
+          ]
+        }
+      ],
+      "append_calls": [
+        {
+          "site": "0x5903fab",
+          "append": "0x5911890"
+        }
+      ],
+      "unlink_before_append": true
+    },
+    {
+      "caller": "0x5905cf0",
+      "caller_end": "0x5909b21",
+      "caller_size": 15921,
+      "unlink_wrapper_calls": [
+        {
+          "site": "0x5907d24",
+          "wrapper": "0x58e1f40",
+          "wrapper_size": 2868,
+          "unlink_targets": [
+            "0x58dfbc0"
+          ]
+        }
+      ],
+      "append_calls": [
+        {
+          "site": "0x5908216",
+          "append": "0x5911b30"
+        }
+      ],
+      "unlink_before_append": true
+    },
+    {
+      "caller": "0x5909b30",
+      "caller_end": "0x590da49",
+      "caller_size": 16153,
+      "unlink_wrapper_calls": [
+        {
+          "site": "0x590b7f1",
+          "wrapper": "0x58e36c0",
+          "wrapper_size": 3136,
+          "unlink_targets": [
+            "0x58dff20"
+          ]
+        }
+      ],
+      "append_calls": [
+        {
+          "site": "0x590bd0b",
+          "append": "0x5911890"
+        }
+      ],
+      "unlink_before_append": true
+    },
+    {
+      "caller": "0x590da50",
+      "caller_end": "0x5911881",
+      "caller_size": 15921,
+      "unlink_wrapper_calls": [
+        {
+          "site": "0x590fa84",
+          "wrapper": "0x58e1400",
+          "wrapper_size": 2868,
+          "unlink_targets": [
+            "0x58dfbc0"
+          ]
+        }
+      ],
+      "append_calls": [
+        {
+          "site": "0x590ff76",
+          "append": "0x5911b30"
+        }
+      ],
+      "unlink_before_append": true
+    }
+  ]
+}

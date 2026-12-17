@@ -1,0 +1,118 @@
+RE-008 consensus drop_in_place<Links> 0x5a3aaf0 compiled-byte packet, raw log
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-008-node115-consensus-links-drop-bytes/rebuild.py --build
+    Finished `release` profile [optimized] target(s) in 0.10s
+    Finished `release` profile [optimized] target(s) in 0.05s
+    Finished `release` profile [optimized] target(s) in 0.05s
+    Finished `release` profile [optimized] target(s) in 0.03s
+    Finished `release` profile [optimized] target(s) in 0.03s
+{"bytes": 240, "equal_non_relocation_bytes": 200, "non_relocation_bytes": 200, "raw_equal_bytes": 214, "relocation_bytes": 40, "relocation_qualified": true}
+$ python3 -B research/work-items/RE-008-node115-consensus-links-drop-bytes/rebuild.py
+{"bytes": 240, "equal_non_relocation_bytes": 200, "non_relocation_bytes": 200, "raw_equal_bytes": 214, "relocation_bytes": 40, "relocation_qualified": true}
+$ python3 -B research/work-items/RE-008-node115-consensus-links-drop-bytes/rebuild.py --attribution
+caller 0x5a3ac17 fde 0x5a3abe0 0x5a3ad29 []
+caller 0x5a3ac47 fde 0x5a3abe0 0x5a3ad29 []
+caller 0x5a3acdc fde 0x5a3abe0 0x5a3ad29 []
+caller 0x5a3ad0a fde 0x5a3abe0 0x5a3ad29 []
+caller 0x5a5ba74 fde 0x5a5ba50 0x5a5bacb []
+caller 0x5a5baac fde 0x5a5ba50 0x5a5bacb []
+caller 0x5a5cd5f fde 0x5a5cd10 0x5a5cdbc []
+caller 0x5a5cd8c fde 0x5a5cd10 0x5a5cdbc []
+caller 0x5a5cda9 fde 0x5a5cd10 0x5a5cdbc []
+caller 0x5a7935d fde 0x5a79040 0x5a79378 []
+caller 0x5a7c1ad fde 0x5a7b2c0 0x5a7c4cc ['consensus/server.rs:142', 'consensus/server.rs:405', 'consensus/server.rs:481']
+caller 0x5a7c3e5 fde 0x5a7b2c0 0x5a7c4cc ['consensus/server.rs:142', 'consensus/server.rs:405', 'consensus/server.rs:481']
+caller 0x5a7c4b0 fde 0x5a7b2c0 0x5a7c4cc ['consensus/server.rs:142', 'consensus/server.rs:405', 'consensus/server.rs:481']
+caller 0x5a7d35f fde 0x5a7c7d0 0x5a7d380 []
+caller 0x5a7daeb fde 0x5a7d380 0x5a7dcdb ['consensus/server.rs:167', 'consensus/server.rs:172']
+caller 0x5a7dc0a fde 0x5a7d380 0x5a7dcdb ['consensus/server.rs:167', 'consensus/server.rs:172']
+caller 0x5a7dcb8 fde 0x5a7d380 0x5a7dcdb ['consensus/server.rs:167', 'consensus/server.rs:172']
+$ python3 -B -c (records.json: relocation destinations with source symbols, controls)
+29 0x581c180 _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$5close17h29dfebed4bc99c4dE
+124 ('0x64e71f0', ['0x5a8bb00']) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h7b71a07dad2dd3a8E
+144 ('0x64e6eb0', ['0x5a8c0f0']) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he00779645a4f81c3E
+161 0x5a3a1e0 _ZN4core3ptr114drop_in_place$LT$links_up..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$links_up..Frame$GT$$GT$$GT$17h15cce71684a76c62E
+184 ('0x64e71f0', ['0x5a8bb00']) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h7b71a07dad2dd3a8E
+204 ('0x64e6eb0', ['0x5a8c0f0']) _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17he00779645a4f81c3E
+216 0x5a3a1e0 _ZN4core3ptr114drop_in_place$LT$links_up..Counted$LT$tokio..sync..mpsc..unbounded..UnboundedSender$LT$links_up..Frame$GT$$GT$$GT$17h15cce71684a76c62E
+224 0x63f0a50 _Unwind_Resume
+230 ('0x64df4c0', ['0x1680cab']) _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+236 ('0x64df4c0', ['0x1680cab']) _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+control codegen-units=1 length 162 same_length False
+control codegen-units=4 length 259 same_length False
+control codegen-units=8 length 259 same_length False
+control codegen-units=16 length 259 same_length False
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x5a3aaf0 --stop-address=0x5a3abe0 artifacts/node/115/hl-node
+0000000005a3aaf0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30d940>:
+ 5a3aaf0:	push   r15
+ 5a3aaf2:	push   r14
+ 5a3aaf4:	push   rbx
+ 5a3aaf5:	mov    rbx,rdi
+ 5a3aaf8:	mov    r15,QWORD PTR [rdi]
+ 5a3aafb:	lock dec QWORD PTR [r15+0x1c8]
+ 5a3ab03:	jne    5a3ab61 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30d8cf>
+ 5a3ab05:	lea    rdi,[r15+0x80]
+ 5a3ab0c:	call   581c180 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x52c2b0>
+ 5a3ab11:	mov    rax,QWORD PTR [r15+0x110]
+ 5a3ab18:	nop    DWORD PTR [rax+rax*1+0x0]
+ 5a3ab20:	mov    rcx,rax
+ 5a3ab23:	or     rcx,0x2
+ 5a3ab27:	lock cmpxchg QWORD PTR [r15+0x110],rcx
+ 5a3ab30:	jne    5a3ab20 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30d910>
+ 5a3ab32:	test   rax,rax
+ 5a3ab35:	jne    5a3ab61 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30d8cf>
+ 5a3ab37:	mov    rax,QWORD PTR [r15+0x100]
+ 5a3ab3e:	mov    rdi,QWORD PTR [r15+0x108]
+ 5a3ab45:	mov    QWORD PTR [r15+0x100],0x0
+ 5a3ab50:	xor    ecx,ecx
+ 5a3ab52:	xchg   QWORD PTR [r15+0x110],rcx
+ 5a3ab59:	test   rax,rax
+ 5a3ab5c:	je     5a3ab61 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30d8cf>
+ 5a3ab5e:	call   QWORD PTR [rax+0x8]
+ 5a3ab61:	lock dec QWORD PTR [r15]
+ 5a3ab65:	jne    5a3ab70 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30d8c0>
+ 5a3ab67:	mov    rdi,rbx
+ 5a3ab6a:	call   QWORD PTR [rip+0xaac680]        # 64e71f0 <__register_atfork@plt+0xf5660>
+ 5a3ab70:	mov    rax,QWORD PTR [rbx+0x8]
+ 5a3ab74:	lock dec QWORD PTR [rax]
+ 5a3ab78:	jne    5a3ab84 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30d8ac>
+ 5a3ab7a:	lea    rdi,[rbx+0x8]
+ 5a3ab7e:	call   QWORD PTR [rip+0xaac32c]        # 64e6eb0 <__register_atfork@plt+0xf5320>
+ 5a3ab84:	add    rbx,0x28
+ 5a3ab88:	mov    rdi,rbx
+ 5a3ab8b:	pop    rbx
+ 5a3ab8c:	pop    r14
+ 5a3ab8e:	pop    r15
+ 5a3ab90:	jmp    5a3a1e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30e250>
+ 5a3ab95:	mov    r14,rax
+ 5a3ab98:	jmp    5a3abac <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30d884>
+ 5a3ab9a:	mov    r14,rax
+ 5a3ab9d:	lock dec QWORD PTR [r15]
+ 5a3aba1:	jne    5a3abac <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30d884>
+ 5a3aba3:	mov    rdi,rbx
+ 5a3aba6:	call   QWORD PTR [rip+0xaac644]        # 64e71f0 <__register_atfork@plt+0xf5660>
+ 5a3abac:	mov    rax,QWORD PTR [rbx+0x8]
+ 5a3abb0:	lock dec QWORD PTR [rax]
+ 5a3abb4:	jne    5a3abc0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30d870>
+ 5a3abb6:	lea    rdi,[rbx+0x8]
+ 5a3abba:	call   QWORD PTR [rip+0xaac2f0]        # 64e6eb0 <__register_atfork@plt+0xf5320>
+ 5a3abc0:	add    rbx,0x28
+ 5a3abc4:	mov    rdi,rbx
+ 5a3abc7:	call   5a3a1e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30e250>
+ 5a3abcc:	mov    rdi,r14
+ 5a3abcf:	call   63f0a50 <_Unwind_Resume@plt>
+ 5a3abd4:	call   QWORD PTR [rip+0xaa48e6]        # 64df4c0 <__register_atfork@plt+0xed930>
+ 5a3abda:	call   QWORD PTR [rip+0xaa48e0]        # 64df4c0 <__register_atfork@plt+0xed930>
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x5a8bb00 --stop-address=0x5a8bc80 artifacts/node/115/hl-node | grep 'esi,0x'   (block size freed by drop_slow 0x5a8bb00)
+ 5a8bc17:	mov    esi,0x420
+ 5a8bc4b:	mov    esi,0x200
+$ overlaps.py   (prints nothing when clean)
+$ python3 -B -m unittest tests.test_node115_consensus_links_drop_bytes
+...
+----------------------------------------------------------------------
+Ran 3 tests in 3.054s
+
+OK

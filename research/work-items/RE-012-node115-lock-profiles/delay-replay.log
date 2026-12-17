@@ -1,0 +1,41 @@
+Base d27d6fa9fd02259048b56994b9d67cc6263ff55c
+9045a5b697e7972d4d46b32baa90bc5daad836c595cc628ba067123300d707ef  src/net-utils/src/rw_lock.rs
+9a076baf22ea3d1744388a001b13d7a275d949ceaff1eac3441bff7ed93d83a5  src/net-utils/src/rw_lock/tests.rs
+$ (cd research/work-items/RE-012-node115-lock-profiles && sha256sum -c MANIFEST.sha256)
+../../../src/net-utils/src/rw_lock.rs: FAILED
+../../../src/net-utils/src/rw_lock/tests.rs: FAILED
+$ CARGO_BUILD_JOBS=2 CARGO_TARGET_DIR="$PWD/work/transport115/clean" RUSTFLAGS=-Csave-temps cargo +1.95.0 build --release --offline --locked --manifest-path research/work-items/RE-012-node115-lock-profiles/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 3m 43s
+$ python3 -B research/work-items/RE-012-node115-lock-profiles/replay.py work/transport115/clean
+ValueError: records.json differs
+After adding a distinct capture for the updated reset body
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 27 calls, 1037 native mutations
+0x4770c30 94 94 (76, 74, [])
+0x47735c0 19 19 (15, 15, [])
+0x476f480 20 20 (16, 16, [])
+0x4770c90 675 675 (612, 608, [])
+0x47721f0 824 119 extent mismatch
+0x4772530 1203 725 extent mismatch
+0x4780430 1039 1080 extent mismatch
+$ cargo +1.95.0 test -j 2 --offline --locked --all-features --manifest-path src/net-utils/Cargo.toml
+test result: ok. 84 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.64s
+$ python3 -B -m unittest -v tests.test_transport_i3911_rwlock_delay_entry_115
+test_manifest_integrity (tests.test_transport_i3911_rwlock_delay_entry_115.TestTransportRwLockDelayEntry115.test_manifest_integrity) ... ok
+test_self_test_and_negative_controls (tests.test_transport_i3911_rwlock_delay_entry_115.TestTransportRwLockDelayEntry115.test_self_test_and_negative_controls) ... ok
+test_staged_byte_progress_coverage (tests.test_transport_i3911_rwlock_delay_entry_115.TestTransportRwLockDelayEntry115.test_staged_byte_progress_coverage) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 57.684s
+
+OK

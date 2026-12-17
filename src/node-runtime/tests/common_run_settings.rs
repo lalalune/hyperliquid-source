@@ -42,16 +42,24 @@ fn an_unrelated_flag_does_not_enable_rpc() {
 }
 
 #[test]
-fn rpc_switches_reject_explicit_values_in_both_run_modes() {
+fn rpc_switches_ignore_attached_text_and_share_one_count() {
     for command in ["run-non-validator", "run-validator"] {
         for flag in ["--serve-evm-rpc", "--serve-eth-rpc"] {
             for value in ["false", "true", ""] {
                 let inline = format!("{flag}={value}");
-                for suffix in [&[inline.as_str()][..], &[flag, value][..]] {
-                    let mut args = vec!["--chain", "Testnet", command];
-                    args.extend_from_slice(suffix);
-                    let error = parse_args(&args).expect_err("RPC switch takes no value");
-                    assert!(error.to_string().contains(flag), "{error}");
+                let args = ["--chain", "Testnet", command, &inline];
+                let output = match parse_args(&args).unwrap().command {
+                    Command::RunValidator { output } | Command::RunNonValidator { output } => {
+                        output
+                    }
+                    _ => panic!("expected run"),
+                };
+                assert!(output.serve_evm_rpc);
+                assert!(parse_args(&["--chain", "Testnet", command, flag, value]).is_err());
+                for other in ["--serve-evm-rpc", "--serve-eth-rpc"] {
+                    let error =
+                        parse_args(&["--chain", "Testnet", command, &inline, other]).unwrap_err();
+                    assert!(error.to_string().contains("--serve-evm-rpc"), "{error}");
                 }
             }
         }

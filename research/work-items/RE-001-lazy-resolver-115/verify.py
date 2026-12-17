@@ -487,9 +487,11 @@ def check_model_tests():
     out = subprocess.run(
         [sys.executable, "tests/test_lazy_resolver_115.py"],
         capture_output=True, text=True, cwd=ROOT)
-    if out.returncode != 0 or "all 78 checks passed" not in out.stdout:
+    passed = re.search(r"^all (\d+) checks passed$", out.stdout, re.M)
+    # 78 checks at packet creation; later model fixes only add to them.
+    if out.returncode != 0 or not passed or int(passed[1]) < 78:
         fail("model tests failed:\n%s\n%s" % (out.stdout, out.stderr))
-    print("model tests ok (78 checks)")
+    print("model tests ok (%s checks)" % passed[1])
 
 
 def main():

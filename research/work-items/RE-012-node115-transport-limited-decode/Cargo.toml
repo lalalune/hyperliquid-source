@@ -1,0 +1,27 @@
+[workspace]
+
+[package]
+name = "limited-decode"
+edition = "2021"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+tokio = { version = "=1.53.1", features = ["full"] }
+net-utils = { path = "../../../src/net-utils", features = ["tcp-client", "channels"] }
+bincode-fork = { path = "../../../src/bincode-fork" }
+node115-base = { path = "../../../src/node115-base" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 6
+
+[profile.release.package."*"]
+codegen-units = 64
+
+[profile.release.package.net-utils]
+codegen-units = 24

@@ -1,0 +1,219 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--crate-type=rlib",
+    "--target=x86_64-unknown-linux-gnu",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Ccodegen-units=1",
+    "-Crelocation-model=pie",
+    "--emit=obj",
+    "--crate-name=probe",
+    "-o",
+    "probe.o",
+    "probe.rs"
+  ],
+  "source_sha256": "0515a6384525915223ee80254946bb2ec4e29b2e845c4499870f850ae9ac0c07",
+  "object_sha256": "1f18002b44105e19934e42ddac529140907b7b354afeaaa7a47226e2cc94b3ae",
+  "records": [
+    {
+      "name": "Vec buffer release, 288-byte elements (5967cb0)",
+      "start": 93748400,
+      "end": 93748429,
+      "source_symbol": "_ZN5probe11release_28817h799738854de131b1E",
+      "source_offset": 0,
+      "source_body_sha256": "ebca4c2028814ae234f02fca9978c2313c90d8f0641eb4088acefae633c8ae04",
+      "target_body_sha256": "ee5d7f64fd78ed3b7595f7d6b09d566d0a6b6c846ea84a2fc394b1334f0e7756",
+      "prediction_sha256": "ee5d7f64fd78ed3b7595f7d6b09d566d0a6b6c846ea84a2fc394b1334f0e7756",
+      "direct_callers": [
+        "0x5b430d2",
+        "0x5b451b1"
+      ],
+      "got_slot": "0x64df4a0",
+      "got_destination": "0x635de30",
+      "got_symbol": "_rjem_sdallocx",
+      "comparison": {
+        "bytes": 29,
+        "raw_equal_bytes": 26,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 25,
+        "equal_non_relocation_bytes": 25,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          24,
+          25,
+          26
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 24,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "Vec buffer release, 512-byte elements (5967cd0)",
+      "start": 93748432,
+      "end": 93748457,
+      "source_symbol": "_ZN5probe11release_51217hf97b4515361e11efE",
+      "source_offset": 29,
+      "source_body_sha256": "1e541039db33e1213c29398c32c082629ad98d77d0f915921e7d30809d4904f2",
+      "target_body_sha256": "e778b32237af0309a6a766ba8132b5b98ff3b93af39dac1355cca86f07a7803f",
+      "prediction_sha256": "e778b32237af0309a6a766ba8132b5b98ff3b93af39dac1355cca86f07a7803f",
+      "direct_callers": [
+        "0x5b431c1"
+      ],
+      "got_slot": "0x64df4a0",
+      "got_destination": "0x635de30",
+      "got_symbol": "_rjem_sdallocx",
+      "comparison": {
+        "bytes": 25,
+        "raw_equal_bytes": 22,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 21,
+        "equal_non_relocation_bytes": 21,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 20,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "Vec buffer release, 352-byte elements (5967cf0)",
+      "start": 93748464,
+      "end": 93748492,
+      "source_symbol": "_ZN5probe11release_35217hff9a08e958a9f434E",
+      "source_offset": 54,
+      "source_body_sha256": "02c0a0a803c3da4d055af8200b658e31dced59849d99a85661e37ef5eddd464d",
+      "target_body_sha256": "4833e57ef81f4c2fdf845eb93214c1ec9829283e20ef3ddddb2544891c22f0c6",
+      "prediction_sha256": "4833e57ef81f4c2fdf845eb93214c1ec9829283e20ef3ddddb2544891c22f0c6",
+      "direct_callers": [
+        "0x5b4cd7c"
+      ],
+      "got_slot": "0x64df4a0",
+      "got_destination": "0x635de30",
+      "got_symbol": "_rjem_sdallocx",
+      "comparison": {
+        "bytes": 28,
+        "raw_equal_bytes": 25,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          23,
+          24,
+          25
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 23,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "Vec buffer release, 328-byte elements (5967d10)",
+      "start": 93748496,
+      "end": 93748524,
+      "source_symbol": "_ZN5probe11release_32817hcf046804bdc83724E",
+      "source_offset": 82,
+      "source_body_sha256": "c6e707df95b9ee039e2549f3f7f95a158f01b8defa97501b2219107bbc70db1a",
+      "target_body_sha256": "a4fd30900364e0c6cf3e4d23f3b1c37cdcae795a34541ef1b42b7069e4f39248",
+      "prediction_sha256": "a4fd30900364e0c6cf3e4d23f3b1c37cdcae795a34541ef1b42b7069e4f39248",
+      "direct_callers": [
+        "0x5b4ebbc"
+      ],
+      "got_slot": "0x64df4a0",
+      "got_destination": "0x635de30",
+      "got_symbol": "_rjem_sdallocx",
+      "comparison": {
+        "bytes": 28,
+        "raw_equal_bytes": 25,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 24,
+        "equal_non_relocation_bytes": 24,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          23,
+          24,
+          25
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 23,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "name": "<&String as Debug>::fmt forwarder (57d1590)",
+      "start": 92083600,
+      "end": 92083620,
+      "source_symbol": "_ZN5probe16debug_string_ref17h2cec631c9e50294aE",
+      "source_offset": 110,
+      "source_body_sha256": "6a0567f87a52497809216e0b80816f6cc5a7701d4efc29bd2d4ae18c887e8f16",
+      "target_body_sha256": "7cad19a9f6f0bde9bf5b2212edf6d4d7888e4f2dc81a026c333f2070adfc9038",
+      "prediction_sha256": "7cad19a9f6f0bde9bf5b2212edf6d4d7888e4f2dc81a026c333f2070adfc9038",
+      "direct_callers": [
+        "0x566e632",
+        "0x566e72b"
+      ],
+      "got_slot": "0x64df700",
+      "got_destination": "0x1689750",
+      "got_symbol": "_RNvXsh_NtCsgEmfK2I1SDS_4core3fmteNtB5_5Debug3fmt",
+      "comparison": {
+        "bytes": 20,
+        "raw_equal_bytes": 17,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 16,
+        "equal_non_relocation_bytes": 16,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          16,
+          17,
+          18
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 16,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+RE-012 #3927 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5a61f11 4c3973100f84ad000000488d7424504c89ffe8184c3aff84c00f8498000000
+0x4e06b40 488b4718483b46187541
+0x4e56e3e 453b280f85fc040000403a6908400f95c64c3b210f95c14008f10f85e5040000
+0x5079d6c 40f6c5017425
+0x5a6200a e851d73dff31c9b001f0410fb00c240f8541010000
+0x5a620e6 0f284424700f288c2480000000410f114f10410f1107
+initial b'["2026-01-02T03:04:05",["child_peers status",[[{"Ip":"192.0.2.10"},{"verified":false,"connection_count":1}]]]]\n'
+2 (b'\xc0\x00\x02\n', 1, 1) ['wait', 'snapshot', 'unlock', 'compare', 'report', 'clock', 'append', 'arm', 'wait'] 0x600009018 ['0x600009000'] b'["2026-01-02T03:04:05",["child_peers status",[[{"Ip":"192.0.2.10"},{"verified":true,"connection_count":1}]]]]\n'
+3 (b'\xc0\x00\x02\n', 1, 1) ['wait', 'snapshot', 'unlock', 'compare', 'arm', 'wait'] 0x600009018 ['0x600009030'] None
+4 (b'\xc0\x00\x02\n', 3, 1) ['wait', 'snapshot', 'unlock', 'compare', 'report', 'clock', 'append', 'arm', 'wait'] 0x600009048 ['0x600009018'] b'["2026-01-02T03:04:05",["child_peers status",[[{"Ip":"192.0.2.10"},{"verified":true,"connection_count":1}]]]]\n'
+5 (b'\xc0\x00\x02\n', 3, 1) ['wait', 'snapshot', 'unlock', 'compare', 'arm', 'wait'] 0x600009048 ['0x600009060'] None
+6 (b'\xc0\x00\x02\n', 0, 1) ['wait', 'snapshot', 'unlock', 'compare', 'report', 'clock', 'append', 'arm', 'wait'] 0x600009078 ['0x600009048'] b'["2026-01-02T03:04:05",["child_peers status",[[{"Ip":"192.0.2.10"},{"verified":false,"connection_count":1}]]]]\n'
+7 (b'\xc0\x00\x02\n', 0, 2) ['wait', 'snapshot', 'unlock', 'compare', 'report', 'clock', 'append', 'arm', 'wait'] 0x600009090 ['0x600009078'] b'["2026-01-02T03:04:05",["child_peers status",[[{"Ip":"192.0.2.10"},{"verified":false,"connection_count":2}]]]]\n'
+8 (b'\xc0\x00\x02\n', 0, 2) ['wait', 'snapshot', 'unlock', 'compare', 'arm', 'wait'] 0x600009090 ['0x6000090a8'] None
+9 None ['wait', 'snapshot', 'unlock', 'compare', 'report', 'clock', 'append', 'arm', 'wait'] 0x8 ['0x600009090'] b'["2026-01-02T03:04:05",["child_peers status",[]]]\n'
+10 None ['wait', 'snapshot', 'unlock', 'compare', 'arm', 'wait'] 0x8 [] None
+initial b'["2026-01-02T03:04:05",["child_peers status",[[{"Ip":"192.0.2.10"},{"verified":false,"connection_count":1}]]]]\n'
+2 (b'\xc0\x00\x02\n', 1, 1) ['wait', 'snapshot', 'unlock', 'compare', 'arm', 'wait'] 0x600009000 ['0x600009018'] None
+rejected 0x5a61f2b 84->85 decision 2
+initial b'["2026-01-02T03:04:05",["child_peers status",[[{"Ip":"192.0.2.10"},{"verified":false,"connection_count":1}]]]]\n'
+2 (b'\xc0\x00\x02\n', 1, 1) ['wait', 'snapshot', 'unlock', 'compare', 'arm', 'wait'] 0x600009000 ['0x600009018'] None
+rejected 0x4e56e56 08->20 decision 2
+initial b'["2026-01-02T03:04:05",["child_peers status",[[{"Ip":"192.0.2.10"},{"verified":false,"connection_count":1}]]]]\n'
+2 (b'\xc0\x00\x02\n', 1, 1) ['wait', 'snapshot', 'unlock', 'compare', 'report', 'clock', 'append', 'arm', 'wait'] 0x600009000 ['0x600009000'] b'["2026-01-02T03:04:05",["child_peers status",[[{"Ip":"192.0.2.10"},{"verified":true,"connection_count":1}]]]]\n'
+rejected 0x5a620fa 11->10 commit

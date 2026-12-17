@@ -1,0 +1,22 @@
+
+running 1 test
+first_bid=0 now=1399 window=Some(0.4) best=3
+first_bid=0 now=1400 window=None best=3
+first_bid=0 now=1400 window=Some(0.401) best=3
+first_bid=0 now=1400 window=Some(0.4) best=3
+perp_rest_cancel_expires_live_priority_at_block_time --- FAILED
+
+failures:
+
+failures:
+    perp_rest_cancel_expires_live_priority_at_block_time
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 43 filtered out; finished in 0.00s
+
+exit=101
+thread 'perp_rest_cancel_expires_live_priority_at_block_time' (134296) panicked at tests/trading.rs:3692:13:
+assertion `left == right` failed
+  left: 3
+ right: 2
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+error: test failed, to rerun pass `--test trading`

@@ -1,0 +1,89 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+FDE 0x13a9e30 [0x5a69e60,0x5a6a635)
+FDE 0x13a1f78 [0x5a35f50,0x5a39623)
+FDE 0x1053250 [0x15880c0,0x158853a)
+R_X86_64_RELATIVE 0x64e1750 -> 0x15d63c0
+R_X86_64_RELATIVE 0x64b87f8 -> 0x5a35f50
+R_X86_64_RELATIVE 0x64e1378 -> 0x15880c0
+R_X86_64_RELATIVE 0x64df6e8 -> 0x141e3a0
+0x5a6a41a 0fb66c2407 movzx ebp, byte ptr [rsp + 7]
+0x5a6a41f bf18000000 mov edi, 0x18
+0x5a6a424 ff155650a700 call qword ptr [rip + 0xa75056]
+0x5a6a42a 4885c0 test rax, rax
+0x5a6a42d 0f84e7000000 je 0x5a6a51a
+0x5a6a433 488b8c24a0000000 mov rcx, qword ptr [rsp + 0xa0]
+0x5a6a43b 488908 mov qword ptr [rax], rcx
+0x5a6a43e 4c896008 mov qword ptr [rax + 8], r12
+0x5a6a442 8b4c2414 mov ecx, dword ptr [rsp + 0x14]
+0x5a6a446 884810 mov byte ptr [rax + 0x10], cl
+0x5a6a449 40886811 mov byte ptr [rax + 0x11], bpl
+0x5a6a44d 4c89ff mov rdi, r15
+0x5a6a450 4c89ee mov rsi, r13
+0x5a6a453 4889c2 mov rdx, rax
+0x5a6a456 488d0d83e3a400 lea rcx, [rip + 0xa4e383]
+0x5a6a45d ff15ed72a700 call qword ptr [rip + 0xa772ed]
+0x5a35f50 55 push rbp
+0x5a35f51 4157 push r15
+0x5a35f53 4156 push r14
+0x5a35f55 4155 push r13
+0x5a35f57 4154 push r12
+0x5a35f59 53 push rbx
+0x5a35f5a 4881ec78040000 sub rsp, 0x478
+0x5a35f61 4989fc mov r12, rdi
+0x5a35f64 488d4711 lea rax, [rdi + 0x11]
+0x5a35f68 4889442478 mov qword ptr [rsp + 0x78], rax
+0x5a35f6d 488d4708 lea rax, [rdi + 8]
+0x5a35f71 4889842420040000 mov qword ptr [rsp + 0x420], rax
+0x5a35f79 488d5c2458 lea rbx, [rsp + 0x58]
+0x5a35f7e 4889e5 mov rbp, rsp
+0x5a35f81 488d8c24c0020000 lea rcx, [rsp + 0x2c0]
+0x5a35f89 4c8dbc2460010000 lea r15, [rsp + 0x160]
+0x5a35f91 4889bc24e0000000 mov qword ptr [rsp + 0xe0], rdi
+0x5a35f99 eb0d jmp 0x5a35fa8
+0x5a35f9b 0f1f440000 nop dword ptr [rax + rax]
+0x5a35fa0 488d8c24c0020000 lea rcx, [rsp + 0x2c0]
+0x5a35fa8 8b052aa2ab00 mov eax, dword ptr [rip + 0xaba22a]
+0x5a35fae 85c0 test eax, eax
+0x5a35fb0 0f85a02a0000 jne 0x5a38a56
+0x5a35fb6 41807c241100 cmp byte ptr [r12 + 0x11], 0
+0x5a35fbc ba1f000000 mov edx, 0x1f
+0x5a35fc1 b833000000 mov eax, 0x33
+0x5a35fc6 480f45d0 cmovne rdx, rax
+0x5a35fca 488d35074ef0fa lea rsi, [rip - 0x50fb1f9]
+0x5a35fd1 488d051f4ef0fa lea rax, [rip - 0x50fb1e1]
+0x5a35fd8 480f45f0 cmovne rsi, rax
+0x5a35fdc 418b7c2410 mov edi, dword ptr [r12 + 0x10]
+0x5a35fe1 ff1591b3aa00 call qword ptr [rip + 0xaab391]
+0x5a38a8a ff15606faa00 call qword ptr [rip + 0xaa6f60]
+0x5a38a90 e921d5ffff jmp 0x5a35fb6
+0x15880d1 89fb mov ebx, edi
+0x15880d3 4889b424d8000000 mov qword ptr [rsp + 0xd8], rsi
+0x15880db 48899424e0000000 mov qword ptr [rsp + 0xe0], rdx
+0x15880e3 4c8dbc24d8000000 lea r15, [rsp + 0xd8]
+0x15880eb 4c897c2410 mov qword ptr [rsp + 0x10], r15
+0x15880f0 4c8d25a93a0600 lea r12, [rip + 0x63aa9]
+0x15880f7 4c89642418 mov qword ptr [rsp + 0x18], r12
+0x15880fc 488d3582b6eafe lea rsi, [rip - 0x115497e]
+0x1588103 488d7c2448 lea rdi, [rsp + 0x48]
+0x1588108 488d542410 lea rdx, [rsp + 0x10]
+0x158810d ff15d575f504 call qword ptr [rip + 0x4f575d5]
+0x1588113 0f10442450 movups xmm0, xmmword ptr [rsp + 0x50]
+0x1588118 0f11842490000000 movups xmmword ptr [rsp + 0x90], xmm0
+0x1588120 4c8b35198af504 mov r14, qword ptr [rip + 0x4f58a19]
+0x1588127 418b86c0010000 mov eax, dword ptr [r14 + 0x1c0]
+0x158812e 85c0 test eax, eax
+0x1588130 0f853b030000 jne 0x1588471
+0x1588136 0fb6c3 movzx eax, bl
+0x1588139 c1e003 shl eax, 3
+0x158813c 488d0dcd74e704 lea rcx, [rip + 0x4e774cd]
+0x1588143 4801c1 add rcx, rax
+0x1588146 488d15b3f7ecfe lea rdx, [rip - 0x113084d]
+0x158814d 4801c2 add rdx, rax
+0x15ebba0 4889f0 mov rax, rsi
+0x15ebba3 488b37 mov rsi, qword ptr [rdi]
+0x15ebba6 488b5708 mov rdx, qword ptr [rdi + 8]
+0x15ebbaa 4889c7 mov rdi, rax
+0x15ebbad ff256d3bef04 jmp qword ptr [rip + 0x4ef3b6d]
+format 0x433785 c0072f61637469766500
+publisher=False directory=0x93add8+31 path=38 b'visor_staging_NOT_READY_FOR_USE/active'
+publisher=True directory=0x93adf7+51 path=58 b'validator-publisher/visor_staging_NOT_READY_FOR_USE/active'

@@ -1,0 +1,112 @@
+s/index < active/index <= active/
+exit=101
+running 3 tests
+test first_match_is_final_even_when_rejected ... ok
+test quorum_bypasses_both_deadline_and_social_verification ... FAILED
+test unsigned_floor_and_full_hash_precede_quorum ... ok
+
+failures:
+
+---- quorum_bypasses_both_deadline_and_social_verification stdout ----
+
+thread 'quorum_bypasses_both_deadline_and_social_verification' (215105) panicked at tests/time_lock_quorum.rs:48:13:
+assertion `left == right` failed
+  left: None
+ right: Some((7, Allowed))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    quorum_bypasses_both_deadline_and_social_verification
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test time_lock_quorum`
+s/\&record.binary_hash != binary_hash/record.binary_hash[..16] != binary_hash[..16]/
+exit=101
+running 3 tests
+test first_match_is_final_even_when_rejected ... ok
+test quorum_bypasses_both_deadline_and_social_verification ... ok
+test unsigned_floor_and_full_hash_precede_quorum ... FAILED
+
+failures:
+
+---- unsigned_floor_and_full_hash_precede_quorum stdout ----
+
+thread 'unsigned_floor_and_full_hash_precede_quorum' (215677) panicked at tests/time_lock_quorum.rs:26:9:
+assertion `left == right` failed: byte 16
+  left: Some((7, Allowed))
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    unsigned_floor_and_full_hash_precede_quorum
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test time_lock_quorum`
+s/if record.quorum_verified/if record.socially_verified/
+exit=101
+running 3 tests
+test first_match_is_final_even_when_rejected ... FAILED
+test quorum_bypasses_both_deadline_and_social_verification ... FAILED
+test unsigned_floor_and_full_hash_precede_quorum ... FAILED
+
+failures:
+
+---- first_match_is_final_even_when_rejected stdout ----
+
+thread 'first_match_is_final_even_when_rejected' (216011) panicked at tests/time_lock_quorum.rs:67:9:
+assertion `left == right` failed
+  left: Some((9, Allowed))
+ right: Some((9, TooEarly))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- quorum_bypasses_both_deadline_and_social_verification stdout ----
+
+thread 'quorum_bypasses_both_deadline_and_social_verification' (216012) panicked at tests/time_lock_quorum.rs:48:13:
+assertion `left == right` failed
+  left: Some((7, TooEarly))
+ right: Some((7, Allowed))
+
+---- unsigned_floor_and_full_hash_precede_quorum stdout ----
+
+thread 'unsigned_floor_and_full_hash_precede_quorum' (216013) panicked at tests/time_lock_quorum.rs:32:5:
+assertion `left == right` failed
+  left: Some((9223372036854775808, TooEarly))
+ right: Some((9223372036854775808, Allowed))
+
+
+failures:
+    first_match_is_final_even_when_rejected
+    quorum_bypasses_both_deadline_and_social_verification
+    unsigned_floor_and_full_hash_precede_quorum
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test time_lock_quorum`
+s/return Some((index, release));/if release == Release::Allowed { return Some((index, release)); }/
+exit=101
+running 3 tests
+test first_match_is_final_even_when_rejected ... FAILED
+test quorum_bypasses_both_deadline_and_social_verification ... ok
+test unsigned_floor_and_full_hash_precede_quorum ... ok
+
+failures:
+
+---- first_match_is_final_even_when_rejected stdout ----
+
+thread 'first_match_is_final_even_when_rejected' (216454) panicked at tests/time_lock_quorum.rs:67:9:
+assertion `left == right` failed
+  left: Some((8, Allowed))
+ right: Some((9, TooEarly))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    first_match_is_final_even_when_rejected
+
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test time_lock_quorum`

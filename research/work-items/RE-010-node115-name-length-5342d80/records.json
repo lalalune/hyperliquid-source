@@ -1,0 +1,47 @@
+{
+ "size": 173,
+ "copies": [
+  {
+   "start": "0x5342d80",
+   "end": "0x5342e2d",
+   "sha256": "fd3722c8d13430a50f2b2957a97a47e6d27a51c9ee0e4dee64690f0c1fb91f03",
+   "got_slot": "0x64e6a38",
+   "got_slot_function": "0x3c193d0",
+   "callee_fde": [
+    "0x3c193d0",
+    "0x3c1a24b"
+   ],
+   "router_call": "0x55fb1ad",
+   "router": "timed 0x55faa80",
+   "raw_equal_unplaced": 169,
+   "placed_equal": true,
+   "bit_flips_rejected": 1384,
+   "call_free_prefix_len": 66,
+   "call_free_prefix_hits_in_image": 1
+  }
+ ],
+ "rebuilt": {
+  "symbol": "_ZN2nl19name_length_handler17h5da1c1be826e69f4E",
+  "size": 173,
+  "sha256": "380aa282dac33d92a539957908fcbd290d3731e48b8637ef0644358ac746931f",
+  "relocations": [
+   {
+    "offset": 67,
+    "kind": 9,
+    "symbol": "_ZN3ext8set_name17hac8613f83a40d9c3E",
+    "addend": -4
+   }
+  ]
+ },
+ "flags": [
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "--edition",
+  "2021",
+  "-Ccodegen-units=16",
+  "-Clto=thin"
+ ],
+ "main_rs_sha256": "1f015bf54a411803161331876bf09999df7ce1745dcbb04f8d543d6ca67793c5",
+ "ext_rs_sha256": "9f464543045b247999bde7a2b71603ef65a81021a8c52ad3015111546807dd24",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

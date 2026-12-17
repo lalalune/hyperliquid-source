@@ -1,0 +1,42 @@
+caps.len() >= 10_000
+running 2 tests
+test count_is_an_unsigned_word ... ok
+test count_before_coin_lookup ... FAILED
+
+failures:
+
+---- count_before_coin_lookup stdout ----
+
+thread 'count_before_coin_lookup' (54790) panicked at tests/oi_caps_resolve_emulated.rs:252:13:
+assertion `left == right` failed
+  left: TooManyEntries
+ right: UnknownCoin("abc:00000")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    count_before_coin_lookup
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test oi_caps_resolve_emulated`
+caps.len() as i64 > 10_000
+running 2 tests
+test count_is_an_unsigned_word ... FAILED
+test count_before_coin_lookup ... ok
+
+failures:
+
+---- count_is_an_unsigned_word stdout ----
+
+thread 'count_is_an_unsigned_word' (55026) panicked at tests/oi_caps_resolve_emulated.rs:267:39:
+read an oversized map
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    count_is_an_unsigned_word
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test oi_caps_resolve_emulated`

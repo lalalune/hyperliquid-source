@@ -1,0 +1,5 @@
+# Offline replay of RE-010-i3912-action-serializers-rmp0814 against node #115
+$ python3 research/work-items/RE-010-i3912-action-serializers-rmp0814/rebuild.py --self-test
+PASS: 212 Rule-H-strict #115 FDEs (120,541 B, raw_equal=112,961 B, FP=194/114,394 B, LIB=18/6,147 B, withheld=43/21,087 B, controls=5/5)
+$ grep -c 'registry+' research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock || true
+0

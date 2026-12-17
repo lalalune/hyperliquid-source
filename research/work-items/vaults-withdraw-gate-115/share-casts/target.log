@@ -1,0 +1,42 @@
+ 44abbc2:	f2 0f 59 c8          	mulsd  xmm1,xmm0
+ 44abbc6:	66 48 0f 7e ce       	movq   rsi,xmm1
+ 44abbcb:	48 b9 ff ff ff ff ff 	movabs rcx,0x7fffffffffffffff
+ 44abbd2:	ff ff 7f
+ 44abbd5:	48 21 ce             	and    rsi,rcx
+ 44abbd8:	66 0f 57 d2          	xorpd  xmm2,xmm2
+ 44abbdc:	48 ba ff ff ff ff ff 	movabs rdx,0x7fefffffffffffff
+ 44abbe3:	ff ef 7f
+ 44abbe6:	48 39 d6             	cmp    rsi,rdx
+ 44abbe9:	7f 2e                	jg     44abc19
+ 44abc19:	f2 48 0f 2c f2       	cvttsd2si rsi,xmm2
+ 44abc1e:	66 0f 2e 15 2a d2 fa 	ucomisd xmm2,QWORD PTR [rip+0xfffffffffbfad22a]        # 458e50
+ 44abc25:	fb
+ 44abc26:	48 0f 47 f1          	cmova  rsi,rcx
+ 44abc2a:	45 31 c0             	xor    r8d,r8d
+ 44abc2d:	66 0f 2e d2          	ucomisd xmm2,xmm2
+ 44abc31:	49 0f 4a f0          	cmovp  rsi,r8
+ 44abc35:	48 85 f6             	test   rsi,rsi
+ 44abc38:	49 0f 4e f0          	cmovle rsi,r8
+ 44abc4a:	4c 29 d6             	sub    rsi,r10
+ 44abc4d:	49 0f 42 f0          	cmovb  rsi,r8
+ 44abc51:	76 11                	jbe    44abc64
+ 44abc53:	66 bd 2a 00          	mov    bp,0x2a
+ 44abc57:	48 81 fe 40 4b 4c 00 	cmp    rsi,0x4c4b40
+ 44abc5e:	0f 82 8f 02 00 00    	jb     44abef3
+ 44abdbb:	f2 0f 59 e8          	mulsd  xmm5,xmm0
+ 44abdbf:	66 48 0f 7e e8       	movq   rax,xmm5
+ 44abdc4:	48 21 c8             	and    rax,rcx
+ 44abdc7:	66 0f 57 c9          	xorpd  xmm1,xmm1
+ 44abdcb:	48 39 d0             	cmp    rax,rdx
+ 44abdce:	7f 6c                	jg     44abe3c
+ 44abe3c:	f2 48 0f 2c c1       	cvttsd2si rax,xmm1
+ 44abe41:	66 0f 2e 0d 07 d0 fa 	ucomisd xmm1,QWORD PTR [rip+0xfffffffffbfad007]        # 458e50
+ 44abe48:	fb
+ 44abe49:	48 0f 47 c1          	cmova  rax,rcx
+ 44abe4d:	31 f6                	xor    esi,esi
+ 44abe4f:	66 0f 2e c9          	ucomisd xmm1,xmm1
+ 44abe53:	48 0f 4b f0          	cmovnp rsi,rax
+ 44abe57:	66 bd 10 00          	mov    bp,0x10
+ 44abe5b:	48 81 fe 00 e1 f5 05 	cmp    rsi,0x5f5e100
+ 44abe62:	0f 8d 44 fe ff ff    	jge    44abcac
+ 44abe68:	e9 86 00 00 00       	jmp    44abef3

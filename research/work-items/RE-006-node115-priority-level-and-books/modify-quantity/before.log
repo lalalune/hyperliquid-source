@@ -1,0 +1,35 @@
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+c5ba0295f606149e26f07803580450ee49c04d04f7c2ceb356ca09bc21abab2a  src/node115-orderbook/Cargo.lock
+03f90472ac59145bb3054dde461fafa714509e05171ac1e7ea73da193d7df4ce  work/q3915/book/src/matching.rs
+5b644c407e59d7c7c07e989fc1fc822f7a1ffd897e72308957ca07cc87042ce9  work/q3915/book/tests/adversarial_matching.rs
+Base tests with in-place reduction mutation
+
+running 5 tests
+.....
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Extended tests with identical mutation
+
+running 6 tests
+.... 4/6
+same_price_modify_rejoins_the_tail_even_when_size_decreases --- FAILED
+.
+failures:
+
+---- same_price_modify_rejoins_the_tail_even_when_size_decreases stdout ----
+
+thread 'same_price_modify_rejoins_the_tail_even_when_size_decreases' (158554) panicked at tests/adversarial_matching.rs:423:13:
+assertion `left == right` failed: None 3
+  left: [(1, Sz(3)), (2, Sz(1))]
+ right: [(2, Sz(1)), (3, Sz(3))]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    same_price_modify_rejoins_the_tail_even_when_size_decreases
+
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test adversarial_matching`
+exit=101

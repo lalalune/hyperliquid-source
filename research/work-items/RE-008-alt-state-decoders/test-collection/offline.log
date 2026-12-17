@@ -1,0 +1,69 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+RE-008. Replay of the #115 decoder, record and tracker harnesses.
+The repository pytest wildcard instantiated the shared Packet mixin without a packet path.
+All concrete suites retain their inherited checks, including flipped-byte controls.
+Base 4b836b23e643c78fc16abdb1c4be7e9cae086a42
+FAILED tests/test_alt_state_decoders_115.py::Packet::test_manifest_and_safe_source
+FAILED tests/test_alt_state_decoders_115.py::Packet::test_first_party_rows_name_their_record
+FAILED tests/test_alt_state_decoders_115.py::Packet::test_attribution_needs_the_record_names
+FAILED tests/test_alt_state_decoders_115.py::Packet::test_registered_rows_equal_the_packet
+4 failed, 50 passed, 1 warning in 29.00s
+python3 -B -m pytest -q -o 'python_classes=*' -p no:cacheprovider tests/test_alt_state_decoders_115.py
+..................................................                       [100%]
+50 passed, 1 warning in 25.12s
+python3 -B tests/test_alt_state_decoders_115.py -v
+test_attribution_needs_the_record_names (__main__.BridgeRecords.test_attribution_needs_the_record_names) ... ok
+test_first_party_rows_name_their_record (__main__.BridgeRecords.test_first_party_rows_name_their_record) ... ok
+test_manifest_and_safe_source (__main__.BridgeRecords.test_manifest_and_safe_source) ... ok
+test_registered_rows_equal_the_packet (__main__.BridgeRecords.test_registered_rows_equal_the_packet) ... ok
+test_attribution_needs_the_record_names (__main__.EpochRecords.test_attribution_needs_the_record_names) ... ok
+test_first_party_rows_name_their_record (__main__.EpochRecords.test_first_party_rows_name_their_record) ... ok
+test_manifest_and_safe_source (__main__.EpochRecords.test_manifest_and_safe_source) ... ok
+test_registered_rows_equal_the_packet (__main__.EpochRecords.test_registered_rows_equal_the_packet) ... ok
+test_attribution_needs_the_record_names (__main__.EvmDecoders.test_attribution_needs_the_record_names) ... ok
+test_first_party_rows_name_their_record (__main__.EvmDecoders.test_first_party_rows_name_their_record) ... ok
+test_manifest_and_safe_source (__main__.EvmDecoders.test_manifest_and_safe_source) ... ok
+test_registered_rows_equal_the_packet (__main__.EvmDecoders.test_registered_rows_equal_the_packet) ... ok
+test_attribution_needs_the_record_names (__main__.ExchangeBookMulti.test_attribution_needs_the_record_names) ... ok
+test_first_party_rows_name_their_record (__main__.ExchangeBookMulti.test_first_party_rows_name_their_record) ... ok
+test_manifest_and_safe_source (__main__.ExchangeBookMulti.test_manifest_and_safe_source) ... ok
+test_registered_rows_equal_the_packet (__main__.ExchangeBookMulti.test_registered_rows_equal_the_packet) ... ok
+test_attribution_needs_the_record_names (__main__.ExchangeBookRecords.test_attribution_needs_the_record_names) ... ok
+test_first_party_rows_name_their_record (__main__.ExchangeBookRecords.test_first_party_rows_name_their_record) ... ok
+test_manifest_and_safe_source (__main__.ExchangeBookRecords.test_manifest_and_safe_source) ... ok
+test_registered_rows_equal_the_packet (__main__.ExchangeBookRecords.test_registered_rows_equal_the_packet) ... ok
+test_attribution_needs_the_record_names (__main__.ExchangeBookRmp.test_attribution_needs_the_record_names) ... ok
+test_first_party_rows_name_their_record (__main__.ExchangeBookRmp.test_first_party_rows_name_their_record) ... ok
+test_manifest_and_safe_source (__main__.ExchangeBookRmp.test_manifest_and_safe_source) ... ok
+test_registered_rows_equal_the_packet (__main__.ExchangeBookRmp.test_registered_rows_equal_the_packet) ... ok
+test_v0_short_disambiguator_stripped (__main__.ExchangeBookRmp.test_v0_short_disambiguator_stripped) ... ok
+test_attribution_needs_the_record_names (__main__.GlobalVotes.test_attribution_needs_the_record_names) ... ok
+test_error_helper_names_the_reader (__main__.GlobalVotes.test_error_helper_names_the_reader) ... ok
+test_first_party_rows_name_their_record (__main__.GlobalVotes.test_first_party_rows_name_their_record) ... ok
+test_manifest_and_safe_source (__main__.GlobalVotes.test_manifest_and_safe_source) ... ok
+test_registered_rows_equal_the_packet (__main__.GlobalVotes.test_registered_rows_equal_the_packet) ... ok
+test_attribution_needs_the_record_names (__main__.StakingDecoders.test_attribution_needs_the_record_names) ... ok
+test_first_party_rows_name_their_record (__main__.StakingDecoders.test_first_party_rows_name_their_record) ... ok
+test_manifest_and_safe_source (__main__.StakingDecoders.test_manifest_and_safe_source) ... ok
+test_registered_rows_equal_the_packet (__main__.StakingDecoders.test_registered_rows_equal_the_packet) ... ok
+test_attribution_needs_the_record_names (__main__.StateDecoders.test_attribution_needs_the_record_names) ... ok
+test_first_party_rows_name_their_record (__main__.StateDecoders.test_first_party_rows_name_their_record) ... ok
+test_manifest_and_safe_source (__main__.StateDecoders.test_manifest_and_safe_source) ... ok
+test_registered_rows_equal_the_packet (__main__.StateDecoders.test_registered_rows_equal_the_packet) ... ok
+test_attribution_needs_the_record_names (__main__.TopStateTrackers.test_attribution_needs_the_record_names) ... ok
+test_first_party_rows_name_their_record (__main__.TopStateTrackers.test_first_party_rows_name_their_record) ... ok
+test_manifest_and_safe_source (__main__.TopStateTrackers.test_manifest_and_safe_source) ... ok
+test_registered_rows_equal_the_packet (__main__.TopStateTrackers.test_registered_rows_equal_the_packet) ... ok
+test_attribution_needs_the_record_names (__main__.VaultOracleMeta.test_attribution_needs_the_record_names) ... ok
+test_first_party_rows_name_their_record (__main__.VaultOracleMeta.test_first_party_rows_name_their_record) ... ok
+test_manifest_and_safe_source (__main__.VaultOracleMeta.test_manifest_and_safe_source) ... ok
+test_registered_rows_equal_the_packet (__main__.VaultOracleMeta.test_registered_rows_equal_the_packet) ... ok
+test_attribution_needs_the_record_names (__main__.VoteTrackers.test_attribution_needs_the_record_names) ... ok
+test_first_party_rows_name_their_record (__main__.VoteTrackers.test_first_party_rows_name_their_record) ... ok
+test_manifest_and_safe_source (__main__.VoteTrackers.test_manifest_and_safe_source) ... ok
+test_registered_rows_equal_the_packet (__main__.VoteTrackers.test_registered_rows_equal_the_packet) ... ok
+
+----------------------------------------------------------------------
+Ran 50 tests in 25.388s
+
+OK

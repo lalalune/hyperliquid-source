@@ -1,0 +1,103 @@
+$ python3 -B research/work-items/RE-010-node115-agent-prune-retain/verify.py
+[1, 366, 338, 338]
+{"matched_in_order": 182, "rebuild_bytes": 991, "rebuild_instructions": 256, "target_bytes": 984, "target_instructions": 256}
+
+$ scratch closure-source sweep (work/d1/prune/probe, not part of replay): normalized objdump diff lines vs 0x3da7d60, then with registers masked; base = probe/src/main.rs
+early_ret :: target 259 probe 263 difflines 160 ; regmask_difflines 84
+flag_after :: target 259 probe 260 difflines 155 ; regmask_difflines 53
+let_e :: target 259 probe 259 difflines 188 ; regmask_difflines 60
+extract_if :: target 259 probe 294 difflines 365 ; regmask_difflines 269
+ctx_now_first :: target 259 probe 263 difflines 228 ; regmask_difflines 74
+opt_some :: target 259 probe 260 difflines 155 ; regmask_difflines 53
+opt_flatten :: target 259 probe 258 difflines 243 ; regmask_difflines 55
+
+variant bodies:
+-- early_ret 
+        self.agents.retain(|user, agents| {
+            if !ctx.active(user) {
+                gone.extend(agents.iter().map(|a| a.address).collect::<Vec<_>>());
+                return false;
+            }
+            let mut r = Vec::new();
+            agents.retain(|a| if ctx.expired(a) { r.push(a.address); false } else { true });
+            gone.extend(r);
+            !agents.is_empty()
+        });
+-- flag_after 
+        self.agents.retain(|user, agents| {
+            let active = ctx.active(user);
+            let removed: Vec<Address> = if active {
+                let mut r = Vec::new();
+                agents.retain(|a| if ctx.expired(a) { r.push(a.address); false } else { true });
+                r
+            } else {
+                agents.iter().map(|a| a.address).collect()
+            };
+            gone.extend(removed);
+            active && !agents.is_empty()
+        });
+-- let_e 
+        self.agents.retain(|user, agents| {
+            let (removed, keep): (Vec<Address>, bool) = if ctx.active(user) {
+                let mut r = Vec::new();
+                agents.retain(|a| { let e = ctx.expired(a); if e { r.push(a.address); } !e });
+                let keep = !agents.is_empty();
+                (r, keep)
+            } else {
+                (agents.iter().map(|a| a.address).collect(), false)
+            };
+            gone.extend(removed);
+            keep
+        });
+-- extract_if 
+        self.agents.retain(|user, agents| {
+            let (removed, keep): (Vec<Address>, bool) = if ctx.active(user) {
+                let r: Vec<Address> = agents.extract_if(.., |a| ctx.expired(a)).map(|a| a.address).collect();
+                let keep = !agents.is_empty();
+                (r, keep)
+            } else {
+                (agents.iter().map(|a| a.address).collect(), false)
+            };
+            gone.extend(removed);
+            keep
+        });
+-- ctx_now_first 
+        self.agents.retain(|user, agents| {
+            let now = ctx.now;
+            let (removed, keep): (Vec<Address>, bool) = if ctx.active(user) {
+                let mut r = Vec::new();
+                agents.retain(|a| if a.until.is_some_and(|t| t < *now) { r.push(a.address); false } else { true });
+                let keep = !agents.is_empty();
+                (r, keep)
+            } else {
+                (agents.iter().map(|a| a.address).collect(), false)
+            };
+            gone.extend(removed);
+            keep
+        });
+-- opt_some 
+        self.agents.retain(|user, agents| {
+            let active = ctx.active(user);
+            let removed: Option<Vec<Address>> = if active {
+                let mut r = Vec::new();
+                agents.retain(|a| if ctx.expired(a) { r.push(a.address); false } else { true });
+                Some(r)
+            } else {
+                Some(agents.iter().map(|a| a.address).collect())
+            };
+            if let Some(removed) = removed { gone.extend(removed); }
+            active && !agents.is_empty()
+        });
+-- opt_flatten 
+        self.agents.retain(|user, agents| {
+            let active = ctx.active(user);
+            let removed: Option<Vec<Address>> = if active {
+                let mut r = Vec::new();
+                agents.retain(|a| if ctx.expired(a) { r.push(a.address); false } else { true });
+                Some(r)
+            } else {
+                Some(agents.iter().map(|a| a.address).collect())
+            };
+            gone.extend(removed.into_iter().flatten());
+            active && !agents.is_empty()
+        });

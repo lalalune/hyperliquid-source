@@ -1,0 +1,30 @@
+$ python3 verify.py
+twin 0x2766080 raw-equal to canonical 225 of 255
+  callee write_array_len canonical 0x57ceba0 735 B; twin 0x25e7940 713 B
+  callee write_f64 canonical 0x4e380c0 417 B; twin 0x25e85a0 417 B
+  callee write_map_len canonical 0x57ce100 735 B; twin 0x25e7670 713 B
+  callee write_str canonical 0x57cf860 1201 B; twin 0x25e8750 1184 B
+twin not credited: callee bodies differ (audit rule h)
+node115-fees-stake-discount-tier-rmp-54975d0 0x54975d0 {'bytes': 255, 'raw_equal_bytes': 227, 'relocation_qualified': True} 8 relocations bound, 255 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1 window(s), 255 bytes relocation-qualified
+[exit 0]
+$ python3 verify.py --build
+built _ZN20hl_node115_stake_rmp3vip1_101_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_stake_rmp..vip..StakeDiscountTier$GT$9serialize17h529612bc2571ee55E 255 bytes 8 relocations
+negative control (fields as plain f64) StakeDiscountTier::serialize sizes: [3, 275, 771]
+twin 0x2766080 raw-equal to canonical 225 of 255
+  callee write_array_len canonical 0x57ceba0 735 B; twin 0x25e7940 713 B
+  callee write_f64 canonical 0x4e380c0 417 B; twin 0x25e85a0 417 B
+  callee write_map_len canonical 0x57ce100 735 B; twin 0x25e7670 713 B
+  callee write_str canonical 0x57cf860 1201 B; twin 0x25e8750 1184 B
+twin not credited: callee bodies differ (audit rule h)
+node115-fees-stake-discount-tier-rmp-54975d0 0x54975d0 {'bytes': 255, 'raw_equal_bytes': 227, 'relocation_qualified': True} 8 relocations bound, 255 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1 window(s), 255 bytes relocation-qualified
+[exit 0]
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum harness/Cargo.lock harness/Cargo.toml harness/src/main.rs
+4bb25f46d17170dc1a4b3e1f3355f5b9c6dde9464b0178b82cfe164b67a59de5  harness/Cargo.lock
+eab6b40a5ff4bb20f0e4144b46f1e7aa9e5c113955de7d9f2bd28ea7097d5508  harness/Cargo.toml
+f3b7f73d289d0b59ebbbd685d0c7e8088c7355ddffd92c618a847b162a663194  harness/src/main.rs
+$ python3 tools/byte_window_overlaps.py   (from the repository root, after registering the window)
+[exit 0, no output = no overlapping node115 windows]

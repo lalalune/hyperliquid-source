@@ -1,0 +1,39 @@
+   Compiling node115-digest-reference-handoff v0.1.0 (src/node115-digest-reference-handoff)
+error[E0599]: no method named `apply_selected_lazy` found for struct `node115_digest_reference_handoff::timer::PendingProducer` in the current scope
+   --> tests/once.rs:26:22
+    |
+ 26 |             producer.apply_selected_lazy(&mut history, 50001, now, [], || {
+    |             ---------^^^^^^^^^^^^^^^^^^^
+    |
+help: there is a method `apply_selected` with a similar name, but with different arguments
+   --> timer.rs:491:5
+    |
+491 | /     pub fn apply_selected<T>(
+492 | |         &mut self,
+493 | |         heights: &mut BTreeMap<u64, T>,
+494 | |         state_key: u64,
+495 | |         now: Clock,
+496 | |         keys: impl IntoIterator<Item = u64>,
+497 | |     ) -> Option<usize> {
+    | |______________________^
+
+error[E0599]: no method named `apply_selected_lazy` found for struct `node115_digest_reference_handoff::timer::PendingProducer` in the current scope
+   --> tests/once.rs:34:26
+    |
+ 34 |                 producer.apply_selected_lazy(&mut history, 50001, now, [height, 2], || {
+    |                 ---------^^^^^^^^^^^^^^^^^^^
+    |
+help: there is a method `apply_selected` with a similar name, but with different arguments
+   --> timer.rs:491:5
+    |
+491 | /     pub fn apply_selected<T>(
+492 | |         &mut self,
+493 | |         heights: &mut BTreeMap<u64, T>,
+494 | |         state_key: u64,
+495 | |         now: Clock,
+496 | |         keys: impl IntoIterator<Item = u64>,
+497 | |     ) -> Option<usize> {
+    | |______________________^
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-digest-reference-handoff` (test "once") due to 2 previous errors

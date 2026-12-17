@@ -1,0 +1,12 @@
+RE-010 #3919 exchange fill users
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+94040ae4eb64e47865440bbd505e286f2ae1142c9a9f8d3be4e7144554bfcfd3  src/exchange/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cargo test --locked --offline --manifest-path src/exchange/Cargo.toml --lib perp_fill_size:: -- --test-threads=1
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Cargo exit 0

@@ -8,6 +8,10 @@ use std::{
     collections::{BTreeMap, BinaryHeap},
 };
 
+pub mod detail;
+mod orders;
+pub use orders::UserOrders;
+
 const NANOS: i128 = 1_000_000_000;
 const DAY: i128 = 86_400;
 
@@ -74,7 +78,7 @@ pub struct QueueEntry {
 
 #[derive(Default)]
 pub struct Tracker {
-    pub users: BTreeMap<[u8; 20], BTreeMap<u64, Order>>,
+    pub users: BTreeMap<[u8; 20], UserOrders>,
     pub queue: BinaryHeap<Reverse<QueueEntry>>,
 }
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -122,4 +126,34 @@ pub fn advance(tracker: &mut Tracker, user: [u8; 20], id: u64, now: Moment) -> O
         order_id: id,
     }));
     Outcome::Rescheduled
+}
+
+/// Tracker effects of the two start callers on the normal path, after the
+/// event append. The initial due moment can differ from the event time.
+/// A repeated key still queues a new entry before replacing the old order.
+pub fn start(
+    tracker: &mut Tracker,
+    user: [u8; 20],
+    id: u64,
+    total: u64,
+    duration: f64,
+    due: Moment,
+) {
+    tracker.queue.push(Reverse(QueueEntry {
+        days: due.days,
+        seconds: due.seconds,
+        nanos: due.nanos,
+        user,
+        order_id: id,
+    }));
+    tracker.users.entry(user).or_default().insert(
+        id,
+        Order {
+            total,
+            filled: 0,
+            duration,
+            counter: 1,
+            due,
+        },
+    );
 }

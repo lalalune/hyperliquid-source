@@ -64,6 +64,7 @@ fn cli_parsing_and_node115_validators() {
     let prof = parse_args(&[
         "--chain=Testnet",
         "change-validator-profile",
+        "--abci-state-fln=state.rmp",
         "--node-ip",
         "10.20.30.40",
         "--disable-delegations",
@@ -75,8 +76,11 @@ fn cli_parsing_and_node115_validators() {
     assert_eq!(
         prof.command,
         Command::ChangeValidatorProfile {
+            abci_state_fln: "state.rmp".into(),
             node_ip: Some(Ipv4Addr::new(10, 20, 30, 40)),
+            name: None,
             description: None,
+            unjailed: false,
             disable_delegations: Some(false),
             commission_bps: Some(500),
             signer: None,
@@ -88,6 +92,7 @@ fn cli_parsing_and_node115_validators() {
         "--chain",
         "Mainnet",
         "change-validator-profile",
+        "--abci-state-fln=state.rmp",
         "--node-ip",
         "999.1.1.1",
     ])
@@ -98,6 +103,7 @@ fn cli_parsing_and_node115_validators() {
         "--chain",
         "Mainnet",
         "change-validator-profile",
+        "--abci-state-fln=state.rmp",
         "--disable-delegations",
         "True",
     ])
@@ -126,9 +132,9 @@ fn gossip_config_reload_firewall_and_restart_backoff() {
 
     // Newer stamp reloads
     let mut cfg2 = cfg1;
-    cfg2.n_gossip_peers = 16;
+    cfg2.n_gossip_peers = Some(16);
     assert!(reloader.try_reload([101, 0, 0], cfg2.clone()).unwrap());
-    assert_eq!(reloader.current().n_gossip_peers, 16);
+    assert_eq!(reloader.current().n_gossip_peers, Some(16));
 
     // Signed first dword boundary (negative i32 < 0)
     assert!(metadata_gate_opens([0, 0, 0], [u32::MAX, 0, 0]));

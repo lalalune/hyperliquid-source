@@ -1,0 +1,30 @@
+
+running 7 tests
+test cases::complete_tables_and_feature_mask ... ok
+test cases::low_vote_discriminants_select_the_same_arm ... ok
+test cases::mode_and_send_guards_are_independent ... ok
+test cases::nested_times_are_inner_first_and_force_is_local ... ok
+test cases::reply_branch_and_pointer ... ok
+test cases::unwind_reply_lifetime ... ok
+test cases::withdrawal_cutoff_and_error_propagation ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+direct 4173 4293 992 1010 {'raw': 1012, 'stack': 25, 'branch': 16, 'placed': 104, 'table': 1, 'reply': 13, 'recursive': 1}
+stack 0x2bdbab0 rejected stack
+placed 0x2bdbaf1 rejected binding
+comparison-0x2bdc8e6 0x2bdc8ea rejected unexpected
+reply 0x2bdc94d rejected unexpected
+comparison-0x2bdbdcd 0x2bdbdd1 rejected stack
+redirect 0x2bdbdd8 rejected invalid
+comparison-0x2bdc3a2 0x2bdc3a6 rejected stack
+recursive 0x2bdc847 rejected recursive
+timed 4177 4297 995 1013 {'raw': 1014, 'stack': 25, 'branch': 17, 'placed': 104, 'table': 1, 'reply': 13, 'recursive': 1}
+stack 0x55f99c0 rejected stack
+redirect 0x55f99d0 rejected invalid
+placed 0x55f99ed rejected binding
+comparison-0x55fa7fa 0x55fa7fe rejected unexpected
+reply 0x55fa861 rejected unexpected
+comparison-0x55f9cc9 0x55f9ccd rejected stack
+comparison-0x55fa29e 0x55fa2a2 rejected stack
+recursive 0x55fa75b rejected recursive

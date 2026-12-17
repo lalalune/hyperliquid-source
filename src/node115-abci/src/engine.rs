@@ -30,8 +30,8 @@ use crate::state::{AbciState, ApplyBlockPreconditionError, ClockWords};
 /// Exact retention count passed to `prune_lowest_evm_checkpoints` at `0x4d98d51` (`mov esi, 0x64`).
 pub const PRUNE_KEEP_EVM_CHECKPOINTS: usize = 100;
 
-/// Completion sentinel checked/written by `tar_evm_checkpoints` (`0x38c40f0`, rodata `0x7a1497`).
-pub const TAR_COMPLETE_MARKER: &str = "TAR_COMPLETE";
+mod archive_marker;
+pub use archive_marker::{TAR_COMPLETE_MARKER, mark_daily_evm_checkpoints};
 
 /// Per-checkpoint deletion sentinel checked by `0x3d5dca0` (`0x3d5dd85`, rodata `0x44c7fc`).
 pub const MARKED_FOR_DELETION_MARKER: &str = "MARKED_FOR_DELETION";
@@ -49,6 +49,59 @@ pub struct EngineBlock {
     pub external_votes: Vec<ExternalDigestVote>,
     pub timer_eligible_heights: Vec<u64>,
     pub synthetic_local_root: Option<Digest>,
+}
+
+/// Fields consumed from the nested block by compact apply at 0x5a04e71.
+/// This is an in-memory projection, not a wire decoder.
+#[derive(Clone, Debug)]
+pub struct CompactReplayBlock {
+    block: EngineBlock,
+    header_actions: u64,
+    incoming_clock: ClockWords,
+}
+
+impl CompactReplayBlock {
+    /// Supply the pointee at outer +0x18, never a native pointer. Ignore the
+    /// vector allocation words and any bytes after the clock. Vote routing
+    /// and timer eligibility are separate inputs to the replay fixture.
+    pub fn from_nested_prefix(
+        bytes: &[u8],
+        external_votes: Vec<ExternalDigestVote>,
+        timer_eligible_heights: Vec<u64>,
+    ) -> Option<Self> {
+        let prefix = bytes.first_chunk::<0x44>()?;
+        let word = |offset: usize| u64::from_le_bytes(prefix[offset..][..8].try_into().unwrap());
+        let dword = |offset: usize| u32::from_le_bytes(prefix[offset..][..4].try_into().unwrap());
+        Some(Self {
+            block: EngineBlock {
+                prev_round: word(0x20),
+                new_round: word(0x18),
+                expected_loader_seq: word(0x28),
+                expected_copied_round: word(0x30),
+                external_votes,
+                timer_eligible_heights,
+                synthetic_local_root: None,
+            },
+            header_actions: word(0x10),
+            incoming_clock: ClockWords {
+                date_word: dword(0x38),
+                seconds: dword(0x3c),
+                nanos: dword(0x40),
+            },
+        })
+    }
+
+    /// Bind prepared rows without replacing the independent header count.
+    /// The restored image takes precedence over the synthetic chain fallback.
+    pub fn input<'a, T>(&'a self, rows: &'a [T], chain: ChainName) -> CheckpointBlockInput<'a, T> {
+        CheckpointBlockInput {
+            block: &self.block,
+            rows,
+            header_actions: self.header_actions,
+            chain,
+            incoming_clock: Some(self.incoming_clock),
+        }
+    }
 }
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -118,8 +171,11 @@ pub struct LinkedCheckpoint {
     pub raw_digest: Digest,
 }
 
-/// Outcome of the compact post-block gate at 0x5a6db30. Queueing
-/// describes the payload on successful acquisition of an unchanged guard.
+mod checkpoint_queue;
+pub use checkpoint_queue::CheckpointQueueWords;
+
+/// Outcome of the compact post-block gate at 0x5a6db30. Queue contains
+/// the 40-byte record. The checkpoint itself is retained on this path.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum CheckpointHandoff {
     Discard,
@@ -132,14 +188,24 @@ impl LinkedCheckpoint {
     /// Project a completed selector result at a stable height. This does
     /// not perform the native queue's compare-exchange or notification.
     pub fn handoff(&self, task_flag: u8, queue_guard: u64) -> CheckpointHandoff {
+        let outcome = self.prepare_handoff(task_flag);
+        if matches!(outcome, CheckpointHandoff::Queue(_)) {
+            if queue_guard & 1 != 0 {
+                return CheckpointHandoff::Retain;
+            }
+            if queue_guard == u64::MAX - 1 {
+                return CheckpointHandoff::CounterOverflow;
+            }
+        }
+        outcome
+    }
+
+    fn prepare_handoff(&self, task_flag: u8) -> CheckpointHandoff {
         if !self.height.is_multiple_of(DEFAULT_ROOT_CADENCE_MODULUS) {
             return CheckpointHandoff::Discard;
         }
-        if task_flag == 1 || self.kind == CheckpointKind::Freeze || queue_guard & 1 != 0 {
+        if task_flag == 1 || self.kind == CheckpointKind::Freeze {
             return CheckpointHandoff::Retain;
-        }
-        if queue_guard == u64::MAX - 1 {
-            return CheckpointHandoff::CounterOverflow;
         }
         let mut record = [0; 40];
         record[..8].copy_from_slice(&self.height.to_le_bytes());
@@ -174,6 +240,7 @@ pub struct CheckpointBlockInput<'a, T> {
     pub block: &'a EngineBlock,
     pub rows: &'a [T],
     pub header_actions: u64,
+    /// Fallback for synthetic states without a compact image.
     pub chain: ChainName,
     /// None leaves the clock pair unchanged for fixtures without clock inputs.
     pub incoming_clock: Option<ClockWords>,
@@ -286,6 +353,11 @@ impl AbciEngine {
                 block_copied: block.expected_copied_round,
             });
         }
+        if let Some(actual) = self.state.restored_chain_tag
+            && actual != crate::state::REQUIRED_REPLAY_CHAIN.tag()
+        {
+            return Err(BlockAdmissionError::RestoredChainMismatch { actual });
+        }
         validate_digest_votes(&block.external_votes)
     }
 
@@ -339,9 +411,11 @@ impl AbciEngine {
             });
         }
         self.validate_replay_inputs(block)?;
+        let scope = block_depth::BlockScope::enter(self.root_context_mode);
 
         self.state.advance_block(block.new_round);
         let votes = self.record_votes(block, support);
+        drop(scope);
         let (mut report, _, _) =
             self.finish_block(block, votes, registry, registry_context, None, &[])?;
         self.publish_fixture_root(&mut report, root_source, fallback_cpuid);
@@ -594,17 +668,33 @@ impl AbciEngine {
             .map_err(ApplyBlockPipelineError::Precondition)?;
         self.validate_replay_inputs(input.block)
             .map_err(ApplyBlockPipelineError::Admission)?;
+        let scope = block_depth::BlockScope::enter(self.root_context_mode);
         if let Some(incoming) = incoming_clock {
-            self.state
+            let clocks = self
+                .state
                 .clocks
                 .as_mut()
-                .ok_or(ApplyBlockPipelineError::MissingRestoredClocks)?
-                .advance_for_replay(incoming);
+                .ok_or(ApplyBlockPipelineError::MissingRestoredClocks)?;
+            let new_bucket = match &mut self.state.begin_block_logic_guard {
+                Some(guard) => guard
+                    .advance(incoming)
+                    .ok_or(ApplyBlockPipelineError::ZeroBeginBlockPeriod)?,
+                None => false,
+            };
+            clocks.advance_for_replay(incoming);
+            // On a new bucket, 0x54bcc64 and 0x54bcce4 compare the stored
+            // signed dates even when the incoming clock did not replace them.
+            if new_bucket && (clocks.previous.date_word as i32) < (clocks.current.date_word as i32) {
+                // The zero stores at 0x54bcd89 and 0x54bcd92 cover +0xb40/+0xb48.
+                self.state.actions.checks = 0;
+                self.state.actions.successful_checks = 0;
+            }
         }
         self.state.advance_block(input.block.new_round);
         execute(&mut self.state);
         let votes = self.record_votes(input.block, support);
         let linked_heights = finalize(&self.state);
+        drop(scope);
         let (report, evicted, linked) = self
             .finish_block(
                 input.block,
@@ -842,7 +932,7 @@ pub struct ApplyBlockPipelineInput<'a> {
     pub block_parent_time: (u64, u64),
     pub header_actions: u64,
     pub payload_actions: u64,
-    /// Raw Locus `chn` tag from the restored state, under the historical field name.
+    /// Fallback Locus `chn` tag for states without a compact image.
     pub feature_version: u8,
     /// Seed for the existing raw history maximum. Drained rows can advance it.
     pub prune_watermark: Option<u64>,
@@ -860,6 +950,8 @@ impl ApplyBlockPipelineInput<'_> {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum ApplyBlockPipelineError {
     MissingRestoredClocks,
+    /// Fixture rejection before mutation for an invalid compact DIV operand.
+    ZeroBeginBlockPeriod,
     Precondition(ApplyBlockPreconditionError),
     Admission(BlockAdmissionError),
 }
@@ -920,6 +1012,32 @@ pub enum DailyEvmArchiveCompletion {
     NoArchive,
 }
 
+impl DailyEvmArchiveCompletion {
+    /// Finish a successful tar command using the previously classified paths.
+    /// All three arms join the marker loop at 0x38c4d68, even on an ordinary
+    /// removal or promotion error. A panic still stops the pass.
+    pub fn finish_with_markers<E>(
+        self,
+        directories: &[&String],
+        remove_temporary: impl FnOnce() -> Result<(), E>,
+        promote_temporary: impl FnOnce() -> Result<(), E>,
+        mark: impl FnMut(&str) -> Result<(), E>,
+    ) {
+        match self {
+            Self::KeepFinal {
+                remove_temporary: true,
+            } => drop(remove_temporary()),
+            Self::PromoteTemporary => drop(promote_temporary()),
+            Self::KeepFinal {
+                remove_temporary: false,
+            }
+            | Self::NoArchive => {}
+        }
+
+        mark_daily_evm_checkpoints(directories, mark);
+    }
+}
+
 /// Classify the existing paths at the post-tar decision (`0x38c4cdf..0x38c4d55`).
 /// This does not run tar or prepare, unlink or move any path.
 pub fn plan_daily_evm_archive_completion(
@@ -956,10 +1074,58 @@ pub fn daily_evm_checkpoint_tar_path(
         .join(format!("{name}_{suffix}.tar"))
 }
 
+mod block_depth;
+pub use block_depth::block_execution_depth;
 mod evm_checkpoint;
 mod maintenance;
 pub use maintenance::{EvmMaintenance, dispatch_evm_maintenance};
 pub use evm_checkpoint::{EvmCheckpointEntry, select_evm_checkpoint_entries};
+
+/// The two failed searches before the #115 archive filter call at 0x38c615e.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum TarredCheckpointError {
+    NoCheckpointFromYesterday,
+    NoTarredCheckpoint,
+}
+
+/// Select prune candidates from rows in the archive caller's post-sort order.
+/// The lookup tests decimal height keys in yesterday's collection. Probe
+/// TAR_COMPLETE independently in both directions, even for a single row.
+/// MARKED_FOR_DELETION bypasses the limits only after all three searches succeed.
+pub fn select_tarred_evm_checkpoints(
+    entries: Vec<EvmCheckpointEntry>,
+    mut yesterday_contains: impl FnMut(&str) -> bool,
+    is_file: impl Fn(&str) -> bool,
+    on_straggler: impl FnMut(&EvmCheckpointEntry),
+) -> Result<Vec<EvmCheckpointEntry>, TarredCheckpointError> {
+    let upper_exclusive = entries
+        .iter()
+        .find(|row| yesterday_contains(&row.height.to_string()))
+        .ok_or(TarredCheckpointError::NoCheckpointFromYesterday)?
+        .height;
+    let tar_complete =
+        |row: &&EvmCheckpointEntry| is_file(&format!("{}/{TAR_COMPLETE_MARKER}", row.dir));
+    let min_expected = entries
+        .iter()
+        .find(tar_complete)
+        .ok_or(TarredCheckpointError::NoTarredCheckpoint)?
+        .height;
+    let max_inclusive = entries
+        .iter()
+        .rfind(tar_complete)
+        .ok_or(TarredCheckpointError::NoTarredCheckpoint)?
+        .height;
+
+    Ok(evm_checkpoint::candidates(
+        entries,
+        &min_expected,
+        &upper_exclusive,
+        &max_inclusive,
+        is_file,
+        on_straggler,
+    )
+    .collect())
+}
 
 /// Classification of an EVM checkpoint directory by `0x3d5dca0` (`l1/src/abci/engine.rs:557`).
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

@@ -1,0 +1,130 @@
+RE-012 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+build rr-a
+{'form': 'same', 'size': 598, 'differing': 0}
+{'form': 'error_by_ref', 'size': 598, 'differing': 0}
+{'form': 'early_return', 'size': 598, 'differing': 3}
+{'form': 'if_let', 'size': 599, 'differing': None}
+{'form': 'is_err', 'size': 596, 'differing': None}
+{'form': 'guard', 'size': 569, 'differing': None}
+{'form': 'literal_fields', 'size': 600, 'differing': None}
+{'bytes': 598, 'unlinked': 534, 'linked': 598, 'fields': 20}
+build rr-b
+{'form': 'same', 'size': 598, 'differing': 0}
+{'form': 'error_by_ref', 'size': 598, 'differing': 0}
+{'form': 'early_return', 'size': 598, 'differing': 3}
+{'form': 'if_let', 'size': 599, 'differing': None}
+{'form': 'is_err', 'size': 596, 'differing': None}
+{'form': 'guard', 'size': 569, 'differing': None}
+{'form': 'literal_fields', 'size': 600, 'differing': None}
+{'bytes': 598, 'unlinked': 534, 'linked': 598, 'fields': 20}
+
+older rate-config probe, old source then new source
+0x4ef76e0 449 449 441
+0x4ef7fb0 647 647 635
+0x4ef8bb0 611 611 599
+0x4e395b0 11 11 7
+0x57b97a0 20 20 17
+0x1457050 8 8 4
+0x57d32a0 598 421 extent mismatch
+0x59db990 653 653 590
+0x50dd140 810 198 extent mismatch
+0x4773b90 862 711 extent mismatch
+0x15027d0 273 110 extent mismatch
+0x1500d20 291 91 extent mismatch
+0x4efdc20 1341 1707 extent mismatch
+0x4efc300 1296 1666 extent mismatch
+0x4ef9b70 1306 1677 extent mismatch
+0x59db3a0 852 829 fused guard
+0x477dea0 1016 381 reification shim
+
+0x4ef76e0 449 449 441
+0x4ef7fb0 647 647 635
+0x4ef8bb0 611 611 599
+0x4e395b0 11 11 7
+0x57b97a0 20 20 17
+0x1457050 8 8 4
+0x57d32a0 598 545 extent mismatch
+0x59db990 653 653 590
+0x50dd140 810 192 extent mismatch
+0x4773b90 862 695 extent mismatch
+0x15027d0 273 110 extent mismatch
+0x1500d20 291 85 extent mismatch
+0x4efdc20 1341 1707 extent mismatch
+0x4efc300 1296 1666 extent mismatch
+0x4ef9b70 1306 1677 extent mismatch
+0x59db3a0 852 833 fused guard
+0x477dea0 1016 12 reification shim
+
+source tests, transport_integration excluded (does not compile on main since e122cba20)
+net-utils []
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+net-utils [--features async-tcp]
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+net-utils [--features peer-stream]
+test result: ok. 63 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+net-utils [--all-features]
+test result: ok. 94 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+net-utils [--release --all-features]
+test result: ok. 94 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out

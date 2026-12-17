@@ -1,0 +1,107 @@
+{
+  "work_item": "RE-007-node115-oracle-notional",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=on",
+    "-C",
+    "lto=thin",
+    "-C",
+    "save-temps",
+    "research/work-items/RE-007-node115-oracle-notional/probe.rs"
+  ],
+  "source_sha256": "3fdca74aa0e9d2682718eca68057403103cbe7b6a7a8256dbbe7e69f53381876",
+  "uncredited_search": {
+    "fde": {
+      "fde": 15532528,
+      "cie": 13266648,
+      "start": 72697824,
+      "end": 72698113,
+      "lsda": null
+    },
+    "target_sha256": "efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541",
+    "source_sha256": "5545f53401e97a8d2ec89a0f528519be75ac26d9431b58e558f3bbdbdc56e612",
+    "source_bytes": 291,
+    "target_bytes": 289
+  },
+  "records": [
+    {
+      "start": 71850048,
+      "end": 71850399,
+      "fde": {
+        "fde": 15453248,
+        "cie": 13266648,
+        "start": 71850048,
+        "end": 71850399,
+        "lsda": null
+      },
+      "file_offset": 71845952,
+      "source_offset": 0,
+      "source_body_sha256": "32b1b59c8850ddf620063ab698029b129aa257cb3116a579c378cefb4eadf88d",
+      "target_body_sha256": "cc2d83219efbad7aa8247f6dd3aa443e31470db398f9c33240ee74b6e26d4ab2",
+      "relocations": [
+        {
+          "offset": 240,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 341,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 347,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "linked_operands": [
+        "0x45547e0",
+        "0x648ba20",
+        "0x64df620"
+      ],
+      "location": [
+        "l1/src/clearinghouse/oracle/oracle.rs",
+        433,
+        18
+      ],
+      "rejected": [
+        "short source",
+        "local divisor",
+        "wrong search",
+        "missing relocation"
+      ],
+      "bytes": 351,
+      "raw_equal_bytes": 341,
+      "relocation_bytes": 12,
+      "non_relocation_bytes": 339,
+      "equal_non_relocation_bytes": 339,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        240,
+        241,
+        242,
+        341,
+        342,
+        344,
+        347,
+        348,
+        349,
+        350
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

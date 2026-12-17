@@ -1,0 +1,164 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+3e48bceedf26f0b5ba82711d29f7c349d82c4886cd4dca8afc6385ac2c6d688b  src/node115-abci/src/engine.rs
+a32e0a3bad98c28f09a87777faa837c9d9468cb069b114b9d2e615f325f32b93  src/node115-abci/src/engine/checkpoint_queue.rs
+81a5023292b256cca58fe2f14ffdfc5577bbb32d9410d19efc9c8fb76a9cbf56  src/node115-abci/tests/checkpoint_execution.rs
+[base checkpoint_execution]
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+[tests only on base]
+error[E0432]: unresolved import `node115_abci::engine::CheckpointQueueWords`
+error[E0599]: no method named `handoff_to` found for struct `LinkedCheckpoint` in the current scope
+error[E0599]: no method named `handoff_to` found for struct `LinkedCheckpoint` in the current scope
+error[E0599]: no method named `handoff_to` found for struct `LinkedCheckpoint` in the current scope
+error[E0599]: no method named `handoff_to` found for struct `LinkedCheckpoint` in the current scope
+error[E0599]: no method named `handoff_to` found for struct `LinkedCheckpoint` in the current scope
+error: could not compile `node115-abci` (test "checkpoint_execution") due to 6 previous errors
+exit=101
+[focused]
+running 4 tests
+test checkpoint_queue::notification_reads_after_push_and_only_zero_takes_the_slot ... ok
+test checkpoint_queue::odd_guard_reverses_increment_but_overflow_stops_at_failure_call ... ok
+test checkpoint_queue::empty_block_pushes_linked_record_before_consuming_wake ... ok
+test checkpoint_queue::interrupted_push_never_reaches_notification ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 23 filtered out; finished in 0.00s
+[suite]
+     Running unittests src/lib.rs (work/target/debug/deps/node115_abci-a3eef9c06b7068b3)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/account_checkpoint_remove.rs (work/target/debug/deps/account_checkpoint_remove-22c30fbdd8a925ae)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/action_execution.rs (work/target/debug/deps/action_execution-ba6991e42f49e4f4)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/behavior_emulation_115.rs (work/target/debug/deps/behavior_emulation_115-895141f4f7922c8b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_depth.rs (work/target/debug/deps/block_depth-61f5db9e99f7af13)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_compression.rs (work/target/debug/deps/checkpoint_compression-bd4894a4b60dd733)
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/checkpoint_execution.rs (work/target/debug/deps/checkpoint_execution-24827150f52b3cce)
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/compact_exchange_fragment.rs (work/target/debug/deps/compact_exchange_fragment-cfdf559138fff40d)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/contract_lthash.rs (work/target/debug/deps/contract_lthash-a1c1178cf775b052)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/deferred_successor_root.rs (work/target/debug/deps/deferred_successor_root-fbbf3b181033553e)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/evm_archive_markers.rs (work/target/debug/deps/evm_archive_markers-e3a3db04d8a2876d)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/evm_checkpoint_filter.rs (work/target/debug/deps/evm_checkpoint_filter-284d9a373138ebbe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/evm_maintenance.rs (work/target/debug/deps/evm_maintenance-b315bc59cc98a732)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/target/debug/deps/integration-4051878501986923)
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests/linked_checkpoint_digest.rs (work/target/debug/deps/linked_checkpoint_digest-c2db8313fa29e70a)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lthash_compact_restore.rs (work/target/debug/deps/lthash_compact_restore-20ed5bfc5e902267)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lthash_native_sidecar.rs (work/target/debug/deps/lthash_native_sidecar-75b606f5c690b787)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/lthash_rebuild.rs (work/target/debug/deps/lthash_rebuild-e67b712cae130e59)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/named_checkpoint.rs (work/target/debug/deps/named_checkpoint-1023d57ef3d354bf)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/native_lthash_sidecar_read.rs (work/target/debug/deps/native_lthash_sidecar_read-633a4edf2b457c7d)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/post_restore_image.rs (work/target/debug/deps/post_restore_image-7b1ba7114b9e92cf)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/prepare_action_group.rs (work/target/debug/deps/prepare_action_group-0be19458c745b500)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/quorum_tag.rs (work/target/debug/deps/quorum_tag-32516398cac1a8a3)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/qword_ring_root.rs (work/target/debug/deps/qword_ring_root-59db4bb9c0d252f0)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/replay_mismatch_stop.rs (work/target/debug/deps/replay_mismatch_stop-3f1d8d7c5eb1646a)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/replay_pair_guard.rs (work/target/debug/deps/replay_pair_guard-501747e02f966ae5)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/restored_root.rs (work/target/debug/deps/restored_root-b9460e9b696d1498)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/retention_row_count.rs (work/target/debug/deps/retention_row_count-4914c7796d6ebffd)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/root_context_mode.rs (work/target/debug/deps/root_context_mode-21da59a592bfa592)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/root_history_order.rs (work/target/debug/deps/root_history_order-053cb68d5d21a170)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/root_node.rs (work/target/debug/deps/root_node-a8aa914a18e3c65d)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/shared_presence.rs (work/target/debug/deps/shared_presence-b2d6a7c43241e470)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/signature_tracker_root.rs (work/target/debug/deps/signature_tracker_root-a6f0b06c6a39c77d)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/snapshot_publication.rs (work/target/debug/deps/snapshot_publication-ef142cc0b79b7d7d)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_diagnostic.rs (work/target/debug/deps/state_diagnostic-4bc447a535ea077a)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_restore_verify.rs (work/target/debug/deps/state_restore_verify-1f54a364a0f26e13)
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/state_save_and_link.rs (work/target/debug/deps/state_save_and_link-561079531688a926)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/storage_slot_lthash.rs (work/target/debug/deps/storage_slot_lthash-82ec1d0a5a1cfc07)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/timed_drain.rs (work/target/debug/deps/timed_drain-4acef46e7cb65ef9)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/top_level_root_capture.rs (work/target/debug/deps/top_level_root_capture-94ada99899e3a53d)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tracker_map_traversal.rs (work/target/debug/deps/tracker_map_traversal-d92955f8b76c8090)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vtg_p_root.rs (work/target/debug/deps/vtg_p_root-6ddce4375230d653)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/vtg_tracker_root.rs (work/target/debug/deps/vtg_tracker_root-58d5f2e30c1ff7a0)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+   Doc-tests node115_abci
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+180 tests passed
+[negative controls]
+rollback
+test checkpoint_queue::odd_guard_reverses_increment_but_overflow_stops_at_failure_call ... FAILED
+thread 'checkpoint_queue::odd_guard_reverses_increment_but_overflow_stops_at_failure_call' (953967) panicked at tests/checkpoint_execution.rs:1156:13:
+  left: 0
+ right: 18446744073709551615
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 23 filtered out; finished in 0.00s
+reservation
+test checkpoint_queue::empty_block_pushes_linked_record_before_consuming_wake ... FAILED
+test checkpoint_queue::interrupted_push_never_reaches_notification ... FAILED
+test checkpoint_queue::notification_reads_after_push_and_only_zero_takes_the_slot ... FAILED
+test checkpoint_queue::odd_guard_reverses_increment_but_overflow_stops_at_failure_call ... FAILED
+thread 'checkpoint_queue::empty_block_pushes_linked_record_before_consuming_wake' (954082) panicked at tests/checkpoint_execution.rs:1118:17:
+  left: 18446744073709551613
+ right: 18446744073709551614
+thread 'checkpoint_queue::interrupted_push_never_reaches_notification' (954083) panicked at tests/checkpoint_execution.rs:1198:38:
+thread 'checkpoint_queue::interrupted_push_never_reaches_notification' (954083) panicked at tests/checkpoint_execution.rs:1202:9:
+  left: 1
+ right: 2
+thread 'checkpoint_queue::notification_reads_after_push_and_only_zero_takes_the_slot' (954084) panicked at tests/checkpoint_execution.rs:1175:21:
+  left: 3
+ right: 4
+thread 'checkpoint_queue::odd_guard_reverses_increment_but_overflow_stops_at_failure_call' (954085) panicked at tests/checkpoint_execution.rs:1153:47:
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 23 filtered out; finished in 0.00s
+notification
+test checkpoint_queue::notification_reads_after_push_and_only_zero_takes_the_slot ... FAILED
+thread 'checkpoint_queue::notification_reads_after_push_and_only_zero_takes_the_slot' (954221) panicked at tests/checkpoint_execution.rs:1183:13:
+  left: 1
+ right: 3
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 23 filtered out; finished in 0.00s
+busy
+test checkpoint_queue::notification_reads_after_push_and_only_zero_takes_the_slot ... FAILED
+thread 'checkpoint_queue::notification_reads_after_push_and_only_zero_takes_the_slot' (954308) panicked at tests/checkpoint_execution.rs:1168:36:
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 23 filtered out; finished in 0.00s
+ordering
+test checkpoint_queue::empty_block_pushes_linked_record_before_consuming_wake ... FAILED
+test checkpoint_queue::notification_reads_after_push_and_only_zero_takes_the_slot ... FAILED
+thread 'checkpoint_queue::empty_block_pushes_linked_record_before_consuming_wake' (954391) panicked at tests/checkpoint_execution.rs:1108:13:
+  left: 2
+ right: 0
+thread 'checkpoint_queue::notification_reads_after_push_and_only_zero_takes_the_slot' (954393) panicked at tests/checkpoint_execution.rs:1189:9:
+  left: 2
+ right: 0
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 23 filtered out; finished in 0.00s
+digest
+test checkpoint_queue::empty_block_pushes_linked_record_before_consuming_wake ... FAILED
+thread 'checkpoint_queue::empty_block_pushes_linked_record_before_consuming_wake' (954523) panicked at tests/checkpoint_execution.rs:1116:17:
+  left: [16, 39, 0, 0, 0, 0, 0, 0, 247, 161, 164, 209, 45, 40, 154, 129, 140, 255, 206, 213, 152, 196, 17, 100, 84, 60, 159, 168, 188, 166, 57, 82, 243, 118, 204, 85, 45, 145, 217, 143]
+ right: [16, 39, 0, 0, 0, 0, 0, 0, 34, 76, 221, 54, 99, 46, 21, 59, 104, 156, 80, 155, 145, 22, 66, 5, 145, 207, 44, 178, 149, 103, 92, 81, 175, 106, 182, 87, 35, 33, 252, 249]
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 23 filtered out; finished in 0.00s

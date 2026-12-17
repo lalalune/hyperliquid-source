@@ -1,0 +1,32 @@
+RE-001 #3906
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+dd5ac2022c06dbaf37dd36413e54a30376306264d6693416e752721b1371abe6  src/node115-date-time-display/src/ack_codec.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+base 1 error[E0432]: unresolved import `ack_codec::decode_ignore_file`
+case-sensitive 101 called `Result::unwrap()` on an `Err` value: Text(Utf8Error { valid_up_to: 0, error_len: Some(1) })
+depth-33 101 assertion failed: matches!(result,     Err(DecodeError::Binary(rmp_serde::decode::Error::DepthLimitExceeded)))
+JSON and MessagePack maps and pairs agree, 77 binary truncations rejected, 512 binary tails ignored
+rejected missing field `required_matches`
+rejected duplicate field `required_matches`
+rejected input is out of range
+rejected invalid type: integer `1`, expected a string
+rejected array had incorrect length, expected 2
+rejected invalid type: sequence, expected a formatted date and time string
+unknown map value at depth 31 skipped, depth 32 rejected
+crit_msg_ignore.json loaded, bad second rule retained cache, same-mtime repair loaded
+crit_msg_ignore.rMp loaded, bad second rule retained cache, same-mtime repair loaded
+162816 comparator assertions, 8 binary and 8 JSON routes, 664 truncated inputs, 4096 suffixes, 7 capacities, 2 depth limits passed
+
+running 1 test
+test long_gate_skips_short_gate_and_preserves_pending_repeats ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 3 tests
+test metadata_boundaries_preserve_errors_and_discard_subseconds ... ok
+test only_strictly_newer_representable_whole_seconds_advance ... ok
+test polling_retries_a_failed_version_and_keeps_a_usable_value ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

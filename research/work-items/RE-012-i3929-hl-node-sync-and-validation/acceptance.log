@@ -1,0 +1,52 @@
+=== RE-012-i3929-hl-node-sync-and-validation (RR-09) Empty-CARGO_HOME Release Verification ===
+target_sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+SUITE loopback_processes: result=ok passed=4 failed=0 ignored=0
+  test a_signed_cancel_reaches_a_follower_and_survives_its_kill ... ok
+  test peers_with_another_state_are_refused_and_do_not_block_a_good_one ... ok
+  test nodes_relay_blocks_and_recover_from_kills ... ok
+  test hostile_replies_leave_the_state_unchanged ... ok
+SUITE gossip_checkpoint: result=ok passed=9 failed=0 ignored=0
+  test a_rejected_cache_and_remote_policy_leave_the_bootstrap_empty ... ok
+  test signed_gossip_policy_rejects_unlisted_public_signature ... ok
+  test unlisted_public_signer_does_not_admit_a_checkpoint ... ok
+  test rejected_state_never_replaces_a_published_checkpoint_or_reads_its_pages ... ok
+  test map_quorum_precedes_the_first_checkpoint_page ... ok
+  test same_connection_snapshot_replaces_existing_height_and_is_discoverable ... ok
+  test rejected_second_page_removes_only_its_incomplete_height ... ok
+  test mode_two_keeps_the_selected_connection_through_restore ... ok
+  test restore_checks_decoding_height_chain_and_root_after_marker_creation ... ok
+SUITE gossip_execution: result=ok passed=4 failed=0 ignored=0
+  test independent_base_rounds_and_wrapped_stakes_drive_the_same_proposer ... ok
+  test missing_jailed_stops_before_the_second_warning ... ok
+  test projected_stakes_feed_the_checkpoint_and_the_next_proposer_lookup ... ok
+  test history_lookups_after_execution_updates_match_both_target_providers ... ok
+SUITE gossip_batch: result=ok passed=6 failed=0 ignored=0
+  test batch_schedule_counts_live_zero_weight_rows_across_the_ring_seam ... ok
+  test batch_schedule_uses_execution_history_in_lookup_order ... ok
+  test retained_batch_requires_the_local_stake_set_and_authentic_signature ... ok
+  test worker::mempool_recovers_the_broadcaster_before_decoding_actions ... ok
+  test proof_bearing_rpc_batch_fails_before_first_publication ... ok
+  test worker::failed_greeting_then_rejected_signer_then_local_closure ... ok
+SUITE checkpoint_kill: result=ok passed=6 failed=0 ignored=0
+  test child_writer ... ok
+  test unfinished_first_checkpoint_does_not_block_the_next_start ... ok
+  test live_evm_store_returns_to_the_restored_checkpoint ... ok
+  test replacing_a_checkpoint_keeps_neighbouring_shard_files ... ok
+  test each_step_of_a_replacement_reopens_at_a_verified_state ... ok
+  test killed_writer_always_reopens_and_never_loses_a_height ... ok
+SUITE checkpoint_commit_watermark: result=ok passed=2 failed=0 ignored=0
+  test checkpoint_roundtrip_keeps_committed_and_applied_rounds_separate ... ok
+  test restart_reads_the_fields_of_formatted_checkpoint_sidecars ... ok
+SUITE checkpoint_write_bound: result=ok passed=1 failed=0 ignored=0
+  test checkpoint_writer_stays_within_its_restore_byte_limit ... ok
+SUITE root_chain: result=ok passed=9 failed=0 ignored=0
+  test long_display_flags_use_the_name_before_the_first_equals ... ok
+  test attached_display_text_is_still_a_chain_value ... ok
+  test chain_callbacks_precede_occurrence_limit ... ok
+  test pending_chain_counts_the_next_chain_as_an_option ... ok
+  test pending_chain_leaves_display_flags_at_the_root ... ok
+  test pending_style_leaves_short_display_flags_with_the_child ... ok
+  test repeated_pending_chain_defers_to_child_and_display_actions ... ok
+  test recursive_results_precede_the_parent_callback ... ok
+  test repeated_pending_chain_validates_only_supplied_values ... ok
+TOTAL_SUITES=8 TOTAL_PASSED=41 TOTAL_FAILED=0 TOTAL_IGNORED=0

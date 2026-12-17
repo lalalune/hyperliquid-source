@@ -1,0 +1,107 @@
+RE-005 #3917 Linux x86-64 node #115 | bash research/work-items/RE-005-node115-bridge-request-abi-layout/withdrawal-caller-guard/run.sh
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+be2e915f940d97749a9bd98c41adc45a0ee554aa11d002d3b98d621fd6377fce  src/node115-bridge-request-abi/Cargo.toml
+6cb91fc8a5094b199299e34fe9f3dafec69de82baf049873e3d9d138858ad554  src/node115-bridge-request-abi/Cargo.lock
+233296cbaa8b24d74aade3d5d930cbdd7773eda634cf8ede5aee855801feed71  src/node115-bridge-request-abi/src/lib.rs
+9dac10320d8f67b98d50ac5d9caa16bb53552b0006f64bd2a345a7f7c47770dc  src/node115-bridge-request-abi/tests/caller.rs
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+{'path': 'hl-node', 'size': 105896032, 'sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'} {'decoder': 'Capstone', 'version': '5.0.7', 'coordinates': 'ELF virtual address and file offset', 'execution': 'static decode only; captured executable was not run'}
+(72184336, 72185952, 1616, 312, 72180240, '5b92235dfc2d108a77b0768652dc38f45091110a6fe25441f5a2cae8cbd9049e') {'slot': '0x64eaae8', 'relocation_type': 8, 'symbol_index': 0, 'target': '0x4526e40'} {'slot': '0x64eab68', 'relocation_type': 8, 'symbol_index': 0, 'target': '0x4526230'}
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "exact_fdes": 9,
+  "instruction_facts": 51,
+  "selected_jump_table_entries": 10,
+  "relocations": 1,
+  "normalized_tags": [
+    2,
+    0,
+    0,
+    0,
+    0
+  ],
+  "head_bytes": 160,
+  "tail_bytes": 64,
+  "serialized_length": 224,
+  "negative_control": "rejected",
+  "scope": "static ABI shape; not runtime output"
+}
+0x44d7210 55 push rbp
+0x44d7211 4157 push r15
+0x44d7213 4156 push r14
+0x44d7215 4155 push r13
+0x44d7217 4154 push r12
+0x44d7219 53 push rbx
+0x44d721a 4881ec28020000 sub rsp, 0x228
+0x44d7221 4989cf mov r15, rcx
+0x44d7224 4889fb mov rbx, rdi
+0x44d7227 4d8b28 mov r13, qword ptr [r8]
+0x44d722a 498b4008 mov rax, qword ptr [r8 + 8]
+0x44d722e 498b4850 mov rcx, qword ptr [r8 + 0x50]
+0x44d7232 48898c24a0010000 mov qword ptr [rsp + 0x1a0], rcx
+0x44d723a 410f104040 movups xmm0, xmmword ptr [r8 + 0x40]
+0x44d723f 0f29842490010000 movaps xmmword ptr [rsp + 0x190], xmm0
+0x44d7247 410f104030 movups xmm0, xmmword ptr [r8 + 0x30]
+0x44d724c 0f29842480010000 movaps xmmword ptr [rsp + 0x180], xmm0
+0x44d7254 410f104020 movups xmm0, xmmword ptr [r8 + 0x20]
+0x44d7259 0f29842470010000 movaps xmmword ptr [rsp + 0x170], xmm0
+0x44d7261 f3410f6f4010 movdqu xmm0, xmmword ptr [r8 + 0x10]
+0x44d7267 660f7f842460010000 movdqa xmmword ptr [rsp + 0x160], xmm0
+0x44d7270 48b9cccccccccccccc0c movabs rcx, 0xccccccccccccccc
+0x44d727a 4939cd cmp r13, rcx
+0x44d727d 0f838b000000 jae 0x44d730e
+0x44d7283 4989f6 mov r14, rsi
+0x44d7286 4d89cc mov r12, r9
+0x44d7289 498d686c lea rbp, [r8 + 0x6c]
+0x44d728d 418b4868 mov ecx, dword ptr [r8 + 0x68]
+0x44d7291 898c2458010000 mov dword ptr [rsp + 0x158], ecx
+0x44d7298 410f104058 movups xmm0, xmmword ptr [r8 + 0x58]
+0x44d729d 0f11842448010000 movups xmmword ptr [rsp + 0x148], xmm0
+0x44d72a5 4889842440010000 mov qword ptr [rsp + 0x140], rax
+0x44d72ad 418b4868 mov ecx, dword ptr [r8 + 0x68]
+0x44d72b1 894c2411 mov dword ptr [rsp + 0x11], ecx
+0x44d72b5 410f104058 movups xmm0, xmmword ptr [r8 + 0x58]
+0x44d72ba 0f11442401 movups xmmword ptr [rsp + 1], xmm0
+0x44d72bf f30f6f4500 movdqu xmm0, xmmword ptr [rbp]
+0x44d72c4 f30f7f442415 movdqu xmmword ptr [rsp + 0x15], xmm0
+0x44d72ca 8b4d10 mov ecx, dword ptr [rbp + 0x10]
+0x44d72cd 894c2425 mov dword ptr [rsp + 0x25], ecx
+0x44d72d1 4c896c2430 mov qword ptr [rsp + 0x30], r13
+0x44d72d6 4889442438 mov qword ptr [rsp + 0x38], rax
+0x44d72db c6042405 mov byte ptr [rsp], 5
+0x44d72df 0fb6d2 movzx edx, dl
+0x44d72e2 488dbc24d0010000 lea rdi, [rsp + 0x1d0]
+0x44d72ea 4889e6 mov rsi, rsp
+0x44d72ed ff15f5370102 call qword ptr [rip + 0x20137f5]
+0x44d730e 66c7035401 mov word ptr [rbx], 0x154
+0x44d7313 4c896b08 mov qword ptr [rbx + 8], r13
+0x44d7317 e9dd000000 jmp 0x44d73f9
+rejected mutation 0x44d727d 0f828b000000
+rejected mutation 0x44d72ca 8b4d11
+limit 0xccccccccccccccc error 0x154
+accepted 1022 total 1030
+last included 00000000000000000000000000000000000000000000000000000000000000a000000000000000000000000058595a5b5c5d5e5f606162636465666768696a6b0000000000000000000000006c6d6e6f707172737475767778797a7b7c7d7e7f0000000000000000000000000000000000000000000000000ccccccccccccccb0000000000000000000000000000000000000000000000000f0e0d0c0b0a09080000000000000000000000000000000000000000000000000000000000000011726571756573745769746864726177616c000000000000000000000000000000 first excluded 5401cccccccccccccc0c
+opt 0 equal 229008 c116f568f09ae64c3621a567d70b19c83a50421f4107d8f31c80ceba157dd816
+opt 3 equal 229008 c116f568f09ae64c3621a567d70b19c83a50421f4107d8f31c80ceba157dd816

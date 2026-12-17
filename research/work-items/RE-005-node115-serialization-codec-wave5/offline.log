@@ -1,0 +1,17 @@
+OK 0x4de6210..0x4de6467 567/567 non-relocation B, 572/599 raw, 8 relocations
+OK 0x2ceaf00..0x2ceb298 864/864 non-relocation B, 864/920 raw, 14 relocations
+OK 0x2ce1730..0x2ce198a 570/570 non-relocation B, 570/602 raw, 8 relocations
+OK 0x5aabd20..0x5aabf7a 570/570 non-relocation B, 570/602 raw, 8 relocations
+CHECK OK: 4 windows, 2723 B relocation-qualified
+REBUILT map_peers_decode 0x4de6210 599 B (first-party): +27->0x58251a0(node115-fp-i3929-serialization-vec-dec-24a8-58251a0), +107->0x580bbf0(node115-w20-unattributed-b-580bbf0), +247->0x53ef680(node115-sysroot-sort-raw-53ef680), +490->0x515d170(node115-alt-l1map-bulk-515d170), +595->0x63f0a50(None)
+REBUILT abci_stream_greeting_dec 0x2ceaf00 920 B (first-party): +27->0x2cd79c0(node115-fp-w6-serialization-2cd79c0), +87->0x232bd60(node115-fp-re005-vec-u8-232bd60), +125->0x2cd7ac0(node115-fp-w6-serialization-2cd7ac0), +153->0x2ce1dc0(None), +386->0x2cd7ac0(node115-fp-w6-serialization-2cd7ac0), +414->0x2cd7ac0(node115-fp-w6-serialization-2cd7ac0), +442->0x2cd7ac0(node115-fp-w6-serialization-2cd7ac0), +916->0x63f0a50(None)
+REBUILT gossip_status_cgu1_dec 0x2ce1730 602 B (first-party): +26->0x2cd7ac0(node115-fp-w6-serialization-2cd7ac0), +57->0x2cd7ac0(node115-fp-w6-serialization-2cd7ac0), +89->0x2cd7ac0(node115-fp-w6-serialization-2cd7ac0), +121->0x2cd7ac0(node115-fp-w6-serialization-2cd7ac0), +276->0x2cd7ac0(node115-fp-w6-serialization-2cd7ac0)
+REBUILT gossip_status_cgu2_dec 0x5aabd20 602 B (first-party): +26->0x5821250(node115-fp-w6-serialization-5821250), +57->0x5821250(node115-fp-w6-serialization-5821250), +89->0x5821250(node115-fp-w6-serialization-5821250), +121->0x5821250(node115-fp-w6-serialization-5821250), +276->0x5821250(node115-fp-w6-serialization-5821250)
+REBUILD OK: 4 windows, 2723 B relocation-qualified
+NEGATIVE neg_map_decode vs 0x4de6210: 599 B (target 599 B), 1 bytes differ in common prefix
+NEGATIVE neg_abci_greeting vs 0x2ceaf00: 841 B (target 920 B), 386 bytes differ in common prefix
+NEGATIVE neg_gossip_status vs 0x2ce1730: 547 B (target 602 B), 234 bytes differ in common prefix
+NEGATIVE neg_gossip_status vs 0x5aabd20: 547 B (target 602 B), 234 bytes differ in common prefix
+NEGATIVE map_peers_decode vs 0x2ceaf00: 599 B (target 920 B), 550 bytes differ in common prefix
+NEGATIVE abci_stream_greeting_dec vs 0x4de6210: 920 B (target 599 B), 536 bytes differ in common prefix
+NEGATIVE corrupted body rejected: FAIL: 0x4de6210 relocation-qualified

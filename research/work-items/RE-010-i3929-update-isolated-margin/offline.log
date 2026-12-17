@@ -1,0 +1,171 @@
+$ check.py
+66 anchors match, and each rejects a changed byte
+$ cargo test --lib --test leverage
+running 102 tests
+test agents::tests::named_agents_are_listed_in_the_order_of_their_approval ... ok
+test agents::tests::the_stored_form_does_not_depend_on_the_order_of_owners ... ok
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... ok
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... ok
+test agents::tests::a_replaced_key_waits_for_its_removal_across_a_restart ... ok
+test block_actions::tests::a_display_name_belongs_to_one_user ... ok
+test block_actions::tests::a_replaced_agent_acts_for_six_more_seconds ... ok
+test block_actions::tests::a_batch_weighs_as_much_as_its_rows ... ok
+test block_actions::tests::an_expired_action_of_an_agent_is_charged_to_the_owner ... ok
+test block_actions::tests::agents_expire_when_the_hour_changes ... ok
+test block_actions::tests::approvals_are_refused_with_the_tags_of_node_115 ... ok
+test delegation::tests::a_local_chain_has_no_list_of_addresses ... ok
+test delegation::tests::a_validator_keeps_its_own_stake_for_a_year ... ok
+test clearinghouse_state::tests::positions_are_answered_in_the_json_of_node_115 ... ok
+test block_actions::tests::a_scheduled_cancel_runs_ten_times_a_day ... ok
+test block_actions::tests::funding_is_paid_from_the_samples_of_the_books ... ok
+test block_actions::tests::an_agent_acts_for_its_owner_from_the_next_block ... ok
+test block_actions::tests::the_dusting_switch_refuses_to_stay_where_it_is ... ok
+test delegation::tests::validators_can_be_unknown_or_closed ... ok
+test block_actions::tests::a_scheduled_cancel_runs_once_in_the_first_period_after_its_time ... ok
+test delegation::tests::stake_moves_to_a_validator_and_back_after_the_lock ... ok
+test epochs::tests::a_row_is_due_after_each_period ... ok
+test epochs::tests::a_retired_signer_is_forgotten_in_a_later_epoch ... ok
+test clearinghouse_state::tests::what_the_target_stops_at_is_an_error ... ok
+test clearinghouse_state::tests::an_account_without_positions_has_its_cash ... ok
+test block_actions::tests::a_scheduled_cancel_of_other_orders_refuses_the_block ... ok
+test epochs::tests::a_state_without_a_period_stays_as_it_is ... ok
+test epochs::tests::the_epoch_is_200_rounds_behind_after_2000 ... ok
+test epochs::tests::rows_are_stored_in_order ... ok
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test block_actions::tests::big_blocks_are_switched_for_one_user_and_back ... ok
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test http_server::rpc_params::tests::admitted_transactions_end_in_the_chain_specific_forward_failure ... ok
+test leverage::tests::a_stored_leverage_is_not_zero ... ok
+test http_server::rpc_params::tests::malformed_transactions_stop_before_chain_selection ... ok
+test leverage::tests::an_account_without_a_perpetual_balance_gets_a_row ... ok
+test leverage::tests::requests_are_refused_with_the_tags_of_node_115 ... ok
+test modify::tests::a_client_id_names_the_old_order_and_can_be_used_again ... ok
+test l4_snapshot::tests::decimals_keep_one_zero_and_lose_the_sign_of_zero ... ok
+test leverage::tests::resting_orders_hold_the_margin_of_the_new_leverage ... ok
+test leverage::tests::an_isolated_order_ignores_the_leverage_of_a_cross_market ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test http_server::spot_meta_tests::spot_meta_without_imported_market_data_returns_the_wire_object ... ok
+test leverage::tests::the_leverage_sets_the_margin_of_later_orders ... ok
+test modify::tests::a_new_order_that_fails_still_costs_the_old_one ... ok
+test modify::tests::the_old_order_returns_its_margin_before_the_new_one_takes_any ... ok
+test modify::tests::links_and_builder_fees_refuse_the_block ... ok
+test http_server::tests::gas_price_without_an_evm_header_uses_the_rpc_floor ... ok
+test modify::tests::an_order_that_cannot_be_replaced_stays ... ok
+test http_server::rpc_params::tests::each_log_filter_position_has_its_own_thousand_item_limit ... ok
+test modify::tests::with_a_the_new_order_needs_no_old_one ... ok
+test perp_ledger::builder::tests::address_width_precedes_hex_decoding ... ok
+test perp_ledger::builder::tests::omission_and_null_differ_from_present_empty ... ok
+test perp_ledger::builder::tests::preserves_order_repeated_recipients_and_full_words ... ok
+test perp_ledger::builder::tests::positional_children_still_require_both_share_fields ... ok
+test signers::tests::three_validators_of_the_chain_send_a_signer_to_jail ... ok
+test perp_ledger::builder::tests::rejects_ambiguous_incomplete_or_out_of_range_input ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test schedule_cancel::tests::stored_times_are_valid ... ok
+test signers::tests::a_signer_leaves_the_jail_once_in_five_minutes ... ok
+test signers::tests::actions_decode_with_one_text_for_each_time ... ok
+test signers::tests::a_local_chain_has_no_list ... ok
+test signers::tests::the_row_of_the_epoch_says_who_is_a_signer ... ok
+test signers::tests::validators_of_the_chain_cannot_be_voted_into_jail ... ok
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... ok
+test spot_state::tests::a_value_that_rounds_to_zero_has_no_sign ... ok
+test spot_send::tests::a_token_is_named_with_its_identifier ... ok
+test trades::tests::a_new_bucket_clears_the_recent_interest_and_stops_at_open_positions ... ok
+test spot_send::tests::a_send_leaves_what_is_on_hold ... ok
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test trades::tests::a_stored_position_is_not_empty ... ok
+test trades::tests::a_maker_that_cannot_trade_is_removed ... ok
+test trades::tests::a_fill_moves_cash_positions_fees_and_volume ... ok
+test trades::tests::a_taker_trades_as_much_as_its_margin_allows ... ok
+test trades::tests::a_reduction_scales_the_entry_value_and_a_flip_replaces_it ... ok
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test trades::tests::orders_with_more_than_a_size_refuse_the_block ... ok
+test trades::tests::a_position_holds_margin_against_a_withdrawal ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test trades::tests::an_isolated_position_holds_no_cash ... ok
+test trades::tests::trades_keep_the_cash_of_all_accounts ... ok
+test trades::tests::closing_a_position_removes_its_reduce_only_orders ... ok
+test trades::tests::an_isolated_position_has_a_balance_of_its_own ... ok
+test trades::tests::margins_follow_the_mark_price_and_the_price_gate_the_oracle_price ... ok
+test trades::tests::state_that_no_trade_touches_stays ... ok
+test trades::tests::margin_moves_into_and_out_of_an_isolated_position ... ok
+test validators::tests::a_local_chain_has_no_lists ... ok
+test validators::tests::a_changed_profile_reaches_the_delegations_and_retires_the_signer ... ok
+test validators::tests::a_registration_makes_a_validator_with_stake_of_its_own ... ok
+test usd::tests::only_new_accounts_have_a_fee ... ok
+test usd::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test trades::tests::what_is_left_of_an_order_rests_or_not ... ok
+test usd::tests::each_send_is_later_than_the_last ... ok
+test validators::tests::one_address_of_the_chain_waits_for_the_jail_of_another ... ok
+test validators::tests::only_addresses_of_the_chain_may_have_a_private_ip ... ok
+test validators::tests::registrations_are_refused_with_the_tags_of_node_115 ... ok
+test validators::tests::a_registration_stands_when_its_stake_is_refused ... ok
+test withdraw3::tests::a_withdrawal_shares_its_times_with_sends ... ok
+test trades::tests::the_leverage_of_open_cross_positions_needs_their_margin ... ok
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... ok
+test modify::tests::rows_run_in_order_after_a_check_of_all ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 102 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.29s
+running 2 tests
+test the_choice_of_an_account_survives_a_restart ... ok
+test a_refused_move_of_margin_leaves_a_leverage_that_survives_a_restart ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+Faults in the source, one at a time:
+FAULT: isolated_margin.rs Err(DispatchError::Overflow(_)) => return Ok(Err(TAG_AMOUNT_LIMIT)), -> Err(DispatchError::Overflow(_)) => return Ok(Err(TAG_NO_ACCOUNT)),
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... FAILED
+FAULT: isolated_margin.rs if !house.funding.accounts.contains_key(&user) { -> if !house.funding.accounts.contains_key(&user) && ntli != 0 {
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... FAILED
+FAULT: isolated_margin.rs if ntli == 0 { -> if false {
+test a_refused_move_of_margin_leaves_a_leverage_that_survives_a_restart ... FAILED
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... FAILED
+FAULT: isolated_margin.rs is_ok_and(|amount| amount > free) -> is_ok_and(|amount| amount >= free)
+test a_refused_move_of_margin_leaves_a_leverage_that_survives_a_restart ... FAILED
+test trades::tests::margin_moves_into_and_out_of_an_isolated_position ... FAILED
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... FAILED
+FAULT: isolated_margin.rs is_ok_and(|amount| amount > free) -> is_ok_and(|_| false)
+test a_refused_move_of_margin_leaves_a_leverage_that_survives_a_restart ... FAILED
+test trades::tests::margin_moves_into_and_out_of_an_isolated_position ... FAILED
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... FAILED
+FAULT: isolated_margin.rs usd::withdrawable(house, user)? -> house.funding.accounts[&user].cross_balance.max(0) as u64
+test trades::tests::margin_moves_into_and_out_of_an_isolated_position ... FAILED
+FAULT: isolated_margin.rs largest.min(MAX_DEFAULT_LEVERAGE).into() -> largest.into()
+test a_refused_move_of_margin_leaves_a_leverage_that_survives_a_restart ... FAILED
+FAULT: isolated_margin.rs is_cross: true, leverage, margin_table -> is_cross: false, leverage, margin_table
+test a_refused_move_of_margin_leaves_a_leverage_that_survives_a_restart ... FAILED
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... FAILED
+FAULT: isolated_margin.rs house.margin.terms.insert((user, asset), terms); -> 
+test a_refused_move_of_margin_leaves_a_leverage_that_survives_a_restart ... FAILED
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... FAILED
+FAULT: isolated_margin.rs if position.size == 0 { -> if false {
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... FAILED
+FAULT: isolated_margin.rs if position.margin_mode == 0 { -> if false {
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... FAILED
+FAULT: isolated_margin.rs balance.checked_add(ntli) -> Some(balance.saturating_add(ntli))
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... FAILED
+FAULT: isolated_margin.rs balance.checked_add(ntli) -> balance.checked_sub(ntli)
+test trades::tests::margin_moves_into_and_out_of_an_isolated_position ... FAILED
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... FAILED
+FAULT: isolated_margin.rs after.cross_balance.checked_sub(ntli) -> Some(after.cross_balance.saturating_sub(ntli))
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... FAILED
+FAULT: isolated_margin.rs after.cross_balance = rest; -> let _ = rest;
+test trades::tests::margin_moves_into_and_out_of_an_isolated_position ... FAILED
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... FAILED
+FAULT: isolated_margin.rs if ntli < 0 { -> if true {
+test trades::tests::margin_moves_into_and_out_of_an_isolated_position ... FAILED
+FAULT: isolated_margin.rs if ntli < 0 { -> if false {
+test trades::tests::margin_moves_into_and_out_of_an_isolated_position ... FAILED
+FAULT: isolated_margin.rs leverage::available(house, &after, -> leverage::available(house, account,
+test trades::tests::margin_moves_into_and_out_of_an_isolated_position ... FAILED
+FAULT: isolated_margin.rs MarginRequirement::InitialCapped -> MarginRequirement::Initial
+test trades::tests::margin_moves_into_and_out_of_an_isolated_position ... FAILED
+FAULT: isolated_margin.rs MarginRequirement::InitialCapped -> MarginRequirement::Maintenance
+test trades::tests::margin_moves_into_and_out_of_an_isolated_position ... FAILED
+FAULT: isolated_margin.rs if left < 0 { -> if left <= 0 {
+test trades::tests::margin_moves_into_and_out_of_an_isolated_position ... FAILED
+FAULT: isolated_margin.rs house.funding.accounts.insert(user, after); -> 
+test trades::tests::margin_moves_into_and_out_of_an_isolated_position ... FAILED
+test trades::tests::moves_of_isolated_margin_are_refused_with_the_tags_of_node_115 ... FAILED
+FAULT: leverage.rs let cap = house.margin.max_cross_leverage; -> let cap = u8::MAX;
+test trades::tests::margin_moves_into_and_out_of_an_isolated_position ... FAILED
+FAULT: block_actions.rs ("updateIsolatedMargin", _) if !ledgers.perps.markets.is_empty() => -> ("updateIsolatedMargin", _) =>
+test a_refused_move_of_margin_leaves_a_leverage_that_survives_a_restart ... FAILED
+24 of 24 faults fail a test

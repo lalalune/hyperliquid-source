@@ -1,0 +1,20 @@
+running 1 test
+test perp_universe_preserves_unsigned_widths_and_independent_flags ... FAILED
+
+failures:
+
+---- perp_universe_preserves_unsigned_widths_and_independent_flags stdout ----
+
+thread 'perp_universe_preserves_unsigned_widths_and_independent_flags' (142666) panicked at tests/handler_and_variants.rs:225:9:
+assertion `left == right` failed
+  left: "{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":50,\"marginTableId\":7},{\"szDecimals\":0,\"name\":\"ALT\",\"maxLeverage\":255,\"marginTableId\":4294967295,\"onlyIsolated\":true,\"isDelisted\":true}],\"collateralToken\":0}"
+ right: "{\"universe\":[{\"szDecimals\":5,\"name\":\"BTC\",\"maxLeverage\":50,\"marginTableId\":7},{\"szDecimals\":0,\"name\":\"ALT\",\"maxLeverage\":255,\"marginTableId\":4294967295,\"onlyIsolated\":true}],\"collateralToken\":0}"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    perp_universe_preserves_unsigned_widths_and_independent_flags
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test handler_and_variants`

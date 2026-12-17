@@ -1,0 +1,14 @@
+$ cargo test (harness)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test limits_reject_a_zero_price_range ... ok
+test approved_user_flags_default_to_false ... ok
+test fee_state_needs_its_fee_but_not_its_time ... ok
+test star_state_fields_default_to_empty ... ok
+test star_state_rejects_a_repeated_user_and_a_repeated_field ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+$ cargo build --release (harness, RUSTFLAGS of the README); verify.py --rebuild
+verified 253 windows 282826 bytes 265087 raw-equal

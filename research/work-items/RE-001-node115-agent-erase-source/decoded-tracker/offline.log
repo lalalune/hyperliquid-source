@@ -1,0 +1,139 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+68541f46a8fcaeefd24d8e6d12bb07bb1691f4fccec39e6fcd265de6dd5793f6  src/node115-agent-erase-state/Cargo.toml
+13dcdb153add480ecee491c23b344bbddf61ef243329f8e40dfa6347f2f9b4de  src/node115-agent-erase-state/Cargo.lock
+1c03950230ed2d75d770c045274b96f385adc69894bb8de2a50e3e2ba08d04cd  src/node115-agent-erase-state/lib.rs
+77cb0b362a0e9eab18add8288833f82e43e547357d2d0d6f912813a9e0190d86  src/node115-agent-erase-state/tracker.rs
+ef12fd2c2a69be050c4ab3000b9dcf2e2d945e98b3125f1788f18d901cad0ddf  src/node115-agent-erase-state/tests/decoded.rs
+53e8fc6889aa8a65b5123d2c6f6bf1a3acdb1c8dc950b98134a420c2e59d540d  src/node115-agent-erase-state/tests/cases.tsv
+c6efbccadd6f6114477cd407748da7f66d36b51b99891504300b3a4775a8d297  src/node115-nonce-key-decode/sequence/pending.rs
+2ff53b115c730950f39f04d18d6199c471c6f8edc599bfe7f41263d663c2b027  src/node115-nonce-key-decode/sequence/pending/main_agent.rs
+b0810e8d77433cf60a50dc1b46f4943b116ca8d73ec4647d61f66f544270a227  src/node115-nonce-key-decode/sequence/pending/main_map.rs
+9ac6d64fa6ff96677cdd65a9ca6f207ea9d7ff69cc543f81662859fb45378447  src/node115-nonce-key-decode/sequence/pending/reverse.rs
+{
+  "issue": 3914,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "selected_windows": 11,
+  "selected_bytes": 7047,
+  "selected_instructions": 1702,
+  "semantic_facts": 1709,
+  "semantic_corruptions_rejected": [
+    "wrong owner map",
+    "wrong owner lookup helper",
+    "missing owner creation helper",
+    "wrong name length",
+    "inverse name match",
+    "wrong agent row stride",
+    "wrong retained tail start",
+    "wrong row length write",
+    "wrong missing name status",
+    "wrong removed agent prefix",
+    "wrong removed agent tail",
+    "wrong singleton builder",
+    "wrong followup map writer",
+    "wrong success status",
+    "shortened owner tail",
+    "shortened followup owner tail",
+    "wrong replacement first16 write",
+    "wrong replacement final8 write",
+    "wrong singleton final16 write",
+    "wrong leap nanos threshold",
+    "wrong second carry",
+    "inverse date overflow gate",
+    "seven instead of six seconds",
+    "wrong overflow fallback",
+    "wrong duration conversion",
+    "wrong time addition",
+    "wrong calendar addition"
+  ],
+  "scope": "selected static windows, not full component or runtime equivalence"
+}
+0059b0e0 0000000000000050 002049b8 FDE cie=0039672c pc=0000000003be79a0..0000000003be7e79
+ 3be7a65:	49 8d 55 48          	lea    rdx,[r13+0x48]
+ 3be7b23:	49 83 c7 38          	add    r15,0x38
+ 3be7d01:	66 c7 00 5c 00       	mov    WORD PTR [rax],0x5c
+ 3be7d78:	48 8d 98 20 01 00 00 	lea    rbx,[rax+0x120]
+ 3be7df2:	66 c7 00 a2 01       	mov    WORD PTR [rax],0x1a2
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 4 tests
+test calendar_and_leap_boundaries ... ok
+test first_match_replaces_entire_set_and_retains_neighbors ... ok
+test independent_sequential_state_reference ... ok
+test missing_owner_is_created_without_followup ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 4 tests
+test calendar_and_leap_boundaries ... ok
+test first_match_replaces_entire_set_and_retains_neighbors ... ok
+test independent_sequential_state_reference ... ok
+test missing_owner_is_created_without_followup ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 1 test
+test repeated_erase_keeps_expiry_and_creates_only_the_touched_maps ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 4 tests
+test calendar_and_leap_boundaries ... ok
+test first_match_replaces_entire_set_and_retains_neighbors ... ok
+test independent_sequential_state_reference ... ok
+test missing_owner_is_created_without_followup ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 1 test
+test repeated_erase_keeps_expiry_and_creates_only_the_touched_maps ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+6.0 92 418
+{"cases": 9600, "hits": 4800, "misses": 4800, "differences": 0, "rejected": 4, "inputs": "ffd9bfac708d7c809aeb46ab7af94a8e3f6325e9e88bf6a692640f57ea6efe7e", "outputs": "2d742166669635de006ab2b342b1652a18af5d422b87b530e63e5169227341d4"}

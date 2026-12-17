@@ -1,0 +1,19 @@
+[package]
+name = "h17512c0"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+inner = { path = "inner" }
+jsonrpsee-core = { version = "=0.26.1", features = ["server"] }
+jsonrpsee-types = "=0.26.1"
+tikv-jemallocator = "=0.6.0"
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+codegen-units = 256
+lto = "thin"
+overflow-checks = true
+debug = false

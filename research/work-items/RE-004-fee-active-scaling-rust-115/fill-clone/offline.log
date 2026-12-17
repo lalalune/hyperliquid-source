@@ -1,0 +1,90 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7
+3c1095f 498baf98000000 mov rbp, qword ptr [r15 + 0x98]
+3c10966 498bbfa0000000 mov rdi, qword ptr [r15 + 0xa0]
+3c1096d 41f6c501 test r13b, 1
+3c10971 7433 je 0x3c109a6
+3c10973 48be0000000000000080 movabs rsi, 0x8000000000000000
+3c1097d 418b4758 mov eax, dword ptr [r15 + 0x58]
+3c10981 89442430 mov dword ptr [rsp + 0x30], eax
+3c10985 66410f104748 movupd xmm0, xmmword ptr [r15 + 0x48]
+3c1098b 660f29442420 movapd xmmword ptr [rsp + 0x20], xmm0
+3c10991 4d8b4740 mov r8, qword ptr [r15 + 0x40]
+3c10995 41b601 mov r14b, 1
+3c10998 49397760 cmp qword ptr [r15 + 0x60], rsi
+3c1099c 751b jne 0x3c109b9
+3c1099e 4989f4 mov r12, rsi
+3c109a1 e9fa000000 jmp 0x3c10aa0
+3c109a6 4531f6 xor r14d, r14d
+3c109a9 48be0000000000000080 movabs rsi, 0x8000000000000000
+3c109b3 49397760 cmp qword ptr [r15 + 0x60], rsi
+3c109b7 74e5 je 0x3c1099e
+3c109b9 498b5f70 mov rbx, qword ptr [r15 + 0x70]
+3c109bd 4989dd mov r13, rbx
+3c109c0 49c1e505 shl r13, 5
+3c109c4 4889d8 mov rax, rbx
+3c109c7 48c1e83b shr rax, 0x3b
+3c109cb 0f95c0 setne al
+3c109ce 488d4ef8 lea rcx, [rsi - 8]
+3c109d2 4939cd cmp r13, rcx
+3c109d5 0f97c1 seta cl
+3c109d8 08c1 or cl, al
+3c109da 740b je 0x3c109e7
+3c109dc 31ff xor edi, edi
+3c109de 4c89ee mov rsi, r13
+3c109e1 ff15b1ea8c02 call qword ptr [rip + 0x28ceab1]
+3c109e7 498b7768 mov rsi, qword ptr [r15 + 0x68]
+3c109eb 4d85ed test r13, r13
+3c109ee 4889bc2440010000 mov qword ptr [rsp + 0x140], rdi
+3c109f6 0f8415070000 je 0x3c11111
+3c109fc 4889b42448010000 mov qword ptr [rsp + 0x148], rsi
+3c10a04 4c89842450010000 mov qword ptr [rsp + 0x150], r8
+3c10a0c 4c89ef mov rdi, r13
+3c10a0f ff156bea8c02 call qword ptr [rip + 0x28cea6b]
+3c10a15 48898424c0000000 mov qword ptr [rsp + 0xc0], rax
+3c10a1d 4885c0 test rax, rax
+3c10a20 0f8430080000 je 0x3c11256
+3c10a26 4989dc mov r12, rbx
+3c10a29 488bbc2440010000 mov rdi, qword ptr [rsp + 0x140]
+3c10a31 4c8b842450010000 mov r8, qword ptr [rsp + 0x150]
+3c10a39 488bb42448010000 mov rsi, qword ptr [rsp + 0x148]
+3c10a41 498d9780000000 lea rdx, [r15 + 0x80]
+3c10a48 4885db test rbx, rbx
+3c10a4b 7426 je 0x3c10a73
+3c10a4d 488bbc24c0000000 mov rdi, qword ptr [rsp + 0xc0]
+3c10a55 4c89ea mov rdx, r13
+3c10a58 4d89c5 mov r13, r8
+3c10a5b ff15a7ea8c02 call qword ptr [rip + 0x28ceaa7]
+3c10a61 498d9780000000 lea rdx, [r15 + 0x80]
+3c10a68 4d89e8 mov r8, r13
+3c10a6b 488bbc2440010000 mov rdi, qword ptr [rsp + 0x140]
+3c10a73 498b4778 mov rax, qword ptr [r15 + 0x78]
+3c10a77 8b4a10 mov ecx, dword ptr [rdx + 0x10]
+3c10a7a 898c2490000000 mov dword ptr [rsp + 0x90], ecx
+3c10a81 660f1002 movupd xmm0, xmmword ptr [rdx]
+3c10a85 660f29842480000000 movapd xmmword ptr [rsp + 0x80], xmm0
+3c10a8e 48be0000000000000080 movabs rsi, 0x8000000000000000
+3c10a98 4c8bac24c0000000 mov r13, qword ptr [rsp + 0xc0]
+3c11111 b808000000 mov eax, 8
+3c11116 48898424c0000000 mov qword ptr [rsp + 0xc0], rax
+3c1111e 4531e4 xor r12d, r12d
+3c11121 498d9780000000 lea rdx, [r15 + 0x80]
+3c11128 4885db test rbx, rbx
+3c1112b 0f851cf9ffff jne 0x3c10a4d
+3c11131 e93df9ffff jmp 0x3c10a73
+3c11256 bf08000000 mov edi, 8
+3c1125b 4c89ee mov rsi, r13
+3c1125e ff1534e28c02 call qword ptr [rip + 0x28ce234]
+0x3c109e1 -> 0x64df498 98f44d0600000000080000000000000064e2410100000000 -> 0x141e264
+0x3c1125e -> 0x64df498 98f44d0600000000080000000000000064e2410100000000 -> 0x141e264
+0x3c10a0f -> 0x64df480 80f44d060000000008000000000000003058350600000000 -> 0x6355830
+cases 750 b6348ab790072f164ff69d5d3ea5e8fd04e75feb8cca8fe6e3890076a1d0caff expected 3ee4c5077539146684a65e7a2cbb12bb0532ebfc4e41ddf6e4e1a46cf1d1e3ad
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+opt 0 mutant False 3ee4c5077539146684a65e7a2cbb12bb0532ebfc4e41ddf6e4e1a46cf1d1e3ad errors 0 []
+opt 3 mutant False 3ee4c5077539146684a65e7a2cbb12bb0532ebfc4e41ddf6e4e1a46cf1d1e3ad errors 0 []
+opt 3 mutant True 771c0e1d71ba4e4a4f7697ff6f1e871b6f439d85cf8cf67caf3e7170e0fc87c4 errors 240 [(30, 'A0 E8,0', 'E0,0')]

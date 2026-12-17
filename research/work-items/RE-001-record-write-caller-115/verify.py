@@ -12,7 +12,7 @@ parser accumulates those continuations); spot instructions
 byte-for-byte against a fresh objdump run and the raw binary
 (the entry byte of each of the 23 windows, plus three gate
 spots picked with random.seed(3338) from the direct call
-sites in main.txt: 0x5fc6e35, 0x5fc6629, 0x5fc69b1); the FDE
+sites in main.txt: 0x5fc6e35, 0x5fc6629, 0x5fc69b1, plus the varint32 limit and result sites); the FDE
 ranges in frames.txt against a fresh frame dump; the
 relocation set against a fresh relocation dump (exactly 9
 records: the two GOT slots and the SnapshotImpl vtable /
@@ -155,6 +155,14 @@ SPOT_BYTES = {
     0x5FC6E35: "e8369f4200",
     0x5FC6629: "e8a2a74200",
     0x5FC69B1: "e88a06ffff",
+    # Sibling bound and call, callee continuation limit, store and NULL path.
+    0x5F0F4D9: "498d7705",
+    0x5F0F4E0: "e80be02a00",
+    0x61BD513: "83f91c",
+    0x61BD516: "7720",
+    0x61BD529: "d3e7",
+    0x61BD52E: "893a",
+    0x61BD538: "31c0",
 }
 
 # The nine RELATIVE records kept in relocations.txt.
@@ -588,9 +596,9 @@ def check_model_tests():
     out = subprocess.run(
         [sys.executable, "tests/test_record_write_caller_115.py"],
         capture_output=True, text=True, cwd=ROOT)
-    if out.returncode != 0 or "32 tests, 0 failed" not in out.stdout:
+    if out.returncode != 0 or "35 tests, 0 failed" not in out.stdout:
         fail("model tests failed:\n%s\n%s" % (out.stdout, out.stderr))
-    print("model tests ok (32 tests)")
+    print("model tests ok (35 tests)")
 
 
 def main():

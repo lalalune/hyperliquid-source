@@ -1,0 +1,7 @@
+error[E0432]: unresolved imports `referral::index::insert::modify_with_buffers`, `referral::index::insert::ModifyOutcome`
+ --> <anon>:3:18
+  |
+3 |         insert::{modify_with_buffers, ModifyOutcome::*},
+  |                  ^^^^^^^^^^^^^^^^^^^  ^^^^^^^^^^^^^ could not find `ModifyOutcome` in `insert`
+  |                  |
+  |                  no `modify_with_buffers` in `index::insert`

@@ -1,0 +1,528 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "name": "heartbeat Vec::dedup_by",
+      "start": 95604480,
+      "end": 95604837,
+      "source_body_sha256": "8c4b02625a872b946884b34a0f700b50320a419f7df50fd58fbaca4b4da7bbe5",
+      "target_body_sha256": "8c4b02625a872b946884b34a0f700b50320a419f7df50fd58fbaca4b4da7bbe5",
+      "source_offset": 0,
+      "relocations": [],
+      "comparison": {
+        "bytes": 357,
+        "raw_equal_bytes": 357,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 357,
+        "equal_non_relocation_bytes": 357,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "local_calls": {
+        "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h40bbbcc5e2a55c12E": {
+          "caller": "_ZN17node115_consensus9heartbeat20query_heartbeat_rows17hdc5a909f4d402d75E",
+          "offset": 787,
+          "type": 4,
+          "addend": -4
+        },
+        "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h6d53145a7fb2f983E": {
+          "caller": "_ZN17node115_consensus9heartbeat20query_heartbeat_rows17h8400e03458b47719E",
+          "offset": 855,
+          "type": 4,
+          "addend": -4
+        },
+        "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17h81a68a4574affe41E": {
+          "caller": "_ZN17node115_consensus9heartbeat20query_heartbeat_rows17h9747f481198ea95cE",
+          "offset": 2898,
+          "type": 4,
+          "addend": -4
+        },
+        "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17ha8951c5969a2b2b1E": {
+          "caller": "_ZN17node115_consensus9heartbeat20query_heartbeat_rows17h82544a60e112b4bcE",
+          "offset": 1281,
+          "type": 4,
+          "addend": -4
+        },
+        "_ZN5alloc3vec16Vec$LT$T$C$A$GT$8dedup_by17hd103a037f0cf0181E": {
+          "caller": "_ZN17node115_consensus9heartbeat20query_heartbeat_rows17h94fcfc1bdbaec354E",
+          "offset": 358,
+          "type": 4,
+          "addend": -4
+        }
+      }
+    }
+  ],
+  "chain": [
+    {
+      "start": 94838304,
+      "end": 94838489,
+      "sha256": "471452c267ec5af9467426df462fe20158e3148277851a788dcf03522e64a77a",
+      "instructions": [
+        [
+          94838467,
+          "e8b8342eff",
+          "call",
+          "0x4d55380"
+        ]
+      ],
+      "registered": "node115-fp-w9-consensus-5a71e20"
+    },
+    {
+      "start": 81089408,
+      "end": 81089782,
+      "sha256": "2e530cde278dce97e6ca9f72949758e8b592d5e6150dfde8f6188c7dba8c0a4c",
+      "instructions": [
+        [
+          81089484,
+          "e85fd4e100",
+          "call",
+          "0x5b72830"
+        ],
+        [
+          81089509,
+          "4883fe02",
+          "cmp",
+          "rsi, 2"
+        ],
+        [
+          81089513,
+          "0f839b000000",
+          "jae",
+          "0x4d5548a"
+        ],
+        [
+          81089524,
+          "e8077bdd00",
+          "call",
+          "0x5b2cf00"
+        ],
+        [
+          81089539,
+          "488b542418",
+          "mov",
+          "rdx, qword ptr [rsp + 0x18]"
+        ],
+        [
+          81089544,
+          "4883fa40",
+          "cmp",
+          "rdx, 0x40"
+        ],
+        [
+          81089548,
+          "7639",
+          "jbe",
+          "0x4d55447"
+        ],
+        [
+          81089587,
+          "e8e83c4100",
+          "call",
+          "0x5169120"
+        ],
+        [
+          81089592,
+          "48b80000000000000080",
+          "movabs",
+          "rax, 0x8000000000000000"
+        ],
+        [
+          81089602,
+          "488903",
+          "mov",
+          "qword ptr [rbx], rax"
+        ],
+        [
+          81089636,
+          "31f6",
+          "xor",
+          "esi, esi"
+        ],
+        [
+          81089638,
+          "e87559ab00",
+          "call",
+          "0x580ade0"
+        ],
+        [
+          81089674,
+          "4883fe15",
+          "cmp",
+          "rsi, 0x15"
+        ],
+        [
+          81089678,
+          "7317",
+          "jae",
+          "0x4d554a7"
+        ],
+        [
+          81089693,
+          "e83e646900",
+          "call",
+          "0x53eb8e0"
+        ],
+        [
+          81089711,
+          "ff15b35d7901",
+          "call",
+          "qword ptr [rip + 0x1795db3]"
+        ]
+      ]
+    },
+    {
+      "start": 95889456,
+      "end": 95890222,
+      "sha256": "c0f7d8e672d4c4008f5b1fb0681206ef503d3d06d142c489ae040defd840756a",
+      "instructions": [
+        [
+          95889491,
+          "e8d85e5cff",
+          "call",
+          "0x5138730"
+        ],
+        [
+          95889529,
+          "e8b2d8ebff",
+          "call",
+          "0x5a30130"
+        ],
+        [
+          95889542,
+          "4883f903",
+          "cmp",
+          "rcx, 3"
+        ],
+        [
+          95889546,
+          "7544",
+          "jne",
+          "0x5b728d0"
+        ],
+        [
+          95889551,
+          "e89c5e5cff",
+          "call",
+          "0x5138730"
+        ],
+        [
+          95889687,
+          "bfa0000000",
+          "mov",
+          "edi, 0xa0"
+        ],
+        [
+          95889939,
+          "e8185d5cff",
+          "call",
+          "0x5138730"
+        ],
+        [
+          95889958,
+          "e805d7ebff",
+          "call",
+          "0x5a30130"
+        ],
+        [
+          95889968,
+          "4883f903",
+          "cmp",
+          "rcx, 3"
+        ],
+        [
+          95889972,
+          "74da",
+          "je",
+          "0x5b72a10"
+        ]
+      ]
+    },
+    {
+      "start": 94568752,
+      "end": 94569946,
+      "sha256": "9b2e1d41364bbe9cb2cd815e9d1b2d85cb2b5b06aefdc21bf68ef55098f74bda",
+      "instructions": [
+        [
+          94569699,
+          "49c7461803000000",
+          "mov",
+          "qword ptr [r14 + 0x18], 3"
+        ],
+        [
+          94569731,
+          "49c7461800000000",
+          "mov",
+          "qword ptr [r14 + 0x18], 0"
+        ],
+        [
+          94569851,
+          "49c7461801000000",
+          "mov",
+          "qword ptr [r14 + 0x18], 1"
+        ],
+        [
+          94569859,
+          "f2410f114620",
+          "movsd",
+          "qword ptr [r14 + 0x20], xmm0"
+        ],
+        [
+          94569886,
+          "49c7461802000000",
+          "mov",
+          "qword ptr [r14 + 0x18], 2"
+        ],
+        [
+          94569894,
+          "f2410f115620",
+          "movsd",
+          "qword ptr [r14 + 0x20], xmm2"
+        ]
+      ]
+    },
+    {
+      "start": 87996640,
+      "end": 87996926,
+      "sha256": "75beae8155858bb408ca1246a4725cad4ad4e85dc4e9c4cadfb2edacc38e8329",
+      "instructions": [
+        [
+          87996699,
+          "488b2d2e420f01",
+          "mov",
+          "rbp, qword ptr [rip + 0x10f422e]"
+        ],
+        [
+          87996757,
+          "4983c628",
+          "add",
+          "r14, 0x28"
+        ],
+        [
+          87996774,
+          "498d76d8",
+          "lea",
+          "rsi, [r14 - 0x28]"
+        ],
+        [
+          87996778,
+          "ba14000000",
+          "mov",
+          "edx, 0x14"
+        ],
+        [
+          87996786,
+          "ffd5",
+          "call",
+          "rbp"
+        ],
+        [
+          87996790,
+          "79dd",
+          "jns",
+          "0x53eb955"
+        ]
+      ],
+      "registered": "node115-coll-w12-53eb8e0"
+    },
+    {
+      "start": 83085968,
+      "end": 83086231,
+      "sha256": "321e8330d38023d195520590d242f96aa5deb964e80802527333510ccd6e1784",
+      "instructions": [
+        [
+          83086126,
+          "e8bde50000",
+          "call",
+          "0x4f4b0f0"
+        ]
+      ],
+      "registered": "node115-coll-w12-4f3ca90"
+    },
+    {
+      "start": 83144944,
+      "end": 83146803,
+      "sha256": "9f6524ab7ad07f484178a237d15e1fc7180535dea8c3c74c481cf6d52b53acc8",
+      "instructions": [
+        [
+          83145394,
+          "498d7c2428",
+          "lea",
+          "rdi, [r12 + 0x28]"
+        ],
+        [
+          83145399,
+          "ba14000000",
+          "mov",
+          "edx, 0x14"
+        ],
+        [
+          83145404,
+          "4c89e6",
+          "mov",
+          "rsi, r12"
+        ],
+        [
+          83145407,
+          "ff158b485901",
+          "call",
+          "qword ptr [rip + 0x159488b]"
+        ],
+        [
+          83145415,
+          "787b",
+          "js",
+          "0x4f4b344"
+        ],
+        [
+          83145476,
+          "ba14000000",
+          "mov",
+          "edx, 0x14"
+        ],
+        [
+          83145484,
+          "ff153e485901",
+          "call",
+          "qword ptr [rip + 0x159483e]"
+        ],
+        [
+          83145604,
+          "ba14000000",
+          "mov",
+          "edx, 0x14"
+        ],
+        [
+          83145612,
+          "ff15be475901",
+          "call",
+          "qword ptr [rip + 0x15947be]"
+        ],
+        [
+          83146457,
+          "ba14000000",
+          "mov",
+          "edx, 0x14"
+        ],
+        [
+          83146468,
+          "ff1566445901",
+          "call",
+          "qword ptr [rip + 0x1594466]"
+        ],
+        [
+          83146576,
+          "ba14000000",
+          "mov",
+          "edx, 0x14"
+        ],
+        [
+          83146587,
+          "ff15ef435901",
+          "call",
+          "qword ptr [rip + 0x15943ef]"
+        ]
+      ],
+      "registered": "node115-coll-w12-4f4b0f0"
+    },
+    {
+      "start": 95604480,
+      "end": 95604837,
+      "sha256": "8c4b02625a872b946884b34a0f700b50320a419f7df50fd58fbaca4b4da7bbe5",
+      "instructions": [
+        [
+          95604549,
+          "4181f9ffff0000",
+          "cmp",
+          "r9d, 0xffff"
+        ],
+        [
+          95604556,
+          "740e",
+          "je",
+          "0x5b2cf5c"
+        ],
+        [
+          95604561,
+          "4883c628",
+          "add",
+          "rsi, 0x28"
+        ],
+        [
+          95604586,
+          "f30f7f4ed8",
+          "movdqu",
+          "xmmword ptr [rsi - 0x28], xmm1"
+        ],
+        [
+          95604591,
+          "0f1146b0",
+          "movups",
+          "xmmword ptr [rsi - 0x50], xmm0"
+        ],
+        [
+          95604819,
+          "4883c628",
+          "add",
+          "rsi, 0x28"
+        ],
+        [
+          95604832,
+          "48894710",
+          "mov",
+          "qword ptr [rdi + 0x10], rax"
+        ]
+      ]
+    },
+    {
+      "start": 85365024,
+      "end": 85365415,
+      "sha256": "7b6e567faa7bd2f86c763c73a2473599cd29c463e476cd6bc37c1a3d130ec6f2",
+      "instructions": [
+        [
+          85365046,
+          "e805fa9600",
+          "call",
+          "0x5ad8b40"
+        ],
+        [
+          85365210,
+          "e8f166b9ff",
+          "call",
+          "0x4cff8d0"
+        ],
+        [
+          85365320,
+          "e893262800",
+          "call",
+          "0x53eb8e0"
+        ]
+      ]
+    },
+    {
+      "start": 85165872,
+      "end": 85166406,
+      "sha256": "5db9cca89e80ff8bc51e3b4a6e1d3d65bef05df707379ff8bd1245493fdee5da",
+      "instructions": [],
+      "registered": "node115-w20-sysroot-mono-5138730"
+    },
+    {
+      "start": 92319200,
+      "end": 92319562,
+      "sha256": "485214dd8ff826b414099726b63111e61fa6102fcd10f20e469f064f3a0f3632",
+      "instructions": [],
+      "registered": "node115-w20-unattributed-b-580ade0"
+    }
+  ],
+  "drift_slot": [
+    105820776,
+    83085968
+  ],
+  "memcmp_slot": [
+    105773904,
+    6,
+    12,
+    "memcmp"
+  ]
+}

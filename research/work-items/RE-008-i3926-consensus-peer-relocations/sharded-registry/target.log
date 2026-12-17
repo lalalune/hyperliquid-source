@@ -1,0 +1,23 @@
+test_deterministic_zero_peeking_rebuild_and_controls (tests.test_consensus_i3926_bound_relocations_115.ConsensusBoundRelocationsTest.test_deterministic_zero_peeking_rebuild_and_controls) ... ok
+test_manifest_and_disjointness (tests.test_consensus_i3926_bound_relocations_115.ConsensusBoundRelocationsTest.test_manifest_and_disjointness) ... ok
+test_staged_byte_progress_upgrades_all_22_to_raw_equal (tests.test_consensus_i3926_bound_relocations_115.ConsensusBoundRelocationsTest.test_staged_byte_progress_upgrades_all_22_to_raw_equal) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 14.518s
+
+OK
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+PASS: 22/22 consensus bound windows 100% raw-equal (10206/10206 B, +354 raw-equal B, 100/100 relocs placed, 0 open, 0 mismatches)
+shards, inline, total: 38 756 81018
+bound-relocations inline/full IDs 0 22
+first VA [start,end) 0x4ecaa90 0x4ecab94 raw windows 22 / 22 raw bytes 10206 / 10206
+peer-relocations inline/full IDs 0 116
+first VA [start,end) 0x274cc00 0x274ce3d raw windows 18 / 116 raw bytes 51498 / 52272
+relocations-wave2 inline/full IDs 0 30
+first VA [start,end) 0x23c18b0 0x23c1926 raw windows 30 / 30 raw bytes 3089 / 3089
+serialize-relocations inline/full IDs 0 29
+first VA [start,end) 0x2e21d40 0x2e21f71 raw windows 0 / 29 raw bytes 14912 / 15818
+staking/consensus inline/full ranges 0 193
+{'windows': 193, 'total_bytes': 4825, 'raw_equal_bytes': 4054, 'staking_windows': 162, 'staking_bytes': 4050, 'consensus_windows': 31, 'consensus_bytes': 775} negative controls 4
+PASS: 116 consensus windows upgraded (18 newly 100% raw-equal, 1229 relocations placed, +4636 raw-equal B -> 51498/52272 B; 1229/1229 +8B shifts rejected, 116/116 1-bit flips & reversibility verified).

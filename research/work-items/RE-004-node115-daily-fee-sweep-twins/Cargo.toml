@@ -1,0 +1,16 @@
+[package]
+name = "node115-daily-fee-sweep-twins"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+
+[workspace]

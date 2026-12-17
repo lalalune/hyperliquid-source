@@ -1,0 +1,3092 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-i3918-evm-relocations-raw-equal",
+  "issue": 3918,
+  "component": "evm",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "summary": {
+    "windows_upgraded": 84,
+    "newly_raw_equal_windows": 84,
+    "total_bytes": 10805,
+    "raw_equal_bytes_before": 10206,
+    "raw_equal_bytes_after": 10805,
+    "raw_equal_bytes_gain": 599,
+    "relocations_placed": 150,
+    "remaining_relocations": 0,
+    "skipped_multi_hit_windows": 6,
+    "placed_bin_sha256": "e4b0704d23cbc2ee3c54773f0f1ff0df6688edf075f9bf2da731835cd274d16b",
+    "controls": {
+      "reversibility_verified": 84,
+      "plus8_shift_rejected": 150,
+      "plus4_jt_shift_rejected": 8,
+      "bitflip_rejected": 84
+    }
+  },
+  "skipped_multi_hit": [
+    {
+      "id": "node115-fp-w3-exp-043-struct-evmstate-2773790",
+      "label": "struct EvmState",
+      "reason": "multi-hit in .rodata"
+    },
+    {
+      "id": "node115-fp-w3-exp-043-struct-evmstate-4351420",
+      "label": "struct EvmState",
+      "reason": "multi-hit in .rodata"
+    },
+    {
+      "id": "node115-fp-w3-exp-043-struct-evmstate-51ad940",
+      "label": "struct EvmState",
+      "reason": "multi-hit in .rodata"
+    },
+    {
+      "id": "node115-fp-w3-exp-065-struct-hyperevm-29b0470",
+      "label": "struct HyperEvm",
+      "reason": "multi-hit in .rodata"
+    },
+    {
+      "id": "node115-fp-w3-exp-065-struct-hyperevm-4351180",
+      "label": "struct HyperEvm",
+      "reason": "multi-hit in .rodata"
+    },
+    {
+      "id": "node115-fp-w3-exp-065-struct-hyperevm-5616690",
+      "label": "struct HyperEvm",
+      "reason": "multi-hit in .rodata"
+    }
+  ],
+  "records": [
+    {
+      "id": "node115-fp-w3-exp-002-enum-evmblockwire-22f5840",
+      "label": "serde Visitor::expecting (enum EvmBlockWire) (0x22f5840)",
+      "category": "visitor_expecting",
+      "start": 36657216,
+      "end": 36657241,
+      "start_hex": "0x22f5840",
+      "end_hex": "0x22f5859",
+      "length": 25,
+      "placed_offset": 0,
+      "compiler_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "placed_body_sha256": "5b75c4883066c7838800709f7d0d206007f38f1297639f35c84621a8d251bd11",
+      "target_body_sha256": "5b75c4883066c7838800709f7d0d206007f38f1297639f35c84621a8d251bd11",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723701,
+          "dest_hex": "0x4813f5",
+          "basis": "unique .rodata singleton 'enum EvmBlockWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-002-enum-evmblockwire-44dc990",
+      "label": "serde Visitor::expecting (enum EvmBlockWire) (0x44dc990)",
+      "category": "visitor_expecting",
+      "start": 72206736,
+      "end": 72206761,
+      "start_hex": "0x44dc990",
+      "end_hex": "0x44dc9a9",
+      "length": 25,
+      "placed_offset": 25,
+      "compiler_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "placed_body_sha256": "d23bf102f0cfa13114297e21fe146b356d68b263c45469d4eb6fd9a8f98af122",
+      "target_body_sha256": "d23bf102f0cfa13114297e21fe146b356d68b263c45469d4eb6fd9a8f98af122",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723701,
+          "dest_hex": "0x4813f5",
+          "basis": "unique .rodata singleton 'enum EvmBlockWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-002-enum-evmblockwire-5b08f50",
+      "label": "serde Visitor::expecting (enum EvmBlockWire) (0x5b08f50)",
+      "category": "visitor_expecting",
+      "start": 95457104,
+      "end": 95457129,
+      "start_hex": "0x5b08f50",
+      "end_hex": "0x5b08f69",
+      "length": 25,
+      "placed_offset": 50,
+      "compiler_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "placed_body_sha256": "9b07eda57bf1d79cea76865c5a6724d4092c559c912c036c7d9e1629f067f20b",
+      "target_body_sha256": "9b07eda57bf1d79cea76865c5a6724d4092c559c912c036c7d9e1629f067f20b",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723701,
+          "dest_hex": "0x4813f5",
+          "basis": "unique .rodata singleton 'enum EvmBlockWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-010-enum-readprecompileresult-26a1c20",
+      "label": "serde Visitor::expecting (enum ReadPrecompileResult) (0x26a1c20)",
+      "category": "visitor_expecting",
+      "start": 40508448,
+      "end": 40508473,
+      "start_hex": "0x26a1c20",
+      "end_hex": "0x26a1c39",
+      "length": 25,
+      "placed_offset": 75,
+      "compiler_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "placed_body_sha256": "976f9735e338b073c053a6bf66fcd6d671a89207c7b08b95269dc7f3d6270233",
+      "target_body_sha256": "976f9735e338b073c053a6bf66fcd6d671a89207c7b08b95269dc7f3d6270233",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8140267,
+          "dest_hex": "0x7c35eb",
+          "basis": "unique .rodata singleton 'enum ReadPrecompileResult'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-015-enum-txtypewire-22f5b00",
+      "label": "serde Visitor::expecting (enum TxTypeWire) (0x22f5b00)",
+      "category": "visitor_expecting",
+      "start": 36657920,
+      "end": 36657945,
+      "start_hex": "0x22f5b00",
+      "end_hex": "0x22f5b19",
+      "length": 25,
+      "placed_offset": 100,
+      "compiler_body_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7",
+      "placed_body_sha256": "d4ea195aa4ebc921cb63e1df55a7d7385b76a8986bb9001463ee1c2fe626f616",
+      "target_body_sha256": "d4ea195aa4ebc921cb63e1df55a7d7385b76a8986bb9001463ee1c2fe626f616",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723668,
+          "dest_hex": "0x4813d4",
+          "basis": "unique .rodata singleton 'enum TxTypeWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-025-struct-blockbodywire-22f5940",
+      "label": "serde Visitor::expecting (struct BlockBodyWire) (0x22f5940)",
+      "category": "visitor_expecting",
+      "start": 36657472,
+      "end": 36657497,
+      "start_hex": "0x22f5940",
+      "end_hex": "0x22f5959",
+      "length": 25,
+      "placed_offset": 125,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "d79c0d9130e13b57bbd746eccbbacf3df0e1ebc3bf2f8b058efa0502f2f398bf",
+      "target_body_sha256": "d79c0d9130e13b57bbd746eccbbacf3df0e1ebc3bf2f8b058efa0502f2f398bf",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723737,
+          "dest_hex": "0x481419",
+          "basis": "unique .rodata singleton 'struct BlockBodyWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-025-struct-blockbodywire-44dc6b0",
+      "label": "serde Visitor::expecting (struct BlockBodyWire) (0x44dc6b0)",
+      "category": "visitor_expecting",
+      "start": 72206000,
+      "end": 72206025,
+      "start_hex": "0x44dc6b0",
+      "end_hex": "0x44dc6c9",
+      "length": 25,
+      "placed_offset": 150,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "cd16ede6dfba16696ce8b350a5d667de0279ee10d976373985f7f6e7cdfbb62f",
+      "target_body_sha256": "cd16ede6dfba16696ce8b350a5d667de0279ee10d976373985f7f6e7cdfbb62f",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723737,
+          "dest_hex": "0x481419",
+          "basis": "unique .rodata singleton 'struct BlockBodyWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-025-struct-blockbodywire-5b097f0",
+      "label": "serde Visitor::expecting (struct BlockBodyWire) (0x5b097f0)",
+      "category": "visitor_expecting",
+      "start": 95459312,
+      "end": 95459337,
+      "start_hex": "0x5b097f0",
+      "end_hex": "0x5b09809",
+      "length": 25,
+      "placed_offset": 175,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "aab5e5caf4eb72871a228a24c524840b49668260c4f10b59cc651ca49da36425",
+      "target_body_sha256": "aab5e5caf4eb72871a228a24c524840b49668260c4f10b59cc651ca49da36425",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723737,
+          "dest_hex": "0x481419",
+          "basis": "unique .rodata singleton 'struct BlockBodyWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-044-struct-evmtxlookup-22f5c40",
+      "label": "serde Visitor::expecting (struct EvmTxLookup) (0x22f5c40)",
+      "category": "visitor_expecting",
+      "start": 36658240,
+      "end": 36658265,
+      "start_hex": "0x22f5c40",
+      "end_hex": "0x22f5c59",
+      "length": 25,
+      "placed_offset": 200,
+      "compiler_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "placed_body_sha256": "adabf3dd2f6e0e78ca802c105b954c7610907bb1406502f5e074399dc6d231c9",
+      "target_body_sha256": "adabf3dd2f6e0e78ca802c105b954c7610907bb1406502f5e074399dc6d231c9",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4713792,
+          "dest_hex": "0x47ed40",
+          "basis": "unique .rodata singleton 'struct EvmTxLookup'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-044-struct-evmtxlookup-5b08f10",
+      "label": "serde Visitor::expecting (struct EvmTxLookup) (0x5b08f10)",
+      "category": "visitor_expecting",
+      "start": 95457040,
+      "end": 95457065,
+      "start_hex": "0x5b08f10",
+      "end_hex": "0x5b08f29",
+      "length": 25,
+      "placed_offset": 225,
+      "compiler_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "placed_body_sha256": "68082850fc76d8cf20c74e712a78e6f2fd73b2481d62201e4f33a877f1ab327d",
+      "target_body_sha256": "68082850fc76d8cf20c74e712a78e6f2fd73b2481d62201e4f33a877f1ab327d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4713792,
+          "dest_hex": "0x47ed40",
+          "basis": "unique .rodata singleton 'struct EvmTxLookup'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-045-struct-evmusermodifyaction-292ca70",
+      "label": "serde Visitor::expecting (struct EvmUserModifyAction) (0x292ca70)",
+      "category": "visitor_expecting",
+      "start": 43174512,
+      "end": 43174537,
+      "start_hex": "0x292ca70",
+      "end_hex": "0x292ca89",
+      "length": 25,
+      "placed_offset": 250,
+      "compiler_body_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+      "placed_body_sha256": "0824c4e6098f92f1e1d907471797d76d3d746bc77e378d9340d69fc9cff0d83d",
+      "target_body_sha256": "0824c4e6098f92f1e1d907471797d76d3d746bc77e378d9340d69fc9cff0d83d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8234124,
+          "dest_hex": "0x7da48c",
+          "basis": "unique .rodata singleton 'struct EvmUserModifyAction'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-045-struct-evmusermodifyaction-46929d0",
+      "label": "serde Visitor::expecting (struct EvmUserModifyAction) (0x46929d0)",
+      "category": "visitor_expecting",
+      "start": 74000848,
+      "end": 74000873,
+      "start_hex": "0x46929d0",
+      "end_hex": "0x46929e9",
+      "length": 25,
+      "placed_offset": 275,
+      "compiler_body_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+      "placed_body_sha256": "b4b3cf335038b7ab8b7a4aff70fa15c1548eaaef847eca9c59992d7dd62de101",
+      "target_body_sha256": "b4b3cf335038b7ab8b7a4aff70fa15c1548eaaef847eca9c59992d7dd62de101",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8234124,
+          "dest_hex": "0x7da48c",
+          "basis": "unique .rodata singleton 'struct EvmUserModifyAction'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-045-struct-evmusermodifyaction-53d6550",
+      "label": "serde Visitor::expecting (struct EvmUserModifyAction) (0x53d6550)",
+      "category": "visitor_expecting",
+      "start": 87909712,
+      "end": 87909737,
+      "start_hex": "0x53d6550",
+      "end_hex": "0x53d6569",
+      "length": 25,
+      "placed_offset": 300,
+      "compiler_body_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+      "placed_body_sha256": "a84a64993795627e9633f0ba8f1a3cd84a009fd1aee0b52d11d1fc92f0633fe5",
+      "target_body_sha256": "a84a64993795627e9633f0ba8f1a3cd84a009fd1aee0b52d11d1fc92f0633fe5",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8234124,
+          "dest_hex": "0x7da48c",
+          "basis": "unique .rodata singleton 'struct EvmUserModifyAction'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-070-struct-l1toevmerc20transfer-22f5a00",
+      "label": "serde Visitor::expecting (struct L1ToEvmErc20Transfer) (0x22f5a00)",
+      "category": "visitor_expecting",
+      "start": 36657664,
+      "end": 36657689,
+      "start_hex": "0x22f5a00",
+      "end_hex": "0x22f5a19",
+      "length": 25,
+      "placed_offset": 325,
+      "compiler_body_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+      "placed_body_sha256": "110840a785fdb76b103f8cca7d7badfd7bc6b3ccbaeff68b79b9cabc316dce4a",
+      "target_body_sha256": "110840a785fdb76b103f8cca7d7badfd7bc6b3ccbaeff68b79b9cabc316dce4a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 7996543,
+          "dest_hex": "0x7a047f",
+          "basis": "unique .rodata singleton 'struct L1ToEvmErc20Transfer'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-070-struct-l1toevmerc20transfer-38db8c0",
+      "label": "serde Visitor::expecting (struct L1ToEvmErc20Transfer) (0x38db8c0)",
+      "category": "visitor_expecting",
+      "start": 59619520,
+      "end": 59619545,
+      "start_hex": "0x38db8c0",
+      "end_hex": "0x38db8d9",
+      "length": 25,
+      "placed_offset": 350,
+      "compiler_body_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+      "placed_body_sha256": "fc43cc8043060ef1ca3fba8e43867a8d79b13766c63a2d5136d40f1f1ec1c330",
+      "target_body_sha256": "fc43cc8043060ef1ca3fba8e43867a8d79b13766c63a2d5136d40f1f1ec1c330",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 7996543,
+          "dest_hex": "0x7a047f",
+          "basis": "unique .rodata singleton 'struct L1ToEvmErc20Transfer'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-070-struct-l1toevmerc20transfer-5b092f0",
+      "label": "serde Visitor::expecting (struct L1ToEvmErc20Transfer) (0x5b092f0)",
+      "category": "visitor_expecting",
+      "start": 95458032,
+      "end": 95458057,
+      "start_hex": "0x5b092f0",
+      "end_hex": "0x5b09309",
+      "length": 25,
+      "placed_offset": 375,
+      "compiler_body_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+      "placed_body_sha256": "6b33497e446e017eec3d69da4b2a1173bed84f18bba17a8c409b15f8fa588f34",
+      "target_body_sha256": "6b33497e446e017eec3d69da4b2a1173bed84f18bba17a8c409b15f8fa588f34",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 7996543,
+          "dest_hex": "0x7a047f",
+          "basis": "unique .rodata singleton 'struct L1ToEvmErc20Transfer'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-071-struct-l1toevmnativetokentransfer-22f5740",
+      "label": "serde Visitor::expecting (struct L1ToEvmNativeTokenTransfer) (0x22f5740)",
+      "category": "visitor_expecting",
+      "start": 36656960,
+      "end": 36656985,
+      "start_hex": "0x22f5740",
+      "end_hex": "0x22f5759",
+      "length": 25,
+      "placed_offset": 400,
+      "compiler_body_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+      "placed_body_sha256": "be23fe7b4e66ec632b06e2c448ca329830338b7b0b7628bdc9ebbad0cb62c61a",
+      "target_body_sha256": "be23fe7b4e66ec632b06e2c448ca329830338b7b0b7628bdc9ebbad0cb62c61a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 7996725,
+          "dest_hex": "0x7a0535",
+          "basis": "unique .rodata singleton 'struct L1ToEvmNativeTokenTransfer'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-071-struct-l1toevmnativetokentransfer-38dbd60",
+      "label": "serde Visitor::expecting (struct L1ToEvmNativeTokenTransfer) (0x38dbd60)",
+      "category": "visitor_expecting",
+      "start": 59620704,
+      "end": 59620729,
+      "start_hex": "0x38dbd60",
+      "end_hex": "0x38dbd79",
+      "length": 25,
+      "placed_offset": 425,
+      "compiler_body_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+      "placed_body_sha256": "a0972ed5af7047ea901d1a89fbd5a11d41faff745f94b0be84f37ed66530e250",
+      "target_body_sha256": "a0972ed5af7047ea901d1a89fbd5a11d41faff745f94b0be84f37ed66530e250",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 7996725,
+          "dest_hex": "0x7a0535",
+          "basis": "unique .rodata singleton 'struct L1ToEvmNativeTokenTransfer'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-071-struct-l1toevmnativetokentransfer-5b09510",
+      "label": "serde Visitor::expecting (struct L1ToEvmNativeTokenTransfer) (0x5b09510)",
+      "category": "visitor_expecting",
+      "start": 95458576,
+      "end": 95458601,
+      "start_hex": "0x5b09510",
+      "end_hex": "0x5b09529",
+      "length": 25,
+      "placed_offset": 450,
+      "compiler_body_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+      "placed_body_sha256": "54dd5576aa813157ae263620e5a0e010317b22720cbc67196c6167ccc52a557d",
+      "target_body_sha256": "54dd5576aa813157ae263620e5a0e010317b22720cbc67196c6167ccc52a557d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 7996725,
+          "dest_hex": "0x7a0535",
+          "basis": "unique .rodata singleton 'struct L1ToEvmNativeTokenTransfer'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-099-struct-readprecompileinput-26a17c0",
+      "label": "serde Visitor::expecting (struct ReadPrecompileInput) (0x26a17c0)",
+      "category": "visitor_expecting",
+      "start": 40507328,
+      "end": 40507353,
+      "start_hex": "0x26a17c0",
+      "end_hex": "0x26a17d9",
+      "length": 25,
+      "placed_offset": 475,
+      "compiler_body_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+      "placed_body_sha256": "153581ab96703eeb9c51bab073fbb874d810e631a7d914c6614d28e84c761dee",
+      "target_body_sha256": "153581ab96703eeb9c51bab073fbb874d810e631a7d914c6614d28e84c761dee",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8140054,
+          "dest_hex": "0x7c3516",
+          "basis": "unique .rodata singleton 'struct ReadPrecompileInput'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-099-struct-readprecompileinput-5b08ed0",
+      "label": "serde Visitor::expecting (struct ReadPrecompileInput) (0x5b08ed0)",
+      "category": "visitor_expecting",
+      "start": 95456976,
+      "end": 95457001,
+      "start_hex": "0x5b08ed0",
+      "end_hex": "0x5b08ee9",
+      "length": 25,
+      "placed_offset": 500,
+      "compiler_body_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+      "placed_body_sha256": "87c1a1b3fe219fd113b80fb75d2bca0d49541bf457278b278e431e44e64155b1",
+      "target_body_sha256": "87c1a1b3fe219fd113b80fb75d2bca0d49541bf457278b278e431e44e64155b1",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8140054,
+          "dest_hex": "0x7c3516",
+          "basis": "unique .rodata singleton 'struct ReadPrecompileInput'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-100-struct-receiptwire-22f56e0",
+      "label": "serde Visitor::expecting (struct ReceiptWire) (0x22f56e0)",
+      "category": "visitor_expecting",
+      "start": 36656864,
+      "end": 36656889,
+      "start_hex": "0x22f56e0",
+      "end_hex": "0x22f56f9",
+      "length": 25,
+      "placed_offset": 525,
+      "compiler_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "placed_body_sha256": "9804fa27e9692e85174458f615849b529f4476576a958ccc17b8cb60d6cdb631",
+      "target_body_sha256": "9804fa27e9692e85174458f615849b529f4476576a958ccc17b8cb60d6cdb631",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723683,
+          "dest_hex": "0x4813e3",
+          "basis": "unique .rodata singleton 'struct ReceiptWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-100-struct-receiptwire-5b09610",
+      "label": "serde Visitor::expecting (struct ReceiptWire) (0x5b09610)",
+      "category": "visitor_expecting",
+      "start": 95458832,
+      "end": 95458857,
+      "start_hex": "0x5b09610",
+      "end_hex": "0x5b09629",
+      "length": 25,
+      "placed_offset": 550,
+      "compiler_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "placed_body_sha256": "007ec0d638e588502cf79faab399301f54d0bc77f4c6ed23e1ea669025fa6d7a",
+      "target_body_sha256": "007ec0d638e588502cf79faab399301f54d0bc77f4c6ed23e1ea669025fa6d7a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723683,
+          "dest_hex": "0x4813e3",
+          "basis": "unique .rodata singleton 'struct ReceiptWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-108-struct-sealedblockwire-22f58e0",
+      "label": "serde Visitor::expecting (struct SealedBlockWire) (0x22f58e0)",
+      "category": "visitor_expecting",
+      "start": 36657376,
+      "end": 36657401,
+      "start_hex": "0x22f58e0",
+      "end_hex": "0x22f58f9",
+      "length": 25,
+      "placed_offset": 575,
+      "compiler_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_body_sha256": "a0f1402941e0ecc322c79e3c24908d269f62717fbcb9b9fdb9306e1bc51e723a",
+      "target_body_sha256": "a0f1402941e0ecc322c79e3c24908d269f62717fbcb9b9fdb9306e1bc51e723a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723837,
+          "dest_hex": "0x48147d",
+          "basis": "unique .rodata singleton 'struct SealedBlockWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-108-struct-sealedblockwire-44dc770",
+      "label": "serde Visitor::expecting (struct SealedBlockWire) (0x44dc770)",
+      "category": "visitor_expecting",
+      "start": 72206192,
+      "end": 72206217,
+      "start_hex": "0x44dc770",
+      "end_hex": "0x44dc789",
+      "length": 25,
+      "placed_offset": 600,
+      "compiler_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_body_sha256": "99f2c87be70e47f02a3cde5b096e32aacdfaee4a4cb58fc637bebda6400568e5",
+      "target_body_sha256": "99f2c87be70e47f02a3cde5b096e32aacdfaee4a4cb58fc637bebda6400568e5",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723837,
+          "dest_hex": "0x48147d",
+          "basis": "unique .rodata singleton 'struct SealedBlockWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-108-struct-sealedblockwire-5b09470",
+      "label": "serde Visitor::expecting (struct SealedBlockWire) (0x5b09470)",
+      "category": "visitor_expecting",
+      "start": 95458416,
+      "end": 95458441,
+      "start_hex": "0x5b09470",
+      "end_hex": "0x5b09489",
+      "length": 25,
+      "placed_offset": 625,
+      "compiler_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_body_sha256": "1b1723a1fd9832243b634277cf2224d617f2f6d216b4c58843020b3eb652bfd4",
+      "target_body_sha256": "1b1723a1fd9832243b634277cf2224d617f2f6d216b4c58843020b3eb652bfd4",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723837,
+          "dest_hex": "0x48147d",
+          "basis": "unique .rodata singleton 'struct SealedBlockWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-110-struct-sendtoevmdata-22f5ac0",
+      "label": "serde Visitor::expecting (struct SendToEvmData) (0x22f5ac0)",
+      "category": "visitor_expecting",
+      "start": 36657856,
+      "end": 36657881,
+      "start_hex": "0x22f5ac0",
+      "end_hex": "0x22f5ad9",
+      "length": 25,
+      "placed_offset": 650,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "0f1796be11c1b8d6032c3b98220eee2e7761b9675136c17a0eb9b19466320c4a",
+      "target_body_sha256": "0f1796be11c1b8d6032c3b98220eee2e7761b9675136c17a0eb9b19466320c4a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8197369,
+          "dest_hex": "0x7d14f9",
+          "basis": "unique .rodata singleton 'struct SendToEvmData'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-110-struct-sendtoevmdata-44dccb0",
+      "label": "serde Visitor::expecting (struct SendToEvmData) (0x44dccb0)",
+      "category": "visitor_expecting",
+      "start": 72207536,
+      "end": 72207561,
+      "start_hex": "0x44dccb0",
+      "end_hex": "0x44dccc9",
+      "length": 25,
+      "placed_offset": 675,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "937cc78e33eaac4f98967715b2e2e86e230eccc778e7eec519c7f5b51856f4c7",
+      "target_body_sha256": "937cc78e33eaac4f98967715b2e2e86e230eccc778e7eec519c7f5b51856f4c7",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8197369,
+          "dest_hex": "0x7d14f9",
+          "basis": "unique .rodata singleton 'struct SendToEvmData'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-110-struct-sendtoevmdata-5b09690",
+      "label": "serde Visitor::expecting (struct SendToEvmData) (0x5b09690)",
+      "category": "visitor_expecting",
+      "start": 95458960,
+      "end": 95458985,
+      "start_hex": "0x5b09690",
+      "end_hex": "0x5b096a9",
+      "length": 25,
+      "placed_offset": 700,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "96846c88bd13f56914300edb6c39611b596d2ea6db9b860031323170514d4e52",
+      "target_body_sha256": "96846c88bd13f56914300edb6c39611b596d2ea6db9b860031323170514d4e52",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8197369,
+          "dest_hex": "0x7d14f9",
+          "basis": "unique .rodata singleton 'struct SendToEvmData'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-111-struct-sendtoevmwithdataaction-24207c0",
+      "label": "serde Visitor::expecting (struct SendToEvmWithDataAction) (0x24207c0)",
+      "category": "visitor_expecting",
+      "start": 37881792,
+      "end": 37881817,
+      "start_hex": "0x24207c0",
+      "end_hex": "0x24207d9",
+      "length": 25,
+      "placed_offset": 725,
+      "compiler_body_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+      "placed_body_sha256": "23ceeeb610542ea6888c6872663ee410e901c352b11998a25f2a1464e8a25c21",
+      "target_body_sha256": "23ceeeb610542ea6888c6872663ee410e901c352b11998a25f2a1464e8a25c21",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8199232,
+          "dest_hex": "0x7d1c40",
+          "basis": "unique .rodata singleton 'struct SendToEvmWithDataAction'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-111-struct-sendtoevmwithdataaction-4461370",
+      "label": "serde Visitor::expecting (struct SendToEvmWithDataAction) (0x4461370)",
+      "category": "visitor_expecting",
+      "start": 71701360,
+      "end": 71701385,
+      "start_hex": "0x4461370",
+      "end_hex": "0x4461389",
+      "length": 25,
+      "placed_offset": 750,
+      "compiler_body_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+      "placed_body_sha256": "57f7f3f8fff06d95e85917bbae93119a26bb115554c78e82d8b85c4e86b05310",
+      "target_body_sha256": "57f7f3f8fff06d95e85917bbae93119a26bb115554c78e82d8b85c4e86b05310",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8199232,
+          "dest_hex": "0x7d1c40",
+          "basis": "unique .rodata singleton 'struct SendToEvmWithDataAction'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-111-struct-sendtoevmwithdataaction-59421d0",
+      "label": "serde Visitor::expecting (struct SendToEvmWithDataAction) (0x59421d0)",
+      "category": "visitor_expecting",
+      "start": 93594064,
+      "end": 93594089,
+      "start_hex": "0x59421d0",
+      "end_hex": "0x59421e9",
+      "length": 25,
+      "placed_offset": 775,
+      "compiler_body_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+      "placed_body_sha256": "f4d2bbbdc48f47255e98d79be93aaad68d96de0ab064f7c8307625d20a7e8940",
+      "target_body_sha256": "f4d2bbbdc48f47255e98d79be93aaad68d96de0ab064f7c8307625d20a7e8940",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8199232,
+          "dest_hex": "0x7d1c40",
+          "basis": "unique .rodata singleton 'struct SendToEvmWithDataAction'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-144-struct-txeip1559wire-22f59a0",
+      "label": "serde Visitor::expecting (struct TxEip1559Wire) (0x22f59a0)",
+      "category": "visitor_expecting",
+      "start": 36657568,
+      "end": 36657593,
+      "start_hex": "0x22f59a0",
+      "end_hex": "0x22f59b9",
+      "length": 25,
+      "placed_offset": 800,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "863cc9775ce73aa9087902ec56c3bc9c597c5ecb022a26e28214f02ab5f0ed19",
+      "target_body_sha256": "863cc9775ce73aa9087902ec56c3bc9c597c5ecb022a26e28214f02ab5f0ed19",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723757,
+          "dest_hex": "0x48142d",
+          "basis": "unique .rodata singleton 'struct TxEip1559Wire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-144-struct-txeip1559wire-44dc9d0",
+      "label": "serde Visitor::expecting (struct TxEip1559Wire) (0x44dc9d0)",
+      "category": "visitor_expecting",
+      "start": 72206800,
+      "end": 72206825,
+      "start_hex": "0x44dc9d0",
+      "end_hex": "0x44dc9e9",
+      "length": 25,
+      "placed_offset": 825,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "b1cd7cd9f7a23c9a32bbf1283725d805ca93ae120a192f14fffa285349d30e9a",
+      "target_body_sha256": "b1cd7cd9f7a23c9a32bbf1283725d805ca93ae120a192f14fffa285349d30e9a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723757,
+          "dest_hex": "0x48142d",
+          "basis": "unique .rodata singleton 'struct TxEip1559Wire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-144-struct-txeip1559wire-5b09430",
+      "label": "serde Visitor::expecting (struct TxEip1559Wire) (0x5b09430)",
+      "category": "visitor_expecting",
+      "start": 95458352,
+      "end": 95458377,
+      "start_hex": "0x5b09430",
+      "end_hex": "0x5b09449",
+      "length": 25,
+      "placed_offset": 850,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "4e7fdc5d4357215e3668fb749399e58ddf3324ea8d29e7eb5a66793544fa46ce",
+      "target_body_sha256": "4e7fdc5d4357215e3668fb749399e58ddf3324ea8d29e7eb5a66793544fa46ce",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723757,
+          "dest_hex": "0x48142d",
+          "basis": "unique .rodata singleton 'struct TxEip1559Wire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-145-struct-txeip2930wire-22f58a0",
+      "label": "serde Visitor::expecting (struct TxEip2930Wire) (0x22f58a0)",
+      "category": "visitor_expecting",
+      "start": 36657312,
+      "end": 36657337,
+      "start_hex": "0x22f58a0",
+      "end_hex": "0x22f58b9",
+      "length": 25,
+      "placed_offset": 875,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "a502385871d949498cf09859fa12c3fb5adfe7120cf841178c5e4125ce59e621",
+      "target_body_sha256": "a502385871d949498cf09859fa12c3fb5adfe7120cf841178c5e4125ce59e621",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723777,
+          "dest_hex": "0x481441",
+          "basis": "unique .rodata singleton 'struct TxEip2930Wire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-145-struct-txeip2930wire-44dc410",
+      "label": "serde Visitor::expecting (struct TxEip2930Wire) (0x44dc410)",
+      "category": "visitor_expecting",
+      "start": 72205328,
+      "end": 72205353,
+      "start_hex": "0x44dc410",
+      "end_hex": "0x44dc429",
+      "length": 25,
+      "placed_offset": 900,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "f6726ec2bee8b00abf0b16241c168f39af78115386e624d6ac420996b7d30a28",
+      "target_body_sha256": "f6726ec2bee8b00abf0b16241c168f39af78115386e624d6ac420996b7d30a28",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723777,
+          "dest_hex": "0x481441",
+          "basis": "unique .rodata singleton 'struct TxEip2930Wire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-145-struct-txeip2930wire-5b09870",
+      "label": "serde Visitor::expecting (struct TxEip2930Wire) (0x5b09870)",
+      "category": "visitor_expecting",
+      "start": 95459440,
+      "end": 95459465,
+      "start_hex": "0x5b09870",
+      "end_hex": "0x5b09889",
+      "length": 25,
+      "placed_offset": 925,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "dc8149a889fec83d104408608ae7b37d3cff4cbef2faea11514b7db52edac0ea",
+      "target_body_sha256": "dc8149a889fec83d104408608ae7b37d3cff4cbef2faea11514b7db52edac0ea",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723777,
+          "dest_hex": "0x481441",
+          "basis": "unique .rodata singleton 'struct TxEip2930Wire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-146-struct-txeip4844wire-22f5c00",
+      "label": "serde Visitor::expecting (struct TxEip4844Wire) (0x22f5c00)",
+      "category": "visitor_expecting",
+      "start": 36658176,
+      "end": 36658201,
+      "start_hex": "0x22f5c00",
+      "end_hex": "0x22f5c19",
+      "length": 25,
+      "placed_offset": 950,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "9ac3dad358c079a01c1d1c301751a08e87cd898fb465b998aad6e45553f8b8f8",
+      "target_body_sha256": "9ac3dad358c079a01c1d1c301751a08e87cd898fb465b998aad6e45553f8b8f8",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723797,
+          "dest_hex": "0x481455",
+          "basis": "unique .rodata singleton 'struct TxEip4844Wire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-146-struct-txeip4844wire-44dc4b0",
+      "label": "serde Visitor::expecting (struct TxEip4844Wire) (0x44dc4b0)",
+      "category": "visitor_expecting",
+      "start": 72205488,
+      "end": 72205513,
+      "start_hex": "0x44dc4b0",
+      "end_hex": "0x44dc4c9",
+      "length": 25,
+      "placed_offset": 975,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "e472064f1b4e02e361bd48d1c4a282519e6ed0a32d0973bdf78b6b78df8f237b",
+      "target_body_sha256": "e472064f1b4e02e361bd48d1c4a282519e6ed0a32d0973bdf78b6b78df8f237b",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723797,
+          "dest_hex": "0x481455",
+          "basis": "unique .rodata singleton 'struct TxEip4844Wire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-146-struct-txeip4844wire-5b09410",
+      "label": "serde Visitor::expecting (struct TxEip4844Wire) (0x5b09410)",
+      "category": "visitor_expecting",
+      "start": 95458320,
+      "end": 95458345,
+      "start_hex": "0x5b09410",
+      "end_hex": "0x5b09429",
+      "length": 25,
+      "placed_offset": 1000,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "4dd0ae42ab798585d3ef5f22e6715d7275983cdff6f4e6bf39550759773cd80b",
+      "target_body_sha256": "4dd0ae42ab798585d3ef5f22e6715d7275983cdff6f4e6bf39550759773cd80b",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723797,
+          "dest_hex": "0x481455",
+          "basis": "unique .rodata singleton 'struct TxEip4844Wire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-147-struct-txeip7702wire-22f57c0",
+      "label": "serde Visitor::expecting (struct TxEip7702Wire) (0x22f57c0)",
+      "category": "visitor_expecting",
+      "start": 36657088,
+      "end": 36657113,
+      "start_hex": "0x22f57c0",
+      "end_hex": "0x22f57d9",
+      "length": 25,
+      "placed_offset": 1025,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "a5daa0085a0382ced18fc36a1091fa77f5f5885fa06f8e4bcf458b6dbb928507",
+      "target_body_sha256": "a5daa0085a0382ced18fc36a1091fa77f5f5885fa06f8e4bcf458b6dbb928507",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723817,
+          "dest_hex": "0x481469",
+          "basis": "unique .rodata singleton 'struct TxEip7702Wire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-147-struct-txeip7702wire-44dc5d0",
+      "label": "serde Visitor::expecting (struct TxEip7702Wire) (0x44dc5d0)",
+      "category": "visitor_expecting",
+      "start": 72205776,
+      "end": 72205801,
+      "start_hex": "0x44dc5d0",
+      "end_hex": "0x44dc5e9",
+      "length": 25,
+      "placed_offset": 1050,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "cf8b155781a185fa14ee0a19ba99b1d234d57716da13fadf5f604f2bae1ef6d3",
+      "target_body_sha256": "cf8b155781a185fa14ee0a19ba99b1d234d57716da13fadf5f604f2bae1ef6d3",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723817,
+          "dest_hex": "0x481469",
+          "basis": "unique .rodata singleton 'struct TxEip7702Wire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-147-struct-txeip7702wire-5b09550",
+      "label": "serde Visitor::expecting (struct TxEip7702Wire) (0x5b09550)",
+      "category": "visitor_expecting",
+      "start": 95458640,
+      "end": 95458665,
+      "start_hex": "0x5b09550",
+      "end_hex": "0x5b09569",
+      "length": 25,
+      "placed_offset": 1075,
+      "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "placed_body_sha256": "09264f3e69f64b392be66f9c154c2096156cbffaf2073fdb41aba01b4a6f4725",
+      "target_body_sha256": "09264f3e69f64b392be66f9c154c2096156cbffaf2073fdb41aba01b4a6f4725",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723817,
+          "dest_hex": "0x481469",
+          "basis": "unique .rodata singleton 'struct TxEip7702Wire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-148-struct-txlegacywire-22f5960",
+      "label": "serde Visitor::expecting (struct TxLegacyWire) (0x22f5960)",
+      "category": "visitor_expecting",
+      "start": 36657504,
+      "end": 36657529,
+      "start_hex": "0x22f5960",
+      "end_hex": "0x22f5979",
+      "length": 25,
+      "placed_offset": 1100,
+      "compiler_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "placed_body_sha256": "7422ea991de26c6ab553c14d34cfb9d201d7a2c7765a901220f03f01a4f83574",
+      "target_body_sha256": "7422ea991de26c6ab553c14d34cfb9d201d7a2c7765a901220f03f01a4f83574",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723718,
+          "dest_hex": "0x481406",
+          "basis": "unique .rodata singleton 'struct TxLegacyWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-148-struct-txlegacywire-44dc370",
+      "label": "serde Visitor::expecting (struct TxLegacyWire) (0x44dc370)",
+      "category": "visitor_expecting",
+      "start": 72205168,
+      "end": 72205193,
+      "start_hex": "0x44dc370",
+      "end_hex": "0x44dc389",
+      "length": 25,
+      "placed_offset": 1125,
+      "compiler_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "placed_body_sha256": "c4093c1e0db015a626c67ec3dba0938b04cefa18f08669f39729337d44d96dee",
+      "target_body_sha256": "c4093c1e0db015a626c67ec3dba0938b04cefa18f08669f39729337d44d96dee",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723718,
+          "dest_hex": "0x481406",
+          "basis": "unique .rodata singleton 'struct TxLegacyWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-148-struct-txlegacywire-5b09790",
+      "label": "serde Visitor::expecting (struct TxLegacyWire) (0x5b09790)",
+      "category": "visitor_expecting",
+      "start": 95459216,
+      "end": 95459241,
+      "start_hex": "0x5b09790",
+      "end_hex": "0x5b097a9",
+      "length": 25,
+      "placed_offset": 1150,
+      "compiler_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "placed_body_sha256": "7668e74bfb41f3a8c5c3b4abd3ee3c2b2b195e66c35ded9fac8d738389a521a9",
+      "target_body_sha256": "7668e74bfb41f3a8c5c3b4abd3ee3c2b2b195e66c35ded9fac8d738389a521a9",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723718,
+          "dest_hex": "0x481406",
+          "basis": "unique .rodata singleton 'struct TxLegacyWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-220-struct-variant-readprecompileresult-ok-26a1950",
+      "label": "serde Visitor::expecting (struct variant ReadPrecompileResult::Ok) (0x26a1950)",
+      "category": "visitor_expecting",
+      "start": 40507728,
+      "end": 40507753,
+      "start_hex": "0x26a1950",
+      "end_hex": "0x26a1969",
+      "length": 25,
+      "placed_offset": 1175,
+      "compiler_body_sha256": "7b1bda33b30977739bc0c558ee5213b90e0eb5559f26f678e24805110e6d8ec9",
+      "placed_body_sha256": "3ff8516360c88024ac9fc62233173a45c79e144072f0fe6763b06aa633db0626",
+      "target_body_sha256": "3ff8516360c88024ac9fc62233173a45c79e144072f0fe6763b06aa633db0626",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8149777,
+          "dest_hex": "0x7c5b11",
+          "basis": "unique .rodata singleton 'struct variant ReadPrecompileResult::Ok'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-220-struct-variant-readprecompileresult-ok-5b09190",
+      "label": "serde Visitor::expecting (struct variant ReadPrecompileResult::Ok) (0x5b09190)",
+      "category": "visitor_expecting",
+      "start": 95457680,
+      "end": 95457705,
+      "start_hex": "0x5b09190",
+      "end_hex": "0x5b091a9",
+      "length": 25,
+      "placed_offset": 1200,
+      "compiler_body_sha256": "7b1bda33b30977739bc0c558ee5213b90e0eb5559f26f678e24805110e6d8ec9",
+      "placed_body_sha256": "7d0ea0d7e2a758f77d531197be0ca5b957261ff8044e599156d0ffa3186c4c6a",
+      "target_body_sha256": "7d0ea0d7e2a758f77d531197be0ca5b957261ff8044e599156d0ffa3186c4c6a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8149777,
+          "dest_hex": "0x7c5b11",
+          "basis": "unique .rodata singleton 'struct variant ReadPrecompileResult::Ok'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w4-299c930",
+      "label": "HyperEvm::FieldVisitor::visit_bytes (RMP #1)",
+      "category": "hyperevm_field_visitor",
+      "start": 43632944,
+      "end": 43634792,
+      "start_hex": "0x299c930",
+      "end_hex": "0x299d068",
+      "length": 1848,
+      "placed_offset": 1225,
+      "compiler_body_sha256": "d53c5c3614d49efa0db1076c30241df78bcc08fddcc722aa2ddc7f380383f2b2",
+      "placed_body_sha256": "6cde52f7639b07c895d0236826b05dea5b5cd483194a9f55aaade39fa7e5c918",
+      "target_body_sha256": "6cde52f7639b07c895d0236826b05dea5b5cd483194a9f55aaade39fa7e5c918",
+      "raw_equal_before": 1844,
+      "raw_equal_after": 1848,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 20,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 6293384,
+          "dest_hex": "0x600788",
+          "basis": "unique 27-cell .rodata PIC jump table inside caller FDE",
+          "is_jump_table": true
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w4-299d070",
+      "label": "HyperEvm::FieldVisitor::visit_str (tag0 #1)",
+      "category": "hyperevm_field_visitor",
+      "start": 43634800,
+      "end": 43635429,
+      "start_hex": "0x299d070",
+      "end_hex": "0x299d2e5",
+      "length": 629,
+      "placed_offset": 3073,
+      "compiler_body_sha256": "578cf8408ae1f3b214bca3263487b6441a062d41b1d6e1b457e1bbada9a2346f",
+      "placed_body_sha256": "e00720ef0321b57fea0641e804b79a9e96a66e5963e0540e5243ae603f1fa297",
+      "target_body_sha256": "e00720ef0321b57fea0641e804b79a9e96a66e5963e0540e5243ae603f1fa297",
+      "raw_equal_before": 577,
+      "raw_equal_after": 629,
+      "placements_count": 13,
+      "placements": [
+        {
+          "offset": 20,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 6293492,
+          "dest_hex": "0x6007f4",
+          "basis": "unique 27-cell .rodata PIC jump table inside caller FDE",
+          "is_jump_table": true
+        },
+        {
+          "offset": 136,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4526880,
+          "dest_hex": "0x451320",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'big_block_contex'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 144,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4548336,
+          "dest_hex": "0x4566f0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b't\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 249,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4546080,
+          "dest_hex": "0x455e20",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'll_block_context'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 257,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4542688,
+          "dest_hex": "0x4550e0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'small_block_cont'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 303,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4543376,
+          "dest_hex": "0x455390",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'bled\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 311,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4523328,
+          "dest_hex": "0x450540",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'l1_transfers_ena'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 447,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4543616,
+          "dest_hex": "0x455480",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'tive_token_queue'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 455,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4541904,
+          "dest_hex": "0x454dd0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'l1_to_evm_native'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 488,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4546752,
+          "dest_hex": "0x4560c0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'e_writer_actions'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 496,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4537408,
+          "dest_hex": "0x453c40",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'disabled_core_wr'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 538,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4532112,
+          "dest_hex": "0x452790",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'_evm_erc20_queue'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 546,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4532896,
+          "dest_hex": "0x452aa0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'l1_to_evm_erc20_'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w4-299d2f0",
+      "label": "HyperEvm::FieldVisitor::visit_str (RMP #1)",
+      "category": "hyperevm_field_visitor",
+      "start": 43635440,
+      "end": 43636069,
+      "start_hex": "0x299d2f0",
+      "end_hex": "0x299d565",
+      "length": 629,
+      "placed_offset": 3702,
+      "compiler_body_sha256": "c4bfb03443626980c552b03168a5711e26f7cbc172ab6e3568547938dce02652",
+      "placed_body_sha256": "3ffa24d8ccca7ec801a7897f4bf6bd64ff943bd95f2a7a7e0fe53899d3e7ff55",
+      "target_body_sha256": "3ffa24d8ccca7ec801a7897f4bf6bd64ff943bd95f2a7a7e0fe53899d3e7ff55",
+      "raw_equal_before": 577,
+      "raw_equal_after": 629,
+      "placements_count": 13,
+      "placements": [
+        {
+          "offset": 20,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 6293600,
+          "dest_hex": "0x600860",
+          "basis": "unique 27-cell .rodata PIC jump table inside caller FDE",
+          "is_jump_table": true
+        },
+        {
+          "offset": 136,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4526880,
+          "dest_hex": "0x451320",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'big_block_contex'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 144,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4548336,
+          "dest_hex": "0x4566f0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b't\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 249,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4546080,
+          "dest_hex": "0x455e20",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'll_block_context'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 257,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4542688,
+          "dest_hex": "0x4550e0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'small_block_cont'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 303,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4543376,
+          "dest_hex": "0x455390",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'bled\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 311,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4523328,
+          "dest_hex": "0x450540",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'l1_transfers_ena'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 447,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4543616,
+          "dest_hex": "0x455480",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'tive_token_queue'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 455,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4541904,
+          "dest_hex": "0x454dd0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'l1_to_evm_native'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 488,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4546752,
+          "dest_hex": "0x4560c0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'e_writer_actions'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 496,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4537408,
+          "dest_hex": "0x453c40",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'disabled_core_wr'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 538,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4532112,
+          "dest_hex": "0x452790",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'_evm_erc20_queue'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 546,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4532896,
+          "dest_hex": "0x452aa0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'l1_to_evm_erc20_'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w4-4339e20",
+      "label": "HyperEvm::FieldVisitor::visit_bytes (RMP #2)",
+      "category": "hyperevm_field_visitor",
+      "start": 70491680,
+      "end": 70493528,
+      "start_hex": "0x4339e20",
+      "end_hex": "0x433a558",
+      "length": 1848,
+      "placed_offset": 4331,
+      "compiler_body_sha256": "d53c5c3614d49efa0db1076c30241df78bcc08fddcc722aa2ddc7f380383f2b2",
+      "placed_body_sha256": "424faa259e969bd2c34899f75511fbaee9fccd4517fab1bc88db9d9458b9779f",
+      "target_body_sha256": "424faa259e969bd2c34899f75511fbaee9fccd4517fab1bc88db9d9458b9779f",
+      "raw_equal_before": 1845,
+      "raw_equal_after": 1848,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 20,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8165688,
+          "dest_hex": "0x7c9938",
+          "basis": "unique 27-cell .rodata PIC jump table inside caller FDE",
+          "is_jump_table": true
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w4-433a560",
+      "label": "HyperEvm::FieldVisitor::visit_str (tag0 #2)",
+      "category": "hyperevm_field_visitor",
+      "start": 70493536,
+      "end": 70494165,
+      "start_hex": "0x433a560",
+      "end_hex": "0x433a7d5",
+      "length": 629,
+      "placed_offset": 6179,
+      "compiler_body_sha256": "578cf8408ae1f3b214bca3263487b6441a062d41b1d6e1b457e1bbada9a2346f",
+      "placed_body_sha256": "fb0ba550da31b0fbd4f80981c324b735770883a046bcd75c31e5031bcb65f3d8",
+      "target_body_sha256": "fb0ba550da31b0fbd4f80981c324b735770883a046bcd75c31e5031bcb65f3d8",
+      "raw_equal_before": 577,
+      "raw_equal_after": 629,
+      "placements_count": 13,
+      "placements": [
+        {
+          "offset": 20,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8165796,
+          "dest_hex": "0x7c99a4",
+          "basis": "unique 27-cell .rodata PIC jump table inside caller FDE",
+          "is_jump_table": true
+        },
+        {
+          "offset": 136,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4526880,
+          "dest_hex": "0x451320",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'big_block_contex'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 144,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4548336,
+          "dest_hex": "0x4566f0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b't\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 249,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4546080,
+          "dest_hex": "0x455e20",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'll_block_context'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 257,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4542688,
+          "dest_hex": "0x4550e0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'small_block_cont'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 303,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4543376,
+          "dest_hex": "0x455390",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'bled\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 311,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4523328,
+          "dest_hex": "0x450540",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'l1_transfers_ena'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 447,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4543616,
+          "dest_hex": "0x455480",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'tive_token_queue'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 455,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4541904,
+          "dest_hex": "0x454dd0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'l1_to_evm_native'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 488,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4546752,
+          "dest_hex": "0x4560c0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'e_writer_actions'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 496,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4537408,
+          "dest_hex": "0x453c40",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'disabled_core_wr'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 538,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4532112,
+          "dest_hex": "0x452790",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'_evm_erc20_queue'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 546,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4532896,
+          "dest_hex": "0x452aa0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'l1_to_evm_erc20_'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w4-433a7e0",
+      "label": "HyperEvm::FieldVisitor::visit_str (RMP #2)",
+      "category": "hyperevm_field_visitor",
+      "start": 70494176,
+      "end": 70494805,
+      "start_hex": "0x433a7e0",
+      "end_hex": "0x433aa55",
+      "length": 629,
+      "placed_offset": 6808,
+      "compiler_body_sha256": "c4bfb03443626980c552b03168a5711e26f7cbc172ab6e3568547938dce02652",
+      "placed_body_sha256": "9f94f2ee215e3afd2f6de236cc36844fac25c6bb9d733852abb07b1f9261a7ee",
+      "target_body_sha256": "9f94f2ee215e3afd2f6de236cc36844fac25c6bb9d733852abb07b1f9261a7ee",
+      "raw_equal_before": 577,
+      "raw_equal_after": 629,
+      "placements_count": 13,
+      "placements": [
+        {
+          "offset": 20,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8165904,
+          "dest_hex": "0x7c9a10",
+          "basis": "unique 27-cell .rodata PIC jump table inside caller FDE",
+          "is_jump_table": true
+        },
+        {
+          "offset": 136,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4526880,
+          "dest_hex": "0x451320",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'big_block_contex'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 144,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4548336,
+          "dest_hex": "0x4566f0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b't\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 249,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4546080,
+          "dest_hex": "0x455e20",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'll_block_context'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 257,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4542688,
+          "dest_hex": "0x4550e0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'small_block_cont'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 303,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4543376,
+          "dest_hex": "0x455390",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'bled\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 311,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4523328,
+          "dest_hex": "0x450540",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'l1_transfers_ena'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 447,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4543616,
+          "dest_hex": "0x455480",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'tive_token_queue'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 455,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4541904,
+          "dest_hex": "0x454dd0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'l1_to_evm_native'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 488,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4546752,
+          "dest_hex": "0x4560c0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'e_writer_actions'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 496,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4537408,
+          "dest_hex": "0x453c40",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'disabled_core_wr'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 538,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4532112,
+          "dest_hex": "0x452790",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'_evm_erc20_queue'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 546,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4532896,
+          "dest_hex": "0x452aa0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'l1_to_evm_erc20_'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w4-5472610",
+      "label": "HyperEvm::FieldVisitor::visit_bytes (RMP #3)",
+      "category": "hyperevm_field_visitor",
+      "start": 88548880,
+      "end": 88550728,
+      "start_hex": "0x5472610",
+      "end_hex": "0x5472d48",
+      "length": 1848,
+      "placed_offset": 7437,
+      "compiler_body_sha256": "d53c5c3614d49efa0db1076c30241df78bcc08fddcc722aa2ddc7f380383f2b2",
+      "placed_body_sha256": "97c5372ccdfdfaa46d647fabef51e36ac5f10c2b67bf5ff206c8a6948eb14004",
+      "target_body_sha256": "97c5372ccdfdfaa46d647fabef51e36ac5f10c2b67bf5ff206c8a6948eb14004",
+      "raw_equal_before": 1844,
+      "raw_equal_after": 1848,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 20,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 9592548,
+          "dest_hex": "0x925ee4",
+          "basis": "unique 27-cell .rodata PIC jump table inside caller FDE",
+          "is_jump_table": true
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-w4-5472d50",
+      "label": "HyperEvm::FieldVisitor::visit_str (RMP #3)",
+      "category": "hyperevm_field_visitor",
+      "start": 88550736,
+      "end": 88551365,
+      "start_hex": "0x5472d50",
+      "end_hex": "0x5472fc5",
+      "length": 629,
+      "placed_offset": 9285,
+      "compiler_body_sha256": "c4bfb03443626980c552b03168a5711e26f7cbc172ab6e3568547938dce02652",
+      "placed_body_sha256": "6e46a4a2f62c2bdd372d59456058eaf13a40a1d494f186f16d1746c029d0bdc0",
+      "target_body_sha256": "6e46a4a2f62c2bdd372d59456058eaf13a40a1d494f186f16d1746c029d0bdc0",
+      "raw_equal_before": 577,
+      "raw_equal_after": 629,
+      "placements_count": 13,
+      "placements": [
+        {
+          "offset": 20,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 9592656,
+          "dest_hex": "0x925f50",
+          "basis": "unique 27-cell .rodata PIC jump table inside caller FDE",
+          "is_jump_table": true
+        },
+        {
+          "offset": 136,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4526880,
+          "dest_hex": "0x451320",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'big_block_contex'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 144,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4548336,
+          "dest_hex": "0x4566f0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b't\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 249,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4546080,
+          "dest_hex": "0x455e20",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'll_block_context'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 257,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4542688,
+          "dest_hex": "0x4550e0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'small_block_cont'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 303,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4543376,
+          "dest_hex": "0x455390",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'bled\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00\\x00'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 311,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4523328,
+          "dest_hex": "0x450540",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'l1_transfers_ena'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 447,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4543616,
+          "dest_hex": "0x455480",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'tive_token_queue'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 455,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4541904,
+          "dest_hex": "0x454dd0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'l1_to_evm_native'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 488,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4546752,
+          "dest_hex": "0x4560c0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'e_writer_actions'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 496,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4537408,
+          "dest_hex": "0x453c40",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'disabled_core_wr'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 538,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4532112,
+          "dest_hex": "0x452790",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'_evm_erc20_queue'",
+          "is_jump_table": false
+        },
+        {
+          "offset": 546,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4532896,
+          "dest_hex": "0x452aa0",
+          "basis": "unique 16B-aligned .rodata.cst16 chunk b'l1_to_evm_erc20_'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-22f5700",
+      "label": "evm Visitor::expecting(struct SealedHeaderWire) (0x22f5700)",
+      "category": "visitor_expecting",
+      "start": 36656896,
+      "end": 36656921,
+      "start_hex": "0x22f5700",
+      "end_hex": "0x22f5719",
+      "length": 25,
+      "placed_offset": 9914,
+      "compiler_body_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+      "placed_body_sha256": "54817166cfbb54ed7bd447781cdcef9332249497a458fe2b68e90e2803cfc19d",
+      "target_body_sha256": "54817166cfbb54ed7bd447781cdcef9332249497a458fe2b68e90e2803cfc19d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723897,
+          "dest_hex": "0x4814b9",
+          "basis": "unique .rodata singleton 'struct SealedHeaderWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-22f5aa0",
+      "label": "evm Visitor::expecting(struct SignedAuthorizationWire) (0x22f5aa0)",
+      "category": "visitor_expecting",
+      "start": 36657824,
+      "end": 36657849,
+      "start_hex": "0x22f5aa0",
+      "end_hex": "0x22f5ab9",
+      "length": 25,
+      "placed_offset": 9939,
+      "compiler_body_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+      "placed_body_sha256": "f08a7781e58facab4c4539b8cece6896233f2fbcbd2cc2e2e29339f7f968bf5c",
+      "target_body_sha256": "f08a7781e58facab4c4539b8cece6896233f2fbcbd2cc2e2e29339f7f968bf5c",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723948,
+          "dest_hex": "0x4814ec",
+          "basis": "unique .rodata singleton 'struct SignedAuthorizationWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-292c7f0",
+      "label": "evm Visitor::expecting(struct EvmEscrowLimits) (0x292c7f0)",
+      "category": "visitor_expecting",
+      "start": 43173872,
+      "end": 43173897,
+      "start_hex": "0x292c7f0",
+      "end_hex": "0x292c809",
+      "length": 25,
+      "placed_offset": 9964,
+      "compiler_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_body_sha256": "28ba27c793fc6cbf06f02adfcccbf1d8308adc0c9a3b18b6feedf22586fad1b5",
+      "target_body_sha256": "28ba27c793fc6cbf06f02adfcccbf1d8308adc0c9a3b18b6feedf22586fad1b5",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8233173,
+          "dest_hex": "0x7da0d5",
+          "basis": "unique .rodata singleton 'struct EvmEscrowLimits'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-292d630",
+      "label": "evm Visitor::expecting(struct FinalizeEvmContractAction) (0x292d630)",
+      "category": "visitor_expecting",
+      "start": 43177520,
+      "end": 43177545,
+      "start_hex": "0x292d630",
+      "end_hex": "0x292d649",
+      "length": 25,
+      "placed_offset": 9989,
+      "compiler_body_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+      "placed_body_sha256": "dab2592da7c9395e488a1e72b8fb026debdeb5d268ee540e2e0288da9719c321",
+      "target_body_sha256": "dab2592da7c9395e488a1e72b8fb026debdeb5d268ee540e2e0288da9719c321",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4555008,
+          "dest_hex": "0x458100",
+          "basis": "unique .rodata singleton 'struct FinalizeEvmContractAction'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-292d6f0",
+      "label": "evm Visitor::expecting(struct DeployerSendToEvmForFrozenUserAction) (0x292d6f0)",
+      "category": "visitor_expecting",
+      "start": 43177712,
+      "end": 43177737,
+      "start_hex": "0x292d6f0",
+      "end_hex": "0x292d709",
+      "length": 25,
+      "placed_offset": 10014,
+      "compiler_body_sha256": "3ef26172258d07ce9676cdf332bb5dc85cb08f62c8a84ede09d43e03e4e8092a",
+      "placed_body_sha256": "6e6d25e404b3533aae9fa454037ad8de995691ab7cca9929de5ecbadd77348d9",
+      "target_body_sha256": "6e6d25e404b3533aae9fa454037ad8de995691ab7cca9929de5ecbadd77348d9",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8200135,
+          "dest_hex": "0x7d1fc7",
+          "basis": "unique .rodata singleton 'struct DeployerSendToEvmForFrozenUserAction'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-292d8b0",
+      "label": "evm Visitor::expecting(struct EvmContract) (0x292d8b0)",
+      "category": "visitor_expecting",
+      "start": 43178160,
+      "end": 43178185,
+      "start_hex": "0x292d8b0",
+      "end_hex": "0x292d8c9",
+      "length": 25,
+      "placed_offset": 10039,
+      "compiler_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "placed_body_sha256": "21820341e02c406e24d968b70ee336017226fe9b7d52c67c8e7f3abd0d92c7de",
+      "target_body_sha256": "21820341e02c406e24d968b70ee336017226fe9b7d52c67c8e7f3abd0d92c7de",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8099937,
+          "dest_hex": "0x7b9861",
+          "basis": "unique .rodata singleton 'struct EvmContract'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-29b0610",
+      "label": "evm Visitor::expecting(struct EvmRawTxAction) (0x29b0610)",
+      "category": "visitor_expecting",
+      "start": 43714064,
+      "end": 43714089,
+      "start_hex": "0x29b0610",
+      "end_hex": "0x29b0629",
+      "length": 25,
+      "placed_offset": 10064,
+      "compiler_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+      "placed_body_sha256": "8527661e6aae2c920562fc2b8b2b465b5383c8b6fd89eede5af8a00c9b91e9a3",
+      "target_body_sha256": "8527661e6aae2c920562fc2b8b2b465b5383c8b6fd89eede5af8a00c9b91e9a3",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8196517,
+          "dest_hex": "0x7d11a5",
+          "basis": "unique .rodata singleton 'struct EvmRawTxAction'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-2c7d310",
+      "label": "evm Visitor::expecting(struct EvmUserState) (0x2c7d310)",
+      "category": "visitor_expecting",
+      "start": 46650128,
+      "end": 46650153,
+      "start_hex": "0x2c7d310",
+      "end_hex": "0x2c7d329",
+      "length": 25,
+      "placed_offset": 10089,
+      "compiler_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "placed_body_sha256": "f890fb7542652ebc8c6447366a0e4ad2a2c0e059e4132a6a07fa8a799fc1075e",
+      "target_body_sha256": "f890fb7542652ebc8c6447366a0e4ad2a2c0e059e4132a6a07fa8a799fc1075e",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8101471,
+          "dest_hex": "0x7b9e5f",
+          "basis": "unique .rodata singleton 'struct EvmUserState'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-2d4a6f0",
+      "label": "evm Visitor::expecting(struct SystemTxWire) (0x2d4a6f0)",
+      "category": "visitor_expecting",
+      "start": 47490800,
+      "end": 47490825,
+      "start_hex": "0x2d4a6f0",
+      "end_hex": "0x2d4a709",
+      "length": 25,
+      "placed_offset": 10114,
+      "compiler_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "placed_body_sha256": "6130e326e10496fb314e8bd0539e5397a99f472ac6ac67526a87fef830e1db8a",
+      "target_body_sha256": "6130e326e10496fb314e8bd0539e5397a99f472ac6ac67526a87fef830e1db8a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8140248,
+          "dest_hex": "0x7c35d8",
+          "basis": "unique .rodata singleton 'struct SystemTxWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-3c4d210",
+      "label": "evm Visitor::expecting(struct EvmUserState) (0x3c4d210)",
+      "category": "visitor_expecting",
+      "start": 63230480,
+      "end": 63230505,
+      "start_hex": "0x3c4d210",
+      "end_hex": "0x3c4d229",
+      "length": 25,
+      "placed_offset": 10139,
+      "compiler_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "placed_body_sha256": "8285246bfb2410b54bf59b358387d972a0e1d3ab9043acfd4fe999730af55f49",
+      "target_body_sha256": "8285246bfb2410b54bf59b358387d972a0e1d3ab9043acfd4fe999730af55f49",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8101471,
+          "dest_hex": "0x7b9e5f",
+          "basis": "unique .rodata singleton 'struct EvmUserState'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-3c4d290",
+      "label": "evm Visitor::expecting(struct EvmContract) (0x3c4d290)",
+      "category": "visitor_expecting",
+      "start": 63230608,
+      "end": 63230633,
+      "start_hex": "0x3c4d290",
+      "end_hex": "0x3c4d2a9",
+      "length": 25,
+      "placed_offset": 10164,
+      "compiler_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "placed_body_sha256": "c4e030d988a9d7c021f61d97bb9900543beadb0f99d058c5e5e34ad70701b07a",
+      "target_body_sha256": "c4e030d988a9d7c021f61d97bb9900543beadb0f99d058c5e5e34ad70701b07a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8099937,
+          "dest_hex": "0x7b9861",
+          "basis": "unique .rodata singleton 'struct EvmContract'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-4451b50",
+      "label": "evm Visitor::expecting(struct EvmRawTxAction) (0x4451b50)",
+      "category": "visitor_expecting",
+      "start": 71637840,
+      "end": 71637865,
+      "start_hex": "0x4451b50",
+      "end_hex": "0x4451b69",
+      "length": 25,
+      "placed_offset": 10189,
+      "compiler_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+      "placed_body_sha256": "7355d8229df58f19399b921cfa9b686b61971339730e78e38286ee513d0ab20c",
+      "target_body_sha256": "7355d8229df58f19399b921cfa9b686b61971339730e78e38286ee513d0ab20c",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8196517,
+          "dest_hex": "0x7d11a5",
+          "basis": "unique .rodata singleton 'struct EvmRawTxAction'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-44670c0",
+      "label": "evm Visitor::expecting(struct DeployerSendToEvmForFrozenUserAction) (0x44670c0)",
+      "category": "visitor_expecting",
+      "start": 71725248,
+      "end": 71725273,
+      "start_hex": "0x44670c0",
+      "end_hex": "0x44670d9",
+      "length": 25,
+      "placed_offset": 10214,
+      "compiler_body_sha256": "3ef26172258d07ce9676cdf332bb5dc85cb08f62c8a84ede09d43e03e4e8092a",
+      "placed_body_sha256": "93b8170990346fdede12500474269189cbfab5b17cfe85e62a9e8e6c98572b44",
+      "target_body_sha256": "93b8170990346fdede12500474269189cbfab5b17cfe85e62a9e8e6c98572b44",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8200135,
+          "dest_hex": "0x7d1fc7",
+          "basis": "unique .rodata singleton 'struct DeployerSendToEvmForFrozenUserAction'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-44dc590",
+      "label": "evm Visitor::expecting(struct SignedAuthorizationWire) (0x44dc590)",
+      "category": "visitor_expecting",
+      "start": 72205712,
+      "end": 72205737,
+      "start_hex": "0x44dc590",
+      "end_hex": "0x44dc5a9",
+      "length": 25,
+      "placed_offset": 10239,
+      "compiler_body_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+      "placed_body_sha256": "51075f07ea7dd56c650175c813e6e7b67e87488419947b223a1185d6efb3714d",
+      "target_body_sha256": "51075f07ea7dd56c650175c813e6e7b67e87488419947b223a1185d6efb3714d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723948,
+          "dest_hex": "0x4814ec",
+          "basis": "unique .rodata singleton 'struct SignedAuthorizationWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-44dc670",
+      "label": "evm Visitor::expecting(struct SealedHeaderWire) (0x44dc670)",
+      "category": "visitor_expecting",
+      "start": 72205936,
+      "end": 72205961,
+      "start_hex": "0x44dc670",
+      "end_hex": "0x44dc689",
+      "length": 25,
+      "placed_offset": 10264,
+      "compiler_body_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+      "placed_body_sha256": "ab21c658e2d15c96057be7b69e32e3b2f67191bff9c031ff6fc7899fef8c1e6f",
+      "target_body_sha256": "ab21c658e2d15c96057be7b69e32e3b2f67191bff9c031ff6fc7899fef8c1e6f",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723897,
+          "dest_hex": "0x4814b9",
+          "basis": "unique .rodata singleton 'struct SealedHeaderWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-46969d0",
+      "label": "evm Visitor::expecting(struct FinalizeEvmContractAction) (0x46969d0)",
+      "category": "visitor_expecting",
+      "start": 74017232,
+      "end": 74017257,
+      "start_hex": "0x46969d0",
+      "end_hex": "0x46969e9",
+      "length": 25,
+      "placed_offset": 10289,
+      "compiler_body_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+      "placed_body_sha256": "88b9307b47673f867560798fcf2b8ba228080d3522bb56514140ef2b2165c595",
+      "target_body_sha256": "88b9307b47673f867560798fcf2b8ba228080d3522bb56514140ef2b2165c595",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4555008,
+          "dest_hex": "0x458100",
+          "basis": "unique .rodata singleton 'struct FinalizeEvmContractAction'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-46dda50",
+      "label": "evm Visitor::expecting(struct EvmEscrowLimits) (0x46dda50)",
+      "category": "visitor_expecting",
+      "start": 74308176,
+      "end": 74308201,
+      "start_hex": "0x46dda50",
+      "end_hex": "0x46dda69",
+      "length": 25,
+      "placed_offset": 10314,
+      "compiler_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_body_sha256": "0dd11649d9288d0f7bd4e44040b5f9f3e688ba4639876bce4210a759c70ed750",
+      "target_body_sha256": "0dd11649d9288d0f7bd4e44040b5f9f3e688ba4639876bce4210a759c70ed750",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8233173,
+          "dest_hex": "0x7da0d5",
+          "basis": "unique .rodata singleton 'struct EvmEscrowLimits'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-4f0df90",
+      "label": "evm Visitor::expecting(struct EvmRawTxAction) (0x4f0df90)",
+      "category": "visitor_expecting",
+      "start": 82894736,
+      "end": 82894761,
+      "start_hex": "0x4f0df90",
+      "end_hex": "0x4f0dfa9",
+      "length": 25,
+      "placed_offset": 10339,
+      "compiler_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+      "placed_body_sha256": "21447125c5bdbccea1d2efecb069ce94564044503f19563734a72c4cae37ba29",
+      "target_body_sha256": "21447125c5bdbccea1d2efecb069ce94564044503f19563734a72c4cae37ba29",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8196517,
+          "dest_hex": "0x7d11a5",
+          "basis": "unique .rodata singleton 'struct EvmRawTxAction'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-50d9660",
+      "label": "evm Visitor::expecting(struct FinalizeEvmContractAction) (0x50d9660)",
+      "category": "visitor_expecting",
+      "start": 84776544,
+      "end": 84776569,
+      "start_hex": "0x50d9660",
+      "end_hex": "0x50d9679",
+      "length": 25,
+      "placed_offset": 10364,
+      "compiler_body_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+      "placed_body_sha256": "52b2e8d7a998d41d0fe12a3aff4f826e70e658f650aaffff8201525d8dc8d574",
+      "target_body_sha256": "52b2e8d7a998d41d0fe12a3aff4f826e70e658f650aaffff8201525d8dc8d574",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4555008,
+          "dest_hex": "0x458100",
+          "basis": "unique .rodata singleton 'struct FinalizeEvmContractAction'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-53d5b30",
+      "label": "evm Visitor::expecting(struct DeployerSendToEvmForFrozenUserAction) (0x53d5b30)",
+      "category": "visitor_expecting",
+      "start": 87907120,
+      "end": 87907145,
+      "start_hex": "0x53d5b30",
+      "end_hex": "0x53d5b49",
+      "length": 25,
+      "placed_offset": 10389,
+      "compiler_body_sha256": "3ef26172258d07ce9676cdf332bb5dc85cb08f62c8a84ede09d43e03e4e8092a",
+      "placed_body_sha256": "77bab97f5bedaf6976a42a809f80df435679affce63dd529d166b5b2c2da9d8e",
+      "target_body_sha256": "77bab97f5bedaf6976a42a809f80df435679affce63dd529d166b5b2c2da9d8e",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8200135,
+          "dest_hex": "0x7d1fc7",
+          "basis": "unique .rodata singleton 'struct DeployerSendToEvmForFrozenUserAction'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-53d5ed0",
+      "label": "evm Visitor::expecting(struct EvmEscrowLimits) (0x53d5ed0)",
+      "category": "visitor_expecting",
+      "start": 87908048,
+      "end": 87908073,
+      "start_hex": "0x53d5ed0",
+      "end_hex": "0x53d5ee9",
+      "length": 25,
+      "placed_offset": 10414,
+      "compiler_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_body_sha256": "152490a688d968c7668bf9a1f9c7d1de38bd5a0dd2333d09d1fba79e48c5950b",
+      "target_body_sha256": "152490a688d968c7668bf9a1f9c7d1de38bd5a0dd2333d09d1fba79e48c5950b",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8233173,
+          "dest_hex": "0x7da0d5",
+          "basis": "unique .rodata singleton 'struct EvmEscrowLimits'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-56166f0",
+      "label": "evm Visitor::expecting(struct EvmUserState) (0x56166f0)",
+      "category": "visitor_expecting",
+      "start": 90269424,
+      "end": 90269449,
+      "start_hex": "0x56166f0",
+      "end_hex": "0x5616709",
+      "length": 25,
+      "placed_offset": 10439,
+      "compiler_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "placed_body_sha256": "4b8c924db99ec2f678dcec923db3b946ffd40f48d7b46e5d9e752aeafd28ef3a",
+      "target_body_sha256": "4b8c924db99ec2f678dcec923db3b946ffd40f48d7b46e5d9e752aeafd28ef3a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8101471,
+          "dest_hex": "0x7b9e5f",
+          "basis": "unique .rodata singleton 'struct EvmUserState'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-5a2ef30",
+      "label": "evm Visitor::expecting(struct EvmContract) (0x5a2ef30)",
+      "category": "visitor_expecting",
+      "start": 94564144,
+      "end": 94564169,
+      "start_hex": "0x5a2ef30",
+      "end_hex": "0x5a2ef49",
+      "length": 25,
+      "placed_offset": 10464,
+      "compiler_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "placed_body_sha256": "07f89aa347a01069db311cbce3c177f11fcbcb77923f3fd5b6e73c59a4f918fa",
+      "target_body_sha256": "07f89aa347a01069db311cbce3c177f11fcbcb77923f3fd5b6e73c59a4f918fa",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8099937,
+          "dest_hex": "0x7b9861",
+          "basis": "unique .rodata singleton 'struct EvmContract'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-5b09010",
+      "label": "evm Visitor::expecting(struct SignedAuthorizationWire) (0x5b09010)",
+      "category": "visitor_expecting",
+      "start": 95457296,
+      "end": 95457321,
+      "start_hex": "0x5b09010",
+      "end_hex": "0x5b09029",
+      "length": 25,
+      "placed_offset": 10489,
+      "compiler_body_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+      "placed_body_sha256": "1876818329ceeecce492750f1aebd34d2643bf530851a7ef626cafdc2af41198",
+      "target_body_sha256": "1876818329ceeecce492750f1aebd34d2643bf530851a7ef626cafdc2af41198",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723948,
+          "dest_hex": "0x4814ec",
+          "basis": "unique .rodata singleton 'struct SignedAuthorizationWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-5b096f0",
+      "label": "evm Visitor::expecting(struct SystemTxWire) (0x5b096f0)",
+      "category": "visitor_expecting",
+      "start": 95459056,
+      "end": 95459081,
+      "start_hex": "0x5b096f0",
+      "end_hex": "0x5b09709",
+      "length": 25,
+      "placed_offset": 10514,
+      "compiler_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "placed_body_sha256": "7f67f4b2325dcca694501c4039fa2d5ee393eb6ad1ce37ceff6fd7e36ee29af4",
+      "target_body_sha256": "7f67f4b2325dcca694501c4039fa2d5ee393eb6ad1ce37ceff6fd7e36ee29af4",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 8140248,
+          "dest_hex": "0x7c35d8",
+          "basis": "unique .rodata singleton 'struct SystemTxWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-fp-dbg-w1-evm-5b09770",
+      "label": "evm Visitor::expecting(struct SealedHeaderWire) (0x5b09770)",
+      "category": "visitor_expecting",
+      "start": 95459184,
+      "end": 95459209,
+      "start_hex": "0x5b09770",
+      "end_hex": "0x5b09789",
+      "length": 25,
+      "placed_offset": 10539,
+      "compiler_body_sha256": "4b553b88355adc3787862fa2404327409ef799fd8bb2f1109f3cbe54c84210d5",
+      "placed_body_sha256": "4fa860ac47eeddcc3c23f2dc445acaebcc0a0964429ead30a84c97ad43bfe538",
+      "target_body_sha256": "4fa860ac47eeddcc3c23f2dc445acaebcc0a0964429ead30a84c97ad43bfe538",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "placements_count": 1,
+      "placements": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 4723897,
+          "dest_hex": "0x4814b9",
+          "basis": "unique .rodata singleton 'struct SealedHeaderWire'",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    },
+    {
+      "id": "node115-evm-scaled-precompile-selector-46a0eb0",
+      "label": "evm HyperEVM scaled standard-precompile selector (0x46a0eb0)",
+      "category": "scaled_precompile_selector",
+      "start": 74059440,
+      "end": 74059681,
+      "start_hex": "0x46a0eb0",
+      "end_hex": "0x46a0fa1",
+      "length": 241,
+      "placed_offset": 10564,
+      "compiler_body_sha256": "9bcd8b718d61a03c3fffa645ec2af6815a0931958f48b3cb55fece21d5673e47",
+      "placed_body_sha256": "23294ab3cb1b31189735744d740be1588afe4f634aa928e0ec02d10749c69ca6",
+      "target_body_sha256": "23294ab3cb1b31189735744d740be1588afe4f634aa928e0ec02d10749c69ca6",
+      "raw_equal_before": 213,
+      "raw_equal_after": 241,
+      "placements_count": 7,
+      "placements": [
+        {
+          "offset": 132,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105459504,
+          "dest_hex": "0x6492f30",
+          "basis": "unique .data.rel.ro 7x40B scaled precompile table entry[0] (0x01, div=5)",
+          "is_jump_table": false
+        },
+        {
+          "offset": 148,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105459544,
+          "dest_hex": "0x6492f58",
+          "basis": "unique .data.rel.ro 7x40B scaled precompile table entry[1] (0x05, div=10)",
+          "is_jump_table": false
+        },
+        {
+          "offset": 164,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105459584,
+          "dest_hex": "0x6492f80",
+          "basis": "unique .data.rel.ro 7x40B scaled precompile table entry[2] (0x06, div=10)",
+          "is_jump_table": false
+        },
+        {
+          "offset": 180,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105459624,
+          "dest_hex": "0x6492fa8",
+          "basis": "unique .data.rel.ro 7x40B scaled precompile table entry[3] (0x07, div=10)",
+          "is_jump_table": false
+        },
+        {
+          "offset": 196,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105459664,
+          "dest_hex": "0x6492fd0",
+          "basis": "unique .data.rel.ro 7x40B scaled precompile table entry[4] (0x08, div=10)",
+          "is_jump_table": false
+        },
+        {
+          "offset": 212,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105459704,
+          "dest_hex": "0x6492ff8",
+          "basis": "unique .data.rel.ro 7x40B scaled precompile table entry[5] (0x09, div=10)",
+          "is_jump_table": false
+        },
+        {
+          "offset": 228,
+          "kind": 2,
+          "addend": -4,
+          "dest_va": 105459744,
+          "dest_hex": "0x6493020",
+          "basis": "unique .data.rel.ro 7x40B scaled precompile table entry[6] (0x0a, div=40)",
+          "is_jump_table": false
+        }
+      ],
+      "remaining_relocations": []
+    }
+  ]
+}

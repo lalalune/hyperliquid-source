@@ -1,0 +1,18 @@
+[package]
+name = "alt_evm_decode"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+rmp = "=0.8.14"
+rmp-serde = "=1.3.0"
+alt_evm_primitives = { path = "../p" }
+alt_u256 = { path = "../u" }
+once_cell = "=1.21.4"
+
+[features]
+# decode only the wire records: the transaction decoders then specialise as in their first #115 copy
+wire-only = []
+# additionally read a byte buffer through `deserialize_seq`, as the crate of the second copy does
+bytes-seq = []

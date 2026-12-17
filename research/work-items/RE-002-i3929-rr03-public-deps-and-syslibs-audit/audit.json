@@ -1,0 +1,2081 @@
+{
+  "schema_version": 1,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "inventory_sha256": "c3ca48f434b4476e7fee9ac9f5a7f076d2cd86a7e3973241ad092fb723bef66b",
+  "hl_node_lock_sha256": "2ee55e113c8977f3c71b8ae883e3c4ef9152a9197394cbd809edeef8e95b798c",
+  "rr03_status": "open",
+  "summary": {
+    "z_vendor_total": 131,
+    "in_hl_node_lock": 29,
+    "vendored_in_src_only": 31,
+    "open_not_in_src": 71,
+    "hl_node_lock_packages": 385,
+    "hl_node_lock_external_sources": 0,
+    "top_level_src_locks_audited": 361,
+    "top_level_src_locks_with_external_sources": 0,
+    "dt_needed_target_total": 7,
+    "dt_needed_in_current_hl_node": 3,
+    "dt_needed_missing_from_hl_node": 4,
+    "verneed_target_total": 53,
+    "verneed_satisfied_on_ubuntu2404": 53,
+    "dependency_text_coverage": {
+      "compiler-builtins": {
+        "windows": 17,
+        "bytes": 2905
+      },
+      "first-party": {
+        "windows": 15881,
+        "bytes": 11953066
+      },
+      "native-libraries": {
+        "windows": 12346,
+        "bytes": 7132652
+      },
+      "rust-alloc": {
+        "windows": 9112,
+        "bytes": 5795574
+      },
+      "rust-core": {
+        "windows": 15830,
+        "bytes": 6011575
+      },
+      "rust-std": {
+        "windows": 1173,
+        "bytes": 495272
+      },
+      "socket2": {
+        "windows": 2,
+        "bytes": 454
+      },
+      "vendored-crates": {
+        "windows": 54024,
+        "bytes": 21280282
+      },
+      "zstandard": {
+        "windows": 2,
+        "bytes": 2418
+      }
+    }
+  },
+  "dt_needed": [
+    {
+      "soname": "libstdc++.so.6",
+      "verneed_count": 20,
+      "verneed_tags": [
+        "GLIBCXX_3.4",
+        "GLIBCXX_3.4.9",
+        "GLIBCXX_3.4.11",
+        "GLIBCXX_3.4.14",
+        "GLIBCXX_3.4.15",
+        "GLIBCXX_3.4.17",
+        "GLIBCXX_3.4.18",
+        "GLIBCXX_3.4.19",
+        "GLIBCXX_3.4.20",
+        "GLIBCXX_3.4.21",
+        "GLIBCXX_3.4.22",
+        "GLIBCXX_3.4.26",
+        "GLIBCXX_3.4.29",
+        "GLIBCXX_3.4.30",
+        "CXXABI_1.3",
+        "CXXABI_1.3.5",
+        "CXXABI_1.3.7",
+        "CXXABI_1.3.8",
+        "CXXABI_1.3.9",
+        "CXXABI_1.3.11"
+      ],
+      "ubuntu2404_runtime_present": true,
+      "ubuntu2404_verneed_satisfied": true,
+      "ubuntu2404_verneed_missing": [],
+      "in_current_hl_node_dt_needed": false
+    },
+    {
+      "soname": "libssl.so.3",
+      "verneed_count": 1,
+      "verneed_tags": [
+        "OPENSSL_3.0.0"
+      ],
+      "ubuntu2404_runtime_present": true,
+      "ubuntu2404_verneed_satisfied": true,
+      "ubuntu2404_verneed_missing": [],
+      "in_current_hl_node_dt_needed": false
+    },
+    {
+      "soname": "libcrypto.so.3",
+      "verneed_count": 1,
+      "verneed_tags": [
+        "OPENSSL_3.0.0"
+      ],
+      "ubuntu2404_runtime_present": true,
+      "ubuntu2404_verneed_satisfied": true,
+      "ubuntu2404_verneed_missing": [],
+      "in_current_hl_node_dt_needed": false
+    },
+    {
+      "soname": "libgcc_s.so.1",
+      "verneed_count": 3,
+      "verneed_tags": [
+        "GCC_3.0",
+        "GCC_3.3",
+        "GCC_4.2.0"
+      ],
+      "ubuntu2404_runtime_present": true,
+      "ubuntu2404_verneed_satisfied": true,
+      "ubuntu2404_verneed_missing": [],
+      "in_current_hl_node_dt_needed": true
+    },
+    {
+      "soname": "libm.so.6",
+      "verneed_count": 2,
+      "verneed_tags": [
+        "GLIBC_2.2.5",
+        "GLIBC_2.29"
+      ],
+      "ubuntu2404_runtime_present": true,
+      "ubuntu2404_verneed_satisfied": true,
+      "ubuntu2404_verneed_missing": [],
+      "in_current_hl_node_dt_needed": false
+    },
+    {
+      "soname": "libc.so.6",
+      "verneed_count": 25,
+      "verneed_tags": [
+        "GLIBC_2.2.5",
+        "GLIBC_2.3",
+        "GLIBC_2.3.2",
+        "GLIBC_2.3.4",
+        "GLIBC_2.4",
+        "GLIBC_2.5",
+        "GLIBC_2.6",
+        "GLIBC_2.7",
+        "GLIBC_2.9",
+        "GLIBC_2.10",
+        "GLIBC_2.14",
+        "GLIBC_2.15",
+        "GLIBC_2.16",
+        "GLIBC_2.17",
+        "GLIBC_2.18",
+        "GLIBC_2.25",
+        "GLIBC_2.27",
+        "GLIBC_2.28",
+        "GLIBC_2.29",
+        "GLIBC_2.30",
+        "GLIBC_2.32",
+        "GLIBC_2.33",
+        "GLIBC_2.34",
+        "GLIBC_2.38",
+        "GLIBC_2.39"
+      ],
+      "ubuntu2404_runtime_present": true,
+      "ubuntu2404_verneed_satisfied": true,
+      "ubuntu2404_verneed_missing": [],
+      "in_current_hl_node_dt_needed": true
+    },
+    {
+      "soname": "ld-linux-x86-64.so.2",
+      "verneed_count": 1,
+      "verneed_tags": [
+        "GLIBC_2.3"
+      ],
+      "ubuntu2404_runtime_present": true,
+      "ubuntu2404_verneed_satisfied": true,
+      "ubuntu2404_verneed_missing": [],
+      "in_current_hl_node_dt_needed": true
+    }
+  ],
+  "z_vendor_crates": [
+    {
+      "directory": "alloy-consensus",
+      "crate": "alloy-consensus",
+      "version_in_path": null,
+      "source_file_count": 10,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "2.1.1"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 126,
+      "matched_text_bytes_approx": 50316
+    },
+    {
+      "directory": "alloy-eip2930",
+      "crate": "alloy-eip2930",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.2.4"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 23,
+      "matched_text_bytes_approx": 6401
+    },
+    {
+      "directory": "alloy-eip7702",
+      "crate": "alloy-eip7702",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.6.4"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 3,
+      "matched_text_bytes_approx": 910
+    },
+    {
+      "directory": "alloy-eips",
+      "crate": "alloy-eips",
+      "version_in_path": null,
+      "source_file_count": 4,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "2.1.1"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 24,
+      "matched_text_bytes_approx": 12779
+    },
+    {
+      "directory": "alloy-evm",
+      "crate": "alloy-evm",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 2,
+      "matched_text_bytes_approx": 1155
+    },
+    {
+      "directory": "alloy-primitives",
+      "crate": "alloy-primitives",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "1.7.3"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 135,
+      "matched_text_bytes_approx": 55553
+    },
+    {
+      "directory": "alloy-rlp",
+      "crate": "alloy-rlp",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.3.17"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 9,
+      "matched_text_bytes_approx": 4609
+    },
+    {
+      "directory": "alloy-rpc-types-eth",
+      "crate": "alloy-rpc-types-eth",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 7,
+      "matched_text_bytes_approx": 1640
+    },
+    {
+      "directory": "alloy-sol-types",
+      "crate": "alloy-sol-types",
+      "version_in_path": null,
+      "source_file_count": 4,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "1.7.3"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 33,
+      "matched_text_bytes_approx": 8945
+    },
+    {
+      "directory": "alloy-trie",
+      "crate": "alloy-trie",
+      "version_in_path": null,
+      "source_file_count": 6,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.9.9"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 40,
+      "matched_text_bytes_approx": 27934
+    },
+    {
+      "directory": "anyhow",
+      "crate": "anyhow",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "1.0.86"
+      ],
+      "src_vendor_versions": [
+        "1.0.86"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 189,
+      "matched_text_bytes_approx": 14772
+    },
+    {
+      "directory": "arc-swap",
+      "crate": "arc-swap",
+      "version_in_path": null,
+      "source_file_count": 3,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 7,
+      "matched_text_bytes_approx": 2812
+    },
+    {
+      "directory": "ark-bn254",
+      "crate": "ark-bn254",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 3,
+      "matched_text_bytes_approx": 3008
+    },
+    {
+      "directory": "ark-ec",
+      "crate": "ark-ec",
+      "version_in_path": null,
+      "source_file_count": 4,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 11,
+      "matched_text_bytes_approx": 48181
+    },
+    {
+      "directory": "ark-ff-0.5.0",
+      "crate": "ark-ff",
+      "version_in_path": "0.5.0",
+      "source_file_count": 5,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 39,
+      "matched_text_bytes_approx": 188296
+    },
+    {
+      "directory": "arrayvec",
+      "crate": "arrayvec",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.7.9"
+      ],
+      "src_vendor_versions": [
+        "0.7.9"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 1,
+      "matched_text_bytes_approx": 58
+    },
+    {
+      "directory": "aurora-engine-modexp",
+      "crate": "aurora-engine-modexp",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 11,
+      "matched_text_bytes_approx": 14330
+    },
+    {
+      "directory": "axum",
+      "crate": "axum",
+      "version_in_path": null,
+      "source_file_count": 8,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 29,
+      "matched_text_bytes_approx": 22057
+    },
+    {
+      "directory": "axum-core",
+      "crate": "axum-core",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 5,
+      "matched_text_bytes_approx": 5386
+    },
+    {
+      "directory": "axum-extra",
+      "crate": "axum-extra",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 0,
+      "matched_text_bytes_approx": 0
+    },
+    {
+      "directory": "base64-0.20.0",
+      "crate": "base64",
+      "version_in_path": "0.20.0",
+      "source_file_count": 2,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.20.0"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 3,
+      "matched_text_bytes_approx": 2271
+    },
+    {
+      "directory": "bitvec",
+      "crate": "bitvec",
+      "version_in_path": null,
+      "source_file_count": 6,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "1.1.1"
+      ],
+      "observed_licenses": [
+        "MIT"
+      ],
+      "matched_text_windows_approx": 11,
+      "matched_text_bytes_approx": 923
+    },
+    {
+      "directory": "blake3",
+      "crate": "blake3",
+      "version_in_path": null,
+      "source_file_count": 7,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 31,
+      "matched_text_bytes_approx": 78608
+    },
+    {
+      "directory": "block-buffer-0.9.0",
+      "crate": "block-buffer",
+      "version_in_path": "0.9.0",
+      "source_file_count": 1,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.10.4",
+        "0.12.1",
+        "0.12.2"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 0,
+      "matched_text_bytes_approx": 0
+    },
+    {
+      "directory": "blst",
+      "crate": "blst",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 273,
+      "matched_text_bytes_approx": 129464
+    },
+    {
+      "directory": "bs58",
+      "crate": "bs58",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 0,
+      "matched_text_bytes_approx": 0
+    },
+    {
+      "directory": "bytes",
+      "crate": "bytes",
+      "version_in_path": null,
+      "source_file_count": 7,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "1.12.2"
+      ],
+      "src_vendor_versions": [
+        "1.11.1",
+        "1.12.2"
+      ],
+      "observed_licenses": [
+        "MIT"
+      ],
+      "matched_text_windows_approx": 470,
+      "matched_text_bytes_approx": 123219
+    },
+    {
+      "directory": "bzip2-sys",
+      "crate": "bzip2-sys",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.1.13+1.0.8"
+      ],
+      "observed_licenses": [
+        "MIT/Apache-2.0"
+      ],
+      "matched_text_windows_approx": 19,
+      "matched_text_bytes_approx": 38878
+    },
+    {
+      "directory": "chrono",
+      "crate": "chrono",
+      "version_in_path": null,
+      "source_file_count": 19,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.4.38"
+      ],
+      "src_vendor_versions": [
+        "0.4.38"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 115,
+      "matched_text_bytes_approx": 155508
+    },
+    {
+      "directory": "clap",
+      "crate": "clap",
+      "version_in_path": null,
+      "source_file_count": 11,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 316,
+      "matched_text_bytes_approx": 146853
+    },
+    {
+      "directory": "const-hex",
+      "crate": "const-hex",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "1.20.0"
+      ],
+      "src_vendor_versions": [
+        "1.20.0"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 22,
+      "matched_text_bytes_approx": 8000
+    },
+    {
+      "directory": "const-oid",
+      "crate": "const-oid",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 3,
+      "matched_text_bytes_approx": 1551
+    },
+    {
+      "directory": "crossbeam-deque",
+      "crate": "crossbeam-deque",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.8.8"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 24,
+      "matched_text_bytes_approx": 10319
+    },
+    {
+      "directory": "crossbeam-epoch",
+      "crate": "crossbeam-epoch",
+      "version_in_path": null,
+      "source_file_count": 4,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.9.21"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 32,
+      "matched_text_bytes_approx": 8229
+    },
+    {
+      "directory": "curve25519-dalek-ng",
+      "crate": "curve25519-dalek-ng",
+      "version_in_path": null,
+      "source_file_count": 4,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 23,
+      "matched_text_bytes_approx": 21445
+    },
+    {
+      "directory": "ethabi",
+      "crate": "ethabi",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 15,
+      "matched_text_bytes_approx": 5661
+    },
+    {
+      "directory": "ethers-core",
+      "crate": "ethers-core",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 29,
+      "matched_text_bytes_approx": 26974
+    },
+    {
+      "directory": "foldhash",
+      "crate": "foldhash",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 4,
+      "matched_text_bytes_approx": 1099
+    },
+    {
+      "directory": "form_urlencoded",
+      "crate": "form_urlencoded",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 1,
+      "matched_text_bytes_approx": 528
+    },
+    {
+      "directory": "futures-channel",
+      "crate": "futures-channel",
+      "version_in_path": null,
+      "source_file_count": 3,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 74,
+      "matched_text_bytes_approx": 28363
+    },
+    {
+      "directory": "futures-core",
+      "crate": "futures-core",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.3.34"
+      ],
+      "src_vendor_versions": [
+        "0.3.34"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 16,
+      "matched_text_bytes_approx": 7184
+    },
+    {
+      "directory": "futures-util",
+      "crate": "futures-util",
+      "version_in_path": null,
+      "source_file_count": 8,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.3.31"
+      ],
+      "src_vendor_versions": [
+        "0.3.31"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 172,
+      "matched_text_bytes_approx": 58240
+    },
+    {
+      "directory": "h2",
+      "crate": "h2",
+      "version_in_path": null,
+      "source_file_count": 33,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 643,
+      "matched_text_bytes_approx": 426098
+    },
+    {
+      "directory": "hashbrown-0.15.2",
+      "crate": "hashbrown",
+      "version_in_path": "0.15.2",
+      "source_file_count": 1,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.15.2",
+        "0.15.4"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 278,
+      "matched_text_bytes_approx": 181642
+    },
+    {
+      "directory": "hashbrown-0.16.1",
+      "crate": "hashbrown",
+      "version_in_path": "0.16.1",
+      "source_file_count": 1,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.15.2",
+        "0.15.4"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 278,
+      "matched_text_bytes_approx": 181642
+    },
+    {
+      "directory": "http-0.2.12",
+      "crate": "http",
+      "version_in_path": "0.2.12",
+      "source_file_count": 9,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 325,
+      "matched_text_bytes_approx": 144771
+    },
+    {
+      "directory": "httparse",
+      "crate": "httparse",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 11,
+      "matched_text_bytes_approx": 7178
+    },
+    {
+      "directory": "httpdate",
+      "crate": "httpdate",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 2,
+      "matched_text_bytes_approx": 1562
+    },
+    {
+      "directory": "hyper",
+      "crate": "hyper",
+      "version_in_path": null,
+      "source_file_count": 20,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 640,
+      "matched_text_bytes_approx": 330103
+    },
+    {
+      "directory": "iana-time-zone",
+      "crate": "iana-time-zone",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 3,
+      "matched_text_bytes_approx": 3199
+    },
+    {
+      "directory": "icu_collections",
+      "crate": "icu_collections",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 5,
+      "matched_text_bytes_approx": 2680
+    },
+    {
+      "directory": "icu_normalizer",
+      "crate": "icu_normalizer",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 10,
+      "matched_text_bytes_approx": 7324
+    },
+    {
+      "directory": "idna",
+      "crate": "idna",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 5,
+      "matched_text_bytes_approx": 9508
+    },
+    {
+      "directory": "idna_adapter",
+      "crate": "idna_adapter",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 0,
+      "matched_text_bytes_approx": 0
+    },
+    {
+      "directory": "impl-serde",
+      "crate": "impl-serde",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 33,
+      "matched_text_bytes_approx": 11241
+    },
+    {
+      "directory": "indexmap",
+      "crate": "indexmap",
+      "version_in_path": null,
+      "source_file_count": 3,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "2.10.0",
+        "2.14.2",
+        "2.15.0",
+        "2.7.1"
+      ],
+      "observed_licenses": [
+        "Apache-2.0 OR MIT"
+      ],
+      "matched_text_windows_approx": 696,
+      "matched_text_bytes_approx": 265043
+    },
+    {
+      "directory": "itertools-0.13.0",
+      "crate": "itertools",
+      "version_in_path": "0.13.0",
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 0,
+      "matched_text_bytes_approx": 0
+    },
+    {
+      "directory": "itoa",
+      "crate": "itoa",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "1.0.19"
+      ],
+      "src_vendor_versions": [
+        "1.0.11",
+        "1.0.19"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 25,
+      "matched_text_bytes_approx": 8299
+    },
+    {
+      "directory": "jsonrpsee-core",
+      "crate": "jsonrpsee-core",
+      "version_in_path": null,
+      "source_file_count": 3,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 39,
+      "matched_text_bytes_approx": 8763
+    },
+    {
+      "directory": "jsonrpsee-types",
+      "crate": "jsonrpsee-types",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 20,
+      "matched_text_bytes_approx": 5895
+    },
+    {
+      "directory": "k256",
+      "crate": "k256",
+      "version_in_path": null,
+      "source_file_count": 3,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 25,
+      "matched_text_bytes_approx": 83906
+    },
+    {
+      "directory": "keccak-asm",
+      "crate": "keccak-asm",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 2,
+      "matched_text_bytes_approx": 338
+    },
+    {
+      "directory": "log-mdc",
+      "crate": "log-mdc",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 0,
+      "matched_text_bytes_approx": 0
+    },
+    {
+      "directory": "log4rs",
+      "crate": "log4rs",
+      "version_in_path": null,
+      "source_file_count": 7,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 83,
+      "matched_text_bytes_approx": 49095
+    },
+    {
+      "directory": "lru",
+      "crate": "lru",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 2,
+      "matched_text_bytes_approx": 664
+    },
+    {
+      "directory": "lz4_flex",
+      "crate": "lz4_flex",
+      "version_in_path": null,
+      "source_file_count": 3,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 6,
+      "matched_text_bytes_approx": 4612
+    },
+    {
+      "directory": "matchit",
+      "crate": "matchit",
+      "version_in_path": null,
+      "source_file_count": 3,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 15,
+      "matched_text_bytes_approx": 8730
+    },
+    {
+      "directory": "memchr",
+      "crate": "memchr",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "2.8.3"
+      ],
+      "src_vendor_versions": [
+        "2.8.2",
+        "2.8.3",
+        "2.8.4"
+      ],
+      "observed_licenses": [
+        "Unlicense OR MIT"
+      ],
+      "matched_text_windows_approx": 11,
+      "matched_text_bytes_approx": 4408
+    },
+    {
+      "directory": "mime",
+      "crate": "mime",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 6,
+      "matched_text_bytes_approx": 5580
+    },
+    {
+      "directory": "mio",
+      "crate": "mio",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "1.2.5"
+      ],
+      "src_vendor_versions": [
+        "1.2.5"
+      ],
+      "observed_licenses": [
+        "MIT"
+      ],
+      "matched_text_windows_approx": 5,
+      "matched_text_bytes_approx": 1232
+    },
+    {
+      "directory": "native-tls",
+      "crate": "native-tls",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 14,
+      "matched_text_bytes_approx": 3374
+    },
+    {
+      "directory": "num_cpus",
+      "crate": "num_cpus",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 3,
+      "matched_text_bytes_approx": 960
+    },
+    {
+      "directory": "nybbles",
+      "crate": "nybbles",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.4.9"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 8,
+      "matched_text_bytes_approx": 1083
+    },
+    {
+      "directory": "once_cell",
+      "crate": "once_cell",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "1.21.4"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 14,
+      "matched_text_bytes_approx": 2050
+    },
+    {
+      "directory": "openssl",
+      "crate": "openssl",
+      "version_in_path": null,
+      "source_file_count": 4,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 53,
+      "matched_text_bytes_approx": 21802
+    },
+    {
+      "directory": "openssl-sys",
+      "crate": "openssl-sys",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 0,
+      "matched_text_bytes_approx": 0
+    },
+    {
+      "directory": "parking_lot",
+      "crate": "parking_lot",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.12.3"
+      ],
+      "src_vendor_versions": [
+        "0.12.3"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 8,
+      "matched_text_bytes_approx": 8199
+    },
+    {
+      "directory": "parking_lot_core",
+      "crate": "parking_lot_core",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.9.12"
+      ],
+      "src_vendor_versions": [
+        "0.9.12"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 6,
+      "matched_text_bytes_approx": 2185
+    },
+    {
+      "directory": "percent-encoding",
+      "crate": "percent-encoding",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 2,
+      "matched_text_bytes_approx": 1006
+    },
+    {
+      "directory": "primitive-types",
+      "crate": "primitive-types",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 42,
+      "matched_text_bytes_approx": 14333
+    },
+    {
+      "directory": "rand-0.8.5",
+      "crate": "rand",
+      "version_in_path": "0.8.5",
+      "source_file_count": 4,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.10.5",
+        "0.8.5",
+        "0.8.8",
+        "0.9.5"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 13,
+      "matched_text_bytes_approx": 9610
+    },
+    {
+      "directory": "rand_chacha-0.3.1",
+      "crate": "rand_chacha",
+      "version_in_path": "0.3.1",
+      "source_file_count": 1,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.3.1"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 0,
+      "matched_text_bytes_approx": 0
+    },
+    {
+      "directory": "rand_core-0.6.4",
+      "crate": "rand_core",
+      "version_in_path": "0.6.4",
+      "source_file_count": 2,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.10.1",
+        "0.6.4",
+        "0.9.5"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 0,
+      "matched_text_bytes_approx": 0
+    },
+    {
+      "directory": "rayon",
+      "crate": "rayon",
+      "version_in_path": null,
+      "source_file_count": 8,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "1.10.0"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 381,
+      "matched_text_bytes_approx": 154834
+    },
+    {
+      "directory": "rayon-core",
+      "crate": "rayon-core",
+      "version_in_path": null,
+      "source_file_count": 5,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "1.12.1"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 0,
+      "matched_text_bytes_approx": 0
+    },
+    {
+      "directory": "revm-bytecode",
+      "crate": "revm-bytecode",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "41.0.0"
+      ],
+      "observed_licenses": [
+        "MIT"
+      ],
+      "matched_text_windows_approx": 6,
+      "matched_text_bytes_approx": 1658
+    },
+    {
+      "directory": "revm-context",
+      "crate": "revm-context",
+      "version_in_path": null,
+      "source_file_count": 3,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 15,
+      "matched_text_bytes_approx": 8081
+    },
+    {
+      "directory": "revm-context-interface",
+      "crate": "revm-context-interface",
+      "version_in_path": null,
+      "source_file_count": 6,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 20,
+      "matched_text_bytes_approx": 11439
+    },
+    {
+      "directory": "revm-handler",
+      "crate": "revm-handler",
+      "version_in_path": null,
+      "source_file_count": 3,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 9,
+      "matched_text_bytes_approx": 5107
+    },
+    {
+      "directory": "revm-inspector",
+      "crate": "revm-inspector",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 0,
+      "matched_text_bytes_approx": 0
+    },
+    {
+      "directory": "revm-interpreter",
+      "crate": "revm-interpreter",
+      "version_in_path": null,
+      "source_file_count": 9,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 358,
+      "matched_text_bytes_approx": 44377
+    },
+    {
+      "directory": "revm-state",
+      "crate": "revm-state",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 5,
+      "matched_text_bytes_approx": 1708
+    },
+    {
+      "directory": "ripemd",
+      "crate": "ripemd",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 1,
+      "matched_text_bytes_approx": 5771
+    },
+    {
+      "directory": "rmp-serde",
+      "crate": "rmp-serde",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "1.3.0"
+      ],
+      "src_vendor_versions": [
+        "1.3.0"
+      ],
+      "observed_licenses": [
+        "MIT"
+      ],
+      "matched_text_windows_approx": 3305,
+      "matched_text_bytes_approx": 3261728
+    },
+    {
+      "directory": "rocksdb",
+      "crate": "rocksdb",
+      "version_in_path": null,
+      "source_file_count": 3,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.21.0"
+      ],
+      "observed_licenses": [
+        "Apache-2.0"
+      ],
+      "matched_text_windows_approx": 89,
+      "matched_text_bytes_approx": 36272
+    },
+    {
+      "directory": "ruint",
+      "crate": "ruint",
+      "version_in_path": null,
+      "source_file_count": 11,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "1.21.1"
+      ],
+      "observed_licenses": [
+        "MIT"
+      ],
+      "matched_text_windows_approx": 126,
+      "matched_text_bytes_approx": 51528
+    },
+    {
+      "directory": "rust_decimal",
+      "crate": "rust_decimal",
+      "version_in_path": null,
+      "source_file_count": 9,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "1.36.0"
+      ],
+      "src_vendor_versions": [
+        "1.36.0"
+      ],
+      "observed_licenses": [
+        "MIT"
+      ],
+      "matched_text_windows_approx": 45,
+      "matched_text_bytes_approx": 18322
+    },
+    {
+      "directory": "rustc-hex",
+      "crate": "rustc-hex",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 1,
+      "matched_text_bytes_approx": 953
+    },
+    {
+      "directory": "sec1",
+      "crate": "sec1",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 2,
+      "matched_text_bytes_approx": 816
+    },
+    {
+      "directory": "secp256k1",
+      "crate": "secp256k1",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.29.0"
+      ],
+      "src_vendor_versions": [
+        "0.29.0"
+      ],
+      "observed_licenses": [
+        "CC0-1.0"
+      ],
+      "matched_text_windows_approx": 112,
+      "matched_text_bytes_approx": 120367
+    },
+    {
+      "directory": "secp256k1-0.29.0",
+      "crate": "secp256k1",
+      "version_in_path": "0.29.0",
+      "source_file_count": 1,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.29.0"
+      ],
+      "src_vendor_versions": [
+        "0.29.0"
+      ],
+      "observed_licenses": [
+        "CC0-1.0"
+      ],
+      "matched_text_windows_approx": 112,
+      "matched_text_bytes_approx": 120367
+    },
+    {
+      "directory": "secp256k1-0.30.0",
+      "crate": "secp256k1",
+      "version_in_path": "0.30.0",
+      "source_file_count": 1,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.29.0"
+      ],
+      "src_vendor_versions": [
+        "0.29.0"
+      ],
+      "observed_licenses": [
+        "CC0-1.0"
+      ],
+      "matched_text_windows_approx": 112,
+      "matched_text_bytes_approx": 120367
+    },
+    {
+      "directory": "secp256k1-sys",
+      "crate": "secp256k1-sys",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.10.0"
+      ],
+      "src_vendor_versions": [
+        "0.10.0"
+      ],
+      "observed_licenses": [
+        "CC0-1.0"
+      ],
+      "matched_text_windows_approx": 0,
+      "matched_text_bytes_approx": 0
+    },
+    {
+      "directory": "secp256k1-sys-0.10.0",
+      "crate": "secp256k1-sys",
+      "version_in_path": "0.10.0",
+      "source_file_count": 1,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.10.0"
+      ],
+      "src_vendor_versions": [
+        "0.10.0"
+      ],
+      "observed_licenses": [
+        "CC0-1.0"
+      ],
+      "matched_text_windows_approx": 0,
+      "matched_text_bytes_approx": 0
+    },
+    {
+      "directory": "serde",
+      "crate": "serde",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "1.0.229"
+      ],
+      "src_vendor_versions": [
+        "1.0.228",
+        "1.0.229"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 4160,
+      "matched_text_bytes_approx": 5120236
+    },
+    {
+      "directory": "serde_core",
+      "crate": "serde_core",
+      "version_in_path": null,
+      "source_file_count": 4,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "1.0.229"
+      ],
+      "src_vendor_versions": [
+        "1.0.228",
+        "1.0.229",
+        "1.0.230"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 34290,
+      "matched_text_bytes_approx": 6625985
+    },
+    {
+      "directory": "serde_json",
+      "crate": "serde_json",
+      "version_in_path": null,
+      "source_file_count": 5,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "1.0.154"
+      ],
+      "src_vendor_versions": [
+        "1.0.152",
+        "1.0.154",
+        "1.0.157"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 1796,
+      "matched_text_bytes_approx": 497293
+    },
+    {
+      "directory": "serde_path_to_error",
+      "crate": "serde_path_to_error",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 0,
+      "matched_text_bytes_approx": 0
+    },
+    {
+      "directory": "sha2",
+      "crate": "sha2",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.10.9"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 3,
+      "matched_text_bytes_approx": 18936
+    },
+    {
+      "directory": "sha2-0.9.9",
+      "crate": "sha2",
+      "version_in_path": "0.9.9",
+      "source_file_count": 2,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.10.9"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 3,
+      "matched_text_bytes_approx": 18936
+    },
+    {
+      "directory": "shlex-1.3.0",
+      "crate": "shlex",
+      "version_in_path": "1.3.0",
+      "source_file_count": 1,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "2.0.1"
+      ],
+      "src_vendor_versions": [
+        "1.3.0",
+        "2.0.1"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 4,
+      "matched_text_bytes_approx": 1359
+    },
+    {
+      "directory": "signal-hook-registry",
+      "crate": "signal-hook-registry",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 2,
+      "matched_text_bytes_approx": 5043
+    },
+    {
+      "directory": "slab",
+      "crate": "slab",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 10,
+      "matched_text_bytes_approx": 2129
+    },
+    {
+      "directory": "smallvec",
+      "crate": "smallvec",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "1.16.6"
+      ],
+      "src_vendor_versions": [
+        "1.16.6"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 18,
+      "matched_text_bytes_approx": 8898
+    },
+    {
+      "directory": "socket2",
+      "crate": "socket2",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.6.5"
+      ],
+      "src_vendor_versions": [
+        "0.6.5"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 2,
+      "matched_text_bytes_approx": 454
+    },
+    {
+      "directory": "socket2-0.4.10",
+      "crate": "socket2",
+      "version_in_path": "0.4.10",
+      "source_file_count": 1,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.6.5"
+      ],
+      "src_vendor_versions": [
+        "0.6.5"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 2,
+      "matched_text_bytes_approx": 454
+    },
+    {
+      "directory": "socket2-0.5.7",
+      "crate": "socket2",
+      "version_in_path": "0.5.7",
+      "source_file_count": 1,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "0.6.5"
+      ],
+      "src_vendor_versions": [
+        "0.6.5"
+      ],
+      "observed_licenses": [
+        "MIT OR Apache-2.0"
+      ],
+      "matched_text_windows_approx": 2,
+      "matched_text_bytes_approx": 454
+    },
+    {
+      "directory": "subtle",
+      "crate": "subtle",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 2,
+      "matched_text_bytes_approx": 22
+    },
+    {
+      "directory": "sysinfo",
+      "crate": "sysinfo",
+      "version_in_path": null,
+      "source_file_count": 7,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 53,
+      "matched_text_bytes_approx": 58007
+    },
+    {
+      "directory": "textwrap",
+      "crate": "textwrap",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 1,
+      "matched_text_bytes_approx": 1351
+    },
+    {
+      "directory": "threadpool",
+      "crate": "threadpool",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 7,
+      "matched_text_bytes_approx": 2016
+    },
+    {
+      "directory": "tiny-keccak",
+      "crate": "tiny-keccak",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "2.0.2"
+      ],
+      "observed_licenses": [
+        "CC0-1.0"
+      ],
+      "matched_text_windows_approx": 3,
+      "matched_text_bytes_approx": 3241
+    },
+    {
+      "directory": "tokio",
+      "crate": "tokio",
+      "version_in_path": null,
+      "source_file_count": 63,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "1.53.1"
+      ],
+      "src_vendor_versions": [
+        "1.44.2",
+        "1.52.3",
+        "1.53.1"
+      ],
+      "observed_licenses": [
+        "MIT"
+      ],
+      "matched_text_windows_approx": 1656,
+      "matched_text_bytes_approx": 627018
+    },
+    {
+      "directory": "tokio-native-tls",
+      "crate": "tokio-native-tls",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 0,
+      "matched_text_bytes_approx": 0
+    },
+    {
+      "directory": "tokio-util",
+      "crate": "tokio-util",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 16,
+      "matched_text_bytes_approx": 6863
+    },
+    {
+      "directory": "tower-0.4.13",
+      "crate": "tower",
+      "version_in_path": "0.4.13",
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 2,
+      "matched_text_bytes_approx": 710
+    },
+    {
+      "directory": "tracing-core",
+      "crate": "tracing-core",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "vendored_in_src_only",
+      "hl_node_versions": [],
+      "src_vendor_versions": [
+        "0.1.36"
+      ],
+      "observed_licenses": [
+        "MIT"
+      ],
+      "matched_text_windows_approx": 21,
+      "matched_text_bytes_approx": 1317
+    },
+    {
+      "directory": "unicode-width",
+      "crate": "unicode-width",
+      "version_in_path": null,
+      "source_file_count": 2,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 1,
+      "matched_text_bytes_approx": 821
+    },
+    {
+      "directory": "url",
+      "crate": "url",
+      "version_in_path": null,
+      "source_file_count": 3,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 34,
+      "matched_text_bytes_approx": 42001
+    },
+    {
+      "directory": "want",
+      "crate": "want",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "open_not_in_src",
+      "hl_node_versions": [],
+      "src_vendor_versions": [],
+      "observed_licenses": [],
+      "matched_text_windows_approx": 16,
+      "matched_text_bytes_approx": 3289
+    },
+    {
+      "directory": "zmij",
+      "crate": "zmij",
+      "version_in_path": null,
+      "source_file_count": 1,
+      "status": "in_hl_node_lock",
+      "hl_node_versions": [
+        "1.0.23"
+      ],
+      "src_vendor_versions": [
+        "1.0.23"
+      ],
+      "observed_licenses": [
+        "MIT"
+      ],
+      "matched_text_windows_approx": 4,
+      "matched_text_bytes_approx": 3226
+    }
+  ]
+}

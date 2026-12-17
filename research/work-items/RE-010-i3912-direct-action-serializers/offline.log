@@ -1,0 +1,5 @@
+# Offline replay of RE-010-i3912-direct-action-serializers against node #115
+$ python3 research/work-items/RE-010-i3912-direct-action-serializers/rebuild.py --self-test
+PASS_W5: 261 FDEs (125,580 B, raw=116,503 B, FP=69/52,365 B, LIB=192/73,215 B, withheld=77/43,013 B, controls=5/5)
+$ grep -c 'registry+' research/work-items/RE-010-i3912-direct-action-serializers/harness/Cargo.lock || true
+0

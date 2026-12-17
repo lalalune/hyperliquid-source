@@ -1,0 +1,84 @@
+{
+ "work_item": "RE-015-node115-info-api-vault-summaries-future-drop",
+ "component": "info-api",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "rustc",
+  "-p",
+  "mybin",
+  "--bin",
+  "mybin",
+  "--release",
+  "--offline",
+  "--locked",
+  "--",
+  "-C",
+  "save-temps"
+ ],
+ "bodies_sha256": "f3450bac77832893fdb1352a27184f0d7785cf34b041893909d87fccf8a03112",
+ "sources": {
+  "research/work-items/RE-015-node115-info-api-identity-batch-6/harness/Cargo.lock": "28b622aff869d2059d891a8fec07fb67a9c53b2061980def7845415543017985",
+  "research/work-items/RE-015-node115-info-api-identity-batch-6/harness/Cargo.toml": "8d627896c850b78d05f308846da1621d21caf5d2ae011216b45572d8fa25d726",
+  "research/work-items/RE-015-node115-info-api-identity-batch-6/harness/mybin/Cargo.toml": "d8841e1a4ef70163d2339748f7763e2d31073f78046d4cbf0a974ebf5f2d8ee5",
+  "research/work-items/RE-015-node115-info-api-identity-batch-6/harness/mybin/src/main.rs": "793550e510ee6b9438c95ab506b0ae1b6543e4c3dbad0a67cc1d3a0377d786f4",
+  "research/work-items/RE-015-node115-info-api-identity-batch-6/harness/myinner/Cargo.toml": "3daeee0b38746627c855528c9208668f3fadb28829532803ab4d0f531574b335",
+  "research/work-items/RE-015-node115-info-api-identity-batch-6/harness/myinner/src/lib.rs": "213a4d3b563848d9646dedc3e45e4b532af331535da8b138a587bac13ad1d7ec",
+  "research/work-items/RE-015-node115-info-api-identity-batch-6/harness/mylib/Cargo.toml": "ac510870842d08dd3e6de294b7c083274f4ced5232ec0f5803e0518210b8c6be",
+  "research/work-items/RE-015-node115-info-api-identity-batch-6/harness/mylib/src/lib.rs": "cbf063e45ffdb5460ff3271f64ebe0caff82b90ca6e2dbf8355e14e140ef899b"
+ },
+ "records": [
+  {
+   "id": "node115-info-api-i3921-drop-29e9e00",
+   "start": 43949568,
+   "end": 43949745,
+   "harness": "batch6",
+   "symbol": "_ZN4core3ptr78drop_in_place$LT$mylib..small_vault_summaries..$u7b$$u7b$closure$u7d$$u7d$$GT$17h61e46fd1ced85f57E",
+   "source_offset": 0,
+   "target_sha256": "40ab7a9565891580417281ba569e49a49b69a1a0ebab5ecfd98f84351f0684be",
+   "source_body_sha256": "f3450bac77832893fdb1352a27184f0d7785cf34b041893909d87fccf8a03112",
+   "relocations": [
+    {
+     "offset": 112,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 165,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 173,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "relocation_symbols": [
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    "_Unwind_Resume"
+   ],
+   "destinations": [
+    105772192,
+    105772192,
+    104794704
+   ],
+   "comparison": {
+    "bytes": 177,
+    "raw_equal_bytes": 165,
+    "relocation_bytes": 12,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

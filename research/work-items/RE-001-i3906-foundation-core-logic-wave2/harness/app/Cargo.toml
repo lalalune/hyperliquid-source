@@ -1,0 +1,10 @@
+[package]
+name = "foundation_wave2_app"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+foundation_wave2_ext = { path = "../ext" }
+tikv-jemallocator = "=0.6.0"

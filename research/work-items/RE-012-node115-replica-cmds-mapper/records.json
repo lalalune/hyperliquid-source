@@ -1,0 +1,165 @@
+{
+ "target": {
+  "start": "0x595b520",
+  "end": "0x595bc3a",
+  "bytes": 1818,
+  "body_sha256": "d298bb67edfe512bd9ae945244d879f4f9e3315c5987d7bf574e80461bd10be1"
+ },
+ "model": {
+  "bytes": 1803,
+  "body_sha256": "40a2f87ca2ca7b61546b2aa82dcef90a29b437cf651a290546701f423bf96d32",
+  "raw_equal": false
+ },
+ "facts": {
+  "0x459e84": ".lz4",
+  "0x44ea71": "no date_dirs ",
+  "0x439086": "no non-zipped flns ",
+  "0x438c81": "node/src/startup.rs",
+  "0x64b6850": "Location len 19 line 376 col 21",
+  "0x64b6868": "Location len 19 line 384 col 19"
+ },
+ "comparison": {
+  "stack_masked_equal_instructions": 403,
+  "stack_masked_hunks": [
+   {
+    "op": "delete",
+    "model": [
+     "mov rcx, r15",
+     "mov rsi, r14"
+    ],
+    "target": []
+   },
+   {
+    "op": "replace",
+    "model": [
+     "cmp byte ptr [rsp + 8], 0"
+    ],
+    "target": [
+     "cmp dword ptr [rsp + 8], 1",
+     "jne T"
+    ]
+   },
+   {
+    "op": "delete",
+    "model": [
+     "jne T",
+     "mov rcx, qword ptr [rsp + S]",
+     "mov rsi, qword ptr [rsp + S]"
+    ],
+    "target": []
+   },
+   {
+    "op": "delete",
+    "model": [
+     "jmp T",
+     "xor eax, eax"
+    ],
+    "target": []
+   },
+   {
+    "op": "insert",
+    "model": [],
+    "target": [
+     "jmp T",
+     "mov rsi, qword ptr [rsp + S]",
+     "mov rcx, qword ptr [rsp + S]",
+     "test rcx, rcx",
+     "jne T",
+     "xor eax, eax"
+    ]
+   },
+   {
+    "op": "insert",
+    "model": [],
+    "target": [
+     "add r12, r15",
+     "mov r15, 0xffffffffffffffff",
+     "cmovae r15, r12",
+     "cmovae r15, r12"
+    ]
+   },
+   {
+    "op": "delete",
+    "model": [
+     "add r12, r15",
+     "mov r15, 0xffffffffffffffff",
+     "cmovae r15, r12"
+    ],
+    "target": []
+   }
+  ],
+  "target_instructions": 415,
+  "model_instructions": 414,
+  "aligned_equal_instructions": 403,
+  "target_multiset_equal": false,
+  "residual_hunks": [
+   {
+    "op": "delete",
+    "model": [
+     "mov rcx, r15",
+     "mov rsi, r14"
+    ],
+    "target": []
+   },
+   {
+    "op": "replace",
+    "model": [
+     "cmp byte ptr [rsp + 8], 0"
+    ],
+    "target": [
+     "cmp dword ptr [rsp + 8], 1",
+     "jne T"
+    ]
+   },
+   {
+    "op": "delete",
+    "model": [
+     "jne T",
+     "mov rcx, qword ptr [rsp + 0x18]",
+     "mov rsi, qword ptr [rsp + 0x10]"
+    ],
+    "target": []
+   },
+   {
+    "op": "delete",
+    "model": [
+     "jmp T",
+     "xor eax, eax"
+    ],
+    "target": []
+   },
+   {
+    "op": "insert",
+    "model": [],
+    "target": [
+     "jmp T",
+     "mov rsi, qword ptr [rsp + 0x10]",
+     "mov rcx, qword ptr [rsp + 0x18]",
+     "test rcx, rcx",
+     "jne T",
+     "xor eax, eax"
+    ]
+   },
+   {
+    "op": "insert",
+    "model": [],
+    "target": [
+     "add r12, r15",
+     "mov r15, 0xffffffffffffffff",
+     "cmovae r15, r12",
+     "cmovae r15, r12"
+    ]
+   },
+   {
+    "op": "delete",
+    "model": [
+     "add r12, r15",
+     "mov r15, 0xffffffffffffffff",
+     "cmovae r15, r12"
+    ],
+    "target": []
+   }
+  ]
+ },
+ "controls_rejected": 4
+}

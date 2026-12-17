@@ -1,0 +1,103 @@
+{
+ "facts": {
+  "0x443c67": "hex:284c617374206c6f6164206f662046696c654d6f6454696d65547261636b6572206661696c65643a20c000",
+  "0x43b857": "hex:c000",
+  "0x649f950": "Location len 23 line 169 col 45",
+  "0x64b0c18": "Location len 33 line 62 col 13",
+  "0x64a3eb8": "Location len 90 line 306 col 46"
+ },
+ "functions": {
+  "delay-schedule": {
+   "target": {
+    "start": "0x4fbb630",
+    "end": "0x4fbba00",
+    "bytes": 976,
+    "body_sha256": "c87793569bde69cc16050876c419cf1fdd237eab1b9f532c805464eb1c6bbd49"
+   },
+   "model": {
+    "bytes": 980,
+    "body_sha256": "5000f9f7691d3df367ca709729cf9a71373e1f68c7a57939ff7dc13d470739ab",
+    "raw_equal": false
+   },
+   "comparison": {
+    "target_instructions": 214,
+    "model_instructions": 215,
+    "aligned_equal_instructions": 206,
+    "target_multiset_equal": false,
+    "residual_hunks": [
+     {
+      "op": "delete",
+      "model": [
+       "mov r12, rdx"
+      ],
+      "target": []
+     },
+     {
+      "op": "insert",
+      "model": [],
+      "target": [
+       "movzx r14d, byte ptr [rdx]"
+      ]
+     },
+     {
+      "op": "replace",
+      "model": [
+       "mov r13, rax",
+       "mov r14d, edx"
+      ],
+      "target": [
+       "mov r12, rax",
+       "mov r13d, edx"
+      ]
+     },
+     {
+      "op": "replace",
+      "model": [
+       "mov qword ptr [rsp + 0x70], r13",
+       "mov dword ptr [rsp + 0x78], r14d"
+      ],
+      "target": [
+       "mov qword ptr [rsp + 0x70], r12",
+       "mov dword ptr [rsp + 0x78], r13d"
+      ]
+     },
+     {
+      "op": "replace",
+      "model": [
+       "mov r13, rsp"
+      ],
+      "target": [
+       "mov r12, rsp"
+      ]
+     },
+     {
+      "op": "replace",
+      "model": [
+       "mov rsi, r13"
+      ],
+      "target": [
+       "mov rsi, r12"
+      ]
+     },
+     {
+      "op": "delete",
+      "model": [
+       "movzx r14d, byte ptr [r12]"
+      ],
+      "target": []
+     },
+     {
+      "op": "replace",
+      "model": [
+       "mov qword ptr [rsp + 0x68], r13"
+      ],
+      "target": [
+       "mov qword ptr [rsp + 0x68], r12"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "controls_rejected": 4
+}

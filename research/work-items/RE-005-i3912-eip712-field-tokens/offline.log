@@ -1,0 +1,35 @@
+$ date -u; uname -m
+Thu Dec 17 08:52:31 AM UTC 2026
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-eip712-field-tokens/build.sh work/i3912/eip712-field-tokens-build
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 0.18s
+String("disabled") String("")
+String("disabled") String("")
+offline builds ran under work/i3912/eip712-field-tokens-build
+$ python3 research/work-items/RE-005-i3912-eip712-field-tokens/verify.py --generate work/i3912/eip712-field-tokens-build --self-test
+agent_name_token 0x4527580: rebuilt 235 B vs target 235 B, relocation_qualified=True
+abstraction_token 0x3b83c80: rebuilt 232 B vs target 232 B, relocation_qualified=True
+agent_name_token: GOT callers ['0x43d3610', '0x442b240']
+abstraction_token: GOT callers ['0x44278e0', '0x443b000']
+generated 2 records
+PASS: 2/2 field-token FDEs relocation-qualified (467 B total, 383/383 non-reloc B, 21 relocations bound)
+controls: 2/2 single-byte mutations rejected, 2/2 shifted relocation maps rejected
+$ python3 research/work-items/RE-005-i3912-eip712-field-tokens/controls.py
+control no-second-display-user: agent_name_token 0x4527580: rebuilt 235 B vs target 235 B, relocation_qualified=True
+control no-second-display-user: abstraction_token 0x3b83c80: rebuilt 232 B vs target 232 B, relocation_qualified=False
+control agent-name-to-string: agent_name_token 0x4527580: rebuilt 243 B vs target 235 B, relocation_qualified=False
+control agent-name-to-string: abstraction_token 0x3b83c80: rebuilt 232 B vs target 232 B, relocation_qualified=True
+$ overlaps.py  (swarm overlap checker over the registry after registering the 2 windows; empty output = no overlap)
+(exit status 0, no output)
+
+== overlap check with the committed scanner (action-wire audit follow-up, 2026-12-17) ==
+The overlaps.py cited above was a box-local copy of the scanner and was never committed. The committed scanner is
+tools/byte_window_overlaps.py (reads research/byte-windows.json and every shard; empty output = no overlap).
+Windows of this packet in the registry now: 2. Lines below are filtered to them with grep -F -e <id> per id.
+$ python3 tools/byte_window_overlaps.py 8d5151e6a8   (commit that added this packet) | grep -F <packet window ids>
+(no overlapping line for this packet)
+$ python3 tools/byte_window_overlaps.py   (registry at 83751fdaf3) | grep -F <packet window ids>
+(no overlapping line for this packet)

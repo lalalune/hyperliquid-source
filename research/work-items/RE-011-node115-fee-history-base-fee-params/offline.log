@@ -1,0 +1,73 @@
+$ python3 -B research/work-items/RE-011-node115-fee-history-base-fee-params/verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 105896032 bytes; python 3.12.3
+tool x86_115.py 9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f
+tool elf_index.py 3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03
+tool fde_extents.py d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2
+fde fee-history future 0x2a1fd20..0x2a21c6d
+fde chain-spec accessor 0x46f3eb0..0x46f3fbe
+fde lazy cell closure 0x46e7e80..0x46e7eb3
+fde chain-spec constructor 0x4345010..0x4345473
+fde ChainSpecBuilder::build 0x5bccf90..0x5bcd9e5
+fde hardfork map lookup 0x2692260..0x2692438
+fde hardfork clone 0x5bd44c0..0x5bd44e8
+fde hardfork name 0x144dcd0..0x144dced
+slot 0x64e2200 -> 0x46f3eb0
+slot 0x64ea700 -> 0x5bccf90
+slot 0x64df480 -> 0x6355830
+slot 0x64df4a0 -> 0x635de30
+slot 0x64df9f0 -> 0x5c87d50
+slot 0x64df490 -> 0x141e251
+import 0x64dfb50 GLOB_DAT memcmp
+import 0x64df508 GLOB_DAT memcpy
+jump table 0x7d92c4[0] -> 0x46f3ec9 (cell 0x64fda40)
+jump table 0x7d92c4[1] -> 0x46f3f12 (cell 0x64fda50)
+jump table 0x7d92c4[2] -> 0x46f3ee4 (cell 0x64fda60)
+jump table 0x7d92c4[3] -> 0x46f3efb (cell 0x64fda70)
+cell 0x64fda40 initializer 0x4354530 edi=7 -> 0x4345010, Once state 3
+cell 0x64fda50 initializer 0x4354550 edi=8 -> 0x4345010, Once state 3
+cell 0x64fda60 initializer 0x4354560 edi=9 -> 0x4345010, Once state 3
+cell 0x64fda70 initializer 0x4354540 edi=10 -> 0x4345010, Once state 3
+call 0x2a212e3 -> [0x64e2200]
+call 0x2a21356 -> [r12+0x20] (hardfork clone)
+call 0x2a2136b -> 0x2692260
+kind compare 0x2a212ec: dword [rbx+0x6f0] == 1 selects the list
+fallback immediate 0x2a21300 = 2
+fallback immediate 0x2a21306 = 8
+fallback immediate 0x2a21409 = 8
+fallback immediate 0x2a2140e = 2
+vtable 0x64be970: drop none, size 1, align 1, +0x20 clone 0x5bd44c0, +0x30 name 0x144dcd0
+constructor 0x4345010: build(rsp+0x440) via [0x64ea700]; only stores before the 0x880-byte copy are strong=1 (rsp+0x430) and weak=1 (rsp+0x438); ArcInner data at +0x10
+closure 0x46e7e80: call [cell] (initializer) at 0x46e7e99, store result to the cell at 0x46e7e9b
+build default store 0x5bcd5bb: [rsp+0xae0] = 0
+build default store 0x5bcd5d4: [rsp+0xaf8] = 0
+build default store 0x5bcd5e0: [rsp+0xaf0] = 8
+build default store 0x5bcd5f5: [rsp+0xb00] = 2
+build output stores to [rbx+0x6e0..0x70f]: only 0x5bcd807, 0x5bcd80e, 0x5bcd815; rbx = output pointer ([rsp+0x10]) is not rewritten after 0x5bcd759
+cell references: 23 displacement candidates in .text, 16 with a RIP ModRM, all operands of the accessor; no absolute or relocated pointer to a cell
+fork insert 0x5bcc94b -> 0x5bd51a0: variant 14 with condition words [rsp+0x0]=0, [rsp+0x30]=0
+fork insert 0x5bcc994 -> 0x5bd51a0: variant 15 with condition words [rsp+0x0]=4, [rsp+0x8]=0
+fork insert 0x43453a2 -> 0x5bd51a0: variant 16 with condition words [rsp+0x430]=4, [rsp+0x438]=0
+hardfork names Frontier,Homestead,Dao,Tangerine,SpuriousDragon,Byzantium,Constantinople,Petersburg,Istanbul,MuirGlacier,Berlin,London,ArrowGlacier,GrayGlacier,Paris,Shanghai,Cancun,Prague,Osaka,Bpo1,Bpo2,Bpo3,Bpo4,Bpo5,Amsterdam
+build window: tag qword 0 at +0x6e0, max_change_denominator 8 at +0x6f0, elasticity 2 at +0x700; +0x6e8..0x6ef follow the fill (padding)
+cases 272 lookup/constant=55 lookup/variable=215 probe/variable=2 hyperevm=12, build=2
+map heights (- is a constant kind) -=55 0=103 1=114
+exit blocks lookup/constant=55 lookup/empty-list=27 lookup/first-entry=117 lookup/selected=71 probe/after-loop-empty=1 probe/first-entry=1
+interpreted instructions 116135; distinct addresses 288
+fill independence: every lookup and probe outcome equal under fills 0x5a and 0xc3
+vectors.tsv f2c3d3db6912cffeee5a3976bffdc702fdb75fd041e3c00eafdeadf0bd95428d (matches)
+control kind-compare-zero (dword tag 0 selects the list): first differing case const-optimism
+control empty-fallback-9 (empty list falls back to denominator 9): first differing case var-empty
+control timestamp-jae (a fork is active only before its timestamp): first differing case var-two-both-active
+control block-as-timestamp (tag 2 (Block) compared like a timestamp): first differing case var-two-both-active
+control none-check-4 (tag 4 handled as an absent fork): first differing case var-two-both-active
+control found-den-high (selected entry denominator low qword read from +0x18): first differing case var-one-active
+control first-ela-from-den (first-entry elasticity read from +0x10): first differing case var-empty-map
+control constant-ela-high-low (constant elasticity high qword read from +0x710): first differing case const-ethereum
+control btree-direction (map search continues on Less instead of Greater): first differing case var-full-map
+control jump-table-swap (selectors 0 and 1 swap cells): first differing case const-optimism
+control cell-incomplete (the selected cell has Once state 3): first differing case const-ethereum
+control probe-den-9 (the 0x2a21409 immediate is 9): first differing case probe-empty
+control probe-ela-3 (the 0x2a2140e immediate is 3): first differing case probe-empty
+control build-tag-1 (build stores kind tag 1): first differing case build
+control build-den-9 (build stores denominator 9): first differing case build
+exit 0

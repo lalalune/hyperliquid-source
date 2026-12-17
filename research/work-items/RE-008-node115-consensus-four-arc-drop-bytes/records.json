@@ -1,0 +1,400 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "component": "consensus",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "cargo +1.95.0 build --release --offline --locked; lto=thin, overflow-checks, codegen-units=16, upstream path crate four-arc-up owns the Arc payload types, tikv-jemallocator 0.6.0 global allocator, -Wl,--emit-relocs link argument (link-time only)",
+ "records": [
+  {
+   "name": "drop_in_place of S = { i: I = { a: Arc of A, b: Arc of B }, c: Arc of C, d: Arc of D }, I glue inlined",
+   "start": 94693024,
+   "end": 94693223,
+   "target_body_sha256": "3304f7fe8bac5155b658fece6af252e7cda975e2f2b9db8f5bc2a8d8e8663ea4",
+   "source_symbol": "_ZN4core3ptr37drop_in_place$LT$four_arc_drop..S$GT$17h8d8ec57adcfc4073E",
+   "source_va": 180240,
+   "source_offset": 0,
+   "source_length": 199,
+   "source_body_sha256": "896b909af3b1905c388a87035c9ff8ac60a21fe135ffe7974fcc0ad355d70cf8",
+   "relocations": [
+    {
+     "offset": 21,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 41,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 61,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 91,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 132,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 152,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 175,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 183,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 189,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 195,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "source_relocation_symbols": [
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h9ffb7427193f8194E",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hfde326594b103143E",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h829ae2febceac1d6E",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17haee42f5050ed4a24E",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hfde326594b103143E",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h829ae2febceac1d6E",
+    "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17haee42f5050ed4a24E",
+    "_Unwind_Resume",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   ],
+   "relocation_kinds": [
+    "GOTPCREL",
+    "PLT32"
+   ],
+   "target_relocation_destinations": [
+    {
+     "offset": 21,
+     "got_slot": 105804376,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 94955520
+      }
+     ]
+    },
+    {
+     "offset": 41,
+     "got_slot": 105804384,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 94954272
+      }
+     ]
+    },
+    {
+     "offset": 61,
+     "got_slot": 105803552,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 94947936
+      }
+     ]
+    },
+    {
+     "offset": 91,
+     "got_slot": 105804296,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 94945552
+      }
+     ]
+    },
+    {
+     "offset": 132,
+     "got_slot": 105804384,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 94954272
+      }
+     ]
+    },
+    {
+     "offset": 152,
+     "got_slot": 105803552,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 94947936
+      }
+     ]
+    },
+    {
+     "offset": 175,
+     "got_slot": 105804296,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 94945552
+      }
+     ]
+    },
+    {
+     "offset": 183,
+     "direct_call": 104794704
+    },
+    {
+     "offset": 189,
+     "got_slot": 105772224,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 23596203
+      }
+     ]
+    },
+    {
+     "offset": 195,
+     "got_slot": 105772224,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 23596203
+      }
+     ]
+    }
+   ],
+   "comparison": {
+    "bytes": 199,
+    "raw_equal_bytes": 169,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 159,
+    "equal_non_relocation_bytes": 159,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     21,
+     22,
+     23,
+     41,
+     42,
+     43,
+     61,
+     62,
+     63,
+     91,
+     92,
+     93,
+     132,
+     133,
+     134,
+     152,
+     153,
+     154,
+     175,
+     176,
+     177,
+     183,
+     184,
+     185,
+     189,
+     190,
+     191,
+     195,
+     196,
+     197
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "controls": [
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr37drop_in_place$LT$four_arc_drop..S$GT$17h79cb53876f635146E",
+     "source_length": 118,
+     "same_length": false,
+     "source_body_sha256": "e136569dc3c7f2e7b8923e064ff6a53ed2d403e15bacf0bbdaa9ca0cb8bd92c0",
+     "name": "codegen-units=1"
+    },
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr37drop_in_place$LT$four_arc_drop..S$GT$17h55aceefa79f7eca6E",
+     "source_length": 199,
+     "same_length": true,
+     "source_body_sha256": "896b909af3b1905c388a87035c9ff8ac60a21fe135ffe7974fcc0ad355d70cf8",
+     "comparison": {
+      "bytes": 199,
+      "raw_equal_bytes": 169,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+       21,
+       22,
+       23,
+       41,
+       42,
+       43,
+       61,
+       62,
+       63,
+       91,
+       92,
+       93,
+       132,
+       133,
+       134,
+       152,
+       153,
+       154,
+       175,
+       176,
+       177,
+       183,
+       184,
+       185,
+       189,
+       190,
+       191,
+       195,
+       196,
+       197
+      ],
+      "non_relocation_difference_offsets": []
+     },
+     "name": "feature abc: I = { a, b, c }, S = { i, d }"
+    },
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr37drop_in_place$LT$four_arc_drop..S$GT$17h9eb300e022d56889E",
+     "source_length": 193,
+     "same_length": false,
+     "source_body_sha256": "076bedbd3d02f7b0d84169b3b4c9bfc5cb491d8e7b2df6250966c94c17fe3236",
+     "name": "feature flat: S = { a, b, c, d }"
+    },
+    {
+     "present": true,
+     "source_symbol": "_RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeNtCsbhxAtGIOVto_13four_arc_drop1SEBI_",
+     "source_length": 199,
+     "same_length": true,
+     "source_body_sha256": "fb6f45df653eac89020aef4a53564a4a9ebd501349d54cab0916c8ddd5658178",
+     "comparison": {
+      "bytes": 199,
+      "raw_equal_bytes": 169,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 159,
+      "equal_non_relocation_bytes": 159,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+       21,
+       22,
+       23,
+       41,
+       42,
+       43,
+       61,
+       62,
+       63,
+       91,
+       92,
+       93,
+       132,
+       133,
+       134,
+       152,
+       153,
+       154,
+       175,
+       176,
+       177,
+       183,
+       184,
+       185,
+       189,
+       190,
+       191,
+       195,
+       196,
+       197
+      ],
+      "non_relocation_difference_offsets": []
+     },
+     "name": "-Zshare-generics=yes (RUSTC_BOOTSTRAP=1)"
+    }
+   ],
+   "direct_callers": [
+    {
+     "pc": 94693606,
+     "opcode": 232
+    },
+    {
+     "pc": 94693964,
+     "opcode": 232
+    },
+    {
+     "pc": 94749446,
+     "opcode": 232
+    },
+    {
+     "pc": 94749476,
+     "opcode": 232
+    },
+    {
+     "pc": 94749618,
+     "opcode": 232
+    },
+    {
+     "pc": 94874172,
+     "opcode": 232
+    },
+    {
+     "pc": 94875928,
+     "opcode": 232
+    }
+   ],
+   "fde": [
+    {
+     "start": 94693024,
+     "end": 94693223,
+     "lsda": 4090356,
+     "section": ".text"
+    }
+   ]
+  }
+ ]
+}

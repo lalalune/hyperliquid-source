@@ -1,0 +1,5 @@
+error[E0599]: no method named `load_pending_ring` found for struct `HotStuffVoteState` in the current scope
+  --> tests/vote_order.rs:51:19
+   |
+51 |             state.load_pending_ring(&slots, start, 4).unwrap();
+   |                   ^^^^^^^^^^^^^^^^^ method not found in `HotStuffVoteState`

@@ -1,0 +1,14 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-question-template",
+ "windows": [
+  {
+   "id": "node115-risk-question-template-3c0c7c0",
+   "function": "template_name",
+   "start": "0x3c0c7c0",
+   "role": "Result<String, RiskError>: the part of a question name after the 9-byte prefix \"template:\" as a new String (Ok tag 0x1a2), else RiskError 0x191 \"question is not from a template\"; the eager ok_or error is dropped through drop_in_place<RiskError> 0x3d08df0 on success",
+   "attribution": "String literals \"template:\" and \"question is not from a template\" (0x7bb4b3) and the RiskError niche shared with the registered risk book functions 0x3c0a5b0/0x3c06c10 (Static 0x191, Ok 0x1a2). Placement next to the risk book functions is the only risk attribution."
+  }
+ ]
+}

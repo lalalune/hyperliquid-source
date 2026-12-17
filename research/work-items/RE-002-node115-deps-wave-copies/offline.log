@@ -1,0 +1,98 @@
+RE-002-node115-deps-wave-copies #3929 node #115 Linux x86-64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+python3 -B research/work-items/RE-002-node115-deps-wave-copies/replay.py --discover work/registry6.json
+d2f5ff3c34628f3706e1d82a32bd92be88e8cfc287f71dc7eb21706e10460a7f placed.bin
+90a97492a50e45bf879bf7bdeba62ec083a531f059027853b512c941f9e34273 comparison.json
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 475 witnesses
+1221 qualified 542698 bytes
+{"rust-alloc": {"after": 171237, "before": 162849, "exact": 41, "extent": 175420, "placed": 2256, "remaining": 1129, "windows": 332}, "rust-core": {"after": 137053, "before": 129241, "exact": 30, "extent": 140406, "placed": 2011, "remaining": 953, "windows": 520}, "vendored-crates": {"after": 220431, "before": 210893, "exact": 18, "extent": 226872, "placed": 2479, "remaining": 1839, "windows": 369}}
+excluded Counter({'no independent binding': 13})
+PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p test_deps_wave_copies_115.py -v
+test_corruption (test_deps_wave_copies_115.DependencyCopies.test_corruption) ... ok
+test_disjoint_reads_and_bounds (test_deps_wave_copies_115.DependencyCopies.test_disjoint_reads_and_bounds) ... ok
+test_replay (test_deps_wave_copies_115.DependencyCopies.test_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.714s
+
+OK
+bash research/work-items/RE-002-node115-deps-wave-copies/chrono.sh (test summaries and nm)
+warning: unexpected `cfg` condition value: `bench`
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+0000000000096416 0000000000014631 t <chrono::format::formatting::DelayedFormat<I> as core::fmt::Display>::fmt
+Adding the shared Chrono census IDs for registry replay
+python3 -B research/work-items/RE-002-node115-deps-wave-copies/replay.py --write
+d2f5ff3c34628f3706e1d82a32bd92be88e8cfc287f71dc7eb21706e10460a7f placed.bin
+51399dcf272c052e22da431766772cf22bf062d2e49fbdff78b4414d3f08a319 comparison.json
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 475 witnesses
+1221 qualified 542698 bytes
+{"rust-alloc": {"after": 171237, "before": 162849, "exact": 41, "extent": 175420, "placed": 2256, "remaining": 1129, "windows": 332}, "rust-core": {"after": 137053, "before": 129241, "exact": 30, "extent": 140406, "placed": 2011, "remaining": 953, "windows": 520}, "vendored-crates": {"after": 220431, "before": 210893, "exact": 18, "extent": 226872, "placed": 2479, "remaining": 1839, "windows": 369}}
+excluded Counter({'no independent binding': 13})
+Restored census checks, PYTHONDONTWRITEBYTECODE=1
+python3 -m unittest discover -s tests -p test_audit_i3929_chrono_delayedformat_census_115.py -v
+Ran 5 tests in 20.401s
+OK
+VERIFIED: 5 FDEs, 73,205 B (68,213 raw-equal), 0 overlaps, 0 first-party leaks.
+python3 -m unittest discover -s tests -p test_audit_i3929_http_h2_hyper_tls_census_115.py -v
+Ran 3 tests in 8.289s
+OK
+VERIFIED: 105 FDEs, 34,885 B (29,614 raw-equal), 0 overlaps, 0 first-party leaks.
+python3 -m unittest discover -s tests -p test_audit_i3929_revm_alloy_ruint_tls_census_115.py -v
+Ran 3 tests in 8.076s
+OK
+VERIFIED: 42 FDEs, 3,208 B (2,763 raw-equal), 0 overlaps, 0 first-party leaks.
+python3 -m unittest discover -s tests -p test_audit_i3929_serde_vec_seq_deserializer_census_115.py -v
+Ran 3 tests in 8.154s
+OK
+VERIFIED: 19 FDEs, 19,499 B (18,474 raw-equal), 0 overlaps, 0 first-party leaks.
+python3 -m unittest discover -s tests -p test_audit_i8595_idna_icu_smallvec_impl_serde_census_115.py -v
+Ran 4 tests in 19.473s
+OK
+VERIFIED: 26 FDEs, 19,164 B (17,819 raw-equal), 0 overlaps, 0 first-party leaks.
+python3 -m unittest discover -s tests -p test_audit_i8597_sysroot_btree_fromiter_census_115.py -v
+Ran 3 tests in 12.503s
+OK
+VERIFIED: 23 FDEs, 7,350 B (6,627 raw-equal), 0 overlaps, 0 first-party leaks
+python3 -m unittest discover -s tests -p test_audit_i8597_sysroot_sort_vdq_census_115.py -v
+Ran 3 tests in 12.407s
+OK
+VERIFIED: 68 FDEs, 56,786 B (54,857 raw-equal), 0 overlaps, 0 first-party leaks

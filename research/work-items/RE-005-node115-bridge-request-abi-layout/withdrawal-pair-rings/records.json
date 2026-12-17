@@ -1,0 +1,57 @@
+[
+  {
+    "label": "nested_position",
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "component": "bridge",
+    "dependency": "rust-alloc",
+    "va": "0x45541a0",
+    "size": 812,
+    "compiler_size": 812,
+    "target_offset": 0,
+    "compiler_offset": 0,
+    "source": "src/node115-bridge-request-abi/src/pair.rs",
+    "source_sha256": "aa8c0d09bf5848c46da0113246f36ba15d14b0cd17c0fad8fd6e022b86952ed2",
+    "compiler_sha256": "a0ee02a4b2569d5cda72ea10202ad4b2920928792eb95a227219d11b2ccc0f65",
+    "target_body_sha256": "a0ee02a4b2569d5cda72ea10202ad4b2920928792eb95a227219d11b2ccc0f65",
+    "raw_equal": true,
+    "calls_memcmp_got": [
+      80,
+      232,
+      390,
+      544,
+      749
+    ],
+    "callers": [
+      "0x44d77b2",
+      "0x368b25c",
+      "0x368b3d5"
+    ]
+  },
+  {
+    "label": "outer_position",
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "component": "bridge",
+    "dependency": "rust-alloc",
+    "va": "0x455a430",
+    "size": 739,
+    "compiler_size": 739,
+    "target_offset": 0,
+    "compiler_offset": 812,
+    "source": "src/node115-bridge-request-abi/src/pair.rs",
+    "source_sha256": "aa8c0d09bf5848c46da0113246f36ba15d14b0cd17c0fad8fd6e022b86952ed2",
+    "compiler_sha256": "7b720c490698edb6e693eb7456ddfca78501ba1549e70697e87a00a5bbff8c46",
+    "target_body_sha256": "7b720c490698edb6e693eb7456ddfca78501ba1549e70697e87a00a5bbff8c46",
+    "raw_equal": true,
+    "calls_memcmp_got": [
+      80,
+      211,
+      363,
+      499,
+      672
+    ],
+    "callers": [
+      "0x44d763b",
+      "0x368b197"
+    ]
+  }
+]

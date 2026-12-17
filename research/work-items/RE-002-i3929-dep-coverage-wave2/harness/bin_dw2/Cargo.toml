@@ -1,0 +1,10 @@
+[package]
+name = "hl_i3929_dw2_bin"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+hl_i3929_dw2_lib = { path = "../lib_dw2" }
+tikv-jemallocator = "=0.6.0"

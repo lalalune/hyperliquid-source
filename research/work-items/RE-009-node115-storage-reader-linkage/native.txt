@@ -1,0 +1,45 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+RE-009-blob-file-framing-115 4 FDEs 29 instruction windows
+RE-009-blob-index-resolution-115 1 FDEs 18 instruction windows
+RE-009-checkpoint-external-blob-inventory-115 2 FDEs 15 instruction windows
+RE-009-checkpoint-file-inventory-115 1 FDEs 21 instruction windows
+RE-009-checkpoint-flush-or-wal-115 2 FDEs 9 instruction windows
+RE-009-checkpoint-live-sst-inventory-115 2 FDEs 9 instruction windows
+RE-009-checkpoint-options-layout-115 3 FDEs 27 instruction windows
+RE-009-checkpoint-options-restore-115 1 FDEs 12 instruction windows
+RE-009-checkpoint-read-snapshot-115 1 FDEs 15 instruction windows
+RE-009-current-manifest-pointer-115 1 FDEs 12 instruction windows
+RE-009-external-blob-record-reader-115 5 FDEs 42 instruction windows
+RE-009-manifest-blob-accounting-115 2 FDEs 33 instruction windows
+RE-009-manifest-cf-lifecycle-115 2 FDEs 41 instruction windows
+RE-009-manifest-comparator-reopen-115 1 FDEs 12 instruction windows
+RE-009-manifest-live-table-reader-115 3 FDEs 53 instruction windows
+RE-009-manifest-table-extents-115 2 FDEs 36 instruction windows
+RE-009-manifest-wal-inventory-115 2 FDEs 32 instruction windows
+RE-009-sst-block-trailer-115 2 FDEs 24 instruction windows
+RE-009-sst-checksum-walk-115 1 FDEs 9 instruction windows
+RE-009-sst-footer-115 1 FDEs 17 instruction windows
+RE-009-sst-index-properties-policy-115 1 FDEs 16 instruction windows
+RE-009-sst-index-value-115 2 FDEs 17 instruction windows
+RE-009-sst-ingest-snapshot-sequence-115 2 FDEs 12 instruction windows
+RE-009-sst-internal-key-order-115 2 FDEs 24 instruction windows
+RE-009-sst-metaindex-directory-115 3 FDEs 42 instruction windows
+RE-009-sst-properties-values-115 3 FDEs 47 instruction windows
+RE-009-sst-range-delete-coverage-115 1 FDEs 23 instruction windows
+RE-009-sst-range-deletion-reader-115 3 FDEs 44 instruction windows
+RE-009-sst-restart-block-115 2 FDEs 28 instruction windows
+RE-009-sst-snappy-block-reader-115 2 FDEs 15 instruction windows
+RE-009-wal-fragment-reader-115 3 FDEs 29 instruction windows
+RE-009-wal-logical-mutations-115 2 FDEs 34 instruction windows
+RE-009-wal-sequence-resume-115 2 FDEs 26 instruction windows
+RE-009-wal-write-batch-replay-115 2 FDEs 34 instruction windows
+69 857 total; 55 728 distinct
+2 copy calls, 3 format records, typed-marker branch and historical operands matched
+typed marker uses statx(flags=0) or stat64 and checks the referent's regular-file mode
+selector 0: Exchange -> /CHECKPOINT_COMPLETE_EXCHANGE
+selector 1: Rpc -> /CHECKPOINT_COMPLETE_RPC
+selector 2: EvmState -> /CHECKPOINT_COMPLETE_EVMSTATE
+PASS: pinned binary, selector tables, casing instructions, transformed formatter argument
+PASS: pinned digest, direct edge, zero branch, literal stores, 3 mutation controls
+PASS: pinned digest, 10 observations and 5 mutation controls
+42 selected native instructions matched in 2 indexed ranges

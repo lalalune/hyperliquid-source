@@ -1,0 +1,22 @@
+
+running 1 test
+vault_aggregation_visits_every_stored_key --- FAILED
+
+failures:
+
+---- vault_aggregation_visits_every_stored_key stdout ----
+
+thread 'vault_aggregation_visits_every_stored_key' (1879808) panicked at tests/integration.rs:486:5:
+assertion `left == right` failed
+  left: (Admitted { kind: 1, shown_ratio: Some(0.2), taken: 100000000, ratio: 0.1, vault_equity: 1000000000, sum_overflows: 0 }, Accepted { amount_usd: 100.0, vault: [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170], vault_equity_before: 1000000000, overflows: [] })
+ right: (Admitted { kind: 1, shown_ratio: Some(0.2), taken: 100000000, ratio: 0.0625, vault_equity: 1600000000, sum_overflows: 0 }, Accepted { amount_usd: 100.0, vault: [170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170, 170], vault_equity_before: 1600000000, overflows: [] })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    vault_aggregation_visits_every_stored_key
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 14 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`
+exit 101

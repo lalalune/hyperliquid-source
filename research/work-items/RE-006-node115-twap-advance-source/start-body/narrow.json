@@ -1,0 +1,94 @@
+[
+  {
+    "label": "TWAP start 0x5a10870",
+    "component": "orderbook",
+    "dependency": null,
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "start": 94439536,
+    "end": 94440197,
+    "size": 661,
+    "target_body_sha256": "c3463d4babf0657bcb6bf7979f804c16c62cac48ba183482bdb357e4213de086",
+    "source_sha256": "1a9273bb63122d2e3f9a5d21323f7fc3085e0907d80910d95b1d4ce10e6b5c34",
+    "source": {
+      "file": "narrow.hex",
+      "offset": 0,
+      "length": 667,
+      "sha256": "d0a478e272dc33bf864411e2dfd88d3ba7cd22b84126cae901309c090d5aa61d"
+    },
+    "comparison_mode": "extent-mismatch",
+    "raw_equal": false,
+    "exact_prefix": 238,
+    "references": [
+      {
+        "role": "describe",
+        "target": "0x5182b60",
+        "source_offset": 340,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "describe-0x0000000000000004"
+      },
+      {
+        "role": "grow_one",
+        "target": "0x64e5a28",
+        "source_offset": 443,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17he5c0f951e43d8f53E-0x0000000000000004"
+      },
+      {
+        "role": "memcpy",
+        "target": "0x64df508",
+        "source_offset": 473,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "memcpy-0x0000000000000004"
+      },
+      {
+        "role": "enqueue",
+        "target": "0x4ecb990",
+        "source_offset": 553,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "enqueue-0x0000000000000004"
+      },
+      {
+        "role": "lookup",
+        "target": "0x4dc5ad0",
+        "source_offset": 580,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "lookup-0x0000000000000004"
+      },
+      {
+        "role": "resolve",
+        "target": "0x4da6d70",
+        "source_offset": 589,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "resolve-0x0000000000000004"
+      },
+      {
+        "role": "insert",
+        "target": "0x4dd1790",
+        "source_offset": 614,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "insert-0x0000000000000004"
+      },
+      {
+        "role": "release",
+        "target": "0x5a3e1d0",
+        "source_offset": 649,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "release-0x0000000000000004"
+      },
+      {
+        "role": "_Unwind_Resume",
+        "target": "0x63f0a50",
+        "source_offset": 657,
+        "kind": "R_X86_64_PLT32",
+        "symbol": "_Unwind_Resume-0x0000000000000004"
+      },
+      {
+        "role": "panic_in_cleanup",
+        "target": "0x64df4c0",
+        "source_offset": 663,
+        "kind": "R_X86_64_GOTPCREL",
+        "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x0000000000000004"
+      }
+    ]
+  }
+]

@@ -1,0 +1,77 @@
+$ python3 verify.py
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+9 references to the sigaction and signal slots, all listed
+  0x5c87366 signal 13
+  0x5c99bcc signal 13
+  0x5c99d1b sigaction 11
+  0x5c99d83 sigaction 11
+  0x5c99d97 sigaction 7
+  0x5c99dfd sigaction 7
+  0x5ca432f sigaction from argument
+  0x5cdc418 sigaction from argument
+  0x5cdc6e2 sigaction from argument
+register 0x5cdbf20 <- closures {'0x5cdf460': ['0x64c57c0'], '0x5cdf630': ['0x64c57b8']}
+tokio entry 0x5cde710 <- 0x5cee6f9 with signal 17 (SIGCHLD)
+6/6 controls detected
+
+$ cargo test --test checkpoint_kill   # before the change
+test child_writer ... ok
+test replacing_a_checkpoint_keeps_neighbouring_shard_files ... ok
+test live_evm_store_returns_to_the_restored_checkpoint ... FAILED
+test each_step_of_a_replacement_reopens_at_a_verified_state ... FAILED
+test unfinished_first_checkpoint_does_not_block_the_next_start ... FAILED
+test killed_writer_always_reopens_and_never_loses_a_height ... FAILED
+  left: Some([120])
+ right: None
+  left: "0x8080dc2d091b8f7b3ba9fb3269d13c295aa98fb4104cdc259f3bf5ba06ff5d4b"
+ right: "0xd24f29adf30085e1bc687d33154b5abc8ff83599bb6f0313c8aec5d2a2a7280c"
+  left: Some([8, 0, 0, 0, 0, 0, 0, 0])
+ right: Some([7, 0, 0, 0, 0, 0, 0, 0])
+test result: FAILED. 2 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml   # after
+cargo_exit=0
+passed 68 failed 0
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.59s
+test restart_reads_the_fields_of_formatted_checkpoint_sidecars ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test child_writer ... ok
+test unfinished_first_checkpoint_does_not_block_the_next_start ... ok
+test live_evm_store_returns_to_the_restored_checkpoint ... ok
+test replacing_a_checkpoint_keeps_neighbouring_shard_files ... ok
+test each_step_of_a_replacement_reopens_at_a_verified_state ... ok
+test killed_writer_always_reopens_and_never_loses_a_height ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.11s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.40s
+test reconstructed_binary_requires_a_chain_before_running_an_offline_command ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+test child_version_reports_qualified_command_name_and_child_version ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test e2e_checkpoint_replay_blake3_root_and_restart_persistence ... ok
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... ok
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... ok
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test rejected_state_never_replaces_a_published_checkpoint_or_reads_its_pages ... ok
+test same_connection_snapshot_replaces_existing_height_and_is_discoverable ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
+test live_and_incomplete_invocations_are_refused ... ok
+test killed_node_serves_the_same_checkpoint_after_restart ... ok
+test running_node_follows_the_gossip_override ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 11.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test a_child_cannot_set_or_replace_the_root_chain ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ docker build --network none (tail)
+#15 exporting config sha256:d449b1253a4123cc4dc2ecd345db7a37b040d06c3a592cb95a0732e3d4baeeab 0.0s done
+#15 naming to docker.io/library/hl-node115:offline
+#15 naming to docker.io/library/hl-node115:offline done
+#15 DONE 0.7s

@@ -1,0 +1,153 @@
+{
+  "schema_version": 1,
+  "issue": 3924,
+  "component": "action-dispatch",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_size": 105896032,
+  "compiler_flags": [
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=1"
+  ],
+  "source_path": "research/work-items/RE-010-i3924-action-dispatch-dex-name-keys-wave2/dex_name_keys.rs",
+  "source_sha256": "8a94a85a14d8add1a425894f1a86f2467f5a573d11a605e0c03a63a0bfe4e62f",
+  "elf_anchors": {
+    "unwind_resume_plt": 104794704,
+    "panic_in_cleanup_got": 105772224,
+    "panic_in_cleanup_target": 23596203
+  },
+  "summary": {
+    "fdes_matched": 2,
+    "total_bytes": 582,
+    "raw_equal_bytes": 558,
+    "non_reloc_mismatch_bytes": 0,
+    "placed_relocations": 4,
+    "surviving_relocations": 6
+  },
+  "negative_controls": {
+    "wrong_digest_rejected": 1,
+    "start_shift_tested": 2,
+    "start_shift_rejected": 2,
+    "reloc_shift_tested": 4,
+    "reloc_shift_rejected": 4,
+    "bitflip_tested": 2,
+    "bitflip_rejected": 2
+  },
+  "records": [
+    {
+      "id": "node115-i3924-dex-name-key-5349d90",
+      "label": "action-dispatch dex_name_key_7c0 dex-name key selector at 0x5349d90",
+      "family": "dex_name_key_7c0",
+      "caller_selector": "0x4e10080",
+      "component": "action-dispatch",
+      "start": 87334288,
+      "end": 87334579,
+      "bytes": 291,
+      "target_body_sha256": "be6d6966ac91651895c55e7fcc97d5b96c5dcf70d50ea5e5069c8e62ca065d1a",
+      "source_offset": 0,
+      "source_body_sha256": "ae21737f4b16881806cf2b3836f1617c58cd3d24b2399ffd26a5fb7a83422a5e",
+      "raw_equal_bytes": 279,
+      "non_reloc_equal_bytes": 279,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 281,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 17460131
+        },
+        {
+          "offset": 287,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 18437645
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 66,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_ZN13dex_name_keys16lookup_dex_entry17h7201f5768630547bE"
+        },
+        {
+          "offset": 131,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    },
+    {
+      "id": "node115-i3924-dex-name-key-5349ec0",
+      "label": "action-dispatch dex_name_key_1330 dex-name key selector at 0x5349ec0",
+      "family": "dex_name_key_1330",
+      "caller_selector": "0x4e0fd10",
+      "component": "action-dispatch",
+      "start": 87334592,
+      "end": 87334883,
+      "bytes": 291,
+      "target_body_sha256": "80331552b85377a72b17c41937406e19ea0c8ee2d64fa9dfcfd515c3f4985e66",
+      "source_offset": 291,
+      "source_body_sha256": "b70123c49bdeca0b28b06f7fdd449ebb8ff54b3b62a3fcfa7bd87cdca1713003",
+      "raw_equal_bytes": 279,
+      "non_reloc_equal_bytes": 279,
+      "mismatch_bytes": 0,
+      "relocation_qualified": true,
+      "placed_fields": [
+        {
+          "offset": 281,
+          "symbol": "_Unwind_Resume",
+          "rule": "elf_dynsym_rela_plt",
+          "target_va": 104794704,
+          "disp32": 17459827
+        },
+        {
+          "offset": 287,
+          "symbol": "core::panicking::panic_in_cleanup@got",
+          "rule": "elf_rela_dyn_got",
+          "target_va": 105772224,
+          "disp32": 18437341
+        }
+      ],
+      "relocations": [
+        {
+          "offset": 66,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_ZN13dex_name_keys16lookup_dex_entry17h7201f5768630547bE"
+        },
+        {
+          "offset": 131,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ]
+    }
+  ]
+}

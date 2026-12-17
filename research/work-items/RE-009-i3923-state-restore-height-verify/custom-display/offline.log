@@ -1,0 +1,121 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0x5c3ed30 0x5c3ed39
+FDE 0x5ca84b0 0x5ca8727
+FDE 0x167fa70 0x167fe99
+FDE 0x15e7b40 0x15e7b54
+4889f0488b7708488b57104889c7ff25cc7bef04
+FDE 0x141eae0 0x141eaf4
+4889f0488b7708488b57104889c7ff252c0c0c05
+FDE 0x5c41450 0x5c41464
+4889f0488b7708488b57104889c7ff25bce28900
+FDE 0x16fb9d0 0x16fb9e4
+4889f0488b7708488b57104889c7ff253c3dde04
+
+ 5ca8624:	48 8b 47 ff          	mov    rax,QWORD PTR [rdi-0x1]
+ 5ca8628:	48 8b 4f 07          	mov    rcx,QWORD PTR [rdi+0x7]
+ 5ca862c:	48 8b 49 20          	mov    rcx,QWORD PTR [rcx+0x20]
+ 5ca8630:	48 89 c7             	mov    rdi,rax
+ 5ca8633:	48 81 c4 c0 00 00 00 	add    rsp,0xc0
+ 5ca863a:	5b                   	pop    rbx
+ 5ca863b:	41 5c                	pop    r12
+ 5ca863d:	41 5e                	pop    r14
+ 5ca863f:	41 5f                	pop    r15
+ 5ca8641:	5d                   	pop    rbp
+ 5ca8642:	ff e1                	jmp    rcx
+
+ 15e7b40:	48 89 f0             	mov    rax,rsi
+ 15e7b43:	48 8b 77 08          	mov    rsi,QWORD PTR [rdi+0x8]
+ 15e7b47:	48 8b 57 10          	mov    rdx,QWORD PTR [rdi+0x10]
+ 15e7b4b:	48 89 c7             	mov    rdi,rax
+ 15e7b4e:	ff 25 cc 7b ef 04    	jmp    QWORD PTR [rip+0x4ef7bcc]        # 64df720 <__register_atfork@plt+0xedb90>
+
+ 141eae0:	48 89 f0             	mov    rax,rsi
+ 141eae3:	48 8b 77 08          	mov    rsi,QWORD PTR [rdi+0x8]
+ 141eae7:	48 8b 57 10          	mov    rdx,QWORD PTR [rdi+0x10]
+ 141eaeb:	48 89 c7             	mov    rdi,rax
+ 141eaee:	ff 25 2c 0c 0c 05    	jmp    QWORD PTR [rip+0x50c0c2c]        # 64df720 <__register_atfork@plt+0xedb90>
+
+ 5c41450:	48 89 f0             	mov    rax,rsi
+ 5c41453:	48 8b 77 08          	mov    rsi,QWORD PTR [rdi+0x8]
+ 5c41457:	48 8b 57 10          	mov    rdx,QWORD PTR [rdi+0x10]
+ 5c4145b:	48 89 c7             	mov    rdi,rax
+ 5c4145e:	ff 25 bc e2 89 00    	jmp    QWORD PTR [rip+0x89e2bc]        # 64df720 <__register_atfork@plt+0xedb90>
+
+ 16fb9d0:	48 89 f0             	mov    rax,rsi
+ 16fb9d3:	48 8b 77 08          	mov    rsi,QWORD PTR [rdi+0x8]
+ 16fb9d7:	48 8b 57 10          	mov    rdx,QWORD PTR [rdi+0x10]
+ 16fb9db:	48 89 c7             	mov    rdi,rax
+ 16fb9de:	ff 25 3c 3d de 04    	jmp    QWORD PTR [rip+0x4de3d3c]        # 64df720 <__register_atfork@plt+0xedb90>
+jump offsets 3af8350584f935055cf835051bf93505
+0x63f9a38 00000000000000001800000000000000080000000000000000000000000000000000000000000000 0x14c5690 0x18 0x8 0x15e7b00 0x15e7b40
+0x6400ec8 00000000000000001800000000000000080000000000000000000000000000000000000000000000 0x15dc530 0x18 0x8 0x141e6c0 0x141eae0
+0x6408ad0 00000000000000001800000000000000080000000000000000000000000000000000000000000000 0x1695ce0 0x18 0x8 0x1695dc0 0x5c41450
+0x640a178 00000000000000001800000000000000080000000000000000000000000000000000000000000000 0x16cf640 0x18 0x8 0x16fb990 0x16fb9d0
+opt 0 matched 64
+opt 3 matched 64
+'15e7b40 6000 IO error while reading marker: ' '15e7b40 6000 IO error while reading marker: '
+'15e7b40 6000 IO error while reading data: ' '15e7b40 6000 IO error while reading data: '
+'15e7b40 6000 IO error while reading marker: x\x00y' '15e7b40 6000 IO error while reading marker: x\x00y'
+'15e7b40 6000 IO error while reading data: x\x00y' '15e7b40 6000 IO error while reading data: x\x00y'
+'15e7b40 6000 IO error while reading marker: décode' '15e7b40 6000 IO error while reading marker: décode'
+'15e7b40 6000 IO error while reading data: décode' '15e7b40 6000 IO error while reading data: décode'
+'15e7b40 6000 IO error while reading marker: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' '15e7b40 6000 IO error while reading marker: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+'15e7b40 6000 IO error while reading data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' '15e7b40 6000 IO error while reading data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+'15e7b40 9000 IO error while reading marker: ' '15e7b40 9000 IO error while reading marker: '
+'15e7b40 9000 IO error while reading data: ' '15e7b40 9000 IO error while reading data: '
+'15e7b40 9000 IO error while reading marker: x\x00y' '15e7b40 9000 IO error while reading marker: x\x00y'
+'15e7b40 9000 IO error while reading data: x\x00y' '15e7b40 9000 IO error while reading data: x\x00y'
+'15e7b40 9000 IO error while reading marker: décode' '15e7b40 9000 IO error while reading marker: décode'
+'15e7b40 9000 IO error while reading data: décode' '15e7b40 9000 IO error while reading data: décode'
+'15e7b40 9000 IO error while reading marker: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' '15e7b40 9000 IO error while reading marker: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+'15e7b40 9000 IO error while reading data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' '15e7b40 9000 IO error while reading data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+'141eae0 6000 IO error while reading marker: ' '141eae0 6000 IO error while reading marker: '
+'141eae0 6000 IO error while reading data: ' '141eae0 6000 IO error while reading data: '
+'141eae0 6000 IO error while reading marker: x\x00y' '141eae0 6000 IO error while reading marker: x\x00y'
+'141eae0 6000 IO error while reading data: x\x00y' '141eae0 6000 IO error while reading data: x\x00y'
+'141eae0 6000 IO error while reading marker: décode' '141eae0 6000 IO error while reading marker: décode'
+'141eae0 6000 IO error while reading data: décode' '141eae0 6000 IO error while reading data: décode'
+'141eae0 6000 IO error while reading marker: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' '141eae0 6000 IO error while reading marker: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+'141eae0 6000 IO error while reading data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' '141eae0 6000 IO error while reading data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+'141eae0 9000 IO error while reading marker: ' '141eae0 9000 IO error while reading marker: '
+'141eae0 9000 IO error while reading data: ' '141eae0 9000 IO error while reading data: '
+'141eae0 9000 IO error while reading marker: x\x00y' '141eae0 9000 IO error while reading marker: x\x00y'
+'141eae0 9000 IO error while reading data: x\x00y' '141eae0 9000 IO error while reading data: x\x00y'
+'141eae0 9000 IO error while reading marker: décode' '141eae0 9000 IO error while reading marker: décode'
+'141eae0 9000 IO error while reading data: décode' '141eae0 9000 IO error while reading data: décode'
+'141eae0 9000 IO error while reading marker: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' '141eae0 9000 IO error while reading marker: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+'141eae0 9000 IO error while reading data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' '141eae0 9000 IO error while reading data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+'5c41450 6000 IO error while reading marker: ' '5c41450 6000 IO error while reading marker: '
+'5c41450 6000 IO error while reading data: ' '5c41450 6000 IO error while reading data: '
+'5c41450 6000 IO error while reading marker: x\x00y' '5c41450 6000 IO error while reading marker: x\x00y'
+'5c41450 6000 IO error while reading data: x\x00y' '5c41450 6000 IO error while reading data: x\x00y'
+'5c41450 6000 IO error while reading marker: décode' '5c41450 6000 IO error while reading marker: décode'
+'5c41450 6000 IO error while reading data: décode' '5c41450 6000 IO error while reading data: décode'
+'5c41450 6000 IO error while reading marker: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' '5c41450 6000 IO error while reading marker: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+'5c41450 6000 IO error while reading data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' '5c41450 6000 IO error while reading data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+'5c41450 9000 IO error while reading marker: ' '5c41450 9000 IO error while reading marker: '
+'5c41450 9000 IO error while reading data: ' '5c41450 9000 IO error while reading data: '
+'5c41450 9000 IO error while reading marker: x\x00y' '5c41450 9000 IO error while reading marker: x\x00y'
+'5c41450 9000 IO error while reading data: x\x00y' '5c41450 9000 IO error while reading data: x\x00y'
+'5c41450 9000 IO error while reading marker: décode' '5c41450 9000 IO error while reading marker: décode'
+'5c41450 9000 IO error while reading data: décode' '5c41450 9000 IO error while reading data: décode'
+'5c41450 9000 IO error while reading marker: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' '5c41450 9000 IO error while reading marker: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+'5c41450 9000 IO error while reading data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' '5c41450 9000 IO error while reading data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+'16fb9d0 6000 IO error while reading marker: ' '16fb9d0 6000 IO error while reading marker: '
+'16fb9d0 6000 IO error while reading data: ' '16fb9d0 6000 IO error while reading data: '
+'16fb9d0 6000 IO error while reading marker: x\x00y' '16fb9d0 6000 IO error while reading marker: x\x00y'
+'16fb9d0 6000 IO error while reading data: x\x00y' '16fb9d0 6000 IO error while reading data: x\x00y'
+'16fb9d0 6000 IO error while reading marker: décode' '16fb9d0 6000 IO error while reading marker: décode'
+'16fb9d0 6000 IO error while reading data: décode' '16fb9d0 6000 IO error while reading data: décode'
+'16fb9d0 6000 IO error while reading marker: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' '16fb9d0 6000 IO error while reading marker: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+'16fb9d0 6000 IO error while reading data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' '16fb9d0 6000 IO error while reading data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+'16fb9d0 9000 IO error while reading marker: ' '16fb9d0 9000 IO error while reading marker: '
+'16fb9d0 9000 IO error while reading data: ' '16fb9d0 9000 IO error while reading data: '
+'16fb9d0 9000 IO error while reading marker: x\x00y' '16fb9d0 9000 IO error while reading marker: x\x00y'
+'16fb9d0 9000 IO error while reading data: x\x00y' '16fb9d0 9000 IO error while reading data: x\x00y'
+'16fb9d0 9000 IO error while reading marker: décode' '16fb9d0 9000 IO error while reading marker: décode'
+'16fb9d0 9000 IO error while reading data: décode' '16fb9d0 9000 IO error while reading data: décode'
+'16fb9d0 9000 IO error while reading marker: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' '16fb9d0 9000 IO error while reading marker: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+'16fb9d0 9000 IO error while reading data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx' '16fb9d0 9000 IO error while reading data: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx'
+0x5ca8627 changed transfers 32
+0x5ca862f changed transfers 32

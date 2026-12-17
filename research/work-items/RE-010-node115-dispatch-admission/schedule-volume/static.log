@@ -1,0 +1,50 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+0x2c06530 881 0729f670485e41ccbe1954df0fa50ad6581a0ef5bf65f05342fc9021b3ad6727
+0x2c2cb40 1034 a5e225ba23e16114fb701c7d7faa772f1e6e61d52dd04a0c370f3e15d793b57f
+0x2c067e8 488d7c2440 lea rdi, [rsp + 0x40]
+0x2c067ed 4889e2 mov rdx, rsp
+0x2c067f0 4c89e6 mov rsi, r12
+0x2c067f3 4c89f9 mov rcx, r15
+0x2c067f6 4d89f0 mov r8, r14
+0x2c067f9 e842630200 call 0x2c2cb40
+0x2c067fe 66817c2440a201 cmp word ptr [rsp + 0x40], 0x1a2
+0x2c06805 7504 jne 0x2c0680b
+0x2c06807 b00e mov al, 0xe
+0x2c06809 eb4e jmp 0x2c06859
+0x2c0680b 0f288424a0000000 movaps xmm0, xmmword ptr [rsp + 0xa0]
+0x2c06813 0f294370 movaps xmmword ptr [rbx + 0x70], xmm0
+0x2c06817 0f28842490000000 movaps xmm0, xmmword ptr [rsp + 0x90]
+0x2c0681f 0f294360 movaps xmmword ptr [rbx + 0x60], xmm0
+0x2c06823 0f28842480000000 movaps xmm0, xmmword ptr [rsp + 0x80]
+0x2c0682b 0f294350 movaps xmmword ptr [rbx + 0x50], xmm0
+0x2c0682f 0f28442440 movaps xmm0, xmmword ptr [rsp + 0x40]
+0x2c06834 660f6f4c2450 movdqa xmm1, xmmword ptr [rsp + 0x50]
+0x2c0683a 660f6f542460 movdqa xmm2, xmmword ptr [rsp + 0x60]
+0x2c06840 0f285c2470 movaps xmm3, xmmword ptr [rsp + 0x70]
+0x2c06845 0f295b40 movaps xmmword ptr [rbx + 0x40], xmm3
+0x2c06849 660f7f5330 movdqa xmmword ptr [rbx + 0x30], xmm2
+0x2c0684e 660f7f4b20 movdqa xmmword ptr [rbx + 0x20], xmm1
+0x2c06853 0f294310 movaps xmmword ptr [rbx + 0x10], xmm0
+0x2c06857 b00f mov al, 0xf
+0x2c06859 8803 mov byte ptr [rbx], al
+0x2c2cb79 e8e2e2e5ff call 0x2a8ae60
+0x2c2cb7e 483d00e1f505 cmp rax, 0x5f5e100
+0x2c2cb84 731f jae 0x2c2cba5
+0x2c2cb86 0f57c0 xorps xmm0, xmm0
+0x2c2cb89 f2480f2ac0 cvtsi2sd xmm0, rax
+0x2c2cb8e f20f5e0502c982fd divsd xmm0, qword ptr [rip - 0x27d36fe]
+0x2c2cb96 66c7031d01 mov word ptr [rbx], 0x11d
+0x2c2cb9b f20f114308 movsd qword ptr [rbx + 8], xmm0
+0x2c2cba0 e95d030000 jmp 0x2c2cf02
+0x459498 0000000000005940
+131 below threshold
+0x2c2cb7e 483d00e1f504 cmp rax, 0x4f5e100
+rejected 0x2c2cb7e
+0x2c2cb96 66c7031d00 mov word ptr [rbx], 0x1d
+rejected 0x2c2cb96
+0x2c2cb9b f20f114309 movsd qword ptr [rbx + 9], xmm0
+rejected 0x2c2cb9b
+0x2c06853 0f294311 movaps xmmword ptr [rbx + 0x11], xmm0
+rejected 0x2c06853
+0x2c06857 b00e mov al, 0xe
+rejected 0x2c06857

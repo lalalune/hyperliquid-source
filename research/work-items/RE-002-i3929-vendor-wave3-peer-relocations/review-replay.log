@@ -1,0 +1,25 @@
+Raw log (review follow-up, issue #3906), Linux x86-64, commands prefixed with +, on the committed tree.
+The unit test replays the placement against a registry snapshot it rebuilds from prior_candidate entries;
+the direct rebuild.py run against the current registry fails, as recorded below.
+
++ python3 -O -B -m unittest tests/test_audit_i3929_vendor_wave3_peer_relocations_115.py
+..
+----------------------------------------------------------------------
+Ran 2 tests in 1.030s
+
+OK
+
++ python3 -B research/work-items/RE-002-i3929-vendor-wave3-peer-relocations/rebuild.py
+130 templates, 130 outside functions, 18 direct peers, 0 region keys, 0 local calls
+27 plans frozen before comparison
+{"after_equal": 7884, "attempted": 27, "before_equal": 7699, "cross_region": 27, "full": 0, "full_bytes": 0, "peer_only_bytes": 0, "peer_only_full": 0, "registered": 20, "rejected": 27, "remaining_differences": 389, "remaining_fields": 110, "shifted_changed_bytes": 48, "shifted_fields": 47, "trial_bytes": 8273, "trial_equal": 7879}
+{"2": {"accepted": 2, "accepted_translated": 0, "proposed": 41, "translated": 0}, "4": {"accepted": 5, "accepted_translated": 0, "proposed": 74, "translated": 0}, "9": {"accepted": 40, "accepted_translated": 0, "proposed": 42, "translated": 0}}
+{"RE-002-node115-rmp-serde-opaque-containers-census": {"attempted": 4, "full": 0, "full_bytes": 0, "gain": 20, "registered": 4}, "RE-002-node115-ser-encode-wave14-census": {"attempted": 15, "full": 0, "full_bytes": 0, "gain": 149, "registered": 12}, "RE-002-node115-thinlto-wave4-census": {"attempted": 4, "full": 0, "full_bytes": 0, "gain": 0, "registered": 0}, "RE-002-node115-wave13-monomorph-census": {"attempted": 4, "full": 0, "full_bytes": 0, "gain": 16, "registered": 4}}
+Traceback (most recent call last):
+  File "$REPO/research/work-items/RE-002-i3929-vendor-wave3-peer-relocations/rebuild.py", line 278, in <module>
+    main()
+  File "$REPO/research/work-items/RE-002-i3929-vendor-wave3-peer-relocations/rebuild.py", line 269, in main
+    require((HERE / name).read_bytes() == data, "replay differs at " + name)
+  File "$REPO/research/work-items/RE-002-node115-sysroot-peer-relocations/rebuild.py", line 31, in require
+    raise ValueError(why)
+ValueError: replay differs at placed.bin

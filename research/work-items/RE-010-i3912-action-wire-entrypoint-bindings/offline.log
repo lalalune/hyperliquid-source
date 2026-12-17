@@ -1,0 +1,12 @@
+$ python3 research/work-items/RE-010-i3912-action-wire-entrypoint-bindings/verify.py
+CHECK PASS: {'library_helper_fdes': 3, 'library_helper_bytes': 4368, 'first_party_core_entrypoints': 14, 'first_party_eip712_wrappers': 38, 'total_first_party_entrypoints': 52, 'total_first_party_bytes': 74109}
+
+$ python3 -O -m unittest -v tests/test_action_wire_i3912_entrypoint_bindings_115.py
+test_committed_records_match_live_node115_verification (tests.test_action_wire_i3912_entrypoint_bindings_115.ActionWireEntrypointBindingsTests.test_committed_records_match_live_node115_verification) ... ok
+test_library_helpers_strictly_separated_from_first_party_entrypoints (tests.test_action_wire_i3912_entrypoint_bindings_115.ActionWireEntrypointBindingsTests.test_library_helpers_strictly_separated_from_first_party_entrypoints) ... ok
+test_negative_controls_digest_shift_and_got_edge_corruption (tests.test_action_wire_i3912_entrypoint_bindings_115.ActionWireEntrypointBindingsTests.test_negative_controls_digest_shift_and_got_edge_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.023s
+
+OK

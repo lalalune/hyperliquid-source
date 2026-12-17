@@ -1,0 +1,26 @@
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2bce570 0x2bd0ee5 52f0eb85ce01acad03493c17073585de69cd58bfead4e30f1fd06e7c813ef926
+0x28fbc00 0x28fc556 bc88c607d7fb7fe077f3cce53d5f29380cb4c3237baf139dbf49e902a7404fcf
+0x25c6960 0x25c6ba1 33eaba179901e5f17209b3b7158b279092905368e4446de9983a2356c52dcb65
+0x36c2050 0x36c2f99 eaa2515d051afca85d5136bd3c53c7a6423abdb86d6832ef7b4d6132df182514
+0x36c3180 0x36c5348 2b6d6d6293927da5830faf3be215d723214127459e83b22fec10509dc14e8406
+32 records plus 8 dead-word controls, 160 serializer paths, 80 signing preimages
+merge.tsv 56c8413bb136b825b1c28c277b4ce0464f4899c33095490a74ba0a29d9f34206
+fde6c96518beb5791a11b4f4948d1de1621407902b6fbd27dab06e0f456bbce7  src/action-wire/src/user/nested.rs
+23ed569bcf1baa27591b5edd07667991560b9bc7aa055399a39d05fd2fe423bb  src/action-wire/tests/validator_wire.rs
+running 5 tests
+test profiles_registration_arrays_and_compact_child_tags_are_checked ... ok
+test tagged_requests_ip_and_price_tuples_are_strict ... ok
+test merge_amount_distinguishes_nil_empty_and_present_in_both_signing_paths ... ok
+test liquidation_profile_and_price_updates_match_both_signing_paths ... ok
+test nested_validator_and_bridge_records_match_both_signing_paths ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s

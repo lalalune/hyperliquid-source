@@ -1,0 +1,81 @@
+0000000003bfa110 <0x3bfa110, FDE extent 350 B>:
+ 3bfa110:	push   r15
+ 3bfa112:	push   r14
+ 3bfa114:	push   r13
+ 3bfa116:	push   r12
+ 3bfa118:	push   rbx
+ 3bfa119:	sub    rsp, 0x90
+ 3bfa120:	mov    r14, rdi
+ 3bfa123:	mov    dword ptr [rsp + 0xc], esi
+ 3bfa127:	lea    rbx, [rdi + 0x4d0]
+ 3bfa12e:	lea    rdi, [rsp + 0x10]
+ 3bfa133:	lea    r15, [rsp + 0xc]
+ 3bfa138:	mov    rsi, rbx
+ 3bfa13b:	mov    rdx, r15
+ 3bfa13e:	call   0x3ceb880
+ 3bfa143:	mov    rax, qword ptr [r14 + 0x4d0]
+ 3bfa14a:	mov    rcx, rax
+ 3bfa14d:	neg    rcx
+ 3bfa150:	jno    0x3bfa199
+ 3bfa152:	mov    rcx, qword ptr [r14 + 0x4d8]
+ 3bfa159:	test   rcx, rcx
+ 3bfa15c:	je     0x3bfa1b4
+ 3bfa15e:	mov    rdx, qword ptr [r14 + 0x4e0]
+ 3bfa165:	mov    rax, qword ptr [r14 + 0x4e8]
+ 3bfa16c:	mov    qword ptr [rsp + 0x38], 0
+ 3bfa175:	mov    qword ptr [rsp + 0x40], rcx
+ 3bfa17a:	mov    qword ptr [rsp + 0x48], rdx
+ 3bfa17f:	mov    qword ptr [rsp + 0x58], 0
+ 3bfa188:	mov    qword ptr [rsp + 0x60], rcx
+ 3bfa18d:	mov    qword ptr [rsp + 0x68], rdx
+ 3bfa192:	mov    ecx, 1
+ 3bfa197:	jmp    0x3bfa1b8
+ 3bfa199:	jae    0x3bfa1f3
+ 3bfa19b:	mov    rdi, qword ptr [r14 + 0x4d8]
+ 3bfa1a2:	shl    rax, 3
+ 3bfa1a6:	lea    rsi, [rax + rax*2]
+ 3bfa1aa:	xor    edx, edx
+ 3bfa1ac:	call   qword ptr [rip + 0x28e52ee]
+ 3bfa1b2:	jmp    0x3bfa1f3
+ 3bfa1b4:	xor    ecx, ecx
+ 3bfa1b6:	xor    eax, eax
+ 3bfa1b8:	mov    qword ptr [rsp + 0x30], rcx
+ 3bfa1bd:	mov    qword ptr [rsp + 0x50], rcx
+ 3bfa1c2:	mov    qword ptr [rsp + 0x70], rax
+ 3bfa1c7:	lea    r12, [rsp + 0x78]
+ 3bfa1cc:	lea    r13, [rsp + 0x30]
+ 3bfa1d1:	nop    word ptr cs:[rax + rax]
+ 3bfa1e0:	mov    rdi, r12
+ 3bfa1e3:	mov    rsi, r13
+ 3bfa1e6:	call   0x390e190
+ 3bfa1eb:	cmp    qword ptr [rsp + 0x78], 0
+ 3bfa1f1:	jne    0x3bfa1e0
+ 3bfa1f3:	movups xmm0, xmmword ptr [rsp + 0x10]
+ 3bfa1f8:	movups xmm1, xmmword ptr [rsp + 0x20]
+ 3bfa1fd:	movups xmmword ptr [rbx + 0x10], xmm1
+ 3bfa201:	movups xmmword ptr [rbx], xmm0
+ 3bfa204:	mov    rsi, qword ptr [r14 + 0x378]
+ 3bfa20b:	mov    rdx, qword ptr [r14 + 0x380]
+ 3bfa212:	mov    qword ptr [rsp + 0x78], r15
+ 3bfa217:	mov    qword ptr [rsp + 0x10], rsi
+ 3bfa21c:	mov    qword ptr [rsp + 0x18], rdx
+ 3bfa221:	lea    rax, [rsp + 0x20]
+ 3bfa226:	mov    qword ptr [rsp + 0x40], rdx
+ 3bfa22b:	lea    rcx, [rsp + 0x78]
+ 3bfa230:	mov    qword ptr [rsp + 0x30], rcx
+ 3bfa235:	mov    qword ptr [rsp + 0x38], rax
+ 3bfa23a:	lea    rdi, [rsp + 0x30]
+ 3bfa23f:	call   0x3ddbb40
+ 3bfa244:	add    rsp, 0x90
+ 3bfa24b:	pop    rbx
+ 3bfa24c:	pop    r12
+ 3bfa24e:	pop    r13
+ 3bfa250:	pop    r14
+ 3bfa252:	pop    r15
+ 3bfa254:	ret
+ 3bfa255:	movups xmm0, xmmword ptr [rsp + 0x10]
+ 3bfa25a:	movups xmm1, xmmword ptr [rsp + 0x20]
+ 3bfa25f:	movups xmmword ptr [rbx + 0x10], xmm1
+ 3bfa263:	movups xmmword ptr [rbx], xmm0
+ 3bfa266:	mov    rdi, rax
+ 3bfa269:	call   0x63f0a50

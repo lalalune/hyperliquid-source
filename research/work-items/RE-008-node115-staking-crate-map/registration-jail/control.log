@@ -1,0 +1,5 @@
+thread 'duplicate_does_not_jail_and_unprotected_owner_bypasses_guard' (40708) panicked at tests/registration_jail.rs:77:5:
+assertion failed: s.jailed_signers.contains(&s.validators[&[2; 20]].profile.signer)
+--
+thread 'registration_jail_blocks_another_protected_rotation' (40709) panicked at tests/registration_jail.rs:39:9:
+assertion `left == right` failed

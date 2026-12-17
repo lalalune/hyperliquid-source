@@ -1,0 +1,56 @@
+RE-012 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+043140db1f03cf49f10d462436a5f385ad28abb3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+Offline log excerpts. Locked release builds in two target directories. No execution of comparison binaries.
+clean-raw-value
+    Finished `release` profile [optimized] target(s) in 25.16s
+0x4776000 553 553 True [(108, '.rodata..Lanon'), (305, '.rodata..Lanon'), (340, '.rodata..Lanon'), (409, 'memcpy'), (435, '.rodata..Lanon'), (442, 'anon'), (453, 'panicking5panic'), (478, 'erve_and_handle'), (511, 'erve_and_handle'), (530, 'anon'), (536, 'st_sub_overflow'), (543, 'anon'), (549, 'st_add_overflow')]
+clean-number
+    Finished `release` profile [optimized] target(s) in 17.42s
+0x4776000 553 553 True [(108, '.rodata..Lanon'), (305, '.rodata..Lanon'), (340, '.rodata..Lanon'), (409, 'memcpy'), (435, '.rodata..Lanon'), (442, 'anon'), (453, 'panicking5panic'), (478, 'erve_and_handle'), (511, 'erve_and_handle'), (530, 'anon'), (536, 'st_sub_overflow'), (543, 'anon'), (549, 'st_add_overflow')]
+clean-base
+    Finished `release` profile [optimized] target(s) in 16.00s
+0x4776000 553 528 None [(98, '.rodata..Lanon'), (305, '.rodata..Lanon'), (340, '.rodata..Lanon'), (409, 'memcpy'), (453, 'erve_and_handle'), (486, 'erve_and_handle'), (505, 'anon'), (511, 'st_sub_overflow'), (518, 'anon'), (524, 'st_add_overflow')]
+clean-raw-value,number
+    Finished `release` profile [optimized] target(s) in 12.26s
+0x4776000 553 592 None [(110, '.rodata..Lanon'), (321, '.rodata..Lanon'), (356, '.rodata..Lanon'), (425, 'memcpy'), (451, '.rodata..Lanon'), (463, 'anon'), (474, 'panicking5panic'), (481, 'anon'), (492, 'panicking5panic'), (517, 'erve_and_handle'), (550, 'erve_and_handle'), (569, 'anon'), (575, 'st_sub_overflow'), (582, 'anon')]
+clean2-raw-value
+    Finished `release` profile [optimized] target(s) in 47.18s
+0x4776000 553 553 True [(108, '.rodata..Lanon'), (305, '.rodata..Lanon'), (340, '.rodata..Lanon'), (409, 'memcpy'), (435, '.rodata..Lanon'), (442, 'anon'), (453, 'panicking5panic'), (478, 'erve_and_handle'), (511, 'erve_and_handle'), (530, 'anon'), (536, 'st_sub_overflow'), (543, 'anon'), (549, 'st_add_overflow')]
+proof.py mode, size, raw equal, negative controls, bound operands and rejected source arms
+raw-value 553 503 {'unmasked': 501, 'redirects': 13} 13 []
+number 553 503 {'unmasked': 501, 'redirects': 13} 12 [{'offset': 442, 'source': ('serde_json-1.0.154/src/ser.rs', 508, 40), 'target': [510, 42]}]
+base 528 None None 0 None
+both 592 None None 0 None
+raw-value 553 503 {'unmasked': 501, 'redirects': 13} 13 []
+Identical field and reserve .text in both single-feature cases
+census
+Ran 5 tests in 9.288s
+
+OK
+catalogue-tests
+Ran 14 tests in 40.881s
+
+OK
+transport-tests
+Ran 223 tests in 101.749s
+
+OK
+Fresh locked build with RecordWriter::write_record inlined. Original offsets failed at the two count calls.
+The alternate trace checks moved offsets plus the complete writer and frame hashes. Both sets passed.
+inlined writer verified [297, 361, 246, 261]
+base 528 None None 0 None
+inlined writer verified [297, 361, 248, 263]
+both 592 None None 0 None
+inlined writer verified [297, 361, 248, 263]
+number 553 503 {'unmasked': 501, 'redirects': 13} 12 [{'offset': 442, 'source': ('serde_json-1.0.154/src/ser.rs', 508, 40), 'target': [510, 42]}]
+inlined writer verified [297, 361, 248, 263]
+raw-value 553 503 {'unmasked': 501, 'redirects': 13} 13 []

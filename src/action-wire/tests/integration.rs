@@ -9,10 +9,9 @@ use action_wire::{
     },
     rmp_signable::{
         check_user_outcome_entry, connection_id, connection_id_preimage, fold_action_result,
-        ActionEnvelopeFold, Broadcaster, DelayedActionId, DelayedActionRecord, UserOutcomeEntryReject,
-        ACTION_DELAYER_FIELD_COUNT, ENVELOPE_ERR_BYTE, ENVELOPE_OK_BYTE,
+        ActionEnvelopeFold, Broadcaster, DelayedActionId, DelayedActionRecord,
+        UserOutcomeEntryReject, ACTION_DELAYER_FIELD_COUNT, ENVELOPE_ERR_BYTE, ENVELOPE_OK_BYTE,
         USER_OUTCOME_BLOCKED_SUBCODE, USER_OUTCOME_BLOCKED_TAG, USER_OUTCOME_DISABLED_TAG,
-        USER_OUTCOME_UNKNOWN_USER_TAG,
     },
     signed_action_four_field::{
         encode_body as encode_four_field, ContainerMode, FourFieldAction, HyperliquidChain,
@@ -189,7 +188,7 @@ fn rmp_signable_connection_id_matches_node115_layout_rules() {
 }
 
 #[test]
-fn vault_transfer_withdraw3_fold_user_outcome_and_delayer_match_node115() {
+fn vault_transfer_withdraw3_fold_and_delayer_match_node115() {
     // Success tag 0x1a2 folds to 0x0e (0x283c6b0 / 0x246cd10).
     let mut ok_slot = [0u8; 0x70];
     ok_slot[0..2].copy_from_slice(&ACTION_SUCCESS_TAG.to_le_bytes());
@@ -212,28 +211,6 @@ fn vault_transfer_withdraw3_fold_user_outcome_and_delayer_match_node115() {
         }
     );
 
-    // user_outcome.rs entry guard precedence: disabled (0x92) -> blocked (0x193/7) -> unknown user (0x15).
-    assert_eq!(
-        check_user_outcome_entry(false, true, false),
-        Err(UserOutcomeEntryReject::Disabled {
-            tag: USER_OUTCOME_DISABLED_TAG
-        })
-    );
-    assert_eq!(
-        check_user_outcome_entry(true, true, false),
-        Err(UserOutcomeEntryReject::Blocked {
-            tag: USER_OUTCOME_BLOCKED_TAG,
-            subcode: USER_OUTCOME_BLOCKED_SUBCODE,
-        })
-    );
-    assert_eq!(
-        check_user_outcome_entry(true, false, false),
-        Err(UserOutcomeEntryReject::UnknownUser {
-            tag: USER_OUTCOME_UNKNOWN_USER_TAG
-        })
-    );
-    assert_eq!(check_user_outcome_entry(true, false, true), Ok(()));
-
     // ActionDelayer schema field count & record representation.
     assert_eq!(ACTION_DELAYER_FIELD_COUNT, 6);
     let rec = DelayedActionRecord {
@@ -250,4 +227,93 @@ fn vault_transfer_withdraw3_fold_user_outcome_and_delayer_match_node115() {
     let data = action_wire::user::DataMode::Binary;
     let wire = rec.encode(ContainerMode::Map, data).unwrap();
     assert_eq!(DelayedActionRecord::decode(&wire, data), Some(rec));
+}
+
+#[test]
+fn user_outcome_rejects_vault_keys_after_feature_checks() {
+    use std::collections::{BTreeMap, VecDeque};
+
+    let caller = [7; 20];
+    let skipped = |_: &[u8; 20]| panic!("lookup before feature checks");
+    for blocked in [false, true] {
+        assert_eq!(
+            check_user_outcome_entry(false, blocked, &caller, skipped),
+            Err(UserOutcomeEntryReject::Disabled {
+                tag: USER_OUTCOME_DISABLED_TAG
+            })
+        );
+    }
+    assert_eq!(
+        check_user_outcome_entry(true, true, &caller, skipped),
+        Err(UserOutcomeEntryReject::Blocked {
+            tag: USER_OUTCOME_BLOCKED_TAG,
+            subcode: USER_OUTCOME_BLOCKED_SUBCODE,
+        })
+    );
+
+    let mut neighbor = caller;
+    neighbor[19] += 1;
+    for rows in [
+        vec![],
+        vec![(neighbor, caller)],
+        vec![(caller, neighbor)],
+        vec![(caller, caller)],
+    ] {
+        let expected = if rows.first().is_some_and(|row| row.0 == caller) {
+            Err(UserOutcomeEntryReject::VaultForbidden { tag: 0x15 })
+        } else {
+            Ok(())
+        };
+        let tree: BTreeMap<_, _> = rows.iter().copied().collect();
+        let ring = VecDeque::from(rows);
+        assert_eq!(
+            check_user_outcome_entry(true, false, &caller, |key| tree.contains_key(key)),
+            expected
+        );
+        assert_eq!(
+            check_user_outcome_entry(true, false, &caller, |key| {
+                ring.binary_search_by(|(addr, _)| addr.cmp(key)).is_ok()
+            }),
+            expected
+        );
+    }
+    assert_eq!(
+        known_wire_error_text(0x15),
+        Some("Vault may not perform this action.")
+    );
+}
+
+#[test]
+fn action_serializer_names_and_unit_handoffs() {
+    let mut count = 0;
+    for row in include_str!(
+        "../../../research/work-items/RE-010-action-serialize-tag-dispatch-115/arms.tsv"
+    )
+    .lines()
+    .skip(1)
+    {
+        let fields: Vec<_> = row.split('\t').collect();
+        if !matches!(
+            fields[0],
+            "0x2bce570" | "0x36b3f80" | "0x4d84400" | "0x4d86d80"
+        ) {
+            continue;
+        }
+        let index = fields[1].parse::<usize>().unwrap();
+        let info = &ACTION_VARIANTS[index];
+        let mut writer = Vec::new();
+        let tagged = info.tagged(&mut writer);
+        assert_eq!(tagged.enum_name, fields[3]);
+        assert_eq!(tagged.variant_name, fields[4]);
+        assert_eq!(tagged.tag_key, fields[5]);
+        assert_eq!(tagged.wire_name, fields[6]);
+        assert_eq!(info.unit_struct().unwrap_or("-"), fields[8]);
+        assert_eq!(info.unit_struct().is_some(), fields[7] == "-");
+        tagged
+            .serializer
+            .extend_from_slice(tagged.wire_name.as_bytes());
+        assert_eq!(writer, fields[6].as_bytes());
+        count += 1;
+    }
+    assert_eq!(count, 4 * 92);
 }

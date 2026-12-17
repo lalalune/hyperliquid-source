@@ -1,0 +1,249 @@
+{
+  "work_item": "RE-007-node115-dex-registry-asset-flags",
+  "issue": 3920,
+  "component": "dex-registry",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "bodies_sha256": "d3813a635c9b6e9334382c5ace4caa4614cb997735a277679dffa8d65e1990ca",
+  "bodies_bytes": 1222,
+  "records": [
+    {
+      "id": "node115-fp-dexreg-asset-flags-2c42360",
+      "label": "l1/dex_registry asset flag update: for each (asset, flag) of a moved VecDeque/BTreeMap collection, clearinghouse asset/10000 (Err 0x156 panics), entry asset%10000 when the clearinghouse index matches gets flag at +0x1c, else Err 0x64 dropped (0x2c42360)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 46408544,
+      "end": 46409155,
+      "start_hex": "0x2c42360",
+      "end_hex": "0x2c425c3",
+      "bytes": 611,
+      "unit": "main",
+      "instance": "slice",
+      "compiled_symbol": "_ZN18dexreg_asset_flags12dexreg_apply",
+      "source_offset": 0,
+      "source_body_sha256": "2abb0c7cc992264948c1a826d61da654063ae3f9fd45f635d01cbfb82275f203",
+      "target_body_sha256": "d43e7de8d3265b6173488db36d1e4e514e09c24328f5dc3d79a66f069c125790",
+      "raw_equal": false,
+      "raw_equal_bytes": 557,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 555,
+      "equal_non_relocation_bytes": 555,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 181,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 258,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 317,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 449,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 487,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 527,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 534,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 541,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 557,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 572,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 580,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 593,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 601,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 607,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild"
+    },
+    {
+      "id": "node115-fp-dexreg-asset-flags-55a27e0",
+      "label": "l1/dex_registry asset flag update: for each (asset, flag) of a moved VecDeque/BTreeMap collection, clearinghouse asset/10000 (Err 0x156 panics), entry asset%10000 when the clearinghouse index matches gets flag at +0x1c, else Err 0x64 dropped (second CGU copy) (0x55a27e0)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 89794528,
+      "end": 89795139,
+      "start_hex": "0x55a27e0",
+      "end_hex": "0x55a2a43",
+      "bytes": 611,
+      "unit": "main",
+      "instance": "slice",
+      "compiled_symbol": "_ZN18dexreg_asset_flags12dexreg_apply",
+      "source_offset": 611,
+      "source_body_sha256": "2abb0c7cc992264948c1a826d61da654063ae3f9fd45f635d01cbfb82275f203",
+      "target_body_sha256": "d3233b0b402d6696022671cfa4d75c6ba9812418396d1a45a1a22d3a39eafc25",
+      "raw_equal": false,
+      "raw_equal_bytes": 564,
+      "relocation_bytes": 56,
+      "non_relocation_bytes": 555,
+      "equal_non_relocation_bytes": 555,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 181,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 258,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 317,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 449,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 487,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 527,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 534,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 541,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 557,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 572,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 580,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 593,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 601,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 607,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 cargo release (opt-level=3, overflow-checks, 16 CGUs, ThinLTO, jemalloc global allocator) first-party rebuild"
+    }
+  ],
+  "summary": {
+    "window_count": 2,
+    "first_party_windows": 2,
+    "first_party_bytes": 1222,
+    "dependency_windows": 0,
+    "dependency_bytes": 0,
+    "raw_equal_windows": 0,
+    "total_bytes": 1222,
+    "raw_equal_bytes": 1121,
+    "relocation_bytes": 112,
+    "non_relocation_bytes": 1110
+  }
+}

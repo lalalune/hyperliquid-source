@@ -1,0 +1,196 @@
+# RE-012-consensus-connection-teardown-115 validation log
+# base 5a3daa41d (origin/main) plus this change; Ubuntu 24.04 x86-64
+# Python 3.12.3 capstone 5.0.7 rustc 1.95.0 (59807616e 2026-04-14)
+
+## python3 research/work-items/RE-012-consensus-connection-teardown-115/verify.py
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "functions": 8,
+  "decoded_instructions": 1112,
+  "decoded_bytes": 5759,
+  "instruction_facts": 281,
+  "rip_facts": 22,
+  "teardown_calls": 10,
+  "literal_facts": 2,
+  "controls_rejected": "34/34",
+  "rejections": [
+    "pending sentinel inc->dec: connection_poll 0x2af8c6e: inc rax",
+    "error branch je->jne: connection_poll 0x2af8cd8: je 0x2af96c8",
+    "error dropped through rcx: teardown call census",
+    "re-armed limit 11000001: connection_poll 0x2af9465: mov qword ptr [rbx + 0x178], 0xa7d8c0",
+    "reader stream pointer from rbp: connection_poll 0x2af9449: mov qword ptr [rbx + 0x158], rbx",
+    "loop jump retargeted: connection_poll 0x2af9477: jmp 0x2af8c3d",
+    "continue code 0x2f: connection_poll 0x2af92f5: cmp bpl, 0x2e",
+    "teardown test inverted: connection_poll 0x2af9313: je 0x2af96d5",
+    "skip-send marker +5: connection_poll 0x2af9323: add rax, 4",
+    "saturating floor 2: connection_poll 0x2af97bb: cmp rcx, 1",
+    "teardown stream drop retargeted: teardown call census",
+    "terminal state 3: connection_poll 0x2af9854: mov bpl, 1",
+    "descriptor -1 test inverted: stream_drop 0x2ab9762: je 0x2ab976a",
+    "state 3 table entry: state 3 target",
+    "template literal case: 0x2af93fe: literal 0x43e0ca",
+    "close import symbol: 0x2ab9764: import close",
+    "format slot addend: 0x2af9415: slot 0x64df6e8",
+    "drop glue state 4: connection_drop 0x2aa96c6: cmp eax, 3",
+    "drop glue calls count lookup: drop glue calls a count lookup",
+    "teardown calls formatter: teardown call census",
+    "class A result test inverted: connection_poll 0x2af90d7: jne 0x2af94b4",
+    "code 0x25 join retargeted: connection_poll 0x2af96bb: jmp 0x2af9088",
+    "teardown branch leaves region: epilogue entry census",
+    "unwind state store moved: state-byte store census",
+    "lock slow path resume: slow path 0x2af9a19 resumes",
+    "pending arm enters epilogue later: epilogue entry census",
+    "location line 606: literal 0x6448240",
+    "location file pointer: 0x2af8c13: slot 0x6448238",
+    "completion message text: 0x1681e67: literal 0x46f2ed",
+    "drop glue skips sender drop: drop glue state 3 destructor sequence",
+    "cancel path drops another Arc: drop glue state 0 destructor sequence",
+    "capacity spill moved: spill census qword ptr [rsp + 0x20]",
+    "teardown clobbers r13: r13 write census",
+    "sentinel store indexed by rcx: spill census qword ptr [rsp + 0x68]"
+  ]
+}
+exit 0
+
+## cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features  --test tcp_connection
+running 8 tests
+test an_ipv6_peer_is_described_without_brackets ... ok
+test the_consumer_decides_whether_the_stream_is_reused ... ok
+test malformed_compression_and_truncated_input_close_the_connection ... ok
+test dropping_a_pending_connection_closes_it_without_release ... ok
+test the_peer_observes_a_closed_stream_after_an_oversized_frame ... ok
+test fragmented_frames_reuse_one_stream_until_a_read_fails ... ok
+test an_exact_limit_raw_frame_continues_and_one_more_byte_closes ... ok
+test an_exact_declared_lz4_size_continues_and_one_more_closes_after_the_frame ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+exit 0
+
+## cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features --release --test tcp_connection
+running 8 tests
+test an_ipv6_peer_is_described_without_brackets ... ok
+test dropping_a_pending_connection_closes_it_without_release ... ok
+test malformed_compression_and_truncated_input_close_the_connection ... ok
+test fragmented_frames_reuse_one_stream_until_a_read_fails ... ok
+test the_consumer_decides_whether_the_stream_is_reused ... ok
+test the_peer_observes_a_closed_stream_after_an_oversized_frame ... ok
+test an_exact_limit_raw_frame_continues_and_one_more_byte_closes ... ok
+test an_exact_declared_lz4_size_continues_and_one_more_closes_after_the_frame ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+exit 0
+
+## cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml  (suite summaries)
+     Running unittests src/lib.rs 
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/lz4_block_bytes.rs 
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_buckets.rs 
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_config.rs 
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stream_protocols.rs 
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_bind_arguments.rs 
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_connection.rs 
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_greeting_write.rs 
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_polls.rs 
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/tcp_reports.rs 
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_selected_send.rs 
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.26s
+     Running tests/tcp_typed.rs 
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/transport_integration.rs 
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+
+## cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features (suite summaries)
+     Running unittests src/lib.rs 
+test result: ok. 86 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/lz4_block_bytes.rs 
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_buckets.rs 
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_config.rs 
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stream_protocols.rs 
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_bind_arguments.rs 
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_connection.rs 
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+     Running tests/tcp_greeting_write.rs 
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/tcp_polls.rs 
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests/tcp_reports.rs 
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_selected_send.rs 
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+     Running tests/tcp_typed.rs 
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/transport_integration.rs 
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+
+## cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features --release (suite summaries)
+     Running unittests src/lib.rs 
+test result: ok. 86 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/lz4_block_bytes.rs 
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_buckets.rs 
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/rate_config.rs 
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/stream_protocols.rs 
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_bind_arguments.rs 
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_connection.rs 
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests/tcp_greeting_write.rs 
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_polls.rs 
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/tcp_reports.rs 
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/tcp_selected_send.rs 
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/tcp_typed.rs 
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/transport_integration.rs 
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+
+## rustfmt +1.95.0 --edition 2024 --check (new files)
+exit 0
+
+## cargo +1.95.0 clippy --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features --all-targets: diagnostics in the new files
+clippy exit 0
+0
+
+## policy mutations of serve (each must fail tests/tcp_connection.rs; scratch runner restores the file)
+error skips release: exit 101; failed=['an_exact_declared_lz4_size_continues_and_one_more_closes_after_the_frame', 'an_exact_limit_raw_frame_continues_and_one_more_byte_closes', 'an_ipv6_peer_is_described_without_brackets', 'fragmented_frames_reuse_one_stream_until_a_read_fails', 'malformed_compression_and_truncated_input_close_the_connection', 'the_peer_observes_a_closed_stream_after_an_oversized_frame']; test result: FAILED. 2 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+release after stream drop: exit 101; failed=['an_exact_declared_lz4_size_continues_and_one_more_closes_after_the_frame', 'an_exact_limit_raw_frame_continues_and_one_more_byte_closes', 'an_ipv6_peer_is_described_without_brackets', 'fragmented_frames_reuse_one_stream_until_a_read_fails', 'malformed_compression_and_truncated_input_close_the_connection', 'the_consumer_decides_whether_the_stream_is_reused']; test result: FAILED. 2 passed; 6 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+SocketAddr description: exit 101; failed=['an_ipv6_peer_is_described_without_brackets']; test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+limit plus one: exit 101; failed=['an_exact_declared_lz4_size_continues_and_one_more_closes_after_the_frame', 'an_exact_limit_raw_frame_continues_and_one_more_byte_closes', 'an_ipv6_peer_is_described_without_brackets']; test result: FAILED. 5 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.00s
+consumer close ignored: exit 101; failed=['the_consumer_decides_whether_the_stream_is_reused']; test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+release on cancellation: exit 101; failed=['an_exact_declared_lz4_size_continues_and_one_more_closes_after_the_frame', 'an_exact_limit_raw_frame_continues_and_one_more_byte_closes', 'an_ipv6_peer_is_described_without_brackets', 'dropping_a_pending_connection_closes_it_without_release', 'fragmented_frames_reuse_one_stream_until_a_read_fails', 'malformed_compression_and_truncated_input_close_the_connection', 'the_consumer_decides_whether_the_stream_is_reused']; test result: FAILED. 1 passed; 7 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+continue after a read error: timeout (killed after 120 s); failed=[]; no summary
+restored: ['test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s']
+exit 0
+
+## make verify catalogue-check
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 6952 evidence-packet manifests and 49396 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+exit 0

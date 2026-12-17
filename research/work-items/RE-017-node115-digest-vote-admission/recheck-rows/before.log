@@ -1,0 +1,21 @@
+   Compiling node115-digest-vote-admission v0.1.0 (src/node115-digest-vote-admission)
+error[E0425]: cannot find function `recheck` in this scope
+  --> tests/recheck.rs:34:24
+   |
+34 |             let rows = recheck(&mut history, |candidate| {
+   |                        ^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `recheck` in this scope
+  --> tests/recheck.rs:89:20
+   |
+89 |         let rows = recheck(&mut h, |c| {
+   |                    ^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `recheck` in this scope
+  --> tests/recheck.rs:95:21
+   |
+95 |             assert!(recheck(&mut h, |_| panic!()).is_empty());
+   |                     ^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0425`.
+error: could not compile `node115-digest-vote-admission` (test "recheck") due to 3 previous errors

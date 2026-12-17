@@ -10,10 +10,12 @@ import capstone as cs
 
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / ("RE-009-node115-" + name))
-                for name in ("restore-height", "checkpoint-removal-retries", "db-shard-guards")]
+                for name in ("restore-height", "checkpoint-removal-retries", "db-shard-guards",
+                             "rocksdb-checkpoint-properties")]
 import verify_restore
 import verify_retry
 from verify import Object, SHA256, at, compare, import_name, load_image, require, sha, signed
+from verify_properties import stable
 
 FMT = 0x37be6f0
 DIRECT = {
@@ -188,7 +190,7 @@ def compare_restore(im, directory):
             require(len(code) != len(target), "reassess projection")
         print(hex(start), len(target), len(code), result["raw_equal_bytes"] if result else "different scopes")
         record.append(dict(start=start, end=end, target_body_sha256=sha(target),
-                           target_hex=target.hex(), symbol=name.split(".llvm.")[0], source_hex=code.hex(),
+                           target_hex=target.hex(), symbol=stable(name), source_hex=code.hex(),
                            source_body_sha256=sha(code), relocations=masks, comparison=result))
     return dict(target_sha256=SHA256, inventory=inventory, observed=observed, records=record, windows=[])
 

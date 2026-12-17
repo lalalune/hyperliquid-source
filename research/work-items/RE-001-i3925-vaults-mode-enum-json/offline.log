@@ -1,0 +1,74 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-001-i3925-vaults-mode-enum-json/verify.py --rebuild --callers
+rebuilt _ZN27hl_node115_vaults_mode_enum1_87_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$hl_node115_vaults_mode_enum..M$GT$9serialize17h13f92db9d14c0d93E 301 B, relocations 8
+masked occurrences in .text: ['0x27513e0', '0x2bc5ac0', '0x4207110', '0x44a2430', '0x4d72960', '0x54a0510']
+rodata literals equal per masked occurrence: {'0x27513e0': False, '0x2bc5ac0': True, '0x4207110': False, '0x44a2430': True, '0x4d72960': False, '0x54a0510': True}
+0x2bc5ac0 301 B relocs 8 rodata literals equal 3 raw_equal False relocation_bytes 32 negative {'bit_flips_rejected': 269, 'bit_flip_sites': 269, 'reloc_shifts_rejected': 8, 'truncation_rejected': 1}
+  rel32 sites into 0x2bc5ac0 ['0x25b5fe2', '0x2bc7074'] caller window 0x2bc6fd0
+0x44a2430 301 B relocs 8 rodata literals equal 3 raw_equal False relocation_bytes 32 negative {'bit_flips_rejected': 269, 'bit_flip_sites': 269, 'reloc_shifts_rejected': 8, 'truncation_rejected': 1}
+  rel32 sites into 0x44a2430 ['0x44a3c74', '0x4732453'] caller window 0x44a3bd0
+0x54a0510 301 B relocs 8 rodata literals equal 3 raw_equal False relocation_bytes 32 negative {'bit_flips_rejected': 269, 'bit_flip_sites': 269, 'reloc_shifts_rejected': 8, 'truncation_rejected': 1}
+  rel32 sites into 0x54a0510 ['0x507c4c2', '0x54a1214'] caller window 0x54a1170
+rebuild reproduces committed body and relocations
+VERIFIED research/work-items/RE-001-i3925-vaults-mode-enum-json: 3 FDEs relocation-qualified, 903 B, 96 relocation bytes, 0 non-relocation differences
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x2bc5ac0 --stop-address=$((0x2bc5ac0+0x7f)) artifacts/node/115/hl-node | grep -E "cmp +eax|lea +rsi"
+ 2bc5ac8:	cmp    eax,0x1
+ 2bc5aec:	lea    rsi,[rip+0xfffffffffda46e8f]        # 60c982 
+ 2bc5b14:	lea    rsi,[rip+0xfffffffffda46e66]        # 60c981 
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x44a2430 --stop-address=$((0x44a2430+0x7f)) artifacts/node/115/hl-node | grep -E "cmp +eax|lea +rsi"
+ 44a2438:	cmp    eax,0x1
+ 44a245c:	lea    rsi,[rip+0xfffffffffc32ea3d]        # 7d0ea0 
+ 44a2484:	lea    rsi,[rip+0xfffffffffc32e74e]        # 7d0bd9 
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x54a0510 --stop-address=$((0x54a0510+0x7f)) artifacts/node/115/hl-node | grep -E "cmp +eax|lea +rsi"
+ 54a0518:	cmp    eax,0x1
+ 54a053c:	lea    rsi,[rip+0xfffffffffb488b19]        # 92905c 
+ 54a0564:	lea    rsi,[rip+0xfffffffffb488a0c]        # 928f77 
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x27513e0 --stop-address=$((0x27513e0+0x7f)) artifacts/node/115/hl-node | grep -E "cmp +eax|lea +rsi"
+ 27513e8:	cmp    eax,0x1
+ 275140c:	lea    rsi,[rip+0xfffffffffdea5880]        # 5f6c93 
+ 2751434:	lea    rsi,[rip+0xfffffffffdea528a]        # 5f66c5 
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x4207110 --stop-address=$((0x4207110+0x7f)) artifacts/node/115/hl-node | grep -E "cmp +eax|lea +rsi"
+ 4207118:	cmp    eax,0x1
+ 420713c:	lea    rsi,[rip+0xfffffffffc5c12f0]        # 7c8433 
+ 4207164:	lea    rsi,[rip+0xfffffffffc5c1605]        # 7c8770 
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x4d72960 --stop-address=$((0x4d72960+0x7f)) artifacts/node/115/hl-node | grep -E "cmp +eax|lea +rsi"
+ 4d72968:	cmp    eax,0x1
+ 4d7298c:	lea    rsi,[rip+0xfffffffffbba3d25]        # 9166b8 
+ 4d729b4:	lea    rsi,[rip+0xfffffffffbba3de4]        # 91679f 
+$ python3 -c (read the six one-byte literals of 0x44a2430 and 0x27513e0)
+0x7d0ea0 b'x'
+0x7d0bd9 b'e'
+0x7d0ea1 b'd'
+0x5f6c93 b'a'
+0x5f66c5 b'e'
+0x5f679b b'd'
+$ objdump caller keys of 0x44a3bd0 (lea rsi / mov edx / call)
+ 44a3c21:	lea    rsi,[rip+0xfffffffffc32cfe8]        # 7d0c10 
+ 44a3c2b:	mov    edx,0x1
+ 44a3c30:	call   4713ba0 
+ 44a3c74:	call   44a2430 
+ 44a3c87:	lea    rsi,[rip+0xfffffffffc32edce]        # 7d2a5c 
+ 44a3c91:	mov    edx,0x9
+ 44a3c99:	call   46676a0 
+ 44a3cad:	lea    rsi,[rip+0xfffffffffc32edb1]        # 7d2a65 
+ 44a3cb7:	mov    edx,0xc
+ 44a3cbc:	call   4643ed0 
+ 44a3cd0:	lea    rsi,[rip+0xfffffffffbfb0cd9]        # 4549b0 
+ 44a3cda:	mov    edx,0x10
+ 44a3ce2:	call   4648c20 
+0x7d0c10 b'm'
+0x7d2a5c b'half_life'
+0x7d2a65 b'max_slippage'
+0x4549b0 b'max_n_depositors'
+$ python3 tools/vaults_registry_i3925.py --overlaps   (re-run 2026-12-17 with the committed tool; replaces an earlier
+  step that ran an uncommitted personal script, review finding on 3e52421754)
+node115 window overlaps: 0
+$ python3 -m unittest tests.test_vaults_i3925_mode_enum_json_115
+...
+----------------------------------------------------------------------
+Ran 3 tests in 3.281s
+
+OK

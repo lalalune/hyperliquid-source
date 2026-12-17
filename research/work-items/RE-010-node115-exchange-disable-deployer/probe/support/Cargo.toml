@@ -1,0 +1,11 @@
+[package]
+name = "dd_support"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+chrono = { path = "../../../../../src/node115-base/vendor/chrono-0.4.38", default-features = false, features = ["now"] }
+indexmap = { version = "=2.7.1", features = ["rayon"] }
+rayon = "=1.10.0"

@@ -1,0 +1,33 @@
+   Compiling node115-governance-codec v0.1.0 (src/node115-governance-codec)
+   Compiling node115-validator-epoch-ring v0.1.0 (src/node115-validator-epoch-ring)
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.63s
+     Running tests/supplied_cooldown.rs (src/node115-staking/target/debug/deps/supplied_cooldown-15fbbabcc08fea3d)
+
+running 4 tests
+test registration_does_not_spend_the_first_change ... ok
+test repeated_full_input_consumes_both_cooldowns_without_retirement ... ok
+test duration_cap_carries_fraction_across_midnight ... FAILED
+test date_overflow_unlocks_at_last_representable_instant ... FAILED
+
+failures:
+
+---- duration_cap_carries_fraction_across_midnight stdout ----
+
+thread 'duration_cap_carries_fraction_across_midnight' (48665) panicked at tests/supplied_cooldown.rs:122:58:
+called `Result::unwrap()` on an `Err` value: ValidatorSignerOrIpChangedRecently
+
+---- date_overflow_unlocks_at_last_representable_instant stdout ----
+
+thread 'date_overflow_unlocks_at_last_representable_instant' (48664) panicked at tests/supplied_cooldown.rs:122:58:
+called `Result::unwrap()` on an `Err` value: ValidatorSignerOrIpChangedRecently
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    date_overflow_unlocks_at_last_representable_instant
+    duration_cap_carries_fraction_across_midnight
+
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test supplied_cooldown`

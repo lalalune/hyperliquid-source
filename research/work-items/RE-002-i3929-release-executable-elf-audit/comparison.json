@@ -1,0 +1,943 @@
+{
+  "schema_version": 1,
+  "issue": 3929,
+  "target_115": {
+    "file_size": 105896032,
+    "e_type": 3,
+    "e_machine": 62,
+    "e_phnum": 12,
+    "e_shnum": 33,
+    "pt_load_count": 4,
+    "pt_load_total_filesz": 105893212,
+    "pt_load_total_memsz": 108158552,
+    "pt_tls": {
+      "filesz": 2848,
+      "memsz": 4480,
+      "align": 16,
+      "tbss_bytes": 1632
+    },
+    "pt_gnu_relro": {
+      "vaddr": 104803232,
+      "filesz": 1031808,
+      "memsz": 1033312
+    },
+    "pt_gnu_stack_non_executable": true,
+    "dynamic": {
+      "dt_needed": [
+        "libstdc++.so.6",
+        "libssl.so.3",
+        "libcrypto.so.3",
+        "libgcc_s.so.1",
+        "libm.so.6",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "dt_flags": 8,
+      "dt_flags_1": 134217729,
+      "bind_now": true,
+      "pie": true,
+      "dt_relr_present": false,
+      "dt_relasz": 1457352,
+      "dt_relacount": 59534,
+      "dt_pltrelsz": 6672,
+      "dt_pltrel_is_rela": true,
+      "dt_init_arraysz": 1344,
+      "init_array_entries": 168,
+      "dt_fini_arraysz": 8,
+      "fini_array_entries": 1,
+      "dt_verneednum": 7
+    },
+    "verneed": {
+      "libstdc++.so.6": [
+        "GLIBCXX_3.4",
+        "GLIBCXX_3.4.9",
+        "GLIBCXX_3.4.11",
+        "GLIBCXX_3.4.14",
+        "GLIBCXX_3.4.15",
+        "GLIBCXX_3.4.17",
+        "GLIBCXX_3.4.18",
+        "GLIBCXX_3.4.19",
+        "GLIBCXX_3.4.20",
+        "GLIBCXX_3.4.21",
+        "GLIBCXX_3.4.22",
+        "GLIBCXX_3.4.26",
+        "GLIBCXX_3.4.29",
+        "GLIBCXX_3.4.30",
+        "CXXABI_1.3",
+        "CXXABI_1.3.5",
+        "CXXABI_1.3.7",
+        "CXXABI_1.3.8",
+        "CXXABI_1.3.9",
+        "CXXABI_1.3.11"
+      ],
+      "libssl.so.3": [
+        "OPENSSL_3.0.0"
+      ],
+      "libcrypto.so.3": [
+        "OPENSSL_3.0.0"
+      ],
+      "libgcc_s.so.1": [
+        "GCC_3.0",
+        "GCC_3.3",
+        "GCC_4.2.0"
+      ],
+      "libm.so.6": [
+        "GLIBC_2.2.5",
+        "GLIBC_2.29"
+      ],
+      "libc.so.6": [
+        "GLIBC_2.2.5",
+        "GLIBC_2.3",
+        "GLIBC_2.3.2",
+        "GLIBC_2.3.4",
+        "GLIBC_2.4",
+        "GLIBC_2.5",
+        "GLIBC_2.6",
+        "GLIBC_2.7",
+        "GLIBC_2.9",
+        "GLIBC_2.10",
+        "GLIBC_2.14",
+        "GLIBC_2.15",
+        "GLIBC_2.16",
+        "GLIBC_2.17",
+        "GLIBC_2.18",
+        "GLIBC_2.25",
+        "GLIBC_2.27",
+        "GLIBC_2.28",
+        "GLIBC_2.29",
+        "GLIBC_2.30",
+        "GLIBC_2.32",
+        "GLIBC_2.33",
+        "GLIBC_2.34",
+        "GLIBC_2.38",
+        "GLIBC_2.39"
+      ],
+      "ld-linux-x86-64.so.2": [
+        "GLIBC_2.3"
+      ]
+    },
+    "verneed_total_versions": 53,
+    "dynsym": {
+      "total": 510,
+      "undefined": 508,
+      "defined": 1
+    },
+    "relocations": {
+      ".rela.dyn": {
+        "entries": 60723,
+        "by_type": {
+          "R_X86_64_64": 924,
+          "R_X86_64_GLOB_DAT": 263,
+          "R_X86_64_RELATIVE": 59534,
+          "R_X86_64_TPOFF64": 2
+        },
+        "relative_r_offset_sections": {
+          ".data": 701,
+          ".data.rel.ro": 51345,
+          ".fini_array": 1,
+          ".got": 7319,
+          ".init_array": 168
+        },
+        "relative_r_addend_sections": {
+          ".bss": 23,
+          ".data": 927,
+          ".data.rel.ro": 2795,
+          ".rodata": 20407,
+          ".text": 35382
+        }
+      },
+      ".rela.plt": {
+        "entries": 278,
+        "by_type": {
+          "R_X86_64_JUMP_SLOT": 278
+        }
+      }
+    },
+    "unwind": {
+      "version": 1,
+      "eh_frame_ptr_enc": 27,
+      "fde_count_enc": 3,
+      "table_enc": 59,
+      "fde_count": 135313,
+      "eh_frame_hdr_bytes": 1082516,
+      "eh_frame_bytes": 7803772,
+      "gcc_except_table_bytes": 2900276
+    },
+    "comment": [
+      "rustc version 1.95.0 (59807616e 2026-04-14)",
+      "Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)",
+      "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "clang version 22.1.0-rc2"
+    ],
+    "notes": {
+      "abi_tag": {
+        "os": 0,
+        "version": "3.2.0"
+      },
+      "build_id": "ac2880fcda5e49007a8e4fb1ea6aa7dd1b2eae01"
+    },
+    "alloc_sections": {
+      ".interp": {
+        "addr": 736,
+        "offset": 736,
+        "size": 28,
+        "align": 1,
+        "flags": 2,
+        "nobits": false
+      },
+      ".note.ABI-tag": {
+        "addr": 764,
+        "offset": 764,
+        "size": 32,
+        "align": 4,
+        "flags": 2,
+        "nobits": false
+      },
+      ".note.gnu.build-id": {
+        "addr": 796,
+        "offset": 796,
+        "size": 36,
+        "align": 4,
+        "flags": 2,
+        "nobits": false
+      },
+      ".dynsym": {
+        "addr": 832,
+        "offset": 832,
+        "size": 12240,
+        "align": 8,
+        "flags": 2,
+        "nobits": false
+      },
+      ".gnu.version": {
+        "addr": 13072,
+        "offset": 13072,
+        "size": 1020,
+        "align": 2,
+        "flags": 2,
+        "nobits": false
+      },
+      ".gnu.version_r": {
+        "addr": 14092,
+        "offset": 14092,
+        "size": 960,
+        "align": 4,
+        "flags": 2,
+        "nobits": false
+      },
+      ".gnu.hash": {
+        "addr": 15056,
+        "offset": 15056,
+        "size": 32,
+        "align": 8,
+        "flags": 2,
+        "nobits": false
+      },
+      ".dynstr": {
+        "addr": 15088,
+        "offset": 15088,
+        "size": 12533,
+        "align": 1,
+        "flags": 2,
+        "nobits": false
+      },
+      ".rela.dyn": {
+        "addr": 27624,
+        "offset": 27624,
+        "size": 1457352,
+        "align": 8,
+        "flags": 2,
+        "nobits": false
+      },
+      ".rela.plt": {
+        "addr": 1484976,
+        "offset": 1484976,
+        "size": 6672,
+        "align": 8,
+        "flags": 66,
+        "nobits": false
+      },
+      ".gcc_except_table": {
+        "addr": 1491648,
+        "offset": 1491648,
+        "size": 2900276,
+        "align": 4,
+        "flags": 2,
+        "nobits": false
+      },
+      ".rodata": {
+        "addr": 4391936,
+        "offset": 4391936,
+        "size": 7792192,
+        "align": 128,
+        "flags": 50,
+        "nobits": false
+      },
+      ".eh_frame_hdr": {
+        "addr": 12184128,
+        "offset": 12184128,
+        "size": 1082516,
+        "align": 4,
+        "flags": 2,
+        "nobits": false
+      },
+      ".eh_frame": {
+        "addr": 13266648,
+        "offset": 13266648,
+        "size": 7803772,
+        "align": 8,
+        "flags": 2,
+        "nobits": false
+      },
+      ".text": {
+        "addr": 21074688,
+        "offset": 21070592,
+        "size": 83719936,
+        "align": 256,
+        "flags": 6,
+        "nobits": false
+      },
+      ".init": {
+        "addr": 104794624,
+        "offset": 104790528,
+        "size": 27,
+        "align": 4,
+        "flags": 6,
+        "nobits": false
+      },
+      ".fini": {
+        "addr": 104794652,
+        "offset": 104790556,
+        "size": 13,
+        "align": 4,
+        "flags": 6,
+        "nobits": false
+      },
+      ".plt": {
+        "addr": 104794672,
+        "offset": 104790576,
+        "size": 4464,
+        "align": 16,
+        "flags": 6,
+        "nobits": false
+      },
+      ".tdata": {
+        "addr": 104803232,
+        "offset": 104795040,
+        "size": 2848,
+        "align": 8,
+        "flags": 1027,
+        "nobits": false
+      },
+      ".tbss": {
+        "addr": 104806080,
+        "offset": 104797888,
+        "size": 1632,
+        "align": 16,
+        "flags": 1027,
+        "nobits": true
+      },
+      ".fini_array": {
+        "addr": 104806080,
+        "offset": 104797888,
+        "size": 8,
+        "align": 8,
+        "flags": 3,
+        "nobits": false
+      },
+      ".init_array": {
+        "addr": 104806088,
+        "offset": 104797896,
+        "size": 1344,
+        "align": 8,
+        "flags": 2097155,
+        "nobits": false
+      },
+      ".data.rel.ro": {
+        "addr": 104807456,
+        "offset": 104799264,
+        "size": 964136,
+        "align": 32,
+        "flags": 3,
+        "nobits": false
+      },
+      ".dynamic": {
+        "addr": 105771592,
+        "offset": 105763400,
+        "size": 528,
+        "align": 8,
+        "flags": 3,
+        "nobits": false
+      },
+      ".got": {
+        "addr": 105772120,
+        "offset": 105763928,
+        "size": 60672,
+        "align": 8,
+        "flags": 3,
+        "nobits": false
+      },
+      ".got.plt": {
+        "addr": 105832792,
+        "offset": 105824600,
+        "size": 2248,
+        "align": 8,
+        "flags": 3,
+        "nobits": false
+      },
+      ".relro_padding": {
+        "addr": 105835040,
+        "offset": 105826848,
+        "size": 1504,
+        "align": 1,
+        "flags": 3,
+        "nobits": true
+      },
+      ".tm_clone_table": {
+        "addr": 105839136,
+        "offset": 105826848,
+        "size": 0,
+        "align": 8,
+        "flags": 3,
+        "nobits": false
+      },
+      ".data": {
+        "addr": 105839136,
+        "offset": 105826848,
+        "size": 66536,
+        "align": 32,
+        "flags": 3,
+        "nobits": false
+      },
+      ".bss": {
+        "addr": 105905728,
+        "offset": 105893384,
+        "size": 2263780,
+        "align": 64,
+        "flags": 3,
+        "nobits": true
+      }
+    },
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "rebuilt_hl_node_snapshot": {
+    "file_size": 6895120,
+    "e_type": 3,
+    "e_machine": 62,
+    "e_phnum": 12,
+    "e_shnum": 35,
+    "pt_load_count": 4,
+    "pt_load_total_filesz": 5704864,
+    "pt_load_total_memsz": 5708800,
+    "pt_tls": {
+      "filesz": 72,
+      "memsz": 160,
+      "align": 8,
+      "tbss_bytes": 88
+    },
+    "pt_gnu_relro": {
+      "vaddr": 5612448,
+      "filesz": 97808,
+      "memsz": 101472
+    },
+    "pt_gnu_stack_non_executable": true,
+    "dynamic": {
+      "dt_needed": [
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "dt_flags": 8,
+      "dt_flags_1": 134217729,
+      "bind_now": true,
+      "pie": true,
+      "dt_relr_present": false,
+      "dt_relasz": 129480,
+      "dt_relacount": 5292,
+      "dt_pltrelsz": 96,
+      "dt_pltrel_is_rela": true,
+      "dt_init_arraysz": 16,
+      "init_array_entries": 2,
+      "dt_fini_arraysz": 8,
+      "fini_array_entries": 1,
+      "dt_verneednum": 3
+    },
+    "verneed": {
+      "libgcc_s.so.1": [
+        "GCC_3.0",
+        "GCC_3.3",
+        "GCC_4.2.0"
+      ],
+      "libc.so.6": [
+        "GLIBC_2.2.5",
+        "GLIBC_2.3",
+        "GLIBC_2.3.4",
+        "GLIBC_2.4",
+        "GLIBC_2.10",
+        "GLIBC_2.14",
+        "GLIBC_2.16",
+        "GLIBC_2.17",
+        "GLIBC_2.18",
+        "GLIBC_2.25",
+        "GLIBC_2.28",
+        "GLIBC_2.30",
+        "GLIBC_2.32",
+        "GLIBC_2.33",
+        "GLIBC_2.34"
+      ],
+      "ld-linux-x86-64.so.2": [
+        "GLIBC_2.3"
+      ]
+    },
+    "verneed_total_versions": 19,
+    "dynsym": {
+      "total": 107,
+      "undefined": 106,
+      "defined": 0
+    },
+    "relocations": {
+      ".rela.dyn": {
+        "entries": 5395,
+        "by_type": {
+          "R_X86_64_GLOB_DAT": 103,
+          "R_X86_64_RELATIVE": 5292
+        },
+        "relative_r_offset_sections": {
+          ".data": 13,
+          ".data.rel.ro": 3937,
+          ".fini_array": 1,
+          ".got": 1339,
+          ".init_array": 2
+        },
+        "relative_r_addend_sections": {
+          ".bss": 6,
+          ".data": 6,
+          ".data.rel.ro": 93,
+          ".rodata": 3214,
+          ".text": 1973
+        }
+      },
+      ".rela.plt": {
+        "entries": 4,
+        "by_type": {
+          "R_X86_64_JUMP_SLOT": 4
+        }
+      }
+    },
+    "unwind": {
+      "version": 1,
+      "eh_frame_ptr_enc": 27,
+      "fde_count_enc": 3,
+      "table_enc": 59,
+      "fde_count": 5661,
+      "eh_frame_hdr_bytes": 45300,
+      "eh_frame_bytes": 343168,
+      "gcc_except_table_bytes": 170848
+    },
+    "comment": [
+      "rustc version 1.95.0 (59807616e 2026-04-14)",
+      "Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)",
+      "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0"
+    ],
+    "notes": {
+      "abi_tag": {
+        "os": 0,
+        "version": "3.2.0"
+      },
+      "build_id": "7520b7acd613c5aa963dfa7fdcd2bdea62531891"
+    },
+    "alloc_sections": {
+      ".interp": {
+        "addr": 736,
+        "offset": 736,
+        "size": 28,
+        "align": 1,
+        "flags": 2,
+        "nobits": false
+      },
+      ".note.ABI-tag": {
+        "addr": 764,
+        "offset": 764,
+        "size": 32,
+        "align": 4,
+        "flags": 2,
+        "nobits": false
+      },
+      ".note.gnu.build-id": {
+        "addr": 796,
+        "offset": 796,
+        "size": 36,
+        "align": 4,
+        "flags": 2,
+        "nobits": false
+      },
+      ".dynsym": {
+        "addr": 832,
+        "offset": 832,
+        "size": 2568,
+        "align": 8,
+        "flags": 2,
+        "nobits": false
+      },
+      ".gnu.version": {
+        "addr": 3400,
+        "offset": 3400,
+        "size": 214,
+        "align": 2,
+        "flags": 2,
+        "nobits": false
+      },
+      ".gnu.version_r": {
+        "addr": 3616,
+        "offset": 3616,
+        "size": 352,
+        "align": 4,
+        "flags": 2,
+        "nobits": false
+      },
+      ".gnu.hash": {
+        "addr": 3968,
+        "offset": 3968,
+        "size": 28,
+        "align": 8,
+        "flags": 2,
+        "nobits": false
+      },
+      ".dynstr": {
+        "addr": 3996,
+        "offset": 3996,
+        "size": 1488,
+        "align": 1,
+        "flags": 2,
+        "nobits": false
+      },
+      ".rela.dyn": {
+        "addr": 5488,
+        "offset": 5488,
+        "size": 129480,
+        "align": 8,
+        "flags": 2,
+        "nobits": false
+      },
+      ".rela.plt": {
+        "addr": 134968,
+        "offset": 134968,
+        "size": 96,
+        "align": 8,
+        "flags": 66,
+        "nobits": false
+      },
+      ".gcc_except_table": {
+        "addr": 135064,
+        "offset": 135064,
+        "size": 170848,
+        "align": 4,
+        "flags": 2,
+        "nobits": false
+      },
+      ".rodata": {
+        "addr": 305920,
+        "offset": 305920,
+        "size": 1327616,
+        "align": 64,
+        "flags": 50,
+        "nobits": false
+      },
+      ".eh_frame_hdr": {
+        "addr": 1633536,
+        "offset": 1633536,
+        "size": 45300,
+        "align": 4,
+        "flags": 2,
+        "nobits": false
+      },
+      ".eh_frame": {
+        "addr": 1678840,
+        "offset": 1678840,
+        "size": 343168,
+        "align": 8,
+        "flags": 2,
+        "nobits": false
+      },
+      ".text": {
+        "addr": 2026112,
+        "offset": 2022016,
+        "size": 3582103,
+        "align": 16,
+        "flags": 6,
+        "nobits": false
+      },
+      ".init": {
+        "addr": 5608216,
+        "offset": 5604120,
+        "size": 27,
+        "align": 4,
+        "flags": 6,
+        "nobits": false
+      },
+      ".fini": {
+        "addr": 5608244,
+        "offset": 5604148,
+        "size": 13,
+        "align": 4,
+        "flags": 6,
+        "nobits": false
+      },
+      ".plt": {
+        "addr": 5608272,
+        "offset": 5604176,
+        "size": 80,
+        "align": 16,
+        "flags": 6,
+        "nobits": false
+      },
+      ".tdata": {
+        "addr": 5612448,
+        "offset": 5604256,
+        "size": 72,
+        "align": 8,
+        "flags": 1027,
+        "nobits": false
+      },
+      ".tbss": {
+        "addr": 5612520,
+        "offset": 5604328,
+        "size": 88,
+        "align": 8,
+        "flags": 1027,
+        "nobits": true
+      },
+      ".fini_array": {
+        "addr": 5612520,
+        "offset": 5604328,
+        "size": 8,
+        "align": 8,
+        "flags": 3,
+        "nobits": false
+      },
+      ".init_array": {
+        "addr": 5612528,
+        "offset": 5604336,
+        "size": 16,
+        "align": 8,
+        "flags": 2097155,
+        "nobits": false
+      },
+      ".data.rel.ro": {
+        "addr": 5612544,
+        "offset": 5604352,
+        "size": 85656,
+        "align": 32,
+        "flags": 3,
+        "nobits": false
+      },
+      ".dynamic": {
+        "addr": 5698200,
+        "offset": 5690008,
+        "size": 464,
+        "align": 8,
+        "flags": 3,
+        "nobits": false
+      },
+      ".got": {
+        "addr": 5698664,
+        "offset": 5690472,
+        "size": 11536,
+        "align": 8,
+        "flags": 3,
+        "nobits": false
+      },
+      ".got.plt": {
+        "addr": 5710200,
+        "offset": 5702008,
+        "size": 56,
+        "align": 8,
+        "flags": 3,
+        "nobits": false
+      },
+      ".relro_padding": {
+        "addr": 5710256,
+        "offset": 5702064,
+        "size": 3664,
+        "align": 1,
+        "flags": 3,
+        "nobits": true
+      },
+      ".tm_clone_table": {
+        "addr": 5714352,
+        "offset": 5702064,
+        "size": 0,
+        "align": 8,
+        "flags": 3,
+        "nobits": false
+      },
+      ".data": {
+        "addr": 5714352,
+        "offset": 5702064,
+        "size": 2808,
+        "align": 8,
+        "flags": 3,
+        "nobits": false
+      },
+      ".bss": {
+        "addr": 5717160,
+        "offset": 5704872,
+        "size": 272,
+        "align": 8,
+        "flags": 3,
+        "nobits": true
+      }
+    },
+    "sha256": "3dcda8a8dacbbd17224bacca5368ad8bb9374052373e7f8c23a9f2abcc065724",
+    "cli_version": "hl-node 28076c144c66d3f34ca321ac85ca19f461ade137|2026-10-25 16:48:13 +0800|uncommitted=false",
+    "cargo_test_summary": "40 test binaries, 157 passed, 0 failed"
+  },
+  "comparison": {
+    "loader_policy_matches": {
+      "pie": true,
+      "bind_now": true,
+      "pt_gnu_relro": true,
+      "pt_gnu_stack_non_executable": true,
+      "dt_relr_absent": true,
+      "pltrel_is_rela": true
+    },
+    "toolchain_stamps": {
+      "matched_exact": [
+        "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)",
+        "rustc version 1.95.0 (59807616e 2026-04-14)"
+      ],
+      "target_only": [
+        "clang version 22.1.0-rc2"
+      ],
+      "rebuilt_only": []
+    },
+    "dt_needed": {
+      "matched": [
+        "libgcc_s.so.1",
+        "libc.so.6",
+        "ld-linux-x86-64.so.2"
+      ],
+      "missing_in_rebuilt": [
+        "libstdc++.so.6",
+        "libssl.so.3",
+        "libcrypto.so.3",
+        "libm.so.6"
+      ],
+      "extra_in_rebuilt": []
+    },
+    "fde_count": {
+      "target": 135313,
+      "rebuilt": 5661,
+      "gap": 129652
+    },
+    "relative_relocations": {
+      "target": 59534,
+      "rebuilt": 5292,
+      "gap": 54242
+    },
+    "init_array_entries": {
+      "target": 168,
+      "rebuilt": 2,
+      "gap": 166
+    },
+    "section_deltas": {
+      ".text": {
+        "target_bytes": 83719936,
+        "rebuilt_bytes": 3582103,
+        "gap_bytes": 80137833,
+        "rebuilt_pct_of_target": 4.2787
+      },
+      ".rodata": {
+        "target_bytes": 7792192,
+        "rebuilt_bytes": 1327616,
+        "gap_bytes": 6464576,
+        "rebuilt_pct_of_target": 17.0378
+      },
+      ".eh_frame": {
+        "target_bytes": 7803772,
+        "rebuilt_bytes": 343168,
+        "gap_bytes": 7460604,
+        "rebuilt_pct_of_target": 4.3975
+      },
+      ".eh_frame_hdr": {
+        "target_bytes": 1082516,
+        "rebuilt_bytes": 45300,
+        "gap_bytes": 1037216,
+        "rebuilt_pct_of_target": 4.1847
+      },
+      ".gcc_except_table": {
+        "target_bytes": 2900276,
+        "rebuilt_bytes": 170848,
+        "gap_bytes": 2729428,
+        "rebuilt_pct_of_target": 5.8907
+      },
+      ".rela.dyn": {
+        "target_bytes": 1457352,
+        "rebuilt_bytes": 129480,
+        "gap_bytes": 1327872,
+        "rebuilt_pct_of_target": 8.8846
+      },
+      ".rela.plt": {
+        "target_bytes": 6672,
+        "rebuilt_bytes": 96,
+        "gap_bytes": 6576,
+        "rebuilt_pct_of_target": 1.4388
+      },
+      ".data.rel.ro": {
+        "target_bytes": 964136,
+        "rebuilt_bytes": 85656,
+        "gap_bytes": 878480,
+        "rebuilt_pct_of_target": 8.8842
+      },
+      ".got": {
+        "target_bytes": 60672,
+        "rebuilt_bytes": 11536,
+        "gap_bytes": 49136,
+        "rebuilt_pct_of_target": 19.0137
+      },
+      ".got.plt": {
+        "target_bytes": 2248,
+        "rebuilt_bytes": 56,
+        "gap_bytes": 2192,
+        "rebuilt_pct_of_target": 2.4911
+      },
+      ".init_array": {
+        "target_bytes": 1344,
+        "rebuilt_bytes": 16,
+        "gap_bytes": 1328,
+        "rebuilt_pct_of_target": 1.1905
+      },
+      ".fini_array": {
+        "target_bytes": 8,
+        "rebuilt_bytes": 8,
+        "gap_bytes": 0,
+        "rebuilt_pct_of_target": 100.0
+      },
+      ".tdata": {
+        "target_bytes": 2848,
+        "rebuilt_bytes": 72,
+        "gap_bytes": 2776,
+        "rebuilt_pct_of_target": 2.5281
+      },
+      ".tbss": {
+        "target_bytes": 1632,
+        "rebuilt_bytes": 88,
+        "gap_bytes": 1544,
+        "rebuilt_pct_of_target": 5.3922
+      },
+      ".data": {
+        "target_bytes": 66536,
+        "rebuilt_bytes": 2808,
+        "gap_bytes": 63728,
+        "rebuilt_pct_of_target": 4.2203
+      },
+      ".bss": {
+        "target_bytes": 2263780,
+        "rebuilt_bytes": 272,
+        "gap_bytes": 2263508,
+        "rebuilt_pct_of_target": 0.012
+      }
+    }
+  }
+}

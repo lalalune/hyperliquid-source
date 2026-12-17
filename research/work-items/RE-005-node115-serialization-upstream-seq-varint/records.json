@@ -1,0 +1,379 @@
+{
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "build",
+  "--release",
+  "--offline",
+  "--locked",
+  "-q"
+ ],
+ "upstream": "bincode 2.0.1, vendored unmodified in harness/vendor",
+ "patches": [
+  {
+   "name": "vdq-0",
+   "file": "src/enc/encoder.rs",
+   "why": "16 bytes precede the writer (#115 uses enc+0x10); never read here; Option<usize> is a layout stand-in"
+  },
+  {
+   "name": "vdq-1",
+   "file": "src/enc/encoder.rs",
+   "why": "constructor for the stand-in field"
+  },
+  {
+   "name": "vdq-2",
+   "file": "src/varint/encode_unsigned.rs",
+   "why": "#115 calls per-CGU varint copies without the endian argument (0x5822b90, 0x5822910); an inline hint gives local copies"
+  },
+  {
+   "name": "extra-error-variant",
+   "file": "src/error.rs",
+   "why": "#115 numbers InvalidIntegerType 3 and Ok 0x12, one more than bincode 2.0.1"
+  },
+  {
+   "name": "public-varint",
+   "file": "src/lib.rs",
+   "why": "build device: lets the harness name varint_decode_i64 directly"
+  },
+  {
+   "name": "slice-instance",
+   "file": "src/de/read.rs",
+   "why": "rustc then shares the cold helpers of this crate, and later crates call them through the GOT as #115 does"
+  },
+  {
+   "name": "inline-u64",
+   "file": "src/enc/impls.rs",
+   "why": "the length goes to the varint writer by value, with no u64 encode call in between"
+  },
+  {
+   "name": "inline-array",
+   "file": "src/enc/impls.rs",
+   "why": "the 20-byte write is inlined into 0x5826990"
+  },
+  {
+   "name": "inline-pair",
+   "file": "src/enc/impl_tuples.rs",
+   "why": "the pair encoder is inlined into the loop"
+  },
+  {
+   "name": "outline-triple",
+   "file": "src/enc/impl_tuples.rs",
+   "why": "the signature tuple encoder is a separate #115 function"
+  },
+  {
+   "name": "outline-vec",
+   "file": "src/features/impl_alloc.rs",
+   "why": "build device: the harness has one caller per encoder, so it would otherwise be inlined"
+  },
+  {
+   "name": "outline-deque",
+   "file": "src/features/impl_alloc.rs",
+   "why": "build device, as for Vec"
+  }
+ ],
+ "records": [
+  {
+   "program": "decode",
+   "symbol": "_ZN7bincode6varint13decode_signed17varint_decode_i64",
+   "start": 43211488,
+   "end": 43211845,
+   "bytes": 357,
+   "raw_equal_bytes": 345,
+   "non_relocation_diffs": 0,
+   "target_body_sha256": "a0df652992ddf903932f898c228eb1bd57544e15e8d1a12af1d009f1c0f3a0bf",
+   "source_offset": 0,
+   "source_length": 357,
+   "source_body_sha256": "c1fcd8c5cdd749dd74dd714936a255a5f301796c84c2ad1019dc0d267df4a4fb",
+   "relocations": [
+    {
+     "offset": 63,
+     "type": 2,
+     "addend": 10096,
+     "width": 4
+    },
+    {
+     "offset": 202,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 244,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 63,
+     "target_destination": "0x5fdc8c",
+     "operand": "jump table",
+     "entries": [
+      76,
+      129,
+      106,
+      208
+     ]
+    },
+    {
+     "offset": 202,
+     "target_destination": "0x58225c0",
+     "registry_window": "node115-fp-w4-58225c0",
+     "operand": "call through GOT slot 0x64e6c38"
+    },
+    {
+     "offset": 244,
+     "target_destination": "0x5822700",
+     "registry_window": "node115-fp-w4-5822700",
+     "operand": "call through GOT slot 0x64e6c40"
+    }
+   ],
+   "basis": "Complete #115 .eh_frame FDE; bincode 2.0.1 plus the fork patches of rebuild.py, rustc 1.95.0 (opt-level=3, ThinLTO); 3 recorded relocations, not placed"
+  },
+  {
+   "program": "decode",
+   "symbol": "_ZN7bincode6varint13decode_signed17varint_decode_i64",
+   "start": 90545664,
+   "end": 90546021,
+   "bytes": 357,
+   "raw_equal_bytes": 347,
+   "non_relocation_diffs": 0,
+   "target_body_sha256": "3aaddb4b9d8b89247ea59d361217a9694f9690919d3274dc3e435a38b11c8bca",
+   "source_offset": 357,
+   "source_length": 357,
+   "source_body_sha256": "c1fcd8c5cdd749dd74dd714936a255a5f301796c84c2ad1019dc0d267df4a4fb",
+   "relocations": [
+    {
+     "offset": 63,
+     "type": 2,
+     "addend": 10096,
+     "width": 4
+    },
+    {
+     "offset": 202,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 244,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 63,
+     "target_destination": "0x928918",
+     "operand": "jump table",
+     "entries": [
+      76,
+      129,
+      106,
+      208
+     ]
+    },
+    {
+     "offset": 202,
+     "target_destination": "0x58225c0",
+     "registry_window": "node115-fp-w4-58225c0",
+     "operand": "call through GOT slot 0x64e6c38"
+    },
+    {
+     "offset": 244,
+     "target_destination": "0x5822700",
+     "registry_window": "node115-fp-w4-5822700",
+     "operand": "call through GOT slot 0x64e6c40"
+    }
+   ],
+   "basis": "Complete #115 .eh_frame FDE; bincode 2.0.1 plus the fork patches of rebuild.py, rustc 1.95.0 (opt-level=3, ThinLTO); 3 recorded relocations, not placed"
+  },
+  {
+   "program": "encode",
+   "symbol": "_ZN7bincode6varint15encode_unsigned17varint_encode_u32",
+   "start": 43211856,
+   "end": 43212332,
+   "bytes": 476,
+   "raw_equal_bytes": 456,
+   "non_relocation_diffs": 0,
+   "target_body_sha256": "d126d3d1f10d4213de7bce0ba47634b051fdd665b2fad8ebb4034cfd2ffa5b55",
+   "source_offset": 714,
+   "source_length": 476,
+   "source_body_sha256": "35f500bd231a20bc41179176cc30e9fe45787b62f88ad5e81b1d4da53b021fad",
+   "relocations": [
+    {
+     "offset": 231,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 285,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 339,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 397,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 451,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 231,
+     "target_destination": "0x231e050",
+     "registry_window": "node115-coll-w12-231e050",
+     "operand": "call"
+    },
+    {
+     "offset": 285,
+     "target_destination": "0x231e050",
+     "registry_window": "node115-coll-w12-231e050",
+     "operand": "call"
+    },
+    {
+     "offset": 339,
+     "target_destination": "0x231e050",
+     "registry_window": "node115-coll-w12-231e050",
+     "operand": "call"
+    },
+    {
+     "offset": 397,
+     "target_destination": "0x231e050",
+     "registry_window": "node115-coll-w12-231e050",
+     "operand": "call"
+    },
+    {
+     "offset": 451,
+     "target_destination": "0x231e050",
+     "registry_window": "node115-coll-w12-231e050",
+     "operand": "call"
+    }
+   ],
+   "basis": "Complete #115 .eh_frame FDE; bincode 2.0.1 plus the fork patches of rebuild.py, rustc 1.95.0 (opt-level=3, ThinLTO); 5 recorded relocations, not placed"
+  },
+  {
+   "program": "encode",
+   "symbol": "_ZN7bincode8features10impl_alloc99_$LT$impl$u20$bincode..enc..Encode$u20$for$u20$alloc..collections..vec_deque..VecDeque$LT$T$GT$$GT$6encode",
+   "start": 92432784,
+   "end": 92433169,
+   "bytes": 385,
+   "raw_equal_bytes": 376,
+   "non_relocation_diffs": 0,
+   "target_body_sha256": "3ea3361f3c7919546a317a96fdc3926ccfc7231630caba6b15f7d6ac949fd057",
+   "source_offset": 1190,
+   "source_length": 385,
+   "source_body_sha256": "96c31aa94ceb1f80161dd86be90c1cd45aa3fe40c664714ddb4e8ab28390f01a",
+   "relocations": [
+    {
+     "offset": 40,
+     "type": 4,
+     "addend": 61516,
+     "width": 4
+    },
+    {
+     "offset": 269,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 319,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 40,
+     "target_destination": "0x5822910",
+     "registry_window": "node115-fp-w6-serialization-5822910",
+     "operand": "call"
+    },
+    {
+     "offset": 269,
+     "target_destination": "0x4eca830",
+     "registry_window": "node115-fp-i3926-consensus-time-vec-4eca830",
+     "operand": "call"
+    },
+    {
+     "offset": 319,
+     "target_destination": "0x5963a10",
+     "registry_window": "node115-coll-w12-5963a10",
+     "operand": "call"
+    }
+   ],
+   "basis": "Complete #115 .eh_frame FDE; bincode 2.0.1 plus the fork patches of rebuild.py, rustc 1.95.0 (opt-level=3, ThinLTO); 3 recorded relocations, not placed"
+  },
+  {
+   "program": "encode",
+   "symbol": "_ZN7bincode8features10impl_alloc75_$LT$impl$u20$bincode..enc..Encode$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$6encode",
+   "start": 95776032,
+   "end": 95776267,
+   "bytes": 235,
+   "raw_equal_bytes": 228,
+   "non_relocation_diffs": 0,
+   "target_body_sha256": "d5dd15d641dfd84227abeb581c6dd52d0390366218273e68206b49fe063164e7",
+   "source_offset": 1575,
+   "source_length": 235,
+   "source_body_sha256": "369ad0e292ecd89abf64831ba40f79ec0aecad1216fab60d6e851758ff5b8898",
+   "relocations": [
+    {
+     "offset": 40,
+     "type": 4,
+     "addend": 63804,
+     "width": 4
+    },
+    {
+     "offset": 148,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 40,
+     "target_destination": "0x5822910",
+     "registry_window": "node115-fp-w6-serialization-5822910",
+     "operand": "call"
+    },
+    {
+     "offset": 148,
+     "target_destination": "0x59681d0",
+     "registry_window": "node115-fp-consensus-signing-59681d0",
+     "operand": "call"
+    }
+   ],
+   "basis": "Complete #115 .eh_frame FDE; bincode 2.0.1 plus the fork patches of rebuild.py, rustc 1.95.0 (opt-level=3, ThinLTO); 2 recorded relocations, not placed"
+  }
+ ],
+ "total": {
+  "windows": 5,
+  "bytes": 1810,
+  "raw_equal_bytes": 1752,
+  "relocations": 16
+ }
+}

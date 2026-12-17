@@ -1,0 +1,668 @@
+{
+  "work_item": "RE-007-i3916-clearinghouse-logic-wave1",
+  "issue": 3916,
+  "component": "risk",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": {
+    "stubs": [
+      "--edition=2021",
+      "--crate-type=rlib",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "overflow-checks=yes",
+      "-C",
+      "embed-bitcode=no"
+    ],
+    "main": [
+      "--edition=2021",
+      "--crate-type=bin",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "overflow-checks=yes",
+      "-C",
+      "relocation-model=pie",
+      "-C",
+      "codegen-units=1",
+      "--emit=obj"
+    ]
+  },
+  "bodies_sha256": "6a4fded8d12f85e18dd7e661ff601739835cd2a8a96684e595258e208eb44335",
+  "bodies_size": 2035,
+  "records": [
+    {
+      "id": "node115-i3916-w1-risk-38b4e20",
+      "component": "risk",
+      "symbol": "risk_mt_first_tier_346",
+      "compiled_symbol": "_ZN4main22risk_mt_first_tier_34617h786d27a77c8d22efE",
+      "role": "MarginTable::first_tier (l1/src/clearinghouse/margin_table.rs:139:57)",
+      "start": 59461152,
+      "end": 59461498,
+      "start_hex": "0x38b4e20",
+      "end_hex": "0x38b4f7a",
+      "size": 346,
+      "source_offset": 0,
+      "source_body_sha256": "db397a22de2c2ee0b3a9d5e15ac7f1417450af62a7bd2911a31978d97f7e9557",
+      "target_body_sha256": "d1ed9c9ce31ef694a60fadc254bbc6fbe84c510595e636377d73db7c91db46fb",
+      "raw_equal_bytes": 330,
+      "relocation_bytes": 16,
+      "non_relocation_bytes": 330,
+      "equal_non_relocation_bytes": 330,
+      "relocation_slots": 4,
+      "relocations": [
+        {
+          "offset": 319,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 334,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 340,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3916-w1-risk-3c0f570",
+      "component": "risk",
+      "symbol": "risk_spot_check_min_bal_242",
+      "compiled_symbol": "_ZN4main27risk_spot_check_min_bal_24217h8cb0abd1f4535509E",
+      "role": "SpotClearinghouse::check_user_spot_balance (l1/src/spot_clearinghouse/cl_trait.rs)",
+      "start": 62977392,
+      "end": 62977634,
+      "start_hex": "0x3c0f570",
+      "end_hex": "0x3c0f662",
+      "size": 242,
+      "source_offset": 346,
+      "source_body_sha256": "b730576daf88a58a5e0bb440a86db0e308e70de722f09eea0d53f95dd41a5441",
+      "target_body_sha256": "e6134c8fc673c331fe4eb2d93eaec3ca8f8a6db85b800119720bf0002ea61ac7",
+      "raw_equal_bytes": 196,
+      "relocation_bytes": 48,
+      "non_relocation_bytes": 194,
+      "equal_non_relocation_bytes": 194,
+      "relocation_slots": 12,
+      "relocations": [
+        {
+          "offset": 62,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 68,
+          "width": 4,
+          "type": 2,
+          "addend": 28
+        },
+        {
+          "offset": 82,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 108,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "type": 2,
+          "addend": 28
+        },
+        {
+          "offset": 184,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 191,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 223,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 238,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3916-w1-risk-3c118e0",
+      "component": "risk",
+      "symbol": "risk_spot_entry_ntl_386",
+      "compiled_symbol": "_ZN4main23risk_spot_entry_ntl_38617h7d5068b640ff6c82E",
+      "role": "SpotClearinghouse::user_spot_entry_ntl (l1/src/spot_clearinghouse/cl_trait.rs)",
+      "start": 62986464,
+      "end": 62986850,
+      "start_hex": "0x3c118e0",
+      "end_hex": "0x3c11a62",
+      "size": 386,
+      "source_offset": 588,
+      "source_body_sha256": "c2408c69bd814f88f8cea69977090ab7ffba114adf3cf126b713f4aa807168c3",
+      "target_body_sha256": "56252f9e2bcecea7d6bb81761a11691cecd98f00bbeb822bfb5c657108003f1a",
+      "raw_equal_bytes": 344,
+      "relocation_bytes": 44,
+      "non_relocation_bytes": 342,
+      "equal_non_relocation_bytes": 342,
+      "relocation_slots": 11,
+      "relocations": [
+        {
+          "offset": 45,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 51,
+          "width": 4,
+          "type": 2,
+          "addend": 28
+        },
+        {
+          "offset": 69,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 218,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 303,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "width": 4,
+          "type": 2,
+          "addend": 28
+        },
+        {
+          "offset": 331,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 338,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 355,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 370,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 382,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3916-w1-risk-446bcd0",
+      "component": "risk",
+      "symbol": "risk_ch_user_pos_szi_253",
+      "compiled_symbol": "_ZN4main24risk_ch_user_pos_szi_25317h54419ab1799d3f45E",
+      "role": "Clearinghouse::user_position_szi copy 1 (l1/src/clearinghouse/clearinghouse.rs)",
+      "start": 71744720,
+      "end": 71744973,
+      "start_hex": "0x446bcd0",
+      "end_hex": "0x446bdcd",
+      "size": 253,
+      "source_offset": 974,
+      "source_body_sha256": "609ed512e7a81afcec5e86020263b5924901ec4bfacb241b7b11232c3029e860",
+      "target_body_sha256": "8f39c668452f6111ebc4ea3647d172b9bffd7ace17aea8898aac95e5ebe5d6c9",
+      "raw_equal_bytes": 215,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 213,
+      "equal_non_relocation_bytes": 213,
+      "relocation_slots": 10,
+      "relocations": [
+        {
+          "offset": 15,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 21,
+          "width": 4,
+          "type": 2,
+          "addend": 28
+        },
+        {
+          "offset": 39,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 118,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "width": 4,
+          "type": 2,
+          "addend": 28
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 241,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3916-w1-risk-4479470",
+      "component": "risk",
+      "symbol": "risk_ch_avail_margin_cross_277",
+      "compiled_symbol": "_ZN4main30risk_ch_avail_margin_cross_27717h612100479bed65ecE",
+      "role": "Clearinghouse::user_available_margin_cross (l1/src/clearinghouse/clearinghouse.rs)",
+      "start": 71799920,
+      "end": 71800197,
+      "start_hex": "0x4479470",
+      "end_hex": "0x4479585",
+      "size": 277,
+      "source_offset": 1227,
+      "source_body_sha256": "0a43fed3443a54cd8e40917c40124097143f3edf5d717c2842635fabd3785b2f",
+      "target_body_sha256": "20acf61cc5c2b48e58fe51dca11d9c2389484c22d8b23744588590fa6316b377",
+      "raw_equal_bytes": 218,
+      "relocation_bytes": 60,
+      "non_relocation_bytes": 217,
+      "equal_non_relocation_bytes": 217,
+      "relocation_slots": 15,
+      "relocations": [
+        {
+          "offset": 23,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 29,
+          "width": 4,
+          "type": 2,
+          "addend": 28
+        },
+        {
+          "offset": 43,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 82,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "type": 2,
+          "addend": 28
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 163,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 182,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 219,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 250,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3916-w1-risk-4483100",
+      "component": "risk",
+      "symbol": "risk_ch_lit13_17",
+      "compiled_symbol": "_ZN4main16risk_ch_lit13_1717h8b605da3f01770eeE",
+      "role": "Clearinghouse::lit13_tail (l1/src/clearinghouse/clearinghouse.rs)",
+      "start": 71840000,
+      "end": 71840017,
+      "start_hex": "0x4483100",
+      "end_hex": "0x4483111",
+      "size": 17,
+      "source_offset": 1504,
+      "source_body_sha256": "d2fcdc0177cca40dfadcfdceaabee4efbe7f4994b6c2dffb78259317f987061c",
+      "target_body_sha256": "f8eed6889063e42b315a2d586d762b585097edef0910ad44a15e5eaa4a25be3b",
+      "raw_equal_bytes": 9,
+      "relocation_bytes": 8,
+      "non_relocation_bytes": 9,
+      "equal_non_relocation_bytes": 9,
+      "relocation_slots": 2,
+      "relocations": [
+        {
+          "offset": 3,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 13,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3916-w1-risk-44895f0",
+      "component": "risk",
+      "symbol": "risk_ch_user_pos_szi_253",
+      "compiled_symbol": "_ZN4main24risk_ch_user_pos_szi_25317h54419ab1799d3f45E",
+      "role": "Clearinghouse::user_position_szi copy 2 (l1/src/clearinghouse/clearinghouse.rs)",
+      "start": 71865840,
+      "end": 71866093,
+      "start_hex": "0x44895f0",
+      "end_hex": "0x44896ed",
+      "size": 253,
+      "source_offset": 1521,
+      "source_body_sha256": "609ed512e7a81afcec5e86020263b5924901ec4bfacb241b7b11232c3029e860",
+      "target_body_sha256": "ddfc05291c223d752a264e95431ec7042fa97d95d46ee155f4188f48c9b6e7a9",
+      "raw_equal_bytes": 217,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 213,
+      "equal_non_relocation_bytes": 213,
+      "relocation_slots": 10,
+      "relocations": [
+        {
+          "offset": 15,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 21,
+          "width": 4,
+          "type": 2,
+          "addend": 28
+        },
+        {
+          "offset": 39,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 118,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 208,
+          "width": 4,
+          "type": 2,
+          "addend": 28
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 222,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 241,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3916-w1-risk-448a370",
+      "component": "risk",
+      "symbol": "risk_ch_user_pos_field30_261",
+      "compiled_symbol": "_ZN4main28risk_ch_user_pos_field30_26117he5f7d1bb88788c50E",
+      "role": "Clearinghouse::user_position_field30 (l1/src/clearinghouse/clearinghouse.rs)",
+      "start": 71869296,
+      "end": 71869557,
+      "start_hex": "0x448a370",
+      "end_hex": "0x448a475",
+      "size": 261,
+      "source_offset": 1774,
+      "source_body_sha256": "736a94c7cc3a37be6f08ee42aaa3c0f72e1af79bab42540dc7be11068e020ecb",
+      "target_body_sha256": "fd7cf23504f9b8396fc33b519d5cb87e5409c8920f25d744d912edb19de59ae6",
+      "raw_equal_bytes": 225,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 221,
+      "equal_non_relocation_bytes": 221,
+      "relocation_slots": 10,
+      "relocations": [
+        {
+          "offset": 18,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 24,
+          "width": 4,
+          "type": 2,
+          "addend": 28
+        },
+        {
+          "offset": 42,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 197,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 216,
+          "width": 4,
+          "type": 2,
+          "addend": 28
+        },
+        {
+          "offset": 223,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 249,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "window_count": 8,
+    "total_bytes": 2035,
+    "raw_equal_bytes": 1754,
+    "relocation_slots": 74,
+    "non_relocation_diffs": 0,
+    "relaxations": 0
+  }
+}

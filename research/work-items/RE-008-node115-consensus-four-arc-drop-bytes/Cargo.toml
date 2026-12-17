@@ -1,0 +1,20 @@
+[workspace]
+
+[package]
+name = "four-arc-drop"
+edition = "2021"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+four-arc-up = { path = "up" }
+tikv-jemallocator = "=0.6.0"
+
+[features]
+abc = []
+flat = []
+
+[profile.release]
+lto = "thin"
+overflow-checks = true

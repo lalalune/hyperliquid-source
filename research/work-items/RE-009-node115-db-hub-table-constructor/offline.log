@@ -1,0 +1,6 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-009-node115-db-hub-table-constructor/verify.py --rebuild
+STATIC PASS: 6 FDEs x 1056 B equal modulo masked branch/rel32 displacements; Location db/src/db_hub.rs:51:18 in both CGUs; 29-entry prefix tables; dhs/ template; FDE extents checked
+REBUILD: 1016 B vs 1056 B target; 227 vs 234 insns; 207 changed normalized lines; match=False
+exit=0

@@ -1,0 +1,151 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+ff2348b147d17aacda03c7356599caafb373b35e29234651bf6bb1b6d3b7781c  research/work-items/RE-008-node115-block-certificate-caller/attachment-release/attachment.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+FDE 0x5a8b3e0 0x5a8b47b 2eeed10c69785bbb0d9c2a1ba2fa97c0083e1f183735014e2c200dcdab9f072a
+0x5a8b3e0 4157 push r15
+0x5a8b3e2 4156 push r14
+0x5a8b3e4 4154 push r12
+0x5a8b3e6 53 push rbx
+0x5a8b3e7 50 push rax
+0x5a8b3e8 488b1f mov rbx, qword ptr [rdi]
+0x5a8b3eb 4c8b7b20 mov r15, qword ptr [rbx + 0x20]
+0x5a8b3ef 4d85ff test r15, r15
+0x5a8b3f2 7436 je 0x5a8b42a
+0x5a8b3f4 4c8b7318 mov r14, qword ptr [rbx + 0x18]
+0x5a8b3f8 4983c620 add r14, 0x20
+0x5a8b3fc 4c8b25b598a500 mov r12, qword ptr [rip + 0xa598b5]
+0x5a8b403 eb14 jmp 0x5a8b419
+0x5a8b405 66662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x5a8b410 4983c628 add r14, 0x28
+0x5a8b414 49ffcf dec r15
+0x5a8b417 7411 je 0x5a8b42a
+0x5a8b419 498b06 mov rax, qword ptr [r14]
+0x5a8b41c f048ff08 lock dec qword ptr [rax]
+0x5a8b420 75ee jne 0x5a8b410
+0x5a8b422 4c89f7 mov rdi, r14
+0x5a8b425 41ffd4 call r12
+0x5a8b428 ebe6 jmp 0x5a8b410
+0x5a8b42a 488b4310 mov rax, qword ptr [rbx + 0x10]
+0x5a8b42e 4885c0 test rax, rax
+0x5a8b431 7414 je 0x5a8b447
+0x5a8b433 488b7b18 mov rdi, qword ptr [rbx + 0x18]
+0x5a8b437 48c1e003 shl rax, 3
+0x5a8b43b 488d3480 lea rsi, [rax + rax*4]
+0x5a8b43f 31d2 xor edx, edx
+0x5a8b441 ff155940a500 call qword ptr [rip + 0xa54059]
+0x5a8b447 4883fbff cmp rbx, -1
+0x5a8b44b 7422 je 0x5a8b46f
+0x5a8b44d f048ff4b08 lock dec qword ptr [rbx + 8]
+0x5a8b452 751b jne 0x5a8b46f
+0x5a8b454 be28000000 mov esi, 0x28
+0x5a8b459 4889df mov rdi, rbx
+0x5a8b45c 31d2 xor edx, edx
+0x5a8b45e 4883c408 add rsp, 8
+0x5a8b462 5b pop rbx
+0x5a8b463 415c pop r12
+0x5a8b465 415e pop r14
+0x5a8b467 415f pop r15
+0x5a8b469 ff253140a500 jmp qword ptr [rip + 0xa54031]
+0x5a8b46f 4883c408 add rsp, 8
+0x5a8b473 5b pop rbx
+0x5a8b474 415c pop r12
+0x5a8b476 415e pop r14
+0x5a8b478 415f pop r15
+0x5a8b47a c3 ret
+FDE 0x5a8e7c0 0x5a8e7f9 d236e4f1c755811e29cd7f827ee0bdff6f27ebc3d64a9ee573d7ec6dad7f7e98
+0x5a8e7c0 53 push rbx
+0x5a8e7c1 488b1f mov rbx, qword ptr [rdi]
+0x5a8e7c4 488b7310 mov rsi, qword ptr [rbx + 0x10]
+0x5a8e7c8 4885f6 test rsi, rsi
+0x5a8e7cb 740c je 0x5a8e7d9
+0x5a8e7cd 488b7b18 mov rdi, qword ptr [rbx + 0x18]
+0x5a8e7d1 31d2 xor edx, edx
+0x5a8e7d3 ff15c70ca500 call qword ptr [rip + 0xa50cc7]
+0x5a8e7d9 4883fbff cmp rbx, -1
+0x5a8e7dd 7418 je 0x5a8e7f7
+0x5a8e7df f048ff4b08 lock dec qword ptr [rbx + 8]
+0x5a8e7e4 7511 jne 0x5a8e7f7
+0x5a8e7e6 be28000000 mov esi, 0x28
+0x5a8e7eb 4889df mov rdi, rbx
+0x5a8e7ee 31d2 xor edx, edx
+0x5a8e7f0 5b pop rbx
+0x5a8e7f1 ff25a90ca500 jmp qword ptr [rip + 0xa50ca9]
+0x5a8e7f7 5b pop rbx
+0x5a8e7f8 c3 ret
+0x5b2b592 ff15089a9b00
+0x64df4a0 8 0x635de30
+0x64e4cb8 8 0x5a8e7c0
+0x64e4fa0 8 0x5a8b3e0
+
+Relocation section '.rela.text.release_entries' at offset 0x200 contains 3 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000000001f  0000000400000009 R_X86_64_GOTPCREL      0000000000000000 release_bytes - 4
+0000000000000063  0000000500000009 R_X86_64_GOTPCREL      0000000000000000 free_storage - 4
+000000000000008b  0000000500000009 R_X86_64_GOTPCREL      0000000000000000 free_storage - 4
+
+Relocation section '.rela.eh_frame' at offset 0x248 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000020  0000000200000002 R_X86_64_PC32          0000000000000000 .text.release_entries + 0
+
+Symbol table '.symtab' contains 6 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS attachment.8d13099efe7cfeb4-cgu.0
+     2: 0000000000000000     0 SECTION LOCAL  DEFAULT    3 .text.release_entries
+     3: 0000000000000000   155 FUNC    GLOBAL DEFAULT    3 release_entries
+     4: 0000000000000000     0 NOTYPE  GLOBAL DEFAULT  UND release_bytes
+     5: 0000000000000000     0 NOTYPE  GLOBAL DEFAULT  UND free_storage
+
+Relocation section '.rela.text.release_entries' at offset 0x200 contains 3 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000000001f  0000000400000009 R_X86_64_GOTPCREL      0000000000000000 release_bytes - 4
+0000000000000063  0000000500000009 R_X86_64_GOTPCREL      0000000000000000 free_storage - 4
+000000000000008b  0000000500000009 R_X86_64_GOTPCREL      0000000000000000 free_storage - 4
+
+Relocation section '.rela.eh_frame' at offset 0x248 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000020  0000000200000002 R_X86_64_PC32          0000000000000000 .text.release_entries + 0
+
+Symbol table '.symtab' contains 6 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS attachment.8d13099efe7cfeb4-cgu.0
+     2: 0000000000000000     0 SECTION LOCAL  DEFAULT    3 .text.release_entries
+     3: 0000000000000000   155 FUNC    GLOBAL DEFAULT    3 release_entries
+     4: 0000000000000000     0 NOTYPE  GLOBAL DEFAULT  UND release_bytes
+     5: 0000000000000000     0 NOTYPE  GLOBAL DEFAULT  UND free_storage
+compiler 4157415641545350488b1f4c8b7b204d85ff74364c8b73184983c6204c8b2500000000eb1466662e0f1f8400000000004983c62849ffcf7411498b06f048ff0875ee4c89f741ffd4ebe6488b43104885c07414488b7b1848c1e003488d348031d2ff15000000004883fbff7422f048ff4b08751bbe280000004889df31d24883c4085b415c415e415fff25000000004883c4085b415c415e415fc3 placed 4157415641545350488b1f4c8b7b204d85ff74364c8b73184983c6204c8b25b598a500eb1466662e0f1f8400000000004983c62849ffcf7411498b06f048ff0875ee4c89f741ffd4ebe6488b43104885c07414488b7b1848c1e003488d348031d2ff155940a5004883fbff7422f048ff4b08751bbe280000004889df31d24883c4085b415c415e415fff253140a5004883c4085b415c415e415fc3
+raw differences [31, 32, 33, 99, 100, 101, 139, 140, 141]
+placed 155/155, 143 outside relocations, rejected 155 single-bit changes
+8e4b45e3e09cf3e8ec6a02f79f2a43caa33615df16f52fd52cfc46a90b4e2899  src/node115-certificate-caller/Cargo.lock
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node

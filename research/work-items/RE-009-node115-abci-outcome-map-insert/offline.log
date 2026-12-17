@@ -1,0 +1,15 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+insert_entry 0x26ddc70 395 351/351 11 bound apply_block only
+insert_recursing 0x1ca1b90 3907 3691/3691 54 bound apply_block only
+bundle_vec_drop 0x5b14e00 183 171/171 3 bound apply_block only
+second_insert_entry 0x51ef230 395 351/351 11 bound apply_block only
+second_insert_recursing 0x4c71540 3956 3732/3732 56 bound apply_block only
+5 bodies 8836 bytes
+rejected {'control': 'allocator named malloc', 'start': '0x26ddc70', 'native_bytes': 395, 'body_bytes': [259]}
+rejected {'control': 'allocator named malloc, recursion', 'start': '0x1ca1b90', 'native_bytes': 3907, 'body_bytes': [3933]}
+rejected {'control': '24-byte bundle head', 'start': '0x1ca1b90', 'native_bytes': 3907, 'body_bytes': [4003]}
+rejected {'control': 'item drop that may unwind', 'start': '0x1ca1b90', 'native_bytes': 3907, 'body_bytes': [3956]}
+rejected {'control': '16-byte key', 'start': '0x4c71540', 'native_bytes': 3956, 'body_bytes': [4259]}
+rejected {'control': 'item drop that cannot unwind', 'start': '0x4c71540', 'native_bytes': 3956, 'body_bytes': [3907]}
+bodies.bin 17bd1e02fc69db8b1bf025e665313b2001382a9add4fd858923cef200015d50b
+compiled.json 50eb460266121cdaa6e5ff3820a3c8585d8fef8f9595b2139841fd90b9f071dc

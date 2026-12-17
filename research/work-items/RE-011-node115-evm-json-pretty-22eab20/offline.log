@@ -1,0 +1,291 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+[exit 0]
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-json-pretty-22eab20/verify.py --rebuild
+native rebuilt body equals committed: True
+erc20 rebuilt body equals committed: True
+{
+ "native": {
+  "target": {
+   "start": "0x22eab20",
+   "size": 453,
+   "sha256": "59c964de634f7f420ccb6fdeb15aa369b9aeed5e35c630bf791bb3a3f4cd649c"
+  },
+  "built_size": 453,
+  "byte_match": false,
+  "instructions": {
+   "target": 110,
+   "built": 110
+  },
+  "direct_calls": {
+   "target": 8,
+   "built": 8
+  },
+  "target_call_destinations": [
+   "0x26077c0",
+   "0x29fed00",
+   "0x26077c0",
+   "0x298b150",
+   "0x232b070",
+   "0x231e050",
+   "0x231e050",
+   "0x231e050"
+  ],
+  "callers": [
+   "0x25aadef"
+  ],
+  "shape_diff_lines": 0,
+  "target_only": [],
+  "built_only": []
+ },
+ "erc20": {
+  "target": {
+   "start": "0x22ea830",
+   "size": 746,
+   "sha256": "93a696e6055dd990a5198a0ec464dfc9261851fea8ead77212f858ab539bc54d"
+  },
+  "built_size": 746,
+  "byte_match": false,
+  "instructions": {
+   "target": 176,
+   "built": 176
+  },
+  "direct_calls": {
+   "target": 14,
+   "built": 14
+  },
+  "target_call_destinations": [
+   "0x259bc50",
+   "0x26077c0",
+   "0x298b150",
+   "0x26077c0",
+   "0x298b150",
+   "0x26077c0",
+   "0x29fed00",
+   "0x259fdc0",
+   "0x2339440",
+   "0x232b070",
+   "0x231e050",
+   "0x231e050",
+   "0x231e050",
+   "0x231e050"
+  ],
+  "callers": [
+   "0x25a5d0f",
+   "0x25a7a84",
+   "0x25a7c23"
+  ],
+  "shape_diff_lines": 0,
+  "target_only": [],
+  "built_only": []
+ }
+}
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-json-pretty-22eab20/qualify.py --rebuild
+{
+ "native": {
+  "target": {
+   "start": "0x22eab20",
+   "size": 453,
+   "sha256": "59c964de634f7f420ccb6fdeb15aa369b9aeed5e35c630bf791bb3a3f4cd649c"
+  },
+  "built_sha256": "47bf876866bf0c932487259c732e44ae933ea65e8c05cefb75147b7d742938b5",
+  "raw_equal_bytes": 401,
+  "masked_bytes": 60,
+  "unmasked_unequal_offsets": [],
+  "relocations": 15,
+  "data_literals_checked": 3,
+  "data_literals_unequal": 0,
+  "data_literals": [
+   [
+    "0x5ead56",
+    "776569"
+   ],
+   [
+    "0x459fa4",
+    "75736572"
+   ],
+   [
+    "0x642dc18",
+    "00000000000000003b00000000000000e607000009000000"
+   ]
+  ],
+  "symbol_to_target": {
+   "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic": [
+    "0x64df730"
+   ],
+   "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow": [
+    "0x64df520"
+   ],
+   "_ZN58_$LT$prims..H160$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h2b45c57d008bd7b8E": [
+    "0x298b150"
+   ],
+   "_ZN58_$LT$prims..U256$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hdc8edc8bc91f25a3E": [
+    "0x29fed00"
+   ],
+   "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hc06f4a4253f9f111E.llvm.7254914738523688446": [
+    "0x231e050"
+   ],
+   "_ZN79_$LT$serde_json..ser..PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object17h4c9a4a5c19cfa1a7E.llvm.7254914738523688446": [
+    "0x232b070"
+   ],
+   "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h965990be1f8fae0dE.llvm.7107299186746313818": [
+    "0x26077c0"
+   ],
+   "anon.677489f32e6103b13bcc8724d9c13f92.24.llvm.7107299186746313818": [
+    "0x6433bb0"
+   ],
+   "anon.677489f32e6103b13bcc8724d9c13f92.9.llvm.7107299186746313818": [
+    "0x5f2167"
+   ],
+   "anon.abef35765849cf445eb0006a411b6412.297.llvm.7254914738523688446": [
+    "0x5ead56"
+   ],
+   "anon.abef35765849cf445eb0006a411b6412.298.llvm.7254914738523688446": [
+    "0x459fa4"
+   ],
+   "anon.abef35765849cf445eb0006a411b6412.325.llvm.7254914738523688446": [
+    "0x642dc18"
+   ]
+  },
+  "each_symbol_one_destination": true,
+  "distinct_symbols_distinct_destinations": true
+ },
+ "erc20": {
+  "target": {
+   "start": "0x22ea830",
+   "size": 746,
+   "sha256": "93a696e6055dd990a5198a0ec464dfc9261851fea8ead77212f858ab539bc54d"
+  },
+  "built_sha256": "acd51779e9595ede2ecf70c519e0085861da4419e5950a8228b6a89286179960",
+  "raw_equal_bytes": 661,
+  "masked_bytes": 100,
+  "unmasked_unequal_offsets": [],
+  "relocations": 25,
+  "data_literals_checked": 6,
+  "data_literals_unequal": 0,
+  "data_literals": [
+   [
+    "0x5ead43",
+    "746f6b656e"
+   ],
+   [
+    "0x5ead48",
+    "73797374656d5f61646472657373"
+   ],
+   [
+    "0x4590a0",
+    "636f6e7472616374"
+   ],
+   [
+    "0x5ead56",
+    "776569"
+   ],
+   [
+    "0x459fa4",
+    "75736572"
+   ],
+   [
+    "0x642dc18",
+    "00000000000000003b00000000000000e607000009000000"
+   ]
+  ],
+  "symbol_to_target": {
+   "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic": [
+    "0x64df730"
+   ],
+   "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow": [
+    "0x64df520"
+   ],
+   "_ZN10serde_core3ser12SerializeMap15serialize_entry17h2c9b0f8c8e88ac88E": [
+    "0x259bc50"
+   ],
+   "_ZN10serde_core3ser12SerializeMap15serialize_entry17hea9f0967c34cd41aE": [
+    "0x259fdc0"
+   ],
+   "_ZN10serde_json5error5Error6syntax17h57700d4bd44580ebE": [
+    "0x64e0b08"
+   ],
+   "_ZN58_$LT$prims..H160$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17h2b45c57d008bd7b8E": [
+    "0x298b150"
+   ],
+   "_ZN58_$LT$prims..U256$u20$as$u20$serde_core..ser..Serialize$GT$9serialize17hdc8edc8bc91f25a3E": [
+    "0x29fed00"
+   ],
+   "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17hc06f4a4253f9f111E.llvm.7254914738523688446": [
+    "0x231e050"
+   ],
+   "_ZN79_$LT$serde_json..ser..PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object17h4c9a4a5c19cfa1a7E.llvm.7254914738523688446": [
+    "0x232b070"
+   ],
+   "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h965990be1f8fae0dE.llvm.7107299186746313818": [
+    "0x26077c0"
+   ],
+   "_ZN91_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h90bf9e7ee65c0eb0E.llvm.7254914738523688446": [
+    "0x2339440"
+   ],
+   "anon.677489f32e6103b13bcc8724d9c13f92.24.llvm.7107299186746313818": [
+    "0x6433bb0"
+   ],
+   "anon.677489f32e6103b13bcc8724d9c13f92.9.llvm.7107299186746313818": [
+    "0x5f2167"
+   ],
+   "anon.abef35765849cf445eb0006a411b6412.297.llvm.7254914738523688446": [
+    "0x5ead56"
+   ],
+   "anon.abef35765849cf445eb0006a411b6412.298.llvm.7254914738523688446": [
+    "0x459fa4"
+   ],
+   "anon.abef35765849cf445eb0006a411b6412.301.llvm.7254914738523688446": [
+    "0x5ead43"
+   ],
+   "anon.abef35765849cf445eb0006a411b6412.302.llvm.7254914738523688446": [
+    "0x5ead48"
+   ],
+   "anon.abef35765849cf445eb0006a411b6412.303.llvm.7254914738523688446": [
+    "0x4590a0"
+   ],
+   "anon.abef35765849cf445eb0006a411b6412.325.llvm.7254914738523688446": [
+    "0x642dc18"
+   ]
+  },
+  "each_symbol_one_destination": true,
+  "distinct_symbols_distinct_destinations": true
+ }
+}
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-json-pretty-22eab20/qualify.py --location
+{"name_va": "0x449ad3", "length": 59, "line": 2022, "column": 9, "file": "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs"}
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-json-pretty-22eab20/qualify.py --no-remap
+native unmasked_unequal 0 data_literals_unequal 1 of 3
+erc20 unmasked_unequal 0 data_literals_unequal 1 of 6
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-json-pretty-22eab20/verify.py --remarks
+missed PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object -> L1ToEvmErc20 cost=395 threshold=45
+missed PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object -> L1ToEvmNative cost=395 threshold=325
+missed PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object -> SerializeMap$GT$3end cost=395 threshold=325
+missed PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object -> SerializeStruct$GT$3end cost=395 threshold=325
+success PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object -> 13serialize_map cost=200 threshold=325
+success PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object -> SerializeMap$GT$3end cost=-14800 threshold=325
+success SerializeMap$GT$3end -> SerializeStruct$GT$3end cost=-14915 threshold=325
+success SerializeStruct$GT$3end -> L1ToEvmErc20 cost=25 threshold=45
+success SerializeStruct$GT$3end -> L1ToEvmNative cost=25 threshold=325
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-json-pretty-22eab20/verify.py --cgu 16
+cgu=16 native built_size=748 shape_diff_lines=115
+cgu=16 erc20 built_size=722 shape_diff_lines=9
+[exit 0]
+$ python3 -B -m unittest tests.test_evm_json_pretty_22eab20_115
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 1.328s
+
+OK
+[exit 0]

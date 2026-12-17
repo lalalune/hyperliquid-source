@@ -1,0 +1,45 @@
+RE-001 node #115 | a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 | source 0ab076917e40e223826376daaf79b4df8e6b8a5b
+
+hl-node | exit 0
++ cargo +1.95.0 build --release --offline --locked -j 6 --manifest-path src/hl-node/Cargo.toml
+warning: secp256k1-sys@0.10.0: In file included from /usr/include/stdio.h:980,
+warning: secp256k1-sys@0.10.0:                  from depend/secp256k1/src/util.h:14,
+warning: secp256k1-sys@0.10.0:                  from depend/secp256k1/src/field.h:10,
+warning: secp256k1-sys@0.10.0:                  from depend/secp256k1/src/group.h:10,
+warning: secp256k1-sys@0.10.0:                  from depend/secp256k1/src/precomputed_ecmult_gen.c:3:
+warning: secp256k1-sys@0.10.0: /usr/include/x86_64-linux-gnu/bits/stdio2.h:85:1: error: expected identifier or '(' before '{' token
+warning: secp256k1-sys@0.10.0:    85 | {
+warning: secp256k1-sys@0.10.0:       | ^
+    Finished `release` profile [optimized] target(s) in 19.82s
+
+hl-node-repeat | exit 0
++ cargo +1.95.0 build --release --offline --locked -j 6 --manifest-path src/hl-node/Cargo.toml
+warning: secp256k1-sys@0.10.0: In file included from /usr/include/stdio.h:980,
+warning: secp256k1-sys@0.10.0:                  from depend/secp256k1/src/util.h:14,
+warning: secp256k1-sys@0.10.0:                  from depend/secp256k1/src/field.h:10,
+warning: secp256k1-sys@0.10.0:                  from depend/secp256k1/src/group.h:10,
+warning: secp256k1-sys@0.10.0:                  from depend/secp256k1/src/precomputed_ecmult_gen.c:3:
+warning: secp256k1-sys@0.10.0: /usr/include/x86_64-linux-gnu/bits/stdio2.h:85:1: error: expected identifier or '(' before '{' token
+warning: secp256k1-sys@0.10.0:    85 | {
+warning: secp256k1-sys@0.10.0:       | ^
+    Finished `release` profile [optimized] target(s) in 20.74s
++ cmp $OUT/target-release-repeat/release/hl-node $OUT/target-release/release/hl-node
+
+0ab076917e40e223826376daaf79b4df8e6b8a5b
+6152c6147fcc28f7895d441b52e7ec4f7f23f45aeaecaaa875b10f00465ab251  src/node115-consensus/vendor/secp256k1-sys-0.10.0/build.rs
+    57	    if base_config.try_compile("libsecp256k1.a").is_err() {
+    58	        // Some embedded platforms may not have, eg, string.h available, so if the build fails
+    59	        // simply try again with the wasm sysroot (but without the wasm type sizes) in the hopes
+    60	        // that it works.
+    61	        base_config.include("wasm/wasm-sysroot");
+    62	        base_config.compile("libsecp256k1.a");
+    63	    }
+    64	}
+$OUT/target-release/release/build/secp256k1-sys-863ed2acddc6b837/out/d41651a13ca9c479-precomputed_ecmult_gen.o:        ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+$OUT/target-release/release/build/secp256k1-sys-863ed2acddc6b837/out/d41651a13ca9c479-precomputed_ecmult.o:            ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+$OUT/target-release/release/build/secp256k1-sys-863ed2acddc6b837/out/d41651a13ca9c479-secp256k1.o:                     ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+$OUT/target-release/release/build/secp256k1-sys-863ed2acddc6b837/out/30ff336a8428c4ce-lax_der_parsing.o:               ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+$OUT/target-release-repeat/release/build/secp256k1-sys-863ed2acddc6b837/out/d41651a13ca9c479-precomputed_ecmult_gen.o: ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+$OUT/target-release-repeat/release/build/secp256k1-sys-863ed2acddc6b837/out/d41651a13ca9c479-precomputed_ecmult.o:     ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+$OUT/target-release-repeat/release/build/secp256k1-sys-863ed2acddc6b837/out/d41651a13ca9c479-secp256k1.o:              ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped
+$OUT/target-release-repeat/release/build/secp256k1-sys-863ed2acddc6b837/out/30ff336a8428c4ce-lax_der_parsing.o:        ELF 64-bit LSB relocatable, x86-64, version 1 (SYSV), not stripped

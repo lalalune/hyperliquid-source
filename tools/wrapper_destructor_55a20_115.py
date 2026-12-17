@@ -41,16 +41,21 @@ MASK64 = (1 << 64) - 1
 def _is_derived(slot0):
     # Slot 0 is a qword function pointer compared against the qword at
     # 0x64ed3f0, so only its low 64 bits participate.
-    return isinstance(slot0, int) and slot0 & MASK64 == DERIVED_DESTRUCTOR
+    if type(slot0) is not int:
+        raise ValueError("slot0 is not a qword: %r" % (slot0,))
+    return slot0 & MASK64 == DERIVED_DESTRUCTOR
 
 
 def _non_null(field):
     # The release arms test the field qword against null; a field
     # spelled 0 (or wrapping to 0 at qword width) is null, exactly
     # like the None token, and must skip the release helper.
+    if isinstance(field, bool) or isinstance(field, float) or (
+            isinstance(field, int) and type(field) is not int):
+        raise ValueError("field is not a pointer value: %r" % (field,))
     if field is None:
         return False
-    return not (isinstance(field, int) and field & MASK64 == 0)
+    return not (type(field) is int and field & MASK64 == 0)
 
 
 class Subobject:
@@ -87,14 +92,19 @@ def destroy(wrapper, dispatch_fn):
     """
     sub = wrapper.sub
     if not _is_derived(sub.slot0):
+        if not callable(dispatch_fn):
+            raise ValueError("dispatch_fn is not callable: %r"
+                             % (dispatch_fn,))
         dispatch_fn(wrapper)
         wrapper.dispatched_with = wrapper
         return "dispatched"
+    release_48 = _non_null(sub.field_48)
+    release_38 = _non_null(sub.field_38)
     sub.vptr = DERIVED_TABLE
-    if _non_null(sub.field_48):
+    if release_48:
         wrapper.released.append(sub.field_48)
     sub.vptr = MIDDLE_TABLE
-    if _non_null(sub.field_38):
+    if release_38:
         wrapper.released.append(sub.field_38)
     wrapper.base_called_with = sub
     return "inlined"

@@ -22,6 +22,7 @@ sys.dont_write_bytecode = True
 PACKET = Path(__file__).resolve().parent
 ROOT = PACKET.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
+from byte_progress import load_registry
 import keepalive_source115 as static
 spec = importlib.util.spec_from_file_location('keepalive_compare', PACKET / 'compare_sources.py')
 comparison = importlib.util.module_from_spec(spec); spec.loader.exec_module(comparison)
@@ -215,7 +216,7 @@ def main(args):
         'removed_byte_rejected':comparison.compare(body,body[:-1])['unmatched'],
         'opcode_change_rejected':comparison.compare(body,bytes([body[0]^1])+body[1:])['unmatched']}
     need(all(controls.values()) and controls==expected['controls'],'fresh whole-body comparator controls')
-    registration = registry_checks(json.loads((ROOT / 'research/byte-windows.json').read_text()), expected, authority)
+    registration = registry_checks(load_registry(ROOT), expected, authority)
     result = {'manifest_files': len(manifest), 'static_bodies': 6, 'static_bytes': 6972,
               'static_instructions': 1444, 'licensed_source_files':source_files, 'raw_decoder_byte_checks': decoder_checks,
               'archive_entries_verified': len(entries), 'source_elf_controls': source_controls,

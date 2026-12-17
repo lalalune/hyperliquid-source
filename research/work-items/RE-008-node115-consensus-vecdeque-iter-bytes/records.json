@@ -1,0 +1,610 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "component": "consensus",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "cargo +1.95.0 build --release --offline --locked; lto=thin, overflow-checks, codegen-units=16, tikv-jemallocator 0.6.0 global allocator, -Wl,--emit-relocs link argument (link-time only)",
+ "records": [
+  {
+   "name": "VecDeque<T>::iter for a 0x198-byte T, outlined (returns the two slice iterators of as_slices)",
+   "start": 38591184,
+   "end": 38591295,
+   "target_body_sha256": "3b3f546c00ba1a4b6c071c172de25d7e15f722131d4301739bd098f62702c905",
+   "source_symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h0cccde4c412fc647E",
+   "source_va": 415920,
+   "source_offset": 0,
+   "source_length": 111,
+   "source_body_sha256": "3b3f546c00ba1a4b6c071c172de25d7e15f722131d4301739bd098f62702c905",
+   "relocations": [],
+   "source_relocation_symbols": [],
+   "relocation_kinds": [],
+   "target_relocation_destinations": [],
+   "comparison": {
+    "bytes": 111,
+    "raw_equal_bytes": 111,
+    "relocation_bytes": 0,
+    "non_relocation_bytes": 111,
+    "equal_non_relocation_bytes": 111,
+    "raw_equal": true,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [],
+    "non_relocation_difference_offsets": []
+   },
+   "controls": [
+    {
+     "present": true,
+     "source_symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h2a1b7e67e24c30f3E",
+     "source_length": 108,
+     "same_length": false,
+     "source_body_sha256": "9b7f6aba4c48f9a6c6a4033ef49d6bd83f01a7478785eefc0093b0a05d0817ce",
+     "name": "codegen-units=1"
+    },
+    {
+     "present": true,
+     "source_symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$4iter17h1c7b418ae1ff5b36E",
+     "source_length": 111,
+     "same_length": true,
+     "source_body_sha256": "3b3f546c00ba1a4b6c071c172de25d7e15f722131d4301739bd098f62702c905",
+     "comparison": {
+      "bytes": 111,
+      "raw_equal_bytes": 111,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 111,
+      "equal_non_relocation_bytes": 111,
+      "raw_equal": true,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [],
+      "non_relocation_difference_offsets": []
+     },
+     "name": "codegen-units=4"
+    }
+   ],
+   "direct_callers": [
+    {
+     "pc": 48294980,
+     "opcode": 232
+    },
+    {
+     "pc": 48320750,
+     "opcode": 232
+    },
+    {
+     "pc": 48333475,
+     "opcode": 232
+    },
+    {
+     "pc": 48362308,
+     "opcode": 232
+    }
+   ],
+   "fde": [
+    {
+     "start": 38591184,
+     "end": 38591295,
+     "lsda": null,
+     "section": ".text"
+    }
+   ]
+  },
+  {
+   "name": "drop_in_place of a struct { Vec<[u8; 32]>, u64, enum { BTreeSet<[u8; 32]>, (Vec<[u8; 32]>, u64) } niche-encoded on the Vec capacity }",
+   "start": 48260848,
+   "end": 48261051,
+   "target_body_sha256": "c353fa3e2cb53c3da4543613b7c18cfbf9eba362259b2d8538f15b1bcea6b2a0",
+   "source_symbol": "_ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17hf347e64d6caefd70E",
+   "source_va": 414880,
+   "source_offset": 111,
+   "source_length": 203,
+   "source_body_sha256": "e4dddca57d5f4698687659186cbbe6d746e8af2b418592ede33ae7f5c25574b6",
+   "relocations": [
+    {
+     "offset": 30,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 129,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 183,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "source_relocation_symbols": [
+    "_rjem_sdallocx",
+    "_rjem_sdallocx",
+    "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17hb20c86addbf5e408E.llvm.14217763416811627386"
+   ],
+   "relocation_kinds": [
+    "GOTPCREL",
+    "PLT32"
+   ],
+   "target_relocation_destinations": [
+    {
+     "offset": 30,
+     "got_slot": 105772192,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 104193584
+      }
+     ]
+    },
+    {
+     "offset": 129,
+     "got_slot": 105772192,
+     "slot_disk_value": 0,
+     "dynamic_relocations": [
+      {
+       "type": 8,
+       "addend": 104193584
+      }
+     ]
+    },
+    {
+     "offset": 183,
+     "direct_call": 38059584
+    }
+   ],
+   "comparison": {
+    "bytes": 203,
+    "raw_equal_bytes": 191,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 191,
+    "equal_non_relocation_bytes": 191,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     30,
+     31,
+     32,
+     33,
+     129,
+     130,
+     131,
+     132,
+     183,
+     184,
+     185,
+     186
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "controls": [
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17h4712d6ec30283217E",
+     "source_length": 203,
+     "same_length": true,
+     "source_body_sha256": "fbc264d8c06d93b60d61894fd5293d4aed0ecf1ab036e2d802d0232b3c8c2224",
+     "comparison": {
+      "bytes": 203,
+      "raw_equal_bytes": 71,
+      "relocation_bytes": 12,
+      "non_relocation_bytes": 191,
+      "equal_non_relocation_bytes": 70,
+      "raw_equal": false,
+      "relocation_qualified": false,
+      "raw_difference_offsets": [
+       30,
+       31,
+       32,
+       33,
+       39,
+       40,
+       41,
+       42,
+       43,
+       44,
+       45,
+       46,
+       47,
+       48,
+       49,
+       51,
+       52,
+       53,
+       54,
+       57,
+       58,
+       60,
+       61,
+       62,
+       63,
+       64,
+       65,
+       66,
+       67,
+       68,
+       69,
+       70,
+       71,
+       73,
+       74,
+       76,
+       77,
+       78,
+       79,
+       80,
+       81,
+       82,
+       83,
+       84,
+       85,
+       86,
+       87,
+       88,
+       89,
+       90,
+       92,
+       93,
+       95,
+       96,
+       97,
+       98,
+       99,
+       100,
+       101,
+       102,
+       103,
+       104,
+       105,
+       106,
+       107,
+       108,
+       109,
+       110,
+       111,
+       112,
+       113,
+       114,
+       115,
+       116,
+       117,
+       118,
+       119,
+       120,
+       121,
+       122,
+       123,
+       124,
+       125,
+       126,
+       127,
+       128,
+       129,
+       130,
+       131,
+       132,
+       133,
+       134,
+       135,
+       136,
+       137,
+       138,
+       139,
+       140,
+       141,
+       142,
+       143,
+       144,
+       145,
+       146,
+       147,
+       148,
+       149,
+       150,
+       151,
+       152,
+       153,
+       154,
+       155,
+       156,
+       157,
+       158,
+       159,
+       160,
+       161,
+       162,
+       163,
+       164,
+       165,
+       166,
+       167,
+       168,
+       169,
+       170,
+       171,
+       184,
+       185,
+       186
+      ],
+      "non_relocation_difference_offsets": [
+       39,
+       40,
+       41,
+       42,
+       43,
+       44,
+       45,
+       46,
+       47,
+       48,
+       49,
+       51,
+       52,
+       53,
+       54,
+       57,
+       58,
+       60,
+       61,
+       62,
+       63,
+       64,
+       65,
+       66,
+       67,
+       68,
+       69,
+       70,
+       71,
+       73,
+       74,
+       76,
+       77,
+       78,
+       79,
+       80,
+       81,
+       82,
+       83,
+       84,
+       85,
+       86,
+       87,
+       88,
+       89,
+       90,
+       92,
+       93,
+       95,
+       96,
+       97,
+       98,
+       99,
+       100,
+       101,
+       102,
+       103,
+       104,
+       105,
+       106,
+       107,
+       108,
+       109,
+       110,
+       111,
+       112,
+       113,
+       114,
+       115,
+       116,
+       117,
+       118,
+       119,
+       120,
+       121,
+       122,
+       123,
+       124,
+       125,
+       126,
+       127,
+       128,
+       129,
+       130,
+       131,
+       132,
+       133,
+       134,
+       135,
+       140,
+       141,
+       142,
+       143,
+       144,
+       145,
+       146,
+       147,
+       148,
+       149,
+       150,
+       151,
+       152,
+       153,
+       154,
+       155,
+       156,
+       157,
+       158,
+       159,
+       160,
+       161,
+       162,
+       163,
+       164,
+       165,
+       166,
+       167,
+       168,
+       169,
+       170,
+       171
+      ]
+     },
+     "name": "codegen-units=1"
+    },
+    {
+     "present": true,
+     "source_symbol": "_ZN4core3ptr38drop_in_place$LT$vecdeque_iter..Hv$GT$17he9328629348e0497E",
+     "source_length": 203,
+     "same_length": true,
+     "source_body_sha256": "6386a16b749f71f8f18d5af2175d05e1bab96328bb0c9e3a105db0c386ef13bb",
+     "comparison": {
+      "bytes": 203,
+      "raw_equal_bytes": 191,
+      "relocation_bytes": 12,
+      "non_relocation_bytes": 191,
+      "equal_non_relocation_bytes": 191,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+       30,
+       31,
+       32,
+       33,
+       129,
+       130,
+       131,
+       132,
+       183,
+       184,
+       185,
+       186
+      ],
+      "non_relocation_difference_offsets": []
+     },
+     "name": "codegen-units=4"
+    }
+   ],
+   "direct_callers": [
+    {
+     "pc": 48077484,
+     "opcode": 232
+    },
+    {
+     "pc": 48210979,
+     "opcode": 233
+    },
+    {
+     "pc": 48211004,
+     "opcode": 232
+    },
+    {
+     "pc": 48354668,
+     "opcode": 232
+    }
+   ],
+   "fde": [
+    {
+     "start": 48260848,
+     "end": 48261051,
+     "lsda": null,
+     "section": ".text"
+    }
+   ]
+  },
+  {
+   "name": "Iterator::next of an enum over btree_map::Iter<K, V> and vec_deque::Iter<(K, V)> (32-byte K, 0x178-byte V)",
+   "start": 40032912,
+   "end": 40032985,
+   "target_body_sha256": "f055d9b63285563876accf06ea82ff36c2eeefadc04ead0f0577b96c8fb05bd8",
+   "source_symbol": "_ZN76_$LT$vecdeque_iter..It$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h25b1f7ed76d96264E",
+   "source_va": 415472,
+   "source_offset": 314,
+   "source_length": 73,
+   "source_body_sha256": "178aa913b8633d97ebf8bf57ecff9e91b8decddda4bee0c26840304407582684",
+   "relocations": [
+    {
+     "offset": 5,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    }
+   ],
+   "source_relocation_symbols": [
+    "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h1a023a489ce53bd5E"
+   ],
+   "relocation_kinds": [
+    "PLT32"
+   ],
+   "target_relocation_destinations": [
+    {
+     "offset": 5,
+     "direct_call": 37288352
+    }
+   ],
+   "comparison": {
+    "bytes": 73,
+    "raw_equal_bytes": 69,
+    "relocation_bytes": 4,
+    "non_relocation_bytes": 69,
+    "equal_non_relocation_bytes": 69,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     5,
+     6,
+     7,
+     8
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "controls": [
+    {
+     "present": true,
+     "source_symbol": "_ZN76_$LT$vecdeque_iter..It$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17hce932ff141a6d557E",
+     "source_length": 611,
+     "same_length": false,
+     "source_body_sha256": "70d0549267c2379819ba3cab6959c7e88dd938a920ef8b5a3ffeddc4b9f2461e",
+     "name": "codegen-units=1"
+    },
+    {
+     "present": true,
+     "source_symbol": "_ZN76_$LT$vecdeque_iter..It$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h779e4c8dadeb4adcE",
+     "source_length": 73,
+     "same_length": true,
+     "source_body_sha256": "9a6cd020eeaf512cd43e9e1b7a1b9d336e7419cb0bd04d7d35148355656e373b",
+     "comparison": {
+      "bytes": 73,
+      "raw_equal_bytes": 69,
+      "relocation_bytes": 4,
+      "non_relocation_bytes": 69,
+      "equal_non_relocation_bytes": 69,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+       5,
+       6,
+       7,
+       8
+      ],
+      "non_relocation_difference_offsets": []
+     },
+     "name": "codegen-units=4"
+    }
+   ],
+   "direct_callers": [
+    {
+     "pc": 48295111,
+     "opcode": 232
+    }
+   ],
+   "fde": [
+    {
+     "start": 40032912,
+     "end": 40032985,
+     "lsda": null,
+     "section": ".text"
+    }
+   ]
+  }
+ ]
+}

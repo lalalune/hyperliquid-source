@@ -1,0 +1,433 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "inputs": {
+    "research/work-items/RE-002-node115-tokio-tcp-anyhow-front-link/linked-comparison.json": "16b97c5e07e6ee42703cdd5c82d26cb04dfb3d593edf3b7f39b6c53a2e20cc4c",
+    "research/work-items/RE-012-node115-lz4-timing/Cargo.lock": "665b94292a68576201341e992b994a4b066c165606d949724c17244ead8044b7",
+    "research/work-items/RE-012-node115-lz4-timing/Cargo.toml": "f632eff1abd348aeb6ee41b3d7a7be091e6c6baf271d9aee12932bc34474f0a2",
+    "research/work-items/RE-012-node115-lz4-timing/src/main.rs": "a5d77b80926cf7936463ff702e0ebc918ce0f92316f605a2b4f4cdce76f2c3cd"
+  },
+  "records": [
+    {
+      "id": "node115-tcp-4ecdcc0",
+      "start": 82631872,
+      "end": 82631973,
+      "dependency": "vendored-crates",
+      "component": "transport",
+      "offset": 0,
+      "length": 101,
+      "sha256": "5b8d869e05145290af5eeebc6d97f87fa03dd2bf6ccb4906a5a3d1b6b6c5101d",
+      "unlinked_sha256": "a3d463ddfd972046858c6297f8c1e9ace9e44600c8bcbdc64f7762be176c7198",
+      "prior_sha256": "5fb200beb5813849c6a82c7900f2845c9fc43dcceb87a6a7a8e0f70a6bbc5427",
+      "source_symbol": "_ZN6anyhow5error11object_drop17h5bfb74c971ed7db5E",
+      "member": "lz4_timing-a8ece1c77f51c99f.lz4_timing.46a36eb101c953c1-cgu.2.rcgu.o",
+      "before_raw_equal_bytes": 74,
+      "controls": [
+        [
+          18,
+          "6e159debd85d10cee35dece8c9e3c8a760de8388f949b0b32f7cc893b28f80d8",
+          [
+            18
+          ]
+        ],
+        [
+          27,
+          "328232fe48fcf8ede018f12efe490c6b632736f67b3a7a89b8849d95361cb042",
+          [
+            27
+          ]
+        ],
+        [
+          50,
+          "ea17cff6daebd2e2530b5fd874aa4fd3a3ceaeb3f93b3ca9e0fef8539f6970e3",
+          [
+            50
+          ]
+        ],
+        [
+          62,
+          "5dbd5c6f1c8976aee0e5fef1e4a7ce426f2b396a8484c1003f005b2e8caabd26",
+          [
+            62
+          ]
+        ],
+        [
+          70,
+          "67fd00ec4277c8965826f348ec147d841f021dd02d9477bc929caddecc1fd680",
+          [
+            70
+          ]
+        ],
+        [
+          89,
+          "b0ad4571c98257c04d7ad7a64b4ca91b0294717a070a39c62973811754570dfb",
+          [
+            89
+          ]
+        ],
+        [
+          97,
+          "55578b7099ed328f4e71b1ea9f5d9d86aa8e5c2018193102fe5cd7cc1a59aa84",
+          [
+            97
+          ]
+        ]
+      ],
+      "source_corruptions": 101,
+      "fields": [
+        [
+          18,
+          4,
+          "_ZN85_$LT$std..sync..lazy_lock..LazyLock$LT$T$C$F$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha4ae80789ee648daE",
+          -4
+        ],
+        [
+          27,
+          4,
+          "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h94de63c8802f0eecE.llvm.5120966723014317604",
+          -4
+        ],
+        [
+          50,
+          9,
+          "_rjem_sdallocx",
+          -4
+        ],
+        [
+          62,
+          4,
+          "_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17h94de63c8802f0eecE.llvm.5120966723014317604",
+          -4
+        ],
+        [
+          70,
+          9,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          -4
+        ],
+        [
+          89,
+          9,
+          "_rjem_sdallocx",
+          -4
+        ],
+        [
+          97,
+          4,
+          "_Unwind_Resume",
+          -4
+        ]
+      ],
+      "predictions": [
+        [
+          18,
+          4,
+          null,
+          92450336,
+          -4
+        ],
+        [
+          27,
+          4,
+          null,
+          82119104,
+          -4
+        ],
+        [
+          50,
+          9,
+          null,
+          105772192,
+          -4
+        ],
+        [
+          62,
+          4,
+          null,
+          82119104,
+          -4
+        ],
+        [
+          70,
+          9,
+          null,
+          105772224,
+          -4
+        ],
+        [
+          89,
+          9,
+          null,
+          105772192,
+          -4
+        ],
+        [
+          97,
+          4,
+          null,
+          104794704,
+          -4
+        ]
+      ]
+    }
+  ],
+  "prior": {
+    "id": "node115-tcp-4ecdcc0",
+    "start": 82631872,
+    "end": 82631973,
+    "target_length": 101,
+    "target_body_sha256": "5b8d869e05145290af5eeebc6d97f87fa03dd2bf6ccb4906a5a3d1b6b6c5101d",
+    "source": {
+      "path": "research/work-items/RE-012-node115-tcp-stream-polls/rebuilt.hex",
+      "offset": 7985,
+      "encoding": "hex",
+      "body_sha256": "5fb200beb5813849c6a82c7900f2845c9fc43dcceb87a6a7a8e0f70a6bbc5427",
+      "length": 95
+    },
+    "evidence": "research/work-items/RE-012-node115-tcp-stream-polls/records.json",
+    "pointer": [
+      "records",
+      41
+    ],
+    "status": "length mismatch"
+  },
+  "rejected": {
+    "id": "node115-tcp-4ecdcc0",
+    "target_body_sha256": "5b8d869e05145290af5eeebc6d97f87fa03dd2bf6ccb4906a5a3d1b6b6c5101d",
+    "source": {
+      "path": "research/work-items/RE-012-node115-tcp-stream-polls/rebuilt.hex",
+      "encoding": "hex",
+      "offset": 4126,
+      "body_sha256": "2b124da2fc18154a897073dc6edec8ff2697af1360473210571a4d54c56b61b2"
+    },
+    "relocations": {
+      "path": "research/work-items/RE-012-node115-tcp-stream-polls/records.json",
+      "pointer": [
+        "records",
+        27,
+        "relocations"
+      ]
+    },
+    "component": "transport",
+    "dependency": "vendored-crates",
+    "start": 82631872,
+    "fde": 19949632,
+    "length": 101,
+    "fields": [
+      [
+        18,
+        4,
+        null,
+        92450336,
+        -4
+      ],
+      [
+        27,
+        4,
+        null,
+        82119104,
+        -4
+      ],
+      [
+        50,
+        9,
+        null,
+        105772192,
+        -4
+      ],
+      [
+        62,
+        4,
+        null,
+        82119104,
+        -4
+      ],
+      [
+        70,
+        9,
+        null,
+        105772224,
+        -4
+      ],
+      [
+        89,
+        9,
+        null,
+        105772192,
+        -4
+      ],
+      [
+        97,
+        4,
+        null,
+        104794704,
+        -4
+      ]
+    ],
+    "witness": {
+      "start": 82631872,
+      "support": [
+        [
+          18,
+          [
+            [
+              82124608,
+              18
+            ]
+          ]
+        ],
+        [
+          27,
+          [
+            [
+              82124608,
+              37
+            ],
+            [
+              82124608,
+              52
+            ]
+          ]
+        ],
+        [
+          50,
+          [
+            [
+              97515168,
+              25
+            ],
+            [
+              74950832,
+              39
+            ]
+          ]
+        ],
+        [
+          62,
+          [
+            [
+              82124608,
+              37
+            ],
+            [
+              82124608,
+              52
+            ]
+          ]
+        ],
+        [
+          70,
+          [
+            [
+              82124608,
+              66
+            ],
+            [
+              74992896,
+              275
+            ]
+          ]
+        ],
+        [
+          89,
+          [
+            [
+              97515168,
+              25
+            ],
+            [
+              74950832,
+              39
+            ]
+          ]
+        ],
+        [
+          97,
+          [
+            [
+              74992896,
+              269
+            ],
+            [
+              82124608,
+              60
+            ]
+          ]
+        ]
+      ]
+    },
+    "image": "415653504889fb837f08027509488d7b10e84ad19500488b7b38e8e12cf8ffbe400000004889df31d24883c4085b415eff25aa1761014989c6488b7b38e8be2cf8ffeb09ff15b61761014989c6be400000004889df31d2ff15831761014c89f7e82b2d5201",
+    "sha256": "d8333f752a09ba7f4f1f220a1829116c0ee399e4dd3a39af15f92e9d6e15bb2d",
+    "differences": [
+      23,
+      58
+    ]
+  },
+  "other_sections": [
+    {
+      "symbol": "_ZN6anyhow5error11object_drop17h2d0c92fcc78eb8a5E",
+      "sha256": "a3613b57d90cf1989755f2f2aaec80e82401028c3d97c20554661322fb584ca4",
+      "fields": [
+        [
+          18,
+          4,
+          "_ZN85_$LT$std..sync..lazy_lock..LazyLock$LT$T$C$F$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha4ae80789ee648daE",
+          -4
+        ],
+        [
+          27,
+          4,
+          ".text._ZN4core3ptr45drop_in_place$LT$net_utils..tcp..TcpError$GT$17h2828dbb11ea71f4fE",
+          -4
+        ],
+        [
+          50,
+          9,
+          "_rjem_sdallocx",
+          -4
+        ],
+        [
+          62,
+          4,
+          ".text._ZN4core3ptr45drop_in_place$LT$net_utils..tcp..TcpError$GT$17h2828dbb11ea71f4fE",
+          -4
+        ],
+        [
+          70,
+          9,
+          "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          -4
+        ],
+        [
+          89,
+          9,
+          "_rjem_sdallocx",
+          -4
+        ],
+        [
+          97,
+          4,
+          "_Unwind_Resume",
+          -4
+        ]
+      ],
+      "code": "415653504889fb837f08027509488d7b10e800000000488d7b38e800000000be600000004889df31d24883c4085b415eff25000000004989c6488d7b38e800000000eb09ff15000000004989c6be600000004889df31d2ff15000000004c89f7e800000000"
+    }
+  ],
+  "table": 105506008,
+  "dispatch": [
+    82631872,
+    82631840,
+    82632496,
+    82632640,
+    82632880,
+    82632416
+  ],
+  "frame": {
+    "fde": 19949632,
+    "cie": 17028612,
+    "start": 82631872,
+    "end": 82631973,
+    "lsda": 3666264
+  },
+  "lsda": "ff9b150110110536001a054a003d054401422300007f000000000000"
+}

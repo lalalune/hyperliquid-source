@@ -1,0 +1,58 @@
+# user	A	1010101010101010101010101010101010101010
+# user	B	2020202020202020202020202020202020202020
+# user	C	3030303030303030303030303030303030303030
+# user	D	4040404040404040404040404040404040404040
+# user	E	1010101010101010101010101010101010101011
+# user	Z	7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f7f
+# user	u0	6000000000000000000000000000000000000000
+# user	u1	6001000000000000000000000000000000000000
+# user	u10	600a000000000000000000000000000000000000
+# user	u11	600b000000000000000000000000000000000000
+# user	u2	6002000000000000000000000000000000000000
+# user	u3	6003000000000000000000000000000000000000
+# user	u4	6004000000000000000000000000000000000000
+# user	u5	6005000000000000000000000000000000000000
+# user	u6	6006000000000000000000000000000000000000
+# user	u7	6007000000000000000000000000000000000000
+# user	u8	6008000000000000000000000000000000000000
+# user	u9	6009000000000000000000000000000000000000
+# deployer (schema+0x70)	Z
+# vector	row	ring cap/head (- = packed)	map before (action:{users} in ring order)	items (+ allowed, - refused; action:user)	outcome	map after
+grant-new-action	hip3	-	empty	+9:A	0x1a2	9:{A}
+grant-second-user	hip3	-	9:{A}	+9:B	0x1a2	9:{A,B}
+grant-present-user	hip3	-	9:{A}	+9:A	0x1a2	9:{A}
+grant-sorted-users	hip3	-	empty	+9:C +9:A +9:E	0x1a2	9:{A,E,C}
+grant-rank-middle	hip3	-	8:{A} 22:{A} 0:{A}	+14:B	0x1a2	8:{A} 14:{B} 22:{A} 0:{A}
+grant-rank-front	hip3	-	14:{A} 0:{A}	+8:B	0x1a2	8:{B} 14:{A} 0:{A}
+grant-rank-star-last	hip3	-	8:{A} 22:{A} 0:{A}	+7:B	0x1a2	8:{A} 22:{A} 0:{A} 7:{B}
+grant-rank-star-between	hip3	-	22:{A} 0:{A} 7:{A}	+5:B	0x1a2	22:{A} 0:{A} 5:{B} 7:{A}
+grant-many-actions	hip3	-	empty	+5:A +22:A +0:B +9:C +8:D	0x1a2	8:{D} 9:{C} 22:{A} 0:{B} 5:{A}
+grant-wrapped-ring	hip3	4/3	9:{A} 14:{B} 2:{C}	+10:D	0x1a2	9:{A} 10:{D} 14:{B} 2:{C}
+revoke-last-user	hip3	-	9:{A}	-9:A	0x1a2	empty
+revoke-one-of-two	hip3	-	9:{A,B}	-9:A	0x1a2	9:{B}
+revoke-absent-user	hip3	-	9:{A}	-9:B	0x1a2	9:{A}
+revoke-absent-action	hip3	-	14:{A}	-9:A	0x1a2	14:{A}
+revoke-middle-action	hip3	-	8:{A} 9:{B} 22:{C}	-9:B	0x1a2	8:{A} 22:{C}
+revoke-all	hip3	-	9:{A} 10:{B}	-9:A -10:B	0x1a2	empty
+grant-then-revoke	hip3	-	9:{A}	+9:B -9:A	0x1a2	9:{B}
+untouched-empty-set	hip3	-	9:{} 10:{A}	+10:B	0x1a2	10:{A,B}
+no-items-empty-set	hip3	-	9:{} 14:{A} 3:{}	-	0x1a2	14:{A}
+no-items	hip3	-	9:{A} 2:{B}	-	0x1a2	9:{A} 2:{B}
+three-users	hip3	-	9:{A,B}	+9:C	0x1a2	9:{A,B,C}
+four-users	hip3	-	9:{A,B,C}	+9:D	0xf0:too many sub-deployers	unchanged
+four-then-revoke	hip3	-	9:{A,B,C}	+9:D -9:A	0x1a2	9:{B,C,D}
+untouched-four-users	hip3	-	9:{A,B,C,D} 10:{}	+10:A	0xf0:too many sub-deployers	unchanged
+twelve-grants	hip3	-	empty	+9:u0 +9:u1 +9:u2 +9:u3 +9:u4 +9:u5 +9:u6 +9:u7 +9:u8 +9:u9 +9:u10 +9:u11	0xf0:too many sub-deployers	unchanged
+deployer-grant	hip3	-	9:{A}	+9:Z	0xf0:cannot set deployer as sub-deployer	unchanged
+deployer-revoke	hip3	-	9:{A}	-9:Z	0xf0:cannot set deployer as sub-deployer	unchanged
+deployer-after-change	hip3	-	9:{A}	+9:B +10:Z	0xf0:cannot set deployer as sub-deployer	unchanged
+duplicate-grant	hip3	-	empty	+9:A +9:A	0xf0:duplicate sub-deployer	unchanged
+duplicate-grant-revoke	hip3	-	9:{A}	+9:A -9:A	0xf0:duplicate sub-deployer	unchanged
+same-user-two-actions	hip3	-	empty	+9:A +10:A	0x1a2	9:{A} 10:{A}
+same-user-star-and-outer	hip3	-	empty	+1:A +9:A	0x1a2	9:{A} 1:{A}
+main-row	main	-	9:{A}	+9:B	0xf3	unchanged
+grant-wrapped-ring-grow	hip3	3/2	9:{A} 14:{B} 2:{C}	+10:D	0x1a2	9:{A} 10:{D} 14:{B} 2:{C}
+revoke-on-empty-map	hip3	-	empty	-9:A	0x1a2	empty
+four-then-deployer	hip3	-	9:{A,B,C}	+9:D +10:Z	0xf0:cannot set deployer as sub-deployer	unchanged
+four-then-duplicate	hip3	-	9:{A,B,C}	+9:D +9:D	0xf0:duplicate sub-deployer	unchanged
+duplicate-apart	hip3	-	empty	+9:A +10:B -9:A	0xf0:duplicate sub-deployer	unchanged

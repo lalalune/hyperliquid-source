@@ -1,0 +1,90 @@
+RE-005 #3912 · node #115 · Linux x86-64 offline validation
+Reference commit plus this packet and replay changes
+063072f73f03bb0cc5588e78754928db7c6f9a79
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.14.10
+pyelftools 0.33
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+{"recorded_operands": 39550, "by_code": 2230, "functions": 4057, "bytes": 2096399, "raw_equal": 1897791, "checked_operands": 13798, "by_literals": 1718, "by_caller": 109}
+PASS 0x2bcbbf0..0x2bce565 (10613 B): raw 8786/10613, 8765/8765 unmasked, all 10613 placed, 2 clean builds identical, 460 Rust handoffs, 462 shifted-binding controls rejected
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2bce570..0x2bd0ee5 raw 8776/10613, 8765 unmasked, all 10613 placed
+0x36b3f80..0x36b68fd raw 8838/10621, 8773 unmasked, all 10621 placed
+0x4d84400..0x4d86d76 raw 8861/10614, 8766 unmasked, all 10614 placed
+0x4d86d80..0x4d896f6 raw 8861/10614, 8766 unmasked, all 10614 placed
+Three repeated builds, 460 Rust handoffs per build, 227 static tag checks per FDE
+Rejected all byte mutations, 1848 shifted bindings, 368 table changes and four truncations
+records.json 08991ce3025d6ced016275ac0e48096835420069dc1ab3f61a5aacfad00a6c01
+rebuilt.hex eecfb37ed8e60609eba1ab15967e4b19a533143798461c03213253001ece9adb
+All four offline builds and encoding checks passed.
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2bc95f0 table 0x60946c 372 new PC32, 7871 -> 9355 raw equal, remaining PLT32 92
+0x2bcbbf0 table 0x6095dc 372 new PC32, 8786 -> 10265 raw equal, remaining PLT32 90
+0x2bce570 table 0x60974c 372 new PC32, 8778 -> 10265 raw equal, remaining PLT32 89
+0x2bd0ef0 table 0x6098bc 1 new PC32, 9351 -> 9355 raw equal, remaining PLT32 92
+0x36aef70 table 0x799dec 372 new PC32, 7925 -> 9410 raw equal, remaining PLT32 92
+0x36b1600 table 0x799f5c 372 new PC32, 8838 -> 10324 raw equal, remaining PLT32 90
+0x36b3f80 table 0x79a0cc 1 new PC32, 10321 -> 10325 raw equal, remaining PLT32 90
+0x4d81e00 table 0x9146b4 253 new PC32, 8428 -> 9439 raw equal, remaining PLT32 92
+0x4d84400 table 0x914824 372 new PC32, 8861 -> 10347 raw equal, remaining PLT32 90
+0x4d86d80 table 0x914994 1 new PC32, 10342 -> 10346 raw equal, remaining PLT32 90
+0x4d89700 table 0x914b04 253 new PC32, 8430 -> 9441 raw equal, remaining PLT32 92
+11 FDEs, 112264 bytes, 2741 new fields, 4092 shifts rejected
+97931 -> 108872 raw equal, 999 PLT32 still masked
+Initial registry replay before adapting the two validators
+AssertionError: registry entry node115-fp-re005-action-serialize-36b1600 differs from windows.json
+RuntimeError: Masked source SHA-256 mismatch for 0x2bce570 (node115-fp-action-wire-serializer-2bce570)
+Replay with the prior candidates retained
+PASS RE-010-i3912-action-wire-relocations-wave1: 568 windows / +22,470 B raw-equal (5778 relocs placed, 32 newly 100% raw-equal, 0 non-reloc diffs)
+PASS: 4/4 FDEs relocation-qualified (11407 B, 9483/9483 non-relocation B, 481 relocations bound: 372 rodata, 103 call, 3 GOT, 1 PLT, 1 panic Location, 1 jump table)
+arm table re-derived from node #115: 92 arms {'unit-struct': 3, 'call': 86, 'niche': 1, 'string-field': 1, 'zst-call': 1}; 92 callee bindings; src/action-wire variants.rs agrees on 92 names
+negative controls rejected: 1260 non-relocation byte flips, 481 +8 relocation shifts, 4 extent truncations, 372 literal mutations, 1 Location mutation, 91 jump-table swaps, 1 arm-table swap; all four rebuilds reproduced
+registry: 0x36ab7f0 already registered as node115-fp-i3912-tagged-arm-validator-l1-stream-36ab7f0 (same extent and digest; its source body equals this rebuild)
+registry: 3 original windows retained in the registry (11123 B), evidence pinned; 0x46d72c0 registered as node115-fp-i3912-tagged-arm-reassess-fees-46d72c0 (same extent and digest; its 201 B rebuild has this packet's 198 B instructions and call offsets plus one duplicated mov [rbx], rbp tag store)
+noop vectors: 16 preimages from the rebuilt arm-0 encoding 81a474797065a46e6f6f70 match RE-005-node115-action-signing/noop.tsv connection ids and EIP-712 digests; 48 corrupted preimages rejected
+test_bad_placements_and_non_field_corruption (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_bad_placements_and_non_field_corruption) ... ok
+test_each_jump_table_must_reach_the_right_arm (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_each_jump_table_must_reach_the_right_arm) ... ok
+test_missing_and_ambiguous_strings (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_missing_and_ambiguous_strings) ... ok
+test_only_call_masks_survive (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_only_call_masks_survive) ... ok
+test_regenerate_from_unlinked_sections (tests.test_action_wire_dispatch_data_115.ActionDispatcherData.test_regenerate_from_unlinked_sections) ... ok
+test_arm_table_agrees_with_every_action_tag_table_on_main (tests.test_action_wire_action_serialize_dispatch_115.ActionSerializeDispatch115Tests.test_arm_table_agrees_with_every_action_tag_table_on_main) ... ok
+test_manifest_covers_every_packet_file (tests.test_action_wire_action_serialize_dispatch_115.ActionSerializeDispatch115Tests.test_manifest_covers_every_packet_file) ... ok
+test_records_bind_the_four_fdes (tests.test_action_wire_action_serialize_dispatch_115.ActionSerializeDispatch115Tests.test_records_bind_the_four_fdes) ... ok
+test_verifier_rederives_the_packet_from_node115 (tests.test_action_wire_action_serialize_dispatch_115.ActionSerializeDispatch115Tests.test_verifier_rederives_the_packet_from_node115) ... ok
+test_live_double_build_against_target_binary_if_present (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_live_double_build_against_target_binary_if_present) ... ok
+test_manifest_and_hygiene (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_manifest_and_hygiene) ... ok
+test_post_promotion_safe_staged_byte_progress_coverage (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_post_promotion_safe_staged_byte_progress_coverage) ... ok
+test_schema_zero_peeking_and_negative_controls (tests.test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_schema_zero_peeking_and_negative_controls) ... ok
+test_manifest_sha256 (tests.test_action_wire_i3912_serializer_2bcbbf0_115.ActionWireSerializer2bcbbf0Test.test_manifest_sha256) ... ok
+test_verify_and_registered (tests.test_action_wire_i3912_serializer_2bcbbf0_115.ActionWireSerializer2bcbbf0Test.test_verify_and_registered) ... ok
+test_changed_code_and_bounds_are_rejected (tests.test_alt_action_serializers_115.ActionSerializers.test_changed_code_and_bounds_are_rejected) ... ok
+test_enum_order_is_the_targets (tests.test_alt_action_serializers_115.ActionSerializers.test_enum_order_is_the_targets) ... ok
+test_every_record_replays (tests.test_alt_action_serializers_115.ActionSerializers.test_every_record_replays) ... ok
+test_impl_serde_writers_are_never_registered_here (tests.test_alt_action_serializers_115.ActionSerializers.test_impl_serde_writers_are_never_registered_here) ... ok
+test_library_generic_needs_enough_code (tests.test_alt_action_serializers_115.ActionSerializers.test_library_generic_needs_enough_code) ... ok
+test_library_generics_without_action_caller_are_neutral (tests.test_alt_action_serializers_115.ActionSerializers.test_library_generics_without_action_caller_are_neutral) ... ok
+test_other_literal_or_jump_table_is_rejected (tests.test_alt_action_serializers_115.ActionSerializers.test_other_literal_or_jump_table_is_rejected) ... ok
+test_registered_windows_come_from_records (tests.test_alt_action_serializers_115.ActionSerializers.test_registered_windows_come_from_records) ... ok
+test_same_code_with_other_keys_is_not_matched (tests.test_alt_action_serializers_115.ActionSerializers.test_same_code_with_other_keys_is_not_matched) ... ok
+test_manifest (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_manifest) ... ok
+test_no_failing_copy_registered_from_re010_bodies (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_no_failing_copy_registered_from_re010_bodies) ... ok
+test_reuse_label_follows_compiled_function (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_reuse_label_follows_compiled_function) ... ok
+test_table_recomputes_from_target (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_table_recomputes_from_target) ... ok
+test_verdict_is_worst_site (tests.test_action_wire_reuse_callee_audit_115.ReuseCalleeAudit.test_verdict_is_worst_site) ... ok
+
+----------------------------------------------------------------------
+Ran 29 tests in 80.148s
+
+OK
+action-wire 98 passed, 0 failed, 0 ignored
+node115-alt-trading-action-serialize 8 passed, 0 failed, 0 ignored
+cargo clippy action-wire --all-targets -- -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s

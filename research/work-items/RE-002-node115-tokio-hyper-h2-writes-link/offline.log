@@ -1,0 +1,20 @@
+RE-002 node #115 Hyper asynchronous writes and Tokio codec construction
+GNU readelf (GNU Binutils) 2.47
+First and second pinned input extractions
+aedf4379321239e79cd297f8fe47de18d059fbdeb44c53a1f8759560de952369 linked-code.bin
+055bb2dd1ef3821499b7e883c1af39def95cb9d42801865c8d58070382a15f87 linked-comparison.json
+aedf4379321239e79cd297f8fe47de18d059fbdeb44c53a1f8759560de952369 linked-code.bin
+055bb2dd1ef3821499b7e883c1af39def95cb9d42801865c8d58070382a15f87 linked-comparison.json
+Independent checks
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+node115-w2-thinlto-14e3ee0 0x14e3ee0 0x14e41db raw 703 prior 727 exact 763 different 0 8d5f7022d866b25cc9f450ae876882c0abe89acd914ccf1e18efac2591426d6b
+node115-zforks-thinlto-vendored-crates-14e41e0 0x14e41e0 0x14e431c raw 300 prior 300 exact 316 different 0 03b0e1f113e3ffbce7c43dd14084257aa04886b10011e8a4844660f38ab654d9
+node115-w2-thinlto-16e4bc0 0x16e4bc0 0x16e4d6a raw 382 prior 418 exact 426 different 0 10c4f090d295018f16a9317c0aeff077e2541fe2f1ce0fe23c8ce71e1310a20d
+node115-w2-thinlto-175e0f0 0x175e0f0 0x175e3e8 raw 692 prior 716 exact 760 different 0 27c29ab2f79ee82281eb485c9662b28fb2e84eefcecaf9452f595061ab0abda5
+node115-zforks-thinlto-vendored-crates-175e3f0 0x175e3f0 0x175e52c raw 296 prior 304 exact 316 different 0 59385060336c05759a1386bb75f0736d5d348420736492a3a276c5dd32747f3b
+node115-rust-vendor-w6-vendored-crates-2a1b4e0 0x2a1b4e0 0x2a1b7f0 raw 716 prior 716 exact 784 different 0 4cc9616fd88861332c6d062131773da0deea7d6def2e27793dc8b2c3ebe0f1f2
+node115-rust-vendor-w6-vendored-crates-2a1b7f0 0x2a1b7f0 0x2a1bb00 raw 716 prior 768 exact 784 different 0 f4fcdfab7e975208df1e5810437416ea1196bce5082d8f1d2ae80bb6286fedbf
+node115-w4-thinlto-vendored-crates-2a1bb00 0x2a1bb00 0x2a1bc43 raw 303 prior 303 exact 323 different 0 4b46343c0a5a95c02607d5761619d252625419ad0ebeca3c7e397c6255e79ed3
+node115-w4-thinlto-vendored-crates-2a1bc50 0x2a1bc50 0x2a1bd93 raw 303 prior 303 exact 323 different 0 1ebd59aae08cd00e8f00d57a8e7dff14a200ebbfe764aa4aa5fb25c144d9bdf2
+Fields 100 prior 36 shifted 102 alternatives 237 600
+Single-bit failures 4795

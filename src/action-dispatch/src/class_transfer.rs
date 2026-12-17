@@ -54,6 +54,10 @@ impl Admission<'_> {
         if self.selector.sends_disabled {
             return Err(Rejected(0x108));
         }
+        // Modes beyond 0 and 1 are not decoded boolean directions.
+        if to_perp > 1 {
+            return Err(DispatchError::InvalidReference(flag));
+        }
         Ok(HandlerArgs::UsdClassTransfer {
             account,
             amount,

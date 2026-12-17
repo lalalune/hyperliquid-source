@@ -1,0 +1,54 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils) 2.47
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x44d7b10..0x44d7f07 raw 966/1015 non-relocation 963/963 operands verified and omissions rejected 13
+0x44d7860..0x44d7b10 raw 676/688 non-relocation 676/676 operands verified and omissions rejected 3
+0x3cea540..0x3cea8fa raw 925/954 non-relocation 922/922 operands verified and omissions rejected 8
+0x454fe50..0x4550058 raw 508/520 non-relocation 508/508 operands verified and omissions rejected 3
+0x3877fa0..0x38781b2 raw 526/530 non-relocation 526/526 operands verified and omissions rejected 1
+0x3dd3110..0x3dd33b1 raw 618/673 non-relocation 617/617 operands verified and omissions rejected 14
+0x44d7edd -> 0x3ce0ac0
+0x44d7af4 -> 0x3cea540
+0x3cea5a9 -> 0x454fe50
+0x3cea6a6 -> 0x3877fa0
+0x387816a -> 0x35bbaf0
+0x3cea7db -> 0x3dd3110
+
+Baseline finished_flat at 9289ca77bb1adba6e22ef7c0f17c310882fd6f06
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.23s
+
+Added tests against unchanged state.rs (first diagnostic and summary)
+error[E0599]: no method named `prune` found for struct `FinishedWithdrawals` in the current scope
+   --> tests/finished_flat.rs:217:13
+    |
+217 |         map.prune(cutoff);
+    |             ^^^^^ method not found in `FinishedWithdrawals`
+error: could not compile `bridge` (test "finished_flat") due to 5 previous errors
+
+One source mutation per run, exit status and failing cases (prune_ filter)
+keep_equal 101 ['prune_compares_signed_then_unsigned_words_in_both_forms', 'prune_demotes_only_below_32_into_an_exactly_full_ring', 'prune_wrapped_ring_preserves_head_on_every_retention_mask']
+unsigned_first 101 ['prune_compares_signed_then_unsigned_words_in_both_forms']
+signed_middle 101 ['prune_compares_signed_then_unsigned_words_in_both_forms']
+signed_last 101 ['prune_compares_signed_then_unsigned_words_in_both_forms']
+demote_32 101 ['prune_demotes_only_below_32_into_an_exactly_full_ring']
+capacity_floor 101 ['prune_demotes_only_below_32_into_an_exactly_full_ring']
+drain_resets_head 101 ['prune_wrapped_ring_preserves_head_on_every_retention_mask']
+no_compaction 101 ['prune_compares_signed_then_unsigned_words_in_both_forms', 'prune_wrapped_ring_preserves_head_on_every_retention_mask']
+
+Restored finished_flat
+running 7 tests
+test full_hit_precedes_conversion_and_growth_only_on_miss ... ok
+test full_ring_every_head_and_insertion_rank ... ok
+test present_return_replaces_wrapped_value_and_preserves_caller_payload ... ok
+test promote_wrapped_rows_and_exchange_tree_values ... ok
+test prune_compares_signed_then_unsigned_words_in_both_forms ... ok
+test prune_demotes_only_below_32_into_an_exactly_full_ring ... ok
+test prune_wrapped_ring_preserves_head_on_every_retention_mask ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.24s
+
+Existing SmallMap retain check
+running 1 test
+test retain_filters_flat_and_tree_and_flattens_small_tree ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s

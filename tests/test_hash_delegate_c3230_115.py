@@ -123,6 +123,22 @@ def test_native_width_exactness():
             raise AssertionError("non-exact seed/data not refused")
 
 
+def test_out_of_contract_lengths_refused():
+    # The parent delegates only 129..240 to 0x61c3230 (it handles
+    # 0..128 itself); outside that range the model must refuse
+    # instead of zero-padding short reads into a hash.
+    for n in (0, 16, 128, 241, 512):
+        try:
+            hash_delegate(_payload("pat", n), 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("length %d not refused" % n)
+    # The contract ends still hash.
+    assert hash_delegate(_payload("pat", 129), 0) == 0x60630E426FCF92D8
+    assert hash_delegate(_payload("pat", 240), 0) == 0x66B960E005A92DE9
+
+
 def _run_all():
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_") and callable(fn)]

@@ -1,0 +1,19 @@
+$ python3 research/work-items/RE-005-node115-serialization-addr20-u64-decode/rebuild.py --rebuild
+compiled caller _RINvXs0_CscXhAL1GJQcU_4pairNtB6_1SNtNtCs4j20JkY2wRI_12bincode_fork2de6Decode6decodeNtBy_11SliceReaderEB6_ 228 B
+same-shape FDEs (equal outside the call fields): ['0x29356c0']
+unlinked raw difference offsets: [20, 21, 22, 75, 76, 77]
+call +20 -> 0x2cd7d20 (FDE body equal to compiled decode_u8_array::<20> outside its relocation fields; copies ['0x2cd7d20'])
+call +75 -> 0x2cd7ac0 (registered serialization window labelled <u64 as Decode>::decode; copies ['0x2cd7ac0', '0x5821250'])
+callee registry ids: {'0x2cd7d20': ['node115-fp-w6-serialization-2cd7d20'], '0x2cd7ac0': ['node115-fp-w6-serialization-2cd7ac0']}
+REBUILT 0x29356c0..0x29357a4 228/228 B raw-equal
+REBUILD OK: 1 windows, 228/228 B raw-equal
+exit 0
+$ python3 research/work-items/RE-005-node115-serialization-addr20-u64-decode/rebuild.py --check
+OK 0x29356c0..0x29357a4 228 B raw-equal, calls -> 0x2cd7d20, 0x2cd7ac0
+CHECK OK: 1 windows, 228/228 B raw-equal
+exit 0
+$ python3 research/work-items/RE-005-node115-serialization-addr20-u64-decode/rebuild.py --negatives
+NEGATIVE neg_one_wrapper: 213 B (target 228 B), 12/228 B equal at the same offset, equal outside relocations: False
+NEGATIVE neg_no_repr_c: 228 B (target 228 B), 219/228 B equal at the same offset, equal outside relocations: False
+NEGATIVE neg_let_bindings: 232 B (target 228 B), 92/228 B equal at the same offset, equal outside relocations: False
+exit 0

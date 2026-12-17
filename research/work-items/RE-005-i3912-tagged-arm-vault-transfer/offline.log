@@ -1,0 +1,20 @@
+$ date -u
+Thu Dec 17 11:09:44 AM UTC 2026
+$ uname -m
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-tagged-arm-vault-transfer/build.sh work/i3912/tagged-arm-vault-transfer-build
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 0.16s
+ok
+ok
+Both offline builds and behavioral checks passed under work/i3912/tagged-arm-vault-transfer-build/{1,2}.
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-vault-transfer/verify.py --generate work/i3912/tagged-arm-vault-transfer-build --self-test
+VaultTransferAction::serialize 0x44c3970: rebuilt 682 B vs target 682 B, relocation_qualified=True
+Action::serialize 0x36b1600 calls it at ['0x36b21c6']; bound literals ['isDeposit', 'usd', 'vaultAddress']
+generated 1 record (682 B)
+PASS: VaultTransferAction::serialize 0x44c3970 relocation-qualified (682 B, 618/618 non-reloc B, 16 relocations, literals ['isDeposit', 'usd', 'vaultAddress']); 618/618 non-relocation byte flips rejected
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-vault-transfer/controls.py
+control usd-bare-u64: VaultTransferAction::serialize 0x44c3970: rebuilt 685 B vs target 682 B, relocation_qualified=False

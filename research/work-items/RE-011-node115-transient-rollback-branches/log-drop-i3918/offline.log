@@ -1,0 +1,63 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU ld (GNU Binutils for Ubuntu) 2.42
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+000d012c 0000000000000018 000d0130 FDE cie=00000000 pc=00000000029ed2b0..00000000029ed2e9
+004b67f0 0000000000000050 001200c8 FDE cie=0039672c pc=00000000029710e0..00000000029712bc
+00386af0 0000000000000010 00386af4 FDE cie=00000000 pc=000000000635de30..000000000635ded5
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002971295 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x33d719b>:
+ 2971295:	48 89 c3             	mov    rbx,rax
+ 2971298:	0f 1f 84 00 00 00 00 	nop    DWORD PTR [rax+rax*1+0x0]
+ 297129f:	00
+ 29712a0:	49 ff cc             	dec    r12
+ 29712a3:	74 e8                	je     297128d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x33d71a3>
+ 29712a5:	4d 8d 77 50          	lea    r14,[r15+0x50]
+ 29712a9:	4c 89 ff             	mov    rdi,r15
+ 29712ac:	e8 ff bf 07 00       	call   29ed2b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x335b180>
+ 29712b1:	4d 89 f7             	mov    r15,r14
+ 29712b4:	eb ea                	jmp    29712a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x33d7190>
+ 29712b6:	ff 15 04 e2 b6 03    	call   QWORD PTR [rip+0x3b6e204]        # 64df4c0 <__register_atfork@plt+0xed930>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000029ed2b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x335b180>:
+ 29ed2b0:	53                   	push   rbx
+ 29ed2b1:	48 8b 37             	mov    rsi,QWORD PTR [rdi]
+ 29ed2b4:	48 85 f6             	test   rsi,rsi
+ 29ed2b7:	74 19                	je     29ed2d2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x335b15e>
+ 29ed2b9:	48 8b 47 08          	mov    rax,QWORD PTR [rdi+0x8]
+ 29ed2bd:	48 c1 e6 05          	shl    rsi,0x5
+ 29ed2c1:	48 89 fb             	mov    rbx,rdi
+ 29ed2c4:	48 89 c7             	mov    rdi,rax
+ 29ed2c7:	31 d2                	xor    edx,edx
+ 29ed2c9:	ff 15 d1 21 af 03    	call   QWORD PTR [rip+0x3af21d1]        # 64df4a0 <__register_atfork@plt+0xed910>
+ 29ed2cf:	48 89 df             	mov    rdi,rbx
+ 29ed2d2:	48 8b 47 18          	mov    rax,QWORD PTR [rdi+0x18]
+ 29ed2d6:	48 8b 77 20          	mov    rsi,QWORD PTR [rdi+0x20]
+ 29ed2da:	48 8b 40 20          	mov    rax,QWORD PTR [rax+0x20]
+ 29ed2de:	48 8b 57 28          	mov    rdx,QWORD PTR [rdi+0x28]
+ 29ed2e2:	48 83 c7 30          	add    rdi,0x30
+ 29ed2e6:	5b                   	pop    rbx
+ 29ed2e7:	ff e0                	jmp    rax
+000000000000001b  0000000400000009 R_X86_64_GOTPCREL      0000000000000000 free_topics - 4
+object 53488b374885f67419488b470848c1e6054889fb4889c731d2ff15000000004889df488b4718488b7720488b4020488b57284883c7305bffe0 linked 53488b374885f67419488b470848c1e6054889fb4889c731d2ff15d121af034889df488b4718488b7720488b4020488b57284883c7305bffe0 slot 30de350600000000
+000000000000001b  0000000400000009 R_X86_64_GOTPCREL      0000000000000000 free_topics - 4
+object 53488b374885f67419488b470848c1e6054889fb4889c731d2ff15000000004889df488b4718488b7720488b4020488b57284883c7305bffe0 linked 53488b374885f67419488b470848c1e6054889fb4889c731d2ff15d121af034889df488b4718488b7720488b4020488b57284883c7305bffe0 slot 30de350600000000
+000000000000001b  0000000400000009 R_X86_64_GOTPCREL      0000000000000000 free_topics - 4
+rejected 0x64df4a8 0x635de30 text equal False
+000000000000001b  0000000400000009 R_X86_64_GOTPCREL      0000000000000000 free_topics - 4
+rejected 0x64df4a0 0x635de31 text equal True
+rejected 57 single-byte changes and truncation
+{"target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "component": "evm", "label": "release_log", "start": 43963056, "end": 43963113, "size": 57, "offset": 0, "source": "src/node115-transient-rollback-branches/comparison/log_drop.rs", "source_sha256": "36e256bd8e73cbfefe706bcf372a1d13aa543624def5dfb44a6dcc8aa27ba2d0", "object_sha256": "c070cc228f0e38266896002db7444e67e6f219142a7d79aeb71525ea1188b213", "object_mismatch_offsets": [27, 28, 29, 30], "linked_sha256": "c6633508f79fb91b10fb36dd98e60238a1c6a657c93985e1464c736622013538", "target_body_sha256": "c6633508f79fb91b10fb36dd98e60238a1c6a657c93985e1464c736622013538", "raw_linked_equal": true, "matched_bytes": 57, "masks": [], "builds": 2, "caller": 43455148, "got": 105772192, "relative_addend": 104193584, "dependency": "external allocator and dynamic tail dispatch unresolved"}

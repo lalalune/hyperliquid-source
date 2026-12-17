@@ -1,0 +1,204 @@
+artifacts/node/115/hl-node: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+5c085c46e92ff96db810063cd6a5c3fc1430ef02d8ebf8bf2e6528c8245256bc  src/bincode-fork/Cargo.lock
+7e2123b9c5e13aef9324e749dc20fbf3bbf3ecd747e82d66efd64b2a4c316686  src/bincode-fork/src/de.rs
+6fa751918d5b2157232f626151f095793f7736b4b4bc35cf560a829f2008bfc7  src/bincode-fork/tests/request_prefix.rs
+e1c8fa3edf165a24fcbc6a2292e8dd93fe2dfb315bcf9a44a54bad0f39ebb368  src/node115-gossip-rpc-request/lib.rs
+fd6afd281a93e28074d355f28306c340bb88c2f492ebc3501a879874d65c4cb2  src/node115-u64-reader-state/lib.rs
+002f552c 0000000000000034 002f5530 FDE cie=00000000 pc=0000000005821150..0000000005821243
+002f5564 0000000000000030 002f5568 FDE cie=00000000 pc=0000000005821250..0000000005821335
+0031f1b0 0000000000000030 0031f1b4 FDE cie=00000000 pc=0000000005aac6a0..0000000005aac7b7
+0065d228 0000000000000050 002c6b00 FDE cie=0039672c pc=0000000004e4a1e0..0000000004e4a738
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000005aac6a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x29bd90>:
+ 5aac6a0:	41 57                	push   r15
+ 5aac6a2:	41 56                	push   r14
+ 5aac6a4:	53                   	push   rbx
+ 5aac6a5:	48 83 ec 20          	sub    rsp,0x20
+ 5aac6a9:	49 89 f6             	mov    r14,rsi
+ 5aac6ac:	48 89 fb             	mov    rbx,rdi
+ 5aac6af:	48 89 e7             	mov    rdi,rsp
+ 5aac6b2:	e8 99 4a d7 ff       	call   5821150 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5272e0>
+ 5aac6b7:	0f b6 04 24          	movzx  eax,BYTE PTR [rsp]
+ 5aac6bb:	3c 12                	cmp    al,0x12
+ 5aac6bd:	75 20                	jne    5aac6df <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x29bd51>
+ 5aac6bf:	8b 44 24 04          	mov    eax,DWORD PTR [rsp+0x4]
+ 5aac6c3:	85 c0                	test   eax,eax
+ 5aac6c5:	74 59                	je     5aac720 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x29bd10>
+ 5aac6c7:	83 f8 01             	cmp    eax,0x1
+ 5aac6ca:	74 44                	je     5aac710 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x29bd20>
+ 5aac6cc:	83 f8 02             	cmp    eax,0x2
+ 5aac6cf:	0f 85 8d 00 00 00    	jne    5aac762 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x29bcce>
+ 5aac6d5:	48 c7 43 08 02 00 00 00 	mov    QWORD PTR [rbx+0x8],0x2
+ 5aac6dd:	eb 39                	jmp    5aac718 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x29bd18>
+ 5aac6df:	0f b6 4c 24 03       	movzx  ecx,BYTE PTR [rsp+0x3]
+ 5aac6e4:	88 4b 03             	mov    BYTE PTR [rbx+0x3],cl
+ 5aac6e7:	0f b7 4c 24 01       	movzx  ecx,WORD PTR [rsp+0x1]
+ 5aac6ec:	66 89 4b 01          	mov    WORD PTR [rbx+0x1],cx
+ 5aac6f0:	8b 4c 24 04          	mov    ecx,DWORD PTR [rsp+0x4]
+ 5aac6f4:	48 8b 54 24 18       	mov    rdx,QWORD PTR [rsp+0x18]
+ 5aac6f9:	48 89 53 18          	mov    QWORD PTR [rbx+0x18],rdx
+ 5aac6fd:	0f 10 44 24 08       	movups xmm0,XMMWORD PTR [rsp+0x8]
+ 5aac702:	0f 11 43 08          	movups XMMWORD PTR [rbx+0x8],xmm0
+ 5aac706:	88 03                	mov    BYTE PTR [rbx],al
+ 5aac708:	89 4b 04             	mov    DWORD PTR [rbx+0x4],ecx
+ 5aac70b:	e9 9a 00 00 00       	jmp    5aac7aa <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x29bc86>
+ 5aac710:	48 c7 43 08 01 00 00 00 	mov    QWORD PTR [rbx+0x8],0x1
+ 5aac718:	c6 03 12             	mov    BYTE PTR [rbx],0x12
+ 5aac71b:	e9 8a 00 00 00       	jmp    5aac7aa <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x29bc86>
+ 5aac720:	48 89 e7             	mov    rdi,rsp
+ 5aac723:	4c 89 f6             	mov    rsi,r14
+ 5aac726:	e8 25 4b d7 ff       	call   5821250 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5271e0>
+ 5aac72b:	0f b6 04 24          	movzx  eax,BYTE PTR [rsp]
+ 5aac72f:	3c 12                	cmp    al,0x12
+ 5aac731:	75 55                	jne    5aac788 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x29bca8>
+ 5aac733:	4c 8b 7c 24 08       	mov    r15,QWORD PTR [rsp+0x8]
+ 5aac738:	48 89 e7             	mov    rdi,rsp
+ 5aac73b:	4c 89 f6             	mov    rsi,r14
+ 5aac73e:	e8 0d 4b d7 ff       	call   5821250 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5271e0>
+ 5aac743:	0f b6 04 24          	movzx  eax,BYTE PTR [rsp]
+ 5aac747:	3c 12                	cmp    al,0x12
+ 5aac749:	75 3d                	jne    5aac788 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x29bca8>
+ 5aac74b:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 5aac750:	48 c7 43 08 00 00 00 00 	mov    QWORD PTR [rbx+0x8],0x0
+ 5aac758:	4c 89 7b 10          	mov    QWORD PTR [rbx+0x10],r15
+ 5aac75c:	48 89 43 18          	mov    QWORD PTR [rbx+0x18],rax
+ 5aac760:	eb b6                	jmp    5aac718 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x29bd18>
+ 5aac762:	c6 03 05             	mov    BYTE PTR [rbx],0x5
+ 5aac765:	89 43 04             	mov    DWORD PTR [rbx+0x4],eax
+ 5aac768:	48 8d 05 41 52 9a fa 	lea    rax,[rip+0xfffffffffa9a5241]        # 4519b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58f6a80>
+ 5aac76f:	48 89 43 08          	mov    QWORD PTR [rbx+0x8],rax
+ 5aac773:	48 c7 43 10 10 00 00 00 	mov    QWORD PTR [rbx+0x10],0x10
+ 5aac77b:	48 8d 05 2e a4 9a fa 	lea    rax,[rip+0xfffffffffa9aa42e]        # 456bb0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58f1880>
+ 5aac782:	48 89 43 18          	mov    QWORD PTR [rbx+0x18],rax
+ 5aac786:	eb 22                	jmp    5aac7aa <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x29bc86>
+ 5aac788:	8b 4c 24 01          	mov    ecx,DWORD PTR [rsp+0x1]
+ 5aac78c:	8b 54 24 04          	mov    edx,DWORD PTR [rsp+0x4]
+ 5aac790:	89 53 04             	mov    DWORD PTR [rbx+0x4],edx
+ 5aac793:	89 4b 01             	mov    DWORD PTR [rbx+0x1],ecx
+ 5aac796:	48 8b 4c 24 08       	mov    rcx,QWORD PTR [rsp+0x8]
+ 5aac79b:	0f 10 44 24 10       	movups xmm0,XMMWORD PTR [rsp+0x10]
+ 5aac7a0:	0f 11 43 10          	movups XMMWORD PTR [rbx+0x10],xmm0
+ 5aac7a4:	88 03                	mov    BYTE PTR [rbx],al
+ 5aac7a6:	48 89 4b 08          	mov    QWORD PTR [rbx+0x8],rcx
+ 5aac7aa:	48 89 d8             	mov    rax,rbx
+ 5aac7ad:	48 83 c4 20          	add    rsp,0x20
+ 5aac7b1:	5b                   	pop    rbx
+ 5aac7b2:	41 5e                	pop    r14
+ 5aac7b4:	41 5f                	pop    r15
+ 5aac7b6:	c3                   	ret
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004e4a284 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xefe1ac>:
+ 4e4a284:	48 8b 06             	mov    rax,QWORD PTR [rsi]
+ 4e4a287:	4c 8b 76 08          	mov    r14,QWORD PTR [rsi+0x8]
+ 4e4a28b:	48 8b 4e 10          	mov    rcx,QWORD PTR [rsi+0x10]
+ 4e4a28f:	48 8b 09             	mov    rcx,QWORD PTR [rcx]
+ 4e4a292:	48 89 44 24 40       	mov    QWORD PTR [rsp+0x40],rax
+ 4e4a297:	4c 89 74 24 48       	mov    QWORD PTR [rsp+0x48],r14
+ 4e4a29c:	48 c7 44 24 30 01 00 00 00 	mov    QWORD PTR [rsp+0x30],0x1
+ 4e4a2a5:	48 89 4c 24 38       	mov    QWORD PTR [rsp+0x38],rcx
+ 4e4a2aa:	48 c7 44 24 50 00 00 00 00 	mov    QWORD PTR [rsp+0x50],0x0
+ 4e4a2b3:	48 8d 7c 24 10       	lea    rdi,[rsp+0x10]
+ 4e4a2b8:	48 8d 74 24 30       	lea    rsi,[rsp+0x30]
+ 4e4a2bd:	e8 de 23 c6 00       	call   5aac6a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x29bd90>
+ 4e4a2c2:	0f b6 4c 24 10       	movzx  ecx,BYTE PTR [rsp+0x10]
+ 4e4a2c7:	80 f9 12             	cmp    cl,0x12
+ 4e4a2ca:	75 64                	jne    4e4a330 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xefe100>
+ 4e4a2cc:	4c 2b 74 24 48       	sub    r14,QWORD PTR [rsp+0x48]
+ 4e4a2d1:	0f 82 07 04 00 00    	jb     4e4a6de <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xefdd52>
+ 4e4a2d7:	0f b6 4c 24 18       	movzx  ecx,BYTE PTR [rsp+0x18]
+ 4e4a2dc:	0f b6 44 24 1f       	movzx  eax,BYTE PTR [rsp+0x1f]
+ 4e4a2e1:	c1 e0 10             	shl    eax,0x10
+ 4e4a2e4:	0f b7 54 24 1d       	movzx  edx,WORD PTR [rsp+0x1d]
+ 4e4a2e9:	09 c2                	or     edx,eax
+ 4e4a2eb:	48 c1 e2 20          	shl    rdx,0x20
+ 4e4a2ef:	8b 74 24 19          	mov    esi,DWORD PTR [rsp+0x19]
+ 4e4a2f3:	48 09 d6             	or     rsi,rdx
+ 4e4a2f6:	48 8b 54 24 20       	mov    rdx,QWORD PTR [rsp+0x20]
+ 4e4a2fb:	48 8b 44 24 28       	mov    rax,QWORD PTR [rsp+0x28]
+ 4e4a300:	c6 03 12             	mov    BYTE PTR [rbx],0x12
+ 4e4a303:	88 4b 08             	mov    BYTE PTR [rbx+0x8],cl
+ 4e4a306:	89 73 09             	mov    DWORD PTR [rbx+0x9],esi
+ 4e4a309:	48 89 f1             	mov    rcx,rsi
+ 4e4a30c:	48 c1 e9 30          	shr    rcx,0x30
+ 4e4a310:	88 4b 0f             	mov    BYTE PTR [rbx+0xf],cl
+ 4e4a313:	48 c1 ee 20          	shr    rsi,0x20
+ 4e4a317:	66 89 73 0d          	mov    WORD PTR [rbx+0xd],si
+ 4e4a31b:	48 89 53 10          	mov    QWORD PTR [rbx+0x10],rdx
+ 4e4a31f:	ba 01 00 00 00       	mov    edx,0x1
+ 4e4a324:	b9 28 00 00 00       	mov    ecx,0x28
+ 4e4a329:	be 18 00 00 00       	mov    esi,0x18
+ 4e4a32e:	eb 59                	jmp    4e4a389 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xefe0a7>
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 4519b0 476f7373 69705270 63526571 75657374  GossipRpcRequest
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 456bb0 00000000 00000000 00000000 02000000  ................
+dev
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+release
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+request differential passed 53760
+assertion `left == right` failed: [0] None
+  left: (Err(UnexpectedEnd { additional: 1 }), [], 0)
+ right: (Err(UnexpectedEnd { additional: 1 }), [], 1)

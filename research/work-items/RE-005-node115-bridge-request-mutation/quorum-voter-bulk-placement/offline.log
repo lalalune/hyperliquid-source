@@ -1,0 +1,106 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+ GNU readelf (GNU Binutils for Ubuntu) 2.42
+{'research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc5_nearfix_t3/Cargo.lock': '00d2c93d29f0a6f1f91a12f06f74cf0befb067cd47680cf2bc82e098c43fbfd6', 'research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc5_nearfix_t3/Cargo.toml': 'f996f1817e2207f53cc8ebab4b8305bb6e8d2bb22b4a5fcc77fef7dd6ffec395', 'research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc5_nearfix_t3/bin/Cargo.toml': '1f5b4bbd7f62dea09d786b35916eaa0d00b765a4dc8f4feee3764959b7168dac', 'research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc5_nearfix_t3/bin/src/main.rs': '0d9cfe7da27bc973fda28c0b92a54919ed021d7a6986599a80b0e65c407445d2', 'research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc5_nearfix_t3/lib/Cargo.toml': 'f50596d1fbb0c581b3e5ddcf26b5411f6c6c38d181eee88690583ec7c875c53c', 'research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc5_nearfix_t3/lib/src/lib.rs': 'f81dd84763b0fb48bbf8b8816a969d4018022e525d7ce86e1a6a265cdad2f7f1', 'research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc5_nearfix_t3/lib2/Cargo.toml': '4185c24194028408e6b3468905bd3b747251c428dc9a50e62928e3eb95c763dc', 'research/work-items/RE-002-node115-sysroot-residual-census/harnesses/rsc5_nearfix_t3/lib2/src/lib.rs': '91b1f5f2d17a4f54cbb7dbe03597ec2dac88a00a6f74422b4329070d169986b5', 'research/work-items/RE-005-node115-bridge-request-mutation/quorum-voter-collection/build.sh': 'de24cc65f9a002ec9ee5a00c28dda1c59f0d6d4190a504214edc50af40cc55b3', 'research/work-items/RE-005-node115-bridge-request-mutation/quorum-voter-collection/collect.rs': '98c6d5bc197294d1162975be865f7bce9e9494daa6a4b75e085ca9dc3dfc73ac', 'research/work-items/RE-005-node115-bridge-request-mutation/quorum-voter-collection/main.rs': '7aeb071275afbcf2f71cb11142924b52150a0786e80a58f988b50e5316bf7d7a', 'research/work-items/RE-005-node115-bridge-request-mutation/quorum-voter-collection/voters.rs': '1c55f982f3b641050023612744c9ead0498fd04a9e2ff0c0fae9076027d9dc38'}
+0060306c 0000000000000040 0026c944 FDE cie=0039672c pc=000000000451d640..000000000451d7e7
+0053f500 0000000000000050 001a8dd8 FDE cie=0039672c pc=000000000354faf0..0000000003550397
+0x451d71f e8cc2303ff
+0000000006465038  0000000000000008 R_X86_64_RELATIVE                         4344f8
+00000000064650b0  0000000000000008 R_X86_64_RELATIVE                         4344f8
+00000000064650c8  0000000000000008 R_X86_64_RELATIVE                         4344f8
+00000000064df480  0000000000000008 R_X86_64_RELATIVE                         6355830
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064df490  0000000000000008 R_X86_64_RELATIVE                         141e251
+00000000064df730  0000000000000008 R_X86_64_RELATIVE                         1680e60
+00000000064df830  0000000000000008 R_X86_64_RELATIVE                         1680c10
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+00000000064df568  0000000800000006 R_X86_64_GLOB_DAT      0000000000000000 memmove@GLIBC_2.2.5 + 0
+00000000064ee178  0000000600000007 R_X86_64_JUMP_SLOT     0000000000000000 _Unwind_Resume@GCC_3.0 + 0
+PLT ff2522d70f00
+00000000064651a0  0000000000000008 R_X86_64_RELATIVE                         4344f8
+_RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6appendINtNtB5_4node7NodeRefNtNtBW_6marker5OwnedAhj20_NtNtB5_7set_val9SetValZSTNtB1g_14LeafOrInternalE9bulk_pushINtNtB5_17dedup_sorted_iter15DedupSortedIterB1y_B1E_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtB9_3vec9into_iter8IntoIterB1y_ENCINvMse_NtB5_3setINtB4Z_8BTreeSetB1y_E16from_sorted_iterB4e_E0EENtNtB9_5alloc6GlobalECs22jno0MfVtk_7collect 0x354faf0 00000090 0000000000000054 00000024 FDE cie=00000070 pc=0000000000000000..00000000000008a7
+0x340 R_X86_64_GOTPCREL _rjem_malloc 0x64df480
+0x398 R_X86_64_GOTPCREL _rjem_malloc 0x64df480
+0x3d7 R_X86_64_GOTPCREL _rjem_malloc 0x64df480
+0x594 R_X86_64_GOTPCREL _rjem_sdallocx 0x64df4a0
+0x5db R_X86_64_GOTPCREL memmove 0x64df568
+0x5ff R_X86_64_GOTPCREL memcpy 0x64df508
+0x726 R_X86_64_GOTPCREL memmove 0x64df568
+0x74d R_X86_64_GOTPCREL memcpy 0x64df508
+0x7e3 R_X86_64_GOTPCREL _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490
+0x7f5 R_X86_64_GOTPCREL _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490
+0x4585c0 617373657274696f6e206661696c65643a20696478203c204341504143495459
+0x7fe R_X86_64_PC32 .Lanon.ee19a9c9b37a24964cb73d493f5db4c7.6 0x4585c0
+0x64650b0 00000000000000005b00000000000000ba02000009000000
+0x4344f8 b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs\x00'
+0x805 R_X86_64_PC32 .data.rel.ro..Lanon.ee19a9c9b37a24964cb73d493f5db4c7.7 0x64650b0
+0x810 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x64df730
+0x797cfc 617373657274696f6e206661696c65643a206c656e203e2030
+0x819 R_X86_64_PC32 .rodata..Lanon.ee19a9c9b37a24964cb73d493f5db4c7.2 0x797cfc
+0x6465038 00000000000000005b000000000000006f01000009000000
+0x4344f8 b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs\x00'
+0x820 R_X86_64_PC32 .data.rel.ro..Lanon.ee19a9c9b37a24964cb73d493f5db4c7.3 0x6465038
+0x82b R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x64df730
+0x83b R_X86_64_GOTPCREL _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490
+0x64650c8 00000000000000005b00000000000000f00000004d000000
+0x4344f8 b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs\x00'
+0x844 R_X86_64_PC32 .data.rel.ro..Lanon.ee19a9c9b37a24964cb73d493f5db4c7.1 0x64650c8
+0x84a R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x64df830
+0x797ed4 617373657274696f6e206661696c65643a206f6c645f6c6566745f6c656e203e3d20636f756e74
+0x853 R_X86_64_PC32 .rodata..Lanon.ee19a9c9b37a24964cb73d493f5db4c7.4 0x797ed4
+0x64651a0 00000000000000005b00000000000000020600000d000000
+0x4344f8 b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs\x00'
+0x85a R_X86_64_PC32 .data.rel.ro..Lanon.ee19a9c9b37a24964cb73d493f5db4c7.5 0x64651a0
+0x865 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x64df730
+0x875 R_X86_64_GOTPCREL _rjem_sdallocx 0x64df4a0
+0x899 R_X86_64_GOTPCREL _rjem_sdallocx 0x64df4a0
+0x8a1 R_X86_64_PLT32 _Unwind_Resume 0x63f0a50
+0x354faf0 2215 a877074c27dd61e7bafcb2ae97324037f6c6974f3a77065ef72a73f435476d41 a33c24dcd57929a8d4f5ee20619b7df56068d6b8a4bb73c8d069aa544b9d4e9c a33c24dcd57929a8d4f5ee20619b7df56068d6b8a4bb73c8d069aa544b9d4e9c
+_RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6appendINtNtB5_4node7NodeRefNtNtBW_6marker5OwnedAhj20_NtNtB5_7set_val9SetValZSTNtB1g_14LeafOrInternalE9bulk_pushINtNtB5_17dedup_sorted_iter15DedupSortedIterB1y_B1E_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtB9_3vec9into_iter8IntoIterB1y_ENCINvMse_NtB5_3setINtB4Z_8BTreeSetB1y_E16from_sorted_iterB4e_E0EENtNtB9_5alloc6GlobalECs22jno0MfVtk_7collect 0x354faf0 00000090 0000000000000054 00000024 FDE cie=00000070 pc=0000000000000000..00000000000008a7
+0x340 R_X86_64_GOTPCREL _rjem_malloc 0x64df480
+0x398 R_X86_64_GOTPCREL _rjem_malloc 0x64df480
+0x3d7 R_X86_64_GOTPCREL _rjem_malloc 0x64df480
+0x594 R_X86_64_GOTPCREL _rjem_sdallocx 0x64df4a0
+0x5db R_X86_64_GOTPCREL memmove 0x64df568
+0x5ff R_X86_64_GOTPCREL memcpy 0x64df508
+0x726 R_X86_64_GOTPCREL memmove 0x64df568
+0x74d R_X86_64_GOTPCREL memcpy 0x64df508
+0x7e3 R_X86_64_GOTPCREL _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490
+0x7f5 R_X86_64_GOTPCREL _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490
+0x4585c0 617373657274696f6e206661696c65643a20696478203c204341504143495459
+0x7fe R_X86_64_PC32 .Lanon.ee19a9c9b37a24964cb73d493f5db4c7.6 0x4585c0
+0x64650b0 00000000000000005b00000000000000ba02000009000000
+0x4344f8 b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs\x00'
+0x805 R_X86_64_PC32 .data.rel.ro..Lanon.ee19a9c9b37a24964cb73d493f5db4c7.7 0x64650b0
+0x810 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x64df730
+0x797cfc 617373657274696f6e206661696c65643a206c656e203e2030
+0x819 R_X86_64_PC32 .rodata..Lanon.ee19a9c9b37a24964cb73d493f5db4c7.2 0x797cfc
+0x6465038 00000000000000005b000000000000006f01000009000000
+0x4344f8 b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs\x00'
+0x820 R_X86_64_PC32 .data.rel.ro..Lanon.ee19a9c9b37a24964cb73d493f5db4c7.3 0x6465038
+0x82b R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x64df730
+0x83b R_X86_64_GOTPCREL _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error 0x64df490
+0x64650c8 00000000000000005b00000000000000f00000004d000000
+0x4344f8 b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs\x00'
+0x844 R_X86_64_PC32 .data.rel.ro..Lanon.ee19a9c9b37a24964cb73d493f5db4c7.1 0x64650c8
+0x84a R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed 0x64df830
+0x797ed4 617373657274696f6e206661696c65643a206f6c645f6c6566745f6c656e203e3d20636f756e74
+0x853 R_X86_64_PC32 .rodata..Lanon.ee19a9c9b37a24964cb73d493f5db4c7.4 0x797ed4
+0x64651a0 00000000000000005b00000000000000020600000d000000
+0x4344f8 b'/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/node.rs\x00'
+0x85a R_X86_64_PC32 .data.rel.ro..Lanon.ee19a9c9b37a24964cb73d493f5db4c7.5 0x64651a0
+0x865 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking5panic 0x64df730
+0x875 R_X86_64_GOTPCREL _rjem_sdallocx 0x64df4a0
+0x899 R_X86_64_GOTPCREL _rjem_sdallocx 0x64df4a0
+0x8a1 R_X86_64_PLT32 _Unwind_Resume 0x63f0a50
+0x354faf0 2215 a877074c27dd61e7bafcb2ae97324037f6c6974f3a77065ef72a73f435476d41 a33c24dcd57929a8d4f5ee20619b7df56068d6b8a4bb73c8d069aa544b9d4e9c a33c24dcd57929a8d4f5ee20619b7df56068d6b8a4bb73c8d069aa544b9d4e9c
+caller {'offset': 224, 'kind': 'R_X86_64_PLT32', 'symbol': '_RINvMNtNtNtCslNYArtu3iFV_5alloc11collections5btree6appendINtNtB5_4node7NodeRefNtNtBW_6marker5OwnedAhj20_NtNtB5_7set_val9SetValZSTNtB1g_14LeafOrInternalE9bulk_pushINtNtB5_17dedup_sorted_iter15DedupSortedIterB1y_B1E_INtNtNtNtCsgEmfK2I1SDS_4core4iter8adapters3map3MapINtNtNtB9_3vec9into_iter8IntoIterB1y_ENCINvMse_NtB5_3setINtB4Z_8BTreeSetB1y_E16from_sorted_iterB4e_E0EENtNtB9_5alloc6GlobalECs22jno0MfVtk_7collect', 'destination': 55900912, 'addend': -4}
+[(2115, 2215)]
+historical c694042c6569a1bcb947a0378faecf908b937c45caf1818a58643f755aabdc74 2187 ['0x7fe', '0x805', '0x819', '0x820', '0x844', '0x853', '0x85a']
+one-bit negatives 2215
+fe0dbacd6aa02ca90c7e98b3035aac490e9ea2c72b850c2f76c888e875ddab98 bodies.json

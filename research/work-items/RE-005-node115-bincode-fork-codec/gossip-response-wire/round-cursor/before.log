@@ -1,0 +1,33 @@
+3c6247f897a87e8b44e247e16845c11f529dedf7
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+binary: rustc
+commit-hash: 8bab26f4f68e0e26f0bb7960be334d5b520ea452
+commit-date: 2026-07-14
+host: x86_64-unknown-linux-gnu
+release: 1.97.1
+LLVM version: 22.1.6
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+5c085c46e92ff96db810063cd6a5c3fc1430ef02d8ebf8bf2e6528c8245256bc  src/bincode-fork/Cargo.lock
+37a5717e44e590c492a4967494aaa7054a05d4a799ee3fb6b09dd0483263b9f0  src/bincode-fork/src/de.rs
+ae14949f6ac66790ab5efd52289f111bb953d449c16278e7fc172160a6b0b8b5  src/bincode-fork/tests/response_wire.rs
+3c1e4ad32a0d7d95ddf2fc18014f69910e3f5ea21a48c9921f7ee7bede0112ba  work/re005-round/bincode-fork/src/de.rs
++ cargo +stable test -q --locked --offline --manifest-path src/bincode-fork/Cargo.toml --test response_wire -- --test-threads=1 --format pretty
+
+running 3 tests
+test address_refund_and_unmetered_word ... ok
+test client_handoff ... ok
+test nested_markers_have_distinct_diagnostics ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ cargo +stable test -q --locked --offline --manifest-path work/re005-round/bincode-fork/Cargo.toml --test response_wire -- --test-threads=1 --format pretty
+
+running 3 tests
+test address_refund_and_unmetered_word ... ok
+test client_handoff ... ok
+test nested_markers_have_distinct_diagnostics ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+3c1e4ad32a0d7d95ddf2fc18014f69910e3f5ea21a48c9921f7ee7bede0112ba  work/re005-round/bincode-fork/src/de.rs

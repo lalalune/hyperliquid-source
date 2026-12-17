@@ -1,0 +1,26 @@
+
+running 2 tests
+test live_redial_expires_during_third_wait_before_discovery ... FAILED
+test live_redial_interrupted_then_invalid_then_accepted ... FAILED
+
+failures:
+
+---- live_redial_expires_during_third_wait_before_discovery stdout ----
+
+thread 'live_redial_expires_during_third_wait_before_discovery' (61109) panicked at tests/gossip_candidates.rs:473:5:
+assertion `left == right` failed
+  left: Gossip("dial interrupted")
+ right: PeerTimeout
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- live_redial_interrupted_then_invalid_then_accepted stdout ----
+
+thread 'live_redial_interrupted_then_invalid_then_accepted' (61110) panicked at tests/gossip_candidates.rs:433:17:
+discovery during same-peer retry
+
+
+failures:
+    live_redial_expires_during_third_wait_before_discovery
+    live_redial_interrupted_then_invalid_then_accepted
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 10 filtered out; finished in 0.00s

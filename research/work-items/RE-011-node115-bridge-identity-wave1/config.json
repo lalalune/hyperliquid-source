@@ -1,0 +1,15 @@
+{
+ "work_item": "RE-011-node115-bridge-identity-wave1",
+ "component": "bridge",
+ "id_prefix": "node115-bridge-id-w1-",
+ "source_dir": "src/bridge/identity115/wave1",
+ "allocator_shim": "src/bridge/identity115/support/jemalloc_shim.rs",
+ "windows": [
+  {
+   "symbol": "bridge2_record_withdrawal",
+   "start": "0x44d83f0",
+   "end": "0x44d8583",
+   "role": "Bridge2 withdrawal ledger insert and balance debit (l1/src/bridge2.rs:145,147)"
+  }
+ ]
+}

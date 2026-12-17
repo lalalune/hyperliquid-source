@@ -1,0 +1,2912 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-009-i3923-abci-large-structs-wave5",
+  "issue": "#3923",
+  "component": "abci",
+  "target": "node115",
+  "target_binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0",
+  "rustc_flags": [
+    "--edition=2021",
+    "--crate-type=lib",
+    "--crate-name=abci_large_structs_w5",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=true",
+    "-C",
+    "codegen-units=1",
+    "--emit=obj"
+  ],
+  "forbid_unsafe_code": true,
+  "double_build_deterministic": true,
+  "unique_compiled_shapes": 7,
+  "window_count": 10,
+  "total_bytes": 14670,
+  "raw_equal_bytes": 13189,
+  "raw_equal_pct": 89.9,
+  "total_relocations": 428,
+  "total_masked_bytes": 1712,
+  "non_reloc_diffs": 0,
+  "bodies_sha256": "f9d6346bc6b3b9613ed84535d81ae5baf522fca4c057439b214d15e4fbaffed3",
+  "records": [
+    {
+      "id": "node115-fp-i3923-abci-large-w5-22e6790",
+      "label": "abci SpotClearinghouse rmp_serde SerializeStruct (CGU-1, 0x22e6790)",
+      "component": "abci",
+      "target": "node115",
+      "start": 36595600,
+      "end": 36596627,
+      "size": 1027,
+      "family": "spot_clearinghouse_1027",
+      "symbol": "ser_spot_clearinghouse_1027",
+      "target_body_sha256": "32ceb5ff33a3483da07de56031479769011b6b4b3a39064716766c6664d11043",
+      "source_offset": 0,
+      "source_body_sha256": "da83af9eab7de420c65e758a700e16020125ab3a3b9416594269d34ae7765d21",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-large-structs-wave5/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1027,
+        "body_sha256": "da83af9eab7de420c65e758a700e16020125ab3a3b9416594269d34ae7765d21"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 163,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 244,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 578,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 603,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 616,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 644,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 668,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 681,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 709,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 737,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 765,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 793,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 821,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 849,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 877,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 901,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 925,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 952,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 26,
+      "masked_bytes": 104,
+      "raw_equal_bytes": 942,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-large-w5-27551c0",
+      "label": "abci DelayedActions rmp_serde SerializeStruct (CGU-1, 0x27551c0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 41243072,
+      "end": 41244205,
+      "size": 1133,
+      "family": "delayed_actions_1133",
+      "symbol": "ser_delayed_actions_1133_named",
+      "target_body_sha256": "7efa3412b48bd7f733ad12af29e3444dc1ae8fd869d1b369b2b250eb0c6376d8",
+      "source_offset": 1027,
+      "source_body_sha256": "d83e1da2bdba69f79d7b981e05cf3b8eaa00cd283c47f6bbe67c24d4a45306c7",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-large-structs-wave5/bodies.bin",
+        "encoding": "binary",
+        "offset": 1027,
+        "length": 1133,
+        "body_sha256": "d83e1da2bdba69f79d7b981e05cf3b8eaa00cd283c47f6bbe67c24d4a45306c7"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 141,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 380,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 393,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 599,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 620,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 633,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 897,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 926,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 939,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 965,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 994,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1007,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1029,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1053,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1071,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 19,
+      "masked_bytes": 76,
+      "raw_equal_bytes": 1058,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-large-w5-2771e90",
+      "label": "abci WithdrawalQueue rmp_serde SerializeStruct (CGU-1, 0x2771e90)",
+      "component": "abci",
+      "target": "node115",
+      "start": 41361040,
+      "end": 41361711,
+      "size": 671,
+      "family": "withdrawal_queue_671",
+      "symbol": "ser_withdrawal_queue_671",
+      "target_body_sha256": "0e02295fb356324f1d72111fc1ab772cb6a7e222ab6c588d70631d5fefc87e41",
+      "source_offset": 2160,
+      "source_body_sha256": "f6cca3880b2883d3c50b84ceeae96030398a08f5d187b88c610492cc276a4504",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-large-structs-wave5/bodies.bin",
+        "encoding": "binary",
+        "offset": 2160,
+        "length": 671,
+        "body_sha256": "f6cca3880b2883d3c50b84ceeae96030398a08f5d187b88c610492cc276a4504"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 348,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 377,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 614,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 8,
+      "masked_bytes": 32,
+      "raw_equal_bytes": 639,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-large-w5-2926290",
+      "label": "abci SpotMeta rmp_serde SerializeStruct (CGU-1, 0x2926290)",
+      "component": "abci",
+      "target": "node115",
+      "start": 43147920,
+      "end": 43149036,
+      "size": 1116,
+      "family": "spot_meta_1116",
+      "symbol": "ser_spot_meta_1116",
+      "target_body_sha256": "b08ad4b444f79f0889e8b2ec9e74388be4c0640bb002560fa599b796413d8be7",
+      "source_offset": 2831,
+      "source_body_sha256": "a2d67d90223cf56e7e289c98fa14d21500c80213f22f16cce75891a61b47b650",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-large-structs-wave5/bodies.bin",
+        "encoding": "binary",
+        "offset": 2831,
+        "length": 1116,
+        "body_sha256": "a2d67d90223cf56e7e289c98fa14d21500c80213f22f16cce75891a61b47b650"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 107,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 145,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 196,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 634,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 647,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 674,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 707,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 720,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 747,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 778,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 803,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 821,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 852,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 883,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 908,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 926,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 957,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 981,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1008,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1038,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 29,
+      "masked_bytes": 116,
+      "raw_equal_bytes": 1009,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-large-w5-4d74f40",
+      "label": "abci DelayedActions rmp_serde SerializeStruct (CGU-2, 0x4d74f40)",
+      "component": "abci",
+      "target": "node115",
+      "start": 81219392,
+      "end": 81220525,
+      "size": 1133,
+      "family": "delayed_actions_1133",
+      "symbol": "ser_delayed_actions_1133_cmp0",
+      "target_body_sha256": "763ef15c7f09bc7518312765ca1e16114853347fc6509195310eadd161532689",
+      "source_offset": 3947,
+      "source_body_sha256": "1988051edfaebd3f97f28daecf74aa58b99c04eb72a394c4cbfd17a24d441a97",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-large-structs-wave5/bodies.bin",
+        "encoding": "binary",
+        "offset": 3947,
+        "length": 1133,
+        "body_sha256": "1988051edfaebd3f97f28daecf74aa58b99c04eb72a394c4cbfd17a24d441a97"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 103,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 141,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 380,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 393,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 599,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 620,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 633,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 897,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 926,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 939,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 965,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 994,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1007,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1029,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1053,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1071,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 19,
+      "masked_bytes": 76,
+      "raw_equal_bytes": 1070,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-large-w5-5480950",
+      "label": "abci AbciState<NoopAux> -> Box<Exchange> -> Locus rmp_serde SerializeStruct (0x5480950)",
+      "component": "abci",
+      "target": "node115",
+      "start": 88607056,
+      "end": 88610444,
+      "size": 3388,
+      "family": "abci_state_3388",
+      "symbol": "ser_abci_state_noop_3388",
+      "target_body_sha256": "9787b4fea4b5bf19ed892ab95747cf8d7a20cda44177dd6743413e0fdb100697",
+      "source_offset": 5080,
+      "source_body_sha256": "3b99a2743226e0ecb9a30a9364fcfee7316bd53590d859c5cfee6f7d6669aea8",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-large-structs-wave5/bodies.bin",
+        "encoding": "binary",
+        "offset": 5080,
+        "length": 3388,
+        "body_sha256": "3b99a2743226e0ecb9a30a9364fcfee7316bd53590d859c5cfee6f7d6669aea8"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json",
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 126,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 139,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 315,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 339,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 352,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 376,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 403,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 416,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 440,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 456,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 483,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 496,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 524,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 555,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 582,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 595,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 623,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 655,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 683,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 699,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 730,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 761,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 788,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 804,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 835,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 866,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 897,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 929,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 956,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 972,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1003,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1027,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1054,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1067,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1091,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1107,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1134,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1147,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1171,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1187,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1214,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1227,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1255,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1282,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1295,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1323,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1350,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1366,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1397,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1424,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1440,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1471,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1502,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1533,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1564,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1593,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1609,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1643,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1659,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1686,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1702,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1729,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1745,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1772,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1788,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1815,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1826,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1857,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1888,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1915,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1931,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1962,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1993,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2021,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2037,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2064,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2080,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2109,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2125,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2163,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2194,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2221,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2237,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2264,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2280,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2307,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2323,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2354,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2385,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2412,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2428,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2459,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2490,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2521,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2557,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2573,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2601,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2617,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2648,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2679,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2710,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2741,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2768,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2784,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2815,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2842,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2858,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2886,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2902,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2929,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2945,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2976,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3003,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3019,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3047,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3063,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3094,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3125,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3156,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3187,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3214,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3230,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3261,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3288,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3318,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 132,
+      "masked_bytes": 528,
+      "raw_equal_bytes": 2946,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-large-w5-5481900",
+      "label": "abci AbciState<LiveAux> -> Box<Exchange> -> Locus rmp_serde SerializeStruct (0x5481900)",
+      "component": "abci",
+      "target": "node115",
+      "start": 88611072,
+      "end": 88614460,
+      "size": 3388,
+      "family": "abci_state_3388",
+      "symbol": "ser_abci_state_live_3388",
+      "target_body_sha256": "56481aa7f6b04ac4f55d951ac00b7abac9bb62de928db341f9fb1e1d10b34b1b",
+      "source_offset": 8468,
+      "source_body_sha256": "f51aa28f9bd71570f57818d80065df89171ff1201b14bbe388168443b1ff4193",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-large-structs-wave5/bodies.bin",
+        "encoding": "binary",
+        "offset": 8468,
+        "length": 3388,
+        "body_sha256": "f51aa28f9bd71570f57818d80065df89171ff1201b14bbe388168443b1ff4193"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json",
+      "relocations": [
+        {
+          "offset": 48,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 126,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 139,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 315,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 339,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 352,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 376,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 403,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 416,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 440,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 456,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 483,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 496,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 524,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 555,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 582,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 595,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 623,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 655,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 683,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 699,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 730,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 761,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 788,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 804,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 835,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 866,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 897,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 929,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 956,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 972,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1003,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1027,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1054,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1067,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1091,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1107,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1134,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1147,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1171,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1187,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1214,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1227,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1255,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1282,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1295,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1323,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1350,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1366,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1397,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1424,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1440,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1471,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1502,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1533,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1564,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1593,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1609,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1643,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1659,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1686,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1702,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1729,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1745,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1772,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1788,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1815,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1826,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1857,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1888,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1915,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1931,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1962,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1993,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2021,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2037,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2064,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2080,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2109,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2125,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2163,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2194,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2221,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2237,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2264,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2280,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2307,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2323,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2354,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2385,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2412,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2428,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2459,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2490,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2521,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2557,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2573,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2601,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2617,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2648,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2679,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2710,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2741,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2768,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2784,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2815,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2842,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2858,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2886,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2902,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2929,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2945,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2976,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3003,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3019,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3047,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3063,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3094,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3125,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3156,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3187,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3214,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 3230,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3261,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3288,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 3318,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 132,
+      "masked_bytes": 528,
+      "raw_equal_bytes": 2945,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-large-w5-5940170",
+      "label": "abci WithdrawalQueue rmp_serde SerializeStruct (CGU-2, 0x5940170)",
+      "component": "abci",
+      "target": "node115",
+      "start": 93585776,
+      "end": 93586447,
+      "size": 671,
+      "family": "withdrawal_queue_671",
+      "symbol": "ser_withdrawal_queue_671",
+      "target_body_sha256": "d4097896205393058e8ca4a7c483dc9673019ad011fb7c5eb12c5a20261e37fc",
+      "source_offset": 2160,
+      "source_body_sha256": "f6cca3880b2883d3c50b84ceeae96030398a08f5d187b88c610492cc276a4504",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-large-structs-wave5/bodies.bin",
+        "encoding": "binary",
+        "offset": 2160,
+        "length": 671,
+        "body_sha256": "f6cca3880b2883d3c50b84ceeae96030398a08f5d187b88c610492cc276a4504"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json",
+      "relocations": [
+        {
+          "offset": 52,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 348,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 377,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 614,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 8,
+      "masked_bytes": 32,
+      "raw_equal_bytes": 639,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-large-w5-5a28380",
+      "label": "abci SpotMeta rmp_serde SerializeStruct (CGU-2, 0x5a28380)",
+      "component": "abci",
+      "target": "node115",
+      "start": 94536576,
+      "end": 94537692,
+      "size": 1116,
+      "family": "spot_meta_1116",
+      "symbol": "ser_spot_meta_1116",
+      "target_body_sha256": "e776a09918fc5975886027aac9b4b79625178922c7e90d968a3685d096ffeca2",
+      "source_offset": 2831,
+      "source_body_sha256": "a2d67d90223cf56e7e289c98fa14d21500c80213f22f16cce75891a61b47b650",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-large-structs-wave5/bodies.bin",
+        "encoding": "binary",
+        "offset": 2831,
+        "length": 1116,
+        "body_sha256": "a2d67d90223cf56e7e289c98fa14d21500c80213f22f16cce75891a61b47b650"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json",
+      "relocations": [
+        {
+          "offset": 53,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 107,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 145,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 196,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 634,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 647,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 674,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 707,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 720,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 747,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 778,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 803,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 821,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 852,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 883,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 908,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 926,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 957,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 981,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1008,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1038,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 29,
+      "masked_bytes": 116,
+      "raw_equal_bytes": 1009,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3923-abci-large-w5-5aefeb0",
+      "label": "abci SpotClearinghouse rmp_serde SerializeStruct (CGU-2, 0x5aefeb0)",
+      "component": "abci",
+      "target": "node115",
+      "start": 95354544,
+      "end": 95355571,
+      "size": 1027,
+      "family": "spot_clearinghouse_1027",
+      "symbol": "ser_spot_clearinghouse_1027",
+      "target_body_sha256": "e7117171d7bb3b23298fe51eb043f4374fce9f0a5bd521f5fb16fdad26decf44",
+      "source_offset": 0,
+      "source_body_sha256": "da83af9eab7de420c65e758a700e16020125ab3a3b9416594269d34ae7765d21",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-abci-large-structs-wave5/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1027,
+        "body_sha256": "da83af9eab7de420c65e758a700e16020125ab3a3b9416594269d34ae7765d21"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-009-i3923-abci-large-structs-wave5/records.json",
+      "relocations": [
+        {
+          "offset": 50,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 163,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 200,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 224,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 244,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 578,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 603,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 616,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 644,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 668,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 681,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 709,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 737,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 765,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 793,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 821,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 849,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 877,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 901,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 925,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 952,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 26,
+      "masked_bytes": 104,
+      "raw_equal_bytes": 932,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}

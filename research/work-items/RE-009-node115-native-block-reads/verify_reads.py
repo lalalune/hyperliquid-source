@@ -3,6 +3,7 @@ import argparse
 from copy import copy
 import json
 from pathlib import Path
+import re
 import sys
 import subprocess
 
@@ -148,6 +149,16 @@ def verify(image, directory):
     return dict(target_sha256=SHA256, records=rows), raw.hex()+"\n"
 
 
+def same_export(saved, fresh):
+    # The probe's first-party crates are path dependencies outside this packet's
+    # workspace, so Cargo hashes their absolute checkout path into crate metadata.
+    # Legacy symbol hashes (17h<16 hex>E) and ThinLTO .llvm.<N> suffixes therefore
+    # differ between clones; every other byte must match.
+    def stable(text):
+        return re.sub(r"17h[0-9a-f]{16}E", "17hE", re.sub(r"\.llvm\.[0-9]+", ".llvm", text))
+    return stable(saved) == stable(fresh)
+
+
 if __name__ == "__main__":
     args = argparse.ArgumentParser()
     args.add_argument("directory", type=Path)
@@ -156,6 +167,6 @@ if __name__ == "__main__":
     print(SHA256, "Capstone", cs.__version__)
     report, raw = verify(load_image(), params.directory)
     for path, text in [(HERE/"records.json", json.dumps(report, indent=2)+"\n"), (HERE/"rebuilt.hex", raw)]:
-        if params.write:
+        if params.write and not same_export(path.read_text(), text):
             path.write_text(text)
-        require(path.read_text() == text, path.name)
+        require(same_export(path.read_text(), text), path.name)

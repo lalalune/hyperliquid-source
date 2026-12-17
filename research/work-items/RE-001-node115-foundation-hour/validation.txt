@@ -1,0 +1,96 @@
+RE-001 #3906, node #115 Linux x86-64
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Capstone 5.0.7
+export PYTHONPATH=.:tools
+bash research/work-items/RE-001-node115-foundation-hour/build.sh work/3906-calendar-replay/one
+    Finished `release` profile [optimized] target(s) in 11.89s
+python3 -B research/work-items/RE-001-node115-foundation-hour/verify.py work/3906-calendar-replay/one
+28 calls in 11 FDEs, two vtables, two unwrap locations.
+Rejected five arithmetic or offset changes and 13 redirects.
+Hour {'bytes': 196, 'raw_equal_bytes': 144, 'relocation_bytes': 52, 'non_relocation_bytes': 144, 'equal_non_relocation_bytes': 144, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Rechecked {'bytes': 326, 'raw_equal_bytes': 278, 'relocation_bytes': 52, 'non_relocation_bytes': 274, 'equal_non_relocation_bytes': 274, 'windows': 6, 'raw_equal_windows': 1, 'relocation_qualified_windows': 6}
+TryFromIntError Debug 291 vs 293.
+Formatter inputs {'bytes': 314, 'raw_equal_bytes': 276, 'relocation_bytes': 40, 'non_relocation_bytes': 274, 'equal_non_relocation_bytes': 274, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Four support bodies {'bytes': 1809, 'raw_equal_bytes': 1777, 'relocation_bytes': 32, 'non_relocation_bytes': 1777, 'equal_non_relocation_bytes': 1777, 'windows': 4, 'raw_equal_windows': 0, 'relocation_qualified_windows': 4}
+Placed 314/314 bytes in two FDEs. Rejected duplicate text at 0x4645bb
+bash research/work-items/RE-001-node115-foundation-hour/build.sh work/3906-calendar-replay/two
+    Finished `release` profile [optimized] target(s) in 4.46s
+python3 -B research/work-items/RE-001-node115-foundation-hour/verify.py work/3906-calendar-replay/two
+28 calls in 11 FDEs, two vtables, two unwrap locations.
+Rejected five arithmetic or offset changes and 13 redirects.
+Hour {'bytes': 196, 'raw_equal_bytes': 144, 'relocation_bytes': 52, 'non_relocation_bytes': 144, 'equal_non_relocation_bytes': 144, 'windows': 1, 'raw_equal_windows': 0, 'relocation_qualified_windows': 1}
+Rechecked {'bytes': 326, 'raw_equal_bytes': 278, 'relocation_bytes': 52, 'non_relocation_bytes': 274, 'equal_non_relocation_bytes': 274, 'windows': 6, 'raw_equal_windows': 1, 'relocation_qualified_windows': 6}
+TryFromIntError Debug 291 vs 293.
+Formatter inputs {'bytes': 314, 'raw_equal_bytes': 276, 'relocation_bytes': 40, 'non_relocation_bytes': 274, 'equal_non_relocation_bytes': 274, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Four support bodies {'bytes': 1809, 'raw_equal_bytes': 1777, 'relocation_bytes': 32, 'non_relocation_bytes': 1777, 'equal_non_relocation_bytes': 1777, 'windows': 4, 'raw_equal_windows': 0, 'relocation_qualified_windows': 4}
+Placed 314/314 bytes in two FDEs. Rejected duplicate text at 0x4645bb
+fc3d5ea6075c6c8f7034ad9a48bbaba6509b8a8bdbb947b70ef6ca26df91763b  research/work-items/RE-001-node115-foundation-hour/formatter.rs
+211bc377d788446f7462bcfd8cfa84706b2fed6bb7c713451835ee4d0a99d5f3  research/work-items/RE-001-node115-foundation-hour/main.rs
+00c53c421b384b9ddb8172c03e76a56f9740daf45008cf63fdac80e642819252  research/work-items/RE-001-node115-foundation-hour/linked.bin
+19302ba0de255544d9871cc497337cfaf5c4520e315f034be666427f3489832d  research/work-items/RE-001-node115-foundation-hour/unlinked.bin
+f29e8d2d00e14bfe16b81abc1e7073d0455995bce846f6a522562c66db5c495e  research/work-items/RE-001-node115-foundation-hour/rebuilt.hex
+445560098f36c2b4da3f5d5a4545f72f5c49004b7f2e9e2d4480630254872ff4  research/work-items/RE-001-node115-foundation-hour/records.json
+cargo +1.95.0 test --manifest-path src/node115-base/Cargo.toml --offline --locked -j2 --target-dir work/3906-11149-review/rust-hour
+test result: ok. 41 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.87s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.19s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.39s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.95s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test calendar_hour_matches_the_node_multiply_and_both_failure_edges ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B -m pytest -q --tb=short tests/test_calendar_hour_formatter_115.py tests/test_audit_i3929_vendor_peer_relocations_115.py tests/test_concrete_crates_wave17_census_115.py tests/test_collections_placements_115.py
+Original census failure
+E   SystemExit: Window node115-conc-w17-1468ef0 (0x1468ef0..0x14691ad) overlaps occupied windows
+After loading shards
+E   SystemExit: Window node115-conc-w17-24a57d0 (0x24a57d0..0x24a5842) overlaps occupied windows
+After checking duplicate source slices
+............                                                             [100%]
+12 passed in 38.82s

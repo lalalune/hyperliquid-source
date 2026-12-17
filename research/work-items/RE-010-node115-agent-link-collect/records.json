@@ -1,0 +1,91 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "cargo": [
+  "cargo",
+  "+1.95.0",
+  "rustc",
+  "--offline",
+  "--locked",
+  "--release",
+  "--",
+  "-Clink-arg=-Wl,--emit-relocs"
+ ],
+ "builds": 2,
+ "rejected_mutations": 90,
+ "functions": {
+  "links": {
+   "fde": {
+    "fde": 15083896,
+    "cie": 13266648,
+    "start": 64582608,
+    "end": 64583239,
+    "lsda": null
+   },
+   "body_offset": 0,
+   "relocations": [
+    {
+     "offset": 116,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "destination": "opaque",
+     "target_va": "0x4716520"
+    },
+    {
+     "offset": 211,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "destination": "import",
+     "target_va": "0x64dfb50"
+    },
+    {
+     "offset": 387,
+     "width": 4,
+     "type": 9,
+     "addend": -4,
+     "destination": "import",
+     "target_va": "0x64dfb50"
+    },
+    {
+     "offset": 590,
+     "width": 4,
+     "type": 4,
+     "addend": -4,
+     "destination": "opaque",
+     "target_va": "0x3900b00"
+    }
+   ],
+   "comparison": {
+    "bytes": 631,
+    "raw_equal_bytes": 616,
+    "relocation_bytes": 16,
+    "non_relocation_bytes": 615,
+    "equal_non_relocation_bytes": 615,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     116,
+     117,
+     118,
+     211,
+     212,
+     213,
+     214,
+     387,
+     388,
+     389,
+     390,
+     590,
+     591,
+     592,
+     593
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "target_body_sha256": "85c5451a73bbb024646968615f141834956215f865db7acb8aa735c2dc2c698e",
+   "source_body_sha256": "14616eb3380bbc5d58f85e50920e5ee77f487bd8883ea312d2f49599c77b1a14"
+  }
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

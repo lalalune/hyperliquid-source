@@ -1,0 +1,212 @@
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+004e544c 0000000000000050 0014ed24 FDE cie=0039672c pc=0000000002c46270..0000000002c472b3
+004e550c 0000000000000408 0014ede4 FDE cie=0039672c pc=0000000002c47660..0000000002c4d2e9
+005fdf2c 0000000000000050 00267804 FDE cie=0039672c pc=000000000446af70..000000000446b06e
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+00000000064e6a68  0000000000000008 R_X86_64_RELATIVE                         446af70
+00000000064df9f8  0000000b00000006 R_X86_64_GLOB_DAT      0000000000000000 bcmp@GLIBC_2.2.5 + 0
+RE-010 base 8b96b890f103bbcb591bda74893eabfa5a5b00c1 with regression
+error[E0599]: no method named `resolve_registration_owner` found for struct `DexRegistry<C>` in the current scope
+capstone 5.0.7
+2c46338 488b442410 mov rax, qword ptr [rsp + 0x10]
+2c4633d 488db0c0070000 lea rsi, [rax + 0x7c0]
+2c46344 488d7c2430 lea rdi, [rsp + 0x30]
+2c46349 488b942430010000 mov rdx, qword ptr [rsp + 0x130]
+2c46351 4c89f1 mov rcx, r14
+2c46354 ff150e078a03 call qword ptr [rip + 0x38a070e]
+2c4635a 0fb7442430 movzx eax, word ptr [rsp + 0x30]
+2c4635f 3da2010000 cmp eax, 0x1a2
+2c46364 0f858b020000 jne 0x2c465f5
+2c4636a 488b442438 mov rax, qword ptr [rsp + 0x38]
+2c4636f 488b4050 mov rax, qword ptr [rax + 0x50]
+2c46373 488b4c2410 mov rcx, qword ptr [rsp + 0x10]
+2c46378 483b81d0070000 cmp rax, qword ptr [rcx + 0x7d0]
+2c4637f 0f8374030000 jae 0x2c466f9
+2c46385 4869c010050000 imul rax, rax, 0x510
+2c4638c 480381c8070000 add rax, qword ptr [rcx + 0x7c8]
+2c46531 488b442410 mov rax, qword ptr [rsp + 0x10]
+2c46536 488db0c0070000 lea rsi, [rax + 0x7c0]
+2c4653d 488d7c2430 lea rdi, [rsp + 0x30]
+2c46542 488b942430010000 mov rdx, qword ptr [rsp + 0x130]
+2c4654a 4c89f1 mov rcx, r14
+2c4654d ff1515058a03 call qword ptr [rip + 0x38a0515]
+2c46553 0fb7442430 movzx eax, word ptr [rsp + 0x30]
+2c46558 3da2010000 cmp eax, 0x1a2
+2c4655d 4c8bac2478020000 mov r13, qword ptr [rsp + 0x278]
+2c46565 0f85e2020000 jne 0x2c4684d
+2c4656b 488b442438 mov rax, qword ptr [rsp + 0x38]
+2c46570 48b90000000000000080 movabs rcx, 0x8000000000000000
+2c4657a 48398878030000 cmp qword ptr [rax + 0x378], rcx
+2c46581 745e je 0x2c465e1
+2c46583 488b88a0040000 mov rcx, qword ptr [rax + 0x4a0]
+2c4658a f30f6f4170 movdqu xmm0, xmmword ptr [rcx + 0x70]
+2c4658f f30f7f8424c1000000 movdqu xmmword ptr [rsp + 0xc1], xmm0
+2c46598 8b8980000000 mov ecx, dword ptr [rcx + 0x80]
+2c4659e 898c24d1000000 mov dword ptr [rsp + 0xd1], ecx
+2c465a5 488b542428 mov rdx, qword ptr [rsp + 0x28]
+2c465aa f30f6f0a movdqu xmm1, xmmword ptr [rdx]
+2c465ae f30f7f4c2431 movdqu xmmword ptr [rsp + 0x31], xmm1
+2c465b4 8b5210 mov edx, dword ptr [rdx + 0x10]
+2c465b7 89542441 mov dword ptr [rsp + 0x41], edx
+2c465bb 66480f6ed1 movq xmm2, rcx
+2c465c0 66480f6eda movq xmm3, rdx
+2c465c5 660f74da pcmpeqb xmm3, xmm2
+2c465c9 660f74c1 pcmpeqb xmm0, xmm1
+2c465cd 660fdbc3 pand xmm0, xmm3
+2c465d1 660fd7c8 pmovmskb ecx, xmm0
+2c465d5 81f9ffff0000 cmp ecx, 0xffff
+2c465db 0f84c9050000 je 0x2c46baa
+2c465e1 6641c70424f400 mov word ptr [r12], 0xf4
+2c465e8 4c8bb42470020000 mov r14, qword ptr [rsp + 0x270]
+2c465f0 e93a020000 jmp 0x2c4682f
+2c4684d 0fb74c2436 movzx ecx, word ptr [rsp + 0x36]
+2c46852 6641894c2406 mov word ptr [r12 + 6], cx
+2c46858 8b4c2432 mov ecx, dword ptr [rsp + 0x32]
+2c4685c 41894c2402 mov dword ptr [r12 + 2], ecx
+2c46861 488b4c2438 mov rcx, qword ptr [rsp + 0x38]
+2c46866 0f28442450 movaps xmm0, xmmword ptr [rsp + 0x50]
+2c4686b 410f29442420 movaps xmmword ptr [r12 + 0x20], xmm0
+2c46871 0f28442460 movaps xmm0, xmmword ptr [rsp + 0x60]
+2c46876 410f29442430 movaps xmmword ptr [r12 + 0x30], xmm0
+2c4687c 0f28442470 movaps xmm0, xmmword ptr [rsp + 0x70]
+2c46881 410f29442440 movaps xmmword ptr [r12 + 0x40], xmm0
+2c46887 0f28842480000000 movaps xmm0, xmmword ptr [rsp + 0x80]
+2c4688f 410f29442450 movaps xmmword ptr [r12 + 0x50], xmm0
+2c46895 0f28842490000000 movaps xmm0, xmmword ptr [rsp + 0x90]
+2c4689d 410f29442460 movaps xmmword ptr [r12 + 0x60], xmm0
+2c468a3 660f6f442440 movdqa xmm0, xmmword ptr [rsp + 0x40]
+2c468a9 66410f7f442410 movdqa xmmword ptr [r12 + 0x10], xmm0
+2c468b0 6641890424 mov word ptr [r12], ax
+2c468b5 49894c2408 mov qword ptr [r12 + 8], rcx
+2c468ba 4c8bb42470020000 mov r14, qword ptr [rsp + 0x270]
+2c468c2 e968ffffff jmp 0x2c4682f
+2c46baa 488b5850 mov rbx, qword ptr [rax + 0x50]
+2c46bae b001 mov al, 1
+2c46bb0 89442420 mov dword ptr [rsp + 0x20], eax
+2c46bb4 488b542410 mov rdx, qword ptr [rsp + 0x10]
+2c46bb9 488d82c03a0000 lea rax, [rdx + 0x3ac0]
+2c46bc0 4c8db2c0070000 lea r14, [rdx + 0x7c0]
+2c46bc7 8b4a68 mov ecx, dword ptr [rdx + 0x68]
+2c46bca 898c2448010000 mov dword ptr [rsp + 0x148], ecx
+2c46bd1 488b4a60 mov rcx, qword ptr [rdx + 0x60]
+2c46bd5 48898c2440010000 mov qword ptr [rsp + 0x140], rcx
+2c46bdd 440fb6aa9a0b0000 movzx r13d, byte ptr [rdx + 0xb9a]
+2c46be5 0fb68aae420000 movzx ecx, byte ptr [rdx + 0x42ae]
+2c46bec 884c241e mov byte ptr [rsp + 0x1e], cl
+2c46bf0 44886c241f mov byte ptr [rsp + 0x1f], r13b
+2c46bf5 4889842400020000 mov qword ptr [rsp + 0x200], rax
+2c46bfd 4c89b42408020000 mov qword ptr [rsp + 0x208], r14
+2c46c05 48b80000000000000080 movabs rax, 0x8000000000000000
+2c46c0f 4939c7 cmp r15, rax
+2c46c12 7531 jne 0x2c46c45
+2c46c14 488d842400020000 lea rax, [rsp + 0x200]
+2c46c1c 48898424f0010000 mov qword ptr [rsp + 0x1f0], rax
+2c46c24 48c78424e001000001000000 mov qword ptr [rsp + 0x1e0], 1
+2c46c30 48899c24e8010000 mov qword ptr [rsp + 0x1e8], rbx
+2c46c38 4c8bac2478020000 mov r13, qword ptr [rsp + 0x278]
+2c46c40 e920010000 jmp 0x2c46d65
+446af70 55 push rbp
+446af71 4157 push r15
+446af73 4156 push r14
+446af75 4155 push r13
+446af77 4154 push r12
+446af79 53 push rbx
+446af7a 4883ec78 sub rsp, 0x78
+446af7e 4889fb mov rbx, rdi
+446af81 4885c9 test rcx, rcx
+446af84 7468 je 0x446afee
+446af86 4989ce mov r14, rcx
+446af89 488b4610 mov rax, qword ptr [rsi + 0x10]
+446af8d 66b95601 mov cx, 0x156
+446af91 4885c0 test rax, rax
+446af94 747f je 0x446b015
+446af96 4989d7 mov r15, rdx
+446af99 4c8b6608 mov r12, qword ptr [rsi + 8]
+446af9d 4c69e810050000 imul r13, rax, 0x510
+446afa4 31ed xor ebp, ebp
+446afa6 eb18 jmp 0x446afc0
+446afa8 0f1f840000000000 nop dword ptr [rax + rax]
+446afb0 4981c410050000 add r12, 0x510
+446afb7 4981c5f0faffff add r13, -0x510
+446afbe 7451 je 0x446b011
+446afc0 493bac2478030000 cmp rbp, qword ptr [r12 + 0x378]
+446afc8 70e6 jo 0x446afb0
+446afca 498b8424a0040000 mov rax, qword ptr [r12 + 0x4a0]
+446afd2 4c397010 cmp qword ptr [rax + 0x10], r14
+446afd6 75d8 jne 0x446afb0
+446afd8 488b7808 mov rdi, qword ptr [rax + 8]
+446afdc 4c89fe mov rsi, r15
+446afdf 4c89f2 mov rdx, r14
+446afe2 ff15104a0702 call qword ptr [rip + 0x2074a10]
+446afe8 85c0 test eax, eax
+446afea 75c4 jne 0x446afb0
+446afec eb19 jmp 0x446b007
+446afee 48837e1000 cmp qword ptr [rsi + 0x10], 0
+446aff3 7435 je 0x446b02a
+446aff5 4c8b6608 mov r12, qword ptr [rsi + 8]
+446aff9 66c704245601 mov word ptr [rsp], 0x156
+446afff 4889e7 mov rdi, rsp
+446b002 e809580700 call 0x44e0810
+446b007 4c896308 mov qword ptr [rbx + 8], r12
+446b00b 66b9a201 mov cx, 0x1a2
+446b00f eb04 jmp 0x446b015
+446b011 66b95601 mov cx, 0x156
+446b015 66890b mov word ptr [rbx], cx
+446b018 4889d8 mov rax, rbx
+446b01b 4883c478 add rsp, 0x78
+446b01f 5b pop rbx
+446b020 415c pop r12
+446b022 415d pop r13
+446b024 415e pop r14
+446b026 415f pop r15
+446b028 5d pop rbp
+446b029 c3 ret
+cases 19845 mutant differences [123, 1260, 315]
+Patched registry debug and release
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 4 tests
+....
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 1 test
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+..
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+success/miss/wrong-owner [315, 9261, 10269]

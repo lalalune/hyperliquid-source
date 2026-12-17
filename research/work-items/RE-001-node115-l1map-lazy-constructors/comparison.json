@@ -1,0 +1,1145 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "capstone": "5.0.7",
+  "records": [
+    {
+      "id": "node115-fp-foundation-lazy-24226c0",
+      "start": 37889728,
+      "end": 37890007,
+      "target_body_sha256": "bf98d575499166c3f2f1abe262923f354c53d78e370eabc5521a8dda9a3fa3c4",
+      "source_body_sha256": "348bb27f4ff809205e8b3e5bf6404a7cc9104a834efcfea44e4ad7df5132cccc",
+      "source_offset": 0,
+      "symbol_prefix": "_ZN12node115_base6l1_map18Entry$LT$K$C$V$GT$14or_insert_with",
+      "relocations": [
+        {
+          "offset": 100,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 145,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 279,
+        "raw_equal_bytes": 259,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 255,
+        "equal_non_relocation_bytes": 255,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          100,
+          101,
+          102,
+          145,
+          146,
+          147,
+          187,
+          188,
+          189,
+          257,
+          258,
+          259,
+          260,
+          264,
+          265,
+          267,
+          275,
+          276,
+          277,
+          278
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "bindings": [
+        {
+          "offset": 100,
+          "destination": 46553472,
+          "symbol": "5roots6lookup",
+          "callee": {
+            "start": 46553472,
+            "size": 3028,
+            "sha256": "8a3b9f1d35680656ff9359e45e2720521adb38a8e5f1b590d9e60e66079b7232"
+          },
+          "local_size": 13
+        },
+        {
+          "offset": 145,
+          "destination": 40752992,
+          "symbol": "12insert_entry",
+          "callee": {
+            "start": 40752992,
+            "size": 263,
+            "sha256": "2e414ab5ae79f0f5c40928c38c247b7f3dae13fd87c7a8eb3257814b4a623890"
+          },
+          "local_size": 2717
+        },
+        {
+          "offset": 187,
+          "destination": 38533632,
+          "symbol": "10insert_mut",
+          "callee": {
+            "start": 38533632,
+            "size": 271,
+            "sha256": "43fc2064d77bd75623bccddb035578c113920915b4f9df3c1e266fc3aef98041"
+          },
+          "local_size": 290
+        },
+        {
+          "offset": 257,
+          "destination": 6218079,
+          "symbol": ".rodata",
+          "literal": "Out of bounds access"
+        },
+        {
+          "offset": 264,
+          "destination": 105052912,
+          "symbol": ".data.rel.ro",
+          "location": [
+            "base/src/l1_map/entry.rs",
+            64,
+            17
+          ],
+          "local_location": [
+            "src/l1_map.rs",
+            165,
+            63
+          ]
+        },
+        {
+          "offset": 275,
+          "destination": 105772912,
+          "symbol": "6option13expect_failed",
+          "callee": {
+            "start": 23595984,
+            "size": 52,
+            "sha256": "6dc901ad3d8318c0ad4ea63c6cbcfbc96ed76f5d1a86ff705ecf54d6cf04c7b2"
+          }
+        }
+      ],
+      "callers": [
+        {
+          "caller": {
+            "start": 46660992,
+            "size": 2278,
+            "sha256": "df293f95d3d1ccee279d8499176d39d12abf475aa16c04c31b9cfed72a3b8405"
+          },
+          "lookup": {
+            "start": 47933360,
+            "size": 995,
+            "sha256": "98d73b705ffc242b8ffdc7d36631be5ccac8f2509a805b11f5741fa4c4649ef4"
+          },
+          "calls": [
+            659,
+            675
+          ],
+          "instructions": [
+            [
+              600,
+              "mov",
+              "qword ptr [rsp + 0xa0], r12"
+            ],
+            [
+              608,
+              "lea",
+              "rax, [rsp + 0xc0]"
+            ],
+            [
+              616,
+              "mov",
+              "qword ptr [rsp + 0xa8], rax"
+            ],
+            [
+              624,
+              "lea",
+              "rax, [rsp + 0x78]"
+            ],
+            [
+              629,
+              "mov",
+              "qword ptr [rsp + 0xb0], rax"
+            ],
+            [
+              637,
+              "lea",
+              "r15, [rsp + 0x110]"
+            ],
+            [
+              645,
+              "mov",
+              "rdi, r15"
+            ],
+            [
+              648,
+              "mov",
+              "rsi, r14"
+            ],
+            [
+              651,
+              "mov",
+              "rdx, qword ptr [rsp + 0x28]"
+            ],
+            [
+              656,
+              "mov",
+              "r14, r9"
+            ],
+            [
+              659,
+              "call",
+              "0x2db67b0"
+            ],
+            [
+              664,
+              "lea",
+              "rsi, [rsp + 0xa0]"
+            ],
+            [
+              672,
+              "mov",
+              "rdi, r15"
+            ],
+            [
+              675,
+              "call",
+              "0x24226c0"
+            ],
+            [
+              680,
+              "mov",
+              "r9, r14"
+            ],
+            [
+              683,
+              "mov",
+              "rbp, qword ptr [rax]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-lazy-2422930",
+      "start": 37890352,
+      "end": 37890615,
+      "target_body_sha256": "947369c114a3102481b439e0d43013db9213fbbf89fa55018e88ea148f834cf5",
+      "source_body_sha256": "848da37d6a7479c5d1c712fae48d1a7d25d76a2587c34504e386d9a4c4f894ff",
+      "source_offset": 279,
+      "symbol_prefix": "_ZN12node115_base6l1_map18Entry$LT$K$C$V$GT$14or_insert_with",
+      "relocations": [
+        {
+          "offset": 82,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 241,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 259,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 263,
+        "raw_equal_bytes": 242,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 239,
+        "equal_non_relocation_bytes": 239,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          82,
+          83,
+          84,
+          85,
+          129,
+          130,
+          131,
+          171,
+          172,
+          173,
+          241,
+          242,
+          243,
+          244,
+          248,
+          249,
+          251,
+          259,
+          260,
+          261,
+          262
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "bindings": [
+        {
+          "offset": 82,
+          "destination": 105795216,
+          "symbol": "8provider7resolve",
+          "callee": {
+            "start": 62985584,
+            "size": 871,
+            "sha256": "8ada6b71737a309ece20bc7d14ba069088bb81ef298141244f86d623fcbee74a"
+          }
+        },
+        {
+          "offset": 129,
+          "destination": 40739840,
+          "symbol": "12insert_entry",
+          "callee": {
+            "start": 40739840,
+            "size": 263,
+            "sha256": "0859362e23313aae04d1b65fb662d8bc40f343563cca183e6e5f82262990c861"
+          },
+          "local_size": 2717
+        },
+        {
+          "offset": 171,
+          "destination": 38533904,
+          "symbol": "10insert_mut",
+          "callee": {
+            "start": 38533904,
+            "size": 271,
+            "sha256": "b1b77df92d566288e9c902dc95cf9d73c0f21ab387e8f91c7e7250cecee244e5"
+          },
+          "local_size": 290
+        },
+        {
+          "offset": 241,
+          "destination": 6218079,
+          "symbol": ".rodata",
+          "literal": "Out of bounds access"
+        },
+        {
+          "offset": 248,
+          "destination": 105052912,
+          "symbol": ".data.rel.ro",
+          "location": [
+            "base/src/l1_map/entry.rs",
+            64,
+            17
+          ],
+          "local_location": [
+            "src/l1_map.rs",
+            165,
+            63
+          ]
+        },
+        {
+          "offset": 259,
+          "destination": 105772912,
+          "symbol": "6option13expect_failed",
+          "callee": {
+            "start": 23595984,
+            "size": 52,
+            "sha256": "6dc901ad3d8318c0ad4ea63c6cbcfbc96ed76f5d1a86ff705ecf54d6cf04c7b2"
+          }
+        }
+      ],
+      "callers": [
+        {
+          "caller": {
+            "start": 47398480,
+            "size": 3078,
+            "sha256": "d3954f26fae15490a318639f07fb7c29f5419ff74d21dd930fd313d7e42bfc32"
+          },
+          "lookup": {
+            "start": 47935552,
+            "size": 985,
+            "sha256": "63e69ee1876985e3dd3515f135b3d9a3883613f1e246103bd6d12556625356e1"
+          },
+          "calls": [
+            948,
+            991
+          ],
+          "instructions": [
+            [
+              948,
+              "call",
+              "0x2db7040"
+            ],
+            [
+              953,
+              "mov",
+              "qword ptr [rsp + 0x148], r14"
+            ],
+            [
+              961,
+              "lea",
+              "rax, [rsp + 0x118]"
+            ],
+            [
+              969,
+              "mov",
+              "qword ptr [rsp + 0x150], rax"
+            ],
+            [
+              977,
+              "mov",
+              "qword ptr [rsp + 0x158], r13"
+            ],
+            [
+              985,
+              "mov",
+              "rdi, rbp"
+            ],
+            [
+              988,
+              "mov",
+              "rsi, r15"
+            ],
+            [
+              991,
+              "call",
+              "0x2422930"
+            ],
+            [
+              996,
+              "mov",
+              "rax, qword ptr [rax]"
+            ]
+          ]
+        },
+        {
+          "caller": {
+            "start": 47398480,
+            "size": 3078,
+            "sha256": "d3954f26fae15490a318639f07fb7c29f5419ff74d21dd930fd313d7e42bfc32"
+          },
+          "lookup": {
+            "start": 47935552,
+            "size": 985,
+            "sha256": "63e69ee1876985e3dd3515f135b3d9a3883613f1e246103bd6d12556625356e1"
+          },
+          "calls": [
+            2004,
+            2052
+          ],
+          "instructions": [
+            [
+              2004,
+              "call",
+              "0x2db7040"
+            ],
+            [
+              2009,
+              "mov",
+              "qword ptr [rsp + 0x148], r14"
+            ],
+            [
+              2017,
+              "lea",
+              "rax, [rsp + 0x118]"
+            ],
+            [
+              2025,
+              "mov",
+              "qword ptr [rsp + 0x150], rax"
+            ],
+            [
+              2033,
+              "mov",
+              "qword ptr [rsp + 0x158], r13"
+            ],
+            [
+              2041,
+              "mov",
+              "rdi, rbx"
+            ],
+            [
+              2044,
+              "lea",
+              "rsi, [rsp + 0x148]"
+            ],
+            [
+              2052,
+              "call",
+              "0x2422930"
+            ],
+            [
+              2057,
+              "mov",
+              "rax, qword ptr [rax]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-lazy-4da4790",
+      "start": 81414032,
+      "end": 81414311,
+      "target_body_sha256": "2cdb5325a5f9aebe896b7063f4bb9e42870d9f1fadbbaa24efe021f407051f6f",
+      "source_body_sha256": "348bb27f4ff809205e8b3e5bf6404a7cc9104a834efcfea44e4ad7df5132cccc",
+      "source_offset": 542,
+      "symbol_prefix": "_ZN12node115_base6l1_map18Entry$LT$K$C$V$GT$14or_insert_with",
+      "relocations": [
+        {
+          "offset": 100,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 145,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 279,
+        "raw_equal_bytes": 259,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 255,
+        "equal_non_relocation_bytes": 255,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          100,
+          101,
+          102,
+          145,
+          147,
+          187,
+          188,
+          189,
+          257,
+          258,
+          259,
+          260,
+          264,
+          265,
+          266,
+          267,
+          275,
+          276,
+          277,
+          278
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "bindings": [
+        {
+          "offset": 100,
+          "destination": 90065616,
+          "symbol": "5roots6lookup",
+          "callee": {
+            "start": 90065616,
+            "size": 3328,
+            "sha256": "cebedd523c557782dc620af9901085a0e2370d8e22bf45c02878e9a827bb5a3a"
+          },
+          "local_size": 13
+        },
+        {
+          "offset": 145,
+          "destination": 85936256,
+          "symbol": "12insert_entry",
+          "callee": {
+            "start": 85936256,
+            "size": 263,
+            "sha256": "79656945f9c4cf215c581c8b3717e29594c812bf910c742e57aac7d2a94d6998"
+          },
+          "local_size": 2717
+        },
+        {
+          "offset": 187,
+          "destination": 92189216,
+          "symbol": "10insert_mut",
+          "callee": {
+            "start": 92189216,
+            "size": 271,
+            "sha256": "66e99e0530d4657d784ae6f73bb81e4f2f629945bfe0c9c4d186b92a977d5fe3"
+          },
+          "local_size": 290
+        },
+        {
+          "offset": 257,
+          "destination": 9531810,
+          "symbol": ".rodata",
+          "literal": "Out of bounds access"
+        },
+        {
+          "offset": 264,
+          "destination": 105499656,
+          "symbol": ".data.rel.ro",
+          "location": [
+            "base/src/l1_map/entry.rs",
+            64,
+            17
+          ],
+          "local_location": [
+            "src/l1_map.rs",
+            165,
+            63
+          ]
+        },
+        {
+          "offset": 275,
+          "destination": 105772912,
+          "symbol": "6option13expect_failed",
+          "callee": {
+            "start": 23595984,
+            "size": 52,
+            "sha256": "6dc901ad3d8318c0ad4ea63c6cbcfbc96ed76f5d1a86ff705ecf54d6cf04c7b2"
+          }
+        }
+      ],
+      "callers": [
+        {
+          "caller": {
+            "start": 85250176,
+            "size": 2259,
+            "sha256": "d3b0a28eccc19b734a6cf9e6c215e8bd5efd3b215195358d33826655fc7e5cd7"
+          },
+          "lookup": {
+            "start": 81583056,
+            "size": 995,
+            "sha256": "973ddc2b983d9ca564bc9382f13c6b4993dfa7fe544bf18f829b6e67b95fc0ca"
+          },
+          "calls": [
+            693,
+            709
+          ],
+          "instructions": [
+            [
+              634,
+              "mov",
+              "qword ptr [rsp + 0xa0], r12"
+            ],
+            [
+              642,
+              "lea",
+              "rax, [rsp + 0xc0]"
+            ],
+            [
+              650,
+              "mov",
+              "qword ptr [rsp + 0xa8], rax"
+            ],
+            [
+              658,
+              "lea",
+              "rax, [rsp + 0x78]"
+            ],
+            [
+              663,
+              "mov",
+              "qword ptr [rsp + 0xb0], rax"
+            ],
+            [
+              671,
+              "lea",
+              "r14, [rsp + 0x100]"
+            ],
+            [
+              679,
+              "mov",
+              "rdi, r14"
+            ],
+            [
+              682,
+              "mov",
+              "rsi, r15"
+            ],
+            [
+              685,
+              "mov",
+              "rdx, qword ptr [rsp + 0x18]"
+            ],
+            [
+              690,
+              "mov",
+              "r15, r10"
+            ],
+            [
+              693,
+              "call",
+              "0x4dcdbd0"
+            ],
+            [
+              698,
+              "lea",
+              "rsi, [rsp + 0xa0]"
+            ],
+            [
+              706,
+              "mov",
+              "rdi, r14"
+            ],
+            [
+              709,
+              "call",
+              "0x4da4790"
+            ],
+            [
+              714,
+              "mov",
+              "r10, r15"
+            ],
+            [
+              717,
+              "mov",
+              "rbp, qword ptr [rax]"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-foundation-lazy-4da5330",
+      "start": 81417008,
+      "end": 81417271,
+      "target_body_sha256": "97d5ea82109849a993c27d6bab0c174468f36eacc3fb1873fd36cdc32f50cd55",
+      "source_body_sha256": "848da37d6a7479c5d1c712fae48d1a7d25d76a2587c34504e386d9a4c4f894ff",
+      "source_offset": 821,
+      "symbol_prefix": "_ZN12node115_base6l1_map18Entry$LT$K$C$V$GT$14or_insert_with",
+      "relocations": [
+        {
+          "offset": 82,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 129,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 241,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 259,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 263,
+        "raw_equal_bytes": 241,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 239,
+        "equal_non_relocation_bytes": 239,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          82,
+          83,
+          84,
+          85,
+          129,
+          130,
+          131,
+          171,
+          172,
+          173,
+          241,
+          242,
+          243,
+          244,
+          248,
+          249,
+          250,
+          251,
+          259,
+          260,
+          261,
+          262
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "bindings": [
+        {
+          "offset": 82,
+          "destination": 105795216,
+          "symbol": "8provider7resolve",
+          "callee": {
+            "start": 62985584,
+            "size": 871,
+            "sha256": "8ada6b71737a309ece20bc7d14ba069088bb81ef298141244f86d623fcbee74a"
+          }
+        },
+        {
+          "offset": 129,
+          "destination": 85922240,
+          "symbol": "12insert_entry",
+          "callee": {
+            "start": 85922240,
+            "size": 263,
+            "sha256": "a047eb77a276a71e9dfbffa395d9baabec9d661ce2415eb19f6181ebe31d6e4a"
+          },
+          "local_size": 2717
+        },
+        {
+          "offset": 171,
+          "destination": 92205248,
+          "symbol": "10insert_mut",
+          "callee": {
+            "start": 92205248,
+            "size": 271,
+            "sha256": "2883cbd0965f99c0a3c3c290b3dbc1f2a0ba4c97c9568208e3a120c0a3a37f38"
+          },
+          "local_size": 290
+        },
+        {
+          "offset": 241,
+          "destination": 9531810,
+          "symbol": ".rodata",
+          "literal": "Out of bounds access"
+        },
+        {
+          "offset": 248,
+          "destination": 105499656,
+          "symbol": ".data.rel.ro",
+          "location": [
+            "base/src/l1_map/entry.rs",
+            64,
+            17
+          ],
+          "local_location": [
+            "src/l1_map.rs",
+            165,
+            63
+          ]
+        },
+        {
+          "offset": 259,
+          "destination": 105772912,
+          "symbol": "6option13expect_failed",
+          "callee": {
+            "start": 23595984,
+            "size": 52,
+            "sha256": "6dc901ad3d8318c0ad4ea63c6cbcfbc96ed76f5d1a86ff705ecf54d6cf04c7b2"
+          }
+        }
+      ],
+      "callers": [
+        {
+          "caller": {
+            "start": 94479504,
+            "size": 3078,
+            "sha256": "38d421e563d02bc838bb675518a1a6fa3f3ab0ea1309ced85097eeefc8eb140e"
+          },
+          "lookup": {
+            "start": 81540496,
+            "size": 995,
+            "sha256": "1c62ec9dbe6c748f57c547511894c729be4f4f5e51ef43e6cd04c3bb3281c1a2"
+          },
+          "calls": [
+            948,
+            991
+          ],
+          "instructions": [
+            [
+              948,
+              "call",
+              "0x4dc3590"
+            ],
+            [
+              953,
+              "mov",
+              "qword ptr [rsp + 0x148], r14"
+            ],
+            [
+              961,
+              "lea",
+              "rax, [rsp + 0x118]"
+            ],
+            [
+              969,
+              "mov",
+              "qword ptr [rsp + 0x150], rax"
+            ],
+            [
+              977,
+              "mov",
+              "qword ptr [rsp + 0x158], r13"
+            ],
+            [
+              985,
+              "mov",
+              "rdi, rbp"
+            ],
+            [
+              988,
+              "mov",
+              "rsi, r15"
+            ],
+            [
+              991,
+              "call",
+              "0x4da5330"
+            ],
+            [
+              996,
+              "mov",
+              "rax, qword ptr [rax]"
+            ]
+          ]
+        },
+        {
+          "caller": {
+            "start": 94479504,
+            "size": 3078,
+            "sha256": "38d421e563d02bc838bb675518a1a6fa3f3ab0ea1309ced85097eeefc8eb140e"
+          },
+          "lookup": {
+            "start": 81540496,
+            "size": 995,
+            "sha256": "1c62ec9dbe6c748f57c547511894c729be4f4f5e51ef43e6cd04c3bb3281c1a2"
+          },
+          "calls": [
+            2004,
+            2052
+          ],
+          "instructions": [
+            [
+              2004,
+              "call",
+              "0x4dc3590"
+            ],
+            [
+              2009,
+              "mov",
+              "qword ptr [rsp + 0x148], r14"
+            ],
+            [
+              2017,
+              "lea",
+              "rax, [rsp + 0x118]"
+            ],
+            [
+              2025,
+              "mov",
+              "qword ptr [rsp + 0x150], rax"
+            ],
+            [
+              2033,
+              "mov",
+              "qword ptr [rsp + 0x158], r13"
+            ],
+            [
+              2041,
+              "mov",
+              "rdi, rbx"
+            ],
+            [
+              2044,
+              "lea",
+              "rsi, [rsp + 0x148]"
+            ],
+            [
+              2052,
+              "call",
+              "0x4da5330"
+            ],
+            [
+              2057,
+              "mov",
+              "rax, qword ptr [rax]"
+            ]
+          ]
+        },
+        {
+          "caller": {
+            "start": 94482592,
+            "size": 3078,
+            "sha256": "05d57600d6c5299c771c04cca425c9c1c26fccedcda545cc8ec0994420fc1b12"
+          },
+          "lookup": {
+            "start": 81540496,
+            "size": 995,
+            "sha256": "1c62ec9dbe6c748f57c547511894c729be4f4f5e51ef43e6cd04c3bb3281c1a2"
+          },
+          "calls": [
+            948,
+            991
+          ],
+          "instructions": [
+            [
+              948,
+              "call",
+              "0x4dc3590"
+            ],
+            [
+              953,
+              "mov",
+              "qword ptr [rsp + 0x148], r14"
+            ],
+            [
+              961,
+              "lea",
+              "rax, [rsp + 0x118]"
+            ],
+            [
+              969,
+              "mov",
+              "qword ptr [rsp + 0x150], rax"
+            ],
+            [
+              977,
+              "mov",
+              "qword ptr [rsp + 0x158], r13"
+            ],
+            [
+              985,
+              "mov",
+              "rdi, rbp"
+            ],
+            [
+              988,
+              "mov",
+              "rsi, r15"
+            ],
+            [
+              991,
+              "call",
+              "0x4da5330"
+            ],
+            [
+              996,
+              "mov",
+              "rax, qword ptr [rax]"
+            ]
+          ]
+        },
+        {
+          "caller": {
+            "start": 94482592,
+            "size": 3078,
+            "sha256": "05d57600d6c5299c771c04cca425c9c1c26fccedcda545cc8ec0994420fc1b12"
+          },
+          "lookup": {
+            "start": 81540496,
+            "size": 995,
+            "sha256": "1c62ec9dbe6c748f57c547511894c729be4f4f5e51ef43e6cd04c3bb3281c1a2"
+          },
+          "calls": [
+            2004,
+            2052
+          ],
+          "instructions": [
+            [
+              2004,
+              "call",
+              "0x4dc3590"
+            ],
+            [
+              2009,
+              "mov",
+              "qword ptr [rsp + 0x148], r14"
+            ],
+            [
+              2017,
+              "lea",
+              "rax, [rsp + 0x118]"
+            ],
+            [
+              2025,
+              "mov",
+              "qword ptr [rsp + 0x150], rax"
+            ],
+            [
+              2033,
+              "mov",
+              "qword ptr [rsp + 0x158], r13"
+            ],
+            [
+              2041,
+              "mov",
+              "rdi, rbx"
+            ],
+            [
+              2044,
+              "lea",
+              "rsi, [rsp + 0x148]"
+            ],
+            [
+              2052,
+              "call",
+              "0x4da5330"
+            ],
+            [
+              2057,
+              "mov",
+              "rax, qword ptr [rax]"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

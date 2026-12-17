@@ -1,0 +1,21 @@
+[package]
+name = "evm_json_pretty_22eb100"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[dependencies]
+serde = { version = "=1.0.229", features = ["derive"] }
+serde_json = { version = "=1.0.154", features = ["raw_value", "unbounded_depth"] }
+prims = { path = "prims" }
+rethp = { path = "rethp" }
+hlevm = { path = "hlevm" }
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 2

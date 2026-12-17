@@ -2,13 +2,14 @@
 //! unstaking/withdrawal queue:
 //! - `0x3c3bbd0..0x3c3bf47` (`c_staking::queue_withdrawal`)
 //! - `0x36cb770..0x36cba51` (`WithdrawalQueue::enqueue`)
+//! - `0x3c3f420..0x3c3f599` (long-term account lock)
 //! - `0x3c3b790..0x3c3b8d5` (`c_staking::drain_withdrawals`)
 //!
 //! Backed by `research/work-items/RE-008-node115-staking-withdrawal-queue`.
 
 use std::collections::BTreeMap;
 
-use crate::delegation::{StakingChain, add_secs_saturating};
+use crate::delegation::StakingChain;
 use crate::jailing::{Address, JailingTime};
 
 /// Exact native error tags emitted by `0x3c3bbd0` and `0x36cb770`.
@@ -27,6 +28,18 @@ pub const WITHDRAWAL_DELAY_SANDBOX_TESTNET_BITS: u64 = 0x4072_c000_0000_0000; //
 pub const fn withdrawal_delay_secs(chain: StakingChain) -> u64 {
     match chain {
         StakingChain::Local | StakingChain::Mainnet => 604_800,
+        StakingChain::Sandbox | StakingChain::Testnet => 300,
+    }
+}
+
+/// Exact IEEE-754 `f64` account lock constants at `.rodata 0x454770..0x454780`.
+pub const LONG_TERM_LOCK_LOCAL_MAINNET_BITS: u64 = 0x417e_187e_0000_0000; // 31,557,600.0 s
+pub const LONG_TERM_LOCK_SANDBOX_TESTNET_BITS: u64 = 0x4072_c000_0000_0000; // 300.0 s
+
+/// Account lock duration in seconds matching `0x3c3f43a..0x3c3f450`.
+pub const fn long_term_lock_secs(chain: StakingChain) -> u64 {
+    match chain {
+        StakingChain::Local | StakingChain::Mainnet => 31_557_600,
         StakingChain::Sandbox | StakingChain::Testnet => 300,
     }
 }
@@ -82,6 +95,17 @@ impl WithdrawalQueueState {
             .unwrap_or(0)
     }
 
+    /// Reconstructs `0x3c3f420`, for a caller whose option byte `+0x29` is set.
+    ///
+    /// The native account row holds the balance and the lock, so a user without a
+    /// row gets one with a zero balance. An earlier lock is replaced, even if it
+    /// ends later.
+    pub fn lock_long_term(&mut self, chain: StakingChain, now: JailingTime, user: Address) {
+        self.user_balances.entry(user).or_default();
+        self.long_term_lockups
+            .insert(user, now.cooldown_deadline(long_term_lock_secs(chain), 0));
+    }
+
     /// Reconstructs `0x3c3bbd0` (`c_staking::queue_withdrawal`) -> `0x36cb770` (`WithdrawalQueue::enqueue`).
     pub fn queue_withdrawal(
         &mut self,
@@ -123,7 +147,9 @@ impl WithdrawalQueueState {
                 pending_count: summary.pending_count.saturating_add(1),
             },
         );
-        let maturity = add_secs_saturating(now, withdrawal_delay_secs(chain));
+        // Enqueue and lock_long_term both adjust leap seconds (0x162a9a0)
+        // and use the maximum timestamp at 0x4679d0 if date addition fails.
+        let maturity = now.cooldown_deadline(withdrawal_delay_secs(chain), 0);
         self.queue_by_maturity
             .entry(maturity)
             .or_default()
@@ -131,38 +157,56 @@ impl WithdrawalQueueState {
         Ok(maturity)
     }
 
-    /// Reconstructs `0x3c3b790` (`c_staking::drain_withdrawals`):
-    /// drains all buckets with `maturity <= now`, decrements `[state+0x268]`
-    /// pending summaries, subtracts payouts from `[state+0x228]` user balances,
-    /// and returns completed withdrawals in chronological order.
+    /// Reconstructs `0x3c3b790` (`c_staking::drain_withdrawals`).
+    ///
+    /// - `0x3cec4e0` splits the queue at `now` and keeps `maturity >= now` queued: the
+    ///   compact search at `0x3d5c5d0` counts keys strictly below `now`, like the tree split.
+    /// - `0x3d70460` first releases every matured row from `[state+0x268]`. The summary is
+    ///   removed when its count was at most one (`0x3d6ba00`), whatever wei remains.
+    /// - `0x3d5dfb0` then debits `[state+0x228]`. A row whose user has no balance, or too
+    ///   small a balance (`0x3d5e15f`), is dropped from the result and changes nothing.
+    ///   A balance debited to zero stays in the map.
     pub fn drain_mature_withdrawals(&mut self, now: JailingTime) -> Vec<QueuedWithdrawal> {
-        let mature_keys: Vec<JailingTime> = self
-            .queue_by_maturity
-            .range(..=now)
-            .map(|(&t, _)| t)
-            .collect();
-        let mut completed = Vec::new();
-        for key in mature_keys {
-            if let Some(entries) = self.queue_by_maturity.remove(&key) {
-                for entry in entries {
-                    if let Some(summary) = self.pending_by_user.get_mut(&entry.user) {
-                        summary.pending_wei = summary.pending_wei.saturating_sub(entry.wei);
-                        summary.pending_count = summary.pending_count.saturating_sub(1);
-                        if summary.pending_count == 0 && summary.pending_wei == 0 {
-                            self.pending_by_user.remove(&entry.user);
-                        }
-                    }
-                    if let Some(bal) = self.user_balances.get_mut(&entry.user) {
-                        *bal = bal.saturating_sub(entry.wei);
-                        if *bal == 0 {
-                            self.user_balances.remove(&entry.user);
-                        }
-                    }
-                    completed.push(entry);
-                }
+        self.drain_mature_withdrawals_reporting(now, |_, _, _| {})
+    }
+
+    /// As above, forwarding kind, file and line to the arithmetic event sink
+    /// (0x3d6b9e4 -> 0x4524e40). A pending-wei borrow reports even when the
+    /// later balance check drops the row. A short balance alone is silent.
+    pub fn drain_mature_withdrawals_reporting(
+        &mut self,
+        now: JailingTime,
+        mut report: impl FnMut(u8, &'static str, u32),
+    ) -> Vec<QueuedWithdrawal> {
+        let later = self.queue_by_maturity.split_off(&now);
+        let due = std::mem::replace(&mut self.queue_by_maturity, later);
+        let matured: Vec<QueuedWithdrawal> = due.into_values().flatten().collect();
+        for row in &matured {
+            // 0x3f153c0 supplies a zero summary even for a missing entry.
+            let summary = self.pending_by_user.entry(row.user).or_default();
+            summary.pending_wei = summary.pending_wei.checked_sub(row.wei).unwrap_or_else(|| {
+                report(0, "l1/src/qtys/impl_wei.rs", 6);
+                0
+            });
+            if summary.pending_count <= 1 {
+                self.pending_by_user.remove(&row.user);
+            } else {
+                summary.pending_count -= 1;
             }
         }
-        completed
+        matured
+            .into_iter()
+            .filter(|row| {
+                let Some(balance) = self.user_balances.get_mut(&row.user) else {
+                    return false;
+                };
+                let Some(rest) = balance.checked_sub(row.wei) else {
+                    return false;
+                };
+                *balance = rest;
+                true
+            })
+            .collect()
     }
 }
 
@@ -228,8 +272,10 @@ mod tests {
             Err(WithdrawalQueueError::InsufficientBalance)
         );
 
-        // Drain at day 57 + 10s completes the Mainnet withdrawal
-        let done2 = q.drain_mature_withdrawals(t(57, 10));
+        // A row maturing exactly at `now` stays queued until the next later time.
+        assert!(q.drain_mature_withdrawals(t(57, 10)).is_empty());
+        assert_eq!(q.pending_wei(&addr(1)), 200);
+        let done2 = q.drain_mature_withdrawals(t(57, 11));
         assert_eq!(
             done2,
             vec![QueuedWithdrawal {
@@ -239,6 +285,53 @@ mod tests {
         );
         assert_eq!(q.user_balances[&addr(1)], 400);
         assert_eq!(q.pending_wei(&addr(1)), 0);
+    }
+
+    #[test]
+    fn drain_skips_unpayable_rows_and_keeps_zero_balances() {
+        let mut q = WithdrawalQueueState::default();
+        let row = |user, wei| QueuedWithdrawal { user: addr(user), wei };
+        q.user_balances.insert(addr(1), 100);
+        q.user_balances.insert(addr(2), 50);
+        q.pending_by_user.insert(
+            addr(1),
+            PendingWithdrawalSummary { pending_wei: 900, pending_count: 1 },
+        );
+        // User 2 is short, user 3 has no balance, user 1 is debited to zero.
+        q.queue_by_maturity
+            .insert(t(1, 0), vec![row(2, 51), row(1, 100), row(3, 1)]);
+        assert_eq!(q.drain_mature_withdrawals(t(1, 1)), vec![row(1, 100)]);
+        assert_eq!(q.user_balances[&addr(1)], 0);
+        assert_eq!(q.user_balances[&addr(2)], 50);
+        // The last pending row removes the summary even with wei left over.
+        assert!(q.pending_by_user.is_empty());
+        assert!(q.queue_by_maturity.is_empty());
+    }
+
+    #[test]
+    fn long_term_lock_creates_the_row_and_replaces_an_earlier_lock() {
+        let mut q = WithdrawalQueueState::default();
+        q.user_balances.insert(addr(1), 70);
+        q.lock_long_term(StakingChain::Mainnet, t(10, 5), addr(1));
+        // 365.25 days
+        assert_eq!(q.long_term_lockups[&addr(1)], t(375, 21_605));
+        assert_eq!(
+            q.queue_withdrawal(StakingChain::Mainnet, t(375, 21_604), addr(1), 1),
+            Err(WithdrawalQueueError::LongTermStakingLocked { until: t(375, 21_605) })
+        );
+        q.lock_long_term(StakingChain::Testnet, t(11, 0), addr(1));
+        assert_eq!(q.long_term_lockups[&addr(1)], t(11, 300));
+        assert_eq!(q.user_balances[&addr(1)], 70);
+
+        q.lock_long_term(StakingChain::Sandbox, t(11, 0), addr(2));
+        assert_eq!(q.long_term_lockups[&addr(2)], t(11, 300));
+        assert_eq!(q.user_balances[&addr(2)], 0);
+    }
+
+    #[test]
+    fn lock_bits_match_rodata_0x454770() {
+        assert_eq!(f64::from_bits(LONG_TERM_LOCK_LOCAL_MAINNET_BITS), 31_557_600.0);
+        assert_eq!(f64::from_bits(LONG_TERM_LOCK_SANDBOX_TESTNET_BITS), 300.0);
     }
 
     #[test]

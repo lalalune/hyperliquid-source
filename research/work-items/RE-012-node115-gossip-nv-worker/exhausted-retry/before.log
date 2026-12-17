@@ -1,0 +1,42 @@
+RE-012 #3927 Linux x86-64 node #115
+6aab5d76a17fdc39c60c52d4732350a8430a121b
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+c95995719e04f16f307fdc20400ddf01373aadb31cf4040333025b734d9e30b1  src/node-runtime/src/peer_sync/worker.rs
+49173b1d7b777bf81a2e582c4b2ef169a4bcccfb799c06c7d5eb7d13ebbb6b60  src/node-runtime/src/peer_sync/candidates.rs
+d664fa9849ab93f8a7e10d882b070ccc3082e0f71acd147c989dee8f3d845580  src/node-runtime/tests/nv_bootstrap.rs
+c46b511bf2501b787a7d2d5e31a3cc9caa4c11aebfc278da4e4d9508cd472ae0  src/node-runtime/tests/nv_bootstrap/worker.rs
+6ff9060ff076e5194343f4081b7c462a28a6772dde448fe7ec0a22ffcc300100  src/node-runtime/Cargo.lock
+629fa0367a34d6e0392455af840ca2ec627d7883f45e58d4e0413530e9a60a40  research/work-items/RE-012-node115-gossip-nv-worker/exhausted-retry/positions.log
+export TMPDIR="$PWD/work/w7"; cargo +stable test --locked --offline --manifest-path src/node-runtime/Cargo.toml --target-dir work/w7/build --test nv_bootstrap --quiet -- worker:: --format pretty
+
+running 2 tests
+test worker::empty_snapshot_warns_before_the_bounded_exit_without_starting_a_timer ... FAILED
+test worker::changes_during_search_apply_only_after_session_teardown ... FAILED
+
+failures:
+
+---- worker::empty_snapshot_warns_before_the_bounded_exit_without_starting_a_timer stdout ----
+
+thread 'worker::empty_snapshot_warns_before_the_bounded_exit_without_starting_a_timer' (46447) panicked at tests/nv_bootstrap/worker.rs:401:5:
+assertion `left == right` failed
+  left: []
+ right: ["refill"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- worker::changes_during_search_apply_only_after_session_teardown stdout ----
+
+thread 'worker::changes_during_search_apply_only_after_session_teardown' (46446) panicked at tests/nv_bootstrap/worker.rs:358:9:
+assertion `left == right` failed: case 1
+  left: ["reload", "attempt", "connect1.3.1.f", "failed", "discover1", "retry5.0", "attempt", "connect1.3.1.s", "live1", "closed", "disconnect", "delay100000000", "reload", "draw", "attempt", "connect5.3.0.s", "live5", "tag57", "disconnect"]
+ right: ["reload", "attempt", "connect1.3.1.f", "failed", "discover1", "retry5.0", "refill", "attempt", "connect1.3.1.s", "live1", "closed", "disconnect", "delay100000000", "reload", "draw", "attempt", "connect5.3.0.s", "live5", "tag57", "disconnect"]
+
+
+failures:
+    worker::changes_during_search_apply_only_after_session_teardown
+    worker::empty_snapshot_warns_before_the_bounded_exit_without_starting_a_timer
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.03s
+
+exit 101

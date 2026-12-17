@@ -1,0 +1,68 @@
+RE-009-node115-abci-closure/named-checkpoint  Issue #3923  Linux x86-64
+Source base 2bac554d43fd9c5913c02032a2233c39e035e6ff plus this change
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+python3 -B research/work-items/RE-009-node115-storage-abci-logic-wave3-byte-matches/verify.py --rebuild --self-test
+PASS: 4/4 relocation-qualified, 4362 B (3738 raw-equal, 0 100%-raw; abci 4w/4362B; rebuild=True), 4/4 negative controls rejected
+python3 -B research/work-items/RE-009-node115-abci-closure/named-checkpoint/verify.py
+verified 606 original instruction pins
+59 named Exchange slots, with matching compact and expanded checkpoint writers
+slot 0: 16 shared Locus inputs; on-wire aux adds a constant empty array
+negative controls: shifted Bridge offset, blanket layout shift and fabricated aux slot rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 4 wrapper initializers, 2 named layouts, 74 synthetic child values
+python3 -B -m unittest -v tests/test_abci_named_checkpoint_115.py tests/test_abci_closure_115.py
+test_missing_aux_and_misordered_keys (tests.test_abci_named_checkpoint_115.NamedCheckpoint.test_missing_aux_and_misordered_keys) ... ok
+test_replay (tests.test_abci_named_checkpoint_115.NamedCheckpoint.test_replay) ... verified 606 original instruction pins
+59 named Exchange slots, with matching compact and expanded checkpoint writers
+slot 0: 16 shared Locus inputs; on-wire aux adds a constant empty array
+negative controls: shifted Bridge offset, blanket layout shift and fabricated aux slot rejected
+ok
+test_short_and_long_key_markers (tests.test_abci_named_checkpoint_115.NamedCheckpoint.test_short_and_long_key_markers) ... ok
+test_vector_configuration_and_call_are_distinct (tests.test_abci_named_checkpoint_115.NamedCheckpoint.test_vector_configuration_and_call_are_distinct) ... ok
+test_manifest_sha256 (tests.test_abci_closure_115.TestAbciClosure115.test_manifest_sha256) ... ok
+test_verify_self_test (tests.test_abci_closure_115.TestAbciClosure115.test_verify_self_test) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 1.911s
+
+OK
+cargo +1.95.0 test --offline --locked --target-dir work/abci-test --manifest-path src/node115-abci/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ignored, explicit host LZ4 test on synthetic files: lz4 must be on PATH
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test state_serialize_buffer_elapsed_seconds_and_zip_exact_slices ... ok
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test both_layouts_have_the_same_named_envelope ... ok
+test stops_at_the_first_failing_child_even_after_partial_output ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

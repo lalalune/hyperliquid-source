@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 import unittest
 from pathlib import Path
 
@@ -12,6 +13,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKET_DIR = REPO_ROOT / "research" / "work-items" / "RE-008-node115-consensus-staking-byte-matches"
 VERIFY_PY = PACKET_DIR / "verify.py"
 RECORDS_JSON = PACKET_DIR / "records.json"
+
+sys.path.insert(0, str(REPO_ROOT / "tools"))
+import byte_progress  # noqa: E402
 
 
 def _load_verify():
@@ -47,7 +51,7 @@ class TestConsensusStakingByteMatches115(unittest.TestCase):
         ]
         # Zero overlap against dependency windows and zero partial overlap against first-party windows
         # in research/byte-windows.json (exact (s, e) first-party consolidation match is allowed).
-        bw = json.loads((REPO_ROOT / "research" / "byte-windows.json").read_text(encoding="utf-8"))
+        bw = byte_progress.load_registry(REPO_ROOT)
         reg = [
             (int(w["start"]), int(w["end"]), w.get("id", "?"), "dependency" in w)
             for w in bw["windows"]

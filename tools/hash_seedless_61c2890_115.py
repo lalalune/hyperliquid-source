@@ -67,6 +67,11 @@ MASK = (1 << 64) - 1
 def _bytes_like(value, name):
     if not isinstance(value, (bytes, bytearray, memoryview)):
         raise ValueError("%s must be a bytes-like buffer" % name)
+    if isinstance(value, memoryview) and (
+            value.ndim != 1 or value.format not in (None, "B", "b", "c")):
+        # A wider-element view would be flattened by bytes() into a
+        # different byte string (and length) than the buffer holds.
+        raise ValueError("%s must be a one-dimensional byte buffer" % name)
     return bytes(value)
 
 PRIME32_1 = 0x9E3779B1
@@ -136,6 +141,12 @@ def final_acc(data):
     """The accumulator array after all stripes, before the merge."""
     data = _bytes_like(data, "data")
     n = len(data)
+    if n < 241:
+        # Both entries gate on length >= 241, so a shorter input
+        # never reaches this body; refuse it instead of hashing it
+        # through stripes (and a final partial stripe read from
+        # before the buffer) no entry would ever run.
+        raise ValueError("data must be at least 241 bytes: %d" % n)
     acc = INIT[:]
     nb = n >> 10
     for b in range(nb):

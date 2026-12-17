@@ -1,0 +1,139 @@
+RE-010 #3919 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+Exchange tests on 099b149387ad968e4369a68cbf2d2a20d762f2fd plus patch
+59f9183db948d4a60b2a9d8f7014e81f9756ba9e
+59f9183db948d4a60b2a9d8f7014e81f9756ba9e
+8587640e60c23a7eb20fcac911d8b1321144ede825f4ff5d961d7f758194b402  src/exchange/Cargo.lock
+36ed0a391affdb41fbc7cc4411b3045bf40c25bbc84f6df7a06bec5b71f65215  src/exchange/src/perp_distribution.rs
+46fded7e7cd88602f036fd16223b0a6d2039eeb8b2a7094ca207cf912e872a77  src/exchange/src/perp_fill_priority.rs
+7a93e6e2c1c3497bf4e1059eee7a525ecd502469122b5dfc26e8dc77a62a582a  src/exchange/src/spot_credit.rs
+f9b385821ab48f003073cdd47d4ddacf86d8f2f7f8845ddb26eb190e13e983f4  src/exchange/tests/trading.rs
+CARGO_PROFILE_TEST_DEBUG=0 CARGO_TARGET_DIR=$PWD/work/pay3919/target cargo +stable test --locked --offline --manifest-path src/exchange/Cargo.toml --test trading execute_perp_batch -- --test-threads=1
+baseline exit 101
+running 4 tests
+test execute_perp_batch_credits_both_builders_once_after_the_cross ... FAILED
+test execute_perp_batch_keeps_partial_ioc_fills_and_debits_once ... ok
+test execute_perp_batch_restores_with_the_filled_taker_position ... ok
+test execute_perp_batch_retries_a_capacity_limited_maker_after_funding ... ok
+
+failures:
+
+---- execute_perp_batch_credits_both_builders_once_after_the_cross stdout ----
+
+thread 'execute_perp_batch_credits_both_builders_once_after_the_cross' (86698) panicked at tests/trading.rs:3486:51:
+no entry found for key
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    execute_perp_batch_credits_both_builders_once_after_the_cross
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test trading`
+wrong-key exit 101
+running 4 tests
+test execute_perp_batch_credits_both_builders_once_after_the_cross ... FAILED
+test execute_perp_batch_keeps_partial_ioc_fills_and_debits_once ... ok
+test execute_perp_batch_restores_with_the_filled_taker_position ... ok
+test execute_perp_batch_retries_a_capacity_limited_maker_after_funding ... ok
+
+failures:
+
+---- execute_perp_batch_credits_both_builders_once_after_the_cross stdout ----
+
+thread 'execute_perp_batch_credits_both_builders_once_after_the_cross' (87322) panicked at tests/trading.rs:3486:51:
+no entry found for key
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    execute_perp_batch_credits_both_builders_once_after_the_cross
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test trading`
+drop-zero exit 101
+running 4 tests
+test execute_perp_batch_credits_both_builders_once_after_the_cross ... FAILED
+test execute_perp_batch_keeps_partial_ioc_fills_and_debits_once ... ok
+test execute_perp_batch_restores_with_the_filled_taker_position ... ok
+test execute_perp_batch_retries_a_capacity_limited_maker_after_funding ... ok
+
+failures:
+
+---- execute_perp_batch_credits_both_builders_once_after_the_cross stdout ----
+
+thread 'execute_perp_batch_credits_both_builders_once_after_the_cross' (87992) panicked at tests/trading.rs:3210:5:
+assertion `left == right` failed
+  left: {([6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6], 1): 48930, ([8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], 1): 37671, ([9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], 1): 43299}
+ right: {([6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6], 1): 48930, ([7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7], 1): 122000, ([8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 8], 1): 37671, ([9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9], 1): 43299}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    execute_perp_batch_credits_both_builders_once_after_the_cross
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test trading`
+corrected exit 0
+running 4 tests
+test execute_perp_batch_credits_both_builders_once_after_the_cross ... ok
+test execute_perp_batch_keeps_partial_ioc_fills_and_debits_once ... ok
+test execute_perp_batch_restores_with_the_filled_taker_position ... ok
+test execute_perp_batch_retries_a_capacity_limited_maker_after_funding ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.00s
+
+CARGO_PROFILE_TEST_DEBUG=0 CARGO_TARGET_DIR=$PWD/work/pay3919/target cargo +stable test --locked --offline --manifest-path src/exchange/Cargo.toml -- --test-threads=1
+exchange suite exit 0
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/trading.rs (work/pay3919/target/debug/deps/trading-95ac7bd0a8f42f49)
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Exchange suite repeat on 7fb40fabb5a140df814ecb1814539bec256bd072 plus patch
+225 passed 0 failed

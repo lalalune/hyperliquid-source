@@ -1,0 +1,63 @@
+RE-006 #3915 rust
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+062f781ff53d1169be9af528b29b648152856124
+062f781ff53d1169be9af528b29b648152856124
+c5ba0295f606149e26f07803580450ee49c04d04f7c2ceb356ca09bc21abab2a  src/node115-orderbook/Cargo.lock
+f72ec6ef5055027fb7ce6e7ad7faa06a5641a48657262306591b4b2eac04177d  src/node115-orderbook/src/matching.rs
+6c7d5869386739b76d492b72b910f32b1cf31ad1779fb959a7aef687944aa4d4  src/node115-orderbook/tests/integration.rs
+d14f6ffdb4e6a1e8d342e66b8283cf57139c408efa87cfb318b3a85b09e5e38a  research/work-items/RE-006-node115-priority-level-and-books/modify-builder/probe.rs
+cargo +stable test --locked --offline --manifest-path src/node115-orderbook/Cargo.toml
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test slab_recycling_peer_links_cancel_modify_and_books ... ok
+test maker_and_taker_quote_their_own_builder_across_a_crossing_remainder ... ok
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +stable test --locked --offline --manifest-path $w/book/Cargo.toml --test integration modify_builder_3915 -- --exact --nocapture
+running 1 test
+absent cross=false old_fee=None live_fee=None quotes=[] later=[(1, None), (3, None)]
+absent cross=true old_fee=None live_fee=None quotes=[(2, None), (1, None)] later=[(1, None), (3, None)]
+zero cross=false old_fee=Some(0) live_fee=None quotes=[] later=[(1, None), (3, None)]
+zero cross=true old_fee=Some(0) live_fee=None quotes=[(2, None), (1, None)] later=[(1, None), (3, None)]
+split cross=false old_fee=Some(13) live_fee=None quotes=[] later=[(1, None), (3, None)]
+split cross=true old_fee=Some(13) live_fee=None quotes=[(2, None), (1, None)] later=[(1, None), (3, None)]
+retention differences 4/6
+
+thread 'modify_builder_3915' (242027) panicked at tests/integration.rs:1189:5:
+assertion `left == right` failed: ordinary live replacements should retain the old builder
+  left: 4
+ right: 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test modify_builder_3915 ... FAILED
+
+failures:
+
+failures:
+    modify_builder_3915
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`
+exit 101
+cargo +stable test --locked --offline --manifest-path $w/book/Cargo.toml --test integration explicit_reinsertion_3915 -- --exact --nocapture
+running 1 test
+absent cross=false old_fee=None live_fee=None quotes=[] later=[(1, None), (3, None)]
+absent cross=true old_fee=None live_fee=None quotes=[(2, None), (1, None)] later=[(1, None), (3, None)]
+zero cross=false old_fee=Some(0) live_fee=Some(0) quotes=[] later=[(1, Some(0)), (3, None)]
+zero cross=true old_fee=Some(0) live_fee=Some(0) quotes=[(2, None), (1, Some(0))] later=[(1, Some(0)), (3, None)]
+split cross=false old_fee=Some(13) live_fee=Some(13) quotes=[] later=[(1, Some(13)), (3, None)]
+split cross=true old_fee=Some(13) live_fee=Some(13) quotes=[(2, None), (1, Some(13))] later=[(1, Some(13)), (3, None)]
+retention differences 0/6
+test explicit_reinsertion_3915 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 15 filtered out; finished in 0.00s
+
+exit 0

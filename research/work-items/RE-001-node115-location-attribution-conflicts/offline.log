@@ -1,0 +1,95 @@
+$ git rev-parse HEAD
+55c457be3cc6f71899fb32fdc861683aa254c1ab
+exit=0
+
+$ sha256sum artifacts/node/115/hl-node research/work-items/RE-001-node115-fde-component-ownership/location-functions.tsv
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+06d049537245627cba16d0199ed33f5370cd9002b1ff5e73ab7c927f7ad07b83  research/work-items/RE-001-node115-fde-component-ownership/location-functions.tsv
+exit=0
+
+$ python3 -c import capstone; print(capstone.__version__)
+5.0.7
+exit=0
+
+$ python3 -B research/work-items/RE-001-node115-location-attribution-conflicts/conflicts.py --out research/work-items/RE-001-node115-location-attribution-conflicts/conflicts.json
+joined 1286 of 2461 tsv functions
+agree                 1151 windows    900534 B
+other_only             103 windows    104463 B
+dependency_with_fp      32 windows     19685 B
+other_only evm-rpc -> foundation                                   9     21432
+other_only transport -> foundation+serialization                   8     12447
+dependency_with_fp foundation -> foundation                       11      8999
+other_only consensus -> serialization                             19      7839
+other_only transport -> foundation                                 8      7027
+other_only staking -> foundation                                   5      6503
+other_only vaults -> assets                                        5      6359
+other_only bridge -> foundation                                    2      6033
+dependency_with_fp serialization -> serialization                  7      5398
+other_only risk -> assets                                         12      5361
+other_only fees -> assets                                          8      4173
+other_only staking -> assets+foundation                            2      3473
+other_only action-dispatch -> assets+exchange                      1      3157
+other_only evm -> dex-registry+risk                                2      2859
+dependency_with_fp assets -> assets                                6      2393
+other_only exchange -> assets                                      2      2150
+other_only evm -> assets                                           1      2028
+other_only evm -> dex-registry                                     2      1942
+other_only staking -> exchange                                     1      1761
+other_only staking -> assets                                       2      1721
+other_only action-dispatch -> assets                               2      1548
+dependency_with_fp orderbook -> orderbook                          4      1455
+other_only evm -> dex-registry+orderbook                           1      1427
+other_only node-runtime -> serialization                           3      1399
+other_only orderbook -> dex-registry                               3      1362
+other_only storage -> evm                                          2      1022
+other_only l1-shared -> assets                                     1       807
+other_only orderbook -> assets                                     1       505
+dependency_with_fp transport -> transport                          1       497
+dependency_with_fp node-runtime -> serialization                   1       448
+dependency_with_fp consensus -> serialization                      1       340
+dependency_with_fp foundation -> serialization                     1       155
+other_only storage -> foundation                                   1       128
+exit=0
+
+$ python3 -B research/work-items/RE-001-node115-location-attribution-conflicts/conflicts.py --verify
+verified 135 rows
+exit=0
+
+$ python3 -B research/work-items/RE-001-node115-location-attribution-conflicts/bincode.py
+bincode .rs paths embedded in the binary: 4
+   z_forks/bincode-fork/src/de/decoder.rs
+   z_forks/bincode-fork/src/de/impls.rs
+   z_forks/bincode-fork/src/enc/write.rs
+   z_forks/bincode-fork/src/lib.rs
+registered node115 windows mentioning bincode: component, dependency tag, fork wording -> windows
+   ('consensus', 'None', 'fork') 16
+   ('consensus', 'None', 'no-fork-word') 39
+   ('consensus', 'vendored-crates', 'fork') 1
+   ('foundation', 'vendored-crates', 'no-fork-word') 2
+   ('node-runtime', 'None', 'fork') 7
+   ('node-runtime', 'vendored-crates', 'fork') 2
+   ('serialization', 'None', 'fork') 115
+   ('serialization', 'rust-core', 'fork') 1
+   ('serialization', 'vendored-crates', 'fork') 22
+   ('staking', 'None', 'no-fork-word') 2
+   ('transport', 'None', 'fork') 2
+   ('transport', 'None', 'no-fork-word') 2
+windows naming published bincode 2.0.1: 12
+   ('0x5828000', 340, 'consensus', 'vendored-crates', 'node115-re008-vecdeque-entry-size-encode-5828000')
+   ('0x58272e0', 280, 'node-runtime', 'vendored-crates', 'node115-re008-vecdeque-item24-vec-encode-58272e0')
+   ('0x2cd7d90', 540, 'serialization', None, 'node115-fp-re008-limbs-2cd7d90')
+   ('0x5821540', 479, 'serialization', None, 'node115-fp-re008-limbs-5821540')
+   ('0x2935e30', 680, 'foundation', 'vendored-crates', 'node115-w2-thinlto-2935e30')
+   ('0x29360e0', 155, 'foundation', 'vendored-crates', 'node115-w2-thinlto-29360e0')
+   ('0x2935ae0', 357, 'serialization', 'vendored-crates', 'node115-re005-bincode-seq-2935ae0')
+   ('0x5659e00', 357, 'serialization', 'vendored-crates', 'node115-re005-bincode-seq-5659e00')
+   ('0x2935c50', 476, 'serialization', 'vendored-crates', 'node115-re005-bincode-seq-2935c50')
+   ('0x5826990', 385, 'serialization', 'vendored-crates', 'node115-re005-bincode-seq-5826990')
+   ('0x5b56d20', 235, 'serialization', 'vendored-crates', 'node115-re005-bincode-seq-5b56d20')
+   ('0x5826f50', 448, 'node-runtime', 'vendored-crates', 'node115-re005-vecdeque-peer-size-encode-5826f50')
+exit=0
+
+$ sha256sum research/work-items/RE-001-node115-location-attribution-conflicts/conflicts.json
+47ccb05992d0b21cdd96a1defb5b0ccf779939d68f627da9191126bd309115d5  research/work-items/RE-001-node115-location-attribution-conflicts/conflicts.json
+exit=0
+

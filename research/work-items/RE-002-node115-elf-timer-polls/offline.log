@@ -1,0 +1,39 @@
+RE-002-node115-elf-timer-polls
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+for d in a b; do bash "$p/build.sh" "$PWD/work/elf-polls-$d"; done
+    Finished `release` profile [optimized] target(s) in 6.61s
+    Finished `release` profile [optimized] target(s) in 6.23s
+python3 -B "$p/replay.py" work/elf-polls-{a,b}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+0x2a90a50 955 raw 853 non-relocation 847 LSDA 0x255d04
+0x2c7f360 955 raw 853 non-relocation 847 LSDA 0x2708b4
+0x5a2f760 784 raw 719 non-relocation 700 LSDA 0x3e3eac
+python3 -B -m unittest -v tests/test_elf_timer_polls_115.py
+test_every_opcode_and_operand (tests.test_elf_timer_polls_115.TimerPollTests.test_every_opcode_and_operand) ... ok
+test_exact_fdes_and_tables (tests.test_elf_timer_polls_115.TimerPollTests.test_exact_fdes_and_tables) ... ok
+test_redirected_jump (tests.test_elf_timer_polls_115.TimerPollTests.test_redirected_jump) ... ok
+test_wrong_exception_entry (tests.test_elf_timer_polls_115.TimerPollTests.test_wrong_exception_entry) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 2.170s
+
+OK
+CARGO_TARGET_DIR="$PWD/work/elf-polls-a" cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features async-tcp --lib tcp::listener::tests
+running 8 tests
+test tcp::listener::tests::cancellation_drops_the_suspended_delay_before_the_retained_error ... ok
+test tcp::listener::tests::cancellation_while_waiting_releases_the_failed_attempt_once ... ok
+test tcp::listener::tests::exhaustion_uses_last_zero_based_diagnostic_after_the_last_wait ... ok
+test tcp::listener::tests::suspended_operation_is_not_recreated_or_charged_as_a_failure ... ok
+test tcp::listener::tests::occupied_loopback_address_is_retried_after_two_seconds ... ok
+test tcp::listener::tests::loopback_first_attempt_and_cancellation_after_address_in_use ... ok
+test tcp::listener::tests::retry_retains_error_and_delay_until_ready_then_binds_again ... ok
+test tcp::listener::tests::zero_bypasses_timer_and_invalid_seconds_panic_before_wait ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 37 filtered out; finished in 0.04s

@@ -1,0 +1,156 @@
+diff --git a/src/node115-db/archive-block/Cargo.toml b/src/node115-db/archive-block/Cargo.toml
+index d08de10900..5313a9e50a 100644
+--- a/src/node115-db/archive-block/Cargo.toml
++++ b/src/node115-db/archive-block/Cargo.toml
+@@ -11,7 +11,7 @@ description = "Node #115 MessagePack EVM archive block envelope for database rea
+ path = "lib.rs"
+ 
+ [features]
+-native = ["dep:base64", "dep:node115-db", "dep:node115-rocksdb-checkpoint"]
++native = ["dep:anyhow", "dep:base64", "dep:node115-db", "dep:node115-rocksdb-checkpoint"]
+ archive-index = ["native"]
+ async-reader = ["native", "dep:anyhow", "dep:tokio"]
+ 
+diff --git a/src/node115-db/archive-block/reader.rs b/src/node115-db/archive-block/reader.rs
+index e445e006f4..252699cf6f 100644
+--- a/src/node115-db/archive-block/reader.rs
++++ b/src/node115-db/archive-block/reader.rs
+@@ -1,13 +1,13 @@
+ //! Synchronous bodies of the #115 block reader's two blocking tasks.
+ //! The outer RPC check of the result length belongs to the caller.
+-use crate::{checked::CheckedArchiveRow, stored::decode_stored};
++use crate::{checked::CheckedArchiveRow, stored::StoredDecodeError};
+ use node115_db::{db_hub::DbKind, rocks_db::RocksDbShard};
+ use node115_rocksdb_checkpoint::{NativeHub, OwnedDatabase};
+ use std::sync::Arc;
+ 
+ #[derive(Clone)]
+ pub struct BlockReader {
+-    prefix: Vec<u8>,
++    prefix: keys::Prefix,
+     db: Arc<OwnedDatabase>,
+     kind: DbKind,
+ }
+@@ -35,7 +35,7 @@ impl BlockReader {
+     pub fn new(hub: &NativeHub) -> Option<Self> {
+         let kind = DbKind::EvmBlocks;
+         Some(Self {
+-            prefix: kind.prefix_bytes().to_vec(),
++            prefix: keys::Prefix(kind.prefix_bytes().to_vec()),
+             db: hub.dbs.get(&RocksDbShard::Rpc)?.clone(),
+             kind,
+         })
+@@ -46,22 +46,27 @@ impl BlockReader {
+     }
+ 
+     #[inline(never)]
+-    fn key_prefix(&self) -> Vec<u8> {
+-        [self.prefix.clone(), Vec::new()].concat()
+-    }
+-
+-    #[inline(never)]
+-    fn key(&self, height: u64) -> Vec<u8> {
+-        [self.key_prefix(), height.to_be_bytes().to_vec()].concat()
++    fn point(&self, height: u64) -> Option<CheckedArchiveRow> {
++        match self.get(height) {
++            Ok(row) => row,
++            Err(_) => None,
++        }
+     }
+ 
+-    #[inline(never)]
+-    fn point(&self, height: u64) -> Option<CheckedArchiveRow> {
+-        let pin = self.db.get_pinned(self.key(height)).ok()??;
+-        decode_stored(&pin).ok()
++    #[inline]
++    fn get(&self, height: u64) -> Result<Option<CheckedArchiveRow>, StoredDecodeError> {
++        let Some(pin) = self
++            .db
++            .get_pinned(self.prefix.key(height))
++            .map_err(|e| StoredDecodeError::Text(e.into_string()))?
++        else {
++            return Ok(None);
++        };
++        decode_stored(&pin).map(Some)
+     }
+ 
+     /// At 0x2b2c08b all absent cases use the original request height.
++    #[inline]
+     pub fn block(&self, height: u64) -> Result<CheckedArchiveRow, InvalidBlockHeight> {
+         self.point(height).ok_or(InvalidBlockHeight(height))
+     }
+@@ -81,9 +86,9 @@ impl BlockReader {
+     pub fn scan(&self, query: Scan) -> Vec<CheckedArchiveRow> {
+         let mut rows = Vec::new();
+         if query.start <= query.end && query.limit != Some(0) {
+-            let low = self.key(query.start);
+-            let high = self.key(query.end);
+-            let prefix = self.key_prefix();
++            let low = self.prefix.key(query.start);
++            let high = self.prefix.key(query.end);
++            let prefix = self.prefix.key_prefix();
+             let mut cursor = self.db.raw_iterator();
+             let far = if query.reverse {
+                 cursor.seek_for_prev(high);
+@@ -137,3 +142,28 @@ impl crate::index::ArchiveIndex {
+         }
+     }
+ }
++
++/// Accept one complete MessagePack row. On failure the diagnostic encodes
++/// the original slice, including any bytes the decoder did not consume.
++#[inline(never)]
++pub(crate) fn decode_stored(input: &[u8]) -> Result<CheckedArchiveRow, StoredDecodeError> {
++    CheckedArchiveRow::decode(input)
++        .map_err(|err| StoredDecodeError::Message(format!("{err}: {}", crate::stored::encoded_input(input))))
++}
++
++mod keys {
++    #[derive(Clone)]
++    pub(crate) struct Prefix(pub(crate) Vec<u8>);
++
++    impl Prefix {
++        #[inline(never)]
++        pub(crate) fn key_prefix(&self) -> Vec<u8> {
++            [self.0.clone(), Vec::new()].concat()
++        }
++
++        #[inline(never)]
++        pub(crate) fn key(&self, height: u64) -> Vec<u8> {
++            [self.key_prefix(), height.to_be_bytes().to_vec()].concat()
++        }
++    }
++}
+diff --git a/src/node115-db/archive-block/stored.rs b/src/node115-db/archive-block/stored.rs
+index 9e0bb75938..10f64d777d 100644
+--- a/src/node115-db/archive-block/stored.rs
++++ b/src/node115-db/archive-block/stored.rs
+@@ -2,21 +2,19 @@
+ // Its text includes the entire input. Keep it out of logs and RPC responses.
+ use crate::checked::CheckedArchiveRow;
+ 
+-#[derive(Debug, PartialEq, Eq)]
++#[derive(Debug)]
+ #[repr(u64)]
+ pub enum StoredDecodeError {
++    A = 0,
++    B = 1,
++    Other(anyhow::Error) = 2,
++    Text(String) = 3,
+     Message(String) = 4,
+ }
+ 
+ #[inline(never)]
+-fn encoded_input(input: &[u8]) -> String {
++pub(crate) fn encoded_input(input: &[u8]) -> String {
+     base64::encode(input)
+ }
+ 
+-/// Accept one complete MessagePack row. On failure the diagnostic encodes
+-/// the original slice, including any bytes the decoder did not consume.
+-#[inline(never)]
+-pub fn decode_stored(input: &[u8]) -> Result<CheckedArchiveRow, StoredDecodeError> {
+-    CheckedArchiveRow::decode(input)
+-        .map_err(|err| StoredDecodeError::Message(format!("{err}: {}", encoded_input(input))))
+-}
++pub(crate) use crate::reader::decode_stored;

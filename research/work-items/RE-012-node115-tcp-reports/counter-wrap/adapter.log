@@ -1,0 +1,84 @@
+RE-005 #3911 Linux x86-64 #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+b80b8a25c5b7b613340f0c463a24c372caef0547
+9b51dfe2fc29ad141c92a310d1e0c14686d72599b38e154fd87294433ef30943  work/wrap/inbound/src/net-utils/src/tcp.rs
+48e6630d3c88a51f9181277969725b1ea753fcd7000ac0cdce6258042c02f4e8  work/wrap/inbound/src/net-utils/Cargo.lock
+     Running tests/adapter.rs (work/wrap/target/debug/deps/adapter-4d7e2e89070ea483)
+
+running 2 tests
+test inbound_peer ... FAILED
+test inbound_total ... FAILED
+
+failures:
+
+---- inbound_peer stdout ----
+
+thread 'inbound_peer' (189751) panicked at src/tcp.rs:174:17:
+attempt to add with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- inbound_total stdout ----
+
+thread 'inbound_total' (189753) panicked at src/tcp.rs:175:17:
+attempt to add with overflow
+
+
+failures:
+    inbound_peer
+    inbound_total
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test adapter`
+dev exit=101
+     Running tests/adapter.rs (work/wrap/target/release/deps/adapter-e28dad898c58f819)
+
+running 2 tests
+test inbound_peer ... ok
+test inbound_total ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+release exit=0
+8967b557ab7251e2109c64445a36e67fa12a74fb
+664a8f21982883e47a187ae547d354972802a522650a2971060f019842d467f9  work/wrap/outbound/src/net-utils/src/tcp.rs
+48e6630d3c88a51f9181277969725b1ea753fcd7000ac0cdce6258042c02f4e8  work/wrap/outbound/src/net-utils/Cargo.lock
+     Running tests/adapter.rs (work/wrap/target/debug/deps/adapter-a24a47ab96085526)
+
+running 2 tests
+test outbound_peer ... FAILED
+test outbound_total ... FAILED
+
+failures:
+
+---- outbound_peer stdout ----
+
+thread 'outbound_peer' (195736) panicked at src/tcp.rs:178:17:
+attempt to add with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- outbound_total stdout ----
+
+thread 'outbound_total' (195738) panicked at src/tcp.rs:179:17:
+attempt to add with overflow
+
+
+failures:
+    outbound_peer
+    outbound_total
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test adapter`
+dev exit=101
+     Running tests/adapter.rs (work/wrap/target/release/deps/adapter-578d747c3631eaf6)
+
+running 2 tests
+test outbound_peer ... ok
+test outbound_total ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 2 filtered out; finished in 0.00s
+
+release exit=0

@@ -31,14 +31,40 @@ MASK64 = (1 << 64) - 1
 
 
 def _payload(value):
-    # The +0x30 payload is a qword pointer: an integer spelling
+    # The +0x30 payload is a qword pointer: an exact integer spelling
     # reads masked and a wide zero is the null that skips release.
-    if isinstance(value, bool):
-        raise ValueError("payload is not a pointer value: %r" % (value,))
+    # An int subclass (bool included) is not a pointer spelling: it
+    # used to fall through and be released as-is, so a wide-zero
+    # subclass released instead of reading as null. Any other object
+    # is a payload identity and is released unchanged.
     if type(value) is int:
         masked = value & MASK64
         return masked if masked else None
+    if isinstance(value, int):
+        raise ValueError("payload is not a pointer value: %r" % (value,))
     return value
+
+
+def _node_slots(node):
+    """Snapshot (payload, down, next) from an exact Node.
+
+    A Node subclass (or any duck-typed object) can spell the slots
+    with properties that change between the validation read and the
+    emit read, and a missing slot used to raise AttributeError
+    mid-teardown. Only a plain Node carrying all three slots in a
+    plain dict is read, exactly once.
+    """
+    if type(node) is not Node:
+        raise ValueError("node must be an exact Node or None: %r" % (node,))
+    state = object.__getattribute__(node, "__dict__")
+    if type(state) is not dict:
+        raise ValueError("node slots must be a plain dict")
+    for slot in ("payload", "down", "next"):
+        if slot not in state:
+            raise ValueError("node is missing slot %r" % slot)
+    if set(state) != {"payload", "down", "next"}:
+        raise ValueError("node carries extra slots: %r" % (node,))
+    return state["payload"], state["down"], state["next"]
 RELEASE_HELPER = 0x5D350C0
 
 
@@ -51,22 +77,41 @@ class Node:
         self.next = next
 
 
+
 def destroy(root, emit):
     """Destroy the structure rooted at root, emitting events in order.
 
     emit receives ("release", payload) for each non-null payload and
     ("free", node, 0x38) for each node, in the routine's post-order.
     A null root emits nothing.
+
+    The whole tree is validated and snapshotted before the first
+    event is emitted: a malformed node anywhere (a bool/int-subclass
+    payload, a non-Node link, a missing slot) refuses with ValueError
+    and nothing emitted, instead of freeing the valid prefix first.
+    Because events are snapshotted, emit mutating the tree cannot
+    change the remaining teardown.
     """
-    node = root
-    while node is not None:
-        # Validate the payload slot before recursing into the
-        # down-chain: a bool payload refuses with nothing
-        # emitted, not after the subtree is already freed.
-        payload = _payload(node.payload)
-        if node.down is not None:
-            destroy(node.down, emit)
-        if payload is not None:
-            emit(("release", payload))
-        emit(("free", node, NODE_SIZE))
-        node = node.next
+    if not callable(emit):
+        raise TypeError("emit must be callable")
+    events = []
+    seen = set()
+
+    def collect(node):
+        while node is not None:
+            if id(node) in seen:
+                raise ValueError("node revisited: %r" % (node,))
+            seen.add(id(node))
+            payload, down, nxt = _node_slots(node)
+            payload = _payload(payload)
+            if down is not None:
+                collect(down)
+            if payload is not None:
+                events.append(("release", payload))
+            events.append(("free", node, NODE_SIZE))
+            node = nxt
+
+    if root is not None:
+        collect(root)
+    for event in events:
+        emit(event)

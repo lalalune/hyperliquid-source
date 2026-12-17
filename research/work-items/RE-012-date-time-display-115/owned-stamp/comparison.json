@@ -1,0 +1,62 @@
+[
+  {
+    "label": "foundation_owned_stamp",
+    "dependency": "independent adapter, Chrono and serde_json dependency semantics",
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va": "0x15711c0",
+    "size": 350,
+    "target_body_sha256": "c9f12010bb3c9d0fda9c9f10a0852ee37e06837d5d3de61bcc025847c13700e4",
+    "source": "src/node115-date-time-display/src/owned_stamp.rs",
+    "source_sha256": "ca6c986b0e46020df1d28a9a762dd71fe124efa71f9f8cb60268419b52960685",
+    "object_sha256": "8eb6b979d31eb477861fa0aab1501ee46e76a4863933f6574289c61538beebaf",
+    "section": ".text.foundation_owned_stamp",
+    "offset": 0,
+    "compiled_size": 119,
+    "compiled_sha256": "846721abedc4816cf4d476696658d8127d8f3cd8c1304c6879035472bfb10153",
+    "result": "extent-mismatch",
+    "raw_equal": false,
+    "compiler_hex": "534883ec104889fb488d7c2403ff1500000000807c240301752d0fb67c24044883ff077340488d05000000000fb63c07ff150000000048894308b901000000890b4883c4105bc3488d4424048b4808894b0c488b004889430431c931c0890b4883c4105bc3488d1500000000be07000000ff1500000000",
+    "relocations": [
+      "OFFSET           TYPE              VALUE",
+      "000000000000000f R_X86_64_GOTPCREL  _ZN11fixed_items5parse17h8aa6e4795a2f1041E-0x0000000000000004",
+      "0000000000000028 R_X86_64_PC32     .rodata..Lanon.9a26f0fdc8e084df6cf4e5b7a1e32f92.1-0x0000000000000004",
+      "0000000000000032 R_X86_64_GOTPCREL  foundation_stamp_error-0x0000000000000004",
+      "0000000000000068 R_X86_64_PC32     .data.rel.ro..Lanon.9a26f0fdc8e084df6cf4e5b7a1e32f92.2-0x0000000000000004",
+      "0000000000000073 R_X86_64_GOTPCREL  _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check-0x0000000000000004",
+      "",
+      ""
+    ]
+  },
+  {
+    "label": "foundation_stamp_error",
+    "dependency": "independent adapter, Chrono and serde_json dependency semantics",
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "va": "0x15b1080",
+    "size": 303,
+    "target_body_sha256": "19a8a3fc2ed18bce32b3086c4d0912f3678e6053da25ba909f932e9633b9f358",
+    "source": "src/node115-date-time-display/src/owned_stamp.rs",
+    "source_sha256": "ca6c986b0e46020df1d28a9a762dd71fe124efa71f9f8cb60268419b52960685",
+    "object_sha256": "8eb6b979d31eb477861fa0aab1501ee46e76a4863933f6574289c61538beebaf",
+    "section": ".text.foundation_stamp_error",
+    "offset": 0,
+    "compiled_size": 253,
+    "compiled_sha256": "c946c4b9381b87eec19ecda50484fc462f5c753d91d9d88bf0563b0e890fbd62",
+    "result": "extent-mismatch",
+    "raw_equal": false,
+    "compiler_hex": "4157415641554154534883ec2089fe488d7c2408ff15000000004c8b7c24084c8b642410488b5c24184939df76314885db7431ba010000004c89e74c89fe4889d9ff15000000004989c64885c0752cbf010000004889deff1500000000eb6b4d89e6eb1741be01000000ba010000004c89e74c89feff1500000000ff1500000000bf28000000be08000000ff15000000004885c0742448c700000000004c897008488958100f57c00f1140184883c4205b415c415d415e415fc3bf08000000be28000000ff15000000000f0b4989c5ba010000004c89e74c89feeb134989c54885db7411ba010000004c89f74889deff15000000004c89efe800000000",
+    "relocations": [
+      "OFFSET           TYPE              VALUE",
+      "0000000000000016 R_X86_64_GOTPCREL  _ZN13parse_message4Kind7message17hc694a630e4b83a7cE-0x0000000000000004",
+      "0000000000000043 R_X86_64_GOTPCREL  _RNvCsfLfy6EI15iL_7___rustc14___rust_realloc-0x0000000000000004",
+      "0000000000000059 R_X86_64_GOTPCREL  _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x0000000000000004",
+      "0000000000000077 R_X86_64_GOTPCREL  _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x0000000000000004",
+      "000000000000007d R_X86_64_GOTPCREL  _RNvCsfLfy6EI15iL_7___rustc35___rust_no_alloc_shim_is_unstable_v2-0x0000000000000004",
+      "000000000000008d R_X86_64_GOTPCREL  _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc-0x0000000000000004",
+      "00000000000000c6 R_X86_64_GOTPCREL  _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error-0x0000000000000004",
+      "00000000000000f1 R_X86_64_GOTPCREL  _RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x0000000000000004",
+      "00000000000000f9 R_X86_64_PLT32    _Unwind_Resume-0x0000000000000004",
+      "",
+      ""
+    ]
+  }
+]

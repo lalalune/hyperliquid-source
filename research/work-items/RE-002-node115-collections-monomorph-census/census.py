@@ -76,7 +76,7 @@ ALLOWED_LOC_SUBSTRINGS = (
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
 from peer_comparisons import same_source  # noqa: E402
 from census_evidence import own_placements  # noqa: E402
 from census_evidence import is_target_disassembly  # noqa: E402
@@ -232,10 +232,42 @@ def raw_length_mismatch(packet, row, owner):
             and hashlib.sha256(source).hexdigest() == row.get('source_sha256'))
 
 
-def load_occupied_intervals():
+def repeats_btree_drop(owner, row):
+    # RE-006 records the ELF digest, not the digest of its unlinked compiler section.
+    return (owner is not None and row.get('size') == owner['end'] - owner['start'] == 139
+            and row.get('sha256') == owner['target_body_sha256'] == owner['source']['body_sha256'])
+
+
+# These reader replays index compiler bodies separately from ELF hashes.
+READER_RECORDS = {
+    'RE-001-node115-foundation-small-map-json-wave2': 'd6d8d1d67778a41b9678f25611e3fdce26c4cd7ccede3026797b87b5b6b735ba',
+    'RE-001-node115-foundation-small-map-json-wave3': '2056a57faf8b6e7ee9297d4c4d3f3960e7d4438e82cb56b677b1d3434bdcf452',
+    'RE-002-node115-elf-rmp-action-readers': '8b18e42739fe05c54dfa9e4dffaea4fd036d1c5236f135d529a690c0db7e8e80',
+    'RE-002-node115-elf-rmp-message-readers': 'a963043e700098ce2042279d9c52c35f85b72e8bac4a0fa9cea00a6baa5a0e4a',
+    'RE-002-node115-elf-json-small-map': '66b7b7b8b1888bd208299ca856ab3a634d3a976829cb720785a9b6812d9d997b',
+    'RE-002-node115-elf-rmp-struct-readers': 'aef5a51ead7ececa8f5714095dba0f250adc763e29a3582fd79e30cf691fb807',
+}
+
+
+def repeats_reader_model(row, model, owner, original):
+    """Require both the exact linked owner and its original compiler section."""
+    if (not owner or not original or 'id' in row or owner.get('comparison_mode') == 'extent-mismatch'
+            or owner['target'] != 'node115' or owner['id'] != original['id']
+            or (row['start'], row['end']) != (original['start'], original['end'])
+            or (row['start'], row['end']) != (owner['start'], owner['end'])):
+        return False
+    fields = [dict(offset=f['offset'], type=f['kind'], addend=f['addend'], width=4)
+              for f in model['fields']]
+    return (row['sha256'] == owner['target_body_sha256'] == owner['source']['body_sha256']
+            == original['target_body_sha256']
+            and sha(bytes.fromhex(model['body'])) == original['source_body_sha256']
+            and fields == original['relocations'] and row['raw_equal'] == original['raw_equal_bytes'])
+
+
+def load_occupied_intervals(originals=None):
     intervals = []
     owned = {}
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = load_registry(ROOT)
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
     for w in bw['windows']:
         if w.get('id', '').startswith(WINDOW_PREFIX):
@@ -263,6 +295,11 @@ def load_occupied_intervals():
         if not rows:
             continue
         same_target = isinstance(d, dict) and d.get('target_sha256') == TARGET_SHA256
+        reader = (originals is not None and same_target and p.name == 'records.json'
+                  and p.parent.name in READER_RECORDS
+                  and sha(p.read_bytes()) == READER_RECORDS[p.parent.name])
+        mutation = (same_target and p == wi_root / 'RE-006-node115-btree-mutation-byte-matches/records.json'
+                    and sha(p.read_bytes()) == '406f1c0858507f544ebf8b6bdf1f3506a2d8bb4d983f31b953fa5caadc75ef3f')
         for w in rows:
             if is_target_disassembly(w):
                 continue
@@ -279,6 +316,11 @@ def load_occupied_intervals():
                 if (p, w.get('id'), s, e, digest) in placements:
                     continue
                 owner = owned.get((s, e))
+                if reader and owner and repeats_reader_model(
+                        w, d['models'][w['model']], owner, originals.get((s, e))):
+                    continue
+                if mutation and repeats_btree_drop(owner, w):
+                    continue
                 if ((same_target and repeats_owned_comparison(w, owner))
                         or raw_length_mismatch(d, w, owner)):
                     continue
@@ -506,9 +548,8 @@ def verify(rebuild: bool = False):
         raise SystemExit('Target binary SHA-256 mismatch')
     text, _, _, loc_by_va, _, fde_by_start = load_node115_elf(data)
     t_va, t_off = text['address'], text['offset']
-    occupied = load_occupied_intervals()
-
     doc = json.loads((HERE / 'census.json').read_text())
+    occupied = load_occupied_intervals({(w['start'], w['end']): w for w in doc['windows']})
     bodies = (HERE / 'bodies.bin').read_bytes()
     if sha(bodies) != doc['bodies_bin_sha256'] or len(bodies) != doc['bodies_bin_bytes']:
         raise SystemExit('bodies.bin SHA-256/size mismatch')

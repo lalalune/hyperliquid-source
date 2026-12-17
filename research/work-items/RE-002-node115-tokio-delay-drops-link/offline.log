@@ -1,0 +1,58 @@
+RE-002 node #115 Tokio delay cancellation
+First offline replay
+9cc8db68a6133e6ab238263d5bfac2bdab17cf91d1db55f216650f3254387de7 linked-code.bin
+34e772574c28b9202dcb790d4ba0ee774ded683ff928d83a35f79e11ddf87b44 linked-comparison.json
+Second offline replay
+9cc8db68a6133e6ab238263d5bfac2bdab17cf91d1db55f216650f3254387de7 linked-code.bin
+34e772574c28b9202dcb790d4ba0ee774ded683ff928d83a35f79e11ddf87b44 linked-comparison.json
+Independent FDE, ELF and corruption checks
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+ELF trials 5777 exact 45 previously exact 1
+new 0x14f02c0 0x14f0320 76 to 96 fields 6
+new 0x158ad80 0x158ade0 76 to 96 fields 6
+new 0x158be60 0x158bede 103 to 126 fields 6
+new 0x158c0a0 0x158c112 90 to 114 fields 6
+new 0x15abcf0 0x15abd50 76 to 96 fields 6
+new 0x15acfb0 0x15ad02e 102 to 126 fields 6
+new 0x15ad5a0 0x15ad612 90 to 114 fields 6
+new 0x15ddc80 0x15ddce0 76 to 96 fields 6
+new 0x15df2a0 0x15df31e 102 to 126 fields 6
+new 0x15e00c0 0x15e0132 90 to 114 fields 6
+new 0x15f4060 0x15f40c0 77 to 96 fields 6
+new 0x15f5b80 0x15f5bfe 103 to 126 fields 6
+new 0x15f6aa0 0x15f6b12 90 to 114 fields 6
+new 0x16e6b50 0x16e6bb0 76 to 96 fields 6
+new 0x16f3850 0x16f38b0 76 to 96 fields 6
+new 0x174e570 0x174e5d0 76 to 96 fields 6
+new 0x29ed250 0x29ed2b0 76 to 96 fields 6
+upgrade 0x2a9e950 0x2a9e9b0 74 to 96 fields 6
+new 0x2abccf0 0x2abcd6e 102 to 126 fields 6
+upgrade 0x2ac0e00 0x2ac0e72 90 to 114 fields 6
+upgrade 0x2c8b730 0x2c8b790 74 to 96 fields 6
+upgrade 0x2c96930 0x2c96a4f 253 to 287 fields 10
+new 0x2ca0d10 0x2ca0d8e 102 to 126 fields 6
+upgrade 0x2ca4700 0x2ca4772 90 to 114 fields 6
+new 0x2df7df0 0x2df7e50 76 to 96 fields 6
+new 0x2dfeca0 0x2dfed1e 103 to 126 fields 6
+new 0x2e00f30 0x2e00fa2 90 to 114 fields 6
+new 0x2e65d40 0x2e65da0 78 to 96 fields 6
+new 0x2e6b190 0x2e6b1f0 76 to 96 fields 6
+new 0x2e7bea0 0x2e7bf00 78 to 96 fields 6
+new 0x2e82df0 0x2e82e50 78 to 96 fields 6
+new 0x4780ca0 0x4780d00 76 to 96 fields 6
+new 0x4780f80 0x4780ffe 103 to 126 fields 6
+new 0x4781000 0x4781072 90 to 114 fields 6
+new 0x4783910 0x4783970 76 to 96 fields 6
+new 0x4783e20 0x4783e9e 102 to 126 fields 6
+new 0x4783ea0 0x4783f12 90 to 114 fields 6
+new 0x4e50c80 0x4e50ce0 76 to 96 fields 6
+new 0x5952040 0x59520a0 80 to 96 fields 6
+upgrade 0x5a423a0 0x5a42400 80 to 96 fields 6
+upgrade 0x5a4b7b0 0x5a4b8cf 261 to 287 fields 10
+upgrade 0x5a52790 0x5a5280e 106 to 126 fields 6
+upgrade 0x5a55e70 0x5a55ee2 94 to 114 fields 6
+new 0x5b1cf40 0x5b1cfa0 80 to 96 fields 6
+upgrade 9 unlinked 1122 linked 1330 different 0
+new 35 unlinked 3011 linked 3756 different 0
+Shifted fields 272 changed bytes 283 alternatives 416 changed bytes 1456
+Single-bit failures 5086

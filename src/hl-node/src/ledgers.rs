@@ -1,0 +1,1017 @@
+//! Account state that blocks and gossip do not carry: staking balances and
+//! withdrawals, spot balances, builder fee approvals, nonces, the block
+//! lane, trigger orders, order books, running TWAPs, the bridge, the EVM
+//! adapter, the replay checks of signed actions and the perpetual markets.
+//!
+//! The encoding is local to this engine. It is canonical, so one state has one
+//! digest, and `decode` refuses any other spelling of that state.
+
+use std::cmp::Reverse;
+use std::collections::{BTreeMap, BTreeSet};
+
+use action_dispatch::builder_approval;
+use bincode_fork::{Decode, Encode, decode_from_slice, encode_to_vec, standard};
+use bridge::Bridge2State;
+use clearinghouse::spot_clearinghouse::{
+    SpotBalance, SpotClearinghouse, SpotTokenSpec, TokenGenesis,
+};
+use evm::{EvmAccountRecord, EvmStateAdapter};
+use global_constants::ChainName;
+use node115_base::bucket_guard::BucketGuard;
+use node115_base::l1_map::L1Map;
+use node115_assets::pdi::Side;
+use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
+use node115_orderbook::matching::{Book, BookKind};
+use node115_orderbook::slab::OrderRecord;
+use node115_orderbook::tif_name_codec::Tif;
+use node115_orderbook::twap::{ActiveTwap, TwapEngine};
+use node115_orderbook::twap_advance::{Moment, Order as TwapOrder, QueueEntry};
+use node115_orderbook::Books;
+use node115_orderbook::trigger::{Tpsl, TriggerBook, TriggerCondition, TriggerOrder};
+use node115_staking::delegation::DelegationState;
+use node115_staking::jailing::JailingTime;
+use node115_staking::validator_lifecycle::ValidatorLifecycleState;
+use node115_staking::withdrawal_queue::{
+    PendingWithdrawalSummary, QueuedWithdrawal, WithdrawalQueueState,
+};
+
+use crate::block_actions::ReplayLedger;
+use crate::agents::Agents;
+use crate::bridge_ledger;
+use crate::delegation;
+use crate::epochs::EpochTracker;
+use crate::l1_validators::L1Validators;
+use crate::perp_ledger::PerpLedger;
+use crate::funding::Funding;
+use crate::schedule_cancel::{self, Tracker};
+use crate::trades::Trading;
+use crate::spot_send::TokenIds;
+use crate::validators;
+
+type Address = [u8; 20];
+type Time = (i32, (u32, u32));
+type Amounts = Vec<(Address, u64)>;
+/// Identity, amounts, then client and peer identifiers of a trigger order.
+type TriggerRow = ((u64, (Address, u8)), ((u64, u64), (u64, u64)), (Option<[u8; 16]>, Option<u64>));
+
+/// Identity, sizes and time, then links to other orders.
+type OrderRow = (
+    (u64, (Address, u8)),
+    ((u64, u64), (u64, u64)),
+    (Option<[u8; 16]>, (Option<u64>, (Option<u64>, Vec<u64>))),
+);
+/// Whether spot, last trade price, then open interest cap and open interest.
+type BookSettings = (bool, (Option<u64>, (Option<u64>, u64)));
+/// Asset, settings, then the orders in queue order.
+type BookRow = (u32, BookSettings, Vec<OrderRow>);
+/// Identity, progress, then due time, duration bits and price tick.
+type TwapRow = ((Address, (u64, u8)), (u64, (u64, u64)), (Time, (u64, u64)));
+
+/// What users set with signed actions, and what changes no balance.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub(crate) struct AccountSettings {
+    /// Whose EVM transactions go to the big blocks (`evmUserModify`).
+    pub big_block_users: BTreeSet<Address>,
+    pub names: BTreeMap<Address, String>,
+}
+
+pub(crate) struct Ledgers {
+    pub withdrawals: WithdrawalQueueState,
+    pub spot: SpotClearinghouse,
+    /// Largest fee of each builder in units of 0.001%, by approving user.
+    pub builder_approvals: builder_approval::Users,
+    pub collected_builder_fees: BTreeMap<Address, u64>,
+    pub nonces: L1Map<Address, u64>,
+    /// The lane of the local block, not the choice of a user.
+    pub using_big_blocks: bool,
+    pub triggers: TriggerBook,
+    pub books: Books<u32>,
+    pub twaps: TwapEngine,
+    /// Liquidation orders built so far. Their local oids count up from one.
+    pub bole_orders: u64,
+    pub bridge: Bridge2State,
+    /// Its `lt_hashes` is not maintained by the adapter and is not stored.
+    pub evm: EvmStateAdapter,
+    pub replay: ReplayLedger,
+    pub perps: PerpLedger,
+    /// What `scheduleCancel` set, and how often it ran today.
+    pub scheduled_cancels: Tracker,
+    /// `begin_block_logic_guard`. #115 reads its period from the state. Without
+    /// one, blocks do no begin-block work.
+    pub begin_block: BucketGuard,
+    /// Time of the last `usdSend` of each user, in units of 0.001 ms.
+    pub usd_sends: BTreeMap<Address, u64>,
+    pub token_ids: TokenIds,
+    pub settings: AccountSettings,
+    pub agents: Agents,
+    /// Validators, and the stake that users gave them.
+    pub delegations: DelegationState,
+    /// Their profiles and signers, and who may register.
+    pub validators: ValidatorLifecycleState,
+    /// The stakes of earlier rounds, which give the epoch.
+    pub epochs: EpochTracker,
+    /// Who signs for the L1, and who votes on bridge deposits.
+    pub l1_validators: L1Validators,
+    /// `bridge2_withdraw_fee` of the main DEX, at +0x4c0, in 10^-6 USD.
+    pub withdraw_fee: Option<u64>,
+}
+
+pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
+    out.extend(encode_to_vec(value, standard()).expect("ledger rows encode to memory"));
+}
+
+pub(crate) fn take<T: Decode>(input: &mut &[u8]) -> Result<T, String> {
+    let (value, used) = decode_from_slice(input, standard()).map_err(|e| format!("{e:?}"))?;
+    *input = &input[used..];
+    Ok(value)
+}
+
+fn rows<K: Copy, V: Copy>(map: &BTreeMap<K, V>) -> Vec<(K, V)> {
+    map.iter().map(|(key, value)| (*key, *value)).collect()
+}
+
+fn from_time(time: &JailingTime) -> Time {
+    (time.major, (time.seconds, time.nanos))
+}
+
+fn to_time((major, (seconds, nanos)): Time) -> JailingTime {
+    JailingTime { major, seconds, nanos }
+}
+
+fn trigger_row(order: &TriggerOrder) -> TriggerRow {
+    let flags = [
+        order.side == Side::Bid,
+        order.reduce_only,
+        order.is_position_tpsl,
+        order.trigger.is_market,
+        order.trigger.tpsl == Tpsl::Tp,
+    ];
+    (
+        (order.oid, (order.user, bits(&flags))),
+        ((order.limit_px.0, order.sz.0), (order.trigger.trigger_px.0, order.timestamp)),
+        (order.cloid, order.peer_oid),
+    )
+}
+
+/// Unknown flag bits are lost here and then refused as not canonical.
+fn trigger_order(row: TriggerRow) -> TriggerOrder {
+    let ((oid, (user, flags)), ((limit_px, sz), (trigger_px, timestamp)), (cloid, peer_oid)) = row;
+    let set = |bit: u8| flags & (1 << bit) != 0;
+    TriggerOrder {
+        oid,
+        user,
+        side: if set(0) { Side::Bid } else { Side::Ask },
+        limit_px: Px(limit_px),
+        sz: Sz(sz),
+        reduce_only: set(1),
+        is_position_tpsl: set(2),
+        trigger: TriggerCondition {
+            is_market: set(3),
+            trigger_px: Px(trigger_px),
+            tpsl: if set(4) { Tpsl::Tp } else { Tpsl::Sl },
+        },
+        timestamp,
+        cloid,
+        peer_oid,
+    }
+}
+
+fn bits(flags: &[bool]) -> u8 {
+    flags.iter().enumerate().fold(0, |bits, (i, &set)| bits | u8::from(set) << i)
+}
+
+/// Unknown flag bits are lost in the functions below, as in `trigger_order`.
+fn side(flags: u8) -> Side {
+    if flags & 1 != 0 { Side::Bid } else { Side::Ask }
+}
+
+const TIFS: [Tif; 5] =
+    [Tif::Alo, Tif::Ioc, Tif::Gtc, Tif::FrontendMarket, Tif::LiquidationMarket];
+
+/// The flags hold side, reduce-only, then 0 or the `tif` tag plus 1.
+fn order_row(order: &OrderRecord) -> OrderRow {
+    let flags = bits(&[order.side == Side::Bid, order.reduce_only])
+        | order.tif.map_or(0, |tif| tif.tag() + 1) << 2;
+    (
+        (order.oid, (order.user, flags)),
+        ((order.limit_px.0, order.sz.0), (order.orig_sz.0, order.timestamp)),
+        (order.cloid, (order.peer_oid, (order.parent_oid, order.child_oids.clone()))),
+    )
+}
+
+fn order_record(row: OrderRow) -> OrderRecord {
+    let (
+        (oid, (user, flags)),
+        ((limit_px, sz), (orig_sz, timestamp)),
+        (cloid, (peer_oid, (parent_oid, child_oids))),
+    ) = row;
+    OrderRecord {
+        oid,
+        user,
+        side: side(flags),
+        limit_px: Px(limit_px),
+        sz: Sz(sz),
+        orig_sz: Sz(orig_sz),
+        reduce_only: flags & 2 != 0,
+        timestamp,
+        tif: TIFS.into_iter().find(|tif| tif.tag() + 1 == flags >> 2),
+        cloid,
+        prev: None,
+        next: None,
+        peer_oid,
+        parent_oid,
+        child_oids,
+        // OrderRow has no builder. perp_ledger::batch rejects builder input.
+        builder: None,
+    }
+}
+
+fn book_row((asset, book): (&u32, &Book)) -> BookRow {
+    let interest = (book.open_interest_cap().map(|sz| sz.0), book.open_interest().0);
+    (
+        *asset,
+        (book.kind() == BookKind::Spot, (book.last_trade_px().map(|px| px.0), interest)),
+        book.open_orders().into_iter().map(order_row).collect(),
+    )
+}
+
+fn book(settings: BookSettings, orders: Vec<OrderRow>) -> Result<Book, String> {
+    let (spot, (last_px, (cap, interest))) = settings;
+    let kind = if spot { BookKind::Spot } else { BookKind::Perp };
+    let orders = orders.into_iter().map(order_record);
+    let mut book = Book::from_open_orders(kind, last_px.map(Px), orders, &mut NoopOverflowSink)
+        .map_err(|e| format!("{e:?}"))?;
+    book.set_open_interest_cap(cap.map(Sz), Sz(interest));
+    Ok(book)
+}
+
+fn moment((days, (seconds, nanos)): Time) -> Result<Moment, String> {
+    Moment::new(days, seconds, nanos).ok_or_else(|| "invalid TWAP time".into())
+}
+
+fn put_twaps(out: &mut Vec<u8>, twaps: &TwapEngine) {
+    let rows: Vec<TwapRow> = twaps
+        .meta
+        .iter()
+        .filter_map(|(&(user, id), active)| {
+            let order = twaps.tracker.users.get(&user)?.get(&id)?;
+            let flags = bits(&[active.side == Side::Bid, active.reduce_only, active.randomize]);
+            let (days, seconds, nanos) = order.due.fields();
+            Some((
+                (user, (id, flags)),
+                (order.total, (order.filled, order.counter)),
+                ((days, (seconds, nanos)), (order.duration.to_bits(), active.tick)),
+            ))
+        })
+        .collect();
+    put(out, rows);
+    // The queue may name cancelled TWAPs, and reusing such an id makes the old
+    // entry count again, so it cannot be rebuilt from the orders.
+    let mut queue: Vec<_> = twaps.tracker.queue.iter().map(|Reverse(entry)| *entry).collect();
+    queue.sort_unstable();
+    put(
+        out,
+        queue
+            .iter()
+            .map(|e| ((e.days, (e.seconds, e.nanos)), (e.user, e.order_id)))
+            .collect::<Vec<_>>(),
+    );
+}
+
+fn take_twaps(input: &mut &[u8]) -> Result<TwapEngine, String> {
+    let mut twaps = TwapEngine::new();
+    for row in take::<Vec<TwapRow>>(input)? {
+        let ((user, (twap_id, flags)), (total, (filled, counter)), (due, (duration, tick))) = row;
+        let duration = f64::from_bits(duration);
+        let order = TwapOrder { total, filled, duration, counter, due: moment(due)? };
+        twaps.tracker.users.entry(user).or_default().insert(twap_id, order);
+        twaps.meta.insert(
+            (user, twap_id),
+            ActiveTwap {
+                twap_id,
+                user,
+                side: side(flags),
+                reduce_only: flags & 2 != 0,
+                randomize: flags & 4 != 0,
+                tick,
+            },
+        );
+    }
+    for (due, (user, order_id)) in take::<Vec<(Time, (Address, u64))>>(input)? {
+        let (days, seconds, nanos) = moment(due)?.fields();
+        twaps.tracker.queue.push(Reverse(QueueEntry { days, seconds, nanos, user, order_id }));
+    }
+    Ok(twaps)
+}
+
+fn new_evm() -> EvmStateAdapter {
+    let mut evm = EvmStateAdapter::new();
+    evm.install_system_contract_markers();
+    evm
+}
+
+/// Transient storage and warm slots end with their transaction. System accounts
+/// are listed only when they differ from the ones every state begins with.
+fn encode_evm(evm: &EvmStateAdapter) -> Vec<u8> {
+    let (mut out, initial) = (Vec::new(), new_evm());
+    put(
+        &mut out,
+        evm.accounts()
+            .filter(|(user, account)| initial.account(user) != Some(account))
+            .map(|(user, a)| (*user, (a.nonce, a.balance), a.code_hash))
+            .collect::<Vec<_>>(),
+    );
+    put(&mut out, evm.contracts().map(|(hash, code)| (*hash, code.clone())).collect::<Vec<_>>());
+    put(&mut out, evm.storage().map(|(slot, value)| (*slot, *value)).collect::<Vec<_>>());
+    out
+}
+
+fn take_evm(input: &mut &[u8]) -> Result<EvmStateAdapter, String> {
+    let mut evm = new_evm();
+    for (user, (nonce, balance), code_hash) in
+        take::<Vec<(Address, (u64, u128), [u8; 32])>>(input)?
+    {
+        evm.set_account(user, EvmAccountRecord { nonce, balance, code_hash });
+    }
+    for (hash, code) in take::<Vec<([u8; 32], Vec<u8>)>>(input)? {
+        evm.insert_code(hash, code);
+    }
+    for ((user, slot), value) in take::<Vec<((Address, [u8; 32]), [u8; 32])>>(input)? {
+        evm.sstore(user, slot, value);
+    }
+    evm.end_transaction();
+    Ok(evm)
+}
+
+impl Ledgers {
+    pub fn new(chain: ChainName) -> Self {
+        Self {
+            withdrawals: WithdrawalQueueState::default(),
+            spot: SpotClearinghouse::default(),
+            builder_approvals: BTreeMap::new(),
+            collected_builder_fees: BTreeMap::new(),
+            nonces: L1Map::default(),
+            using_big_blocks: false,
+            triggers: TriggerBook::default(),
+            books: Books::new(),
+            twaps: TwapEngine::new(),
+            bole_orders: 0,
+            bridge: bridge_ledger::empty(chain),
+            evm: new_evm(),
+            replay: ReplayLedger::default(),
+            perps: PerpLedger::default(),
+            scheduled_cancels: Tracker::default(),
+            begin_block: BucketGuard::new(0),
+            usd_sends: BTreeMap::new(),
+            token_ids: TokenIds::new(),
+            settings: AccountSettings::default(),
+            agents: Agents::new(),
+            delegations: DelegationState::default(),
+            validators: ValidatorLifecycleState::default(),
+            epochs: EpochTracker::default(),
+            l1_validators: L1Validators::default(),
+            withdraw_fee: None,
+        }
+    }
+
+    /// Empty when there is nothing to record, which keeps the state root of a
+    /// checkpoint written before ledgers were stored.
+    pub fn encode(&self) -> Vec<u8> {
+        let mut out = Vec::new();
+        let queue = &self.withdrawals;
+        put(&mut out, rows(&queue.user_balances));
+        put(&mut out, queue.long_term_lockups.iter().map(|(u, t)| (*u, from_time(t))).collect::<Vec<_>>());
+        put(
+            &mut out,
+            queue
+                .pending_by_user
+                .iter()
+                .map(|(user, row)| (*user, (row.pending_wei, row.pending_count)))
+                .collect::<Vec<_>>(),
+        );
+        put(
+            &mut out,
+            queue
+                .queue_by_maturity
+                .iter()
+                .map(|(time, due)| (from_time(time), due.iter().map(|w| (w.user, w.wei)).collect()))
+                .collect::<Vec<(Time, Amounts)>>(),
+        );
+
+        let spot = &self.spot;
+        put(
+            &mut out,
+            spot.tokens
+                .iter()
+                .map(|t| (t.name.clone(), (t.sz_decimals, t.wei_decimals)))
+                .collect::<Vec<_>>(),
+        );
+        put(
+            &mut out,
+            spot.user_states
+                .iter()
+                .map(|(user, tokens)| {
+                    let tokens = tokens.iter().map(|(t, b)| (*t, (b.total, (b.hold, b.entry_ntl))));
+                    (*user, tokens.collect())
+                })
+                .collect::<Vec<(Address, Vec<_>)>>(),
+        );
+        put(
+            &mut out,
+            spot.token_to_genesis
+                .iter()
+                .map(|(token, genesis)| {
+                    let existing = rows(&genesis.existing_token_balances);
+                    let blocked: Vec<_> = genesis.blacklist_users.iter().copied().collect();
+                    (*token, (rows(&genesis.user_balances), (existing, blocked)))
+                })
+                .collect::<Vec<_>>(),
+        );
+        put(&mut out, rows(&spot.token_to_max_supply));
+        put(&mut out, rows(&spot.token_fees_collected));
+        put(&mut out, spot.spot_dusting_opted_out_users.iter().copied().collect::<Vec<_>>());
+
+        put(
+            &mut out,
+            self.builder_approvals
+                .iter()
+                .map(|(user, fees)| (*user, rows(fees)))
+                .collect::<Vec<(Address, Amounts)>>(),
+        );
+        put(&mut out, rows(&self.collected_builder_fees));
+        let mut nonces: Amounts = self.nonces.iter().map(|(user, nonce)| (*user, *nonce)).collect();
+        nonces.sort_unstable();
+        put(&mut out, nonces);
+        put(&mut out, self.using_big_blocks);
+        put(&mut out, self.triggers.iter().map(trigger_row).collect::<Vec<_>>());
+
+        // Empty vectors, zero and an unset flag are all zero bytes. Empty
+        // sections at the end are left out, which keeps the bytes of
+        // checkpoints written before a section existed.
+        let mut markets = Vec::new();
+        put(&mut markets, self.books.iter().map(book_row).collect::<Vec<_>>());
+        put_twaps(&mut markets, &self.twaps);
+        put(&mut markets, self.bole_orders);
+        let mut guard = Vec::new();
+        put(&mut guard, (self.begin_block.bucket_millis, self.begin_block.last_bucket));
+        let mut usd_sends = Vec::new();
+        put(&mut usd_sends, rows(&self.usd_sends));
+        let mut token_ids = Vec::new();
+        put(&mut token_ids, rows(&self.token_ids));
+        let mut settings = Vec::new();
+        put(&mut settings, self.settings.big_block_users.iter().copied().collect::<Vec<_>>());
+        put(&mut settings, self.settings.names.iter().map(|(u, n)| (*u, n.clone())).collect::<Vec<_>>());
+        let mut withdraw_fee = Vec::new();
+        put(&mut withdraw_fee, self.withdraw_fee);
+        let mut sections = vec![
+            out,
+            markets,
+            bridge_ledger::encode(&self.bridge),
+            encode_evm(&self.evm),
+            self.replay.encode(),
+            self.perps.encode(),
+            guard,
+            usd_sends,
+            token_ids,
+            settings,
+            self.agents.encode(),
+            self.perps.encode_leverages(),
+            delegation::encode(&self.delegations),
+            validators::encode(&self.validators),
+            self.epochs.encode(),
+            Trading::encode(self.perps.trading.as_ref()),
+            schedule_cancel::encode(&self.scheduled_cancels),
+            Funding::encode(self.perps.trading.as_ref().and_then(|trading| trading.funding.as_ref())),
+            self.l1_validators.encode(),
+            withdraw_fee,
+        ];
+        while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
+            sections.pop();
+        }
+        sections.concat()
+    }
+
+    pub fn decode(chain: ChainName, bytes: &[u8]) -> Result<Self, String> {
+        if bytes.is_empty() {
+            return Ok(Self::new(chain));
+        }
+        let mut input = bytes;
+        let mut out = Self::new(chain);
+        let input = &mut input;
+        let queue = &mut out.withdrawals;
+        queue.user_balances = take::<Amounts>(input)?.into_iter().collect();
+        queue.long_term_lockups =
+            take::<Vec<(Address, Time)>>(input)?.into_iter().map(|(u, t)| (u, to_time(t))).collect();
+        queue.pending_by_user = take::<Vec<(Address, (u64, u64))>>(input)?
+            .into_iter()
+            .map(|(user, (pending_wei, pending_count))| {
+                (user, PendingWithdrawalSummary { pending_wei, pending_count })
+            })
+            .collect();
+        queue.queue_by_maturity = take::<Vec<(Time, Amounts)>>(input)?
+            .into_iter()
+            .map(|(time, due)| {
+                let due = due.into_iter().map(|(user, wei)| QueuedWithdrawal { user, wei });
+                (to_time(time), due.collect())
+            })
+            .collect();
+
+        let spot = &mut out.spot;
+        spot.tokens = take::<Vec<(String, (u8, u8))>>(input)?
+            .into_iter()
+            .map(|(name, (sz_decimals, wei_decimals))| SpotTokenSpec { name, sz_decimals, wei_decimals })
+            .collect();
+        spot.user_states = take::<Vec<(Address, Vec<(usize, (u64, (u64, u64)))>)>>(input)?
+            .into_iter()
+            .map(|(user, tokens)| {
+                let tokens = tokens.into_iter().map(|(token, (total, (hold, entry_ntl)))| {
+                    (token, SpotBalance { total, hold, entry_ntl })
+                });
+                (user, tokens.collect())
+            })
+            .collect();
+        spot.token_to_genesis =
+            take::<Vec<(usize, (Amounts, (Vec<(usize, u64)>, Vec<Address>)))>>(input)?
+                .into_iter()
+                .map(|(token, (users, (existing, blocked)))| {
+                    let genesis = TokenGenesis {
+                        user_balances: users.into_iter().collect(),
+                        existing_token_balances: existing.into_iter().collect(),
+                        blacklist_users: blocked.into_iter().collect(),
+                    };
+                    (token, genesis)
+                })
+                .collect();
+        spot.token_to_max_supply = take::<Vec<(usize, u64)>>(input)?.into_iter().collect();
+        spot.token_fees_collected = take::<Vec<(usize, u64)>>(input)?.into_iter().collect();
+        spot.spot_dusting_opted_out_users =
+            take::<Vec<Address>>(input)?.into_iter().collect::<BTreeSet<_>>();
+
+        out.builder_approvals = take::<Vec<(Address, Amounts)>>(input)?
+            .into_iter()
+            .map(|(user, fees)| (user, fees.into_iter().collect()))
+            .collect();
+        out.collected_builder_fees = take::<Amounts>(input)?.into_iter().collect();
+        for (user, nonce) in take::<Amounts>(input)? {
+            out.nonces.insert(user, nonce);
+        }
+        out.using_big_blocks = take(input)?;
+        for row in take::<Vec<TriggerRow>>(input)? {
+            out.triggers.insert(trigger_order(row));
+        }
+        if !input.is_empty() {
+            for (asset, settings, orders) in take::<Vec<BookRow>>(input)? {
+                *out.books.entry_or_default(asset) = book(settings, orders)?;
+            }
+            out.twaps = take_twaps(input)?;
+            out.bole_orders = take(input)?;
+        }
+        if !input.is_empty() {
+            out.bridge = bridge_ledger::decode(chain, input)?;
+        }
+        if !input.is_empty() {
+            out.evm = take_evm(input)?;
+        }
+        if !input.is_empty() {
+            out.replay = ReplayLedger::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.perps = PerpLedger::decode(input)?;
+        }
+        if !input.is_empty() {
+            (out.begin_block.bucket_millis, out.begin_block.last_bucket) = take(input)?;
+        }
+        if !input.is_empty() {
+            out.usd_sends = take::<Amounts>(input)?.into_iter().collect();
+        }
+        if !input.is_empty() {
+            out.token_ids = take::<Vec<([u8; 16], usize)>>(input)?.into_iter().collect();
+        }
+        if !input.is_empty() {
+            out.settings.big_block_users = take::<Vec<Address>>(input)?.into_iter().collect();
+            out.settings.names = take::<Vec<(Address, String)>>(input)?.into_iter().collect();
+        }
+        if !input.is_empty() {
+            out.agents = Agents::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.perps.decode_leverages(input)?;
+        }
+        if !input.is_empty() {
+            out.delegations = delegation::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.validators = validators::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.epochs = EpochTracker::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.perps.trading = Trading::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.scheduled_cancels = schedule_cancel::decode(input)?;
+        }
+        if !input.is_empty()
+            && let Some(funding) = Funding::decode(input)?
+        {
+            out.perps.trading.as_mut().ok_or("funding without trades")?.funding = Some(funding);
+        }
+        if !input.is_empty() {
+            out.l1_validators = L1Validators::decode(input)?;
+        }
+        if !input.is_empty() {
+            out.withdraw_fee = take(input)?;
+        }
+        // Trailing bytes, repeated keys and unsorted rows all fail here.
+        if out.encode() != bytes {
+            return Err("ledger encoding is not canonical".into());
+        }
+        Ok(out)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use bridge::finalize_vote::FinalizationAction;
+    use bridge::{
+        BridgeTime, DepositElectorate, DepositVotePayload, DepositVoter, EthEventId,
+        Node115BridgeEvent, ValidatorSetSnapshot, ValidatorStake,
+    };
+
+    const CHAIN: ChainName = ChainName::Testnet;
+
+    fn decode(bytes: &[u8]) -> Result<Ledgers, String> {
+        Ledgers::decode(CHAIN, bytes)
+    }
+
+    fn full() -> Ledgers {
+        let mut l = Ledgers::new(CHAIN);
+        let time = JailingTime { major: -3, seconds: 4, nanos: 5 };
+        l.withdrawals.user_balances.insert([1; 20], u64::MAX);
+        l.withdrawals.long_term_lockups.insert([2; 20], time);
+        l.withdrawals
+            .pending_by_user
+            .insert([3; 20], PendingWithdrawalSummary { pending_wei: 6, pending_count: 2 });
+        l.withdrawals.queue_by_maturity.insert(
+            time,
+            vec![QueuedWithdrawal { user: [3; 20], wei: 4 }, QueuedWithdrawal { user: [3; 20], wei: 2 }],
+        );
+        l.spot.tokens.push(SpotTokenSpec { name: "USDC".into(), sz_decimals: 8, wei_decimals: 8 });
+        l.spot
+            .user_states
+            .entry([4; 20])
+            .or_default()
+            .insert(0, SpotBalance { total: 9, hold: 8, entry_ntl: 7 });
+        l.spot.token_to_genesis.insert(
+            1,
+            TokenGenesis {
+                user_balances: [([5; 20], 10)].into(),
+                existing_token_balances: [(0, 11)].into(),
+                blacklist_users: [[6; 20]].into(),
+            },
+        );
+        l.spot.token_to_max_supply.insert(1, 12);
+        l.spot.token_fees_collected.insert(0, 13);
+        l.spot.spot_dusting_opted_out_users.insert([7; 20]);
+        l.builder_approvals.insert([8; 20], BTreeMap::from([([9; 20], u64::MAX)]));
+        // A removal leaves an empty row.
+        l.builder_approvals.insert([9; 20], BTreeMap::new());
+        l.collected_builder_fees.insert([9; 20], 14);
+        l.nonces.insert([0xb; 20], 16);
+        l.nonces.insert([0xa; 20], 15);
+        for (oid, set) in [(17, true), (18, false)] {
+            l.triggers.insert(TriggerOrder {
+                oid,
+                user: [0xc; 20],
+                side: if set { Side::Bid } else { Side::Ask },
+                limit_px: Px(19),
+                sz: Sz(20),
+                reduce_only: !set,
+                is_position_tpsl: set,
+                trigger: TriggerCondition {
+                    is_market: !set,
+                    trigger_px: Px(21),
+                    tpsl: if set { Tpsl::Tp } else { Tpsl::Sl },
+                },
+                timestamp: 22,
+                cloid: set.then_some([23; 16]),
+                peer_oid: (!set).then_some(17),
+            });
+        }
+        let order = |oid, side, px, cloid: Option<_>| OrderRecord {
+            oid,
+            user: [0xd; 20],
+            side,
+            limit_px: Px(px),
+            sz: Sz(24),
+            orig_sz: Sz(25),
+            reduce_only: side == Side::Ask,
+            timestamp: 26,
+            tif: cloid.map(|_| Tif::LiquidationMarket),
+            cloid,
+            prev: None,
+            next: None,
+            peer_oid: Some(27),
+            parent_oid: Some(28),
+            child_oids: vec![29, 30],
+            builder: None,
+        };
+        let orders = [
+            order(33, Side::Bid, 31, None),
+            order(32, Side::Bid, 31, Some([34; 16])),
+            order(35, Side::Ask, 36, None),
+        ];
+        let mut book =
+            Book::from_open_orders(BookKind::Spot, Some(Px(37)), orders, &mut NoopOverflowSink)
+                .unwrap();
+        book.set_open_interest_cap(Some(Sz(38)), Sz(39));
+        *l.books.entry_or_default(40) = book;
+        for (twap_id, set) in [(41, true), (42, false)] {
+            let active = ActiveTwap {
+                twap_id,
+                user: [0xe; 20],
+                side: if set { Side::Bid } else { Side::Ask },
+                reduce_only: !set,
+                randomize: set,
+                tick: 43,
+            };
+            l.twaps.add_twap(active, Sz(44), 600.5, Moment::new(45, 46, 47).unwrap());
+        }
+        // Leaves its queue entry behind.
+        l.twaps.cancel_twap([0xe; 20], 42).unwrap();
+        l.bole_orders = 48;
+        l.bridge = full_bridge();
+        l.evm.set_account([67; 20], EvmAccountRecord { nonce: 68, balance: u128::MAX, code_hash: [0; 32] });
+        l.evm.set_contract([69; 20], [70; 32], vec![71, 0]);
+        l.evm.set_contract(evm::system::CORE_WRITER_ADDRESS, [72; 32], vec![]);
+        l.evm.insert_code([73; 32], vec![74]);
+        l.evm.sstore([69; 20], [75; 32], [76; 32]);
+        l.evm.end_transaction();
+        l.replay = ReplayLedger::sample();
+        l.perps = PerpLedger::sample();
+        l.begin_block = BucketGuard { bucket_millis: 77, last_bucket: 78 };
+        l.usd_sends = [([79; 20], 80), ([81; 20], 82)].into();
+        l.token_ids = [([83; 16], 1), ([84; 16], 0)].into();
+        l.settings.big_block_users = [[85; 20], [86; 20]].into();
+        l.settings.names = [([87; 20], "name".into())].into();
+        l.agents = Agents::sample();
+        l.delegations = delegation::sample();
+        l.validators = validators::sample();
+        l.epochs = EpochTracker::sample();
+        l.scheduled_cancels = schedule_cancel::sample();
+        l.l1_validators = L1Validators::sample();
+        l.withdraw_fee = Some(1_000_000);
+        l
+    }
+
+    fn full_bridge() -> Bridge2State {
+        let mut b = bridge_ledger::empty(CHAIN);
+        let event = |block_number| EthEventId {
+            block_number,
+            t: 49,
+            event_type: Node115BridgeEvent::Deposit,
+            log_index: 50,
+            tx_hash: [51; 32],
+        };
+        let vote = |power| ValidatorStake { key: [52; 32], hot_address: [52; 20], cold_address: [53; 20], power };
+        let one = ValidatorSetSnapshot { epoch: 0, validators: vec![vote(1)] };
+        let mut two = one.clone();
+        two.validators.push(ValidatorStake { key: [54; 32], hot_address: [54; 20], ..vote(1) });
+        let at = BridgeTime::new(-55, 56, 57);
+        let pay = |usd| DepositVotePayload { user: [58; 20], usd };
+        let members = BTreeSet::from([[55; 20]]);
+        let electorate = |validators| DepositElectorate { validators, members: &members };
+        let (by, member) = (DepositVoter::Validator, DepositVoter::Member([55; 20]));
+        for (block, usd) in [(60, 5_000_900), (59, 90)] {
+            b.vote_eth_deposit(by([52; 20]), &event(block), &pay(usd), at, electorate(&one)).unwrap();
+        }
+        b.eth_id_to_deposit_votes.member_fraction = 0.5;
+        for (voter, usd) in [(by([52; 20]), 1), (by([54; 20]), 2), (member, 2)] {
+            b.vote_eth_deposit(voter, &event(61), &pay(usd), at, electorate(&two)).unwrap();
+        }
+        for nonce in [1, 2, 3] {
+            b.request_withdrawal([58; 20], [62; 20], 10 + nonce, nonce).unwrap();
+        }
+        let action = |nonce, hash| FinalizationAction {
+            hash: [hash; 32],
+            nonce,
+            amount: 10 + nonce,
+            user: [58; 20],
+            destination: [62; 20],
+        };
+        let signer = |_: &_, _: &_| Some([52; 20]);
+        b.sign_withdrawal([52; 20], [58; 20], [62; 20], 11, 1, [63; 65], &two, signer).unwrap();
+        for hash in [67, 68] {
+            b.vote_withdrawal_finalized([52; 20], &action(1, hash), at, &two).unwrap();
+        }
+        b.vote_withdrawal_finalized([52; 20], &action(3, 67), at, &one).unwrap();
+        b.sign_withdrawal([52; 20], [58; 20], [62; 20], 12, 2, [64; 65], &one, signer).unwrap();
+        let next = ValidatorSetSnapshot { epoch: 64, ..two.clone() }.update().unwrap();
+        b.sign_validator_set_update([52; 20], &next, [65; 65], &two, Some(&next), signer).unwrap();
+        b.vote_validator_set_finalized([52; 20], &next, &two, Some(&next)).unwrap();
+        (b.last_pruned_deposit_block_number, b.oaw) = (58, 66);
+        b
+    }
+
+    /// The state before delegations were stored.
+    fn without_delegations() -> Ledgers {
+        Ledgers { delegations: DelegationState::default(), ..without_validators() }
+    }
+
+    /// The state before profiles of validators were stored.
+    fn without_validators() -> Ledgers {
+        Ledgers { validators: ValidatorLifecycleState::default(), ..without_epochs() }
+    }
+
+    /// The state before epochs were stored.
+    fn without_epochs() -> Ledgers {
+        Ledgers { epochs: EpochTracker::default(), ..without_trading() }
+    }
+
+    /// The state before trades were stored.
+    fn without_trading() -> Ledgers {
+        let mut ledgers = without_schedules();
+        ledgers.perps.trading = None;
+        ledgers
+    }
+
+    /// The state before scheduled cancels were stored.
+    fn without_schedules() -> Ledgers {
+        Ledgers { scheduled_cancels: Tracker::default(), ..without_funding() }
+    }
+
+    /// The state before samples of funding were stored.
+    fn without_funding() -> Ledgers {
+        let mut ledgers = without_l1_validators();
+        ledgers.perps.trading.as_mut().unwrap().funding = None;
+        ledgers
+    }
+
+    /// The state before the validators of the L1 were stored.
+    fn without_l1_validators() -> Ledgers {
+        Ledgers { l1_validators: L1Validators::default(), ..without_withdraw_fee() }
+    }
+
+    /// The state before the fee of withdrawals was stored.
+    fn without_withdraw_fee() -> Ledgers {
+        Ledgers { withdraw_fee: None, ..full() }
+    }
+
+    /// The state before the leverage of accounts was stored.
+    fn without_leverages() -> Ledgers {
+        let mut ledgers = without_delegations();
+        ledgers.perps.leverages.clear();
+        ledgers
+    }
+
+    /// The state before agents were stored.
+    fn without_agents() -> Ledgers {
+        Ledgers { agents: Agents::new(), ..without_leverages() }
+    }
+
+    /// The state before the settings of accounts were stored.
+    fn without_settings() -> Ledgers {
+        Ledgers { settings: AccountSettings::default(), ..without_agents() }
+    }
+
+    /// The state before the identifiers of tokens were stored.
+    fn without_token_ids() -> Ledgers {
+        Ledgers { token_ids: TokenIds::new(), ..without_settings() }
+    }
+
+    /// The state before the times of `usdSend` were stored.
+    fn without_usd_sends() -> Ledgers {
+        Ledgers { usd_sends: BTreeMap::new(), ..without_token_ids() }
+    }
+
+    /// The state before the begin-block guard was stored.
+    fn without_guard() -> Ledgers {
+        Ledgers { begin_block: BucketGuard::new(0), ..without_usd_sends() }
+    }
+
+    /// The state before perpetual markets were stored.
+    fn without_perps() -> Ledgers {
+        Ledgers { perps: PerpLedger::default(), ..without_guard() }
+    }
+
+    /// The state before signed actions were executed.
+    fn without_replay() -> Ledgers {
+        Ledgers { replay: ReplayLedger::default(), ..without_perps() }
+    }
+
+    /// The state before the EVM adapter was stored.
+    fn without_evm() -> Ledgers {
+        Ledgers { evm: new_evm(), ..without_replay() }
+    }
+
+    /// The state before the bridge was stored.
+    fn without_bridge() -> Ledgers {
+        Ledgers { bridge: bridge_ledger::empty(CHAIN), ..without_evm() }
+    }
+
+    /// The state before books and TWAPs were stored.
+    fn without_markets() -> Ledgers {
+        Ledgers { books: Books::new(), twaps: TwapEngine::new(), bole_orders: 0, ..without_bridge() }
+    }
+
+    #[test]
+    fn every_ledger_field_survives_a_round_trip() {
+        let (before, bytes) = (full(), full().encode());
+        let after = decode(&bytes).unwrap();
+        assert_eq!(after.withdrawals, before.withdrawals);
+        assert_eq!(after.spot.tokens, before.spot.tokens);
+        assert_eq!(after.spot.user_states, before.spot.user_states);
+        assert_eq!(format!("{:?}", after.spot), format!("{:?}", before.spot));
+        assert_eq!(after.builder_approvals, before.builder_approvals);
+        assert_eq!(after.collected_builder_fees, before.collected_builder_fees);
+        assert_eq!(after.nonces.get(&[0xa; 20]), Some(&15));
+        assert_eq!(after.nonces.len(), 2);
+        assert!(after.triggers.iter().eq(before.triggers.iter()) && after.triggers.len() == 2);
+        let (was, is) = (before.books.get(&40).unwrap(), after.books.get(&40).unwrap());
+        let oids = |book: &Book| book.open_orders().iter().map(|o| o.oid).collect::<Vec<_>>();
+        assert_eq!((oids(was), oids(is)), (vec![33, 32, 35], vec![33, 32, 35]));
+        assert!(was.open_orders().into_iter().map(order_row).eq(is.open_orders().into_iter().map(order_row)));
+        assert_eq!(book_row((&40, was)), book_row((&40, is)));
+        assert_eq!((is.total_sz(), is.last_trade_px()), (Sz(72), Some(Px(37))));
+        assert_eq!(is.get_order_by_cloid(&[0xd; 20], [34; 16]).unwrap().oid, 32);
+        assert_eq!(after.twaps.meta, before.twaps.meta);
+        assert_eq!(after.twaps.meta.len(), 1);
+        assert_eq!(
+            format!("{:?}", after.twaps.tracker.users[&[0xe; 20]][&41]),
+            format!("{:?}", before.twaps.tracker.users[&[0xe; 20]][&41])
+        );
+        assert_eq!(after.twaps.tracker.queue.len(), 2);
+        assert_eq!(after.bole_orders, 48);
+        let b = &after.bridge;
+        assert_eq!(*b, before.bridge);
+        assert_eq!(after.evm, before.evm);
+        assert_eq!(after.replay, before.replay);
+        assert_eq!(after.perps, before.perps);
+        assert_eq!(after.begin_block, before.begin_block);
+        assert_eq!((&after.delegations, &after.validators), (&before.delegations, &before.validators));
+        assert_eq!(after.epochs.encode(), before.epochs.encode());
+        assert_eq!(after.scheduled_cancels, before.scheduled_cancels);
+        assert_eq!(after.l1_validators, before.l1_validators);
+        assert_eq!(after.withdraw_fee, before.withdraw_fee);
+        assert_eq!(after.usd_sends, before.usd_sends);
+        assert_eq!(after.token_ids, before.token_ids);
+        assert_eq!(after.settings, before.settings);
+        assert_eq!(after.agents, before.agents);
+        assert_eq!(after.evm.account_count(), 5);
+        assert_eq!((after.evm.contract_count(), after.evm.storage_count()), (3, 1));
+        // Every field holds something, or the comparison above would prove less.
+        let votes = &b.eth_id_to_deposit_votes;
+        assert!(votes.entries.len() == 3 && votes.member_fraction == 0.5);
+        assert_eq!(b.finished_deposits_data.len(), 2);
+        assert!(b.pending_withdrawals.len() == 2 && b.withdrawal_signatures.len() == 2);
+        assert!(!b.withdrawal_finalized_votes.is_empty() && b.bal == 5_000_900 - 36);
+        assert!(!b.finished_withdrawal_to_time.is_empty());
+        assert!(!b.validator_set_signatures.is_empty());
+        assert!(!b.validator_set_finalized_votes.is_empty());
+    }
+
+    #[test]
+    fn only_the_canonical_bytes_decode() {
+        assert!(Ledgers::new(CHAIN).encode().is_empty());
+        assert!(decode(&[0; 13]).is_err());
+        let bytes = full().encode();
+        // Files from before a section existed are prefixes of this one.
+        let earlier = [
+            without_markets(),
+            without_bridge(),
+            without_evm(),
+            without_replay(),
+            without_perps(),
+            without_guard(),
+            without_usd_sends(),
+            without_token_ids(),
+            without_settings(),
+            without_agents(),
+            without_leverages(),
+            without_delegations(),
+            without_validators(),
+            without_epochs(),
+            without_trading(),
+            without_schedules(),
+            without_funding(),
+            without_l1_validators(),
+            without_withdraw_fee(),
+        ]
+        .map(|ledgers| ledgers.encode());
+        assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));
+        for file in &earlier {
+            assert!(bytes.starts_with(file));
+            assert_eq!(decode(file).unwrap().encode(), *file);
+            for zeros in [1, 4, 20] {
+                assert!(decode(&[&file[..], &vec![0; zeros]].concat()).is_err());
+            }
+        }
+        let whole = |end| earlier.iter().any(|file| file.len() == end);
+        for end in (1..bytes.len()).filter(|&end| !whole(end)) {
+            assert!(decode(&bytes[..end]).is_err(), "prefix {end}");
+        }
+        assert!(decode(&[&bytes[..], &[0]].concat()).is_err());
+    }
+}

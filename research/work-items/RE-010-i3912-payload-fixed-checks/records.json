@@ -1,0 +1,590 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "rust": [
+    "rustc",
+    "+1.95.0",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=on",
+    "--crate-name=method",
+    "--crate-type=lib",
+    "--emit=obj,link"
+  ],
+  "object_sha256": "c8e3d2d8c0ad04f3a4c78d9e04c428dc3f60e0426ed8c58f61d4132649adba57",
+  "generated_rust_sha256": "362883f952f07fb85fd6db240007a7c15ba442a57d47d2ce7cc145dd006d8e1b",
+  "replay_sha256": "324f340425c96355cb203453bb9879ab9e8e3758a26d5840740118c891d9ec40",
+  "records": [
+    {
+      "index": 77,
+      "action": "UserSetAbstraction",
+      "start": 71490096,
+      "slot": 105811504,
+      "direct": {
+        "hyperliquidChain": 61,
+        "user": 40,
+        "abstraction": 60,
+        "nonce": 32
+      },
+      "fields": {
+        "user": "address/plain",
+        "abstraction": "abstraction"
+      },
+      "wrapper": 71509872,
+      "payload": {
+        "hyperliquidChain": 101,
+        "payloadMultiSigUser": 40,
+        "outerSigner": 60,
+        "user": 80,
+        "abstraction": 100,
+        "nonce": 32
+      },
+      "end": 71490426,
+      "child": 74346368,
+      "child_sha256": "820aae19293ad1e751047f0a3edfde9a6366428cec51ba34790c71db0ed20e4f",
+      "symbol": "_ZN6method8check_778check_7717h68fa745b6bbcfa9bE",
+      "source_body_sha256": "53f34b1ce7e459d8836941660a360fbd9720646996d6d9cc0c4b777c4a98cbb4",
+      "target_body_sha256": "26be125e8f840866c95541636e195de596accbd22b2b2d2f44b83a8be8845377",
+      "target_hex": "534881eca00000004889f8440fb6563d8b7e3889bc24900000000f1046280f29842480000000440fb65e3c488b7e208b5910895c24680f10010f11442458410f10000f1144246c418b4810894c247c0f10060f104e100f294424300f294c2440448894249500000044889c249400000048897c245066b993004438d2751f66b9150041f6411801751466b9600049397910750a66b9900049833900740c6689084881c4a00000005bc34889c3488bb424b0000000488d7c2418488d542430e88d942b00807c241801751c488b4c24204889d848894b0866b97e006689084881c4a00000005bc30fb744241d66894424148b44241989442410488b4c241f0fb744242b668944240c8b442427894424084889d8c64302018b5424108953030fb75424146689530748894b098b4c2408894b110fb74c240c66894b1566b9a2016689084881c4a00000005bc3",
+      "relocations": [
+        {
+          "offset": 191,
+          "width": 4,
+          "symbol": ".text._ZN6method8check_777recover17h9d4ce142fddb06a6E",
+          "kind": 4,
+          "destination": 74346368,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 330,
+        "raw_equal_bytes": 327,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 326,
+        "equal_non_relocation_bytes": 326,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          191,
+          192,
+          193
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_offset": 0
+    },
+    {
+      "index": 50,
+      "action": "GovVote",
+      "start": 72308624,
+      "slot": 105811512,
+      "direct": {
+        "hyperliquidChain": 72,
+        "id": 32,
+        "choice": 73,
+        "nonce": 64
+      },
+      "fields": {
+        "id": "bytes32/plain",
+        "choice": "choice"
+      },
+      "wrapper": 71499296,
+      "payload": {
+        "hyperliquidChain": 112,
+        "payloadMultiSigUser": 72,
+        "outerSigner": 92,
+        "id": 32,
+        "choice": 113,
+        "nonce": 64
+      },
+      "end": 72308959,
+      "child": 74341040,
+      "child_sha256": "e7020e604d5f674bd623f24bd2564b4c56b348d6667eea41772b1188e7acf16d",
+      "symbol": "_ZN6method8check_508check_5017h77b24c4a6f2f4711E",
+      "source_body_sha256": "2ba189d9b42f0873262b21cb9477559c8a270698d02ae27f73beb5475fe51b41",
+      "target_body_sha256": "ad56f753995011d509a6cb1db05a9326ae42bda000ffe6caf9cb0395b4162af9",
+      "target_hex": "534881ecb00000004889f8440fb656480f1046200f104e300f294c24600f29442450440fb65e49488b7e408b5910899c24880000000f10010f11442478410f10000f1184248c000000418b4810898c249c0000000f10060f104e100f294424300f294c244044889424a000000044889c24a100000048897c247066b993004438d2751f66b9150041f6411801751466b9600049397910750a66b9900049833900740c6689084881c4b00000005bc34889c3488bb424c0000000488d7c2418488d542430e858021f00807c241801751c488b4c24204889d848894b0866b97e006689084881c4b00000005bc30fb744241d66894424148b44241989442410488b4c241f0fb744242b668944240c8b442427894424084889d8c64302018b5424108953030fb75424146689530748894b098b4c2408894b110fb74c240c66894b1566b9a2016689084881c4b00000005bc3",
+      "relocations": [
+        {
+          "offset": 196,
+          "width": 4,
+          "symbol": ".text._ZN6method8check_507recover17h45096cf3d8e97480E",
+          "kind": 4,
+          "destination": 74341040,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 335,
+        "raw_equal_bytes": 332,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 331,
+        "equal_non_relocation_bytes": 331,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          196,
+          197,
+          198
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_offset": 330
+    },
+    {
+      "index": 34,
+      "action": "TokenDelegate",
+      "start": 71133136,
+      "slot": 105811544,
+      "direct": {
+        "hyperliquidChain": 68,
+        "validator": 48,
+        "wei": 32,
+        "isUndelegate": 69,
+        "nonce": 40
+      },
+      "fields": {
+        "validator": "address/plain",
+        "wei": "uint64/plain",
+        "isUndelegate": "bool/plain"
+      },
+      "wrapper": 71504592,
+      "payload": {
+        "hyperliquidChain": 108,
+        "payloadMultiSigUser": 48,
+        "outerSigner": 68,
+        "validator": 88,
+        "wei": 32,
+        "isUndelegate": 109,
+        "nonce": 40
+      },
+      "end": 71133474,
+      "child": 74349328,
+      "child_sha256": "8f713ff9f0b6f5c397a0d8161b84f07ba73e22788ecd07ecb346d3030683a35b",
+      "symbol": "_ZN6method8check_348check_3417h16546d36ca347a3cE",
+      "source_body_sha256": "5c9a81607c7ec569b66e97182f527ebabd08469433de12aeb0d247c9eabab2e7",
+      "target_body_sha256": "b57ef8335b348d84d8710f1051d960baa6a1792ad4406fbcbd52aa0f78df4159",
+      "target_hex": "534881eca00000004889f8440fb656448b7e4089bc24980000000f1046300f118424880000000fb67e45448b591044895c24700f10010f29442460410f10000f11442474418b4810898c24840000000f10060f104e100f294424300f294c2440448894249c0000004088bc249d000000488b7e280f1046200f2944245066b993004438d2751f66b9150041f6411801751466b9600049397910750a66b9900049833900740c6689084881c4a00000005bc34889c3488bb424b0000000488d7c2418488d542430e875123100807c241801751c488b4c24204889d848894b0866b97e006689084881c4a00000005bc30fb744241d66894424148b44241989442410488b4c241f0fb744242b668944240c8b442427894424084889d8c64302018b5424108953030fb75424146689530748894b098b4c2408894b110fb74c240c66894b1566b9a2016689084881c4a00000005bc3",
+      "relocations": [
+        {
+          "offset": 199,
+          "width": 4,
+          "symbol": ".text._ZN6method8check_347recover17h2aef524067cc6569E",
+          "kind": 4,
+          "destination": 74349328,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 338,
+        "raw_equal_bytes": 335,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 334,
+        "equal_non_relocation_bytes": 334,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          199,
+          200,
+          201
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_offset": 665
+    },
+    {
+      "index": 11,
+      "action": "LinkStakingUser",
+      "start": 71461200,
+      "slot": 105811560,
+      "direct": {
+        "hyperliquidChain": 60,
+        "user": 40,
+        "isFinalize": 61,
+        "nonce": 32
+      },
+      "fields": {
+        "user": "address/plain",
+        "isFinalize": "bool/plain"
+      },
+      "wrapper": 71524032,
+      "payload": {
+        "hyperliquidChain": 100,
+        "payloadMultiSigUser": 40,
+        "outerSigner": 60,
+        "user": 80,
+        "isFinalize": 101,
+        "nonce": 32
+      },
+      "end": 71461530,
+      "child": 74340448,
+      "child_sha256": "19c437e93ed9d7d7740b488b8a357ed8cefdf672d6eb61c09088153dd3096c1e",
+      "symbol": "_ZN6method8check_118check_1117h56978803e9483828E",
+      "source_body_sha256": "f45ea3ed0365da566021428d576a36f58734faea11f38aa9e04981e89332a8bb",
+      "target_body_sha256": "048b9fe598efb1b73b94fe5ec4d899ed94db39d9e15460d3d3be205eb814959d",
+      "target_hex": "534881eca00000004889f8440fb6563c8b7e3889bc24900000000f1046280f29842480000000440fb65e3d488b7e208b5910895c24680f10010f11442458410f10000f1144246c418b4810894c247c0f10060f104e100f294424300f294c2440448894249400000044889c249500000048897c245066b993004438d2751f66b9150041f6411801751466b9600049397910750a66b9900049833900740c6689084881c4a00000005bc34889c3488bb424b0000000488d7c2418488d542430e84dee2b00807c241801751c488b4c24204889d848894b0866b97e006689084881c4a00000005bc30fb744241d66894424148b44241989442410488b4c241f0fb744242b668944240c8b442427894424084889d8c64302018b5424108953030fb75424146689530748894b098b4c2408894b110fb74c240c66894b1566b9a2016689084881c4a00000005bc3",
+      "relocations": [
+        {
+          "offset": 191,
+          "width": 4,
+          "symbol": ".text._ZN6method8check_117recover17hf5f3aabb2445cb3bE",
+          "kind": 4,
+          "destination": 74340448,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 330,
+        "raw_equal_bytes": 327,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 326,
+        "equal_non_relocation_bytes": 326,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          191,
+          192,
+          193
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_offset": 1003
+    },
+    {
+      "index": 63,
+      "action": "CUserModify",
+      "start": 71110384,
+      "slot": 105811584,
+      "direct": {
+        "hyperliquidChain": 40,
+        "extendLongTermStaking": 41,
+        "nonce": 32
+      },
+      "fields": {
+        "extendLongTermStaking": "bool/plain"
+      },
+      "wrapper": 71501056,
+      "payload": {
+        "hyperliquidChain": 80,
+        "payloadMultiSigUser": 40,
+        "outerSigner": 60,
+        "extendLongTermStaking": 81,
+        "nonce": 32
+      },
+      "end": 71110692,
+      "child": 74346960,
+      "child_sha256": "90f63088f1528c91da52b6d1c0d4e279b1ddba95efa3221e94ea3f4d5a78b9a9",
+      "symbol": "_ZN6method8check_638check_6317hacd2fb8ac012bc87E",
+      "source_body_sha256": "a107b48c816850749900f5949577a216c6e7aa10220ec7e8829527ca0dc7697d",
+      "target_body_sha256": "fa568e7eb9c2d5dd1b85b21d4dc19485ce6819d88779a01a993af70d7f6f77dd",
+      "target_hex": "534881ec900000004889f8440fb65628440fb65e29488b7e208b5910895c24680f10010f11442458418b4810894c247c410f10000f1144246c0f10060f104e100f294424300f294c2440448894248000000044889c248100000048897c245066b993004438d2751f66b9150041f6411801751466b9600049397910750a66b9900049833900740c6689084881c4900000005bc34889c3488bb424a0000000488d7c2418488d542430e833623100807c241801751c488b4c24204889d848894b0866b97e006689084881c4900000005bc30fb744241d66894424148b44241989442410488b4c241f0fb744242b668944240c8b442427894424084889d8c64302018b5424108953030fb75424146689530748894b098b4c2408894b110fb74c240c66894b1566b9a2016689084881c4900000005bc3",
+      "relocations": [
+        {
+          "offset": 169,
+          "width": 4,
+          "symbol": ".text._ZN6method8check_637recover17h89bcb667fab57823E",
+          "kind": 4,
+          "destination": 74346960,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 308,
+        "raw_equal_bytes": 305,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 304,
+        "equal_non_relocation_bytes": 304,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          169,
+          170,
+          171
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_offset": 1333
+    },
+    {
+      "index": 76,
+      "action": "UserPortfolioMargin",
+      "start": 71491424,
+      "slot": 105811600,
+      "direct": {
+        "hyperliquidChain": 60,
+        "user": 40,
+        "enabled": 61,
+        "nonce": 32
+      },
+      "fields": {
+        "user": "address/plain",
+        "enabled": "bool/plain"
+      },
+      "wrapper": 71513408,
+      "payload": {
+        "hyperliquidChain": 100,
+        "payloadMultiSigUser": 40,
+        "outerSigner": 60,
+        "user": 80,
+        "enabled": 101,
+        "nonce": 32
+      },
+      "end": 71491754,
+      "child": 74348144,
+      "child_sha256": "08b9277e35e11c387b87926de15d5606a10f0f253ab3488e182876f98c1d828a",
+      "symbol": "_ZN6method8check_768check_7617h585057563e0c7215E",
+      "source_body_sha256": "f45ea3ed0365da566021428d576a36f58734faea11f38aa9e04981e89332a8bb",
+      "target_body_sha256": "9fc8735f4334a69a0635fe4d3df234e8fa5ac3b464f69093d627a1e5e331c0cc",
+      "target_hex": "534881eca00000004889f8440fb6563c8b7e3889bc24900000000f1046280f29842480000000440fb65e3d488b7e208b5910895c24680f10010f11442458410f10000f1144246c418b4810894c247c0f10060f104e100f294424300f294c2440448894249400000044889c249500000048897c245066b993004438d2751f66b9150041f6411801751466b9600049397910750a66b9900049833900740c6689084881c4a00000005bc34889c3488bb424b0000000488d7c2418488d542430e84d962b00807c241801751c488b4c24204889d848894b0866b97e006689084881c4a00000005bc30fb744241d66894424148b44241989442410488b4c241f0fb744242b668944240c8b442427894424084889d8c64302018b5424108953030fb75424146689530748894b098b4c2408894b110fb74c240c66894b1566b9a2016689084881c4a00000005bc3",
+      "relocations": [
+        {
+          "offset": 191,
+          "width": 4,
+          "symbol": ".text._ZN6method8check_767recover17h4dff3526ba1fc573E",
+          "kind": 4,
+          "destination": 74348144,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 330,
+        "raw_equal_bytes": 327,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 326,
+        "equal_non_relocation_bytes": 326,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          191,
+          192,
+          193
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_offset": 1641
+    },
+    {
+      "index": 61,
+      "action": "CWithdraw",
+      "start": 72345120,
+      "slot": 105811608,
+      "direct": {
+        "hyperliquidChain": 48,
+        "wei": 32,
+        "nonce": 40
+      },
+      "fields": {
+        "wei": "uint64/plain"
+      },
+      "wrapper": 71497536,
+      "payload": {
+        "hyperliquidChain": 88,
+        "payloadMultiSigUser": 48,
+        "outerSigner": 68,
+        "wei": 32,
+        "nonce": 40
+      },
+      "end": 72345422,
+      "child": 74339856,
+      "child_sha256": "72626965b85c2862fd0847084438db3f5f6b57b9a63de548599ab984979f111c",
+      "symbol": "_ZN6method8check_618check_6117h496d78d70b0be6b4E",
+      "source_body_sha256": "52cf64dd6deeae58623cc72a0ca408dffd52e712f94f6ecc3522dbe1be8f13d7",
+      "target_body_sha256": "fb987e5976cca4fb60145a05811382b9f8c7f75090852a9dc4818b18d828736a",
+      "target_hex": "534881ec900000004889f8440fb656308b7910897c24700f10010f29442460418b4810898c2484000000410f10000f114424740f10060f104e100f294424300f294c24404488942488000000488b7e280f1046200f2944245066b993004438d2751f66b9150041f6411801751466b9600049397910750a66b9900049833900740c6689084881c4900000005bc34889c3488bb424a0000000488d7c2418488d542430e8496f1e00807c241801751c488b4c24204889d848894b0866b97e006689084881c4900000005bc30fb744241d66894424148b44241989442410488b4c241f0fb744242b668944240c8b442427894424084889d8c64302018b5424108953030fb75424146689530748894b098b4c2408894b110fb74c240c66894b1566b9a2016689084881c4900000005bc3",
+      "relocations": [
+        {
+          "offset": 163,
+          "width": 4,
+          "symbol": ".text._ZN6method8check_617recover17h13bd269abea75eb7E",
+          "kind": 4,
+          "destination": 74339856,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 302,
+        "raw_equal_bytes": 299,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 298,
+        "equal_non_relocation_bytes": 298,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          163,
+          164,
+          165
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_offset": 1971
+    },
+    {
+      "index": 62,
+      "action": "CDeposit",
+      "start": 72340576,
+      "slot": 105811616,
+      "direct": {
+        "hyperliquidChain": 48,
+        "wei": 32,
+        "nonce": 40
+      },
+      "fields": {
+        "wei": "uint64/plain"
+      },
+      "wrapper": 71516960,
+      "payload": {
+        "hyperliquidChain": 88,
+        "payloadMultiSigUser": 48,
+        "outerSigner": 68,
+        "wei": 32,
+        "nonce": 40
+      },
+      "end": 72340878,
+      "child": 74341632,
+      "child_sha256": "b271fb3103e877c6f5f767c5317ac33e60e792655af6f2e5ad9b6d7c89be365b",
+      "symbol": "_ZN6method8check_628check_6217hc77c1d3c5cf90d5dE",
+      "source_body_sha256": "52cf64dd6deeae58623cc72a0ca408dffd52e712f94f6ecc3522dbe1be8f13d7",
+      "target_body_sha256": "c6f4e9de9f593c183c5a6870d0eb04db0eb4c31d9b5c71b3488e1614f7180653",
+      "target_hex": "534881ec900000004889f8440fb656308b7910897c24700f10010f29442460418b4810898c2484000000410f10000f114424740f10060f104e100f294424300f294c24404488942488000000488b7e280f1046200f2944245066b993004438d2751f66b9150041f6411801751466b9600049397910750a66b9900049833900740c6689084881c4900000005bc34889c3488bb424a0000000488d7c2418488d542430e8f9871e00807c241801751c488b4c24204889d848894b0866b97e006689084881c4900000005bc30fb744241d66894424148b44241989442410488b4c241f0fb744242b668944240c8b442427894424084889d8c64302018b5424108953030fb75424146689530748894b098b4c2408894b110fb74c240c66894b1566b9a2016689084881c4900000005bc3",
+      "relocations": [
+        {
+          "offset": 163,
+          "width": 4,
+          "symbol": ".text._ZN6method8check_627recover17h74a5429af472b8faE",
+          "kind": 4,
+          "destination": 74341632,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 302,
+        "raw_equal_bytes": 299,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 298,
+        "equal_non_relocation_bytes": 298,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          163,
+          164,
+          165
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_offset": 2273
+    },
+    {
+      "index": 85,
+      "action": "StakingLinkDisableTradingUser",
+      "start": 71554176,
+      "slot": 105811624,
+      "direct": {
+        "hyperliquidChain": 60,
+        "tradingUser": 40,
+        "nonce": 32
+      },
+      "fields": {
+        "tradingUser": "address/plain"
+      },
+      "wrapper": 71515168,
+      "payload": {
+        "hyperliquidChain": 100,
+        "payloadMultiSigUser": 40,
+        "outerSigner": 60,
+        "tradingUser": 80,
+        "nonce": 32
+      },
+      "end": 71554495,
+      "child": 74343408,
+      "child_sha256": "267749726bf4acf8b405132194acf5ed70503661bf234f94752396b52dda5142",
+      "symbol": "_ZN6method8check_858check_8517hf846b073f0b1e837E",
+      "source_body_sha256": "276b7fb08d89e8e5cf197364c84a3b1ed3ee2a10ca346148da56ace1b6c62582",
+      "target_body_sha256": "419a48de0f020ec24013b50e48f01613e5a93e4471f1bb090d40df22fb47aa9e",
+      "target_hex": "534881eca00000004889f8440fb6563c8b7e3889bc24900000000f1046280f29842480000000488b7e20448b591044895c24680f10010f11442458410f10000f1144246c418b4810894c247c0f10060f104e100f294424300f294c2440448894249400000048897c245066b993004438d2751f66b9150041f6411801751466b9600049397910750a66b9900049833900740c6689084881c4a00000005bc34889c3488bb424b0000000488d7c2418488d542430e8b88e2a00807c241801751c488b4c24204889d848894b0866b97e006689084881c4a00000005bc30fb744241d66894424148b44241989442410488b4c241f0fb744242b668944240c8b442427894424084889d8c64302018b5424108953030fb75424146689530748894b098b4c2408894b110fb74c240c66894b1566b9a2016689084881c4a00000005bc3",
+      "relocations": [
+        {
+          "offset": 180,
+          "width": 4,
+          "symbol": ".text._ZN6method8check_857recover17hc1c7cb9a784ffc7eE",
+          "kind": 4,
+          "destination": 74343408,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 319,
+        "raw_equal_bytes": 316,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 315,
+        "equal_non_relocation_bytes": 315,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          180,
+          181,
+          182
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_offset": 2575
+    },
+    {
+      "index": 73,
+      "action": "UserDexAbstraction",
+      "start": 71489200,
+      "slot": 105811648,
+      "direct": {
+        "hyperliquidChain": 60,
+        "user": 40,
+        "enabled": 61,
+        "nonce": 32
+      },
+      "fields": {
+        "user": "address/plain",
+        "enabled": "bool/plain"
+      },
+      "wrapper": 71521392,
+      "payload": {
+        "hyperliquidChain": 100,
+        "payloadMultiSigUser": 40,
+        "outerSigner": 60,
+        "user": 80,
+        "enabled": 101,
+        "nonce": 32
+      },
+      "end": 71489530,
+      "child": 74338080,
+      "child_sha256": "f5801930b0f9499da9dd1715e7228d7620902dc69d1b3455655754a2b73606da",
+      "symbol": "_ZN6method8check_738check_7317h62cae747bcc88ee5E",
+      "source_body_sha256": "f45ea3ed0365da566021428d576a36f58734faea11f38aa9e04981e89332a8bb",
+      "target_body_sha256": "7bb191d9b208d7b31b2088e1173ea20c1b853f0eff655a23d768f950ef0dd04b",
+      "target_hex": "534881eca00000004889f8440fb6563c8b7e3889bc24900000000f1046280f29842480000000440fb65e3d488b7e208b5910895c24680f10010f11442458410f10000f1144246c418b4810894c247c0f10060f104e100f294424300f294c2440448894249400000044889c249500000048897c245066b993004438d2751f66b9150041f6411801751466b9600049397910750a66b9900049833900740c6689084881c4a00000005bc34889c3488bb424b0000000488d7c2418488d542430e8ad772b00807c241801751c488b4c24204889d848894b0866b97e006689084881c4a00000005bc30fb744241d66894424148b44241989442410488b4c241f0fb744242b668944240c8b442427894424084889d8c64302018b5424108953030fb75424146689530748894b098b4c2408894b110fb74c240c66894b1566b9a2016689084881c4a00000005bc3",
+      "relocations": [
+        {
+          "offset": 191,
+          "width": 4,
+          "symbol": ".text._ZN6method8check_737recover17hd9fc862b8e2c85eeE",
+          "kind": 4,
+          "destination": 74338080,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 330,
+        "raw_equal_bytes": 327,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 326,
+        "equal_non_relocation_bytes": 326,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          191,
+          192,
+          193
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "source_offset": 2894
+    }
+  ]
+}

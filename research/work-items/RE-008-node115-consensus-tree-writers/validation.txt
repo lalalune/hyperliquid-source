@@ -1,0 +1,41 @@
+RE-008, node #115. Independent offline Rust builds and static ELF comparison
+$ git rev-parse HEAD
+043140db1f03cf49f10d462436a5f385ad28abb3
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 -B -c "import capstone, sys; print(sys.version, capstone.__version__)"
+3.14.10 (main, Nov  4 2026, 18:21:50) [GCC 16.2.1 20260810] 5.0.7
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-008-node115-consensus-tree-writers/replay_trees.py
+
+running 4 tests
+test map_cases::borrowed_timeout_partial_count ... ok
+test map_cases::ordered_keys_and_values ... ok
+test tests::nanosecond_count_overflow_after_the_prefix ... ok
+test tests::projected_writes_and_counts ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x51ff790 write_tree raw 756/781 RELAs 7 full layout equal
+0x542d2c0 write_set raw 699/721 RELAs 6 full layout equal
+0x542d860 count_set raw 649/676 RELAs 7 full layout equal
+0x5200e60 timeout_ref raw 713/743 RELAs 8 full layout equal
+0x5200190 count_tree unequal extent 781/761
+0x51ffaa0 cert_write unequal extent 829/832
+0x5201150 cert_count unequal extent 829/927
+0x51ff410 cert_ref unequal extent 817/886
+0x51ffde0 timeout_write unequal extent 816/940
+0x5200810 timeout_count unequal extent 816/800
+2921 bytes, 7 registered callees, 3 Locations, opcode, displacement and pointer controls rejected
+{'total': 300, 'matched': 283, 'total_bytes': 121063, 'matched_bytes': 108737}
+$ sha256sum research/work-items/RE-008-node115-consensus-tree-writers/bodies.bin research/work-items/RE-008-node115-consensus-tree-writers/records.json
+eab9eadbd0e8148d9bc1da2009c8591a3fe783c422b91d080f308ba0407255c6  research/work-items/RE-008-node115-consensus-tree-writers/bodies.bin
+a4670e5c7b403d9128f6c637bcfc0ed2f9cdb116128f366b777292963cc78bfc  research/work-items/RE-008-node115-consensus-tree-writers/records.json

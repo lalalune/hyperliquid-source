@@ -1,0 +1,348 @@
+{
+ "schema_version": 1,
+ "work_item": "RE-004-node115-fee-credit-identity",
+ "component": "fees",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14), cargo rustc --release --offline --locked -- --emit=obj; opt-level=3, overflow-checks=true, codegen-units default, no LTO",
+ "windows": [
+  {
+   "id": "node115-fee-credit-secondary-3c1a250",
+   "label": "FeeTracker::credit_fee_secondary",
+   "symbol": "_ZN14fee_credit_11510FeeTracker20credit_fee_secondary17h6980fa78ecfd6872E",
+   "start": "0x3c1a250",
+   "end": "0x3c1a3eb",
+   "length": 411,
+   "source_offset": 0,
+   "body_sha256": "498667789ae4f84b9b21c3e1ae78c62ca20e146f4085f631960964bf20a7b1b2",
+   "target_body_sha256": "e97595f8962805c456b22e47be682ab367ffa4c0074d086eb04d3b0963b53f89",
+   "relocations": [
+    {
+     "offset": 54,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17he605a518fd7d77baE",
+     "target_field": "call 0x4717440"
+    },
+    {
+     "offset": 119,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17hebb028f4c08ce9c3E",
+     "target_field": "call 0x3ee6280"
+    },
+    {
+     "offset": 193,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17he7f0e937c25796f3E",
+     "target_field": "call 0x4717c50"
+    },
+    {
+     "offset": 216,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN14fee_credit_11521SmallMap$LT$K$C$V$GT$5entry17hb6c9a166000aea31E",
+     "target_field": "call 0x3cd7aa0"
+    },
+    {
+     "offset": 224,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN14fee_credit_11523SmallEntry$LT$K$C$V$GT$10or_default17h6ba6e637ca67d495E",
+     "target_field": "call 0x3f14bc0"
+    },
+    {
+     "offset": 266,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN14fee_credit_11519BigMap$LT$K$C$V$GT$5entry17h93760fbd2ed301f3E",
+     "target_field": "call 0x3cd5840"
+    },
+    {
+     "offset": 274,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN14fee_credit_11521BigEntry$LT$K$C$V$GT$10or_default17hc603a481e04cff74E",
+     "target_field": "call 0x3f171d0"
+    },
+    {
+     "offset": 293,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN14fee_credit_11521SmallMap$LT$K$C$V$GT$5entry17hf8098c4a65bdc0ccE",
+     "target_field": "call 0x3cd0da0"
+    },
+    {
+     "offset": 301,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN14fee_credit_11523SmallEntry$LT$K$C$V$GT$10or_default17h6ba6e637ca67d495E",
+     "target_field": "call 0x3f14f20"
+    },
+    {
+     "offset": 337,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.f67f98406355b68d8b206bc00745b0b2.3",
+     "target_field": "rip 0x6487460"
+    },
+    {
+     "offset": 348,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN10report_1156report17h46a2cff30df479e2E",
+     "target_field": "call [GOT 0x64e4ea8]"
+    },
+    {
+     "offset": 377,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.f67f98406355b68d8b206bc00745b0b2.3",
+     "target_field": "rip 0x6487460"
+    },
+    {
+     "offset": 388,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN10report_1156report17h46a2cff30df479e2E",
+     "target_field": "call [GOT 0x64e4ea8]"
+    }
+   ],
+   "comparison": {
+    "bytes": 411,
+    "raw_equal_bytes": 368,
+    "relocation_bytes": 52,
+    "equal_non_relocation_bytes": 359,
+    "raw_difference_offsets": [
+     54,
+     55,
+     56,
+     119,
+     120,
+     121,
+     193,
+     194,
+     195,
+     216,
+     217,
+     218,
+     224,
+     225,
+     226,
+     266,
+     267,
+     268,
+     274,
+     275,
+     276,
+     293,
+     294,
+     295,
+     301,
+     302,
+     303,
+     337,
+     338,
+     339,
+     340,
+     348,
+     349,
+     350,
+     351,
+     377,
+     378,
+     379,
+     380,
+     388,
+     389,
+     390,
+     391
+    ]
+   }
+  },
+  {
+   "id": "node115-fee-credit-extra-3c1a3f0",
+   "label": "FeeTracker::credit_fee_extra",
+   "symbol": "_ZN14fee_credit_11510FeeTracker16credit_fee_extra17h35e1c989ee449371E",
+   "start": "0x3c1a3f0",
+   "end": "0x3c1a50b",
+   "length": 283,
+   "source_offset": 411,
+   "body_sha256": "96e695f4f0595fee947d33612fb08cc59f762bc614adcc8720841f81cb9e47f4",
+   "target_body_sha256": "4463ce58001f52c4ec141b4000e279717d4a59510e91635dda112aca6f9db72d",
+   "relocations": [
+    {
+     "offset": 51,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17he605a518fd7d77baE",
+     "target_field": "call 0x4717440"
+    },
+    {
+     "offset": 115,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17hebb028f4c08ce9c3E",
+     "target_field": "call 0x3ee6280"
+    },
+    {
+     "offset": 182,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17he7f0e937c25796f3E",
+     "target_field": "call 0x4717c50"
+    },
+    {
+     "offset": 205,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN14fee_credit_11521SmallMap$LT$K$C$V$GT$5entry17hb6c9a166000aea31E",
+     "target_field": "call 0x3cd7aa0"
+    },
+    {
+     "offset": 213,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN14fee_credit_11523SmallEntry$LT$K$C$V$GT$10or_default17h6ba6e637ca67d495E",
+     "target_field": "call 0x3f14bc0"
+    },
+    {
+     "offset": 249,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.f67f98406355b68d8b206bc00745b0b2.3",
+     "target_field": "rip 0x6493948"
+    },
+    {
+     "offset": 260,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN10report_1156report17h46a2cff30df479e2E",
+     "target_field": "call [GOT 0x64e4ea8]"
+    }
+   ],
+   "comparison": {
+    "bytes": 283,
+    "raw_equal_bytes": 260,
+    "relocation_bytes": 28,
+    "equal_non_relocation_bytes": 255,
+    "raw_difference_offsets": [
+     51,
+     52,
+     53,
+     115,
+     116,
+     117,
+     182,
+     183,
+     184,
+     205,
+     206,
+     207,
+     213,
+     214,
+     215,
+     249,
+     250,
+     251,
+     252,
+     260,
+     261,
+     262,
+     263
+    ]
+   }
+  },
+  {
+   "id": "node115-fee-user-state-3c18260",
+   "label": "FeeTracker::user_fee_state",
+   "symbol": "_ZN14fee_credit_11510FeeTracker14user_fee_state17h43dab3f054cfd7adE",
+   "start": "0x3c18260",
+   "end": "0x3c18389",
+   "length": 297,
+   "source_offset": 694,
+   "body_sha256": "c3b917dba3615c433b954c9ae88b35bb637d1e56daffe6454d5fe3d5ef9083b8",
+   "target_body_sha256": "fa9ca98ce159283d3c22178f3f5da9ea5d93d21130473f695adebaa4cdf4638e",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI1_0",
+     "target_field": "rip 0x453b70"
+    },
+    {
+     "offset": 60,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI1_1",
+     "target_field": "rip 0x455bb0"
+    },
+    {
+     "offset": 68,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI1_2",
+     "target_field": "rip 0x4543c0"
+    },
+    {
+     "offset": 101,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$3get17h8cae90a4f230b3caE",
+     "target_field": "call 0x4716f00"
+    }
+   ],
+   "comparison": {
+    "bytes": 297,
+    "raw_equal_bytes": 282,
+    "relocation_bytes": 16,
+    "equal_non_relocation_bytes": 281,
+    "raw_difference_offsets": [
+     24,
+     25,
+     26,
+     27,
+     60,
+     61,
+     62,
+     63,
+     68,
+     69,
+     70,
+     71,
+     101,
+     102,
+     103
+    ]
+   }
+  }
+ ]
+}

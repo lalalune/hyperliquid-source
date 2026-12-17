@@ -1,0 +1,43 @@
+$ python3 research/work-items/RE-005-node115-varint-cstring-emulation/verify.py
+src/node115-varint-buffer-writer/tests/target_emulation.tsv: 3045 rows
+src/node115-command-construction/cstring/tests/target_emulation.tsv: 4231 rows
+0x5822910: 168/168 instructions interpreted
+0x5963a10: 39/41 instructions interpreted
+0x5963650: 57/74 instructions interpreted
+0x141e960: 102/106 instructions interpreted
+0x141e170: 24/73 instructions interpreted
+controls: 11
+
+$ python3 -m unittest -v tests/test_node115_varint_cstring_emulation.py
+test_adapters_are_the_shared_sources (tests.test_node115_varint_cstring_emulation.VarintCstringEmulation.test_adapters_are_the_shared_sources) ... ok
+test_rows_rederive_from_target (tests.test_node115_varint_cstring_emulation.VarintCstringEmulation.test_rows_rederive_from_target) ... ok
+test_sources_match_and_wrong_sources_fail (tests.test_node115_varint_cstring_emulation.VarintCstringEmulation.test_sources_match_and_wrong_sources_fail) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 12.068s
+
+OK
+
+$ cargo +1.95.0 test --offline --locked --test target_emulation --manifest-path src/node115-varint-buffer-writer/Cargo.toml
+test bytes_capacity_and_refusals_match_target_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo +1.95.0 test --offline --locked --release --test target_emulation --manifest-path src/node115-varint-buffer-writer/Cargo.toml
+test bytes_capacity_and_refusals_match_target_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo +1.95.0 test --offline --locked --test target_emulation --manifest-path src/node115-octet-record-encoder/scalar/Cargo.toml
+test target_emulation::bytes_capacity_and_refusals_match_target_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo +1.95.0 test --offline --locked --release --test target_emulation --manifest-path src/node115-octet-record-encoder/scalar/Cargo.toml
+test target_emulation::bytes_capacity_and_refusals_match_target_rows ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+$ cargo +1.95.0 test --offline --locked --test target_emulation --manifest-path src/node115-command-construction/cstring/Cargo.toml
+test conversion_matches_target_rows_at_every_alignment ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+$ cargo +1.95.0 test --offline --locked --release --test target_emulation --manifest-path src/node115-command-construction/cstring/Cargo.toml
+test conversion_matches_target_rows_at_every_alignment ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

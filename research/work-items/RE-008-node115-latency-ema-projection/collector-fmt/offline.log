@@ -1,0 +1,118 @@
+RE-001 #3906 node #115 Linux x86-64 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+  [23] .data.rel.ro      PROGBITS        00000000063f3c20 63f1c20 0eb628 00  WA  0   0 32
+002a8198 0000000000000014 002a819c FDE cie=00000000 pc=00000000050b5fc0..00000000050b5fd0
+0x50b5fc0 50 push rax
+0x50b5fc1 488b07 mov rax, qword ptr [rdi]
+0x50b5fc4 488b38 mov rdi, qword ptr [rax]
+0x50b5fc7 e844d5feff call 0x50a3510
+0x50b5fcc 31c0 xor eax, eax
+0x50b5fce 59 pop rcx
+0x50b5fcf c3 ret
+002aaa8c 0000000000000014 002aaa90 FDE cie=00000000 pc=00000000050ed0f0..00000000050ed192
+0x50ed0f0 50 push rax
+0x50ed0f1 c744240400000000 mov dword ptr [rsp + 4], 0
+0x50ed0f9 81fe80000000 cmp esi, 0x80
+0x50ed0ff 730c jae 0x50ed10d
+0x50ed101 4088742404 mov byte ptr [rsp + 4], sil
+0x50ed106 ba01000000 mov edx, 1
+0x50ed10b eb71 jmp 0x50ed17e
+0x50ed10d 89f0 mov eax, esi
+0x50ed10f 243f and al, 0x3f
+0x50ed111 0c80 or al, 0x80
+0x50ed113 89f1 mov ecx, esi
+0x50ed115 c1e906 shr ecx, 6
+0x50ed118 81fe00080000 cmp esi, 0x800
+0x50ed11e 7312 jae 0x50ed132
+0x50ed120 80c9c0 or cl, 0xc0
+0x50ed123 884c2404 mov byte ptr [rsp + 4], cl
+0x50ed127 88442405 mov byte ptr [rsp + 5], al
+0x50ed12b ba02000000 mov edx, 2
+0x50ed130 eb4c jmp 0x50ed17e
+0x50ed132 80e13f and cl, 0x3f
+0x50ed135 80c980 or cl, 0x80
+0x50ed138 89f2 mov edx, esi
+0x50ed13a c1ea0c shr edx, 0xc
+0x50ed13d 81feffff0000 cmp esi, 0xffff
+0x50ed143 7716 ja 0x50ed15b
+0x50ed145 80cae0 or dl, 0xe0
+0x50ed148 88542404 mov byte ptr [rsp + 4], dl
+0x50ed14c 884c2405 mov byte ptr [rsp + 5], cl
+0x50ed150 88442406 mov byte ptr [rsp + 6], al
+0x50ed154 ba03000000 mov edx, 3
+0x50ed159 eb23 jmp 0x50ed17e
+0x50ed15b 80e23f and dl, 0x3f
+0x50ed15e 80ca80 or dl, 0x80
+0x50ed161 c1ee12 shr esi, 0x12
+0x50ed164 4080cef0 or sil, 0xf0
+0x50ed168 4088742404 mov byte ptr [rsp + 4], sil
+0x50ed16d 88542405 mov byte ptr [rsp + 5], dl
+0x50ed171 884c2406 mov byte ptr [rsp + 6], cl
+0x50ed175 88442407 mov byte ptr [rsp + 7], al
+0x50ed179 ba04000000 mov edx, 4
+0x50ed17e 488b07 mov rax, qword ptr [rdi]
+0x50ed181 488b38 mov rdi, qword ptr [rax]
+0x50ed184 488d742404 lea rsi, [rsp + 4]
+0x50ed189 e88263fbff call 0x50a3510
+0x50ed18e 31c0 xor eax, eax
+0x50ed190 59 pop rcx
+0x50ed191 c3 ret
+002aaab8 0000000000000010 002aaabc FDE cie=00000000 pc=00000000050ed1c0..00000000050ed1d3
+0x50ed1c0 4889d1 mov rcx, rdx
+0x50ed1c3 4889f2 mov rdx, rsi
+0x50ed1c6 488d35032e3b01 lea rsi, [rip + 0x13b2e03]
+0x50ed1cd ff251d253f01 jmp qword ptr [rip + 0x13f251d]
+002aaaf4 0000000000000010 002aaaf8 FDE cie=00000000 pc=00000000050ed220..00000000050ed233
+0x50ed220 4889d1 mov rcx, rdx
+0x50ed223 4889f2 mov rdx, rsi
+0x50ed226 488d355b2d3b01 lea rsi, [rip + 0x13b2d5b]
+0x50ed22d ff25bd243f01 jmp qword ptr [rip + 0x13f24bd]
+002ab2a0 0000000000000010 002ab2a4 FDE cie=00000000 pc=00000000050efea0..00000000050efeae
+0x50efea0 488b7f10 mov rdi, qword ptr [rdi + 0x10]
+0x50efea4 4885ff test rdi, rdi
+0x50efea7 0f85d3060000 jne 0x50f0580
+0x50efead c3 ret
+000000000649ff88  0000000000000008 R_X86_64_RELATIVE                         50efea0
+000000000649ffa0  0000000000000008 R_X86_64_RELATIVE                         50b5fc0
+000000000649ffa8  0000000000000008 R_X86_64_RELATIVE                         50ed0f0
+000000000649ffb0  0000000000000008 R_X86_64_RELATIVE                         50ed220
+000000000649ffd0  0000000000000008 R_X86_64_RELATIVE                         50efea0
+000000000649ffe8  0000000000000008 R_X86_64_RELATIVE                         50b5fc0
+000000000649fff0  0000000000000008 R_X86_64_RELATIVE                         50ed0f0
+000000000649fff8  0000000000000008 R_X86_64_RELATIVE                         50ed1c0
+00000000064df6f0  0000000000000008 R_X86_64_RELATIVE                         1680500
+collector 0x4fcd8bc 488d350d274d01 lea rsi, [rip + 0x14d270d]
+running 1 test
+test fragments ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+.data.rel.ro..Lanon.3598581b6e60d0b1ccabe0e4af552f63.1 000000000000000018000000000000000800000000000000000000000000000000000000000000000000000000000000
+0000000000000000 R_X86_64_64 .text._ZN4core3ptr35drop_in_place$LT$probe..Adapter$GT$17ha1f2cb8adf5c4890E
+0000000000000018 R_X86_64_64 _ZN51_$LT$probe..Adapter$u20$as$u20$core..fmt..Write$GT$9write_str17haab8b03823bd1da1E
+0000000000000020 R_X86_64_64 .text._ZN4core3fmt5Write10write_char17h39bc0a842375a2cbE
+0000000000000028 R_X86_64_64 .text._ZN4core3fmt5Write9write_fmt17h632bd3c65cc9195bE
+unmatched drop candidate (b'H\x8b\x7f\x10H\x85\xfft\x10\xbe\x01\x00\x00\x00\xba\x01\x00\x00\x00\xff%\x00\x00\x00\x00\xc3', [['0000000000000015', 'R_X86_64_GOTPCREL', '_RNvCsfLfy6EI15iL_7___rustc14___rust_dealloc-0x0000000000000004']])
+0x50b5fc0 raw 50488b07488b38e80000000031c059c3
+0000000000000008 R_X86_64_PLT32 .text._ZN5probe6escape17ha0cdc5d5d76b2775E-0x0000000000000004
+placed 50488b07488b38e844d5feff31c059c3 raw equal 12 16
+exact 16 wrong destination controls 1
+0x50ed0f0 raw 50c74424040000000081fe80000000730c4088742404ba01000000eb7189f0243f0c8089f1c1e90681fe00080000731280c9c0884c240488442405ba02000000eb4c80e13f80c98089f2c1ea0c81feffff0000771680cae088542404884c240588442406ba03000000eb2380e23f80ca80c1ee124080cef0408874240488542405884c240688442407ba04000000488b07488b38488d742404e80000000031c059c3
+000000000000009a R_X86_64_PLT32 .text._ZN5probe6escape17ha0cdc5d5d76b2775E-0x0000000000000004
+placed 50c74424040000000081fe80000000730c4088742404ba01000000eb7189f0243f0c8089f1c1e90681fe00080000731280c9c0884c240488442405ba02000000eb4c80e13f80c98089f2c1ea0c81feffff0000771680cae088542404884c240588442406ba03000000eb2380e23f80ca80c1ee124080cef0408874240488542405884c240688442407ba04000000488b07488b38488d742404e88263fbff31c059c3 raw equal 158 162
+exact 162 wrong destination controls 1
+0x50ed1c0 raw 4889d14889f2488d3500000000ff2500000000
+0000000000000009 R_X86_64_PC32 .data.rel.ro..Lanon.3598581b6e60d0b1ccabe0e4af552f63.1-0x0000000000000004
+000000000000000f R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core3fmt5write-0x0000000000000004
+placed 4889d14889f2488d35032e3b01ff251d253f01 raw equal 11 19
+exact 19 wrong destination controls 2
+rejected sibling table 0x649ff88
+0x50ed220 raw 4889d14889f2488d3500000000ff2500000000
+0000000000000009 R_X86_64_PC32 .data.rel.ro..Lanon.3598581b6e60d0b1ccabe0e4af552f63.1-0x0000000000000004
+000000000000000f R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core3fmt5write-0x0000000000000004
+placed 4889d14889f2488d355b2d3b01ff25bd243f01 raw equal 11 19
+exact 19 wrong destination controls 2
+rejected sibling table 0x649ffd0

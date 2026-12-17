@@ -1,0 +1,15 @@
+error[E0599]: the function or associated item `decode` exists for struct `Vec<(Box<[u8]>, Box<[u8]>)>`, but its trait bounds were not satisfied
+  --> tests/kvs_rows.rs:10:22
+   |
+10 |     assert_eq!(Rows::decode(&mut d).unwrap_err(), error);
+   |                      ^^^^^^ function or associated item cannot be called on `Vec<(Box<[u8]>, Box<[u8]>)>` due to unsatisfied trait bounds
+   |
+note: if you're trying to build a new `Vec<(Box<[u8]>, Box<[u8]>)>` consider using one of the following associated functions:
+      Vec::<T>::new
+      Vec::<T>::with_capacity
+      Vec::<T>::try_with_capacity
+      Vec::<T>::from_raw_parts
+      and 7 others
+  --> /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/vec/mod.rs:463:4
+   = note: the following trait bounds were not satisfied:
+           `(Box<[u8]>, Box<[u8]>): Decode`

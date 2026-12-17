@@ -209,10 +209,10 @@ class ManifestLookupTests(unittest.TestCase):
 
     def test_missing_release_entry_fails_closed(self):
         with self.assertRaisesRegex(ValueError, 'No provenance/artifacts.json entry'):
-            self.run_main({'files': [{'path': 'artifacts/node/other/hl-node', 'size': 1, 'sha256': 'x'}]})
+            self.run_main({'files': [{'path': 'artifacts/node/other/hl-node', 'size': 1, 'sha256': '0' * 64}]})
 
     def test_duplicate_release_entries_fail_closed(self):
-        entry = {'path': 'artifacts/node/115/hl-node', 'size': 1, 'sha256': 'x'}
+        entry = {'path': 'artifacts/node/115/hl-node', 'size': 1, 'sha256': '0' * 64}
         with self.assertRaisesRegex(ValueError, 'Duplicate path in artifact manifest'):
             self.run_main({'files': [entry, dict(entry)]})
 
@@ -220,7 +220,7 @@ class ManifestLookupTests(unittest.TestCase):
         # The lookup itself succeeds; the artifact is absent in the tmp root,
         # so artifacts.check() raises its own ValueError, not a lookup error.
         with self.assertRaisesRegex(ValueError, 'Missing artifact'):
-            self.run_main({'files': [{'path': 'artifacts/node/115/hl-node', 'size': 1, 'sha256': 'x'}]})
+            self.run_main({'files': [{'path': 'artifacts/node/115/hl-node', 'size': 1, 'sha256': '0' * 64}]})
 
 
 class TargetScopeTests(unittest.TestCase):

@@ -1,0 +1,673 @@
+kind	input	status	output	note
+dex_kind_rmp	4d61696e	ok	word=0x0009|tag=0	Main
+dex_kind_rmp	48697033	ok	word=0x0109|tag=1	Hip3
+dex_kind_rmp		err	unk|table=0x644cbb0|n=2|exp=Main,Hip3	
+dex_kind_rmp	6d61696e	err	unk|table=0x644cbb0|n=2|exp=Main,Hip3	main
+dex_kind_rmp	4d41494e	err	unk|table=0x644cbb0|n=2|exp=Main,Hip3	MAIN
+dex_kind_rmp	68697033	err	unk|table=0x644cbb0|n=2|exp=Main,Hip3	hip3
+dex_kind_rmp	48495033	err	unk|table=0x644cbb0|n=2|exp=Main,Hip3	HIP3
+dex_kind_rmp	4d61696e20	err	unk|table=0x644cbb0|n=2|exp=Main,Hip3	Main 
+dex_kind_rmp	2048697033	err	unk|table=0x644cbb0|n=2|exp=Main,Hip3	 Hip3
+dex_kind_rmp	48697032	err	unk|table=0x644cbb0|n=2|exp=Main,Hip3	Hip2
+dex_kind_rmp	4869703333	err	unk|table=0x644cbb0|n=2|exp=Main,Hip3	Hip33
+dex_kind_rmp	4d6169	err	unk|table=0x644cbb0|n=2|exp=Main,Hip3	Mai
+dex_kind_rmp	486970	err	unk|table=0x644cbb0|n=2|exp=Main,Hip3	Hip
+dex_kind_bytes	4d61696e	ok	word=0x0009|tag=0	Main
+dex_kind_bytes	48697033	ok	word=0x0109|tag=1	Hip3
+dex_kind_bytes		err	unk|table=0x644cbb0|n=2|freed=0	empty
+dex_kind_bytes	6d61696e	err	unk|table=0x644cbb0|n=2|freed=0	main_lc
+dex_kind_bytes	68697033	err	unk|table=0x644cbb0|n=2|freed=0	hip3_lc
+dex_kind_bytes	4d61696e20	err	unk|table=0x644cbb0|n=2|freed=0	Main_sp
+dex_kind_bytes	48697034	err	unk|table=0x644cbb0|n=2|freed=0	Hip4
+dex_kind_bytes	fffefdfc	err	unk|table=0x644cbb0|n=2|freed=1	non_utf8
+disabled_rmp	4e61	ok	word=0x0009|tag=0	Na
+disabled_rmp	5573657244697361626c6564	ok	word=0x0109|tag=1	UserDisabled
+disabled_rmp	56616c696461746f7244697361626c6564	ok	word=0x0209|tag=2	ValidatorDisabled
+disabled_rmp	6d	ok	word=0x0309|tag=3	m
+disabled_rmp		err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	
+disabled_rmp	4e	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	N
+disabled_rmp	6e61	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	na
+disabled_rmp	4e41	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	NA
+disabled_rmp	4e6120	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	Na 
+disabled_rmp	4d	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	M
+disabled_rmp	6d6d	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	mm
+disabled_rmp	6d20	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	m 
+disabled_rmp	5573657244697361626c65	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	UserDisable
+disabled_rmp	5573657244697361626c656420	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	UserDisabled 
+disabled_rmp	7573657244697361626c6564	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	userDisabled
+disabled_rmp	5573657244697361626c656458	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	UserDisabledX
+disabled_rmp	56616c696461746f7244697361626c65	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	ValidatorDisable
+disabled_rmp	56616c696461746f7244697361626c656420	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	ValidatorDisabled 
+disabled_rmp	56616c696461746f7244697361626c656464	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	ValidatorDisabledd
+disabled_rmp	56616c696461746f7244697361626c6578	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	ValidatorDisablex
+disabled_rmp	76616c696461746f7244697361626c6564	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	validatorDisabled
+disabled_rmp	58616c696461746f7244697361626c6564	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	XalidatorDisabled
+disabled_json	4e61	ok	tag=0	Na
+disabled_json	5573657244697361626c6564	ok	tag=1	UserDisabled
+disabled_json	56616c696461746f7244697361626c6564	ok	tag=2	ValidatorDisabled
+disabled_json	6d	ok	tag=3	m
+disabled_json		err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	
+disabled_json	4e	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	N
+disabled_json	6e61	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	na
+disabled_json	4e41	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	NA
+disabled_json	4e6120	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	Na 
+disabled_json	4d	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	M
+disabled_json	6d6d	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	mm
+disabled_json	6d20	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	m 
+disabled_json	5573657244697361626c65	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	UserDisable
+disabled_json	5573657244697361626c656420	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	UserDisabled 
+disabled_json	7573657244697361626c6564	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	userDisabled
+disabled_json	5573657244697361626c656458	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	UserDisabledX
+disabled_json	56616c696461746f7244697361626c65	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	ValidatorDisable
+disabled_json	56616c696461746f7244697361626c656420	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	ValidatorDisabled 
+disabled_json	56616c696461746f7244697361626c656464	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	ValidatorDisabledd
+disabled_json	56616c696461746f7244697361626c6578	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	ValidatorDisablex
+disabled_json	76616c696461746f7244697361626c6564	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	validatorDisabled
+disabled_json	58616c696461746f7244697361626c6564	err	unk|table=0x644cbe8|n=4|exp=Na,UserDisabled,ValidatorDisabled,m	XalidatorDisabled
+hip3_star_rmp	6d6f64696679417070726f76616c	ok	word=0x0009|tag=0	modifyApproval
+hip3_star_rmp	6d6f646966794261636b73746f704c697175696461746f72417070726f76616c	ok	word=0x0109|tag=1	modifyBackstopLiquidatorApproval
+hip3_star_rmp	7365745265647563654f6e6c79	ok	word=0x0209|tag=2	setReduceOnly
+hip3_star_rmp	63616e63656c	ok	word=0x0309|tag=3	cancel
+hip3_star_rmp	63616e63656c416c6c	ok	word=0x0409|tag=4	cancelAll
+hip3_star_rmp	6f72646572	ok	word=0x0509|tag=5	order
+hip3_star_rmp	73656e644173736574	ok	word=0x0609|tag=6	sendAsset
+hip3_star_rmp	7365744f7261636c65	ok	word=0x0709|tag=7	setOracle
+hip3_star_rmp		err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	
+hip3_star_rmp	6f726465	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	orde
+hip3_star_rmp	6f7264657220	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	order 
+hip3_star_rmp	4f72646572	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	Order
+hip3_star_rmp	63616e63656c416c	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	cancelAl
+hip3_star_rmp	63616e63656c416c6c20	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	cancelAll 
+hip3_star_rmp	63616e6365	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	cance
+hip3_star_rmp	63616e63656c73	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	cancels
+hip3_star_rmp	73656e6441737365	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	sendAsse
+hip3_star_rmp	73656e64417373657420	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	sendAsset 
+hip3_star_rmp	7365744f7261636c	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	setOracl
+hip3_star_rmp	7365744f7261636c6520	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	setOracle 
+hip3_star_rmp	7365745265647563654f6e6c	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	setReduceOnl
+hip3_star_rmp	7365745265647563654f6e6c7920	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	setReduceOnly 
+hip3_star_rmp	6d6f64696679417070726f7661	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	modifyApprova
+hip3_star_rmp	6d6f64696679417070726f76616c20	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	modifyApproval 
+hip3_star_rmp	6d6f646966794261636b73746f704c697175696461746f72417070726f7661	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	modifyBackstopLiquidatorApprova
+hip3_star_rmp	6d6f646966794261636b73746f704c697175696461746f72417070726f76616c20	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	modifyBackstopLiquidatorApproval 
+hip3_star_rmp	6d6f646966794261636b73746f704c697175696461746f72417070726f766158	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	modifyBackstopLiquidatorApprovaX
+hip3_star_rmp	586f646966794261636b73746f704c697175696461746f72417070726f76616c	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	XodifyBackstopLiquidatorApproval
+hip3_star_json	6d6f64696679417070726f76616c	ok	tag=0	modifyApproval
+hip3_star_json	6d6f646966794261636b73746f704c697175696461746f72417070726f76616c	ok	tag=1	modifyBackstopLiquidatorApproval
+hip3_star_json	7365745265647563654f6e6c79	ok	tag=2	setReduceOnly
+hip3_star_json	63616e63656c	ok	tag=3	cancel
+hip3_star_json	63616e63656c416c6c	ok	tag=4	cancelAll
+hip3_star_json	6f72646572	ok	tag=5	order
+hip3_star_json	73656e644173736574	ok	tag=6	sendAsset
+hip3_star_json	7365744f7261636c65	ok	tag=7	setOracle
+hip3_star_json		err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	
+hip3_star_json	6f726465	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	orde
+hip3_star_json	6f7264657220	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	order 
+hip3_star_json	4f72646572	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	Order
+hip3_star_json	63616e63656c416c	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	cancelAl
+hip3_star_json	63616e63656c416c6c20	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	cancelAll 
+hip3_star_json	63616e6365	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	cance
+hip3_star_json	63616e63656c73	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	cancels
+hip3_star_json	73656e6441737365	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	sendAsse
+hip3_star_json	73656e64417373657420	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	sendAsset 
+hip3_star_json	7365744f7261636c	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	setOracl
+hip3_star_json	7365744f7261636c6520	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	setOracle 
+hip3_star_json	7365745265647563654f6e6c	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	setReduceOnl
+hip3_star_json	7365745265647563654f6e6c7920	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	setReduceOnly 
+hip3_star_json	6d6f64696679417070726f7661	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	modifyApprova
+hip3_star_json	6d6f64696679417070726f76616c20	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	modifyApproval 
+hip3_star_json	6d6f646966794261636b73746f704c697175696461746f72417070726f7661	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	modifyBackstopLiquidatorApprova
+hip3_star_json	6d6f646966794261636b73746f704c697175696461746f72417070726f76616c20	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	modifyBackstopLiquidatorApproval 
+hip3_star_json	6d6f646966794261636b73746f704c697175696461746f72417070726f766158	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	modifyBackstopLiquidatorApprovaX
+hip3_star_json	586f646966794261636b73746f704c697175696461746f72417070726f76616c	err	unk|table=0x644d2a0|n=8|exp=modifyApproval,modifyBackstopLiquidatorApproval,setReduceOnly,cancel,cancelAll,order,sendAsset,setOracle	XodifyBackstopLiquidatorApproval
+hip3_record_encode	mode=0;dtag=0;m=0;nres=0	ok	95b3323032362d30312d30325430333a30343a3035b7323032352d31322d33315432333a35393a35392e35303000a24e61c2	array_na_false_0
+hip3_record_encode	mode=0;dtag=1;m=1;nres=1	ok	95b3323032362d30312d30325430333a30343a3035b7323032352d31322d33315432333a35393a35392e35303001ac5573657244697361626c6564c3	array_user_true_1
+hip3_record_encode	mode=0;dtag=2;m=0;nres=127	ok	95b3323032362d30312d30325430333a30343a3035b7323032352d31322d33315432333a35393a35392e3530307fb156616c696461746f7244697361626c6564c2	array_val_false_127
+hip3_record_encode	mode=0;dtag=3;m=1;nres=128	ok	95b3323032362d30312d30325430333a30343a3035b7323032352d31322d33315432333a35393a35392e353030cc80a16dc3	array_m_true_128
+hip3_record_encode	mode=1;dtag=0;m=0;nres=0	ok	85b46c6173745f736574746c656d656e745f74696d65b3323032362d30312d30325430333a30343a3035ab6465706c6f795f74696d65b7323032352d31322d33315432333a35393a35392e353030ba6e5f726573657276655f6465706c6f796d656e74735f7573656400ae64697361626c65645f7374617465a24e61a16dc2	map_na_false_0
+hip3_record_encode	mode=1;dtag=1;m=0;nres=255	ok	85b46c6173745f736574746c656d656e745f74696d65b3323032362d30312d30325430333a30343a3035ab6465706c6f795f74696d65b7323032352d31322d33315432333a35393a35392e353030ba6e5f726573657276655f6465706c6f796d656e74735f75736564ccffae64697361626c65645f7374617465ac5573657244697361626c6564a16dc2	map_user_false_255
+hip3_record_encode	mode=1;dtag=2;m=1;nres=65535	ok	85b46c6173745f736574746c656d656e745f74696d65b3323032362d30312d30325430333a30343a3035ab6465706c6f795f74696d65b7323032352d31322d33315432333a35393a35392e353030ba6e5f726573657276655f6465706c6f796d656e74735f75736564cdffffae64697361626c65645f7374617465b156616c696461746f7244697361626c6564a16dc3	map_val_true_65535
+hip3_record_encode	mode=1;dtag=3;m=1;nres=4294967296	ok	85b46c6173745f736574746c656d656e745f74696d65b3323032362d30312d30325430333a30343a3035ab6465706c6f795f74696d65b7323032352d31322d33315432333a35393a35392e353030ba6e5f726573657276655f6465706c6f796d656e74735f75736564cf0000000100000000ae64697361626c65645f7374617465a16da16dc3	map_m_true_u64
+hip3_record_encode	mode=1;dtag=0;m=1;nres=18446744073709551615	ok	85b46c6173745f736574746c656d656e745f74696d65b3323032362d30312d30325430333a30343a3035ab6465706c6f795f74696d65b7323032352d31322d33315432333a35393a35392e353030ba6e5f726573657276655f6465706c6f796d656e74735f75736564cfffffffffffffffffae64697361626c65645f7374617465a24e61a16dc3	map_na_true_u64max
+index	fn=0x4201750;len=0;idx=0	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=0;idx=1	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=0;idx=2	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=0;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=0;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=0;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=0;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=0;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=0;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=1;idx=0	ok	offset=0x0|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=1;idx=1	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=1;idx=2	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=1;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=1;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=1;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=1;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=1;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=1;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2;idx=0	ok	offset=0x0|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2;idx=1	ok	offset=0x200|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2;idx=2	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2;idx=3	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=3;idx=0	ok	offset=0x0|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=3;idx=1	ok	offset=0x200|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=3;idx=2	ok	offset=0x400|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=3;idx=3	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=3;idx=4	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=3;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=3;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=3;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=3;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=3;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=3;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=7;idx=0	ok	offset=0x0|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=7;idx=1	ok	offset=0x200|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=7;idx=2	ok	offset=0x400|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=7;idx=6	ok	offset=0xc00|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=7;idx=7	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=7;idx=8	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=7;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=7;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=7;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=7;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=7;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=7;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=64;idx=0	ok	offset=0x0|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=64;idx=1	ok	offset=0x200|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=64;idx=2	ok	offset=0x400|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=64;idx=63	ok	offset=0x7e00|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=64;idx=64	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=64;idx=65	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=64;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=64;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=64;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=64;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=64;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=64;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2000;idx=0	ok	offset=0x0|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2000;idx=1	ok	offset=0x200|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2000;idx=2	ok	offset=0x400|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2000;idx=1999	ok	offset=0xf9e00|drop_tag=0x156	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2000;idx=2000	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2000;idx=2001	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2000;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2000;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2000;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2000;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2000;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x4201750;len=2000;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:29:29	perp_dexes_get stride=0x200
+index	fn=0x42017d0;len=0;idx=0	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=0;idx=1	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=0;idx=2	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=0;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=0;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=0;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=0;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=0;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=0;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=1;idx=0	ok	offset=0x0|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=1;idx=1	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=1;idx=2	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=1;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=1;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=1;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=1;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=1;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=1;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2;idx=0	ok	offset=0x0|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2;idx=1	ok	offset=0x200|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2;idx=2	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2;idx=3	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=3;idx=0	ok	offset=0x0|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=3;idx=1	ok	offset=0x200|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=3;idx=2	ok	offset=0x400|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=3;idx=3	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=3;idx=4	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=3;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=3;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=3;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=3;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=3;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=3;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=7;idx=0	ok	offset=0x0|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=7;idx=1	ok	offset=0x200|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=7;idx=2	ok	offset=0x400|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=7;idx=6	ok	offset=0xc00|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=7;idx=7	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=7;idx=8	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=7;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=7;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=7;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=7;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=7;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=7;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=64;idx=0	ok	offset=0x0|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=64;idx=1	ok	offset=0x200|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=64;idx=2	ok	offset=0x400|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=64;idx=63	ok	offset=0x7e00|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=64;idx=64	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=64;idx=65	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=64;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=64;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=64;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=64;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=64;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=64;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2000;idx=0	ok	offset=0x0|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2000;idx=1	ok	offset=0x200|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2000;idx=2	ok	offset=0x400|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2000;idx=1999	ok	offset=0xf9e00|drop_tag=0x156	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2000;idx=2000	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2000;idx=2001	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2000;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2000;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2000;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2000;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2000;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x42017d0;len=2000;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=perp_dex.rs:34:33	perp_dexes_get_mut stride=0x200
+index	fn=0x446b2f0;len=0;idx=0	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=0;idx=1	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=0;idx=2	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=0;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=0;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=0;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=0;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=0;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=0;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=1;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=1;idx=1	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=1;idx=2	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=1;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=1;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=1;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=1;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=1;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=1;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2;idx=1	ok	offset=0x510|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2;idx=2	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2;idx=3	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=3;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=3;idx=1	ok	offset=0x510|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=3;idx=2	ok	offset=0xa20|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=3;idx=3	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=3;idx=4	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=3;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=3;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=3;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=3;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=3;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=3;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=7;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=7;idx=1	ok	offset=0x510|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=7;idx=2	ok	offset=0xa20|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=7;idx=6	ok	offset=0x1e60|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=7;idx=7	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=7;idx=8	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=7;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=7;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=7;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=7;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=7;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=7;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=64;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=64;idx=1	ok	offset=0x510|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=64;idx=2	ok	offset=0xa20|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=64;idx=63	ok	offset=0x13ef0|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=64;idx=64	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=64;idx=65	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=64;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=64;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=64;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=64;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=64;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=64;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2000;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2000;idx=1	ok	offset=0x510|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2000;idx=2	ok	offset=0xa20|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2000;idx=1999	ok	offset=0x2787f0|drop_tag=0x156	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2000;idx=2000	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2000;idx=2001	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2000;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2000;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2000;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2000;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2000;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b2f0;len=2000;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get stride=0x510
+index	fn=0x446b370;len=0;idx=0	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=0;idx=1	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=0;idx=2	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=0;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=0;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=0;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=0;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=0;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=0;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=1;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=1;idx=1	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=1;idx=2	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=1;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=1;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=1;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=1;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=1;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=1;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2;idx=1	ok	offset=0x510|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2;idx=2	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2;idx=3	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=3;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=3;idx=1	ok	offset=0x510|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=3;idx=2	ok	offset=0xa20|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=3;idx=3	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=3;idx=4	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=3;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=3;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=3;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=3;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=3;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=3;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=7;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=7;idx=1	ok	offset=0x510|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=7;idx=2	ok	offset=0xa20|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=7;idx=6	ok	offset=0x1e60|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=7;idx=7	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=7;idx=8	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=7;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=7;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=7;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=7;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=7;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=7;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=64;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=64;idx=1	ok	offset=0x510|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=64;idx=2	ok	offset=0xa20|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=64;idx=63	ok	offset=0x13ef0|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=64;idx=64	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=64;idx=65	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=64;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=64;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=64;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=64;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=64;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=64;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2000;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2000;idx=1	ok	offset=0x510|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2000;idx=2	ok	offset=0xa20|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2000;idx=1999	ok	offset=0x2787f0|drop_tag=0x156	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2000;idx=2000	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2000;idx=2001	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2000;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2000;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2000;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2000;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2000;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b370;len=2000;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:11:29	clearinghouses_get_copy stride=0x510
+index	fn=0x446b3f0;len=0;idx=0	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=0;idx=1	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=0;idx=2	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=0;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=0;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=0;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=0;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=0;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=0;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=1;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=1;idx=1	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=1;idx=2	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=1;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=1;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=1;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=1;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=1;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=1;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2;idx=1	ok	offset=0x510|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2;idx=2	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2;idx=3	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=3;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=3;idx=1	ok	offset=0x510|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=3;idx=2	ok	offset=0xa20|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=3;idx=3	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=3;idx=4	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=3;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=3;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=3;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=3;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=3;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=3;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=7;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=7;idx=1	ok	offset=0x510|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=7;idx=2	ok	offset=0xa20|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=7;idx=6	ok	offset=0x1e60|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=7;idx=7	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=7;idx=8	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=7;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=7;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=7;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=7;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=7;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=7;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=64;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=64;idx=1	ok	offset=0x510|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=64;idx=2	ok	offset=0xa20|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=64;idx=63	ok	offset=0x13ef0|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=64;idx=64	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=64;idx=65	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=64;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=64;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=64;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=64;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=64;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=64;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2000;idx=0	ok	offset=0x0|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2000;idx=1	ok	offset=0x510|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2000;idx=2	ok	offset=0xa20|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2000;idx=1999	ok	offset=0x2787f0|drop_tag=0x156	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2000;idx=2000	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2000;idx=2001	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2000;idx=65535	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2000;idx=4294967295	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2000;idx=4294967296	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2000;idx=9223372036854775807	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2000;idx=9223372036854775808	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+index	fn=0x446b3f0;len=2000;idx=18446744073709551615	panic	called `Result::unwrap()` on an `Err` value|tag=0x156|loc=clearinghouses.rs:17:33	clearinghouses_get_mut stride=0x510
+by_name	fn=0x446af70;rows=0;q=	panic	tag=0x156|loc=clearinghouses.rs:11:29	get_by_name
+by_name	fn=0x446af70;rows=0;q=xyz	err	tag=0x156	get_by_name
+by_name	fn=0x446af70;rows=5;q=	ok	tag=0x1a2|pdi=0	get_by_name
+by_name	fn=0x446af70;rows=5;q=xyz	ok	tag=0x1a2|pdi=1	get_by_name
+by_name	fn=0x446af70;rows=5;q=abc	ok	tag=0x1a2|pdi=2	get_by_name
+by_name	fn=0x446af70;rows=5;q=vntl	ok	tag=0x1a2|pdi=4	get_by_name
+by_name	fn=0x446af70;rows=5;q=XYZ	err	tag=0x156	get_by_name
+by_name	fn=0x446af70;rows=5;q=xy	err	tag=0x156	get_by_name
+by_name	fn=0x446af70;rows=5;q=xyzz	err	tag=0x156	get_by_name
+by_name	fn=0x446af70;rows=5;q=missing	err	tag=0x156	get_by_name
+by_name	fn=0x446b070;rows=0;q=	panic	tag=0x156|loc=clearinghouses.rs:17:33	get_mut_by_name
+by_name	fn=0x446b070;rows=0;q=xyz	err	tag=0x156	get_mut_by_name
+by_name	fn=0x446b070;rows=5;q=	ok	tag=0x1a2|pdi=0	get_mut_by_name
+by_name	fn=0x446b070;rows=5;q=xyz	ok	tag=0x1a2|pdi=1	get_mut_by_name
+by_name	fn=0x446b070;rows=5;q=abc	ok	tag=0x1a2|pdi=2	get_mut_by_name
+by_name	fn=0x446b070;rows=5;q=vntl	ok	tag=0x1a2|pdi=4	get_mut_by_name
+by_name	fn=0x446b070;rows=5;q=XYZ	err	tag=0x156	get_mut_by_name
+by_name	fn=0x446b070;rows=5;q=xy	err	tag=0x156	get_mut_by_name
+by_name	fn=0x446b070;rows=5;q=xyzz	err	tag=0x156	get_mut_by_name
+by_name	fn=0x446b070;rows=5;q=missing	err	tag=0x156	get_mut_by_name
+by_symbol	425443	ok	prefix=|empty_dangling=1	BTC
+by_symbol	78797a3a425443	ok	prefix=xyz|empty_dangling=0	xyz:BTC
+by_symbol	3a425443	ok	prefix=|empty_dangling=0	:BTC
+by_symbol	613a623a63	ok	prefix=a|empty_dangling=0	a:b:c
+by_symbol	78797a3a	ok	prefix=xyz|empty_dangling=0	xyz:
+by_symbol		ok	prefix=|empty_dangling=1	
+by_symbol	3a3a	ok	prefix=|empty_dangling=0	::
+by_symbol	c3a93a425443	ok	prefix=é|empty_dangling=0	é:BTC
+by_symbol	766e746c3a4554482d50455250	ok	prefix=vntl|empty_dangling=0	vntl:ETH-PERP
+scan	fn=0x2c774c0;perp=0;house=0;hit=none;once=0	ok	result=0|events=G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=0;house=0;hit=global;once=0	ok	result=1|events=G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=0;house=0;hit=final;once=0	ok	result=1|events=G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=1;house=1;hit=none;once=0	ok	result=0|events=H0P0G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=1;house=1;hit=global;once=0	ok	result=1|events=H0P0G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=1;house=1;hit=final;once=0	ok	result=1|events=H0P0G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=1;house=1;hit=house0;once=0	ok	result=1|events=H0	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=1;house=1;hit=perp0;once=0	ok	result=1|events=H0P0	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=2;house=2;hit=none;once=0	ok	result=0|events=H0P0H1P1G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=2;house=2;hit=global;once=0	ok	result=1|events=H0P0H1P1G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=2;house=2;hit=final;once=0	ok	result=1|events=H0P0H1P1G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=2;house=2;hit=house0;once=0	ok	result=1|events=H0	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=2;house=2;hit=perp0;once=0	ok	result=1|events=H0P0	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=2;house=2;hit=house1;once=0	ok	result=1|events=H0P0H1	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=2;house=2;hit=perp1;once=0	ok	result=1|events=H0P0H1P1	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=3;hit=none;once=0	ok	result=0|events=H0P0H1P1H2P2G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=3;hit=global;once=0	ok	result=1|events=H0P0H1P1H2P2G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=3;hit=final;once=0	ok	result=1|events=H0P0H1P1H2P2G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=3;hit=house0;once=0	ok	result=1|events=H0	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=3;hit=perp0;once=0	ok	result=1|events=H0P0	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=3;hit=house1;once=0	ok	result=1|events=H0P0H1	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=3;hit=perp1;once=0	ok	result=1|events=H0P0H1P1	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=3;hit=house2;once=0	ok	result=1|events=H0P0H1P1H2	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=3;hit=perp2;once=0	ok	result=1|events=H0P0H1P1H2P2	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=2;house=1;hit=none;once=0	ok	result=0|events=DH0P0G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=2;house=1;hit=global;once=0	ok	result=1|events=DH0P0G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=2;house=1;hit=final;once=0	ok	result=1|events=DH0P0G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=2;house=1;hit=house0;once=0	ok	result=1|events=DH0	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=2;house=1;hit=perp0;once=0	ok	result=1|events=DH0P0	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=1;house=2;hit=none;once=0	ok	result=0|events=DH0P0G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=1;house=2;hit=global;once=0	ok	result=1|events=DH0P0G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=1;house=2;hit=final;once=0	ok	result=1|events=DH0P0G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=1;house=2;hit=house0;once=0	ok	result=1|events=DH0	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=1;house=2;hit=perp0;once=0	ok	result=1|events=DH0P0	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=0;house=2;hit=none;once=0	ok	result=0|events=DG	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=0;house=2;hit=global;once=0	ok	result=1|events=DG	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=0;house=2;hit=final;once=0	ok	result=1|events=DG	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=2;house=0;hit=none;once=0	ok	result=0|events=DG	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=2;house=0;hit=global;once=0	ok	result=1|events=DG	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=2;house=0;hit=final;once=0	ok	result=1|events=DG	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=5;house=3;hit=none;once=0	ok	result=0|events=DH0P0H1P1H2P2G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=5;house=3;hit=global;once=0	ok	result=1|events=DH0P0H1P1H2P2G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=5;house=3;hit=final;once=0	ok	result=1|events=DH0P0H1P1H2P2G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=5;house=3;hit=house0;once=0	ok	result=1|events=DH0	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=5;house=3;hit=perp0;once=0	ok	result=1|events=DH0P0	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=5;house=3;hit=house1;once=0	ok	result=1|events=DH0P0H1	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=5;house=3;hit=perp1;once=0	ok	result=1|events=DH0P0H1P1	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=5;house=3;hit=house2;once=0	ok	result=1|events=DH0P0H1P1H2	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=5;house=3;hit=perp2;once=0	ok	result=1|events=DH0P0H1P1H2P2	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=5;hit=none;once=0	ok	result=0|events=DH0P0H1P1H2P2G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=5;hit=global;once=0	ok	result=1|events=DH0P0H1P1H2P2G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=5;hit=final;once=0	ok	result=1|events=DH0P0H1P1H2P2G	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=5;hit=house0;once=0	ok	result=1|events=DH0	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=5;hit=perp0;once=0	ok	result=1|events=DH0P0	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=5;hit=house1;once=0	ok	result=1|events=DH0P0H1	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=5;hit=perp1;once=0	ok	result=1|events=DH0P0H1P1	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=5;hit=house2;once=0	ok	result=1|events=DH0P0H1P1H2	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=3;house=5;hit=perp2;once=0	ok	result=1|events=DH0P0H1P1H2P2	scan_0x2c774c0 once_flag=0
+scan	fn=0x2c774c0;perp=2;house=2;hit=none;once=1	ok	result=0|events=H0IP0H1IP1G	scan_0x2c774c0 once_flag=1
+scan	fn=0x2c774c0;perp=2;house=2;hit=perp1;once=1	ok	result=1|events=H0IP0H1IP1	scan_0x2c774c0 once_flag=1
+scan	fn=0x2c774c0;perp=1;house=2;hit=house0;once=1	ok	result=1|events=DH0I	scan_0x2c774c0 once_flag=1
+scan	fn=0x2c774c0;perp=0;house=0;hit=final;once=1	ok	result=1|events=G	scan_0x2c774c0 once_flag=1
+scan	fn=0x560f890;perp=0;house=0;hit=none;once=0	ok	result=0|events=G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=0;house=0;hit=global;once=0	ok	result=1|events=G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=0;house=0;hit=final;once=0	ok	result=1|events=G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=1;house=1;hit=none;once=0	ok	result=0|events=H0P0G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=1;house=1;hit=global;once=0	ok	result=1|events=H0P0G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=1;house=1;hit=final;once=0	ok	result=1|events=H0P0G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=1;house=1;hit=house0;once=0	ok	result=1|events=H0	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=1;house=1;hit=perp0;once=0	ok	result=1|events=H0P0	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=2;house=2;hit=none;once=0	ok	result=0|events=H0P0H1P1G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=2;house=2;hit=global;once=0	ok	result=1|events=H0P0H1P1G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=2;house=2;hit=final;once=0	ok	result=1|events=H0P0H1P1G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=2;house=2;hit=house0;once=0	ok	result=1|events=H0	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=2;house=2;hit=perp0;once=0	ok	result=1|events=H0P0	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=2;house=2;hit=house1;once=0	ok	result=1|events=H0P0H1	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=2;house=2;hit=perp1;once=0	ok	result=1|events=H0P0H1P1	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=3;hit=none;once=0	ok	result=0|events=H0P0H1P1H2P2G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=3;hit=global;once=0	ok	result=1|events=H0P0H1P1H2P2G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=3;hit=final;once=0	ok	result=1|events=H0P0H1P1H2P2G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=3;hit=house0;once=0	ok	result=1|events=H0	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=3;hit=perp0;once=0	ok	result=1|events=H0P0	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=3;hit=house1;once=0	ok	result=1|events=H0P0H1	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=3;hit=perp1;once=0	ok	result=1|events=H0P0H1P1	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=3;hit=house2;once=0	ok	result=1|events=H0P0H1P1H2	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=3;hit=perp2;once=0	ok	result=1|events=H0P0H1P1H2P2	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=2;house=1;hit=none;once=0	ok	result=0|events=DH0P0G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=2;house=1;hit=global;once=0	ok	result=1|events=DH0P0G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=2;house=1;hit=final;once=0	ok	result=1|events=DH0P0G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=2;house=1;hit=house0;once=0	ok	result=1|events=DH0	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=2;house=1;hit=perp0;once=0	ok	result=1|events=DH0P0	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=1;house=2;hit=none;once=0	ok	result=0|events=DH0P0G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=1;house=2;hit=global;once=0	ok	result=1|events=DH0P0G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=1;house=2;hit=final;once=0	ok	result=1|events=DH0P0G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=1;house=2;hit=house0;once=0	ok	result=1|events=DH0	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=1;house=2;hit=perp0;once=0	ok	result=1|events=DH0P0	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=0;house=2;hit=none;once=0	ok	result=0|events=DG	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=0;house=2;hit=global;once=0	ok	result=1|events=DG	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=0;house=2;hit=final;once=0	ok	result=1|events=DG	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=2;house=0;hit=none;once=0	ok	result=0|events=DG	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=2;house=0;hit=global;once=0	ok	result=1|events=DG	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=2;house=0;hit=final;once=0	ok	result=1|events=DG	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=5;house=3;hit=none;once=0	ok	result=0|events=DH0P0H1P1H2P2G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=5;house=3;hit=global;once=0	ok	result=1|events=DH0P0H1P1H2P2G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=5;house=3;hit=final;once=0	ok	result=1|events=DH0P0H1P1H2P2G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=5;house=3;hit=house0;once=0	ok	result=1|events=DH0	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=5;house=3;hit=perp0;once=0	ok	result=1|events=DH0P0	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=5;house=3;hit=house1;once=0	ok	result=1|events=DH0P0H1	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=5;house=3;hit=perp1;once=0	ok	result=1|events=DH0P0H1P1	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=5;house=3;hit=house2;once=0	ok	result=1|events=DH0P0H1P1H2	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=5;house=3;hit=perp2;once=0	ok	result=1|events=DH0P0H1P1H2P2	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=5;hit=none;once=0	ok	result=0|events=DH0P0H1P1H2P2G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=5;hit=global;once=0	ok	result=1|events=DH0P0H1P1H2P2G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=5;hit=final;once=0	ok	result=1|events=DH0P0H1P1H2P2G	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=5;hit=house0;once=0	ok	result=1|events=DH0	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=5;hit=perp0;once=0	ok	result=1|events=DH0P0	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=5;hit=house1;once=0	ok	result=1|events=DH0P0H1	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=5;hit=perp1;once=0	ok	result=1|events=DH0P0H1P1	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=5;hit=house2;once=0	ok	result=1|events=DH0P0H1P1H2	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=3;house=5;hit=perp2;once=0	ok	result=1|events=DH0P0H1P1H2P2	scan_0x560f890 once_flag=0
+scan	fn=0x560f890;perp=2;house=2;hit=none;once=1	ok	result=0|events=H0IP0H1IP1G	scan_0x560f890 once_flag=1
+scan	fn=0x560f890;perp=2;house=2;hit=perp1;once=1	ok	result=1|events=H0IP0H1IP1	scan_0x560f890 once_flag=1
+scan	fn=0x560f890;perp=1;house=2;hit=house0;once=1	ok	result=1|events=DH0I	scan_0x560f890 once_flag=1
+scan	fn=0x560f890;perp=0;house=0;hit=final;once=1	ok	result=1|events=G	scan_0x560f890 once_flag=1
+slot_apply	tag=1;ch=0;perp=0;idx=0;prep=0x1a2;app=0x1a2	panic	panic(0x156@clearinghouses.rs:17:33)	existing_ch_oob_empty
+slot_apply	tag=1;ch=2;perp=2;idx=2;prep=0x1a2;app=0x1a2	panic	panic(0x156@clearinghouses.rs:17:33)	existing_ch_oob_eq
+slot_apply	tag=1;ch=2;perp=1;idx=1;prep=0x1a2;app=0x1a2	panic	drop_ch_err(0x156)|panic(0x156@perp_dex.rs:34:33)	existing_perp_oob
+slot_apply	tag=1;ch=3;perp=3;idx=0;prep=0x158;app=0x1a2	err	ret=0x158|err_exact=1|trace=drop_ch_err(0x156),drop_perp_err(0x156),prep(w58=0x1000)	existing_pdi0_prepare_err
+slot_apply	tag=1;ch=3;perp=3;idx=1;prep=0x154;app=0x1a2	err	ret=0x154|err_exact=1|trace=drop_ch_err(0x156),drop_perp_err(0x156),prep(w58=0x1001)	existing_pdi1_prepare_err
+slot_apply	tag=1;ch=3;perp=3;idx=1;prep=0x1a2;app=0xf4	err	ret=0xf4|err_exact=1|trace=drop_ch_err(0x156),drop_perp_err(0x156),prep(w58=0x1001),apply(ch_ok=1)	existing_pdi1_apply_err
+slot_apply	tag=1;ch=3;perp=3;idx=2;prep=0x1a2;app=0x156	err	ret=0x156|err_exact=1|trace=drop_ch_err(0x156),drop_perp_err(0x156),prep(w58=0x1002),apply(ch_ok=1)	existing_pdi2_apply_err
+slot_apply	tag=1;ch=3;perp=3;idx=0;prep=0x1a2;app=0x1a2	ok	ret=0x1a2|slot_preserved=1|trace=drop_ch_err(0x156),drop_perp_err(0x156),prep(w58=0x1000),apply(ch_ok=1)	existing_pdi0_ok
+slot_apply	tag=1;ch=3;perp=3;idx=1;prep=0x1a2;app=0x1a2	ok	ret=0x1a2|slot_preserved=1|trace=drop_ch_err(0x156),drop_perp_err(0x156),prep(w58=0x1001),apply(ch_ok=1)	existing_pdi1_ok
+slot_apply	tag=1;ch=3;perp=3;idx=2;prep=0x1a2;app=0x1a2	ok	ret=0x1a2|slot_preserved=1|trace=drop_ch_err(0x156),drop_perp_err(0x156),prep(w58=0x1002),apply(ch_ok=1)	existing_pdi2_ok
+slot_apply	tag=0;ch=0;perp=0;idx=0;prep=0x158;app=0x1a2	err	ret=0x158|err_exact=1|trace=prep(w58=0x9999),drop_perp_box,drop_ch_box,sdallocx(0x710)	new_prepare_err_drops_box
+slot_apply	tag=0;ch=0;perp=0;idx=0;prep=0x1a2;app=0xf4	err	ret=0xf4|err_exact=1|trace=prep(w58=0x9999),apply(ch_ok=1),drop_perp_box,drop_ch_box,sdallocx(0x710)	new_apply_err_drops_box
+slot_apply	tag=0;ch=0;perp=0;idx=0;prep=0x1a2;app=0x1a2	ok	ret=0x1a2|slot_preserved=1|trace=prep(w58=0x9999),apply(ch_ok=1)	new_ok_keeps_box
+slot_apply	tag=0;ch=2;perp=2;idx=0;prep=0x1a2;app=0x1a2	ok	ret=0x1a2|slot_preserved=1|trace=prep(w58=0x9999),apply(ch_ok=1)	new_nonempty_reg_ok

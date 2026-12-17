@@ -1,0 +1,1165 @@
+{
+ "schema_version": 1,
+ "task": "RE-008",
+ "component": "vaults",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "source": {
+  "path": "src/node115-vaults-field-visitors/src/lib.rs",
+  "sha256": "31e769a6754df512ebc11f23f402ec52c5ba4b4e5115448757a3724226df5f15"
+ },
+ "toolchain": {
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": [
+   "--edition=2021",
+   "--crate-type=lib",
+   "--crate-name=node115_vaults_field_visitors",
+   "-C",
+   "opt-level=3",
+   "-C",
+   "overflow-checks=on",
+   "-C",
+   "relocation-model=pic",
+   "-C",
+   "lto=off",
+   "--emit=obj"
+  ]
+ },
+ "bodies": {
+  "path": "bodies.bin",
+  "bytes": 3180,
+  "sha256": "d08bbc39944dc86275dfa41719012d6222d82f3cb1f3edee457ae0906b24ec1c"
+ },
+ "totals": {
+  "windows": 11,
+  "bytes": 8931,
+  "raw_equal_bytes": 8819,
+  "raw_equal_windows": 3,
+  "relocation_qualified_windows": 11,
+  "data_references": 28,
+  "data_references_equal": 28,
+  "windows_with_named_direct_caller": 11,
+  "unique_source_functions": 4,
+  "record_types": 2
+ },
+ "records": [
+  {
+   "id": "node115-vaults-fv-vault-visit-str-rmp-28606a0",
+   "label": "vaults Vault field visitor, text key, MessagePack error layout (0x28606a0)",
+   "component": "vaults",
+   "record_type": "Vault",
+   "source_function": "vault::visit_str_rmp",
+   "start": 42337952,
+   "end": 42338561,
+   "bytes": 609,
+   "target_body_sha256": "6674af9642cfbd32a86095873f7394bbe46e42158d4f8b2223134f1c8af60da0",
+   "source_offset": 0,
+   "source_body_sha256": "60688e46bce664912fadc088121b62c3c2a2e8f2fd8d48943a572778c26976c6",
+   "raw_equal": false,
+   "raw_equal_bytes": 589,
+   "relocation_bytes": 20,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 19,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 63,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 71,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 488,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 496,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 19,
+     "what": "jump table of 24 block offsets",
+     "source": [
+      32,
+      564,
+      564,
+      369,
+      564,
+      335,
+      564,
+      564,
+      266,
+      104,
+      142,
+      390,
+      564,
+      431,
+      525,
+      564,
+      472,
+      564,
+      564,
+      564,
+      564,
+      564,
+      564,
+      50
+     ],
+     "target_address": 6257428,
+     "target": [
+      32,
+      564,
+      564,
+      369,
+      564,
+      335,
+      564,
+      564,
+      266,
+      104,
+      142,
+      390,
+      564,
+      431,
+      525,
+      564,
+      472,
+      564,
+      564,
+      564,
+      564,
+      564,
+      564,
+      50
+     ],
+     "equal": true
+    },
+    {
+     "offset": 63,
+     "what": "16-byte compare constant",
+     "source": "77697468647261770000000000000000",
+     "target_address": 4546688,
+     "target": "77697468647261770000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 71,
+     "what": "16-byte compare constant",
+     "source": "616c776179735f636c6f73655f6f6e5f",
+     "target_address": 4540960,
+     "target": "616c776179735f636c6f73655f6f6e5f",
+     "equal": true
+    },
+    {
+     "offset": 488,
+     "what": "16-byte compare constant",
+     "source": "6c65616465725f636f6d6d697373696f",
+     "target_address": 4531136,
+     "target": "6c65616465725f636f6d6d697373696f",
+     "equal": true
+    },
+    {
+     "offset": 496,
+     "what": "16-byte compare constant",
+     "source": "6e000000000000000000000000000000",
+     "target_address": 4548448,
+     "target": "6e000000000000000000000000000000",
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 28230704,
+     "struct_names": [
+      "struct Vault with 13 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-vaults-fv-vault-visit-str-rmp-443e420",
+   "label": "vaults Vault field visitor, text key, MessagePack error layout (0x443e420)",
+   "component": "vaults",
+   "record_type": "Vault",
+   "source_function": "vault::visit_str_rmp",
+   "start": 71558176,
+   "end": 71558785,
+   "bytes": 609,
+   "target_body_sha256": "d506e3b9b3190eb65c8455c42009e208c3c56b14b660d11b6a85ebc1f13ab985",
+   "source_offset": 0,
+   "source_body_sha256": "60688e46bce664912fadc088121b62c3c2a2e8f2fd8d48943a572778c26976c6",
+   "raw_equal": false,
+   "raw_equal_bytes": 589,
+   "relocation_bytes": 20,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 19,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 63,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 71,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 488,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 496,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 19,
+     "what": "jump table of 24 block offsets",
+     "source": [
+      32,
+      564,
+      564,
+      369,
+      564,
+      335,
+      564,
+      564,
+      266,
+      104,
+      142,
+      390,
+      564,
+      431,
+      525,
+      564,
+      472,
+      564,
+      564,
+      564,
+      564,
+      564,
+      564,
+      50
+     ],
+     "target_address": 8175444,
+     "target": [
+      32,
+      564,
+      564,
+      369,
+      564,
+      335,
+      564,
+      564,
+      266,
+      104,
+      142,
+      390,
+      564,
+      431,
+      525,
+      564,
+      472,
+      564,
+      564,
+      564,
+      564,
+      564,
+      564,
+      50
+     ],
+     "equal": true
+    },
+    {
+     "offset": 63,
+     "what": "16-byte compare constant",
+     "source": "77697468647261770000000000000000",
+     "target_address": 4546688,
+     "target": "77697468647261770000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 71,
+     "what": "16-byte compare constant",
+     "source": "616c776179735f636c6f73655f6f6e5f",
+     "target_address": 4540960,
+     "target": "616c776179735f636c6f73655f6f6e5f",
+     "equal": true
+    },
+    {
+     "offset": 488,
+     "what": "16-byte compare constant",
+     "source": "6c65616465725f636f6d6d697373696f",
+     "target_address": 4531136,
+     "target": "6c65616465725f636f6d6d697373696f",
+     "equal": true
+    },
+    {
+     "offset": 496,
+     "what": "16-byte compare constant",
+     "source": "6e000000000000000000000000000000",
+     "target_address": 4548448,
+     "target": "6e000000000000000000000000000000",
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 51456048,
+     "struct_names": [
+      "struct Vault with 13 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-vaults-fv-vault-visit-str-rmp-4d60c90",
+   "label": "vaults Vault field visitor, text key, MessagePack error layout (0x4d60c90)",
+   "component": "vaults",
+   "record_type": "Vault",
+   "source_function": "vault::visit_str_rmp",
+   "start": 81136784,
+   "end": 81137393,
+   "bytes": 609,
+   "target_body_sha256": "5e3a2b831063b0ca5f27743135f8a0bf51d6411632a35cc16259d05f13b963c1",
+   "source_offset": 0,
+   "source_body_sha256": "60688e46bce664912fadc088121b62c3c2a2e8f2fd8d48943a572778c26976c6",
+   "raw_equal": false,
+   "raw_equal_bytes": 589,
+   "relocation_bytes": 20,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 19,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 63,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 71,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 488,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 496,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 19,
+     "what": "jump table of 24 block offsets",
+     "source": [
+      32,
+      564,
+      564,
+      369,
+      564,
+      335,
+      564,
+      564,
+      266,
+      104,
+      142,
+      390,
+      564,
+      431,
+      525,
+      564,
+      472,
+      564,
+      564,
+      564,
+      564,
+      564,
+      564,
+      50
+     ],
+     "target_address": 9517192,
+     "target": [
+      32,
+      564,
+      564,
+      369,
+      564,
+      335,
+      564,
+      564,
+      266,
+      104,
+      142,
+      390,
+      564,
+      431,
+      525,
+      564,
+      472,
+      564,
+      564,
+      564,
+      564,
+      564,
+      564,
+      50
+     ],
+     "equal": true
+    },
+    {
+     "offset": 63,
+     "what": "16-byte compare constant",
+     "source": "77697468647261770000000000000000",
+     "target_address": 4546688,
+     "target": "77697468647261770000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 71,
+     "what": "16-byte compare constant",
+     "source": "616c776179735f636c6f73655f6f6e5f",
+     "target_address": 4540960,
+     "target": "616c776179735f636c6f73655f6f6e5f",
+     "equal": true
+    },
+    {
+     "offset": 488,
+     "what": "16-byte compare constant",
+     "source": "6c65616465725f636f6d6d697373696f",
+     "target_address": 4531136,
+     "target": "6c65616465725f636f6d6d697373696f",
+     "equal": true
+    },
+    {
+     "offset": 496,
+     "what": "16-byte compare constant",
+     "source": "6e000000000000000000000000000000",
+     "target_address": 4548448,
+     "target": "6e000000000000000000000000000000",
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 77122048,
+     "struct_names": [
+      "struct Vault with 13 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-vaults-fv-vault-visit-str-json-2860430",
+   "label": "vaults Vault field visitor, text key, JSON error layout (0x2860430)",
+   "component": "vaults",
+   "record_type": "Vault",
+   "source_function": "vault::visit_str_json",
+   "start": 42337328,
+   "end": 42337937,
+   "bytes": 609,
+   "target_body_sha256": "8c7735ad4e96e3c470d15ad8d2843a7d411407b8381e5f02dd23386c5468ba02",
+   "source_offset": 609,
+   "source_body_sha256": "34d58acdf21bb0dcfd8736ee3f005d5f708d2f41e6cbb303dab62e78f945ef79",
+   "raw_equal": false,
+   "raw_equal_bytes": 589,
+   "relocation_bytes": 20,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 19,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 63,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 71,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 488,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 496,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 19,
+     "what": "jump table of 24 block offsets",
+     "source": [
+      32,
+      564,
+      564,
+      369,
+      564,
+      335,
+      564,
+      564,
+      266,
+      104,
+      142,
+      390,
+      564,
+      431,
+      525,
+      564,
+      472,
+      564,
+      564,
+      564,
+      564,
+      564,
+      564,
+      50
+     ],
+     "target_address": 6257332,
+     "target": [
+      32,
+      564,
+      564,
+      369,
+      564,
+      335,
+      564,
+      564,
+      266,
+      104,
+      142,
+      390,
+      564,
+      431,
+      525,
+      564,
+      472,
+      564,
+      564,
+      564,
+      564,
+      564,
+      564,
+      50
+     ],
+     "equal": true
+    },
+    {
+     "offset": 63,
+     "what": "16-byte compare constant",
+     "source": "77697468647261770000000000000000",
+     "target_address": 4546688,
+     "target": "77697468647261770000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 71,
+     "what": "16-byte compare constant",
+     "source": "616c776179735f636c6f73655f6f6e5f",
+     "target_address": 4540960,
+     "target": "616c776179735f636c6f73655f6f6e5f",
+     "equal": true
+    },
+    {
+     "offset": 488,
+     "what": "16-byte compare constant",
+     "source": "6c65616465725f636f6d6d697373696f",
+     "target_address": 4531136,
+     "target": "6c65616465725f636f6d6d697373696f",
+     "equal": true
+    },
+    {
+     "offset": 496,
+     "what": "16-byte compare constant",
+     "source": "6e000000000000000000000000000000",
+     "target_address": 4548448,
+     "target": "6e000000000000000000000000000000",
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 32249616,
+     "struct_names": [
+      "struct Vault with 13 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-vaults-fv-vault-visit-str-json-443e690",
+   "label": "vaults Vault field visitor, text key, JSON error layout (0x443e690)",
+   "component": "vaults",
+   "record_type": "Vault",
+   "source_function": "vault::visit_str_json",
+   "start": 71558800,
+   "end": 71559409,
+   "bytes": 609,
+   "target_body_sha256": "c3669dd801d67eefacf3db6b83baf3cfbd4270d35ae5a5b51584a70638a5e59c",
+   "source_offset": 609,
+   "source_body_sha256": "34d58acdf21bb0dcfd8736ee3f005d5f708d2f41e6cbb303dab62e78f945ef79",
+   "raw_equal": false,
+   "raw_equal_bytes": 589,
+   "relocation_bytes": 20,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 19,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 63,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 71,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 488,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 496,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 19,
+     "what": "jump table of 24 block offsets",
+     "source": [
+      32,
+      564,
+      564,
+      369,
+      564,
+      335,
+      564,
+      564,
+      266,
+      104,
+      142,
+      390,
+      564,
+      431,
+      525,
+      564,
+      472,
+      564,
+      564,
+      564,
+      564,
+      564,
+      564,
+      50
+     ],
+     "target_address": 8175540,
+     "target": [
+      32,
+      564,
+      564,
+      369,
+      564,
+      335,
+      564,
+      564,
+      266,
+      104,
+      142,
+      390,
+      564,
+      431,
+      525,
+      564,
+      472,
+      564,
+      564,
+      564,
+      564,
+      564,
+      564,
+      50
+     ],
+     "equal": true
+    },
+    {
+     "offset": 63,
+     "what": "16-byte compare constant",
+     "source": "77697468647261770000000000000000",
+     "target_address": 4546688,
+     "target": "77697468647261770000000000000000",
+     "equal": true
+    },
+    {
+     "offset": 71,
+     "what": "16-byte compare constant",
+     "source": "616c776179735f636c6f73655f6f6e5f",
+     "target_address": 4540960,
+     "target": "616c776179735f636c6f73655f6f6e5f",
+     "equal": true
+    },
+    {
+     "offset": 488,
+     "what": "16-byte compare constant",
+     "source": "6c65616465725f636f6d6d697373696f",
+     "target_address": 4531136,
+     "target": "6c65616465725f636f6d6d697373696f",
+     "equal": true
+    },
+    {
+     "offset": 496,
+     "what": "16-byte compare constant",
+     "source": "6e000000000000000000000000000000",
+     "target_address": 4548448,
+     "target": "6e000000000000000000000000000000",
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 67024432,
+     "struct_names": [
+      "struct Vault with 13 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-vaults-fv-vault-visit-bytes-rmp-285fdf0",
+   "label": "vaults Vault field visitor, raw-bytes key, MessagePack error layout (0x285fdf0)",
+   "component": "vaults",
+   "record_type": "Vault",
+   "source_function": "vault::visit_bytes_rmp",
+   "start": 42335728,
+   "end": 42337327,
+   "bytes": 1599,
+   "target_body_sha256": "9050cef9c9fa9880ab8c29561d5638a311715faf9dd46cfe4c57d2c937e981d3",
+   "source_offset": 1218,
+   "source_body_sha256": "927951f37250d881318f87779f480b69c3be2236837ddc62f8d0000cc8fda634",
+   "raw_equal": false,
+   "raw_equal_bytes": 1595,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 19,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 19,
+     "what": "jump table of 24 block offsets",
+     "source": [
+      32,
+      1590,
+      1590,
+      713,
+      1590,
+      647,
+      1590,
+      1590,
+      539,
+      296,
+      402,
+      761,
+      1590,
+      887,
+      1209,
+      1590,
+      1033,
+      1590,
+      1590,
+      1590,
+      1590,
+      1590,
+      1590,
+      50
+     ],
+     "target_address": 6257236,
+     "target": [
+      32,
+      1590,
+      1590,
+      713,
+      1590,
+      647,
+      1590,
+      1590,
+      539,
+      296,
+      402,
+      761,
+      1590,
+      887,
+      1209,
+      1590,
+      1033,
+      1590,
+      1590,
+      1590,
+      1590,
+      1590,
+      1590,
+      50
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 28230704,
+     "struct_names": [
+      "struct Vault with 13 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-vaults-fv-vault-visit-bytes-rmp-443ddc0",
+   "label": "vaults Vault field visitor, raw-bytes key, MessagePack error layout (0x443ddc0)",
+   "component": "vaults",
+   "record_type": "Vault",
+   "source_function": "vault::visit_bytes_rmp",
+   "start": 71556544,
+   "end": 71558143,
+   "bytes": 1599,
+   "target_body_sha256": "0d3aed7eab8c42751864338da7e74f36f7d023b74d88e70ad165e20f022bc5af",
+   "source_offset": 1218,
+   "source_body_sha256": "927951f37250d881318f87779f480b69c3be2236837ddc62f8d0000cc8fda634",
+   "raw_equal": false,
+   "raw_equal_bytes": 1595,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 19,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 19,
+     "what": "jump table of 24 block offsets",
+     "source": [
+      32,
+      1590,
+      1590,
+      713,
+      1590,
+      647,
+      1590,
+      1590,
+      539,
+      296,
+      402,
+      761,
+      1590,
+      887,
+      1209,
+      1590,
+      1033,
+      1590,
+      1590,
+      1590,
+      1590,
+      1590,
+      1590,
+      50
+     ],
+     "target_address": 8175348,
+     "target": [
+      32,
+      1590,
+      1590,
+      713,
+      1590,
+      647,
+      1590,
+      1590,
+      539,
+      296,
+      402,
+      761,
+      1590,
+      887,
+      1209,
+      1590,
+      1033,
+      1590,
+      1590,
+      1590,
+      1590,
+      1590,
+      1590,
+      50
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 51456048,
+     "struct_names": [
+      "struct Vault with 13 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-vaults-fv-vault-visit-bytes-rmp-4d60650",
+   "label": "vaults Vault field visitor, raw-bytes key, MessagePack error layout (0x4d60650)",
+   "component": "vaults",
+   "record_type": "Vault",
+   "source_function": "vault::visit_bytes_rmp",
+   "start": 81135184,
+   "end": 81136783,
+   "bytes": 1599,
+   "target_body_sha256": "79b440805855a634469ca3b14045bbd635488b3b911fc50cc6d79337e53f5315",
+   "source_offset": 1218,
+   "source_body_sha256": "927951f37250d881318f87779f480b69c3be2236837ddc62f8d0000cc8fda634",
+   "raw_equal": false,
+   "raw_equal_bytes": 1595,
+   "relocation_bytes": 4,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 19,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "data_references": [
+    {
+     "offset": 19,
+     "what": "jump table of 24 block offsets",
+     "source": [
+      32,
+      1590,
+      1590,
+      713,
+      1590,
+      647,
+      1590,
+      1590,
+      539,
+      296,
+      402,
+      761,
+      1590,
+      887,
+      1209,
+      1590,
+      1033,
+      1590,
+      1590,
+      1590,
+      1590,
+      1590,
+      1590,
+      50
+     ],
+     "target_address": 9517096,
+     "target": [
+      32,
+      1590,
+      1590,
+      713,
+      1590,
+      647,
+      1590,
+      1590,
+      539,
+      296,
+      402,
+      761,
+      1590,
+      887,
+      1209,
+      1590,
+      1033,
+      1590,
+      1590,
+      1590,
+      1590,
+      1590,
+      1590,
+      50
+     ],
+     "equal": true
+    }
+   ],
+   "direct_callers": [
+    {
+     "start": 77122048,
+     "struct_names": [
+      "struct Vault with 13 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-vaults-fv-sub-account-tracker-local-bytes-rmp-1828160",
+   "label": "vaults SubAccountTracker field visitor, raw-bytes key, MessagePack error layout (0x1828160)",
+   "component": "vaults",
+   "record_type": "SubAccountTracker",
+   "source_function": "sub_account_tracker::local_bytes_rmp",
+   "start": 25330016,
+   "end": 25330379,
+   "bytes": 363,
+   "target_body_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+   "source_offset": 2817,
+   "source_body_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+   "raw_equal": true,
+   "raw_equal_bytes": 363,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 25960064,
+     "struct_names": [
+      "struct SubAccountTracker with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-vaults-fv-sub-account-tracker-local-bytes-rmp-2fadfe0",
+   "label": "vaults SubAccountTracker field visitor, raw-bytes key, MessagePack error layout (0x2fadfe0)",
+   "component": "vaults",
+   "record_type": "SubAccountTracker",
+   "source_function": "sub_account_tracker::local_bytes_rmp",
+   "start": 49995744,
+   "end": 49996107,
+   "bytes": 363,
+   "target_body_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+   "source_offset": 2817,
+   "source_body_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+   "raw_equal": true,
+   "raw_equal_bytes": 363,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 51960672,
+     "struct_names": [
+      "struct SubAccountTracker with 2 elements"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "node115-vaults-fv-sub-account-tracker-local-bytes-rmp-4801510",
+   "label": "vaults SubAccountTracker field visitor, raw-bytes key, MessagePack error layout (0x4801510)",
+   "component": "vaults",
+   "record_type": "SubAccountTracker",
+   "source_function": "sub_account_tracker::local_bytes_rmp",
+   "start": 75502864,
+   "end": 75503227,
+   "bytes": 363,
+   "target_body_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+   "source_offset": 2817,
+   "source_body_sha256": "c3d12a6fa4676d0606dcb5447898c70ee6de82f548f2816ac45dfe4d2dccd530",
+   "raw_equal": true,
+   "raw_equal_bytes": 363,
+   "relocation_bytes": 0,
+   "non_relocation_difference_offsets": [],
+   "relocation_qualified": true,
+   "relocations": [],
+   "data_references": [],
+   "direct_callers": [
+    {
+     "start": 79737840,
+     "struct_names": [
+      "struct SubAccountTracker with 2 elements"
+     ]
+    }
+   ]
+  }
+ ]
+}

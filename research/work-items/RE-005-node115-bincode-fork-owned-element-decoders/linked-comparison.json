@@ -1,0 +1,815 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "windows": [
+  {
+   "start": "0x232b4e0",
+   "end": "0x232b855",
+   "label": "BTreeSet<[u8; 20] newtype> decode",
+   "bytes": 885,
+   "raw_equal": false,
+   "linked_offset": 0,
+   "source_sha256": "d8992c0bd3e104d60a1c6a69d36467e630718696f76b4ae426d208f851755d44",
+   "linked_sha256": "00230c287b1c4e580ec1dd615a806d786496313e08df3e9b7ecbb3cfabe079c8",
+   "target_sha256": "8804a27e50ad7e6e004a95285b920ff22f9f22d5edb1f2ceaf396470c0252180",
+   "relocations": [
+    {
+     "offset": 290,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 366,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 807,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 867,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 29,
+     "role": "u64_decoder",
+     "symbol": "_ZN44_$LT$u64$u20$as$u20$bincode_fork..Decode$GT$6decodeE",
+     "destination": "0x2cd7ac0",
+     "basis": "full-body match with the nearest outside call sites"
+    },
+    {
+     "offset": 290,
+     "role": "helper",
+     "symbol": "_ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entryE",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 366,
+     "role": "helper",
+     "symbol": "_ZN65_$LT$$u5b$u8$u3b$$u20$20$u5d$$u20$as$u20$bincode_fork..Decode$GT$6decodeE",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 525,
+     "role": "external",
+     "symbol": "memcmp",
+     "destination": "0x64dfb50",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 807,
+     "role": "helper",
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_nextE",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 844,
+     "role": "refund_location",
+     "symbol": ".data.rel.ro",
+     "destination": "0x642e2a0",
+     "basis": "equal record with the nearest outside users"
+    },
+    {
+     "offset": 850,
+     "role": "external",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 867,
+     "role": "helper",
+     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4dropE",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 875,
+     "role": "external",
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 881,
+     "role": "external",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "start": "0x232c140",
+   "end": "0x232c3bb",
+   "label": "Vec<(Box<[u8]>, Box<[u8]>)> decode through an element function",
+   "bytes": 635,
+   "raw_equal": false,
+   "linked_offset": 885,
+   "source_sha256": "9f61147838f78046efa08f6f168d6777a011c08197083732a8795deeddd13d93",
+   "linked_sha256": "09611d91ea2eb922c5dd9459dd46ec87e6079eb2e798ceff193af978e95b10f1",
+   "target_sha256": "7e88b38db0de5d69710d90026f53ace5b32be32a0053d2810ae2adc29f56ff03",
+   "relocations": [
+    {
+     "offset": 594,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 602,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 623,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 29,
+     "role": "u64_decoder",
+     "symbol": "_ZN44_$LT$u64$u20$as$u20$bincode_fork..Decode$GT$6decodeE",
+     "destination": "0x2cd7ac0",
+     "basis": "full-body match with the nearest outside call sites"
+    },
+    {
+     "offset": 173,
+     "role": "external",
+     "symbol": "_rjem_malloc",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 352,
+     "role": "grow_one",
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_oneE",
+     "destination": "0x64e4fe0",
+     "basis": "first-use slot order before an outside neighbour"
+    },
+    {
+     "offset": 457,
+     "role": "external",
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 534,
+     "role": "external",
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 559,
+     "role": "refund_location",
+     "symbol": ".data.rel.ro",
+     "destination": "0x642e2a0",
+     "basis": "equal record with the nearest outside users"
+    },
+    {
+     "offset": 565,
+     "role": "external",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 581,
+     "role": "external",
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 594,
+     "role": "helper",
+     "symbol": "_ZN4core3ptr106drop_in_place$LT$$LP$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$C$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$RP$$GT$E",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 602,
+     "role": "helper",
+     "symbol": "_ZN4core3ptr129drop_in_place$LT$alloc..vec..Vec$LT$$LP$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$C$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$RP$$GT$$GT$E",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 610,
+     "role": "external",
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 623,
+     "role": "helper",
+     "symbol": "_ZN4core3ptr129drop_in_place$LT$alloc..vec..Vec$LT$$LP$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$C$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$RP$$GT$$GT$E",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 631,
+     "role": "external",
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "start": "0x232dae0",
+   "end": "0x232dd2f",
+   "label": "Vec<(Arc, Arc)> decode",
+   "bytes": 591,
+   "raw_equal": false,
+   "linked_offset": 1520,
+   "source_sha256": "e5425b77808811f23ff097bf6c4e7cda08d5c6008c9fe82d269c403196c167ae",
+   "linked_sha256": "17455e93efa619a363240a4432ed6535dc13875c24e11eed4f07a79c18449bfb",
+   "target_sha256": "a84601a0ded70546ea6cd2be16da2a0a1adf0af1e259da7a4b781bda4c50e920",
+   "relocations": [
+    {
+     "offset": 279,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 429,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 552,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 573,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 26,
+     "role": "u64_decoder",
+     "symbol": "_ZN44_$LT$u64$u20$as$u20$bincode_fork..Decode$GT$6decodeE",
+     "destination": "0x2cd7ac0",
+     "basis": "full-body match with the nearest outside call sites"
+    },
+    {
+     "offset": 170,
+     "role": "external",
+     "symbol": "_rjem_malloc",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 279,
+     "role": "helper",
+     "symbol": "_ZN63_$LT$types_crate..Arcs16Dir$u20$as$u20$bincode_fork..Decode$GT$6decodeE",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 328,
+     "role": "grow_one",
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_oneE",
+     "destination": "0x64e5020",
+     "basis": "first-use slot order before an outside neighbour"
+    },
+    {
+     "offset": 429,
+     "role": "helper",
+     "symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4dropE",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 455,
+     "role": "external",
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 480,
+     "role": "refund_location",
+     "symbol": ".data.rel.ro",
+     "destination": "0x642e2a0",
+     "basis": "equal record with the nearest outside users"
+    },
+    {
+     "offset": 486,
+     "role": "external",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 502,
+     "role": "external",
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 531,
+     "role": "external",
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 539,
+     "role": "external",
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 552,
+     "role": "helper",
+     "symbol": "_ZN4core3ptr40drop_in_place$LT$types_crate..Arcs16$GT$E",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 560,
+     "role": "external",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 573,
+     "role": "helper",
+     "symbol": "_ZN4core3ptr66drop_in_place$LT$alloc..vec..Vec$LT$types_crate..Arcs16Dir$GT$$GT$E",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 581,
+     "role": "external",
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 587,
+     "role": "external",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "start": "0x5824570",
+   "end": "0x582483c",
+   "label": "Vec<400-byte row> decode through an element function",
+   "bytes": 716,
+   "raw_equal": false,
+   "linked_offset": 2111,
+   "source_sha256": "220c8f75f4a24765ff8bc79713523da2eb0932f215c4e80d14f5b3beaa0a934d",
+   "linked_sha256": "7ac6cae299046c2e5584f5648ef8e134a4131ac1e584dcfc699c36250708a52c",
+   "target_sha256": "492ec32cdeb366f8a59f24c3f972a38ee623cadf41bde84eb8ae5e3f8a645718",
+   "relocations": [
+    {
+     "offset": 538,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 675,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 698,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 34,
+     "role": "u64_decoder",
+     "symbol": "_ZN44_$LT$u64$u20$as$u20$bincode_fork..Decode$GT$6decodeE",
+     "destination": "0x5821250",
+     "basis": "full-body match with the nearest outside call sites"
+    },
+    {
+     "offset": 179,
+     "role": "external",
+     "symbol": "_rjem_malloc",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 227,
+     "role": "external",
+     "symbol": "memcpy",
+     "destination": "0x64df508",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 437,
+     "role": "grow_one",
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_oneE",
+     "destination": "0x64ebb98",
+     "basis": "only slot that leads to the compiled body"
+    },
+    {
+     "offset": 538,
+     "role": "helper",
+     "symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4dropE",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 568,
+     "role": "external",
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 596,
+     "role": "refund_location",
+     "symbol": ".data.rel.ro",
+     "destination": "0x64b0ff0",
+     "basis": "equal record with the nearest outside users"
+    },
+    {
+     "offset": 602,
+     "role": "external",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 618,
+     "role": "external",
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 651,
+     "role": "external",
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 659,
+     "role": "external",
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 675,
+     "role": "helper",
+     "symbol": "_ZN4core3ptr40drop_in_place$LT$types_crate..Row400$GT$E",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 683,
+     "role": "external",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 698,
+     "role": "helper",
+     "symbol": "_ZN4core3ptr63drop_in_place$LT$alloc..vec..Vec$LT$types_crate..Row400$GT$$GT$E",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 706,
+     "role": "external",
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 712,
+     "role": "external",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "start": "0x5824f20",
+   "end": "0x5825192",
+   "label": "Vec<(Arc, Arc)> decode through an element function",
+   "bytes": 626,
+   "raw_equal": false,
+   "linked_offset": 2827,
+   "source_sha256": "f0792c69c0ee69629465db2465a539692e7da6ed5e5283fc83ea2587f5cf9cf7",
+   "linked_sha256": "8a0341e4c1f1edc08a658759b14c99e8088d0d7eb8fda2a1a1d030bd3b9304d2",
+   "target_sha256": "b5062c7e55d91bdee8d2b908894ac96e19d88748a7ad01db3fbe908fd2c7187f",
+   "relocations": [
+    {
+     "offset": 345,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 460,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 585,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 608,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 29,
+     "role": "u64_decoder",
+     "symbol": "_ZN44_$LT$u64$u20$as$u20$bincode_fork..Decode$GT$6decodeE",
+     "destination": "0x5821250",
+     "basis": "full-body match with the nearest outside call sites"
+    },
+    {
+     "offset": 183,
+     "role": "external",
+     "symbol": "_rjem_malloc",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 345,
+     "role": "grow_one",
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_oneE",
+     "destination": null,
+     "basis": "open: 46 slots lead to equal bodies"
+    },
+    {
+     "offset": 460,
+     "role": "helper",
+     "symbol": "_ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4dropE",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 487,
+     "role": "external",
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 512,
+     "role": "refund_location",
+     "symbol": ".data.rel.ro",
+     "destination": "0x64b0ff0",
+     "basis": "equal record with the nearest outside users"
+    },
+    {
+     "offset": 518,
+     "role": "external",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 534,
+     "role": "external",
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 564,
+     "role": "external",
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 572,
+     "role": "external",
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 585,
+     "role": "helper",
+     "symbol": "_ZN4core3ptr40drop_in_place$LT$types_crate..Arcs16$GT$E",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 593,
+     "role": "external",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 608,
+     "role": "helper",
+     "symbol": "_ZN4core3ptr63drop_in_place$LT$alloc..vec..Vec$LT$types_crate..Arcs16$GT$$GT$E",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 616,
+     "role": "external",
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 622,
+     "role": "external",
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "start": "0x5825670",
+   "end": "0x58258e9",
+   "label": "Vec<(Box<[u8]>, Box<[u8]>)> decode through an element function",
+   "bytes": 633,
+   "raw_equal": false,
+   "linked_offset": 3453,
+   "source_sha256": "f27c0f9dcf02d16a21b6ac75778bb1c37b9dc485ec222b0b61939542d11ff646",
+   "linked_sha256": "78d34b5fb7ed1706808a71f2660be276195697d0a51925f95d14bd20ef3b93fa",
+   "target_sha256": "e9695a1b12c688c21c89eaecfc02a11c3dcd07998eca97585400ecc5fe5dd558",
+   "relocations": [
+    {
+     "offset": 352,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 592,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 600,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 621,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 29,
+     "role": "u64_decoder",
+     "symbol": "_ZN44_$LT$u64$u20$as$u20$bincode_fork..Decode$GT$6decodeE",
+     "destination": "0x5821250",
+     "basis": "full-body match with the nearest outside call sites"
+    },
+    {
+     "offset": 173,
+     "role": "external",
+     "symbol": "_rjem_malloc",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 352,
+     "role": "grow_one",
+     "symbol": "_ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_oneE",
+     "destination": null,
+     "basis": "open: 72 slots lead to equal bodies"
+    },
+    {
+     "offset": 457,
+     "role": "external",
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 532,
+     "role": "external",
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 557,
+     "role": "refund_location",
+     "symbol": ".data.rel.ro",
+     "destination": "0x64b0ff0",
+     "basis": "equal record with the nearest outside users"
+    },
+    {
+     "offset": 563,
+     "role": "external",
+     "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 579,
+     "role": "external",
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 592,
+     "role": "helper",
+     "symbol": "_ZN4core3ptr106drop_in_place$LT$$LP$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$C$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$RP$$GT$E",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 600,
+     "role": "helper",
+     "symbol": "_ZN4core3ptr129drop_in_place$LT$alloc..vec..Vec$LT$$LP$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$C$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$RP$$GT$$GT$E",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 608,
+     "role": "external",
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 621,
+     "role": "helper",
+     "symbol": "_ZN4core3ptr129drop_in_place$LT$alloc..vec..Vec$LT$$LP$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$C$alloc..boxed..Box$LT$$u5b$u8$u5d$$GT$$RP$$GT$$GT$E",
+     "destination": null,
+     "basis": "open: no independent evidence for this copy of the helper"
+    },
+    {
+     "offset": 629,
+     "role": "external",
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  }
+ ],
+ "controls": {
+  "shifted": 61,
+  "other_slot": 283,
+  "other_location": 12,
+  "other_decoder": 6,
+  "body_flip": 534
+ }
+}

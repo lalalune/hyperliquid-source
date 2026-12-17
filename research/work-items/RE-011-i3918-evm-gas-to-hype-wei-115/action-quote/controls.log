@@ -1,0 +1,88 @@
+s/pending >= 10/pending > 10/
+running 4 tests
+test absent_limit_and_explicit_zero_are_distinct ... ok
+test total_cap_is_inclusive_and_addition_cannot_wrap ... ok
+test adjust_parent_before_clamping_and_rounding ... ok
+test queue_guard_precedes_price_and_conversion ... FAILED
+
+failures:
+
+---- queue_guard_precedes_price_and_conversion stdout ----
+
+thread 'queue_guard_precedes_price_and_conversion' (78416) panicked at tests/action_fee.rs:15:5:
+assertion `left == right` failed
+  left: Err(PriceOverflow)
+ right: Err(QueueFull)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    queue_guard_precedes_price_and_conversion
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test action_fee`
+s/product.div_ceil(10_000_000_000)/product \/ 10_000_000_000/
+running 4 tests
+test queue_guard_precedes_price_and_conversion ... ok
+test adjust_parent_before_clamping_and_rounding ... FAILED
+test absent_limit_and_explicit_zero_are_distinct ... FAILED
+test total_cap_is_inclusive_and_addition_cannot_wrap ... FAILED
+
+failures:
+
+---- adjust_parent_before_clamping_and_rounding stdout ----
+
+thread 'adjust_parent_before_clamping_and_rounding' (78570) panicked at tests/action_fee.rs:38:5:
+assertion `left == right` failed
+  left: Ok(2000)
+ right: Ok(2001)
+
+---- absent_limit_and_explicit_zero_are_distinct stdout ----
+
+thread 'absent_limit_and_explicit_zero_are_distinct' (78569) panicked at tests/action_fee.rs:25:5:
+assertion `left == right` failed
+  left: Ok(8)
+ right: Ok(9)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- total_cap_is_inclusive_and_addition_cannot_wrap stdout ----
+
+thread 'total_cap_is_inclusive_and_addition_cannot_wrap' (78572) panicked at tests/action_fee.rs:46:5:
+assertion `left == right` failed
+  left: Ok(10000000000)
+ right: Err(FeeLimit)
+
+
+failures:
+    absent_limit_and_explicit_zero_are_distinct
+    adjust_parent_before_clamping_and_rounding
+    total_cap_is_inclusive_and_addition_cannot_wrap
+
+test result: FAILED. 1 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test action_fee`
+s/total > 10_000_000_000/total >= 10_000_000_000/
+running 4 tests
+test absent_limit_and_explicit_zero_are_distinct ... ok
+test queue_guard_precedes_price_and_conversion ... ok
+test adjust_parent_before_clamping_and_rounding ... ok
+test total_cap_is_inclusive_and_addition_cannot_wrap ... FAILED
+
+failures:
+
+---- total_cap_is_inclusive_and_addition_cannot_wrap stdout ----
+
+thread 'total_cap_is_inclusive_and_addition_cannot_wrap' (78884) panicked at tests/action_fee.rs:45:5:
+assertion `left == right` failed
+  left: Err(FeeLimit)
+ right: Ok(10000000000)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    total_cap_is_inclusive_and_addition_cannot_wrap
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test action_fee`

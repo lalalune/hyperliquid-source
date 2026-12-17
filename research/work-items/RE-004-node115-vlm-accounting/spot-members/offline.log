@@ -1,0 +1,1625 @@
+RE-004 #115 fees a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+src/spot_members.rs 803027b0112342c2ed3a6582a5f07ea99b0d6ccdd7bd8def1cc5560ed6035719
+tests/spot_members.rs f15d52c9eda2bd9de58838b480163a94c090f30d4a2df39bab924a32b0de6651
+src/spot_index.rs 0f8d396116c5d86aafc317476730c5b12c3a187052981336e9defee2acdeb8ac
+Cargo.lock 864d0afef05be745be41ca5251773035d98f20d133263732723ab960b91423e2
+FDE 0xe4f88c 0x3bf61d0 0x3bf6514 72eb5ea7c3cc4f1ddbdf0c6db002082425992840f569ba86183bea7132b287d2
+3bf61d0 55 push rbp
+3bf61d1 4157 push r15
+3bf61d3 4156 push r14
+3bf61d5 4155 push r13
+3bf61d7 4154 push r12
+3bf61d9 53 push rbx
+3bf61da 4883ec18 sub rsp, 0x18
+3bf61de 4885f6 test rsi, rsi
+3bf61e1 0f84c9020000 je 0x3bf64b0
+3bf61e7 4889f3 mov rbx, rsi
+3bf61ea 4889742410 mov qword ptr [rsp + 0x10], rsi
+3bf61ef 4c8b7768 mov r14, qword ptr [rdi + 0x68]
+3bf61f3 4d85f6 test r14, r14
+3bf61f6 0f8491010000 je 0x3bf638d
+3bf61fc 4983fe01 cmp r14, 1
+3bf6200 7512 jne 0x3bf6214
+3bf6202 488b4760 mov rax, qword ptr [rdi + 0x60]
+3bf6206 483b5808 cmp rbx, qword ptr [rax + 8]
+3bf620a 0f857d010000 jne 0x3bf638d
+3bf6210 31c9 xor ecx, ecx
+3bf6212 eb51 jmp 0x3bf6265
+3bf6214 4c8d7f58 lea r15, [rdi + 0x58]
+3bf6218 488b8790000000 mov rax, qword ptr [rdi + 0x90]
+3bf621f 488bb798000000 mov rsi, qword ptr [rdi + 0x98]
+3bf6226 4989fd mov r13, rdi
+3bf6229 4889c7 mov rdi, rax
+3bf622c 4989d4 mov r12, rdx
+3bf622f 4889da mov rdx, rbx
+3bf6232 e88910b200 call 0x47172c0
+3bf6237 488d542410 lea rdx, [rsp + 0x10]
+3bf623c 4c89ff mov rdi, r15
+3bf623f 4889c6 mov rsi, rax
+3bf6242 e839bf2d00 call 0x3ed2180
+3bf6247 4c89ef mov rdi, r13
+3bf624a 4889d1 mov rcx, rdx
+3bf624d 4c89e2 mov rdx, r12
+3bf6250 a801 test al, 1
+3bf6252 0f8435010000 je 0x3bf638d
+3bf6258 4c39f1 cmp rcx, r14
+3bf625b 0f838d020000 jae 0x3bf64ee
+3bf6261 488b4760 mov rax, qword ptr [rdi + 0x60]
+3bf6265 488d0c49 lea rcx, [rcx + rcx*2]
+3bf6269 4c8b74c810 mov r14, qword ptr [rax + rcx*8 + 0x10]
+3bf626e 4c89742408 mov qword ptr [rsp + 8], r14
+3bf6273 4c8bbfb0000000 mov r15, qword ptr [rdi + 0xb0]
+3bf627a 4d85ff test r15, r15
+3bf627d 0f840a010000 je 0x3bf638d
+3bf6283 4983ff01 cmp r15, 1
+3bf6287 7515 jne 0x3bf629e
+3bf6289 488b87a8000000 mov rax, qword ptr [rdi + 0xa8]
+3bf6290 4c3b7008 cmp r14, qword ptr [rax + 8]
+3bf6294 0f85f3000000 jne 0x3bf638d
+3bf629a 31c9 xor ecx, ecx
+3bf629c eb57 jmp 0x3bf62f5
+3bf629e 4c8da7a0000000 lea r12, [rdi + 0xa0]
+3bf62a5 488b87d8000000 mov rax, qword ptr [rdi + 0xd8]
+3bf62ac 488bb7e0000000 mov rsi, qword ptr [rdi + 0xe0]
+3bf62b3 4889fd mov rbp, rdi
+3bf62b6 4889c7 mov rdi, rax
+3bf62b9 4989d5 mov r13, rdx
+3bf62bc 4c89f2 mov rdx, r14
+3bf62bf e8fc0fb200 call 0x47172c0
+3bf62c4 488d542408 lea rdx, [rsp + 8]
+3bf62c9 4c89e7 mov rdi, r12
+3bf62cc 4889c6 mov rsi, rax
+3bf62cf e8acbe2d00 call 0x3ed2180
+3bf62d4 4889ef mov rdi, rbp
+3bf62d7 4889d1 mov rcx, rdx
+3bf62da 4c89ea mov rdx, r13
+3bf62dd a801 test al, 1
+3bf62df 0f84a8000000 je 0x3bf638d
+3bf62e5 4c39f9 cmp rcx, r15
+3bf62e8 0f8313020000 jae 0x3bf6501
+3bf62ee 488b87a8000000 mov rax, qword ptr [rdi + 0xa8]
+3bf62f5 488d0c49 lea rcx, [rcx + rcx*2]
+3bf62f9 488b44c810 mov rax, qword ptr [rax + rcx*8 + 0x10]
+3bf62fe 4889442408 mov qword ptr [rsp + 8], rax
+3bf6303 4c8bbf40010000 mov r15, qword ptr [rdi + 0x140]
+3bf630a 4d85ff test r15, r15
+3bf630d 747e je 0x3bf638d
+3bf630f 4983ff01 cmp r15, 1
+3bf6313 7511 jne 0x3bf6326
+3bf6315 488bb738010000 mov rsi, qword ptr [rdi + 0x138]
+3bf631c 483b4670 cmp rax, qword ptr [rsi + 0x70]
+3bf6320 756b jne 0x3bf638d
+3bf6322 31c9 xor ecx, ecx
+3bf6324 eb58 jmp 0x3bf637e
+3bf6326 4c8da730010000 lea r12, [rdi + 0x130]
+3bf632d 488b8f68010000 mov rcx, qword ptr [rdi + 0x168]
+3bf6334 488bb770010000 mov rsi, qword ptr [rdi + 0x170]
+3bf633b 4889fd mov rbp, rdi
+3bf633e 4889cf mov rdi, rcx
+3bf6341 4989d5 mov r13, rdx
+3bf6344 4889c2 mov rdx, rax
+3bf6347 e8740fb200 call 0x47172c0
+3bf634c 488d542408 lea rdx, [rsp + 8]
+3bf6351 4c89e7 mov rdi, r12
+3bf6354 4889c6 mov rsi, rax
+3bf6357 e8b4c72d00 call 0x3ed2b10
+3bf635c 4889ef mov rdi, rbp
+3bf635f 4889d1 mov rcx, rdx
+3bf6362 4c89ea mov rdx, r13
+3bf6365 a801 test al, 1
+3bf6367 7424 je 0x3bf638d
+3bf6369 4c39f9 cmp rcx, r15
+3bf636c 0f838f010000 jae 0x3bf6501
+3bf6372 488bb738010000 mov rsi, qword ptr [rdi + 0x138]
+3bf6379 4885f6 test rsi, rsi
+3bf637c 740f je 0x3bf638d
+3bf637e 486bc178 imul rax, rcx, 0x78
+3bf6382 4c39740630 cmp qword ptr [rsi + rax + 0x30], r14
+3bf6387 0f8423010000 je 0x3bf64b0
+3bf638d 4c8b4738 mov r8, qword ptr [rdi + 0x38]
+3bf6391 4c39c3 cmp rbx, r8
+3bf6394 0f8327010000 jae 0x3bf64c1
+3bf639a 4c8d7710 lea r14, [rdi + 0x10]
+3bf639e 4c8b4f30 mov r9, qword ptr [rdi + 0x30]
+3bf63a2 4869c358010000 imul rax, rbx, 0x158
+3bf63a9 4d8b540158 mov r10, qword ptr [r9 + rax + 0x58]
+3bf63ae 4d8b5c0160 mov r11, qword ptr [r9 + rax + 0x60]
+3bf63b3 488b4f18 mov rcx, qword ptr [rdi + 0x18]
+3bf63b7 488b7720 mov rsi, qword ptr [rdi + 0x20]
+3bf63bb 4a8d1cdd00000000 lea rbx, [r11*8]
+3bf63c3 4531ff xor r15d, r15d
+3bf63c6 662e0f1f840000000000 nop word ptr cs:[rax + rax]
+3bf63d0 4c39fb cmp rbx, r15
+3bf63d3 7437 je 0x3bf640c
+3bf63d5 4b8b043a mov rax, qword ptr [r10 + r15]
+3bf63d9 4839f0 cmp rax, rsi
+3bf63dc 0f83ec000000 jae 0x3bf64ce
+3bf63e2 4989c4 mov r12, rax
+3bf63e5 49c1e405 shl r12, 5
+3bf63e9 4983c708 add r15, 8
+3bf63ed 4a837c210800 cmp qword ptr [rcx + r12 + 8], 0
+3bf63f3 75db jne 0x3bf63d0
+3bf63f5 4889c6 mov rsi, rax
+3bf63f8 4883c418 add rsp, 0x18
+3bf63fc 5b pop rbx
+3bf63fd 415c pop r12
+3bf63ff 415d pop r13
+3bf6401 415e pop r14
+3bf6403 415f pop r15
+3bf6405 5d pop rbp
+3bf6406 ff2584ea8e02 jmp qword ptr [rip + 0x28eea84]
+3bf640c 4d85db test r11, r11
+3bf640f 0f849b000000 je 0x3bf64b0
+3bf6415 498b1a mov rbx, qword ptr [r10]
+3bf6418 4839f3 cmp rbx, rsi
+3bf641b 0f83bd000000 jae 0x3bf64de
+3bf6421 4889d8 mov rax, rbx
+3bf6424 48c1e005 shl rax, 5
+3bf6428 488b440108 mov rax, qword ptr [rcx + rax + 8]
+3bf642d 4c39c0 cmp rax, r8
+3bf6430 0f838b000000 jae 0x3bf64c1
+3bf6436 4869c058010000 imul rax, rax, 0x158
+3bf643d 4d8b440158 mov r8, qword ptr [r9 + rax + 0x58]
+3bf6442 4d8b4c0160 mov r9, qword ptr [r9 + rax + 0x60]
+3bf6447 49c1e103 shl r9, 3
+3bf644b 4531d2 xor r10d, r10d
+3bf644e 6690 nop
+3bf6450 4d39d1 cmp r9, r10
+3bf6453 745b je 0x3bf64b0
+3bf6455 4b8b0410 mov rax, qword ptr [r8 + r10]
+3bf6459 4839f0 cmp rax, rsi
+3bf645c 7370 jae 0x3bf64ce
+3bf645e 4989c3 mov r11, rax
+3bf6461 49c1e305 shl r11, 5
+3bf6465 4983c208 add r10, 8
+3bf6469 4a837c190800 cmp qword ptr [rcx + r11 + 8], 0
+3bf646f 75df jne 0x3bf6450
+3bf6471 488b2d18ea8e02 mov rbp, qword ptr [rip + 0x28eea18]
+3bf6478 4989ff mov r15, rdi
+3bf647b 4889c6 mov rsi, rax
+3bf647e 4989d4 mov r12, rdx
+3bf6481 ffd5 call rbp
+3bf6483 4989c5 mov r13, rax
+3bf6486 4c89ff mov rdi, r15
+3bf6489 4889de mov rsi, rbx
+3bf648c 4c89e2 mov rdx, r12
+3bf648f ffd5 call rbp
+3bf6491 4c89ef mov rdi, r13
+3bf6494 4889c6 mov rsi, rax
+3bf6497 4889da mov rdx, rbx
+3bf649a 4c89f1 mov rcx, r14
+3bf649d 4883c418 add rsp, 0x18
+3bf64a1 5b pop rbx
+3bf64a2 415c pop r12
+3bf64a4 415d pop r13
+3bf64a6 415e pop r14
+3bf64a8 415f pop r15
+3bf64aa 5d pop rbp
+3bf64ab e9309d0200 jmp 0x3c201e0
+3bf64b0 31c0 xor eax, eax
+3bf64b2 4883c418 add rsp, 0x18
+3bf64b6 5b pop rbx
+3bf64b7 415c pop r12
+3bf64b9 415d pop r13
+3bf64bb 415e pop r14
+3bf64bd 415f pop r15
+3bf64bf 5d pop rbp
+3bf64c0 c3 ret
+3bf64c1 488d3d10048802 lea rdi, [rip + 0x2880410]
+3bf64c8 ff1562938e02 call qword ptr [rip + 0x28e9362]
+3bf64ce 488d15a3018802 lea rdx, [rip + 0x28801a3]
+3bf64d5 4889c7 mov rdi, rax
+3bf64d8 ff1542918e02 call qword ptr [rip + 0x28e9142]
+3bf64de 488d1593018802 lea rdx, [rip + 0x2880193]
+3bf64e5 4889df mov rdi, rbx
+3bf64e8 ff1532918e02 call qword ptr [rip + 0x28e9132]
+3bf64ee 488d153bd68902 lea rdx, [rip + 0x289d63b]
+3bf64f5 4889cf mov rdi, rcx
+3bf64f8 4c89f6 mov rsi, r14
+3bf64fb ff151f918e02 call qword ptr [rip + 0x28e911f]
+3bf6501 488d1528d68902 lea rdx, [rip + 0x289d628]
+3bf6508 4889cf mov rdi, rcx
+3bf650b 4c89fe mov rsi, r15
+3bf650e ff150c918e02 call qword ptr [rip + 0x28e910c]
+FDE 0x1243258 0x3c11570 0x3c118d7 8ada6b71737a309ece20bc7d14ba069088bb81ef298141244f86d623fcbee74a
+3c11570 55 push rbp
+3c11571 4157 push r15
+3c11573 4156 push r14
+3c11575 4155 push r13
+3c11577 4154 push r12
+3c11579 53 push rbx
+3c1157a 4881ecd8000000 sub rsp, 0xd8
+3c11581 488b4720 mov rax, qword ptr [rdi + 0x20]
+3c11585 4839c6 cmp rsi, rax
+3c11588 0f83ec020000 jae 0x3c1187a
+3c1158e 488b4718 mov rax, qword ptr [rdi + 0x18]
+3c11592 4889f1 mov rcx, rsi
+3c11595 48c1e105 shl rcx, 5
+3c11599 488b0408 mov rax, qword ptr [rax + rcx]
+3c1159d 4889442408 mov qword ptr [rsp + 8], rax
+3c115a2 488b8f10020000 mov rcx, qword ptr [rdi + 0x210]
+3c115a9 4885c9 test rcx, rcx
+3c115ac 7462 je 0x3c11610
+3c115ae 4c8b8718020000 mov r8, qword ptr [rdi + 0x218]
+3c115b5 440fb75162 movzx r10d, word ptr [rcx + 0x62]
+3c115ba 4589d3 mov r11d, r10d
+3c115bd 41c1e303 shl r11d, 3
+3c115c1 49c7c1ffffffff mov r9, 0xffffffffffffffff
+3c115c8 0f1f840000000000 nop dword ptr [rax + rax]
+3c115d0 4d85db test r11, r11
+3c115d3 742b je 0x3c11600
+3c115d5 4a3b44c910 cmp rax, qword ptr [rcx + r9*8 + 0x10]
+3c115da 0f97c3 seta bl
+3c115dd 80db00 sbb bl, 0
+3c115e0 49ffc1 inc r9
+3c115e3 4983c3f8 add r11, -8
+3c115e7 80fb01 cmp bl, 1
+3c115ea 74e4 je 0x3c115d0
+3c115ec 440fb6d3 movzx r10d, bl
+3c115f0 4585d2 test r10d, r10d
+3c115f3 0f8454020000 je 0x3c1184d
+3c115f9 eb08 jmp 0x3c11603
+3c115fb 0f1f440000 nop dword ptr [rax + rax]
+3c11600 4d89d1 mov r9, r10
+3c11603 4983e801 sub r8, 1
+3c11607 7207 jb 0x3c11610
+3c11609 4a8b4cc968 mov rcx, qword ptr [rcx + r9*8 + 0x68]
+3c1160e eba5 jmp 0x3c115b5
+3c11610 4c8b7768 mov r14, qword ptr [rdi + 0x68]
+3c11614 4d85f6 test r14, r14
+3c11617 0f8430020000 je 0x3c1184d
+3c1161d 488d5f58 lea rbx, [rdi + 0x58]
+3c11621 4983fe01 cmp r14, 1
+3c11625 7512 jne 0x3c11639
+3c11627 4c8b4760 mov r8, qword ptr [rdi + 0x60]
+3c1162b 493b4008 cmp rax, qword ptr [r8 + 8]
+3c1162f 0f8518020000 jne 0x3c1184d
+3c11635 31c9 xor ecx, ecx
+3c11637 eb57 jmp 0x3c11690
+3c11639 488b8f90000000 mov rcx, qword ptr [rdi + 0x90]
+3c11640 4c8b8798000000 mov r8, qword ptr [rdi + 0x98]
+3c11647 4989fc mov r12, rdi
+3c1164a 4889cf mov rdi, rcx
+3c1164d 4989f5 mov r13, rsi
+3c11650 4c89c6 mov rsi, r8
+3c11653 4989d7 mov r15, rdx
+3c11656 4889c2 mov rdx, rax
+3c11659 e8625cb000 call 0x47172c0
+3c1165e 488d542408 lea rdx, [rsp + 8]
+3c11663 4889df mov rdi, rbx
+3c11666 4889c6 mov rsi, rax
+3c11669 e8120b2c00 call 0x3ed2180
+3c1166e 4c89ee mov rsi, r13
+3c11671 4889d1 mov rcx, rdx
+3c11674 4c89fa mov rdx, r15
+3c11677 a801 test al, 1
+3c11679 0f84ce010000 je 0x3c1184d
+3c1167f 4c39f1 cmp rcx, r14
+3c11682 0f8318020000 jae 0x3c118a0
+3c11688 4c89e7 mov rdi, r12
+3c1168b 4d8b442460 mov r8, qword ptr [r12 + 0x60]
+3c11690 488d0449 lea rax, [rcx + rcx*2]
+3c11694 498b44c010 mov rax, qword ptr [r8 + rax*8 + 0x10]
+3c11699 4889442448 mov qword ptr [rsp + 0x48], rax
+3c1169e 4c8bb7f8000000 mov r14, qword ptr [rdi + 0xf8]
+3c116a5 4d85f6 test r14, r14
+3c116a8 0f849f010000 je 0x3c1184d
+3c116ae 4983fe01 cmp r14, 1
+3c116b2 7515 jne 0x3c116c9
+3c116b4 488b8ff0000000 mov rcx, qword ptr [rdi + 0xf0]
+3c116bb 483b8198000000 cmp rax, qword ptr [rcx + 0x98]
+3c116c2 746c je 0x3c11730
+3c116c4 e984010000 jmp 0x3c1184d
+3c116c9 4c8dbfe8000000 lea r15, [rdi + 0xe8]
+3c116d0 488b8f20010000 mov rcx, qword ptr [rdi + 0x120]
+3c116d7 4c8b8728010000 mov r8, qword ptr [rdi + 0x128]
+3c116de 4989fd mov r13, rdi
+3c116e1 4889cf mov rdi, rcx
+3c116e4 4889f5 mov rbp, rsi
+3c116e7 4c89c6 mov rsi, r8
+3c116ea 4989d4 mov r12, rdx
+3c116ed 4889c2 mov rdx, rax
+3c116f0 e8cb5bb000 call 0x47172c0
+3c116f5 488d542448 lea rdx, [rsp + 0x48]
+3c116fa 4c89ff mov rdi, r15
+3c116fd 4889c6 mov rsi, rax
+3c11700 e87b0b2c00 call 0x3ed2280
+3c11705 4889ee mov rsi, rbp
+3c11708 4889d1 mov rcx, rdx
+3c1170b 4c89e2 mov rdx, r12
+3c1170e a801 test al, 1
+3c11710 0f8437010000 je 0x3c1184d
+3c11716 4c39f1 cmp rcx, r14
+3c11719 0f8381010000 jae 0x3c118a0
+3c1171f 4c89ef mov rdi, r13
+3c11722 4983bdf000000000 cmp qword ptr [r13 + 0xf0], 0
+3c1172a 0f841d010000 je 0x3c1184d
+3c11730 4883c710 add rdi, 0x10
+3c11734 488d442448 lea rax, [rsp + 0x48]
+3c11739 4889f9 mov rcx, rdi
+3c1173c 4889c7 mov rdi, rax
+3c1173f 4889f0 mov rax, rsi
+3c11742 4989cc mov r12, rcx
+3c11745 4889ce mov rsi, rcx
+3c11748 4989c6 mov r14, rax
+3c1174b 4889d1 mov rcx, rdx
+3c1174e 4889c2 mov rdx, rax
+3c11751 4989cf mov r15, rcx
+3c11754 ff15c67e8d02 call qword ptr [rip + 0x28d7ec6]
+3c1175a 807c244801 cmp byte ptr [rsp + 0x48], 1
+3c1175f 0f84e2000000 je 0x3c11847
+3c11765 488b542450 mov rdx, qword ptr [rsp + 0x50]
+3c1176a 0f10442458 movups xmm0, xmmword ptr [rsp + 0x58]
+3c1176f 0f29442420 movaps xmmword ptr [rsp + 0x20], xmm0
+3c11774 488d7c2448 lea rdi, [rsp + 0x48]
+3c11779 4889de mov rsi, rbx
+3c1177c 4c89f1 mov rcx, r14
+3c1177f 4d89f8 mov r8, r15
+3c11782 4d89e1 mov r9, r12
+3c11785 ff15757e8d02 call qword ptr [rip + 0x28d7e75]
+3c1178b 48837c244800 cmp qword ptr [rsp + 0x48], 0
+3c11791 0f84b0000000 je 0x3c11847
+3c11797 0f10442448 movups xmm0, xmmword ptr [rsp + 0x48]
+3c1179c 0f29442430 movaps xmmword ptr [rsp + 0x30], xmm0
+3c117a1 488d442430 lea rax, [rsp + 0x30]
+3c117a6 488d4c2440 lea rcx, [rsp + 0x40]
+3c117ab 48c744244800000000 mov qword ptr [rsp + 0x48], 0
+3c117b4 48c744247000000000 mov qword ptr [rsp + 0x70], 0
+3c117bd 48c784249800000000000000 mov qword ptr [rsp + 0x98], 0
+3c117c9 48c78424a800000000000000 mov qword ptr [rsp + 0xa8], 0
+3c117d5 488d542420 lea rdx, [rsp + 0x20]
+3c117da 48899424b8000000 mov qword ptr [rsp + 0xb8], rdx
+3c117e2 48898424c0000000 mov qword ptr [rsp + 0xc0], rax
+3c117ea 48898424c8000000 mov qword ptr [rsp + 0xc8], rax
+3c117f2 48898c24d0000000 mov qword ptr [rsp + 0xd0], rcx
+3c117fa 488d7c2408 lea rdi, [rsp + 8]
+3c117ff 488d742448 lea rsi, [rsp + 0x48]
+3c11804 e847511c00 call 0x3dd6950
+3c11809 488b5c2410 mov rbx, qword ptr [rsp + 0x10]
+3c1180e 488b742418 mov rsi, qword ptr [rsp + 0x18]
+3c11813 4889df mov rdi, rbx
+3c11816 e8a5969100 call 0x452aec0
+3c1181b 488b742408 mov rsi, qword ptr [rsp + 8]
+3c11820 4885f6 test rsi, rsi
+3c11823 7415 je 0x3c1183a
+3c11825 48c1e603 shl rsi, 3
+3c11829 4889df mov rdi, rbx
+3c1182c 31d2 xor edx, edx
+3c1182e 4889c3 mov rbx, rax
+3c11831 ff1569dc8c02 call qword ptr [rip + 0x28cdc69]
+3c11837 4889d8 mov rax, rbx
+3c1183a 4885c0 test rax, rax
+3c1183d 4c89f6 mov rsi, r14
+3c11840 4c89fa mov rdx, r15
+3c11843 7523 jne 0x3c11868
+3c11845 eb06 jmp 0x3c1184d
+3c11847 4c89f6 mov rsi, r14
+3c1184a 4c89fa mov rdx, r15
+3c1184d 488b4210 mov rax, qword ptr [rdx + 0x10]
+3c11851 4839c6 cmp rsi, rax
+3c11854 7337 jae 0x3c1188d
+3c11856 488d3cf6 lea rdi, [rsi + rsi*8]
+3c1185a 48c1e705 shl rdi, 5
+3c1185e 48037a08 add rdi, qword ptr [rdx + 8]
+3c11862 ff15f07c8d02 call qword ptr [rip + 0x28d7cf0]
+3c11868 4881c4d8000000 add rsp, 0xd8
+3c1186f 5b pop rbx
+3c11870 415c pop r12
+3c11872 415d pop r13
+3c11874 415e pop r14
+3c11876 415f pop r15
+3c11878 5d pop rbp
+3c11879 c3 ret
+3c1187a 488d15f74d8602 lea rdx, [rip + 0x2864df7]
+3c11881 4889f7 mov rdi, rsi
+3c11884 4889c6 mov rsi, rax
+3c11887 ff1593dd8c02 call qword ptr [rip + 0x28cdd93]
+3c1188d 488d1574c38602 lea rdx, [rip + 0x286c374]
+3c11894 4889f7 mov rdi, rsi
+3c11897 4889c6 mov rsi, rax
+3c1189a ff1580dd8c02 call qword ptr [rip + 0x28cdd80]
+3c118a0 488d1589228802 lea rdx, [rip + 0x2882289]
+3c118a7 4889cf mov rdi, rcx
+3c118aa 4c89f6 mov rsi, r14
+3c118ad ff156ddd8c02 call qword ptr [rip + 0x28cdd6d]
+3c118b3 4989c6 mov r14, rax
+3c118b6 488b742408 mov rsi, qword ptr [rsp + 8]
+3c118bb 4885f6 test rsi, rsi
+3c118be 740f je 0x3c118cf
+3c118c0 48c1e603 shl rsi, 3
+3c118c4 4889df mov rdi, rbx
+3c118c7 31d2 xor edx, edx
+3c118c9 ff15d1db8c02 call qword ptr [rip + 0x28cdbd1]
+3c118cf 4c89f7 mov rdi, r14
+3c118d2 e879f17d02 call 0x63f0a50
+FDE 0xe50480 0x3c059f0 0x3c05be3 476fd68a69d8b2f9f97a92755712786180c221cca5ef359b1ac25156b9c2b267
+3c059f0 55 push rbp
+3c059f1 4157 push r15
+3c059f3 4156 push r14
+3c059f5 4155 push r13
+3c059f7 4154 push r12
+3c059f9 53 push rbx
+3c059fa 4883ec68 sub rsp, 0x68
+3c059fe 4889fb mov rbx, rdi
+3c05a01 48894c2410 mov qword ptr [rsp + 0x10], rcx
+3c05a06 4889542438 mov qword ptr [rsp + 0x38], rdx
+3c05a0b 4c8bb6a0000000 mov r14, qword ptr [rsi + 0xa0]
+3c05a12 4d85f6 test r14, r14
+3c05a15 0f8420010000 je 0x3c05b3b
+3c05a1b 4983fe01 cmp r14, 1
+3c05a1f 752a jne 0x3c05a4b
+3c05a21 488b8698000000 mov rax, qword ptr [rsi + 0x98]
+3c05a28 483b9098000000 cmp rdx, qword ptr [rax + 0x98]
+3c05a2f 0f8506010000 jne 0x3c05b3b
+3c05a35 488b7818 mov rdi, qword ptr [rax + 0x18]
+3c05a39 4d8b5928 mov r11, qword ptr [r9 + 0x28]
+3c05a3d 4c39df cmp rdi, r11
+3c05a40 0f828f000000 jb 0x3c05ad5
+3c05a46 e975010000 jmp 0x3c05bc0
+3c05a4b 488d8690000000 lea rax, [rsi + 0x90]
+3c05a52 4889442408 mov qword ptr [rsp + 8], rax
+3c05a57 488bbec8000000 mov rdi, qword ptr [rsi + 0xc8]
+3c05a5e 488b86d0000000 mov rax, qword ptr [rsi + 0xd0]
+3c05a65 4989f4 mov r12, rsi
+3c05a68 4889c6 mov rsi, rax
+3c05a6b 4d89cd mov r13, r9
+3c05a6e 4c89c5 mov rbp, r8
+3c05a71 4989cf mov r15, rcx
+3c05a74 e84718b100 call 0x47172c0
+3c05a79 488d542438 lea rdx, [rsp + 0x38]
+3c05a7e 488b7c2408 mov rdi, qword ptr [rsp + 8]
+3c05a83 4889c6 mov rsi, rax
+3c05a86 e8f5c72c00 call 0x3ed2280
+3c05a8b a801 test al, 1
+3c05a8d 0f84a8000000 je 0x3c05b3b
+3c05a93 4c39f2 cmp rdx, r14
+3c05a96 0f8331010000 jae 0x3c05bcd
+3c05a9c 4c89e6 mov rsi, r12
+3c05a9f 498b842498000000 mov rax, qword ptr [r12 + 0x98]
+3c05aa7 4885c0 test rax, rax
+3c05aaa 0f848b000000 je 0x3c05b3b
+3c05ab0 4c89f9 mov rcx, r15
+3c05ab3 4989e8 mov r8, rbp
+3c05ab6 4d89e9 mov r9, r13
+3c05ab9 488d1492 lea rdx, [rdx + rdx*4]
+3c05abd 48c1e205 shl rdx, 5
+3c05ac1 4801d0 add rax, rdx
+3c05ac4 488b7818 mov rdi, qword ptr [rax + 0x18]
+3c05ac8 4d8b5928 mov r11, qword ptr [r9 + 0x28]
+3c05acc 4c39df cmp rdi, r11
+3c05acf 0f83eb000000 jae 0x3c05bc0
+3c05ad5 498b5120 mov rdx, qword ptr [r9 + 0x20]
+3c05ad9 4c69f758010000 imul r14, rdi, 0x158
+3c05ae0 4e8b543260 mov r10, qword ptr [rdx + r14 + 0x60]
+3c05ae5 4983fa01 cmp r10, 1
+3c05ae9 750a jne 0x3c05af5
+3c05aeb 4901d6 add r14, rdx
+3c05aee 498b7e58 mov rdi, qword ptr [r14 + 0x58]
+3c05af2 488b3f mov rdi, qword ptr [rdi]
+3c05af5 488b4038 mov rax, qword ptr [rax + 0x38]
+3c05af9 4c39d8 cmp rax, r11
+3c05afc 0f83be000000 jae 0x3c05bc0
+3c05b02 4869c058010000 imul rax, rax, 0x158
+3c05b09 48837c026001 cmp qword ptr [rdx + rax + 0x60], 1
+3c05b0f 7547 jne 0x3c05b58
+3c05b11 4983fa01 cmp r10, 1
+3c05b15 7541 jne 0x3c05b58
+3c05b17 4801c2 add rdx, rax
+3c05b1a 488b4258 mov rax, qword ptr [rdx + 0x58]
+3c05b1e 488b00 mov rax, qword ptr [rax]
+3c05b21 48897c2458 mov qword ptr [rsp + 0x58], rdi
+3c05b26 4889442460 mov qword ptr [rsp + 0x60], rax
+3c05b2b 4839cf cmp rdi, rcx
+3c05b2e 742e je 0x3c05b5e
+3c05b30 4839c8 cmp rax, rcx
+3c05b33 7429 je 0x3c05b5e
+3c05b35 c643081e mov byte ptr [rbx + 8], 0x1e
+3c05b39 eb04 jmp 0x3c05b3f
+3c05b3b c6430804 mov byte ptr [rbx + 8], 4
+3c05b3f 48c70300000000 mov qword ptr [rbx], 0
+3c05b46 4889d8 mov rax, rbx
+3c05b49 4883c468 add rsp, 0x68
+3c05b4d 5b pop rbx
+3c05b4e 415c pop r12
+3c05b50 415d pop r13
+3c05b52 415e pop r14
+3c05b54 415f pop r15
+3c05b56 5d pop rbp
+3c05b57 c3 ret
+3c05b58 c6430800 mov byte ptr [rbx + 8], 0
+3c05b5c ebe1 jmp 0x3c05b3f
+3c05b5e 4c89442438 mov qword ptr [rsp + 0x38], r8
+3c05b63 488d442410 lea rax, [rsp + 0x10]
+3c05b68 4889442440 mov qword ptr [rsp + 0x40], rax
+3c05b6d 4889742448 mov qword ptr [rsp + 0x48], rsi
+3c05b72 4c894c2450 mov qword ptr [rsp + 0x50], r9
+3c05b77 488d7c2418 lea rdi, [rsp + 0x18]
+3c05b7c 488d742458 lea rsi, [rsp + 0x58]
+3c05b81 488d542438 lea rdx, [rsp + 0x38]
+3c05b86 e80590ad00 call 0x46deb90
+3c05b8b 807c241801 cmp byte ptr [rsp + 0x18], 1
+3c05b90 7507 jne 0x3c05b99
+3c05b92 488d442419 lea rax, [rsp + 0x19]
+3c05b97 eb0c jmp 0x3c05ba5
+3c05b99 f644242801 test byte ptr [rsp + 0x28], 1
+3c05b9e 740d je 0x3c05bad
+3c05ba0 488d442429 lea rax, [rsp + 0x29]
+3c05ba5 0fb600 movzx eax, byte ptr [rax]
+3c05ba8 884308 mov byte ptr [rbx + 8], al
+3c05bab eb92 jmp 0x3c05b3f
+3c05bad 488b442420 mov rax, qword ptr [rsp + 0x20]
+3c05bb2 488b4c2430 mov rcx, qword ptr [rsp + 0x30]
+3c05bb7 488903 mov qword ptr [rbx], rax
+3c05bba 48894b08 mov qword ptr [rbx + 8], rcx
+3c05bbe eb86 jmp 0x3c05b46
+3c05bc0 488d3d110d8702 lea rdi, [rip + 0x2870d11]
+3c05bc7 ff15639c8d02 call qword ptr [rip + 0x28d9c63]
+3c05bcd 488d055cdf8802 lea rax, [rip + 0x288df5c]
+3c05bd4 4889d7 mov rdi, rdx
+3c05bd7 4c89f6 mov rsi, r14
+3c05bda 4889c2 mov rdx, rax
+3c05bdd ff153d9a8d02 call qword ptr [rip + 0x28d9a3d]
+FDE 0xef36ec 0x469f430 0x469f80f fe08cad490c096608fe10695056bf625eb688554c85ac84a2f023bce477e859e
+469f430 55 push rbp
+469f431 4157 push r15
+469f433 4156 push r14
+469f435 4155 push r13
+469f437 4154 push r12
+469f439 53 push rbx
+469f43a 4883ec68 sub rsp, 0x68
+469f43e 4c8b36 mov r14, qword ptr [rsi]
+469f441 488b4918 mov rcx, qword ptr [rcx + 0x18]
+469f445 493b4e28 cmp rcx, qword ptr [r14 + 0x28]
+469f449 0f83a6030000 jae 0x469f7f5
+469f44f 4889fb mov rbx, rdi
+469f452 498b4620 mov rax, qword ptr [r14 + 0x20]
+469f456 4869c958010000 imul rcx, rcx, 0x158
+469f45d 48837c086001 cmp qword ptr [rax + rcx + 0x60], 1
+469f463 7573 jne 0x469f4d8
+469f465 4989f4 mov r12, rsi
+469f468 4801c8 add rax, rcx
+469f46b 488b4058 mov rax, qword ptr [rax + 0x58]
+469f46f 488b38 mov rdi, qword ptr [rax]
+469f472 488b4608 mov rax, qword ptr [rsi + 8]
+469f476 488b7010 mov rsi, qword ptr [rax + 0x10]
+469f47a 4839f7 cmp rdi, rsi
+469f47d 0f837f030000 jae 0x469f802
+469f483 488b4008 mov rax, qword ptr [rax + 8]
+469f487 488d0cff lea rcx, [rdi + rdi*8]
+469f48b 48c1e105 shl rcx, 5
+469f48f 488d2c08 lea rbp, [rax + rcx]
+469f493 488b8c08a8000000 mov rcx, qword ptr [rax + rcx + 0xa8]
+469f49b 4889c8 mov rax, rcx
+469f49e 48f7d8 neg rax
+469f4a1 48897c2410 mov qword ptr [rsp + 0x10], rdi
+469f4a6 8954240c mov dword ptr [rsp + 0xc], edx
+469f4aa 7137 jno 0x469f4e3
+469f4ac 488b8db0000000 mov rcx, qword ptr [rbp + 0xb0]
+469f4b3 31f6 xor esi, esi
+469f4b5 4889cf mov rdi, rcx
+469f4b8 4885c9 test rcx, rcx
+469f4bb 0f95c0 setne al
+469f4be 7407 je 0x469f4c7
+469f4c0 488bbdc0000000 mov rdi, qword ptr [rbp + 0xc0]
+469f4c7 488b95b8000000 mov rdx, qword ptr [rbp + 0xb8]
+469f4ce 4088c6 mov sil, al
+469f4d1 31c0 xor eax, eax
+469f4d3 4989f0 mov r8, rsi
+469f4d6 eb7f jmp 0x469f557
+469f4d8 c6430100 mov byte ptr [rbx + 1], 0
+469f4dc b001 mov al, 1
+469f4de e9d4020000 jmp 0x469f7b7
+469f4e3 4c8b85c0000000 mov r8, qword ptr [rbp + 0xc0]
+469f4ea 4d85c0 test r8, r8
+469f4ed 742b je 0x469f51a
+469f4ef 488b85b8000000 mov rax, qword ptr [rbp + 0xb8]
+469f4f6 31f6 xor esi, esi
+469f4f8 4839c8 cmp rax, rcx
+469f4fb 480f43f1 cmovae rsi, rcx
+469f4ff 4829f0 sub rax, rsi
+469f502 4889cf mov rdi, rcx
+469f505 4829c7 sub rdi, rax
+469f508 4c89c6 mov rsi, r8
+469f50b 4829fe sub rsi, rdi
+469f50e 7710 ja 0x469f520
+469f510 4901c0 add r8, rax
+469f513 31f6 xor esi, esi
+469f515 4c89c1 mov rcx, r8
+469f518 eb06 jmp 0x469f520
+469f51a 31c0 xor eax, eax
+469f51c 31c9 xor ecx, ecx
+469f51e 31f6 xor esi, esi
+469f520 488b95b0000000 mov rdx, qword ptr [rbp + 0xb0]
+469f527 4889c7 mov rdi, rax
+469f52a 48c1e707 shl rdi, 7
+469f52e 488d04c7 lea rax, [rdi + rax*8]
+469f532 4801d0 add rax, rdx
+469f535 4889cf mov rdi, rcx
+469f538 48c1e707 shl rdi, 7
+469f53c 488d0ccf lea rcx, [rdi + rcx*8]
+469f540 4801d1 add rcx, rdx
+469f543 4889f7 mov rdi, rsi
+469f546 48c1e707 shl rdi, 7
+469f54a 488d34f7 lea rsi, [rdi + rsi*8]
+469f54e 4801d6 add rsi, rdx
+469f551 41b802000000 mov r8d, 2
+469f557 49bf0000000000000080 movabs r15, 0x8000000000000000
+469f561 4c89442418 mov qword ptr [rsp + 0x18], r8
+469f566 4c8d4c2420 lea r9, [rsp + 0x20]
+469f56b 4889442420 mov qword ptr [rsp + 0x20], rax
+469f570 48894c2428 mov qword ptr [rsp + 0x28], rcx
+469f575 4889542430 mov qword ptr [rsp + 0x30], rdx
+469f57a 4889742438 mov qword ptr [rsp + 0x38], rsi
+469f57f 48c744244000000000 mov qword ptr [rsp + 0x40], 0
+469f588 48894c2448 mov qword ptr [rsp + 0x48], rcx
+469f58d 4889542450 mov qword ptr [rsp + 0x50], rdx
+469f592 48897c2458 mov qword ptr [rsp + 0x58], rdi
+469f597 4983f802 cmp r8, 2
+469f59b 48895c2460 mov qword ptr [rsp + 0x60], rbx
+469f5a0 751c jne 0x469f5be
+469f5a2 4839c8 cmp rax, rcx
+469f5a5 7527 jne 0x469f5ce
+469f5a7 410f104110 movups xmm0, xmmword ptr [r9 + 0x10]
+469f5ac 410f1101 movups xmmword ptr [r9], xmm0
+469f5b0 488b442420 mov rax, qword ptr [rsp + 0x20]
+469f5b5 483b442428 cmp rax, qword ptr [rsp + 0x28]
+469f5ba 7512 jne 0x469f5ce
+469f5bc eb5d jmp 0x469f61b
+469f5be 488d7c2418 lea rdi, [rsp + 0x18]
+469f5c3 4d89cd mov r13, r9
+469f5c6 e8056812ff call 0x37c5dd0
+469f5cb 4d89e9 mov r9, r13
+469f5ce 4885c0 test rax, rax
+469f5d1 7448 je 0x469f61b
+469f5d3 488b00 mov rax, qword ptr [rax]
+469f5d6 4989c5 mov r13, rax
+469f5d9 49f7dd neg r13
+469f5dc 4c0f48e8 cmovs r13, rax
+469f5e0 488b8dc8000000 mov rcx, qword ptr [rbp + 0xc8]
+469f5e7 4c39f9 cmp rcx, r15
+469f5ea 753e jne 0x469f62a
+469f5ec 488b8dd0000000 mov rcx, qword ptr [rbp + 0xd0]
+469f5f3 31f6 xor esi, esi
+469f5f5 4889cf mov rdi, rcx
+469f5f8 4885c9 test rcx, rcx
+469f5fb 0f95c0 setne al
+469f5fe 7407 je 0x469f607
+469f600 488bbde0000000 mov rdi, qword ptr [rbp + 0xe0]
+469f607 488b95d8000000 mov rdx, qword ptr [rbp + 0xd8]
+469f60e 4088c6 mov sil, al
+469f611 31c0 xor eax, eax
+469f613 4989f0 mov r8, rsi
+469f616 e983000000 jmp 0x469f69e
+469f61b 4531ed xor r13d, r13d
+469f61e 488b8dc8000000 mov rcx, qword ptr [rbp + 0xc8]
+469f625 4c39f9 cmp rcx, r15
+469f628 74c2 je 0x469f5ec
+469f62a 488b95e0000000 mov rdx, qword ptr [rbp + 0xe0]
+469f631 4885d2 test rdx, rdx
+469f634 742b je 0x469f661
+469f636 488b85d8000000 mov rax, qword ptr [rbp + 0xd8]
+469f63d 31f6 xor esi, esi
+469f63f 4839c8 cmp rax, rcx
+469f642 480f43f1 cmovae rsi, rcx
+469f646 4829f0 sub rax, rsi
+469f649 4889cf mov rdi, rcx
+469f64c 4829c7 sub rdi, rax
+469f64f 4889d6 mov rsi, rdx
+469f652 4829fe sub rsi, rdi
+469f655 7710 ja 0x469f667
+469f657 4801c2 add rdx, rax
+469f65a 31f6 xor esi, esi
+469f65c 4889d1 mov rcx, rdx
+469f65f eb06 jmp 0x469f667
+469f661 31c0 xor eax, eax
+469f663 31c9 xor ecx, ecx
+469f665 31f6 xor esi, esi
+469f667 488b95d0000000 mov rdx, qword ptr [rbp + 0xd0]
+469f66e 4889c7 mov rdi, rax
+469f671 48c1e707 shl rdi, 7
+469f675 488d04c7 lea rax, [rdi + rax*8]
+469f679 4801d0 add rax, rdx
+469f67c 4889cf mov rdi, rcx
+469f67f 48c1e707 shl rdi, 7
+469f683 488d0ccf lea rcx, [rdi + rcx*8]
+469f687 4801d1 add rcx, rdx
+469f68a 4889f7 mov rdi, rsi
+469f68d 48c1e707 shl rdi, 7
+469f691 488d34f7 lea rsi, [rdi + rsi*8]
+469f695 4801d6 add rsi, rdx
+469f698 41b802000000 mov r8d, 2
+469f69e 4c89442418 mov qword ptr [rsp + 0x18], r8
+469f6a3 4889442420 mov qword ptr [rsp + 0x20], rax
+469f6a8 48894c2428 mov qword ptr [rsp + 0x28], rcx
+469f6ad 4889542430 mov qword ptr [rsp + 0x30], rdx
+469f6b2 4889742438 mov qword ptr [rsp + 0x38], rsi
+469f6b7 48c744244000000000 mov qword ptr [rsp + 0x40], 0
+469f6c0 48894c2448 mov qword ptr [rsp + 0x48], rcx
+469f6c5 4889542450 mov qword ptr [rsp + 0x50], rdx
+469f6ca 48897c2458 mov qword ptr [rsp + 0x58], rdi
+469f6cf 4983f802 cmp r8, 2
+469f6d3 7525 jne 0x469f6fa
+469f6d5 4839c8 cmp rax, rcx
+469f6d8 488b542410 mov rdx, qword ptr [rsp + 0x10]
+469f6dd 8b74240c mov esi, dword ptr [rsp + 0xc]
+469f6e1 752a jne 0x469f70d
+469f6e3 410f104110 movups xmm0, xmmword ptr [r9 + 0x10]
+469f6e8 410f1101 movups xmmword ptr [r9], xmm0
+469f6ec 488b442420 mov rax, qword ptr [rsp + 0x20]
+469f6f1 483b442428 cmp rax, qword ptr [rsp + 0x28]
+469f6f6 7515 jne 0x469f70d
+469f6f8 eb27 jmp 0x469f721
+469f6fa 488d7c2418 lea rdi, [rsp + 0x18]
+469f6ff e8cc6612ff call 0x37c5dd0
+469f704 488b542410 mov rdx, qword ptr [rsp + 0x10]
+469f709 8b74240c mov esi, dword ptr [rsp + 0xc]
+469f70d 4885c0 test rax, rax
+469f710 740f je 0x469f721
+469f712 488b00 mov rax, qword ptr [rax]
+469f715 4889c5 mov rbp, rax
+469f718 48f7dd neg rbp
+469f71b 480f48e8 cmovs rbp, rax
+469f71f eb02 jmp 0x469f723
+469f721 31ed xor ebp, ebp
+469f723 498b442410 mov rax, qword ptr [r12 + 0x10]
+469f728 31c9 xor ecx, ecx
+469f72a 48395008 cmp qword ptr [rax + 8], rdx
+469f72e 0f95c1 setne cl
+469f731 803800 cmp byte ptr [rax], 0
+469f734 400fb6c6 movzx eax, sil
+469f738 0f45c1 cmovne eax, ecx
+469f73b 3c01 cmp al, 1
+469f73d 7566 jne 0x469f7a5
+469f73f 4d8b642418 mov r12, qword ptr [r12 + 0x18]
+469f744 4d85ed test r13, r13
+469f747 747f je 0x469f7c8
+469f749 488d7c2418 lea rdi, [rsp + 0x18]
+469f74e 4c89e6 mov rsi, r12
+469f751 4c89e9 mov rcx, r13
+469f754 4d89f0 mov r8, r14
+469f757 ff158b57e401 call qword ptr [rip + 0x1e4578b]
+469f75d 4c8b7c2420 mov r15, qword ptr [rsp + 0x20]
+469f762 4d85ff test r15, r15
+469f765 0f94c3 sete bl
+469f768 0fb6442418 movzx eax, byte ptr [rsp + 0x18]
+469f76d 8844240c mov byte ptr [rsp + 0xc], al
+469f771 4885ed test rbp, rbp
+469f774 745c je 0x469f7d2
+469f776 488d7c2418 lea rdi, [rsp + 0x18]
+469f77b 4c89e6 mov rsi, r12
+469f77e 488b542410 mov rdx, qword ptr [rsp + 0x10]
+469f783 4889e9 mov rcx, rbp
+469f786 4d89f0 mov r8, r14
+469f789 ff155957e401 call qword ptr [rip + 0x1e45759]
+469f78f 4c8b6c2420 mov r13, qword ptr [rsp + 0x20]
+469f794 4d85ed test r13, r13
+469f797 0f94c1 sete cl
+469f79a 0fb6442418 movzx eax, byte ptr [rsp + 0x18]
+469f79f 08d9 or cl, bl
+469f7a1 7405 je 0x469f7a8
+469f7a3 eb36 jmp 0x469f7db
+469f7a5 4989ef mov r15, rbp
+469f7a8 488b5c2460 mov rbx, qword ptr [rsp + 0x60]
+469f7ad 4c896b08 mov qword ptr [rbx + 8], r13
+469f7b1 4c897b10 mov qword ptr [rbx + 0x10], r15
+469f7b5 31c0 xor eax, eax
+469f7b7 8803 mov byte ptr [rbx], al
+469f7b9 4883c468 add rsp, 0x68
+469f7bd 5b pop rbx
+469f7be 415c pop r12
+469f7c0 415d pop r13
+469f7c2 415e pop r14
+469f7c4 415f pop r15
+469f7c6 5d pop rbp
+469f7c7 c3 ret
+469f7c8 4531ff xor r15d, r15d
+469f7cb 31db xor ebx, ebx
+469f7cd 4885ed test rbp, rbp
+469f7d0 75a4 jne 0x469f776
+469f7d2 4531ed xor r13d, r13d
+469f7d5 31c9 xor ecx, ecx
+469f7d7 08d9 or cl, bl
+469f7d9 74cd je 0x469f7a8
+469f7db 0fb64c240c movzx ecx, byte ptr [rsp + 0xc]
+469f7e0 0fb6c0 movzx eax, al
+469f7e3 84db test bl, bl
+469f7e5 0f45c1 cmovne eax, ecx
+469f7e8 488b5c2460 mov rbx, qword ptr [rsp + 0x60]
+469f7ed 884301 mov byte ptr [rbx + 1], al
+469f7f0 e9e7fcffff jmp 0x469f4dc
+469f7f5 488d3ddc70dd01 lea rdi, [rip + 0x1dd70dc]
+469f7fc ff152e00e401 call qword ptr [rip + 0x1e4002e]
+469f802 488d15ffe3dd01 lea rdx, [rip + 0x1dde3ff]
+469f809 ff1511fee301 call qword ptr [rip + 0x1e3fe11]
+FDE 0xe6e37c 0x3ed2180 0x3ed2274 c4d4c76f269e308e1734203d35e0cfc20e8df8541b19673cdc9f2c28f6fb7cef
+3ed2180 55 push rbp
+3ed2181 4156 push r14
+3ed2183 53 push rbx
+3ed2184 4889f1 mov rcx, rsi
+3ed2187 4c8b4708 mov r8, qword ptr [rdi + 8]
+3ed218b 488b7710 mov rsi, qword ptr [rdi + 0x10]
+3ed218f 4889c8 mov rax, rcx
+3ed2192 48c1e839 shr rax, 0x39
+3ed2196 4c8b4f20 mov r9, qword ptr [rdi + 0x20]
+3ed219a 488b7f18 mov rdi, qword ptr [rdi + 0x18]
+3ed219e 660f6ec0 movd xmm0, eax
+3ed21a2 660f60c0 punpcklbw xmm0, xmm0
+3ed21a6 f20f70c000 pshuflw xmm0, xmm0, 0
+3ed21ab 660f70c044 pshufd xmm0, xmm0, 0x44
+3ed21b0 4c8b12 mov r10, qword ptr [rdx]
+3ed21b3 31c0 xor eax, eax
+3ed21b5 660f76c9 pcmpeqd xmm1, xmm1
+3ed21b9 4531db xor r11d, r11d
+3ed21bc 4c21c9 and rcx, r9
+3ed21bf f30f6f140f movdqu xmm2, xmmword ptr [rdi + rcx]
+3ed21c4 660f6fda movdqa xmm3, xmm2
+3ed21c8 660f74d8 pcmpeqb xmm3, xmm0
+3ed21cc 660fd7db pmovmskb ebx, xmm3
+3ed21d0 6685db test bx, bx
+3ed21d3 743b je 0x3ed2210
+3ed21d5 f30fbcd3 tzcnt edx, ebx
+3ed21d9 4801ca add rdx, rcx
+3ed21dc 7269 jb 0x3ed2247
+3ed21de 4c21ca and rdx, r9
+3ed21e1 48c1e203 shl rdx, 3
+3ed21e5 4989fe mov r14, rdi
+3ed21e8 4929d6 sub r14, rdx
+3ed21eb 498b56f8 mov rdx, qword ptr [r14 - 8]
+3ed21ef 4839f2 cmp rdx, rsi
+3ed21f2 7360 jae 0x3ed2254
+3ed21f4 8d6bff lea ebp, [rbx - 1]
+3ed21f7 21dd and ebp, ebx
+3ed21f9 4c8d3452 lea r14, [rdx + rdx*2]
+3ed21fd 89eb mov ebx, ebp
+3ed21ff 4f3b54f008 cmp r10, qword ptr [r8 + r14*8 + 8]
+3ed2204 75ca jne 0x3ed21d0
+3ed2206 eb30 jmp 0x3ed2238
+3ed2208 0f1f840000000000 nop dword ptr [rax + rax]
+3ed2210 660f74d1 pcmpeqb xmm2, xmm1
+3ed2214 660fd7d2 pmovmskb edx, xmm2
+3ed2218 85d2 test edx, edx
+3ed221a 7526 jne 0x3ed2242
+3ed221c 4983fbf0 cmp r11, -0x10
+3ed2220 7445 je 0x3ed2267
+3ed2222 4983c310 add r11, 0x10
+3ed2226 4c01d9 add rcx, r11
+3ed2229 7391 jae 0x3ed21bc
+3ed222b 488d3d26875a02 lea rdi, [rip + 0x25a8726]
+3ed2232 ff15e8d26002 call qword ptr [rip + 0x260d2e8]
+3ed2238 b801000000 mov eax, 1
+3ed223d 5b pop rbx
+3ed223e 415e pop r14
+3ed2240 5d pop rbp
+3ed2241 c3 ret
+3ed2242 5b pop rbx
+3ed2243 415e pop r14
+3ed2245 5d pop rbp
+3ed2246 c3 ret
+3ed2247 488d3d22875a02 lea rdi, [rip + 0x25a8722]
+3ed224e ff15ccd26002 call qword ptr [rip + 0x260d2cc]
+3ed2254 488d05f5855a02 lea rax, [rip + 0x25a85f5]
+3ed225b 4889d7 mov rdi, rdx
+3ed225e 4889c2 mov rdx, rax
+3ed2261 ff15b9d36002 call qword ptr [rip + 0x260d3b9]
+3ed2267 488d3dd2865a02 lea rdi, [rip + 0x25a86d2]
+3ed226e ff15acd26002 call qword ptr [rip + 0x260d2ac]
+FDE 0xe6e3b8 0x3ed2280 0x3ed2374 7c5757d4f2991d2a386d7a8b7f89c8b2fa1d04292f03f9d1f07876d65c327330
+3ed2280 55 push rbp
+3ed2281 4156 push r14
+3ed2283 53 push rbx
+3ed2284 4889f1 mov rcx, rsi
+3ed2287 4c8b4708 mov r8, qword ptr [rdi + 8]
+3ed228b 488b7710 mov rsi, qword ptr [rdi + 0x10]
+3ed228f 4889c8 mov rax, rcx
+3ed2292 48c1e839 shr rax, 0x39
+3ed2296 4c8b4f20 mov r9, qword ptr [rdi + 0x20]
+3ed229a 488b7f18 mov rdi, qword ptr [rdi + 0x18]
+3ed229e 660f6ec0 movd xmm0, eax
+3ed22a2 660f60c0 punpcklbw xmm0, xmm0
+3ed22a6 f20f70c000 pshuflw xmm0, xmm0, 0
+3ed22ab 660f70c044 pshufd xmm0, xmm0, 0x44
+3ed22b0 4c8b12 mov r10, qword ptr [rdx]
+3ed22b3 31c0 xor eax, eax
+3ed22b5 660f76c9 pcmpeqd xmm1, xmm1
+3ed22b9 4531db xor r11d, r11d
+3ed22bc 4c21c9 and rcx, r9
+3ed22bf f30f6f140f movdqu xmm2, xmmword ptr [rdi + rcx]
+3ed22c4 660f6fda movdqa xmm3, xmm2
+3ed22c8 660f74d8 pcmpeqb xmm3, xmm0
+3ed22cc 660fd7db pmovmskb ebx, xmm3
+3ed22d0 6685db test bx, bx
+3ed22d3 743b je 0x3ed2310
+3ed22d5 f30fbcd3 tzcnt edx, ebx
+3ed22d9 4801ca add rdx, rcx
+3ed22dc 7269 jb 0x3ed2347
+3ed22de 4c21ca and rdx, r9
+3ed22e1 48c1e203 shl rdx, 3
+3ed22e5 4989fe mov r14, rdi
+3ed22e8 4929d6 sub r14, rdx
+3ed22eb 498b56f8 mov rdx, qword ptr [r14 - 8]
+3ed22ef 4839f2 cmp rdx, rsi
+3ed22f2 7360 jae 0x3ed2354
+3ed22f4 8d6bff lea ebp, [rbx - 1]
+3ed22f7 21dd and ebp, ebx
+3ed22f9 4c8d3492 lea r14, [rdx + rdx*4]
+3ed22fd 49c1e605 shl r14, 5
+3ed2301 89eb mov ebx, ebp
+3ed2303 4f3b943098000000 cmp r10, qword ptr [r8 + r14 + 0x98]
+3ed230b 75c3 jne 0x3ed22d0
+3ed230d eb29 jmp 0x3ed2338
+3ed230f 90 nop
+3ed2310 660f74d1 pcmpeqb xmm2, xmm1
+3ed2314 660fd7d2 pmovmskb edx, xmm2
+3ed2318 85d2 test edx, edx
+3ed231a 7526 jne 0x3ed2342
+3ed231c 4983fbf0 cmp r11, -0x10
+3ed2320 7445 je 0x3ed2367
+3ed2322 4983c310 add r11, 0x10
+3ed2326 4c01d9 add rcx, r11
+3ed2329 7391 jae 0x3ed22bc
+3ed232b 488d3d26865a02 lea rdi, [rip + 0x25a8626]
+3ed2332 ff15e8d16002 call qword ptr [rip + 0x260d1e8]
+3ed2338 b801000000 mov eax, 1
+3ed233d 5b pop rbx
+3ed233e 415e pop r14
+3ed2340 5d pop rbp
+3ed2341 c3 ret
+3ed2342 5b pop rbx
+3ed2343 415e pop r14
+3ed2345 5d pop rbp
+3ed2346 c3 ret
+3ed2347 488d3d22865a02 lea rdi, [rip + 0x25a8622]
+3ed234e ff15ccd16002 call qword ptr [rip + 0x260d1cc]
+3ed2354 488d05f5845a02 lea rax, [rip + 0x25a84f5]
+3ed235b 4889d7 mov rdi, rdx
+3ed235e 4889c2 mov rdx, rax
+3ed2361 ff15b9d26002 call qword ptr [rip + 0x260d2b9]
+3ed2367 488d3dd2855a02 lea rdi, [rip + 0x25a85d2]
+3ed236e ff15acd16002 call qword ptr [rip + 0x260d1ac]
+paired vectors c0731d424c3d120cdb8b1008862e29617d2230a9dc818688fac684754c2b076d
+M 0 0 221809544844587635 4871849173363147062 51 221809544844587635 4871849173363147062 51
+M 0 1 221809544844587635 4871849173363147062 -2 221809544844587635 4871849173363147062 -2
+M 0 2 221809544844587635 4871849173363147062 -2 221809544844587635 4871849173363147062 -2
+M 0 3 221809544844587635 4871849173363147062 -2 221809544844587635 4871849173363147062 -2
+M 0 4 221809544844587635 4871849173363147062 -3 221809544844587635 4871849173363147062 -3
+M 0 5 221809544844587635 4871849173363147062 -3 221809544844587635 4871849173363147062 -3
+M 0 6 221809544844587635 4871849173363147062 -2 221809544844587635 4871849173363147062 -2
+M 0 7 221809544844587635 4871849173363147062 51 221809544844587635 4871849173363147062 51
+M 0 8 221809544844587635 4871849173363147062 -2 221809544844587635 4871849173363147062 -2
+M 0 9 221809544844587635 4871849173363147062 -2 221809544844587635 4871849173363147062 -2
+M 1 0 5176286774859428861 6387965907927851482 51 5176286774859428861 6387965907927851482 51
+M 1 1 5176286774859428861 6387965907927851482 -2 5176286774859428861 6387965907927851482 -2
+M 1 2 5176286774859428861 6387965907927851482 -2 5176286774859428861 6387965907927851482 -2
+M 1 3 5176286774859428861 6387965907927851482 -2 5176286774859428861 6387965907927851482 -2
+M 1 4 5176286774859428861 6387965907927851482 -3 5176286774859428861 6387965907927851482 -3
+M 1 5 5176286774859428861 6387965907927851482 -3 5176286774859428861 6387965907927851482 -3
+M 1 6 5176286774859428861 6387965907927851482 -2 5176286774859428861 6387965907927851482 -2
+M 1 7 5176286774859428861 6387965907927851482 51 5176286774859428861 6387965907927851482 51
+M 1 8 5176286774859428861 6387965907927851482 -2 5176286774859428861 6387965907927851482 -2
+M 1 9 5176286774859428861 6387965907927851482 -2 5176286774859428861 6387965907927851482 -2
+M 2 0 17173497786161189901 12428522059837991216 51 17173497786161189901 12428522059837991216 51
+M 2 1 17173497786161189901 12428522059837991216 -2 17173497786161189901 12428522059837991216 -2
+M 2 2 17173497786161189901 12428522059837991216 -2 17173497786161189901 12428522059837991216 -2
+M 2 3 17173497786161189901 12428522059837991216 -2 17173497786161189901 12428522059837991216 -2
+M 2 4 17173497786161189901 12428522059837991216 -3 17173497786161189901 12428522059837991216 -3
+M 2 5 17173497786161189901 12428522059837991216 -3 17173497786161189901 12428522059837991216 -3
+M 2 6 17173497786161189901 12428522059837991216 -2 17173497786161189901 12428522059837991216 -2
+M 2 7 17173497786161189901 12428522059837991216 51 17173497786161189901 12428522059837991216 51
+M 2 8 17173497786161189901 12428522059837991216 -2 17173497786161189901 12428522059837991216 -2
+M 2 9 17173497786161189901 12428522059837991216 -2 17173497786161189901 12428522059837991216 -2
+M 3 0 11050199742122864765 17608104932124635682 51 11050199742122864765 17608104932124635682 51
+M 3 1 11050199742122864765 17608104932124635682 -2 11050199742122864765 17608104932124635682 -2
+M 3 2 11050199742122864765 17608104932124635682 -2 11050199742122864765 17608104932124635682 -2
+M 3 3 11050199742122864765 17608104932124635682 -2 11050199742122864765 17608104932124635682 -2
+M 3 4 11050199742122864765 17608104932124635682 -3 11050199742122864765 17608104932124635682 -3
+M 3 5 11050199742122864765 17608104932124635682 -3 11050199742122864765 17608104932124635682 -3
+M 3 6 11050199742122864765 17608104932124635682 -2 11050199742122864765 17608104932124635682 -2
+M 3 7 11050199742122864765 17608104932124635682 51 11050199742122864765 17608104932124635682 51
+M 3 8 11050199742122864765 17608104932124635682 -2 11050199742122864765 17608104932124635682 -2
+M 3 9 11050199742122864765 17608104932124635682 -2 11050199742122864765 17608104932124635682 -2
+M 4 0 6148367339003473960 14658951843831920727 51 6148367339003473960 14658951843831920727 51
+M 4 1 6148367339003473960 14658951843831920727 -2 6148367339003473960 14658951843831920727 -2
+M 4 2 6148367339003473960 14658951843831920727 -2 6148367339003473960 14658951843831920727 -2
+M 4 3 6148367339003473960 14658951843831920727 -2 6148367339003473960 14658951843831920727 -2
+M 4 4 6148367339003473960 14658951843831920727 -3 6148367339003473960 14658951843831920727 -3
+M 4 5 6148367339003473960 14658951843831920727 -3 6148367339003473960 14658951843831920727 -3
+M 4 6 6148367339003473960 14658951843831920727 -2 6148367339003473960 14658951843831920727 -2
+M 4 7 6148367339003473960 14658951843831920727 51 6148367339003473960 14658951843831920727 51
+M 4 8 6148367339003473960 14658951843831920727 -2 6148367339003473960 14658951843831920727 -2
+M 4 9 6148367339003473960 14658951843831920727 -2 6148367339003473960 14658951843831920727 -2
+M 5 0 18003426943887782339 14376608335495156520 51 18003426943887782339 14376608335495156520 51
+M 5 1 18003426943887782339 14376608335495156520 -2 18003426943887782339 14376608335495156520 -2
+M 5 2 18003426943887782339 14376608335495156520 -2 18003426943887782339 14376608335495156520 -2
+M 5 3 18003426943887782339 14376608335495156520 -2 18003426943887782339 14376608335495156520 -2
+M 5 4 18003426943887782339 14376608335495156520 -3 18003426943887782339 14376608335495156520 -3
+M 5 5 18003426943887782339 14376608335495156520 -3 18003426943887782339 14376608335495156520 -3
+M 5 6 18003426943887782339 14376608335495156520 -2 18003426943887782339 14376608335495156520 -2
+M 5 7 18003426943887782339 14376608335495156520 51 18003426943887782339 14376608335495156520 51
+M 5 8 18003426943887782339 14376608335495156520 -2 18003426943887782339 14376608335495156520 -2
+M 5 9 18003426943887782339 14376608335495156520 -2 18003426943887782339 14376608335495156520 -2
+M 6 0 17567525125146232569 5899140381987719848 51 17567525125146232569 5899140381987719848 51
+M 6 1 17567525125146232569 5899140381987719848 -2 17567525125146232569 5899140381987719848 -2
+M 6 2 17567525125146232569 5899140381987719848 -2 17567525125146232569 5899140381987719848 -2
+M 6 3 17567525125146232569 5899140381987719848 -2 17567525125146232569 5899140381987719848 -2
+M 6 4 17567525125146232569 5899140381987719848 -3 17567525125146232569 5899140381987719848 -3
+M 6 5 17567525125146232569 5899140381987719848 -3 17567525125146232569 5899140381987719848 -3
+M 6 6 17567525125146232569 5899140381987719848 -2 17567525125146232569 5899140381987719848 -2
+M 6 7 17567525125146232569 5899140381987719848 51 17567525125146232569 5899140381987719848 51
+M 6 8 17567525125146232569 5899140381987719848 -2 17567525125146232569 5899140381987719848 -2
+M 6 9 17567525125146232569 5899140381987719848 -2 17567525125146232569 5899140381987719848 -2
+M 7 0 13786489772497269674 2488453523290374694 51 13786489772497269674 2488453523290374694 51
+M 7 1 13786489772497269674 2488453523290374694 -2 13786489772497269674 2488453523290374694 -2
+M 7 2 13786489772497269674 2488453523290374694 -2 13786489772497269674 2488453523290374694 -2
+M 7 3 13786489772497269674 2488453523290374694 -2 13786489772497269674 2488453523290374694 -2
+M 7 4 13786489772497269674 2488453523290374694 -3 13786489772497269674 2488453523290374694 -3
+M 7 5 13786489772497269674 2488453523290374694 -3 13786489772497269674 2488453523290374694 -3
+M 7 6 13786489772497269674 2488453523290374694 -2 13786489772497269674 2488453523290374694 -2
+M 7 7 13786489772497269674 2488453523290374694 51 13786489772497269674 2488453523290374694 51
+M 7 8 13786489772497269674 2488453523290374694 -2 13786489772497269674 2488453523290374694 -2
+M 7 9 13786489772497269674 2488453523290374694 -2 13786489772497269674 2488453523290374694 -2
+M 8 0 2642091619432243697 16213415896175296125 51 2642091619432243697 16213415896175296125 51
+M 8 1 2642091619432243697 16213415896175296125 -2 2642091619432243697 16213415896175296125 -2
+M 8 2 2642091619432243697 16213415896175296125 -2 2642091619432243697 16213415896175296125 -2
+M 8 3 2642091619432243697 16213415896175296125 -2 2642091619432243697 16213415896175296125 -2
+M 8 4 2642091619432243697 16213415896175296125 -3 2642091619432243697 16213415896175296125 -3
+M 8 5 2642091619432243697 16213415896175296125 -3 2642091619432243697 16213415896175296125 -3
+M 8 6 2642091619432243697 16213415896175296125 -2 2642091619432243697 16213415896175296125 -2
+M 8 7 2642091619432243697 16213415896175296125 51 2642091619432243697 16213415896175296125 51
+M 8 8 2642091619432243697 16213415896175296125 -2 2642091619432243697 16213415896175296125 -2
+M 8 9 2642091619432243697 16213415896175296125 -2 2642091619432243697 16213415896175296125 -2
+M 9 0 6230494636728354198 1821594600392952496 51 6230494636728354198 1821594600392952496 51
+M 9 1 6230494636728354198 1821594600392952496 -2 6230494636728354198 1821594600392952496 -2
+M 9 2 6230494636728354198 1821594600392952496 -2 6230494636728354198 1821594600392952496 -2
+M 9 3 6230494636728354198 1821594600392952496 -2 6230494636728354198 1821594600392952496 -2
+M 9 4 6230494636728354198 1821594600392952496 -3 6230494636728354198 1821594600392952496 -3
+M 9 5 6230494636728354198 1821594600392952496 -3 6230494636728354198 1821594600392952496 -3
+M 9 6 6230494636728354198 1821594600392952496 -2 6230494636728354198 1821594600392952496 -2
+M 9 7 6230494636728354198 1821594600392952496 51 6230494636728354198 1821594600392952496 51
+M 9 8 6230494636728354198 1821594600392952496 -2 6230494636728354198 1821594600392952496 -2
+M 9 9 6230494636728354198 1821594600392952496 -2 6230494636728354198 1821594600392952496 -2
+M 10 0 16220726629267060607 16026229372166144734 51 16220726629267060607 16026229372166144734 51
+M 10 1 16220726629267060607 16026229372166144734 -2 16220726629267060607 16026229372166144734 -2
+M 10 2 16220726629267060607 16026229372166144734 -2 16220726629267060607 16026229372166144734 -2
+M 10 3 16220726629267060607 16026229372166144734 -2 16220726629267060607 16026229372166144734 -2
+M 10 4 16220726629267060607 16026229372166144734 -3 16220726629267060607 16026229372166144734 -3
+M 10 5 16220726629267060607 16026229372166144734 -3 16220726629267060607 16026229372166144734 -3
+M 10 6 16220726629267060607 16026229372166144734 -2 16220726629267060607 16026229372166144734 -2
+M 10 7 16220726629267060607 16026229372166144734 51 16220726629267060607 16026229372166144734 51
+M 10 8 16220726629267060607 16026229372166144734 -2 16220726629267060607 16026229372166144734 -2
+M 10 9 16220726629267060607 16026229372166144734 -2 16220726629267060607 16026229372166144734 -2
+M 11 0 2932658135275470505 12990602306739239498 51 2932658135275470505 12990602306739239498 51
+M 11 1 2932658135275470505 12990602306739239498 -2 2932658135275470505 12990602306739239498 -2
+M 11 2 2932658135275470505 12990602306739239498 -2 2932658135275470505 12990602306739239498 -2
+M 11 3 2932658135275470505 12990602306739239498 -2 2932658135275470505 12990602306739239498 -2
+M 11 4 2932658135275470505 12990602306739239498 -3 2932658135275470505 12990602306739239498 -3
+M 11 5 2932658135275470505 12990602306739239498 -3 2932658135275470505 12990602306739239498 -3
+M 11 6 2932658135275470505 12990602306739239498 -2 2932658135275470505 12990602306739239498 -2
+M 11 7 2932658135275470505 12990602306739239498 51 2932658135275470505 12990602306739239498 51
+M 11 8 2932658135275470505 12990602306739239498 -2 2932658135275470505 12990602306739239498 -2
+M 11 9 2932658135275470505 12990602306739239498 -2 2932658135275470505 12990602306739239498 -2
+M 12 0 16898846690479468324 14184051960651390423 51 16898846690479468324 14184051960651390423 51
+M 12 1 16898846690479468324 14184051960651390423 -2 16898846690479468324 14184051960651390423 -2
+M 12 2 16898846690479468324 14184051960651390423 -2 16898846690479468324 14184051960651390423 -2
+M 12 3 16898846690479468324 14184051960651390423 -2 16898846690479468324 14184051960651390423 -2
+M 12 4 16898846690479468324 14184051960651390423 -3 16898846690479468324 14184051960651390423 -3
+M 12 5 16898846690479468324 14184051960651390423 -3 16898846690479468324 14184051960651390423 -3
+M 12 6 16898846690479468324 14184051960651390423 -2 16898846690479468324 14184051960651390423 -2
+M 12 7 16898846690479468324 14184051960651390423 51 16898846690479468324 14184051960651390423 51
+M 12 8 16898846690479468324 14184051960651390423 -2 16898846690479468324 14184051960651390423 -2
+M 12 9 16898846690479468324 14184051960651390423 -2 16898846690479468324 14184051960651390423 -2
+M 13 0 8648715455683090518 170387498714747188 51 8648715455683090518 170387498714747188 51
+M 13 1 8648715455683090518 170387498714747188 -2 8648715455683090518 170387498714747188 -2
+M 13 2 8648715455683090518 170387498714747188 -2 8648715455683090518 170387498714747188 -2
+M 13 3 8648715455683090518 170387498714747188 -2 8648715455683090518 170387498714747188 -2
+M 13 4 8648715455683090518 170387498714747188 -3 8648715455683090518 170387498714747188 -3
+M 13 5 8648715455683090518 170387498714747188 -3 8648715455683090518 170387498714747188 -3
+M 13 6 8648715455683090518 170387498714747188 -2 8648715455683090518 170387498714747188 -2
+M 13 7 8648715455683090518 170387498714747188 51 8648715455683090518 170387498714747188 51
+M 13 8 8648715455683090518 170387498714747188 -2 8648715455683090518 170387498714747188 -2
+M 13 9 8648715455683090518 170387498714747188 -2 8648715455683090518 170387498714747188 -2
+M 14 0 471965009700677590 15177364660058710927 51 471965009700677590 15177364660058710927 51
+M 14 1 471965009700677590 15177364660058710927 -2 471965009700677590 15177364660058710927 -2
+M 14 2 471965009700677590 15177364660058710927 -2 471965009700677590 15177364660058710927 -2
+M 14 3 471965009700677590 15177364660058710927 -2 471965009700677590 15177364660058710927 -2
+M 14 4 471965009700677590 15177364660058710927 -3 471965009700677590 15177364660058710927 -3
+M 14 5 471965009700677590 15177364660058710927 -3 471965009700677590 15177364660058710927 -3
+M 14 6 471965009700677590 15177364660058710927 -2 471965009700677590 15177364660058710927 -2
+M 14 7 471965009700677590 15177364660058710927 51 471965009700677590 15177364660058710927 51
+M 14 8 471965009700677590 15177364660058710927 -2 471965009700677590 15177364660058710927 -2
+M 14 9 471965009700677590 15177364660058710927 -2 471965009700677590 15177364660058710927 -2
+M 15 0 7055601424608361788 17800643125883039368 51 7055601424608361788 17800643125883039368 51
+M 15 1 7055601424608361788 17800643125883039368 -2 7055601424608361788 17800643125883039368 -2
+M 15 2 7055601424608361788 17800643125883039368 -2 7055601424608361788 17800643125883039368 -2
+M 15 3 7055601424608361788 17800643125883039368 -2 7055601424608361788 17800643125883039368 -2
+M 15 4 7055601424608361788 17800643125883039368 -3 7055601424608361788 17800643125883039368 -3
+M 15 5 7055601424608361788 17800643125883039368 -3 7055601424608361788 17800643125883039368 -3
+M 15 6 7055601424608361788 17800643125883039368 -2 7055601424608361788 17800643125883039368 -2
+M 15 7 7055601424608361788 17800643125883039368 51 7055601424608361788 17800643125883039368 51
+M 15 8 7055601424608361788 17800643125883039368 -2 7055601424608361788 17800643125883039368 -2
+M 15 9 7055601424608361788 17800643125883039368 -2 7055601424608361788 17800643125883039368 -2
+M 16 0 2784001813773563026 14769861314378797235 51 2784001813773563026 14769861314378797235 51
+M 16 1 2784001813773563026 14769861314378797235 -2 2784001813773563026 14769861314378797235 -2
+M 16 2 2784001813773563026 14769861314378797235 -2 2784001813773563026 14769861314378797235 -2
+M 16 3 2784001813773563026 14769861314378797235 -2 2784001813773563026 14769861314378797235 -2
+M 16 4 2784001813773563026 14769861314378797235 -3 2784001813773563026 14769861314378797235 -3
+M 16 5 2784001813773563026 14769861314378797235 -3 2784001813773563026 14769861314378797235 -3
+M 16 6 2784001813773563026 14769861314378797235 -2 2784001813773563026 14769861314378797235 -2
+M 16 7 2784001813773563026 14769861314378797235 51 2784001813773563026 14769861314378797235 51
+M 16 8 2784001813773563026 14769861314378797235 -2 2784001813773563026 14769861314378797235 -2
+M 16 9 2784001813773563026 14769861314378797235 -2 2784001813773563026 14769861314378797235 -2
+M 17 0 11926325282279424821 2275683908977960566 51 11926325282279424821 2275683908977960566 51
+M 17 1 11926325282279424821 2275683908977960566 -2 11926325282279424821 2275683908977960566 -2
+M 17 2 11926325282279424821 2275683908977960566 -2 11926325282279424821 2275683908977960566 -2
+M 17 3 11926325282279424821 2275683908977960566 -2 11926325282279424821 2275683908977960566 -2
+M 17 4 11926325282279424821 2275683908977960566 -3 11926325282279424821 2275683908977960566 -3
+M 17 5 11926325282279424821 2275683908977960566 -3 11926325282279424821 2275683908977960566 -3
+M 17 6 11926325282279424821 2275683908977960566 -2 11926325282279424821 2275683908977960566 -2
+M 17 7 11926325282279424821 2275683908977960566 51 11926325282279424821 2275683908977960566 51
+M 17 8 11926325282279424821 2275683908977960566 -2 11926325282279424821 2275683908977960566 -2
+M 17 9 11926325282279424821 2275683908977960566 -2 11926325282279424821 2275683908977960566 -2
+M 18 0 4327561874037165740 12870200808501841321 51 4327561874037165740 12870200808501841321 51
+M 18 1 4327561874037165740 12870200808501841321 -2 4327561874037165740 12870200808501841321 -2
+M 18 2 4327561874037165740 12870200808501841321 -2 4327561874037165740 12870200808501841321 -2
+M 18 3 4327561874037165740 12870200808501841321 -2 4327561874037165740 12870200808501841321 -2
+M 18 4 4327561874037165740 12870200808501841321 -3 4327561874037165740 12870200808501841321 -3
+M 18 5 4327561874037165740 12870200808501841321 -3 4327561874037165740 12870200808501841321 -3
+M 18 6 4327561874037165740 12870200808501841321 -2 4327561874037165740 12870200808501841321 -2
+M 18 7 4327561874037165740 12870200808501841321 51 4327561874037165740 12870200808501841321 51
+M 18 8 4327561874037165740 12870200808501841321 -2 4327561874037165740 12870200808501841321 -2
+M 18 9 4327561874037165740 12870200808501841321 -2 4327561874037165740 12870200808501841321 -2
+M 19 0 8613733578477469300 7210011280198090832 51 8613733578477469300 7210011280198090832 51
+M 19 1 8613733578477469300 7210011280198090832 -2 8613733578477469300 7210011280198090832 -2
+M 19 2 8613733578477469300 7210011280198090832 -2 8613733578477469300 7210011280198090832 -2
+M 19 3 8613733578477469300 7210011280198090832 -2 8613733578477469300 7210011280198090832 -2
+M 19 4 8613733578477469300 7210011280198090832 -3 8613733578477469300 7210011280198090832 -3
+M 19 5 8613733578477469300 7210011280198090832 -3 8613733578477469300 7210011280198090832 -3
+M 19 6 8613733578477469300 7210011280198090832 -2 8613733578477469300 7210011280198090832 -2
+M 19 7 8613733578477469300 7210011280198090832 51 8613733578477469300 7210011280198090832 51
+M 19 8 8613733578477469300 7210011280198090832 -2 8613733578477469300 7210011280198090832 -2
+M 19 9 8613733578477469300 7210011280198090832 -2 8613733578477469300 7210011280198090832 -2
+M 20 0 11393263346229536293 9999685090167945014 51 11393263346229536293 9999685090167945014 51
+M 20 1 11393263346229536293 9999685090167945014 -2 11393263346229536293 9999685090167945014 -2
+M 20 2 11393263346229536293 9999685090167945014 -2 11393263346229536293 9999685090167945014 -2
+M 20 3 11393263346229536293 9999685090167945014 -2 11393263346229536293 9999685090167945014 -2
+M 20 4 11393263346229536293 9999685090167945014 -3 11393263346229536293 9999685090167945014 -3
+M 20 5 11393263346229536293 9999685090167945014 -3 11393263346229536293 9999685090167945014 -3
+M 20 6 11393263346229536293 9999685090167945014 -2 11393263346229536293 9999685090167945014 -2
+M 20 7 11393263346229536293 9999685090167945014 51 11393263346229536293 9999685090167945014 51
+M 20 8 11393263346229536293 9999685090167945014 -2 11393263346229536293 9999685090167945014 -2
+M 20 9 11393263346229536293 9999685090167945014 -2 11393263346229536293 9999685090167945014 -2
+M 21 0 3499756642378405134 2647095449334721324 51 3499756642378405134 2647095449334721324 51
+M 21 1 3499756642378405134 2647095449334721324 -2 3499756642378405134 2647095449334721324 -2
+M 21 2 3499756642378405134 2647095449334721324 -2 3499756642378405134 2647095449334721324 -2
+M 21 3 3499756642378405134 2647095449334721324 -2 3499756642378405134 2647095449334721324 -2
+M 21 4 3499756642378405134 2647095449334721324 -3 3499756642378405134 2647095449334721324 -3
+M 21 5 3499756642378405134 2647095449334721324 -3 3499756642378405134 2647095449334721324 -3
+M 21 6 3499756642378405134 2647095449334721324 -2 3499756642378405134 2647095449334721324 -2
+M 21 7 3499756642378405134 2647095449334721324 51 3499756642378405134 2647095449334721324 51
+M 21 8 3499756642378405134 2647095449334721324 -2 3499756642378405134 2647095449334721324 -2
+M 21 9 3499756642378405134 2647095449334721324 -2 3499756642378405134 2647095449334721324 -2
+M 22 0 2275789539364911278 13981229209318336898 51 2275789539364911278 13981229209318336898 51
+M 22 1 2275789539364911278 13981229209318336898 -2 2275789539364911278 13981229209318336898 -2
+M 22 2 2275789539364911278 13981229209318336898 -2 2275789539364911278 13981229209318336898 -2
+M 22 3 2275789539364911278 13981229209318336898 -2 2275789539364911278 13981229209318336898 -2
+M 22 4 2275789539364911278 13981229209318336898 -3 2275789539364911278 13981229209318336898 -3
+M 22 5 2275789539364911278 13981229209318336898 -3 2275789539364911278 13981229209318336898 -3
+M 22 6 2275789539364911278 13981229209318336898 -2 2275789539364911278 13981229209318336898 -2
+M 22 7 2275789539364911278 13981229209318336898 51 2275789539364911278 13981229209318336898 51
+M 22 8 2275789539364911278 13981229209318336898 -2 2275789539364911278 13981229209318336898 -2
+M 22 9 2275789539364911278 13981229209318336898 -2 2275789539364911278 13981229209318336898 -2
+M 23 0 513315914096291070 9548052050688345733 51 513315914096291070 9548052050688345733 51
+M 23 1 513315914096291070 9548052050688345733 -2 513315914096291070 9548052050688345733 -2
+M 23 2 513315914096291070 9548052050688345733 -2 513315914096291070 9548052050688345733 -2
+M 23 3 513315914096291070 9548052050688345733 -2 513315914096291070 9548052050688345733 -2
+M 23 4 513315914096291070 9548052050688345733 -3 513315914096291070 9548052050688345733 -3
+M 23 5 513315914096291070 9548052050688345733 -3 513315914096291070 9548052050688345733 -3
+M 23 6 513315914096291070 9548052050688345733 -2 513315914096291070 9548052050688345733 -2
+M 23 7 513315914096291070 9548052050688345733 51 513315914096291070 9548052050688345733 51
+M 23 8 513315914096291070 9548052050688345733 -2 513315914096291070 9548052050688345733 -2
+M 23 9 513315914096291070 9548052050688345733 -2 513315914096291070 9548052050688345733 -2
+M 24 0 17999558978599560953 9142724661483987264 51 17999558978599560953 9142724661483987264 51
+M 24 1 17999558978599560953 9142724661483987264 -2 17999558978599560953 9142724661483987264 -2
+M 24 2 17999558978599560953 9142724661483987264 -2 17999558978599560953 9142724661483987264 -2
+M 24 3 17999558978599560953 9142724661483987264 -2 17999558978599560953 9142724661483987264 -2
+M 24 4 17999558978599560953 9142724661483987264 -3 17999558978599560953 9142724661483987264 -3
+M 24 5 17999558978599560953 9142724661483987264 -3 17999558978599560953 9142724661483987264 -3
+M 24 6 17999558978599560953 9142724661483987264 -2 17999558978599560953 9142724661483987264 -2
+M 24 7 17999558978599560953 9142724661483987264 51 17999558978599560953 9142724661483987264 51
+M 24 8 17999558978599560953 9142724661483987264 -2 17999558978599560953 9142724661483987264 -2
+M 24 9 17999558978599560953 9142724661483987264 -2 17999558978599560953 9142724661483987264 -2
+M 25 0 10750651053519754902 5623664196486261924 51 10750651053519754902 5623664196486261924 51
+M 25 1 10750651053519754902 5623664196486261924 -2 10750651053519754902 5623664196486261924 -2
+M 25 2 10750651053519754902 5623664196486261924 -2 10750651053519754902 5623664196486261924 -2
+M 25 3 10750651053519754902 5623664196486261924 -2 10750651053519754902 5623664196486261924 -2
+M 25 4 10750651053519754902 5623664196486261924 -3 10750651053519754902 5623664196486261924 -3
+M 25 5 10750651053519754902 5623664196486261924 -3 10750651053519754902 5623664196486261924 -3
+M 25 6 10750651053519754902 5623664196486261924 -2 10750651053519754902 5623664196486261924 -2
+M 25 7 10750651053519754902 5623664196486261924 51 10750651053519754902 5623664196486261924 51
+M 25 8 10750651053519754902 5623664196486261924 -2 10750651053519754902 5623664196486261924 -2
+M 25 9 10750651053519754902 5623664196486261924 -2 10750651053519754902 5623664196486261924 -2
+M 26 0 11738220170899577952 8163532918987245293 51 11738220170899577952 8163532918987245293 51
+M 26 1 11738220170899577952 8163532918987245293 -2 11738220170899577952 8163532918987245293 -2
+M 26 2 11738220170899577952 8163532918987245293 -2 11738220170899577952 8163532918987245293 -2
+M 26 3 11738220170899577952 8163532918987245293 -2 11738220170899577952 8163532918987245293 -2
+M 26 4 11738220170899577952 8163532918987245293 -3 11738220170899577952 8163532918987245293 -3
+M 26 5 11738220170899577952 8163532918987245293 -3 11738220170899577952 8163532918987245293 -3
+M 26 6 11738220170899577952 8163532918987245293 -2 11738220170899577952 8163532918987245293 -2
+M 26 7 11738220170899577952 8163532918987245293 51 11738220170899577952 8163532918987245293 51
+M 26 8 11738220170899577952 8163532918987245293 -2 11738220170899577952 8163532918987245293 -2
+M 26 9 11738220170899577952 8163532918987245293 -2 11738220170899577952 8163532918987245293 -2
+M 27 0 2969015192292024874 15992562810580922570 51 2969015192292024874 15992562810580922570 51
+M 27 1 2969015192292024874 15992562810580922570 -2 2969015192292024874 15992562810580922570 -2
+M 27 2 2969015192292024874 15992562810580922570 -2 2969015192292024874 15992562810580922570 -2
+M 27 3 2969015192292024874 15992562810580922570 -2 2969015192292024874 15992562810580922570 -2
+M 27 4 2969015192292024874 15992562810580922570 -3 2969015192292024874 15992562810580922570 -3
+M 27 5 2969015192292024874 15992562810580922570 -3 2969015192292024874 15992562810580922570 -3
+M 27 6 2969015192292024874 15992562810580922570 -2 2969015192292024874 15992562810580922570 -2
+M 27 7 2969015192292024874 15992562810580922570 51 2969015192292024874 15992562810580922570 51
+M 27 8 2969015192292024874 15992562810580922570 -2 2969015192292024874 15992562810580922570 -2
+M 27 9 2969015192292024874 15992562810580922570 -2 2969015192292024874 15992562810580922570 -2
+M 28 0 1789654803900337773 16906832806575640433 51 1789654803900337773 16906832806575640433 51
+M 28 1 1789654803900337773 16906832806575640433 -2 1789654803900337773 16906832806575640433 -2
+M 28 2 1789654803900337773 16906832806575640433 -2 1789654803900337773 16906832806575640433 -2
+M 28 3 1789654803900337773 16906832806575640433 -2 1789654803900337773 16906832806575640433 -2
+M 28 4 1789654803900337773 16906832806575640433 -3 1789654803900337773 16906832806575640433 -3
+M 28 5 1789654803900337773 16906832806575640433 -3 1789654803900337773 16906832806575640433 -3
+M 28 6 1789654803900337773 16906832806575640433 -2 1789654803900337773 16906832806575640433 -2
+M 28 7 1789654803900337773 16906832806575640433 51 1789654803900337773 16906832806575640433 51
+M 28 8 1789654803900337773 16906832806575640433 -2 1789654803900337773 16906832806575640433 -2
+M 28 9 1789654803900337773 16906832806575640433 -2 1789654803900337773 16906832806575640433 -2
+M 29 0 9310712708638209669 15059863090555632156 51 9310712708638209669 15059863090555632156 51
+M 29 1 9310712708638209669 15059863090555632156 -2 9310712708638209669 15059863090555632156 -2
+M 29 2 9310712708638209669 15059863090555632156 -2 9310712708638209669 15059863090555632156 -2
+M 29 3 9310712708638209669 15059863090555632156 -2 9310712708638209669 15059863090555632156 -2
+M 29 4 9310712708638209669 15059863090555632156 -3 9310712708638209669 15059863090555632156 -3
+M 29 5 9310712708638209669 15059863090555632156 -3 9310712708638209669 15059863090555632156 -3
+M 29 6 9310712708638209669 15059863090555632156 -2 9310712708638209669 15059863090555632156 -2
+M 29 7 9310712708638209669 15059863090555632156 51 9310712708638209669 15059863090555632156 51
+M 29 8 9310712708638209669 15059863090555632156 -2 9310712708638209669 15059863090555632156 -2
+M 29 9 9310712708638209669 15059863090555632156 -2 9310712708638209669 15059863090555632156 -2
+M 30 0 2437427863673402099 305386437092179190 51 2437427863673402099 305386437092179190 51
+M 30 1 2437427863673402099 305386437092179190 -2 2437427863673402099 305386437092179190 -2
+M 30 2 2437427863673402099 305386437092179190 -2 2437427863673402099 305386437092179190 -2
+M 30 3 2437427863673402099 305386437092179190 -2 2437427863673402099 305386437092179190 -2
+M 30 4 2437427863673402099 305386437092179190 -3 2437427863673402099 305386437092179190 -3
+M 30 5 2437427863673402099 305386437092179190 -3 2437427863673402099 305386437092179190 -3
+M 30 6 2437427863673402099 305386437092179190 -2 2437427863673402099 305386437092179190 -2
+M 30 7 2437427863673402099 305386437092179190 51 2437427863673402099 305386437092179190 51
+M 30 8 2437427863673402099 305386437092179190 -2 2437427863673402099 305386437092179190 -2
+M 30 9 2437427863673402099 305386437092179190 -2 2437427863673402099 305386437092179190 -2
+M 31 0 5127648942756980366 9868069038057079076 51 5127648942756980366 9868069038057079076 51
+M 31 1 5127648942756980366 9868069038057079076 -2 5127648942756980366 9868069038057079076 -2
+M 31 2 5127648942756980366 9868069038057079076 -2 5127648942756980366 9868069038057079076 -2
+M 31 3 5127648942756980366 9868069038057079076 -2 5127648942756980366 9868069038057079076 -2
+M 31 4 5127648942756980366 9868069038057079076 -3 5127648942756980366 9868069038057079076 -3
+M 31 5 5127648942756980366 9868069038057079076 -3 5127648942756980366 9868069038057079076 -3
+M 31 6 5127648942756980366 9868069038057079076 -2 5127648942756980366 9868069038057079076 -2
+M 31 7 5127648942756980366 9868069038057079076 51 5127648942756980366 9868069038057079076 51
+M 31 8 5127648942756980366 9868069038057079076 -2 5127648942756980366 9868069038057079076 -2
+M 31 9 5127648942756980366 9868069038057079076 -2 5127648942756980366 9868069038057079076 -2
+[] matches 320
+M 0 0 221809544844587635 4871849173363147062 51 221809544844587635 4871849173363147062 51
+M 0 1 221809544844587635 4871849173363147062 -2 221809544844587635 4871849173363147062 -2
+M 0 2 221809544844587635 4871849173363147062 -2 221809544844587635 4871849173363147062 -2
+M 0 3 221809544844587635 4871849173363147062 -2 221809544844587635 4871849173363147062 -2
+M 0 4 221809544844587635 4871849173363147062 -3 221809544844587635 4871849173363147062 -3
+M 0 5 221809544844587635 4871849173363147062 -3 221809544844587635 4871849173363147062 -3
+M 0 6 221809544844587635 4871849173363147062 -2 221809544844587635 4871849173363147062 -2
+M 0 7 221809544844587635 4871849173363147062 51 221809544844587635 4871849173363147062 51
+M 0 8 221809544844587635 4871849173363147062 -2 221809544844587635 4871849173363147062 -2
+M 0 9 221809544844587635 4871849173363147062 -2 221809544844587635 4871849173363147062 -2
+M 1 0 5176286774859428861 6387965907927851482 51 5176286774859428861 6387965907927851482 51
+M 1 1 5176286774859428861 6387965907927851482 -2 5176286774859428861 6387965907927851482 -2
+M 1 2 5176286774859428861 6387965907927851482 -2 5176286774859428861 6387965907927851482 -2
+M 1 3 5176286774859428861 6387965907927851482 -2 5176286774859428861 6387965907927851482 -2
+M 1 4 5176286774859428861 6387965907927851482 -3 5176286774859428861 6387965907927851482 -3
+M 1 5 5176286774859428861 6387965907927851482 -3 5176286774859428861 6387965907927851482 -3
+M 1 6 5176286774859428861 6387965907927851482 -2 5176286774859428861 6387965907927851482 -2
+M 1 7 5176286774859428861 6387965907927851482 51 5176286774859428861 6387965907927851482 51
+M 1 8 5176286774859428861 6387965907927851482 -2 5176286774859428861 6387965907927851482 -2
+M 1 9 5176286774859428861 6387965907927851482 -2 5176286774859428861 6387965907927851482 -2
+M 2 0 17173497786161189901 12428522059837991216 51 17173497786161189901 12428522059837991216 51
+M 2 1 17173497786161189901 12428522059837991216 -2 17173497786161189901 12428522059837991216 -2
+M 2 2 17173497786161189901 12428522059837991216 -2 17173497786161189901 12428522059837991216 -2
+M 2 3 17173497786161189901 12428522059837991216 -2 17173497786161189901 12428522059837991216 -2
+M 2 4 17173497786161189901 12428522059837991216 -3 17173497786161189901 12428522059837991216 -3
+M 2 5 17173497786161189901 12428522059837991216 -3 17173497786161189901 12428522059837991216 -3
+M 2 6 17173497786161189901 12428522059837991216 -2 17173497786161189901 12428522059837991216 -2
+M 2 7 17173497786161189901 12428522059837991216 51 17173497786161189901 12428522059837991216 51
+M 2 8 17173497786161189901 12428522059837991216 -2 17173497786161189901 12428522059837991216 -2
+M 2 9 17173497786161189901 12428522059837991216 -2 17173497786161189901 12428522059837991216 -2
+M 3 0 11050199742122864765 17608104932124635682 51 11050199742122864765 17608104932124635682 51
+M 3 1 11050199742122864765 17608104932124635682 -2 11050199742122864765 17608104932124635682 -2
+M 3 2 11050199742122864765 17608104932124635682 -2 11050199742122864765 17608104932124635682 -2
+M 3 3 11050199742122864765 17608104932124635682 -2 11050199742122864765 17608104932124635682 -2
+M 3 4 11050199742122864765 17608104932124635682 -3 11050199742122864765 17608104932124635682 -3
+M 3 5 11050199742122864765 17608104932124635682 -3 11050199742122864765 17608104932124635682 -3
+M 3 6 11050199742122864765 17608104932124635682 -2 11050199742122864765 17608104932124635682 -2
+M 3 7 11050199742122864765 17608104932124635682 51 11050199742122864765 17608104932124635682 51
+M 3 8 11050199742122864765 17608104932124635682 -2 11050199742122864765 17608104932124635682 -2
+M 3 9 11050199742122864765 17608104932124635682 -2 11050199742122864765 17608104932124635682 -2
+M 4 0 6148367339003473960 14658951843831920727 51 6148367339003473960 14658951843831920727 51
+M 4 1 6148367339003473960 14658951843831920727 -2 6148367339003473960 14658951843831920727 -2
+M 4 2 6148367339003473960 14658951843831920727 -2 6148367339003473960 14658951843831920727 -2
+M 4 3 6148367339003473960 14658951843831920727 -2 6148367339003473960 14658951843831920727 -2
+M 4 4 6148367339003473960 14658951843831920727 -3 6148367339003473960 14658951843831920727 -3
+M 4 5 6148367339003473960 14658951843831920727 -3 6148367339003473960 14658951843831920727 -3
+M 4 6 6148367339003473960 14658951843831920727 -2 6148367339003473960 14658951843831920727 -2
+M 4 7 6148367339003473960 14658951843831920727 51 6148367339003473960 14658951843831920727 51
+M 4 8 6148367339003473960 14658951843831920727 -2 6148367339003473960 14658951843831920727 -2
+M 4 9 6148367339003473960 14658951843831920727 -2 6148367339003473960 14658951843831920727 -2
+M 5 0 18003426943887782339 14376608335495156520 51 18003426943887782339 14376608335495156520 51
+M 5 1 18003426943887782339 14376608335495156520 -2 18003426943887782339 14376608335495156520 -2
+M 5 2 18003426943887782339 14376608335495156520 -2 18003426943887782339 14376608335495156520 -2
+M 5 3 18003426943887782339 14376608335495156520 -2 18003426943887782339 14376608335495156520 -2
+M 5 4 18003426943887782339 14376608335495156520 -3 18003426943887782339 14376608335495156520 -3
+M 5 5 18003426943887782339 14376608335495156520 -3 18003426943887782339 14376608335495156520 -3
+M 5 6 18003426943887782339 14376608335495156520 -2 18003426943887782339 14376608335495156520 -2
+M 5 7 18003426943887782339 14376608335495156520 51 18003426943887782339 14376608335495156520 51
+M 5 8 18003426943887782339 14376608335495156520 -2 18003426943887782339 14376608335495156520 -2
+M 5 9 18003426943887782339 14376608335495156520 -2 18003426943887782339 14376608335495156520 -2
+M 6 0 17567525125146232569 5899140381987719848 51 17567525125146232569 5899140381987719848 51
+M 6 1 17567525125146232569 5899140381987719848 -2 17567525125146232569 5899140381987719848 -2
+M 6 2 17567525125146232569 5899140381987719848 -2 17567525125146232569 5899140381987719848 -2
+M 6 3 17567525125146232569 5899140381987719848 -2 17567525125146232569 5899140381987719848 -2
+M 6 4 17567525125146232569 5899140381987719848 -3 17567525125146232569 5899140381987719848 -3
+M 6 5 17567525125146232569 5899140381987719848 -3 17567525125146232569 5899140381987719848 -3
+M 6 6 17567525125146232569 5899140381987719848 -2 17567525125146232569 5899140381987719848 -2
+M 6 7 17567525125146232569 5899140381987719848 51 17567525125146232569 5899140381987719848 51
+M 6 8 17567525125146232569 5899140381987719848 -2 17567525125146232569 5899140381987719848 -2
+M 6 9 17567525125146232569 5899140381987719848 -2 17567525125146232569 5899140381987719848 -2
+M 7 0 13786489772497269674 2488453523290374694 51 13786489772497269674 2488453523290374694 51
+M 7 1 13786489772497269674 2488453523290374694 -2 13786489772497269674 2488453523290374694 -2
+M 7 2 13786489772497269674 2488453523290374694 -2 13786489772497269674 2488453523290374694 -2
+M 7 3 13786489772497269674 2488453523290374694 -2 13786489772497269674 2488453523290374694 -2
+M 7 4 13786489772497269674 2488453523290374694 -3 13786489772497269674 2488453523290374694 -3
+M 7 5 13786489772497269674 2488453523290374694 -3 13786489772497269674 2488453523290374694 -3
+M 7 6 13786489772497269674 2488453523290374694 -2 13786489772497269674 2488453523290374694 -2
+M 7 7 13786489772497269674 2488453523290374694 51 13786489772497269674 2488453523290374694 51
+M 7 8 13786489772497269674 2488453523290374694 -2 13786489772497269674 2488453523290374694 -2
+M 7 9 13786489772497269674 2488453523290374694 -2 13786489772497269674 2488453523290374694 -2
+M 8 0 2642091619432243697 16213415896175296125 51 2642091619432243697 16213415896175296125 51
+M 8 1 2642091619432243697 16213415896175296125 -2 2642091619432243697 16213415896175296125 -2
+M 8 2 2642091619432243697 16213415896175296125 -2 2642091619432243697 16213415896175296125 -2
+M 8 3 2642091619432243697 16213415896175296125 -2 2642091619432243697 16213415896175296125 -2
+M 8 4 2642091619432243697 16213415896175296125 -3 2642091619432243697 16213415896175296125 -3
+M 8 5 2642091619432243697 16213415896175296125 -3 2642091619432243697 16213415896175296125 -3
+M 8 6 2642091619432243697 16213415896175296125 -2 2642091619432243697 16213415896175296125 -2
+M 8 7 2642091619432243697 16213415896175296125 51 2642091619432243697 16213415896175296125 51
+M 8 8 2642091619432243697 16213415896175296125 -2 2642091619432243697 16213415896175296125 -2
+M 8 9 2642091619432243697 16213415896175296125 -2 2642091619432243697 16213415896175296125 -2
+M 9 0 6230494636728354198 1821594600392952496 51 6230494636728354198 1821594600392952496 51
+M 9 1 6230494636728354198 1821594600392952496 -2 6230494636728354198 1821594600392952496 -2
+M 9 2 6230494636728354198 1821594600392952496 -2 6230494636728354198 1821594600392952496 -2
+M 9 3 6230494636728354198 1821594600392952496 -2 6230494636728354198 1821594600392952496 -2
+M 9 4 6230494636728354198 1821594600392952496 -3 6230494636728354198 1821594600392952496 -3
+M 9 5 6230494636728354198 1821594600392952496 -3 6230494636728354198 1821594600392952496 -3
+M 9 6 6230494636728354198 1821594600392952496 -2 6230494636728354198 1821594600392952496 -2
+M 9 7 6230494636728354198 1821594600392952496 51 6230494636728354198 1821594600392952496 51
+M 9 8 6230494636728354198 1821594600392952496 -2 6230494636728354198 1821594600392952496 -2
+M 9 9 6230494636728354198 1821594600392952496 -2 6230494636728354198 1821594600392952496 -2
+M 10 0 16220726629267060607 16026229372166144734 51 16220726629267060607 16026229372166144734 51
+M 10 1 16220726629267060607 16026229372166144734 -2 16220726629267060607 16026229372166144734 -2
+M 10 2 16220726629267060607 16026229372166144734 -2 16220726629267060607 16026229372166144734 -2
+M 10 3 16220726629267060607 16026229372166144734 -2 16220726629267060607 16026229372166144734 -2
+M 10 4 16220726629267060607 16026229372166144734 -3 16220726629267060607 16026229372166144734 -3
+M 10 5 16220726629267060607 16026229372166144734 -3 16220726629267060607 16026229372166144734 -3
+M 10 6 16220726629267060607 16026229372166144734 -2 16220726629267060607 16026229372166144734 -2
+M 10 7 16220726629267060607 16026229372166144734 51 16220726629267060607 16026229372166144734 51
+M 10 8 16220726629267060607 16026229372166144734 -2 16220726629267060607 16026229372166144734 -2
+M 10 9 16220726629267060607 16026229372166144734 -2 16220726629267060607 16026229372166144734 -2
+M 11 0 2932658135275470505 12990602306739239498 51 2932658135275470505 12990602306739239498 51
+M 11 1 2932658135275470505 12990602306739239498 -2 2932658135275470505 12990602306739239498 -2
+M 11 2 2932658135275470505 12990602306739239498 -2 2932658135275470505 12990602306739239498 -2
+M 11 3 2932658135275470505 12990602306739239498 -2 2932658135275470505 12990602306739239498 -2
+M 11 4 2932658135275470505 12990602306739239498 -3 2932658135275470505 12990602306739239498 -3
+M 11 5 2932658135275470505 12990602306739239498 -3 2932658135275470505 12990602306739239498 -3
+M 11 6 2932658135275470505 12990602306739239498 -2 2932658135275470505 12990602306739239498 -2
+M 11 7 2932658135275470505 12990602306739239498 51 2932658135275470505 12990602306739239498 51
+M 11 8 2932658135275470505 12990602306739239498 -2 2932658135275470505 12990602306739239498 -2
+M 11 9 2932658135275470505 12990602306739239498 -2 2932658135275470505 12990602306739239498 -2
+M 12 0 16898846690479468324 14184051960651390423 51 16898846690479468324 14184051960651390423 51
+M 12 1 16898846690479468324 14184051960651390423 -2 16898846690479468324 14184051960651390423 -2
+M 12 2 16898846690479468324 14184051960651390423 -2 16898846690479468324 14184051960651390423 -2
+M 12 3 16898846690479468324 14184051960651390423 -2 16898846690479468324 14184051960651390423 -2
+M 12 4 16898846690479468324 14184051960651390423 -3 16898846690479468324 14184051960651390423 -3
+M 12 5 16898846690479468324 14184051960651390423 -3 16898846690479468324 14184051960651390423 -3
+M 12 6 16898846690479468324 14184051960651390423 -2 16898846690479468324 14184051960651390423 -2
+M 12 7 16898846690479468324 14184051960651390423 51 16898846690479468324 14184051960651390423 51
+M 12 8 16898846690479468324 14184051960651390423 -2 16898846690479468324 14184051960651390423 -2
+M 12 9 16898846690479468324 14184051960651390423 -2 16898846690479468324 14184051960651390423 -2
+M 13 0 8648715455683090518 170387498714747188 51 8648715455683090518 170387498714747188 51
+M 13 1 8648715455683090518 170387498714747188 -2 8648715455683090518 170387498714747188 -2
+M 13 2 8648715455683090518 170387498714747188 -2 8648715455683090518 170387498714747188 -2
+M 13 3 8648715455683090518 170387498714747188 -2 8648715455683090518 170387498714747188 -2
+M 13 4 8648715455683090518 170387498714747188 -3 8648715455683090518 170387498714747188 -3
+M 13 5 8648715455683090518 170387498714747188 -3 8648715455683090518 170387498714747188 -3
+M 13 6 8648715455683090518 170387498714747188 -2 8648715455683090518 170387498714747188 -2
+M 13 7 8648715455683090518 170387498714747188 51 8648715455683090518 170387498714747188 51
+M 13 8 8648715455683090518 170387498714747188 -2 8648715455683090518 170387498714747188 -2
+M 13 9 8648715455683090518 170387498714747188 -2 8648715455683090518 170387498714747188 -2
+M 14 0 471965009700677590 15177364660058710927 51 471965009700677590 15177364660058710927 51
+M 14 1 471965009700677590 15177364660058710927 -2 471965009700677590 15177364660058710927 -2
+M 14 2 471965009700677590 15177364660058710927 -2 471965009700677590 15177364660058710927 -2
+M 14 3 471965009700677590 15177364660058710927 -2 471965009700677590 15177364660058710927 -2
+M 14 4 471965009700677590 15177364660058710927 -3 471965009700677590 15177364660058710927 -3
+M 14 5 471965009700677590 15177364660058710927 -3 471965009700677590 15177364660058710927 -3
+M 14 6 471965009700677590 15177364660058710927 -2 471965009700677590 15177364660058710927 -2
+M 14 7 471965009700677590 15177364660058710927 51 471965009700677590 15177364660058710927 51
+M 14 8 471965009700677590 15177364660058710927 -2 471965009700677590 15177364660058710927 -2
+M 14 9 471965009700677590 15177364660058710927 -2 471965009700677590 15177364660058710927 -2
+M 15 0 7055601424608361788 17800643125883039368 51 7055601424608361788 17800643125883039368 51
+M 15 1 7055601424608361788 17800643125883039368 -2 7055601424608361788 17800643125883039368 -2
+M 15 2 7055601424608361788 17800643125883039368 -2 7055601424608361788 17800643125883039368 -2
+M 15 3 7055601424608361788 17800643125883039368 -2 7055601424608361788 17800643125883039368 -2
+M 15 4 7055601424608361788 17800643125883039368 -3 7055601424608361788 17800643125883039368 -3
+M 15 5 7055601424608361788 17800643125883039368 -3 7055601424608361788 17800643125883039368 -3
+M 15 6 7055601424608361788 17800643125883039368 -2 7055601424608361788 17800643125883039368 -2
+M 15 7 7055601424608361788 17800643125883039368 51 7055601424608361788 17800643125883039368 51
+M 15 8 7055601424608361788 17800643125883039368 -2 7055601424608361788 17800643125883039368 -2
+M 15 9 7055601424608361788 17800643125883039368 -2 7055601424608361788 17800643125883039368 -2
+M 16 0 2784001813773563026 14769861314378797235 51 2784001813773563026 14769861314378797235 51
+M 16 1 2784001813773563026 14769861314378797235 -2 2784001813773563026 14769861314378797235 -2
+M 16 2 2784001813773563026 14769861314378797235 -2 2784001813773563026 14769861314378797235 -2
+M 16 3 2784001813773563026 14769861314378797235 -2 2784001813773563026 14769861314378797235 -2
+M 16 4 2784001813773563026 14769861314378797235 -3 2784001813773563026 14769861314378797235 -3
+M 16 5 2784001813773563026 14769861314378797235 -3 2784001813773563026 14769861314378797235 -3
+M 16 6 2784001813773563026 14769861314378797235 -2 2784001813773563026 14769861314378797235 -2
+M 16 7 2784001813773563026 14769861314378797235 51 2784001813773563026 14769861314378797235 51
+M 16 8 2784001813773563026 14769861314378797235 -2 2784001813773563026 14769861314378797235 -2
+M 16 9 2784001813773563026 14769861314378797235 -2 2784001813773563026 14769861314378797235 -2
+M 17 0 11926325282279424821 2275683908977960566 51 11926325282279424821 2275683908977960566 51
+M 17 1 11926325282279424821 2275683908977960566 -2 11926325282279424821 2275683908977960566 -2
+M 17 2 11926325282279424821 2275683908977960566 -2 11926325282279424821 2275683908977960566 -2
+M 17 3 11926325282279424821 2275683908977960566 -2 11926325282279424821 2275683908977960566 -2
+M 17 4 11926325282279424821 2275683908977960566 -3 11926325282279424821 2275683908977960566 -3
+M 17 5 11926325282279424821 2275683908977960566 -3 11926325282279424821 2275683908977960566 -3
+M 17 6 11926325282279424821 2275683908977960566 -2 11926325282279424821 2275683908977960566 -2
+M 17 7 11926325282279424821 2275683908977960566 51 11926325282279424821 2275683908977960566 51
+M 17 8 11926325282279424821 2275683908977960566 -2 11926325282279424821 2275683908977960566 -2
+M 17 9 11926325282279424821 2275683908977960566 -2 11926325282279424821 2275683908977960566 -2
+M 18 0 4327561874037165740 12870200808501841321 51 4327561874037165740 12870200808501841321 51
+M 18 1 4327561874037165740 12870200808501841321 -2 4327561874037165740 12870200808501841321 -2
+M 18 2 4327561874037165740 12870200808501841321 -2 4327561874037165740 12870200808501841321 -2
+M 18 3 4327561874037165740 12870200808501841321 -2 4327561874037165740 12870200808501841321 -2
+M 18 4 4327561874037165740 12870200808501841321 -3 4327561874037165740 12870200808501841321 -3
+M 18 5 4327561874037165740 12870200808501841321 -3 4327561874037165740 12870200808501841321 -3
+M 18 6 4327561874037165740 12870200808501841321 -2 4327561874037165740 12870200808501841321 -2
+M 18 7 4327561874037165740 12870200808501841321 51 4327561874037165740 12870200808501841321 51
+M 18 8 4327561874037165740 12870200808501841321 -2 4327561874037165740 12870200808501841321 -2
+M 18 9 4327561874037165740 12870200808501841321 -2 4327561874037165740 12870200808501841321 -2
+M 19 0 8613733578477469300 7210011280198090832 51 8613733578477469300 7210011280198090832 51
+M 19 1 8613733578477469300 7210011280198090832 -2 8613733578477469300 7210011280198090832 -2
+M 19 2 8613733578477469300 7210011280198090832 -2 8613733578477469300 7210011280198090832 -2
+M 19 3 8613733578477469300 7210011280198090832 -2 8613733578477469300 7210011280198090832 -2
+M 19 4 8613733578477469300 7210011280198090832 -3 8613733578477469300 7210011280198090832 -3
+M 19 5 8613733578477469300 7210011280198090832 -3 8613733578477469300 7210011280198090832 -3
+M 19 6 8613733578477469300 7210011280198090832 -2 8613733578477469300 7210011280198090832 -2
+M 19 7 8613733578477469300 7210011280198090832 51 8613733578477469300 7210011280198090832 51
+M 19 8 8613733578477469300 7210011280198090832 -2 8613733578477469300 7210011280198090832 -2
+M 19 9 8613733578477469300 7210011280198090832 -2 8613733578477469300 7210011280198090832 -2
+M 20 0 11393263346229536293 9999685090167945014 51 11393263346229536293 9999685090167945014 51
+M 20 1 11393263346229536293 9999685090167945014 -2 11393263346229536293 9999685090167945014 -2
+M 20 2 11393263346229536293 9999685090167945014 -2 11393263346229536293 9999685090167945014 -2
+M 20 3 11393263346229536293 9999685090167945014 -2 11393263346229536293 9999685090167945014 -2
+M 20 4 11393263346229536293 9999685090167945014 -3 11393263346229536293 9999685090167945014 -3
+M 20 5 11393263346229536293 9999685090167945014 -3 11393263346229536293 9999685090167945014 -3
+M 20 6 11393263346229536293 9999685090167945014 -2 11393263346229536293 9999685090167945014 -2
+M 20 7 11393263346229536293 9999685090167945014 51 11393263346229536293 9999685090167945014 51
+M 20 8 11393263346229536293 9999685090167945014 -2 11393263346229536293 9999685090167945014 -2
+M 20 9 11393263346229536293 9999685090167945014 -2 11393263346229536293 9999685090167945014 -2
+M 21 0 3499756642378405134 2647095449334721324 51 3499756642378405134 2647095449334721324 51
+M 21 1 3499756642378405134 2647095449334721324 -2 3499756642378405134 2647095449334721324 -2
+M 21 2 3499756642378405134 2647095449334721324 -2 3499756642378405134 2647095449334721324 -2
+M 21 3 3499756642378405134 2647095449334721324 -2 3499756642378405134 2647095449334721324 -2
+M 21 4 3499756642378405134 2647095449334721324 -3 3499756642378405134 2647095449334721324 -3
+M 21 5 3499756642378405134 2647095449334721324 -3 3499756642378405134 2647095449334721324 -3
+M 21 6 3499756642378405134 2647095449334721324 -2 3499756642378405134 2647095449334721324 -2
+M 21 7 3499756642378405134 2647095449334721324 51 3499756642378405134 2647095449334721324 51
+M 21 8 3499756642378405134 2647095449334721324 -2 3499756642378405134 2647095449334721324 -2
+M 21 9 3499756642378405134 2647095449334721324 -2 3499756642378405134 2647095449334721324 -2
+M 22 0 2275789539364911278 13981229209318336898 51 2275789539364911278 13981229209318336898 51
+M 22 1 2275789539364911278 13981229209318336898 -2 2275789539364911278 13981229209318336898 -2
+M 22 2 2275789539364911278 13981229209318336898 -2 2275789539364911278 13981229209318336898 -2
+M 22 3 2275789539364911278 13981229209318336898 -2 2275789539364911278 13981229209318336898 -2
+M 22 4 2275789539364911278 13981229209318336898 -3 2275789539364911278 13981229209318336898 -3
+M 22 5 2275789539364911278 13981229209318336898 -3 2275789539364911278 13981229209318336898 -3
+M 22 6 2275789539364911278 13981229209318336898 -2 2275789539364911278 13981229209318336898 -2
+M 22 7 2275789539364911278 13981229209318336898 51 2275789539364911278 13981229209318336898 51
+M 22 8 2275789539364911278 13981229209318336898 -2 2275789539364911278 13981229209318336898 -2
+M 22 9 2275789539364911278 13981229209318336898 -2 2275789539364911278 13981229209318336898 -2
+M 23 0 513315914096291070 9548052050688345733 51 513315914096291070 9548052050688345733 51
+M 23 1 513315914096291070 9548052050688345733 -2 513315914096291070 9548052050688345733 -2
+M 23 2 513315914096291070 9548052050688345733 -2 513315914096291070 9548052050688345733 -2
+M 23 3 513315914096291070 9548052050688345733 -2 513315914096291070 9548052050688345733 -2
+M 23 4 513315914096291070 9548052050688345733 -3 513315914096291070 9548052050688345733 -3
+M 23 5 513315914096291070 9548052050688345733 -3 513315914096291070 9548052050688345733 -3
+M 23 6 513315914096291070 9548052050688345733 -2 513315914096291070 9548052050688345733 -2
+M 23 7 513315914096291070 9548052050688345733 51 513315914096291070 9548052050688345733 51
+M 23 8 513315914096291070 9548052050688345733 -2 513315914096291070 9548052050688345733 -2
+M 23 9 513315914096291070 9548052050688345733 -2 513315914096291070 9548052050688345733 -2
+M 24 0 17999558978599560953 9142724661483987264 51 17999558978599560953 9142724661483987264 51
+M 24 1 17999558978599560953 9142724661483987264 -2 17999558978599560953 9142724661483987264 -2
+M 24 2 17999558978599560953 9142724661483987264 -2 17999558978599560953 9142724661483987264 -2
+M 24 3 17999558978599560953 9142724661483987264 -2 17999558978599560953 9142724661483987264 -2
+M 24 4 17999558978599560953 9142724661483987264 -3 17999558978599560953 9142724661483987264 -3
+M 24 5 17999558978599560953 9142724661483987264 -3 17999558978599560953 9142724661483987264 -3
+M 24 6 17999558978599560953 9142724661483987264 -2 17999558978599560953 9142724661483987264 -2
+M 24 7 17999558978599560953 9142724661483987264 51 17999558978599560953 9142724661483987264 51
+M 24 8 17999558978599560953 9142724661483987264 -2 17999558978599560953 9142724661483987264 -2
+M 24 9 17999558978599560953 9142724661483987264 -2 17999558978599560953 9142724661483987264 -2
+M 25 0 10750651053519754902 5623664196486261924 51 10750651053519754902 5623664196486261924 51
+M 25 1 10750651053519754902 5623664196486261924 -2 10750651053519754902 5623664196486261924 -2
+M 25 2 10750651053519754902 5623664196486261924 -2 10750651053519754902 5623664196486261924 -2
+M 25 3 10750651053519754902 5623664196486261924 -2 10750651053519754902 5623664196486261924 -2
+M 25 4 10750651053519754902 5623664196486261924 -3 10750651053519754902 5623664196486261924 -3
+M 25 5 10750651053519754902 5623664196486261924 -3 10750651053519754902 5623664196486261924 -3
+M 25 6 10750651053519754902 5623664196486261924 -2 10750651053519754902 5623664196486261924 -2
+M 25 7 10750651053519754902 5623664196486261924 51 10750651053519754902 5623664196486261924 51
+M 25 8 10750651053519754902 5623664196486261924 -2 10750651053519754902 5623664196486261924 -2
+M 25 9 10750651053519754902 5623664196486261924 -2 10750651053519754902 5623664196486261924 -2
+M 26 0 11738220170899577952 8163532918987245293 51 11738220170899577952 8163532918987245293 51
+M 26 1 11738220170899577952 8163532918987245293 -2 11738220170899577952 8163532918987245293 -2
+M 26 2 11738220170899577952 8163532918987245293 -2 11738220170899577952 8163532918987245293 -2
+M 26 3 11738220170899577952 8163532918987245293 -2 11738220170899577952 8163532918987245293 -2
+M 26 4 11738220170899577952 8163532918987245293 -3 11738220170899577952 8163532918987245293 -3
+M 26 5 11738220170899577952 8163532918987245293 -3 11738220170899577952 8163532918987245293 -3
+M 26 6 11738220170899577952 8163532918987245293 -2 11738220170899577952 8163532918987245293 -2
+M 26 7 11738220170899577952 8163532918987245293 51 11738220170899577952 8163532918987245293 51
+M 26 8 11738220170899577952 8163532918987245293 -2 11738220170899577952 8163532918987245293 -2
+M 26 9 11738220170899577952 8163532918987245293 -2 11738220170899577952 8163532918987245293 -2
+M 27 0 2969015192292024874 15992562810580922570 51 2969015192292024874 15992562810580922570 51
+M 27 1 2969015192292024874 15992562810580922570 -2 2969015192292024874 15992562810580922570 -2
+M 27 2 2969015192292024874 15992562810580922570 -2 2969015192292024874 15992562810580922570 -2
+M 27 3 2969015192292024874 15992562810580922570 -2 2969015192292024874 15992562810580922570 -2
+M 27 4 2969015192292024874 15992562810580922570 -3 2969015192292024874 15992562810580922570 -3
+M 27 5 2969015192292024874 15992562810580922570 -3 2969015192292024874 15992562810580922570 -3
+M 27 6 2969015192292024874 15992562810580922570 -2 2969015192292024874 15992562810580922570 -2
+M 27 7 2969015192292024874 15992562810580922570 51 2969015192292024874 15992562810580922570 51
+M 27 8 2969015192292024874 15992562810580922570 -2 2969015192292024874 15992562810580922570 -2
+M 27 9 2969015192292024874 15992562810580922570 -2 2969015192292024874 15992562810580922570 -2
+M 28 0 1789654803900337773 16906832806575640433 51 1789654803900337773 16906832806575640433 51
+M 28 1 1789654803900337773 16906832806575640433 -2 1789654803900337773 16906832806575640433 -2
+M 28 2 1789654803900337773 16906832806575640433 -2 1789654803900337773 16906832806575640433 -2
+M 28 3 1789654803900337773 16906832806575640433 -2 1789654803900337773 16906832806575640433 -2
+M 28 4 1789654803900337773 16906832806575640433 -3 1789654803900337773 16906832806575640433 -3
+M 28 5 1789654803900337773 16906832806575640433 -3 1789654803900337773 16906832806575640433 -3
+M 28 6 1789654803900337773 16906832806575640433 -2 1789654803900337773 16906832806575640433 -2
+M 28 7 1789654803900337773 16906832806575640433 51 1789654803900337773 16906832806575640433 51
+M 28 8 1789654803900337773 16906832806575640433 -2 1789654803900337773 16906832806575640433 -2
+M 28 9 1789654803900337773 16906832806575640433 -2 1789654803900337773 16906832806575640433 -2
+M 29 0 9310712708638209669 15059863090555632156 51 9310712708638209669 15059863090555632156 51
+M 29 1 9310712708638209669 15059863090555632156 -2 9310712708638209669 15059863090555632156 -2
+M 29 2 9310712708638209669 15059863090555632156 -2 9310712708638209669 15059863090555632156 -2
+M 29 3 9310712708638209669 15059863090555632156 -2 9310712708638209669 15059863090555632156 -2
+M 29 4 9310712708638209669 15059863090555632156 -3 9310712708638209669 15059863090555632156 -3
+M 29 5 9310712708638209669 15059863090555632156 -3 9310712708638209669 15059863090555632156 -3
+M 29 6 9310712708638209669 15059863090555632156 -2 9310712708638209669 15059863090555632156 -2
+M 29 7 9310712708638209669 15059863090555632156 51 9310712708638209669 15059863090555632156 51
+M 29 8 9310712708638209669 15059863090555632156 -2 9310712708638209669 15059863090555632156 -2
+M 29 9 9310712708638209669 15059863090555632156 -2 9310712708638209669 15059863090555632156 -2
+M 30 0 2437427863673402099 305386437092179190 51 2437427863673402099 305386437092179190 51
+M 30 1 2437427863673402099 305386437092179190 -2 2437427863673402099 305386437092179190 -2
+M 30 2 2437427863673402099 305386437092179190 -2 2437427863673402099 305386437092179190 -2
+M 30 3 2437427863673402099 305386437092179190 -2 2437427863673402099 305386437092179190 -2
+M 30 4 2437427863673402099 305386437092179190 -3 2437427863673402099 305386437092179190 -3
+M 30 5 2437427863673402099 305386437092179190 -3 2437427863673402099 305386437092179190 -3
+M 30 6 2437427863673402099 305386437092179190 -2 2437427863673402099 305386437092179190 -2
+M 30 7 2437427863673402099 305386437092179190 51 2437427863673402099 305386437092179190 51
+M 30 8 2437427863673402099 305386437092179190 -2 2437427863673402099 305386437092179190 -2
+M 30 9 2437427863673402099 305386437092179190 -2 2437427863673402099 305386437092179190 -2
+M 31 0 5127648942756980366 9868069038057079076 51 5127648942756980366 9868069038057079076 51
+M 31 1 5127648942756980366 9868069038057079076 -2 5127648942756980366 9868069038057079076 -2
+M 31 2 5127648942756980366 9868069038057079076 -2 5127648942756980366 9868069038057079076 -2
+M 31 3 5127648942756980366 9868069038057079076 -2 5127648942756980366 9868069038057079076 -2
+M 31 4 5127648942756980366 9868069038057079076 -3 5127648942756980366 9868069038057079076 -3
+M 31 5 5127648942756980366 9868069038057079076 -3 5127648942756980366 9868069038057079076 -3
+M 31 6 5127648942756980366 9868069038057079076 -2 5127648942756980366 9868069038057079076 -2
+M 31 7 5127648942756980366 9868069038057079076 51 5127648942756980366 9868069038057079076 51
+M 31 8 5127648942756980366 9868069038057079076 -2 5127648942756980366 9868069038057079076 -2
+M 31 9 5127648942756980366 9868069038057079076 -2 5127648942756980366 9868069038057079076 -2
+['--release'] matches 320
+reversed order mismatches 32/32

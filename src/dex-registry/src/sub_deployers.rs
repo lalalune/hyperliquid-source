@@ -10,7 +10,7 @@ use crate::{format_address_hex, msgpack, Address};
 
 /// All 23 HIP-3 sub-deployer action variants observed in node #115 jump tables
 /// `0x2bc7610` (outer tags 0..=22) and `0x2bc6150` (`hip3Star` sub-tags 0..=7).
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 #[repr(u8)]
 pub enum Hip3DeployAction {
     Hip3StarModifyApproval = 0,
@@ -36,6 +36,21 @@ pub enum Hip3DeployAction {
     SetPerpAnnotation = 20,
     MigrateDexQuoteToken = 21,
     SetFundingClamps = 22,
+}
+
+// The map compares the outer variant first (0x35bf6cd, 0x4552da8).
+// The eight Star actions share outer rank 15 and compare by their inner
+// discriminant at 0x35bf750. The serialized jump-table tags stay unchanged.
+impl Ord for Hip3DeployAction {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        (self.is_hip3_star(), *self as u8).cmp(&(other.is_hip3_star(), *other as u8))
+    }
+}
+
+impl PartialOrd for Hip3DeployAction {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
 }
 
 impl Hip3DeployAction {
@@ -101,6 +116,24 @@ impl Hip3DeployAction {
         (self as u8) <= 7
     }
 
+    /// Decode one of the eight `Hip3Star` sub-variant names (`0..=7`),
+    /// matching node #115 `0x2ba41c0` (RMP) and `0x2ba4030` (JSON).
+    pub fn from_hip3_star_name(name: &str) -> Option<Self> {
+        match name {
+            "modifyApproval" => Some(Self::Hip3StarModifyApproval),
+            "modifyBackstopLiquidatorApproval" => {
+                Some(Self::Hip3StarModifyBackstopLiquidatorApproval)
+            }
+            "setReduceOnly" => Some(Self::Hip3StarSetReduceOnly),
+            "cancel" => Some(Self::Hip3StarCancel),
+            "cancelAll" => Some(Self::Hip3StarCancelAll),
+            "order" => Some(Self::Hip3StarOrder),
+            "sendAsset" => Some(Self::Hip3StarSendAsset),
+            "setOracle" => Some(Self::Hip3StarSetOracle),
+            _ => None,
+        }
+    }
+
     /// Exact variant wire string observed in `dex-registry-sub-deployers-115/name-table.tsv`.
     pub const fn wire_name(self) -> &'static str {
         match self {
@@ -148,6 +181,25 @@ pub fn encode_sub_deployer_element(
 ) {
     out.push(0x92); // fixarray(2)
     action.encode_msgpack(out);
+    encode_address_field(out, &mut None, 2, addresses);
+}
+
+/// Emit the second tuple field at #115 0x2299050. A pending buffer
+/// represents unsigned elements of an array whose declared length is
+/// independent of the number already buffered. Streaming skips the header.
+pub fn encode_address_field(
+    out: &mut Vec<u8>,
+    pending: &mut Option<Vec<u8>>,
+    hint: u32,
+    addresses: &BTreeSet<Address>,
+) {
+    if let Some(bytes) = pending {
+        msgpack::write_array_len(out, hint as usize);
+        for &byte in bytes.iter() {
+            msgpack::write_u64(out, u64::from(byte));
+        }
+        *pending = None;
+    }
     msgpack::write_array_len(out, addresses.len());
     for addr in addresses {
         let hex = format_address_hex(addr);
@@ -161,11 +213,141 @@ pub struct SubDeployers {
     pub permissions: BTreeMap<Hip3DeployAction, BTreeSet<Address>>,
 }
 
+/// Rejection of a decoded `sub_deployers` table by #115 `0x2da2f60`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SubDeployerTableError {
+    /// Two entries name the same action. The sequence (`0x281b430`) and map
+    /// (`0x279a260`) visitors report it with the text at `0x5f7454`.
+    DuplicateKey,
+}
+
+impl SubDeployerTableError {
+    pub const fn message(self) -> &'static str {
+        match self {
+            Self::DuplicateKey => "duplicate key",
+        }
+    }
+}
+
+/// Most users one action may hold once a `setSubDeployers` list is applied
+/// (#115 `cmp qword [rcx+0x18], 3; ja` at `0x469e9a2`, ring form).
+pub const MAX_SUB_DEPLOYERS_PER_ACTION: usize = 3;
+
+/// One `setSubDeployers` item: #115 holds it in 22 bytes (`allowed` byte,
+/// action byte, 20-byte user; `SetSubDeployerInput` at `0x7db346`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct SubDeployerChange {
+    pub action: Hip3DeployAction,
+    pub user: Address,
+    pub allowed: bool,
+}
+
+/// Rejections of the `setSubDeployers` apply step (#115 `0x448cad0` and
+/// `0x469e2e0`, RE-010-node115-sub-deployer-table-insert).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SetSubDeployersError {
+    /// The row is the Main DEX (0xf3 at `0x448caf1`).
+    MainDex,
+    /// An item names the DEX deployer, whether allowed or refused (0xf0).
+    DeployerAsSubDeployer,
+    /// Two items name the same action and user (0xf0).
+    DuplicateSubDeployer,
+    /// After the whole list, an action holds more than
+    /// [`MAX_SUB_DEPLOYERS_PER_ACTION`] users (0xf0).
+    TooManySubDeployers,
+}
+
+impl SetSubDeployersError {
+    /// Status word of the result.
+    pub const fn tag(self) -> u16 {
+        match self {
+            Self::MainDex => 0xf3,
+            _ => 0xf0,
+        }
+    }
+
+    /// Owned message of the 0xf0 rejections (`0x7db323`, `0x7db37d`, `0x7db367`).
+    pub const fn message(self) -> Option<&'static str> {
+        match self {
+            Self::MainDex => None,
+            Self::DeployerAsSubDeployer => Some("cannot set deployer as sub-deployer"),
+            Self::DuplicateSubDeployer => Some("duplicate sub-deployer"),
+            Self::TooManySubDeployers => Some("too many sub-deployers"),
+        }
+    }
+}
+
 impl SubDeployers {
+    /// Builds the table from decoded `(action, addresses)` entries as #115
+    /// `0x2da2f60` does for both visitors (RE-010-node115-sub-deployer-table-decode).
+    /// The entries are kept in the [`Hip3DeployAction`] order whatever order
+    /// they arrive in (#115 sorts by the same rank), entries with empty
+    /// address sets are kept, and two entries for one action reject the whole
+    /// table.
+    pub fn from_entries(
+        entries: impl IntoIterator<Item = (Hip3DeployAction, BTreeSet<Address>)>,
+    ) -> Result<Self, SubDeployerTableError> {
+        let mut permissions = BTreeMap::new();
+        for (action, addresses) in entries {
+            if permissions.insert(action, addresses).is_some() {
+                return Err(SubDeployerTableError::DuplicateKey);
+            }
+        }
+        Ok(Self { permissions })
+    }
+
+    /// Applies a `setSubDeployers` list as #115 `0x469e2e0` does and returns
+    /// the new table; `self` is left as it was, also on a rejection.
+    /// Items are taken in order. Each one fails if its user is the deployer
+    /// or if an earlier item named the same action and user (whatever
+    /// `allowed` says). Otherwise the action gets an empty set if it has none,
+    /// in rank order, and the user is inserted (`allowed`) or removed. After
+    /// the list every action with an empty set is dropped, also those no item
+    /// named, and any set with more than [`MAX_SUB_DEPLOYERS_PER_ACTION`] users
+    /// fails the whole list.
+    pub fn apply_changes(
+        &self,
+        deployer: &Address,
+        changes: &[SubDeployerChange],
+    ) -> Result<Self, SetSubDeployersError> {
+        let mut next = self.clone();
+        let mut seen = BTreeSet::new();
+        for change in changes {
+            if change.user == *deployer {
+                return Err(SetSubDeployersError::DeployerAsSubDeployer);
+            }
+            if !seen.insert((change.action, change.user)) {
+                return Err(SetSubDeployersError::DuplicateSubDeployer);
+            }
+            let users = next.permissions.entry(change.action).or_default();
+            if change.allowed {
+                users.insert(change.user);
+            } else {
+                users.remove(&change.user);
+            }
+        }
+        next.permissions.retain(|_, users| !users.is_empty());
+        if next
+            .permissions
+            .values()
+            .any(|users| users.len() > MAX_SUB_DEPLOYERS_PER_ACTION)
+        {
+            return Err(SetSubDeployersError::TooManySubDeployers);
+        }
+        Ok(next)
+    }
+
+    /// Adds one user without the checks of [`Self::apply_changes`]. The
+    /// other direct caller of the #115 map entry `0x3cc80a0`, the DEX creation
+    /// body `0x4469de0`, inserts one `SetOracle` user this way
+    /// (`0x446a471..0x446a48e`).
     pub fn grant(&mut self, action: Hip3DeployAction, addr: Address) {
         self.permissions.entry(action).or_default().insert(addr);
     }
 
+    /// Removes one user and drops the action once its set is empty. #115
+    /// drops empty sets only after a whole [`Self::apply_changes`] list, and
+    /// then also those of actions no item named.
     pub fn revoke(&mut self, action: Hip3DeployAction, addr: &Address) -> bool {
         let mut remove_key = false;
         let removed = if let Some(set) = self.permissions.get_mut(&action) {

@@ -1,0 +1,97 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+   Compiling shlex v2.0.1
+   Compiling node115-startup-admission v0.1.0 (src/node115-startup-admission)
+   Compiling find-msvc-tools v0.1.17
+   Compiling snap v1.1.1 (src/node115-db/vendor/snap-1.1.1)
+   Compiling libc v0.2.191
+   Compiling cc v1.13.0
+   Compiling node115-checkpoint-discovery v0.1.0 (src/node115-checkpoint-discovery)
+   Compiling node115-digest-reference-handoff v0.1.0 (src/node115-digest-reference-handoff)
+   Compiling node115-staking-weight-comparison v0.1.0 (src/node115-staking-weight-comparison)
+   Compiling node115-reverse-path-components v0.1.0 (src/node115-reverse-path-components)
+   Compiling node115-replica-end-height v0.1.0 (src/node115-replica-end-height)
+   Compiling node115-digest-support-gate v0.1.0 (src/node115-digest-support-gate)
+   Compiling node115-storage-value-decode v0.1.0 (src/node115-storage-value-decode)
+   Compiling node115-digest-vote-admission v0.1.0 (src/node115-digest-vote-admission)
+   Compiling node115-indexed-artifact-variant v0.1.0 (src/node115-indexed-artifact-variant)
+   Compiling node115-db-hub-byte-key v0.1.0 (src/node115-db-hub-byte-key)
+   Compiling node115-block-handle-codec v0.1.0 (src/node115-block-handle-codec)
+   Compiling node115-owned-db-open v0.1.0 (src/node115-owned-db-open)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling twox-hash v2.1.5 (src/node115-db/vendor/twox-hash-2.1.5)
+   Compiling node115-checkpoint-plan v0.1.0 (src/node115-owned-db-open/checkpoint-plan)
+   Compiling node115-date-time-display v0.1.0 (src/node115-date-time-display)
+   Compiling node115-restore-copy v0.1.0 (src/node115-owned-db-open/restore-copy)
+   Compiling node115-raw-history-retention v0.1.0 (src/node115-raw-history-retention)
+   Compiling node115-time-producer v0.1.0 (src/node115-time-producer)
+   Compiling node115-checkpoint-clock-text v0.1.0 (src/node115-checkpoint-clock-text)
+   Compiling node115-abci-checkpoint-replay-fixture v0.1.0 (src/node115-abci-checkpoint-replay-fixture)
+   Compiling node115-db v0.1.0 (src/node115-db)
+   Compiling node115-quorum-line v0.1.0 (src/node115-digest-reference-handoff/quorum-line)
+   Compiling node115-json-string-scanner v0.1.0 (src/node115-json-string-scanner)
+   Compiling node115-abci-blake3 v0.1.0 (src/node115-abci-blake3)
+   Compiling node115-chain-name-codec v0.1.0 (src/node115-chain-name-codec)
+   Compiling node115-storage-key-builder v0.1.0 (src/node115-storage-key-builder)
+   Compiling node115-abci v0.1.0 (src/node115-abci)
+   Compiling tikv-jemallocator v0.6.0
+   Compiling node115-abci-reduction-probe v0.1.0 (research/work-items/RE-009-node115-abci-reduction-placement/probe)
+    Finished `release` profile [optimized] target(s) in 18.48s
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 753 -> 836 raw bytes
+test_complete_replay (tests.test_abci_reduction_placement_115.ReductionPlacement.test_complete_replay) ... ok
+test_missing_and_dirty_fields (tests.test_abci_reduction_placement_115.ReductionPlacement.test_missing_and_dirty_fields) ... ok
+test_wrong_copy_on_normal_and_unwind_paths (tests.test_abci_reduction_placement_115.ReductionPlacement.test_wrong_copy_on_normal_and_unwind_paths) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.538s
+
+OK
+test_deterministic_check_and_negative_controls (tests.test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_deterministic_check_and_negative_controls) ... ok
+test_manifest_sha256 (tests.test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_manifest_sha256) ... ok
+test_staged_coverage_and_post_merge_idempotency (tests.test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_staged_coverage_and_post_merge_idempotency) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 12.716s
+
+OK
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ignored, explicit host LZ4 test on synthetic files: lz4 must be on PATH
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test direct_pair_writer_finds_payloads_at_native_offsets ... ok
+test recursive_row_matches_both_node115_drop_loops ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

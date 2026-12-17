@@ -1,0 +1,405 @@
+{
+ "crate": "alt_evm_decode",
+ "prefix": "node115-alt-decode4-",
+ "records": [
+  {
+   "type": "TxLegacyWire",
+   "component": "evm",
+   "names": [
+    "gasPrice",
+    "gasLimit",
+    "chainId"
+   ]
+  },
+  {
+   "type": "TxEip2930Wire",
+   "component": "evm",
+   "names": [
+    "accessList",
+    "gasPrice",
+    "chainId"
+   ]
+  },
+  {
+   "type": "TxEip1559Wire",
+   "component": "evm",
+   "names": [
+    "maxFeePerGas",
+    "maxPriorityFeePerGas",
+    "accessList"
+   ]
+  },
+  {
+   "type": "TxEip4844Wire",
+   "component": "evm",
+   "names": [
+    "blobVersionedHashes",
+    "maxFeePerBlobGas"
+   ]
+  },
+  {
+   "type": "TxEip7702Wire",
+   "component": "evm",
+   "names": [
+    "authorizationList"
+   ]
+  },
+  {
+   "type": "TransactionSignedWire",
+   "component": "evm",
+   "names": [
+    "signature",
+    "transaction"
+   ]
+  },
+  {
+   "type": "SignedAuthorizationWire",
+   "component": "evm",
+   "names": [
+    "yParity",
+    "chainId"
+   ]
+  },
+  {
+   "type": "SealedHeaderWire",
+   "component": "evm",
+   "names": [
+    "header",
+    "hash"
+   ]
+  },
+  {
+   "type": "SealedBlockWire",
+   "component": "evm",
+   "names": [
+    "header",
+    "body"
+   ]
+  },
+  {
+   "type": "BlockBodyWire",
+   "component": "evm",
+   "names": [
+    "transactions",
+    "ommers",
+    "withdrawals"
+   ]
+  },
+  {
+   "type": "EvmBlockWire",
+   "component": "evm",
+   "names": [
+    "Reth115"
+   ]
+  },
+  {
+   "type": "TransactionWire",
+   "component": "evm",
+   "names": [
+    "Eip2930",
+    "Eip1559",
+    "Eip4844",
+    "Eip7702"
+   ]
+  },
+  {
+   "type": "Mempool",
+   "component": "evm",
+   "names": [
+    "address_to_txs"
+   ]
+  },
+  {
+   "type": "BuildBlockContext",
+   "component": "evm",
+   "names": [
+    "mempool",
+    "bucket_guard",
+    "latest_block"
+   ]
+  },
+  {
+   "type": "EvmState",
+   "component": "evm",
+   "names": [
+    "evm_db",
+    "block_hashes"
+   ]
+  },
+  {
+   "type": "HyperEvm",
+   "component": "evm",
+   "names": [
+    "l1_to_evm_native_token_queue",
+    "l1_to_evm_erc20_queue",
+    "disabled_core_writer_actions",
+    "latest_block2"
+   ]
+  },
+  {
+   "type": "L1ToEvmNativeTokenTransfer",
+   "component": "evm",
+   "names": [
+    "wei",
+    "user"
+   ]
+  },
+  {
+   "type": "L1ToEvmErc20Transfer",
+   "component": "evm",
+   "names": [
+    "system_address",
+    "contract",
+    "send_to_evm_data"
+   ]
+  },
+  {
+   "type": "SendToEvmData",
+   "component": "evm",
+   "names": [
+    "destination_recipient",
+    "destination_chain_id",
+    "gas_limit"
+   ]
+  },
+  {
+   "type": "ValidatorState",
+   "component": "staking",
+   "names": [
+    "total_delegated",
+    "delegator_to_epoch_delegation",
+    "delegations",
+    "hot_user",
+    "cold_user"
+   ]
+  },
+  {
+   "type": "EpochDelegation",
+   "component": "staking",
+   "names": [
+    "current",
+    "lazy_min",
+    "lazy_epoch_round"
+   ]
+  },
+  {
+   "type": "Staking",
+   "component": "staking",
+   "names": [
+    "epoch_states",
+    "cur_epoch_state"
+   ]
+  },
+  {
+   "type": "EpochState",
+   "component": "staking",
+   "names": [
+    "validator_states",
+    "start_time"
+   ]
+  },
+  {
+   "type": "CValidatorProfile",
+   "component": "staking",
+   "names": [
+    "node_ip",
+    "commission_bps"
+   ]
+  },
+  {
+   "type": "CValidatorStakes",
+   "component": "staking",
+   "names": [
+    "validator_to_stake",
+    "max_n_validators"
+   ]
+  },
+  {
+   "type": "CValidatorState",
+   "component": "staking",
+   "names": [
+    "last_signer_change_time"
+   ]
+  },
+  {
+   "type": "RetiredSigner",
+   "component": "staking",
+   "names": [
+    "last_epoch_round"
+   ]
+  },
+  {
+   "type": "EpochValues",
+   "component": "staking",
+   "names": [
+    "initial_round",
+    "round_to_val"
+   ]
+  },
+  {
+   "type": "EpochTracker",
+   "component": "staking",
+   "names": [
+    "epoch_values",
+    "current_round"
+   ]
+  },
+  {
+   "type": "PendingWithdrawals",
+   "component": "staking",
+   "names": [
+    "user_to_total_withdrawal"
+   ]
+  },
+  {
+   "type": "CValidatorAction",
+   "component": "staking",
+   "names": [
+    "disable_delegations",
+    "initial_wei"
+   ]
+  },
+  {
+   "type": "Vote",
+   "component": "staking",
+   "names": [
+    "choice",
+    "weight"
+   ]
+  },
+  {
+   "type": "VoteChoice",
+   "component": "staking",
+   "names": [
+    "abstain"
+   ]
+  },
+  {
+   "type": "ProposalCategory",
+   "component": "staking",
+   "names": [
+    "constitutional",
+    "ecosystem"
+   ]
+  },
+  {
+   "type": "Proposal",
+   "component": "staking",
+   "names": [
+    "proposer",
+    "quorum"
+   ]
+  },
+  {
+   "type": "BucketGuardInner",
+   "component": "foundation",
+   "names": [
+    "last_bucket",
+    "bucket_millis"
+   ]
+  },
+  {
+   "type": "BucketGuard",
+   "component": "foundation",
+   "names": [
+    "last_bucket",
+    "bucket_millis"
+   ]
+  },
+  {
+   "type": "WeiPriv",
+   "component": "assets",
+   "names": [
+    " for WeiPriv"
+   ],
+   "visitor": true
+  },
+  {
+   "type": "SzPriv",
+   "component": "assets",
+   "names": [
+    " for SzPriv"
+   ],
+   "visitor": true
+  },
+  {
+   "type": "NtlPriv",
+   "component": "assets",
+   "names": [
+    " for NtlPriv"
+   ],
+   "visitor": true
+  },
+  {
+   "type": "BigNtlPriv",
+   "component": "assets",
+   "names": [
+    " for BigNtlPriv"
+   ],
+   "visitor": true
+  },
+  {
+   "type": "VoteTrackerInner",
+   "component": "foundation",
+   "names": [
+    "hsc"
+   ]
+  },
+  {
+   "type": "VoteTracker",
+   "component": "foundation",
+   "names": [
+    "hsc"
+   ]
+  },
+  {
+   "type": "UniqueKeyState",
+   "component": "foundation",
+   "names": [
+    "qst",
+    "vts"
+   ]
+  },
+  {
+   "type": "ValueState",
+   "component": "foundation",
+   "names": [
+    "vks",
+    "hvs"
+   ]
+  },
+  {
+   "type": "HashSignatureTracker",
+   "component": "abci",
+   "names": [
+    "highest_quorum_height",
+    "qrs"
+   ]
+  },
+  {
+   "type": "SignatureTracker",
+   "component": "abci",
+   "names": [
+    "hsc"
+   ]
+  },
+  {
+   "type": "EpochVote",
+   "component": "staking",
+   "names": [
+    "eti",
+    "vtr",
+    "qre",
+    "sta"
+   ]
+  },
+  {
+   "type": "Standing",
+   "component": "staking",
+   "names": [
+    "vas",
+    "qsf"
+   ]
+  }
+ ]
+}

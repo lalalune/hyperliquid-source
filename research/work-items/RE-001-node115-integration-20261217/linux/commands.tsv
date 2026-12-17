@@ -1,0 +1,398 @@
+group	path	cwd	CARGO_TARGET_DIR	exit	command
+rust	src/action-dispatch	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/action-dispatch/Cargo.toml
+rust	src/action-wire	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/action-wire/Cargo.toml
+rust	src/bincode-fork	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/bincode-fork/Cargo.toml
+rust	src/bridge	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/bridge/Cargo.toml
+rust	src/clearinghouse	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/clearinghouse/Cargo.toml
+rust	src/dex-registry	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/dex-registry/Cargo.toml
+rust	src/evm	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/evm/Cargo.toml
+rust	src/evm-rpc	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/evm-rpc/Cargo.toml
+rust	src/exchange	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/exchange/Cargo.toml
+rust	src/global-constants	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/global-constants/Cargo.toml
+rust	src/hl-node	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/hl-node/Cargo.toml
+rust	src/info-api	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/info-api/Cargo.toml
+rust	src/l1-shared	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/l1-shared/Cargo.toml
+rust	src/net-utils	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/net-utils/Cargo.toml
+feature	src/net-utils	$PROJECT	$OUT/target-feature	0	cargo +1.95.0 test -j 2 --offline --locked --all-features --manifest-path src/net-utils/Cargo.toml
+rust	src/node-runtime	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node-runtime/Cargo.toml
+rust	src/node-runtime/wire/bootstrap	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node-runtime/wire/bootstrap/Cargo.toml
+rust	src/node-runtime/wire/client	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node-runtime/wire/client/Cargo.toml
+rust	src/node-runtime/wire/encoder	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node-runtime/wire/encoder/Cargo.toml
+rust	src/node115-abci	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-abci/Cargo.toml -- --include-ignored
+rust	src/node115-abci-blake3	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-abci-blake3/Cargo.toml
+rust	src/node115-abci-checkpoint-replay-fixture	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-abci-checkpoint-replay-fixture/Cargo.toml
+rust	src/node115-abstraction-kind-decoder	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-abstraction-kind-decoder/Cargo.toml
+rust	src/node115-action-admission-binding	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-action-admission-binding/Cargo.toml
+rust	src/node115-action-any-reader	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-action-any-reader/Cargo.toml
+rust	src/node115-action-enum-variant-matchers	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-action-enum-variant-matchers/Cargo.toml
+rust	src/node115-action-msgpack-identifier	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-action-msgpack-identifier/Cargo.toml
+rust	src/node115-adjacent-last	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-adjacent-last/lib.rs -o $OUT/bin/node115-adjacent-last && $OUT/bin/node115-adjacent-last
+rust	src/node115-agent-erase-state	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-agent-erase-state/Cargo.toml
+rust	src/node115-asset-metadata-encoder	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-asset-metadata-encoder/Cargo.toml
+rust	src/node115-assets	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-assets/Cargo.toml
+rust	src/node115-attachment-reader	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-attachment-reader/Cargo.toml
+rust	src/node115-base	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-base/Cargo.toml
+rust	src/node115-billion-remainder	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-billion-remainder/Cargo.toml
+rust	src/node115-block-handle-codec	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-block-handle-codec/Cargo.toml
+rust	src/node115-block-number-text	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-block-number-text/Cargo.toml
+rust	src/node115-bole-entry-prefix	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-bole-entry-prefix/Cargo.toml
+rust	src/node115-bole-record-bound	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-bole-record-bound/Cargo.toml
+rust	src/node115-bole-reserve-reply	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-bole-reserve-reply/Cargo.toml
+rust	src/node115-bole-user-reply	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-bole-user-reply/Cargo.toml
+rust	src/node115-book-order-unlink	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-book-order-unlink/Cargo.toml
+rust	src/node115-bootstrap-range	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-bootstrap-range/lib.rs -o $OUT/bin/node115-bootstrap-range && $OUT/bin/node115-bootstrap-range
+rust	src/node115-borrow-lend-codec	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-borrow-lend-codec/Cargo.toml
+rust	src/node115-borrow-lend-content-assembly	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-borrow-lend-content-assembly/Cargo.toml
+rust	src/node115-bounded-offset	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-bounded-offset/Cargo.toml
+rust	src/node115-bridge-event-name-decoder	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-bridge-event-name-decoder/Cargo.toml
+rust	src/node115-bridge-preimage	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-bridge-preimage/Cargo.toml
+rust	src/node115-bridge-preimage/permutation-adapter	$OUT/stage	$OUT/target-bare	0	cargo +1.95.0 test -j 2 --offline --manifest-path src/node115-bridge-preimage/permutation-adapter/Cargo.toml
+strict	src/node115-bridge-preimage/permutation-adapter	$PROJECT	$OUT/target-strict	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-bridge-preimage/permutation-adapter/Cargo.toml
+rust	src/node115-bridge-request-abi	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-bridge-request-abi/Cargo.toml
+rust	src/node115-bridge-request-mutation	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-bridge-request-mutation/Cargo.toml
+rust	src/node115-bridge-word-flatten	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-bridge-word-flatten/Cargo.toml
+rust	src/node115-buffer-hash32	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-buffer-hash32/Cargo.toml
+rust	src/node115-builder-approval	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-builder-approval/Cargo.toml
+rust	src/node115-bulk-path-tree	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-bulk-path-tree/Cargo.toml
+rust	src/node115-bulk-record-decoder	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-bulk-record-decoder/Cargo.toml
+rust	src/node115-byte-prefix-step-projection	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-byte-prefix-step-projection/Cargo.toml
+rust	src/node115-certificate-caller	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-certificate-caller/Cargo.toml
+rust	src/node115-certificate-long-sort	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-certificate-long-sort/Cargo.toml
+rust	src/node115-chain-name-codec	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-chain-name-codec/Cargo.toml
+rust	src/node115-checked-read32-projection	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-checked-read32-projection/Cargo.toml
+rust	src/node115-checkpoint-clock-text	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-checkpoint-clock-text/Cargo.toml
+rust	src/node115-checkpoint-discovery	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-checkpoint-discovery/Cargo.toml
+rust	src/node115-child-reserve-fold	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-child-reserve-fold/Cargo.toml
+rust	src/node115-claim-rewards	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-claim-rewards/Cargo.toml
+rust	src/node115-clearinghouse-ntl-ratio	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-clearinghouse-ntl-ratio/Cargo.toml
+rust	src/node115-cli-validators	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-cli-validators/Cargo.toml
+rust	src/node115-client-block-success	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-client-block-success/Cargo.toml
+rust	src/node115-client-blocks-error	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-client-blocks-error/Cargo.toml
+rust	src/node115-command-construction	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-command-construction/Cargo.toml
+rust	src/node115-command-construction/cstring	$OUT/stage	$OUT/target-bare	0	cargo +1.95.0 test -j 2 --offline --manifest-path src/node115-command-construction/cstring/Cargo.toml
+strict	src/node115-command-construction/cstring	$PROJECT	$OUT/target-strict	101	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-command-construction/cstring/Cargo.toml
+rust	src/node115-consensus	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-consensus/Cargo.toml
+rust	src/node115-consensus-batch-floor	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-consensus-batch-floor/Cargo.toml
+rust	src/node115-consensus-timer-conversion	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-consensus-timer-conversion/Cargo.toml
+rust	src/node115-context-encoder	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-context-encoder/Cargo.toml
+rust	src/node115-cpu-quota	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-cpu-quota/Cargo.toml
+rust	src/node115-date-time-display	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-date-time-display/Cargo.toml
+rust	src/node115-daycount-date	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-daycount-date/Cargo.toml
+rust	src/node115-db	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-db/Cargo.toml
+rust	src/node115-db-hub-byte-key	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-db-hub-byte-key/Cargo.toml
+rust	src/node115-db/archive-block	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-db/archive-block/Cargo.toml
+feature	src/node115-db/archive-block	$PROJECT	$OUT/target-rocks	0	cargo +1.95.0 test -j 2 --offline --locked --all-features --manifest-path src/node115-db/archive-block/Cargo.toml
+rust	src/node115-db/checkpoint-hash	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-db/checkpoint-hash/Cargo.toml
+rust	src/node115-db/rocksdb-checkpoint	$PROJECT	$OUT/target-rocks	0	cargo +1.95.0 test -j 4 --offline --locked --manifest-path src/node115-db/rocksdb-checkpoint/Cargo.toml
+rust	src/node115-decimal96-conversion	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-decimal96-conversion/Cargo.toml
+rust	src/node115-decimal96-normalize	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-decimal96-normalize/lib.rs -o $OUT/bin/node115-decimal96-normalize && $OUT/bin/node115-decimal96-normalize
+rust	src/node115-digest-reference-handoff	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-digest-reference-handoff/Cargo.toml
+rust	src/node115-digest-reference-handoff/quorum-line	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-digest-reference-handoff/quorum-line/Cargo.toml
+rust	src/node115-digest-support-gate	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-digest-support-gate/Cargo.toml
+rust	src/node115-digest-vote-admission	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-digest-vote-admission/Cargo.toml
+rust	src/node115-display-name-decision	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-display-name-decision/Cargo.toml
+rust	src/node115-display-name-state	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-display-name-state/Cargo.toml
+rust	src/node115-elf-build-id	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-elf-build-id/Cargo.toml
+rust	src/node115-event-context-id	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-event-context-id/Cargo.toml
+rust	src/node115-event-context-id/permutation-adapter	$OUT/stage	$OUT/target-bare	0	cargo +1.95.0 test -j 2 --offline --manifest-path src/node115-event-context-id/permutation-adapter/Cargo.toml
+strict	src/node115-event-context-id/permutation-adapter	$PROJECT	$OUT/target-strict	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-event-context-id/permutation-adapter/Cargo.toml
+first	src/node115-event-context-id/permutation-adapter	$OUT/stage	$OUT/target-bare	101	cargo +1.95.0 test -j 2 --offline --manifest-path src/node115-event-context-id/permutation-adapter/Cargo.toml
+rust	src/node115-evm-precompile-outcome-names	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-evm-precompile-outcome-names/Cargo.toml
+rust	src/node115-evm-rpc-field-identifier-expecting	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-evm-rpc-field-identifier-expecting/Cargo.toml
+rust	src/node115-evm-scaled-precompile-selector	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-evm-scaled-precompile-selector/Cargo.toml
+rust	src/node115-evm-tx-type-names	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-evm-tx-type-names/Cargo.toml
+rust	src/node115-exchange-freeze-prelude	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-exchange-freeze-prelude/lib.rs -o $OUT/bin/node115-exchange-freeze-prelude && $OUT/bin/node115-exchange-freeze-prelude
+rust	src/node115-execution-history-selection	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-execution-history-selection/Cargo.toml
+rust	src/node115-execution-order	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-execution-order/Cargo.toml
+rust	src/node115-execution-projection/compact-five	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-execution-projection/compact-five/Cargo.toml
+rust	src/node115-execution-projection/row-selector	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-execution-projection/row-selector/Cargo.toml
+rust	src/node115-execution-publication	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-execution-publication/Cargo.toml
+rust	src/node115-f64-decimal	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-f64-decimal/Cargo.toml
+rust	src/node115-f64-powi-leaf	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-f64-powi-leaf/Cargo.toml
+rust	src/node115-fee-active-scaling	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-fee-active-scaling/lib.rs -o $OUT/bin/node115-fee-active-scaling && $OUT/bin/node115-fee-active-scaling
+rust	src/node115-fee-failure-selection	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-fee-failure-selection/Cargo.toml
+rust	src/node115-fee-history-reward	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-fee-history-reward/Cargo.toml
+rust	src/node115-fee-map-iteration	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-fee-map-iteration/Cargo.toml
+rust	src/node115-fee-point-classifier	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-fee-point-classifier/Cargo.toml
+rust	src/node115-fee-rate-map-codec	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-fee-rate-map-codec/Cargo.toml
+rust	src/node115-fee-schedule-compose	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-fee-schedule-compose/Cargo.toml
+rust	src/node115-fee-trial	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-fee-trial/Cargo.toml
+rust	src/node115-fee-window-scan	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-fee-window-scan/lib.rs -o $OUT/bin/node115-fee-window-scan && $OUT/bin/node115-fee-window-scan
+rust	src/node115-fees	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-fees/Cargo.toml
+rust	src/node115-field1-5-varint-reader	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-field1-5-varint-reader/Cargo.toml
+rust	src/node115-file-write-lifecycle	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-file-write-lifecycle/Cargo.toml
+rust	src/node115-finite-ratio-clamp	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-finite-ratio-clamp/Cargo.toml
+rust	src/node115-first-party-byte-census	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-first-party-byte-census/Cargo.toml
+rust	src/node115-five-significant-digits	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-five-significant-digits/Cargo.toml
+rust	src/node115-fixed20-record-encoder	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-fixed20-record-encoder/Cargo.toml
+rust	src/node115-fixed20-record-encoder/counter	$OUT/stage	$OUT/target-bare	0	cargo +1.95.0 test -j 2 --offline --manifest-path src/node115-fixed20-record-encoder/counter/Cargo.toml
+strict	src/node115-fixed20-record-encoder/counter	$PROJECT	$OUT/target-strict	101	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-fixed20-record-encoder/counter/Cargo.toml
+rust	src/node115-fixed20-record-encoder/scalar	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-fixed20-record-encoder/scalar/Cargo.toml
+rust	src/node115-four-word-prefix	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --crate-name node115_u64_reader_state --crate-type=rlib src/node115-u64-reader-state/lib.rs -o $OUT/bin/libnode115_u64_reader_state.rlib && rustc +1.95.0 --edition=2021 --crate-name node115_four_word_prefix --crate-type=rlib src/node115-four-word-prefix/lib.rs --extern node115_u64_reader_state=$OUT/bin/libnode115_u64_reader_state.rlib -o $OUT/bin/libnode115_four_word_prefix.rlib && rustc +1.95.0 --edition=2021 --test research/work-items/RE-005-four-word-prefix-115/client_fixture.rs --extern node115_u64_reader_state=$OUT/bin/libnode115_u64_reader_state.rlib --extern node115_four_word_prefix=$OUT/bin/libnode115_four_word_prefix.rlib -L $OUT/bin -o $OUT/bin/node115-four-word-prefix && $OUT/bin/node115-four-word-prefix
+rust	src/node115-frame-stream	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-frame-stream/Cargo.toml
+rust	src/node115-funding-premium	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-funding-premium/Cargo.toml
+rust	src/node115-funding-rate	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-funding-rate/Cargo.toml
+rust	src/node115-funding-read-reset	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-funding-read-reset/Cargo.toml
+rust	src/node115-funding-settlement-user	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-funding-settlement-user/Cargo.toml
+rust	src/node115-gated-byte-consume	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-gated-byte-consume/Cargo.toml
+rust	src/node115-gossip-address-vector	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-gossip-address-vector/Cargo.toml
+rust	src/node115-gossip-reload	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-gossip-reload/lib.rs -o $OUT/bin/node115-gossip-reload && $OUT/bin/node115-gossip-reload
+rust	src/node115-gossip-response-composed	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-gossip-response-composed/Cargo.toml
+rust	src/node115-gossip-response-record	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-gossip-response-record/Cargo.toml
+rust	src/node115-gossip-response-record/reader	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-gossip-response-record/reader/Cargo.toml
+rust	src/node115-gossip-response-v2-envelope	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-gossip-response-v2-envelope/Cargo.toml
+rust	src/node115-gossip-rpc-request	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-gossip-rpc-request/Cargo.toml
+rust	src/node115-gossip-rpc-request/reader	$OUT/stage	$OUT/target-bare	0	cargo +1.95.0 test -j 2 --offline --manifest-path src/node115-gossip-rpc-request/reader/Cargo.toml
+strict	src/node115-gossip-rpc-request/reader	$PROJECT	$OUT/target-strict	101	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-gossip-rpc-request/reader/Cargo.toml
+rust	src/node115-governance-codec	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-governance-codec/Cargo.toml
+rust	src/node115-governance-vote-state	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-governance-vote-state/Cargo.toml
+rust	src/node115-greeting-encoder	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-greeting-encoder/Cargo.toml
+rust	src/node115-h2-framing	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-h2-framing/Cargo.toml
+rust	src/node115-hip3-disabled-record	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-hip3-disabled-record/Cargo.toml
+rust	src/node115-hip3-disabled-state-codec	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-hip3-disabled-state-codec/Cargo.toml
+rust	src/node115-host-ip-gates	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-host-ip-gates/Cargo.toml
+rust	src/node115-http-header-writer	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-http-header-writer/Cargo.toml
+rust	src/node115-indexed-artifact-variant	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-indexed-artifact-variant/Cargo.toml
+rust	src/node115-indirect-triplet-insert	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-indirect-triplet-insert/lib.rs -o $OUT/bin/node115-indirect-triplet-insert && $OUT/bin/node115-indirect-triplet-insert
+rust	src/node115-info-request-value	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-info-request-value/Cargo.toml
+rust	src/node115-ipv6-groups	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-ipv6-groups/lib.rs -o $OUT/bin/node115-ipv6-groups && $OUT/bin/node115-ipv6-groups
+rust	src/node115-iso-week-date	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-iso-week-date/Cargo.toml
+rust	src/node115-json-error-position	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-json-error-position/Cargo.toml
+rust	src/node115-json-string-scanner	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-json-string-scanner/Cargo.toml
+rust	src/node115-latency-ema-projection	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-latency-ema-projection/Cargo.toml
+rust	src/node115-latency-pair	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-latency-pair/Cargo.toml
+rust	src/node115-level-change-record	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-level-change-record/Cargo.toml
+rust	src/node115-leverage-aggregate	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-leverage-aggregate/Cargo.toml
+rust	src/node115-limb-add-family	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-limb-add-family/lib.rs -o $OUT/bin/node115-limb-add-family && $OUT/bin/node115-limb-add-family
+rust	src/node115-link-staking-logical-state	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-link-staking-logical-state/Cargo.toml
+rust	src/node115-link-staking-state	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-link-staking-state/Cargo.toml
+rust	src/node115-liquidity-bucket	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-liquidity-bucket/Cargo.toml
+rust	src/node115-listener-prefix	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-listener-prefix/Cargo.toml
+rust	src/node115-lz4-decode	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-lz4-decode/Cargo.toml
+rust	src/node115-lz4-dictionary-kernel	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-lz4-dictionary-kernel/Cargo.toml
+rust	src/node115-lz4-literal-encoder	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-lz4-literal-encoder/Cargo.toml
+rust	src/node115-lz4-match-extension	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-lz4-match-extension/Cargo.toml
+rust	src/node115-lz4-match-sequence	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-lz4-match-sequence/Cargo.toml
+rust	src/node115-margin-flat-compose	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-margin-flat-compose/Cargo.toml
+rust	src/node115-margin-flat-compose/row-adapter	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-margin-flat-compose/row-adapter/Cargo.toml
+rust	src/node115-margin-mode-codec	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-margin-mode-codec/Cargo.toml
+rust	src/node115-margin-mode-identifier	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-margin-mode-identifier/Cargo.toml
+rust	src/node115-margin-range	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-margin-range/Cargo.toml
+rust	src/node115-margin-range/margin-leaf-a	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-margin-range/margin-leaf-a/Cargo.toml
+rust	src/node115-margin-range/margin-leaf-b	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-margin-range/margin-leaf-b/Cargo.toml
+rust	src/node115-margin-range/position-modes	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-margin-range/position-modes/Cargo.toml
+rust	src/node115-margin-row	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-margin-row/lib.rs -o $OUT/bin/node115-margin-row && $OUT/bin/node115-margin-row
+rust	src/node115-margin-tree-range	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-margin-tree-range/Cargo.toml
+rust	src/node115-mid-market-order-builder	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-mid-market-order-builder/Cargo.toml
+rust	src/node115-mid-market-plan	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-mid-market-plan/Cargo.toml
+rust	src/node115-mixed-tuple-threshold	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-mixed-tuple-threshold/lib.rs -o $OUT/bin/node115-mixed-tuple-threshold && $OUT/bin/node115-mixed-tuple-threshold
+rust	src/node115-modify-window-admission	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-modify-window-admission/Cargo.toml
+rust	src/node115-msgpack-number-identifier	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-msgpack-number-identifier/Cargo.toml
+rust	src/node115-nested-certificate-decision	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-nested-certificate-decision/Cargo.toml
+rust	src/node115-newline-requests	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-newline-requests/Cargo.toml
+rust	src/node115-nonce-key-decode	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-nonce-key-decode/Cargo.toml
+feature	src/node115-nonce-key-decode	$PROJECT	$OUT/target-feature	0	cargo +1.95.0 test -j 2 --offline --locked --all-features --manifest-path src/node115-nonce-key-decode/Cargo.toml
+rust	src/node115-nonce-ring	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-nonce-ring/Cargo.toml
+rust	src/node115-nonce-text	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-nonce-text/Cargo.toml
+rust	src/node115-noop-preimage	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-noop-preimage/Cargo.toml
+rust	src/node115-noop-preimage/permutation-adapter	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-noop-preimage/permutation-adapter/Cargo.toml
+rust	src/node115-notional-collector	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-notional-collector/Cargo.toml
+rust	src/node115-numeric-selector	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-numeric-selector/Cargo.toml
+rust	src/node115-octet-record-encoder	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-octet-record-encoder/Cargo.toml
+rust	src/node115-octet-record-encoder/counter	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-octet-record-encoder/counter/Cargo.toml
+rust	src/node115-octet-record-encoder/scalar	$OUT/stage	$OUT/target-bare	0	cargo +1.95.0 test -j 2 --offline --manifest-path src/node115-octet-record-encoder/scalar/Cargo.toml
+strict	src/node115-octet-record-encoder/scalar	$PROJECT	$OUT/target-strict	101	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-octet-record-encoder/scalar/Cargo.toml
+rust	src/node115-open-interest-cap	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-open-interest-cap/Cargo.toml
+rust	src/node115-oracle-entry-lifecycle	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-oracle-entry-lifecycle/Cargo.toml
+rust	src/node115-oracle-named-admission	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-oracle-named-admission/Cargo.toml
+rust	src/node115-oracle-nested-keys	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-oracle-nested-keys/Cargo.toml
+rust	src/node115-oracle-outcome-kind	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-oracle-outcome-kind/Cargo.toml
+rust	src/node115-order-band-gates	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-order-band-gates/Cargo.toml
+rust	src/node115-order-group-admission	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-order-group-admission/Cargo.toml
+rust	src/node115-order-ring-growth	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-order-ring-growth/Cargo.toml
+rust	src/node115-order-unlink-level	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-order-unlink-level/Cargo.toml
+rust	src/node115-orderbook	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-orderbook/Cargo.toml
+rust	src/node115-outcome-account-projection	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-outcome-account-projection/Cargo.toml
+rust	src/node115-outcome-fraction-scale	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-outcome-fraction-scale/Cargo.toml
+rust	src/node115-outcome-payload	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-outcome-payload/Cargo.toml
+rust	src/node115-outcome-record-msgpack	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-outcome-record-msgpack/Cargo.toml
+rust	src/node115-owned-cstring	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-owned-cstring/Cargo.toml
+rust	src/node115-owned-db-open	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-owned-db-open/Cargo.toml
+rust	src/node115-owned-db-open/checkpoint-plan	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-owned-db-open/checkpoint-plan/Cargo.toml
+rust	src/node115-owned-db-open/restore-copy	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-owned-db-open/restore-copy/Cargo.toml
+rust	src/node115-owned-frame-send	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-owned-frame-send/Cargo.toml
+rust	src/node115-owned-tcp-receive	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-owned-tcp-receive/Cargo.toml
+rust	src/node115-packed-date-difference	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-packed-date-difference/Cargo.toml
+rust	src/node115-packed-millis	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-packed-millis/lib.rs -o $OUT/bin/node115-packed-millis && $OUT/bin/node115-packed-millis
+rust	src/node115-packed-word-step	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-packed-word-step/Cargo.toml
+rust	src/node115-peer-address-admission	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-peer-address-admission/Cargo.toml
+rust	src/node115-peer-queue	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-peer-queue/Cargo.toml
+rust	src/node115-peers-response-set	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-peers-response-set/Cargo.toml
+rust	src/node115-perp-tier-selector	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-perp-tier-selector/Cargo.toml
+rust	src/node115-portfolio-split-entries	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-portfolio-split-entries/Cargo.toml
+rust	src/node115-position-integer	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-position-integer/Cargo.toml
+rust	src/node115-position-transition	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-position-transition/Cargo.toml
+rust	src/node115-post-broadcast-targets	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-post-broadcast-targets/Cargo.toml
+rust	src/node115-price-core	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-price-core/Cargo.toml
+rust	src/node115-price-list-retain	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-price-list-retain/Cargo.toml
+rust	src/node115-priority-three	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-priority-three/Cargo.toml
+rust	src/node115-priority-three/book-ring-append	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-priority-three/book-ring-append/Cargo.toml
+rust	src/node115-priority-three/cursor-search	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-priority-three/cursor-search/Cargo.toml
+rust	src/node115-priority-three/element-argument	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-priority-three/element-argument/Cargo.toml
+rust	src/node115-priority-three/element-builder	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-priority-three/element-builder/Cargo.toml
+rust	src/node115-priority-three/gate-scaler	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-priority-three/gate-scaler/Cargo.toml
+rust	src/node115-priority-three/insert-return	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-priority-three/insert-return/Cargo.toml
+rust	src/node115-priority-three/sorted-set-read	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-priority-three/sorted-set-read/Cargo.toml
+rust	src/node115-priority-three/u32-twin-search	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-priority-three/u32-twin-search/Cargo.toml
+rust	src/node115-priority-three/variant-a-cursor	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-priority-three/variant-a-cursor/Cargo.toml
+rust	src/node115-quantity-change	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-quantity-change/lib.rs -o $OUT/bin/node115-quantity-change && $OUT/bin/node115-quantity-change
+rust	src/node115-quantity-notification	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-quantity-notification/Cargo.toml
+rust	src/node115-quantity-preparation	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-quantity-preparation/lib.rs -o $OUT/bin/node115-quantity-preparation && $OUT/bin/node115-quantity-preparation
+rust	src/node115-quantity-preparation-adapter	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-quantity-preparation-adapter/Cargo.toml
+rust	src/node115-quantity-source	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-quantity-source/Cargo.toml
+rust	src/node115-raw-hex-decoder	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-raw-hex-decoder/Cargo.toml
+rust	src/node115-raw-history-retention	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-raw-history-retention/Cargo.toml
+rust	src/node115-raw-response-translation	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-raw-response-translation/Cargo.toml
+rust	src/node115-raw-threshold	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-raw-threshold/lib.rs -o $OUT/bin/node115-raw-threshold && $OUT/bin/node115-raw-threshold
+rust	src/node115-read-precompile-result	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-read-precompile-result/Cargo.toml
+rust	src/node115-ready-identity	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-ready-identity/Cargo.toml
+rust	src/node115-recursive-directory-create	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-recursive-directory-create/Cargo.toml
+rust	src/node115-referral-code	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-referral-code/Cargo.toml
+rust	src/node115-replay-completed-payload	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-replay-completed-payload/Cargo.toml
+rust	src/node115-replay-forward-frame	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-replay-forward-frame/Cargo.toml
+rust	src/node115-replay-wire-encoder	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-replay-wire-encoder/Cargo.toml
+rust	src/node115-replica-end-height	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-replica-end-height/Cargo.toml
+rust	src/node115-replica-response-json	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-replica-response-json/Cargo.toml
+rust	src/node115-restart-delay	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-restart-delay/Cargo.toml
+rust	src/node115-restart-threshold	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-restart-threshold/Cargo.toml
+rust	src/node115-reverse-path-components	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-reverse-path-components/Cargo.toml
+rust	src/node115-reverse-word256	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-reverse-word256/Cargo.toml
+rust	src/node115-ring-span	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-ring-span/Cargo.toml
+rust	src/node115-risk-candidate-scan	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-risk-candidate-scan/Cargo.toml
+rust	src/node115-risk-spot-balance-guards	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-risk-spot-balance-guards/Cargo.toml
+rust	src/node115-risk-spot-balance-guards/opaque	$OUT/stage	$OUT/target-bare	0	cargo +1.95.0 test -j 2 --offline --manifest-path src/node115-risk-spot-balance-guards/opaque/Cargo.toml
+strict	src/node115-risk-spot-balance-guards/opaque	$PROJECT	$OUT/target-strict	101	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-risk-spot-balance-guards/opaque/Cargo.toml
+rust	src/node115-rlp-flag-pair	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-rlp-flag-pair/Cargo.toml
+rust	src/node115-rmp-ring-slices	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-rmp-ring-slices/Cargo.toml
+rust	src/node115-rng-buffer-selection	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-rng-buffer-selection/Cargo.toml
+rust	src/node115-rng-refill	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-rng-refill/Cargo.toml
+rust	src/node115-rpc-flat-materializer	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-rpc-flat-materializer/Cargo.toml
+rust	src/node115-rpc-store-fifo	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-rpc-store-fifo/Cargo.toml
+rust	src/node115-scalar-reduction	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-scalar-reduction/Cargo.toml
+rust	src/node115-scale-zero-caller	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-scale-zero-caller/Cargo.toml
+rust	src/node115-schedule-cancel	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-schedule-cancel/Cargo.toml
+rust	src/node115-scheduled-factor	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-scheduled-factor/Cargo.toml
+rust	src/node115-set-referrer	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-set-referrer/Cargo.toml
+rust	src/node115-shortstring-intern	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-shortstring-intern/Cargo.toml
+rust	src/node115-signed-action-four-field	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-signed-action-four-field/Cargo.toml
+rust	src/node115-signed-bound-kernel	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-signed-bound-kernel/Cargo.toml
+rust	src/node115-signed-scalar	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-signed-scalar/Cargo.toml
+rust	src/node115-slice20-equal	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-slice20-equal/Cargo.toml
+rust	src/node115-snapshot-selectors	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-snapshot-selectors/lib.rs -o $OUT/bin/node115-snapshot-selectors && $OUT/bin/node115-snapshot-selectors
+rust	src/node115-sponge-permutation	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-sponge-permutation/Cargo.toml
+rust	src/node115-spot-decimal	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-spot-decimal/lib.rs -o $OUT/bin/node115-spot-decimal && $OUT/bin/node115-spot-decimal
+rust	src/node115-spot-mark-codec	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-spot-mark-codec/Cargo.toml
+rust	src/node115-spot-price-band	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-spot-price-band/Cargo.toml
+rust	src/node115-spot-scalar-conversions	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml
+rust	src/node115-sstore-warm	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-sstore-warm/Cargo.toml
+rust	src/node115-stable-record-insertion	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-stable-record-insertion/Cargo.toml
+rust	src/node115-stake-count-gate	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-stake-count-gate/Cargo.toml
+rust	src/node115-stake-cursor	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-stake-cursor/Cargo.toml
+rust	src/node115-stake-predicate	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-stake-predicate/Cargo.toml
+rust	src/node115-staking	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-staking/Cargo.toml
+rust	src/node115-staking-error-text	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-staking-error-text/Cargo.toml
+rust	src/node115-staking-field-visitors	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-staking-field-visitors/Cargo.toml
+rust	src/node115-staking-projection	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-staking-projection/Cargo.toml
+rust	src/node115-staking-weight-comparison	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-staking-weight-comparison/Cargo.toml
+rust	src/node115-startup-admission	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-startup-admission/Cargo.toml
+rust	src/node115-startup-output	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-startup-output/Cargo.toml
+rust	src/node115-startup-path-join	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-startup-path-join/Cargo.toml
+rust	src/node115-startup-sorted-admission	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-startup-sorted-admission/Cargo.toml
+rust	src/node115-storage-key-builder	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-storage-key-builder/Cargo.toml
+rust	src/node115-storage-value-decode	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-storage-value-decode/Cargo.toml
+rust	src/node115-sub256-borrow	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-sub256-borrow/Cargo.toml
+rust	src/node115-symbol-prefix	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-symbol-prefix/lib.rs -o $OUT/bin/node115-symbol-prefix && $OUT/bin/node115-symbol-prefix
+rust	src/node115-tagged-count	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-tagged-count/Cargo.toml
+rust	src/node115-tcp-bincode-error	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-tcp-bincode-error/Cargo.toml
+rust	src/node115-tcp-compression-plan	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-tcp-compression-plan/Cargo.toml
+rust	src/node115-tcp-frame-plan	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-tcp-frame-plan/Cargo.toml
+rust	src/node115-tcp-stream-frame-lz4	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-tcp-stream-frame-lz4/Cargo.toml
+rust	src/node115-three-digit-decimal	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-three-digit-decimal/Cargo.toml
+rust	src/node115-tif-name-codec	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-tif-name-codec/Cargo.toml
+rust	src/node115-time-producer	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-time-producer/Cargo.toml
+rust	src/node115-timespec-difference	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-timespec-difference/Cargo.toml
+rust	src/node115-token-id	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-token-id/Cargo.toml
+rust	src/node115-token-id/permutation-adapter	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-token-id/permutation-adapter/Cargo.toml
+rust	src/node115-transient-rollback-branches	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-transient-rollback-branches/Cargo.toml
+rust	src/node115-transient-rollback-branches/physical	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-transient-rollback-branches/physical/Cargo.toml
+rust	src/node115-tree-next	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-tree-next/Cargo.toml
+rust	src/node115-twap-action-wire	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-twap-action-wire/Cargo.toml
+rust	src/node115-twap-advance	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-twap-advance/Cargo.toml
+rust	src/node115-twap-cancel-signing-input	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-twap-cancel-signing-input/Cargo.toml
+rust	src/node115-twap-cancel-signing-input/permutation-adapter	$OUT/stage	$OUT/target-bare	0	cargo +1.95.0 test -j 2 --offline --manifest-path src/node115-twap-cancel-signing-input/permutation-adapter/Cargo.toml
+strict	src/node115-twap-cancel-signing-input/permutation-adapter	$PROJECT	$OUT/target-strict	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-twap-cancel-signing-input/permutation-adapter/Cargo.toml
+first	src/node115-twap-cancel-signing-input/permutation-adapter	$OUT/stage	$OUT/target-bare	101	cargo +1.95.0 test -j 2 --offline --manifest-path src/node115-twap-cancel-signing-input/permutation-adapter/Cargo.toml
+rust	src/node115-twap-finish	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-twap-finish/Cargo.toml
+rust	src/node115-twap-limit-price	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-twap-limit-price/Cargo.toml
+rust	src/node115-twap-quantity	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-twap-quantity/Cargo.toml
+rust	src/node115-twap-tag4-cleanup	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-twap-tag4-cleanup/Cargo.toml
+rust	src/node115-two-span-projection	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-two-span-projection/Cargo.toml
+rust	src/node115-u128-binary64	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-u128-binary64/Cargo.toml
+rust	src/node115-u256-decimal-scale	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-u256-decimal-scale/Cargo.toml
+rust	src/node115-u32-varint	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-u32-varint/Cargo.toml
+rust	src/node115-u64-key-hash	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-u64-key-hash/lib.rs -o $OUT/bin/node115-u64-key-hash && $OUT/bin/node115-u64-key-hash
+rust	src/node115-u64-reader-state	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-u64-reader-state/Cargo.toml
+rust	src/node115-usd-class-transfer	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-usd-class-transfer/Cargo.toml
+rust	src/node115-user-admission-prefix	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-user-admission-prefix/Cargo.toml
+rust	src/node115-utf8-admission	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-utf8-admission/Cargo.toml
+rust	src/node115-validator-epoch-ring	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-validator-epoch-ring/Cargo.toml
+rust	src/node115-validator-snapshot-publication	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-validator-snapshot-publication/Cargo.toml
+rust	src/node115-validator-unregister	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-validator-unregister/Cargo.toml
+rust	src/node115-varint-buffer-writer	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-varint-buffer-writer/Cargo.toml
+rust	src/node115-varint-size-state	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-varint-size-state/Cargo.toml
+rust	src/node115-vault-address	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-vault-address/Cargo.toml
+rust	src/node115-vault-address/permutation-adapter	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-vault-address/permutation-adapter/Cargo.toml
+rust	src/node115-vault-create-context	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-vault-create-context/Cargo.toml
+rust	src/node115-vault-identity-guards	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-vault-identity-guards/Cargo.toml
+rust	src/node115-vault-redistribution	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-vault-redistribution/Cargo.toml
+rust	src/node115-vault-weight-update	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-vault-weight-update/Cargo.toml
+rust	src/node115-vote-choice-weight	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-vote-choice-weight/Cargo.toml
+rust	src/node115-vote-eligibility	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-vote-eligibility/Cargo.toml
+rust	src/node115-weighted-fastfold	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-weighted-fastfold/lib.rs -o $OUT/bin/node115-weighted-fastfold && $OUT/bin/node115-weighted-fastfold
+rust	src/node115-wide-byte-select	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-wide-byte-select/Cargo.toml
+rust	src/node115-wrapped-u64-search	$PROJECT	$OUT/target-bare	0	rustc +1.95.0 --edition=2021 --test src/node115-wrapped-u64-search/lib.rs -o $OUT/bin/node115-wrapped-u64-search && $OUT/bin/node115-wrapped-u64-search
+rust	src/node115-write-progress	$PROJECT	$OUT/target-b	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/node115-write-progress/Cargo.toml
+rust	src/vaults	$PROJECT	$OUT/target-a	0	cargo +1.95.0 test -j 2 --offline --locked --manifest-path src/vaults/Cargo.toml
+gate	tests/test_foundation_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_foundation_closure_115.py
+gate	tests/test_foundation_byte_matches_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_foundation_byte_matches_115.py
+gate	tests/test_foundation_l1_map_byte_matches_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_foundation_l1_map_byte_matches_115.py
+gate	tests/test_bincode_fork_gate_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_bincode_fork_gate_closure_115.py
+gate	tests/test_bincode_fork_cgu_thinlto_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_bincode_fork_cgu_thinlto_115.py
+gate	tests/test_bincode_fork_cgu_100pct_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_bincode_fork_cgu_100pct_115.py
+gate	tests/test_storage_db_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_storage_db_closure_115.py
+gate	tests/test_transport_net_utils_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_transport_net_utils_closure_115.py
+gate	tests/test_consensus_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_consensus_closure_115.py
+gate	tests/test_node_runtime_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_node_runtime_closure_115.py
+gate	tests/test_hl_node_workspace_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_hl_node_workspace_115.py
+gate	tests/test_abci_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_abci_closure_115.py
+gate	tests/test_action_wire_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_action_wire_closure_115.py
+gate	tests/test_action_dispatch_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_action_dispatch_closure_115.py
+gate	tests/test_exchange_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_exchange_closure_115.py
+gate	tests/test_orderbook_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_orderbook_closure_115.py
+gate	tests/test_risk_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_risk_closure_115.py
+gate	tests/test_assets_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_assets_closure_115.py
+gate	tests/test_fees_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_fees_closure_115.py
+gate	tests/test_fee_trial_referral_rewards_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_fee_trial_referral_rewards_115.py
+gate	tests/test_vaults_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_vaults_closure_115.py
+gate	tests/test_bridge_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_bridge_closure_115.py
+gate	tests/test_evm_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_evm_closure_115.py
+gate	tests/test_staking_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_staking_closure_115.py
+gate	tests/test_node115_staking_governance_and_requirements.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_node115_staking_governance_and_requirements.py
+gate	tests/test_dex_registry_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_dex_registry_closure_115.py
+gate	tests/test_l1_shared_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_l1_shared_closure_115.py
+gate	tests/test_info_api_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_info_api_closure_115.py
+gate	tests/test_evm_rpc_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_evm_rpc_closure_115.py
+gate	tests/test_global_constants_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_global_constants_115.py
+gate	tests/test_constants_gate_closure_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_constants_gate_closure_115.py
+gate	tests/test_constants_thinlto_byte_matches_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_constants_thinlto_byte_matches_115.py
+gate	tests/test_constants_json_default_order_115.py	$PROJECT	$OUT/target-gate	0	python3 -B -m unittest -v tests/test_constants_json_default_order_115.py

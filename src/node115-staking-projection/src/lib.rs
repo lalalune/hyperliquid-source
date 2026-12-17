@@ -1,7 +1,11 @@
-//! Selected node #115 staking projection: reduction of yielded 32-byte rows.
-//! Iterator traversal and append/allocation are caller-supplied boundaries.
+//! Selected node #115 staking projection: ring and tree reduction.
+//! Node address resolution and allocation are caller-supplied boundaries.
 #![no_std]
 #![forbid(unsafe_code)]
+
+pub mod profile_build;
+pub mod profile_insert;
+pub mod profiles;
 
 /// The yielded row's first 24 bytes have no assigned meaning here.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -60,6 +64,184 @@ pub fn project(
         first,
         second,
     }
+}
+
+/// Project the non-tree case at #115 VA 0x36c7e00. Each slot is a native row.
+/// The caller ignores the head for an empty ring and subtracts capacity
+/// at most once otherwise. Reject unsupported extents before indexing.
+pub fn project_ring(
+    slots: &[[u8; 32]],
+    head: usize,
+    len: usize,
+    first: [u8; 20],
+    second: [u8; 20],
+) -> Option<ProjectedRow> {
+    let capacity = slots.len();
+    if len > capacity {
+        return None;
+    }
+    let start = if len == 0 {
+        0
+    } else {
+        head.checked_sub(capacity).unwrap_or(head)
+    };
+    if len != 0 && start >= capacity {
+        return None;
+    }
+    let (prefix, suffix) = slots.split_at(start);
+    let count = len.min(suffix.len());
+    let rows = suffix[..count]
+        .iter()
+        .chain(&prefix[..len - count])
+        .copied()
+        .map(NestedRow::from_bytes);
+    Some(project(rows, first, second))
+}
+
+/// Project a nested descriptor (the 72 bytes at the outer
+/// yield's value pointer). Resolve a ring allocation or each tree node to its native
+/// little-endian bytes. Requires a consistent tree with parent links.
+/// Missing storage and unsupported layouts return None, not target panics.
+pub fn project_descriptor<'a>(
+    descriptor: &[u8; 72],
+    resolve: impl Fn(u64) -> Option<&'a [u8]>,
+) -> Option<ProjectedRow> {
+    let first = descriptor[32..52].try_into().ok()?;
+    let second = descriptor[52..72].try_into().ok()?;
+    let capacity = word(descriptor, 0)?;
+    if capacity != 1 << 63 {
+        let len = usize::try_from(word(descriptor, 24)?).ok()?;
+        if len == 0 {
+            return project_ring(&[], 0, 0, first, second);
+        }
+        let size = usize::try_from(capacity).ok()?.checked_mul(32)?;
+        let data = storage(&resolve, word(descriptor, 8)?)?.get(..size)?;
+        let head = usize::try_from(word(descriptor, 16)?).ok()?;
+        return project_ring(data.as_chunks::<32>().0, head, len, first, second);
+    }
+    let mut total = 0u64;
+    walk_tree::<8>(descriptor, &resolve, WEIGHTS, |_, _, value| {
+        total = total.saturating_add(u64::from_le_bytes(*value));
+        Some(())
+    })?;
+    Some(ProjectedRow {
+        total,
+        first,
+        second,
+    })
+}
+
+fn word(bytes: &[u8], offset: usize) -> Option<u64> {
+    Some(u64::from_le_bytes(
+        bytes.get(offset..offset + 8)?.try_into().ok()?,
+    ))
+}
+fn short(bytes: &[u8], offset: usize) -> Option<usize> {
+    Some(u16::from_le_bytes(bytes.get(offset..offset + 2)?.try_into().ok()?) as usize)
+}
+
+fn storage<'a>(resolve: &impl Fn(u64) -> Option<&'a [u8]>, address: u64) -> Option<&'a [u8]> {
+    if address == 0 {
+        None
+    } else {
+        resolve(address)
+    }
+}
+
+struct Layout {
+    parent: usize,
+    values: usize,
+    edge: usize,
+    children: usize,
+}
+const WEIGHTS: Layout = Layout {
+    parent: 0,
+    values: 8,
+    edge: 0x13c,
+    children: 0x140,
+};
+const MEMBERS: Layout = Layout {
+    parent: 0x160,
+    values: 0x168,
+    edge: 0x480,
+    children: 0x488,
+};
+
+fn walk_tree<'a, const N: usize>(
+    descriptor: &[u8],
+    resolve: &impl Fn(u64) -> Option<&'a [u8]>,
+    layout: Layout,
+    mut visit: impl FnMut(&[u8], usize, &[u8; N]) -> Option<()>,
+) -> Option<()> {
+    let node = |address| storage(resolve, address);
+    let root = word(descriptor, 8)?;
+    let height = word(descriptor, 16)?;
+    let count = if root == 0 { 0 } else { word(descriptor, 24)? };
+
+    let mut current = root;
+    let mut depth = height;
+    let mut index = 0;
+    for _ in 0..count {
+        // Initially descend at edge zero. After yielding an internal
+        // separator, descend at its right edge, then follow left edges.
+        while depth > 0 {
+            current = word(node(current)?, layout.children + index * 8)?;
+            depth -= 1;
+            index = 0;
+        }
+        let mut bytes = node(current)?;
+        loop {
+            let len = short(bytes, layout.edge + 2)?;
+            if len > 11 || index > len {
+                return None;
+            }
+            if index < len {
+                break;
+            }
+            if depth == height {
+                return None;
+            }
+            index = short(bytes, layout.edge)?;
+            current = word(bytes, layout.parent)?;
+            bytes = node(current)?;
+            depth += 1;
+        }
+        let start = layout.values + index * N;
+        visit(bytes, index, bytes.get(start..start + N)?.try_into().ok()?)?;
+        index += 1;
+    }
+    Some(())
+}
+
+/// Visit the append inputs of #115 0x36c7b30 in order, given a successful
+/// epoch lookup. Requires well-formed native trees with consistent links.
+/// Returning None from the sink stops immediately. Previous calls stand.
+pub fn project_members<'a>(
+    epoch: &[u8; 48],
+    resolve: impl Fn(u64) -> Option<&'a [u8]>,
+    mut append: impl FnMut(ProjectedRow) -> Option<()>,
+) -> Option<()> {
+    let mut visit = |value: &[u8; 72]| append(project_descriptor(value, &resolve)?);
+    let cap = word(epoch, 0)?;
+    if cap == 1 << 63 {
+        return walk_tree(epoch, &resolve, MEMBERS, |_, _, value| visit(value));
+    }
+    let len = usize::try_from(word(epoch, 24)?).ok()?;
+    if len == 0 {
+        return Some(());
+    }
+    let cap = usize::try_from(cap).ok()?;
+    let head = usize::try_from(word(epoch, 16)?).ok()?;
+    let start = head.checked_sub(cap).unwrap_or(head);
+    if start >= cap || len > cap {
+        return None;
+    }
+    let data = storage(&resolve, word(epoch, 8)?)?.get(..cap.checked_mul(104)?)?;
+    let (prefix, suffix) = data.as_chunks::<104>().0.split_at(start);
+    for slot in suffix.iter().chain(prefix).take(len) {
+        visit(slot[32..].try_into().ok()?)?;
+    }
+    Some(())
 }
 
 #[cfg(test)]

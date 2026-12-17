@@ -46,6 +46,26 @@ def load(path):
     return data, read, relocs
 
 
+def check_arm_classes(rows):
+    """Check the recorded 20/72/0 classes and distinct call slots and addends.
+
+    Counting distinct GOT slots instead would miscount arms whenever two arms
+    call through one slot, and lumping zero-byte and other prefixes together
+    would credit an inventory whose other-prefix count is nonzero.
+    """
+    call_rows = [r for r in rows if r[3] == 'indirect-call']
+    calls = len(call_rows)
+    zero = sum(r[3] == 'zero-byte-local-prefix' for r in rows)
+    other = sum(r[3] == 'other-prefix' for r in rows)
+    if calls != 20 or zero != 72 or other != 0:
+        raise ValueError(f'unexpected arm classes: {calls} calls / {zero} zero-byte / {other} other')
+    slots = len({r[6] for r in call_rows})
+    targets = len({r[7] for r in call_rows})
+    if slots != calls or targets != calls:
+        raise ValueError(f'unexpected distinct call counts: {slots} slots / {targets} targets')
+    return calls, zero, other
+
+
 def generate(path, out):
     data, read, relocs = load(path)
     prologue = read(START, 0x48)
@@ -54,7 +74,6 @@ def generate(path, out):
     if bytes.fromhex('488d05637f0dfd48633cb84801c7ffe7') not in prologue:
         raise ValueError('dispatch table/jump sequence changed')
     rows = []
-    methods = {}
     targets = []
     for i in range(COUNT):
         rel = struct.unpack('<i', read(TABLE + 4*i, 4))[0]
@@ -73,7 +92,6 @@ def generate(path, out):
                     break
         if call:
             site, slot, method = call
-            methods[slot] = method
             kind = 'indirect-call'
             site_s, slot_s, method_s = map(hex, call)
         elif head.startswith(b'\xc6\x84\x24'):
@@ -86,8 +104,7 @@ def generate(path, out):
                      read(target, 12).hex(), site_s, slot_s, method_s])
     if len(set(targets)) != COUNT:
         raise ValueError('dispatch table targets are not unique')
-    if len(methods) != 20 or len(rows) - len(methods) != 72:
-        raise ValueError(f'unexpected arm classes: {len(methods)} calls / {len(rows)-len(methods)} other')
+    call_arms, zero_arms, other_arms = check_arm_classes(rows)
     out.mkdir(parents=True, exist_ok=True)
     with (out/'arms.tsv').open('w', newline='') as f:
         w = csv.writer(f, delimiter='\t', lineterminator='\n')
@@ -96,9 +113,9 @@ def generate(path, out):
     summary = {'binary_sha256': DIGEST, 'fde_extent_va': [hex(START), hex(END)],
                'table_va': hex(TABLE), 'tag_values': [hex(TAG_BASE), hex(TAG_BASE+COUNT-1)],
                'default_index_from_dispatch_bytes': hex(DEFAULT), 'entries': COUNT,
-               'unique_targets': len(set(targets)), 'indirect_call_arms': len(methods),
-               'zero_byte_local_prefix_arms': sum(r[3]=='zero-byte-local-prefix' for r in rows),
-               'other_prefix_arms': sum(r[3]=='other-prefix' for r in rows),
+               'unique_targets': len(set(targets)), 'indirect_call_arms': call_arms,
+               'zero_byte_local_prefix_arms': zero_arms,
+               'other_prefix_arms': other_arms,
                'limitations': 'FDE is an unwind extent, not a proven function boundary. Tags are numeric table indices, not recovered source enum names. A relocation addend identifies a static slot target, not the target method semantics; no acceptance domain or runtime behavior is established.'}
     (out/'summary.json').write_text(json.dumps(summary, indent=2)+'\n')
     return summary

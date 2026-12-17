@@ -69,4 +69,6 @@ impl SingletonSet {
 }
 
 mod ema;
+mod latency;
 pub use ema::{EmaTracker, TimedEma};
+pub use latency::{LatencyFault, LatencyLimits, latency_fault};

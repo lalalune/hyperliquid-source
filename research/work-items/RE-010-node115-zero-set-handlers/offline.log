@@ -1,0 +1,53 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit=0
+$ python3 research/work-items/RE-010-node115-zero-set-handlers/verify.py
+{"start": "0x532eb50", "router": "action dispatcher 0x4d90ba0", "layout": "a", "raw_equal": 89, "size": 105, "relocation_bytes": 16, "fields": [["btree_insert", "0x51d20f0", "direct"], ["btree_map_drop", "0x5242f10", "direct"], ["_Unwind_Resume", "0x63f0a50", "direct"], ["panic_in_cleanup", "0x64df4c0", "RELATIVE 0x1680cab"]]}
+{"start": "0x532fb80", "router": "action dispatcher 0x4d90ba0", "layout": "a", "raw_equal": 89, "size": 105, "relocation_bytes": 16, "fields": [["btree_insert", "0x51d20f0", "direct"], ["btree_map_drop", "0x5242f10", "direct"], ["_Unwind_Resume", "0x63f0a50", "direct"], ["panic_in_cleanup", "0x64df4c0", "RELATIVE 0x1680cab"]]}
+exit=0
+$ python3 research/work-items/RE-010-node115-zero-set-handlers/verify.py --negative
+{"variant": "let set = BTreeSet::from([0u64]);", "size": 176, "relocations": 3, "relocation_qualified": false}
+exit=0
+$ python3 research/work-items/RE-010-node115-zero-set-handlers/arms.py
+0x4d90ba0..0x4d90bc5 dispatch on the action tag (niche base 0x86)
+  0x4d90ba0 push rbx
+  0x4d90ba1 mov r8, qword ptr [rsi]
+  0x4d90ba4 sub r8, 0x86
+  0x4d90bab mov eax, 0x14
+  0x4d90bb0 cmovb r8, rax
+  0x4d90bb4 lea rcx, [rip - 0x447bd03]
+  0x4d90bbb movsxd r8, dword ptr [rcx + r8*4]
+  0x4d90bbf add r8, rcx
+  0x4d90bc2 jmp r8
+0x4d90be1..0x4d90bf3 arm: Ok(variant 0), tag only
+  0x4d90be1 mov qword ptr [rdi + 8], 0
+  0x4d90be9 mov word ptr [rdi], 0x1a2
+  0x4d90bee mov rax, rdi
+  0x4d90bf1 pop rbx
+  0x4d90bf2 ret 
+0x4d90bf3..0x4d90c15 arm: Ok(variant 1, empty BTreeSet: root None, length 0)
+  0x4d90bf3 mov qword ptr [rdi + 8], 1
+  0x4d90bfb mov qword ptr [rdi + 0x10], 0
+  0x4d90c03 mov qword ptr [rdi + 0x20], 0
+  0x4d90c0b mov word ptr [rdi], 0x1a2
+  0x4d90c10 mov rax, rdi
+  0x4d90c13 pop rbx
+  0x4d90c14 ret 
+0x4d90cad..0x4d90ccf arms: call 0x532fb80 / 0x532eb50 with rsi = payload (+8)
+  0x4d90cad add rsi, 8
+  0x4d90cb1 mov rbx, rdi
+  0x4d90cb4 call 0x532fb80
+  0x4d90cb9 mov rax, rbx
+  0x4d90cbc pop rbx
+  0x4d90cbd ret 
+  0x4d90cbe add rsi, 8
+  0x4d90cc2 mov rbx, rdi
+  0x4d90cc5 call 0x532eb50
+  0x4d90cca mov rax, rbx
+  0x4d90ccd pop rbx
+  0x4d90cce ret
+exit=0
+$ python3 -m pytest -q tests/test_action_dispatch_zero_set_115.py
+...                                                                      [100%]
+3 passed in 2.27s
+exit=0

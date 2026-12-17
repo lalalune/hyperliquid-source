@@ -1,0 +1,24 @@
+running 5 tests
+test unsupported_link_copies_this_and_subsequent_rows_only_in_this_checkpoint ... FAILED
+test last_accepted_log_can_precede_a_filtered_entry ... ok
+test other_link_failures_stop_without_copying ... ok
+test copy_error_is_terminal_even_when_it_is_enotsup ... ok
+test link_tables_and_earlier_logs_but_copy_the_last_sorted_log ... ok
+
+failures:
+
+---- unsupported_link_copies_this_and_subsequent_rows_only_in_this_checkpoint stdout ----
+
+thread 'unsupported_link_copies_this_and_subsequent_rows_only_in_this_checkpoint' (139085) panicked at tests/checkpoint_transfer.rs:95:9:
+assertion `left == right` failed
+  left: [0, 1, 2, 3]
+ right: [0, 1]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    unsupported_link_copies_this_and_subsequent_rows_only_in_this_checkpoint
+
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test checkpoint_transfer`

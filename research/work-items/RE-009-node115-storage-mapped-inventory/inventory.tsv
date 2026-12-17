@@ -1,0 +1,177 @@
+start	end	size	sources	registered_window_id	locations	e8_callee_count	role
+0x1500470	0x1500595	293	registered_fp,src_cited	node115-fp-w3-enum-indexed-artifact-content-json-1500470		1	db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x1500470)
+0x1500a40	0x1500a59	25	registered_fp	node115-fp-w3-exp-067-struct-indexedartifactserde-1500a40		0	serde Visitor::expecting (struct IndexedArtifactSerde) (0x1500a40)
+0x1500a60	0x1500b83	291	registered_fp,src_cited	node115-fp-storage-hub-1500a60	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	1	Storage is_dir (0x1500a60)
+0x1500d20	0x1500e43	291	registered_fp,src_cited	node115-fp-storage-checkpoint-1500d20	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	1	Storage is_file (0x1500d20)
+0x1500e50	0x150128b	1083	bracketed_residual		/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	4	storage_bracketed_residual
+0x1501290	0x150135b	203	registered_fp	node115-fp-storage-listing-1501290		3	Collect sorted checkpoint directories (0x1501290)
+0x15020f0	0x15021c2	210	registered_fp,src_cited	node115-fp-storage-checkpoint-parent-15020f0		1	Checkpoint and hub parent directory preparation (0x15020f0)
+0x15021d0	0x150229b	203	registered_fp	node115-fp-storage-listing-15021d0		3	Collect sorted non-directory paths (0x15021d0)
+0x15024a0	0x15026d1	561	src_cited			2	src_cited:src/node115-db/src/db_home/publish.rs
+0x15026e0	0x1502764	132	registered_fp	node115-fp-storage-publication-15026e0		2	Report temporary checkpoint write failure (0x15026e0)
+0x15028f0	0x1502b78	648	src_cited			4	src_cited:src/node115-db/tests/restore_publication.rs
+0x1502b80	0x1502d92	530	bracketed_residual		/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	3	storage_bracketed_residual
+0x1502da0	0x1502f82	482	registered_fp,src_cited	node115-fp-storage-publication-1502da0		4	Prepare checkpoint publication move (0x1502da0)
+0x1502f90	0x1503323	915	src_cited		/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	1	src_cited:src/node115-db/src/db_home/publish.rs
+0x1505a50	0x1505b69	281	src_cited			1	src_cited:src/node115-db/rocksdb-checkpoint/lib.rs
+0x1505de0	0x1505f8f	431	src_cited			3	src_cited:src/node115-db/src/db_home/restore.rs
+0x1535fd0	0x153661e	1614	src_cited		/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	8	src_cited:src/node115-db/src/db_home/publish.rs
+0x15612a0	0x156152e	654	registered_fp	node115-fp-storage-retries-15612a0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/thread/unix.rs	2	Retry checkpoint sidecar copy (0x15612a0)
+0x1561530	0x1561968	1080	registered_fp,src_cited	node115-fp-storage-retries-1561530	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sys/thread/unix.rs	4	Retry stale checkpoint removal (0x1561530)
+0x1563fc0	0x1564116	342	registered_fp	node115-storage-name-gated-cleanup-gate-1563fc0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	1	"storage AwsName-gated directory removal: if kind == 2 and STATIC_CONFIG.aws_name not in {Ec, NodeTestnet, NodeTestnet3, SoloTestnet, NvTestnet} { if is_dir(&dir) { let _ = retry(&dir, ""remove_dir"", 0) } force second LazyLock }; drop dir (0x1563fc0)"
+0x15a0290	0x15a02a9	25	registered_fp	node115-fp-w3-exp-084-struct-nodeartifact-15a0290		0	serde Visitor::expecting (struct NodeArtifact) (0x15a0290)
+0x16928b0	0x16929ae	254	registered_fp	node115-fp-w5-storage-16928b0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	0	dec11_named_storage_helper_16928b0
+0x16929b0	0x1692aae	254	registered_fp,src_cited	node115-fp-w5-storage-16929b0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	0	dec11_named_storage_helper_16929b0
+0x1692ab0	0x1692b79	201	registered_fp	node115-fp-w5-storage-1692ab0		0	dec11_named_storage_helper_1692ab0
+0x1692bf0	0x1692c2d	61	registered_fp	node115-fp-w5-storage-1692bf0		0	storage db_owned_dir_display_1692bf0 (RE-009-node115-storage-abci-logic-byte-matches)
+0x1692ca0	0x1692fe9	841	db_closure,registered_fp,src_cited	node115-fp-w9-storage-1692ca0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs,base/src/fu.rs,db/src/db_hub.rs	5	db_hub_checkpoint_copy_and_marker
+0x1692ff0	0x1693220	560	registered_fp	node115-fp-w6-storage-1692ff0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	5	storage db_hub_checkpoint_evm_1692ff0 (RE-009-node115-db-cgu-logic-byte-matches)
+0x16940b0	0x16941d9	297	registered_fp	node115-fp-w6-storage-16940b0		0	storage db_block_reader_error_display_16940b0 (RE-009-node115-db-cgu-logic-byte-matches)
+0x16961b0	0x1696729	1401	db_closure,registered_fp,src_cited	node115-fp-storage-owner-16961b0	db/src/owned_db_home.rs	2	owned_db_home_checkpoint_guard
+0x1696b10	0x1696b90	128	registered_fp	node115-fp-w5-storage-1696b10	base/src/fu.rs	1	storage db_rocks_write_checkpoint_marker_1696b10 (RE-009-node115-storage-abci-logic-byte-matches)
+0x1696b90	0x1696d23	403	registered_fp,src_cited	node115-fp-storage-shard-1696b90	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs	0	Storage RocksDbShard::checkpoint_marker (0x1696b90)
+0x1698c00	0x1698d08	264	registered_fp	node115-fp-w9-storage-1698c00		4	dec11_named_db_hub_shard_copy_1698c00
+0x1802650	0x18027a5	341	registered_fp	node115-fp-storage-archive-fields-1802650		0	ReceiptWire field identifier visit_bytes (0x1802650)
+0x1803310	0x18034ab	411	registered_fp	node115-fp-storage-archive-fields-1803310		0	TxLegacyWire field identifier visit_bytes (0x1803310)
+0x18034b0	0x18035af	255	registered_fp	node115-fp-storage-archive-fields-18034b0		0	BlockBodyWire field identifier visit_bytes (0x18034b0)
+0x18035b0	0x18037b9	521	registered_fp	node115-fp-storage-archive-fields-18035b0		0	TxEip2930Wire field identifier visit_bytes (0x18035b0)
+0x180c7c0	0x180c859	153	registered_fp	node115-fp-storage-archive-fields-180c7c0		0	TransactionSignedWire field identifier visit_bytes (0x180c7c0)
+0x1843ad0	0x1843d78	680	registered_fp	node115-fp-storage-archive-fields-1843ad0		0	EvmArchiveBlock field identifier byte visitor (0x1843ad0)
+0x1968f20	0x196beff	12255	src_cited		/home/ubuntu/hl/code_Mainnet/z_vendor/rmp-serde/src/decode.rs	31	src_cited:src/node115-db/archive-block/wire.rs
+0x22b6070	0x22b6215	421	src_cited			4	src_cited:src/node115-snapshot-selectors/lib.rs
+0x22b6220	0x22b6481	609	src_cited			4	src_cited:src/node115-snapshot-selectors/lib.rs
+0x22dc350	0x22dc41b	203	src_cited			1	src_cited:src/node115-db/archive-block/lib.rs
+0x22dc460	0x22dc55a	250	registered_fp	node115-fp-storage-archive-fields-22dc460		0	TxLegacyWire field identifier visit_str (0x22dc460)
+0x22dc660	0x22dc97e	798	registered_fp	node115-fp-storage-archive-fields-22dc660		0	TxEip1559Wire field identifier visit_bytes (0x22dc660)
+0x22dc980	0x22dcae6	358	registered_fp	node115-fp-storage-archive-fields-22dc980		0	TxEip1559Wire field identifier visit_str (0x22dc980)
+0x22dcd90	0x22dceb4	292	registered_fp	node115-fp-storage-archive-fields-22dcd90		0	TxEip2930Wire field identifier visit_str (0x22dcd90)
+0x22dcec0	0x22dd348	1160	registered_fp	node115-fp-storage-archive-fields-22dcec0		0	TxEip4844Wire field identifier visit_bytes (0x22dcec0)
+0x22dd520	0x22dd6ed	461	registered_fp	node115-fp-storage-archive-fields-22dd520		0	TxEip4844Wire field identifier visit_str (0x22dd520)
+0x22dd6f0	0x22ddabe	974	registered_fp	node115-fp-storage-archive-fields-22dd6f0		0	TxEip7702Wire field identifier visit_bytes (0x22dd6f0)
+0x22ddac0	0x22ddc6b	427	registered_fp	node115-fp-storage-archive-fields-22ddac0		0	TxEip7702Wire field identifier visit_str (0x22ddac0)
+0x22f9a90	0x22f9b4b	187	src_cited			1	src_cited:src/node115-snapshot-selectors/lib.rs
+0x22fa360	0x22fa41b	187	src_cited			1	src_cited:src/node115-snapshot-selectors/lib.rs
+0x230af10	0x230b039	297	src_cited			1	src_cited:src/node115-snapshot-selectors/lib.rs
+0x230e6e0	0x230e90b	555	src_cited			7	src_cited:src/node115-db/archive-block/tests/admission.rs
+0x231bc30	0x231be32	514	src_cited			3	src_cited:src/node115-db/archive-block/reader.rs
+0x231e880	0x231eb8b	779	src_cited		/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs	5	src_cited:src/node115-snapshot-selectors/lib.rs
+0x231eb90	0x231ef21	913	bracketed_residual		/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs	5	storage_bracketed_residual
+0x231ef30	0x231f23b	779	src_cited		/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/iter/traits/accum.rs	5	src_cited:src/node115-snapshot-selectors/lib.rs
+0x232e7d0	0x232e9e9	537	registered_fp,src_cited	node115-fp-storage-index-232e7d0		1	Project EVM RPC tables into three readers (0x232e7d0)
+0x23377f0	0x23378a5	181	registered_fp	node115-fp-i3910-storage-btreeset-string-debug-23377f0		1	storage <BTreeSet<String> as core::fmt::Debug>::fmt (CGU 1, 0x23377f0)
+0x2480b30	0x2480bf2	194	src_cited			3	src_cited:src/node115-snapshot-selectors/lib.rs
+0x24832e0	0x24833a2	194	src_cited			3	src_cited:src/node115-snapshot-selectors/lib.rs
+0x24a9b70	0x24a9f28	952	src_cited			2	src_cited:src/node115-snapshot-selectors/lib.rs
+0x24aa210	0x24aa5c8	952	src_cited			2	src_cited:src/node115-snapshot-selectors/lib.rs
+0x25d3f20	0x25d4cab	3467	db_closure,src_cited		/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs,/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs,db/src/db_home.rs	8	db_home_load_latest_checkpoint_copy_a
+0x25eaba0	0x25eace6	326	registered_fp	node115-fp-w4-25eaba0		1	db_write_error_ref_fmt_25eaba0
+0x25eb5b0	0x25eb5c9	25	registered_fp	node115-fp-w3-exp-172-struct-variant-evmdbserde-noevmdb-25eb5b0		0	serde Visitor::expecting (struct variant EvmDbSerde::NoEvmDb) (0x25eb5b0)
+0x25eb7c0	0x25eb7d9	25	registered_fp	node115-fp-w3-exp-003-enum-evmdbserde-25eb7c0		0	serde Visitor::expecting (enum EvmDbSerde) (0x25eb7c0)
+0x2697f20	0x2698000	224	registered_fp,src_cited	node115-fp-storage-reader-2697f20		2	Block reader dynamic prefix (0x2697f20)
+0x2698000	0x26985cc	1484	bracketed_residual		/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_iterator.rs	8	storage_bracketed_residual
+0x26985d0	0x269875e	398	registered_fp,src_cited	node115-fp-storage-errors-26985d0		4	Stored EVM archive decoder (0x26985d0)
+0x2698760	0x2698b16	950	registered_fp,src_cited	node115-fp-storage-index-read-2698760		7	Storage ArchiveIndex Table::read::<EvmTxLookup> hash lookup (0x2698760)
+0x2698b20	0x2698f31	1041	src_cited			6	src_cited:src/node115-db/archive-block/index.rs
+0x2698f40	0x26990ca	394	registered_fp,src_cited	node115-fp-storage-block-point-2698f40		3	Storage BlockReader::point Option<CheckedArchiveRow> read (0x2698f40)
+0x26990d0	0x26991c1	241	registered_fp,src_cited	node115-fp-storage-block-26990d0		3	Storage BlockTable::key (0x26990d0)
+0x269a1b0	0x269ab6b	2491	src_cited		/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	5	src_cited:src/node115-db/src/db_home.rs
+0x26a5100	0x26a559d	1181	src_cited			5	src_cited:src/node115-snapshot-selectors/lib.rs
+0x26a5890	0x26a5f68	1752	src_cited		/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs	7	src_cited:src/node115-snapshot-selectors/lib.rs
+0x26a5f70	0x26a6648	1752	src_cited		/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs	7	src_cited:src/node115-snapshot-selectors/lib.rs
+0x26a6650	0x26a6aed	1181	src_cited			5	src_cited:src/node115-snapshot-selectors/lib.rs
+0x27731f0	0x2773209	25	registered_fp	node115-fp-w3-exp-173-struct-variant-filesnapshotrequest-l4snapshots-27731f0		0	serde Visitor::expecting (struct variant FileSnapshotRequest::L4Snapshots) (0x27731f0)
+0x29b0880	0x29b0963	227	registered_fp	node115-fp-storage-archive-join-error-29b0880		2	Archive blocking worker join diagnostic (0x29b0880)
+0x2a0acc0	0x2a0b327	1639	db_closure		base/src/lu.rs,db/src/block_reader.rs,evm_rpc/src/evm_store.rs	7	block_reader_range_query_inclusive
+0x2a191e0	0x2a195a7	967	db_closure,registered_fp,src_cited	node115-fp-storage-archive-joins-2a191e0	base/src/lu.rs,db/src/block_reader.rs	5	block_reader_block
+0x2b2be60	0x2b2c4f1	1681	db_closure,src_cited		/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/blocking/task.rs,/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/task/core.rs,/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/task/state.rs,db/src/block_reader.rs	8	block_reader_spawn_blocking_wrapper
+0x2c6fa00	0x2c6fdac	940	src_cited			4	src_cited:src/node115-snapshot-selectors/lib.rs
+0x2c6fdb0	0x2c7015c	940	src_cited			4	src_cited:src/node115-snapshot-selectors/lib.rs
+0x2d4a4d0	0x2d4a4e9	25	registered_fp	node115-fp-dbg-w1-storage-2d4a4d0		0	storage Visitor::expecting(struct EvmArchiveBlock) (0x2d4a4d0)
+0x2dabca0	0x2dabe77	471	src_cited			6	src_cited:src/node115-db/archive-block/wire.rs
+0x2dc2a60	0x2dc31b0	1872	src_cited		base/src/l1_map/entry.rs	9	src_cited:src/node115-snapshot-selectors/lib.rs
+0x2dc31b0	0x2dc3900	1872	src_cited		base/src/l1_map/entry.rs	9	src_cited:src/node115-snapshot-selectors/lib.rs
+0x38b3830	0x38b3ac1	657	registered_fp	node115-fp-storage-preflight-38b3830	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs,/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	2	Prepare owned EVM home for restore (0x38b3830)
+0x38b3ad0	0x38b3f8c	1212	db_closure,registered_fp,src_cited	node115-fp-storage-evm-hub-38b3ad0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs,/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs,db/src/db_hub.rs	8	db_hub_new_copy_a
+0x38c2580	0x38c268f	271	registered_fp	node115-fp-storage-current-38c2580	l1/src/evm/hash.rs	1	Write three current EVM hash records (0x38c2580)
+0x38c2e00	0x38c3231	1073	registered_fp	node115-fp-storage-current-38c2e00	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	2	EVM checkpoint destination and save (0x38c2e00)
+0x38c3240	0x38c3a91	2129	bracketed_residual		/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	9	storage_bracketed_residual
+0x38c3aa0	0x38c3e6e	974	bracketed_residual		/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/ser.rs	2	storage_bracketed_residual
+0x38c3e70	0x38c40e7	631	bracketed_residual			6	storage_bracketed_residual
+0x38c51f0	0x38c56e4	1268	src_cited		/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	7	src_cited:src/node115-db/src/db_home/maintenance.rs
+0x38db780	0x38db799	25	registered_fp	node115-fp-w3-exp-003-enum-evmdbserde-38db780		0	serde Visitor::expecting (enum EvmDbSerde) (0x38db780)
+0x38dba40	0x38dba59	25	registered_fp	node115-fp-w3-exp-040-struct-dbaccountinfo-38dba40		0	serde Visitor::expecting (struct DbAccountInfo) (0x38dba40)
+0x38dbb60	0x38dbb79	25	registered_fp	node115-fp-w3-exp-172-struct-variant-evmdbserde-noevmdb-38dbb60		0	serde Visitor::expecting (struct variant EvmDbSerde::NoEvmDb) (0x38dbb60)
+0x3915d30	0x391601f	751	registered_fp	node115-fp-storage-exact-3915d30	l1/src/evm/evm_db.rs	6	Save, select and reopen an exact EVM height (0x3915d30)
+0x3c29090	0x3c29210	384	registered_fp,src_cited	node115-fp-storage-checkpoint-hash-3c29090		2	EVM checkpoint hash account element (0x3c29090)
+0x3c29210	0x3c2936f	351	registered_fp,src_cited	node115-fp-storage-checkpoint-hash-3c29210	/home/ubuntu/hl/code_Mainnet/z_vendor/revm-bytecode/src/bytecode/mod.rs	2	EVM checkpoint hash contract element (0x3c29210)
+0x3c29370	0x3c294a8	312	registered_fp	node115-fp-storage-checkpoint-hash-3c29370		3	EVM checkpoint hash storage element (0x3c29370)
+0x3d4c310	0x3d4c43d	301	src_cited			4	rocksdb_write_batch_delete_a
+0x3d4c440	0x3d4c699	601	bracketed_residual			5	storage_bracketed_residual
+0x3d4c6a0	0x3d4c7ba	282	src_cited			4	rocksdb_write_batch_delete_b
+0x3d4c7c0	0x3d4cbe0	1056	db_closure,registered_fp,src_cited	node115-fp-storage-route-3d4c7c0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs,db/src/db_hub.rs	2	db_hub_shard_route_live_a
+0x3d4cbe0	0x3d4d000	1056	db_closure,registered_fp	node115-fp-storage-route-3d4cbe0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs,db/src/db_hub.rs	2	db_hub_shard_route_live_b
+0x3d4d000	0x3d4d420	1056	db_closure,registered_fp	node115-fp-storage-route-3d4d000	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs,db/src/db_hub.rs	2	db_hub_shard_route_live_c
+0x3d525a0	0x3d526e6	326	registered_fp,src_cited	node115-fp-w4-3d525a0		1	db_write_error_ref_fmt_3d525a0
+0x3d5ca00	0x3d5ca2c	44	registered_fp	node115-fp-storage-shard-3d5ca00		0	Storage DbKind Debug::fmt (0x3d5ca00)
+0x3d5dab0	0x3d5dc96	486	src_cited			3	src_cited:src/node115-db/tests/checkpoint_allocation.rs
+0x3ef37d0	0x3ef38ce	254	src_cited			0	src_cited:src/node115-db/archive-block/checked.rs
+0x41d5d90	0x41d60cc	828	src_cited			6	src_cited:src/node115-db/archive-block/checked.rs
+0x422f030	0x422f314	740	registered_fp	node115-fp-storage-savep-422f030		5	Write checkpoint LtHashes by extension (0x422f030)
+0x422f320	0x422f662	834	registered_fp,src_cited	node115-fp-storage-savep-422f320		6	Write restore height by extension (0x422f320)
+0x422f670	0x422f735	197	registered_fp	node115-fp-storage-savep-422f670		3	Report checkpoint JSON serialization error (0x422f670)
+0x422f740	0x422f7f9	185	registered_fp	node115-fp-storage-savep-422f740		3	Report checkpoint MessagePack serialization error (0x422f740)
+0x4440c80	0x4440d7a	250	registered_fp	node115-upper-twin-4440c80		0	masked twin of FDE 0x22dc460 (0x4440c80)
+0x4441640	0x444195e	798	registered_fp	node115-upper-twin-4441640		0	masked twin of FDE 0x22dc660 (0x4441640)
+0x4441c40	0x4441d64	292	registered_fp	node115-upper-twin-4441c40		0	masked twin of FDE 0x22dcd90 (0x4441c40)
+0x4441ea0	0x4442328	1160	registered_fp	node115-upper-twin-4441ea0		0	masked twin of FDE 0x22dcec0 (0x4441ea0)
+0x44426d0	0x4442a9e	974	registered_fp	node115-upper-twin-44426d0		0	masked twin of FDE 0x22dd6f0 (0x44426d0)
+0x44681e0	0x4468b62	2434	db_closure,registered_fp,src_cited	node115-fp-storage-restore-dispatch-44681e0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs,/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs,base/src/fu.rs,db/src/db_home.rs	4	db_home_checkpoint_and_lt_hashes_sync
+0x4468c20	0x4468e26	518	registered_fp,src_cited	node115-fp-storage-checkpoint-list-4468c20	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	1	Storage checkpoint exact (0x4468c20)
+0x4468e30	0x44699c0	2960	db_closure,src_cited		/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs,/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs,db/src/db_home.rs	8	db_home_load_latest_checkpoint_copy_b
+0x44699c0	0x4469bd8	536	db_closure,registered_fp,src_cited	node115-fp-w6-storage-44699c0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs,db/src/db_home.rs	1	db_home_evm_state_path_and_bundle_guard
+0x44dbed0	0x44dbf0d	61	registered_fp	node115-fp-storage-checkpoint-44dbed0		0	Latest scan checkpoint home display (0x44dbed0)
+0x44e5d80	0x44e5dac	44	registered_fp	node115-fp-storage-shard-44e5d80		0	Storage RocksDbShard Debug::fmt (0x44e5d80)
+0x4524660	0x4524adb	1147	db_closure,registered_fp,src_cited	node115-fp-storage-evm-open-4524660	/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs,db/src/owned_db_home.rs,db/src/rocks_db.rs	4	rocks_db_open_evm_state
+0x457dcf0	0x457dda5	181	registered_fp	node115-fp-i3910-storage-btreeset-string-debug-457dcf0		1	storage <BTreeSet<String> as core::fmt::Debug>::fmt (CGU 2, 0x457dcf0)
+0x46aa470	0x46aa566	246	src_cited			0	src_cited:src/node115-db/src/db_hub/snapshot_key.rs
+0x4e33ef0	0x4e342a5	949	db_closure,registered_fp,src_cited	node115-fp-storage-core-hub-4e33ef0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs,/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs,db/src/db_hub.rs	5	db_hub_new_copy_b
+0x4e342b0	0x4e34318	104	bracketed_residual			1	storage_bracketed_residual
+0x4e34320	0x4e34cdb	2491	bracketed_residual		/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	5	storage_bracketed_residual
+0x4e34ce0	0x4e3569b	2491	src_cited		/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	5	src_cited:src/node115-db/src/db_home.rs
+0x50d93e0	0x50d93f9	25	registered_fp	node115-fp-w3-exp-003-enum-evmdbserde-50d93e0		0	serde Visitor::expecting (enum EvmDbSerde) (0x50d93e0)
+0x50d95e0	0x50d95f9	25	registered_fp	node115-fp-w3-exp-172-struct-variant-evmdbserde-noevmdb-50d95e0		0	serde Visitor::expecting (struct variant EvmDbSerde::NoEvmDb) (0x50d95e0)
+0x5431b10	0x5431bc5	181	registered_fp	node115-fp-i3910-storage-btreeset-string-debug-5431b10		1	storage <BTreeSet<String> as core::fmt::Debug>::fmt (CGU 3, 0x5431b10)
+0x5616b50	0x5616b69	25	registered_fp	node115-fp-w3-exp-084-struct-nodeartifact-5616b50		0	serde Visitor::expecting (struct NodeArtifact) (0x5616b50)
+0x57c41a0	0x57c42c5	293	registered_fp,src_cited	node115-fp-w3-enum-indexed-artifact-content-json-57c41a0		1	db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x57c41a0)
+0x57c42d0	0x57c4412	322	bracketed_residual		/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs	1	storage_bracketed_residual
+0x57c4420	0x57c461c	508	registered_fp	node115-storage-db-hub-dir-57c4420	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs,/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs	1	storage db_hub directory: DbHubConfig.to_string() (root override as {}, else STATIC_CONFIG.cham_dir + /hyperliquid_data/db_hub), then a two-entry BTreeMap<u8 kind, 8-byte value> collected from [k0, k1] opened under that directory; returns (config, map) (0x57c4420)
+0x57c4620	0x57c4710	240	bracketed_residual			2	storage_bracketed_residual
+0x57c4710	0x57c4869	345	bracketed_residual			2	storage_bracketed_residual
+0x57c4870	0x57c48e9	121	bracketed_residual			3	storage_bracketed_residual
+0x57c48f0	0x57c49e4	244	bracketed_residual			3	storage_bracketed_residual
+0x57c49f0	0x57c5120	1840	bracketed_residual			8	storage_bracketed_residual
+0x57c5120	0x57c58cf	1967	bracketed_residual			8	storage_bracketed_residual
+0x57c58d0	0x57c5cf0	1056	db_closure,registered_fp,src_cited	node115-fp-storage-route-57c58d0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs,db/src/db_hub.rs	2	db_hub_shard_route_slow_a
+0x57c5cf0	0x57c6110	1056	db_closure,registered_fp	node115-fp-storage-route-57c5cf0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs,db/src/db_hub.rs	2	db_hub_shard_route_slow_b
+0x57c6110	0x57c6530	1056	db_closure,registered_fp	node115-fp-storage-route-57c6110	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs,db/src/db_hub.rs	2	db_hub_shard_route_slow_c
+0x57c6530	0x57c70b4	2948	db_closure,src_cited		/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs,db/src/owned_db_home.rs,db/src/rocks_db.rs	12	rocks_db_open_core_l1
+0x57d0ec0	0x57d1006	326	registered_fp	node115-fp-w4-57d0ec0		1	db_write_error_ref_fmt_57d0ec0
+0x57d19b0	0x57d19c9	25	registered_fp	node115-fp-w3-exp-067-struct-indexedartifactserde-57d19b0		0	serde Visitor::expecting (struct IndexedArtifactSerde) (0x57d19b0)
+0x57e9350	0x57e937c	44	registered_fp	node115-fp-storage-shard-57e9350		0	Storage DbKind Debug::fmt (0x57e9350)
+0x59ff960	0x59ffa26	198	registered_fp,src_cited	node115-fp-storage-checkpoint-59ff960		0	KVS worker checkpoint directory (0x59ff960)
+0x59ffa30	0x5a007bb	3467	db_closure,src_cited		/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs,/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs,db/src/db_home.rs	8	db_home_load_latest_checkpoint_copy_c
+0x5a007c0	0x5a00af9	825	db_closure,registered_fp,src_cited	node115-fp-w6-storage-5a007c0	/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/string.rs,/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/std/src/sync/once.rs,db/src/db_home.rs	1	db_home_core_l1_paths_and_bundle_guard
+0x5a2edc0	0x5a2edfd	61	registered_fp	node115-fp-storage-checkpoint-5a2edc0		0	Exact scan checkpoint home display (0x5a2edc0)
+0x5a2ee00	0x5a2ee3d	61	registered_fp	node115-upper-twin-5a2ee00		0	masked twin of FDE 0x1692bf0 (0x5a2ee00)
+0x5aa7780	0x5aa77ac	44	registered_fp	node115-fp-storage-shard-5aa7780		0	Storage RocksDbShard Debug::fmt (0x5aa7780)
+0x5ae1eb0	0x5ae1faa	250	registered_fp	node115-upper-twin-5ae1eb0		0	masked twin of FDE 0x22dc460 (0x5ae1eb0)
+0x5ae20c0	0x5ae23de	798	registered_fp	node115-upper-twin-5ae20c0		0	masked twin of FDE 0x22dc660 (0x5ae20c0)
+0x5ae2550	0x5ae2674	292	registered_fp	node115-upper-twin-5ae2550		0	masked twin of FDE 0x22dcd90 (0x5ae2550)
+0x5ae2680	0x5ae2b08	1160	registered_fp	node115-upper-twin-5ae2680		0	masked twin of FDE 0x22dcec0 (0x5ae2680)
+0x5ae2ce0	0x5ae30ae	974	registered_fp	node115-upper-twin-5ae2ce0		0	masked twin of FDE 0x22dd6f0 (0x5ae2ce0)
+0x5b093f0	0x5b09409	25	registered_fp	node115-fp-dbg-w1-storage-5b093f0		0	storage Visitor::expecting(struct EvmArchiveBlock) (0x5b093f0)
+0x5b0a510	0x5b0a5a9	153	registered_fp	node115-fp-storage-route-release-5b0a510		2	Storage Route release drop_in_place::<Route<4>> with Writer {Disabled, Daily(DailyLiner), Pending} (0x5b0a510)
+0x5b0d4b0	0x5b0d549	153	registered_fp	node115-fp-storage-route-release-5b0d4b0		2	Storage Route release drop_in_place::<Route<8>> with Writer {Disabled, Daily(DailyLiner), Pending} (0x5b0d4b0)
+0x5b27940	0x5b279d9	153	registered_fp	node115-fp-storage-route-release-5b27940		2	Storage Route release drop_in_place::<Route<8>> with Writer {Disabled, Daily(DailyLiner), Pending} (0x5b27940) (twin of 0x5b0d4b0, same relocation destinations)
+0x5b57a00	0x5b57b46	326	registered_fp	node115-fp-storage-rpc-tables-5b57a00		5	Storage RPC table group constructor (0x5b57a00)
+0x5c15220	0x5c1525d	61	registered_fp	node115-upper-twin-5c15220		0	masked twin of FDE 0x1692bf0 (0x5c15220)

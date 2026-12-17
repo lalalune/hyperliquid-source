@@ -1,0 +1,154 @@
+subsystem	entry	input	output
+gas_price	0x2a5371a	ordinary,0,0,0,0	ok:100000000
+gas_price	0x2a4bfba	big,0,0,0,0	ok:100000000
+gas_price	0x2a5371a	ordinary,1,6,12,250000000	ok:250000000
+gas_price	0x2a5371a	ordinary,1,12,12,250000000	ok:281250000
+gas_price	0x2a5371a	ordinary,1,0,12,250000000	ok:218750000
+gas_price	0x2a5371a	ordinary,1,0,12,100000001	ok:100000000
+gas_price	0x2a5371a	ordinary,1,9,17,200000000	ok:203125000
+gas_price	0x2a5371a	ordinary,1,1,1,300000000	ok:300000000
+gas_price	0x2a5371a	ordinary,1,1,1,50000000	ok:100000000
+gas_price	0x2a5371a	ordinary,1,80000001,160000000,200000000	ok:200000001
+gas_price	0x2a5371a	ordinary,1,0,18446744073709551615,18446744073709551615	ok:16140901064495857664
+gas_price	0x2a5371a	ordinary,1,2,2,18446744073709551615	panic:add_overflow
+gas_price	0x2a5371a	ordinary,1,100,200,99999999	ok:100000000
+gas_price	0x2a5371a	ordinary,1,0,100,10000000	ok:100000000
+gas_price	0x2a5371a	ordinary,1,3000000,3000000,1000000000	ok:1125000000
+gas_price	0x2a5371a	ordinary,1,1500000,3000000,1000000000	ok:1000000000
+gas_price	0x2a5371a	ordinary,1,0,3000000,1000000000	ok:875000000
+gas_price	0x2a4bfba	big,1,30000000,30000000,500000000	ok:562500000
+gas_price	0x2a4bfba	big,1,15000000,30000000,500000000	ok:500000000
+gas_price	0x2a4bfba	big,1,0,30000000,500000000	ok:437500000
+gas_price	0x2a4bfba	big,1,2,2,18446744073709551615	panic:add_overflow
+gas_price	0x2a4bfba	big,1,15000001,30000000,100000000	ok:100000001
+gas_price	0x2a4bfba	big,1,0,30000000,100000000	ok:100000000
+gas_price	0x2a5371a	ordinary,1,10,20,0	ok:100000000
+gas_price	0x2a5371a	ordinary,1,20,20,0	ok:100000000
+gas_price	0x2a5371a	ordinary,1,0,0,150000000	ok:150000000
+block_number_text	0x143e0e0	latest	ok:0:none
+block_number_text	0x143e0e0	finalized	ok:1:none
+block_number_text	0x143e0e0	safe	ok:2:none
+block_number_text	0x143e0e0	earliest	ok:3:none
+block_number_text	0x143e0e0	pending	ok:4:none
+block_number_text	0x143e0e0	LATEST	ok:0:none
+block_number_text	0x143e0e0	Finalized	ok:1:none
+block_number_text	0x143e0e0	SAFE	ok:2:none
+block_number_text	0x143e0e0	Earliest	ok:3:none
+block_number_text	0x143e0e0	PENDING	ok:4:none
+block_number_text	0x143e0e0	LaTeSt	ok:0:none
+block_number_text	0x143e0e0	latest 	err:unrecognized
+block_number_text	0x143e0e0	 safe	err:unrecognized
+block_number_text	0x143e0e0	pendinh	err:unrecognized
+block_number_text	0x143e0e0		err:unrecognized
+block_number_text	0x143e0e0	0	err:unrecognized
+block_number_text	0x143e0e0	1	err:unrecognized
+block_number_text	0x143e0e0	123	err:unrecognized
+block_number_text	0x143e0e0	0x	err:empty
+block_number_text	0x143e0e0	0X	err:empty
+block_number_text	0x143e0e0	0x+	err:invalid_digit
+block_number_text	0x143e0e0	0x-	err:invalid_digit
+block_number_text	0x143e0e0	0X+	err:invalid_digit
+block_number_text	0x143e0e0	0X-	err:invalid_digit
+block_number_text	0x143e0e0	0x+_	err:invalid_digit
+block_number_text	0x143e0e0	0xg	err:invalid_digit
+block_number_text	0x143e0e0	0XG	err:invalid_digit
+block_number_text	0x143e0e0	0x0	ok:5:0
+block_number_text	0x143e0e0	0X0	ok:5:0
+block_number_text	0x143e0e0	0x1	ok:5:1
+block_number_text	0x143e0e0	0X1	ok:5:1
+block_number_text	0x143e0e0	0x2a	ok:5:42
+block_number_text	0x143e0e0	0X2a	ok:5:42
+block_number_text	0x143e0e0	0X2A	ok:5:42
+block_number_text	0x143e0e0	0x+1	ok:5:1
+block_number_text	0x143e0e0	0X+a	ok:5:10
+block_number_text	0x143e0e0	0x+0	ok:5:0
+block_number_text	0x143e0e0	0x-1	err:invalid_digit
+block_number_text	0x143e0e0	0x00000000000000a	ok:5:10
+block_number_text	0x143e0e0	0X0000000000000A	ok:5:10
+block_number_text	0x143e0e0	0x0000000000000000	ok:5:0
+block_number_text	0x143e0e0	0xffffffffffffffff	ok:5:18446744073709551615
+block_number_text	0x143e0e0	0XFFFFFFFFFFFFFFFF	ok:5:18446744073709551615
+block_number_text	0x143e0e0	0x0000ffffffffffffffff	ok:5:18446744073709551615
+block_number_text	0x143e0e0	0x10000000000000000	err:overflow
+block_number_text	0x143e0e0	0X10000000000000000	err:overflow
+block_number_text	0x143e0e0	0x1000000000000000g	err:invalid_digit
+block_number_text	0x143e0e0	0x10000000000000000g	err:overflow
+block_number_text	0x143e0e0	0x000000000000000000000000000000000000000000000000000000000000002a	ok:5:42
+raw_hex_decoder	0x167afd0		ok:
+raw_hex_decoder	0x167afd0	0x	ok:
+raw_hex_decoder	0x167afd0	0	err:odd_length
+raw_hex_decoder	0x167afd0	0x0	err:odd_length
+raw_hex_decoder	0x167afd0	abc	err:odd_length
+raw_hex_decoder	0x167afd0	0x123	err:odd_length
+raw_hex_decoder	0x167afd0	0X	err:invalid_byte:1:88
+raw_hex_decoder	0x167afd0	0X00	err:invalid_byte:1:88
+raw_hex_decoder	0x167afd0	0Xdead	err:invalid_byte:1:88
+raw_hex_decoder	0x167afd0	00	ok:00
+raw_hex_decoder	0x167afd0	0x00	ok:00
+raw_hex_decoder	0x167afd0	ff	ok:ff
+raw_hex_decoder	0x167afd0	0xff	ok:ff
+raw_hex_decoder	0x167afd0	0xFF	ok:ff
+raw_hex_decoder	0x167afd0	0x01	ok:01
+raw_hex_decoder	0x167afd0	0x10	ok:10
+raw_hex_decoder	0x167afd0	0xdead	ok:dead
+raw_hex_decoder	0x167afd0	0xDeAdBeEf	ok:deadbeef
+raw_hex_decoder	0x167afd0	0123456789abcd	ok:0123456789abcd
+raw_hex_decoder	0x167afd0	0x0123456789ab	ok:0123456789ab
+raw_hex_decoder	0x167afd0	CAFEBABE	ok:cafebabe
+raw_hex_decoder	0x167afd0	0xzz	err:invalid_byte:0:122
+raw_hex_decoder	0x167afd0	zz	err:invalid_byte:0:122
+raw_hex_decoder	0x167afd0	0x0g	err:invalid_byte:1:103
+raw_hex_decoder	0x167afd0	0xg0	err:invalid_byte:0:103
+raw_hex_decoder	0x167afd0	0x00g0	err:invalid_byte:2:103
+raw_hex_decoder	0x167afd0	0x000g	err:invalid_byte:3:103
+raw_hex_decoder	0x167afd0	0x0000/0	err:invalid_byte:4:47
+raw_hex_decoder	0x167afd0	0x0000:0	err:invalid_byte:4:58
+raw_hex_decoder	0x167afd0	0x0000@0	err:invalid_byte:4:64
+raw_hex_decoder	0x167afd0	0x0000G0	err:invalid_byte:4:71
+raw_hex_decoder	0x167afd0	0x0000`0	err:invalid_byte:4:96
+raw_hex_decoder	0x167afd0	0x0000 0	err:invalid_byte:4:32
+raw_hex_decoder	0x167afd0	123456789abcde	ok:123456789abcde
+raw_hex_decoder	0x167afd0	0x123456789abc	ok:123456789abc
+raw_hex_decoder	0x167afd0	0x00000000000z	err:invalid_byte:11:122
+block_table_key	0x26990d0	,0	0000000000000000
+block_table_key	0x26990d0	,1	0000000000000001
+block_table_key	0x26990d0	,255	00000000000000ff
+block_table_key	0x26990d0	,256	0000000000000100
+block_table_key	0x26990d0	,72623859790382856	0102030405060708
+block_table_key	0x26990d0	,18446744073709551615	ffffffffffffffff
+block_table_key	0x26990d0	Es,0	45730000000000000000
+block_table_key	0x26990d0	Es,1	45730000000000000001
+block_table_key	0x26990d0	Es,255	457300000000000000ff
+block_table_key	0x26990d0	Es,256	45730000000000000100
+block_table_key	0x26990d0	Es,72623859790382856	45730102030405060708
+block_table_key	0x26990d0	Es,18446744073709551615	4573ffffffffffffffff
+block_table_key	0x26990d0	EvmBlock,0	45766d426c6f636b0000000000000000
+block_table_key	0x26990d0	EvmBlock,1	45766d426c6f636b0000000000000001
+block_table_key	0x26990d0	EvmBlock,255	45766d426c6f636b00000000000000ff
+block_table_key	0x26990d0	EvmBlock,256	45766d426c6f636b0000000000000100
+block_table_key	0x26990d0	EvmBlock,72623859790382856	45766d426c6f636b0102030405060708
+block_table_key	0x26990d0	EvmBlock,18446744073709551615	45766d426c6f636bffffffffffffffff
+block_table_key	0x26990d0	SystemTxsByBlock,0	53797374656d5478734279426c6f636b0000000000000000
+block_table_key	0x26990d0	SystemTxsByBlock,1	53797374656d5478734279426c6f636b0000000000000001
+block_table_key	0x26990d0	SystemTxsByBlock,255	53797374656d5478734279426c6f636b00000000000000ff
+block_table_key	0x26990d0	SystemTxsByBlock,256	53797374656d5478734279426c6f636b0000000000000100
+block_table_key	0x26990d0	SystemTxsByBlock,72623859790382856	53797374656d5478734279426c6f636b0102030405060708
+block_table_key	0x26990d0	SystemTxsByBlock,18446744073709551615	53797374656d5478734279426c6f636bffffffffffffffff
+rpc_network_ids	0x46f3eb0+0x2d01390+0x2cffb40	0,Local	chain_id=996,hex=0x3e4,net_version=996
+rpc_network_ids	0x46f3eb0+0x2d01390+0x2cffb40	1,Sandbox	chain_id=997,hex=0x3e5,net_version=997
+rpc_network_ids	0x46f3eb0+0x2d01390+0x2cffb40	2,Testnet	chain_id=998,hex=0x3e6,net_version=998
+rpc_network_ids	0x46f3eb0+0x2d01390+0x2cffb40	3,Mainnet	chain_id=999,hex=0x3e7,net_version=999
+param_sequence	0x2d0fff0	[true]	ok:True:rem=] | err:-32602:Invalid params:No more params:rem= | err:-32602:Invalid params:No more params:rem=
+param_sequence	0x2d0fff0	[false]	ok:False:rem=] | err:-32602:Invalid params:No more params:rem= | err:-32602:Invalid params:No more params:rem=
+param_sequence	0x2d0fff0	[true, false]	ok:True:rem=, false] | ok:False:rem=] | err:-32602:Invalid params:No more params:rem=
+param_sequence	0x2d0fff0	[false,   true]	ok:False:rem=,   true] | ok:True:rem=] | err:-32602:Invalid params:No more params:rem=
+param_sequence	0x2d0fff0	[ true , false ]	ok:True:rem=, false ] | ok:False:rem=] | err:-32602:Invalid params:No more params:rem=
+param_sequence	0x2d0fff0	[]	err:-32602:Invalid params:json_decode_error:rem= | err:-32602:Invalid params:No more params:rem= | err:-32602:Invalid params:No more params:rem=
+param_sequence	0x2d0fff0		err:-32602:Invalid params:No more params:rem= | err:-32602:Invalid params:No more params:rem= | err:-32602:Invalid params:No more params:rem=
+param_sequence	0x2d0fff0	[null]	err:-32602:Invalid params:No more params:rem=[null] | err:-32602:Invalid params:No more params:rem=[null] | err:-32602:Invalid params:No more params:rem=[null]
+param_sequence	0x2d0fff0	[123]	err:-32602:Invalid params:json_decode_error:rem= | err:-32602:Invalid params:No more params:rem= | err:-32602:Invalid params:No more params:rem=
+param_sequence	0x2d0fff0	{}	err:-32602:Invalid params:Invalid params: {}:rem={} | err:-32602:Invalid params:Invalid params: {}:rem={} | err:-32602:Invalid params:Invalid params: {}:rem={}
+param_sequence	0x2d0fff0	true	err:-32602:Invalid params:Invalid params: true:rem=true | err:-32602:Invalid params:Invalid params: true:rem=true | err:-32602:Invalid params:Invalid params: true:rem=true
+param_sequence	0x2d0fff0	[,true]	err:-32602:Invalid params:json_decode_error:rem= | err:-32602:Invalid params:No more params:rem= | err:-32602:Invalid params:No more params:rem=
+param_sequence	0x2d0fff0	[true,]	ok:True:rem=,] | err:-32602:Invalid params:json_decode_error:rem= | err:-32602:Invalid params:No more params:rem=
+param_sequence	0x2d0fff0	[true,false,true]	ok:True:rem=,false,true] | ok:False:rem=,true] | ok:True:rem=]

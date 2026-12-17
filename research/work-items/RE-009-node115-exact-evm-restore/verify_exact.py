@@ -14,7 +14,7 @@ sys.path[:0] = [str(HERE.parent / ("RE-009-node115-" + name))
                 for name in ("owned-evm-restore", "current-evm-snapshot")]
 from verify_restore_chain import trace
 from verify_save import (Object, SHA256, at, compare, decode, import_name, inspect,
-                         load_image, relative, require, sha, signed)
+                         load_image, relative, require, sha, signed, stable)
 
 EXACT, ITER, DROP, OWNER = 0x3915d30, 0x3d65110, 0x38f5e80, 0x38fe5f0
 FREE, UNWIND, CLEAN = 0x64df4a0, 0x63f0a50, 0x64df4c0
@@ -128,7 +128,7 @@ def verify(directory):
             require(body[off:off+4] == bytes(4) and start+off+4+signed(target, off) == dest,
                     "redirected operand")
             op, = [i for i in ins if i.address+i.size == start+off+4]
-            edge = dict(site=op.address, destination=dest, symbol=sym)
+            edge = dict(site=op.address, destination=dest, symbol=stable(sym))
             if dest in DIRECT:
                 require(kind == 4 and op.mnemonic == "call" and op.imm_size == 4 and
                         DIRECT[dest] in sym, "direct call")
@@ -154,7 +154,7 @@ def verify(directory):
             if covered:
                 (off, expected), = covered
                 require(start+off+4+signed(bad, off) != expected, "redirect")
-        records.append(dict(start=start, end=start+len(target), instructions=len(ins), symbol=name,
+        records.append(dict(start=start, end=start+len(target), instructions=len(ins), symbol=stable(name),
                             target_hex=target.hex(), target_body_sha256=sha(target),
                             source_offset=len(rebuilt), source_size=len(body),
                             source_body_sha256=sha(body), comparison=result, relocations=masks,

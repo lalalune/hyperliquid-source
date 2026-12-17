@@ -1,0 +1,81 @@
+{
+ "addr": "0x2c6b3b0",
+ "variants": [
+  [
+   "committed",
+   []
+  ],
+  [
+   "src_literal_v_x_a_b",
+   [
+    [
+     "let src = Src::Place { b: *pb, v, x, a: *pa };",
+     "let src = Src::Place { v, x, a: *pa, b: *pb };"
+    ]
+   ]
+  ],
+  [
+   "src_one_niche_variant",
+   [
+    [
+     "pub enum Src { Place { v: Vec<Fill>, x: X, a: u64, b: u64 }, Other, Other2 }",
+     "pub enum Src { Place { v: Vec<Fill>, x: X, a: u64, b: u64 }, Other }"
+    ]
+   ]
+  ],
+  [
+   "mid_nonzero_midpoint",
+   [
+    [
+     "let mid = q.bid.zip(q.ask).and_then(|(b, a)| NonZeroU64::new((b.get() & a.get()).wrapping_add((b.get() ^ a.get()) >> 1)));",
+     "let mid = q.bid.zip(q.ask).map(|(b, a)| b.midpoint(a));"
+    ]
+   ]
+  ],
+  [
+   "mid_u64_midpoint_new",
+   [
+    [
+     "let mid = q.bid.zip(q.ask).and_then(|(b, a)| NonZeroU64::new((b.get() & a.get()).wrapping_add((b.get() ^ a.get()) >> 1)));",
+     "let mid = q.bid.zip(q.ask).and_then(|(b, a)| NonZeroU64::new(b.get().midpoint(a.get())));"
+    ]
+   ]
+  ],
+  [
+   "ntl_branch_on_qty",
+   [
+    [
+     "let ntl = qty.unwrap_or(0).checked_mul(px).and_then(|n| if n >= i64::MAX as u64 { None } else { Some(n) }).unwrap();",
+     "let ntl = match qty { Some(q) => q.checked_mul(px), None => Some(0) }.and_then(|n| if n >= i64::MAX as u64 { None } else { Some(n) }).unwrap();"
+    ]
+   ]
+  ],
+  [
+   "ntl_filter_lt_max",
+   [
+    [
+     "let ntl = qty.unwrap_or(0).checked_mul(px).and_then(|n| if n >= i64::MAX as u64 { None } else { Some(n) }).unwrap();",
+     "let ntl = qty.unwrap_or(0).checked_mul(px).filter(|&n| n < i64::MAX as u64).unwrap();"
+    ]
+   ]
+  ],
+  [
+   "captures_read_in_place",
+   [
+    [
+     "            let (order, v, x, pb, pa, user) = (order, v, x, pb, pa, user);\n            let qty = order.qty;\n            let px = order.px;",
+     "            let qty = order.qty;\n            let px = order.px;"
+    ]
+   ]
+  ],
+  [
+   "slip_in_call_args",
+   [
+    [
+     "                    let slip = mid.map(|m| m.get() as f64 / px as f64 - 1.0);\n                    o.m2(*user, flag, ntl as i64 as f64 / 1e8, slip, now);",
+     "                    o.m2(*user, flag, ntl as i64 as f64 / 1e8, mid.map(|m| m.get() as f64 / px as f64 - 1.0), now);"
+    ]
+   ]
+  ]
+ ]
+}

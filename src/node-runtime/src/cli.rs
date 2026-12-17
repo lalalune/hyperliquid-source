@@ -1,9 +1,10 @@
 //! CLI parsing and validation matching node #115 `node/src/hl_node.rs`
 //! (`.rodata` `0x92ab70..0x92ade0`, `node115-cli-validators`, `node115-startup-output`).
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::net::Ipv4Addr;
 
+use node115_base::address_text::parse_address20;
 use node115_cli_validators::{accepts_lowercase_bool, accepts_u64_decimal, validate_node_ip};
 use node115_startup_output::{OutputSettings, ReplicaStyle};
 
@@ -38,15 +39,49 @@ impl From<global_constants::ChainName> for Chain {
     }
 }
 
+/// Root validator at 0x564df90. The recursive child parse must succeed
+/// before its parent visits these values (0x1633e56, 0x16343d1).
+#[derive(Debug, PartialEq, Eq)]
+pub enum ChainError<'a> {
+    Missing,
+    Invalid(&'a str),
+    Repeated,
+}
+
+pub fn validate_chains<'a>(
+    values: &[&'a str],
+) -> Result<global_constants::ChainName, ChainError<'a>> {
+    use global_constants::ChainName;
+    let mut selected = None;
+    for &value in values {
+        selected = Some(match value {
+            "Local" => ChainName::Local,
+            "Sandbox" => ChainName::Sandbox,
+            "Testnet" => ChainName::Testnet,
+            "Mainnet" => ChainName::Mainnet,
+            _ => return Err(ChainError::Invalid(value)),
+        });
+    }
+    // As for child values, all callbacks precede the test at 0x1651a06.
+    if values.len() > 1 {
+        return Err(ChainError::Repeated);
+    }
+    selected.ok_or(ChainError::Missing)
+}
+
+impl From<ChainError<'_>> for NodeError {
+    fn from(error: ChainError<'_>) -> Self {
+        Self::Cli(match error {
+            ChainError::Missing => "The chain is required".into(),
+            ChainError::Invalid(value) => format!("Matching variant not found for --chain: {value:?}"),
+            ChainError::Repeated => "The argument '--chain' was provided more than once, but cannot be used multiple times".into(),
+        })
+    }
+}
+
 impl Chain {
     pub fn parse(s: &str) -> Result<Self, NodeError> {
-        match s {
-            "Local" => Ok(Self::Local),
-            "Sandbox" => Ok(Self::Sandbox),
-            "Testnet" => Ok(Self::Testnet),
-            "Mainnet" => Ok(Self::Mainnet),
-            other => Err(NodeError::Cli(format!("unknown chain: {other}"))),
-        }
+        Ok(validate_chains(&[s])?.into())
     }
 
     pub const fn as_str(self) -> &'static str {
@@ -75,10 +110,21 @@ pub enum Command {
     },
     SendSignedAction {
         action: String,
-        wei: Option<u64>,
+    },
+    Delegate {
+        validator: [u8; 20],
+        wei: u64,
         undelegate: bool,
-        staking_withdrawal: bool,
-        msg: Option<String>,
+    },
+    StakingDeposit {
+        wei: u64,
+    },
+    StakingWithdrawal {
+        wei: u64,
+    },
+    PrintAddress,
+    SendSlackAlert {
+        msg: String,
     },
     CheckReachability {
         abci_state_fln: String,
@@ -94,15 +140,16 @@ pub enum Command {
         include_trigger_orders: bool,
     },
     ChangeValidatorProfile {
+        abci_state_fln: String,
         node_ip: Option<Ipv4Addr>,
+        name: Option<String>,
         description: Option<String>,
+        unjailed: bool,
         disable_delegations: Option<bool>,
         commission_bps: Option<u64>,
-        signer: Option<String>,
+        signer: Option<[u8; 20]>,
     },
-    ApproveNonExpiringAgent {
-        max: bool,
-    },
+    ApproveNonExpiringAgent,
 }
 
 impl Command {
@@ -114,9 +161,7 @@ impl Command {
     /// `hl_node.rs:214` boundary shared by both #115 dispatchers.
     pub fn parse_action<'de, A: serde::Deserialize<'de>>(&'de self) -> Option<A> {
         match self {
-            Self::SendSignedAction { action, .. } => {
-                Some(expect_action(serde_json::from_str(action)))
-            }
+            Self::SendSignedAction { action } => Some(expect_action(serde_json::from_str(action))),
             _ => None,
         }
     }
@@ -152,7 +197,7 @@ pub struct CliArgs {
 /// names, validators (`node115-cli-validators`), and output settings reader
 /// (`node115-startup-output`).
 pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
-    let mut chain = None;
+    let mut chains = Vec::new();
     let mut subcmd_idx = None;
     let mut i = 0;
     while i < args.len() {
@@ -161,10 +206,10 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
             let val = args
                 .get(i + 1)
                 .ok_or_else(|| NodeError::Cli("missing value for --chain".into()))?;
-            chain = Some(Chain::parse(val.as_ref())?);
+            chains.push(val.as_ref());
             i += 2;
         } else if let Some(rest) = tok.strip_prefix("--chain=") {
-            chain = Some(Chain::parse(rest)?);
+            chains.push(rest);
             i += 1;
         } else if !tok.starts_with('-') {
             subcmd_idx = Some(i);
@@ -174,30 +219,22 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
         }
     }
 
-    let chain = chain.ok_or_else(|| NodeError::Cli("The chain is required".into()))?;
+    if chains.is_empty() {
+        return Err(ChainError::Missing.into());
+    }
     let idx = subcmd_idx.ok_or_else(|| NodeError::Cli("missing subcommand".into()))?;
     let subcmd = args[idx].as_ref();
     let rest: Vec<&str> = args[idx + 1..].iter().map(AsRef::as_ref).collect();
-    let (flags, values) = parse_flags(&rest)?;
-
+    let (mut flags, mut values) = parse_flags(&rest, subcmd)?;
+    // Each branch consumes just the options read by 0x5654bf0 and its helpers.
     let command = match subcmd {
         "run-non-validator" | "run-validator" => {
-            // Hidden alias observed at 0x5658d67 / 0x5658dc6 (`serve-eth-rpc` -> `serve-evm-rpc`).
-            if let Some(flag) = ["serve-evm-rpc", "serve-eth-rpc"]
-                .into_iter()
-                .find(|flag| values.contains_key(*flag))
-            {
-                return Err(NodeError::Cli(format!("--{flag} does not take a value")));
-            }
             let output = OutputSettings::read(
-                |name| {
-                    flags.contains_key(name)
-                        || (name == "serve-evm-rpc" && flags.contains_key("serve-eth-rpc"))
-                },
+                |name| flags.remove(name),
                 |name| {
                     values
-                        .get(name)
-                        .map(|s| s.as_bytes())
+                        .remove(name)
+                        .map(str::as_bytes)
                         .or_else(|| (name == "replica-cmds-style").then_some(b"actions".as_slice()))
                 },
             )
@@ -209,105 +246,223 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
             }
         }
         "translate-abci-state" => Command::TranslateAbciState {
-            in_fln: require_val(&values, "in-fln")?,
-            out_fln: require_val(&values, "out-fln")?,
+            in_fln: require_val(&mut values, "in-fln")?.into(),
+            out_fln: require_val(&mut values, "out-fln")?.into(),
         },
-        "send-signed-action" => {
-            let wei = match values.get("wei") {
-                Some(s) => Some(parse_u64_validated(s, "wei")?),
-                None => None,
-            };
-            Command::SendSignedAction {
-                action: require_val(&values, "action")?,
-                wei,
-                undelegate: flags.contains_key("undelegate"),
-                staking_withdrawal: flags.contains_key("staking-withdrawal"),
-                msg: values.get("msg").cloned(),
-            }
-        }
+        "send-signed-action" => Command::SendSignedAction {
+            action: require_val(&mut values, "action")?.into(),
+        },
+        "delegate" => Command::Delegate {
+            validator: parse_address(require_val(&mut values, "validator")?, "validator")?,
+            wei: parse_u64_validated(require_val(&mut values, "wei")?, "wei")?,
+            undelegate: flags.remove("undelegate"),
+        },
+        "staking-deposit" => Command::StakingDeposit {
+            wei: parse_u64_validated(require_val(&mut values, "wei")?, "wei")?,
+        },
+        "staking-withdrawal" => Command::StakingWithdrawal {
+            wei: parse_u64_validated(require_val(&mut values, "wei")?, "wei")?,
+        },
+        "print-address" => Command::PrintAddress,
+        "send-slack-alert" => Command::SendSlackAlert {
+            msg: require_val(&mut values, "msg")?.into(),
+        },
         "check-reachability" => Command::CheckReachability {
-            abci_state_fln: require_val(&values, "abci-state-fln")?,
+            abci_state_fln: require_val(&mut values, "abci-state-fln")?.into(),
         },
         "compute-referrer-states" => Command::ComputeReferrerStates {
-            abci_state_fln: require_val(&values, "abci-state-fln")?,
-            out_fln: require_val(&values, "out-fln")?,
+            abci_state_fln: require_val(&mut values, "abci-state-fln")?.into(),
+            out_fln: require_val(&mut values, "out-fln")?.into(),
         },
         "compute-l4-snapshots" => Command::ComputeL4Snapshots {
-            abci_state_fln: require_val(&values, "abci-state-fln")?,
-            out_fln: require_val(&values, "out-fln")?,
-            include_users: flags.contains_key("include-users"),
-            include_trigger_orders: flags.contains_key("include-trigger-orders"),
+            abci_state_fln: require_val(&mut values, "abci-state-fln")?.into(),
+            out_fln: require_val(&mut values, "out-fln")?.into(),
+            include_users: flags.remove("include-users"),
+            include_trigger_orders: flags.remove("include-trigger-orders"),
         },
         "change-validator-profile" => {
-            let node_ip = match values.get("node-ip") {
+            let abci_state_fln = require_val(&mut values, "abci-state-fln")?.into();
+            let node_ip = match values.remove("node-ip") {
                 Some(s) => {
                     validate_node_ip(s.as_bytes()).map_err(|e| NodeError::Cli(e.to_string()))?;
                     Some(
-                        s.parse::<Ipv4Addr>()
+                        s.parse()
                             .map_err(|_| NodeError::Cli("NodeIpParseError".into()))?,
                     )
                 }
                 None => None,
             };
-            let disable_delegations = match values.get("disable-delegations") {
-                Some(s) => Some(parse_bool_validated(s, "disable-delegations")?),
-                None => None,
-            };
-            let commission_bps = match values.get("commission-bps") {
-                Some(s) => Some(parse_u64_validated(s, "commission-bps")?),
-                None => None,
-            };
             Command::ChangeValidatorProfile {
+                abci_state_fln,
                 node_ip,
-                description: values.get("description").cloned(),
-                disable_delegations,
-                commission_bps,
-                signer: values.get("signer").cloned(),
+                name: values.remove("name").map(str::to_owned),
+                description: values.remove("description").map(str::to_owned),
+                unjailed: flags.remove("unjailed"),
+                disable_delegations: values
+                    .remove("disable-delegations")
+                    .map(|s| parse_bool_validated(s, "disable-delegations"))
+                    .transpose()?,
+                commission_bps: values
+                    .remove("commission-bps")
+                    .map(|s| parse_u64_validated(s, "commission-bps"))
+                    .transpose()?,
+                signer: values
+                    .remove("signer")
+                    .map(|s| parse_address(s, "signer"))
+                    .transpose()?,
             }
         }
-        "approve-non-expiring-agent" => Command::ApproveNonExpiringAgent {
-            max: flags.contains_key("max"),
-        },
+        "approve-non-expiring-agent" => Command::ApproveNonExpiringAgent,
         other => return Err(NodeError::Cli(format!("unknown subcommand: {other}"))),
     };
 
+    if let Some(key) = flags.first().or_else(|| values.keys().next()) {
+        return Err(NodeError::Cli(format!(
+            "unexpected option for {subcmd}: --{key}"
+        )));
+    }
+    let chain = validate_chains(&chains)?.into();
     Ok(CliArgs { chain, command })
 }
 
-type ParsedFlags = (HashMap<String, bool>, HashMap<String, String>);
+pub const RUN_SWITCHES: &[&str] = &[
+    "write-trades",
+    "write-fills",
+    "write-raw-book-diffs",
+    "write-order-statuses",
+    "write-misc-events",
+    "write-hip3-oracle-updates",
+    "write-system-and-core-writer-actions",
+    "disable-output-file-buffering",
+    "batch-by-block",
+    "stream-with-block-info",
+    "serve-evm-rpc",
+    "serve-info",
+];
 
-fn parse_flags(rest: &[&str]) -> Result<ParsedFlags, NodeError> {
-    let mut flags = HashMap::new();
-    let mut values = HashMap::new();
+/// Both name comparisons converge at 0x1631df5. The count uses the
+/// matched record's key at +0x78, even for the hidden RPC spelling.
+pub fn run_switch(name: &str) -> Option<&'static str> {
+    let key = if name == "serve-eth-rpc" {
+        "serve-evm-rpc"
+    } else {
+        name
+    };
+    RUN_SWITCHES
+        .iter()
+        .copied()
+        .find(|&candidate| candidate == key)
+}
+
+type ParsedFlags<'a> = (BTreeSet<&'a str>, BTreeMap<&'a str, &'a str>);
+
+fn parse_flags<'a>(rest: &[&'a str], subcmd: &str) -> Result<ParsedFlags<'a>, NodeError> {
+    // The recursive call at 0x1633e56 searches the selected child's records.
+    let run = matches!(subcmd, "run-validator" | "run-non-validator");
+    let value_names: &[&str] = match subcmd {
+        "run-validator" | "run-non-validator" => {
+            &["replica-cmds-style", "write-user-clearinghouse-states"]
+        }
+        "translate-abci-state" => &["in-fln", "out-fln"],
+        "send-signed-action" => &["action"],
+        "check-reachability" => &["abci-state-fln"],
+        "compute-referrer-states" | "compute-l4-snapshots" => &["abci-state-fln", "out-fln"],
+        "delegate" => &["validator", "wei"],
+        "staking-deposit" | "staking-withdrawal" => &["wei"],
+        "send-slack-alert" => &["msg"],
+        "change-validator-profile" => &[
+            "abci-state-fln", "node-ip", "name", "description",
+            "disable-delegations", "commission-bps", "signer",
+        ],
+        _ => &[],
+    };
+    let mut missing = None;
+    let mut flags = BTreeSet::new();
+    let mut values = BTreeMap::new();
+    let mut repeated = None;
+    let mut invalid_style = None;
     let mut i = 0;
     while i < rest.len() {
         let tok = rest[i];
         let Some(key) = tok.strip_prefix("--") else {
             return Err(NodeError::Cli(format!("unexpected positional arg: {tok}")));
         };
-        if let Some((k, v)) = key.split_once('=') {
-            flags.insert(k.to_string(), true);
-            values.insert(k.to_string(), v.to_string());
-            i += 1;
-        } else if let Some(next) = rest.get(i + 1)
-            && !next.starts_with("--")
-        {
-            flags.insert(key.to_string(), true);
-            values.insert(key.to_string(), (*next).to_string());
-            i += 2;
-        } else {
-            flags.insert(key.to_string(), true);
-            i += 1;
+        let (name, inline) = key
+            .split_once('=')
+            .map_or((key, None), |(k, v)| (k, Some(v)));
+        if name == "chain" {
+            return Err(NodeError::Cli("--chain must precede the subcommand".into()));
         }
+        let switch = if run {
+            run_switch(name)
+        } else if (subcmd == "delegate" && name == "undelegate")
+            || (subcmd == "change-validator-profile" && name == "unjailed")
+            || subcmd == "compute-l4-snapshots"
+            && matches!(name, "include-users" | "include-trigger-orders")
+        {
+            Some(name)
+        } else {
+            None
+        };
+        if let Some(switch) = switch {
+            if !flags.insert(switch) {
+                repeated.get_or_insert(switch);
+            }
+            i += 1;
+        } else if value_names.contains(&name) {
+            i += 1;
+            let value = match inline {
+                Some(value) => value,
+                None => {
+                    let Some(value) = rest.get(i).filter(|v| !v.starts_with("--")) else {
+                        // A lookup error on the next token precedes final validation.
+                        missing.get_or_insert(name);
+                        continue;
+                    };
+                    i += 1;
+                    *value
+                }
+            };
+            // Unknown long names fail while scanning (0x1631f8d), before
+            // the validation walk invokes callbacks or checks repetition.
+            if name == "replica-cmds-style" && ReplicaStyle::parse_bytes(value.as_bytes()).is_err()
+            {
+                invalid_style.get_or_insert(value);
+            }
+            if values.contains_key(name) {
+                repeated.get_or_insert(name);
+            }
+            values.insert(name, value);
+        } else {
+            return Err(NodeError::Cli(format!(
+                "Found argument '--{name}' which wasn't expected, or isn't valid in this context"
+            )));
+        }
+    }
+    if let Some(name) = missing {
+        return Err(NodeError::Cli(format!("missing value for --{name}")));
+    }
+    if let Some(value) = invalid_style {
+        return Err(NodeError::Cli(format!(
+            "Matching variant not found for --replica-cmds-style: {value:?}"
+        )));
+    }
+    if let Some(name) = repeated {
+        return Err(NodeError::Cli(format!(
+            "The argument '--{name}' was provided more than once, but cannot be used multiple times"
+        )));
     }
     Ok((flags, values))
 }
 
-fn require_val(values: &HashMap<String, String>, name: &str) -> Result<String, NodeError> {
+fn require_val<'a>(values: &mut BTreeMap<&str, &'a str>, name: &str) -> Result<&'a str, NodeError> {
     values
-        .get(name)
-        .cloned()
+        .remove(name)
         .ok_or_else(|| NodeError::Cli(format!("missing required option --{name}")))
+}
+
+fn parse_address(value: &str, name: &str) -> Result<[u8; 20], NodeError> {
+    parse_address20(value).map_err(|_| NodeError::Cli(format!("invalid address for --{name}")))
 }
 
 fn parse_u64_validated(s: &str, name: &str) -> Result<u64, NodeError> {
@@ -341,11 +496,11 @@ mod tests {
     use super::*;
 
     /// The binary's CLI table (`.rodata 0x92aca7..0x92adc5`) registers exactly
-    /// these 8 subcommands; `serve-eth-rpc` is a hidden alias of the
+    /// these subcommands; `serve-eth-rpc` is a hidden alias of the
     /// `--serve-evm-rpc` flag on the run commands (common-settings builder
     /// `0x5658cf4` primary / `0x5658d67` alias), not a subcommand.
     #[test]
-    fn parses_all_eight_node115_subcommands() {
+    fn parses_node115_subcommands() {
         let cases: &[&[&str]] = &[
             &["--chain", "Mainnet", "run-non-validator"],
             &[
@@ -389,7 +544,7 @@ mod tests {
                 "--out-fln",
                 "/tmp/out",
             ],
-            &["--chain", "Mainnet", "change-validator-profile"],
+            &["--chain", "Mainnet", "change-validator-profile", "--abci-state-fln=state.rmp"],
             &["--chain", "Mainnet", "approve-non-expiring-agent"],
         ];
         for args in cases {

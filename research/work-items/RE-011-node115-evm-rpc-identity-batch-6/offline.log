@@ -1,0 +1,112 @@
+RE-011-node115-evm-rpc-identity-batch-6 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+0x2dd6bd0 296 raw 244 qualified True edges 14 eth_call
+0x2dd71d0 296 raw 244 qualified True edges 14 eth_feeHistory eth_getLogs
+0x2dd7300 296 raw 244 qualified True edges 14 eth_estimateGas
+0x2dd7f30 296 raw 244 qualified True edges 14 eth_getBlockByHash eth_getBlockByNumber eth_getBlockReceipts eth_getBlockTransactionCountByHash eth_getBlockTransactionCountByNumber eth_getSystemTxsByBlockHash eth_getSystemTxsByBlockNumber eth_getTransactionByBlockHashAndIndex eth_getTransactionByBlockNumberAndIndex eth_getTransactionByHash eth_getTransactionReceipt
+0x2df5910 464 raw 402 qualified True edges 17
+0x2df5ae0 479 raw 417 qualified True edges 17
+0x2df5cc0 317 raw 285 qualified True edges 8
+0x2df5e00 299 raw 267 qualified True edges 8
+0x2df9080 38 raw 34 qualified True edges 1
+0x2df9330 75 raw 59 qualified True edges 4
+Changed bytes, short extents and missing relocations rejected for all bodies.
+Exchanged handler edge rejected.
+{'bytes': 2856, 'raw_equal_bytes': 2440, 'relocation_bytes': 444, 'non_relocation_bytes': 2412, 'equal_non_relocation_bytes': 2412, 'windows': 10, 'raw_equal_windows': 0, 'relocation_qualified_windows': 10}
+     Running unittests src/lib.rs (src/evm-rpc/target/debug/deps/evm_rpc-1a324f1a58d63bb4)
+running 4 tests
+test gas_price::tests::empty_equal_below_and_above_target ... ok
+test gas_price::tests::zero_target_minimum_increase_wide_product_and_checked_add ... ok
+test permit_pools::tests::clipped_counts_and_independent_timeout_selection ... ok
+test permit_pools::tests::reload_updates_both_slots_before_cloning_and_preserves_old_handles ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_id_text.rs (src/evm-rpc/target/debug/deps/block_id_text-ed4b8d3f916de78e)
+running 3 tests
+test padded_hash_is_distinct_from_the_same_numeric_height ... ok
+test hash_width_is_checked_before_its_digits ... ok
+test fixed_hash_keeps_wire_byte_order ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/block_query.rs (src/evm-rpc/target/debug/deps/block_query-47fc2f08112f1340)
+running 3 tests
+test missing_block_bypasses_conversions_and_errors_propagate ... ok
+test canceled_after_first_poll_releases_each_read ... ok
+test ready_keeps_the_projection_inputs_across_suspension ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/block_read.rs (src/evm-rpc/target/debug/deps/block_read-79030e082a0bf385)
+running 3 tests
+test cancel_drops_reader ... ok
+test pending_selector_bypasses_read_and_failure_preserves_payload ... ok
+test selector_jump_table_and_resume ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/fee_history_block_native.rs (src/evm-rpc/target/debug/deps/fee_history_block_native-9f97414f30bb9813)
+running 4 tests
+test near_miss_models_are_rejected ... ok
+test tail_entries_match_every_native_vector ... ok
+test helper_matches_every_native_vector ... ok
+test body_entries_match_every_native_vector ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+     Running tests/fee_history_native.rs (src/evm-rpc/target/debug/deps/fee_history_native-f8d04f2892ee19bf)
+running 1 test
+test selection_matches_native_rows_total_and_rewards ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/fee_history_result.rs (src/evm-rpc/target/debug/deps/fee_history_result-22c125722cefb05d)
+running 5 tests
+test empty_required_fields_and_explicitly_requested_empty_rewards ... ok
+test nonfinite_ratio_values_emit_json_null ... ok
+test finite_ratios_follow_the_fixed_decimal_window_on_both_arrays ... ok
+test optional_blob_fields_are_independent ... ok
+test encodes_the_existing_range_and_reward_selection_results ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/forward_params.rs (src/evm-rpc/target/debug/deps/forward_params-b7ae63b0f6bda18f)
+running 8 tests
+test byte_type_errors_consume_only_scalars ... ok
+test argument_type_errors_keep_the_first_value_and_map_cleanup_position ... ok
+test duplicate_position_stops_before_colon_only_after_a_valid_first_value ... ok
+test invalid_hex_reports_decoded_text_at_raw_end_before_duplicate_or_poll ... ok
+test missing_data_tracks_only_the_outer_request_in_a_batch ... ok
+test integer_position_precedes_array_cleanup_and_duplicate_keys ... ok
+test named_missing_position_is_relative_to_params_and_includes_brace ... ok
+test named_and_positional_values_share_the_forward_poll ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/forward_response.rs (src/evm-rpc/target/debug/deps/forward_response-5ad6197d3338865c)
+running 2 tests
+test only_admitted_forwards_consume_completions ... ok
+test poll_distinguishes_peer_errors_from_invalid_responses ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/handlers_and_routing.rs (src/evm-rpc/target/debug/deps/handlers_and_routing-ad6de5d3fc079464)
+running 6 tests
+test system_transaction_objects ... ok
+test system_archive_presence ... ok
+test all_29_node115_methods_registered_and_exercised ... ok
+test block_number_archive_routes ... ok
+test transaction_number_archive_routes ... ok
+test adversarial_jsonrpc_errors_batch_limits_and_limiter_throttling ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/integration.rs (src/evm-rpc/target/debug/deps/integration-d44d6528ef1b37e0)
+running 5 tests
+test fee_history_and_store_key_codecs ... ok
+test permit_limiter_and_filter_bounds ... ok
+test raw_tx_forwarder_selector_and_strict_hex_rules ... ok
+test evm_rpc_boundary_and_corruption_behaviors ... ok
+test all_29_methods_register_and_reject_duplicates ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/registration.rs (src/evm-rpc/target/debug/deps/registration-00627266edf74aa7)
+running 2 tests
+test all_26_registrations_survive_insertion_errors ... ok
+test independent_futures_hold_the_server_until_completion_or_cancellation ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/request_future.rs (src/evm-rpc/target/debug/deps/request_future-8e95297bbae430ae)
+running 5 tests
+test cancelled_handler_releases_request_state_in_frame_order ... ok
+test completion_releases_the_handler_state_before_encoding ... ok
+test unpolled_request_releases_every_capture_once ... ok
+test simulations_do_not_retain_extensions_while_pending ... ok
+test rejected_parameters_answer_without_a_handler ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/transaction.rs (src/evm-rpc/target/debug/deps/transaction-63b55ee37845a695)
+running 3 tests
+test acquisition_error_and_absent_keys_skip_inner_poll ... ok
+test cancellation_releases_once_without_resolving_again ... ok
+test resume_in_place_and_release_after_ready ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

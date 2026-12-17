@@ -99,3 +99,25 @@ test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 running 1 test
 test dry_run_uses_the_working_directory_override_before_restoring_state ... ok
 test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+Record correction on b120053efb5c2d44684884e926d62db0dc5e0caa
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+$ for n in 1 2; do CARGO_TARGET_DIR="$PWD/$d/admission-build$n" CARGO_PROFILE_RELEASE_PANIC=abort cargo +1.95.0 rustc --release --offline --locked --manifest-path src/node-runtime/Cargo.toml --lib -- --emit=obj; done
+fda95269a0488becb6315e6fe006148544270d104a1eda93a79d71dacac6d9f8  work/runtime-gossip-115/admission-build1/release/deps/node_runtime-ac1ae9f455432015.o
+fda95269a0488becb6315e6fe006148544270d104a1eda93a79d71dacac6d9f8  work/runtime-gossip-115/admission-build2/release/deps/node_runtime-ac1ae9f455432015.o
+previous verifier: ValueError: stale records.json
+$ python3 -B "$p/verify.py" "$d"/admission-build{1,2}/release/deps/node_runtime-*.o
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 11 FDEs, 25 edges, 32 instruction checks
+two builds, 52 raw-equal bytes, 52 corruption controls, no relocation masks
+{'callback_name': '_ZN4core3ops8function6FnOnce9call_once', 'callback_raw_sha256': 'cb83a5b71b5e6ca8420319500eb6ebcf04ccb0117900363da8689ef534c1232c', 'ctor_reference': {'instruction': '488d05', 'kind': 2, 'addend': -4}, 'window_ms': 600000}
+unpinned reconstruction sizes: {'ctor_operand': 238, 'ctor_size': 330, 'check_size': 1775} target admission FDE 2082
+Control: the same two builds from src/ of 4c7628a4f0895c1a4a0d792f7139f6829fa8b8e0 (git archive into work/b2/base-pre)
+ecba355c46651228bcd7cfb66e882a0ce0b9c9ec587b76f54edef7ced0b3d8e5  work/b2/base-pre/admission-build1/release/deps/node_runtime-f8702bd3ed235d32.o
+ecba355c46651228bcd7cfb66e882a0ce0b9c9ec587b76f54edef7ced0b3d8e5  work/b2/base-pre/admission-build2/release/deps/node_runtime-f8702bd3ed235d32.o
+previous verifier: ValueError: stale records.json
+$ python3 -B "$p/verify.py" work/b2/base-pre/admission-build{1,2}/release/deps/node_runtime-*.o
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 11 FDEs, 25 edges, 32 instruction checks
+two builds, 52 raw-equal bytes, 52 corruption controls, no relocation masks
+{'callback_name': '_ZN4core3ops8function6FnOnce9call_once', 'callback_raw_sha256': 'cb83a5b71b5e6ca8420319500eb6ebcf04ccb0117900363da8689ef534c1232c', 'ctor_reference': {'instruction': '488d05', 'kind': 2, 'addend': -4}, 'window_ms': 600000}
+unpinned reconstruction sizes: {'ctor_operand': 238, 'ctor_size': 330, 'check_size': 1759} target admission FDE 2082

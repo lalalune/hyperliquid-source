@@ -1,0 +1,84 @@
+== RE-009-i3923-abci-l1map-serializers-wave2 raw offline log, 2026-12-17T10:22:26Z, tree 3a1fe3e3e2 + review follow-up ==
+$ rustup which --toolchain 1.95.0 rustc
+/usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustc
+$ /usr/local/rustup/toolchains/1.95.0-x86_64-unknown-linux-gnu/bin/rustc --version --verbose
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 --version
+Python 3.12.3
+$ python3 -O research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/verify.py --write   (with --target=x86_64-unknown-linux-gnu added; output compared against the previous bodies.bin / records.json)
+$ cmp previous-bodies.bin research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/bodies.bin
+identical
+$ diff previous-records.json research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/records.json
+19c19,20
+<     "--emit=obj"
+---
+>     "--emit=obj",
+>     "--target=x86_64-unknown-linux-gnu"
+$ python3 research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/rule_h_dups.py --apply
+node115-fp-i3923-abci-l1map-w2-5b683d0 280 B shares body with node115-fp-i3923-abci-l1map-w2-2339b60: +33:0x93e9b1/0x5eace5 +55:0x57cf860/0x25e8750 +264:0x52786d0/0x2253d10
+node115-fp-i3923-abci-l1map-w2-5b68120 286 B shares body with node115-fp-i3923-abci-l1map-w2-233aba0: +33:0x93e99a/0x5eacce +55:0x57cf860/0x25e8750 +270:0x5289e40/0x223e5e0
+node115-fp-i3923-abci-l1map-w2-5b69840 280 B shares body with node115-fp-i3923-abci-l1map-w2-233b250: +33:0x93e95e/0x5eac92 +55:0x57cf860/0x25e8750 +264:0x52ece40/0x22423e0
+node115-fp-i3923-abci-l1map-w2-5677e30 298 B shares body with node115-fp-i3923-abci-l1map-w2-2830040: +33:0x928f95/0x5f66dc +55:0x57cf860/0x25e8750 +282:0x52ce4c0/0x2231770
+node115-fp-i3923-abci-l1map-w2-5674390 280 B shares body with node115-fp-i3923-abci-l1map-w2-2830170: +33:0x928fc9/0x5f67e7 +55:0x57cf860/0x25e8750 +264:0x52c45b0/0x224f760
+node115-fp-i3923-abci-l1map-w2-4e0f340 286 B shares body with node115-fp-i3923-abci-l1map-w2-28304e0: +33:0x91685d/0x5f6b6e +55:0x57cf860/0x25e8750 +270:0x527b5d0/0x2241880
+node115-fp-i3923-abci-l1map-w2-5aaf000 280 B shares body with node115-fp-i3923-abci-l1map-w2-293c520: +33:0x93a26c/0x5fe9e4 +55:0x57cf860/0x25e8750 +264:0x52b2d80/0x2210bf0
+node115-fp-i3923-abci-l1map-w2-5ab0b40 298 B shares body with node115-fp-i3923-abci-l1map-w2-293c6a0: +55:0x57cf860/0x25e8750 +282:0x52971d0/0x223dbe0
+node115-fp-i3923-abci-l1map-w2-5ab0a20 280 B shares body with node115-fp-i3923-abci-l1map-w2-293e190: +33:0x93a2cd/0x5fea45 +55:0x57cf860/0x25e8750 +264:0x529ae80/0x2200060
+node115-fp-i3923-abci-l1map-w2-56744b0 286 B shares body with node115-fp-i3923-abci-l1map-w2-293f620: +33:0x929142/0x5fec28 +55:0x57cf860/0x25e8750 +270:0x5289e40/0x223e5e0
+node115-fp-i3923-abci-l1map-w2-5aada00 289 B shares body with node115-fp-i3923-abci-l1map-w2-29401a0: +33:0x93a296/0x5fea0e +55:0x57cf860/0x25e8750 +273:0x52bc0b0/0x2226f60
+node115-fp-i3923-abci-l1map-w2-5aaf650 295 B shares body with node115-fp-i3923-abci-l1map-w2-2940cc0: +33:0x93a2e2/0x5fea5a +55:0x57cf860/0x25e8750 +279:0x528d3c0/0x2234950
+node115-fp-i3923-abci-l1map-w2-5673e00 295 B shares body with node115-fp-i3923-abci-l1map-w2-2b70e20: +33:0x92938e/0x604fdc +55:0x57cf860/0x25e8750 +279:0x52d78b0/0x2216070
+node115-fp-i3923-abci-l1map-w2-5678ae0 298 B shares body with node115-fp-i3923-abci-l1map-w2-2b70f50: +33:0x92937f/0x604fcd +55:0x57cf860/0x25e8750 +282:0x52bab90/0x22330d0
+node115-fp-i3923-abci-l1map-w2-56761a0 298 B shares body with node115-fp-i3923-abci-l1map-w2-2ce6550: +33:0x9296de/0x60ce57 +55:0x57cf860/0x25e8750 +282:0x52d81d0/0x221fac0
+node115-fp-i3923-abci-l1map-w2-56762d0 286 B shares body with node115-fp-i3923-abci-l1map-w2-2ce67b0: +33:0x92928a/0x60cb15 +55:0x57cf860/0x25e8750 +270:0x52845b0/0x2243450
+node115-fp-i3923-abci-l1map-w2-56789c0 280 B shares body with node115-fp-i3923-abci-l1map-w2-2ce75d0: +33:0x92948b/0x60cc3c +55:0x57cf860/0x25e8750 +264:0x52bd960/0x225fdf0
+node115-fp-i3923-abci-l1map-w2-5675e90 298 B shares body with node115-fp-i3923-abci-l1map-w2-2ce83c0: +33:0x929516/0x60ccd2 +55:0x57cf860/0x25e8750 +282:0x52d60f0/0x221c440
+node115-fp-i3923-abci-l1map-w2-56733f0 298 B shares body with node115-fp-i3923-abci-l1map-w2-2ce8bb0: +33:0x9290e5/0x60cc75 +55:0x57cf860/0x25e8750 +282:0x52a2760/0x223ae10
+node115-fp-i3923-abci-l1map-w2-5678d30 271 B shares body with node115-fp-i3923-abci-l1map-w2-2ce9040: +46:0x57cf860/0x25e8750 +255:0x52861a0/0x2226580
+node115-fp-i3923-abci-l1map-w2-5678ea0 271 B shares body with node115-fp-i3923-abci-l1map-w2-2ce9040: +46:0x57cf860/0x25e8750 +255:0x52d3e50/0x2226580
+node115-fp-i3923-abci-l1map-w2-5673cd0 298 B shares body with node115-fp-i3923-abci-l1map-w2-2ce9150: +33:0x929716/0x60ce8f +55:0x57cf860/0x25e8750 +282:0x52d03a0/0x2261a70
+node115-fp-i3923-abci-l1map-w2-5679bf0 280 B shares body with node115-fp-i3923-abci-l1map-w2-2ce9280: +33:0x92926e/0x60caf9 +55:0x57cf860/0x25e8750 +264:0x528b320/0x222f370
+node115-fp-i3923-abci-l1map-w2-5676020 286 B shares body with node115-fp-i3923-abci-l1map-w2-2ce9400: +33:0x92980a/0x60cf83 +55:0x57cf860/0x25e8750 +270:0x5287460/0x223c800
+node115-fp-i3923-abci-l1map-w2-56739b0 286 B shares body with node115-fp-i3923-abci-l1map-w2-2ce9cc0: +33:0x92944f/0x60cc00 +55:0x57cf860/0x25e8750 +270:0x52e9950/0x221ed40
+node115-fp-i3923-abci-l1map-w2-5676c30 298 B shares body with node115-fp-i3923-abci-l1map-w2-2ce9e40: +33:0x9293f1/0x60cba2 +55:0x57cf860/0x25e8750 +282:0x52a1d50/0x21fbc60
+node115-fp-i3923-abci-l1map-w2-4da9070 219 B shares body with node115-fp-i3923-abci-l1map-w2-2d55e70: +206:0x5279c20/0x220f5b0
+node115-fp-i3923-abci-l1map-w2-4da94e0 233 B shares body with node115-fp-i3923-abci-l1map-w2-2d56030: +220:0x52b0aa0/0x2216e70
+node115-fp-i3923-abci-l1map-w2-4da9f80 219 B shares body with node115-fp-i3923-abci-l1map-w2-2d564b0: +206:0x52be510/0x2266970
+node115-fp-i3923-abci-l1map-w2-2d579b0 233 B shares body with node115-fp-i3923-abci-l1map-w2-2d56750: +220:0x223b660/0x221a5c0
+node115-fp-i3923-abci-l1map-w2-4daa060 233 B shares body with node115-fp-i3923-abci-l1map-w2-2d56750: +220:0x52d1910/0x221a5c0
+node115-fp-i3923-abci-l1map-w2-4daa6a0 233 B shares body with node115-fp-i3923-abci-l1map-w2-2d56750: +220:0x5289200/0x221a5c0
+node115-fp-i3923-abci-l1map-w2-4da9220 222 B shares body with node115-fp-i3923-abci-l1map-w2-2d56af0: +209:0x52e6d40/0x222ac10
+node115-fp-i3923-abci-l1map-w2-4daa150 233 B shares body with node115-fp-i3923-abci-l1map-w2-2d56e50: +220:0x52ca490/0x22019d0
+node115-fp-i3923-abci-l1map-w2-4da96b0 219 B shares body with node115-fp-i3923-abci-l1map-w2-2d571d0: +206:0x52afae0/0x22688c0
+node115-fp-i3923-abci-l1map-w2-4da9cc0 218 B shares body with node115-fp-i3923-abci-l1map-w2-2d57b80: +205:0x52ece40/0x22423e0
+summary {"bodies": 35, "kept": 35, "later_copies": 36, "records": 71, "retired": 36, "retired_bytes": 9743, "retired_raw_equal_bytes": 9427}
+removed 36
+$ python3 research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/rule_h_dups.py
+summary {"bodies": 35, "kept": 35, "later_copies": 36, "records": 71, "retired": 36, "retired_bytes": 9743, "retired_raw_equal_bytes": 9427}
+no differing copy is registered
+$ python3 -O research/work-items/RE-009-i3923-abci-l1map-serializers-wave2/verify.py --self-test --rebuild
+{
+  "window_count": 71,
+  "total_bytes": 19309,
+  "raw_equal_bytes": 18644,
+  "total_relocations": 174,
+  "rebuild_verified": true,
+  "negative_controls": {
+    "nc1_body_1bit_flip": true,
+    "nc2_reloc_shift_plus1": true,
+    "nc3_reloc_drop": true,
+    "nc4_size_truncation": true,
+    "nc5_wrong_target_va": true,
+    "nc6_forbid_unsafe_missing": true
+  }
+}
+$ python3 -O -m unittest tests/test_abci_i3923_l1map_serializers_wave2_115.py
+Ran 3 tests in 2.265s
+
+OK

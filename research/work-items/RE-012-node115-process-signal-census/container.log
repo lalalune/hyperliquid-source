@@ -1,0 +1,38 @@
+$ docker volume create hl115-offline-data
+hl115-offline-data
+[exit 0]
+$ docker run -d --name hl115-a --network none --health-interval 2s -v hl115-offline-data:/home/hluser/hl/data hl-node115:offline
+e7b0c824cb2a9cd96796f33ac73d40c7aac5daac339dfde0286af0ef4c34e76e
+[exit 0]
+health=healthy
+$ docker exec hl115-a id
+uid=10000(hluser) gid=10000(hluser) groups=10000(hluser)
+[exit 0]
+$ docker exec hl115-a cat /proc/net/dev
+Inter-|   Receive                                                |  Transmit
+ face |bytes    packets errs drop fifo frame compressed multicast|bytes    packets errs drop fifo colls carrier compressed
+    lo:    1151      14    0    0    0     0          0         0     1151      14    0    0    0     0       0          0
+[exit 0]
+/info exchangeStatus
+{"type":"exchangeStatus","chain":"Testnet","height":0,"round":0,"committedRound":0,"abciStateRoot":"0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee","books":0,"activeTriggers":0,"activeTwaps":0,"beginBlockPhases":0,"ltHashes":{"accounts":"0xbe2a8de3dcf46c94ce85cdc8e07ac308f4d8a95490d956c38d780fd610db0813","contracts":"0xbe2a8de3dcf46c94ce85cdc8e07ac308f4d8a95490d956c38d780fd610db0813","storage":"0xbe2a8de3dcf46c94ce85cdc8e07ac308f4d8a95490d956c38d780fd610db0813"}}
+/evm eth_sendRawTransaction
+{"jsonrpc":"2.0","id":1,"error":{"code":-32000,"message":"Unable to send transaction."}}
+second node on the same volume
+$ docker run --rm --network none -v hl115-offline-data:/home/hluser/hl/data hl-node115:offline
+gossip built-in roots=2
+error: /home/hluser/hl/data is in use by another hl-node
+[exit 4]
+stop took 365 ms, exit code 137
+$ docker start hl115-a
+hl115-a
+[exit 0]
+health=healthy
+$ docker logs hl115-a
+gossip built-in roots=2
+hl-node 0.1.0 serving: bind=0.0.0.0:3001 chain=Testnet subcommand=run-non-validator height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee serve_info=true serve_evm_rpc=true live_peers=disabled loopback_peers=0
+hl-node 0.1.0 serving: bind=0.0.0.0:3001 chain=Testnet subcommand=run-non-validator height=0 abci_root=0xf336ef6d55f286370a8705a6ff1a455a5ce5062582916f0b76e836e9382971ee serve_info=true serve_evm_rpc=true live_peers=disabled loopback_peers=0
+gossip built-in roots=2
+[exit 0]
+negative control: APIs on another port, so the probe must fail
+health=unhealthy
+image sha256:f8bb03b3c5b77a5f7ecce1730ca2d9fd93f7876ccdbb71060929aee2ab7d12f0 linux/amd64 user=hluser stop=SIGKILL

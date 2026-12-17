@@ -1,0 +1,26 @@
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml
+passed 123 failed 0
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test an_altered_signature_does_not_reach_the_order ... ok
+test blocks_that_cannot_be_executed_in_full_change_nothing ... ok
+test a_block_cancels_only_orders_of_the_signer ... ok
+test nonces_and_expiry_hold_across_a_restart ... ok
+test a_cancel_of_too_many_rows_uses_its_nonce_and_changes_nothing ... ok
+test checkpoints_without_ledgers_keep_their_root ... ok
+test a_signed_cancel_reaches_a_follower_and_survives_its_kill ... ok
+test peers_with_another_state_are_refused_and_do_not_block_a_good_one ... ok
+test nodes_relay_blocks_and_recover_from_kills ... ok
+test hostile_replies_leave_the_state_unchanged ... ok
+
+Changes to src/hl-node/src/block_actions.rs, each with --test block_actions
+mutant: block time may go back
+test nonces_and_expiry_hold_across_a_restart ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+mutant: used nonces are forgotten
+test nonces_and_expiry_hold_across_a_restart ... FAILED
+test a_cancel_of_too_many_rows_uses_its_nonce_and_changes_nothing ... FAILED
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+mutant: the f flag is ignored
+test blocks_that_cannot_be_executed_in_full_change_nothing ... FAILED
+test result: FAILED. 4 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s

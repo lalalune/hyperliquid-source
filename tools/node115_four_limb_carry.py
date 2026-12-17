@@ -161,8 +161,7 @@ def extract(data, authenticate=True):
 
 def model(left, right):
     """Pure mathematical rule, for disjoint valid native memory operands."""
-    if any(isinstance(v, bool) or not isinstance(v, int)
-           for v in (left, right)):
+    if any(type(v) is not int for v in (left, right)):
         raise ValueError('inputs must be 256-bit unsigned values')
     # Operands are four qword limbs: read at 256-bit width.
     left &= (1 << 256) - 1

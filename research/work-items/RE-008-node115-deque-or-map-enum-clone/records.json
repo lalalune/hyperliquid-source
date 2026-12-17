@@ -1,0 +1,105 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--release",
+    "--offline",
+    "--locked",
+    "-q"
+  ],
+  "profile": "release, lto=thin, codegen-units=1, opt-level 3, overflow-checks; jemalloc ABI stub as shared object",
+  "harness_sha256": {
+    "harness/Cargo.lock": "6a790c6f9a689a409de6a0ba97736841629ae6bd509c59faa9f2db4aca91bcfc",
+    "harness/Cargo.toml": "d8c936b4a46142af869eae9af1c44b3bdf1431ca2279c2205f246333857b6e85",
+    "harness/app/Cargo.toml": "e83799016feceb3736afaf01c203fac11c4bef1c455c527b681194ffacb2f441",
+    "harness/app/build.rs": "8c21cca51110f1a4efd09bd8c7d536559e2cb309b21865493d07d4ac13736d24",
+    "harness/app/fakejem.c": "360891277fc192cc65419f4270fe27cfa5b036df05d4f7327b5647a146565e92",
+    "harness/app/src/main.rs": "0da0c81f5f1cb07b0b59913b418d2ec49a08d87b4f4d561ed5a70f32e988bc7b"
+  },
+  "records": [
+    {
+      "name": "Clone for a six-variant enum over BTreeMap or VecDeque (5b5b7e0)",
+      "start": 95795168,
+      "end": 95795426,
+      "source_symbol": "_ZN46_$LT$pair..E$u20$as$u20$core..clone..Clone$GT$5clone",
+      "source_offset": 0,
+      "source_body_sha256": "06f877fb1a765a830e8e7954e4faefc085739ff976d5856d13952fa1504ae5b7",
+      "target_body_sha256": "3afaab1484b712cd3556b2cc2bb0cee0e1ab2a44e93d50162ba13edd69e000a9",
+      "source_note": "harness body with the 5 relocation fields zeroed; section-relative addends recorded as 0",
+      "direct_callers": [
+        "0x5b5a705"
+      ],
+      "destinations": [
+        "+42 lea jump table: #115 0x93e174, 6 entries -> function offsets [55, 55, 83, 77, 131, 55], equal to the harness table",
+        "+122 call 0x5218500: complete FDE registered as node115-coll-w12-5218500 (rust-alloc); harness calls clone_subtree",
+        "+158 call 0x58323c0: complete FDE registered as node115-rsc-58323c0 (rust-alloc); harness calls vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone",
+        "+248 lea panic Location 0x64a3eb8 = /rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs:306:46 (rustc 1.95.0 commit prefix); the harness Location names the same file, line and column via local rust-src",
+        "+254 call [GOT 0x64df830] RELATIVE -> 0x1680c10 registered as node115-std-1680c10; harness: core::option::unwrap_failed"
+      ],
+      "comparison": {
+        "bytes": 258,
+        "raw_equal_bytes": 240,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 238,
+        "equal_non_relocation_bytes": 238,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          42,
+          43,
+          44,
+          45,
+          122,
+          123,
+          124,
+          125,
+          158,
+          159,
+          160,
+          161,
+          248,
+          249,
+          250,
+          254,
+          255,
+          256
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 42,
+          "type": 2,
+          "width": 4,
+          "addend": 0
+        },
+        {
+          "offset": 122,
+          "type": 4,
+          "width": 4,
+          "addend": 0
+        },
+        {
+          "offset": 158,
+          "type": 4,
+          "width": 4,
+          "addend": 0
+        },
+        {
+          "offset": 248,
+          "type": 2,
+          "width": 4,
+          "addend": 0
+        },
+        {
+          "offset": 254,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

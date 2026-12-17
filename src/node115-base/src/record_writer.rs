@@ -53,9 +53,11 @@ impl RecordWriter {
     #[must_use]
     pub fn open(path: String) -> Self {
         ensure_dirs(&path).unwrap();
+        // The unwind at 0x14c3c26 releases the path and an empty buffer.
+        // Constructing Liner earlier would flush and open the file on panic.
         Self {
-            stream: Liner::new(path),
             gate: FlushGate::configured(),
+            stream: Liner::new(path),
         }
     }
 

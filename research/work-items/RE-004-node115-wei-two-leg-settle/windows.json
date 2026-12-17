@@ -1,0 +1,260 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-node115-wei-two-leg-settle",
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_ws_l1] codegen-units=256; no external dependencies; RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 2,
+    "unique_bodies": 1,
+    "bytes": 742,
+    "raw_equal_bytes": 693,
+    "relocation_bytes": 64,
+    "non_relocation_bytes": 678,
+    "bodies_bin_sha256": "bc6e5cf61bec1fc88f0f23641aaaf2729a8558e91d0b5de7655485609d61ccfd"
+  },
+  "windows": [
+    {
+      "id": "node115-re004-wei-settle-assets-2c619b0",
+      "label": "two-leg Wei settle: quote callee (0x2c62820) with Req{leg: tag 2 (amount)}; rem = amount; rem -= quote.filled(b, c) (GOT 0x64e7e60; Wei SubAssign alert impl_wei.rs:6:1); if rem == 0 return 0; second quote with tag 1 (rem); rem -= filled; return rem (RE-004 reconstruction; field meanings inferred)",
+      "component": "assets",
+      "target": "node115",
+      "start": 46537136,
+      "end": 46537507,
+      "target_body_sha256": "686377756e6bf5b6cc147ff71f3ba95e219316b08bb5d49ce383dce2105d7fe3",
+      "source": {
+        "path": "research/work-items/RE-004-node115-wei-two-leg-settle/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "bc6e5cf61bec1fc88f0f23641aaaf2729a8558e91d0b5de7655485609d61ccfd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-node115-wei-two-leg-settle)",
+      "evidence": "research/work-items/RE-004-node115-wei-two-leg-settle/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-wei-two-leg-settle/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    },
+    {
+      "id": "node115-re004-wei-settle-assets-55debb0",
+      "label": "two-leg Wei settle: quote callee (0x55e16d0) with Req{leg: tag 2 (amount)}; rem = amount; rem -= quote.filled(b, c) (GOT 0x64e7e60; Wei SubAssign alert impl_wei.rs:6:1); if rem == 0 return 0; second quote with tag 1 (rem); rem -= filled; return rem (RE-004 reconstruction; field meanings inferred)",
+      "component": "assets",
+      "target": "node115",
+      "start": 90041264,
+      "end": 90041635,
+      "target_body_sha256": "d165200140989b760b390fbac09e366439b2fbfc13e6ac2816d7b01f30540b24",
+      "source": {
+        "path": "research/work-items/RE-004-node115-wei-two-leg-settle/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "bc6e5cf61bec1fc88f0f23641aaaf2729a8558e91d0b5de7655485609d61ccfd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-node115-wei-two-leg-settle)",
+      "evidence": "research/work-items/RE-004-node115-wei-two-leg-settle/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-wei-two-leg-settle/windows.json",
+        "pointer": [
+          "relocations",
+          1
+        ]
+      }
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 107,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 142,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 167,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 179,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 189,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 284,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 318,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 333,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 107,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 142,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 167,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 179,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 189,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 284,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 318,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 333,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-re004-wei-settle-assets-2c619b0",
+      "start_hex": "0x2c619b0",
+      "end_hex": "0x2c61b23",
+      "lead": "l1/src/qtys/impl_wei.rs",
+      "compiled_symbol": "_ZN8hl_ws_l12wr3Eng6settle17h424ef593d7b18bb5E",
+      "bytes": 371,
+      "raw_equal_bytes": 343,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 339,
+      "relocation_count": 8,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        107,
+        108,
+        142,
+        143,
+        144,
+        145,
+        167,
+        168,
+        169,
+        170,
+        179,
+        180,
+        181,
+        182,
+        189,
+        190,
+        191,
+        192,
+        284,
+        285,
+        318,
+        319,
+        320,
+        321,
+        333,
+        334,
+        335,
+        336
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-re004-wei-settle-assets-55debb0",
+      "start_hex": "0x55debb0",
+      "end_hex": "0x55ded23",
+      "lead": "l1/src/qtys/impl_wei.rs",
+      "compiled_symbol": "_ZN8hl_ws_l12wr3Eng6settle17h424ef593d7b18bb5E",
+      "bytes": 371,
+      "raw_equal_bytes": 350,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 339,
+      "relocation_count": 8,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        107,
+        108,
+        142,
+        143,
+        144,
+        167,
+        168,
+        169,
+        179,
+        180,
+        181,
+        189,
+        190,
+        191,
+        285,
+        318,
+        319,
+        320,
+        333,
+        334,
+        335
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

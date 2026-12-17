@@ -1,0 +1,16 @@
+$ python3 research/work-items/RE-009-node115-abci-alt-decode-elem-slice-drop/record.py --out /tmp/edv   (rustc +1.95.0: rustc 1.95.0 (59807616e 2026-04-14), cargo cargo 1.95.0 (f2d3ce0bd 2026-03-21))
+    Finished `release` profile [optimized] target(s) in 12.31s
+    Finished `release` profile [optimized] target(s) in 12.35s
+    Finished `release` profile [optimized] target(s) in 13.67s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5b4e510 elem_slice_drop _ZN3app10drop_slice17h74a7489730893c9aE 116 {'bytes': 116, 'raw_equal_bytes': 102, 'relocation_bytes': 16, 'non_relocation_bytes': 100, 'equal_non_relocation_bytes': 100, 'raw_equal': False, 'relocation_qualified': True}
+  link 46 .text._ZN4core3ptr373drop_in_place$LT$$LP$core..result..Result$LT$alloc..collections..vec_deque..VecDeque$LT$$u5b$u64$u3b$$u20$12$u5d$$GT$$C$alloc..collections..btree..map..BTreeMap$LT$u64$C$u32$GT$$GT$$C$core..result..Result$LT$alloc..collections..vec_deque..VecDeque$LT$$u5b$u64$u3b$$u20$12$u5d$$GT$$C$alloc..collections..btree..map..BTreeMap$LT$$u5b$u64$u3b$$u20$4$u5d$$C$u32$GT$$GT$$RP$$GT$17hb347a194f6a04684E 0x5b0d830
+  link 93 .text._ZN4core3ptr373drop_in_place$LT$$LP$core..result..Result$LT$alloc..collections..vec_deque..VecDeque$LT$$u5b$u64$u3b$$u20$12$u5d$$GT$$C$alloc..collections..btree..map..BTreeMap$LT$u64$C$u32$GT$$GT$$C$core..result..Result$LT$alloc..collections..vec_deque..VecDeque$LT$$u5b$u64$u3b$$u20$12$u5d$$GT$$C$alloc..collections..btree..map..BTreeMap$LT$$u5b$u64$u3b$$u20$4$u5d$$C$u32$GT$$GT$$RP$$GT$17hb347a194f6a04684E 0x5b0d830
+  link 106 _Unwind_Resume 0x63f0a50
+  link 112 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup 0x1680cab
+  call sites ['0x49e0b63', '0x49e19f8', '0x4a76e53', '0x4a77ce8'] inside ['node115-alt-decode3-49dfdd0', 'node115-alt-decode3-49dfdd0', 'node115-alt-decode3-4a760c0', 'node115-alt-decode3-4a760c0']
+  census 116 1 relocation-qualified FDEs; claimed only 0x5b4e510
+control element without the trailing 32-byte Copy field (stride 0x48) [116] relocation_qualified False
+control slice starting at element 1 [132] relocation_qualified False
+bodies.bin 2d952e9d739930825ed7f95cfc3ebce5e4e7ab8010484fa6d75b1ce62de0fb07
+compiled.json c0cdc4593650782c7737a966945d8219602678328aa65c7051ba0ecb668eaefa

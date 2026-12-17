@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-i3922-evm-rpc-expecting-and-visitors-raw-equal",
+  "issue": 3922,
+  "component": "evm-rpc",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "witnesses": {
+    "json_unknown_field": "node115-fp-w3-field-send-asset-cross-chain-json-23c9bd0"
+  },
+  "summary": {
+    "windows": 9,
+    "total_bytes": 793,
+    "raw_equal_windows_before": 0,
+    "raw_equal_windows_after": 9,
+    "raw_equal_bytes_before": 739,
+    "raw_equal_bytes_after": 793,
+    "raw_equal_bytes_gain": 54,
+    "relocations_placed": 14,
+    "relocations_remaining": 0,
+    "shift8_controls_failed": 14,
+    "jt_shift4_controls_failed": 2,
+    "bitflip_controls_failed": 9,
+    "reversibility_verified": 9,
+    "placed_bin_sha256": "0ce379d9a156335b9b0305193e4572b811c1c47785157e19e13af52f61274a67"
+  },
+  "records": [
+    {
+      "id": "node115-fp-w3-exp-042-struct-evmrpcconfig-17577c0",
+      "component": "evm-rpc",
+      "start_va": "0x17577c0",
+      "end_va": "0x17577d9",
+      "start": 24475584,
+      "end": 24475609,
+      "size": 25,
+      "placed_offset": 0,
+      "target_body_sha256": "02b4e42ca581b598de125744a24d164e64be76d93fc2017ce58e17316a8acc8d",
+      "unlinked_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "placed_body_sha256": "02b4e42ca581b598de125744a24d164e64be76d93fc2017ce58e17316a8acc8d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4722172,
+          "basis": "unique_rodata_singleton:struct EvmRpcConfig"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-175-struct-variant-jsonrpcresult-error-174c6f0",
+      "component": "evm-rpc",
+      "start_va": "0x174c6f0",
+      "end_va": "0x174c709",
+      "start": 24430320,
+      "end": 24430345,
+      "size": 25,
+      "placed_offset": 25,
+      "target_body_sha256": "c98a007e4819cad8554ebb9d2eabd25299f565cf4bc270b71c6cc2d7e52f56f8",
+      "unlinked_body_sha256": "44b0f496ebb80ba3d2a0a33eca3eb2cb66d9638d7ec78a6775b15af051804008",
+      "placed_body_sha256": "c98a007e4819cad8554ebb9d2eabd25299f565cf4bc270b71c6cc2d7e52f56f8",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4720465,
+          "basis": "unique_rodata_5block:struct variant JsonRpcResult::Error"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-068-struct-jsonrpcerror-174c710",
+      "component": "evm-rpc",
+      "start_va": "0x174c710",
+      "end_va": "0x174c729",
+      "start": 24430352,
+      "end": 24430377,
+      "size": 25,
+      "placed_offset": 50,
+      "target_body_sha256": "6ed3ff1a2481931d18806088ac668d0aa2f864328cc6d5195e3250cfcb917f2d",
+      "unlinked_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "placed_body_sha256": "6ed3ff1a2481931d18806088ac668d0aa2f864328cc6d5195e3250cfcb917f2d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4720446,
+          "basis": "unique_rodata_5block:struct JsonRpcError"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-176-struct-variant-jsonrpcresult-success-174c750",
+      "component": "evm-rpc",
+      "start_va": "0x174c750",
+      "end_va": "0x174c769",
+      "start": 24430416,
+      "end": 24430441,
+      "size": 25,
+      "placed_offset": 75,
+      "target_body_sha256": "19330e39f52c59261521554f4d33eae6caad645692f0681b0066d74c4a58cb29",
+      "unlinked_body_sha256": "9462e1dbe1efe6f5619d63ee873c6f013ccda7c3002c56d85729a527199898f9",
+      "placed_body_sha256": "19330e39f52c59261521554f4d33eae6caad645692f0681b0066d74c4a58cb29",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4720500,
+          "basis": "unique_rodata_5block:struct variant JsonRpcResult::Success"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-069-struct-jsonrpcresponse-174c770",
+      "component": "evm-rpc",
+      "start_va": "0x174c770",
+      "end_va": "0x174c789",
+      "start": 24430448,
+      "end": 24430473,
+      "size": 25,
+      "placed_offset": 100,
+      "target_body_sha256": "7a35d6550c5ee846c6a6912c1ef75d4a6e9fdc11600af4df82ba0c3327ce6e7e",
+      "unlinked_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "placed_body_sha256": "7a35d6550c5ee846c6a6912c1ef75d4a6e9fdc11600af4df82ba0c3327ce6e7e",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4720537,
+          "basis": "unique_rodata_5block:struct JsonRpcResponse"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-092-struct-paramsobject-174c790",
+      "component": "evm-rpc",
+      "start_va": "0x174c790",
+      "end_va": "0x174c7a9",
+      "start": 24430480,
+      "end": 24430505,
+      "size": 25,
+      "placed_offset": 125,
+      "target_body_sha256": "07204559443d97f90c3ebfed68acfa904b6fbdc3eb292a13c88d98f538811099",
+      "unlinked_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "placed_body_sha256": "07204559443d97f90c3ebfed68acfa904b6fbdc3eb292a13c88d98f538811099",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4720559,
+          "basis": "unique_rodata_5block:struct ParamsObject"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w3-exp-092-struct-paramsobject-29b02f0",
+      "component": "evm-rpc",
+      "start_va": "0x29b02f0",
+      "end_va": "0x29b0309",
+      "start": 43713264,
+      "end": 43713289,
+      "size": 25,
+      "placed_offset": 150,
+      "target_body_sha256": "65e4693b5e842600ff861b5968e80decbe3697654e4ea1a1d044bd2bde1987a8",
+      "unlinked_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "placed_body_sha256": "65e4693b5e842600ff861b5968e80decbe3697654e4ea1a1d044bd2bde1987a8",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "fields": [
+        {
+          "offset": 14,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6299697,
+          "basis": "cgu1_rodata_no_with:struct ParamsObject"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-2745310",
+      "component": "evm-rpc",
+      "start_va": "0x2745310",
+      "end_va": "0x2745472",
+      "start": 41177872,
+      "end": 41178226,
+      "size": 354,
+      "placed_offset": 175,
+      "target_body_sha256": "e205fca3d1f8c0e16d0931c4d2c906ad85c88f9086525e65d730d1f92d8c8368",
+      "unlinked_body_sha256": "460595fe8fe0db25cbac420dd8a309e9021bc933eacbc7f89bc045483b088e2e",
+      "placed_body_sha256": "e205fca3d1f8c0e16d0931c4d2c906ad85c88f9086525e65d730d1f92d8c8368",
+      "raw_equal_before": 332,
+      "raw_equal_after": 354,
+      "fields": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6246424,
+          "basis": "blind_rodata_jt:account_override_20cell"
+        },
+        {
+          "offset": 191,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4526800,
+          "basis": "unique_cst16:compileToAddress"
+        },
+        {
+          "offset": 199,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4543504,
+          "basis": "unique_cst16:MovePrecompileTo"
+        },
+        {
+          "offset": 266,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4538432,
+          "basis": "unique_cst16:movePrecompileTo"
+        },
+        {
+          "offset": 303,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 105098704,
+          "basis": "cgu0_relro_slice:account_override_fields"
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 47125104,
+          "basis": "witness_text:node115-fp-w3-field-send-asset-cross-chain-json-23c9bd0:json_unknown_field"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-w4-29aee50",
+      "component": "evm-rpc",
+      "start_va": "0x29aee50",
+      "end_va": "0x29aef58",
+      "start": 43707984,
+      "end": 43708248,
+      "size": 264,
+      "placed_offset": 529,
+      "target_body_sha256": "d714a3db3d47a0d3f537fb9760c61206ad7039ac36d59ae64cdf7f7e54189375",
+      "unlinked_body_sha256": "da48b036ef2f8f924d5a44dc6a93cb8c17177cd3f1600f14a686f26a7dbc670c",
+      "placed_body_sha256": "d714a3db3d47a0d3f537fb9760c61206ad7039ac36d59ae64cdf7f7e54189375",
+      "raw_equal_before": 260,
+      "raw_equal_after": 264,
+      "fields": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6294032,
+          "basis": "blind_rodata_jt:eth_call_overrides_9cell"
+        }
+      ],
+      "relocations": []
+    }
+  ]
+}

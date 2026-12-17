@@ -238,3 +238,44 @@ make -k verify catalogue-check (before updating this log)
     raise ValueError(message)
 ValueError: Byte evidence digest changed: research/work-items/RE-001-node115-foundation-restart/records.json
 make: *** [Makefile:32: catalogue-check] Error 1
+
+Record correction on b120053efb5c2d44684884e926d62db0dc5e0caa
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+$ for n in 68 69; do CARGO_BUILD_JOBS=6 TMPDIR=/dev/shm bash "$p/build.sh" "$d/build$n"; done
+40b7899e86b094ebe817cabadf50766c91d63b681acc48e997dbfb1dde60aecc  work/runtime-gossip-115/build68/child-4/probe.probe.b43d45f84f48362-cgu.0.rcgu.o
+daddf0fed2df9b593999929a33b3a2ba97ce96e4cffc336d3766438a7b1b9374  work/runtime-gossip-115/build68/child-4/probe.probe.b43d45f84f48362-cgu.1.rcgu.o
+5102c6096e2a0172975798eb83dcc0ee92a37871d3e487a49f04fb7e61f0ae9a  work/runtime-gossip-115/build68/child-4/probe.probe.b43d45f84f48362-cgu.2.rcgu.o
+cac3d640b7f1f3a17e75da3ba50ccd199f38447f56619c3779c1721b89e9baa9  work/runtime-gossip-115/build68/child-4/probe.probe.b43d45f84f48362-cgu.3.rcgu.o
+40b7899e86b094ebe817cabadf50766c91d63b681acc48e997dbfb1dde60aecc  work/runtime-gossip-115/build69/child-4/probe.probe.b43d45f84f48362-cgu.0.rcgu.o
+daddf0fed2df9b593999929a33b3a2ba97ce96e4cffc336d3766438a7b1b9374  work/runtime-gossip-115/build69/child-4/probe.probe.b43d45f84f48362-cgu.1.rcgu.o
+5102c6096e2a0172975798eb83dcc0ee92a37871d3e487a49f04fb7e61f0ae9a  work/runtime-gossip-115/build69/child-4/probe.probe.b43d45f84f48362-cgu.2.rcgu.o
+cac3d640b7f1f3a17e75da3ba50ccd199f38447f56619c3779c1721b89e9baa9  work/runtime-gossip-115/build69/child-4/probe.probe.b43d45f84f48362-cgu.3.rcgu.o
+fed51aa96218d7fbaabe4e97b81fff9c2b059d0a489d461b6fc07b1fc4d126e2  work/runtime-gossip-115/build68/verified
+fed51aa96218d7fbaabe4e97b81fff9c2b059d0a489d461b6fc07b1fc4d126e2  work/runtime-gossip-115/build69/verified
+previous verifier: ValueError: drift records.json
+$ python3 -B "$p/verify.py" "$d"/build{68,69}
+{"boundaries": 200, "bytes": 3209, "cases": 1392, "client_difference": {}, "controls": 27, "entered": 41, "entries": 57330, "field_bytes": 176, "input_sha256": "bc15df10b8e25a8cff4e9a60d5a9f0da97f2ab29d4d8bf11a3f151e73d367cf5", "log_bytes": 39294, "output_sha256": "5e3b4855a851592ec2ea6836ca9fe9a2d7ba390a010dbaf33e8351cb9efc5c83", "report_count": 464, "sites": 3316, "steps": 13166889, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "windows": 2, "wire_bytes": 404402}
+Control: the same two builds from src/ and the two build-input packets of 4c7628a4f0895c1a4a0d792f7139f6829fa8b8e0 (git archive into work/b2/base-pre)
+2f385770408954303f9db81666dbf96b17d046a86e7da77569776c481a60e7bd  work/b2/base-pre/child68/child-4/probe.probe.b43d45f84f48362-cgu.0.rcgu.o
+13f8076033a13b7db4bc201d1aaa4190bb60374783320cb9d93c4a6a2176b475  work/b2/base-pre/child68/child-4/probe.probe.b43d45f84f48362-cgu.1.rcgu.o
+d229edcc0cc98a5c6dc32482b7f8ad32334834d2eab731a0fd79c1907dc6fbfc  work/b2/base-pre/child68/child-4/probe.probe.b43d45f84f48362-cgu.2.rcgu.o
+39e3d42cd2e37a7db49cc3a9dc2a4868e254f5c3a2daefc66c93cbd5bf35a683  work/b2/base-pre/child68/child-4/probe.probe.b43d45f84f48362-cgu.3.rcgu.o
+2f385770408954303f9db81666dbf96b17d046a86e7da77569776c481a60e7bd  work/b2/base-pre/child69/child-4/probe.probe.b43d45f84f48362-cgu.0.rcgu.o
+13f8076033a13b7db4bc201d1aaa4190bb60374783320cb9d93c4a6a2176b475  work/b2/base-pre/child69/child-4/probe.probe.b43d45f84f48362-cgu.1.rcgu.o
+d229edcc0cc98a5c6dc32482b7f8ad32334834d2eab731a0fd79c1907dc6fbfc  work/b2/base-pre/child69/child-4/probe.probe.b43d45f84f48362-cgu.2.rcgu.o
+39e3d42cd2e37a7db49cc3a9dc2a4868e254f5c3a2daefc66c93cbd5bf35a683  work/b2/base-pre/child69/child-4/probe.probe.b43d45f84f48362-cgu.3.rcgu.o
+494af7cb6f12f456feb08e9080c626fc58c0cddca2b9a4675cb8ac76c74d107c  work/b2/base-pre/child68/verified
+494af7cb6f12f456feb08e9080c626fc58c0cddca2b9a4675cb8ac76c74d107c  work/b2/base-pre/child69/verified
+previous verifier: ValueError: alias callers
+work/b2/base-pre/child68: both caller fields name binary_search_by17h2f295afbfffaf0b0E; the merged body also carries 17hdea6785039b6e4d6E
+$ python3 -B "$p/verify.py" work/b2/base-pre/child{68,69}
+{"boundaries": 200, "bytes": 3209, "cases": 1392, "client_difference": {}, "controls": 27, "entered": 41, "entries": 57330, "field_bytes": 176, "input_sha256": "bc15df10b8e25a8cff4e9a60d5a9f0da97f2ab29d4d8bf11a3f151e73d367cf5", "log_bytes": 39294, "output_sha256": "5e3b4855a851592ec2ea6836ca9fe9a2d7ba390a010dbaf33e8351cb9efc5c83", "report_count": 464, "sites": 3316, "steps": 13166889, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "windows": 2, "wire_bytes": 404402}
+$ python3 -B "$p/identity_controls.py" work/runtime-gossip-115/build68
+baseline accepted
+0x57fafd0 47 other bodies, 3 bit flips and 1 relocation row rejected
+0x4c42ed0 47 other bodies, 3 bit flips and 1 relocation row rejected
+$ python3 -B "$p/identity_controls.py" work/b2/base-pre/child68
+baseline accepted
+0x57fafd0 47 other bodies, 3 bit flips and 1 relocation row rejected
+0x4c42ed0 47 other bodies, 3 bit flips and 1 relocation row rejected

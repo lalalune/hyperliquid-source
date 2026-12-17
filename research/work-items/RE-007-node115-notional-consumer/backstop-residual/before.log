@@ -1,0 +1,8 @@
+error[E0432]: unresolved import `clearinghouse::liquidation::apply_backstop_residual`
+ --> tests/backstop_residual.rs:3:5
+  |
+3 |     liquidation::apply_backstop_residual,
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `apply_backstop_residual` in `liquidation`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `clearinghouse` (test "backstop_residual") due to 1 previous error

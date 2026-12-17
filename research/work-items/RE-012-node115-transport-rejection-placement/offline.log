@@ -1,0 +1,40 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR=work/transport3911/build cargo +1.95.0 rustc --offline --locked --release --manifest-path research/work-items/RE-012-node115-transport-rejection-encode/Cargo.toml -- -Ccodegen-units=16
+0000000000376752 0000000000000383 t net_utils::tcp::write::encode
+0000000000377136 0000000000000383 t net_utils::tcp::write::encode
+python3 -B research/work-items/RE-012-node115-transport-rejection-placement/rebuild.py --target-dir work/transport3911/build
+RE-012-node115-transport-rejection-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x58619b0 {'bytes': 383, 'raw_equal_bytes': 383, 'relocation_bytes': 0, 'non_relocation_bytes': 383, 'equal_non_relocation_bytes': 383, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR=work/transport3911/independent cargo +1.95.0 rustc --offline --locked --release --manifest-path research/work-items/RE-012-node115-transport-rejection-encode/Cargo.toml -- -Ccodegen-units=16
+0000000000376752 0000000000000383 t net_utils::tcp::write::encode
+0000000000377136 0000000000000383 t net_utils::tcp::write::encode
+python3 -B research/work-items/RE-012-node115-transport-rejection-placement/rebuild.py --target-dir work/transport3911/independent
+RE-012-node115-transport-rejection-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x58619b0 {'bytes': 383, 'raw_equal_bytes': 383, 'relocation_bytes': 0, 'non_relocation_bytes': 383, 'equal_non_relocation_bytes': 383, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features async-tcp --test tcp_greeting_write
+running 9 tests
+test live_and_rejection_replies_preserve_their_wire_tags ... ok
+test dropping_a_pending_greeting_releases_the_borrow_without_sending_the_rest ... ok
+test compression_uses_encoded_size_and_listener_port ... ok
+test either_encode_error_sends_one_empty_frame_then_the_next_write_uses_its_actual_length ... ok
+test empty_fallback_still_propagates_a_write_failure ... ok
+test rejection_io_error_is_released_once_before_the_frame_write ... ok
+test greeting_deadline_uses_twenty_seconds_without_reencoding_on_resume ... ok
+test blocking_cache_initialization_follows_encode_and_precedes_frame_write ... ok
+test state_greeting_uses_a_blocking_region_and_standard_varints ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+python3 -B -m unittest -v tests.test_transport_rejection_encode_115 tests.test_transport_rejection_placement_115
+test_bad_mask_and_addend (tests.test_transport_rejection_encode_115.RejectionEncoder.test_bad_mask_and_addend) ... ok
+test_complete_replay (tests.test_transport_rejection_encode_115.RejectionEncoder.test_complete_replay) ... ok
+test_no_hidden_byte_changes (tests.test_transport_rejection_encode_115.RejectionEncoder.test_no_hidden_byte_changes) ... ok
+test_table_dispatch (tests.test_transport_rejection_encode_115.RejectionEncoder.test_table_dispatch) ... ok
+test_prediction_with_encoder_unreadable (tests.test_transport_rejection_placement_115.RejectionPlacement.test_prediction_with_encoder_unreadable) ... ok
+test_redirected_fields_and_other_cleanup (tests.test_transport_rejection_placement_115.RejectionPlacement.test_redirected_fields_and_other_cleanup) ... ok
+test_replay (tests.test_transport_rejection_placement_115.RejectionPlacement.test_replay) ... ok
+test_source_corruption (tests.test_transport_rejection_placement_115.RejectionPlacement.test_source_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.792s
+
+OK

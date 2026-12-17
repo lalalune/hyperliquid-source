@@ -1,0 +1,50 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a3430eee736239998307835ce6a064049e66dd95c043b2d4eb0aaf67d417ec80  src/evm-rpc/Cargo.lock
+base
+7dfa700f9b29b12db9d7c417e084526ebaf533ec9e6a6f978b50cab76643dca8  src/evm-rpc/src/handlers.rs
+8781224123af0f272ea7c47074dfebd05fdb6e56186e0a706fc8dc5c7cf872a1  src/evm-rpc/tests/handlers_and_routing.rs
+4d892d2a1c552821dcb82a5cfbb03412b4752a49be446d361622410b1f81897e  src/evm-rpc/tests/fee_history_handler.rs
+new
+99f803b7f191d3a41ef8df2d7d27df577fd687a9bad0349d16548add649d4839  src/evm-rpc/src/handlers.rs
+28a617d0eb3a3ae6a010bc2d523a6e628671f13bd1b80fdfb9c3f004a7f6a07f  src/evm-rpc/tests/handlers_and_routing.rs
+4d892d2a1c552821dcb82a5cfbb03412b4752a49be446d361622410b1f81897e  src/evm-rpc/tests/fee_history_handler.rs
+Debug suite
+warning: unused import: `read_aws_name_fallback`
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+72 passed, 0 failed, 0 ignored
+Release focused
+running 1 test
+test block_blob_gas_used ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+Independent alias mutant (exit 101)
+assertion `left == right` failed: eth_getBlockByNumber full=false used=None excess=Some(42)
+  left: None
+ right: Some(Str("0x2a"))
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+Independent drop-zero mutant (exit 101)
+assertion `left == right` failed: eth_getBlockByNumber full=false used=None excess=Some(0)
+  left: None
+ right: Some(Str("0x0"))
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+Independent reverse mutant (exit 101)
+assertion failed: first < second
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s

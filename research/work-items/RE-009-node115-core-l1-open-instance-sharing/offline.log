@@ -1,0 +1,17 @@
+$ python3 research/work-items/RE-009-node115-core-l1-open-instance-sharing/verify.py
+ASYNC CALLER PASS: 0x5a64aa0 switches on state byte [self+0x1d] (table 0x939598); state 1 panics `async fn` resumed after completion, state 2 `async fn` resumed after panicking, both at node/src/gossip_config.rs:285:35
+STATIC PASS: FDE checked (5 FDE starts and sizes); direct-call census of 6 targets; core open 0x57c6530 inlines open_cf_descriptors_internal (empty CF slice, DirBuilder 0o777) and shares open_raw 0x5828940, outlive collect 0x5b9ae60 and cf-map collect 0x5c409d0 with the exported copy 0x5828160 (caller 0x5a65489)
+exit=0
+
+$ python3 research/work-items/RE-009-node115-core-l1-open-instance-sharing/probe.py
+rustc 1.95.0 (59807616e 2026-04-14)
+== variant async: (async caller present)
+MONO DBCommon<..DBWithThreadModeInner>::open::<&std::path::PathBuf> @@ cgu.01[External]
+MONO DBCommon<..DBWithThreadModeInner>::open_cf::<&std::path::PathBuf, std::option::Option<&str>, &str> @@ cgu.01[External]
+MONO drive @@ cgu.07[External]
+MONO open_sync @@ cgu.07[External]
+== variant noasync: --cfg noasync
+MONO DBCommon<..DBWithThreadModeInner>::open_cf::<&std::path::PathBuf, std::option::Option<&str>, &str> @@ cgu.01[External]
+MONO open_sync @@ cgu.16[External]
+PROBE PASS: DB::open::<&PathBuf> is its own mono item only when an async fn body calls it; with only the sync caller no DB::open instance is emitted and open_cf is the outermost rocksdb instance
+exit=0

@@ -1,0 +1,68 @@
+Disassembly of section .body:
+
+00000000022ec540 <variant>:
+ 22ec540:	41 57                	push   %r15
+ 22ec542:	41 56                	push   %r14
+ 22ec544:	53                   	push   %rbx
+ 22ec545:	48 83 ec 10          	sub    $0x10,%rsp
+ 22ec549:	49 89 d6             	mov    %rdx,%r14
+ 22ec54c:	48 89 fb             	mov    %rdi,%rbx
+ 22ec54f:	4c 8d 7e 01          	lea    0x1(%rsi),%r15
+ 22ec553:	80 3e 01             	cmpb   $0x1,(%rsi)
+ 22ec556:	75 50                	jne    22ec5a8 <variant+0x68>
+ 22ec558:	48 89 e7             	mov    %rsp,%rdi
+ 22ec55b:	4c 89 f6             	mov    %r14,%rsi
+ 22ec55e:	ba 01 00 00 00       	mov    $0x1,%edx
+ 22ec563:	e8 08 b1 2f 00       	call   25e7670 <map>
+ 22ec568:	48 8b 04 24          	mov    (%rsp),%rax
+ 22ec56c:	48 83 f8 02          	cmp    $0x2,%rax
+ 22ec570:	75 7a                	jne    22ec5ec <variant+0xac>
+ 22ec572:	48 8d 35 f3 0a 6a 00 	lea    0x6a0af3(%rip),%rsi        # 298d06c <_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h60f424d3dbe0dbdfE+0x91c>
+ 22ec579:	ba 0b 00 00 00       	mov    $0xb,%edx
+ 22ec57e:	4c 89 f7             	mov    %r14,%rdi
+ 22ec581:	e8 ca c1 2f 00       	call   25e8750 <key>
+ 22ec586:	48 83 f8 02          	cmp    $0x2,%rax
+ 22ec58a:	75 7c                	jne    22ec608 <variant+0xc8>
+ 22ec58c:	48 8d 15 cd 0a 6a 00 	lea    0x6a0acd(%rip),%rdx        # 298d060 <_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h60f424d3dbe0dbdfE+0x910>
+ 22ec593:	b9 07 00 00 00       	mov    $0x7,%ecx
+ 22ec598:	48 89 df             	mov    %rbx,%rdi
+ 22ec59b:	4c 89 f6             	mov    %r14,%rsi
+ 22ec59e:	4d 89 f8             	mov    %r15,%r8
+ 22ec5a1:	e8 ca b5 f8 ff       	call   2277b70 <address>
+ 22ec5a6:	eb 75                	jmp    22ec61d <variant+0xdd>
+ 22ec5a8:	48 89 e7             	mov    %rsp,%rdi
+ 22ec5ab:	4c 89 f6             	mov    %r14,%rsi
+ 22ec5ae:	ba 01 00 00 00       	mov    $0x1,%edx
+ 22ec5b3:	e8 b8 b0 2f 00       	call   25e7670 <map>
+ 22ec5b8:	48 8b 04 24          	mov    (%rsp),%rax
+ 22ec5bc:	48 83 f8 02          	cmp    $0x2,%rax
+ 22ec5c0:	75 2a                	jne    22ec5ec <variant+0xac>
+ 22ec5c2:	48 8d 35 ae 0a 6a 00 	lea    0x6a0aae(%rip),%rsi        # 298d077 <_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h60f424d3dbe0dbdfE+0x927>
+ 22ec5c9:	ba 03 00 00 00       	mov    $0x3,%edx
+ 22ec5ce:	4c 89 f7             	mov    %r14,%rdi
+ 22ec5d1:	e8 7a c1 2f 00       	call   25e8750 <key>
+ 22ec5d6:	48 83 f8 02          	cmp    $0x2,%rax
+ 22ec5da:	75 2c                	jne    22ec608 <variant+0xc8>
+ 22ec5dc:	48 89 df             	mov    %rbx,%rdi
+ 22ec5df:	4c 89 fe             	mov    %r15,%rsi
+ 22ec5e2:	4c 89 f2             	mov    %r14,%rdx
+ 22ec5e5:	e8 56 00 6a 00       	call   298c640 <evm>
+ 22ec5ea:	eb 31                	jmp    22ec61d <variant+0xdd>
+ 22ec5ec:	48 8b 4c 24 08       	mov    0x8(%rsp),%rcx
+ 22ec5f1:	48 ba 00 00 00 00 00 	movabs $0x8000000000000000,%rdx
+ 22ec5f8:	00 00 80
+ 22ec5fb:	48 89 13             	mov    %rdx,(%rbx)
+ 22ec5fe:	48 89 43 08          	mov    %rax,0x8(%rbx)
+ 22ec602:	48 89 4b 10          	mov    %rcx,0x10(%rbx)
+ 22ec606:	eb 15                	jmp    22ec61d <variant+0xdd>
+ 22ec608:	48 b9 00 00 00 00 00 	movabs $0x8000000000000000,%rcx
+ 22ec60f:	00 00 80
+ 22ec612:	48 89 0b             	mov    %rcx,(%rbx)
+ 22ec615:	48 89 43 08          	mov    %rax,0x8(%rbx)
+ 22ec619:	48 89 53 10          	mov    %rdx,0x10(%rbx)
+ 22ec61d:	48 89 d8             	mov    %rbx,%rax
+ 22ec620:	48 83 c4 10          	add    $0x10,%rsp
+ 22ec624:	5b                   	pop    %rbx
+ 22ec625:	41 5e                	pop    %r14
+ 22ec627:	41 5f                	pop    %r15
+ 22ec629:	c3                   	ret

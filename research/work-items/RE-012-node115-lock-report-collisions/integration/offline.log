@@ -1,0 +1,81 @@
+RE-012 #3911 Linux x86-64 node #115 | integration | ELF VAs
+report_key base 6e55e0b1aa81c7e78657774dbaf89d4550a0129d
+collision evidence 9b506f8fdfb141eb23b184b01e01424cf90eb5da
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+af781bef94fa55932a13e3b9c20aa68e2bac5cba8130c22d4d60bd3864516e23  src/net-utils/src/rw_lock.rs
+499a7b67c5e72fabe819a5d38c2f9a00a4724f8c7f2ee802fa0e7efb0c7358fb  src/net-utils/src/rw_lock/tests.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+476be20..0x476bf6c matching selected rows 23
+ 476be7d: e8 2e 08 01 00 call 477c6b0
+ 476bf18: 48 83 fe 15 cmp rsi,0x15
+ 476bf28: e8 73 ce ff ff call 4768da0
+4768da0..0x4768ef1 matching selected rows 27
+ 4768e59: 79 bd jns 4768e18
+ 4768ed6: 78 a8 js 4768e80
+477c6b0..0x477c872 matching selected rows 90
+ 477c737: ff 15 bb 32 d6 01 call QWORD PTR [rip+0x1d632bb] # 64df9f8
+ 477c755: 4c 89 63 a8 mov QWORD PTR [rbx-0x58],r12
+ 477c769: 0f 11 43 b8 movups XMMWORD PTR [rbx-0x48],xmm0
+ 477c779: 48 89 43 c8 mov QWORD PTR [rbx-0x38],rax
+ 477c83d: 0f 11 45 f0 movups XMMWORD PTR [rbp-0x10],xmm0
+ 477c85f: 4c 89 60 10 mov QWORD PTR [rax+0x10],r12
+cargo test --offline --locked --manifest-path src/net-utils/Cargo.toml --features profiled-lock --lib rw_lock:: (blocked before and after)
+error: no matching package named `futures-util` found
+location searched: crates.io index
+rustfmt --edition 2024 --check src/net-utils/src/rw_lock.rs and git diff --check passed
+before
+error[E0425]: cannot find function `collapse_report_runs` in this scope
+error[E0425]: cannot find function `delay_report` in this scope
+first_wins
+test delay_report_collisions_follow_small_drain_order ... FAILED
+test delay_report_compacts_entire_runs_including_owned_keys ... FAILED
+payload_only
+test delay_report_compacts_entire_runs_including_owned_keys ... FAILED
+length_only
+test delay_report_collisions_follow_small_drain_order ... FAILED
+test delay_report_compacts_entire_runs_including_owned_keys ... FAILED
+test delay_report_sorts_distinct_keys_across_the_dispatch_boundary ... FAILED
+unsorted
+test delay_report_collisions_follow_small_drain_order ... FAILED
+test delay_report_sorts_distinct_keys_across_the_dispatch_boundary ... FAILED
+after
+
+running 4 tests
+test delay_report_collisions_follow_small_drain_order ... ok
+test delay_report_compacts_entire_runs_including_owned_keys ... ok
+test delay_report_keys_format_only_caller_locations ... ok
+test delay_report_sorts_distinct_keys_across_the_dispatch_boundary ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Replay of the focused Rust tests from the integration checkout (repository root)
+mkdir -p work/lock4
+s=src/net-utils/src/rw_lock.rs
+{
+  echo 'use std::collections::HashMap;'
+  sed -n '/^#\[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)\]/,/^}/p' src/node115-base/src/lock_id.rs | sed '/^}/q'
+  sed -n '/^\/\/\/ The 24-byte key/,/^struct Samples {/p' "$s" | head -n -2
+  echo '#[test]'
+  sed -n '/^fn delay_report_keys_format_only_caller_locations()/,$p' src/net-utils/src/rw_lock/tests.rs
+} > work/lock4/after.rs
+rustc --edition 2024 --test -O work/lock4/after.rs -o work/lock4/after.bin
+work/lock4/after.bin --test-threads=1
+
+Before used the report_key base rw_lock.rs with the same tests. Controls
+respectively removed the swap, swapped only .1, compared lengths alone,
+or omitted sort_by. No captured code executed. No crate build claim.
+
+Static check for each range above using make index fde-index output
+b=artifacts/node/115/hl-node
+for va in 476be20 4768da0 477c6b0; do
+  end=$(awk -v a="0x$va" '$1==a{print $2}' work/index/node-115-fde.tsv)
+  objdump -dw -Mintel --start-address=0x$va --stop-address="$end" "$b" |
+    sed -E 's/ <.*//;s/[[:space:]]+/ /g' > "work/lock4/$va"
+done
+Compared the selected lines in the collision evidence offline.log to
+the corresponding decoded lines with grep -Fxf and diff -u. No byte masks.
+0x477c6b0 keeps the last whole row of each sorted run. Only the small
+sort establishes drain order for ties. For 21+ sites Rust uses sort_by,
+with target tie order unresolved. The typed compute_write drain is unchanged.
+This check ends before storage dispatch and does not validate the backend.

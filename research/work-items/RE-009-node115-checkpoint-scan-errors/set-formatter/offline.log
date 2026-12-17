@@ -1,0 +1,72 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+names 0 bytes 26
+names 1 bytes 39
+names 12 bytes 204
+names 193 bytes 2919
+names 0 bytes 26
+names 1 bytes 39
+names 12 bytes 204
+names 193 bytes 2919
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 old 866
+0x446968e 488d055b461100 lea rax, [rip + 0x11465b]
+0x457dcf0 4156 push r14
+0x457dcf2 53 push rbx
+0x457dcf3 4883ec58 sub rsp, 0x58
+0x457dcf7 4989f6 mov r14, rsi
+0x457dcfa 4889fb mov rbx, rdi
+0x457dcfd 488b3e mov rdi, qword ptr [rsi]
+0x457dd00 488b4608 mov rax, qword ptr [rsi + 8]
+0x457dd04 488d35d00deffb lea rsi, [rip - 0x410f230]
+0x457dd0b ba01000000 mov edx, 1
+0x457dd10 ff5018 call qword ptr [rax + 0x18]
+0x457dd13 4c893424 mov qword ptr [rsp], r14
+0x457dd17 88442408 mov byte ptr [rsp + 8], al
+0x457dd1b c644240900 mov byte ptr [rsp + 9], 0
+0x457dd20 488b03 mov rax, qword ptr [rbx]
+0x457dd23 488b4b08 mov rcx, qword ptr [rbx + 8]
+0x457dd27 31d2 xor edx, edx
+0x457dd29 4889c6 mov rsi, rax
+0x457dd2c 4885c0 test rax, rax
+0x457dd2f 0f95c2 setne dl
+0x457dd32 7404 je 0x457dd38
+0x457dd34 488b7310 mov rsi, qword ptr [rbx + 0x10]
+0x457dd38 4889542410 mov qword ptr [rsp + 0x10], rdx
+0x457dd3d 48c744241800000000 mov qword ptr [rsp + 0x18], 0
+0x457dd46 4889442420 mov qword ptr [rsp + 0x20], rax
+0x457dd4b 48894c2428 mov qword ptr [rsp + 0x28], rcx
+0x457dd50 4889542430 mov qword ptr [rsp + 0x30], rdx
+0x457dd55 48c744243800000000 mov qword ptr [rsp + 0x38], 0
+0x457dd5e 4889442440 mov qword ptr [rsp + 0x40], rax
+0x457dd63 48894c2448 mov qword ptr [rsp + 0x48], rcx
+0x457dd68 4889742450 mov qword ptr [rsp + 0x50], rsi
+0x457dd6d 4889e7 mov rdi, rsp
+0x457dd70 488d742410 lea rsi, [rsp + 0x10]
+0x457dd75 e8d68fc4ff call 0x41c6d50
+0x457dd7a b001 mov al, 1
+0x457dd7c 807c240800 cmp byte ptr [rsp + 8], 0
+0x457dd81 751a jne 0x457dd9d
+0x457dd83 488b0424 mov rax, qword ptr [rsp]
+0x457dd87 488b38 mov rdi, qword ptr [rax]
+0x457dd8a 488b4008 mov rax, qword ptr [rax + 8]
+0x457dd8e 488d35b70aeffb lea rsi, [rip - 0x410f549]
+0x457dd95 ba01000000 mov edx, 1
+0x457dd9a ff5018 call qword ptr [rax + 0x18]
+0x457dd9d 4883c458 add rsp, 0x58
+0x457dda1 5b pop rbx
+0x457dda2 415e pop r14
+0x457dda4 c3 ret -
+.text._ZN4main10diagnostic17h4f4b46f6cd343251E 20 .text._ZN90_$LT$alloc..collections..btree..set..BTreeSet$LT$T$C$A$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h56331425377da045E
+anon.58baeeae7d5fe476157d296c9f08f803.150.llvm.5844774155465566772 0x46eadb 7b
+entries extent miss 896 1ce08bc85efa32d90975076dd50883e1fae2c7706d800dfa3b3d8123fcbd6d11 585 769c52454a6e35977384f06132fe09eec0cbea85f3387b4caccc92df27a5721f
+anon.58baeeae7d5fe476157d296c9f08f803.56.llvm.5844774155465566772 0x46e84c 7d
+.text._ZN4main10diagnostic17h4f4b46f6cd343251E 20 .text._ZN90_$LT$alloc..collections..btree..set..BTreeSet$LT$T$C$A$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h56331425377da045E
+anon.58baeeae7d5fe476157d296c9f08f803.150.llvm.5844774155465566772 0x46eadb 7b
+entries extent miss 896 1ce08bc85efa32d90975076dd50883e1fae2c7706d800dfa3b3d8123fcbd6d11 585 769c52454a6e35977384f06132fe09eec0cbea85f3387b4caccc92df27a5721f
+anon.58baeeae7d5fe476157d296c9f08f803.56.llvm.5844774155465566772 0x46e84c 7d
+{'bytes': 181, 'raw_equal_bytes': 169, 'relocation_bytes': 12, 'non_relocation_bytes': 169, 'equal_non_relocation_bytes': 169, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [23, 24, 25, 26, 134, 135, 136, 137, 161, 162, 163, 164], 'non_relocation_difference_offsets': []} rejected 181 mutations and truncation

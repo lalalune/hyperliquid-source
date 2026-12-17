@@ -1,0 +1,20 @@
+$ verify.py --rebuild (compiler output omitted)
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+fdes 105, text 138081, cfi 6807, tables 100, lsda 4300, padded 4
+$ python3 -B -m unittest -v tests.test_action_dispatch_unwind_115
+test_all_records (tests.test_action_dispatch_unwind_115.DispatchUnwind.test_all_records) ... ok
+test_every_rebuilt_byte_matters (tests.test_action_dispatch_unwind_115.DispatchUnwind.test_every_rebuilt_byte_matters) ... ok
+test_missing_table_or_record (tests.test_action_dispatch_unwind_115.DispatchUnwind.test_missing_table_or_record) ... ok
+test_old_elapsed_table_is_rejected (tests.test_action_dispatch_unwind_115.DispatchUnwind.test_old_elapsed_table_is_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.319s
+
+OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2

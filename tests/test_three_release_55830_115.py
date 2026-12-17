@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 
-from three_release_55830_115 import RefCounted, release, teardown
+from three_release_55830_115 import RefCounted, release, teardown as run_teardown
 
 
 def empty_holder():
@@ -21,7 +21,7 @@ def empty_holder():
 
 
 def test_all_null_releases_nothing():
-    assert teardown(empty_holder()) == []
+    assert run_teardown(empty_holder()) == []
 
 
 def test_order_is_28_then_18_then_08():
@@ -29,7 +29,7 @@ def test_order_is_28_then_18_then_08():
     holder["+0x28"] = RefCounted("a", 1, 1)
     holder["+0x18"] = RefCounted("b", 1, 1)
     holder["+0x08"] = RefCounted("c", 1, 1)
-    assert teardown(holder) == [
+    assert run_teardown(holder) == [
         ("destructor", "a"), ("deleter", "a"),
         ("destructor", "b"), ("deleter", "b"),
         ("destructor", "c"), ("deleter", "c"),
@@ -40,7 +40,7 @@ def test_null_middle_field_is_skipped():
     holder = empty_holder()
     holder["+0x28"] = RefCounted("a", 1, 1)
     holder["+0x08"] = RefCounted("c", 1, 1)
-    assert teardown(holder) == [
+    assert run_teardown(holder) == [
         ("destructor", "a"), ("deleter", "a"),
         ("destructor", "c"), ("deleter", "c"),
     ]
@@ -50,7 +50,7 @@ def test_sentinel_destroys_immediately():
     ref = RefCounted("s", 1, 1)
     holder = empty_holder()
     holder["+0x18"] = ref
-    assert teardown(holder) == [("destructor", "s"), ("deleter", "s")]
+    assert run_teardown(holder) == [("destructor", "s"), ("deleter", "s")]
     assert (ref.low, ref.high) == (0, 0)
 
 
@@ -58,7 +58,7 @@ def test_low_to_zero_calls_destructor_but_high_gate_holds_deleter():
     ref = RefCounted("g", 1, 3)
     holder = empty_holder()
     holder["+0x28"] = ref
-    assert teardown(holder) == [("destructor", "g")]
+    assert run_teardown(holder) == [("destructor", "g")]
     assert (ref.low, ref.high) == (0, 2)
 
 
@@ -66,7 +66,7 @@ def test_low_nonzero_decrements_without_destroy():
     ref = RefCounted("n", 4, 2)
     holder = empty_holder()
     holder["+0x08"] = ref
-    assert teardown(holder) == []
+    assert run_teardown(holder) == []
     assert (ref.low, ref.high) == (3, 2)
 
 
@@ -74,7 +74,7 @@ def test_high_reaches_zero_only_then_deleter():
     ref = RefCounted("h", 1, 1)
     holder = empty_holder()
     holder["+0x08"] = ref
-    assert teardown(holder) == [("destructor", "h"), ("deleter", "h")]
+    assert run_teardown(holder) == [("destructor", "h"), ("deleter", "h")]
     assert (ref.low, ref.high) == (0, 0)
 
 
@@ -82,7 +82,7 @@ def test_holder_fields_are_not_cleared():
     holder = empty_holder()
     ref = RefCounted("k", 1, 1)
     holder["+0x18"] = ref
-    teardown(holder)
+    run_teardown(holder)
     assert holder["+0x18"] is ref
 
 
@@ -119,7 +119,7 @@ def test_packed_count_halves_are_read_at_dword_width():
     ref = RefCounted("w", 2**32 + 1, 2**32 + 1)
     holder = empty_holder()
     holder["+0x28"] = ref
-    assert teardown(holder) == [("destructor", "w"), ("deleter", "w")]
+    assert run_teardown(holder) == [("destructor", "w"), ("deleter", "w")]
     assert (ref.low, ref.high) == (0, 0)
 
 def test_bool_count_half_is_rejected():

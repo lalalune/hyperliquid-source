@@ -1,0 +1,622 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-i3908-assets-rmp-serializers-wave4",
+  "issue": "#3908",
+  "component": "assets",
+  "target": "node115",
+  "target_binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0",
+  "rustc_flags": [
+    "--edition=2021",
+    "--crate-type=lib",
+    "--crate-name=assets_rmp_w4",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=true",
+    "-C",
+    "codegen-units=1",
+    "--emit=obj"
+  ],
+  "forbid_unsafe_code": true,
+  "double_build_deterministic": true,
+  "unique_compiled_shapes": 8,
+  "window_count": 12,
+  "total_bytes": 3411,
+  "raw_equal_bytes": 3279,
+  "raw_equal_pct": 96.13,
+  "total_relocations": 36,
+  "total_masked_bytes": 144,
+  "non_reloc_diffs": 0,
+  "bodies_sha256": "04322c7dfb4ed21097fb890038de486cee62e5f1675486685a8656ab56eb5433",
+  "records": [
+    {
+      "id": "node115-fp-i3908-assets-rmp-w4-2830320",
+      "label": "SpotMeta::tokenToState L1Map serializer (CGU1, 280 B)",
+      "component": "assets",
+      "target": "node115",
+      "start": 42140448,
+      "end": 42140728,
+      "size": 280,
+      "family": "assets_l1map_token_to_state",
+      "symbol": "ser_assets_token_to_state_280",
+      "target_body_sha256": "eb73e5a77628d8021a8811c2e8eb5836fad84fcf783570c548dca857e765ea0d",
+      "source_offset": 0,
+      "source_body_sha256": "b532a737ba8be8e8efbaf8e173e3b345fc1bcca6bb6cae616977e88f23acbfe0",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 280,
+        "body_sha256": "b532a737ba8be8e8efbaf8e173e3b345fc1bcca6bb6cae616977e88f23acbfe0"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 268,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w4-3d2e7f0",
+      "label": "SpotClearinghouse::token_to_first_time_enabled_as_quote L1Map serializer (CGU2, 289 B)",
+      "component": "assets",
+      "target": "node115",
+      "start": 64153584,
+      "end": 64153873,
+      "size": 289,
+      "family": "assets_l1map_token_quote_time",
+      "symbol": "ser_assets_tok_quote_time_289",
+      "target_body_sha256": "3ae17071c9b93adb0ad40ff86674f52df8c82b0578a42c3e5670bbe8f4894357",
+      "source_offset": 280,
+      "source_body_sha256": "6530faad56e7720e3e5731b14f972c1f4ab4d6bb220ced7d275e3b3adb1dbcf9",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 280,
+        "length": 289,
+        "body_sha256": "6530faad56e7720e3e5731b14f972c1f4ab4d6bb220ced7d275e3b3adb1dbcf9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 279,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w4-5aada00",
+      "label": "SpotClearinghouse::token_to_first_time_enabled_as_quote L1Map serializer (CGU3, 289 B)",
+      "component": "assets",
+      "target": "node115",
+      "start": 95083008,
+      "end": 95083297,
+      "size": 289,
+      "family": "assets_l1map_token_quote_time",
+      "symbol": "ser_assets_tok_quote_time_289",
+      "target_body_sha256": "413acde0793d579e01ff487fc548f4219fa81a0b606f21f559da7a36be62d6fc",
+      "source_offset": 280,
+      "source_body_sha256": "6530faad56e7720e3e5731b14f972c1f4ab4d6bb220ced7d275e3b3adb1dbcf9",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 280,
+        "length": 289,
+        "body_sha256": "6530faad56e7720e3e5731b14f972c1f4ab4d6bb220ced7d275e3b3adb1dbcf9"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 273,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w4-3d35130",
+      "label": "SpotClearinghouse::token_fees_collected L1Map serializer (CGU2, 280 B)",
+      "component": "assets",
+      "target": "node115",
+      "start": 64180528,
+      "end": 64180808,
+      "size": 280,
+      "family": "assets_l1map_token_fees_collected",
+      "symbol": "ser_assets_token_fees_280",
+      "target_body_sha256": "c725f63321c38bd26c3a4164691e0ea1807ed1ddc6cf2056a3542e0e4de58a64",
+      "source_offset": 569,
+      "source_body_sha256": "eaa9ed85759d485ad34017e04ebb5b1b08a962f14ed79cca07c5e15a38b538d2",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 569,
+        "length": 280,
+        "body_sha256": "eaa9ed85759d485ad34017e04ebb5b1b08a962f14ed79cca07c5e15a38b538d2"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 270,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w4-5b69840",
+      "label": "SpotClearinghouse::token_fees_collected L1Map serializer (CGU3, 280 B)",
+      "component": "assets",
+      "target": "node115",
+      "start": 95852608,
+      "end": 95852888,
+      "size": 280,
+      "family": "assets_l1map_token_fees_collected",
+      "symbol": "ser_assets_token_fees_280",
+      "target_body_sha256": "69fe3c04f7f236b4774d863dd4535951c9ae5c5de7dfc8ba390fae8dd894f92e",
+      "source_offset": 569,
+      "source_body_sha256": "eaa9ed85759d485ad34017e04ebb5b1b08a962f14ed79cca07c5e15a38b538d2",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 569,
+        "length": 280,
+        "body_sha256": "eaa9ed85759d485ad34017e04ebb5b1b08a962f14ed79cca07c5e15a38b538d2"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 268,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w4-3d37710",
+      "label": "SpotClearinghouse::token_to_pending_evm_contract L1Map serializer (CGU2, 280 B)",
+      "component": "assets",
+      "target": "node115",
+      "start": 64190224,
+      "end": 64190504,
+      "size": 280,
+      "family": "assets_l1map_pending_evm_contract",
+      "symbol": "ser_assets_pending_evm_280",
+      "target_body_sha256": "a945a053890394170f67bd4915174a6bd2e4c816bf7846b3f4cd7c4bd0dc98d7",
+      "source_offset": 849,
+      "source_body_sha256": "edce6b9c2c8eee71e6514134c37a01cceedb65622e4a3df1b647c39cf82de53b",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 849,
+        "length": 280,
+        "body_sha256": "edce6b9c2c8eee71e6514134c37a01cceedb65622e4a3df1b647c39cf82de53b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 270,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w4-5b683d0",
+      "label": "SpotClearinghouse::token_to_pending_evm_contract L1Map serializer (CGU3, 280 B)",
+      "component": "assets",
+      "target": "node115",
+      "start": 95847376,
+      "end": 95847656,
+      "size": 280,
+      "family": "assets_l1map_pending_evm_contract",
+      "symbol": "ser_assets_pending_evm_280",
+      "target_body_sha256": "f816800e81be4f77f63c3042496435e652107f0b8b3e8a0ce32681157ac04534",
+      "source_offset": 849,
+      "source_body_sha256": "edce6b9c2c8eee71e6514134c37a01cceedb65622e4a3df1b647c39cf82de53b",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 849,
+        "length": 280,
+        "body_sha256": "edce6b9c2c8eee71e6514134c37a01cceedb65622e4a3df1b647c39cf82de53b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 268,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w4-3d34b50",
+      "label": "SpotClearinghouse::evm_transfer_escrows L1Map serializer (CGU2, 286 B)",
+      "component": "assets",
+      "target": "node115",
+      "start": 64179024,
+      "end": 64179310,
+      "size": 286,
+      "family": "assets_l1map_evm_transfer_escrows",
+      "symbol": "ser_assets_evm_escrows_286",
+      "target_body_sha256": "af84c746b799fcf0d6189fa553db3c23a8e466e82355750de23c313052431ca1",
+      "source_offset": 1129,
+      "source_body_sha256": "6ebfcd890046b3d0e17c437d4bb43161349eb0fe8150cc795c2ce1a319f033fa",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 1129,
+        "length": 286,
+        "body_sha256": "6ebfcd890046b3d0e17c437d4bb43161349eb0fe8150cc795c2ce1a319f033fa"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 276,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w4-5b68120",
+      "label": "SpotClearinghouse::evm_transfer_escrows L1Map serializer (CGU3, 286 B)",
+      "component": "assets",
+      "target": "node115",
+      "start": 95846688,
+      "end": 95846974,
+      "size": 286,
+      "family": "assets_l1map_evm_transfer_escrows",
+      "symbol": "ser_assets_evm_escrows_286",
+      "target_body_sha256": "b5da040b1b9096abff7ea74ccb78cabe52a290bf3d43bfb7b67f2406f87fe3d8",
+      "source_offset": 1129,
+      "source_body_sha256": "6ebfcd890046b3d0e17c437d4bb43161349eb0fe8150cc795c2ce1a319f033fa",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 1129,
+        "length": 286,
+        "body_sha256": "6ebfcd890046b3d0e17c437d4bb43161349eb0fe8150cc795c2ce1a319f033fa"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 274,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w4-3d32d80",
+      "label": "SpotClearinghouse::user_to_evm_to_l1_wei_remaining L1Map serializer (CGU2, 280 B)",
+      "component": "assets",
+      "target": "node115",
+      "start": 64171392,
+      "end": 64171672,
+      "size": 280,
+      "family": "assets_l1map_user_evm_wei_remaining",
+      "symbol": "ser_assets_user_evm_wei_280",
+      "target_body_sha256": "da587a98f98ace3cea8bac219ada0e9d774c5538e8cf0525b9f4260fe68b47a9",
+      "source_offset": 1415,
+      "source_body_sha256": "4a4a65787b684ac98be00e83b2f95385d31fccd89dfe55aa7bda3e74220c753b",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 1415,
+        "length": 280,
+        "body_sha256": "4a4a65787b684ac98be00e83b2f95385d31fccd89dfe55aa7bda3e74220c753b"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 270,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w4-3d34a30",
+      "label": "SpotClearinghouse::dts L1Map serializer (CGU2, 286 B)",
+      "component": "assets",
+      "target": "node115",
+      "start": 64178736,
+      "end": 64179022,
+      "size": 286,
+      "family": "assets_l1map_spot_dts",
+      "symbol": "ser_assets_dts_286",
+      "target_body_sha256": "04d1ebb7befc177830b292b0e5fd0760d373f3f19ac9cea164f3c67e784635db",
+      "source_offset": 1695,
+      "source_body_sha256": "d562a4b232763b5d63bbc9b7f92b946c8d88e44e03d421a8700fcbaf84714d09",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 1695,
+        "length": 286,
+        "body_sha256": "d562a4b232763b5d63bbc9b7f92b946c8d88e44e03d421a8700fcbaf84714d09"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 276,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3908-assets-rmp-w4-5aaf650",
+      "label": "SpotClearinghouse::ta2 L1Map serializer (CGU3, 295 B)",
+      "component": "assets",
+      "target": "node115",
+      "start": 95090256,
+      "end": 95090551,
+      "size": 295,
+      "family": "assets_l1map_spot_ta2",
+      "symbol": "ser_assets_ta2_295",
+      "target_body_sha256": "7e40684bea8171fe6f715e804642c98ab7bc37d52cee05e85a310151b8606106",
+      "source_offset": 1981,
+      "source_body_sha256": "83f4c7fb778817b96812486b0914c8242a32082210846fc3ec0a7b66fcbd5e11",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 1981,
+        "length": 295,
+        "body_sha256": "83f4c7fb778817b96812486b0914c8242a32082210846fc3ec0a7b66fcbd5e11"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3908-assets-rmp-serializers-wave4/records.json",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 279,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 283,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+$ export CARGO_NET_OFFLINE=true
+$ python3 -B research/work-items/RE-009-node115-abci-restore-drop-helpers/helpers.py --out work/abci-drop-fresh
+    Finished `release` profile [optimized] target(s) in 21.73s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+loader context _ZN8boundary7restore17hefd5f523d71648adE a004f17a13204051647a319d82629a6ebad993d55b4da3423603eda1ce4052a5 relocation qualified; landing-pad callees bound
+context_drop 0x3d13a40 40 2cdfa69fdb2d922cb799cb9c07a60165ef04e44ded2a1be87bdf32fd49ec4c24 {'bytes': 40, 'raw_equal_bytes': 32, 'relocation_bytes': 8, 'non_relocation_bytes': 32, 'equal_non_relocation_bytes': 32, 'raw_equal': False, 'relocation_qualified': True}
+boxed_state_drop 0x3d13b10 62 389a541e2fd7c38e4056fbe4ff8ba605f18c371e01f6dcf5b7574cf4c5069b43 {'bytes': 62, 'raw_equal_bytes': 48, 'relocation_bytes': 16, 'non_relocation_bytes': 46, 'equal_non_relocation_bytes': 46, 'raw_equal': False, 'relocation_qualified': True}
+both helpers: opcode mutation rejected, destination mutation detected
+bodies.bin e18c59d3c0ef677eee2e16f595bbd761d27f58b42242321cdb6e50d9bedadbe8
+compiled.json ec2001e19306404c96744a231f4e45a9d79ab28aa265e77d60eba3312ed3b8d4

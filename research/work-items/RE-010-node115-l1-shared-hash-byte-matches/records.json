@@ -1,0 +1,1237 @@
+{
+ "work_item": "RE-010-node115-l1-shared-hash-byte-matches",
+ "component": "l1-shared",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "coordinate_system": "ELF64 linked virtual address",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "window_count": 6,
+ "totals": {
+  "size": 3040,
+  "raw_equal_bytes": 2700,
+  "relocation_bytes": 352,
+  "equal_non_relocation_bytes": 2688,
+  "non_relocation_bytes": 2688
+ },
+ "records": [
+  {
+   "id": "node115-i3914-utils-rmp-blake3-38d2920",
+   "start": 59582752,
+   "end": 59583224,
+   "size": 472,
+   "harness": "blake3_pair",
+   "function": "rmp_blake3",
+   "location": "l1/src/utils.rs:28:43",
+   "target_body_sha256": "6189e150a36a35323b3b755b5d276faa2a5d7b7310ec39634b708088876a16b7",
+   "source_offset": 0,
+   "source_body_sha256": "a4c870c2583f7872acbf78681c5a2c64c5ed4132c543410baad9840d3c0ab992",
+   "raw_equal_bytes": 410,
+   "relocation_bytes": 64,
+   "equal_non_relocation_bytes": 408,
+   "non_relocation_bytes": 408,
+   "relocations": [
+    {
+     "offset": 55,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp_serde::encode::write_named"
+    },
+    {
+     "offset": 99,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "blake3::platform::Platform::detect"
+    },
+    {
+     "offset": 128,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 140,
+     "width": 4,
+     "kind": 2,
+     "addend": 12,
+     "symbol": "local data"
+    },
+    {
+     "offset": 261,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "blake3::Hasher::update"
+    },
+    {
+     "offset": 275,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "blake3::Hasher::finalize"
+    },
+    {
+     "offset": 294,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 344,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 366,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 373,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 380,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 396,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "core::result::unwrap_failed"
+    },
+    {
+     "offset": 411,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "core::ptr::drop_in_place<rmp_serde::encode::Error>"
+    },
+    {
+     "offset": 419,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "core::panicking::panic_in_cleanup"
+    },
+    {
+     "offset": 460,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 468,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 55,
+     "symbol": "rmp_serde::encode::write_named",
+     "target": 69027344
+    },
+    {
+     "offset": 99,
+     "symbol": "blake3::platform::Platform::detect",
+     "target": 105772168,
+     "resolved": 23117536
+    },
+    {
+     "offset": 128,
+     "symbol": "local data",
+     "target": 4553440
+    },
+    {
+     "offset": 140,
+     "symbol": "local data",
+     "target": 4553456
+    },
+    {
+     "offset": 261,
+     "symbol": "blake3::Hasher::update",
+     "target": 105772304,
+     "resolved": 23114656
+    },
+    {
+     "offset": 275,
+     "symbol": "blake3::Hasher::finalize",
+     "target": 105772312,
+     "resolved": 23117008
+    },
+    {
+     "offset": 294,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 344,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 366,
+     "symbol": "local data",
+     "target": 8001048
+    },
+    {
+     "offset": 373,
+     "symbol": "local data",
+     "target": 105311032
+    },
+    {
+     "offset": 380,
+     "symbol": "local data",
+     "target": 105310632
+    },
+    {
+     "offset": 396,
+     "symbol": "core::result::unwrap_failed",
+     "target": 105772704,
+     "resolved": 23596080
+    },
+    {
+     "offset": 411,
+     "symbol": "core::ptr::drop_in_place<rmp_serde::encode::Error>",
+     "target": 59733040
+    },
+    {
+     "offset": 419,
+     "symbol": "core::panicking::panic_in_cleanup",
+     "target": 105772224,
+     "resolved": 23596203
+    },
+    {
+     "offset": 460,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 468,
+     "symbol": "_Unwind_Resume",
+     "target": 104794704
+    }
+   ]
+  },
+  {
+   "id": "node115-i3914-utils-rmp-blake3-38d2b00",
+   "start": 59583232,
+   "end": 59583704,
+   "size": 472,
+   "harness": "blake3_pair",
+   "function": "rmp_blake3",
+   "location": "l1/src/utils.rs:28:43",
+   "target_body_sha256": "1da3a6619e8faf3ed961c14f12bbbca7437b6e2b98ca5b396e65e6e727cc65b0",
+   "source_offset": 0,
+   "source_body_sha256": "a4c870c2583f7872acbf78681c5a2c64c5ed4132c543410baad9840d3c0ab992",
+   "raw_equal_bytes": 410,
+   "relocation_bytes": 64,
+   "equal_non_relocation_bytes": 408,
+   "non_relocation_bytes": 408,
+   "relocations": [
+    {
+     "offset": 55,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp_serde::encode::write_named"
+    },
+    {
+     "offset": 99,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "blake3::platform::Platform::detect"
+    },
+    {
+     "offset": 128,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 140,
+     "width": 4,
+     "kind": 2,
+     "addend": 12,
+     "symbol": "local data"
+    },
+    {
+     "offset": 261,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "blake3::Hasher::update"
+    },
+    {
+     "offset": 275,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "blake3::Hasher::finalize"
+    },
+    {
+     "offset": 294,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 344,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 366,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 373,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 380,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 396,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "core::result::unwrap_failed"
+    },
+    {
+     "offset": 411,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "core::ptr::drop_in_place<rmp_serde::encode::Error>"
+    },
+    {
+     "offset": 419,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "core::panicking::panic_in_cleanup"
+    },
+    {
+     "offset": 460,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 468,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 55,
+     "symbol": "rmp_serde::encode::write_named",
+     "target": 69027344
+    },
+    {
+     "offset": 99,
+     "symbol": "blake3::platform::Platform::detect",
+     "target": 105772168,
+     "resolved": 23117536
+    },
+    {
+     "offset": 128,
+     "symbol": "local data",
+     "target": 4553440
+    },
+    {
+     "offset": 140,
+     "symbol": "local data",
+     "target": 4553456
+    },
+    {
+     "offset": 261,
+     "symbol": "blake3::Hasher::update",
+     "target": 105772304,
+     "resolved": 23114656
+    },
+    {
+     "offset": 275,
+     "symbol": "blake3::Hasher::finalize",
+     "target": 105772312,
+     "resolved": 23117008
+    },
+    {
+     "offset": 294,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 344,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 366,
+     "symbol": "local data",
+     "target": 8001048
+    },
+    {
+     "offset": 373,
+     "symbol": "local data",
+     "target": 105311032
+    },
+    {
+     "offset": 380,
+     "symbol": "local data",
+     "target": 105310632
+    },
+    {
+     "offset": 396,
+     "symbol": "core::result::unwrap_failed",
+     "target": 105772704,
+     "resolved": 23596080
+    },
+    {
+     "offset": 411,
+     "symbol": "core::ptr::drop_in_place<rmp_serde::encode::Error>",
+     "target": 59733040
+    },
+    {
+     "offset": 419,
+     "symbol": "core::panicking::panic_in_cleanup",
+     "target": 105772224,
+     "resolved": 23596203
+    },
+    {
+     "offset": 460,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 468,
+     "symbol": "_Unwind_Resume",
+     "target": 104794704
+    }
+   ]
+  },
+  {
+   "id": "node115-i3914-utils-rmp-keccak-38d2ce0",
+   "start": 59583712,
+   "end": 59584229,
+   "size": 517,
+   "harness": "keccak_pair",
+   "function": "rmp_keccak256",
+   "location": "l1/src/utils.rs:19:42",
+   "target_body_sha256": "6a9a86a14dfa2da0a4267fcb2bcb1eef7814540c59693d249292aab363e153f0",
+   "source_offset": 472,
+   "source_body_sha256": "e58bae38a1a6070c573a9a35d115ef4ee6b28df9846a411ccad712294e78c717",
+   "raw_equal_bytes": 463,
+   "relocation_bytes": 56,
+   "equal_non_relocation_bytes": 461,
+   "non_relocation_bytes": 461,
+   "relocations": [
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp_serde::encode::write_named"
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "<tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::update"
+    },
+    {
+     "offset": 264,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 281,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "<tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::finalize"
+    },
+    {
+     "offset": 316,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 373,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 404,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 411,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 418,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 437,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "core::result::unwrap_failed"
+    },
+    {
+     "offset": 455,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "core::ptr::drop_in_place<rmp_serde::encode::Error>"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "core::panicking::panic_in_cleanup"
+    },
+    {
+     "offset": 505,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 513,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 61,
+     "symbol": "rmp_serde::encode::write_named",
+     "target": 69028656
+    },
+    {
+     "offset": 237,
+     "symbol": "<tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::update",
+     "target": 105775432,
+     "resolved": 97364240
+    },
+    {
+     "offset": 264,
+     "symbol": "memcpy",
+     "target": 105772296
+    },
+    {
+     "offset": 281,
+     "symbol": "<tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::finalize",
+     "target": 105775440,
+     "resolved": 97365312
+    },
+    {
+     "offset": 316,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 373,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 404,
+     "symbol": "local data",
+     "target": 8001048
+    },
+    {
+     "offset": 411,
+     "symbol": "local data",
+     "target": 105311032
+    },
+    {
+     "offset": 418,
+     "symbol": "local data",
+     "target": 105310656
+    },
+    {
+     "offset": 437,
+     "symbol": "core::result::unwrap_failed",
+     "target": 105772704,
+     "resolved": 23596080
+    },
+    {
+     "offset": 455,
+     "symbol": "core::ptr::drop_in_place<rmp_serde::encode::Error>",
+     "target": 59733040
+    },
+    {
+     "offset": 463,
+     "symbol": "core::panicking::panic_in_cleanup",
+     "target": 105772224,
+     "resolved": 23596203
+    },
+    {
+     "offset": 505,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 513,
+     "symbol": "_Unwind_Resume",
+     "target": 104794704
+    }
+   ]
+  },
+  {
+   "id": "node115-i3914-utils-rmp-keccak-38d2ef0",
+   "start": 59584240,
+   "end": 59584757,
+   "size": 517,
+   "harness": "keccak_pair",
+   "function": "rmp_keccak256",
+   "location": "l1/src/utils.rs:19:42",
+   "target_body_sha256": "b3ad9b7db161fd3aac184d5a6bae2eeee68a1ecb62238f228c2e8cff11ab2f28",
+   "source_offset": 472,
+   "source_body_sha256": "e58bae38a1a6070c573a9a35d115ef4ee6b28df9846a411ccad712294e78c717",
+   "raw_equal_bytes": 463,
+   "relocation_bytes": 56,
+   "equal_non_relocation_bytes": 461,
+   "non_relocation_bytes": 461,
+   "relocations": [
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp_serde::encode::write_named"
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "<tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::update"
+    },
+    {
+     "offset": 264,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 281,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "<tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::finalize"
+    },
+    {
+     "offset": 316,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 373,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 404,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 411,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 418,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 437,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "core::result::unwrap_failed"
+    },
+    {
+     "offset": 455,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "core::ptr::drop_in_place<rmp_serde::encode::Error>"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "core::panicking::panic_in_cleanup"
+    },
+    {
+     "offset": 505,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 513,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 61,
+     "symbol": "rmp_serde::encode::write_named",
+     "target": 69028976
+    },
+    {
+     "offset": 237,
+     "symbol": "<tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::update",
+     "target": 105775432,
+     "resolved": 97364240
+    },
+    {
+     "offset": 264,
+     "symbol": "memcpy",
+     "target": 105772296
+    },
+    {
+     "offset": 281,
+     "symbol": "<tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::finalize",
+     "target": 105775440,
+     "resolved": 97365312
+    },
+    {
+     "offset": 316,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 373,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 404,
+     "symbol": "local data",
+     "target": 8001048
+    },
+    {
+     "offset": 411,
+     "symbol": "local data",
+     "target": 105311032
+    },
+    {
+     "offset": 418,
+     "symbol": "local data",
+     "target": 105310656
+    },
+    {
+     "offset": 437,
+     "symbol": "core::result::unwrap_failed",
+     "target": 105772704,
+     "resolved": 23596080
+    },
+    {
+     "offset": 455,
+     "symbol": "core::ptr::drop_in_place<rmp_serde::encode::Error>",
+     "target": 59733040
+    },
+    {
+     "offset": 463,
+     "symbol": "core::panicking::panic_in_cleanup",
+     "target": 105772224,
+     "resolved": 23596203
+    },
+    {
+     "offset": 505,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 513,
+     "symbol": "_Unwind_Resume",
+     "target": 104794704
+    }
+   ]
+  },
+  {
+   "id": "node115-i3914-utils-rmp-keccak-38d3100",
+   "start": 59584768,
+   "end": 59585285,
+   "size": 517,
+   "harness": "keccak_pair",
+   "function": "rmp_keccak256",
+   "location": "l1/src/utils.rs:19:42",
+   "target_body_sha256": "1658a47191d192bca98571e6f5eef1d2453aca5580de366ddbfe017da12914bc",
+   "source_offset": 472,
+   "source_body_sha256": "e58bae38a1a6070c573a9a35d115ef4ee6b28df9846a411ccad712294e78c717",
+   "raw_equal_bytes": 463,
+   "relocation_bytes": 56,
+   "equal_non_relocation_bytes": 461,
+   "non_relocation_bytes": 461,
+   "relocations": [
+    {
+     "offset": 61,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "rmp_serde::encode::write_named"
+    },
+    {
+     "offset": 237,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "<tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::update"
+    },
+    {
+     "offset": 264,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 281,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "<tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::finalize"
+    },
+    {
+     "offset": 316,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 373,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 404,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 411,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 418,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 437,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "core::result::unwrap_failed"
+    },
+    {
+     "offset": 455,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "core::ptr::drop_in_place<rmp_serde::encode::Error>"
+    },
+    {
+     "offset": 463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "core::panicking::panic_in_cleanup"
+    },
+    {
+     "offset": 505,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 513,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 61,
+     "symbol": "rmp_serde::encode::write_named",
+     "target": 69029552
+    },
+    {
+     "offset": 237,
+     "symbol": "<tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::update",
+     "target": 105775432,
+     "resolved": 97364240
+    },
+    {
+     "offset": 264,
+     "symbol": "memcpy",
+     "target": 105772296
+    },
+    {
+     "offset": 281,
+     "symbol": "<tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::finalize",
+     "target": 105775440,
+     "resolved": 97365312
+    },
+    {
+     "offset": 316,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 373,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 404,
+     "symbol": "local data",
+     "target": 8001048
+    },
+    {
+     "offset": 411,
+     "symbol": "local data",
+     "target": 105311032
+    },
+    {
+     "offset": 418,
+     "symbol": "local data",
+     "target": 105310656
+    },
+    {
+     "offset": 437,
+     "symbol": "core::result::unwrap_failed",
+     "target": 105772704,
+     "resolved": 23596080
+    },
+    {
+     "offset": 455,
+     "symbol": "core::ptr::drop_in_place<rmp_serde::encode::Error>",
+     "target": 59733040
+    },
+    {
+     "offset": 463,
+     "symbol": "core::panicking::panic_in_cleanup",
+     "target": 105772224,
+     "resolved": 23596203
+    },
+    {
+     "offset": 505,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 513,
+     "symbol": "_Unwind_Resume",
+     "target": 104794704
+    }
+   ]
+  },
+  {
+   "id": "node115-i3914-utils-rmp-keccak-4e36af0",
+   "start": 82012912,
+   "end": 82013457,
+   "size": 545,
+   "harness": "keccak_rows",
+   "function": "rmp_keccak256",
+   "location": "l1/src/utils.rs:19:42",
+   "target_body_sha256": "dc785c2a55cef5ee25ba918f5c540dc0aef80377129e1b12bba63aee7cd1d61f",
+   "source_offset": 989,
+   "source_body_sha256": "429b2e4f0ebfe416af1fbd239661713ddda75b5a58ccc027dba1d95ce4659575",
+   "raw_equal_bytes": 491,
+   "relocation_bytes": 56,
+   "equal_non_relocation_bytes": 489,
+   "non_relocation_bytes": 489,
+   "relocations": [
+    {
+     "offset": 89,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "serde_core::ser::impls::_<impl serde_core::ser::Serialize for alloc::vec::Vec<T>>::serialize"
+    },
+    {
+     "offset": 265,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "<tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::update"
+    },
+    {
+     "offset": 292,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy"
+    },
+    {
+     "offset": 309,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "<tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::finalize"
+    },
+    {
+     "offset": 344,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 401,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 432,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 439,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 446,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "local data"
+    },
+    {
+     "offset": 465,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "core::result::unwrap_failed"
+    },
+    {
+     "offset": 483,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "core::ptr::drop_in_place<rmp_serde::encode::Error>"
+    },
+    {
+     "offset": 491,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "core::panicking::panic_in_cleanup"
+    },
+    {
+     "offset": 533,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx"
+    },
+    {
+     "offset": 541,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume"
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 89,
+     "symbol": "serde_core::ser::impls::_<impl serde_core::ser::Serialize for alloc::vec::Vec<T>>::serialize",
+     "target": 87146480
+    },
+    {
+     "offset": 265,
+     "symbol": "<tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::update",
+     "target": 105775432,
+     "resolved": 97364240
+    },
+    {
+     "offset": 292,
+     "symbol": "memcpy",
+     "target": 105772296
+    },
+    {
+     "offset": 309,
+     "symbol": "<tiny_keccak::keccak::Keccak as tiny_keccak::Hasher>::finalize",
+     "target": 105775440,
+     "resolved": 97365312
+    },
+    {
+     "offset": 344,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 401,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 432,
+     "symbol": "local data",
+     "target": 9537637
+    },
+    {
+     "offset": 439,
+     "symbol": "local data",
+     "target": 105503672
+    },
+    {
+     "offset": 446,
+     "symbol": "local data",
+     "target": 105503320
+    },
+    {
+     "offset": 465,
+     "symbol": "core::result::unwrap_failed",
+     "target": 105772704,
+     "resolved": 23596080
+    },
+    {
+     "offset": 483,
+     "symbol": "core::ptr::drop_in_place<rmp_serde::encode::Error>",
+     "target": 82119328
+    },
+    {
+     "offset": 491,
+     "symbol": "core::panicking::panic_in_cleanup",
+     "target": 105772224,
+     "resolved": 23596203
+    },
+    {
+     "offset": 533,
+     "symbol": "_rjem_sdallocx",
+     "target": 105772192,
+     "resolved": 104193584
+    },
+    {
+     "offset": 541,
+     "symbol": "_Unwind_Resume",
+     "target": 104794704
+    }
+   ]
+  }
+ ]
+}

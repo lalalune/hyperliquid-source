@@ -1,0 +1,22 @@
+Python 3.12.3
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: six FDEs, 25 scales, three indirect and two direct calls matched
+before, cargo exit 101
+test delegator_summary_uses_the_native_unit_and_the_requested_users_pending_rows ... FAILED
+test requests_without_backing_state_fail_instead_of_reporting_zero ... FAILED
+  left: "{\"type\":\"delegatorSummary\",\"height\":0,\"user\":\"0x0707070707070707070707070707070707070707\",\"delegated\":623,\"undelegated\":4321,\"userPendingWithdrawals\":2,\"pendingWithdrawalUsers\":2}"
+  left: "{\"type\":\"delegatorSummary\",\"height\":0,\"user\":\"0x0707070707070707070707070707070707070707\",\"delegated\":0,\"undelegated\":1000,\"userPendingWithdrawals\":0,\"pendingWithdrawalUsers\":0}"
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test domain_state_persists_across_restart_and_serves_info_and_evm_rpc ... FAILED
+  left: "{\"type\":\"delegatorSummary\",\"height\":2,\"user\":\"0xabababababababababababababababababababab\",\"delegated\":0,\"undelegated\":123456,\"userPendingWithdrawals\":0,\"pendingWithdrawalUsers\":0}"
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
+test delegated_stake_survives_a_restart ... FAILED
+  left: "{\"type\":\"delegatorSummary\",\"height\":6,\"user\":\"0xc8f25c028041bdd506560dc9c0eb588c50d5294a\",\"delegated\":60,\"undelegated\":40,\"userPendingWithdrawals\":0,\"pendingWithdrawalUsers\":0}"
+test result: FAILED. 7 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+after, cargo exit 0
+test delegator_summary_uses_the_native_unit_and_the_requested_users_pending_rows ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test delegated_stake_survives_a_restart ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s

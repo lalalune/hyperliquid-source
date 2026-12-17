@@ -3,5 +3,41 @@
 version = 4
 
 [[package]]
+name = "node115-checkpoint-clock-text"
+version = "0.1.0"
+dependencies = [
+ "node115-date-time-display",
+ "node115-time-producer",
+]
+
+[[package]]
+name = "node115-date-time-display"
+version = "0.1.0"
+
+[[package]]
+name = "node115-json-string-scanner"
+version = "0.1.0"
+
+[[package]]
 name = "node115-nonce-key-decode"
+version = "0.1.0"
+dependencies = [
+ "node115-checkpoint-clock-text",
+ "node115-json-string-scanner",
+ "node115-nonce-text",
+]
+
+[[package]]
+name = "node115-nonce-ring"
+version = "0.1.0"
+
+[[package]]
+name = "node115-nonce-text"
+version = "0.1.0"
+dependencies = [
+ "node115-nonce-ring",
+]
+
+[[package]]
+name = "node115-time-producer"
 version = "0.1.0"

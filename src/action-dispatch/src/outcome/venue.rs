@@ -33,48 +33,6 @@ fn validate_name(name: &str) -> Result<(), DispatchError> {
 }
 
 impl Admission<'_> {
-    fn check_venue_stake(
-        &self,
-        user: Address,
-        context: &HandlerContext,
-    ) -> Result<(), DispatchError> {
-        if self
-            .accounts
-            .staking_links
-            .get(&user)
-            .is_some_and(|link| link.tag != 0)
-        {
-            return Err(Rejected(0x118));
-        }
-        let volume = |key| context.cancel_volumes.aggregate(key).scaled;
-        let total = self
-            .accounts
-            .sub_accounts
-            .children
-            .get(&user)
-            .into_iter()
-            .flatten()
-            .fold(volume(user), |sum, child| {
-                sum.saturating_add(volume(child.address))
-            });
-        if total > 2_000_000_000 {
-            return Err(Rejected(0x119));
-        }
-        let (_, required) = self.accounts.required_stake(
-            user,
-            context,
-            Some(StakeRequirementCategory::Category3),
-        )?;
-        if self
-            .accounts
-            .stake_balances(user)
-            .is_none_or(|(_, _, available)| available < required)
-        {
-            return Err(Rejected(0x11a));
-        }
-        Ok(())
-    }
-
     pub(crate) fn activate_outcome_deployer<R>(
         &mut self,
         action: &ActionView<'_>,
@@ -158,7 +116,7 @@ impl Admission<'_> {
         {
             return Err(OutcomeMessage("duplicate venue name"));
         }
-        self.check_venue_stake(user, context)?;
+        self.check_deployment_stake(user, context, StakeRequirementCategory::Category3)?;
         let activated = Some(context.now.ok_or(MissingTime)?);
         self.accounts.outcomes.venues.insert(
             user,

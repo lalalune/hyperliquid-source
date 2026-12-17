@@ -1,0 +1,4419 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "windows_sha256_before": "c13640c3048f2efc3ea29e8265eb4700f80a123447a82f099b9d077a348afcd1",
+ "shard_sha256_before": "23377948245ea88dfda86e17b0c878af3597a911c08675780a1cf8028e2ddd4e",
+ "original_summary": {
+  "twins": 1323,
+  "bytes": 303271,
+  "raw_equal_bytes": 277133,
+  "raw_equal_windows": 13,
+  "canonical_windows": 257,
+  "relocation_fields": 6904,
+  "relocation_fields_same_destination_as_canonical": 4334,
+  "rejected_candidate_trials": {
+   "dropped on reregister: overlap or changed canonical window": 2,
+   "non-relocation byte difference": 2852
+  }
+ },
+ "retirement": "research/work-items/RE-001-node115-upper-twins/rule-h-audit.json",
+ "retirement_sha256": "89932982158b8f96d897c9abb733b13a7b8855d4e8ff9be5d0a2733d3dcd0283",
+ "retired": [
+  "0x14c28c0",
+  "0x14d3350",
+  "0x1629a30",
+  "0x16a0de0",
+  "0x16a2490",
+  "0x1717d20",
+  "0x17a6330",
+  "0x228a860",
+  "0x2290380",
+  "0x2823500",
+  "0x28e6be0",
+  "0x2a8d6e0",
+  "0x2c7bfa0",
+  "0x2d42fa0",
+  "0x2df9cf0",
+  "0x36cf2f0"
+ ],
+ "reassigned": [
+  "0x27760e0",
+  "0x2c87cd0",
+  "0x2dda650"
+ ],
+ "comparisons": [
+  {
+   "start": "0x14c28c0",
+   "end": "0x14c29e8",
+   "fde": "0xcadbc4",
+   "id": "node115-fde-twin-14c28c0",
+   "target_sha256": "053c0f07893c4adf28b24c579b58a78d484c367f4dbc619ed0328cc582b6359a",
+   "source_sha256": "640397c37369f492bb4787f97a976415f9cf3e8561d4b46687dce7fb84b0cb9d",
+   "retired_canonical": "node115-upper-twin-475b9e0",
+   "retired_fde": "0xefeaa4",
+   "retired_target_sha256": "be57dd43e787ae194223974c6d47910c3fd2ad3c663a1311bfa05c87ff43b057",
+   "packet": "research/work-items/RE-001-node115-upper-twins/comparison.json",
+   "record": 138,
+   "compiler": {
+    "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+    "encoding": "binary",
+    "offset": 98314,
+    "body_sha256": "640397c37369f492bb4787f97a976415f9cf3e8561d4b46687dce7fb84b0cb9d"
+   },
+   "sibling": "node115-fp-w4-53d55c0",
+   "sibling_start": "0x53d55c0",
+   "sibling_fde": "0xf78804",
+   "sibling_target_sha256": "e8b2f70b34552bd8087c7fcbab248a0e84dde660eb5052d5d4ebc7b1f207ccf8",
+   "offsets": [
+    38,
+    85,
+    113,
+    140,
+    206,
+    226,
+    251,
+    274
+   ],
+   "lower_destinations": [
+    "0x464b7d",
+    "0x46e7c4",
+    "0x1534720",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x1534720",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "retired_destinations": [
+    "0x7e03bf",
+    "0x46e7c4",
+    "0x475b740",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x475b740",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "sibling_destinations": [
+    "0x924efc",
+    "0x46e7c4",
+    "0x57d1260",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x57d1260",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "different_from_retired": [
+    0,
+    2,
+    5
+   ],
+   "different_from_sibling": [
+    0,
+    2,
+    5
+   ],
+   "same_destinations_live": []
+  },
+  {
+   "start": "0x14d3350",
+   "end": "0x14d3478",
+   "fde": "0xcaf7b8",
+   "id": "node115-fde-twin-14d3350",
+   "target_sha256": "1e31f72dc378f07f7349eb4ab5c6deb0efa28d1368c9e35f1244857a844732ec",
+   "source_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7",
+   "retired_canonical": "node115-upper-twin-5c39370",
+   "retired_fde": "0xfdce14",
+   "retired_target_sha256": "b6f115319f0b66e7c769db00f0efa703e85436235889bfe73269c8bca788288b",
+   "packet": "research/work-items/RE-001-node115-upper-twins/comparison.json",
+   "record": 467,
+   "compiler": {
+    "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+    "encoding": "binary",
+    "offset": 64608,
+    "body_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7"
+   },
+   "sibling": "node115-fp-w4-2d49350",
+   "sibling_start": "0x2d49350",
+   "sibling_fde": "0xd93cc4",
+   "sibling_target_sha256": "3d2a9884a77aca20dd6d19221d8d0fd6aaf7c110192dae75a5b7a0c0bbb0ca4b",
+   "offsets": [
+    38,
+    85,
+    113,
+    140,
+    206,
+    226,
+    251,
+    274
+   ],
+   "lower_destinations": [
+    "0x4651df",
+    "0x46e7c4",
+    "0x15ea8f0",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x15ea8f0",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "retired_destinations": [
+    "0x943cf9",
+    "0x46e7c4",
+    "0x5c3b940",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x5c3b940",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "sibling_destinations": [
+    "0x616c4b",
+    "0x46e7c4",
+    "0x24a6610",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x24a6610",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "different_from_retired": [
+    0,
+    2,
+    5
+   ],
+   "different_from_sibling": [
+    0,
+    2,
+    5
+   ],
+   "same_destinations_live": []
+  },
+  {
+   "start": "0x1629a30",
+   "end": "0x1629b0d",
+   "fde": "0xcbf000",
+   "id": "node115-fde-twin-1629a30",
+   "target_sha256": "66b2c8b3e90fb28409bc02f06783374c5df06e2d4033751ca36b5025dd5ef229",
+   "source_sha256": "23528d4b9905965fa3e0be74e3bbe972688d9ef5e32cc440247d86d6be200bb1",
+   "retired_canonical": "node115-upper-twin-5c3bc20",
+   "retired_fde": "0xfdd328",
+   "retired_target_sha256": "99151f54edc269a6183d3023c974145f549c3fd452f1aa43904e5e434e43e31b",
+   "packet": "research/work-items/RE-001-node115-upper-twins/comparison.json",
+   "record": 468,
+   "compiler": {
+    "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+    "encoding": "binary",
+    "offset": 10764,
+    "body_sha256": "23528d4b9905965fa3e0be74e3bbe972688d9ef5e32cc440247d86d6be200bb1"
+   },
+   "sibling": "node115-fp-w4-1609850",
+   "sibling_start": "0x1609850",
+   "sibling_fde": "0xcbd1ac",
+   "sibling_target_sha256": "b4df0e8710a86c720c2a71a8932d9f4031e43a537b6d7d8229559fd2d86e09c6",
+   "offsets": [
+    34,
+    63,
+    70,
+    77,
+    103,
+    110,
+    176,
+    197
+   ],
+   "lower_destinations": [
+    "0x46c638",
+    "0x46c641",
+    "0x64055a8",
+    "0x64dfad0",
+    "0x46c64c",
+    "0x64055c8",
+    "0x46e92e",
+    "0x46e84c"
+   ],
+   "retired_destinations": [
+    "0x943dce",
+    "0x943dd7",
+    "0x64c0c98",
+    "0x64dfad0",
+    "0x943de2",
+    "0x64c0cb8",
+    "0x46e92e",
+    "0x46e84c"
+   ],
+   "sibling_destinations": [
+    "0x46a8b4",
+    "0x46a8bd",
+    "0x6403148",
+    "0x64dfad0",
+    "0x46a8c8",
+    "0x6403168",
+    "0x46e92e",
+    "0x46e84c"
+   ],
+   "different_from_retired": [
+    0,
+    1,
+    2,
+    4,
+    5
+   ],
+   "different_from_sibling": [
+    0,
+    1,
+    2,
+    4,
+    5
+   ],
+   "same_destinations_live": []
+  },
+  {
+   "start": "0x16a0de0",
+   "end": "0x16a0ebd",
+   "fde": "0xcc5a80",
+   "id": "node115-fde-twin-16a0de0",
+   "target_sha256": "98b045c607a014fb0d042fe99b72abae6ae88ad3ddb299e4534540a11ce5794d",
+   "source_sha256": "23528d4b9905965fa3e0be74e3bbe972688d9ef5e32cc440247d86d6be200bb1",
+   "retired_canonical": "node115-upper-twin-5c3bc20",
+   "retired_fde": "0xfdd328",
+   "retired_target_sha256": "99151f54edc269a6183d3023c974145f549c3fd452f1aa43904e5e434e43e31b",
+   "packet": "research/work-items/RE-001-node115-upper-twins/comparison.json",
+   "record": 468,
+   "compiler": {
+    "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+    "encoding": "binary",
+    "offset": 10764,
+    "body_sha256": "23528d4b9905965fa3e0be74e3bbe972688d9ef5e32cc440247d86d6be200bb1"
+   },
+   "sibling": "node115-fp-w4-1609850",
+   "sibling_start": "0x1609850",
+   "sibling_fde": "0xcbd1ac",
+   "sibling_target_sha256": "b4df0e8710a86c720c2a71a8932d9f4031e43a537b6d7d8229559fd2d86e09c6",
+   "offsets": [
+    34,
+    63,
+    70,
+    77,
+    103,
+    110,
+    176,
+    197
+   ],
+   "lower_destinations": [
+    "0x47b8d4",
+    "0x47b8dd",
+    "0x6408ec0",
+    "0x64dfad0",
+    "0x47b8e8",
+    "0x6408ee0",
+    "0x46e92e",
+    "0x46e84c"
+   ],
+   "retired_destinations": [
+    "0x943dce",
+    "0x943dd7",
+    "0x64c0c98",
+    "0x64dfad0",
+    "0x943de2",
+    "0x64c0cb8",
+    "0x46e92e",
+    "0x46e84c"
+   ],
+   "sibling_destinations": [
+    "0x46a8b4",
+    "0x46a8bd",
+    "0x6403148",
+    "0x64dfad0",
+    "0x46a8c8",
+    "0x6403168",
+    "0x46e92e",
+    "0x46e84c"
+   ],
+   "different_from_retired": [
+    0,
+    1,
+    2,
+    4,
+    5
+   ],
+   "different_from_sibling": [
+    0,
+    1,
+    2,
+    4,
+    5
+   ],
+   "same_destinations_live": []
+  },
+  {
+   "start": "0x16a2490",
+   "end": "0x16a25b8",
+   "fde": "0xcc5cac",
+   "id": "node115-fde-twin-16a2490",
+   "target_sha256": "f5644ecd0354fc0c3b4f0b36119122b077901ab44468e01b3d4533bbfd55fbed",
+   "source_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7",
+   "retired_canonical": "node115-upper-twin-5c39370",
+   "retired_fde": "0xfdce14",
+   "retired_target_sha256": "b6f115319f0b66e7c769db00f0efa703e85436235889bfe73269c8bca788288b",
+   "packet": "research/work-items/RE-001-node115-upper-twins/comparison.json",
+   "record": 467,
+   "compiler": {
+    "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+    "encoding": "binary",
+    "offset": 64608,
+    "body_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7"
+   },
+   "sibling": "node115-fp-w4-2d49350",
+   "sibling_start": "0x2d49350",
+   "sibling_fde": "0xd93cc4",
+   "sibling_target_sha256": "3d2a9884a77aca20dd6d19221d8d0fd6aaf7c110192dae75a5b7a0c0bbb0ca4b",
+   "offsets": [
+    38,
+    85,
+    113,
+    140,
+    206,
+    226,
+    251,
+    274
+   ],
+   "lower_destinations": [
+    "0x47be28",
+    "0x46e7c4",
+    "0x16a0c30",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x16a0c30",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "retired_destinations": [
+    "0x943cf9",
+    "0x46e7c4",
+    "0x5c3b940",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x5c3b940",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "sibling_destinations": [
+    "0x616c4b",
+    "0x46e7c4",
+    "0x24a6610",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x24a6610",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "different_from_retired": [
+    0,
+    2,
+    5
+   ],
+   "different_from_sibling": [
+    0,
+    2,
+    5
+   ],
+   "same_destinations_live": []
+  },
+  {
+   "start": "0x1717d20",
+   "end": "0x1717e48",
+   "fde": "0xcc9944",
+   "id": "node115-fde-twin-1717d20",
+   "target_sha256": "28f618a539e458a4d56322c52e595c3318c908f6c75e629b40272d0e17f948c4",
+   "source_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7",
+   "retired_canonical": "node115-upper-twin-5c39370",
+   "retired_fde": "0xfdce14",
+   "retired_target_sha256": "b6f115319f0b66e7c769db00f0efa703e85436235889bfe73269c8bca788288b",
+   "packet": "research/work-items/RE-001-node115-upper-twins/comparison.json",
+   "record": 467,
+   "compiler": {
+    "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+    "encoding": "binary",
+    "offset": 64608,
+    "body_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7"
+   },
+   "sibling": "node115-fp-w4-2d49350",
+   "sibling_start": "0x2d49350",
+   "sibling_fde": "0xd93cc4",
+   "sibling_target_sha256": "3d2a9884a77aca20dd6d19221d8d0fd6aaf7c110192dae75a5b7a0c0bbb0ca4b",
+   "offsets": [
+    38,
+    85,
+    113,
+    140,
+    206,
+    226,
+    251,
+    274
+   ],
+   "lower_destinations": [
+    "0x47eeb4",
+    "0x46e7c4",
+    "0x16c7580",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x16c7580",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "retired_destinations": [
+    "0x943cf9",
+    "0x46e7c4",
+    "0x5c3b940",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x5c3b940",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "sibling_destinations": [
+    "0x616c4b",
+    "0x46e7c4",
+    "0x24a6610",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x24a6610",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "different_from_retired": [
+    0,
+    2,
+    5
+   ],
+   "different_from_sibling": [
+    0,
+    2,
+    5
+   ],
+   "same_destinations_live": []
+  },
+  {
+   "start": "0x17a6330",
+   "end": "0x17a6458",
+   "fde": "0xcd1304",
+   "id": "node115-fde-twin-17a6330",
+   "target_sha256": "360b68138dc2d34df8b24d2a1f200edbe5407758c363eed1fd14413655beaf77",
+   "source_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7",
+   "retired_canonical": "node115-upper-twin-5c39370",
+   "retired_fde": "0xfdce14",
+   "retired_target_sha256": "b6f115319f0b66e7c769db00f0efa703e85436235889bfe73269c8bca788288b",
+   "packet": "research/work-items/RE-001-node115-upper-twins/comparison.json",
+   "record": 467,
+   "compiler": {
+    "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+    "encoding": "binary",
+    "offset": 64608,
+    "body_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7"
+   },
+   "sibling": "node115-fp-w4-2d49350",
+   "sibling_start": "0x2d49350",
+   "sibling_fde": "0xd93cc4",
+   "sibling_target_sha256": "3d2a9884a77aca20dd6d19221d8d0fd6aaf7c110192dae75a5b7a0c0bbb0ca4b",
+   "offsets": [
+    38,
+    85,
+    113,
+    140,
+    206,
+    226,
+    251,
+    274
+   ],
+   "lower_destinations": [
+    "0x49ae61",
+    "0x46e7c4",
+    "0x17a46b0",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x17a46b0",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "retired_destinations": [
+    "0x943cf9",
+    "0x46e7c4",
+    "0x5c3b940",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x5c3b940",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "sibling_destinations": [
+    "0x616c4b",
+    "0x46e7c4",
+    "0x24a6610",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x24a6610",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "different_from_retired": [
+    0,
+    2,
+    5
+   ],
+   "different_from_sibling": [
+    0,
+    2,
+    5
+   ],
+   "same_destinations_live": []
+  },
+  {
+   "start": "0x228a860",
+   "end": "0x228aa25",
+   "fde": "0x10e8e20",
+   "id": "node115-fde-twin-228a860",
+   "target_sha256": "796f6e1decb933660316be5c993d7da56aa1f1fb5206775a6d67b9352d81973c",
+   "source_sha256": "c2f97e504213a3c00cc8783b021da976bef2cdfe34472dcb139b65983b5af1c0",
+   "retired_canonical": "node115-upper-twin-41c1df0",
+   "retired_fde": "0x1295818",
+   "retired_target_sha256": "ed10597a021def93043cf3f2fb5f035ad098fc4260508b8e1f069f176d7657ac",
+   "packet": "research/work-items/RE-001-node115-upper-twins-2/comparison.json",
+   "record": 15,
+   "compiler": {
+    "path": "research/work-items/RE-007-node115-dex-registry-identity-batch-2/bodies.bin",
+    "encoding": "binary",
+    "offset": 2627,
+    "body_sha256": "c2f97e504213a3c00cc8783b021da976bef2cdfe34472dcb139b65983b5af1c0"
+   },
+   "sibling": "node115-i3920-hip3-stage-22927f0",
+   "sibling_start": "0x22927f0",
+   "sibling_fde": "0x10ea45c",
+   "sibling_target_sha256": "48f66e3373a00cc94ea47ea831baa3cdc8e764053b9a701cf3d46af37f35f80a",
+   "offsets": [
+    95,
+    199,
+    225,
+    244,
+    370,
+    402,
+    441,
+    449
+   ],
+   "lower_destinations": [
+    "0x25e7c10",
+    "0x275c1f0",
+    "0x2299050",
+    "0x22999e0",
+    "0x64df4a0",
+    "0x231e050",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "retired_destinations": [
+    "0x3d50540",
+    "0x4207a30",
+    "0x41d17f0",
+    "0x41d4150",
+    "0x64df4a0",
+    "0x43bd910",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "sibling_destinations": [
+    "0x25e7c10",
+    "0x2bc7610",
+    "0x2299050",
+    "0x22999e0",
+    "0x64df4a0",
+    "0x231e050",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "different_from_retired": [
+    0,
+    1,
+    2,
+    3,
+    5
+   ],
+   "different_from_sibling": [
+    1
+   ],
+   "same_destinations_live": []
+  },
+  {
+   "start": "0x2290380",
+   "end": "0x2290545",
+   "fde": "0x10e9e38",
+   "id": "node115-fde-twin-2290380",
+   "target_sha256": "1919895411cb0f6aee41c2be5b53603e3a878f620afec65acb31c1d86fb06b23",
+   "source_sha256": "c2f97e504213a3c00cc8783b021da976bef2cdfe34472dcb139b65983b5af1c0",
+   "retired_canonical": "node115-upper-twin-41c1df0",
+   "retired_fde": "0x1295818",
+   "retired_target_sha256": "ed10597a021def93043cf3f2fb5f035ad098fc4260508b8e1f069f176d7657ac",
+   "packet": "research/work-items/RE-001-node115-upper-twins-2/comparison.json",
+   "record": 15,
+   "compiler": {
+    "path": "research/work-items/RE-007-node115-dex-registry-identity-batch-2/bodies.bin",
+    "encoding": "binary",
+    "offset": 2627,
+    "body_sha256": "c2f97e504213a3c00cc8783b021da976bef2cdfe34472dcb139b65983b5af1c0"
+   },
+   "sibling": "node115-i3920-hip3-stage-22927f0",
+   "sibling_start": "0x22927f0",
+   "sibling_fde": "0x10ea45c",
+   "sibling_target_sha256": "48f66e3373a00cc94ea47ea831baa3cdc8e764053b9a701cf3d46af37f35f80a",
+   "offsets": [
+    95,
+    199,
+    225,
+    244,
+    370,
+    402,
+    441,
+    449
+   ],
+   "lower_destinations": [
+    "0x25e7c10",
+    "0x2751d30",
+    "0x2293d70",
+    "0x22999e0",
+    "0x64df4a0",
+    "0x231e050",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "retired_destinations": [
+    "0x3d50540",
+    "0x4207a30",
+    "0x41d17f0",
+    "0x41d4150",
+    "0x64df4a0",
+    "0x43bd910",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "sibling_destinations": [
+    "0x25e7c10",
+    "0x2bc7610",
+    "0x2299050",
+    "0x22999e0",
+    "0x64df4a0",
+    "0x231e050",
+    "0x64df4a0",
+    "0x63f0a50"
+   ],
+   "different_from_retired": [
+    0,
+    1,
+    2,
+    3,
+    5
+   ],
+   "different_from_sibling": [
+    1,
+    2
+   ],
+   "same_destinations_live": []
+  },
+  {
+   "start": "0x27760e0",
+   "end": "0x27761c2",
+   "fde": "0x113821c",
+   "id": "node115-fde-twin-27760e0",
+   "target_sha256": "8a8af4d205c21ab3d306ff82a82a0c004f8f737981150ea3b878a90fcadd8aee",
+   "source_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b",
+   "retired_canonical": "node115-upper-twin-3d839f0",
+   "retired_fde": "0x1263c68",
+   "retired_target_sha256": "ce7ab106ef384c0ccb2be95d4086b885819c88e410780c606f575ce3430ddeda",
+   "packet": "research/work-items/RE-001-node115-upper-twins/comparison.json",
+   "record": 3,
+   "compiler": {
+    "path": "research/work-items/RE-009-node115-abci-hash-batch-identity/bodies.bin",
+    "encoding": "binary",
+    "offset": 1235,
+    "length": 226,
+    "body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b"
+   },
+   "sibling": "node115-fp-abci-batch-input-vector-drop-22fc7f0",
+   "sibling_start": "0x22fc7f0",
+   "sibling_fde": "0x10f088c",
+   "sibling_target_sha256": "b81ffa5bfffe01e61f6d3473cf9c51475f7e285311fd0e3f4b0e235cabd7e845",
+   "offsets": [
+    79,
+    118,
+    164,
+    172,
+    214,
+    222
+   ],
+   "lower_destinations": [
+    "0x2308120",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x2308120",
+    "0x64df4c0"
+   ],
+   "retired_destinations": [
+    "0x3d8d370",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x3d8d370",
+    "0x64df4c0"
+   ],
+   "sibling_destinations": [
+    "0x2308120",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x2308120",
+    "0x64df4c0"
+   ],
+   "different_from_retired": [
+    0,
+    4
+   ],
+   "different_from_sibling": [],
+   "same_destinations_live": [
+    "node115-fp-abci-batch-input-vector-drop-22fc7f0",
+    "node115-abci-owned-drop-owned-iterator-29e2460",
+    "node115-abci-owned-drop-pending-map-2c9fb70"
+   ]
+  },
+  {
+   "start": "0x2823500",
+   "end": "0x28235bc",
+   "fde": "0x114d780",
+   "id": "node115-fde-twin-2823500",
+   "target_sha256": "bc53be5cf4c2f102786ffdc3025bbe3a4c4a2cb1708680c4e4d7f103f170ee4e",
+   "source_sha256": "66b3fe5a213724f20740429bbb934d3a955a7e81becb2a3d5e0df2eb8d57df6b",
+   "retired_canonical": "node115-upper-twin-3d65550",
+   "retired_fde": "0x125ebcc",
+   "retired_target_sha256": "56083c939229de564afbfaf62b517837224ea53a8d86dbf8913a717d8324d003",
+   "packet": "research/work-items/RE-001-node115-upper-twins-4/comparison.json",
+   "record": 27,
+   "compiler": {
+    "path": "research/work-items/RE-009-node115-abci-tree-intoiter-drop/bodies.bin",
+    "encoding": "binary",
+    "offset": 0,
+    "length": 188,
+    "body_sha256": "66b3fe5a213724f20740429bbb934d3a955a7e81becb2a3d5e0df2eb8d57df6b"
+   },
+   "sibling": "node115-fp-abci-tree-intoiter-drop-59d11c0",
+   "sibling_start": "0x59d11c0",
+   "sibling_fde": "0x139cd68",
+   "sibling_target_sha256": "d64de5f60986a9f63b21b0f445512fb4f291396a8491f0f5e5583ee790f747f4",
+   "offsets": [
+    62,
+    100,
+    141,
+    170,
+    178,
+    184
+   ],
+   "lower_destinations": [
+    "0x2779110",
+    "0x64df4a0",
+    "0x2779110",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x64df4c0"
+   ],
+   "retired_destinations": [
+    "0x3d54f90",
+    "0x64df4a0",
+    "0x3d54f90",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x64df4c0"
+   ],
+   "sibling_destinations": [
+    "0x59508a0",
+    "0x64df4a0",
+    "0x59508a0",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x64df4c0"
+   ],
+   "different_from_retired": [
+    0,
+    2
+   ],
+   "different_from_sibling": [
+    0,
+    2
+   ],
+   "same_destinations_live": []
+  },
+  {
+   "start": "0x28e6be0",
+   "end": "0x28e6cf9",
+   "fde": "0xd6853c",
+   "id": "node115-fde-twin-28e6be0",
+   "target_sha256": "fa9271d16bc91475a08c8a4fc01722d3fc75f516c110cbed5ab51ed2779ba964",
+   "source_sha256": "e0c9ab45d17085a0e405414059500feade39bbec66ba3a3902ffa70363d58a59",
+   "retired_canonical": "node115-upper-twin-59331a0",
+   "retired_fde": "0xfb70e8",
+   "retired_target_sha256": "62616dee4d42b6c2e537ceaa5ffe11b2f3e1d9a7fd939fabd20af19351e4b64b",
+   "packet": "research/work-items/RE-001-node115-upper-twins/comparison.json",
+   "record": 407,
+   "compiler": {
+    "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 75897,
+    "body_sha256": "e0c9ab45d17085a0e405414059500feade39bbec66ba3a3902ffa70363d58a59"
+   },
+   "sibling": "node115-fp-ser3-action-wire-51a45c0",
+   "sibling_start": "0x51a45c0",
+   "sibling_fde": "0xf5b734",
+   "sibling_target_sha256": "9961283cad5e57b581d7ef92f3687f74eb91da62f9c8fdbf1a2cf2fcc51a4827",
+   "offsets": [
+    62,
+    77,
+    96,
+    114,
+    195,
+    235,
+    271
+   ],
+   "lower_destinations": [
+    "0x5fe81b",
+    "0x2599a10",
+    "0x5feb5d",
+    "0x25a0120",
+    "0x64e0b08",
+    "0x231e050",
+    "0x231e050"
+   ],
+   "retired_destinations": [
+    "0x937c85",
+    "0x506d150",
+    "0x937c86",
+    "0x50783d0",
+    "0x64e0b08",
+    "0x5963a10",
+    "0x5963a10"
+   ],
+   "sibling_destinations": [
+    "0x91e544",
+    "0x50726f0",
+    "0x91e569",
+    "0x508b2c0",
+    "0x64e0b08",
+    "0x5963a10",
+    "0x5963a10"
+   ],
+   "different_from_retired": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6
+   ],
+   "different_from_sibling": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6
+   ],
+   "same_destinations_live": []
+  },
+  {
+   "start": "0x2a8d6e0",
+   "end": "0x2a8d808",
+   "fde": "0xd7b7b4",
+   "id": "node115-fde-twin-2a8d6e0",
+   "target_sha256": "7c67302d9a0d0341051642b66d2b4eeb8f4ab55f389459688c4e03fdafff08c7",
+   "source_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7",
+   "retired_canonical": "node115-upper-twin-5c39370",
+   "retired_fde": "0xfdce14",
+   "retired_target_sha256": "b6f115319f0b66e7c769db00f0efa703e85436235889bfe73269c8bca788288b",
+   "packet": "research/work-items/RE-001-node115-upper-twins/comparison.json",
+   "record": 467,
+   "compiler": {
+    "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+    "encoding": "binary",
+    "offset": 64608,
+    "body_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7"
+   },
+   "sibling": "node115-fp-w4-2d49350",
+   "sibling_start": "0x2d49350",
+   "sibling_fde": "0xd93cc4",
+   "sibling_target_sha256": "3d2a9884a77aca20dd6d19221d8d0fd6aaf7c110192dae75a5b7a0c0bbb0ca4b",
+   "offsets": [
+    38,
+    85,
+    113,
+    140,
+    206,
+    226,
+    251,
+    274
+   ],
+   "lower_destinations": [
+    "0x606c66",
+    "0x46e7c4",
+    "0x24a7870",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x24a7870",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "retired_destinations": [
+    "0x943cf9",
+    "0x46e7c4",
+    "0x5c3b940",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x5c3b940",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "sibling_destinations": [
+    "0x616c4b",
+    "0x46e7c4",
+    "0x24a6610",
+    "0x46e7c5",
+    "0x64078f8",
+    "0x24a6610",
+    "0x46e7c2",
+    "0x46e84d"
+   ],
+   "different_from_retired": [
+    0,
+    2,
+    5
+   ],
+   "different_from_sibling": [
+    0,
+    2,
+    5
+   ],
+   "same_destinations_live": []
+  },
+  {
+   "start": "0x2c7bfa0",
+   "end": "0x2c7c07d",
+   "fde": "0xd873d8",
+   "id": "node115-fde-twin-2c7bfa0",
+   "target_sha256": "bdcc86a701e69be6a198a66ab7e2669b21729d15b8ebff9f3b75da602ec66c98",
+   "source_sha256": "23528d4b9905965fa3e0be74e3bbe972688d9ef5e32cc440247d86d6be200bb1",
+   "retired_canonical": "node115-upper-twin-5c3bc20",
+   "retired_fde": "0xfdd328",
+   "retired_target_sha256": "99151f54edc269a6183d3023c974145f549c3fd452f1aa43904e5e434e43e31b",
+   "packet": "research/work-items/RE-001-node115-upper-twins/comparison.json",
+   "record": 468,
+   "compiler": {
+    "path": "research/work-items/RE-001-node115-first-party-wave4-consolidation/bodies.bin",
+    "encoding": "binary",
+    "offset": 10764,
+    "body_sha256": "23528d4b9905965fa3e0be74e3bbe972688d9ef5e32cc440247d86d6be200bb1"
+   },
+   "sibling": "node115-fp-w4-1609850",
+   "sibling_start": "0x1609850",
+   "sibling_fde": "0xcbd1ac",
+   "sibling_target_sha256": "b4df0e8710a86c720c2a71a8932d9f4031e43a537b6d7d8229559fd2d86e09c6",
+   "offsets": [
+    34,
+    63,
+    70,
+    77,
+    103,
+    110,
+    176,
+    197
+   ],
+   "lower_destinations": [
+    "0x60c166",
+    "0x60c16f",
+    "0x644b138",
+    "0x64dfad0",
+    "0x60c17a",
+    "0x644b158",
+    "0x46e92e",
+    "0x46e84c"
+   ],
+   "retired_destinations": [
+    "0x943dce",
+    "0x943dd7",
+    "0x64c0c98",
+    "0x64dfad0",
+    "0x943de2",
+    "0x64c0cb8",
+    "0x46e92e",
+    "0x46e84c"
+   ],
+   "sibling_destinations": [
+    "0x46a8b4",
+    "0x46a8bd",
+    "0x6403148",
+    "0x64dfad0",
+    "0x46a8c8",
+    "0x6403168",
+    "0x46e92e",
+    "0x46e84c"
+   ],
+   "different_from_retired": [
+    0,
+    1,
+    2,
+    4,
+    5
+   ],
+   "different_from_sibling": [
+    0,
+    1,
+    2,
+    4,
+    5
+   ],
+   "same_destinations_live": []
+  },
+  {
+   "start": "0x2c87cd0",
+   "end": "0x2c87db2",
+   "fde": "0x118f9a8",
+   "id": "node115-fde-twin-2c87cd0",
+   "target_sha256": "186a052cb64574d2b4f4d08658ce932a54c7229c5486971a093209bbbac62293",
+   "source_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b",
+   "retired_canonical": "node115-upper-twin-3d839f0",
+   "retired_fde": "0x1263c68",
+   "retired_target_sha256": "ce7ab106ef384c0ccb2be95d4086b885819c88e410780c606f575ce3430ddeda",
+   "packet": "research/work-items/RE-001-node115-upper-twins/comparison.json",
+   "record": 3,
+   "compiler": {
+    "path": "research/work-items/RE-009-node115-abci-hash-batch-identity/bodies.bin",
+    "encoding": "binary",
+    "offset": 1235,
+    "length": 226,
+    "body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b"
+   },
+   "sibling": "node115-fp-abci-batch-input-vector-drop-22fc7f0",
+   "sibling_start": "0x22fc7f0",
+   "sibling_fde": "0x10f088c",
+   "sibling_target_sha256": "b81ffa5bfffe01e61f6d3473cf9c51475f7e285311fd0e3f4b0e235cabd7e845",
+   "offsets": [
+    79,
+    118,
+    164,
+    172,
+    214,
+    222
+   ],
+   "lower_destinations": [
+    "0x2308120",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x2308120",
+    "0x64df4c0"
+   ],
+   "retired_destinations": [
+    "0x3d8d370",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x3d8d370",
+    "0x64df4c0"
+   ],
+   "sibling_destinations": [
+    "0x2308120",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x2308120",
+    "0x64df4c0"
+   ],
+   "different_from_retired": [
+    0,
+    4
+   ],
+   "different_from_sibling": [],
+   "same_destinations_live": [
+    "node115-fp-abci-batch-input-vector-drop-22fc7f0",
+    "node115-abci-owned-drop-owned-iterator-29e2460",
+    "node115-abci-owned-drop-pending-map-2c9fb70"
+   ]
+  },
+  {
+   "start": "0x2d42fa0",
+   "end": "0x2d430b9",
+   "fde": "0xd932c4",
+   "id": "node115-fde-twin-2d42fa0",
+   "target_sha256": "e48f18cbaa0472a5be68c84cd13ac32af14a33b24a8b5a8a3886116deb8ce7b4",
+   "source_sha256": "e0c9ab45d17085a0e405414059500feade39bbec66ba3a3902ffa70363d58a59",
+   "retired_canonical": "node115-upper-twin-59331a0",
+   "retired_fde": "0xfb70e8",
+   "retired_target_sha256": "62616dee4d42b6c2e537ceaa5ffe11b2f3e1d9a7fd939fabd20af19351e4b64b",
+   "packet": "research/work-items/RE-001-node115-upper-twins/comparison.json",
+   "record": 407,
+   "compiler": {
+    "path": "research/work-items/RE-001-node115-first-party-serialize-wave3-census/bodies.bin",
+    "encoding": "binary",
+    "offset": 75897,
+    "body_sha256": "e0c9ab45d17085a0e405414059500feade39bbec66ba3a3902ffa70363d58a59"
+   },
+   "sibling": "node115-fp-ser3-action-wire-51a45c0",
+   "sibling_start": "0x51a45c0",
+   "sibling_fde": "0xf5b734",
+   "sibling_target_sha256": "9961283cad5e57b581d7ef92f3687f74eb91da62f9c8fdbf1a2cf2fcc51a4827",
+   "offsets": [
+    62,
+    77,
+    96,
+    114,
+    195,
+    235,
+    271
+   ],
+   "lower_destinations": [
+    "0x616833",
+    "0x259da10",
+    "0x616834",
+    "0x2590e90",
+    "0x64e0b08",
+    "0x231e050",
+    "0x231e050"
+   ],
+   "retired_destinations": [
+    "0x937c85",
+    "0x506d150",
+    "0x937c86",
+    "0x50783d0",
+    "0x64e0b08",
+    "0x5963a10",
+    "0x5963a10"
+   ],
+   "sibling_destinations": [
+    "0x91e544",
+    "0x50726f0",
+    "0x91e569",
+    "0x508b2c0",
+    "0x64e0b08",
+    "0x5963a10",
+    "0x5963a10"
+   ],
+   "different_from_retired": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6
+   ],
+   "different_from_sibling": [
+    0,
+    1,
+    2,
+    3,
+    5,
+    6
+   ],
+   "same_destinations_live": []
+  },
+  {
+   "start": "0x2dda650",
+   "end": "0x2dda732",
+   "fde": "0x11a7520",
+   "id": "node115-fde-twin-2dda650",
+   "target_sha256": "6691695702c13c163689e646d10ba65503dfddd39a5517a7f1c68f67e6a027a8",
+   "source_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b",
+   "retired_canonical": "node115-upper-twin-3d839f0",
+   "retired_fde": "0x1263c68",
+   "retired_target_sha256": "ce7ab106ef384c0ccb2be95d4086b885819c88e410780c606f575ce3430ddeda",
+   "packet": "research/work-items/RE-001-node115-upper-twins/comparison.json",
+   "record": 3,
+   "compiler": {
+    "path": "research/work-items/RE-009-node115-abci-hash-batch-identity/bodies.bin",
+    "encoding": "binary",
+    "offset": 1235,
+    "length": 226,
+    "body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b"
+   },
+   "sibling": "node115-fp-abci-batch-input-vector-drop-22fc7f0",
+   "sibling_start": "0x22fc7f0",
+   "sibling_fde": "0x10f088c",
+   "sibling_target_sha256": "b81ffa5bfffe01e61f6d3473cf9c51475f7e285311fd0e3f4b0e235cabd7e845",
+   "offsets": [
+    79,
+    118,
+    164,
+    172,
+    214,
+    222
+   ],
+   "lower_destinations": [
+    "0x2308120",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x2308120",
+    "0x64df4c0"
+   ],
+   "retired_destinations": [
+    "0x3d8d370",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x3d8d370",
+    "0x64df4c0"
+   ],
+   "sibling_destinations": [
+    "0x2308120",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x2308120",
+    "0x64df4c0"
+   ],
+   "different_from_retired": [
+    0,
+    4
+   ],
+   "different_from_sibling": [],
+   "same_destinations_live": [
+    "node115-fp-abci-batch-input-vector-drop-22fc7f0",
+    "node115-abci-owned-drop-owned-iterator-29e2460",
+    "node115-abci-owned-drop-pending-map-2c9fb70"
+   ]
+  },
+  {
+   "start": "0x2df9cf0",
+   "end": "0x2df9d37",
+   "fde": "0xd97150",
+   "id": "node115-fde-twin-2df9cf0",
+   "target_sha256": "bc42cdf41204eeebbec93e51364b035919cdd5ef2748e18f6e5527a42ddf581f",
+   "source_sha256": "d25e3d266fca10d35bc0f9dcb732cc1d3ea1ee49c5e0d7e324f78e2122451c7d",
+   "retired_canonical": "node115-upper-twin-4355ec0",
+   "retired_fde": "0xe9e8b8",
+   "retired_target_sha256": "b0f94169627555500d9e7086d2ca72ab72a559232e95b9fece3bfef4c1147245",
+   "packet": "research/work-items/RE-001-node115-upper-twins/comparison.json",
+   "record": 70,
+   "compiler": {
+    "path": "research/work-items/RE-009-node115-abci-group-identity/bodies.bin",
+    "encoding": "binary",
+    "offset": 2024,
+    "length": 71,
+    "body_sha256": "d25e3d266fca10d35bc0f9dcb732cc1d3ea1ee49c5e0d7e324f78e2122451c7d"
+   },
+   "sibling": "node115-abci-owned-epoch-guard-4e50e40",
+   "sibling_start": "0x4e50e40",
+   "sibling_fde": "0xf2c188",
+   "sibling_target_sha256": "7eb7f4b4d105318a6665fff5220b29445e4024d6952dd323655b1e59fd12986c",
+   "offsets": [
+    53,
+    61,
+    67
+   ],
+   "lower_destinations": [
+    "0x64e1fb8",
+    "0x6450c80",
+    "0x64df848"
+   ],
+   "retired_destinations": [
+    "0x64e1fb8",
+    "0x64869a8",
+    "0x64df848"
+   ],
+   "sibling_destinations": [
+    "0x64e1fb8",
+    "0x649d890",
+    "0x64df848"
+   ],
+   "different_from_retired": [
+    1
+   ],
+   "different_from_sibling": [
+    1
+   ],
+   "same_destinations_live": []
+  },
+  {
+   "start": "0x36cf2f0",
+   "end": "0x36cf3d2",
+   "fde": "0x11f0910",
+   "id": "node115-fde-twin-36cf2f0",
+   "target_sha256": "e99f2be5b601448675a738cf405c55639ca53735b9797e68c7761344f7248c42",
+   "source_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b",
+   "retired_canonical": "node115-upper-twin-3d839f0",
+   "retired_fde": "0x1263c68",
+   "retired_target_sha256": "ce7ab106ef384c0ccb2be95d4086b885819c88e410780c606f575ce3430ddeda",
+   "packet": "research/work-items/RE-001-node115-upper-twins/comparison.json",
+   "record": 3,
+   "compiler": {
+    "path": "research/work-items/RE-009-node115-abci-hash-batch-identity/bodies.bin",
+    "encoding": "binary",
+    "offset": 1235,
+    "length": 226,
+    "body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b"
+   },
+   "sibling": "node115-fp-abci-batch-input-vector-drop-22fc7f0",
+   "sibling_start": "0x22fc7f0",
+   "sibling_fde": "0x10f088c",
+   "sibling_target_sha256": "b81ffa5bfffe01e61f6d3473cf9c51475f7e285311fd0e3f4b0e235cabd7e845",
+   "offsets": [
+    79,
+    118,
+    164,
+    172,
+    214,
+    222
+   ],
+   "lower_destinations": [
+    "0x3d8d370",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x3d8d370",
+    "0x64df4c0"
+   ],
+   "retired_destinations": [
+    "0x3d8d370",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x3d8d370",
+    "0x64df4c0"
+   ],
+   "sibling_destinations": [
+    "0x2308120",
+    "0x64df4a0",
+    "0x64df4a0",
+    "0x63f0a50",
+    "0x2308120",
+    "0x64df4c0"
+   ],
+   "different_from_retired": [],
+   "different_from_sibling": [
+    0,
+    4
+   ],
+   "same_destinations_live": []
+  }
+ ],
+ "originals": [
+  {
+   "record": {
+    "id": "node115-fde-twin-14c28c0",
+    "start": 21768384,
+    "end": 21768680,
+    "canonical": "node115-upper-twin-475b9e0",
+    "canonical_version": 0,
+    "canonical_start": 74824160,
+    "target_body_sha256": "053c0f07893c4adf28b24c579b58a78d484c367f4dbc619ed0328cc582b6359a",
+    "comparison": {
+     "bytes": 296,
+     "raw_equal_bytes": 266,
+     "relocation_bytes": 32,
+     "non_relocation_bytes": 264,
+     "equal_non_relocation_bytes": 264,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x464b7d",
+      "canonical_va": "0x7e03bf",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c4",
+      "canonical_va": "0x46e7c4",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x1534720",
+      "canonical_va": "0x475b740",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c5",
+      "canonical_va": "0x46e7c5",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".data.rel.ro",
+      "va": "0x64078f8",
+      "canonical_va": "0x64078f8",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x1534720",
+      "canonical_va": "0x475b740",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c2",
+      "canonical_va": "0x46e7c2",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e84d",
+      "canonical_va": "0x46e84d",
+      "same_destination": true
+     }
+    ],
+    "source_offset": 26791,
+    "source_body_sha256": "640397c37369f492bb4787f97a976415f9cf3e8561d4b46687dce7fb84b0cb9d",
+    "relocations": [
+     {
+      "offset": 38,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 85,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 113,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 140,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 206,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 226,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 251,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 274,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-14c28c0",
+    "label": "masked twin of FDE 0x53d55c0 (0x475b9e0) [FDE twin of 0x475b9e0; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 21768384,
+    "end": 21768680,
+    "target_body_sha256": "053c0f07893c4adf28b24c579b58a78d484c367f4dbc619ed0328cc582b6359a",
+    "source": {
+     "path": "research/work-items/RE-001-node115-upper-twins/bodies.bin",
+     "encoding": "binary",
+     "offset": 26791,
+     "length": 296,
+     "body_sha256": "640397c37369f492bb4787f97a976415f9cf3e8561d4b46687dce7fb84b0cb9d"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x53d55c0 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "pointer": [
+      "records",
+      22,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-14d3350",
+    "start": 21836624,
+    "end": 21836920,
+    "canonical": "node115-upper-twin-5c39370",
+    "canonical_version": 0,
+    "canonical_start": 96703344,
+    "target_body_sha256": "1e31f72dc378f07f7349eb4ab5c6deb0efa28d1368c9e35f1244857a844732ec",
+    "comparison": {
+     "bytes": 296,
+     "raw_equal_bytes": 266,
+     "relocation_bytes": 32,
+     "non_relocation_bytes": 264,
+     "equal_non_relocation_bytes": 264,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x4651df",
+      "canonical_va": "0x943cf9",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c4",
+      "canonical_va": "0x46e7c4",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x15ea8f0",
+      "canonical_va": "0x5c3b940",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c5",
+      "canonical_va": "0x46e7c5",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".data.rel.ro",
+      "va": "0x64078f8",
+      "canonical_va": "0x64078f8",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x15ea8f0",
+      "canonical_va": "0x5c3b940",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c2",
+      "canonical_va": "0x46e7c2",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e84d",
+      "canonical_va": "0x46e84d",
+      "same_destination": true
+     }
+    ],
+    "source_offset": 70607,
+    "source_body_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7",
+    "relocations": [
+     {
+      "offset": 38,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 85,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 113,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 140,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 206,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 226,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 251,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 274,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-14d3350",
+    "label": "masked twin of FDE 0x2d49350 (0x5c39370) [FDE twin of 0x5c39370; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 21836624,
+    "end": 21836920,
+    "target_body_sha256": "1e31f72dc378f07f7349eb4ab5c6deb0efa28d1368c9e35f1244857a844732ec",
+    "source": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
+     "encoding": "binary",
+     "offset": 2212,
+     "length": 296,
+     "body_sha256": "c637723ba798634a984fd17f7e452da9204385a256dbb42204e397b532e8d22d"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2d49350 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+     "pointer": [
+      "records",
+      10,
+      "relocations"
+     ]
+    },
+    "prior_candidate": {
+     "id": "node115-fde-twin-14d3350",
+     "label": "masked twin of FDE 0x2d49350 (0x5c39370) [FDE twin of 0x5c39370; relocation destinations unverified]",
+     "component": "foundation",
+     "target": "node115",
+     "start": 21836624,
+     "end": 21836920,
+     "target_body_sha256": "1e31f72dc378f07f7349eb4ab5c6deb0efa28d1368c9e35f1244857a844732ec",
+     "source": {
+      "path": "research/work-items/RE-001-node115-upper-twins/bodies.bin",
+      "encoding": "binary",
+      "offset": 70607,
+      "length": 296,
+      "body_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7"
+     },
+     "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2d49350 (reused for an FDE twin)",
+     "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+     "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "relocations": {
+      "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+      "pointer": [
+       "records",
+       47,
+       "relocations"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-1629a30",
+    "start": 23239216,
+    "end": 23239437,
+    "canonical": "node115-upper-twin-5c3bc20",
+    "canonical_version": 0,
+    "canonical_start": 96713760,
+    "target_body_sha256": "66b2c8b3e90fb28409bc02f06783374c5df06e2d4033751ca36b5025dd5ef229",
+    "comparison": {
+     "bytes": 221,
+     "raw_equal_bytes": 189,
+     "relocation_bytes": 32,
+     "non_relocation_bytes": 189,
+     "equal_non_relocation_bytes": 189,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46c638",
+      "canonical_va": "0x943dce",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46c641",
+      "canonical_va": "0x943dd7",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".data.rel.ro",
+      "va": "0x64055a8",
+      "canonical_va": "0x64c0c98",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64dfad0",
+      "canonical_va": "0x64dfad0",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46c64c",
+      "canonical_va": "0x943de2",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".data.rel.ro",
+      "va": "0x64055c8",
+      "canonical_va": "0x64c0cb8",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e92e",
+      "canonical_va": "0x46e92e",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e84c",
+      "canonical_va": "0x46e84c",
+      "same_destination": true
+     }
+    ],
+    "source_offset": 25418,
+    "source_body_sha256": "23528d4b9905965fa3e0be74e3bbe972688d9ef5e32cc440247d86d6be200bb1",
+    "relocations": [
+     {
+      "offset": 34,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 63,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 70,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 77,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 103,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 110,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 176,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 197,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-1629a30",
+    "label": "masked twin of FDE 0x1609850 (0x5c3bc20) [FDE twin of 0x5c3bc20; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 23239216,
+    "end": 23239437,
+    "target_body_sha256": "66b2c8b3e90fb28409bc02f06783374c5df06e2d4033751ca36b5025dd5ef229",
+    "source": {
+     "path": "research/work-items/RE-001-node115-upper-twins/bodies.bin",
+     "encoding": "binary",
+     "offset": 25418,
+     "length": 221,
+     "body_sha256": "23528d4b9905965fa3e0be74e3bbe972688d9ef5e32cc440247d86d6be200bb1"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x1609850 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "pointer": [
+      "records",
+      84,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-16a0de0",
+    "start": 23727584,
+    "end": 23727805,
+    "canonical": "node115-upper-twin-5c3bc20",
+    "canonical_version": 0,
+    "canonical_start": 96713760,
+    "target_body_sha256": "98b045c607a014fb0d042fe99b72abae6ae88ad3ddb299e4534540a11ce5794d",
+    "comparison": {
+     "bytes": 221,
+     "raw_equal_bytes": 189,
+     "relocation_bytes": 32,
+     "non_relocation_bytes": 189,
+     "equal_non_relocation_bytes": 189,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x47b8d4",
+      "canonical_va": "0x943dce",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x47b8dd",
+      "canonical_va": "0x943dd7",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".data.rel.ro",
+      "va": "0x6408ec0",
+      "canonical_va": "0x64c0c98",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64dfad0",
+      "canonical_va": "0x64dfad0",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x47b8e8",
+      "canonical_va": "0x943de2",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".data.rel.ro",
+      "va": "0x6408ee0",
+      "canonical_va": "0x64c0cb8",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e92e",
+      "canonical_va": "0x46e92e",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e84c",
+      "canonical_va": "0x46e84c",
+      "same_destination": true
+     }
+    ],
+    "source_offset": 25418,
+    "source_body_sha256": "23528d4b9905965fa3e0be74e3bbe972688d9ef5e32cc440247d86d6be200bb1",
+    "relocations": [
+     {
+      "offset": 34,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 63,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 70,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 77,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 103,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 110,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 176,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 197,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-16a0de0",
+    "label": "masked twin of FDE 0x1609850 (0x5c3bc20) [FDE twin of 0x5c3bc20; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 23727584,
+    "end": 23727805,
+    "target_body_sha256": "98b045c607a014fb0d042fe99b72abae6ae88ad3ddb299e4534540a11ce5794d",
+    "source": {
+     "path": "research/work-items/RE-001-node115-upper-twins/bodies.bin",
+     "encoding": "binary",
+     "offset": 25418,
+     "length": 221,
+     "body_sha256": "23528d4b9905965fa3e0be74e3bbe972688d9ef5e32cc440247d86d6be200bb1"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x1609850 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "pointer": [
+      "records",
+      94,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-16a2490",
+    "start": 23733392,
+    "end": 23733688,
+    "canonical": "node115-upper-twin-5c39370",
+    "canonical_version": 0,
+    "canonical_start": 96703344,
+    "target_body_sha256": "f5644ecd0354fc0c3b4f0b36119122b077901ab44468e01b3d4533bbfd55fbed",
+    "comparison": {
+     "bytes": 296,
+     "raw_equal_bytes": 264,
+     "relocation_bytes": 32,
+     "non_relocation_bytes": 264,
+     "equal_non_relocation_bytes": 264,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x47be28",
+      "canonical_va": "0x943cf9",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c4",
+      "canonical_va": "0x46e7c4",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x16a0c30",
+      "canonical_va": "0x5c3b940",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c5",
+      "canonical_va": "0x46e7c5",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".data.rel.ro",
+      "va": "0x64078f8",
+      "canonical_va": "0x64078f8",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x16a0c30",
+      "canonical_va": "0x5c3b940",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c2",
+      "canonical_va": "0x46e7c2",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e84d",
+      "canonical_va": "0x46e84d",
+      "same_destination": true
+     }
+    ],
+    "source_offset": 70607,
+    "source_body_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7",
+    "relocations": [
+     {
+      "offset": 38,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 85,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 113,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 140,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 206,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 226,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 251,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 274,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-16a2490",
+    "label": "masked twin of FDE 0x2d49350 (0x5c39370) [FDE twin of 0x5c39370; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 23733392,
+    "end": 23733688,
+    "target_body_sha256": "f5644ecd0354fc0c3b4f0b36119122b077901ab44468e01b3d4533bbfd55fbed",
+    "source": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
+     "encoding": "binary",
+     "offset": 3039,
+     "length": 296,
+     "body_sha256": "8345a0f30a0d12d4b70d96122844777dbbc4f5eba2820b052a2bddd57252503c"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2d49350 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+     "pointer": [
+      "records",
+      20,
+      "relocations"
+     ]
+    },
+    "prior_candidate": {
+     "id": "node115-fde-twin-16a2490",
+     "label": "masked twin of FDE 0x2d49350 (0x5c39370) [FDE twin of 0x5c39370; relocation destinations unverified]",
+     "component": "foundation",
+     "target": "node115",
+     "start": 23733392,
+     "end": 23733688,
+     "target_body_sha256": "f5644ecd0354fc0c3b4f0b36119122b077901ab44468e01b3d4533bbfd55fbed",
+     "source": {
+      "path": "research/work-items/RE-001-node115-upper-twins/bodies.bin",
+      "encoding": "binary",
+      "offset": 70607,
+      "length": 296,
+      "body_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7"
+     },
+     "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2d49350 (reused for an FDE twin)",
+     "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+     "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "relocations": {
+      "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+      "pointer": [
+       "records",
+       97,
+       "relocations"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-1717d20",
+    "start": 24214816,
+    "end": 24215112,
+    "canonical": "node115-upper-twin-5c39370",
+    "canonical_version": 0,
+    "canonical_start": 96703344,
+    "target_body_sha256": "28f618a539e458a4d56322c52e595c3318c908f6c75e629b40272d0e17f948c4",
+    "comparison": {
+     "bytes": 296,
+     "raw_equal_bytes": 264,
+     "relocation_bytes": 32,
+     "non_relocation_bytes": 264,
+     "equal_non_relocation_bytes": 264,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x47eeb4",
+      "canonical_va": "0x943cf9",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c4",
+      "canonical_va": "0x46e7c4",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x16c7580",
+      "canonical_va": "0x5c3b940",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c5",
+      "canonical_va": "0x46e7c5",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".data.rel.ro",
+      "va": "0x64078f8",
+      "canonical_va": "0x64078f8",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x16c7580",
+      "canonical_va": "0x5c3b940",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c2",
+      "canonical_va": "0x46e7c2",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e84d",
+      "canonical_va": "0x46e84d",
+      "same_destination": true
+     }
+    ],
+    "source_offset": 70607,
+    "source_body_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7",
+    "relocations": [
+     {
+      "offset": 38,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 85,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 113,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 140,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 206,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 226,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 251,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 274,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-1717d20",
+    "label": "masked twin of FDE 0x2d49350 (0x5c39370) [FDE twin of 0x5c39370; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 24214816,
+    "end": 24215112,
+    "target_body_sha256": "28f618a539e458a4d56322c52e595c3318c908f6c75e629b40272d0e17f948c4",
+    "source": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
+     "encoding": "binary",
+     "offset": 3587,
+     "length": 296,
+     "body_sha256": "ecea649448ace1564fa16640d0f6767de5010e3fd1b9940dec4fe7ec30c67918"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2d49350 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+     "pointer": [
+      "records",
+      25,
+      "relocations"
+     ]
+    },
+    "prior_candidate": {
+     "id": "node115-fde-twin-1717d20",
+     "label": "masked twin of FDE 0x2d49350 (0x5c39370) [FDE twin of 0x5c39370; relocation destinations unverified]",
+     "component": "foundation",
+     "target": "node115",
+     "start": 24214816,
+     "end": 24215112,
+     "target_body_sha256": "28f618a539e458a4d56322c52e595c3318c908f6c75e629b40272d0e17f948c4",
+     "source": {
+      "path": "research/work-items/RE-001-node115-upper-twins/bodies.bin",
+      "encoding": "binary",
+      "offset": 70607,
+      "length": 296,
+      "body_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7"
+     },
+     "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2d49350 (reused for an FDE twin)",
+     "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+     "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "relocations": {
+      "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+      "pointer": [
+       "records",
+       133,
+       "relocations"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-17a6330",
+    "start": 24798000,
+    "end": 24798296,
+    "canonical": "node115-upper-twin-5c39370",
+    "canonical_version": 0,
+    "canonical_start": 96703344,
+    "target_body_sha256": "360b68138dc2d34df8b24d2a1f200edbe5407758c363eed1fd14413655beaf77",
+    "comparison": {
+     "bytes": 296,
+     "raw_equal_bytes": 264,
+     "relocation_bytes": 32,
+     "non_relocation_bytes": 264,
+     "equal_non_relocation_bytes": 264,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x49ae61",
+      "canonical_va": "0x943cf9",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c4",
+      "canonical_va": "0x46e7c4",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x17a46b0",
+      "canonical_va": "0x5c3b940",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c5",
+      "canonical_va": "0x46e7c5",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".data.rel.ro",
+      "va": "0x64078f8",
+      "canonical_va": "0x64078f8",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x17a46b0",
+      "canonical_va": "0x5c3b940",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c2",
+      "canonical_va": "0x46e7c2",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e84d",
+      "canonical_va": "0x46e84d",
+      "same_destination": true
+     }
+    ],
+    "source_offset": 70607,
+    "source_body_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7",
+    "relocations": [
+     {
+      "offset": 38,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 85,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 113,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 140,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 206,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 226,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 251,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 274,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-17a6330",
+    "label": "masked twin of FDE 0x2d49350 (0x5c39370) [FDE twin of 0x5c39370; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 24798000,
+    "end": 24798296,
+    "target_body_sha256": "360b68138dc2d34df8b24d2a1f200edbe5407758c363eed1fd14413655beaf77",
+    "source": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
+     "encoding": "binary",
+     "offset": 4009,
+     "length": 296,
+     "body_sha256": "13c2e7144b4e8f4fe8078daad9583542a03c90a9b43bd52bd30dfeb9f950770c"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2d49350 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+     "pointer": [
+      "records",
+      28,
+      "relocations"
+     ]
+    },
+    "prior_candidate": {
+     "id": "node115-fde-twin-17a6330",
+     "label": "masked twin of FDE 0x2d49350 (0x5c39370) [FDE twin of 0x5c39370; relocation destinations unverified]",
+     "component": "foundation",
+     "target": "node115",
+     "start": 24798000,
+     "end": 24798296,
+     "target_body_sha256": "360b68138dc2d34df8b24d2a1f200edbe5407758c363eed1fd14413655beaf77",
+     "source": {
+      "path": "research/work-items/RE-001-node115-upper-twins/bodies.bin",
+      "encoding": "binary",
+      "offset": 70607,
+      "length": 296,
+      "body_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7"
+     },
+     "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2d49350 (reused for an FDE twin)",
+     "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+     "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "relocations": {
+      "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+      "pointer": [
+       "records",
+       147,
+       "relocations"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-228a860",
+    "start": 36218976,
+    "end": 36219429,
+    "canonical": "node115-upper-twin-41c1df0",
+    "canonical_version": 0,
+    "canonical_start": 68951536,
+    "target_body_sha256": "796f6e1decb933660316be5c993d7da56aa1f1fb5206775a6d67b9352d81973c",
+    "comparison": {
+     "bytes": 453,
+     "raw_equal_bytes": 428,
+     "relocation_bytes": 32,
+     "non_relocation_bytes": 421,
+     "equal_non_relocation_bytes": 421,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x25e7c10",
+      "canonical_va": "0x3d50540",
+      "same_destination": false
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x275c1f0",
+      "canonical_va": "0x4207a30",
+      "same_destination": false
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x2299050",
+      "canonical_va": "0x41d17f0",
+      "same_destination": false
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x22999e0",
+      "canonical_va": "0x41d4150",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4a0",
+      "canonical_va": "0x64df4a0",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x231e050",
+      "canonical_va": "0x43bd910",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4a0",
+      "canonical_va": "0x64df4a0",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".plt",
+      "va": "0x63f0a50",
+      "canonical_va": "0x63f0a50",
+      "same_destination": true
+     }
+    ],
+    "source_offset": 414,
+    "source_body_sha256": "c2f97e504213a3c00cc8783b021da976bef2cdfe34472dcb139b65983b5af1c0",
+    "relocations": [
+     {
+      "offset": 95,
+      "width": 4,
+      "type": 4,
+      "addend": -4
+     },
+     {
+      "offset": 199,
+      "width": 4,
+      "type": 4,
+      "addend": -4
+     },
+     {
+      "offset": 225,
+      "width": 4,
+      "type": 4,
+      "addend": -4
+     },
+     {
+      "offset": 244,
+      "width": 4,
+      "type": 4,
+      "addend": -4
+     },
+     {
+      "offset": 370,
+      "width": 4,
+      "type": 9,
+      "addend": -4
+     },
+     {
+      "offset": 402,
+      "width": 4,
+      "type": 4,
+      "addend": -4
+     },
+     {
+      "offset": 441,
+      "width": 4,
+      "type": 9,
+      "addend": -4
+     },
+     {
+      "offset": 449,
+      "width": 4,
+      "type": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-228a860",
+    "label": "masked twin of FDE 0x22927f0 (0x41c1df0) [FDE twin of 0x41c1df0; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 36218976,
+    "end": 36219429,
+    "target_body_sha256": "796f6e1decb933660316be5c993d7da56aa1f1fb5206775a6d67b9352d81973c",
+    "source": {
+     "path": "research/work-items/RE-001-node115-upper-twins-2/bodies.bin",
+     "encoding": "binary",
+     "offset": 414,
+     "length": 453,
+     "body_sha256": "c2f97e504213a3c00cc8783b021da976bef2cdfe34472dcb139b65983b5af1c0"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x22927f0 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "pointer": [
+      "records",
+      305,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-2290380",
+    "start": 36242304,
+    "end": 36242757,
+    "canonical": "node115-upper-twin-41c1df0",
+    "canonical_version": 0,
+    "canonical_start": 68951536,
+    "target_body_sha256": "1919895411cb0f6aee41c2be5b53603e3a878f620afec65acb31c1d86fb06b23",
+    "comparison": {
+     "bytes": 453,
+     "raw_equal_bytes": 428,
+     "relocation_bytes": 32,
+     "non_relocation_bytes": 421,
+     "equal_non_relocation_bytes": 421,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x25e7c10",
+      "canonical_va": "0x3d50540",
+      "same_destination": false
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x2751d30",
+      "canonical_va": "0x4207a30",
+      "same_destination": false
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x2293d70",
+      "canonical_va": "0x41d17f0",
+      "same_destination": false
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x22999e0",
+      "canonical_va": "0x41d4150",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4a0",
+      "canonical_va": "0x64df4a0",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x231e050",
+      "canonical_va": "0x43bd910",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4a0",
+      "canonical_va": "0x64df4a0",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".plt",
+      "va": "0x63f0a50",
+      "canonical_va": "0x63f0a50",
+      "same_destination": true
+     }
+    ],
+    "source_offset": 414,
+    "source_body_sha256": "c2f97e504213a3c00cc8783b021da976bef2cdfe34472dcb139b65983b5af1c0",
+    "relocations": [
+     {
+      "offset": 95,
+      "width": 4,
+      "type": 4,
+      "addend": -4
+     },
+     {
+      "offset": 199,
+      "width": 4,
+      "type": 4,
+      "addend": -4
+     },
+     {
+      "offset": 225,
+      "width": 4,
+      "type": 4,
+      "addend": -4
+     },
+     {
+      "offset": 244,
+      "width": 4,
+      "type": 4,
+      "addend": -4
+     },
+     {
+      "offset": 370,
+      "width": 4,
+      "type": 9,
+      "addend": -4
+     },
+     {
+      "offset": 402,
+      "width": 4,
+      "type": 4,
+      "addend": -4
+     },
+     {
+      "offset": 441,
+      "width": 4,
+      "type": 9,
+      "addend": -4
+     },
+     {
+      "offset": 449,
+      "width": 4,
+      "type": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-2290380",
+    "label": "masked twin of FDE 0x22927f0 (0x41c1df0) [FDE twin of 0x41c1df0; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 36242304,
+    "end": 36242757,
+    "target_body_sha256": "1919895411cb0f6aee41c2be5b53603e3a878f620afec65acb31c1d86fb06b23",
+    "source": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
+     "encoding": "binary",
+     "offset": 43406,
+     "length": 453,
+     "body_sha256": "828f6cdff9b2858532aa246fd40c70039d9d67820d4b6ad180640c809d627520"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x22927f0 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+     "pointer": [
+      "records",
+      130,
+      "relocations"
+     ]
+    },
+    "prior_candidate": {
+     "id": "node115-fde-twin-2290380",
+     "label": "masked twin of FDE 0x22927f0 (0x41c1df0) [FDE twin of 0x41c1df0; relocation destinations unverified]",
+     "component": "foundation",
+     "target": "node115",
+     "start": 36242304,
+     "end": 36242757,
+     "target_body_sha256": "1919895411cb0f6aee41c2be5b53603e3a878f620afec65acb31c1d86fb06b23",
+     "source": {
+      "path": "research/work-items/RE-001-node115-upper-twins-2/bodies.bin",
+      "encoding": "binary",
+      "offset": 414,
+      "length": 453,
+      "body_sha256": "c2f97e504213a3c00cc8783b021da976bef2cdfe34472dcb139b65983b5af1c0"
+     },
+     "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x22927f0 (reused for an FDE twin)",
+     "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+     "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "relocations": {
+      "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+      "pointer": [
+       "records",
+       306,
+       "relocations"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-27760e0",
+    "start": 41378016,
+    "end": 41378242,
+    "canonical": "node115-upper-twin-3d839f0",
+    "canonical_version": 0,
+    "canonical_start": 64502256,
+    "target_body_sha256": "8a8af4d205c21ab3d306ff82a82a0c004f8f737981150ea3b878a90fcadd8aee",
+    "comparison": {
+     "bytes": 226,
+     "raw_equal_bytes": 202,
+     "relocation_bytes": 24,
+     "non_relocation_bytes": 202,
+     "equal_non_relocation_bytes": 202,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x2308120",
+      "canonical_va": "0x3d8d370",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4a0",
+      "canonical_va": "0x64df4a0",
+      "same_destination": true
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4a0",
+      "canonical_va": "0x64df4a0",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".plt",
+      "va": "0x63f0a50",
+      "canonical_va": "0x63f0a50",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x2308120",
+      "canonical_va": "0x3d8d370",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4c0",
+      "canonical_va": "0x64df4c0",
+      "same_destination": true
+     }
+    ],
+    "source_offset": 268,
+    "source_body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b",
+    "relocations": [
+     {
+      "offset": 79,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 118,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 164,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 172,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 214,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 222,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-27760e0",
+    "label": "masked twin of FDE 0x22fc7f0 (0x3d839f0) [FDE twin of 0x3d839f0; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 41378016,
+    "end": 41378242,
+    "target_body_sha256": "8a8af4d205c21ab3d306ff82a82a0c004f8f737981150ea3b878a90fcadd8aee",
+    "source": {
+     "path": "research/work-items/RE-001-node115-upper-twins/bodies.bin",
+     "encoding": "binary",
+     "offset": 268,
+     "length": 226,
+     "body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x22fc7f0 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "pointer": [
+      "records",
+      621,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-2823500",
+    "start": 42087680,
+    "end": 42087868,
+    "canonical": "node115-upper-twin-3d65550",
+    "canonical_version": 0,
+    "canonical_start": 64378192,
+    "target_body_sha256": "bc53be5cf4c2f102786ffdc3025bbe3a4c4a2cb1708680c4e4d7f103f170ee4e",
+    "comparison": {
+     "bytes": 188,
+     "raw_equal_bytes": 164,
+     "relocation_bytes": 24,
+     "non_relocation_bytes": 164,
+     "equal_non_relocation_bytes": 164,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x2779110",
+      "canonical_va": "0x3d54f90",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4a0",
+      "canonical_va": "0x64df4a0",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x2779110",
+      "canonical_va": "0x3d54f90",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4a0",
+      "canonical_va": "0x64df4a0",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".plt",
+      "va": "0x63f0a50",
+      "canonical_va": "0x63f0a50",
+      "same_destination": true
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4c0",
+      "canonical_va": "0x64df4c0",
+      "same_destination": true
+     }
+    ],
+    "source_offset": 11001,
+    "source_body_sha256": "66b3fe5a213724f20740429bbb934d3a955a7e81becb2a3d5e0df2eb8d57df6b",
+    "relocations": [
+     {
+      "offset": 62,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+     },
+     {
+      "offset": 100,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+     },
+     {
+      "offset": 141,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+     },
+     {
+      "offset": 170,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+     },
+     {
+      "offset": 178,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+     },
+     {
+      "offset": 184,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-2823500",
+    "label": "masked twin of FDE 0x59d11c0 (0x3d65550) [FDE twin of 0x3d65550; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 42087680,
+    "end": 42087868,
+    "target_body_sha256": "bc53be5cf4c2f102786ffdc3025bbe3a4c4a2cb1708680c4e4d7f103f170ee4e",
+    "source": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
+     "encoding": "binary",
+     "offset": 130232,
+     "length": 188,
+     "body_sha256": "f1847c8d28262d2b7cb4550874f9843be76d053a9ace6c6593da78030162896a"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x59d11c0 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+     "pointer": [
+      "records",
+      395,
+      "relocations"
+     ]
+    },
+    "prior_candidate": {
+     "id": "node115-fde-twin-2823500",
+     "label": "masked twin of FDE 0x59d11c0 (0x3d65550) [FDE twin of 0x3d65550; relocation destinations unverified]",
+     "component": "foundation",
+     "target": "node115",
+     "start": 42087680,
+     "end": 42087868,
+     "target_body_sha256": "bc53be5cf4c2f102786ffdc3025bbe3a4c4a2cb1708680c4e4d7f103f170ee4e",
+     "source": {
+      "path": "research/work-items/RE-001-node115-upper-twins-4/bodies.bin",
+      "encoding": "binary",
+      "offset": 11001,
+      "length": 188,
+      "body_sha256": "66b3fe5a213724f20740429bbb934d3a955a7e81becb2a3d5e0df2eb8d57df6b"
+     },
+     "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x59d11c0 (reused for an FDE twin)",
+     "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+     "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "relocations": {
+      "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+      "pointer": [
+       "records",
+       664,
+       "relocations"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-28e6be0",
+    "start": 42888160,
+    "end": 42888441,
+    "canonical": "node115-upper-twin-59331a0",
+    "canonical_version": 0,
+    "canonical_start": 93532576,
+    "target_body_sha256": "fa9271d16bc91475a08c8a4fc01722d3fc75f516c110cbed5ab51ed2779ba964",
+    "comparison": {
+     "bytes": 281,
+     "raw_equal_bytes": 253,
+     "relocation_bytes": 28,
+     "non_relocation_bytes": 253,
+     "equal_non_relocation_bytes": 253,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x5fe81b",
+      "canonical_va": "0x937c85",
+      "same_destination": false
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x2599a10",
+      "canonical_va": "0x506d150",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x5feb5d",
+      "canonical_va": "0x937c86",
+      "same_destination": false
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x25a0120",
+      "canonical_va": "0x50783d0",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64e0b08",
+      "canonical_va": "0x64e0b08",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x231e050",
+      "canonical_va": "0x5963a10",
+      "same_destination": false
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x231e050",
+      "canonical_va": "0x5963a10",
+      "same_destination": false
+     }
+    ],
+    "source_offset": 55325,
+    "source_body_sha256": "e0c9ab45d17085a0e405414059500feade39bbec66ba3a3902ffa70363d58a59",
+    "relocations": [
+     {
+      "offset": 62,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 77,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 96,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 114,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 195,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 235,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 271,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-28e6be0",
+    "label": "masked twin of FDE 0x51a45c0 (0x59331a0) [FDE twin of 0x59331a0; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 42888160,
+    "end": 42888441,
+    "target_body_sha256": "fa9271d16bc91475a08c8a4fc01722d3fc75f516c110cbed5ab51ed2779ba964",
+    "source": {
+     "path": "research/work-items/RE-001-node115-upper-twins/bodies.bin",
+     "encoding": "binary",
+     "offset": 55325,
+     "length": 281,
+     "body_sha256": "e0c9ab45d17085a0e405414059500feade39bbec66ba3a3902ffa70363d58a59"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x51a45c0 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "pointer": [
+      "records",
+      665,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-2a8d6e0",
+    "start": 44619488,
+    "end": 44619784,
+    "canonical": "node115-upper-twin-5c39370",
+    "canonical_version": 0,
+    "canonical_start": 96703344,
+    "target_body_sha256": "7c67302d9a0d0341051642b66d2b4eeb8f4ab55f389459688c4e03fdafff08c7",
+    "comparison": {
+     "bytes": 296,
+     "raw_equal_bytes": 264,
+     "relocation_bytes": 32,
+     "non_relocation_bytes": 264,
+     "equal_non_relocation_bytes": 264,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x606c66",
+      "canonical_va": "0x943cf9",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c4",
+      "canonical_va": "0x46e7c4",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x24a7870",
+      "canonical_va": "0x5c3b940",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c5",
+      "canonical_va": "0x46e7c5",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".data.rel.ro",
+      "va": "0x64078f8",
+      "canonical_va": "0x64078f8",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x24a7870",
+      "canonical_va": "0x5c3b940",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e7c2",
+      "canonical_va": "0x46e7c2",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e84d",
+      "canonical_va": "0x46e84d",
+      "same_destination": true
+     }
+    ],
+    "source_offset": 70607,
+    "source_body_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7",
+    "relocations": [
+     {
+      "offset": 38,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 85,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 113,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 140,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 206,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 226,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 251,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 274,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-2a8d6e0",
+    "label": "masked twin of FDE 0x2d49350 (0x5c39370) [FDE twin of 0x5c39370; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 44619488,
+    "end": 44619784,
+    "target_body_sha256": "7c67302d9a0d0341051642b66d2b4eeb8f4ab55f389459688c4e03fdafff08c7",
+    "source": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
+     "encoding": "binary",
+     "offset": 136440,
+     "length": 296,
+     "body_sha256": "5d710e97ac70ab1ad0f4011aeb949aaa5c8cbc5d50834789f203c04c2b47e3f8"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2d49350 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+     "pointer": [
+      "records",
+      429,
+      "relocations"
+     ]
+    },
+    "prior_candidate": {
+     "id": "node115-fde-twin-2a8d6e0",
+     "label": "masked twin of FDE 0x2d49350 (0x5c39370) [FDE twin of 0x5c39370; relocation destinations unverified]",
+     "component": "foundation",
+     "target": "node115",
+     "start": 44619488,
+     "end": 44619784,
+     "target_body_sha256": "7c67302d9a0d0341051642b66d2b4eeb8f4ab55f389459688c4e03fdafff08c7",
+     "source": {
+      "path": "research/work-items/RE-001-node115-upper-twins/bodies.bin",
+      "encoding": "binary",
+      "offset": 70607,
+      "length": 296,
+      "body_sha256": "02fbd31584d38371ecc11959360bd9df58ac9bf943e600a4a087a1cc9ff880e7"
+     },
+     "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x2d49350 (reused for an FDE twin)",
+     "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+     "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "relocations": {
+      "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+      "pointer": [
+       "records",
+       720,
+       "relocations"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-2c7bfa0",
+    "start": 46645152,
+    "end": 46645373,
+    "canonical": "node115-upper-twin-5c3bc20",
+    "canonical_version": 0,
+    "canonical_start": 96713760,
+    "target_body_sha256": "bdcc86a701e69be6a198a66ab7e2669b21729d15b8ebff9f3b75da602ec66c98",
+    "comparison": {
+     "bytes": 221,
+     "raw_equal_bytes": 189,
+     "relocation_bytes": 32,
+     "non_relocation_bytes": 189,
+     "equal_non_relocation_bytes": 189,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x60c166",
+      "canonical_va": "0x943dce",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x60c16f",
+      "canonical_va": "0x943dd7",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".data.rel.ro",
+      "va": "0x644b138",
+      "canonical_va": "0x64c0c98",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64dfad0",
+      "canonical_va": "0x64dfad0",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x60c17a",
+      "canonical_va": "0x943de2",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".data.rel.ro",
+      "va": "0x644b158",
+      "canonical_va": "0x64c0cb8",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e92e",
+      "canonical_va": "0x46e92e",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x46e84c",
+      "canonical_va": "0x46e84c",
+      "same_destination": true
+     }
+    ],
+    "source_offset": 25418,
+    "source_body_sha256": "23528d4b9905965fa3e0be74e3bbe972688d9ef5e32cc440247d86d6be200bb1",
+    "relocations": [
+     {
+      "offset": 34,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 63,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 70,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 77,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 103,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 110,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 176,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 197,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-2c7bfa0",
+    "label": "masked twin of FDE 0x1609850 (0x5c3bc20) [FDE twin of 0x5c3bc20; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 46645152,
+    "end": 46645373,
+    "target_body_sha256": "bdcc86a701e69be6a198a66ab7e2669b21729d15b8ebff9f3b75da602ec66c98",
+    "source": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
+     "encoding": "binary",
+     "offset": 144060,
+     "length": 221,
+     "body_sha256": "df145147d37a21d3932d5ff0acd4e423befa5d34c9533e540b53b57f041f4644"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x1609850 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+     "pointer": [
+      "records",
+      465,
+      "relocations"
+     ]
+    },
+    "prior_candidate": {
+     "id": "node115-fde-twin-2c7bfa0",
+     "label": "masked twin of FDE 0x1609850 (0x5c3bc20) [FDE twin of 0x5c3bc20; relocation destinations unverified]",
+     "component": "foundation",
+     "target": "node115",
+     "start": 46645152,
+     "end": 46645373,
+     "target_body_sha256": "bdcc86a701e69be6a198a66ab7e2669b21729d15b8ebff9f3b75da602ec66c98",
+     "source": {
+      "path": "research/work-items/RE-001-node115-upper-twins/bodies.bin",
+      "encoding": "binary",
+      "offset": 25418,
+      "length": 221,
+      "body_sha256": "23528d4b9905965fa3e0be74e3bbe972688d9ef5e32cc440247d86d6be200bb1"
+     },
+     "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x1609850 (reused for an FDE twin)",
+     "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+     "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "relocations": {
+      "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+      "pointer": [
+       "records",
+       761,
+       "relocations"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-2c87cd0",
+    "start": 46693584,
+    "end": 46693810,
+    "canonical": "node115-upper-twin-3d839f0",
+    "canonical_version": 0,
+    "canonical_start": 64502256,
+    "target_body_sha256": "186a052cb64574d2b4f4d08658ce932a54c7229c5486971a093209bbbac62293",
+    "comparison": {
+     "bytes": 226,
+     "raw_equal_bytes": 202,
+     "relocation_bytes": 24,
+     "non_relocation_bytes": 202,
+     "equal_non_relocation_bytes": 202,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x2308120",
+      "canonical_va": "0x3d8d370",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4a0",
+      "canonical_va": "0x64df4a0",
+      "same_destination": true
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4a0",
+      "canonical_va": "0x64df4a0",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".plt",
+      "va": "0x63f0a50",
+      "canonical_va": "0x63f0a50",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x2308120",
+      "canonical_va": "0x3d8d370",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4c0",
+      "canonical_va": "0x64df4c0",
+      "same_destination": true
+     }
+    ],
+    "source_offset": 268,
+    "source_body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b",
+    "relocations": [
+     {
+      "offset": 79,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 118,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 164,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 172,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 214,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 222,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-2c87cd0",
+    "label": "masked twin of FDE 0x22fc7f0 (0x3d839f0) [FDE twin of 0x3d839f0; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 46693584,
+    "end": 46693810,
+    "target_body_sha256": "186a052cb64574d2b4f4d08658ce932a54c7229c5486971a093209bbbac62293",
+    "source": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
+     "encoding": "binary",
+     "offset": 145658,
+     "length": 226,
+     "body_sha256": "186a052cb64574d2b4f4d08658ce932a54c7229c5486971a093209bbbac62293"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x22fc7f0 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+    "prior_candidate": {
+     "id": "node115-fde-twin-2c87cd0",
+     "label": "masked twin of FDE 0x22fc7f0 (0x3d839f0) [FDE twin of 0x3d839f0; relocation destinations unverified]",
+     "component": "foundation",
+     "target": "node115",
+     "start": 46693584,
+     "end": 46693810,
+     "target_body_sha256": "186a052cb64574d2b4f4d08658ce932a54c7229c5486971a093209bbbac62293",
+     "source": {
+      "path": "research/work-items/RE-001-node115-upper-twins/bodies.bin",
+      "encoding": "binary",
+      "offset": 268,
+      "length": 226,
+      "body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b"
+     },
+     "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x22fc7f0 (reused for an FDE twin)",
+     "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+     "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "relocations": {
+      "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+      "pointer": [
+       "records",
+       771,
+       "relocations"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-2d42fa0",
+    "start": 47460256,
+    "end": 47460537,
+    "canonical": "node115-upper-twin-59331a0",
+    "canonical_version": 0,
+    "canonical_start": 93532576,
+    "target_body_sha256": "e48f18cbaa0472a5be68c84cd13ac32af14a33b24a8b5a8a3886116deb8ce7b4",
+    "comparison": {
+     "bytes": 281,
+     "raw_equal_bytes": 253,
+     "relocation_bytes": 28,
+     "non_relocation_bytes": 253,
+     "equal_non_relocation_bytes": 253,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x616833",
+      "canonical_va": "0x937c85",
+      "same_destination": false
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x259da10",
+      "canonical_va": "0x506d150",
+      "same_destination": false
+     },
+     {
+      "kind": 2,
+      "section": ".rodata",
+      "va": "0x616834",
+      "canonical_va": "0x937c86",
+      "same_destination": false
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x2590e90",
+      "canonical_va": "0x50783d0",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64e0b08",
+      "canonical_va": "0x64e0b08",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x231e050",
+      "canonical_va": "0x5963a10",
+      "same_destination": false
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x231e050",
+      "canonical_va": "0x5963a10",
+      "same_destination": false
+     }
+    ],
+    "source_offset": 55325,
+    "source_body_sha256": "e0c9ab45d17085a0e405414059500feade39bbec66ba3a3902ffa70363d58a59",
+    "relocations": [
+     {
+      "offset": 62,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 77,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 96,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 114,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 195,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 235,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 271,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-2d42fa0",
+    "label": "masked twin of FDE 0x51a45c0 (0x59331a0) [FDE twin of 0x59331a0; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 47460256,
+    "end": 47460537,
+    "target_body_sha256": "e48f18cbaa0472a5be68c84cd13ac32af14a33b24a8b5a8a3886116deb8ce7b4",
+    "source": {
+     "path": "research/work-items/RE-001-node115-upper-twins/bodies.bin",
+     "encoding": "binary",
+     "offset": 55325,
+     "length": 281,
+     "body_sha256": "e0c9ab45d17085a0e405414059500feade39bbec66ba3a3902ffa70363d58a59"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x51a45c0 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "pointer": [
+      "records",
+      814,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-2dda650",
+    "start": 48080464,
+    "end": 48080690,
+    "canonical": "node115-upper-twin-3d839f0",
+    "canonical_version": 0,
+    "canonical_start": 64502256,
+    "target_body_sha256": "6691695702c13c163689e646d10ba65503dfddd39a5517a7f1c68f67e6a027a8",
+    "comparison": {
+     "bytes": 226,
+     "raw_equal_bytes": 202,
+     "relocation_bytes": 24,
+     "non_relocation_bytes": 202,
+     "equal_non_relocation_bytes": 202,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x2308120",
+      "canonical_va": "0x3d8d370",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4a0",
+      "canonical_va": "0x64df4a0",
+      "same_destination": true
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4a0",
+      "canonical_va": "0x64df4a0",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".plt",
+      "va": "0x63f0a50",
+      "canonical_va": "0x63f0a50",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x2308120",
+      "canonical_va": "0x3d8d370",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4c0",
+      "canonical_va": "0x64df4c0",
+      "same_destination": true
+     }
+    ],
+    "source_offset": 268,
+    "source_body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b",
+    "relocations": [
+     {
+      "offset": 79,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 118,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 164,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 172,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 214,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 222,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-2dda650",
+    "label": "masked twin of FDE 0x22fc7f0 (0x3d839f0) [FDE twin of 0x3d839f0; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 48080464,
+    "end": 48080690,
+    "target_body_sha256": "6691695702c13c163689e646d10ba65503dfddd39a5517a7f1c68f67e6a027a8",
+    "source": {
+     "path": "research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin",
+     "encoding": "binary",
+     "offset": 261303,
+     "length": 226,
+     "body_sha256": "6691695702c13c163689e646d10ba65503dfddd39a5517a7f1c68f67e6a027a8"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x22fc7f0 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json",
+    "prior_candidate": {
+     "id": "node115-fde-twin-2dda650",
+     "label": "masked twin of FDE 0x22fc7f0 (0x3d839f0) [FDE twin of 0x3d839f0; relocation destinations unverified]",
+     "component": "foundation",
+     "target": "node115",
+     "start": 48080464,
+     "end": 48080690,
+     "target_body_sha256": "6691695702c13c163689e646d10ba65503dfddd39a5517a7f1c68f67e6a027a8",
+     "source": {
+      "path": "research/work-items/RE-001-node115-upper-twins/bodies.bin",
+      "encoding": "binary",
+      "offset": 268,
+      "length": 226,
+      "body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b"
+     },
+     "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x22fc7f0 (reused for an FDE twin)",
+     "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+     "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "relocations": {
+      "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+      "pointer": [
+       "records",
+       822,
+       "relocations"
+      ]
+     }
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-2df9cf0",
+    "start": 48209136,
+    "end": 48209207,
+    "canonical": "node115-upper-twin-4355ec0",
+    "canonical_version": 0,
+    "canonical_start": 70606528,
+    "target_body_sha256": "bc42cdf41204eeebbec93e51364b035919cdd5ef2748e18f6e5527a42ddf581f",
+    "comparison": {
+     "bytes": 71,
+     "raw_equal_bytes": 59,
+     "relocation_bytes": 12,
+     "non_relocation_bytes": 59,
+     "equal_non_relocation_bytes": 59,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64e1fb8",
+      "canonical_va": "0x64e1fb8",
+      "same_destination": true
+     },
+     {
+      "kind": 2,
+      "section": ".data.rel.ro",
+      "va": "0x6450c80",
+      "canonical_va": "0x64869a8",
+      "same_destination": false
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df848",
+      "canonical_va": "0x64df848",
+      "same_destination": true
+     }
+    ],
+    "source_offset": 15012,
+    "source_body_sha256": "d25e3d266fca10d35bc0f9dcb732cc1d3ea1ee49c5e0d7e324f78e2122451c7d",
+    "relocations": [
+     {
+      "offset": 53,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 61,
+      "kind": 2,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 67,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-2df9cf0",
+    "label": "masked twin of FDE 0x4e50e40 (0x4355ec0) [FDE twin of 0x4355ec0; relocation destinations unverified]",
+    "component": "foundation",
+    "dependency": "vendored-crates",
+    "target": "node115",
+    "start": 48209136,
+    "end": 48209207,
+    "target_body_sha256": "bc42cdf41204eeebbec93e51364b035919cdd5ef2748e18f6e5527a42ddf581f",
+    "source": {
+     "path": "research/work-items/RE-001-node115-upper-twins/bodies.bin",
+     "encoding": "binary",
+     "offset": 15012,
+     "length": 71,
+     "body_sha256": "d25e3d266fca10d35bc0f9dcb732cc1d3ea1ee49c5e0d7e324f78e2122451c7d"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x4e50e40 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "pointer": [
+      "records",
+      880,
+      "relocations"
+     ]
+    }
+   }
+  },
+  {
+   "record": {
+    "id": "node115-fde-twin-36cf2f0",
+    "start": 57471728,
+    "end": 57471954,
+    "canonical": "node115-upper-twin-3d839f0",
+    "canonical_version": 0,
+    "canonical_start": 64502256,
+    "target_body_sha256": "e99f2be5b601448675a738cf405c55639ca53735b9797e68c7761344f7248c42",
+    "comparison": {
+     "bytes": 226,
+     "raw_equal_bytes": 205,
+     "relocation_bytes": 24,
+     "non_relocation_bytes": 202,
+     "equal_non_relocation_bytes": 202,
+     "raw_equal": false,
+     "relocation_qualified": true
+    },
+    "relocation_destinations": [
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x3d8d370",
+      "canonical_va": "0x3d8d370",
+      "same_destination": true
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4a0",
+      "canonical_va": "0x64df4a0",
+      "same_destination": true
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4a0",
+      "canonical_va": "0x64df4a0",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".plt",
+      "va": "0x63f0a50",
+      "canonical_va": "0x63f0a50",
+      "same_destination": true
+     },
+     {
+      "kind": 4,
+      "section": ".text",
+      "va": "0x3d8d370",
+      "canonical_va": "0x3d8d370",
+      "same_destination": true
+     },
+     {
+      "kind": 9,
+      "section": ".got",
+      "va": "0x64df4c0",
+      "canonical_va": "0x64df4c0",
+      "same_destination": true
+     }
+    ],
+    "source_offset": 268,
+    "source_body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b",
+    "relocations": [
+     {
+      "offset": 79,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 118,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 164,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 172,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 214,
+      "kind": 4,
+      "width": 4,
+      "addend": -4
+     },
+     {
+      "offset": 222,
+      "kind": 9,
+      "width": 4,
+      "addend": -4
+     }
+    ]
+   },
+   "window": {
+    "id": "node115-fde-twin-36cf2f0",
+    "label": "masked twin of FDE 0x22fc7f0 (0x3d839f0) [FDE twin of 0x3d839f0; relocation destinations unverified]",
+    "component": "foundation",
+    "target": "node115",
+    "start": 57471728,
+    "end": 57471954,
+    "target_body_sha256": "e99f2be5b601448675a738cf405c55639ca53735b9797e68c7761344f7248c42",
+    "source": {
+     "path": "research/work-items/RE-001-node115-upper-twins/bodies.bin",
+     "encoding": "binary",
+     "offset": 268,
+     "length": 226,
+     "body_sha256": "dffdd75754932d0229e6ff52c0d113417d52ece09a80d880f8dbcb5b16deba0b"
+    },
+    "source_kind": "sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x22fc7f0 (reused for an FDE twin)",
+    "boundary_basis": "Complete .eh_frame .text FDE whose full body compares relocation-qualified with the canonical window compiler bytes; relocation destinations resolve to the canonical sections",
+    "evidence": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+    "relocations": {
+     "path": "research/work-items/RE-001-node115-foundation-fde-twins/windows.json",
+     "pointer": [
+      "records",
+      995,
+      "relocations"
+     ]
+    }
+   }
+  }
+ ]
+}

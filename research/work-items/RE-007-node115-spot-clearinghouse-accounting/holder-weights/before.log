@@ -1,0 +1,32 @@
+artifacts/node/115/hl-node: OK
+     Running tests/integration.rs (work/target/worker4/debug/deps/integration-383d669d963aae3b)
+
+running 2 tests
+test existing_holder_weight_uses_only_wei_above_dust ... FAILED
+test existing_holder_weight_skips_only_the_exact_system_address ... FAILED
+
+failures:
+
+---- existing_holder_weight_uses_only_wei_above_dust stdout ----
+
+thread 'existing_holder_weight_uses_only_wei_above_dust' (58710) panicked at tests/integration.rs:890:5:
+assertion `left == right` failed
+  left: Ok([([2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], 6), ([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 4)])
+ right: Ok([([2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2], 8), ([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], 2)])
+
+---- existing_holder_weight_skips_only_the_exact_system_address stdout ----
+
+thread 'existing_holder_weight_skips_only_the_exact_system_address' (58709) panicked at tests/integration.rs:916:5:
+assertion `left == right` failed
+  left: Ok([([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 254], 5), ([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255], 5)])
+ right: Ok([([255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 254], 10)])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    existing_holder_weight_skips_only_the_exact_system_address
+    existing_holder_weight_uses_only_wei_above_dust
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 12 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`

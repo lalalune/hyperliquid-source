@@ -1,0 +1,35 @@
+RE-012 #3927 Linux x86-64 #115
+fc40226ba0f705dcdfd92f2a39bdfda576062904
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+0x50dcaa0	0x50dce19	889	.text	0x131ad5c	0x103d604	0x38c7cc	99696
+0x50dee20	0x50df104	740	.text	0x131b124	0x103d604	0x38c9c4	99710
+0x5961a30	0x5961e32	1026	.text	0x13912e0	0x103d604	0x3db0dc	115089
+0x5a35f50	0x5a39623	14035	.text	0x13a1f78	0x103d604	0x3e40dc	116683
+0x5a69e60	0x5a6a635	2005	.text	0x13a9e30	0x103d604	0x3e8fec	117248
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+00000000064b87f8  0000000000000008 R_X86_64_RELATIVE                         5a35f50
+00000000064b8800  0000000000000008 R_X86_64_RELATIVE                         43bec9
+00000000064b8908  0000000000000008 R_X86_64_RELATIVE                         43bec9
+00000000064e09d0  0000000000000008 R_X86_64_RELATIVE                         15021d0
+00000000064e09e8  0000000000000008 R_X86_64_RELATIVE                         15024a0
+00000000064e1208  0000000000000008 R_X86_64_RELATIVE                         15623e0
+00000000064e1378  0000000000000008 R_X86_64_RELATIVE                         15880c0
+00000000064e1440  0000000000000008 R_X86_64_RELATIVE                         15a12e0
+00000000064e1450  0000000000000008 R_X86_64_RELATIVE                         15a20a0
+00000000064e11e8  0000002e00000006 R_X86_64_GLOB_DAT      0000000000000000 clock_nanosleep@GLIBC_2.17 + 0
+155 GNU byte comparisons
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+test social_check_starts_at_the_exact_deadline ... ok
+test unrepresentable_deadline_falls_back_to_last_instant ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test first_match_is_final_even_when_rejected ... ok
+test quorum_bypasses_both_deadline_and_social_verification ... ok
+test unsigned_floor_and_full_hash_precede_quorum ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test alerter_selects_the_remote_active_path_independently_of_local_indices ... ok
+test staging_directory_includes_for_use ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

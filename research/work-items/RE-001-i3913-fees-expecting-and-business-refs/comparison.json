@@ -1,0 +1,4900 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-001-i3913-fees-expecting-and-business-refs",
+  "issue": 3913,
+  "component": "fees",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "tool_versions": {
+    "python": "3.14.10",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+  },
+  "independent_anchors": {
+    "fees_rs_259_57_location": "0x6468b98",
+    "panic_bounds_check_got_slot": "0x64df620",
+    "panic_bounds_check_target": "0x1680cbf",
+    "raw_vlm_17_21_location": "0x6483fe0",
+    "scaled_vlm_16_21_location": "0x6492e68",
+    "fold_user_volumes_fdes": [
+      "0x2a8ae60",
+      "0x2a8b0a0"
+    ],
+    "impl_ntl_682_1_locations": [
+      "0x6443cd8",
+      "0x646e990",
+      "0x6493948",
+      "0x64aa3c8"
+    ],
+    "bug_log_got_slot": "0x64e4ea8",
+    "bug_log_target": "0x4524e40"
+  },
+  "summary": {
+    "windows_placed": 73,
+    "raw_equal_windows_before": 0,
+    "raw_equal_windows_after": 73,
+    "total_bytes": 2051,
+    "raw_equal_bytes_before": 1748,
+    "raw_equal_bytes_after": 2051,
+    "placed_relocations": 76,
+    "residual_relocations": 0,
+    "ambiguous_windows_left_open": 3,
+    "negative_controls_verified": 364,
+    "placed_bin_sha256": "e48debf90fb1386d417f1b28703b35fbcbb91b88ad8586d36a9135b26f77b720"
+  },
+  "ambiguous_open": [
+    {
+      "id": "node115-fp-w3-exp-233-tuple-struct-feeratemapserde-2772fb0",
+      "start": 41365424,
+      "end": 41365449,
+      "label": "serde Visitor::expecting (tuple struct FeeRateMapSerde) (0x2772fb0)",
+      "needle": "tuple struct FeeRateMapSerde",
+      "standalone_candidates": [
+        "0x5f6899",
+        "0x79cd41",
+        "0x929531"
+      ],
+      "reason": "multiple standalone .rodata copies; left unplaced to avoid locality guessing"
+    },
+    {
+      "id": "node115-fp-w3-exp-233-tuple-struct-feeratemapserde-36cd3f0",
+      "start": 57463792,
+      "end": 57463817,
+      "label": "serde Visitor::expecting (tuple struct FeeRateMapSerde) (0x36cd3f0)",
+      "needle": "tuple struct FeeRateMapSerde",
+      "standalone_candidates": [
+        "0x5f6899",
+        "0x79cd41",
+        "0x929531"
+      ],
+      "reason": "multiple standalone .rodata copies; left unplaced to avoid locality guessing"
+    },
+    {
+      "id": "node115-fp-w3-exp-233-tuple-struct-feeratemapserde-5616890",
+      "start": 90269840,
+      "end": 90269865,
+      "label": "serde Visitor::expecting (tuple struct FeeRateMapSerde) (0x5616890)",
+      "needle": "tuple struct FeeRateMapSerde",
+      "standalone_candidates": [
+        "0x5f6899",
+        "0x79cd41",
+        "0x929531"
+      ],
+      "reason": "multiple standalone .rodata copies; left unplaced to avoid locality guessing"
+    }
+  ],
+  "records": [
+    {
+      "id": "node115-fp-dbg-w1-fees-2420140",
+      "label": "fees Visitor::expecting(struct StartFeeTrialAction) (0x2420140)",
+      "component": "fees",
+      "start": 37880128,
+      "end": 37880153,
+      "start_hex": "0x2420140",
+      "end_hex": "0x2420159",
+      "bytes": 25,
+      "source_offset": 0,
+      "source_body_sha256": "57d93a1a50ad065ff652521f5aca8721dfec6b4a78d689201507297c7f369ea5",
+      "prior_body_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+      "target_body_sha256": "57d93a1a50ad065ff652521f5aca8721dfec6b4a78d689201507297c7f369ea5",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7983049,
+          "target_hex": "0x79cfc9",
+          "basis": "unique standalone .rodata expecting literal 'struct StartFeeTrialAction' (len=26)",
+          "other_rodata_occurrences": [
+            "0x5e6801",
+            "0x7af498",
+            "0x93281c"
+          ],
+          "encoded_hex": "77ce37fe"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5e6801",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7af498",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x93281c",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-105-struct-scaledandrawvlm-2773150",
+      "label": "serde Visitor::expecting (struct ScaledAndRawVlm) (0x2773150)",
+      "component": "fees",
+      "start": 41365840,
+      "end": 41365865,
+      "start_hex": "0x2773150",
+      "end_hex": "0x2773169",
+      "bytes": 25,
+      "source_offset": 25,
+      "source_body_sha256": "79c2f31b9ebecf78dccd5040e246717ed08cae4fd7ccb163049e951ca139648e",
+      "prior_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "target_body_sha256": "79c2f31b9ebecf78dccd5040e246717ed08cae4fd7ccb163049e951ca139648e",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7982332,
+          "target_hex": "0x79ccfc",
+          "basis": "unique standalone .rodata expecting literal 'struct ScaledAndRawVlm' (len=22)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "9a9b02fe"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-164-struct-vipfees-27733b0",
+      "label": "serde Visitor::expecting (struct VipFees) (0x27733b0)",
+      "component": "fees",
+      "start": 41366448,
+      "end": 41366473,
+      "start_hex": "0x27733b0",
+      "end_hex": "0x27733c9",
+      "bytes": 25,
+      "source_offset": 50,
+      "source_body_sha256": "842855d37f744bcb6007fa409d4319c657c3506e466bdc4ee6149963ea31b7ba",
+      "prior_body_sha256": "879f149dd3da829c88b51ac89f25e0e691c1cfcbacf3657ed1370ca66bd71a18",
+      "target_body_sha256": "842855d37f744bcb6007fa409d4319c657c3506e466bdc4ee6149963ea31b7ba",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980351,
+          "target_hex": "0x79c53f",
+          "basis": "unique standalone .rodata expecting literal 'struct VipFees' (len=14)",
+          "other_rodata_occurrences": [
+            "0x5c8f72",
+            "0x5d25dc",
+            "0x79390d",
+            "0x7c218a",
+            "0x90eb84",
+            "0x920223"
+          ],
+          "encoded_hex": "7d9102fe"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c8f72",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d25dc",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x79390d",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c218a",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90eb84",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x920223",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-119-struct-stakediscount-2773430",
+      "label": "serde Visitor::expecting (struct StakeDiscount) (0x2773430)",
+      "component": "fees",
+      "start": 41366576,
+      "end": 41366601,
+      "start_hex": "0x2773430",
+      "end_hex": "0x2773449",
+      "bytes": 25,
+      "source_offset": 75,
+      "source_body_sha256": "56aa4ec10bde682e77bdbb4e66a85d979f1ae5d06f46933af910002e76eaf34d",
+      "prior_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "target_body_sha256": "56aa4ec10bde682e77bdbb4e66a85d979f1ae5d06f46933af910002e76eaf34d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980530,
+          "target_hex": "0x79c5f2",
+          "basis": "unique standalone .rodata expecting literal 'struct StakeDiscount' (len=20)",
+          "other_rodata_occurrences": [
+            "0x5c94e6",
+            "0x5c97cc",
+            "0x5d2b50",
+            "0x5d2e8f",
+            "0x793eaf",
+            "0x794195",
+            "0x79c6fe",
+            "0x7c272c",
+            "0x7c2a22",
+            "0x90f0f8",
+            "0x90f3de",
+            "0x920275",
+            "0x92030b"
+          ],
+          "encoded_hex": "b09102fe"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c94e6",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c97cc",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2b50",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2e8f",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x793eaf",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x794195",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x79c6fe",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c272c",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c2a22",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f0f8",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f3de",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x920275",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x92030b",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-120-struct-stakediscounttiers-2773550",
+      "label": "serde Visitor::expecting (struct StakeDiscountTiers) (0x2773550)",
+      "component": "fees",
+      "start": 41366864,
+      "end": 41366889,
+      "start_hex": "0x2773550",
+      "end_hex": "0x2773569",
+      "bytes": 25,
+      "source_offset": 100,
+      "source_body_sha256": "91bdbd20a4701d8de6c1e75c5ce86afa08c9300d5b4682b8753e05608c1f0026",
+      "prior_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "target_body_sha256": "91bdbd20a4701d8de6c1e75c5ce86afa08c9300d5b4682b8753e05608c1f0026",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980798,
+          "target_hex": "0x79c6fe",
+          "basis": "unique standalone .rodata expecting literal 'struct StakeDiscountTiers' (len=25)",
+          "other_rodata_occurrences": [
+            "0x5c97cc",
+            "0x5d2e8f",
+            "0x794195",
+            "0x7c2a22",
+            "0x90f3de",
+            "0x92030b"
+          ],
+          "encoded_hex": "9c9102fe"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c97cc",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2e8f",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x794195",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c2a22",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f3de",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x92030b",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-079-struct-mmfees-2773630",
+      "label": "serde Visitor::expecting (struct MmFees) (0x2773630)",
+      "component": "fees",
+      "start": 41367088,
+      "end": 41367113,
+      "start_hex": "0x2773630",
+      "end_hex": "0x2773649",
+      "bytes": 25,
+      "source_offset": 125,
+      "source_body_sha256": "35eb89f538151404a1ecd2064564acd7fb771b0633cefb1f8116bc66ac464838",
+      "prior_body_sha256": "8f36b0ef7a72fd10b9dd29101d079c49e90ce63bbf9d759b83a8419174e96119",
+      "target_body_sha256": "35eb89f538151404a1ecd2064564acd7fb771b0633cefb1f8116bc66ac464838",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980320,
+          "target_hex": "0x79c520",
+          "basis": "unique standalone .rodata expecting literal 'struct MmFees' (len=13)",
+          "other_rodata_occurrences": [
+            "0x5c8dd4",
+            "0x5d2441",
+            "0x79376f",
+            "0x7c1fef",
+            "0x90e9e6",
+            "0x9201d9"
+          ],
+          "encoded_hex": "de8e02fe"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c8dd4",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2441",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x79376f",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c1fef",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90e9e6",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x9201d9",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-101-struct-referralstate-27736b0",
+      "label": "serde Visitor::expecting (struct ReferralState) (0x27736b0)",
+      "component": "fees",
+      "start": 41367216,
+      "end": 41367241,
+      "start_hex": "0x27736b0",
+      "end_hex": "0x27736c9",
+      "bytes": 25,
+      "source_offset": 150,
+      "source_body_sha256": "6845f4b0d79be85d41c9d7f2758e6f5cb37caa0fea113741216a22c50b025496",
+      "prior_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "target_body_sha256": "6845f4b0d79be85d41c9d7f2758e6f5cb37caa0fea113741216a22c50b025496",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8100987,
+          "target_hex": "0x7b9c7b",
+          "basis": "unique standalone .rodata expecting literal 'struct ReferralState' (len=20)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "b96504fe"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-050-struct-feetiers-2773710",
+      "label": "serde Visitor::expecting (struct FeeTiers) (0x2773710)",
+      "component": "fees",
+      "start": 41367312,
+      "end": 41367337,
+      "start_hex": "0x2773710",
+      "end_hex": "0x2773729",
+      "bytes": 25,
+      "source_offset": 175,
+      "source_body_sha256": "55adbfb7c74fcbe4ce8568aba8a07452f68ade387a64e4f93f5e63db741e54cc",
+      "prior_body_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7",
+      "target_body_sha256": "55adbfb7c74fcbe4ce8568aba8a07452f68ade387a64e4f93f5e63db741e54cc",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980401,
+          "target_hex": "0x79c571",
+          "basis": "unique standalone .rodata expecting literal 'struct FeeTiers' (len=15)",
+          "other_rodata_occurrences": [
+            "0x5c9053",
+            "0x5d26bd",
+            "0x7939ee",
+            "0x7c226b",
+            "0x90ec65",
+            "0x920246"
+          ],
+          "encoded_hex": "4f8e02fe"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c9053",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d26bd",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7939ee",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c226b",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90ec65",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x920246",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-083-struct-newfeeschedule-2773890",
+      "label": "serde Visitor::expecting (struct NewFeeSchedule) (0x2773890)",
+      "component": "fees",
+      "start": 41367696,
+      "end": 41367721,
+      "start_hex": "0x2773890",
+      "end_hex": "0x27738a9",
+      "bytes": 25,
+      "source_offset": 200,
+      "source_body_sha256": "47670ce06e9d09f6c89322eaeb45600dba6e83505af37ee17bab55a155ff6d51",
+      "prior_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+      "target_body_sha256": "47670ce06e9d09f6c89322eaeb45600dba6e83505af37ee17bab55a155ff6d51",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980585,
+          "target_hex": "0x79c629",
+          "basis": "unique standalone .rodata expecting literal 'struct NewFeeSchedule' (len=21)",
+          "other_rodata_occurrences": [
+            "0x5d2c4d",
+            "0x9202e5"
+          ],
+          "encoded_hex": "878d02fe"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2c4d",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x9202e5",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-102-struct-referrerstate-2773ab0",
+      "label": "serde Visitor::expecting (struct ReferrerState) (0x2773ab0)",
+      "component": "fees",
+      "start": 41368240,
+      "end": 41368265,
+      "start_hex": "0x2773ab0",
+      "end_hex": "0x2773ac9",
+      "bytes": 25,
+      "source_offset": 225,
+      "source_body_sha256": "f428f3933b336b6ea1adb9f64d9ed5ea467f23afeb51b3e83958c1e7842521ff",
+      "prior_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "target_body_sha256": "f428f3933b336b6ea1adb9f64d9ed5ea467f23afeb51b3e83958c1e7842521ff",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8101007,
+          "target_hex": "0x7b9c8f",
+          "basis": "unique standalone .rodata expecting literal 'struct ReferrerState' (len=20)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "cd6104fe"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-049-struct-feeschedule-2773e70",
+      "label": "serde Visitor::expecting (struct FeeSchedule) (0x2773e70)",
+      "component": "fees",
+      "start": 41369200,
+      "end": 41369225,
+      "start_hex": "0x2773e70",
+      "end_hex": "0x2773e89",
+      "bytes": 25,
+      "source_offset": 250,
+      "source_body_sha256": "ab97dc777f4894752aafe9282ed35de6128c4b9cc0232f661f0f854e32eefed9",
+      "prior_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "target_body_sha256": "ab97dc777f4894752aafe9282ed35de6128c4b9cc0232f661f0f854e32eefed9",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980437,
+          "target_hex": "0x79c595",
+          "basis": "unique standalone .rodata expecting literal 'struct FeeSchedule' (len=18)",
+          "other_rodata_occurrences": [
+            "0x5c935e",
+            "0x5d29c8",
+            "0x793cf9",
+            "0x7c2576",
+            "0x90ef70"
+          ],
+          "encoded_hex": "138702fe"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c935e",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d29c8",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x793cf9",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c2576",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90ef70",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-fees-27740b0",
+      "label": "fees Visitor::expecting(tuple struct Discount) (0x27740b0)",
+      "component": "fees",
+      "start": 41369776,
+      "end": 41369801,
+      "start_hex": "0x27740b0",
+      "end_hex": "0x27740c9",
+      "bytes": 25,
+      "source_offset": 275,
+      "source_body_sha256": "8d8ecbd4350ec4f36b07aed17cceef45ec99983f8aa5343b2189b331fd4bbdfd",
+      "prior_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+      "target_body_sha256": "8d8ecbd4350ec4f36b07aed17cceef45ec99983f8aa5343b2189b331fd4bbdfd",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980380,
+          "target_hex": "0x79c55c",
+          "basis": "unique standalone .rodata expecting literal 'tuple struct Discount' (len=21)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "9a8402fe"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-051-struct-feetracker-292cd70",
+      "label": "serde Visitor::expecting (struct FeeTracker) (0x292cd70)",
+      "component": "fees",
+      "start": 43175280,
+      "end": 43175305,
+      "start_hex": "0x292cd70",
+      "end_hex": "0x292cd89",
+      "bytes": 25,
+      "source_offset": 300,
+      "source_body_sha256": "e7564594d30f8f6f1aa84ca843325314555569d30e56d7c22716bc15a8a043fc",
+      "prior_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "target_body_sha256": "e7564594d30f8f6f1aa84ca843325314555569d30e56d7c22716bc15a8a043fc",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8100644,
+          "target_hex": "0x7b9b24",
+          "basis": "unique standalone .rodata expecting literal 'struct FeeTracker' (len=17)",
+          "other_rodata_occurrences": [
+            "0x5c9695",
+            "0x5d2d58",
+            "0x79405e",
+            "0x7c28eb",
+            "0x90f2a7"
+          ],
+          "encoded_hex": "a2cde8fd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c9695",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2d58",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x79405e",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c28eb",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f2a7",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-154-struct-userfeestate-292cd90",
+      "label": "serde Visitor::expecting (struct UserFeeState) (0x292cd90)",
+      "component": "fees",
+      "start": 43175312,
+      "end": 43175337,
+      "start_hex": "0x292cd90",
+      "end_hex": "0x292cda9",
+      "bytes": 25,
+      "source_offset": 325,
+      "source_body_sha256": "6be294d030cff3d2540a728ca5c1d6e35be7fdd4855247f429d7bb3505ddd7db",
+      "prior_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "target_body_sha256": "6be294d030cff3d2540a728ca5c1d6e35be7fdd4855247f429d7bb3505ddd7db",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8100743,
+          "target_hex": "0x7b9b87",
+          "basis": "unique standalone .rodata expecting literal 'struct UserFeeState' (len=19)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "e5cde8fd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-fees-292d2d0",
+      "label": "fees Visitor::expecting(struct TestnetReassessFeesAction) (0x292d2d0)",
+      "component": "fees",
+      "start": 43176656,
+      "end": 43176681,
+      "start_hex": "0x292d2d0",
+      "end_hex": "0x292d2e9",
+      "bytes": 25,
+      "source_offset": 350,
+      "source_body_sha256": "dab2592da7c9395e488a1e72b8fb026debdeb5d268ee540e2e0288da9719c321",
+      "prior_body_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+      "target_body_sha256": "dab2592da7c9395e488a1e72b8fb026debdeb5d268ee540e2e0288da9719c321",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 4554144,
+          "target_hex": "0x457da0",
+          "basis": "unique standalone .rodata expecting literal 'struct TestnetReassessFeesAction' (len=32)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "beaab2fd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-021-struct-addcrossscaledvlm-292d310",
+      "label": "serde Visitor::expecting (struct AddCrossScaledVlm) (0x292d310)",
+      "component": "fees",
+      "start": 43176720,
+      "end": 43176745,
+      "start_hex": "0x292d310",
+      "end_hex": "0x292d329",
+      "bytes": 25,
+      "source_offset": 375,
+      "source_body_sha256": "19df74bd2c93f002232e7bdd3c897ae9eb669db454cbb943b6ca2d60afff0367",
+      "prior_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+      "target_body_sha256": "19df74bd2c93f002232e7bdd3c897ae9eb669db454cbb943b6ca2d60afff0367",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7982308,
+          "target_hex": "0x79cce4",
+          "basis": "unique standalone .rodata expecting literal 'struct AddCrossScaledVlm' (len=24)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "c2f9e6fd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-fees-292d650",
+      "label": "fees Visitor::expecting(struct RegisterReferrerAction) (0x292d650)",
+      "component": "fees",
+      "start": 43177552,
+      "end": 43177577,
+      "start_hex": "0x292d650",
+      "end_hex": "0x292d669",
+      "bytes": 25,
+      "source_offset": 400,
+      "source_body_sha256": "34dfa4810568b89bd74a03df023a00cffae8918118bd18a827abdd4c0ba4e685",
+      "prior_body_sha256": "616bf99fdad7727e36bd7e18a31260a33660a73ce717bb8506a0abe9f2f78671",
+      "target_body_sha256": "34dfa4810568b89bd74a03df023a00cffae8918118bd18a827abdd4c0ba4e685",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8234425,
+          "target_hex": "0x7da5b9",
+          "basis": "unique standalone .rodata expecting literal 'struct RegisterReferrerAction' (len=29)",
+          "other_rodata_occurrences": [
+            "0x5e6a83",
+            "0x7af71a",
+            "0x932a9e"
+          ],
+          "encoded_hex": "57cfeafd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5e6a83",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7af71a",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x932a9e",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-232-tuple-struct-dailyscaledvlms-292d7b0",
+      "label": "serde Visitor::expecting (tuple struct DailyScaledVlms) (0x292d7b0)",
+      "component": "fees",
+      "start": 43177904,
+      "end": 43177929,
+      "start_hex": "0x292d7b0",
+      "end_hex": "0x292d7c9",
+      "bytes": 25,
+      "source_offset": 425,
+      "source_body_sha256": "d19242dde6cd2ed8c4ae4255435b5c0fdd8153d6cbeff9e7e2cd40e7af4d1dce",
+      "prior_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "target_body_sha256": "d19242dde6cd2ed8c4ae4255435b5c0fdd8153d6cbeff9e7e2cd40e7af4d1dce",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7982280,
+          "target_hex": "0x79ccc8",
+          "basis": "unique standalone .rodata expecting literal 'tuple struct DailyScaledVlms' (len=28)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "06f5e6fd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-245-tuple-struct-scaledvlm-292da30",
+      "label": "serde Visitor::expecting (tuple struct ScaledVlm) (0x292da30)",
+      "component": "fees",
+      "start": 43178544,
+      "end": 43178569,
+      "start_hex": "0x292da30",
+      "end_hex": "0x292da49",
+      "bytes": 25,
+      "source_offset": 450,
+      "source_body_sha256": "9f69e81a8826e75755ad38203733248ab9d4865245932fc04b9994b85bc32c06",
+      "prior_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "target_body_sha256": "9f69e81a8826e75755ad38203733248ab9d4865245932fc04b9994b85bc32c06",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8232563,
+          "target_hex": "0x7d9e73",
+          "basis": "unique standalone .rodata expecting literal 'tuple struct ScaledVlm' (len=22)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "31c4eafd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-149-struct-unvalidatedhip3deployerfee-292da50",
+      "label": "serde Visitor::expecting (struct UnvalidatedHip3DeployerFee) (0x292da50)",
+      "component": "fees",
+      "start": 43178576,
+      "end": 43178601,
+      "start_hex": "0x292da50",
+      "end_hex": "0x292da69",
+      "bytes": 25,
+      "source_offset": 475,
+      "source_body_sha256": "63ebb4bf4c69a93693fb7ec763a7141e6b57cadc4e0950d4e3ff3283995f8a46",
+      "prior_body_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+      "target_body_sha256": "63ebb4bf4c69a93693fb7ec763a7141e6b57cadc4e0950d4e3ff3283995f8a46",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7982956,
+          "target_hex": "0x79cf6c",
+          "basis": "unique standalone .rodata expecting literal 'struct UnvalidatedHip3DeployerFee' (len=33)",
+          "other_rodata_occurrences": [
+            "0x5e66c4",
+            "0x7af35b",
+            "0x9326df"
+          ],
+          "encoded_hex": "0af5e6fd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5e66c4",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7af35b",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x9326df",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-052-struct-feetrial-292dc50",
+      "label": "serde Visitor::expecting (struct FeeTrial) (0x292dc50)",
+      "component": "fees",
+      "start": 43179088,
+      "end": 43179113,
+      "start_hex": "0x292dc50",
+      "end_hex": "0x292dc69",
+      "bytes": 25,
+      "source_offset": 500,
+      "source_body_sha256": "ad0ed46069388026e045099c6cae260f346a4fdc940f0d62ccbbc2fb0e013046",
+      "prior_body_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7",
+      "target_body_sha256": "ad0ed46069388026e045099c6cae260f346a4fdc940f0d62ccbbc2fb0e013046",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8100542,
+          "target_hex": "0x7b9abe",
+          "basis": "unique standalone .rodata expecting literal 'struct FeeTrial' (len=15)",
+          "other_rodata_occurrences": [
+            "0x5c9597",
+            "0x5d2c72",
+            "0x793f60",
+            "0x7c27f3",
+            "0x90f1a9"
+          ],
+          "encoded_hex": "5cbee8fd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c9597",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2c72",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x793f60",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c27f3",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f1a9",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-231-tuple-struct-collectedbuilderfees-292dcf0",
+      "label": "serde Visitor::expecting (tuple struct CollectedBuilderFees) (0x292dcf0)",
+      "component": "fees",
+      "start": 43179248,
+      "end": 43179273,
+      "start_hex": "0x292dcf0",
+      "end_hex": "0x292dd09",
+      "bytes": 25,
+      "source_offset": 525,
+      "source_body_sha256": "06305dde6dcadacc86dbe1244f74d35f064683e852a83d55e774f53a5a12fcc4",
+      "prior_body_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+      "target_body_sha256": "06305dde6dcadacc86dbe1244f74d35f064683e852a83d55e774f53a5a12fcc4",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8101358,
+          "target_hex": "0x7b9dee",
+          "basis": "unique standalone .rodata expecting literal 'tuple struct CollectedBuilderFees' (len=33)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "ecc0e8fd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w8-fees-294bcd0",
+      "label": "fees FeeTracker::subaccounts_vlm_sum (RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches)",
+      "component": "fees",
+      "start": 43302096,
+      "end": 43302259,
+      "start_hex": "0x294bcd0",
+      "end_hex": "0x294bd73",
+      "bytes": 163,
+      "source_offset": 550,
+      "source_body_sha256": "088105b64593c7f48681cd39c8371b2aeac8b1f7f673b4df555815acd92c541b",
+      "prior_body_sha256": "d773b7100b401caff9d52f8a78ce5d1a57fecc52c46ee055dc54f71845fdaac7",
+      "target_body_sha256": "088105b64593c7f48681cd39c8371b2aeac8b1f7f673b4df555815acd92c541b",
+      "raw_equal_before": 152,
+      "raw_equal_after": 163,
+      "relocation_bytes_before": 12,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 73,
+          "kind": 4,
+          "addend": -4,
+          "target_va": 44609120,
+          "target_hex": "0x2a8ae60",
+          "candidates_hex": [
+            "0x2a8ae60",
+            "0x2a8b0a0"
+          ],
+          "basis": "nearest 565B fold_user_volumes FDE referencing l1/src/raw_vlm.rs:17:21 and l1/src/scaled_vlm.rs:16:21",
+          "encoded_hex": "43f11300"
+        },
+        {
+          "offset": 104,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 105135320,
+          "target_hex": "0x6443cd8",
+          "candidates_hex": [
+            "0x6443cd8",
+            "0x646e990",
+            "0x6493948",
+            "0x64aa3c8"
+          ],
+          "basis": "nearest CGU .data.rel.ro core::panic::Location for l1/src/qtys/impl_ntl.rs:682:1",
+          "encoded_hex": "9c7faf03"
+        },
+        {
+          "offset": 110,
+          "kind": 9,
+          "addend": -4,
+          "target_va": 105795240,
+          "target_hex": "0x64e4ea8",
+          "got_target_hex": "0x4524e40",
+          "basis": "unique .got slot for bug_log verified from fold_user_volumes overflow sites",
+          "encoded_hex": "6691b903"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "sibling_cgu_callee_swap",
+          "offset": 73,
+          "alt_target_hex": "0x2a8b0a0",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "sibling_cgu_location_swap",
+          "offset": 104,
+          "alt_target_hex": "0x646e990",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "sibling_cgu_location_swap",
+          "offset": 104,
+          "alt_target_hex": "0x6493948",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "sibling_cgu_location_swap",
+          "offset": 104,
+          "alt_target_hex": "0x64aa3c8",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 73,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 104,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 110,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-244-tuple-struct-rawvlm-2c7cd40",
+      "label": "serde Visitor::expecting (tuple struct RawVlm) (0x2c7cd40)",
+      "component": "fees",
+      "start": 46648640,
+      "end": 46648665,
+      "start_hex": "0x2c7cd40",
+      "end_hex": "0x2c7cd59",
+      "bytes": 25,
+      "source_offset": 713,
+      "source_body_sha256": "933c2dd6a0d7515d19e8967093c8a74e09b5ca2a189868808e51fe9dd7ac31bf",
+      "prior_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "target_body_sha256": "933c2dd6a0d7515d19e8967093c8a74e09b5ca2a189868808e51fe9dd7ac31bf",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8159478,
+          "target_hex": "0x7c80f6",
+          "basis": "unique standalone .rodata expecting literal 'tuple struct RawVlm' (len=19)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "a4b3b4fd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-fees-2d4a590",
+      "label": "fees Visitor::expecting(struct SubBuilder) (0x2d4a590)",
+      "component": "fees",
+      "start": 47490448,
+      "end": 47490473,
+      "start_hex": "0x2d4a590",
+      "end_hex": "0x2d4a5a9",
+      "bytes": 25,
+      "source_offset": 738,
+      "source_body_sha256": "bd61f562898f55e8bb4da7dadd3a17f93d50b2595b90555b70b033603af3f874",
+      "prior_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "target_body_sha256": "bd61f562898f55e8bb4da7dadd3a17f93d50b2595b90555b70b033603af3f874",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980606,
+          "target_hex": "0x79c63e",
+          "basis": "unique standalone .rodata expecting literal 'struct SubBuilder' (len=17)",
+          "other_rodata_occurrences": [
+            "0x5c95d0",
+            "0x5d2c93",
+            "0x5e5397",
+            "0x793f99",
+            "0x7ae817",
+            "0x7c2826",
+            "0x90f1e2",
+            "0x931d2f"
+          ],
+          "encoded_hex": "9c20a5fd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c95d0",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2c93",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5e5397",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x793f99",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7ae817",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c2826",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f1e2",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x931d2f",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-149-struct-unvalidatedhip3deployerfee-3668210",
+      "label": "serde Visitor::expecting (struct UnvalidatedHip3DeployerFee) (0x3668210)",
+      "component": "fees",
+      "start": 57049616,
+      "end": 57049641,
+      "start_hex": "0x3668210",
+      "end_hex": "0x3668229",
+      "bytes": 25,
+      "source_offset": 763,
+      "source_body_sha256": "57197a93700d792ddd26606358ca0d67a92374d02f4b3fd19d063c34dd697d76",
+      "prior_body_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+      "target_body_sha256": "57197a93700d792ddd26606358ca0d67a92374d02f4b3fd19d063c34dd697d76",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7982956,
+          "target_hex": "0x79cf6c",
+          "basis": "unique standalone .rodata expecting literal 'struct UnvalidatedHip3DeployerFee' (len=33)",
+          "other_rodata_occurrences": [
+            "0x5e66c4",
+            "0x7af35b",
+            "0x9326df"
+          ],
+          "encoded_hex": "4a4d13fd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5e66c4",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7af35b",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x9326df",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-fees-3668d50",
+      "label": "fees Visitor::expecting(struct StartFeeTrialAction) (0x3668d50)",
+      "component": "fees",
+      "start": 57052496,
+      "end": 57052521,
+      "start_hex": "0x3668d50",
+      "end_hex": "0x3668d69",
+      "bytes": 25,
+      "source_offset": 788,
+      "source_body_sha256": "508f4725881865b285633e4c93d65678dfa92813009d0966c621b92e5388cb47",
+      "prior_body_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+      "target_body_sha256": "508f4725881865b285633e4c93d65678dfa92813009d0966c621b92e5388cb47",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7983049,
+          "target_hex": "0x79cfc9",
+          "basis": "unique standalone .rodata expecting literal 'struct StartFeeTrialAction' (len=26)",
+          "other_rodata_occurrences": [
+            "0x5e6801",
+            "0x7af498",
+            "0x93281c"
+          ],
+          "encoded_hex": "674213fd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5e6801",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7af498",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x93281c",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-164-struct-vipfees-36ccf10",
+      "label": "serde Visitor::expecting (struct VipFees) (0x36ccf10)",
+      "component": "fees",
+      "start": 57462544,
+      "end": 57462569,
+      "start_hex": "0x36ccf10",
+      "end_hex": "0x36ccf29",
+      "bytes": 25,
+      "source_offset": 813,
+      "source_body_sha256": "a30e8f410441940bc94dca1cd00b6ed32cb242a10654c84683b1a22b9791c69f",
+      "prior_body_sha256": "879f149dd3da829c88b51ac89f25e0e691c1cfcbacf3657ed1370ca66bd71a18",
+      "target_body_sha256": "a30e8f410441940bc94dca1cd00b6ed32cb242a10654c84683b1a22b9791c69f",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980351,
+          "target_hex": "0x79c53f",
+          "basis": "unique standalone .rodata expecting literal 'struct VipFees' (len=14)",
+          "other_rodata_occurrences": [
+            "0x5c8f72",
+            "0x5d25dc",
+            "0x79390d",
+            "0x7c218a",
+            "0x90eb84",
+            "0x920223"
+          ],
+          "encoded_hex": "1df60cfd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c8f72",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d25dc",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x79390d",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c218a",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90eb84",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x920223",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-fees-36ccf70",
+      "label": "fees Visitor::expecting(tuple struct Discount) (0x36ccf70)",
+      "component": "fees",
+      "start": 57462640,
+      "end": 57462665,
+      "start_hex": "0x36ccf70",
+      "end_hex": "0x36ccf89",
+      "bytes": 25,
+      "source_offset": 838,
+      "source_body_sha256": "ddb2c66670c3c7e454a8e235b07ca5522b0c9774191a8d305ed8338c6d042b2c",
+      "prior_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+      "target_body_sha256": "ddb2c66670c3c7e454a8e235b07ca5522b0c9774191a8d305ed8338c6d042b2c",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980380,
+          "target_hex": "0x79c55c",
+          "basis": "unique standalone .rodata expecting literal 'tuple struct Discount' (len=21)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "daf50cfd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-105-struct-scaledandrawvlm-36cd010",
+      "label": "serde Visitor::expecting (struct ScaledAndRawVlm) (0x36cd010)",
+      "component": "fees",
+      "start": 57462800,
+      "end": 57462825,
+      "start_hex": "0x36cd010",
+      "end_hex": "0x36cd029",
+      "bytes": 25,
+      "source_offset": 863,
+      "source_body_sha256": "b790de44d54e6cc03ca52df2e28e29284320c6165dc7252ba30eb3d0425a6c7c",
+      "prior_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "target_body_sha256": "b790de44d54e6cc03ca52df2e28e29284320c6165dc7252ba30eb3d0425a6c7c",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7982332,
+          "target_hex": "0x79ccfc",
+          "basis": "unique standalone .rodata expecting literal 'struct ScaledAndRawVlm' (len=22)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "dafc0cfd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-120-struct-stakediscounttiers-36cd070",
+      "label": "serde Visitor::expecting (struct StakeDiscountTiers) (0x36cd070)",
+      "component": "fees",
+      "start": 57462896,
+      "end": 57462921,
+      "start_hex": "0x36cd070",
+      "end_hex": "0x36cd089",
+      "bytes": 25,
+      "source_offset": 888,
+      "source_body_sha256": "eb9e9a5cb4bd4134b535028d759be3c21f422ad6fce583c6950a9fb5e468dac5",
+      "prior_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "target_body_sha256": "eb9e9a5cb4bd4134b535028d759be3c21f422ad6fce583c6950a9fb5e468dac5",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980798,
+          "target_hex": "0x79c6fe",
+          "basis": "unique standalone .rodata expecting literal 'struct StakeDiscountTiers' (len=25)",
+          "other_rodata_occurrences": [
+            "0x5c97cc",
+            "0x5d2e8f",
+            "0x794195",
+            "0x7c2a22",
+            "0x90f3de",
+            "0x92030b"
+          ],
+          "encoded_hex": "7cf60cfd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c97cc",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2e8f",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x794195",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c2a22",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f3de",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x92030b",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-119-struct-stakediscount-36cd0f0",
+      "label": "serde Visitor::expecting (struct StakeDiscount) (0x36cd0f0)",
+      "component": "fees",
+      "start": 57463024,
+      "end": 57463049,
+      "start_hex": "0x36cd0f0",
+      "end_hex": "0x36cd109",
+      "bytes": 25,
+      "source_offset": 913,
+      "source_body_sha256": "366322817387e6bbcda6f708635af68608f3707c1569e06479f9281dcf25037f",
+      "prior_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "target_body_sha256": "366322817387e6bbcda6f708635af68608f3707c1569e06479f9281dcf25037f",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980530,
+          "target_hex": "0x79c5f2",
+          "basis": "unique standalone .rodata expecting literal 'struct StakeDiscount' (len=20)",
+          "other_rodata_occurrences": [
+            "0x5c94e6",
+            "0x5c97cc",
+            "0x5d2b50",
+            "0x5d2e8f",
+            "0x793eaf",
+            "0x794195",
+            "0x79c6fe",
+            "0x7c272c",
+            "0x7c2a22",
+            "0x90f0f8",
+            "0x90f3de",
+            "0x920275",
+            "0x92030b"
+          ],
+          "encoded_hex": "f0f40cfd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c94e6",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c97cc",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2b50",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2e8f",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x793eaf",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x794195",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x79c6fe",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c272c",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c2a22",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f0f8",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f3de",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x920275",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x92030b",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-050-struct-feetiers-36cd150",
+      "label": "serde Visitor::expecting (struct FeeTiers) (0x36cd150)",
+      "component": "fees",
+      "start": 57463120,
+      "end": 57463145,
+      "start_hex": "0x36cd150",
+      "end_hex": "0x36cd169",
+      "bytes": 25,
+      "source_offset": 938,
+      "source_body_sha256": "71a54bf3ac5b4c23c08521504ae782dac25ab12f75ecfe9a2e902cd541a2a6f6",
+      "prior_body_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7",
+      "target_body_sha256": "71a54bf3ac5b4c23c08521504ae782dac25ab12f75ecfe9a2e902cd541a2a6f6",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980401,
+          "target_hex": "0x79c571",
+          "basis": "unique standalone .rodata expecting literal 'struct FeeTiers' (len=15)",
+          "other_rodata_occurrences": [
+            "0x5c9053",
+            "0x5d26bd",
+            "0x7939ee",
+            "0x7c226b",
+            "0x90ec65",
+            "0x920246"
+          ],
+          "encoded_hex": "0ff40cfd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c9053",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d26bd",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7939ee",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c226b",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90ec65",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x920246",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-021-struct-addcrossscaledvlm-36cd1d0",
+      "label": "serde Visitor::expecting (struct AddCrossScaledVlm) (0x36cd1d0)",
+      "component": "fees",
+      "start": 57463248,
+      "end": 57463273,
+      "start_hex": "0x36cd1d0",
+      "end_hex": "0x36cd1e9",
+      "bytes": 25,
+      "source_offset": 963,
+      "source_body_sha256": "bf58edd1147904908749b5ce4d571bc5e48129cbac0fa406ae14a22116958c6f",
+      "prior_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+      "target_body_sha256": "bf58edd1147904908749b5ce4d571bc5e48129cbac0fa406ae14a22116958c6f",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7982308,
+          "target_hex": "0x79cce4",
+          "basis": "unique standalone .rodata expecting literal 'struct AddCrossScaledVlm' (len=24)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "02fb0cfd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-049-struct-feeschedule-36cd1f0",
+      "label": "serde Visitor::expecting (struct FeeSchedule) (0x36cd1f0)",
+      "component": "fees",
+      "start": 57463280,
+      "end": 57463305,
+      "start_hex": "0x36cd1f0",
+      "end_hex": "0x36cd209",
+      "bytes": 25,
+      "source_offset": 988,
+      "source_body_sha256": "ef4a5bba0d35efebe02489c690bb427f7f967ce54aafed556ed6547e03e6f0c1",
+      "prior_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "target_body_sha256": "ef4a5bba0d35efebe02489c690bb427f7f967ce54aafed556ed6547e03e6f0c1",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980437,
+          "target_hex": "0x79c595",
+          "basis": "unique standalone .rodata expecting literal 'struct FeeSchedule' (len=18)",
+          "other_rodata_occurrences": [
+            "0x5c935e",
+            "0x5d29c8",
+            "0x793cf9",
+            "0x7c2576",
+            "0x90ef70"
+          ],
+          "encoded_hex": "93f30cfd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c935e",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d29c8",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x793cf9",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c2576",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90ef70",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-fees-36cd2b0",
+      "label": "fees Visitor::expecting(struct SubBuilder) (0x36cd2b0)",
+      "component": "fees",
+      "start": 57463472,
+      "end": 57463497,
+      "start_hex": "0x36cd2b0",
+      "end_hex": "0x36cd2c9",
+      "bytes": 25,
+      "source_offset": 1013,
+      "source_body_sha256": "d9cd61d472587eaccb458b0a83ab812290d252e3399c7003f0592e68a10a825a",
+      "prior_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "target_body_sha256": "d9cd61d472587eaccb458b0a83ab812290d252e3399c7003f0592e68a10a825a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980606,
+          "target_hex": "0x79c63e",
+          "basis": "unique standalone .rodata expecting literal 'struct SubBuilder' (len=17)",
+          "other_rodata_occurrences": [
+            "0x5c95d0",
+            "0x5d2c93",
+            "0x5e5397",
+            "0x793f99",
+            "0x7ae817",
+            "0x7c2826",
+            "0x90f1e2",
+            "0x931d2f"
+          ],
+          "encoded_hex": "7cf30cfd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c95d0",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2c93",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5e5397",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x793f99",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7ae817",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c2826",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f1e2",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x931d2f",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-232-tuple-struct-dailyscaledvlms-36cd430",
+      "label": "serde Visitor::expecting (tuple struct DailyScaledVlms) (0x36cd430)",
+      "component": "fees",
+      "start": 57463856,
+      "end": 57463881,
+      "start_hex": "0x36cd430",
+      "end_hex": "0x36cd449",
+      "bytes": 25,
+      "source_offset": 1038,
+      "source_body_sha256": "b96094e70d1fba36bfb2d766d3f627c809eefd0e3d272dd243bfb503a7d6a0c4",
+      "prior_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "target_body_sha256": "b96094e70d1fba36bfb2d766d3f627c809eefd0e3d272dd243bfb503a7d6a0c4",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7982280,
+          "target_hex": "0x79ccc8",
+          "basis": "unique standalone .rodata expecting literal 'tuple struct DailyScaledVlms' (len=28)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "86f80cfd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-079-struct-mmfees-36cd4d0",
+      "label": "serde Visitor::expecting (struct MmFees) (0x36cd4d0)",
+      "component": "fees",
+      "start": 57464016,
+      "end": 57464041,
+      "start_hex": "0x36cd4d0",
+      "end_hex": "0x36cd4e9",
+      "bytes": 25,
+      "source_offset": 1063,
+      "source_body_sha256": "dbb11245ad55ade0939adb7b9f00b3981fb5c3c0eeda94a09b065060be52b61e",
+      "prior_body_sha256": "8f36b0ef7a72fd10b9dd29101d079c49e90ce63bbf9d759b83a8419174e96119",
+      "target_body_sha256": "dbb11245ad55ade0939adb7b9f00b3981fb5c3c0eeda94a09b065060be52b61e",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980320,
+          "target_hex": "0x79c520",
+          "basis": "unique standalone .rodata expecting literal 'struct MmFees' (len=13)",
+          "other_rodata_occurrences": [
+            "0x5c8dd4",
+            "0x5d2441",
+            "0x79376f",
+            "0x7c1fef",
+            "0x90e9e6",
+            "0x9201d9"
+          ],
+          "encoded_hex": "3ef00cfd"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c8dd4",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2441",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x79376f",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c1fef",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90e9e6",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x9201d9",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-fee-window-scan-36e1b10",
+      "label": "l1/fees binary64 descending window scan (0x36e1b10)",
+      "component": "fees",
+      "start": 57547536,
+      "end": 57547649,
+      "start_hex": "0x36e1b10",
+      "end_hex": "0x36e1b81",
+      "bytes": 113,
+      "source_offset": 1088,
+      "source_body_sha256": "797d92bc053c6234472fd132891f7dc29d47559c59d973c407e3a68deb22a886",
+      "prior_body_sha256": "f46c20f2ff458e88eff75e8c26f06364528c09a688c06121fc0ca4050e72b15c",
+      "target_body_sha256": "797d92bc053c6234472fd132891f7dc29d47559c59d973c407e3a68deb22a886",
+      "raw_equal_before": 105,
+      "raw_equal_after": 113,
+      "relocation_bytes_before": 8,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 93,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 105286552,
+          "target_hex": "0x6468b98",
+          "basis": "unique .data.rel.ro core::panic::Location for l1/src/fees/fees.rs:259:57",
+          "encoded_hex": "2770d802"
+        },
+        {
+          "offset": 109,
+          "kind": 9,
+          "addend": -4,
+          "target_va": 105772576,
+          "target_hex": "0x64df620",
+          "got_target_hex": "0x1680cbf",
+          "basis": "unique .got slot for core::panicking::panic_bounds_check (anchored via std message piece)",
+          "encoded_hex": "9fdadf02"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 93,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 109,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-052-struct-feetrial-3c4d2b0",
+      "label": "serde Visitor::expecting (struct FeeTrial) (0x3c4d2b0)",
+      "component": "fees",
+      "start": 63230640,
+      "end": 63230665,
+      "start_hex": "0x3c4d2b0",
+      "end_hex": "0x3c4d2c9",
+      "bytes": 25,
+      "source_offset": 1201,
+      "source_body_sha256": "236672be69dab68214d2bd37cc72049515ac64cb1051b07267d9ca3b28928ca4",
+      "prior_body_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7",
+      "target_body_sha256": "236672be69dab68214d2bd37cc72049515ac64cb1051b07267d9ca3b28928ca4",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8100542,
+          "target_hex": "0x7b9abe",
+          "basis": "unique standalone .rodata expecting literal 'struct FeeTrial' (len=15)",
+          "other_rodata_occurrences": [
+            "0x5c9597",
+            "0x5d2c72",
+            "0x793f60",
+            "0x7c27f3",
+            "0x90f1a9"
+          ],
+          "encoded_hex": "fcc7b6fc"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c9597",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2c72",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x793f60",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c27f3",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f1a9",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-154-struct-userfeestate-3c4d370",
+      "label": "serde Visitor::expecting (struct UserFeeState) (0x3c4d370)",
+      "component": "fees",
+      "start": 63230832,
+      "end": 63230857,
+      "start_hex": "0x3c4d370",
+      "end_hex": "0x3c4d389",
+      "bytes": 25,
+      "source_offset": 1226,
+      "source_body_sha256": "683d75c490a7c6c1f13bc9aa52f9bc631696cada353b292fe1ba3d85d3368cbe",
+      "prior_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "target_body_sha256": "683d75c490a7c6c1f13bc9aa52f9bc631696cada353b292fe1ba3d85d3368cbe",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8100743,
+          "target_hex": "0x7b9b87",
+          "basis": "unique standalone .rodata expecting literal 'struct UserFeeState' (len=19)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "05c8b6fc"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-102-struct-referrerstate-3c4d450",
+      "label": "serde Visitor::expecting (struct ReferrerState) (0x3c4d450)",
+      "component": "fees",
+      "start": 63231056,
+      "end": 63231081,
+      "start_hex": "0x3c4d450",
+      "end_hex": "0x3c4d469",
+      "bytes": 25,
+      "source_offset": 1251,
+      "source_body_sha256": "07617c4e251484adfcb74e42cb7878a4952a0eddb75184683c793036b05e0960",
+      "prior_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "target_body_sha256": "07617c4e251484adfcb74e42cb7878a4952a0eddb75184683c793036b05e0960",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8101007,
+          "target_hex": "0x7b9c8f",
+          "basis": "unique standalone .rodata expecting literal 'struct ReferrerState' (len=20)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "2dc8b6fc"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-231-tuple-struct-collectedbuilderfees-3c4d4b0",
+      "label": "serde Visitor::expecting (tuple struct CollectedBuilderFees) (0x3c4d4b0)",
+      "component": "fees",
+      "start": 63231152,
+      "end": 63231177,
+      "start_hex": "0x3c4d4b0",
+      "end_hex": "0x3c4d4c9",
+      "bytes": 25,
+      "source_offset": 1276,
+      "source_body_sha256": "daff7bba79c3a1fc77bb3fbf7dc57a65817abde9b7023d55a8b8e32edbf27ebe",
+      "prior_body_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+      "target_body_sha256": "daff7bba79c3a1fc77bb3fbf7dc57a65817abde9b7023d55a8b8e32edbf27ebe",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8101358,
+          "target_hex": "0x7b9dee",
+          "basis": "unique standalone .rodata expecting literal 'tuple struct CollectedBuilderFees' (len=33)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "2cc9b6fc"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-051-struct-feetracker-3c4d5f0",
+      "label": "serde Visitor::expecting (struct FeeTracker) (0x3c4d5f0)",
+      "component": "fees",
+      "start": 63231472,
+      "end": 63231497,
+      "start_hex": "0x3c4d5f0",
+      "end_hex": "0x3c4d609",
+      "bytes": 25,
+      "source_offset": 1301,
+      "source_body_sha256": "145ae657c5c50d18e4a2edcc0e0d4ec3af5026c7bbb07f886b7b6ea9f473572f",
+      "prior_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "target_body_sha256": "145ae657c5c50d18e4a2edcc0e0d4ec3af5026c7bbb07f886b7b6ea9f473572f",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8100644,
+          "target_hex": "0x7b9b24",
+          "basis": "unique standalone .rodata expecting literal 'struct FeeTracker' (len=17)",
+          "other_rodata_occurrences": [
+            "0x5c9695",
+            "0x5d2d58",
+            "0x79405e",
+            "0x7c28eb",
+            "0x90f2a7"
+          ],
+          "encoded_hex": "22c5b6fc"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c9695",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2d58",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x79405e",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c28eb",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f2a7",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-101-struct-referralstate-3c4d750",
+      "label": "serde Visitor::expecting (struct ReferralState) (0x3c4d750)",
+      "component": "fees",
+      "start": 63231824,
+      "end": 63231849,
+      "start_hex": "0x3c4d750",
+      "end_hex": "0x3c4d769",
+      "bytes": 25,
+      "source_offset": 1326,
+      "source_body_sha256": "eefaed2bc7e40aebd92ebe2ef1f3e9e899bdd047fcc9c77eaf3a96dcaf652b77",
+      "prior_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "target_body_sha256": "eefaed2bc7e40aebd92ebe2ef1f3e9e899bdd047fcc9c77eaf3a96dcaf652b77",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8100987,
+          "target_hex": "0x7b9c7b",
+          "basis": "unique standalone .rodata expecting literal 'struct ReferralState' (len=20)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "19c5b6fc"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-244-tuple-struct-rawvlm-4229480",
+      "label": "serde Visitor::expecting (tuple struct RawVlm) (0x4229480)",
+      "component": "fees",
+      "start": 69375104,
+      "end": 69375129,
+      "start_hex": "0x4229480",
+      "end_hex": "0x4229499",
+      "bytes": 25,
+      "source_offset": 1351,
+      "source_body_sha256": "1dd8bc6fd9a66d0ead7f550c816d297a990f5296f0c21e11ace8ae005cb001c0",
+      "prior_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "target_body_sha256": "1dd8bc6fd9a66d0ead7f550c816d297a990f5296f0c21e11ace8ae005cb001c0",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8159478,
+          "target_hex": "0x7c80f6",
+          "basis": "unique standalone .rodata expecting literal 'tuple struct RawVlm' (len=19)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "64ec59fc"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-fees-4694650",
+      "label": "fees Visitor::expecting(struct RegisterReferrerAction) (0x4694650)",
+      "component": "fees",
+      "start": 74008144,
+      "end": 74008169,
+      "start_hex": "0x4694650",
+      "end_hex": "0x4694669",
+      "bytes": 25,
+      "source_offset": 1376,
+      "source_body_sha256": "fb3e82b3a98fa0ba55af959ae7d1aeea7c4ca3c1c8c6627c04d9b86cd0f45b12",
+      "prior_body_sha256": "616bf99fdad7727e36bd7e18a31260a33660a73ce717bb8506a0abe9f2f78671",
+      "target_body_sha256": "fb3e82b3a98fa0ba55af959ae7d1aeea7c4ca3c1c8c6627c04d9b86cd0f45b12",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8234425,
+          "target_hex": "0x7da5b9",
+          "basis": "unique standalone .rodata expecting literal 'struct RegisterReferrerAction' (len=29)",
+          "other_rodata_occurrences": [
+            "0x5e6a83",
+            "0x7af71a",
+            "0x932a9e"
+          ],
+          "encoded_hex": "575f14fc"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5e6a83",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7af71a",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x932a9e",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-fees-46969f0",
+      "label": "fees Visitor::expecting(struct TestnetReassessFeesAction) (0x46969f0)",
+      "component": "fees",
+      "start": 74017264,
+      "end": 74017289,
+      "start_hex": "0x46969f0",
+      "end_hex": "0x4696a09",
+      "bytes": 25,
+      "source_offset": 1401,
+      "source_body_sha256": "e09494ef363b094ee6d50dff3ffe7e31f44fcdbc177b813fc13e07b0aa887871",
+      "prior_body_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+      "target_body_sha256": "e09494ef363b094ee6d50dff3ffe7e31f44fcdbc177b813fc13e07b0aa887871",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 4554144,
+          "target_hex": "0x457da0",
+          "basis": "unique standalone .rodata expecting literal 'struct TestnetReassessFeesAction' (len=32)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "9e13dcfb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-245-tuple-struct-scaledvlm-46dd8d0",
+      "label": "serde Visitor::expecting (tuple struct ScaledVlm) (0x46dd8d0)",
+      "component": "fees",
+      "start": 74307792,
+      "end": 74307817,
+      "start_hex": "0x46dd8d0",
+      "end_hex": "0x46dd8e9",
+      "bytes": 25,
+      "source_offset": 1426,
+      "source_body_sha256": "d2ba22b3b6eae9f3ce4dce2e29eb8378fc217e90561177360dcb40eaff537b3b",
+      "prior_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "target_body_sha256": "d2ba22b3b6eae9f3ce4dce2e29eb8378fc217e90561177360dcb40eaff537b3b",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8232563,
+          "target_hex": "0x7d9e73",
+          "basis": "unique standalone .rodata expecting literal 'tuple struct ScaledVlm' (len=22)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "91c50ffc"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-232-tuple-struct-dailyscaledvlms-4d9c530",
+      "label": "serde Visitor::expecting (tuple struct DailyScaledVlms) (0x4d9c530)",
+      "component": "fees",
+      "start": 81380656,
+      "end": 81380681,
+      "start_hex": "0x4d9c530",
+      "end_hex": "0x4d9c549",
+      "bytes": 25,
+      "source_offset": 1451,
+      "source_body_sha256": "e373b0e37874bb9fc7cea5de2b25221328b9475b6a6684c881beeb3421dbecbe",
+      "prior_body_sha256": "ce0df1ca71daae4ccdc91ad396f64f2dbb2e066a98a76e9122bad0d3274bb636",
+      "target_body_sha256": "e373b0e37874bb9fc7cea5de2b25221328b9475b6a6684c881beeb3421dbecbe",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7982280,
+          "target_hex": "0x79ccc8",
+          "basis": "unique standalone .rodata expecting literal 'tuple struct DailyScaledVlms' (len=28)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "8607a0fb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-105-struct-scaledandrawvlm-4d9c980",
+      "label": "serde Visitor::expecting (struct ScaledAndRawVlm) (0x4d9c980)",
+      "component": "fees",
+      "start": 81381760,
+      "end": 81381785,
+      "start_hex": "0x4d9c980",
+      "end_hex": "0x4d9c999",
+      "bytes": 25,
+      "source_offset": 1476,
+      "source_body_sha256": "7b0af3e4a2fc9e156b7d69c20598e0264852a89b72ce871abf78b80f77838d31",
+      "prior_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "target_body_sha256": "7b0af3e4a2fc9e156b7d69c20598e0264852a89b72ce871abf78b80f77838d31",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7982332,
+          "target_hex": "0x79ccfc",
+          "basis": "unique standalone .rodata expecting literal 'struct ScaledAndRawVlm' (len=22)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "6a03a0fb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-021-struct-addcrossscaledvlm-4d9c9c0",
+      "label": "serde Visitor::expecting (struct AddCrossScaledVlm) (0x4d9c9c0)",
+      "component": "fees",
+      "start": 81381824,
+      "end": 81381849,
+      "start_hex": "0x4d9c9c0",
+      "end_hex": "0x4d9c9d9",
+      "bytes": 25,
+      "source_offset": 1501,
+      "source_body_sha256": "0971461e0747ec8e7ccd17150dde48c26e9a823666b1b4d849277230268237db",
+      "prior_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+      "target_body_sha256": "0971461e0747ec8e7ccd17150dde48c26e9a823666b1b4d849277230268237db",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7982308,
+          "target_hex": "0x79cce4",
+          "basis": "unique standalone .rodata expecting literal 'struct AddCrossScaledVlm' (len=24)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "1203a0fb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-fees-51ad4d0",
+      "label": "fees Visitor::expecting(struct StartFeeTrialAction) (0x51ad4d0)",
+      "component": "fees",
+      "start": 85644496,
+      "end": 85644521,
+      "start_hex": "0x51ad4d0",
+      "end_hex": "0x51ad4e9",
+      "bytes": 25,
+      "source_offset": 1526,
+      "source_body_sha256": "bedc172aee01e0c0dce643196d11576b785107af2774b11c3861a1c50fba6deb",
+      "prior_body_sha256": "a697baefab2ba6ae88f9bc3038d54a335070cdc15415f103964b103de0611d91",
+      "target_body_sha256": "bedc172aee01e0c0dce643196d11576b785107af2774b11c3861a1c50fba6deb",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7983049,
+          "target_hex": "0x79cfc9",
+          "basis": "unique standalone .rodata expecting literal 'struct StartFeeTrialAction' (len=26)",
+          "other_rodata_occurrences": [
+            "0x5e6801",
+            "0x7af498",
+            "0x93281c"
+          ],
+          "encoded_hex": "e7fa5efb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5e6801",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7af498",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x93281c",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-101-struct-referralstate-51ad640",
+      "label": "serde Visitor::expecting (struct ReferralState) (0x51ad640)",
+      "component": "fees",
+      "start": 85644864,
+      "end": 85644889,
+      "start_hex": "0x51ad640",
+      "end_hex": "0x51ad659",
+      "bytes": 25,
+      "source_offset": 1551,
+      "source_body_sha256": "b111320b31bacabdfac906f5be14b44d3b99405756c7f176cfea699c9e62a0fe",
+      "prior_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "target_body_sha256": "b111320b31bacabdfac906f5be14b44d3b99405756c7f176cfea699c9e62a0fe",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8100987,
+          "target_hex": "0x7b9c7b",
+          "basis": "unique standalone .rodata expecting literal 'struct ReferralState' (len=20)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "29c660fb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-149-struct-unvalidatedhip3deployerfee-51ad6c0",
+      "label": "serde Visitor::expecting (struct UnvalidatedHip3DeployerFee) (0x51ad6c0)",
+      "component": "fees",
+      "start": 85644992,
+      "end": 85645017,
+      "start_hex": "0x51ad6c0",
+      "end_hex": "0x51ad6d9",
+      "bytes": 25,
+      "source_offset": 1576,
+      "source_body_sha256": "ecb8741a4af01336fe26c2ba1f43c5cae167837d13d56d14c84a449ecb0d1284",
+      "prior_body_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+      "target_body_sha256": "ecb8741a4af01336fe26c2ba1f43c5cae167837d13d56d14c84a449ecb0d1284",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7982956,
+          "target_hex": "0x79cf6c",
+          "basis": "unique standalone .rodata expecting literal 'struct UnvalidatedHip3DeployerFee' (len=33)",
+          "other_rodata_occurrences": [
+            "0x5e66c4",
+            "0x7af35b",
+            "0x9326df"
+          ],
+          "encoded_hex": "9af85efb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5e66c4",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7af35b",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x9326df",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-102-struct-referrerstate-51adad0",
+      "label": "serde Visitor::expecting (struct ReferrerState) (0x51adad0)",
+      "component": "fees",
+      "start": 85646032,
+      "end": 85646057,
+      "start_hex": "0x51adad0",
+      "end_hex": "0x51adae9",
+      "bytes": 25,
+      "source_offset": 1601,
+      "source_body_sha256": "58611ee0aaf8b04402007803160b64b6f22bfd0f08e16df7049ef04cfa2c4573",
+      "prior_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "target_body_sha256": "58611ee0aaf8b04402007803160b64b6f22bfd0f08e16df7049ef04cfa2c4573",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8101007,
+          "target_hex": "0x7b9c8f",
+          "basis": "unique standalone .rodata expecting literal 'struct ReferrerState' (len=20)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "adc160fb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-fees-53d6210",
+      "label": "fees Visitor::expecting(struct RegisterReferrerAction) (0x53d6210)",
+      "component": "fees",
+      "start": 87908880,
+      "end": 87908905,
+      "start_hex": "0x53d6210",
+      "end_hex": "0x53d6229",
+      "bytes": 25,
+      "source_offset": 1626,
+      "source_body_sha256": "3c88f995a2188ad1a96f59fae882a904549badc49458c8a74f3d7f948eed0aca",
+      "prior_body_sha256": "616bf99fdad7727e36bd7e18a31260a33660a73ce717bb8506a0abe9f2f78671",
+      "target_body_sha256": "3c88f995a2188ad1a96f59fae882a904549badc49458c8a74f3d7f948eed0aca",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8234425,
+          "target_hex": "0x7da5b9",
+          "basis": "unique standalone .rodata expecting literal 'struct RegisterReferrerAction' (len=29)",
+          "other_rodata_occurrences": [
+            "0x5e6a83",
+            "0x7af71a",
+            "0x932a9e"
+          ],
+          "encoded_hex": "974340fb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5e6a83",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7af71a",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x932a9e",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-fees-53d6390",
+      "label": "fees Visitor::expecting(struct TestnetReassessFeesAction) (0x53d6390)",
+      "component": "fees",
+      "start": 87909264,
+      "end": 87909289,
+      "start_hex": "0x53d6390",
+      "end_hex": "0x53d63a9",
+      "bytes": 25,
+      "source_offset": 1651,
+      "source_body_sha256": "edb53ecfeaba519ec10f5163550ad0933826d6133b022a1049588609bafa4526",
+      "prior_body_sha256": "b99f28e17edc48fee78db8042f57d95d47b993f6e67c67ce55fa6c052e7fd0e4",
+      "target_body_sha256": "edb53ecfeaba519ec10f5163550ad0933826d6133b022a1049588609bafa4526",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 4554144,
+          "target_hex": "0x457da0",
+          "basis": "unique standalone .rodata expecting literal 'struct TestnetReassessFeesAction' (len=32)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "fe1908fb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-051-struct-feetracker-5616490",
+      "label": "serde Visitor::expecting (struct FeeTracker) (0x5616490)",
+      "component": "fees",
+      "start": 90268816,
+      "end": 90268841,
+      "start_hex": "0x5616490",
+      "end_hex": "0x56164a9",
+      "bytes": 25,
+      "source_offset": 1676,
+      "source_body_sha256": "bf1c95ac6ede9d758a03e7da3d2ce253c83d89d1088a5af0a823b5b421d0819d",
+      "prior_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "target_body_sha256": "bf1c95ac6ede9d758a03e7da3d2ce253c83d89d1088a5af0a823b5b421d0819d",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8100644,
+          "target_hex": "0x7b9b24",
+          "basis": "unique standalone .rodata expecting literal 'struct FeeTracker' (len=17)",
+          "other_rodata_occurrences": [
+            "0x5c9695",
+            "0x5d2d58",
+            "0x79405e",
+            "0x7c28eb",
+            "0x90f2a7"
+          ],
+          "encoded_hex": "82361afb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c9695",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2d58",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x79405e",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c28eb",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f2a7",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-083-struct-newfeeschedule-5616550",
+      "label": "serde Visitor::expecting (struct NewFeeSchedule) (0x5616550)",
+      "component": "fees",
+      "start": 90269008,
+      "end": 90269033,
+      "start_hex": "0x5616550",
+      "end_hex": "0x5616569",
+      "bytes": 25,
+      "source_offset": 1701,
+      "source_body_sha256": "e4ae59601ad89b7edab3a9e32936adb575245ad9727c26c3366a29cac099e96b",
+      "prior_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+      "target_body_sha256": "e4ae59601ad89b7edab3a9e32936adb575245ad9727c26c3366a29cac099e96b",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980585,
+          "target_hex": "0x79c629",
+          "basis": "unique standalone .rodata expecting literal 'struct NewFeeSchedule' (len=21)",
+          "other_rodata_occurrences": [
+            "0x5d2c4d",
+            "0x9202e5"
+          ],
+          "encoded_hex": "c76018fb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2c4d",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x9202e5",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-120-struct-stakediscounttiers-5616570",
+      "label": "serde Visitor::expecting (struct StakeDiscountTiers) (0x5616570)",
+      "component": "fees",
+      "start": 90269040,
+      "end": 90269065,
+      "start_hex": "0x5616570",
+      "end_hex": "0x5616589",
+      "bytes": 25,
+      "source_offset": 1726,
+      "source_body_sha256": "805642c1d0d91e91cd749e6d3af326584c16a9324edffc5a5246d651483d83a9",
+      "prior_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+      "target_body_sha256": "805642c1d0d91e91cd749e6d3af326584c16a9324edffc5a5246d651483d83a9",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980798,
+          "target_hex": "0x79c6fe",
+          "basis": "unique standalone .rodata expecting literal 'struct StakeDiscountTiers' (len=25)",
+          "other_rodata_occurrences": [
+            "0x5c97cc",
+            "0x5d2e8f",
+            "0x794195",
+            "0x7c2a22",
+            "0x90f3de",
+            "0x92030b"
+          ],
+          "encoded_hex": "7c6118fb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c97cc",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2e8f",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x794195",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c2a22",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f3de",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x92030b",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-154-struct-userfeestate-5616630",
+      "label": "serde Visitor::expecting (struct UserFeeState) (0x5616630)",
+      "component": "fees",
+      "start": 90269232,
+      "end": 90269257,
+      "start_hex": "0x5616630",
+      "end_hex": "0x5616649",
+      "bytes": 25,
+      "source_offset": 1751,
+      "source_body_sha256": "f990021ef9928bb14b129c444ad249d016f369173eaf98c6ecce2be6045ba20a",
+      "prior_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "target_body_sha256": "f990021ef9928bb14b129c444ad249d016f369173eaf98c6ecce2be6045ba20a",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8100743,
+          "target_hex": "0x7b9b87",
+          "basis": "unique standalone .rodata expecting literal 'struct UserFeeState' (len=19)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "45351afb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-231-tuple-struct-collectedbuilderfees-5616810",
+      "label": "serde Visitor::expecting (tuple struct CollectedBuilderFees) (0x5616810)",
+      "component": "fees",
+      "start": 90269712,
+      "end": 90269737,
+      "start_hex": "0x5616810",
+      "end_hex": "0x5616829",
+      "bytes": 25,
+      "source_offset": 1776,
+      "source_body_sha256": "64d17a273bf90aa099689229e8dcd332579e40fb129021d7186f2bdac31225e8",
+      "prior_body_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+      "target_body_sha256": "64d17a273bf90aa099689229e8dcd332579e40fb129021d7186f2bdac31225e8",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8101358,
+          "target_hex": "0x7b9dee",
+          "basis": "unique standalone .rodata expecting literal 'tuple struct CollectedBuilderFees' (len=33)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "cc351afb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-245-tuple-struct-scaledvlm-56169d0",
+      "label": "serde Visitor::expecting (tuple struct ScaledVlm) (0x56169d0)",
+      "component": "fees",
+      "start": 90270160,
+      "end": 90270185,
+      "start_hex": "0x56169d0",
+      "end_hex": "0x56169e9",
+      "bytes": 25,
+      "source_offset": 1801,
+      "source_body_sha256": "95dfc967893d64f06b330150913fea286a50fe400b713505817335ee9927a138",
+      "prior_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+      "target_body_sha256": "95dfc967893d64f06b330150913fea286a50fe400b713505817335ee9927a138",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8232563,
+          "target_hex": "0x7d9e73",
+          "basis": "unique standalone .rodata expecting literal 'tuple struct ScaledVlm' (len=22)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "91341cfb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-119-struct-stakediscount-5616a30",
+      "label": "serde Visitor::expecting (struct StakeDiscount) (0x5616a30)",
+      "component": "fees",
+      "start": 90270256,
+      "end": 90270281,
+      "start_hex": "0x5616a30",
+      "end_hex": "0x5616a49",
+      "bytes": 25,
+      "source_offset": 1826,
+      "source_body_sha256": "c925c151e6de80a7c51f39801e93aa564eb3a2a3dd4626e1bf99bdf8dc051cf0",
+      "prior_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+      "target_body_sha256": "c925c151e6de80a7c51f39801e93aa564eb3a2a3dd4626e1bf99bdf8dc051cf0",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980530,
+          "target_hex": "0x79c5f2",
+          "basis": "unique standalone .rodata expecting literal 'struct StakeDiscount' (len=20)",
+          "other_rodata_occurrences": [
+            "0x5c94e6",
+            "0x5c97cc",
+            "0x5d2b50",
+            "0x5d2e8f",
+            "0x793eaf",
+            "0x794195",
+            "0x79c6fe",
+            "0x7c272c",
+            "0x7c2a22",
+            "0x90f0f8",
+            "0x90f3de",
+            "0x920275",
+            "0x92030b"
+          ],
+          "encoded_hex": "b05b18fb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c94e6",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c97cc",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2b50",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2e8f",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x793eaf",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x794195",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x79c6fe",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c272c",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c2a22",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f0f8",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f3de",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x920275",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x92030b",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-052-struct-feetrial-5616a70",
+      "label": "serde Visitor::expecting (struct FeeTrial) (0x5616a70)",
+      "component": "fees",
+      "start": 90270320,
+      "end": 90270345,
+      "start_hex": "0x5616a70",
+      "end_hex": "0x5616a89",
+      "bytes": 25,
+      "source_offset": 1851,
+      "source_body_sha256": "74091a86a8f26f1ac2572941702c8c40f7217a46ffd20a221b3776a7eeaf5d92",
+      "prior_body_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7",
+      "target_body_sha256": "74091a86a8f26f1ac2572941702c8c40f7217a46ffd20a221b3776a7eeaf5d92",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8100542,
+          "target_hex": "0x7b9abe",
+          "basis": "unique standalone .rodata expecting literal 'struct FeeTrial' (len=15)",
+          "other_rodata_occurrences": [
+            "0x5c9597",
+            "0x5d2c72",
+            "0x793f60",
+            "0x7c27f3",
+            "0x90f1a9"
+          ],
+          "encoded_hex": "3c301afb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c9597",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2c72",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x793f60",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c27f3",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f1a9",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-050-struct-feetiers-5616b30",
+      "label": "serde Visitor::expecting (struct FeeTiers) (0x5616b30)",
+      "component": "fees",
+      "start": 90270512,
+      "end": 90270537,
+      "start_hex": "0x5616b30",
+      "end_hex": "0x5616b49",
+      "bytes": 25,
+      "source_offset": 1876,
+      "source_body_sha256": "2b8228afa71316e77880dab7d3516a3c1405387df49e7bcfb6ce93bc3f1be926",
+      "prior_body_sha256": "d97bc6aeb5f32fb74f1bd38e9bc01d878ebc13e390cc17fbcb20f602d1b3aaf7",
+      "target_body_sha256": "2b8228afa71316e77880dab7d3516a3c1405387df49e7bcfb6ce93bc3f1be926",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980401,
+          "target_hex": "0x79c571",
+          "basis": "unique standalone .rodata expecting literal 'struct FeeTiers' (len=15)",
+          "other_rodata_occurrences": [
+            "0x5c9053",
+            "0x5d26bd",
+            "0x7939ee",
+            "0x7c226b",
+            "0x90ec65",
+            "0x920246"
+          ],
+          "encoded_hex": "2f5a18fb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c9053",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d26bd",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7939ee",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c226b",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90ec65",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x920246",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-fees-5616b90",
+      "label": "fees Visitor::expecting(tuple struct Discount) (0x5616b90)",
+      "component": "fees",
+      "start": 90270608,
+      "end": 90270633,
+      "start_hex": "0x5616b90",
+      "end_hex": "0x5616ba9",
+      "bytes": 25,
+      "source_offset": 1901,
+      "source_body_sha256": "d2dbfdbf1ac91f4c9899a2edaa31813493fd70a3df249ca17436e63718891002",
+      "prior_body_sha256": "edc50439e08a7c501ee4d0c7d478504bf2a6342b921db438ae4879d08f280e9c",
+      "target_body_sha256": "d2dbfdbf1ac91f4c9899a2edaa31813493fd70a3df249ca17436e63718891002",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980380,
+          "target_hex": "0x79c55c",
+          "basis": "unique standalone .rodata expecting literal 'tuple struct Discount' (len=21)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "ba5918fb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-049-struct-feeschedule-5616c10",
+      "label": "serde Visitor::expecting (struct FeeSchedule) (0x5616c10)",
+      "component": "fees",
+      "start": 90270736,
+      "end": 90270761,
+      "start_hex": "0x5616c10",
+      "end_hex": "0x5616c29",
+      "bytes": 25,
+      "source_offset": 1926,
+      "source_body_sha256": "b1384fb9e33a7ca44f3c6884d27e141450c6a1b849aaaa14628856c637b8f6e4",
+      "prior_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+      "target_body_sha256": "b1384fb9e33a7ca44f3c6884d27e141450c6a1b849aaaa14628856c637b8f6e4",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980437,
+          "target_hex": "0x79c595",
+          "basis": "unique standalone .rodata expecting literal 'struct FeeSchedule' (len=18)",
+          "other_rodata_occurrences": [
+            "0x5c935e",
+            "0x5d29c8",
+            "0x793cf9",
+            "0x7c2576",
+            "0x90ef70"
+          ],
+          "encoded_hex": "735918fb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c935e",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d29c8",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x793cf9",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c2576",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90ef70",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-079-struct-mmfees-5616c90",
+      "label": "serde Visitor::expecting (struct MmFees) (0x5616c90)",
+      "component": "fees",
+      "start": 90270864,
+      "end": 90270889,
+      "start_hex": "0x5616c90",
+      "end_hex": "0x5616ca9",
+      "bytes": 25,
+      "source_offset": 1951,
+      "source_body_sha256": "7809cf63538e57d5c21aa4a7ebfcda99100c65768dc9aae8559e8d1c0afffa5b",
+      "prior_body_sha256": "8f36b0ef7a72fd10b9dd29101d079c49e90ce63bbf9d759b83a8419174e96119",
+      "target_body_sha256": "7809cf63538e57d5c21aa4a7ebfcda99100c65768dc9aae8559e8d1c0afffa5b",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980320,
+          "target_hex": "0x79c520",
+          "basis": "unique standalone .rodata expecting literal 'struct MmFees' (len=13)",
+          "other_rodata_occurrences": [
+            "0x5c8dd4",
+            "0x5d2441",
+            "0x79376f",
+            "0x7c1fef",
+            "0x90e9e6",
+            "0x9201d9"
+          ],
+          "encoded_hex": "7e5818fb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c8dd4",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2441",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x79376f",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c1fef",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90e9e6",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x9201d9",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-164-struct-vipfees-5616d50",
+      "label": "serde Visitor::expecting (struct VipFees) (0x5616d50)",
+      "component": "fees",
+      "start": 90271056,
+      "end": 90271081,
+      "start_hex": "0x5616d50",
+      "end_hex": "0x5616d69",
+      "bytes": 25,
+      "source_offset": 1976,
+      "source_body_sha256": "a00e3ce48c4af12b8541f7eef2617b21a5e614cfd6606e90b0d0c019d059b03c",
+      "prior_body_sha256": "879f149dd3da829c88b51ac89f25e0e691c1cfcbacf3657ed1370ca66bd71a18",
+      "target_body_sha256": "a00e3ce48c4af12b8541f7eef2617b21a5e614cfd6606e90b0d0c019d059b03c",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980351,
+          "target_hex": "0x79c53f",
+          "basis": "unique standalone .rodata expecting literal 'struct VipFees' (len=14)",
+          "other_rodata_occurrences": [
+            "0x5c8f72",
+            "0x5d25dc",
+            "0x79390d",
+            "0x7c218a",
+            "0x90eb84",
+            "0x920223"
+          ],
+          "encoded_hex": "dd5718fb"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c8f72",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d25dc",
+          "raw_equal": false,
+          "diff_count": 4
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x79390d",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c218a",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90eb84",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x920223",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-w3-exp-244-tuple-struct-rawvlm-57d1990",
+      "label": "serde Visitor::expecting (tuple struct RawVlm) (0x57d1990)",
+      "component": "fees",
+      "start": 92084624,
+      "end": 92084649,
+      "start_hex": "0x57d1990",
+      "end_hex": "0x57d19a9",
+      "bytes": 25,
+      "source_offset": 2001,
+      "source_body_sha256": "87f105315d22e62838c77a420d4a426e806f2288da191fa97b6d2dcd7f37b2d6",
+      "prior_body_sha256": "9dd552accf1d6a87de5bdb7d993e65bb934de0d8a969880f75ea531e9cb96d51",
+      "target_body_sha256": "87f105315d22e62838c77a420d4a426e806f2288da191fa97b6d2dcd7f37b2d6",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 8159478,
+          "target_hex": "0x7c80f6",
+          "basis": "unique standalone .rodata expecting literal 'tuple struct RawVlm' (len=19)",
+          "other_rodata_occurrences": [],
+          "encoded_hex": "5467fffa"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dbg-w1-fees-59424d0",
+      "label": "fees Visitor::expecting(struct SubBuilder) (0x59424d0)",
+      "component": "fees",
+      "start": 93594832,
+      "end": 93594857,
+      "start_hex": "0x59424d0",
+      "end_hex": "0x59424e9",
+      "bytes": 25,
+      "source_offset": 2026,
+      "source_body_sha256": "e7b5ad2c174d2eafab5b32b1c379f8cb7737e1cc90283e4c6a2ca93d1e66e043",
+      "prior_body_sha256": "0c11cbf00fc5df71ac349fd0a8d2c0193fdfc0448ab149c4fb50915ec8a3fd06",
+      "target_body_sha256": "e7b5ad2c174d2eafab5b32b1c379f8cb7737e1cc90283e4c6a2ca93d1e66e043",
+      "raw_equal_before": 21,
+      "raw_equal_after": 25,
+      "relocation_bytes_before": 4,
+      "relocation_bytes_after": 0,
+      "placed_fields": [
+        {
+          "offset": 14,
+          "kind": 2,
+          "addend": -4,
+          "target_va": 7980606,
+          "target_hex": "0x79c63e",
+          "basis": "unique standalone .rodata expecting literal 'struct SubBuilder' (len=17)",
+          "other_rodata_occurrences": [
+            "0x5c95d0",
+            "0x5d2c93",
+            "0x5e5397",
+            "0x793f99",
+            "0x7ae817",
+            "0x7c2826",
+            "0x90f1e2",
+            "0x931d2f"
+          ],
+          "encoded_hex": "5ca1e5fa"
+        }
+      ],
+      "relocations": [],
+      "negative_controls": [
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5c95d0",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5d2c93",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x5e5397",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x793f99",
+          "raw_equal": false,
+          "diff_count": 2
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7ae817",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x7c2826",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x90f1e2",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "excluded_rodata_copy",
+          "alt_target_hex": "0x931d2f",
+          "raw_equal": false,
+          "diff_count": 3
+        },
+        {
+          "kind": "target_plus_8_shift",
+          "offset": 14,
+          "raw_equal": false,
+          "diff_count": 1
+        },
+        {
+          "kind": "single_bit_flip_offset_0",
+          "raw_equal": false,
+          "diff_count": 1
+        }
+      ]
+    }
+  ]
+}

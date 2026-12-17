@@ -3,6 +3,8 @@
 #![forbid(unsafe_code)]
 extern crate alloc;
 use alloc::{collections::BTreeMap, string::String};
+pub mod index;
+pub mod volume;
 pub type Address = [u8; 20];
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Referrer {
@@ -41,10 +43,25 @@ pub fn apply(state: &mut State, user: Address, code: &str, quota: u64, mode: Mod
         let total = state.volume_rows.get(&user).map_or(0, |rows| {
             rows.values().fold(0u64, |sum, &v| sum.saturating_add(v))
         });
-        if total < 1_000_000 {
-            return Status::InsufficientVolume;
-        }
+        return apply_with_volume(state, user, code, quota, total);
     }
+    write_code(state, user, code, quota, mode)
+}
+
+fn apply_with_volume(
+    state: &mut State,
+    user: Address,
+    code: &str,
+    quota: u64,
+    total: u64,
+) -> Status {
+    if total < 1_000_000 {
+        return Status::InsufficientVolume;
+    }
+    write_code(state, user, code, quota, Mode::Register)
+}
+
+fn write_code(state: &mut State, user: Address, code: &str, quota: u64, mode: Mode) -> Status {
     if code.len() > 100 {
         return Status::CodeTooLong;
     }
@@ -87,14 +104,43 @@ pub struct RegistrationReply {
     pub error: Option<u16>,
 }
 pub fn register(state: &mut State, user: Address, code: &str) -> RegistrationReply {
+    registration(code, || {
+        Ok::<_, core::convert::Infallible>(apply(state, user, code, 0, Mode::Register))
+    })
+    .unwrap()
+}
+
+/// Registration using physical reward storage instead of State::volume_rows.
+/// The supplied lookup must resolve the exact user in the same snapshot.
+/// It is skipped for overlong codes. None denotes a missing user.
+pub fn register_snapshot<'a>(
+    state: &mut State,
+    user: Address,
+    code: &str,
+    lookup: impl FnOnce(&Address) -> Option<&'a [u8]>,
+    memory: &volume::Allocations<'_>,
+) -> Result<RegistrationReply, volume::SnapshotError> {
+    registration(code, || {
+        let total = lookup(&user)
+            .map(|row| volume::total(row, memory))
+            .transpose()?
+            .unwrap_or(0);
+        Ok(apply_with_volume(state, user, code, 0, total))
+    })
+}
+
+fn registration<E>(
+    code: &str,
+    action: impl FnOnce() -> Result<Status, E>,
+) -> Result<RegistrationReply, E> {
     if code.len() > 100 {
-        return RegistrationReply {
+        return Ok(RegistrationReply {
             tag: 0x0f,
             error: Some(0x158),
-        };
+        });
     }
-    let status = apply(state, user, code, 0, Mode::Register);
-    if status == Status::Accepted {
+    let status = action()?;
+    Ok(if status == Status::Accepted {
         RegistrationReply {
             tag: 0x0e,
             error: None,
@@ -104,5 +150,5 @@ pub fn register(state: &mut State, user: Address, code: &str) -> RegistrationRep
             tag: 0x0f,
             error: Some(status as u16),
         }
-    }
+    })
 }

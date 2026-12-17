@@ -1,0 +1,178 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-i3917-bridge2-state-machine-115",
+  "component": "bridge",
+  "issue": 3917,
+  "target": {
+    "release": "node-115",
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "fdes": [
+    {
+      "name": "has_quorum_u128",
+      "start": "0x422e0f0",
+      "end": "0x422e273",
+      "size": 387,
+      "role": "Exact 128-bit validator stake quorum check: 2u128 * total_stake < 3u128 * voted_stake with checked u64 sum"
+    },
+    {
+      "name": "stakes_has_quorum_epoch",
+      "start": "0x36c7f70",
+      "end": "0x36c8424",
+      "size": 1204,
+      "role": "Validator epoch stake lookup calling 0x422e0f0"
+    },
+    {
+      "name": "vote_tracker_check_and_drain",
+      "start": "0x3f0e920",
+      "end": "0x3f0eb08",
+      "size": 488,
+      "role": "VoteTracker quorum check wrapper called by Bridge2::vote_validator_set_finalized"
+    },
+    {
+      "name": "bridge2_serialize_15_fields",
+      "start": "0x44d2370",
+      "end": "0x44d279a",
+      "size": 1066,
+      "role": "Bridge2 15-field serde serializer establishing exact struct field offsets"
+    },
+    {
+      "name": "bridge2_sign_validator_set_update",
+      "start": "0x44d69f0",
+      "end": "0x44d7210",
+      "size": 2080,
+      "role": "Validator-set update signing with ECDSA recovery (0x7e), signer match (0x12e), and Ok (0x1a2)"
+    },
+    {
+      "name": "bridge2_sign_withdrawal",
+      "start": "0x44d7210",
+      "end": "0x44d7860",
+      "size": 1616,
+      "role": "Withdrawal signing with amount bound 0x0ccccccccccccccc (0x154), tag 5, ECDSA recovery (0x7e), pending lookup (0x94), Ok (0x1a2)"
+    },
+    {
+      "name": "bridge2_prune",
+      "start": "0x44d7860",
+      "end": "0x44d7b10",
+      "size": 688,
+      "role": "Deposit/withdrawal pruning advancing last_pruned_deposit_block_number (+0x1d0) via finished_deposits_data (+0x160, stride 0x68)"
+    },
+    {
+      "name": "bridge2_vote_validator_set_finalized",
+      "start": "0x44d7f10",
+      "end": "0x44d83e2",
+      "size": 1234,
+      "role": "Validator-set finalization vote checking expected set (0x37), epoch > current_epoch, quorum (0x3f0e920), epoch advance (+0x58), and signature prune (+0xf0)"
+    }
+  ],
+  "bridge2_field_offsets": {
+    "r": "0x00",
+    "eth_id_to_deposit_votes": "0x18",
+    "withdrawal_signatures": "0x80",
+    "withdrawal_finalized_votes": "0xb8",
+    "validator_set_signatures": "0xf0",
+    "validator_set_finalized_votes": "0x128",
+    "finished_deposits_data": "0x160",
+    "dvs": "0x180",
+    "finished_withdrawal_to_time": "0x1a0",
+    "dvp": "0x1b8",
+    "dvpd": "0x1c0",
+    "bal": "0x1c8",
+    "last_pruned_deposit_block_number": "0x1d0",
+    "lfd": "0x1d8",
+    "oaw": "0x1e4"
+  },
+  "instruction_anchors": [
+    {
+      "name": "quorum_2total_lt_3voted",
+      "va": "0x422e243",
+      "expected_hex": "4c89e148c1e93f4d01e4ba030000004889d848f7e24939c44819d10f92c0",
+      "meaning": "u128 exact comparison: 2 * total_stake < 3 * voted_stake (strict > 2/3)"
+    },
+    {
+      "name": "prune_load_last_block",
+      "va": "0x44d7871",
+      "expected_hex": "4c8bafd0010000",
+      "meaning": "mov 0x1d0(%rdi), %r13 (load Bridge2::last_pruned_deposit_block_number)"
+    },
+    {
+      "name": "prune_store_last_block",
+      "va": "0x44d7af9",
+      "expected_hex": "4d89ac24d0010000",
+      "meaning": "mov %r13, 0x1d0(%r12) (store Bridge2::last_pruned_deposit_block_number)"
+    },
+    {
+      "name": "sign_withdrawal_amount_cap",
+      "va": "0x44d7270",
+      "expected_hex": "48b9cccccccccccccc0c4939cd",
+      "meaning": "movabs $0x0ccccccccccccccc, %rcx; cmp %rcx, %r13"
+    },
+    {
+      "name": "sign_withdrawal_tag5",
+      "va": "0x44d72db",
+      "expected_hex": "c6042405",
+      "meaning": "movb $0x5, (%rsp) (BridgeRequest::RequestWithdrawal discriminant 5)"
+    },
+    {
+      "name": "sign_withdrawal_err_7e",
+      "va": "0x44d73d3",
+      "expected_hex": "66c7037e00",
+      "meaning": "movw $0x7e, (%rbx) (ECDSA signature recovery failure)"
+    },
+    {
+      "name": "sign_withdrawal_err_94",
+      "va": "0x44d77c0",
+      "expected_hex": "66c7039400",
+      "meaning": "movw $0x94, (%rbx) (missing or already finalized withdrawal)"
+    },
+    {
+      "name": "sign_valset_err_12e",
+      "va": "0x44d6e8d",
+      "expected_hex": "66c7032e01",
+      "meaning": "movw $0x12e, (%rbx) (recovered signer address mismatch)"
+    },
+    {
+      "name": "valset_finalized_err_37",
+      "va": "0x44d8067",
+      "expected_hex": "66b83700",
+      "meaning": "mov $0x37, %ax (validator set payload mismatch)"
+    },
+    {
+      "name": "valset_finalized_epoch_cmp",
+      "va": "0x44d807c",
+      "expected_hex": "4d39e50f86a0000000",
+      "meaning": "cmp %r12, %r13; jbe 0x44d8125 (target_epoch <= current_epoch -> no-op Ok)"
+    },
+    {
+      "name": "valset_finalized_epoch_store",
+      "va": "0x44d80da",
+      "expected_hex": "4d896f58",
+      "meaning": "mov %r13, 0x58(%r15) (advance validator state current_epoch on quorum)"
+    },
+    {
+      "name": "bridge2_ser_bal_1c8",
+      "va": "0x44d26d7",
+      "expected_hex": "4d8b86c8010000",
+      "meaning": "mov 0x1c8(%r14), %r8 (Bridge2::bal)"
+    },
+    {
+      "name": "bridge2_ser_last_pruned_1d0",
+      "va": "0x44d26ff",
+      "expected_hex": "498b96d0010000",
+      "meaning": "mov 0x1d0(%r14), %rdx (Bridge2::last_pruned_deposit_block_number)"
+    },
+    {
+      "name": "bridge2_ser_oaw_1e4",
+      "va": "0x44d2717",
+      "expected_hex": "458b86e4010000",
+      "meaning": "mov 0x1e4(%r14), %r8d (Bridge2::oaw)"
+    }
+  ],
+  "negative_controls": [
+    "NC1_corrupted_quorum_multiplier_rejected",
+    "NC2_corrupted_amount_cap_rejected",
+    "NC3_corrupted_err_discriminant_rejected",
+    "NC4_corrupted_fde_bounds_rejected"
+  ]
+}

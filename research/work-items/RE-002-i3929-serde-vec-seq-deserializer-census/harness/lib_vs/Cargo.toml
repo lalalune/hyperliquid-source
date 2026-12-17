@@ -1,0 +1,11 @@
+[package]
+name = "hl_i3929_vs_lib"
+version = "0.0.0"
+edition = "2021"
+
+[dependencies]
+rmp = "=0.8.14"
+rmp-serde = "=1.3.0"
+serde = { version = "=1.0.229", features = ["derive", "rc"] }
+serde_core = "=1.0.229"
+serde_json = { version = "=1.0.154", features = ["raw_value"] }

@@ -1,0 +1,85 @@
+$ git log -1 --format=%H %s 83a32ff517
+83a32ff517a5858fc2eef3dd6b62c1e1c7363f85 RE-001: record the 2b3694743 registry-loss incident behind tools/registry_loss.py (commands, outputs, negative control) (#3929)
+exit=0
+
+$ python3 -B research/work-items/RE-001-node115-fde-residual-ledger-s3/snapshot.py
+projection: matches 83a32ff517a5 byte-windows.json sha256 2bd5114d0742
+ledger.py: OK 38588 uncompared extents
+exit=0
+
+$ python3 -B research/work-items/RE-001-node115-fde-residual-ledger/ledger.py
+projection: matches 669b7cdf0b48 byte-windows.json sha256 23574d7b91dc
+ledger.py: OK 51265 uncompared extents
+exit=0
+
+$ python3 -B research/work-items/RE-001-node115-fde-residual-ledger-s3/delta.py
+registry 669b7cdf0b -> 83a32ff517
+registry_node115_windows 84061 -> 96738
+registry_union_bytes 32659375 -> 39832248
+exact_window_first_party_extents 8012 -> 12966
+exact_window_dependency_extents 76020 -> 83745
+class exact_window 84032 -> 96711 extents; 32596450 -> 39769323 B
+class registered_extent_mismatch_only 16 -> 14 extents; 39779 -> 36527 B
+class uncompared 51265 -> 38588 extents; 50025188 -> 42855567 B
+fp-exact abci 1092 -> 1883 extents; 314324 -> 669149 B
+fp-exact action-dispatch 216 -> 282 extents; 194677 -> 216869 B
+fp-exact action-wire 1447 -> 2493 extents; 682812 -> 1235676 B
+fp-exact assets 283 -> 387 extents; 64374 -> 123146 B
+fp-exact bridge 150 -> 245 extents; 53426 -> 106694 B
+fp-exact consensus 306 -> 679 extents; 114396 -> 195524 B
+fp-exact constants 57 -> 63 extents; 34143 -> 35161 B
+fp-exact dex-registry 363 -> 418 extents; 186479 -> 216229 B
+fp-exact evm 189 -> 256 extents; 58507 -> 455470 B
+fp-exact evm-rpc 25 -> 226 extents; 14779 -> 68057 B
+fp-exact exchange 293 -> 425 extents; 59481 -> 116846 B
+fp-exact fees 161 -> 179 extents; 41532 -> 55192 B
+fp-exact foundation 1178 -> 2350 extents; 705457 -> 1987051 B
+fp-exact info-api 179 -> 351 extents; 57514 -> 92773 B
+fp-exact l1-shared 95 -> 119 extents; 21623 -> 29866 B
+fp-exact node-runtime 126 -> 331 extents; 27935 -> 64599 B
+fp-exact orderbook 453 -> 478 extents; 123917 -> 138686 B
+fp-exact risk 555 -> 632 extents; 122505 -> 152502 B
+fp-exact serialization 84 -> 179 extents; 16881 -> 41082 B
+fp-exact staking 428 -> 524 extents; 151546 -> 610687 B
+fp-exact storage 88 -> 142 extents; 38025 -> 51553 B
+fp-exact transport 99 -> 142 extents; 29943 -> 59915 B
+fp-exact vaults 145 -> 182 extents; 40457 -> 65780 B
+delta.py: OK
+exit=0
+
+$ python3 -B -c import json; d=json.load(open("research/work-items/RE-001-node115-fde-residual-ledger-s3/delta.json"))["bracketed_residual_extents_inference"]; [print(k, v["s2"], v["s3"]) for k, v in sorted(d.items(), key=lambda kv: -kv[1]["s3"])]
+mixed-or-edge 15772 13249
+dependency:vendored-crates 16830 12838
+dependency:rust-core 10239 4879
+dependency:rust-alloc 3280 2391
+first-party:foundation 2806 2347
+first-party:action-wire 605 1339
+first-party:abci 635 368
+first-party:consensus 224 212
+first-party:orderbook 159 153
+first-party:assets 44 141
+first-party:risk 105 102
+dependency:rust-std 124 96
+first-party:staking 131 96
+first-party:action-dispatch 65 72
+first-party:dex-registry 42 58
+first-party:exchange 1 47
+first-party:fees 36 34
+first-party:evm 30 29
+first-party:node-runtime 39 25
+first-party:l1-shared 20 20
+first-party:storage 23 19
+first-party:bridge 9 17
+first-party:serialization 3 15
+first-party:info-api 15 12
+first-party:vaults 7 11
+first-party:transport 15 9
+first-party:evm-rpc 5 8
+first-party:constants 1 1
+exit=0
+
+$ python3 -B -m pytest -q tests/test_fde_residual_ledger_s3_115.py
+...                                                                      [100%]
+3 passed in 1.72s
+exit=0
+

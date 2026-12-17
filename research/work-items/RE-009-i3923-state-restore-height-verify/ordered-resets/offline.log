@@ -1,0 +1,45 @@
+RE-009 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0x1243300 [0x3c12800,0x3c12af5)
+00000000064e4f08  0000000000000008 R_X86_64_RELATIVE                         3c374e0
+00000000064e4f10  0000000000000008 R_X86_64_RELATIVE                         3bec320
+0x3c128dd 4d897c2410 mov qword ptr [r12 + 0x10], r15
+0x3c128e2 498b442418 mov rax, qword ptr [r12 + 0x18]
+0x3c128e7 498b742430 mov rsi, qword ptr [r12 + 0x30]
+0x3c128ec 48ffc0 inc rax
+0x3c128ef 48c7c1ffffffff mov rcx, 0xffffffffffffffff
+0x3c128f6 480f45c8 cmovne rcx, rax
+0x3c128fa 49894c2418 mov qword ptr [r12 + 0x18], rcx
+0x3c128ff 4989742420 mov qword ptr [r12 + 0x20], rsi
+0x3c12904 49c78424e810000000000000 mov qword ptr [r12 + 0x10e8], 0
+0x3c12910 4989b424f00d0000 mov qword ptr [r12 + 0xdf0], rsi
+0x3c12918 4d8dbc24880d0000 lea r15, [r12 + 0xd88]
+0x3c12920 4c89ff mov rdi, r15
+0x3c12923 e898905f00 call 0x420b9c0
+0x3c12928 4c89ff mov rdi, r15
+0x3c1292b ff15d7258d02 call qword ptr [rip + 0x28d25d7]
+0x3c12931 498b742430 mov rsi, qword ptr [r12 + 0x30]
+0x3c12936 4989b424f80e0000 mov qword ptr [r12 + 0xef8], rsi
+0x3c1293e 498dbc24d80e0000 lea rdi, [r12 + 0xed8]
+0x3c12946 e8b58f5f00 call 0x420b900
+0x3c1294b 498dbc24c0400000 lea rdi, [r12 + 0x40c0]
+0x3c12953 ff15b7258d02 call qword ptr [rip + 0x28d25b7]
+0x3c12959 6641c78424283e00000000 mov word ptr [r12 + 0x3e28], 0
+0x3c12964 6641c78424e03e00000000 mov word ptr [r12 + 0x3ee0], 0
+0x3c1296f 41c68424b039000002 mov byte ptr [r12 + 0x39b0], 2
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test state_restore_verify -- --show-output --test-threads=1
+snapshot 0 [18446744073709551615, 1, 17, 0, 17, 23, 0, 0, 2]
+snapshot 1 [18446744073709551615, 2, 17, 0, 17, 23, 0, 0, 2]
+snapshot 9223372036854775807 [18446744073709551615, 9223372036854775808, 17, 0, 17, 23, 0, 0, 2]
+snapshot 18446744073709551614 [18446744073709551615, 18446744073709551615, 17, 0, 17, 23, 0, 0, 2]
+snapshot 18446744073709551615 [18446744073709551615, 18446744073709551615, 17, 0, 17, 23, 0, 0, 2]
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+5/5 snapshots agree; stale reload and wrapping counter rejected
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test state_restore_verify --release -- --show-output --test-threads=1
+snapshot 0 [18446744073709551615, 1, 17, 0, 17, 23, 0, 0, 2]
+snapshot 1 [18446744073709551615, 2, 17, 0, 17, 23, 0, 0, 2]
+snapshot 9223372036854775807 [18446744073709551615, 9223372036854775808, 17, 0, 17, 23, 0, 0, 2]
+snapshot 18446744073709551614 [18446744073709551615, 18446744073709551615, 17, 0, 17, 23, 0, 0, 2]
+snapshot 18446744073709551615 [18446744073709551615, 18446744073709551615, 17, 0, 17, 23, 0, 0, 2]
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+5/5 snapshots agree; stale reload and wrapping counter rejected

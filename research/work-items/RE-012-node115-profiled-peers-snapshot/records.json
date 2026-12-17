@@ -1,0 +1,255 @@
+{
+ "records": [
+  {
+   "start": 83609840,
+   "end": 83610420,
+   "source_offset": 0,
+   "source_body_sha256": "71578ea10d98212293de9e8f32191dde8604ea4bb84248e0ec0288882789ac60",
+   "target_body_sha256": "ebf4308879217e6e973219b2b9e115111baf9946a7b4e91ad70ce8fd61a3093b",
+   "bytes": 580,
+   "relocation_bytes": 92,
+   "raw_differing_bytes": 83,
+   "non_relocation_difference_offsets": [],
+   "relocations": [
+    {
+     "offset": 21,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 51,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 95,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 122,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 177,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 215,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 252,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 260,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 280,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 292,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 341,
+     "kind": 41,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 379,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 387,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 407,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 419,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 465,
+     "kind": 41,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 481,
+     "kind": 41,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 506,
+     "kind": 41,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 514,
+     "kind": 41,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 534,
+     "kind": 41,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 557,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 568,
+     "kind": 41,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 576,
+     "kind": 41,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "target_destinations": [
+    "0x5c842e0",
+    "0x5c842e0",
+    "0x5c84210",
+    "0x459010",
+    "0x5c842e0",
+    "0x5c84210",
+    "0x451210",
+    "0x450170",
+    "0x458d50",
+    "0x459010",
+    "0x64e1028",
+    "0x451210",
+    "0x450170",
+    "0x458d50",
+    "0x459010",
+    "0x64e01f8",
+    "0x64e0f38",
+    "0x64e5f80",
+    "0x64df4c0",
+    "0x64e5f80",
+    "0x63f0a50",
+    "0x64e0f38",
+    "0x64df4c0"
+   ],
+   "lsda": {
+    "end": 580,
+    "ttype_encoding": 155,
+    "call_sites": [
+     [
+      0,
+      45,
+      0,
+      0
+     ],
+     [
+      45,
+      54,
+      540,
+      0
+     ],
+     [
+      171,
+      48,
+      518,
+      0
+     ],
+     [
+      334,
+      11,
+      490,
+      0
+     ],
+     [
+      345,
+      154,
+      0,
+      0
+     ],
+     [
+      499,
+      11,
+      512,
+      1
+     ],
+     [
+      527,
+      11,
+      574,
+      1
+     ],
+     [
+      538,
+      23,
+      0,
+      0
+     ],
+     [
+      561,
+      11,
+      574,
+      1
+     ]
+    ]
+   },
+   "operand_pairs": {
+    "0x5c842e0": "<std::sys::pal::unix::time::Timespec>::now",
+    "0x5c84210": "<std::sys::pal::unix::time::Timespec>::sub_timespec",
+    "0x459010": "data:000000000000f07f",
+    "0x451210": "data:00003043000030450000000000000000",
+    "0x450170": "data:00000000000030430000000000003045",
+    "0x458d50": "data:0000000065cdcd41",
+    "0x64e1028": "GOT:sampler::sample_one_in",
+    "0x64e01f8": "GOT:<parking_lot::raw_mutex::RawMutex>::lock_slow",
+    "0x64e0f38": "GOT:<parking_lot::raw_mutex::RawMutex>::unlock_slow",
+    "0x64e5f80": "GOT:<alloc::sync::Arc<base::Shared>>::drop_slow",
+    "0x64df4c0": "GOT:core::panicking::panic_in_cleanup",
+    "0x63f0a50": "_Unwind_Resume@plt"
+   },
+   "model_lsda_equal": true
+  }
+ ]
+}

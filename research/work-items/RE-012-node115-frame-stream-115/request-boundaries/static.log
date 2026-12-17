@@ -1,0 +1,98 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7
+0070765c 0000000000000050 00370f34 FDE cie=0039672c pc=0000000005ab4390..0000000005ab5b4d
+004df078 0000000000000050 00148950 FDE cie=0039672c pc=0000000002b788e0..0000000002b79e2e
+007075c8 000000000000003c 00370ea0 FDE cie=0039672c pc=0000000005ab3a50..0000000005ab3b81
+004de8b4 0000000000000040 0014818c FDE cie=0039672c pc=0000000002b698f0..0000000002b69ae1
+0x5ab4746 e805f3ffff call 0x5ab3a50
+0x5ab4a42 e809f0ffff call 0x5ab3a50
+0x5ab53f8 e853e6ffff call 0x5ab3a50
+0x2b7971a e8d101ffff call 0x2b698f0
+0x5ab4a24 48c783d801000005000000 mov qword ptr [rbx + 0x1d8], 5
+0x5ab4a2f c6830802000000 mov byte ptr [rbx + 0x208], 0
+0x5ab4a36 488dbbc8010000 lea rdi, [rbx + 0x1c8]
+0x5ab4a3d 488b742430 mov rsi, qword ptr [rsp + 0x30]
+0x5ab553f 488b4378 mov rax, qword ptr [rbx + 0x78]
+0x5ab5543 48038380000000 add rax, qword ptr [rbx + 0x80]
+0x5ab554a 48c7c7ffffffff mov rdi, 0xffffffffffffffff
+0x5ab5551 480f43f8 cmovae rdi, rax
+0x5ab5555 480f43f8 cmovae rdi, rax
+0x5ab5559 48897b78 mov qword ptr [rbx + 0x78], rdi
+0x2b79838 488b4378 mov rax, qword ptr [rbx + 0x78]
+0x2b7983c 48038380000000 add rax, qword ptr [rbx + 0x80]
+0x2b79843 48c7c7ffffffff mov rdi, 0xffffffffffffffff
+0x2b7984a 480f43f8 cmovae rdi, rax
+0x2b7984e 480f43f8 cmovae rdi, rax
+0x2b79852 48897b78 mov qword ptr [rbx + 0x78], rdi
+0x5ab56ed 488b4358 mov rax, qword ptr [rbx + 0x58]
+0x5ab56f1 4829f8 sub rax, rdi
+0x5ab56f4 0f86ad000000 jbe 0x5ab57a7
+0x5ab56fa 483d00093d00 cmp rax, 0x3d0900
+0x5ab5700 b900093d00 mov ecx, 0x3d0900
+0x5ab5705 480f42c8 cmovb rcx, rax
+0x5ab5709 48898b80000000 mov qword ptr [rbx + 0x80], rcx
+0x2b799e9 488b4358 mov rax, qword ptr [rbx + 0x58]
+0x2b799ed 4829f8 sub rax, rdi
+0x2b799f0 0f86ad000000 jbe 0x2b79aa3
+0x2b799f6 483d00093d00 cmp rax, 0x3d0900
+0x2b799fc b900093d00 mov ecx, 0x3d0900
+0x2b79a01 480f42c8 cmovb rcx, rax
+0x2b79a05 48898b80000000 mov qword ptr [rbx + 0x80], rcx
+0x5ab3a5e 0fb64740 movzx eax, byte ptr [rdi + 0x40]
+0x5ab3a62 488d0d6f65e8fa lea rcx, [rip - 0x5179a91]
+0x5ab3a69 48630481 movsxd rax, dword ptr [rcx + rax*4]
+0x5ab3a6d 4801c8 add rax, rcx
+0x5ab3a70 ffe0 jmp rax
+0x5ab3a72 488b0b mov rcx, qword ptr [rbx]
+0x5ab3a75 488b4310 mov rax, qword ptr [rbx + 0x10]
+0x5ab3a79 0f1003 movups xmm0, xmmword ptr [rbx]
+0x5ab3a7c 488b4960 mov rcx, qword ptr [rcx + 0x60]
+0x5ab3a80 f048014110 lock add qword ptr [rcx + 0x10], rax
+0x5ab3a85 0f114318 movups xmmword ptr [rbx + 0x18], xmm0
+0x5ab3a89 48894328 mov qword ptr [rbx + 0x28], rax
+0x5ab3a8d 48c7433000000000 mov qword ptr [rbx + 0x30], 0
+0x5ab3a95 48894338 mov qword ptr [rbx + 0x38], rax
+0x5ab3a99 31d2 xor edx, edx
+0x5ab3a9b eb08 jmp 0x5ab3aa5
+0x5ab3a9d 488b4328 mov rax, qword ptr [rbx + 0x28]
+0x5ab3aa1 488b5330 mov rdx, qword ptr [rbx + 0x30]
+0x2b6994d 0fb68bb0000000 movzx ecx, byte ptr [rbx + 0xb0]
+0x2b69954 488d15cdb1a9fd lea rdx, [rip - 0x2564e33]
+0x2b6995b 48630c8a movsxd rcx, dword ptr [rdx + rcx*4]
+0x2b6995f 4801d1 add rcx, rdx
+0x2b69962 ffe1 jmp rcx
+0x2b69964 488b5370 mov rdx, qword ptr [rbx + 0x70]
+0x2b69968 488b8b80000000 mov rcx, qword ptr [rbx + 0x80]
+0x2b6996f 0f104370 movups xmm0, xmmword ptr [rbx + 0x70]
+0x2b69973 488b5260 mov rdx, qword ptr [rdx + 0x60]
+0x2b69977 f048014a10 lock add qword ptr [rdx + 0x10], rcx
+0x2b6997c 0f118388000000 movups xmmword ptr [rbx + 0x88], xmm0
+0x2b69983 48898b98000000 mov qword ptr [rbx + 0x98], rcx
+0x2b6998a 48c783a000000000000000 mov qword ptr [rbx + 0xa0], 0
+0x2b69995 48898ba8000000 mov qword ptr [rbx + 0xa8], rcx
+0x2b6999c 31d2 xor edx, edx
+0x2b6999e eb0e jmp 0x2b699ae
+0x2b699a0 488b8b98000000 mov rcx, qword ptr [rbx + 0x98]
+0x5ab3b1f c6434003 mov byte ptr [rbx + 0x40], 3
+0x2b69a77 c683b000000003 mov byte ptr [rbx + 0xb0], 3
+0x939fd8 9a9a1705789b17056b9b1705c59a1705 ['0x5ab3a72', '0x5ab3b50', '0x5ab3b43', '0x5ab3a9d']
+0x939fd8 9a9a1705789b17056b9b17059a9a1705 ['0x5ab3a72', '0x5ab3b50', '0x5ab3b43', '0x5ab3a72']
+rejected resume redirected to charge
+0x604b28 3c4e56027f4f5602724f5602784e5602 ['0x2b69964', '0x2b69aa7', '0x2b69a9a', '0x2b699a0']
+0x604b28 3c4e56027f4f5602724f56023c4e5602 ['0x2b69964', '0x2b69aa7', '0x2b69a9a', '0x2b69964']
+rejected resume redirected to charge
+payload, requested including header
+0 4000005
+17 4000005
+3999999 4000005
+4000000 8000005
+7999999 8000005
+8000002 8000008
+8000003 8000008
+payload, requested including header
+0 4000005
+17 4000005
+3999999 4000005
+4000000 8000005
+7999999 8000005
+8000002 8000008
+8000003 8000008

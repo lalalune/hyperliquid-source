@@ -1,0 +1,27 @@
+RE-012 #3911 Linux x86-64 #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+cargo test --locked --offline --manifest-path src/net-utils/Cargo.toml --target-dir work/worker4/build --features channels --lib -- channel::tests --test-threads=1
+Before 4c2c35d08eab012d912a2148d4ba052abc756ad8
+426b091551d4d535d08e6bfb91997fd8bcf2f5add4846b24c2239bf6dd18fe07  -
+running 5 tests
+test channel::tests::blocking_receive_drains_across_blocks_with_shared_producers ... ok
+test channel::tests::close_preserves_buffered_items_and_rolls_back_after_disposal ... ok
+test channel::tests::empty_repoll_registers_and_cancellation_does_not_consume ... ok
+test channel::tests::failed_send_drops_nonclone_value_when_receiver_is_gone ... ok
+test channel::tests::last_sender_wakes_registered_receiver_without_changing_count ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.00s
+
+After 93a280804388d6d066e0bcbdc3ea7c6c886310d5 + test
+3dab89d7d1670be4f0ff5633ac0655c54ced53e510f1149ad31dbd9a8ee4a231  src/net-utils/src/channel/tests.rs
+running 6 tests
+test channel::tests::blocking_receive_drains_across_blocks_with_shared_producers ... ok
+test channel::tests::close_preserves_buffered_items_and_rolls_back_after_disposal ... ok
+test channel::tests::empty_repoll_registers_and_cancellation_does_not_consume ... ok
+test channel::tests::failed_send_drops_nonclone_value_when_receiver_is_gone ... ok
+test channel::tests::last_sender_wakes_registered_receiver_without_changing_count ... ok
+test channel::tests::replacing_cancelled_waiter_receives_frame_sent_by_old_waker_drop ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.00s

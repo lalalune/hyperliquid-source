@@ -1,0 +1,16 @@
+[package]
+name = "hl_jritoa_probe"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+jsonrpsee-core = { version = "=0.26.1", features = ["server"] }
+jsonrpsee-types = "=0.26.1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tracing = { version = "=0.1.41", features = ["log"] }
+log = { version = "=0.4.35", features = ["max_level_off"] }
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

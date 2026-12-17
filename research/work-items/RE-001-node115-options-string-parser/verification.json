@@ -1,0 +1,173 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "bodies_sha256": {
+  "0x60c1190": "78040711c766d8aea15f55d5075769becbd4bff0aa59dbae88029f4706272f82",
+  "0x61d11f0": "c4e9b935c62814d2b28b7bb260fcef784b40c809adf780bb31f02920a1b44916",
+  "0x60b97f0": "0a9e5a2fd8d638492f3ab1c90b709856b59b0c77dc7e8ef125a37536da9f2b4f",
+  "0x60b79e0": "5e096d9387e2b6effd739dfeaa2c74bde00c44d9f11561eab16d2ebda4f4c200",
+  "0x60b7ac0": "a8954885be1f695a9f9b3e47b8bd4045ef499e9d996018c98416b60ee990757a"
+ },
+ "inputs": 8474,
+ "outcomes": {
+  "Empty key found": 1880,
+  "Mismatched curly braces for nested options": 52,
+  "Mismatched key value pair, '=' expected": 249,
+  "Unexpected char in key": 5836,
+  "Unexpected chars after nested options": 39,
+  "ok": 418
+ },
+ "rows_sha256": "dae90d67378b03dd9b49643517a9c04b58d9b3f685c4bda01e7908fd48d14215",
+ "model_disagreements": {
+  "options_string_parser_115": 0,
+  "parse_then_apply_wrapper_115": 0,
+  "options_map_host_e510_115": 0,
+  "registry_find_115": 0,
+  "registry_find_sibling_115": 0,
+  "find_family_hosts_115": 0,
+  "find_family_merge_115": 0
+ },
+ "trim": {
+  "disagreements": 0,
+  "whitespace_only_inputs": 30,
+  "whitespace_only_kept_last_character": 30
+ },
+ "controls": {
+  "patched_0x61d1245_whitespace_only_trimmed_to_empty": 30,
+  "patched_0x61d1245_other_inputs_changed": 0,
+  "refuse_whitespace_key_rule_disagreements": 87
+ },
+ "examples": [
+  {
+   "input": "a=1; =2",
+   "code": 0,
+   "message": "",
+   "entries": {
+    "a": "1",
+    " ": "2"
+   }
+  },
+  {
+   "input": "a=1;\t=2",
+   "code": 0,
+   "message": "",
+   "entries": {
+    "a": "1",
+    "\t": "2"
+   }
+  },
+  {
+   "input": "{a=1; =2}",
+   "code": 0,
+   "message": "",
+   "entries": {
+    "a": "1",
+    " ": "2"
+   }
+  },
+  {
+   "input": "a=1;=2",
+   "code": 4,
+   "message": "Empty key found",
+   "entries": {
+    "a": "1"
+   }
+  },
+  {
+   "input": "  ",
+   "code": 4,
+   "message": "Mismatched key value pair, '=' expected",
+   "entries": {}
+  },
+  {
+   "input": "",
+   "code": 0,
+   "message": "",
+   "entries": {}
+  },
+  {
+   "input": "a= ",
+   "code": 0,
+   "message": "",
+   "entries": {
+    "a": ""
+   }
+  },
+  {
+   "input": "a= ;b=2",
+   "code": 0,
+   "message": "",
+   "entries": {
+    "a": "",
+    "b": "2"
+   }
+  },
+  {
+   "input": "a={ };b=2",
+   "code": 0,
+   "message": "",
+   "entries": {
+    "a": " ",
+    "b": "2"
+   }
+  },
+  {
+   "input": "a={x;y};b=2",
+   "code": 0,
+   "message": "",
+   "entries": {
+    "a": "x;y",
+    "b": "2"
+   }
+  },
+  {
+   "input": "a={x}y;b=2",
+   "code": 4,
+   "message": "Unexpected chars after nested options",
+   "entries": {}
+  },
+  {
+   "input": "a={x",
+   "code": 4,
+   "message": "Mismatched curly braces for nested options",
+   "entries": {}
+  },
+  {
+   "input": "{a=1}{b=2}",
+   "code": 0,
+   "message": "",
+   "entries": {
+    "a": "1}{b=2"
+   }
+  },
+  {
+   "input": "a=1; \t=2;b=3",
+   "code": 0,
+   "message": "",
+   "entries": {
+    "a": "1",
+    "\t": "2",
+    "b": "3"
+   }
+  },
+  {
+   "input": "a=1;a=2",
+   "code": 0,
+   "message": "",
+   "entries": {
+    "a": "2"
+   }
+  },
+  {
+   "input": "a;b=1",
+   "code": 4,
+   "message": "Unexpected char in key",
+   "entries": {}
+  },
+  {
+   "input": "a",
+   "code": 4,
+   "message": "Mismatched key value pair, '=' expected",
+   "entries": {}
+  }
+ ]
+}

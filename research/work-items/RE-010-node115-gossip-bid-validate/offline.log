@@ -1,0 +1,22 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit=0
+$ python3 -B research/work-items/RE-010-node115-gossip-bid-validate/verify.py
+0x285d2e0..0x285d437: 335/343 raw equal, 335/335 equal outside the 2 call fields; target calls 0x167ccb0, 0x2c32660; rebuilt calls ['_RNvMNtNtCsgEmfK2I1SDS_4core3net6parserNtB2_6Parser14read_ipv4_addr.llvm.5844774155465566772', '_RINvCsdHdZbkOaPAP_3gbv3bidKj0_EB2_']
+0x5344330..0x5344487: 335/343 raw equal, 335/335 equal outside the 2 call fields; target calls 0x167ccb0, 0x5575080; rebuilt calls ['_RNvMNtNtCsgEmfK2I1SDS_4core3net6parserNtB2_6Parser14read_ipv4_addr.llvm.5844774155465566772', '_RINvCsdHdZbkOaPAP_3gbv3bidKj1_EB2_']
+0x5344490..0x53445e7: 335/343 raw equal, 335/335 equal outside the 2 call fields; target calls 0x167ccb0, 0x5575380; rebuilt calls ['_RNvMNtNtCsgEmfK2I1SDS_4core3net6parserNtB2_6Parser14read_ipv4_addr.llvm.5844774155465566772', '_RINvCsdHdZbkOaPAP_3gbv3bidKj2_EB2_']
+OK: 3 instances, 1005/1005 bytes outside relocation fields equal
+exit=0
+$ python3 -B research/work-items/RE-010-node115-gossip-bid-validate/verify.py --negative
+negative 'a.ip.len() > 15' 0x285d2e0: 2 bytes outside the call fields differ, first at +0x86
+negative 'a.ip.len() > 15' 0x5344330: 2 bytes outside the call fields differ, first at +0x86
+negative 'a.ip.len() > 15' 0x5344490: 2 bytes outside the call fields differ, first at +0x86
+negative 'a.ip.len() >= 16' 0x285d2e0: 2 bytes outside the call fields differ, first at +0x86
+negative 'a.ip.len() >= 16' 0x5344330: 2 bytes outside the call fields differ, first at +0x86
+negative 'a.ip.len() >= 16' 0x5344490: 2 bytes outside the call fields differ, first at +0x86
+negative '!(a.ip.len() < 16)': rebuilt layout differs (FAIL: linker relocation fields [166, 211])
+exit=0
+$ python3 -m pytest -q tests/test_action_dispatch_gossip_bid_validate_115.py
+...                                                                      [100%]
+3 passed in 11.55s
+exit=0

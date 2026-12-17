@@ -26,12 +26,12 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 LEA_RIP_RE = re.compile(rb"[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x25\x2d\x35\x3d]")
 
 BUSINESS_FDES: list[tuple[str, int, str]] = [
-    ("eip712_domain_separator", 0x169E950, "EIP-712 HyperliquidSignTransaction domain separator"),
-    ("eip712_signing_digest", 0x44E5DB0, "EIP-712 0x19 0x01 signing digest builder"),
+    ("eip712_domain_separator", 0x169E950, "library: ethers-core 2.0.14 EIP712Domain::separator, as used for HyperliquidSignTransaction"),
+    ("slice_concat", 0x44E5DB0, "library: alloc <[V] as Concat<T>>::concat; signing wrappers use it to join 0x1901 and two digests"),
     ("action_method_dispatcher", 0x36C3180, "92-variant Action method dispatcher (table 0x79b120)"),
     ("action_serializer_dispatch", 0x2BCE570, "92-variant Action serde serializer dispatch"),
     ("error_display_418_tags", 0x46EF710, "418-tag Action error Display formatter (table 0x7d8c1c)"),
-    ("error_template_decoder", 0x1680500, "core::fmt::Arguments template byte decoder"),
+    ("core_fmt_write", 0x1680500, "library: core::fmt::write; decodes core::fmt::Arguments templates"),
 ]
 
 INSTRUCTION_ANCHORS: list[tuple[str, int, str]] = [
@@ -41,7 +41,7 @@ INSTRUCTION_ANCHORS: list[tuple[str, int, str]] = [
     ("withdraw3_loc_call", 0x246CD3C, "4c8d1d9537fc03488d7c2438488d5424084c8d4c24204889"),
     ("user_outcome_enable_guard", 0x283B5B0, "4889f880b9a902000000741780b9a802000000741866c7401093"),
     ("vote_global_loc_call", 0x28D467A, "80f9010f8513120000488d35bec0b603bf03000000ff1513"),
-    ("eip712_signing_digest_entry", 0x44E5DB0, "554157415641554154534883ec284885"),
+    ("slice_concat_entry", 0x44E5DB0, "554157415641554154534883ec284885"),
 ]
 
 RODATA_LITERALS: list[tuple[str, int, str]] = [

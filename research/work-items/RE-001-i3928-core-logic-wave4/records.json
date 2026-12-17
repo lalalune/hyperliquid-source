@@ -1,0 +1,207 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-001-i3928-core-logic-wave4",
+  "issue": "#3928",
+  "component": "staking",
+  "target": "node115",
+  "target_binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0",
+  "profile": "release (opt-level=3, lto=thin, overflow-checks=true, codegen-units=16, tikv-jemallocator=0.6.0)",
+  "forbid_unsafe_code": true,
+  "window_count": 3,
+  "total_bytes": 911,
+  "raw_equal_bytes": 848,
+  "raw_equal_pct": 93.08,
+  "total_relocations": 16,
+  "total_masked_bytes": 64,
+  "non_reloc_diffs": 0,
+  "bodies_sha256": "c7da89e0071dc7facb94a1cc207fd962e908d200f81339e76eb51561db0290b8",
+  "records": [
+    {
+      "id": "node115-fp-i3928-staking-w4-3cedcd0",
+      "label": "staking drop_in_place<L1Set<TimeKey>> (0x3cedcd0)",
+      "component": "staking",
+      "target": "node115",
+      "start": 63888592,
+      "end": 63888763,
+      "size": 171,
+      "symbol_needle": "L1Set$LT$staking_drops_w4..TimeKey$GT$$GT$",
+      "target_body_sha256": "af22507693f394a542e1a7471971ce96b33b73a5d3d932ed4bfa61db0baa10a8",
+      "source_offset": 0,
+      "source_body_sha256": "c9086b2f86ae997945dd3bb046171cd347933af314c710a714527fdf815d80ce",
+      "source": {
+        "path": "research/work-items/RE-001-i3928-core-logic-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 171,
+        "body_sha256": "c9086b2f86ae997945dd3bb046171cd347933af314c710a714527fdf815d80ce"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-001-i3928-core-logic-wave4/records.json",
+      "relocations": [
+        {
+          "offset": 98,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 151,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 2,
+      "masked_bytes": 8,
+      "raw_equal_bytes": 163,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3928-staking-w4-3cf5c30",
+      "label": "staking drop_in_place<(L1Map<[u8; 32], ()>, L1Set<TimeKey>)> (0x3cf5c30)",
+      "component": "staking",
+      "target": "node115",
+      "start": 63921200,
+      "end": 63921562,
+      "size": 362,
+      "symbol_needle": "drop_in_place$LT$staking_drops_w4..PairMaps$GT$",
+      "target_body_sha256": "686af3c362363a3ee37e7330159f6faee9dc86742962e07181bad8d6bac6c059",
+      "source_offset": 171,
+      "source_body_sha256": "b024ad5bd39883a86dfdec09a32e8d2c16cd324148023d7fb383edfea8080995",
+      "source": {
+        "path": "research/work-items/RE-001-i3928-core-logic-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 171,
+        "length": 362,
+        "body_sha256": "b024ad5bd39883a86dfdec09a32e8d2c16cd324148023d7fb383edfea8080995"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-001-i3928-core-logic-wave4/records.json",
+      "relocations": [
+        {
+          "offset": 99,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 151,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 274,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 344,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 352,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 7,
+      "masked_bytes": 28,
+      "raw_equal_bytes": 334,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3928-staking-w4-3d05970",
+      "label": "staking drop_in_place<Option<(L1Map<[u8; 32], ()>, L1Set<TimeKey>)>> (0x3d05970)",
+      "component": "staking",
+      "target": "node115",
+      "start": 63986032,
+      "end": 63986410,
+      "size": 378,
+      "symbol_needle": "Option$LT$staking_drops_w4..PairMapsOpt$GT$$GT$",
+      "target_body_sha256": "0ecee27e3338390ade5e7cbb7864cd3338933ba481d747042d1e750b51486c0c",
+      "source_offset": 533,
+      "source_body_sha256": "ef6d80e820769e8a57064fd4a44547967ff8ead94517597b05d37feeca79189a",
+      "source": {
+        "path": "research/work-items/RE-001-i3928-core-logic-wave4/bodies.bin",
+        "encoding": "binary",
+        "offset": 533,
+        "length": 378,
+        "body_sha256": "ef6d80e820769e8a57064fd4a44547967ff8ead94517597b05d37feeca79189a"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 ThinLTO jemalloc clean-room rebuild (opt-level=3, overflow-checks=true, codegen-units=16, #![forbid(unsafe_code)])",
+      "evidence": "research/work-items/RE-001-i3928-core-logic-wave4/records.json",
+      "relocations": [
+        {
+          "offset": 63,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 280,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 327,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 360,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 368,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 374,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ],
+      "relocation_count": 7,
+      "masked_bytes": 28,
+      "raw_equal_bytes": 351,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}

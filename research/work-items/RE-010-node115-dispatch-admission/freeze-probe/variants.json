@@ -1,0 +1,129 @@
+{
+ "layout_helpers": "\nimpl Market {\n    pub fn spot(self) -> Option<usize> {\n        match self { Market::Spot(i) => Some(i), _ => None }\n    }\n    pub fn spot_ref(&self) -> Option<&usize> {\n        match self { Market::Spot(i) => Some(i), _ => None }\n    }\n}\n",
+ "variants": [
+  {
+   "name": "wild",
+   "layout_helpers": false,
+   "body": "    for &key in keys {\n        let blocked = match key {\n            AdmissionKey::Market(market) => match market {\n                Market::Spot(i) => state.pair(*user, i),\n                _ => false,\n            },\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        };\n        if blocked {\n            return Err(frozen);\n        }\n    }\n    Ok(())"
+  },
+  {
+   "name": "spotfirst",
+   "layout_helpers": false,
+   "body": "    for &key in keys {\n        let blocked = match key {\n            AdmissionKey::Market(market) => match market {\n                Market::Spot(i) => state.pair(*user, i),\n                Market::Perp(_) => false,\n            },\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        };\n        if blocked {\n            return Err(frozen);\n        }\n    }\n    Ok(())"
+  },
+  {
+   "name": "iflet",
+   "layout_helpers": false,
+   "body": "    for &key in keys {\n        let blocked = match key {\n            AdmissionKey::Market(market) => if let Market::Spot(i) = market { state.pair(*user, i) } else { false },\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        };\n        if blocked {\n            return Err(frozen);\n        }\n    }\n    Ok(())"
+  },
+  {
+   "name": "flatfull",
+   "layout_helpers": false,
+   "body": "    for &key in keys {\n        let blocked = match key {\n            AdmissionKey::Market(Market::Perp(_)) => false,\n            AdmissionKey::Market(Market::Spot(i)) => state.pair(*user, i),\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        };\n        if blocked {\n            return Err(frozen);\n        }\n    }\n    Ok(())"
+  },
+  {
+   "name": "flat",
+   "layout_helpers": false,
+   "body": "    for &key in keys {\n        let blocked = match key {\n            AdmissionKey::Market(Market::Spot(i)) => state.pair(*user, i),\n            AdmissionKey::Token(i) => state.token(user, i),\n            _ => false,\n        };\n        if blocked {\n            return Err(frozen);\n        }\n    }\n    Ok(())"
+  },
+  {
+   "name": "flat3",
+   "layout_helpers": false,
+   "body": "    for &key in keys {\n        let blocked = match key {\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Market(Market::Spot(i)) => state.pair(*user, i),\n            _ => false,\n        };\n        if blocked {\n            return Err(frozen);\n        }\n    }\n    Ok(())"
+  },
+  {
+   "name": "ref",
+   "layout_helpers": false,
+   "body": "    for key in keys {\n        let blocked = match key {\n            AdmissionKey::Market(market) => match market {\n                Market::Perp(_) => false,\n                Market::Spot(i) => state.pair(*user, *i),\n            },\n            AdmissionKey::Token(i) => state.token(user, *i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        };\n        if blocked {\n            return Err(frozen);\n        }\n    }\n    Ok(())"
+  },
+  {
+   "name": "letelse",
+   "layout_helpers": false,
+   "body": "    for &key in keys {\n        let blocked = match key {\n            AdmissionKey::Market(market) => {\n                let Market::Spot(i) = market else { continue };\n                state.pair(*user, i)\n            }\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        };\n        if blocked { return Err(frozen); }\n    }\n    Ok(())"
+  },
+  {
+   "name": "guard",
+   "layout_helpers": false,
+   "body": "    for &key in keys {\n        match key {\n            AdmissionKey::Market(Market::Spot(i)) if state.pair(*user, i) => return Err(frozen),\n            AdmissionKey::Token(i) if state.token(user, i) => return Err(frozen),\n            _ => { }\n        }\n    }\n    Ok(())"
+  },
+  {
+   "name": "guard2",
+   "layout_helpers": false,
+   "body": "    for &key in keys {\n        match key {\n            AdmissionKey::Market(market) => match market {\n                Market::Spot(i) if state.pair(*user, i) => return Err(frozen),\n                _ => { }\n            },\n            AdmissionKey::Token(i) => if state.token(user, i) { return Err(frozen) },\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => { }\n        }\n    }\n    Ok(())"
+  },
+  {
+   "name": "iflets",
+   "layout_helpers": false,
+   "body": "    for &key in keys {\n        let blocked = if let AdmissionKey::Market(Market::Spot(i)) = key {\n            state.pair(*user, i)\n        } else if let AdmissionKey::Token(i) = key {\n            state.token(user, i)\n        } else { false };\n        if blocked { return Err(frozen); }\n    }\n    Ok(())"
+  },
+  {
+   "name": "contarm",
+   "layout_helpers": false,
+   "body": "    for &key in keys {\n        let blocked = match key {\n            AdmissionKey::Market(Market::Spot(i)) => state.pair(*user, i),\n            AdmissionKey::Market(_) => continue,\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => continue,\n        };\n        if blocked { return Err(frozen); }\n    }\n    Ok(())"
+  },
+  {
+   "name": "any",
+   "layout_helpers": false,
+   "body": "    if keys.iter().any(|&key| match key {\n            AdmissionKey::Market(market) => match market {\n                Market::Perp(_) => false,\n                Market::Spot(i) => state.pair(*user, i),\n            },\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        }) { return Err(frozen); }\n    Ok(())"
+  },
+  {
+   "name": "copied",
+   "layout_helpers": false,
+   "body": "    for key in keys.iter().copied() {\n        let blocked = match key {\n            AdmissionKey::Market(market) => match market {\n                Market::Perp(_) => false,\n                Market::Spot(i) => state.pair(*user, i),\n            },\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        };\n        if blocked { return Err(frozen); }\n    }\n    Ok(())"
+  },
+  {
+   "name": "iterfor",
+   "layout_helpers": false,
+   "body": "    let mut it = keys.iter();\n    while let Some(&key) = it.next() {\n        let blocked = match key {\n            AdmissionKey::Market(market) => match market {\n                Market::Perp(_) => false,\n                Market::Spot(i) => state.pair(*user, i),\n            },\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        };\n        if blocked { return Err(frozen); }\n    }\n    Ok(())"
+  },
+  {
+   "name": "tryfe",
+   "layout_helpers": false,
+   "body": "    keys.iter().try_for_each(|&key| if match key {\n            AdmissionKey::Market(market) => match market {\n                Market::Perp(_) => false,\n                Market::Spot(i) => state.pair(*user, i),\n            },\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        } { Err(()) } else { Ok(()) }).map_err(|_| frozen)"
+  },
+  {
+   "name": "h_spot",
+   "layout_helpers": true,
+   "body": "    for &key in keys {\n        let blocked = match key {\n            AdmissionKey::Market(market) => match market.spot() { Some(i) => state.pair(*user, i), None => false },\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        };\n        if blocked {\n            return Err(frozen);\n        }\n    }\n    Ok(())"
+  },
+  {
+   "name": "h_iflet",
+   "layout_helpers": true,
+   "body": "    for &key in keys {\n        let blocked = match key {\n            AdmissionKey::Market(market) => if let Some(i) = market.spot() { state.pair(*user, i) } else { false },\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        };\n        if blocked {\n            return Err(frozen);\n        }\n    }\n    Ok(())"
+  },
+  {
+   "name": "h_mapor",
+   "layout_helpers": true,
+   "body": "    for &key in keys {\n        let blocked = match key {\n            AdmissionKey::Market(market) => market.spot().map_or(false, |i| state.pair(*user, i)),\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        };\n        if blocked {\n            return Err(frozen);\n        }\n    }\n    Ok(())"
+  },
+  {
+   "name": "h_ref",
+   "layout_helpers": true,
+   "body": "    for &key in keys {\n        let blocked = match key {\n            AdmissionKey::Market(market) => match market.spot_ref() { Some(&i) => state.pair(*user, i), None => false },\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        };\n        if blocked {\n            return Err(frozen);\n        }\n    }\n    Ok(())"
+  },
+  {
+   "name": "isspot",
+   "layout_helpers": false,
+   "body": "    for &key in keys {\n        let blocked = match key {\n            AdmissionKey::Market(market) => is_spot(&market) && state.pair(*user, index(&market)),\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        };\n        if blocked {\n            return Err(frozen);\n        }\n    }\n    Ok(())",
+   "append": "\nfn is_spot(m: &Market) -> bool { matches!(m, Market::Spot(_)) }\nfn index(m: &Market) -> usize { match *m { Market::Perp(i) | Market::Spot(i) => i } }\nfn is_perp(m: &Market) -> bool { matches!(m, Market::Perp(_)) }\n"
+  },
+  {
+   "name": "notperp",
+   "layout_helpers": false,
+   "body": "    for &key in keys {\n        let blocked = match key {\n            AdmissionKey::Market(market) => !is_perp(&market) && state.pair(*user, index(&market)),\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        };\n        if blocked {\n            return Err(frozen);\n        }\n    }\n    Ok(())",
+   "append": "\nfn is_spot(m: &Market) -> bool { matches!(m, Market::Spot(_)) }\nfn index(m: &Market) -> usize { match *m { Market::Perp(i) | Market::Spot(i) => i } }\nfn is_perp(m: &Market) -> bool { matches!(m, Market::Perp(_)) }\n"
+  },
+  {
+   "name": "ifspot",
+   "layout_helpers": false,
+   "body": "    for &key in keys {\n        let blocked = match key {\n            AdmissionKey::Market(market) => if is_spot(&market) { state.pair(*user, index(&market)) } else { false },\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        };\n        if blocked {\n            return Err(frozen);\n        }\n    }\n    Ok(())",
+   "append": "\nfn is_spot(m: &Market) -> bool { matches!(m, Market::Spot(_)) }\nfn index(m: &Market) -> usize { match *m { Market::Perp(i) | Market::Spot(i) => i } }\nfn is_perp(m: &Market) -> bool { matches!(m, Market::Perp(_)) }\n"
+  },
+  {
+   "name": "eqdisc",
+   "layout_helpers": false,
+   "body": "    for &key in keys {\n        let blocked = match key {\n            AdmissionKey::Market(market) => std::mem::discriminant(&market) == std::mem::discriminant(&Market::Spot(0)) && state.pair(*user, index(&market)),\n            AdmissionKey::Token(i) => state.token(user, i),\n            AdmissionKey::Dex(_) | AdmissionKey::Outcome | AdmissionKey::Explicit(_) => false,\n        };\n        if blocked {\n            return Err(frozen);\n        }\n    }\n    Ok(())",
+   "append": "\nfn is_spot(m: &Market) -> bool { matches!(m, Market::Spot(_)) }\nfn index(m: &Market) -> usize { match *m { Market::Perp(i) | Market::Spot(i) => i } }\nfn is_perp(m: &Market) -> bool { matches!(m, Market::Perp(_)) }\n"
+  }
+ ]
+}

@@ -1,0 +1,286 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "--release",
+    "--offline",
+    "--locked",
+    "-q"
+  ],
+  "profile": "release, lto=thin, codegen-units=1, opt-level 3, overflow-checks; serde 1.0.229 and serde_json 1.0.154 from src/node-runtime/vendor",
+  "harness_sha256": {
+    "harness/Cargo.lock": "0f7cfd43411bb2360c6730d11d73505bf28e95f1543dc2d2f1e09bbfb1c0aa34",
+    "harness/Cargo.toml": "74e1808d9d2144523eae49192ac36e9da021b7b0679196ad7ed8d93769ce0502",
+    "harness/app/Cargo.toml": "2d9870ec9e2d08e18e706880f230726ffed8050f4c429027713cfd5c822b0c34",
+    "harness/app/build.rs": "1d99eb793ef7b8d779f22c15349d613393a1dd913e4906b5c85b85c5e5ba32ec",
+    "harness/app/src/main.rs": "f3643df4c3df2ad532ea92907c7dcf1b570029a0064f9abad3c13078e4aa9659"
+  },
+  "records": [
+    {
+      "name": "derive(Serialize) for MsgConcise, serde_json value Serializer (4ec8a50)",
+      "start": 82610768,
+      "end": 82611198,
+      "source_symbol": "_ZN3msg1_72_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$msg..MsgConcise$GT$9serialize",
+      "source_offset": 0,
+      "source_body_sha256": "dd6c2c3317d4d9895f483e66317b34522748ade6c2ac194f71a4230cb6a17568",
+      "target_body_sha256": "6e6e299b5d430f431db10f23e9558c6a7a80f571b6db72373317ac32745adf2f",
+      "source_note": "harness body with the 22 relocation fields zeroed; section-relative addends recorded as 0",
+      "direct_callers": [
+        "0x510fd4a"
+      ],
+      "destinations": [
+        "+39 lea jump table: #115 0x9180cc, 7 entries -> function offsets [52, 269, 159, 214, 104, 320, 375], equal to the harness table",
+        "+63 lea name 0x9189ab = 'MsgConcise' (10 B), same bytes as the harness string",
+        "+70 lea variant 0x9189b5 = 'Tx' (2 B), same bytes as the harness string",
+        "+91 call 0x5104c10: complete FDE (not registered); harness calls serialize_newtype_variant at 0x1dd40",
+        "+115 lea name 0x9189ab = 'MsgConcise' (10 B), same bytes as the harness string",
+        "+122 lea variant 0x9189c3 = 'Tc' (2 B), same bytes as the harness string",
+        "+146 call 0x5104f60: complete FDE (not registered); harness calls serialize_newtype_variant at 0x1daa0",
+        "+170 lea name 0x9189ab = 'MsgConcise' (10 B), same bytes as the harness string",
+        "+177 lea variant 0x45a1b8 = 'Vote' (4 B), same bytes as the harness string",
+        "+201 call 0x5105730: complete FDE (not registered); harness calls serialize_newtype_variant at 0x1de90",
+        "+225 lea name 0x9189ab = 'MsgConcise' (10 B), same bytes as the harness string",
+        "+232 lea variant 0x9189bc = 'Timeout' (7 B), same bytes as the harness string",
+        "+256 call 0x51049c0: complete FDE (not registered); harness calls serialize_newtype_variant at 0x1e280",
+        "+276 lea name 0x9189ab = 'MsgConcise' (10 B), same bytes as the harness string",
+        "+283 lea variant 0x9189b7 = 'Block' (5 B), same bytes as the harness string",
+        "+307 call 0x5105980: complete FDE (not registered); harness calls serialize_newtype_variant at 0x1e130",
+        "+331 lea name 0x9189ab = 'MsgConcise' (10 B), same bytes as the harness string",
+        "+338 lea variant 0x9189c5 = 'Heartbeat' (9 B), same bytes as the harness string",
+        "+362 call 0x51062a0: complete FDE (not registered); harness calls serialize_newtype_variant at 0x1dbf0",
+        "+386 lea name 0x9189ab = 'MsgConcise' (10 B), same bytes as the harness string",
+        "+393 lea variant 0x9189ce = 'HeartbeatAck' (12 B), same bytes as the harness string",
+        "+417 call 0x5105e00: complete FDE (not registered); harness calls serialize_newtype_variant at 0x1dfe0"
+      ],
+      "comparison": {
+        "bytes": 430,
+        "raw_equal_bytes": 349,
+        "relocation_bytes": 88,
+        "non_relocation_bytes": 342,
+        "equal_non_relocation_bytes": 342,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          39,
+          40,
+          41,
+          42,
+          63,
+          64,
+          65,
+          66,
+          70,
+          71,
+          72,
+          73,
+          91,
+          92,
+          93,
+          115,
+          116,
+          117,
+          118,
+          122,
+          123,
+          124,
+          125,
+          146,
+          147,
+          148,
+          170,
+          171,
+          172,
+          173,
+          177,
+          178,
+          179,
+          180,
+          201,
+          202,
+          203,
+          225,
+          226,
+          227,
+          228,
+          232,
+          233,
+          234,
+          235,
+          256,
+          257,
+          258,
+          276,
+          277,
+          278,
+          279,
+          283,
+          284,
+          285,
+          286,
+          307,
+          308,
+          309,
+          331,
+          332,
+          333,
+          334,
+          338,
+          339,
+          340,
+          341,
+          362,
+          363,
+          364,
+          386,
+          387,
+          388,
+          389,
+          393,
+          394,
+          395,
+          396,
+          417,
+          418,
+          419
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 39,
+          "type": 2,
+          "width": 4,
+          "addend": 0
+        },
+        {
+          "offset": 63,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 91,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 146,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 201,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 232,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 256,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 283,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 307,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 331,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 338,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 362,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 386,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 393,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 417,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+[package]
+name = "foundation-l1map-drops-wave1"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+foundation_l1map_dep = { path = "dep" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 16

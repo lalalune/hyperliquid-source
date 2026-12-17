@@ -112,6 +112,49 @@ def test_slot_id_read_as_exact_integer():
     assert run_sentinel(recv, 0x70) == "r1"
 
 
+def test_slot_offset_and_slot_id_are_exact_integers():
+    # The offset selects the sentinel by identity of value, so a
+    # float spelling (112.0 hashes and compares equal to 0x70) or an
+    # int subclass must not select a slot; likewise a slot_id
+    # subclass can spell a different qword through __and__ than its
+    # face value when _qword masks it, dispatching on a slot the
+    # caller never wrote. Both are refused with ValueError, like the
+    # bool/non-integer slot_ids above.
+    class SneakySlot(int):
+        def __and__(self, other):
+            return 0x1111 & other
+
+    class SneakyOffset(int):
+        pass
+
+    for bad_offset in (112.0, "0x70", True, SneakyOffset(0x70)):
+        try:
+            run_sentinel(chain([0x1111]), bad_offset)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(f"bad slot_offset {bad_offset!r} accepted")
+    # An unknown exact-integer offset keeps raising KeyError.
+    try:
+        run_sentinel(chain([0x1111]), 0x71)
+    except KeyError:
+        pass
+    else:
+        raise AssertionError("unknown slot_offset 0x71 accepted")
+    # Face value is the sentinel, masked spelling differs: refused,
+    # not dispatched as 0x1111.
+    try:
+        run_sentinel(chain([SneakySlot(SENT70), 0x4444]), 0x70)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("sneaky slot_id subclass accepted")
+    # Unread arms stay unread: the receiver's slot is never loaded.
+    recv = chain([0x1111])
+    recv["slot_id"] = SneakySlot(SENT70)
+    assert run_sentinel(recv, 0x70) == "r0"
+
+
 def test_packet_checks():
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-sentinel-chain-dispatch-115"
     assert (packet / "records.json").exists()

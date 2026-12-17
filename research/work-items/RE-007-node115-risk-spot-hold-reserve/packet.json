@@ -1,0 +1,14 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-spot-hold-reserve",
+ "windows": [
+  {
+   "id": "node115-risk-spot-try-add-hold-3bf4b00",
+   "function": "spot_try_add_hold",
+   "start": "0x3bf4b00",
+   "role": "SpotClearinghouse hold reservation (raise hold_wei while hold+wei fits total_wei)",
+   "attribution": "Operates on the SpotClearinghouse user-state IndexMap at self+0x370, the map read through 0x4716cc0 by the registered risk windows 0x3bf4950/0x3bf4fa0/0x3bf4c30, and on the same per-token (total, hold) balance pair; lies in the l1/src/spot_clearinghouse code range 0x3bf2be0..0x3c027e0. Reached only through GOT slot 0x64e5af8 (41 indirect call sites, including the registered risk window 0x3bfa340)."
+  }
+ ]
+}

@@ -1,0 +1,57 @@
+   Compiling node115-orderbook v0.1.0 (src/node115-orderbook)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.15s
+     Running unittests src/lib.rs (src/node115-orderbook/target/debug/deps/node115_orderbook-8dde570b1b3ab17d)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (src/node115-orderbook/target/debug/deps/integration-63b9d5bf132f5e92)
+
+running 12 tests
+test five_figure_snapshot_groups_short_prices_by_mantissa ... ok
+test book_not_crossed_invariant_and_books_bounds_closure ... ok
+test cloid_spot_oi_cap_trigger_oco_twap_and_schedule_cancel ... ok
+test impact_walk_l2_aggregation_and_order_price_shape_match_node115 ... ok
+test owner_target_snapshot_survives_slot_reuse_and_partial_fills ... ok
+test priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115 ... ok
+test resting_reduce_only_and_margin_clamping ... ok
+test self_trade_prevention_identical_user_and_hlp_vaults ... ok
+test slab_recycling_peer_links_cancel_modify_and_books ... ok
+test twap_advances_when_plan_yields_no_slice ... ok
+test tif_alo_ioc_gtc_and_fifo_matching ... ok
+test impact_quote_only_reports_overflow_from_a_level_it_visits ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+     Running tests/price_shape_tick.rs (src/node115-orderbook/target/debug/deps/price_shape_tick-c4851064f2511624)
+
+running 2 tests
+test price_shape_uses_the_moved_side_price_to_select_the_tick ... ok
+test both_native_tick_helpers_agree_with_the_market_cap_path ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_drain.rs (src/node115-orderbook/target/debug/deps/twap_drain-142d60d2b7f23de0)
+
+running 4 tests
+test a_rescheduled_slice_cannot_reenter_the_current_batch ... ok
+test canceled_heads_are_removed_even_in_future_but_live_future_stops_scan ... ok
+test inclusive_deadline_and_full_key_order_across_day_boundary ... ok
+test lookup_uses_membership_without_rechecking_order_time_or_deduplicating ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_reference.rs (src/node115-orderbook/target/debug/deps/twap_reference-5b7bcab10eb1a5b6)
+
+running 2 tests
+test either_missing_perp_side_advances_without_consuming_depth ... ok
+test missing_reference_reschedules_then_finishes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_orderbook
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

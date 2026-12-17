@@ -1,0 +1,12 @@
+Target #115: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (105896032 B)
+Captured hl-visor: 89338207c793d80ac2fba75bb0d36c659e2cabc87a94e61a57ba532b8d212e31 (8305392 B, executed=False)
+#115 visor strings classified: 37 total ({'passive_state_publication': 2, 'optional_time_lock_alerter': 8, 'proprietary_distribution_schema': 26, 'benign_substring': 1, 'unclassified': 0}), unclassified=0, runtime_startup_blockers=0
+Direct container startup: ENTRYPOINT=/usr/local/bin/hl-node, STOPSIGNAL=SIGKILL, HEALTHCHECK=OK, forbidden_visor_directives=0, lifecycle_checks=5/5, linked_evidence=7/7
+PASS wrong_node115_digest: rejected (Target #115 digest or size mismatch)
+PASS wrong_visor_digest: rejected (Captured hl-visor digest or size mismatch)
+PASS unclassified_node115_visor_string: rejected (Unclassified #115 visor strings: ['require_visor_ipc_socket'])
+PASS reintroduced_hl_visor_in_dockerfile: rejected (Forbidden visor/download directives found in Dockerfile: ['hl-visor'])
+PASS missing_entrypoint_in_dockerfile: rejected (Missing direct-startup Dockerfile directives: ['ENTRYPOINT ["/usr/local/bin/hl-node"]'])
+PASS missing_sigkill_restart_proof: rejected (Missing docker lifecycle verification markers: ['sigkill_crash_restart_verified'])
+PASS missing_linked_signal_census: rejected (Missing linked evidence files: ['research/work-items/RE-012-node115-process-signal-census/README.md'])
+ALL CHECKS PASSED (7/7 negative controls rejected)

@@ -1,0 +1,193 @@
+node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x64e5c00 RELATIVE -> 0x47721f0
+0x64e70a0 RELATIVE -> 0x47718a0
+FDE 0x24b7920..0x24b8a7f  slice 0x24b8537..0x24b8542
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000024b8537 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x388fef9>:
+ 24b8537:	b9 01 00 00 00                                  	mov    ecx,0x1
+ 24b853c:	ff 15 be d6 02 04                               	call   QWORD PTR [rip+0x402d6be]        # 64e5c00 <__register_atfork@plt+0xf4070>
+FDE 0x24b7920..0x24b8a7f  slice 0x24b85aa..0x24b85b2
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000024b85aa <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x388fe86>:
+ 24b85aa:	31 c9                                           	xor    ecx,ecx
+ 24b85ac:	ff 15 4e d6 02 04                               	call   QWORD PTR [rip+0x402d64e]        # 64e5c00 <__register_atfork@plt+0xf4070>
+FDE 0x24b7920..0x24b8a7f  slice 0x24b8652..0x24b8740
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+00000000024b8652 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x388fdde>:
+ 24b8652:	48 8d bc 24 c8 04 00 00                         	lea    rdi,[rsp+0x4c8]
+ 24b865a:	48 8d b4 24 90 0a 00 00                         	lea    rsi,[rsp+0xa90]
+ 24b8662:	48 8b 1d 9f 6e 02 04                            	mov    rbx,QWORD PTR [rip+0x4026e9f]        # 64df508 <__register_atfork@plt+0xed978>
+ 24b8669:	ba a8 02 00 00                                  	mov    edx,0x2a8
+ 24b866e:	ff d3                                           	call   rbx
+ 24b8670:	48 8d bc 24 70 07 00 00                         	lea    rdi,[rsp+0x770]
+ 24b8678:	48 8d b4 24 40 0d 00 00                         	lea    rsi,[rsp+0xd40]
+ 24b8680:	ba a8 02 00 00                                  	mov    edx,0x2a8
+ 24b8685:	ff d3                                           	call   rbx
+ 24b8687:	40 84 ed                                        	test   bpl,bpl
+ 24b868a:	48 c7 84 24 60 03 00 00 01 00 00 00             	mov    QWORD PTR [rsp+0x360],0x1
+ 24b8696:	48 c7 84 24 68 03 00 00 01 00 00 00             	mov    QWORD PTR [rsp+0x368],0x1
+ 24b86a2:	48 c7 84 24 70 03 00 00 00 00 00 00             	mov    QWORD PTR [rsp+0x370],0x0
+ 24b86ae:	48 c7 84 24 80 03 00 00 08 00 00 00             	mov    QWORD PTR [rsp+0x380],0x8
+ 24b86ba:	4c 89 b4 24 88 03 00 00                         	mov    QWORD PTR [rsp+0x388],r14
+ 24b86c2:	48 c7 84 24 90 03 00 00 08 00 00 00             	mov    QWORD PTR [rsp+0x390],0x8
+ 24b86ce:	c7 84 24 98 04 00 00 00 ca 9a 3b                	mov    DWORD PTR [rsp+0x498],0x3b9aca00
+ 24b86d9:	f3 0f 6f 84 24 94 02 00 00                      	movdqu xmm0,XMMWORD PTR [rsp+0x294]
+ 24b86e2:	f3 0f 6f 8c 24 a4 02 00 00                      	movdqu xmm1,XMMWORD PTR [rsp+0x2a4]
+ 24b86eb:	f3 0f 6f 94 24 b0 02 00 00                      	movdqu xmm2,XMMWORD PTR [rsp+0x2b0]
+ 24b86f4:	f3 0f 7f 84 24 9c 04 00 00                      	movdqu XMMWORD PTR [rsp+0x49c],xmm0
+ 24b86fd:	f3 0f 7f 8c 24 ac 04 00 00                      	movdqu XMMWORD PTR [rsp+0x4ac],xmm1
+ 24b8706:	f3 0f 7f 94 24 b8 04 00 00                      	movdqu XMMWORD PTR [rsp+0x4b8],xmm2
+ 24b870f:	0f 95 84 24 88 0a 00 00                         	setne  BYTE PTR [rsp+0xa88]
+ 24b8717:	bf 30 07 00 00                                  	mov    edi,0x730
+ 24b871c:	ff 15 5e 6d 02 04                               	call   QWORD PTR [rip+0x4026d5e]        # 64df480 <__register_atfork@plt+0xed8f0>
+ 24b8722:	48 85 c0                                        	test   rax,rax
+ 24b8725:	0f 84 18 01 00 00                               	je     24b8843 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x388fbed>
+ 24b872b:	49 89 c6                                        	mov    r14,rax
+ 24b872e:	48 8d b4 24 60 03 00 00                         	lea    rsi,[rsp+0x360]
+ 24b8736:	ba 30 07 00 00                                  	mov    edx,0x730
+ 24b873b:	48 89 c7                                        	mov    rdi,rax
+ 24b873e:	ff d3                                           	call   rbx
+FDE 0x25034f0..0x2503a33  slice 0x2503816..0x2503821
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002503816 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3844c1a>:
+ 2503816:	b9 01 00 00 00                                  	mov    ecx,0x1
+ 250381b:	ff 15 df 23 fe 03                               	call   QWORD PTR [rip+0x3fe23df]        # 64e5c00 <__register_atfork@plt+0xf4070>
+FDE 0x25034f0..0x2503a33  slice 0x2503876..0x250387e
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002503876 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3844bba>:
+ 2503876:	31 c9                                           	xor    ecx,ecx
+ 2503878:	ff 15 82 23 fe 03                               	call   QWORD PTR [rip+0x3fe2382]        # 64e5c00 <__register_atfork@plt+0xf4070>
+FDE 0x25034f0..0x2503a33  slice 0x2503904..0x250390f
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002503904 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3844b2c>:
+ 2503904:	41 c7 87 28 01 00 00 00 ca 9a 3b                	mov    DWORD PTR [r15+0x128],0x3b9aca00
+FDE 0x567c260..0x567c7b7  slice 0x567c6ca..0x567c6d5
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000567c6ca <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x6cbd66>:
+ 567c6ca:	41 c7 85 28 01 00 00 00 ca 9a 3b                	mov    DWORD PTR [r13+0x128],0x3b9aca00
+FDE 0x4fcac10..0x4fcb113  slice 0x4fcaf76..0x4fcafb6
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000004fcaf76 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xd7d4ba>:
+ 4fcaf76:	41 81 bf 28 01 00 00 00 ca 9a 3b                	cmp    DWORD PTR [r15+0x128],0x3b9aca00
+ 4fcaf81:	74 2c                                           	je     4fcafaf <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xd7d481>
+ 4fcaf83:	4d 8d 77 28                                     	lea    r14,[r15+0x28]
+ 4fcaf87:	b1 01                                           	mov    cl,0x1
+ 4fcaf89:	31 c0                                           	xor    eax,eax
+ 4fcaf8b:	f0 41 0f b0 0e                                  	lock cmpxchg BYTE PTR [r14],cl
+ 4fcaf90:	0f 85 9a 00 00 00                               	jne    4fcb030 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xd7d400>
+ 4fcaf96:	49 8d 7f 30                                     	lea    rdi,[r15+0x30]
+ 4fcaf9a:	ff 15 00 c1 51 01                               	call   QWORD PTR [rip+0x151c100]        # 64e70a0 <__register_atfork@plt+0xf5510>
+ 4fcafa0:	31 c9                                           	xor    ecx,ecx
+ 4fcafa2:	b0 01                                           	mov    al,0x1
+ 4fcafa4:	f0 41 0f b0 0e                                  	lock cmpxchg BYTE PTR [r14],cl
+ 4fcafa9:	0f 85 94 00 00 00                               	jne    4fcb043 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xd7d3ed>
+ 4fcafaf:	49 8d bf 20 0b 00 00                            	lea    rdi,[r15+0xb20]
+capstone 5.0.7 x86-64 detail
+slot candidates 22 direct candidates 0
+FDE 0x24b7920..0x24b8a7f 758 insns SHA-256 89c06a1e8f204249877da5b5018e76f467d5f0bb6ff58ce7b78daa90d81f9c24
+  mode 1 0x24b853c, mode 0 0x24b85ac, 0x24b86ce dword ptr [rsp + 0x498], 0x3b9aca00
+  rejected 0x24b853e: incorrect slot call
+  rejected 0x24b8538: unexpected ECX mode
+  rejected 0x24b86d1: unexpected origin address
+  rejected 0x24b86d5: expected one disabled origin
+FDE 0x25034f0..0x2503a33 260 insns SHA-256 295105e21d8c14130124d2d3a7a7753558c65c550cfcb65b1aa2352dd8470109
+  mode 1 0x250381b, mode 0 0x2503878, 0x2503904 dword ptr [r15 + 0x128], 0x3b9aca00
+  rejected 0x250381d: incorrect slot call
+  rejected 0x2503817: unexpected ECX mode
+  rejected 0x2503907: unexpected origin address
+  rejected 0x250390b: expected one disabled origin
+FDE 0x2503a40..0x250400e 279 insns SHA-256 616b7ddeed8997dbe9d3c8d2ffd17435d6890aae558004b73f8f76e357a8ede2
+  mode 1 0x2503da7, mode 0 0x2503e01, 0x2503ef0 dword ptr [r15 + 0x128], 0x3b9aca00
+  rejected 0x2503da9: incorrect slot call
+  rejected 0x2503da3: unexpected ECX mode
+  rejected 0x2503ef3: unexpected origin address
+  rejected 0x2503ef7: expected one disabled origin
+FDE 0x2504010..0x250458a 267 insns SHA-256 9edd9dee70325558a48e9e1c0e77770b3a08fe52b0d537640bb6210c3dd30074
+  mode 1 0x2504353, mode 0 0x25043ad, 0x250446c dword ptr [r15 + 0x128], 0x3b9aca00
+  rejected 0x2504355: incorrect slot call
+  rejected 0x250434f: unexpected ECX mode
+  rejected 0x250446f: unexpected origin address
+  rejected 0x2504473: expected one disabled origin
+FDE 0x2504590..0x2504aee 263 insns SHA-256 a3398cb925324e40935450bc14e8129015a6e3ae41cf049b648b854d0019dcfa
+  mode 1 0x25048c7, mode 0 0x2504921, 0x25049d0 dword ptr [r15 + 0x128], 0x3b9aca00
+  rejected 0x25048c9: incorrect slot call
+  rejected 0x25048c3: unexpected ECX mode
+  rejected 0x25049d3: unexpected origin address
+  rejected 0x25049d7: expected one disabled origin
+FDE 0x2504af0..0x2505032 259 insns SHA-256 ae32e3d3c61c6c0df04f581ea53eafd97b4bf34d70e61e5bad3381d4b6bb5135
+  mode 1 0x2504e1b, mode 0 0x2504e75, 0x2504f14 dword ptr [r15 + 0x128], 0x3b9aca00
+  rejected 0x2504e1d: incorrect slot call
+  rejected 0x2504e17: unexpected ECX mode
+  rejected 0x2504f17: unexpected origin address
+  rejected 0x2504f1b: expected one disabled origin
+FDE 0x2505040..0x25055c1 271 insns SHA-256 055e0ec317fb93246cff89db57bc1e0012ea699a50d6fca5c877a7c7c9444439
+  mode 1 0x25053b3, mode 0 0x250540d, 0x25054a3 dword ptr [r15 + 0x128], 0x3b9aca00
+  rejected 0x25053b5: incorrect slot call
+  rejected 0x25053af: unexpected ECX mode
+  rejected 0x25054a6: unexpected origin address
+  rejected 0x25054aa: expected one disabled origin
+FDE 0x25055d0..0x2505b68 269 insns SHA-256 aa840c7b4f41eaf2e4791b1c0ce351289f43fb3248ca039c8a1b3021001dc5c9
+  mode 1 0x250591c, mode 0 0x2505979, 0x2505a47 dword ptr [r15 + 0x128], 0x3b9aca00
+  rejected 0x250591e: incorrect slot call
+  rejected 0x2505918: unexpected ECX mode
+  rejected 0x2505a4a: unexpected origin address
+  rejected 0x2505a4e: expected one disabled origin
+FDE 0x5649680..0x5649deb 340 insns SHA-256 5c42379510529dcfa8e7a9f5dbc52cb077c592392e5b452029df913320852a1e
+  mode 1 0x5649b06, mode 0 0x5649b60, 0x5649bfa dword ptr [r14 + 0x128], 0x3b9aca00
+  rejected 0x5649b08: incorrect slot call
+  rejected 0x5649b02: unexpected ECX mode
+  rejected 0x5649bfd: unexpected origin address
+  rejected 0x5649c01: expected one disabled origin
+FDE 0x567bd50..0x567c252 261 insns SHA-256 46a1d961c004b1a1b5d38d949b01198f917925e2d96f5e27a5c551574662c8af
+  mode 1 0x567c074, mode 0 0x567c0c1, 0x567c165 dword ptr [r13 + 0x128], 0x3b9aca00
+  rejected 0x567c076: incorrect slot call
+  rejected 0x567c070: unexpected ECX mode
+  rejected 0x567c168: unexpected origin address
+  rejected 0x567c16c: expected one disabled origin
+FDE 0x567c260..0x567c7b7 272 insns SHA-256 81a04e7d9efc495454ad63c308b256b0519bc00b7dc2840140c1e6d0dd8bccde
+  mode 1 0x567c5a0, mode 0 0x567c5ed, 0x567c6ca dword ptr [r13 + 0x128], 0x3b9aca00
+  rejected 0x567c5a2: incorrect slot call
+  rejected 0x567c59c: unexpected ECX mode
+  rejected 0x567c6cd: unexpected origin address
+  rejected 0x567c6d1: expected one disabled origin
+disabled origin stores 11 rejected controls 44

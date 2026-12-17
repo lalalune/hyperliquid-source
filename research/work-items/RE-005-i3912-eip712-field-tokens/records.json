@@ -1,0 +1,504 @@
+{
+ "work_item": "RE-005-i3912-eip712-field-tokens",
+ "issue": 3912,
+ "component": "action-wire",
+ "target_binary": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "flags": "fields rlib: -Copt-level=3 -Coverflow-checks=yes -Ccodegen-units=8 -Cembed-bitcode=yes; driver: -Clto=thin, jemalloc global allocator",
+ "rebuilt_sha256": "cacf84fe2ddb25cffc36ded17411c4e7b11b4ae20d3f2935c829b76935f842dc",
+ "rebuilt_bytes": 467,
+ "records": [
+  {
+   "id": "node115-fp-i3912-eip712-field-token-4527580",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 field token: ApproveAgent agentName Option<String> -> Token::String (0x4527580)",
+   "start": 72512896,
+   "end": 72513131,
+   "length": 235,
+   "lsda": 3400772,
+   "got_callers": [
+    "0x43d3610",
+    "0x442b240"
+   ],
+   "source_offset": 0,
+   "source_body_sha256": "a1bf6d1b0d9e3e937461254050c00e6d498229aeb2af8a56045958f230e82aab",
+   "target_body_sha256": "73056d8947a7a356a6d94e2fc42b10fcc7b037c62e2726688d05ad2d61e49c5a",
+   "compiled_symbol": "_ZN6fields16agent_name_token17hab2c5261eacf4758E",
+   "relocations": [
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 63,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 72,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 95,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 129,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 190,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 204,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 223,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 231,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 36,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df480",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x6355830"
+    },
+    {
+     "offset": 63,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 72,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df480",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x6355830"
+    },
+    {
+     "offset": 95,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df508",
+     "section": ".got",
+     "binding_kind": "got_glob_dat",
+     "dynamic_symbol": "memcpy"
+    },
+    {
+     "offset": 129,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 190,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df498",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x141e264"
+    },
+    {
+     "offset": 204,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df498",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x141e264"
+    },
+    {
+     "offset": 223,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 231,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    }
+   ],
+   "comparison": {
+    "bytes": 235,
+    "raw_equal_bytes": 199,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 199,
+    "equal_non_relocation_bytes": 199,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     36,
+     37,
+     38,
+     39,
+     63,
+     64,
+     65,
+     66,
+     72,
+     73,
+     74,
+     75,
+     95,
+     96,
+     97,
+     98,
+     129,
+     130,
+     131,
+     132,
+     190,
+     191,
+     192,
+     193,
+     204,
+     205,
+     206,
+     207,
+     223,
+     224,
+     225,
+     226,
+     231,
+     232,
+     233,
+     234
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-fp-i3912-eip712-field-token-3b83c80",
+   "component": "action-wire",
+   "target": "node115",
+   "label": "action-wire EIP-712 field token: UserSetAbstraction abstraction enum Display -> Token::String (0x3b83c80)",
+   "start": 62405760,
+   "end": 62405992,
+   "length": 232,
+   "lsda": 3099656,
+   "got_callers": [
+    "0x44278e0",
+    "0x443b000"
+   ],
+   "source_offset": 235,
+   "source_body_sha256": "0330f359f44d3992894b6405d528aee9b4a14206a1d46643d0a5d13648432be5",
+   "target_body_sha256": "2f41d1829fd2070e6c10eac3c4652376d37e0f935120fc10feecffa04a96d534",
+   "compiled_symbol": "_ZN6fields17abstraction_token17h867d45a25e9802b6E",
+   "relocations": [
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 55,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 86,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 98,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 105,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 121,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 162,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 169,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 176,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 192,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 220,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 228,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "resolved_relocations": [
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6479868",
+     "section": ".data.rel.ro",
+     "binding_kind": "abstraction_name_pointer_table"
+    },
+    {
+     "offset": 55,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7bc6b8",
+     "section": ".rodata",
+     "binding_kind": "abstraction_name_length_table"
+    },
+    {
+     "offset": 86,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x46dd7f0",
+     "section": ".text",
+     "binding_kind": "data_reference",
+     "bytes_hex": "4889f0488b37488b57084889c7ff251d"
+    },
+    {
+     "offset": 98,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6476b78",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000001800000000000000"
+    },
+    {
+     "offset": 105,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x43b857",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "c000246d696e203e206d61782c206f72"
+    },
+    {
+     "offset": 121,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6f0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680500"
+    },
+    {
+     "offset": 162,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x7bc416",
+     "section": ".rodata",
+     "binding_kind": "data_reference",
+     "bytes_hex": "6120446973706c617920696d706c656d"
+    },
+    {
+     "offset": 169,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x64780d8",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000000000000000000000"
+    },
+    {
+     "offset": 176,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "target_va": "0x6476ba8",
+     "section": ".data.rel.ro",
+     "binding_kind": "data_reference",
+     "bytes_hex": "00000000000000004b00000000000000"
+    },
+    {
+     "offset": 192,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df6a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x1680c30"
+    },
+    {
+     "offset": 220,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "target_va": "0x64df4a0",
+     "section": ".got",
+     "binding_kind": "got_relative",
+     "got_target_va": "0x635de30"
+    },
+    {
+     "offset": 228,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "target_va": "0x63f0a50",
+     "section": ".plt",
+     "binding_kind": "plt_call"
+    }
+   ],
+   "comparison": {
+    "bytes": 232,
+    "raw_equal_bytes": 185,
+    "relocation_bytes": 48,
+    "non_relocation_bytes": 184,
+    "equal_non_relocation_bytes": 184,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     44,
+     45,
+     46,
+     47,
+     55,
+     56,
+     57,
+     58,
+     86,
+     87,
+     88,
+     98,
+     99,
+     100,
+     101,
+     105,
+     106,
+     107,
+     108,
+     121,
+     122,
+     123,
+     124,
+     162,
+     163,
+     164,
+     165,
+     169,
+     170,
+     171,
+     172,
+     176,
+     177,
+     178,
+     179,
+     192,
+     193,
+     194,
+     195,
+     220,
+     221,
+     222,
+     223,
+     228,
+     229,
+     230,
+     231
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ],
+ "summary": {
+  "fdes": 2,
+  "total_bytes": 467,
+  "non_relocation_bytes": 383,
+  "equal_non_relocation_bytes": 383,
+  "relocation_qualified_fdes": 2,
+  "total_relocations": 21
+ }
+}

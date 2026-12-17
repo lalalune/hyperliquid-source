@@ -1,0 +1,72 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 (main, Jun 19 2026, 12:46:00) [GCC 13.3.0] 5.0.7
+readelf -v
+rustc +1.95.0 -Vv
+GNU readelf (GNU Binutils for Ubuntu) 2.42 rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+readelf -WS artifacts/node/115/hl-node
+['[15]', '.text', 'PROGBITS', '0000000001419300', '1418300', '4fd7700', '00', 'AX', '0', '0', '256']
+readelf -wf artifacts/node/115/hl-node
+pc=0000000002c02dd0..0000000002c03083
+pc=00000000044d7b10..00000000044d7f07
+pc=0000000003f0eb10..0000000003f0ed7a
+pc=000000000368c5b0..000000000368d379
+pc=00000000036872c0..00000000036874d1
+pc=000000000422e0f0..000000000422e273
+readelf -Wr artifacts/node/115/hl-node
+00000000064e7a68  0000000000000008 R_X86_64_RELATIVE                         44d7b10
+00000000064e6478  0000000000000008 R_X86_64_RELATIVE                         36ca5b0
+0x2c02e38 ff152a4c8e03 call qword ptr [rip + 0x38e4c2a] slot 0x64e7a68
+0x44d7b76 ff15fce80002 call qword ptr [rip + 0x200e8fc] slot 0x64e6478
+0x44d7b95 3da2010000 cmp eax, 0x1a2 cmp eax, 0x1a2
+0x44d7b9a 0f851d010000 jne 0x44d7cbd jne 0x44d7cbd
+0x44d7c24 4d8bbe98000000 mov r15, qword ptr [r14 + 0x98] mov r15, qword ptr [r14 + 0x98]
+0x44d7c41 0f8449010000 je 0x44d7d90 je 0x44d7d90
+0x44d7c58 e8f3670eff call 0x35be450 call 0x35be450
+0x44d7c62 0f8428010000 je 0x44d7d90 je 0x44d7d90
+0x44d7d1f e80c270800 call 0x455a430 call 0x455a430
+0x44d7d26 7568 jne 0x44d7d90 jne 0x44d7d90
+0x44d7d28 493b96b0000000 cmp rdx, qword ptr [r14 + 0xb0] cmp rdx, qword ptr [r14 + 0xb0]
+0x44d7d2f 735f jae 0x44d7d90 jae 0x44d7d90
+0x44d7d90 66c7039400 mov word ptr [rbx], 0x94 mov word ptr [rbx], 0x94
+0x44d7da9 c3 ret  ret
+0x44d7daa 4d8daeb8000000 lea r13, [r14 + 0xb8] lea r13, [r14 + 0xb8]
+0x44d7df5 e8166da3ff call 0x3f0eb10 call 0x3f0eb10
+0x3f0eb42 e869da77ff call 0x368c5b0 call 0x368c5b0
+0x368cdf3 e8c8a4ffff call 0x36872c0 call 0x36872c0
+0x368cdf8 4189c6 mov r14d, eax mov r14d, eax
+0x368ce2a e881286500 call 0x3cdf6b0 call 0x3cdf6b0
+0x368ce2f 4584f6 test r14b, r14b test r14b, r14b
+0x368ce32 0f8569f8ffff jne 0x368c6a1 jne 0x368c6a1
+0x368ce40 e87ba4ffff call 0x36872c0 call 0x36872c0
+0x368ce45 84c0 test al, al test al, al
+0x368ce47 0f8454f8ffff je 0x368c6a1 je 0x368c6a1
+0x368ce4d 41c6472000 mov byte ptr [r15 + 0x20], 0 mov byte ptr [r15 + 0x20], 0
+0x3687396 498b7658 mov rsi, qword ptr [r14 + 0x58] mov rsi, qword ptr [r14 + 0x58]
+0x36873a0 e8cb0b0400 call 0x36c7f70 call 0x36c7f70
+0x422e24a 4d01e4 add r12, r12 add r12, r12
+0x422e24d ba03000000 mov edx, 3 mov edx, 3
+0x422e255 48f7e2 mul rdx mul rdx
+0x422e258 4939c4 cmp r12, rax cmp r12, rax
+0x422e25b 4819d1 sbb rcx, rdx sbb rcx, rdx
+0x422e25e 0f92c0 setb al setb al
+0x3f0eb4c 4839842418010000 cmp qword ptr [rsp + 0x118], rax cmp qword ptr [rsp + 0x118], rax
+0x3f0eb54 750c jne 0x3f0eb62 jne 0x3f0eb62
+0x3f0eb56 48c70300000000 mov qword ptr [rbx], 0 mov qword ptr [rbx], 0
+0x44d7dfa 837c246001 cmp dword ptr [rsp + 0x60], 1 cmp dword ptr [rsp + 0x60], 1
+0x44d7dff 0f85f4000000 jne 0x44d7ef9 jne 0x44d7ef9
+0x44d7e05 498db680000000 lea rsi, [r14 + 0x80] lea rsi, [r14 + 0x80]
+0x44d7e54 e877211bff call 0x3689fd0 call 0x3689fd0
+0x44d7ea4 e8071a1bff call 0x36898b0 call 0x36898b0
+0x44d7ec1 4981c6a0010000 add r14, 0x1a0 add r14, 0x1a0
+0x44d7edd e8de8b80ff call 0x3ce0ac0 call 0x3ce0ac0
+0x44d7efd 66c703a201 mov word ptr [rbx], 0x1a2 mov word ptr [rbx], 0x1a2
+45 instruction mutations rejected
+0381fcbbda738b06ac051b5f3b6405f4d5ad7f4945404cc8a5cbe3f77707df5b bridge/Cargo.lock
+a3f832899c160e8b3ea079a2a469094e6cf6cd00447b8936482043a05a3d9e54 bridge/src/machine.rs
+d14d57cf212a648b2c1bb83070f08539c3ba2c9a4366294ccd9d60ea86b30cb8 bridge/tests/finalization_replay.rs

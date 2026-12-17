@@ -34,8 +34,8 @@ class FirstPartyWave9Consolidation115Tests(unittest.TestCase):
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), digest, rel)
 
     def test_registered_first_party_windows_and_zero_overlap(self):
-        bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
-        reg_rows = [w for w in bw['windows'] if w['id'].startswith('node115-fp-w9-')]
+        reg_rows = [w for w in byte_progress.load_registry(ROOT)['windows']
+                    if w['id'].startswith('node115-fp-w9-')]
         self.assertEqual(len(reg_rows), self.census['summary']['total_windows'])
         cov = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)
         rows = [r for r in cov['windows'] if r['id'].startswith('node115-fp-w9-')]
@@ -45,6 +45,23 @@ class FirstPartyWave9Consolidation115Tests(unittest.TestCase):
         )
         self.assertTrue(all('dependency' not in r for r in rows))
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
+
+        # Later placements can change source bytes but must retain the original candidate.
+        packet = PACKET.relative_to(ROOT)
+        rows.sort(key=lambda r: r['start'])
+        for i, rec in enumerate(self.census['records']):
+            row = rows[i]
+            self.assertEqual(row['target'], 'node115')
+            for key in ('component', 'start', 'end', 'target_body_sha256'):
+                self.assertEqual(row[key], rec[key], row['id'])
+            while 'prior_candidate' in row:
+                row = row['prior_candidate']
+            self.assertEqual(row['source']['path'], str(packet / 'bodies.bin'))
+            self.assertEqual(row['source']['offset'], rec['source_offset'])
+            self.assertEqual(row['source']['body_sha256'], rec['source_body_sha256'])
+            self.assertEqual(row['relocations'], {
+                'path': str(packet / 'census.json'), 'pointer': ['records', i, 'relocations'],
+            })
 
     def test_negative_control_rejects_unmasked_mutation(self):
         bodies = (PACKET / 'bodies.bin').read_bytes()

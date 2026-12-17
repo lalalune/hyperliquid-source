@@ -1,0 +1,115 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-001-node115-foundation-rmp-result-drop-variants/build.py --generate
+structs 12
+$ rm -rf work/rmpres-target  (clean build)
+$ python3 research/work-items/RE-001-node115-foundation-rmp-result-drop-variants/build.py --build
+warning: function `dec_S1_0` should have a snake case name
+ --> lib/src/lib.rs:8:25
+  |
+8 | #[inline(never)] pub fn dec_S1_0(b: &[u8]) -> usize { let r: Result<S1_0, rmp_serde::decode::Error> = rmp_serde::from_slice(b); black...
+  |                         ^^^^^^^^ help: convert the identifier to snake case (notice the capitalization): `dec_s1_0`
+  |
+  = note: `#[warn(non_snake_case)]` (part of `#[warn(nonstandard_style)]`) on by default
+
+warning: function `dec_S1_1` should have a snake case name
+  --> lib/src/lib.rs:10:25
+   |
+10 | #[inline(never)] pub fn dec_S1_1(b: &[u8]) -> usize { let r: Result<S1_1, rmp_serde::decode::Error> = rmp_serde::from_slice(b); blac...
+   |                         ^^^^^^^^ help: convert the identifier to snake case (notice the capitalization): `dec_s1_1`
+
+warning: function `dec_S1_2` should have a snake case name
+  --> lib/src/lib.rs:12:25
+   |
+12 | #[inline(never)] pub fn dec_S1_2(b: &[u8]) -> usize { let r: Result<S1_2, rmp_serde::decode::Error> = rmp_serde::from_slice(b); blac...
+   |                         ^^^^^^^^ help: convert the identifier to snake case (notice the capitalization): `dec_s1_2`
+
+warning: function `dec_S5_0` should have a snake case name
+  --> lib/src/lib.rs:15:25
+   |
+15 | #[inline(never)] pub fn dec_S5_0(b: &[u8]) -> usize { let r: Result<S5_0, rmp_serde::decode::Error> = rmp_serde::from_slice(b); blac...
+   |                         ^^^^^^^^ help: convert the identifier to snake case (notice the capitalization): `dec_s5_0`
+
+warning: function `dec_S5_1` should have a snake case name
+  --> lib/src/lib.rs:17:25
+   |
+17 | #[inline(never)] pub fn dec_S5_1(b: &[u8]) -> usize { let r: Result<S5_1, rmp_serde::decode::Error> = rmp_serde::from_slice(b); blac...
+   |                         ^^^^^^^^ help: convert the identifier to snake case (notice the capitalization): `dec_s5_1`
+
+warning: function `dec_S5_2` should have a snake case name
+  --> lib/src/lib.rs:19:25
+   |
+19 | #[inline(never)] pub fn dec_S5_2(b: &[u8]) -> usize { let r: Result<S5_2, rmp_serde::decode::Error> = rmp_serde::from_slice(b); blac...
+   |                         ^^^^^^^^ help: convert the identifier to snake case (notice the capitalization): `dec_s5_2`
+
+warning: function `dec_S13_0` should have a snake case name
+  --> lib/src/lib.rs:22:25
+   |
+22 | #[inline(never)] pub fn dec_S13_0(b: &[u8]) -> usize { let r: Result<S13_0, rmp_serde::decode::Error> = rmp_serde::from_slice(b); bl...
+   |                         ^^^^^^^^^ help: convert the identifier to snake case (notice the capitalization): `dec_s13_0`
+
+warning: function `dec_S13_1` should have a snake case name
+  --> lib/src/lib.rs:24:25
+   |
+24 | #[inline(never)] pub fn dec_S13_1(b: &[u8]) -> usize { let r: Result<S13_1, rmp_serde::decode::Error> = rmp_serde::from_slice(b); bl...
+   |                         ^^^^^^^^^ help: convert the identifier to snake case (notice the capitalization): `dec_s13_1`
+
+warning: function `dec_S13_2` should have a snake case name
+  --> lib/src/lib.rs:26:25
+   |
+26 | #[inline(never)] pub fn dec_S13_2(b: &[u8]) -> usize { let r: Result<S13_2, rmp_serde::decode::Error> = rmp_serde::from_slice(b); bl...
+   |                         ^^^^^^^^^ help: convert the identifier to snake case (notice the capitalization): `dec_s13_2`
+
+warning: function `dec_S20_0` should have a snake case name
+  --> lib/src/lib.rs:29:25
+   |
+29 | #[inline(never)] pub fn dec_S20_0(b: &[u8]) -> usize { let r: Result<S20_0, rmp_serde::decode::Error> = rmp_serde::from_slice(b); bl...
+   |                         ^^^^^^^^^ help: convert the identifier to snake case (notice the capitalization): `dec_s20_0`
+
+warning: function `dec_S20_1` should have a snake case name
+  --> lib/src/lib.rs:31:25
+   |
+31 | #[inline(never)] pub fn dec_S20_1(b: &[u8]) -> usize { let r: Result<S20_1, rmp_serde::decode::Error> = rmp_serde::from_slice(b); bl...
+   |                         ^^^^^^^^^ help: convert the identifier to snake case (notice the capitalization): `dec_s20_1`
+
+warning: function `dec_S20_2` should have a snake case name
+  --> lib/src/lib.rs:33:25
+   |
+33 | #[inline(never)] pub fn dec_S20_2(b: &[u8]) -> usize { let r: Result<S20_2, rmp_serde::decode::Error> = rmp_serde::from_slice(b); bl...
+   |                         ^^^^^^^^^ help: convert the identifier to snake case (notice the capitalization): `dec_s20_2`
+
+warning: `hl_rmpres_lib` (lib) generated 12 warnings
+    Finished `release` profile [optimized] target(s) in 12.90s
+objects 33 bodies 24 bytes 1824
+$ sha256sum research/work-items/RE-001-node115-foundation-rmp-result-drop-variants/bodies.bin
+e7625c7d1de93fb09d2004cb56515ec2d3445f94875f4ce414f08932c9cf8052  research/work-items/RE-001-node115-foundation-rmp-result-drop-variants/bodies.bin
+$ python3 research/work-items/RE-001-node115-foundation-rmp-result-drop-variants/build.py --register
+{
+ "windows": 56,
+ "bytes": 4256,
+ "raw_equal_bytes": 3458,
+ "by_kind_length": {
+  "1/76": 52,
+  "13/76": 2,
+  "20/76": 2
+ },
+ "compiled_bodies": 24,
+ "registered_windows_reproduced": 1,
+ "binding_sets": 1,
+ "rejected_on_destination": 0
+}
+$ per-record statistics from windows.json
+windows per (Err niche k, length) [((1, 76), 52), ((13, 76), 2), ((20, 76), 2)]
+binding windows {'node115-w3-thinlto-rust-core-484e310': 56}
+relocation fields bound to a registered window / local direct call {'False': 168, 'True': 56}
+local call fields by harness symbol kind [('.rodata._ZN4core3ptr95drop_in_place$LT$core..result..Result$LT$hl_rmpres_lib..S1_0$C$rmp_serde.', 52), ('.rodata._ZN4core3ptr96drop_in_place$LT$core..result..Result$LT$hl_rmpres_lib..S13_0$C$rmp_serde', 2), ('.rodata._ZN4core3ptr96drop_in_place$LT$core..result..Result$LT$hl_rmpres_lib..S20_0$C$rmp_serde', 2), ('.text._ZN4core3ptr40drop_in_place$LT$hl_rmpres_lib..S1_0$GT$17h4b0a18c0ce9215fcE', 52), ('.text._ZN4core3ptr41drop_in_place$LT$hl_rmpres_lib..S13_0$GT$17h3758aa5ac9ee1f8eE', 2), ('.text._ZN4core3ptr41drop_in_place$LT$hl_rmpres_lib..S20_0$GT$17h59c1a0ce6331cbe3E', 2), ('_ZN4core3ptr42drop_in_place$LT$std..io..error..Error$GT$17hd80243fb1f420d0cE.llvm.88045', 56)]
+distinct local call destinations 106
+registered windows reproduced by this harness 1 ['node115-w3-thinlto-rust-core-484e310']
+$ all complete .text FDEs relocation-qualified against a compiled body, by registration (window id prefix)
+[('node115-rmpresult-variant', 56), ('node115-w3-thinlto-rust-core', 1)]
+$ second clean build: rm -rf work/rmpres-target; build.py --build; sha256sum bodies.bin
+e7625c7d1de93fb09d2004cb56515ec2d3445f94875f4ce414f08932c9cf8052  research/work-items/RE-001-node115-foundation-rmp-result-drop-variants/bodies.bin
+$ python3 -m unittest tests/test_foundation_rmp_result_drop_variants_115.py
+Ran 4 tests in 1.052s
+
+OK

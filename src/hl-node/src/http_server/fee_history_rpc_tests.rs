@@ -11,8 +11,11 @@ fn fee_history_requests_reach_empty_invalid_and_historical_branches() {
         engine: Arc::new(RwLock::new(engine)),
         serve_info: false,
         serve_evm_rpc: true,
+        shutdown: Arc::new(AtomicBool::new(false)),
         evm_router: router,
         evm_limiter: Mutex::new(ExpensiveCallLimiter::new(1, 1, 1.0, 1.0)),
+        info_limiter: Mutex::new(InfoRequestRateLimiter::default()),
+        started_at: Instant::now(),
     };
     let cases = [
         (
@@ -41,7 +44,7 @@ fn fee_history_requests_reach_empty_invalid_and_historical_branches() {
         ),
         (
             r#"[5,"latest",[]]"#,
-            r#""result":{"baseFeePerGas":["0x3b9aca00"],"gasUsedRatio":[0.0],"oldestBlock":"0x0"}"#,
+            r#""error":{"code":-32000,"message":"eth_feeHistory requires EVM state that is not loaded"}"#,
         ),
     ];
     let replies = cases.map(|(params, expected)| {

@@ -1,0 +1,22 @@
+$ python3 research/work-items/RE-005-node115-serialization-peer-entry-decode/rebuild.py --rebuild
+  reloc +22 kind 4 _RINvXs3_CskXugAcv34E5_12bincode_forkmNtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x5821150
+  reloc +52 kind 2 (local) -> node field points at 0x93a9f1
+  reloc +64 kind 2 .Lanon.14393ad887f2da2d434d7eaa34794b14.1 -> node field points at 0x4553c0
+  reloc +304 kind 4 _RINvXs4_CskXugAcv34E5_12bincode_forkjNtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x5821340
+REBUILD OK: 0x5aaa460..0x5aaa628 456 B, 440 raw-equal, 440/440 non-relocation bytes equal, 4 relocations (16 B)
+exit 0
+$ python3 research/work-items/RE-005-node115-serialization-peer-entry-decode/rebuild.py --check
+  reloc +22 kind 4 _RINvXs3_CskXugAcv34E5_12bincode_forkmNtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x5821150
+  reloc +52 kind 2 (local) -> node field points at 0x93a9f1
+  reloc +64 kind 2 .Lanon.14393ad887f2da2d434d7eaa34794b14.1 -> node field points at 0x4553c0
+  reloc +304 kind 4 _RINvXs4_CskXugAcv34E5_12bincode_forkjNtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x5821340
+CHECK OK: 0x5aaa460..0x5aaa628 456 B, 440 raw-equal, 440/440 non-relocation bytes equal, 4 relocations (16 B)
+exit 0
+$ python3 research/work-items/RE-005-node115-serialization-peer-entry-decode/rebuild.py --negative
+NEGATIVE codegen-units=1: 461 B (target 456 B), non-relocation difference offsets: None
+NEGATIVE flat main.rs: 461 B (target 456 B), non-relocation difference offsets: None
+exit 0
+$ python3 research/work-items/RE-005-node115-serialization-peer-entry-decode/static_data.py
+0x93a9f1 6 B: b'NodeIp'
+0x4553c0 u32 words: (0, 0, 0, 0)
+exit 0

@@ -1,0 +1,32 @@
+++ for d in work/enums-{a,b}
+++ bash research/work-items/RE-002-node115-elf-root-enums/build.sh work/enums-a
+++ for d in work/enums-{a,b}
+++ bash research/work-items/RE-002-node115-elf-root-enums/build.sh work/enums-b
+++ work/enums-a/enums-test
+
+running 3 tests
+test tests::data_variants_own_their_slots ... ok
+test tests::helper_stops_at_the_first_error ... ok
+test tests::unit_variants_visit_their_index ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+++ python3 -B research/work-items/RE-002-node115-elf-root-enums/replay.py work/enums-a work/enums-b
+RE-002-node115-elf-root-enums a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+visitors 878 plus 11 trials 91 compiled 82 used 82 matches 110 unused none
+bytes 50505 relocation 4368 raw equal 46289 ambiguous 0
+constructors create 10 bytes 2107
+large fields 9 bytes 7083
+large visitor 70 bytes 35461
+small visitor 21 bytes 5854
+switch entries 377
+++ python3 -B -m unittest -v tests/test_elf_root_enums_115.py
+test_constructors_confirm_the_slot_counts (tests.test_elf_root_enums_115.EnumTests.test_constructors_confirm_the_slot_counts) ... ok
+test_population (tests.test_elf_root_enums_115.EnumTests.test_population) ... ok
+test_reject_body_and_edge_changes (tests.test_elf_root_enums_115.EnumTests.test_reject_body_and_edge_changes) ... ok
+test_reject_wrong_leaves_tables_and_roles (tests.test_elf_root_enums_115.EnumTests.test_reject_wrong_leaves_tables_and_roles) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.362s
+
+OK

@@ -30,7 +30,12 @@ def verify(data=None):
     segments = sections(data)
     if len(record['windows']) != 3:
         raise ValueError('Window count changed')
+    seen = set()
     for row in record['windows']:
+        key = (row['start'], row['end'])
+        if key in seen:
+            raise ValueError('Window census repeats a function')
+        seen.add(key)
         matching = [f for f in fdes if (f['start'], f['end']) == (row['start'], row['end'])]
         if matching != [row['fde']]:
             raise ValueError('Exact FDE changed')

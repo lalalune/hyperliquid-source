@@ -146,6 +146,33 @@ def test_array_pointer_read_at_qword_width():
     except ValueError:
         pass
     assert events == [] and obj.vptr is None
+    class I(int):
+        pass
+    for bad_array in (I(0), I(1 << 64), 0.0):
+        obj = Object(array=bad_array, member="m")
+        events = []
+        try:
+            destroy(obj, events, _member_stub)
+            raise AssertionError("non-exact array did not raise")
+        except ValueError:
+            pass
+        assert events == [] and obj.vptr is None
+        assert obj.array_deleted is False
+    obj = Object(array=None, member="m")
+    events = []
+    try:
+        destroy(obj, events, None)
+        raise AssertionError("non-callable member_destroy did not raise")
+    except ValueError:
+        pass
+    assert events == [] and obj.vptr is None
+    obj = Object(array=None, member="m")
+    try:
+        destroy(obj, (), _member_stub)
+        raise AssertionError("tuple events did not raise")
+    except ValueError:
+        pass
+    assert obj.vptr is None
 
 def _run():
     tests = [

@@ -13,6 +13,17 @@ def test_null_inner_frees_nothing():
     assert chunked_array_teardown(None, 0x200) == []
 
 
+def test_null_inner_qword_spelling_frees_nothing():
+    # [holder+0x00] is a qword pointer: 0 (or 2**64 wrapping to
+    # it) is the null inner that returns plainly, not only None,
+    # in each routine and through the owner sequence.
+    for null_inner in (0, 2**64):
+        for chunk_size in ROUTINES.values():
+            assert chunked_array_teardown(null_inner, chunk_size) == []
+    holders = {0x5D5A2E0: 0, 0x5D5A270: 2**64, 0x5D5A200: None}
+    assert owner_sequence_teardown(holders) == []
+
+
 def test_empty_slot_range_still_frees_inner():
     ops = chunked_array_teardown({"inner_count": 3, "slots": []}, 0x200)
     assert ops == [("free_inner", 24)]

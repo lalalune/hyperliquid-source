@@ -1,0 +1,13 @@
+[package]
+name = "node115-alt-trading-first-party"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

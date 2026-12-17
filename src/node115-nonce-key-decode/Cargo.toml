@@ -9,3 +9,12 @@ publish = false
 path = "lib.rs"
 
 [workspace]
+
+[features]
+tuple = ["quoted", "dep:node115-nonce-text", "dep:node115-checkpoint-clock-text"]
+quoted = ["dep:node115-json-string-scanner"]
+
+[dependencies]
+node115-json-string-scanner = { path = "../node115-json-string-scanner", optional = true }
+node115-nonce-text = { path = "../node115-nonce-text", optional = true }
+node115-checkpoint-clock-text = { path = "../node115-checkpoint-clock-text", optional = true }

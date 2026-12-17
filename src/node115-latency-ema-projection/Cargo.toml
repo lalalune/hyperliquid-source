@@ -7,3 +7,12 @@ license = "MIT"
 
 [lib]
 path = "lib.rs"
+
+# Standalone rustc placement probes compile the projection without Cargo.
+[features]
+default = ["json"]
+json = ["dep:zmij", "dep:node115-checkpoint-clock-text"]
+
+[dependencies]
+zmij = { path = "../node-runtime/vendor/zmij-1.0.23", optional = true }
+node115-checkpoint-clock-text = { path = "../node115-checkpoint-clock-text", optional = true }

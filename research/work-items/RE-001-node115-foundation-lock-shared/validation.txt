@@ -1,0 +1,74 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Offline build a
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+435 direct calls across 150 FDEs.
+145 collector calls with both diagnostic adapters.
+Six shared scopes {'bytes': 14626, 'raw_equal_bytes': 12753, 'relocation_bytes': 1968, 'non_relocation_bytes': 12658, 'equal_non_relocation_bytes': 12658, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+Rejected 6 opcode changes and detected 456 redirects, including 6 broken payload pairs.
+Eight caller sites, including both paths through execution_state.rs:153:30.
+Rejected six mutations to the atomic release.
+Rechecked two 221-byte callers outside the lock subtotal.
+Additional dependency bodies {'bytes': 1126, 'raw_equal_bytes': 976, 'relocation_bytes': 172, 'non_relocation_bytes': 954, 'equal_non_relocation_bytes': 954, 'windows': 8, 'raw_equal_windows': 0, 'relocation_qualified_windows': 8}
+Rejected support and caller opcode changes and detected all operand redirects.
+Five repeated dependencies. Large Arc cleanup still differs at 553 vs 473 bytes.
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+435 direct calls across 150 FDEs.
+145 collector calls with both diagnostic adapters.
+Six shared scopes {'bytes': 14626, 'raw_equal_bytes': 12753, 'relocation_bytes': 1968, 'non_relocation_bytes': 12658, 'equal_non_relocation_bytes': 12658, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+Rejected 6 opcode changes and detected 456 redirects, including 6 broken payload pairs.
+Eight caller sites, including both paths through execution_state.rs:153:30.
+Rejected six mutations to the atomic release.
+Rechecked two 221-byte callers outside the lock subtotal.
+Additional dependency bodies {'bytes': 1126, 'raw_equal_bytes': 976, 'relocation_bytes': 172, 'non_relocation_bytes': 954, 'equal_non_relocation_bytes': 954, 'windows': 8, 'raw_equal_windows': 0, 'relocation_qualified_windows': 8}
+Rejected support and caller opcode changes and detected all operand redirects.
+Five repeated dependencies. Large Arc cleanup still differs at 553 vs 473 bytes.
+
+running 2 tests
+test allocation_probes ... ok
+test shared_capture_unwind ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test allocation_probes ... ok
+test shared_capture_unwind ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Offline build b
+435 direct calls across 150 FDEs.
+145 worker checks with matching diagnostic literal.
+435 direct calls across 150 FDEs.
+145 collector calls with both diagnostic adapters.
+Six shared scopes {'bytes': 14626, 'raw_equal_bytes': 12753, 'relocation_bytes': 1968, 'non_relocation_bytes': 12658, 'equal_non_relocation_bytes': 12658, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6}
+Rejected 6 opcode changes and detected 456 redirects, including 6 broken payload pairs.
+Eight caller sites, including both paths through execution_state.rs:153:30.
+Rejected six mutations to the atomic release.
+Rechecked two 221-byte callers outside the lock subtotal.
+Additional dependency bodies {'bytes': 1126, 'raw_equal_bytes': 976, 'relocation_bytes': 172, 'non_relocation_bytes': 954, 'equal_non_relocation_bytes': 954, 'windows': 8, 'raw_equal_windows': 0, 'relocation_qualified_windows': 8}
+Rejected support and caller opcode changes and detected all operand redirects.
+Five repeated dependencies. Large Arc cleanup still differs at 553 vs 473 bytes.
+
+running 2 tests
+test allocation_probes ... ok
+test shared_capture_unwind ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test allocation_probes ... ok
+test shared_capture_unwind ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+

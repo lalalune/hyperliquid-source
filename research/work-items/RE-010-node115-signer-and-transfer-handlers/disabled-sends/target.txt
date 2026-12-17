@@ -1,0 +1,48 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+Valid signature: artifacts/node/115/hl-node
+work/index/node-115-fde.tsv:0x2c186f0	0x2c18c35	1349	.text	0x118a760	0x103d604	0x26d464	37919
+research/work-items/RE-010-node115-dispatch-switches/arms.tsv:central	33	sub_account_spot_transfer	0x2bdab04	0x344	0	0x2bdab14	-	0x2c186f0	0x354	sub_account_spot_transfer	-
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+ 2bdab04:	49 83 c7 08          	add    r15,0x8
+ 2bdab08:	48 89 e7             	mov    rdi,rsp
+ 2bdab0b:	4c 89 ee             	mov    rsi,r13
+ 2bdab0e:	4c 89 e2             	mov    rdx,r12
+ 2bdab11:	4c 89 f9             	mov    rcx,r15
+ 2bdab14:	e8 d7 db 03 00       	call   2c186f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x312fd40>
+ 2c189d9:	e8 d2 7c 00 00       	call   2c206b0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3127d80>
+ 2c189de:	66 81 7c 24 50 a2 01 	cmp    WORD PTR [rsp+0x50],0x1a2
+ 2c189e5:	0f 85 ad 00 00 00    	jne    2c18a98 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x312f998>
+ 2c189eb:	80 bd ac 42 00 00 00 	cmp    BYTE PTR [rbp+0x42ac],0x0
+ 2c189f2:	0f 84 f6 00 00 00    	je     2c18aee <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x312f942>
+ 2c189f8:	66 c7 43 10 08 01    	mov    WORD PTR [rbx+0x10],0x108
+ 2c189fe:	e9 65 01 00 00       	jmp    2c18b68 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x312f8c8>
+ 2c18aee:	41 8b 47 10          	mov    eax,DWORD PTR [r15+0x10]
+ 2c18af2:	89 44 24 60          	mov    DWORD PTR [rsp+0x60],eax
+ 2c18af6:	f3 41 0f 6f 07       	movdqu xmm0,XMMWORD PTR [r15]
+ 2c18afb:	66 0f 7f 44 24 50    	movdqa XMMWORD PTR [rsp+0x50],xmm0
+ 2c18b01:	48 8d 74 24 50       	lea    rsi,[rsp+0x50]
+ 2c18b06:	48 89 ef             	mov    rdi,rbp
+ 2c18b09:	e8 62 1c e7 ff       	call   2a8a770 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x32bdcc0>
+ 2c18b0e:	0f b6 40 3c          	movzx  eax,BYTE PTR [rax+0x3c]
+ 2c18b12:	3c 04                	cmp    al,0x4
+ 2c18b14:	75 0b                	jne    2c18b21 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x312f90f>
+ 2c18b16:	80 bd b8 07 00 00 00 	cmp    BYTE PTR [rbp+0x7b8],0x0
+ 2c18b1d:	75 0f                	jne    2c18b2e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x312f902>
+ 2c18b1f:	eb 41                	jmp    2c18b62 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x312f8ce>
+ 2c18b21:	3c 03                	cmp    al,0x3
+ 2c18b23:	0f 92 c0             	setb   al
+ 2c18b26:	0a 85 b9 07 00 00    	or     al,BYTE PTR [rbp+0x7b9]
+ 2c18b2c:	74 34                	je     2c18b62 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x312f8ce>
+ 2c18b62:	66 c7 43 10 85 01    	mov    WORD PTR [rbx+0x10],0x185
+ 2c18b68:	b0 0f                	mov    al,0xf
+ 2c18b6a:	88 03                	mov    BYTE PTR [rbx],al
+ 2c18b6c:	48 81 c4 e8 00 00 00 	add    rsp,0xe8
+ 2c18b73:	5b                   	pop    rbx
+ 2c18b74:	41 5c                	pop    r12
+ 2c18b76:	41 5d                	pop    r13
+ 2c18b78:	41 5e                	pop    r14
+ 2c18b7a:	41 5f                	pop    r15
+ 2c18b7c:	5d                   	pop    rbp
+ 2c18b7d:	c3                   	ret

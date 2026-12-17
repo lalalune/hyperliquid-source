@@ -210,6 +210,15 @@ def heapsort(pairs, lo, hi):
     """Sort pairs[lo:hi] with the binary's heapify/pop sequence."""
     a = pairs
     count = hi - lo
+    if count <= 1:
+        # An empty or single-element range has no parent to
+        # heapify: (count - 2) // 2 floors to -1 in Python, and
+        # adjust_heap would then sift through slot -1 -- the
+        # element before the range -- and never terminate for a
+        # subrange whose preceding element is the larger one.
+        # The sibling sort_pipeline_53470_115 heapsort guards the
+        # same fallback the same way.
+        return
     hole = (count - 2) // 2
     while True:
         adjust_heap(a, lo, hole, count, a[lo + hole])

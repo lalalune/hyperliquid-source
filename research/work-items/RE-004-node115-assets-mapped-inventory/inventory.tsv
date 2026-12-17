@@ -1,0 +1,512 @@
+start_va	end_va	size	in_key_biz	in_registry	in_src_cited	in_bracket	in_loc_census	non_panicking	domain_bucket	categories	label
+0x19cf7e0	0x19d1227	6727	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::small::GasAuction as serde_core::de::Deserialize>::deserialize::__Visitor> (0x19cf7e0) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]
+0x22b3160	0x22b3298	312	0	0	1	0	1	0	perp_pdi_meta	src_cited;location_census_owned	src_cited:src/node115-assets/src/pdi.rs,src/node115-assets/tests/integration.rs
+0x22f0280	0x22f046a	490	0	1	1	0	1	0	qtys_arithmetic_domain	registered_window;src_cited;location_census_owned	fn(&[Item 0x288 B]) -> Option<R>: None when empty; sums the (key, a, b) triple at item +0x258 over all items with two alerting saturating u64 adds (quantity alert GOT 0x64e4ea8, Locations l1/src/qtys/mod.rs:831:1 and 833:1), None on the first key mismatch (rotated slice position loop); None when a > b or a == 0; else writes [b / a, a, b, key] (RE-004 reconstruction; names inferred)
+0x22f56c0	0x22f56d9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct SideMap) (0x22f56c0)
+0x22f5c80	0x22f5ddd	349	0	1	0	0	1	0	debug_display_fmt	registered_window;location_census_owned	assets PerpMeta::dual_px_to_f64 (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)
+0x22f5de0	0x22f5f48	360	0	1	1	0	1	0	debug_display_fmt	registered_window;src_cited;location_census_owned	assets SpotMeta::dual_px_to_f64 (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)
+0x23ca650	0x23ca73c	236	0	1	0	0	0	1	perp_pdi_meta	registered_window;non_panicking	assets assets struct visit_bytes [ntl, toPerp] (0x23ca650)
+0x23ca740	0x23ca81a	218	0	1	0	0	0	1	perp_pdi_meta	registered_window;non_panicking	assets assets struct visit_bytes [ntl, toPerp] (0x23ca740)
+0x241e280	0x241e3a8	296	0	1	0	0	0	1	debug_display_fmt	registered_window;non_panicking	&Perp::fmt
+0x2420800	0x2420819	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct AssetWire) (0x2420800)
+0x2420840	0x2420859	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct Perp) (0x2420840)
+0x2427190	0x242734d	445	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	spend::collect (RE-004 i3908-b12 reconstruction; lead l1/src/spot_meta.rs)
+0x24b96e0	0x24b989e	446	0	0	1	0	0	1	spot_token_meta	src_cited;non_panicking	src_cited:src/node115-spot-scalar-conversions/src/lib.rs,src/node115-spot-scalar-conversions/tests/advance_vec
+0x25cdde0	0x25cdf68	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::WeiPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRea (0x25cdde0) [body matched at 24 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]
+0x25cefa0	0x25cf128	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::BigNtlPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRef (0x25cefa0)
+0x25da0b0	0x25da1fa	330	0	1	1	0	1	0	perp_pdi_meta	registered_window;src_cited;location_census_owned	trigger::order_type_from_wire (RE-004 i3908-b4 reconstruction; lead l1/src/perp_meta.rs)
+0x25eb4f0	0x25eb509	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct PerpCoin) (0x25eb4f0)
+0x25eb570	0x25eb589	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct TokenName) (0x25eb570)
+0x25eb760	0x25eb779	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct Token) (0x25eb760)
+0x25eb7e0	0x25eb7f9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Ntli) (0x25eb7e0)
+0x25eb800	0x25eb819	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcBigSpotNtl) (0x25eb800)
+0x25eb820	0x25eb839	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcRoughNtli) (0x25eb820)
+0x25eb880	0x25eb899	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcNtli) (0x25eb880)
+0x25eb920	0x25eb939	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcNtl) (0x25eb920)
+0x25eba00	0x25eba19	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Ntl) (0x25eba00)
+0x25ebcc0	0x25ebcd9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcNtlScaleSerde) (0x25ebcc0)
+0x269d520	0x269d69d	381	0	0	1	0	0	1	wire_qty_decimal	src_cited;non_panicking	core_nonpanic:qtys_five_significant_digits
+0x269d6a0	0x269d725	133	1	1	0	0	1	0	spot_token_meta	closure:key_business;registered_window;location_census_owned	SpotMeta::sz_to_f64_zero_fast
+0x26a1450	0x26a1469	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Sz) (0x26a1450)
+0x26a14b0	0x26a14c9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (enum Side) (0x26a14b0)
+0x26a16e0	0x26a16f9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Wei) (0x26a16e0)
+0x26a1890	0x26a18a9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Szi) (0x26a1890)
+0x26a19d0	0x26a19e9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcPx) (0x26a19d0)
+0x26a1cb0	0x26a1cc9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Px) (0x26a1cb0)
+0x2758bb0	0x2758ea8	760	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	l1::spot_meta::SpotGenesis rmp_serde Serialize (named, CGU 1)
+0x276b430	0x276b80b	987	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	l1::funding::PerpFundingConfig rmp_serde Serialize (CGU 1)
+0x276d0f0	0x276d1cf	223	0	0	1	0	0	1	perp_pdi_meta	src_cited;non_panicking	core_nonpanic:perp_notional_helper_a
+0x27734f0	0x2773509	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(struct TokenGenesis) (0x27734f0)
+0x2773c30	0x2773c49	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct Boms) (0x2773c30)
+0x2830320	0x2830438	280	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	SpotMeta::tokenToState L1Map serializer (CGU1, 280 B)
+0x287b3f0	0x287bf0a	2842	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets enum visit_bytes [registerToken, registerToken2, userGenesis, ... (16 total)] (0x287b3f0)
+0x287bf10	0x287ca1c	2828	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets assets enum visit_bytes [registerToken, registerToken2, userGenesis, ... (16 total)] (0x287bf10)
+0x287ca20	0x287cd56	822	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	l1/spot_meta SpotDeployAction (16-variant) RMP visit_str (0x287ca20)
+0x287cd60	0x287d0b5	853	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	l1/spot_meta SpotDeployAction (16-variant) JSON visit_str (0x287cd60)
+0x288a2c0	0x288a400	320	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	assets assets struct visit_bytes [destination, token, wei] (0x288a2c0)
+0x288a400	0x288a54e	334	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	assets assets struct visit_bytes [destination, token, wei] (0x288a400)
+0x2890cd0	0x2890de0	272	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets assets struct visit_bytes [frozenUser, token] (0x2890cd0)
+0x2890de0	0x2890ede	254	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets assets struct visit_bytes [frozenUser, token] (0x2890de0)
+0x2891af0	0x2891ca4	436	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	parse::spot_px (RE-004 i3908-b5 reconstruction; lead l1/src/spot_meta.rs)
+0x2891cb0	0x2891df6	326	0	1	1	0	0	1	spot_token_meta	registered_window;src_cited;non_panicking	qtys::apply_relative_diff_checked (SpotMeta CGU; RE-004 i3908-b1 reconstruction)
+0x2891e00	0x2891f46	326	0	1	1	0	0	1	perp_pdi_meta	registered_window;src_cited;non_panicking	qtys::apply_relative_diff_checked (PerpMeta CGU; RE-004 i3908-b1 reconstruction)
+0x2891f50	0x289214b	507	0	0	1	0	1	0	other_assets	src_cited;location_census_owned	src_cited:src/node115-assets/src/meta/relative.rs
+0x2892150	0x28923f0	672	0	0	1	0	1	0	other_assets	src_cited;location_census_owned	src_cited:src/node115-assets/src/meta/relative.rs
+0x28946b0	0x2894f94	2276	0	0	1	0	1	0	perp_pdi_meta	src_cited;location_census_owned	src_cited:src/node115-assets/src/perp_admission.rs,src/node115-assets/src/perp_admission/wire.rs,src/node115-a
+0x28979c0	0x2897afc	316	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	l1::margin_table::MarginTier rmp_serde Serialize (CGU 1)
+0x28b5120	0x28b53bf	671	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	withdraw::pending (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)
+0x28dd260	0x28dd3ca	362	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize PerpAssetMeta (0x28dd260)
+0x28dd3d0	0x28dd757	903	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x28dd760	0x28dd993	563	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x28dd9a0	0x28ddb09	361	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize PerpAssetMeta (0x28dd9a0)
+0x2923f90	0x292426e	734	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	l1::perp_meta::PerpMeta rmp_serde Serialize (named, CGU 1)
+0x2924270	0x29243ec	380	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize PerpMetaSnapshot (0x2924270)
+0x2925e40	0x2925f85	325	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	l1::spot_meta::SpotInfo rmp_serde Serialize (CGU 1)
+0x2925f90	0x2926284	756	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize SpotMeta (0x2925f90)
+0x2927600	0x2927754	340	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	l1::spot_meta::TokenSpec rmp_serde Serialize (CGU 1)
+0x2927ac0	0x2927c06	326	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize TokenDecimalsMeta (0x2927ac0)
+0x2927c10	0x2927e38	552	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize TokenDecimalsMeta (0x2927c10)
+0x292cad0	0x292cae9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct PerpMeta) (0x292cad0)
+0x292ce70	0x292ce89	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct TokenSpec) (0x292ce70)
+0x292ceb0	0x292cec9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct TokenInfo) (0x292ceb0)
+0x292d350	0x292d369	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct SpotMeta) (0x292d350)
+0x292d550	0x292d569	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct TokenId) (0x292d550)
+0x292d9d0	0x292d9e9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct TokenInfos) (0x292d9d0)
+0x292dab0	0x292dac9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(enum QuoteTokenStatus) (0x292dab0)
+0x292db70	0x292db89	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(struct RegisterAssetRequest) (0x292db70)
+0x292dbf0	0x292dc09	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct SpotInfo) (0x292dbf0)
+0x292dd10	0x292dd29	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct Aqav2TokenInfo) (0x292dd10)
+0x292de30	0x292de49	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(struct RegisterAssetRequest2) (0x292de30)
+0x293c3c0	0x293c4bc	252	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets: TokenInfo::deployer_trading_fee_share rmp_serde field serializer (0x293c3c0)
+0x293d860	0x293d950	240	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets: TokenInfo::deploy_gas_token rmp_serde field serializer (0x293d860)
+0x293e2b0	0x293e3e8	312	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets: TokenInfo::frozen_users Option rmp_serde field serializer (0x293e2b0)
+0x293e3f0	0x293e4bf	207	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets: TokenInfo::non_circulating_users rmp_serde field serializer (0x293e3f0)
+0x293f140	0x293f269	297	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets: TokenInfo::annotation Option rmp_serde field serializer (0x293f140)
+0x293fb80	0x293fca7	295	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets: TokenInfo::evm_contract Option rmp_serde field serializer (0x293fb80)
+0x294cb00	0x294cc5f	351	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	extras::next_extra (RE-004 i3908-b17 reconstruction; lead l1/src/spot_meta.rs)
+0x299d750	0x299d7e6	150	0	1	0	0	0	1	debug_display_fmt	registered_window;non_panicking	WeiField::visit_bytes (JSON, wei) (.text._ZN19fp_debug_w2_harness4m_2010bytes_json17h0a0ab7a8ed1a0dc4E)
+0x299d7f0	0x299d8a0	176	0	1	0	0	0	1	debug_display_fmt	registered_window;non_panicking	WeiField::visit_bytes (RMP, wei) (.text._ZN19fp_debug_w2_harness4m_2011bytes_rmp3217h8fb8b8ae8d594db1E)
+0x299d8d0	0x299d90c	60	0	1	0	0	0	1	debug_display_fmt	registered_window;non_panicking	WeiField::visit_str (RMP, wei) (.text._ZN19fp_debug_w2_harness4m_207str_rmp17h5cbf87ed84465274E)
+0x299eff0	0x299f0ca	218	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	assets assets struct visit_bytes [token, role] (0x299eff0)
+0x299f0d0	0x299f1bc	236	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	assets assets struct visit_bytes [token, role] (0x299f0d0)
+0x29ae8c0	0x29ae9f8	312	0	1	0	0	1	0	debug_display_fmt	registered_window;location_census_owned	assets SpotMeta::px_from_wire (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)
+0x29aea00	0x29aeaf2	242	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	assets SpotMeta::sz_from_wire (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)
+0x29dfea0	0x29dfefe	94	0	1	1	0	1	0	serde_rmp_wire	registered_window;src_cited;location_census_owned	dex::total_user_ntl::{{closure}} (Wave-20 fp-l1 reconstruction; lead l1/src/qtys)
+0x2a80930	0x2a80bb5	645	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	withdraw::withdraw (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)
+0x2a80bc0	0x2a80ca9	233	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x2a80cb0	0x2a8113f	1167	0	0	1	0	1	0	spot_token_meta	src_cited;location_census_owned	src_cited:src/node115-spot-scalar-conversions/src/indexed.rs,src/node115-spot-scalar-conversions/src/lib.rs,sr
+0x2a81140	0x2a81545	1029	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x2a81550	0x2a81a68	1304	0	0	1	0	1	0	spot_token_meta	src_cited;location_census_owned	src_cited:src/node115-spot-scalar-conversions/src/indexed.rs,src/node115-spot-scalar-conversions/src/lib.rs,sr
+0x2a83960	0x2a83adb	379	0	1	1	0	1	0	qtys_arithmetic_domain	registered_window;src_cited;location_census_owned	volume::debit (RE-004 i3908-b6 reconstruction; lead l1/src/qtys/impl_ntl.rs)
+0x2a8a8e0	0x2a8aa69	393	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	volume::accrue (RE-004 i3908-b6 reconstruction; lead l1/src/qtys/impl_ntl.rs)
+0x2a91740	0x2a918e7	423	0	1	0	0	1	0	perp_pdi_meta	registered_window;location_census_owned	scan::holding (RE-004 i3908-b10 reconstruction; lead l1/src/asset/pdi.rs)
+0x2b93d30	0x2b93eb8	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::SzPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRead (0x2b93d30) [body matched at 24 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]
+0x2b93ec0	0x2b94048	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::SzPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRead (0x2b93ec0)
+0x2ba6750	0x2ba6854	260	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	assets assets enum visit_bytes [toggleSpotDusting] (0x2ba6750)
+0x2ba6860	0x2ba694a	234	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	assets assets enum visit_bytes [toggleSpotDusting] (0x2ba6860)
+0x2bb10b0	0x2bb12a9	505	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize SpotQuoteTrackerRmp (0x2bb10b0)
+0x2bb12b0	0x2bb154e	670	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize SpotQuoteTracker (0x2bb12b0)
+0x2bde660	0x2bde713	179	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	assets qtys::scale_one_minus_frac (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)
+0x2bfd0c0	0x2bfd357	663	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	totals::transfer (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)
+0x2c01380	0x2c0156e	494	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	insufficient::extend (RE-004 i3908-b8 reconstruction; lead l1/src/spot_meta.rs)
+0x2c03090	0x2c032b8	552	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	reward::reward_a (RE-004 i3908-b15 reconstruction; lead l1/src/spot_meta.rs) [FDE twin of 0x54f2dd0; every relocation destination equals the canonical one]
+0x2c54190	0x2c5425e	206	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	assets SpotMeta::set_full_name (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)
+0x2c54260	0x2c54395	309	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	assets SpotMeta::register_evm_contract (RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches)
+0x2c579f0	0x2c57afe	270	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	spot::SpotMetaB::revoke_freeze (Wave-20 fp-l1 reconstruction; lead l1/src/spot_meta.rs)
+0x2c57b00	0x2c57e81	897	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x2c57e90	0x2c58316	1158	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x2c58320	0x2c58872	1362	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x2c58880	0x2c58947	199	1	1	1	0	1	0	debug_display_fmt	closure:key_business;registered_window;src_cited;location_census_owned	assets SpotMeta::set_deployer_trading_fee_share_a (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)
+0x2c619b0	0x2c61b23	371	0	1	0	0	1	0	wire_qty_decimal	registered_window;location_census_owned	two-leg Wei settle: quote callee (0x2c62820) with Req{leg: tag 2 (amount)}; rem = amount; rem -= quote.filled(b, c) (GOT 0x64e7e60; Wei SubAssign alert impl_wei.rs:6:1); if rem == 0 return 0; second quote with tag 1 (rem); rem -= filled; return rem (RE-004 reconstruction; field meanings inferred)
+0x2c6eed0	0x2c6f0a3	467	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	names::asset_name_a (RE-004 i3908-b13 reconstruction; lead l1/src/spot_meta.rs)
+0x2c6f0b0	0x2c6f283	467	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	names::asset_name_b (RE-004 i3908-b13 reconstruction; lead l1/src/spot_meta.rs)
+0x2c6f290	0x2c6f2f4	100	0	0	1	0	0	1	perp_pdi_meta	src_cited;non_panicking	core_nonpanic:perp_mixed_tuple_threshold
+0x2c7d570	0x2c7d589	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Pdi) (0x2c7d570)
+0x2cac7d0	0x2cac8bf	239	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	assets SpotMeta::mid_px_to_f64 (RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches)
+0x2cc9bc0	0x2cc9ce5	293	0	1	0	0	0	1	debug_display_fmt	registered_window;non_panicking	Spot::fmt
+0x2ccdd80	0x2ccddb1	49	0	1	1	0	0	1	qtys_arithmetic_domain	registered_window;src_cited;non_panicking	core_nonpanic:qtys_sub256_borrow
+0x2ce70c0	0x2ce71b4	244	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets: GasAuction::min_gas rmp_serde field serializer (0x2ce70c0)
+0x2d114a0	0x2d11628	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::NtlPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRea (0x2d114a0)
+0x2d11630	0x2d116e6	182	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x2d116f0	0x2d117a6	182	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x2d117b0	0x2d11938	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::NtlPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRea (0x2d117b0) [body matched at 24 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]
+0x2d11940	0x2d119f6	182	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x2d11a00	0x2d11b88	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::NtlPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRea (0x2d11a00) [body matched at 24 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]
+0x2d11b90	0x2d11d18	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::NtlPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRea (0x2d11b90) [body matched at 24 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]
+0x2d2d020	0x2d2d959	2361	0	0	1	0	0	1	spot_token_meta	src_cited;non_panicking	src_cited:src/node115-spot-scalar-conversions/src/lib.rs,src/node115-spot-scalar-conversions/tests/event_vecto
+0x2d2d960	0x2d2e169	2057	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x2d2e170	0x2d2e979	2057	0	0	1	0	0	1	spot_token_meta	src_cited;non_panicking	src_cited:src/node115-spot-scalar-conversions/src/indexed.rs,src/node115-spot-scalar-conversions/src/lib.rs
+0x2d2e980	0x2d2ec8e	782	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x2d2ec90	0x2d2ef9e	782	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x2d2efa0	0x2d2f50b	1387	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x2d2f510	0x2d2fa7b	1387	0	0	1	0	0	1	spot_token_meta	src_cited;non_panicking	src_cited:src/node115-spot-scalar-conversions/src/lib.rs,src/node115-spot-scalar-conversions/tests/first_store
+0x2d2fa80	0x2d301ac	1836	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x2d301b0	0x2d3082e	1662	0	0	1	0	1	0	spot_token_meta	src_cited;location_census_owned	src_cited:src/node115-spot-scalar-conversions/src/lib.rs,src/node115-spot-scalar-conversions/tests/event_vecto
+0x2d30830	0x2d30eae	1662	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x2d30eb0	0x2d3152e	1662	0	0	1	0	0	1	spot_token_meta	src_cited;non_panicking	src_cited:src/node115-spot-scalar-conversions/src/lib.rs,src/node115-spot-scalar-conversions/tests/advance_vec
+0x2d31530	0x2d319bd	1165	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x2d319c0	0x2d31e4d	1165	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x2d31e50	0x2d32498	1608	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x2d324a0	0x2d32ae8	1608	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x2d32af0	0x2d32dde	750	0	0	1	0	0	1	spot_token_meta	src_cited;non_panicking	src_cited:src/node115-spot-scalar-conversions/tests/advance_vectors.rs
+0x2d3b1b0	0x2d3b38e	478	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize PerpAssetInfo (0x2d3b1b0)
+0x2d3b390	0x2d3b6bd	813	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x2d3b6c0	0x2d3b88b	459	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	l1::perp_meta::PerpAssetInfo rmp_serde Serialize (CGU 1)
+0x2d48bf0	0x2d48d18	296	0	1	0	0	0	1	debug_display_fmt	registered_window;non_panicking	&Spot::fmt
+0x2d4a2c0	0x2d4a2d9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct Spot) (0x2d4a2c0)
+0x2d4a510	0x2d4a529	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct PerpAssetInfo) (0x2d4a510)
+0x2eddfa0	0x2ede1a7	519	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	Map<Map<Enumerate<slice::Iter<Token 32 B>>, F1>, F2>::fold for Vec<Out 64 B>::extend (F1: (meta.dex * 10000 + i, t); F2: make(id, Token { wei_decimals, name: name.clone(), sz_decimals, flag }, ctx) with make = out-of-line 0x2f18430): Map state {cur, end, count, &meta, &ctx}, checked mul/add (l1/src/asset/pdi.rs:32:14), Enumerate count overflow check (RE-004 reconstruction; names inferred)
+0x2ee3e00	0x2ee3f1c	284	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize TokenEvmExtraDecimals (0x2ee3e00)
+0x2ef3f00	0x2ef404d	333	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	closing::max_sizes_with_close closure (RE-004 i3908-b4 reconstruction; lead l1/src/qtys/mod.rs)
+0x2f018d0	0x2f01a6f	415	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	excess::excess (RE-004 i3908-b8 reconstruction; lead l1/src/qtys/mod.rs)
+0x2f05b70	0x2f05cb6	326	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize TokenDecimalsMeta (0x2f05b70)
+0x2f05f60	0x2f061a8	584	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize TokenDetailsApi (0x2f05f60)
+0x2f0e5a0	0x2f0e76d	461	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	balance::shown (RE-004 i3908-b17 reconstruction; lead l1/src/spot_meta.rs)
+0x2f0e770	0x2f0e8b6	326	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize SpotTokenBalance (0x2f0e770)
+0x2f18e80	0x2f18f99	281	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize TokenDeployerInfoApi (0x2f18e80)
+0x2f18fa0	0x2f190ef	335	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize SpotPairMetaApi (0x2f18fa0)
+0x2f190f0	0x2f1920c	284	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize SpotMetaUniverseTokens (0x2f190f0)
+0x3083660	0x30850a7	6727	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::small::GasAuction as serde_core::de::Deserialize>::deserialize::__Visitor> (0x3083660)
+0x37bfc90	0x37bfe96	518	0	1	0	0	1	0	perp_pdi_meta	registered_window;location_census_owned	Map<Map<Range<u64>, F1>, F2>::fold for Vec<u64>::extend (F1: asset id meta.dex * 10000 + i; F2: book.get(&id).copied().unwrap_or(0)): Map state {&meta, start, end, &st}, checked mul/add (l1/src/asset/pdi.rs:32:14); book at st+0xf0 = enum {Small(VecDeque<(u64, u64)>) via out-of-line binary_search_by, Large(BTreeMap<u64, u64>) with search_tree inlined}, niche = deque cap isize::MIN; writes through SetLenOnDrop (RE-004 reconstruction; names inferred)
+0x37c18f0	0x37c19f1	257	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	spot_meta::next_other_quote (RE-004 i3908-b2 reconstruction; lead l1/src/spot_meta.rs)
+0x38b7060	0x38b7317	695	0	1	0	0	1	0	perp_pdi_meta	registered_window;location_census_owned	scaled(book: &Book<u64, Val 48 B>, asset, n, meta) -> u64: r = book.get(&asset) (hybrid VecDeque<(u64, Val)> binary_search_by out of line 0x455cc40 / BTreeMap search inlined) .and_then(ratio).unwrap_or(0.0) with ratio = None if (d as f64) < c, else a / b when a, b and the quotient are finite and |b| >= 1e-15; meta.asset(asset).unwrap() (l1/src/perp_meta.rs:163:38); x = ((1 + r.clamp(-1, 1)) * n as f64).round() (GOT 0x63efe40) .max(0); finite and capped at 2^64 else 0; (x as u64).max(1) (RE-004 reconstruction; names inferred)
+0x38db4d0	0x38db5f8	296	0	1	0	0	0	1	debug_display_fmt	registered_window;non_panicking	&Perp::fmt
+0x38db940	0x38db959	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct Perp) (0x38db940)
+0x3be28a0	0x3be2a47	423	0	1	0	0	1	0	perp_pdi_meta	registered_window;location_census_owned	parse::perp_px (RE-004 i3908-b5 reconstruction; lead l1/src/perp_meta.rs)
+0x3bec100	0x3bec31f	543	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	totals::merged (RE-004 i3908-b18 reconstruction; lead l1/src/qtys/mod.rs)
+0x3bfa910	0x3bfac09	761	0	1	0	0	1	0	serde_rmp_wire	registered_window;location_census_owned	spot balance apply-delta: IndexMap<Address, Balances>::entry(user).or_default(), token entry or_default; debit: total = total.checked_sub(amount).unwrap() (types.rs:159:50) and hold -= amount (Wei SubAssign alert, impl_wei.rs:6:1); credit: note holder 0x3c003c0, total += amount (Wei AddAssign alert, qtys/mod.rs:835:1); entry-notional update via 0x434f660 (RE-004 reconstruction)
+0x3bfac10	0x3bfaeba	682	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x3bfaec0	0x3bfb644	1924	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x3bfb650	0x3bfbeee	2206	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x3bfbef0	0x3bfc0f5	517	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x3bfc100	0x3bfc378	632	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	burn::burn (RE-004 i3908-b7 reconstruction; lead l1/src/qtys/mod.rs)
+0x3bfdf80	0x3bfe278	760	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	l1::spot_meta::SpotGenesis rmp_serde Serialize (cmp0, CGU 2)
+0x3c03df0	0x3c03f5d	365	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize SpotQuoteTrackerCompact (0x3c03df0)
+0x3c07600	0x3c077a0	416	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	Asset metadata for action admission class_token at 0x3c07600
+0x3c0dc30	0x3c0de16	486	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	spend::spendable (RE-004 i3908-b11 reconstruction; lead l1/src/spot_meta.rs)
+0x3c0f570	0x3c0f662	242	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	account::base_balance_within (RE-004 i3908-b3 reconstruction; lead l1/src/spot_meta.rs)
+0x3c0fe80	0x3c0fffb	379	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	band::within_band (RE-004 i3908-b9 reconstruction; lead l1/src/spot_meta.rs)
+0x3c10000	0x3c1128e	4750	0	0	1	0	1	0	qtys_arithmetic_domain	src_cited;location_census_owned	src_cited:src/node115-assets/src/qtys.rs
+0x3c11a70	0x3c11b86	278	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	spot_meta::quote_token_flag (RE-004 i3908-b2 reconstruction; lead l1/src/spot_meta.rs)
+0x3c201e0	0x3c20385	421	0	1	1	0	1	0	spot_token_meta	registered_window;src_cited;location_census_owned	product::scaled_product (RE-004 i3908-b19 reconstruction; lead l1/src/spot_meta.rs)
+0x3c405f0	0x3c408ce	734	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	l1::perp_meta::PerpMeta rmp_serde Serialize (cmp0, CGU 2)
+0x3c43300	0x3c43434	308	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	assets SpotMeta::token_ledger_entry (RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches)
+0x3c43ae0	0x3c43de3	771	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize SpotMetaCompact (0x3c43ae0)
+0x3c44b90	0x3c44db8	552	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize TokenDecimalsMeta (0x3c44b90)
+0x3c47660	0x3c4769a	58	0	1	1	0	1	0	spot_token_meta	registered_window;src_cited;location_census_owned	l1/spot_meta SpotMeta::first_spot_for_token (0x3c47660)
+0x3c476a0	0x3c479b6	790	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x3c479c0	0x3c47ad5	277	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	spot_meta::spent_token_and_wei (RE-004 i3908-b3 reconstruction; lead l1/src/spot_meta.rs)
+0x3c47ae0	0x3c47b59	121	0	1	1	0	1	0	spot_token_meta	registered_window;src_cited;location_census_owned	l1/spot_meta SpotMeta::spot_for_quote (0x3c47ae0)
+0x3c49220	0x3c49351	305	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	spot_meta::SpotMeta::token_scale_clamped (RE-004 i3908-b1 reconstruction; lead l1/src/spot_meta.rs)
+0x3c49360	0x3c49433	211	1	1	1	0	1	0	spot_token_meta	closure:key_business;registered_window;src_cited;location_census_owned	assets SpotMeta::usdc_wei_per_base_sz (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)
+0x3c49440	0x3c4953f	255	0	1	0	0	1	0	serde_rmp_wire	registered_window;location_census_owned	assets SpotMeta::is_user_frozen (RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches)
+0x3c49540	0x3c496fe	446	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	spot_meta::SpotMeta::token_id_to_token (RE-004 i3908-b1 reconstruction; lead l1/src/spot_meta.rs)
+0x3c49700	0x3c497be	190	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	spot_token_name (Wave-20 fp-l1 reconstruction; lead l1/src/spot_meta.rs)
+0x3c497c0	0x3c49dee	1582	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x3c49df0	0x3c49e6a	122	1	1	1	0	1	0	spot_token_meta	closure:key_business;registered_window;src_cited;location_census_owned	assets SpotMeta::token_usdc_spot (RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches)
+0x3c49e70	0x3c4a03e	462	0	1	0	0	1	0	other_assets	registered_window;location_census_owned	Asset metadata for action admission class_pair at 0x3c49e70
+0x3c4a040	0x3c4a18b	331	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	spot_meta::SpotMeta::quote_token_scale (RE-004 i3908-b1 reconstruction; lead l1/src/spot_meta.rs)
+0x3c4a190	0x3c4a25b	203	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	assets SpotMeta::set_quote_tokens (RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches)
+0x3c4a260	0x3c4a57f	799	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x3c4a580	0x3c4a730	432	0	1	0	0	1	0	serde_rmp_wire	registered_window;location_census_owned	Spot token freeze-privilege user toggle: tag check, 1000-user cap, BTreeSet<[u8;20]> insert/remove
+0x3c4a730	0x3c4a8be	398	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	parse::parse_amount (RE-004 i3908-b12 reconstruction; lead l1/src/spot_meta.rs)
+0x3c4a8c0	0x3c4a9ae	238	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x3c4a9b0	0x3c4ac15	613	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x3c4ac20	0x3c4ae24	516	0	1	0	0	1	0	serde_rmp_wire	registered_window;location_census_owned	freeze::change_users (RE-004 i3908-b14 reconstruction; lead l1/src/spot_meta.rs)
+0x3c4ae30	0x3c4af82	338	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x3c4af90	0x3c4b199	521	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	tokens::first_two (RE-004 i3908-b14 reconstruction; lead l1/src/spot_meta.rs)
+0x3c4b1a0	0x3c4b274	212	0	1	1	0	1	0	spot_token_meta	registered_window;src_cited;location_census_owned	l1/spot_meta SpotMeta::checked_sz_to_wei (0x3c4b1a0)
+0x3c4b280	0x3c4b30c	140	0	1	1	0	1	0	spot_token_meta	registered_window;src_cited;location_census_owned	l1/spot_meta TokenSpec::wei_per_sz (0x3c4b280)
+0x3c4d050	0x3c4d069	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct TokenSpec) (0x3c4d050)
+0x3c4d0d0	0x3c4d0e9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct SpotMeta) (0x3c4d0d0)
+0x3c4d130	0x3c4d149	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct Aqav2TokenInfo) (0x3c4d130)
+0x3c4d230	0x3c4d249	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct TokenInfos) (0x3c4d230)
+0x3c4d250	0x3c4d269	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(struct TokenGenesis) (0x3c4d250)
+0x3c4d610	0x3c4d629	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct TokenId) (0x3c4d610)
+0x3c4d650	0x3c4d669	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(enum QuoteTokenStatus) (0x3c4d650)
+0x3c4d790	0x3c4d7a9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct TokenInfo) (0x3c4d790)
+0x3c4d890	0x3c4d8a9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct PerpMeta) (0x3c4d890)
+0x3c4d8f0	0x3c4d909	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct SpotInfo) (0x3c4d8f0)
+0x3d19800	0x3d19868	104	0	1	1	0	1	0	perp_pdi_meta	registered_window;src_cited;location_census_owned	l1/perp_meta PerpMeta::px_decimals (0x3d19800)
+0x3d19870	0x3d19a91	545	0	1	0	0	1	0	serde_rmp_wire	registered_window;location_census_owned	PerpMeta::notional_cap(&self, user: &Option<Address>, asset, n) -> u64: mult = 3 if user is Some and the out-of-line GOT address check 0x421a520 accepts it, else 1; asset -> universe[asset % 10000] (dex == asset / 10000) .unwrap() (l1/src/perp_meta.rs:163:38); table = GOT 0x3c43150(self, asset.table u32) (32 B by-value, &Book at +0x10); lev = Book::first (hybrid VecDeque<(u64, Tier 32 B)> front / BTreeMap first_key_value).max_leverage (u8 +0x18); base = [(25, 30e12), (20, 5e12), (10, 2e12)].into_iter().find(lev >= x).map_or(500e9, v); base.saturating_mul(mult).saturating_mul(n) (RE-004 reconstruction; names inferred)
+0x3d19aa0	0x3d1a065	1477	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x3d1a070	0x3d1a1fb	395	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	weight::scale (RE-004 i3908-b11 reconstruction; lead l1/src/spot_meta.rs)
+0x3d1a200	0x3d1a2b4	180	0	1	1	0	1	0	spot_token_meta	registered_window;src_cited;location_census_owned	outcome::outcome_scale (RE-004 i3908-b4 reconstruction; lead l1/src/spot_meta.rs)
+0x3d1a2c0	0x3d1a314	84	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	l1/spot_meta SpotMeta::quote_name_pair (0x3d1a2c0)
+0x3d1a320	0x3d1a552	562	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	leg::shown_leg (RE-004 i3908-b18 reconstruction; lead l1/src/spot_meta.rs)
+0x3d2f880	0x3d2f9b8	312	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets: TokenInfo::frozen_users Option rmp_serde field serializer (0x3d2f880)
+0x3d31450	0x3d31579	297	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets: TokenInfo::annotation Option rmp_serde field serializer (0x3d31450)
+0x3d31cd0	0x3d31df7	295	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets: TokenInfo::evm_contract Option rmp_serde field serializer (0x3d31cd0)
+0x3d32a20	0x3d32b10	240	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets: TokenInfo::deploy_gas_token rmp_serde field serializer (0x3d32a20)
+0x3d34a30	0x3d34b4e	286	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	SpotClearinghouse::dts L1Map serializer (CGU2, 286 B)
+0x3d34b50	0x3d34c6e	286	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	SpotClearinghouse::evm_transfer_escrows L1Map serializer (CGU2, 286 B)
+0x3d36840	0x3d3690f	207	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets: TokenInfo::non_circulating_users rmp_serde field serializer (0x3d36840)
+0x3d37710	0x3d37828	280	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	SpotClearinghouse::token_to_pending_evm_contract L1Map serializer (CGU2, 280 B)
+0x3d4e450	0x3d4e558	264	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	spot_meta::SpotMeta::base_token_class (RE-004 i3908-b1 reconstruction; lead l1/src/spot_meta.rs)
+0x3d527b0	0x3d527c9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (enum Side) (0x3d527b0)
+0x3dafb40	0x3dafc91	337	0	1	0	0	1	0	perp_pdi_meta	registered_window;location_census_owned	Vec::from_iter over encoded perp assets (RE-004 i3908-b4 reconstruction; lead l1/src/asset/pdi.rs)
+0x3f10820	0x3f1093e	286	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	spot_meta::scaled_div_ceil (RE-004 i3908-b3 reconstruction; lead l1/src/spot_meta.rs)
+0x3f14730	0x3f14749	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Px) (0x3f14730)
+0x3f14750	0x3f14769	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcPx) (0x3f14750)
+0x41c57f0	0x41c5b83	915	1	1	1	0	1	0	wire_qty_decimal	closure:key_business;registered_window;src_cited;location_census_owned	wire_qty: i64 1e-8 quantity -> rust_decimal normalize -> String (RE-004 reconstruction; lead l1/src/wire_qty.rs:29:48)
+0x41fad00	0x41fae88	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::SzPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRead (0x41fad00)
+0x41fae90	0x41fb018	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::SzPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRead (0x41fae90)
+0x41fb020	0x41fb065	69	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x41fb070	0x41fb0ae	62	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x41fb0b0	0x41fb166	182	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x41fb170	0x41fb226	182	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x41fb230	0x41fb3b8	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::NtlPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRea (0x41fb230)
+0x41fb3c0	0x41fb548	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::NtlPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRea (0x41fb3c0)
+0x41fb550	0x41fb606	182	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x41fb610	0x41fb6c6	182	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x41fb6d0	0x41fb858	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::NtlPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRea (0x41fb6d0)
+0x41fb860	0x41fb9e8	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::NtlPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRea (0x41fb860)
+0x41fb9f0	0x41fbb78	392	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x41fbb80	0x41fbbbe	62	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x41fbbc0	0x41fbc05	69	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x41fbc10	0x41fbc55	69	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x41fbc60	0x41fbc9e	62	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x41fbca0	0x41fbd56	182	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x41fbd60	0x41fbee8	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::WeiPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRea (0x41fbd60)
+0x41fd790	0x41fd918	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::BigNtlPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRef (0x41fd790)
+0x42051d0	0x420536a	410	0	1	0	0	1	0	perp_pdi_meta	registered_window;location_census_owned	leverage::asset_state (RE-004 i3908-b9 reconstruction; lead l1/src/perp_meta.rs)
+0x4206f70	0x4207104	404	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	count::change (RE-004 i3908-b10 reconstruction; lead l1/src/qtys/mod.rs)
+0x420adb0	0x420af49	409	0	1	0	0	1	0	perp_pdi_meta	registered_window;location_census_owned	assets: PerpMeta::default_leverage (0x420adb0, l1/src/perp_meta.rs:163:38)
+0x420e860	0x420ea91	561	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	lookup(book: &Book<u64, Val 72 B>, meta, quote) -> Option<Out 32 B>: meta.kind (u32) != 1 -> None; tok = meta.tokens.get(meta.token).unwrap() (stride 0x158, l1/src/spot_meta.rs:119:33); a = first of tok.spots (Vec<u64> at +0x50) whose universe[i].tokens[1] == 0, b = first whose tokens[1] == quote (universe stride 32, bounds-checked at l1/src/spot_meta.rs:590:25), else None; book.get(&a) (hybrid VecDeque<(u64, Val)> binary_search_by out of line 0x4551e90 / BTreeMap search inlined) .map(|v| Out { spot: b, x: v.x / 100, f1: v.f1, f2: v.f2 }) (RE-004 reconstruction; names inferred)
+0x4215880	0x421593e	190	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	assets qtys::net_balance (RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches)
+0x4217e60	0x4217f8b	299	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	Spot metadata rounded conversion called by the exchange leg check (Rust layout probe)
+0x421a8b0	0x421a9cc	284	0	1	1	0	1	0	perp_pdi_meta	registered_window;src_cited;location_census_owned	perp_meta::asset_by_name (RE-004 i3908-b2 reconstruction; lead l1/src/asset/pdi.rs)
+0x4228ac0	0x4228be8	296	0	1	0	0	0	1	debug_display_fmt	registered_window;non_panicking	&Token::fmt
+0x4228f90	0x4228fa9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Sz) (0x4228f90)
+0x4229260	0x4229279	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct PerpCoin) (0x4229260)
+0x4229330	0x4229349	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct TokenName) (0x4229330)
+0x4229690	0x42296a9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Szi) (0x4229690)
+0x42297d0	0x42297e9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct Token) (0x42297d0)
+0x433d6f0	0x433d843	339	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	volume::add_total (RE-004 i3908-b4 reconstruction; lead l1/src/qtys/mod.rs)
+0x434f580	0x434f65c	220	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	spot_meta::wei_to_sz (RE-004 i3908-b2 reconstruction; lead l1/src/spot_meta.rs)
+0x434f660	0x434f789	297	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	ClaimRewards spot entry notional conversion
+0x434f790	0x434f901	369	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	ClaimRewards wide spot account value conversion
+0x434f910	0x434fad5	453	0	1	1	0	0	1	wire_qty_decimal	registered_window;src_cited;non_panicking	Exchange signed-exponent U256 scaling (Rust ABI probe)
+0x43514a0	0x43514b9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Wei) (0x43514a0)
+0x43be060	0x43be091	49	0	1	0	0	0	1	wire_qty_decimal	registered_window;non_panicking	l1/qtys 256-bit unsigned subtraction with borrow (0x43be060)
+0x4453740	0x4453844	260	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	assets assets enum visit_bytes [toggleSpotDusting] (0x4453740)
+0x4453850	0x445393a	234	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	assets assets enum visit_bytes [toggleSpotDusting] (0x4453850)
+0x44656e0	0x44657ba	218	0	1	0	0	0	1	perp_pdi_meta	registered_window;non_panicking	assets assets struct visit_bytes [ntl, toPerp] (0x44656e0)
+0x44657c0	0x44658ac	236	0	1	0	0	0	1	perp_pdi_meta	registered_window;non_panicking	assets assets struct visit_bytes [ntl, toPerp] (0x44657c0)
+0x4467df0	0x4467f00	272	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets assets struct visit_bytes [frozenUser, token] (0x4467df0)
+0x4467f00	0x4467ffe	254	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets assets struct visit_bytes [frozenUser, token] (0x4467f00)
+0x446bdd0	0x446bf59	393	0	1	1	0	1	0	serde_rmp_wire	registered_window;src_cited;location_census_owned	available balance: flag = self+0x509; cfg = map@0x60.get(&user copy).unwrap_or(&LazyLock default 0x64fda80); p = GOT 0x64e6d20(cfg, 0, 4, flag, &self+0x148, self) (32-byte result); ntl = p.a - Ntl::from(p.b) (try_from unwrap mod.rs:847:1; Ntl Sub alert impl_ntl.rs:70:1); held = GOT 0x64e5ae8(user) ? 0 : map@0xa8.get(user).map_or(0, |e| e+0x48); Wei(max(ntl,0)).saturating_sub(held) (RE-004 reconstruction; names inferred)
+0x446bf60	0x446c1fa	666	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x446c200	0x4472001	24065	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x4472010	0x4472b92	2946	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x4472ba0	0x4472e96	758	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x4472ea0	0x447329a	1018	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x44732a0	0x4473437	407	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x4473440	0x4473d07	2247	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x4473d10	0x44770e5	13269	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x44770f0	0x4477927	2103	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x4477930	0x4477cf4	964	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x4477d00	0x4478667	2407	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x4478670	0x44789d0	864	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x44789d0	0x447946b	2715	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x4479470	0x4479585	277	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	account::net_account_value (RE-004 i3908-b3 reconstruction; lead l1/src/qtys/impl_ntl.rs)
+0x4479590	0x4479a1e	1166	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x4479a20	0x4479c89	617	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x4479c90	0x447ab79	3817	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x447ab80	0x447aded	621	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x447adf0	0x447c3a4	5556	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x447c3b0	0x447c612	610	0	0	1	0	1	0	other_assets	src_cited;location_census_owned	src_cited:src/node115-quantity-source/lib.rs
+0x447c620	0x447c7c4	420	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	cap::exceeded (RE-004 i3908-b10 reconstruction; lead l1/src/qtys/mod.rs)
+0x4482740	0x4482829	233	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	xfer::Ledger::move_excess (Wave-20 fp-l1 reconstruction; lead l1/src/qtys)
+0x4482830	0x4482944	276	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	xfer::LedgerB::release_excess (Wave-20 fp-l1 reconstruction; lead l1/src/qtys)
+0x4483500	0x4483860	864	0	0	1	0	1	0	other_assets	src_cited;location_census_owned	src_cited:src/node115-quantity-notification/lib.rs
+0x44a5f70	0x44a614e	478	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize PerpAssetInfo (0x44a5f70)
+0x44dc350	0x44dc369	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct PerpAssetInfo) (0x44dc350)
+0x4525f90	0x4526181	497	0	1	0	0	1	0	perp_pdi_meta	registered_window;location_census_owned	average::update (RE-004 i3908-b9 reconstruction; lead l1/src/perp_meta.rs)
+0x45274c0	0x4527573	179	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	outcome::spot_name (RE-004 i3908-b3 reconstruction; lead l1/src/spot_meta.rs)
+0x452a140	0x452a159	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Pdi) (0x452a140)
+0x452a180	0x452a199	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct Spot) (0x452a180)
+0x4545530	0x4545655	293	0	1	0	0	0	1	debug_display_fmt	registered_window;non_panicking	Perp::fmt
+0x4553d60	0x4553fd0	624	0	1	0	0	0	1	other_assets	registered_window;non_panicking	alloc VecDeque::binary_search_by over ([u8; 16], usize) instantiated by reconstructed l1 code (RE-004 i3908-b2; callee of 0x3c49540)
+0x468bc30	0x468bce0	176	0	1	0	0	0	1	debug_display_fmt	registered_window;non_panicking	WeiField::visit_bytes (RMP, wei) (.text._ZN19fp_debug_w2_harness4m_2011bytes_rmp3217h8fb8b8ae8d594db1E)
+0x468bce0	0x468bd76	150	0	1	0	0	0	1	debug_display_fmt	registered_window;non_panicking	WeiField::visit_bytes (JSON, wei) (.text._ZN19fp_debug_w2_harness4m_2010bytes_json17h0a0ab7a8ed1a0dc4E)
+0x468bdb0	0x468bdec	60	0	1	0	0	0	1	debug_display_fmt	registered_window;non_panicking	WeiField::visit_str (RMP, wei) (.text._ZN19fp_debug_w2_harness4m_207str_rmp17h5cbf87ed84465274E)
+0x468d130	0x468d149	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(struct RegisterAssetRequest) (0x468d130)
+0x4695140	0x4695280	320	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	assets assets struct visit_bytes [destination, token, wei] (0x4695140)
+0x4695280	0x46953ce	334	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	assets assets struct visit_bytes [destination, token, wei] (0x4695280)
+0x4696a10	0x4696aea	218	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	assets assets struct visit_bytes [token, role] (0x4696a10)
+0x4696af0	0x4696bdc	236	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	assets assets struct visit_bytes [token, role] (0x4696af0)
+0x469c700	0x469c815	277	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	l1::margin_table::MarginTierSerde rmp_serde Serialize
+0x46a6aa0	0x46a6b4a	170	1	1	1	0	1	0	debug_display_fmt	closure:key_business;registered_window;src_cited;location_census_owned	assets qtys::scale_nonneg_i64 (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)
+0x46aa2e0	0x46aa463	387	0	1	1	0	1	0	spot_token_meta	registered_window;src_cited;location_census_owned	convert::wei_div (RE-004 i3908-b8 reconstruction; lead l1/src/spot_meta.rs)
+0x46aac00	0x46aae2e	558	0	1	1	0	1	0	spot_token_meta	registered_window;src_cited;location_census_owned	resolve::asset (RE-004 i3908-b19 reconstruction; lead l1/src/spot_meta.rs)
+0x46af5c0	0x46af7ca	522	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	l1::perp_meta::PerpAssetInfoWithOraclePx rmp_serde Serialize (CGU 1)
+0x46dd8f0	0x46dd909	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct SideMap) (0x46dd8f0)
+0x46dd970	0x46dd989	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcNtl) (0x46dd970)
+0x46ddc50	0x46ddc69	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcRoughNtli) (0x46ddc50)
+0x46ddcf0	0x46ddd09	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcNtli) (0x46ddcf0)
+0x46ddef0	0x46ddf09	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct AssetWire) (0x46ddef0)
+0x46de170	0x46de189	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(struct RegisterAssetRequest2) (0x46de170)
+0x46de1b0	0x46de1c9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Ntl) (0x46de1b0)
+0x46de1d0	0x46de1e9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcNtlScaleSerde) (0x46de1d0)
+0x46de1f0	0x46de209	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct Boms) (0x46de1f0)
+0x46de210	0x46de229	25	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x46de230	0x46de249	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcBigSpotNtl) (0x46de230)
+0x46de390	0x46de3a9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Ntli) (0x46de390)
+0x46dfab0	0x46dfb86	214	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	assets SpotMeta::pair_unique_quote_tokens (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)
+0x4bda270	0x4bdbcb7	6727	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::small::GasAuction as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4bda270)
+0x4d61300	0x4d61488	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::NtlPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRea (0x4d61300)
+0x4d61490	0x4d61546	182	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x4d61550	0x4d616d8	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::NtlPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRea (0x4d61550)
+0x4d616e0	0x4d61868	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::NtlPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRea (0x4d616e0)
+0x4d61870	0x4d619f8	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::NtlPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRea (0x4d61870)
+0x4d61a00	0x4d61a45	69	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x4d61a50	0x4d61bd8	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::WeiPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRea (0x4d61a50)
+0x4d7a560	0x4d7a759	505	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize SpotQuoteTrackerRmp (0x4d7a560)
+0x4d7a760	0x4d7a9fe	670	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize SpotQuoteTracker (0x4d7a760)
+0x4d9b0a0	0x4d9b1c8	296	0	1	0	0	0	1	debug_display_fmt	registered_window;non_panicking	assets <&Spot as Debug>::fmt (0x4d9b0a0)
+0x4d9c150	0x4d9c169	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct Spot) (0x4d9c150)
+0x4d9c2b0	0x4d9c2c9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(struct TokenGenesis) (0x4d9c2b0)
+0x4d9c430	0x4d9c449	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct TokenName) (0x4d9c430)
+0x4d9c490	0x4d9c4a9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct Token) (0x4d9c490)
+0x4d9c5f0	0x4d9c609	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Pdi) (0x4d9c5f0)
+0x4d9c7e0	0x4d9c7f9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct PerpCoin) (0x4d9c7e0)
+0x4e39740	0x4e39759	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Wei) (0x4e39740)
+0x50b3780	0x50b3908	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::SzPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRead (0x50b3780)
+0x50b3910	0x50b3a98	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::SzPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRefRead (0x50b3910)
+0x50b5fd0	0x50b6158	392	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	<<alt_state_decode::BigNtlPriv as serde_core::de::Deserialize>::deserialize::V as serde_core::de::Visitor>::visit_seq::<&mut rmp_serde::decode::SeqAccess<rmp_serde::decode::ReadRef (0x50b5fd0)
+0x50b9ee0	0x50b9fcc	236	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	assets assets struct visit_bytes [token, role] (0x50b9ee0)
+0x50be9e0	0x50bea85	165	1	1	1	0	1	0	debug_display_fmt	closure:key_business;registered_window;src_cited;location_census_owned	assets SpotMeta::px_to_f64 (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)
+0x50bea90	0x50beb2f	159	0	1	1	0	1	0	perp_pdi_meta	registered_window;src_cited;location_census_owned	l1/perp_meta PerpMeta::px_to_f64 (0x50bea90)
+0x50beb30	0x50bebba	138	0	1	1	0	1	0	perp_pdi_meta	registered_window;src_cited;location_census_owned	l1/perp_meta PerpMeta::sz_to_f64 (0x50beb30)
+0x50bebc0	0x50bec45	133	1	1	0	0	1	0	spot_token_meta	closure:key_business;registered_window;location_census_owned	SpotMeta::sz_to_f64_zero_fast
+0x50d8d10	0x50d8d29	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Ntl) (0x50d8d10)
+0x50d8e70	0x50d8e89	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcNtl) (0x50d8e70)
+0x50d8e90	0x50d8ea9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct SideMap) (0x50d8e90)
+0x50d8f30	0x50d8f49	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Ntli) (0x50d8f30)
+0x50d9040	0x50d9059	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct AssetWire) (0x50d9040)
+0x50d90e0	0x50d90f9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcNtli) (0x50d90e0)
+0x50d9270	0x50d9289	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcRoughNtli) (0x50d9270)
+0x50d9400	0x50d9419	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcNtlScaleSerde) (0x50d9400)
+0x50d9520	0x50d9539	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcBigSpotNtl) (0x50d9520)
+0x50e9be0	0x50e9d3d	349	0	1	0	0	1	0	debug_display_fmt	registered_window;location_census_owned	assets PerpMeta::dual_px_to_f64 (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)
+0x50e9d40	0x50e9ea8	360	0	1	0	0	1	0	debug_display_fmt	registered_window;location_census_owned	assets SpotMeta::dual_px_to_f64 (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)
+0x517a670	0x517af4d	2269	0	0	1	0	1	0	perp_pdi_meta	src_cited;location_census_owned	src_cited:src/node115-assets/src/perp_grid.rs
+0x517af50	0x517b75d	2061	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x517b760	0x517c03d	2269	0	0	1	0	1	0	perp_pdi_meta	src_cited;location_census_owned	src_cited:src/node115-assets/src/perp_grid.rs
+0x51fbe10	0x51fbf68	344	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	events::log_first (RE-004 i3908-b12 reconstruction; lead l1/src/spot_meta.rs)
+0x51fbf70	0x51fc3d5	1125	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x51fc3e0	0x51fc5ce	494	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x51fc5d0	0x51fc74a	378	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	events::log_second (RE-004 i3908-b12 reconstruction; lead l1/src/spot_meta.rs)
+0x51fc750	0x51fc8e5	405	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	events::log_third (RE-004 i3908-b12 reconstruction; lead l1/src/spot_meta.rs)
+0x53541d0	0x5354280	176	0	1	0	0	0	1	debug_display_fmt	registered_window;non_panicking	WeiField::visit_bytes (RMP, wei) (.text._ZN19fp_debug_w2_harness4m_2011bytes_rmp3217h8fb8b8ae8d594db1E)
+0x5354280	0x53542bc	60	0	1	0	0	0	1	debug_display_fmt	registered_window;non_panicking	WeiField::visit_str (RMP, wei) (.text._ZN19fp_debug_w2_harness4m_207str_rmp17h5cbf87ed84465274E)
+0x53565b0	0x53570ca	2842	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets enum visit_bytes [registerToken, registerToken2, userGenesis, ... (16 total)] (0x53565b0)
+0x53570d0	0x5357406	822	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	l1/spot_meta SpotDeployAction (16-variant) RMP visit_str (0x53570d0)
+0x535ce00	0x535ceec	236	0	1	0	0	0	1	perp_pdi_meta	registered_window;non_panicking	assets assets struct visit_bytes [ntl, toPerp] (0x535ce00)
+0x535e610	0x535e720	272	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets assets struct visit_bytes [frozenUser, token] (0x535e610)
+0x537d0a0	0x537d33f	671	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	withdraw::pending (second instance) (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)
+0x537d340	0x537d5df	671	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	withdraw::pending (second log sink) (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)
+0x537fa70	0x537fc4e	478	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize PerpAssetInfo (0x537fa70)
+0x53a6d70	0x53a6ed9	361	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize PerpAssetMeta (0x53a6d70)
+0x53a76b0	0x53a781a	362	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize PerpAssetMeta (0x53a76b0)
+0x53d5490	0x53d55b8	296	0	1	0	0	0	1	debug_display_fmt	registered_window;non_panicking	&Perp::fmt
+0x53d59d0	0x53d59e9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct Perp) (0x53d59d0)
+0x53d6190	0x53d61a9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(struct RegisterAssetRequest2) (0x53d6190)
+0x53d65d0	0x53d65e9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct PerpAssetInfo) (0x53d65d0)
+0x53d66f0	0x53d6709	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(struct RegisterAssetRequest) (0x53d66f0)
+0x5479b60	0x5479de5	645	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	withdraw::withdraw (second log sink) (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)
+0x5479df0	0x547a075	645	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	withdraw::withdraw (second instance) (RE-004 i3908-b7 reconstruction; lead l1/src/spot_meta.rs)
+0x54a70a0	0x54a7153	179	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	assets qtys::scale_one_minus_frac (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)
+0x54c8710	0x54c897a	618	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	flags::set_flags_a (RE-004 i3908-b16 reconstruction; lead l1/src/spot_meta.rs)
+0x54e0ec0	0x54e103b	379	0	1	0	0	1	0	serde_rmp_wire	registered_window;location_census_owned	address totals: local call 0x3bfa910 on state +0x80, Ntli::from(Ntl) unwrap, entry(user).or_default(), +0x18 += -(v/10_000) with qtys overflow alert (RE-004 reconstruction; leads l1/src/qtys/mod.rs:847:1, l1/src/qtys/impl_ntl.rs:683:1; map at state +0x968)
+0x54e1040	0x54e11bb	379	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	address totals: same shape as 0x54e0ec0 with the map at state +0x14d8 (RE-004 reconstruction; leads l1/src/qtys/mod.rs:847:1, l1/src/qtys/impl_ntl.rs:683:1)
+0x54e11c0	0x54e1256	150	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x54e1260	0x54e12f6	150	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x54e1300	0x54e1673	883	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x54e1680	0x54e19f3	883	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x54e1a00	0x54e21a5	1957	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x54e21b0	0x54e2912	1890	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x54e2920	0x54e3026	1798	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x54e3030	0x54e3736	1798	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x54e3740	0x54e3efc	1980	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x54e3f00	0x54e46bc	1980	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x54e46c0	0x54e50ad	2541	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x54e50b0	0x54e5a9d	2541	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x54e5aa0	0x54e5c11	369	0	1	0	0	1	0	serde_rmp_wire	registered_window;location_census_owned	address totals: IndexMap<Address,_>::entry(user).or_default(), amount/10_000 added to +0x10 and (unless flag) +0x18 with qtys overflow alert (RE-004 reconstruction; lead l1/src/qtys/impl_ntl.rs:683:1; map at state +0x14d8)
+0x54e5c20	0x54e5d91	369	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	address totals: same shape as 0x54e5aa0 with the map at state +0x968 (RE-004 reconstruction; lead l1/src/qtys/impl_ntl.rs:683:1)
+0x54e5da0	0x54e5f87	487	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x54e5f90	0x54e624f	703	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	totals::transfer (second map) (RE-004 i3908-b6 reconstruction; lead l1/src/qtys/impl_ntl.rs)
+0x54e6250	0x54e650f	703	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	totals::transfer (first map) (RE-004 i3908-b6 reconstruction; lead l1/src/qtys/impl_ntl.rs)
+0x54eecb0	0x54eee9e	494	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	insufficient::extend (second instance) (RE-004 i3908-b8 reconstruction; lead l1/src/spot_meta.rs)
+0x54eeea0	0x54ef0a9	521	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	totals::sent (second map) (RE-004 i3908-b6 reconstruction; lead l1/src/qtys/impl_ntl.rs)
+0x54ef0b0	0x54ef2b9	521	0	1	0	0	1	0	qtys_arithmetic_domain	registered_window;location_census_owned	totals::sent (first map) (RE-004 i3908-b6 reconstruction; lead l1/src/qtys/impl_ntl.rs)
+0x54f2dd0	0x54f2ff8	552	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	reward::reward_a (RE-004 i3908-b15 reconstruction; lead l1/src/spot_meta.rs)
+0x54f3000	0x54f3228	552	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	reward::reward_b (RE-004 i3908-b15 reconstruction; lead l1/src/spot_meta.rs)
+0x55c5da0	0x55c5e6e	206	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	assets SpotMeta::set_full_name (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)
+0x55c5e70	0x55c5f3e	206	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	assets SpotMeta::set_full_name (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)
+0x55c5f40	0x55c6075	309	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	assets SpotMeta::register_evm_contract (RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches)
+0x55c6080	0x55c61b5	309	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	assets SpotMeta::register_evm_contract (RE-004-node115-stream-e1-fees-book-logic-wave3-byte-matches)
+0x55ccf60	0x55cd06e	270	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	spot::SpotMetaB::revoke_freeze (Wave-20 fp-l1 reconstruction; lead l1/src/spot_meta.rs)
+0x55cd070	0x55cd17e	270	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	spot::SpotMetaB::revoke_freeze (Wave-20 fp-l1 reconstruction; lead l1/src/spot_meta.rs)
+0x55cd180	0x55cd501	897	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x55cd510	0x55cd891	897	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x55cd8a0	0x55cdd26	1158	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x55cdd30	0x55ce1b6	1158	0	0	0	1	0	1	bracketed_uncompared	assets_bracketed_residual;non_panicking	assets_bracketed_uncompared_fde
+0x55ce1c0	0x55ce712	1362	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x55ce720	0x55cec72	1362	0	0	0	1	1	0	bracketed_uncompared	assets_bracketed_residual;location_census_owned	assets_bracketed_uncompared_fde
+0x55cec80	0x55ced47	199	1	1	0	0	1	0	debug_display_fmt	closure:key_business;registered_window;location_census_owned	assets SpotMeta::set_deployer_trading_fee_share_a (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)
+0x55ced50	0x55cee17	199	1	1	0	0	1	0	debug_display_fmt	closure:key_business;registered_window;location_census_owned	assets SpotMeta::set_deployer_trading_fee_share_b (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)
+0x55ff970	0x55ff9d4	100	0	0	1	0	0	1	other_assets	src_cited;non_panicking	src_cited:src/node115-mixed-tuple-threshold/tests/sealed_corpus.rs
+0x55ff9e0	0x55ffa44	100	0	0	1	0	0	1	other_assets	src_cited;non_panicking	src_cited:src/node115-mixed-tuple-threshold/tests/sealed_corpus.rs
+0x5616cf0	0x5616d09	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct Boms) (0x5616cf0)
+0x56449a0	0x5644a8f	239	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	assets SpotMeta::mid_px_to_f64 (RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches)
+0x5644a90	0x5644b7f	239	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	assets SpotMeta::mid_px_to_f64 (RE-004-node115-stream-e1-fees-book-logic-wave2-byte-matches)
+0x564b330	0x564b455	293	0	1	0	0	0	1	debug_display_fmt	registered_window;non_panicking	assets Spot::fmt (0x564b330)
+0x564c830	0x564c861	49	0	1	0	0	0	1	wire_qty_decimal	registered_window;non_panicking	l1/qtys 256-bit unsigned subtraction with borrow (0x564c830)
+0x57cdae0	0x57cdb65	133	1	1	0	0	1	0	spot_token_meta	closure:key_business;registered_window;location_census_owned	SpotMeta::sz_to_f64_zero_fast
+0x57d1890	0x57d18a9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Sz) (0x57d1890)
+0x57d19f0	0x57d1a09	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Szi) (0x57d19f0)
+0x57d1a10	0x57d1a29	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct UsdcPx) (0x57d1a10)
+0x57d1af0	0x57d1b09	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct Px) (0x57d1af0)
+0x57d1b10	0x57d1b29	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (enum Side) (0x57d1b10)
+0x58d7ec0	0x58d7fc4	260	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	assets assets enum visit_bytes [toggleSpotDusting] (0x58d7ec0)
+0x58d9720	0x58d986e	334	0	1	0	0	0	1	spot_token_meta	registered_window;non_panicking	assets assets struct visit_bytes [destination, token, wei] (0x58d9720)
+0x593d7e0	0x593d918	312	0	1	0	0	1	0	debug_display_fmt	registered_window;location_census_owned	assets SpotMeta::px_from_wire (RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches)
+0x593d920	0x593da30	272	0	1	1	0	1	0	perp_pdi_meta	registered_window;src_cited;location_census_owned	assets PerpMeta::px_from_wire (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)
+0x593da30	0x593db22	242	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	assets SpotMeta::sz_from_wire (RE-004-node115-stream-e1-orderbook-assets-logic-byte-matches)
+0x59443d0	0x5944551	385	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	spend::collect (RE-004 i3908-b11 reconstruction; lead l1/src/spot_meta.rs)
+0x5a00e70	0x5a00fb1	321	0	1	1	0	0	1	perp_pdi_meta	registered_window;src_cited;non_panicking	qtys::apply_relative_diff_saturating (PerpMeta CGU; RE-004 i3908-b1 reconstruction)
+0x5a00fc0	0x5a01101	321	0	1	1	0	0	1	spot_token_meta	registered_window;src_cited;non_panicking	qtys::apply_relative_diff_saturating (SpotMeta CGU; RE-004 i3908-b1 reconstruction)
+0x5a01110	0x5a0130b	507	0	0	1	0	1	0	other_assets	src_cited;location_census_owned	src_cited:src/node115-assets/src/meta/relative.rs
+0x5a01310	0x5a015b0	672	0	0	1	0	1	0	other_assets	src_cited;location_census_owned	src_cited:src/node115-assets/src/meta/relative.rs
+0x5a22ef0	0x5a2301b	299	0	1	0	0	1	0	spot_token_meta	registered_window;location_census_owned	text::trigger_text (RE-004 i3908-b5 reconstruction; lead l1/src/spot_meta.rs)
+0x5a26740	0x5a268bc	380	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize PerpMetaSnapshot (0x5a26740)
+0x5a28080	0x5a28374	756	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize SpotMeta (0x5a28080)
+0x5a29b10	0x5a29c56	326	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize TokenDecimalsMeta (0x5a29b10)
+0x5a29c60	0x5a29e88	552	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets struct serialize TokenDecimalsMeta (0x5a29c60)
+0x5a2eef0	0x5a2ef09	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct SpotInfo) (0x5a2eef0)
+0x5a2efb0	0x5a2efc9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct TokenSpec) (0x5a2efb0)
+0x5a2f030	0x5a2f049	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(enum QuoteTokenStatus) (0x5a2f030)
+0x5a2f0f0	0x5a2f109	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct PerpMeta) (0x5a2f0f0)
+0x5a2f150	0x5a2f169	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct SpotMeta) (0x5a2f150)
+0x5a2f330	0x5a2f349	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct TokenInfo) (0x5a2f330)
+0x5a2f350	0x5a2f369	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (struct Aqav2TokenInfo) (0x5a2f350)
+0x5a2f470	0x5a2f489	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets Visitor::expecting(tuple struct TokenId) (0x5a2f470)
+0x5a2f490	0x5a2f4a9	25	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	serde Visitor::expecting (tuple struct TokenInfos) (0x5a2f490)
+0x5aada00	0x5aadb21	289	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	SpotClearinghouse::token_to_first_time_enabled_as_quote L1Map serializer (CGU3, 289 B)
+0x5aadb30	0x5aadc20	240	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets: TokenInfo::deploy_gas_token rmp_serde field serializer (0x5aadb30)
+0x5aae6d0	0x5aae7f7	295	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets: TokenInfo::evm_contract Option rmp_serde field serializer (0x5aae6d0)
+0x5aaf650	0x5aaf777	295	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	SpotClearinghouse::ta2 L1Map serializer (CGU3, 295 B)
+0x5aafb70	0x5aafc99	297	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets: TokenInfo::annotation Option rmp_serde field serializer (0x5aafb70)
+0x5ab05b0	0x5ab06e8	312	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets: TokenInfo::frozen_users Option rmp_serde field serializer (0x5ab05b0)
+0x5ab0db0	0x5ab0e7f	207	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	assets: TokenInfo::non_circulating_users rmp_serde field serializer (0x5ab0db0)
+0x5acc8c0	0x5acc9f8	312	0	1	0	0	1	0	other_assets	registered_window;location_census_owned	alloc::vec::Vec::from_iter sysroot generic instantiated by reconstructed l1 code (Wave-20 fp-l1; lead l1/src/asset)
+0x5b00f70	0x5b0104f	223	0	0	1	0	0	1	perp_pdi_meta	src_cited;non_panicking	core_nonpanic:perp_notional_helper_b
+0x5b69840	0x5b69958	280	0	1	0	0	0	1	serde_rmp_wire	registered_window;non_panicking	SpotClearinghouse::token_fees_collected L1Map serializer (CGU3, 280 B)
+0x5b72670	0x5b72824	436	0	1	0	0	1	0	perp_pdi_meta	registered_window;location_census_owned	Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)
+0x5b7c5a0	0x5b7c72e	398	0	1	0	0	1	0	serde_rmp_wire	registered_window;location_census_owned	Vec<usize>::from_iter((a..b).filter(|&i| toks[i].key == *key)): iterator {&Vec<Tok 32 B> , &u64 key, Range<usize>}; element word +8 compared; first hit allocates 4 x usize (__rust_alloc 0x20), later pushes grow through RawVec reserve; bounds check l1/src/spot_meta.rs:590:25 (RE-004 reconstruction; names inferred)
+0x5b85800	0x5b859f5	501	0	1	0	0	1	0	serde_rmp_wire	registered_window;location_census_owned	Vec<(usize, &Item)>::from_iter(items.iter().filter(|it| [toks[it.tok].id, toks[it.tok].key].contains(q)).map(|it| (it.tok, it))): slice iterator over 0x120-byte items {cur, end, &Vec<Tok 32 B>, &u64}, token index at item +0x110, words +0 and +8 compared; first hit allocates 4 x 16 B (__rust_alloc 0x40), later pushes grow through RawVec reserve; bounds check l1/src/spot_meta.rs:590:25 (RE-004 reconstruction; names inferred)
+0x5b93f40	0x5b940f4	436	0	1	0	0	1	0	perp_pdi_meta	registered_window;location_census_owned	Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)
+0x5b94100	0x5b942b4	436	0	1	0	0	1	0	perp_pdi_meta	registered_window;location_census_owned	Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)
+0x5b9a9e0	0x5b9ab94	436	0	1	0	0	1	0	perp_pdi_meta	registered_window;location_census_owned	Vec::from_iter over per-asset rows (RE-004 i3908-b8 reconstruction; lead l1/src/asset/pdi.rs)

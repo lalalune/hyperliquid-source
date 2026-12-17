@@ -1,0 +1,407 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "start": 84650480,
+   "end": 84650733,
+   "va": "0x50ba9f0",
+   "symbol": "_ZN20aw_unvalidated_token11unvalidated1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$aw_unvalidated_token..unvalidated..Unvalidated$LT$T$GT$$GT$9serialize17ha4e730143d10d325E.llvm.14393391396406093042",
+   "source_offset": 0,
+   "source_body_sha256": "fdcc11cfd2fdfc88341dd1bab1bd8b21c4a60e09379901c34f12e64bbc7e49b0",
+   "target_body_sha256": "e0566f422be30bcd8f599188e9a089ac1df0723ab5baf9e7c21480ada8532795",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 73,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 100,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 145,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 185,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 203,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 216,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 224,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 235,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 243,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 249,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 24,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df480",
+     "symbol": "GOT slot 0x64df480 RELATIVE -> 0x6355830 (candidate import _rjem_malloc)"
+    },
+    {
+     "offset": 73,
+     "type": "R_X86_64_PC32",
+     "target": "0x916164",
+     "symbol": "5-byte string constant 'Token' equal (candidate anon.0a29e47f1de966332df4a4d73b83ae2b.50.llvm.5025635029456575643)"
+    },
+    {
+     "offset": 100,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df480",
+     "symbol": "GOT slot 0x64df480 RELATIVE -> 0x6355830 (candidate import _rjem_malloc)"
+    },
+    {
+     "offset": 145,
+     "type": "R_X86_64_PC32",
+     "target": "0x91b781",
+     "symbol": "11-byte string constant 'Unvalidated' equal (candidate anon.8c300edfe3355a87b31c24270284e065.12.llvm.14393391396406093042)"
+    },
+    {
+     "offset": 185,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df490",
+     "symbol": "GOT slot 0x64df490 RELATIVE -> 0x141e251 (candidate import _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error), candidate body equal outside relocations"
+    },
+    {
+     "offset": 203,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df490",
+     "symbol": "GOT slot 0x64df490 RELATIVE -> 0x141e251 (candidate import _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error), candidate body equal outside relocations"
+    },
+    {
+     "offset": 216,
+     "type": "R_X86_64_PLT32",
+     "target": "0x50f0be0",
+     "symbol": "_ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$",
+     "callee_body_equal": true,
+     "registered_window": "node115-deps-wave-codec-50f0be0"
+    },
+    {
+     "offset": 224,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df4c0",
+     "symbol": "GOT slot 0x64df4c0 RELATIVE -> 0x1680cab (candidate import _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup), candidate body equal outside relocations"
+    },
+    {
+     "offset": 235,
+     "type": "R_X86_64_PLT32",
+     "target": "0x50f0be0",
+     "symbol": "_ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$",
+     "callee_body_equal": true,
+     "registered_window": "node115-deps-wave-codec-50f0be0"
+    },
+    {
+     "offset": 243,
+     "type": "R_X86_64_PLT32",
+     "target": "0x63f0a50",
+     "symbol": "PLT stub 0x63f0a50 jmp [GOT 0x64ee178] JUMP_SLOT _Unwind_Resume (same external symbol as the candidate)"
+    },
+    {
+     "offset": 249,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df4c0",
+     "symbol": "GOT slot 0x64df4c0 RELATIVE -> 0x1680cab (candidate import _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup), candidate body equal outside relocations"
+    }
+   ],
+   "bytes": 253,
+   "raw_equal_bytes": 211,
+   "relocation_bytes": 44,
+   "non_relocation_bytes": 209,
+   "equal_non_relocation_bytes": 209,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "raw_difference_offsets": [
+    24,
+    25,
+    26,
+    27,
+    73,
+    74,
+    75,
+    76,
+    100,
+    101,
+    102,
+    103,
+    145,
+    146,
+    147,
+    148,
+    185,
+    186,
+    187,
+    188,
+    203,
+    204,
+    205,
+    206,
+    216,
+    217,
+    218,
+    224,
+    225,
+    226,
+    227,
+    235,
+    236,
+    237,
+    243,
+    244,
+    245,
+    246,
+    249,
+    250,
+    251,
+    252
+   ],
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "start": 74032752,
+   "end": 74033005,
+   "va": "0x469a670",
+   "symbol": "_ZN20aw_unvalidated_token11unvalidated1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$aw_unvalidated_token..unvalidated..Unvalidated$LT$T$GT$$GT$9serialize17ha4e730143d10d325E.llvm.14393391396406093042",
+   "source_offset": 253,
+   "source_body_sha256": "fdcc11cfd2fdfc88341dd1bab1bd8b21c4a60e09379901c34f12e64bbc7e49b0",
+   "target_body_sha256": "ba4f8a050e66722e3cbaaf5f496a565b83e60ccfefb5149afc7ca7dcd44b1b68",
+   "relocations": [
+    {
+     "offset": 24,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 73,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 100,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 145,
+     "width": 4,
+     "type": 2,
+     "addend": -4
+    },
+    {
+     "offset": 185,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 203,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 216,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 224,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    },
+    {
+     "offset": 235,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 243,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 249,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 24,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df480",
+     "symbol": "GOT slot 0x64df480 RELATIVE -> 0x6355830 (candidate import _rjem_malloc)"
+    },
+    {
+     "offset": 73,
+     "type": "R_X86_64_PC32",
+     "target": "0x7c8235",
+     "symbol": "5-byte string constant 'Token' equal (candidate anon.0a29e47f1de966332df4a4d73b83ae2b.50.llvm.5025635029456575643)"
+    },
+    {
+     "offset": 100,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df480",
+     "symbol": "GOT slot 0x64df480 RELATIVE -> 0x6355830 (candidate import _rjem_malloc)"
+    },
+    {
+     "offset": 145,
+     "type": "R_X86_64_PC32",
+     "target": "0x7db279",
+     "symbol": "11-byte string constant 'Unvalidated' equal (candidate anon.8c300edfe3355a87b31c24270284e065.12.llvm.14393391396406093042)"
+    },
+    {
+     "offset": 185,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df490",
+     "symbol": "GOT slot 0x64df490 RELATIVE -> 0x141e251 (candidate import _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error), candidate body equal outside relocations"
+    },
+    {
+     "offset": 203,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df490",
+     "symbol": "GOT slot 0x64df490 RELATIVE -> 0x141e251 (candidate import _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error), candidate body equal outside relocations"
+    },
+    {
+     "offset": 216,
+     "type": "R_X86_64_PLT32",
+     "target": "0x46ecd10",
+     "symbol": "_ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$",
+     "callee_body_equal": true,
+     "registered_window": "node115-deps-wave-codec-46ecd10"
+    },
+    {
+     "offset": 224,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df4c0",
+     "symbol": "GOT slot 0x64df4c0 RELATIVE -> 0x1680cab (candidate import _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup), candidate body equal outside relocations"
+    },
+    {
+     "offset": 235,
+     "type": "R_X86_64_PLT32",
+     "target": "0x46ecd10",
+     "symbol": "_ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$",
+     "callee_body_equal": true,
+     "registered_window": "node115-deps-wave-codec-46ecd10"
+    },
+    {
+     "offset": 243,
+     "type": "R_X86_64_PLT32",
+     "target": "0x63f0a50",
+     "symbol": "PLT stub 0x63f0a50 jmp [GOT 0x64ee178] JUMP_SLOT _Unwind_Resume (same external symbol as the candidate)"
+    },
+    {
+     "offset": 249,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64df4c0",
+     "symbol": "GOT slot 0x64df4c0 RELATIVE -> 0x1680cab (candidate import _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup), candidate body equal outside relocations"
+    }
+   ],
+   "bytes": 253,
+   "raw_equal_bytes": 211,
+   "relocation_bytes": 44,
+   "non_relocation_bytes": 209,
+   "equal_non_relocation_bytes": 209,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "raw_difference_offsets": [
+    24,
+    25,
+    26,
+    27,
+    73,
+    74,
+    75,
+    76,
+    100,
+    101,
+    102,
+    103,
+    145,
+    146,
+    147,
+    148,
+    185,
+    186,
+    187,
+    188,
+    203,
+    204,
+    205,
+    206,
+    216,
+    217,
+    218,
+    224,
+    225,
+    226,
+    227,
+    235,
+    236,
+    237,
+    243,
+    244,
+    245,
+    246,
+    249,
+    250,
+    251,
+    252
+   ],
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "target": {
+  "start": "0x5a64350",
+  "end": "0x5a645dd",
+  "bytes": 653,
+  "body_sha256": "e8639c8d10721a151b0ef2e91773b6daa4942a964b7f9055c631cf3885658406"
+ },
+ "model": {
+  "bytes": 653,
+  "body_sha256": "028451a41978b1f18706527204404e3a2e93d092662b221a500fe83b55e1eeef",
+  "raw_equal": false
+ },
+ "facts": {
+  "0x64b8678": "Location len 23 line 571 col 5",
+  "0x445db6": "node/src/connections.rs"
+ },
+ "comparison": {
+  "target_instructions": 131,
+  "model_instructions": 131,
+  "aligned_equal_instructions": 130,
+  "target_multiset_equal": false,
+  "residual_hunks": [
+   {
+    "op": "replace",
+    "model": [
+     "mov r14, 0xffffffffffffff48"
+    ],
+    "target": [
+     "mov r14, 0xffffffffffffeed0"
+    ]
+   }
+  ]
+ },
+ "controls_rejected": 4
+}

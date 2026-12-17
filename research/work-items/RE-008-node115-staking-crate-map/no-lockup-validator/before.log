@@ -1,0 +1,25 @@
+   Compiling node115-staking-projection v0.1.0 (/home/user/project/src/node115-staking-projection)
+   Compiling node115-staking v0.1.0 (/home/user/project/src/node115-staking)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.46s
+     Running tests/no_lockup_validator.rs (src/node115-staking/target/debug/deps/no_lockup_validator-959042401fb0217f)
+
+running 1 test
+test no_lockup_still_requires_runtime_row_and_respects_auto_disable ... FAILED
+
+failures:
+
+---- no_lockup_still_requires_runtime_row_and_respects_auto_disable stdout ----
+
+thread 'no_lockup_still_requires_runtime_row_and_respects_auto_disable' (161288) panicked at tests/no_lockup_validator.rs:27:5:
+assertion `left == right` failed
+  left: Ok(())
+ right: Err(UnknownValidator)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    no_lockup_still_requires_runtime_row_and_respects_auto_disable
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test no_lockup_validator`

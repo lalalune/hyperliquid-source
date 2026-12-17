@@ -1,0 +1,62 @@
+use std::collections::BTreeSet;
+use std::sync::LazyLock;
+
+use l1_shared_wrappers_dep::{chain_config, scale_core, Address, Dec16, Err112};
+
+const GATED_0: Address = [
+    0x57, 0x95, 0xab, 0x6e, 0x71, 0xec, 0xbe, 0xfa, 0x25, 0x5f, 0xc4, 0x72, 0x8c, 0xc3, 0x48, 0x93,
+    0xba, 0x99, 0x2d, 0x44,
+];
+const GATED_1: Address = [
+    0x5a, 0xc9, 0x9d, 0xf6, 0x45, 0xf3, 0x41, 0x48, 0x76, 0xc8, 0x16, 0xca, 0xa1, 0x8b, 0x2d, 0x23,
+    0x40, 0x24, 0xb4, 0x87,
+];
+const GATED_2: Address = [
+    0x80, 0xf0, 0xcd, 0x23, 0xda, 0x5b, 0xf3, 0xa0, 0x10, 0x11, 0x10, 0xcf, 0xd0, 0xf8, 0x9c, 0x8a,
+    0x69, 0xa1, 0x38, 0x4d,
+];
+const GATED_3: Address = [
+    0xa8, 0x2f, 0xe7, 0x3b, 0xbd, 0x76, 0x8b, 0xc1, 0x5d, 0x1e, 0xf2, 0xf6, 0x14, 0x2a, 0x21, 0xff,
+    0x8b, 0xd7, 0x62, 0xad,
+];
+const GATED_4: Address = [
+    0xdf, 0x35, 0xae, 0xe8, 0xef, 0x56, 0x58, 0x68, 0x61, 0x42, 0xac, 0xd1, 0xe5, 0xab, 0x5d, 0xbc,
+    0xdf, 0x8c, 0x51, 0xe8,
+];
+
+static WRAPPER_SET: LazyLock<BTreeSet<Address>> =
+    LazyLock::new(|| std::hint::black_box(BTreeSet::new()));
+
+#[inline(never)]
+pub fn init_gated5() -> BTreeSet<Address> {
+    let mut s = BTreeSet::new();
+    s.insert(GATED_0);
+    s.insert(GATED_1);
+    s.insert(GATED_2);
+    s.insert(GATED_3);
+    s.insert(GATED_4);
+    s
+}
+
+#[inline(never)]
+pub fn tag3_wrapper(chain: u8) -> &'static BTreeSet<Address> {
+    if chain == 3 {
+        &*WRAPPER_SET
+    } else {
+        chain_config(chain)
+    }
+}
+
+#[inline(never)]
+pub fn decimal_scaler_w1(dec: &Dec16) -> Result<u64, Err112> {
+    let v = scale_core(dec, 2, 6)?;
+    Ok(v)
+}
+
+fn main() {
+    let f0 = std::hint::black_box(init_gated5 as fn() -> BTreeSet<Address>);
+    let f1 = std::hint::black_box(tag3_wrapper as fn(u8) -> &'static BTreeSet<Address>);
+    let f2 = std::hint::black_box(decimal_scaler_w1 as fn(&Dec16) -> Result<u64, Err112>);
+    let d = Dec16([0; 4]);
+    println!("{} {} {}", f0().len(), f1(3).len(), f2(&d).is_ok());
+}

@@ -1,0 +1,16 @@
+running 1 test
+
+thread 'distribution_stops_at_high_bit_basis_before_row_writes' (152046) panicked at tests/integration.rs:1062:9:
+expected conversion failure for -9223372036854775808
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test distribution_stops_at_high_bit_basis_before_row_writes ... FAILED
+
+failures:
+
+failures:
+    distribution_stops_at_high_bit_basis_before_row_writes
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 16 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`
+exit=101

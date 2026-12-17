@@ -1,0 +1,49 @@
+== 2026-12-17T11:27:18Z, tree 3184787c8a ==
+$ python3 --version
+Python 3.12.3
+$ rustc +1.95.0 --version; cargo +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 -c "import capstone; print(capstone.__version__)"
+5.0.7
+$ python3 research/work-items/RE-009-node115-abci-hard-quorum-rmp-serialize/record.py --out /tmp/hqrec --write
+    Finished `release` profile [optimized] target(s) in 23.71s
+    Finished `release` profile [optimized] target(s) in 25.45s
+warning: struct `HardQuorum` is never constructed
+   --> app/src/main.rs:402:16
+    |
+402 |     pub struct HardQuorum {
+    |                ^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `app` (bin "app") generated 1 warning
+    Finished `release` profile [optimized] target(s) in 21.64s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2757cd0 hard_quorum_rmp_2757cd0 _ZN3app2hq1_76_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$app..hq..HardQuorum$GT$9serialize17h76fe7df54485b0a2E 275 {'bytes': 275, 'raw_equal_bytes': 243, 'relocation_bytes': 32, 'non_relocation_bytes': 243, 'equal_non_relocation_bytes': 243, 'raw_equal': False, 'relocation_qualified': True}
+  link 50 _ZN3rmp6encode13write_map_len17h638fe89d23ba47ffE 0x25e7670
+  link 100 _ZN3rmp6encode15write_array_len17h99a2ce990621d689E 0x25e7940
+  link 130 anon.d985fdf31d4cceeb44a66bb6de4c30a6.1.llvm.12173593200323766669 0x5f6f1f
+  link 148 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x25e8750
+  link 167 _ZN3rmp6encode3dec9write_f6417h894f5cc7373fe87aE 0x25e85a0
+  link 193 anon.d985fdf31d4cceeb44a66bb6de4c30a6.2.llvm.12173593200323766669 0x5f6f20
+  link 211 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x25e8750
+  link 230 _ZN3rmp6encode3dec9write_f6417h894f5cc7373fe87aE 0x25e85a0
+  call sites [('0x275d09f', []), ('0x28a6cdc', []), ('0x28a8d0c', ['node115-fp-i3923-abci-struct-prim-w3-28a8c20']), ('0x28a91dc', ['node115-fp-i3923-abci-struct-prim-w3-28a90f0']), ('0x28a945c', ['node115-fp-i3923-abci-struct-w4-28a9370'])]
+  census 275 ['0x2757cd0', '0x58dcc10']
+0x58dcc10 hard_quorum_rmp_58dcc10 _ZN3app2hq1_76_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$app..hq..HardQuorum$GT$9serialize17h76fe7df54485b0a2E 275 {'bytes': 275, 'raw_equal_bytes': 243, 'relocation_bytes': 32, 'non_relocation_bytes': 243, 'equal_non_relocation_bytes': 243, 'raw_equal': False, 'relocation_qualified': True}
+  link 50 _ZN3rmp6encode13write_map_len17h638fe89d23ba47ffE 0x57ce100
+  link 100 _ZN3rmp6encode15write_array_len17h99a2ce990621d689E 0x57ceba0
+  link 130 anon.d985fdf31d4cceeb44a66bb6de4c30a6.1.llvm.12173593200323766669 0x937fb9
+  link 148 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 167 _ZN3rmp6encode3dec9write_f6417h894f5cc7373fe87aE 0x4e380c0
+  link 193 anon.d985fdf31d4cceeb44a66bb6de4c30a6.2.llvm.12173593200323766669 0x937fba
+  link 211 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 230 _ZN3rmp6encode3dec9write_f6417h894f5cc7373fe87aE 0x4e380c0
+  call sites [('0x518cb3f', []), ('0x53707cc', []), ('0x53719fc', ['node115-fp-i3923-abci-struct-prim-w3-5371910']), ('0x5372a7c', ['node115-fp-i3923-abci-struct-prim-w3-5372990']), ('0x53731dc', ['node115-fp-i3923-abci-struct-w4-53730f0'])]
+  census 275 ['0x2757cd0', '0x58dcc10']
+control field i declared as f32 [275] relocation_qualified False
+control HardQuorum declared in the callers module (no separate module) [] relocation_qualified False
+bodies.bin 9e87ddbc1d65da95cacd5ac07e35f8774fefee728af2320602475dd10749da6f
+compiled.json c0cbbffdb650c382fa8abb48a5739300f64c67bd4ad902a8598decf2ca451b99
+exit 0

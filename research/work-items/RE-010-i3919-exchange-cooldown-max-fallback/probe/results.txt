@@ -1,0 +1,18 @@
+== lto=thin
+v_cmp len 220 vs 273 insn 62 72 first-diff 3 ['push r12', 'push rbx'] ['push r13', 'push r12']
+v_copy_match len 239 vs 273 insn 68 72 first-diff 6 ['sub rsp, 0x18', 'mov r14, rsi'] ['sub rsp, 0x28', 'mov ebp, dword ptr [rdi + 0x60]']
+v_copy_ref len 239 vs 273 insn 68 72 first-diff 6 ['sub rsp, 0x18', 'mov r14, rsi'] ['sub rsp, 0x28', 'mov ebp, dword ptr [rdi + 0x60]']
+v_copy_val len 242 vs 273 insn 69 72 first-diff 6 ['sub rsp, 0x18', 'mov r14, rsi'] ['sub rsp, 0x28', 'mov ebp, dword ptr [rdi + 0x60]']
+v_lt len 220 vs 273 insn 62 72 first-diff 3 ['push r12', 'push rbx'] ['push r13', 'push r12']
+v_map len 167 vs 273 insn 50 72 first-diff 3 ['push r12', 'push rbx'] ['push r13', 'push r12']
+v_ref len 222 vs 273 insn 63 72 first-diff 3 ['push r12', 'push rbx'] ['push r13', 'push r12']
+v_val len 220 vs 273 insn 62 72 first-diff 3 ['push r12', 'push rbx'] ['push r13', 'push r12']
+== lto=fat
+v_cmp len 164 vs 273 insn 50 72 first-diff 3 ['push r12', 'push rbx'] ['push r13', 'push r12']
+v_copy_match len 183 vs 273 insn 56 72 first-diff 6 ['sub rsp, 0x18', 'mov r14, rsi'] ['sub rsp, 0x28', 'mov ebp, dword ptr [rdi + 0x60]']
+v_copy_ref len 183 vs 273 insn 56 72 first-diff 6 ['sub rsp, 0x18', 'mov r14, rsi'] ['sub rsp, 0x28', 'mov ebp, dword ptr [rdi + 0x60]']
+v_copy_val len 186 vs 273 insn 57 72 first-diff 6 ['sub rsp, 0x18', 'mov r14, rsi'] ['sub rsp, 0x28', 'mov ebp, dword ptr [rdi + 0x60]']
+v_lt len 164 vs 273 insn 50 72 first-diff 3 ['push r12', 'push rbx'] ['push r13', 'push r12']
+v_map len 143 vs 273 insn 45 72 first-diff 3 ['push r12', 'push rbx'] ['push r13', 'push r12']
+v_ref len 166 vs 273 insn 51 72 first-diff 3 ['push r12', 'push rbx'] ['push r13', 'push r12']
+v_val len 164 vs 273 insn 50 72 first-diff 3 ['push r12', 'push rbx'] ['push r13', 'push r12']

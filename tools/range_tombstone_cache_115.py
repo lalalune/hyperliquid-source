@@ -25,6 +25,18 @@ fresh from the binary in this packet.
 
 DIGEST = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
+_MASK64 = (1 << 64) - 1
+
+
+def _is_null_qword(value):
+    # Pointer qwords (tree child +0x18 / sibling +0x10, Cleanable
+    # head +0x0 / chain next +0x18, shared_ptr control block, slice
+    # +0x80, cache buffers +0x30/+0x18/+0x0, slot cache +0x28) read
+    # an exact-int spelling wrapping to 0 as the same null as None;
+    # opaque tokens stay live.
+    return value is None or (type(value) is int
+                             and value & _MASK64 == 0)
+
 # ---------------------------------------------------------------------------
 # 0x60d5cd0: CPUID logical-processor picker (catalogue
 # rocksdb::port::PhysicalCoreID, 32/32)
@@ -56,7 +68,6 @@ def pick_shard(source_value, exponent):
 
 _MURMUR_M = 0xC6A4A7935BD1E995
 _MURMUR_R = 47
-_MASK64 = (1 << 64) - 1
 
 
 def _hash_bytes(data, seed):
@@ -199,19 +210,20 @@ class Cleanable:
         return node
 
     def do_cleanup(self):
-        """Returns the list of (fn, arg1, arg2) calls made, in order,
-        and empties the chain."""
+        """Returns the list of (fn, arg1, arg2) calls made, in order.
+
+        DoCleanup does not store to the embedded head (+0x0) or next
+        (+0x18), on either its null-head early return or its live walk.
+        Callers own any subsequent zeroing of those fields."""
         calls = []
         node = self.head
-        if node is None:
+        if _is_null_qword(node):
             return calls
         calls.append((node["fn"], node["arg1"], node["arg2"]))
         node = node["next"]
-        while node is not None:
+        while not _is_null_qword(node):
             calls.append((node["fn"], node["arg1"], node["arg2"]))
             node = node["next"]
-        self.head = None
-        self.next = None
         return calls
 
 
@@ -238,12 +250,12 @@ def release_tree(node, freed=None):
     release order."""
     if freed is None:
         freed = []
-    if node is None:
+    if _is_null_qword(node):
         return freed
-    if node.child is not None:
+    if not _is_null_qword(node.child):
         release_tree(node.child, freed)
     freed.append(node.name)
-    if node.sibling is not None:
+    if not _is_null_qword(node.sibling):
         release_tree(node.sibling, freed)
     return freed
 
@@ -348,6 +360,11 @@ def teardown_cache(cache):
     if cache.flag_b8:
         steps.append("array_fixup")
         cache.cleanable.do_cleanup()
+        # The host's inlined fixup, not generic DoCleanup, zeroes the
+        # embedded Cleanable fields: 0x5f0af18 (+0x98) and 0x5f0af23
+        # (+0xb0, the Cleanable's +0x18 chain link).
+        cache.cleanable.head = None
+        cache.cleanable.next = None
         steps.append("cleanup_chain")
         cache.flag_b8 = 0
     if cache.index:
@@ -363,7 +380,7 @@ def teardown_cache(cache):
         steps.append("release_list60_node")
     cache.list60 = []
     for off in ("30", "18", "00"):
-        if cache.buffers[off] is not None:
+        if not _is_null_qword(cache.buffers[off]):
             steps.append("free_buffer_%s" % off)
             cache.buffers[off] = None
     steps.append("delete_cache")
@@ -420,9 +437,13 @@ def iterator_from_cache(shared, comparator, seq, slice_arg, arg6):
     and +0x90/+0xa0 = cache+0x20 (the cache's bound pair, populated
     by its iteration/finalize)."""
     ptr, ctrl = shared
-    if ctrl is not None:
+    if _is_null_qword(ctrl):
+        ctrl = None
+    else:
         ctrl.add_ref()
-    if slice_arg is not None and slice_arg.get("plus8", 1) == 0:
+    if _is_null_qword(slice_arg):
+        slice_arg = None
+    elif slice_arg.get("plus8", 1) == 0:
         slice_arg = None
     cache = ptr.cache
     it = {
@@ -509,6 +530,8 @@ class Owner:
             slot = (SlotObject(), CountedBase())
             self.slots[idx] = slot
         obj, ctrl = slot
+        if _is_null_qword(ctrl):
+            ctrl = None
         # _Sp_locker + 16-byte copy + claim-time add_ref.
         trace.append("locker_claim")
         if ctrl is not None:
@@ -517,18 +540,20 @@ class Owner:
             trace.append("ready_ctor_b")
             it = iterator_from_cache((obj, ctrl), comparator, seq,
                                      slice_arg, arg6)
-            ctrl.release()  # the claim-time reference is released
-            trace.append("release_claim_ref")
+            if ctrl is not None:
+                ctrl.release()  # the claim-time reference is released
+                trace.append("release_claim_ref")
             return it, trace
         obj.mutex_locked = True
         trace.append("mutex_lock")
-        if obj.cache is not None:
+        if not _is_null_qword(obj.cache):
             obj.mutex_locked = False
             trace.append("cache_present_ctor_b")
             it = iterator_from_cache((obj, ctrl), comparator, seq,
                                      slice_arg, arg6)
-            ctrl.release()
-            trace.append("release_claim_ref")
+            if ctrl is not None:
+                ctrl.release()
+                trace.append("release_claim_ref")
             return it, trace
         # Lazy build: fresh list, fresh cache, install, teardown old.
         lst = TombstoneList(self.fields)
@@ -539,7 +564,7 @@ class Owner:
         old = obj.cache
         obj.cache = cache
         trace.append("install_cache")
-        if old is not None:
+        if not _is_null_qword(old):
             trace.extend(teardown_cache(old))
         lst.destroy_via_slot1()
         trace.append("destroy_list")
@@ -548,8 +573,9 @@ class Owner:
         trace.append("set_ready_unlock")
         it = iterator_from_cache((obj, ctrl), comparator, seq,
                                  slice_arg, arg6)
-        ctrl.release()
-        trace.append("release_claim_ref")
+        if ctrl is not None:
+            ctrl.release()
+            trace.append("release_claim_ref")
         return it, trace
 
 

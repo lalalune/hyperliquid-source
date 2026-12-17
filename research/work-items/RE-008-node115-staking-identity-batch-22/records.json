@@ -1,0 +1,493 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=cdylib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Clto=thin",
+  "-Csave-temps",
+  "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "end_block",
+   "start": 63174528,
+   "end": 63177719,
+   "source_offset": 0,
+   "source_body_sha256": "1dd92457a11346a395ed87f139e0c00657bc40aaadcdbe6e47c9556fcb4e2f57",
+   "target_body_sha256": "97f32926768c448528df87ebf20f75a1d45bd4bc6176679969266f8119175638",
+   "relocations": [
+    {
+     "offset": 318,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 345,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 441,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 756,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 783,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 853,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 938,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1281,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1297,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1582,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1770,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 1812,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1868,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2064,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2341,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2471,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2561,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2588,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2616,
+     "width": 4,
+     "kind": 2,
+     "addend": 20
+    },
+    {
+     "offset": 2631,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2638,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2644,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2683,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2880,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2907,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2939,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3147,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3160,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3173,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3181,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 3187,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 318,
+     "target": "0x7bbe59",
+     "role": "name c_staking_stage_reward"
+    },
+    {
+     "offset": 345,
+     "target": "0x453530",
+     "role": "guard constants 0.01 and 0.05"
+    },
+    {
+     "offset": 441,
+     "target": "0x422c320",
+     "role": "stage step: guard, run when due (contract)"
+    },
+    {
+     "offset": 756,
+     "target": "0x7bbe6f",
+     "role": "name c_staking_distribute_staged_rewards"
+    },
+    {
+     "offset": 783,
+     "target": "0x453530",
+     "role": "guard constants 0.01 and 0.05"
+    },
+    {
+     "offset": 853,
+     "target": "0x422abf0",
+     "role": "distribute step: guard, run when due (contract)"
+    },
+    {
+     "offset": 938,
+     "target": "0x420bba0",
+     "role": "release by round (contract)"
+    },
+    {
+     "offset": 1281,
+     "target": "0x420b9c0",
+     "role": "start the next epoch (contract)"
+    },
+    {
+     "offset": 1297,
+     "target": "0x3be6f50",
+     "role": "epoch of a round (contract)"
+    },
+    {
+     "offset": 1582,
+     "target": "0x3d6c410",
+     "role": "collect the signers to forget (contract)"
+    },
+    {
+     "offset": 1770,
+     "target": "0x64f01d8",
+     "role": "state of the process-wide value"
+    },
+    {
+     "offset": 1812,
+     "target": "0x3902890",
+     "role": "take a leaving signer out of the tree (contract)"
+    },
+    {
+     "offset": 1868,
+     "target": "0x455a9e0",
+     "role": "find a leaving signer in the ring (contract)"
+    },
+    {
+     "offset": 2064,
+     "target": "0x4577220",
+     "role": "close the gap in the ring (contract)"
+    },
+    {
+     "offset": 2341,
+     "target": "0x3db04c0",
+     "role": "tree to list (contract)"
+    },
+    {
+     "offset": 2471,
+     "target": "0x3904f30",
+     "role": "step of the old tree drop"
+    },
+    {
+     "offset": 2561,
+     "target": "0x39038f0",
+     "role": "remove from the jailed set (contract)"
+    },
+    {
+     "offset": 2588,
+     "target": "0x64f01c0",
+     "role": "the process-wide value"
+    },
+    {
+     "offset": 2616,
+     "target": "0x64f01d8",
+     "role": "state of the process-wide value"
+    },
+    {
+     "offset": 2631,
+     "target": "0x63fe250",
+     "role": "first-use closure vtable"
+    },
+    {
+     "offset": 2638,
+     "target": "0x63fe278",
+     "role": "first-use caller location"
+    },
+    {
+     "offset": 2644,
+     "target": "0x64df9f0",
+     "role": "std Once::call"
+    },
+    {
+     "offset": 2683,
+     "target": "0x64df4a0",
+     "role": "deallocate"
+    },
+    {
+     "offset": 2880,
+     "target": "0x7bbee3",
+     "role": "name decay_staking"
+    },
+    {
+     "offset": 2907,
+     "target": "0x453530",
+     "role": "guard constants 0.01 and 0.05"
+    },
+    {
+     "offset": 2939,
+     "target": "0x422a630",
+     "role": "decay step: guard, run when due (contract)"
+    },
+    {
+     "offset": 3147,
+     "target": "0x64df4a0",
+     "role": "deallocate"
+    },
+    {
+     "offset": 3160,
+     "target": "0x3cfe570",
+     "role": "drop the paid map (contract)"
+    },
+    {
+     "offset": 3173,
+     "target": "0x3cfc110",
+     "role": "drop the staged map (contract)"
+    },
+    {
+     "offset": 3181,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 3187,
+     "target": "0x64df4c0",
+     "role": "panic in cleanup"
+    }
+   ],
+   "comparison": {
+    "bytes": 3191,
+    "raw_equal_bytes": 3080,
+    "relocation_bytes": 124,
+    "non_relocation_bytes": 3067,
+    "equal_non_relocation_bytes": 3067,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     318,
+     319,
+     320,
+     321,
+     345,
+     346,
+     347,
+     348,
+     441,
+     442,
+     443,
+     756,
+     757,
+     758,
+     759,
+     783,
+     784,
+     785,
+     786,
+     853,
+     854,
+     855,
+     938,
+     939,
+     940,
+     1281,
+     1282,
+     1283,
+     1297,
+     1298,
+     1299,
+     1300,
+     1582,
+     1583,
+     1584,
+     1770,
+     1771,
+     1772,
+     1773,
+     1812,
+     1813,
+     1814,
+     1815,
+     1868,
+     1869,
+     1870,
+     2064,
+     2065,
+     2066,
+     2341,
+     2342,
+     2343,
+     2471,
+     2472,
+     2473,
+     2474,
+     2561,
+     2562,
+     2563,
+     2564,
+     2588,
+     2590,
+     2591,
+     2616,
+     2618,
+     2619,
+     2631,
+     2632,
+     2633,
+     2634,
+     2638,
+     2639,
+     2640,
+     2641,
+     2644,
+     2645,
+     2646,
+     2647,
+     2683,
+     2684,
+     2685,
+     2686,
+     2880,
+     2881,
+     2882,
+     2883,
+     2907,
+     2908,
+     2909,
+     2910,
+     2939,
+     2940,
+     2941,
+     3147,
+     3148,
+     3149,
+     3150,
+     3160,
+     3161,
+     3162,
+     3173,
+     3174,
+     3175,
+     3181,
+     3182,
+     3183,
+     3184,
+     3187,
+     3188,
+     3189,
+     3190
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+RE-002-node115-deps-wave-chrono #3929 Linux x86-64
+Python 3.12.3
+python3 research/work-items/RE-002-node115-deps-wave-chrono/replay.py --write
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 6 formatter plans including original control
+0x17514e0 13559 -> 14641 exact, 271 shift controls
+0x174ddc0 31 -> 35 exact, 1 shift controls
+0x16d9510 19 -> 23 exact, 1 shift controls
+0x2e41fb0 13563 -> 14641 exact, 271 shift controls
+0x2df6b00 31 -> 35 exact, 1 shift controls
+0x2d49fc0 19 -> 23 exact, 1 shift controls
+0x41cae90 13661 -> 14641 exact, 271 shift controls
+0x41c6fa0 31 -> 35 exact, 1 shift controls
+0x44dbf70 20 -> 23 exact, 1 shift controls
+0x473c830 13767 -> 14641 exact, 271 shift controls
+0x473c7e0 31 -> 35 exact, 1 shift controls
+0x474c610 19 -> 23 exact, 1 shift controls
+0x4ee55d0 13663 -> 14641 exact, 271 shift controls
+0x4e50970 31 -> 35 exact, 1 shift controls
+0x4f0df50 19 -> 23 exact, 1 shift controls
+b9b92bdde91c262e024e63ed63ceb448c8ba33cbbb6b8e76d6d6cccc66d6f61f placed.bin
+4b0de36ad465e2a71dae5f8ac41fa8a042ec21d5759fc5ca3c2843f2ddf306d7 comparison.json
+python3 -m unittest discover -s tests -p test_deps_wave_chrono_115.py -v
+test_dispatch_corruption (test_deps_wave_chrono_115.ChronoCopies.test_dispatch_corruption) ... ok
+test_exact_images (test_deps_wave_chrono_115.ChronoCopies.test_exact_images) ... ok
+test_wrong_table_and_opcode (test_deps_wave_chrono_115.ChronoCopies.test_wrong_table_and_opcode) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.091s
+
+OK
+Adding the shared Chrono census IDs for registry replay
+python3 -B research/work-items/RE-002-node115-deps-wave-chrono/replay.py --write
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 6 formatter plans including original control
+0x17514e0 13559 -> 14641 exact, 271 shift controls
+0x174ddc0 31 -> 35 exact, 1 shift controls
+0x16d9510 19 -> 23 exact, 1 shift controls
+0x2e41fb0 13563 -> 14641 exact, 271 shift controls
+0x2df6b00 31 -> 35 exact, 1 shift controls
+0x2d49fc0 19 -> 23 exact, 1 shift controls
+0x41cae90 13661 -> 14641 exact, 271 shift controls
+0x41c6fa0 31 -> 35 exact, 1 shift controls
+0x44dbf70 20 -> 23 exact, 1 shift controls
+0x473c830 13767 -> 14641 exact, 271 shift controls
+0x473c7e0 31 -> 35 exact, 1 shift controls
+0x474c610 19 -> 23 exact, 1 shift controls
+0x4ee55d0 13663 -> 14641 exact, 271 shift controls
+0x4e50970 31 -> 35 exact, 1 shift controls
+0x4f0df50 19 -> 23 exact, 1 shift controls
+b9b92bdde91c262e024e63ed63ceb448c8ba33cbbb6b8e76d6d6cccc66d6f61f placed.bin
+3ef11bbd7e41eb9983243045b94381ac3becb18cb34182a47b73d3a034bdebdb comparison.json

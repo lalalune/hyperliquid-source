@@ -1,0 +1,16 @@
+[workspace]
+
+[package]
+name = "arc-pair-enum-drop"
+edition = "2021"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+arc-pair-up = { path = "up" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true

@@ -1,0 +1,39 @@
+RE-010 #3914 Linux x86-64 node #115
+Cargo +1.95.0, --locked --offline --release, two builds per replay
+
+Original verifier, old and new displacement fields (offset, stored, linked, delta)
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+error ValueError('drift in records.json')
+saved f8a678ef7e7adf0cd96350805b919fd78aa095c33a2364b016b68d493139aea9 current c064730cafb194da46561a7631055708ebcf6a140e73915f64d337ef669af02d
+report 350ef07a555d9e61c29898fa8377af85bdc64b1a4b5e297dd71ed74d041b7cea
+target_locations [['l1/src/spot_meta.rs', 125, 37]] [('l1/src/spot_meta.rs', 125, 37)]
+source_body_sha256 f8a678ef7e7adf0cd96350805b919fd78aa095c33a2364b016b68d493139aea9 c064730cafb194da46561a7631055708ebcf6a140e73915f64d337ef669af02d
+bytes 432 changed 12 unmasked []
+0x48 -129837 -126861 2976
+0x65 -129847 -126871 2976
+0x88 -556 -556 0
+0xfa 568650 601602 32952
+0x183 -1095 -1095 0
+0x1a6 541790 574702 32912
+0x1ac 568008 600960 32952
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 FDE {'fde': 15024976, 'cie': 13266648, 'start': 63219072, 'end': 63219504, 'lsda': None} comparison 404 12
+
+Archive validation and mutation checks
+archived body f8a678ef7e7adf0cd96350805b919fd78aa095c33a2364b016b68d493139aea9
+archived report ec060bdd1962576b4c4c625eb68075afb7976bb4300c9e426a936f955434d759
+target body 0e3d28606be29aa3e4e60a75aa47413e61e99388de378bcf36d316cef25eba00
+target Location [('l1/src/spot_meta.rs', 125, 37)]
+archived comparison {'bytes': 432, 'raw_equal_bytes': 407, 'relocation_bytes': 28, 'non_relocation_bytes': 404, 'equal_non_relocation_bytes': 404, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [72, 73, 74, 75, 101, 102, 103, 104, 136, 137, 138, 250, 251, 252, 253, 388, 389, 422, 423, 424, 425, 428, 429, 430, 431], 'non_relocation_difference_offsets': []}
+observed report equals archived report with source digest substituted 350ef07a555d9e61c29898fa8377af85bdc64b1a4b5e297dd71ed74d041b7cea
+rejected every single-bit mutation of the candidate or archive (3456 per role)
+
+Patched test suite
+test_packet_replays (test_l1_shared_token_freeze_115.TokenFreezeIdentity115Tests.test_packet_replays) ... ok
+test_registry_row (test_l1_shared_token_freeze_115.TokenFreezeIdentity115Tests.test_registry_row) ... ok
+test_reject_unrecognized_layouts (test_l1_shared_token_freeze_115.TokenFreezeIdentity115Tests.test_reject_unrecognized_layouts) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 70.487s
+
+OK

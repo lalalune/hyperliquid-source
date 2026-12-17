@@ -1,0 +1,20 @@
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+spawn 0x2d46820 1894 1722/1722 43 bound callers ['0x2d25620']
+spawn 0x56141f0 1894 1722/1722 43 bound callers ['0x5a07ec0']
+spawn 0x56150d0 1894 1722/1722 43 bound callers ['0x5a08720']
+packet_drop 0x2e05b40 614 530/530 21 bound callers ['0x2d46820']
+packet_drop 0x15c0400 614 530/530 21 bound callers ['0x15b6d10', '0x15b73c0', '0x15b7a80', '0x15b80e0']
+packet_drop 0x56438e0 614 530/530 21 bound callers ['0x56141f0', '0x5614960', '0x56150d0']
+thread_main 0x2dd4f10 445 389/389 14 bound callers []
+thread_main 0x561f970 445 389/389 14 bound callers []
+thread_main 0x5620120 445 389/389 14 bound callers []
+closure_drop 0x2deff30 126 98/98 7 bound callers ['0x2d46820']
+closure_drop 0x2df41c0 126 98/98 7 bound callers ['0x2d47710']
+closure_drop 0x562de30 126 98/98 7 bound callers ['0x56141f0', '0x56150d0']
+12 bodies 9237 bytes
+rejected {'control': 'flag not captured', 'start': '0x2d46820', 'native_bytes': 1894, 'body_bytes': [1649, 1817, 1820, 1858]}
+rejected {'control': 'thread returns a number', 'start': '0x2dd4f10', 'native_bytes': 445, 'body_bytes': [356, 410, 423, 430, 448]}
+rejected {'control': 'no other user of an optional string', 'start': '0x2d46820', 'native_bytes': 1894, 'body_bytes': [1649, 1727, 1763, 1796, 1835]}
+rejected {'control': 'no trait object of an I/O error', 'start': '0x2e05b40', 'native_bytes': 614, 'body_bytes': [239, 607]}
+bodies.bin c3b3ebb4b7abd48b65f7dd22a446d7dd8d154c94bc5d837dd8f785ae5c4fa2cc
+compiled.json 1fde766db1d07ff4965943165d1c587088bfd0eb77e2d8b84dbb278a3787fc12

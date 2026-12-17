@@ -1,0 +1,31 @@
+$ python3 verify.py
+73 scenarios, 1184 steps; vote limit checked; 7/7 byte patches change the result
+
+$ python3 mutants.py (2026-12-17)
+killed   .rfind( -> .find(
+killed   if usd >= BRIDGE2_AMOUNT_EXCLUSIVE_MAX -> if usd > BRIDGE2_AMOUNT_EXCLUSIVE_MAX
+killed   if amount >= BRIDGE2_AMOUNT_EXCLUSIVE_MAX -> if amount > BRIDGE2_AMOUNT_EXCLUSIVE_MAX
+killed   pending.destination != destination || pending.usd != usd -> pending.usd != usd
+killed   pending.destination != destination || pending.usd != usd -> pending.destination != destination
+killed   p.destination == destination && p.usd == amount -> p.usd == amount
+killed   p.destination == destination && p.usd == amount -> p.destination == destination
+killed   pending.signed || quorate(sigs) -> pending.signed
+killed   pending.signed = true; ->
+killed   .entry(hash) -> .entry([0; 32])
+killed   if before || !has_bridge_quorum_for_voters -> if !has_bridge_quorum_for_voters
+killed   known.is_none() && ->
+killed   &validator_hot) > OUTSTANDING_VOTE_LIMIT -> &validator_hot) >= OUTSTANDING_VOTE_LIMIT
+killed   self.withdrawal_finalized_votes.remove(&key); ->
+killed   self.withdrawal_signatures.remove(&key); ->
+killed   if deposit.finalized_time <= cutoff -> if deposit.finalized_time < cutoff
+killed   .retain(|_, time| *time > cutoff) -> .retain(|_, time| *time >= cutoff)
+killed   .retain(|event, _| event.block_number > max_block) -> .retain(|event, _| event.block_number >= max_block)
+killed   (BridgeMachineError::UnknownValidator(_), Some(tag)) => tag, ->
+killed   exchange_agent_digest(payload.source, payload.connection_id -> exchange_agent_digest("b", payload.connection_id
+killed   recover_address(&*CURVE, signature, &digest) -> recover_address(&*CURVE, signature, &payload.connection_id)
+21/21 killed
+
+$ cargo +1.95.0 test --offline --locked (bridge, action-dispatch, hl-node: passed failed)
+127 0
+295 0
+294 0

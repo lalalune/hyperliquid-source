@@ -1,0 +1,497 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-007-i3920-dex-registry-clearinghouses-wave2",
+  "issue": "#3920",
+  "component": "dex-registry",
+  "target_release": "node-115",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "cargo_profile": "release (opt-level=3, overflow-checks=true)",
+    "extra_rustc_flags": [
+      "-C",
+      "codegen-units=1",
+      "-C",
+      "relocation-model=pie",
+      "-C",
+      "symbol-mangling-version=v0",
+      "--emit=obj"
+    ],
+    "forbid_unsafe_code": true,
+    "external_crates": [
+      "tikv-jemallocator = 0.6.0"
+    ],
+    "double_build_deterministic": true,
+    "zero_text_peeking": true
+  },
+  "summary": {
+    "fdes": 6,
+    "total_bytes": 2805,
+    "raw_equal_bytes": 2602,
+    "total_relocations": 90,
+    "placed_relocations": 33,
+    "surviving_relocations": 57,
+    "non_relocation_diffs": 0,
+    "bodies_bin_sha256": "3a966f9574de65070d201df13933a94cd52d9aeac4297cce91c6a11546517026"
+  },
+  "negative_controls": {
+    "wrong_digest_rejected": 1,
+    "fde_shift4_rejected": 6,
+    "non_reloc_bitflip_rejected": 6,
+    "truncation_rejected": 6,
+    "placed_reloc_shift8_rejected": 33
+  },
+  "records": [
+    {
+      "id": "node115-i3920-dexreg-apply-items-st1-2c43ef0",
+      "component": "dex-registry",
+      "start": 46415600,
+      "end": 46416056,
+      "size": 456,
+      "source_offset": 0,
+      "source_body_sha256": "f087bb1ff7b4e4dc850432d434f9021932a78536d5e0b331fe2e86748f195b32",
+      "target_body_sha256": "11342ab65775062a4872a2d705ee5ba0af1ef180eaf0e8fa979ffb946d0fdccf",
+      "raw_equal_bytes": 433,
+      "total_relocations": 12,
+      "placed_relocations": 6,
+      "surviving_relocations": 6,
+      "non_relocation_diffs": 0,
+      "description": "l1/src/dex_registry/clearinghouses.rs:17:33 CGU0 apply-items loop on St (+0x7c0)",
+      "relocations": [
+        {
+          "offset": 147,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 294,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 365,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 403,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3920-dexreg-apply-items-st1-55a5b70",
+      "component": "dex-registry",
+      "start": 89807728,
+      "end": 89808184,
+      "size": 456,
+      "source_offset": 456,
+      "source_body_sha256": "63f0bd4a1b0358fd1dface5fde56db8076538fee43caf45e71984900604eb943",
+      "target_body_sha256": "4aadf3f9d4fc2e5915863ff88212d2800fa6c11554d509603b53cd53b4722e38",
+      "raw_equal_bytes": 435,
+      "total_relocations": 12,
+      "placed_relocations": 6,
+      "surviving_relocations": 6,
+      "non_relocation_diffs": 0,
+      "description": "l1/src/dex_registry/clearinghouses.rs:17:33 CGU2 apply-items loop on St (+0x7c0)",
+      "relocations": [
+        {
+          "offset": 147,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 294,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 365,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 403,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3920-dexreg-apply-items-st2-55a5d40",
+      "component": "dex-registry",
+      "start": 89808192,
+      "end": 89808648,
+      "size": 456,
+      "source_offset": 912,
+      "source_body_sha256": "244c2defdfa88d073b43978c753cf1fdef47324811b0767cbd0f69341a620c9e",
+      "target_body_sha256": "6669239061d678196868bca88c23a48f8a8d41db9095930d5b0ca2189636b6fc",
+      "raw_equal_bytes": 435,
+      "total_relocations": 12,
+      "placed_relocations": 6,
+      "surviving_relocations": 6,
+      "non_relocation_diffs": 0,
+      "description": "l1/src/dex_registry/clearinghouses.rs:17:33 CGU2 apply-items loop on St2 (+0x1330)",
+      "relocations": [
+        {
+          "offset": 147,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 294,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 365,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 403,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3920-dexreg-fee-gate-st1-2c69040",
+      "component": "dex-registry",
+      "start": 46567488,
+      "end": 46567967,
+      "size": 479,
+      "source_offset": 1368,
+      "source_body_sha256": "31e81d7d2dc4e251a4f5fa244da957d4f88b4c9430f9b0ee18efa7a8fc4a0755",
+      "target_body_sha256": "19311c01fa39c520b36df48647eb1933145b57fe55a6014eb50de9cc4efe3ee2",
+      "raw_equal_bytes": 427,
+      "total_relocations": 18,
+      "placed_relocations": 5,
+      "surviving_relocations": 13,
+      "non_relocation_diffs": 0,
+      "description": "l1/src/dex_registry/clearinghouses.rs:11:29 CGU0 fee-gate on St (+0x7c0)",
+      "relocations": [
+        {
+          "offset": 75,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "type": 2,
+          "width": 4,
+          "addend": 116
+        },
+        {
+          "offset": 139,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 226,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 335,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 357,
+          "type": 2,
+          "width": 4,
+          "addend": 116
+        },
+        {
+          "offset": 364,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 371,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 416,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 423,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 461,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3920-dexreg-fee-gate-st1-55f43a0",
+      "component": "dex-registry",
+      "start": 90129312,
+      "end": 90129791,
+      "size": 479,
+      "source_offset": 1847,
+      "source_body_sha256": "acf718200c4013e3b66b6e239168fb1ccce9a96d2584c526467ebcd6ec1521b9",
+      "target_body_sha256": "f7eab98e2b6eec5ef4a33ef736d24406f4371fdf5bc10574cc79eb173f129b38",
+      "raw_equal_bytes": 436,
+      "total_relocations": 18,
+      "placed_relocations": 5,
+      "surviving_relocations": 13,
+      "non_relocation_diffs": 0,
+      "description": "l1/src/dex_registry/clearinghouses.rs:11:29 CGU2 fee-gate on St (+0x7c0)",
+      "relocations": [
+        {
+          "offset": 75,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "type": 2,
+          "width": 4,
+          "addend": 116
+        },
+        {
+          "offset": 139,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 226,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 335,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 357,
+          "type": 2,
+          "width": 4,
+          "addend": 116
+        },
+        {
+          "offset": 364,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 371,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 416,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 423,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 461,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-i3920-dexreg-fee-gate-st2-55f4580",
+      "component": "dex-registry",
+      "start": 90129792,
+      "end": 90130271,
+      "size": 479,
+      "source_offset": 2326,
+      "source_body_sha256": "0d175ff9cd9fe7f7ba2d00e3262747a7dc269e0b756a8dfe3b290e7965c317ea",
+      "target_body_sha256": "1b9c8462be54400cb1fe683a527467ff964f1943fa5c6a42445ff3a677caed61",
+      "raw_equal_bytes": 436,
+      "total_relocations": 18,
+      "placed_relocations": 5,
+      "surviving_relocations": 13,
+      "non_relocation_diffs": 0,
+      "description": "l1/src/dex_registry/clearinghouses.rs:11:29 CGU2 fee-gate on St2 (+0x1330)",
+      "relocations": [
+        {
+          "offset": 75,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "type": 2,
+          "width": 4,
+          "addend": 116
+        },
+        {
+          "offset": 139,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 226,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 335,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 357,
+          "type": 2,
+          "width": 4,
+          "addend": 116
+        },
+        {
+          "offset": 364,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 371,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 416,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 423,
+          "type": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 461,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}

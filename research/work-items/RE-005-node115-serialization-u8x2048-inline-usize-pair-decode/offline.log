@@ -1,0 +1,32 @@
+$ python3 research/work-items/RE-005-node115-serialization-u8x2048-inline-usize-pair-decode/rebuild.py --check
+  DEST +23 call -> 0x2cd7bb0 registered node115-fp-w6-serialization-2cd7bb0 (serialization)
+  DEST +50 call -> 0x2cd7bb0 registered node115-fp-w6-serialization-2cd7bb0 (serialization)
+  DEST +283 GOT 0x64df508 R_X86_64_GLOB_DAT memcpy
+  reloc +23 kind 4 _RINvXs3_CskXugAcv34E5_12bincode_forkjNtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x2cd7bb0
+  reloc +50 kind 4 _RINvXs3_CskXugAcv34E5_12bincode_forkjNtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x2cd7bb0
+  reloc +283 kind 9 memcpy -> node field points at 0x64df508
+CHECK OK: 0x2cd9710..0x2cd9844 308 B, 296 raw-equal, 296/296 non-relocation bytes equal, 3 relocations (12 B)
+[exit 0]
+$ python3 research/work-items/RE-005-node115-serialization-u8x2048-inline-usize-pair-decode/rebuild.py --rebuild
+  DEST +23 call -> 0x2cd7bb0 registered node115-fp-w6-serialization-2cd7bb0 (serialization)
+  DEST +50 call -> 0x2cd7bb0 registered node115-fp-w6-serialization-2cd7bb0 (serialization)
+  DEST +283 GOT 0x64df508 R_X86_64_GLOB_DAT memcpy
+  reloc +23 kind 4 _RINvXs3_CskXugAcv34E5_12bincode_forkjNtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x2cd7bb0
+  reloc +50 kind 4 _RINvXs3_CskXugAcv34E5_12bincode_forkjNtB6_6Decode6decodeINtB6_11DecoderImplNtB6_11SliceReaderNtB6_13ConfigurationEECskE4R78MFThr_3app -> node field points at 0x2cd7bb0
+  reloc +283 kind 9 memcpy -> node field points at 0x64df508
+REBUILD OK: 0x2cd9710..0x2cd9844 308 B, 296 raw-equal, 296/296 non-relocation bytes equal, 3 relocations (12 B)
+[exit 0]
+$ python3 research/work-items/RE-005-node115-serialization-u8x2048-inline-usize-pair-decode/rebuild.py --negative
+NEGATIVE codegen-units=1: 304 B (target 308 B), non-relocation difference offsets: None
+NEGATIVE variants/one_layer.rs: 304 B (target 308 B), non-relocation difference offsets: None
+[exit 0]
+$ python3 research/work-items/RE-005-node115-serialization-u8x2048-inline-usize-pair-decode/rebuild.py --twins
+TWINS: 0 other FDEs of 308 B equal outside the relocations
+[exit 0]
+$ python3 -m unittest tests.test_serialization_u8x2048_inline_usize_pair_decode_115
+...
+----------------------------------------------------------------------
+Ran 3 tests in 3.425s
+
+OK
+[exit 0]

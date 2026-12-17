@@ -1,0 +1,80 @@
+{
+ "start": "0x5349c80",
+ "end": "0x5349d8b",
+ "target_sha256": "7a52db98471f890a64e90a934a1c63d178b7a82b1aa0ad451698399e5c4a0ea9",
+ "router_call": "0x55fafc4",
+ "router": "timed 0x55faa80",
+ "rebuilt": {
+  "symbol": "_ZN2ns17name_spec_handler17he70c2beb884ffcd7E",
+  "size": 267,
+  "sha256": "0834b78ea7ce24e8811aff4d443ae684659615eb8c3e55c709374fdc2cd93cb6"
+ },
+ "relocations": [
+  {
+   "offset": 51,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_rjem_malloc",
+   "label": "malloc",
+   "destination": "0x64df480",
+   "got_entry": "RELATIVE 0x6355830",
+   "got_function_fde": [
+    "0x6355830",
+    "0x63558f2"
+   ]
+  },
+  {
+   "offset": 78,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "memcpy",
+   "label": "memcpy",
+   "destination": "0x64df508",
+   "got_entry": "GLOB_DAT memcpy"
+  },
+  {
+   "offset": 144,
+   "width": 4,
+   "kind": 4,
+   "addend": -4,
+   "symbol": ".text._ZN2ns8put_spec17h76203f1f7d9d78beE",
+   "label": "put_spec",
+   "destination": "0x55e7850",
+   "callee_fde": [
+    "0x55e7850",
+    "0x55e7a76"
+   ]
+  },
+  {
+   "offset": 263,
+   "width": 4,
+   "kind": 9,
+   "addend": -4,
+   "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+   "label": "handle_error",
+   "destination": "0x64df498",
+   "got_entry": "RELATIVE 0x141e264",
+   "got_function_fde": [
+    "0x141e264",
+    "0x141e279"
+   ]
+  }
+ ],
+ "relocation_bytes": 16,
+ "raw_equal_bytes": 252,
+ "non_relocation_differences": [],
+ "flags": [
+  "--target",
+  "x86_64-unknown-linux-gnu",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "--edition",
+  "2021",
+  "-Ccodegen-units=16",
+  "-Clto=thin"
+ ],
+ "main_rs_sha256": "dbac9f51139f22b077bca4c3f5cfe6f39ec7a3f7a60ff1a62694d984f92f7d85",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)"
+}

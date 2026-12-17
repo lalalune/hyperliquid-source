@@ -1,0 +1,22 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+12c69e86c5d4d5793ae1afb995742a8c3367789c17edd46532d9b0141147860a  src/node115-orderbook/src/matching.rs
+
+running 2 tests
+. 1/2
+tif_before_price_cap_non_crossing_market_tags_cancel --- FAILED
+
+failures:
+
+---- tif_before_price_cap_non_crossing_market_tags_cancel stdout ----
+
+thread 'tif_before_price_cap_non_crossing_market_tags_cancel' (130457) panicked at tests/adversarial_matching.rs:478:50:
+called `Result::unwrap()` on an `Err` value: ExceedsMaxCap
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tif_before_price_cap_non_crossing_market_tags_cancel
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test adversarial_matching`

@@ -1,0 +1,14 @@
+[workspace]
+[package]
+name="traceprobe"
+edition="2024"
+version="0.1.0"
+[lib]
+path="lib.rs"
+[dependencies]
+tracing-core="=0.1.34"
+tracing = {version="=0.1.41",default-features=false,features=["std","log"]}
+log = {version="=0.4.35", features=["release_max_level_off"]}
+[profile.release]
+overflow-checks=true
+lto="thin"

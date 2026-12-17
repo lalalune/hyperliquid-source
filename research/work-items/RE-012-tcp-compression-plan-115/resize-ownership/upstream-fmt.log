@@ -1,0 +1,6 @@
+Diff in src/node115-tcp-compression-plan/tests/node115.rs:1:
+-use node115_tcp_compression_plan::{plan, Codec::*, Error::*, Frame, Plan::*};
++use node115_tcp_compression_plan::{Codec::*, Error::*, Frame, Plan::*, plan};
+ // Sender 0x2b7a290. No codec or socket is invoked.
+ #[test]
+ fn low_word_bypasses_and_selected_lengths_have_distinct_endian() {

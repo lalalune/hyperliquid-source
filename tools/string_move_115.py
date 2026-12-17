@@ -117,7 +117,11 @@ def move_assign(dst, src):
         dst.size = 0
         buf[0] = 0
         return None
-    src_heap = src.ptr is not None and src.ptr != "inline"
+    # Inline exactly when the pointer names the object's own
+    # inline buffer; a null pointer is not inline, so it takes
+    # the heap (buffer-exchange) arm like any other non-inline
+    # pointer.
+    src_heap = src.ptr != "inline"
     if src_heap:
         old_ptr = dst.ptr
         # Capacity is read only when the old buffer is heap (it is

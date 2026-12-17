@@ -1,0 +1,49 @@
+RE-006 #3915
+45310432840065fa6a51d9d9dded1b5e721b1bd6
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+911885e4c3f1045db47ef1cd9f99e7feb6c007ae4240c3a30bd7985a1856a518  src/node115-orderbook/src/matching.rs
+Valid signature: artifacts/node/115/hl-node
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+pub struct InsertOrderRequest {
+    pub oid: u64,
+    pub user: UserAddress,
+    pub side: Side,
+    pub limit_px: Px,
+    pub sz: Sz,
+    pub tif: Tif,
+    pub reduce_only: bool,
+    pub timestamp: u64,
+    pub cloid: Option<[u8; 16]>,
+}
+pub struct Book {
+    kind: BookKind,
+    slab: OrderSlab,
+    bids: BTreeMap<i64, Level>,
+    asks: BTreeMap<i64, Level>,
+    oid_to_slot: HashMap<u64, SlabIndex>,
+    cloid_tracker: HashMap<(UserAddress, [u8; 16]), u64>,
+    user_slots: HashMap<UserAddress, BTreeSet<SlabIndex>>,
+    last_trade_px: Option<Px>,
+    total_book_sz: Sz,
+    /// Optional open-interest cap (`Perp` books; enforced via `open_interest_cap` guard).
+    max_open_interest: Option<Sz>,
+    current_open_interest: Sz,
+}
+    pub fn insert_order(
+        &mut self,
+        req: InsertOrderRequest,
+        risk: &mut impl BookRiskOracle,
+        sink: &mut impl OverflowSink,
+    ) -> Result<InsertOutcome, InsertError> {
+            timestamp: req.timestamp,
+    pub fn cancel_order(
+        &mut self,
+        user: &UserAddress,
+        oid: u64,
+        sink: &mut impl OverflowSink,
+    ) -> Result<OrderRecord, CancelError> {
+Python 3.12.3
+wrong window exit=1
+    assert ops[site].endswith("xmm0,QWORD PTR [rcx+0xa50]")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

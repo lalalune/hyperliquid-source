@@ -1,0 +1,28 @@
+
+running 2 tests
+test primary_shadows_fallback_even_for_zero_and_over_budget_sizes ... FAILED
+test fallback_supplies_ancestor_and_current_batch ... FAILED
+
+failures:
+
+---- primary_shadows_fallback_even_for_zero_and_over_budget_sizes stdout ----
+
+thread 'primary_shadows_fallback_even_for_zero_and_over_budget_sizes' (99918) panicked at tests/vote_batches.rs:301:21:
+assertion `left == right` failed: MissingTxBatch([9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9])
+  left: 2
+ right: 4
+
+---- fallback_supplies_ancestor_and_current_batch stdout ----
+
+thread 'fallback_supplies_ancestor_and_current_batch' (99917) panicked at tests/vote_batches.rs:276:5:
+assertion `left == right` failed
+  left: MissingTxBatch([9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9])
+ right: MissingTxBatch([3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3])
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    fallback_supplies_ancestor_and_current_batch
+    primary_shadows_fallback_even_for_zero_and_over_budget_sizes
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s

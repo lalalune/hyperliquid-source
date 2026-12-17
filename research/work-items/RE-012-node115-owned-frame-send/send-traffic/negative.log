@@ -1,0 +1,96 @@
+40f195aadea7f5b49d61665da4ffe74cbeb00788
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+48e6630d3c88a51f9181277969725b1ea753fcd7000ac0cdce6258042c02f4e8  src/net-utils/Cargo.lock
+0831c664c254f93a348ee6c063de6e454b3a576295dca9143550ea72a46a4f7e  src/net-utils/src/tcp.rs
+ac1e27c41d9eba51b460e5c2774152f59d4ec867a0e1ecf4824bbb315653d8a7  src/net-utils/src/tcp/send_traffic.rs
+CARGO_TARGET_DIR=work/re005/target cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --lib tcp::send_traffic -- --test-threads=1
+     Running unittests src/lib.rs (work/re005/target/debug/deps/net_utils-b2c2334aaf5cc4be)
+
+running 5 tests
+test tcp::send_traffic::compressed_failure_charges_selected_wire_length ... FAILED
+test tcp::send_traffic::failed_flush_keeps_header_charge ... FAILED
+test tcp::send_traffic::failed_retry_does_not_charge_unstarted_tail ... FAILED
+test tcp::send_traffic::interruption_and_short_write_reuse_one_charge ... ok
+test tcp::send_traffic::second_chunk_is_charged_even_on_zero_progress ... FAILED
+
+failures:
+
+---- tcp::send_traffic::compressed_failure_charges_selected_wire_length stdout ----
+
+thread 'tcp::send_traffic::compressed_failure_charges_selected_wire_length' (101934) panicked at src/tcp/send_traffic.rs:59:5:
+assertion `left == right` failed
+  left: 3
+ right: 27
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tcp::send_traffic::failed_flush_keeps_header_charge stdout ----
+
+thread 'tcp::send_traffic::failed_flush_keeps_header_charge' (101935) panicked at src/tcp/send_traffic.rs:59:5:
+assertion `left == right` failed
+  left: 3
+ right: 8
+
+---- tcp::send_traffic::failed_retry_does_not_charge_unstarted_tail stdout ----
+
+thread 'tcp::send_traffic::failed_retry_does_not_charge_unstarted_tail' (101937) panicked at src/tcp/send_traffic.rs:59:5:
+assertion `left == right` failed
+  left: 3
+ right: 4000003
+
+---- tcp::send_traffic::second_chunk_is_charged_even_on_zero_progress stdout ----
+
+thread 'tcp::send_traffic::second_chunk_is_charged_even_on_zero_progress' (101941) panicked at src/tcp/send_traffic.rs:59:5:
+assertion `left == right` failed
+  left: 3
+ right: 4000004
+
+
+failures:
+    tcp::send_traffic::compressed_failure_charges_selected_wire_length
+    tcp::send_traffic::failed_flush_keeps_header_charge
+    tcp::send_traffic::failed_retry_does_not_charge_unstarted_tail
+    tcp::send_traffic::second_chunk_is_charged_even_on_zero_progress
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--lib`
+exit=101
+79e21b6ba7b9af5900bc2c3176b8e3199c7c527f44debedbfa783519a3801990  src/net-utils/src/tcp.rs
+ac1e27c41d9eba51b460e5c2774152f59d4ec867a0e1ecf4824bbb315653d8a7  src/net-utils/src/tcp/send_traffic.rs
+CARGO_TARGET_DIR=work/re005/target cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --lib tcp::send_traffic -- --test-threads=1
+     Running unittests src/lib.rs (work/re005/target/debug/deps/net_utils-b2c2334aaf5cc4be)
+
+running 5 tests
+test tcp::send_traffic::compressed_failure_charges_selected_wire_length ... ok
+test tcp::send_traffic::failed_flush_keeps_header_charge ... ok
+test tcp::send_traffic::failed_retry_does_not_charge_unstarted_tail ... FAILED
+test tcp::send_traffic::interruption_and_short_write_reuse_one_charge ... FAILED
+test tcp::send_traffic::second_chunk_is_charged_even_on_zero_progress ... ok
+
+failures:
+
+---- tcp::send_traffic::failed_retry_does_not_charge_unstarted_tail stdout ----
+
+thread 'tcp::send_traffic::failed_retry_does_not_charge_unstarted_tail' (121002) panicked at src/tcp/send_traffic.rs:59:5:
+assertion `left == right` failed
+  left: 11999999
+ right: 4000003
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tcp::send_traffic::interruption_and_short_write_reuse_one_charge stdout ----
+
+thread 'tcp::send_traffic::interruption_and_short_write_reuse_one_charge' (121003) panicked at src/tcp/send_traffic.rs:59:5:
+assertion `left == right` failed
+  left: 23
+ right: 11
+
+
+failures:
+    tcp::send_traffic::failed_retry_does_not_charge_unstarted_tail
+    tcp::send_traffic::interruption_and_short_write_reuse_one_charge
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--lib`
+exit=101

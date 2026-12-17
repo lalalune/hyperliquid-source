@@ -115,3 +115,40 @@ def test_dispatch_never_touches_vptr_or_fields():
     assert sub.vptr is None
     assert wrapper.released == []
     assert wrapper.base_called_with is None
+
+
+def test_exact_shapes_refused():
+    class I(int):
+        pass
+
+    def refused(wrapper):
+        try:
+            destroy(wrapper, _dispatched())
+        except ValueError:
+            return
+        raise AssertionError("malformed shape accepted")
+
+    refused(Wrapper(Subobject(slot0=I(DERIVED_DESTRUCTOR))))
+    refused(Wrapper(Subobject(slot0="derived")))
+    bad = Wrapper(Subobject(slot0=DERIVED_DESTRUCTOR, field_48=False))
+    refused(bad)
+    assert bad.sub.vptr is None and bad.released == []
+    wide_zero = Wrapper(Subobject(
+        slot0=DERIVED_DESTRUCTOR, field_48=2**64, field_38="b"))
+    assert destroy(wide_zero, _dispatched()) == "inlined"
+    assert wide_zero.released == ["b"]
+    lazy = Wrapper(Subobject(slot0=0x5D492E0, field_48=False))
+    assert destroy(lazy, _dispatched()) == "dispatched"
+    for bad_field in (I(0), I(1 << 64), 0.0):
+        bad = Wrapper(Subobject(slot0=DERIVED_DESTRUCTOR,
+                                field_48=bad_field, field_38="b"))
+        refused(bad)
+        assert bad.sub.vptr is None and bad.released == []
+    lazy = Wrapper(Subobject(slot0=0x5D492E0))
+    try:
+        destroy(lazy, None)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("non-callable dispatch accepted")
+    assert lazy.dispatched_with is None and lazy.sub.vptr is None

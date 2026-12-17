@@ -1,0 +1,9 @@
+error[E0432]: unresolved import `vaults::amount::convert_base_store`
+ --> research/work-items/vaults-base-conversion-115/packed-store/probe.rs:2:22
+  |
+2 | use vaults::amount::{convert_base_store, ConversionStop::*};
+  |                      ^^^^^^^^^^^^^^^^^^ no `convert_base_store` in `amount`
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0432`.

@@ -1,0 +1,29 @@
+$ python3 verify.py
+twin 0x3c1b380 raw-equal 704 of 750 same strings True same callees False
+twin not credited: strings or callees differ (audit rule h)
+node115-fees-day-rates-rmp-54981f0 0x54981f0 {'bytes': 750, 'raw_equal_bytes': 703, 'relocation_qualified': True} 13 relocations bound, 750 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1 window(s), 750 bytes relocation-qualified
+[exit 0]
+$ timeout 580 python3 verify.py --build
+built DayRates::serialize monos per crate (sizes): {'ftypes': [749], 'tracker': [750]}
+built _ZN6ftypes3vip1_78_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$ftypes..vip..DayRates$GT$9serialize17hf39a2d2fa18eb702E 750 bytes 13 relocations
+negative control (no skip_serializing_if on n) DayRates::serialize sizes: [598, 598]
+twin 0x3c1b380 raw-equal 704 of 750 same strings True same callees False
+twin not credited: strings or callees differ (audit rule h)
+node115-fees-day-rates-rmp-54981f0 0x54981f0 {'bytes': 750, 'raw_equal_bytes': 703, 'relocation_qualified': True} 13 relocations bound, 750 one-bit corruptions rejected
+RE-004 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 1 window(s), 750 bytes relocation-qualified
+[exit 0]
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ sha256sum harness/Cargo.lock harness/Cargo.toml harness/src/main.rs harness/ftypes/Cargo.toml harness/ftypes/src/lib.rs harness/tracker/Cargo.toml harness/tracker/src/lib.rs
+8b6e6a56514aab14967629b50d088fdcaf1461f9283543f2082167b238dcedef  harness/Cargo.lock
+98c9cc987becd9bb7e5b2dfcb93afb874388af789d29c46ec89cf38207c68c2e  harness/Cargo.toml
+7996e8335c5e0652156813af2cda58f320534016864eaa7fd88d8f746af8b2d4  harness/src/main.rs
+1f1388a3ba3601116d301554722c88ddbb7693078793be861736ceed2e2f0a31  harness/ftypes/Cargo.toml
+da6c90b4376ef94da6e39e363bd14e9c332260f861e0786e71795f7cc7aed125  harness/ftypes/src/lib.rs
+ce34307d83157e8693d5048a7bbc9ed89575c5c7a6d04404ed9c73fd0c267264  harness/tracker/Cargo.toml
+96e830e1a5393e76eca78e8b09db18ce0424bf7f5954c78413600f4b9cdbd2bd  harness/tracker/src/lib.rs
+[exit 0]
+$ python3 tools/byte_window_overlaps.py   (from the repository root, after registering the window)
+[exit 0, no output = no overlapping node115 windows]

@@ -1,0 +1,29 @@
+RE-012 #3911 bash research/work-items/RE-012-node115-lock-report-collisions/large-sort/replay.sh
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a64259307cc8338b6323d288f1d5ef1b77441f186b63d1013d16d640dde46514  research/work-items/RE-012-node115-lock-report-collisions/large-sort/trace.py
+ae9f4dba576ec1d7074b8c4733e36b4cc73bcb03f6c0f9c5a481107190d33dc5  research/work-items/RE-012-node115-lock-report-collisions/large-sort/ties.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+Before
+compares string bytes. Tie stability across all its helpers remains open.
+refusing optimized Python (-O/-OO)
+front
+    both_buffered_merge_directions
+    leaf_boundaries_and_first_large_report
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+back
+    both_buffered_merge_directions
+    leaf_boundaries_and_first_large_report
+test result: FAILED. 2 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+scatter
+    every_pivot_and_both_partition_predicates
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+after
+
+running 4 tests
+test all_four_row_rank_patterns ... ok
+test both_buffered_merge_directions ... ok
+test every_pivot_and_both_partition_predicates ... ok
+test leaf_boundaries_and_first_large_report ... 21 rows, a:b:7 drain indices [0, 6, 8, 9, 11, 17, 20]
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

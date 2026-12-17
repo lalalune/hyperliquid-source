@@ -1,0 +1,21 @@
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+  [ 9] .rela.dyn         RELA            0000000000006be8 006be8 163cc8 18   A  4   0  8
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+001a9754 0000000000000048 001a9758 FDE cie=00000000 pc=0000000003c087b0..0000000003c08902
+004c8148 0000000000000050 00131a20 FDE cie=0039672c pc=0000000002a80cb0..0000000002a8113f
+ceb839f56f40fdd0a9aa709de15e02f6cf8966f18d7481d1b6d30324266c3bc2  src/node115-spot-scalar-conversions/src/lib.rs
+7c928e766fd33bb5e17df3b3489a10e91219f20767c02b9f93f077e72069751b  src/node115-spot-scalar-conversions/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+opt=0
+error[E0432]: unresolved imports `node115_spot_scalar_conversions::AssetLinks`, `node115_spot_scalar_conversions::batch_asset_key`
+ --> research/work-items/RE-004-node115-spot-amount-batch-handoff/pair-key/check.rs:1:39
+  |
+1 | use node115_spot_scalar_conversions::{AssetLinks, batch_asset_key};
+  |                                       ^^^^^^^^^^  ^^^^^^^^^^^^^^^ no `batch_asset_key` in the root
+  |                                       |
+  |                                       no `AssetLinks` in the root
+
+error: aborting due to 1 previous error
+
+For more information about this error, try `rustc --explain E0432`.

@@ -291,10 +291,8 @@ class BlockBuilder:
 
     def add(self, key, value, value_delta=None):
         size_at_entry = len(self.buffer)
-        if self.counter >= self.restart_interval:
-            self.restarts.append(size_at_entry & MASK32)
-            self.estimate += 4
-            self.counter = 0
+        restart = self.counter >= self.restart_interval
+        if restart:
             shared = 0
         elif self.use_delta:
             limit = min(len(self.last_key), len(key))
@@ -303,6 +301,19 @@ class BlockBuilder:
                 shared += 1
         else:
             shared = 0
+        # The delta slice is dereferenced with no null check, so a
+        # missing delta on the shared-prefix arm is refused before
+        # the restart bookkeeping or any buffer append lands:
+        # otherwise the refusal would leave a partial entry (header
+        # and key suffix, no value) in buffer_ and break the
+        # estimate == buffer size + 4*len(restarts) + 4 invariant.
+        if shared > 0 and self.use_value_delta and value_delta is None:
+            raise ValueError("body dereferences the delta slice "
+                             "with no null check")
+        if restart:
+            self.restarts.append(size_at_entry & MASK32)
+            self.estimate += 4
+            self.counter = 0
         non_shared = len(key) - shared
         if self.use_value_delta:
             header = (encode_varint32(shared)
@@ -314,9 +325,6 @@ class BlockBuilder:
         self.buffer.append(header)
         self.buffer.append(key[shared:])
         if shared > 0 and self.use_value_delta:
-            if value_delta is None:
-                raise ValueError("body dereferences the delta slice "
-                                 "with no null check")
             self.buffer.append(value_delta)
         else:
             self.buffer.append(value)

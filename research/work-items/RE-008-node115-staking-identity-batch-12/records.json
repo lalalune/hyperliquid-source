@@ -1,0 +1,243 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=cdylib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Clto=thin",
+  "-Csave-temps",
+  "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "signer_key",
+   "start": 57451952,
+   "end": 57452859,
+   "source_offset": 0,
+   "source_body_sha256": "9a474353aa3bd6e479b81fe0b1ceaba48dbd2e152343c5f5b9ab8a5408f5618b",
+   "target_body_sha256": "101a7da1f89de644472f98bb6f68c6948f01048c45a37347cea3008f732e7305",
+   "relocations": [
+    {
+     "offset": 192,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 756,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 192,
+     "target": "0x4551810",
+     "role": "ring search, epochs (contract)"
+    },
+    {
+     "offset": 756,
+     "target": "0x37c5530",
+     "role": "B-tree iterator step (contract)"
+    }
+   ],
+   "comparison": {
+    "bytes": 907,
+    "raw_equal_bytes": 901,
+    "relocation_bytes": 8,
+    "non_relocation_bytes": 899,
+    "equal_non_relocation_bytes": 899,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     192,
+     193,
+     194,
+     756,
+     757,
+     758
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "reward_rate",
+   "start": 63144800,
+   "end": 63145294,
+   "source_offset": 907,
+   "source_body_sha256": "5c54e27e2c26441b0097a79b3f529fc81ae9e078f503d6f7e84683087aba2196",
+   "target_body_sha256": "c6528660d0bbe207bba1e78f766864450d57c7d1da2ca38c92baf1512a18a6d8",
+   "relocations": [
+    {
+     "offset": 30,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 257,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 287,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 299,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 372,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 384,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 403,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 419,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 437,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 461,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 30,
+     "target": "0x3be6f50",
+     "role": "stakes of the round (contract)"
+    },
+    {
+     "offset": 257,
+     "target": "0x434f110",
+     "role": "checked stake sum (contract)"
+    },
+    {
+     "offset": 287,
+     "target": "0x451210",
+     "role": "integer to float, exponents"
+    },
+    {
+     "offset": 299,
+     "target": "0x450170",
+     "role": "integer to float, offsets"
+    },
+    {
+     "offset": 372,
+     "target": "0x459a60",
+     "role": "1000"
+    },
+    {
+     "offset": 384,
+     "target": "0x459010",
+     "role": "infinity"
+    },
+    {
+     "offset": 403,
+     "target": "0x459058",
+     "role": "seconds per year"
+    },
+    {
+     "offset": 419,
+     "target": "0x459010",
+     "role": "infinity"
+    },
+    {
+     "offset": 437,
+     "target": "0x4596b0",
+     "role": "0.015"
+    },
+    {
+     "offset": 461,
+     "target": "0x459420",
+     "role": "-0.5"
+    }
+   ],
+   "comparison": {
+    "bytes": 494,
+    "raw_equal_bytes": 455,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 454,
+    "equal_non_relocation_bytes": 454,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     30,
+     31,
+     32,
+     33,
+     257,
+     258,
+     259,
+     287,
+     288,
+     289,
+     290,
+     299,
+     300,
+     301,
+     302,
+     372,
+     373,
+     374,
+     375,
+     384,
+     385,
+     386,
+     387,
+     403,
+     404,
+     405,
+     406,
+     419,
+     420,
+     421,
+     422,
+     437,
+     438,
+     439,
+     440,
+     461,
+     462,
+     463,
+     464
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

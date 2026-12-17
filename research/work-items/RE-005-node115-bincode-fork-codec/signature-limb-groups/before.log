@@ -1,0 +1,33 @@
+   Compiling bincode-fork v0.1.0 (PROJECT/src/bincode-fork)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running tests/signature_groups.rs (src/bincode-fork/target/debug/deps/signature_groups-9a51f32a58337116)
+
+running 2 tests
+test two_reservations_then_one_raw_byte ... FAILED
+test marker_state_at_every_limb ... FAILED
+
+failures:
+
+---- two_reservations_then_one_raw_byte stdout ----
+
+thread 'two_reservations_then_one_raw_byte' (29926) panicked at tests/signature_groups.rs:18:5:
+assertion `left == right` failed
+  left: 64
+ right: 32
+
+---- marker_state_at_every_limb stdout ----
+
+thread 'marker_state_at_every_limb' (29925) panicked at tests/signature_groups.rs:18:5:
+assertion `left == right` failed
+  left: 64
+ right: 32
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    marker_state_at_every_limb
+    two_reservations_then_one_raw_byte
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test signature_groups`

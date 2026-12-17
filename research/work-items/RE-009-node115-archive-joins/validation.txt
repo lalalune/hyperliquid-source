@@ -1,0 +1,112 @@
+RE-009-node115-archive-joins
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+bash research/work-items/RE-009-node115-archive-joins/check.sh work/storage115/j
+    Finished `release` profile [optimized] target(s) in 1m 31s
+2f2bf5f754db01bc379f13708825c59f5272d8a65b3f0f3d23217442ca74a6a5  work/storage115/j/release/block-join
+PASS native point and range pending twice, ready, context change, missing and corrupt heights, count and overflow guards, max height, cancellation, panic, five error messages
+PASS 11 caller guards and 276 changed table/string bytes rejected
+0x2a191e0 BlockReader point future 967 28 relocations, all positions challenged
+0x29e6c90 Drop point future 235 7 relocations, all positions challenged
+0x29e7380 Drop range future 235 7 relocations, all positions challenged
+0x29ec2f0 Drop point join future 95 2 relocations, all positions challenged
+0x29ec150 Drop range join future 95 2 relocations, all positions challenged
+0x29f5570 Drop archive reader 50 2 relocations, all positions challenged
+0x2a02770 Format blocking task diagnostic 58 3 relocations, all positions challenged
+0x2a02070 Wrap literal blocking task diagnostic 51 2 relocations, all positions challenged
+0x16940b0 BlockReaderError display recheck 297 16 relocations, all positions challenged
+0x2b3ddb0 unmatched 720 vs 747
+0x2e4b3d0 unmatched 339 vs 354
+0x29b0880 unmatched 246 vs 227
+PASS 15 caller edges, 8 new windows, 1786 bytes
+bash research/work-items/RE-009-node115-archive-joins/check.sh work/storage115/k
+    Finished `release` profile [optimized] target(s) in 3.61s
+2f2bf5f754db01bc379f13708825c59f5272d8a65b3f0f3d23217442ca74a6a5  work/storage115/k/release/block-join
+PASS native point and range pending twice, ready, context change, missing and corrupt heights, count and overflow guards, max height, cancellation, panic, five error messages
+PASS 11 caller guards and 276 changed table/string bytes rejected
+0x2a191e0 BlockReader point future 967 28 relocations, all positions challenged
+0x29e6c90 Drop point future 235 7 relocations, all positions challenged
+0x29e7380 Drop range future 235 7 relocations, all positions challenged
+0x29ec2f0 Drop point join future 95 2 relocations, all positions challenged
+0x29ec150 Drop range join future 95 2 relocations, all positions challenged
+0x29f5570 Drop archive reader 50 2 relocations, all positions challenged
+0x2a02770 Format blocking task diagnostic 58 3 relocations, all positions challenged
+0x2a02070 Wrap literal blocking task diagnostic 51 2 relocations, all positions challenged
+0x16940b0 BlockReaderError display recheck 297 16 relocations, all positions challenged
+0x2b3ddb0 unmatched 720 vs 747
+0x2e4b3d0 unmatched 339 vs 354
+0x29b0880 unmatched 246 vs 227
+PASS 15 caller edges, 8 new windows, 1786 bytes
+cargo +1.95.0 test --offline --locked  --features archive-index,async-reader --manifest-path src/node115-db/archive-block/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3m 18s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test x86_64_row_strides ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+running 1 test
+test hash_lookups_and_height_reader_hold_independent_leases ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test legacy_map_alias_and_missing_price ... ok
+test receipt_positions_required_and_type_checked ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test five_transaction_layouts_and_quantity_widths ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+cargo +1.95.0 test --offline --locked --release --features archive-index,async-reader --manifest-path src/node115-db/archive-block/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 1m 10s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 6 tests
+test x86_64_row_strides ... ok
+test genesis_override_and_nonzero_withdrawals_presence ... ok
+test independent_root_mismatches_under_recomputed_hashes ... ok
+test all_five_signed_payloads_feed_the_ordered_trie ... ok
+test map_sort_duplicates_and_two_storage_modes ... ok
+test check_archive_before_accepting_the_remaining_fields ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test hash_lookups_and_height_reader_hold_independent_leases ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 4 tests
+test block_variant_is_case_sensitive_and_uses_a_single_entry ... ok
+test map_requires_block_and_receipts_and_rejects_duplicates ... ok
+test positional_fields_require_the_nil_slot ... ok
+test unknown_fields_consume_a_value_with_the_same_depth_budget ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test five_transaction_layouts_and_quantity_widths ... ok
+test binary_signature_parity_and_address_boundaries ... ok
+test hash_before_header_and_withdrawal_slot ... ok
+test nested_maps_and_pair_sequences_reject_duplicate_decoded_keys ... ok
+test system_transaction_requires_a_receipt_position_and_defaults_sender ... ok
+test receipt_positions_required_and_type_checked ... ok
+test legacy_map_alias_and_missing_price ... ok
+test typed_point_value_and_every_truncation ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s

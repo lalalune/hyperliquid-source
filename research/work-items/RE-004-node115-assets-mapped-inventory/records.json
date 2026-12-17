@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-node115-assets-mapped-inventory",
+  "component": "assets",
+  "issue": 3908,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "coordinate_system": "ELF virtual address"
+  },
+  "source_counts": {
+    "closure_observed_source_files": 8,
+    "closure_verified_locations": 144,
+    "closure_key_business_fdes_total": 12,
+    "closure_key_business_fdes_assets_owned": 11,
+    "closure_key_business_fdes_cross_component": 1,
+    "registered_assets_windows": 398,
+    "registered_assets_bytes": 135291,
+    "src_cited_assets_fdes": 57,
+    "assets_bracketed_residual_fdes": 87,
+    "assets_bracketed_residual_bytes": 130451,
+    "unified_distinct_fdes": 511,
+    "unified_total_bytes": 295373,
+    "unified_non_panicking_fdes": 323,
+    "unified_location_census_fdes": 188
+  },
+  "domain_breakdown": {
+    "bracketed_uncompared": 87,
+    "debug_display_fmt": 28,
+    "other_assets": 11,
+    "perp_pdi_meta": 32,
+    "qtys_arithmetic_domain": 24,
+    "serde_rmp_wire": 217,
+    "spot_token_meta": 106,
+    "wire_qty_decimal": 6
+  },
+  "cross_component_key_business_fdes": [
+    {
+      "start": "0x3c43150",
+      "end": "0x3c432f4",
+      "size": 420,
+      "role": "PerpMeta_margin_table_lookup_builtin_50_perp_meta_rs_247",
+      "registered_owner": "risk"
+    }
+  ],
+  "location_census_reconciliation": {
+    "total_closure_location_fdes": 783,
+    "owned_in_unified_assets": 188,
+    "owned_in_unified_assets_bytes": 162732,
+    "registered_sibling_inliners_total": 90,
+    "registered_sibling_inliners_bytes": 79454,
+    "registered_sibling_inliners_by_component": {
+      "action-dispatch": 3,
+      "evm": 1,
+      "exchange": 4,
+      "fees": 20,
+      "info-api": 1,
+      "l1-shared": 1,
+      "orderbook": 21,
+      "risk": 30,
+      "staking": 4,
+      "vaults": 5
+    },
+    "unassigned_caller_inliners_excluded": 505,
+    "unassigned_caller_inliners_bytes": 1778380,
+    "note": "Reconciles all 783 FDEs referencing l1/src/{asset,qtys,perp_meta,spot_meta,wire_qty} panic Locations. Separates 90 registered sibling-component inliners and 505 unassigned caller bodies out of the owned `assets` FDE set instead of conflating ~2 MB of callers."
+  },
+  "core_nonpanic_checks": {
+    "qtys_sub256_borrow_0x2ccdd80": true,
+    "qtys_five_significant_digits_0x269d520": true,
+    "perp_mixed_tuple_threshold_0x2c6f290": true,
+    "perp_notional_helper_a_0x276d0f0": true,
+    "perp_notional_helper_b_0x5b00f70": true
+  },
+  "rodata_literals": [
+    {
+      "name": "l1/src/asset/pdi.rs",
+      "va": "0x448f4e",
+      "ascii": "l1/src/asset/pdi.rs"
+    },
+    {
+      "name": "l1/src/perp_meta.rs",
+      "va": "0x437df7",
+      "ascii": "l1/src/perp_meta.rs"
+    },
+    {
+      "name": "l1/src/qtys/impl_ntl.rs",
+      "va": "0x43df4b",
+      "ascii": "l1/src/qtys/impl_ntl.rs"
+    },
+    {
+      "name": "l1/src/qtys/impl_sz.rs",
+      "va": "0x446e52",
+      "ascii": "l1/src/qtys/impl_sz.rs"
+    },
+    {
+      "name": "l1/src/qtys/impl_wei.rs",
+      "va": "0x43f393",
+      "ascii": "l1/src/qtys/impl_wei.rs"
+    },
+    {
+      "name": "l1/src/qtys/mod.rs",
+      "va": "0x435910",
+      "ascii": "l1/src/qtys/mod.rs"
+    },
+    {
+      "name": "l1/src/spot_meta.rs",
+      "va": "0x432b6f",
+      "ascii": "l1/src/spot_meta.rs"
+    },
+    {
+      "name": "l1/src/wire_qty.rs",
+      "va": "0x43e2bd",
+      "ascii": "l1/src/wire_qty.rs"
+    }
+  ],
+  "rodata_constants": [
+    {
+      "name": "pow10_f64_prefix_0x91b7c0",
+      "va": "0x91b7c0",
+      "hex": "000000000000f03f000000000000244000000000000059400000000000408f40"
+    },
+    {
+      "name": "pow10_f64_prefix_0x60d448",
+      "va": "0x60d448",
+      "hex": "000000000000f03f000000000000244000000000000059400000000000408f40"
+    }
+  ],
+  "instruction_anchors": [
+    {
+      "name": "wire_qty_normalize_entry_0x41c57f0",
+      "va": "0x41c57f0",
+      "hex": "415741564154534883ec484885f6"
+    },
+    {
+      "name": "perp_meta_builtin_margin_table_50_0x3c4315d",
+      "va": "0x3c4315d",
+      "hex": "83fa32732f488b5e584189d68b"
+    },
+    {
+      "name": "spot_meta_usdc_wei_per_base_sz_0x3c49360",
+      "va": "0x3c49360",
+      "hex": "50488b47284885c00f84ab000000"
+    },
+    {
+      "name": "spot_meta_has_usdc_spot_0x3c49df0",
+      "va": "0x3c49df0",
+      "hex": "50483b77287353488b47204869d6"
+    },
+    {
+      "name": "spot_meta_px_to_f64_0x50be9e0",
+      "va": "0x50be9e0",
+      "hex": "50488b42104839c6737b48c1"
+    },
+    {
+      "name": "spot_meta_sz_to_f64_0x50bebc0",
+      "va": "0x50bebc0",
+      "hex": "504885ff745a488b42104839"
+    },
+    {
+      "name": "spot_meta_deployer_fee_share_0x2c58880",
+      "va": "0x2c58880",
+      "hex": "483b96b80000000f83ac0000"
+    },
+    {
+      "name": "qtys_scale_nonneg_i64_0x46a6aa0",
+      "va": "0x46a6aa0",
+      "hex": "4885ff787ff2480f2acff20f"
+    },
+    {
+      "name": "qtys_sub256_borrow_0x2ccdd80",
+      "va": "0x2ccdd80",
+      "hex": "488b02482906488b42084819"
+    },
+    {
+      "name": "qtys_five_significant_digits_0x269d520",
+      "va": "0x269d520",
+      "hex": "4889f8b9010000004881ffa0"
+    },
+    {
+      "name": "perp_mixed_tuple_threshold_0x2c6f290",
+      "va": "0x2c6f290",
+      "hex": "8b4760488b4f283b87944200"
+    },
+    {
+      "name": "asset_pdi_entry_0x22b3160",
+      "va": "0x22b3160",
+      "hex": "55415741564155415453504c"
+    }
+  ],
+  "call_graph_summary": {
+    "internal_e8_edges": 85,
+    "outbound_e8_edges_by_registered_component": {
+      "action-dispatch": 17,
+      "action-wire": 18,
+      "consensus": 1,
+      "dex-registry": 4,
+      "evm": 7,
+      "fees": 1,
+      "foundation": 829,
+      "node-runtime": 1,
+      "orderbook": 1,
+      "risk": 14
+    },
+    "outbound_e8_distinct_uncompared_callees": 191,
+    "note": "Unifies all 398 registered `assets` byte-windows, 11 owned closure key business FDEs, 57 FDEs cited across the 21 owned `assets` crates + core non-panicking anchors, and 87 strictly `assets`-bracketed residual FDEs. total_function_windows for identity stays null pending uncompared outbound callee attribution."
+  },
+  "inventory_tsv_sha256": "3024047900c759bd45d477a56a09103f5c3155602b48836aa77b21e72ae60195"
+}

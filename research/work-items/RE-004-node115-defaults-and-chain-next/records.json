@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0",
+  "flags": [
+    "--crate-type=lib",
+    "--edition=2021",
+    "--emit=obj",
+    "-Copt-level=3",
+    "-Coverflow-checks=on"
+  ],
+  "total_bytes": 238,
+  "raw_equal_bytes": 238,
+  "one_bit_controls_rejected": 238,
+  "bodies_sha256": "b238869626f9216bbcdd64d9a3a4cc35d1f18f522a985ef45e81660fbd0a7df8",
+  "windows": [
+    {
+      "id": "node115-fees-spot-default-3d25c00",
+      "symbol": ".text._ZN3lib12spot_default17h0d71c5e122b72decE",
+      "label": "SpotUserState::default (0x3d25c00)",
+      "start": 64117760,
+      "end": 64117810,
+      "length": 50,
+      "offset": 0,
+      "relocations": 0,
+      "raw_equal_bytes": 50,
+      "target_body_sha256": "9294f2c8200cb52f36621e27de5a50b647691a4603b17493e9fb21dbbcdba2c7",
+      "source_body_sha256": "9294f2c8200cb52f36621e27de5a50b647691a4603b17493e9fb21dbbcdba2c7"
+    },
+    {
+      "id": "node115-fees-perp-default-44e9f40",
+      "symbol": ".text._ZN3lib12perp_default17hf96f317970037cdfE",
+      "label": "PerpUserState::default (0x44e9f40)",
+      "start": 72261440,
+      "end": 72261517,
+      "length": 77,
+      "offset": 50,
+      "relocations": 0,
+      "raw_equal_bytes": 77,
+      "target_body_sha256": "a8a433e03854cb09a7125413db4fc45cbbfe4d79993216f71da741af50be82ba",
+      "source_body_sha256": "a8a433e03854cb09a7125413db4fc45cbbfe4d79993216f71da741af50be82ba"
+    },
+    {
+      "id": "node115-fees-rate-chain-next-36e1b90",
+      "symbol": ".text._ZN3lib24chain3_and_then_or_clear17h03e6b192538b716cE",
+      "label": "core::iter::Chain<Chain<Iter<f64>,Iter<f64>>,Iter<f64>> and_then_or_clear (0x36e1b90)",
+      "start": 57547664,
+      "end": 57547775,
+      "length": 111,
+      "offset": 127,
+      "relocations": 0,
+      "raw_equal_bytes": 111,
+      "target_body_sha256": "20096664afc8fb5a678d43e991059fd068ed120ae1a2f9c0045c384bdf7ed713",
+      "source_body_sha256": "20096664afc8fb5a678d43e991059fd068ed120ae1a2f9c0045c384bdf7ed713"
+    }
+  ]
+}

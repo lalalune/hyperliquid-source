@@ -24,9 +24,20 @@ def make_holder(flag10=0, inner=None, cb_arg=30):
 
 
 def test_null_inner_skips_flag_and_argument_reads():
-    holder = {"inner": None}
-    lazy_init(holder)
-    assert holder == {"inner": None}
+    for null in (None, 0, 1 << 64, -(1 << 64)):
+        holder = {"inner": null}
+        lazy_init(holder)
+        assert holder == {"inner": null}
+
+
+def test_live_inner_still_reads_flag_before_callback():
+    # A non-null holder with an unset flag must reach the flag access.
+    try:
+        lazy_init({"inner": {"first": None}})
+    except KeyError as exc:
+        assert exc.args == ("flag10",)
+    else:
+        raise AssertionError("live inner skipped the flag read")
 
 
 def test_inner_none_returns_flag_untouched():
@@ -34,6 +45,21 @@ def test_inner_none_returns_flag_untouched():
     holder["inner"] = None
     lazy_init(holder)
     assert holder["flag10"] == 0, holder
+
+
+def test_inner_null_qword_spelling():
+    # [holder] is a qword pointer: a plain 0 (or 2**64 wrapping
+    # to it) is the null inner that returns at once, not only
+    # None -- the same arm test_null_inner_skips_flag_and_
+    # argument_reads pins for None, flag byte unread.
+    for null_inner in (0, 2**64):
+        holder = {"inner": null_inner}
+        lazy_init(holder)
+        assert holder == {"inner": null_inner}
+        holder = make_holder(flag10=0)
+        holder["inner"] = null_inner
+        lazy_init(holder)
+        assert holder["flag10"] == 0, holder
 
 
 def test_flag_nonzero_returns_flag_untouched():
@@ -133,6 +159,14 @@ def test_unread_fields_and_exact_ints():
     inner = {"first": None, "field20": 7, "field18": "bad"}
     callback(inner, "bad")
     assert inner["field18"] == "bad"
+    # Same arm through lazy_init: [inner] == 0 with field20 != 0
+    # calls the callback, whose null arm never reads the amount,
+    # so a malformed cb_arg stays unread and the flag is set.
+    for bad in (True, 1.5, "7", None):
+        inner = {"first": None, "field20": 7, "field18": 50}
+        holder = make_holder(flag10=0, inner=inner, cb_arg=bad)
+        lazy_init(holder)
+        assert inner["field18"] == 50 and holder["flag10"] == 1
     # Read fields refuse bool/float/string instead of aliasing/crashing.
     for bad in (True, 1.5, "7", None):
         inner = {"first": None, "field20": bad, "field18": 50}
@@ -161,6 +195,24 @@ def test_unread_fields_and_exact_ints():
     holder = make_holder(flag10=0, inner=inner, cb_arg=(1 << 64) + 30)
     lazy_init(holder)
     assert inner["field18"] == 70 and holder["flag10"] == 1
+
+
+def test_first_null_qword_spelling():
+    # [inner] is a qword: a plain 0 (or 2**64 wrapping to it) is
+    # the null the binary tests, not only None.
+    for null_first in (0, 2**64):
+        inner = {"first": null_first, "field20": 0, "field18": 50}
+        holder = make_holder(flag10=0, inner=inner, cb_arg=30)
+        lazy_init(holder)
+        assert inner["field18"] == 50 and holder["flag10"] == 1
+        # The field20 arm still runs the callback, whose null arm
+        # returns without storing or reading the amount.
+        inner = {"first": null_first, "field20": 7, "field18": 50}
+        holder = make_holder(flag10=0, inner=inner, cb_arg="bad")
+        lazy_init(holder)
+        assert inner["field18"] == 50 and holder["flag10"] == 1
+        callback(inner, 9)
+        assert inner["field18"] == 50
 
 
 def test_packet_checks():

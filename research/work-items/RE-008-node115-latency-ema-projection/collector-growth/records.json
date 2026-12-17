@@ -1,0 +1,105 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "inputs": {
+    "research/work-items/RE-008-node115-latency-ema-projection/collector-growth/src/main.rs": "398460050fbf67c5b4cbec1ed1e6f74d3930de6f6fa8744530f96a2e470f7f41",
+    "research/work-items/RE-008-node115-latency-ema-projection/collector-growth/Cargo.lock": "53800bb8de11f2f29051b28816d1d64998a896c2bc702b7e8efaabbee0b9c888",
+    "research/work-items/RE-008-node115-latency-ema-projection/collector-growth/Cargo.toml": "7dab2616eee044ad72e6f69e50e1926df08717b5725106499654f7521e831945",
+    "src/node115-latency-ema-projection/lib.rs": "fd57efebe76b63b0007be03088c26b89814669a4546a0b51eb40d436510e6a11",
+    "src/node115-latency-ema-projection/line.rs": "70c2dc313a0cf1cc8bc6537b292a1a55d74b4f809aabdf92125863d0e620438f"
+  },
+  "bodies": [
+    {
+      "label": "spec_from_iter",
+      "dependency": "rust-alloc",
+      "start": 95948448,
+      "end": 95949006,
+      "size": 558,
+      "target_body_sha256": "f0a310a1839d5c816c6a82f1266d4901eb1daf28c9e4c2ad781ea90db594dcbc",
+      "source_sha256": "fbc6d36ec8d0fae4cc7109ed6cb35a99738022068e061d31b573a18916ca92ab",
+      "source_offset": 0,
+      "source_size": 560,
+      "fields": [],
+      "raw_equal": null,
+      "placed_equal": null
+    },
+    {
+      "label": "do_reserve_and_handle",
+      "dependency": "rust-alloc",
+      "start": 93731344,
+      "end": 93731486,
+      "size": 142,
+      "target_body_sha256": "37f864d40da7794e460e18291f2e0762d6b0a6b0656e4d9dd13edb27ea145db0",
+      "source_sha256": "c10ebdaa5d0aeb47f00439a82a0e64fa4b7852702a972e58507af4dcde793ea8",
+      "source_offset": 560,
+      "source_size": 142,
+      "fields": [
+        {
+          "offset": 19,
+          "label": "handle_error",
+          "destination": 105772184,
+          "addend": -4,
+          "kind": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 96,
+          "label": "finish_grow",
+          "destination": 93730384,
+          "addend": -4,
+          "kind": "R_X86_64_PLT32"
+        },
+        {
+          "offset": 138,
+          "label": "handle_error",
+          "destination": 105772184,
+          "addend": -4,
+          "kind": "R_X86_64_GOTPCREL"
+        }
+      ],
+      "raw_equal": 132,
+      "placed_equal": 142
+    },
+    {
+      "label": "finish_grow",
+      "dependency": "rust-alloc",
+      "start": 93730384,
+      "end": 93730617,
+      "size": 233,
+      "target_body_sha256": "2f2072b8150471eda3ff36a70d029b609d17a224f93abbabb08ef5dc22659896",
+      "source_sha256": "2a1792761f9d4084463a4e1493fd2adac08d397bf6b18c1bc946738c13b2e778",
+      "source_offset": 702,
+      "source_size": 233,
+      "fields": [
+        {
+          "offset": 111,
+          "label": "_rjem_rallocx",
+          "destination": 105772416,
+          "addend": -4,
+          "kind": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 125,
+          "label": "_rjem_realloc",
+          "destination": 105772424,
+          "addend": -4,
+          "kind": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 168,
+          "label": "_rjem_mallocx",
+          "destination": 105772432,
+          "addend": -4,
+          "kind": "R_X86_64_GOTPCREL"
+        },
+        {
+          "offset": 179,
+          "label": "_rjem_malloc",
+          "destination": 105772160,
+          "addend": -4,
+          "kind": "R_X86_64_GOTPCREL"
+        }
+      ],
+      "raw_equal": 221,
+      "placed_equal": 233
+    }
+  ]
+}

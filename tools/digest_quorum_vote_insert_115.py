@@ -38,6 +38,7 @@ import bisect
 import struct
 import sys
 from pathlib import Path
+from types import MappingProxyType
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT, check, manifest_item
@@ -51,7 +52,7 @@ PACKET = ROOT / 'research/work-items/RE-008-digest-quorum-vote-insert-115'
 HANDLER_A, HANDLER_B, HANDLER2_A, HANDLER2_B = 0x5862560, 0x5862770, 0x5869400, 0x5869610
 UPDATE, UPDATE2, VOTE_INSERT, MSG_HASH = 0x5afa7f0, 0x5afadd0, 0x537b870, 0x38d2920
 
-FIXED = {
+FIXED = MappingProxyType({
     # handler A: hash, recover, compare, height bound
     0x58625b1: 'e86a0307fe',                    # call 0x38d2920
     0x58625c1: 'ff1511e5c700',                  # call [slot 0x64e0ad8]
@@ -110,7 +111,7 @@ FIXED = {
     # vote insert takes store +0x18
     0x537b899: '4989f5',                        # mov r13, rsi             (store)
     0x537b96c: '498d4518',                      # lea rax, [r13+0x18]
-}
+})
 CALLS = (
     (0x58625b1, MSG_HASH),
     (0x58626e3, UPDATE),
@@ -120,8 +121,8 @@ CALLS = (
     (0x5afaa5f, 0x57c9430),
     (0x5afab8f, VOTE_INSERT),
 )
-SLOTS = {0x64e0ad8: 0x1536a90, 0x64e6470: 0x3c3a3f0, 0x64e4f18: 0x3c3d240, 0x64e6478: 0x36ca5b0,
-         0x64df510: 0x160b3a0, 0x64df518: 0x160bcd0}
+SLOTS = MappingProxyType({0x64e0ad8: 0x1536a90, 0x64e6470: 0x3c3a3f0, 0x64e4f18: 0x3c3d240, 0x64e6478: 0x36ca5b0,
+         0x64df510: 0x160b3a0, 0x64df518: 0x160bcd0})
 
 
 def relocations(data):
@@ -155,6 +156,17 @@ SLOT_CALLS = ((0x58625c1, 0x64e0ad8), (0x5afa84f, 0x64e6470), (0x5afa8b9, 0x64e4
 
 
 def bind(data, fdes):
+    # The image is the captured binary and the FDEs its frame extents:
+    # a mutable image could change under the checks, and a torn FDE
+    # record would crash inside the frame lookup instead of being
+    # refused as changed evidence.
+    if type(data) is not bytes:
+        raise ValueError('image is not exact bytes')
+    if type(fdes) not in (list, tuple):
+        raise ValueError('fdes is not a list or tuple of records')
+    for fde in fdes:
+        if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
+            raise ValueError('fde record is not an exact start/end record')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     for va, target in CALLS:
@@ -185,7 +197,9 @@ def bind(data, fdes):
               for name, t in targets.items()}
     expected = {'update': ['0x58626e3', '0x58628f3'], 'update2': ['0x5869583', '0x5869793'],
                 'vote_insert': ['0x5afab8f'], 'handler_a': ['0x550ed20', '0x55fa523'],
-                'handler_b': ['0x54f86b0', '0x55fb5f3']}
+                'handler_b': ['0x54f86b0', '0x55fb5f3'],
+                'handler2_a': ['0x5549090', '0x55fa7bc'],
+                'handler2_b': ['0x5524ba0', '0x55fb88c']}
     for name, sites in expected.items():
         if census[name]['direct_calls'] != sites:
             raise ValueError(f'call census changed for {name}')

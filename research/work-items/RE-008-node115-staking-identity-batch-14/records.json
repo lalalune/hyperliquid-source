@@ -1,0 +1,1335 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=cdylib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Clto=thin",
+  "-Csave-temps",
+  "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "decay_staking_guard",
+   "start": 69379632,
+   "end": 69381093,
+   "source_offset": 0,
+   "source_body_sha256": "67f832b5b5c67aa15b1aeb65d0cc6b02bbe32b32658a301c5af545ca80dc8882",
+   "target_body_sha256": "9130bf8a1f403ea1d6c9e29a0b6a057485e94a983cf69e80cc018a4d206b08ee",
+   "relocations": [
+    {
+     "offset": 46,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 254,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 308,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 339,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 359,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 392,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 400,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 420,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 442,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 456,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 476,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 529,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 552,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 565,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 620,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 644,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 652,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 672,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 684,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 697,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 725,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 732,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 754,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 782,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 799,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 847,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 874,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 992,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1050,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1095,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1169,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1272,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1279,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1299,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1392,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1400,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1434,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1441,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1449,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1457,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 46,
+     "target": "0x5c842e0",
+     "role": "read the monotonic clock"
+    },
+    {
+     "offset": 254,
+     "target": "0x4506cb0",
+     "role": "map iterator step (contract)"
+    },
+    {
+     "offset": 308,
+     "target": "0x459360",
+     "role": "2^63"
+    },
+    {
+     "offset": 339,
+     "target": "0x458d58",
+     "role": "largest double below 2^64"
+    },
+    {
+     "offset": 359,
+     "target": "0x4506cb0",
+     "role": "map iterator step (contract)"
+    },
+    {
+     "offset": 392,
+     "target": "0x451210",
+     "role": "integer to float, exponents"
+    },
+    {
+     "offset": 400,
+     "target": "0x450170",
+     "role": "integer to float, offsets"
+    },
+    {
+     "offset": 420,
+     "target": "0x459208",
+     "role": "0.99"
+    },
+    {
+     "offset": 428,
+     "target": "0x459010",
+     "role": "infinity"
+    },
+    {
+     "offset": 442,
+     "target": "0x459090",
+     "role": "2^64"
+    },
+    {
+     "offset": 456,
+     "target": "0x459090",
+     "role": "2^64"
+    },
+    {
+     "offset": 476,
+     "target": "0x5c842e0",
+     "role": "read the monotonic clock"
+    },
+    {
+     "offset": 529,
+     "target": "0x5c84210",
+     "role": "clock difference"
+    },
+    {
+     "offset": 552,
+     "target": "0x459010",
+     "role": "infinity"
+    },
+    {
+     "offset": 565,
+     "target": "0x64e0168",
+     "role": "observer registry, 0x64efc58 (contract)"
+    },
+    {
+     "offset": 620,
+     "target": "0x64df498",
+     "role": "capacity error"
+    },
+    {
+     "offset": 644,
+     "target": "0x451210",
+     "role": "integer to float, exponents"
+    },
+    {
+     "offset": 652,
+     "target": "0x450170",
+     "role": "integer to float, offsets"
+    },
+    {
+     "offset": 672,
+     "target": "0x458d50",
+     "role": "1e9"
+    },
+    {
+     "offset": 684,
+     "target": "0x459010",
+     "role": "infinity"
+    },
+    {
+     "offset": 697,
+     "target": "0x64e0168",
+     "role": "observer registry, 0x64efc58 (contract)"
+    },
+    {
+     "offset": 725,
+     "target": "0x6484010",
+     "role": "registry initializer vtable"
+    },
+    {
+     "offset": 732,
+     "target": "0x6484038",
+     "role": "LazyLock panic location"
+    },
+    {
+     "offset": 754,
+     "target": "0x64df9f0",
+     "role": "registry one-time init"
+    },
+    {
+     "offset": 782,
+     "target": "0x64e0168",
+     "role": "observer registry, 0x64efc58 (contract)"
+    },
+    {
+     "offset": 799,
+     "target": "0x64e01f8",
+     "role": "contended lock (contract)"
+    },
+    {
+     "offset": 847,
+     "target": "0x64df480",
+     "role": "allocate the name"
+    },
+    {
+     "offset": 874,
+     "target": "0x64df508",
+     "role": "copy the name"
+    },
+    {
+     "offset": 992,
+     "target": "0x64dfb50",
+     "role": "memcmp, registry search"
+    },
+    {
+     "offset": 1050,
+     "target": "0x64e0168",
+     "role": "observer registry, 0x64efc58 (contract)"
+    },
+    {
+     "offset": 1095,
+     "target": "0x64e0168",
+     "role": "observer registry, 0x64efc58 (contract)"
+    },
+    {
+     "offset": 1169,
+     "target": "0x64df4a0",
+     "role": "release memory"
+    },
+    {
+     "offset": 1272,
+     "target": "0x3704070",
+     "role": "observer get or create (contract)"
+    },
+    {
+     "offset": 1279,
+     "target": "0x64840b8",
+     "role": "record location, bucket_guard.rs:118:21"
+    },
+    {
+     "offset": 1299,
+     "target": "0x64e1010",
+     "role": "record the time (contract)"
+    },
+    {
+     "offset": 1392,
+     "target": "0x64e0168",
+     "role": "observer registry, 0x64efc58 (contract)"
+    },
+    {
+     "offset": 1400,
+     "target": "0x64e0f38",
+     "role": "contended unlock (contract)"
+    },
+    {
+     "offset": 1434,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 1441,
+     "target": "0x64e0168",
+     "role": "observer registry, 0x64efc58 (contract)"
+    },
+    {
+     "offset": 1449,
+     "target": "0x64e0f38",
+     "role": "contended unlock (contract)"
+    },
+    {
+     "offset": 1457,
+     "target": "0x64df4c0",
+     "role": "panic while unwinding"
+    }
+   ],
+   "comparison": {
+    "bytes": 1461,
+    "raw_equal_bytes": 1299,
+    "relocation_bytes": 164,
+    "non_relocation_bytes": 1297,
+    "equal_non_relocation_bytes": 1297,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     46,
+     47,
+     48,
+     49,
+     254,
+     255,
+     256,
+     308,
+     309,
+     310,
+     311,
+     339,
+     340,
+     341,
+     342,
+     359,
+     360,
+     361,
+     392,
+     393,
+     394,
+     395,
+     400,
+     401,
+     402,
+     403,
+     420,
+     421,
+     422,
+     423,
+     428,
+     429,
+     430,
+     431,
+     442,
+     443,
+     444,
+     445,
+     456,
+     457,
+     458,
+     459,
+     476,
+     477,
+     478,
+     479,
+     529,
+     530,
+     531,
+     532,
+     552,
+     553,
+     554,
+     555,
+     565,
+     566,
+     567,
+     568,
+     620,
+     621,
+     622,
+     623,
+     644,
+     645,
+     646,
+     647,
+     652,
+     653,
+     654,
+     655,
+     672,
+     673,
+     674,
+     675,
+     684,
+     685,
+     686,
+     687,
+     697,
+     698,
+     699,
+     700,
+     725,
+     726,
+     727,
+     728,
+     732,
+     733,
+     734,
+     735,
+     754,
+     755,
+     756,
+     757,
+     782,
+     783,
+     784,
+     785,
+     799,
+     800,
+     801,
+     802,
+     847,
+     848,
+     849,
+     850,
+     874,
+     875,
+     876,
+     877,
+     992,
+     993,
+     994,
+     995,
+     1050,
+     1051,
+     1052,
+     1053,
+     1095,
+     1096,
+     1097,
+     1098,
+     1169,
+     1170,
+     1171,
+     1172,
+     1272,
+     1273,
+     1274,
+     1275,
+     1279,
+     1280,
+     1281,
+     1282,
+     1299,
+     1300,
+     1301,
+     1302,
+     1392,
+     1393,
+     1394,
+     1395,
+     1400,
+     1401,
+     1402,
+     1403,
+     1434,
+     1435,
+     1436,
+     1437,
+     1441,
+     1442,
+     1443,
+     1444,
+     1449,
+     1450,
+     1451,
+     1452,
+     1457,
+     1458,
+     1459,
+     1460
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "stage_reward_guard",
+   "start": 69387040,
+   "end": 69388639,
+   "source_offset": 1461,
+   "source_body_sha256": "b253427892d20bef33268518d05b54acc44d07b62e33d7320e65af0c8750f96e",
+   "target_body_sha256": "23be467b9067cf87666c01541d90f105d832ef7b735947a8a078936612010232",
+   "relocations": [
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 82,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 119,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 162,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 248,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 306,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 331,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 340,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 375,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 383,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 403,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 415,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 430,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 478,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 498,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 525,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 532,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 656,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 714,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 758,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 835,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 927,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 934,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 954,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1121,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1133,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1245,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1301,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1335,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1419,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1426,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 1442,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1454,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1465,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1477,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1485,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1502,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1523,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1531,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1564,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1572,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1579,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1587,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1595,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 52,
+     "target": "0x5c842e0",
+     "role": "read the monotonic clock"
+    },
+    {
+     "offset": 82,
+     "target": "0x3c38360",
+     "role": "reward rate, batch 12 (contract)"
+    },
+    {
+     "offset": 119,
+     "target": "0x3be6f50",
+     "role": "stakes of the round (contract)"
+    },
+    {
+     "offset": 162,
+     "target": "0x64e8d08",
+     "role": "active validators, 0x4224b30 (contract)"
+    },
+    {
+     "offset": 248,
+     "target": "0x5c842e0",
+     "role": "read the monotonic clock"
+    },
+    {
+     "offset": 306,
+     "target": "0x5c84210",
+     "role": "clock difference"
+    },
+    {
+     "offset": 331,
+     "target": "0x459010",
+     "role": "infinity"
+    },
+    {
+     "offset": 340,
+     "target": "0x64e0168",
+     "role": "observer registry, 0x64efc58 (contract)"
+    },
+    {
+     "offset": 375,
+     "target": "0x451210",
+     "role": "integer to float, exponents"
+    },
+    {
+     "offset": 383,
+     "target": "0x450170",
+     "role": "integer to float, offsets"
+    },
+    {
+     "offset": 403,
+     "target": "0x458d50",
+     "role": "1e9"
+    },
+    {
+     "offset": 415,
+     "target": "0x459010",
+     "role": "infinity"
+    },
+    {
+     "offset": 430,
+     "target": "0x64e0168",
+     "role": "observer registry, 0x64efc58 (contract)"
+    },
+    {
+     "offset": 478,
+     "target": "0x64df498",
+     "role": "capacity error"
+    },
+    {
+     "offset": 498,
+     "target": "0x64df480",
+     "role": "allocate the name"
+    },
+    {
+     "offset": 525,
+     "target": "0x64df508",
+     "role": "copy the name"
+    },
+    {
+     "offset": 532,
+     "target": "0x64e0168",
+     "role": "observer registry, 0x64efc58 (contract)"
+    },
+    {
+     "offset": 656,
+     "target": "0x64dfb50",
+     "role": "memcmp, registry search"
+    },
+    {
+     "offset": 714,
+     "target": "0x64e0168",
+     "role": "observer registry, 0x64efc58 (contract)"
+    },
+    {
+     "offset": 758,
+     "target": "0x64e0168",
+     "role": "observer registry, 0x64efc58 (contract)"
+    },
+    {
+     "offset": 835,
+     "target": "0x64df4a0",
+     "role": "release memory"
+    },
+    {
+     "offset": 927,
+     "target": "0x3704070",
+     "role": "observer get or create (contract)"
+    },
+    {
+     "offset": 934,
+     "target": "0x64840b8",
+     "role": "record location, bucket_guard.rs:118:21"
+    },
+    {
+     "offset": 954,
+     "target": "0x64e1010",
+     "role": "record the time (contract)"
+    },
+    {
+     "offset": 1121,
+     "target": "0x4538b0",
+     "role": "offsets of profiles and jailed"
+    },
+    {
+     "offset": 1133,
+     "target": "0x454b10",
+     "role": "offsets of reserve and staged"
+    },
+    {
+     "offset": 1245,
+     "target": "0x3bcb810",
+     "role": "collect the rewards (contract)"
+    },
+    {
+     "offset": 1301,
+     "target": "0x392cc20",
+     "role": "drop the active set"
+    },
+    {
+     "offset": 1335,
+     "target": "0x64df4a0",
+     "role": "release memory"
+    },
+    {
+     "offset": 1419,
+     "target": "0x6484010",
+     "role": "registry initializer vtable"
+    },
+    {
+     "offset": 1426,
+     "target": "0x6484038",
+     "role": "LazyLock panic location"
+    },
+    {
+     "offset": 1442,
+     "target": "0x64df9f0",
+     "role": "registry one-time init"
+    },
+    {
+     "offset": 1454,
+     "target": "0x64e0168",
+     "role": "observer registry, 0x64efc58 (contract)"
+    },
+    {
+     "offset": 1465,
+     "target": "0x64e01f8",
+     "role": "contended lock (contract)"
+    },
+    {
+     "offset": 1477,
+     "target": "0x64e0168",
+     "role": "observer registry, 0x64efc58 (contract)"
+    },
+    {
+     "offset": 1485,
+     "target": "0x64e0f38",
+     "role": "contended unlock (contract)"
+    },
+    {
+     "offset": 1502,
+     "target": "0x64e0168",
+     "role": "observer registry, 0x64efc58 (contract)"
+    },
+    {
+     "offset": 1523,
+     "target": "0x42311a0",
+     "role": "drop the active set while unwinding"
+    },
+    {
+     "offset": 1531,
+     "target": "0x64df4c0",
+     "role": "panic while unwinding"
+    },
+    {
+     "offset": 1564,
+     "target": "0x4231be0",
+     "role": "drop the result while unwinding"
+    },
+    {
+     "offset": 1572,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 1579,
+     "target": "0x64e0168",
+     "role": "observer registry, 0x64efc58 (contract)"
+    },
+    {
+     "offset": 1587,
+     "target": "0x64e0f38",
+     "role": "contended unlock (contract)"
+    },
+    {
+     "offset": 1595,
+     "target": "0x64df4c0",
+     "role": "panic while unwinding"
+    }
+   ],
+   "comparison": {
+    "bytes": 1599,
+    "raw_equal_bytes": 1427,
+    "relocation_bytes": 176,
+    "non_relocation_bytes": 1423,
+    "equal_non_relocation_bytes": 1423,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     52,
+     53,
+     54,
+     55,
+     82,
+     83,
+     84,
+     85,
+     119,
+     120,
+     121,
+     122,
+     162,
+     163,
+     164,
+     165,
+     248,
+     249,
+     250,
+     251,
+     306,
+     307,
+     308,
+     309,
+     331,
+     332,
+     333,
+     334,
+     340,
+     341,
+     342,
+     343,
+     375,
+     376,
+     377,
+     378,
+     383,
+     384,
+     385,
+     386,
+     403,
+     404,
+     405,
+     406,
+     415,
+     416,
+     417,
+     418,
+     430,
+     431,
+     432,
+     433,
+     478,
+     479,
+     480,
+     481,
+     498,
+     499,
+     500,
+     501,
+     525,
+     526,
+     527,
+     528,
+     532,
+     533,
+     534,
+     535,
+     656,
+     657,
+     658,
+     659,
+     714,
+     715,
+     716,
+     717,
+     758,
+     759,
+     760,
+     761,
+     835,
+     836,
+     837,
+     838,
+     927,
+     928,
+     929,
+     930,
+     934,
+     935,
+     936,
+     937,
+     954,
+     955,
+     956,
+     957,
+     1121,
+     1122,
+     1123,
+     1124,
+     1133,
+     1134,
+     1135,
+     1136,
+     1245,
+     1246,
+     1247,
+     1248,
+     1301,
+     1302,
+     1303,
+     1304,
+     1335,
+     1336,
+     1337,
+     1338,
+     1419,
+     1420,
+     1421,
+     1422,
+     1426,
+     1427,
+     1428,
+     1429,
+     1442,
+     1443,
+     1444,
+     1445,
+     1454,
+     1455,
+     1456,
+     1457,
+     1465,
+     1466,
+     1467,
+     1468,
+     1477,
+     1478,
+     1479,
+     1480,
+     1485,
+     1486,
+     1487,
+     1488,
+     1502,
+     1503,
+     1504,
+     1505,
+     1523,
+     1524,
+     1531,
+     1532,
+     1533,
+     1534,
+     1564,
+     1565,
+     1572,
+     1573,
+     1574,
+     1575,
+     1579,
+     1580,
+     1581,
+     1582,
+     1587,
+     1588,
+     1589,
+     1590,
+     1595,
+     1596,
+     1597,
+     1598
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

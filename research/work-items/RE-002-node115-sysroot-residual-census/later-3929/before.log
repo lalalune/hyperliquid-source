@@ -1,0 +1,37 @@
+test_external_symbols_are_registered_jemalloc (__main__.SysrootResidualCensus115Tests.test_external_symbols_are_registered_jemalloc) ... ok
+test_harness_descriptions (__main__.SysrootResidualCensus115Tests.test_harness_descriptions) ... ok
+test_manifest_covers_every_harness_file (__main__.SysrootResidualCensus115Tests.test_manifest_covers_every_harness_file) ... ok
+test_names_root_in_sysroot_crates (__main__.SysrootResidualCensus115Tests.test_names_root_in_sysroot_crates)
+The recorded (hash-stripped) names root every path in a sysroot crate or a harness stand-in. ... ok
+test_referenced_locations_are_sysroot (__main__.SysrootResidualCensus115Tests.test_referenced_locations_are_sysroot)
+Every panic Location a matched #115 function takes the address of is rustc library or std's vendored deps. ... ok
+test_residual_verdicts_agree_with_census_and_registry (__main__.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry) ... FAIL
+test_sysroot_peer_predictions (__main__.SysrootResidualCensus115Tests.test_sysroot_peer_predictions)
+Reconstruct the relative operands from separate FDEs and compare the complete output. ... ok
+test_tls_offsets_consistent_and_in_segment (__main__.SysrootResidualCensus115Tests.test_tls_offsets_consistent_and_in_segment) ... ok
+test_tpoff32_is_a_plain_field (__main__.SysrootResidualCensus115Tests.test_tpoff32_is_a_plain_field) ... ok
+test_windows_do_not_overlap (__main__.SysrootResidualCensus115Tests.test_windows_do_not_overlap) ... ok
+test_windows_registered_and_qualified (__main__.SysrootResidualCensus115Tests.test_windows_registered_and_qualified) ... ERROR
+
+======================================================================
+ERROR: test_windows_registered_and_qualified (__main__.SysrootResidualCensus115Tests.test_windows_registered_and_qualified)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_sysroot_residual_census_115.py", line 176, in test_windows_registered_and_qualified
+    linked = [w for w in shared if w['relocations'] is None]
+                                   ~^^^^^^^^^^^^^^^
+KeyError: 'relocations'
+
+======================================================================
+FAIL: test_residual_verdicts_agree_with_census_and_registry (__main__.SysrootResidualCensus115Tests.test_residual_verdicts_agree_with_census_and_registry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_sysroot_residual_census_115.py", line 401, in test_residual_verdicts_agree_with_census_and_registry
+    self.assertEqual(len(later), 62 + len(twins) + len(deptwins))
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 124 != 77
+
+----------------------------------------------------------------------
+Ran 11 tests in 4.301s
+
+FAILED (failures=1, errors=1)

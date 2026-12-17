@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "issue": 3929,
+  "requirement": "RR-04",
+  "rr04_status": "open",
+  "honest_open_reason": "Static ELF ground truth, .init_array/.fini_array, .got/.got.plt/.plt, .eh_frame/.gcc_except_table, and 99.87% of .data.rel.ro relocations are structurally audited and toolchain-aligned; whole-binary executable integration remains open until remaining unmatched .text/.data.rel.ro FDEs and 4/7 DT_NEEDED native libraries are linked into src/hl-node.",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "initialization_closure": {
+    "init_array_total": 168,
+    "init_array_accounted": 168,
+    "init_array_by_owner": {
+      "rust-std": 1,
+      "gcc-crt-frame_dummy": 1,
+      "native-libraries": 166
+    },
+    "init_array_crt_entries": [
+      {
+        "index": 1,
+        "va": "0x14193e0",
+        "role": "frame_dummy (endbr64; jmp register_tm_clones)"
+      }
+    ],
+    "init_array_unaccounted": [],
+    "fini_array_total": 1,
+    "fini_array_entries": [
+      {
+        "index": 0,
+        "va": "0x14193a0",
+        "role": "__do_global_dtors_aux",
+        "head_hex": "f30f1efa803d956a0e0500752b554883"
+      }
+    ]
+  },
+  "data_rel_ro_relocation_closure": {
+    "section_bytes": 964136,
+    "relative_relocs": 51345,
+    "r64_relocs": 922,
+    "total_relocs": 52267,
+    "semantically_classified": 52198,
+    "semantically_classified_pct": 99.868,
+    "text_mid_or_outside_fde": 0,
+    "other_section_ptrs": 0,
+    "breakdown": {
+      "text_fde_ptrs": 28236,
+      "rodata_panic_locations": 8475,
+      "rodata_rust_str_slices": 9511,
+      "rodata_split_str_ptr_arrays": 1106,
+      "rodata_c_nul_strings": 801,
+      "rodata_binary_const_tables": 435,
+      "data_dyn_trait_object_ptrs": 571,
+      "data_other_ptrs": 0,
+      "self_ptrs_cpp_rtti": 813,
+      "self_ptrs_rust_vtables_or_fn_tables": 776,
+      "self_ptrs_rodata_tables": 552,
+      "self_ptrs_other_static": 69,
+      "r64_external_cpp_abi": 922
+    }
+  },
+  "live_unwind_and_vtable_coverage": {
+    "registered_windows_total": 103966,
+    "eh_frame_total_fdes": 135313,
+    "per_cie": {
+      "0x0": {
+        "total_fdes": 82631,
+        "matched_fdes": 69511,
+        "total_bytes": 25531775,
+        "matched_bytes": 18967575,
+        "matched_fde_pct": 84.1222,
+        "matched_bytes_pct": 74.2901
+      },
+      "0x39672c": {
+        "total_fdes": 48005,
+        "matched_fdes": 29765,
+        "total_bytes": 53220972,
+        "matched_bytes": 28094675,
+        "matched_fde_pct": 62.004,
+        "matched_bytes_pct": 52.7887
+      },
+      "0x730230": {
+        "total_fdes": 4677,
+        "matched_fdes": 4677,
+        "total_bytes": 3908670,
+        "matched_bytes": 3908670,
+        "matched_fde_pct": 100.0,
+        "matched_bytes_pct": 100.0
+      }
+    },
+    "data_rel_ro_unique_text_fdes_total": 13973,
+    "data_rel_ro_unique_text_fdes_matched": 11176,
+    "data_rel_ro_unique_text_fdes_matched_pct": 79.9828,
+    "data_rel_ro_unique_text_fdes_matched_first_party": 3346
+  },
+  "toolchain_alignment": {
+    "target_comment_stamps": [
+      "rustc version 1.95.0 (59807616e 2026-04-14)",
+      "Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)",
+      "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "clang version 22.1.0-rc2"
+    ],
+    "rustc_1_95_0_in_target": true,
+    "lld_22_1_2_in_target": true,
+    "ubuntu_24_04_gcc_13_3_in_target": true,
+    "rust_toolchain_toml_pinned_1_95_0": true,
+    "dockerfile_pinned_rust_1_95_0_and_ubuntu_24_04": true
+  },
+  "sibling_rr04_packets": {
+    "research/work-items/RE-002-i3929-release-executable-elf-audit/README.md": true,
+    "research/work-items/RE-002-i3929-release-got-rodata-data-audit/README.md": true,
+    "research/work-items/RE-002-i3929-release-lsda-tdata-audit/README.md": true,
+    "research/work-items/RE-002-i3929-release-relro-vtable-unwind-audit/README.md": true,
+    "research/work-items/RE-002-i3929-release-relro-str-and-rtti-closure/README.md": true,
+    "research/work-items/RE-002-i3929-release-plt-and-text-gap-audit/README.md": true,
+    "research/work-items/RE-002-i3929-release-panic-location-census/README.md": true
+  }
+}

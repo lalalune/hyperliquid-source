@@ -1,0 +1,20 @@
+$ rebuild.py --rebuild
+addr_sig: 428 B, same-shape FDEs: ['0x2455370', '0x24e80f0', '0x29357b0']
+addr_u64_sig: 375 B, same-shape FDEs: ['0x2935960']
+REBUILT 0x2455370 +24 -> 0x2cd7d20, +96 -> 0x2cd7830
+REBUILT 0x24e80f0 +24 -> 0x2cd7d20, +96 -> 0x2cd7830
+REBUILT 0x29357b0 +24 -> 0x2cd7d20, +96 -> 0x2cd7830
+REBUILT 0x2935960 +24 -> 0x2cd7d20, +81 -> 0x2cd7ac0, +108 -> 0x2cd7830
+REBUILD OK: 4 windows, 1659/1659 B raw-equal
+$ rebuild.py --check
+OK 0x2455370..0x245551c 428 B raw-equal, calls -> 0x2cd7d20, 0x2cd7830
+OK 0x24e80f0..0x24e829c 428 B raw-equal, calls -> 0x2cd7d20, 0x2cd7830
+OK 0x29357b0..0x293595c 428 B raw-equal, calls -> 0x2cd7d20, 0x2cd7830
+OK 0x2935960..0x2935ad7 375 B raw-equal, calls -> 0x2cd7d20, 0x2cd7ac0, 0x2cd7830
+CHECK OK: 4 windows, 1659/1659 B raw-equal
+$ rebuild.py --negatives
+NEGATIVE neg_addr_whole_sig vs 0x29357b0: 455 B (target 428 B), 370 bytes differ outside calls in the common prefix, matching FDEs []
+NEGATIVE neg_addr_limb_sig vs 0x29357b0: 273 B (target 428 B), 257 bytes differ outside calls in the common prefix, matching FDEs []
+NEGATIVE neg_addr_u64_whole_sig vs 0x2935960: 373 B (target 375 B), 91 bytes differ outside calls in the common prefix, matching FDEs []
+NEGATIVE neg_addr_u64_field_sig vs 0x2935960: 375 B (target 375 B), 8 bytes differ outside calls in the common prefix, matching FDEs []
+NEGATIVE corrupted body rejected: FAIL: 0x2455370 raw-equal

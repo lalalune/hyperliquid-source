@@ -1,0 +1,678 @@
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+57 exact FDEs, 15 linked slots, 4 imports
+407 call inputs, 167 writer cases, 1067066 steps, 4771 visited instructions, 35 rejected corruptions
+rustc 1.95.0 (59807616e 2026-04-14)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+{"compared": 76, "differences": 0, "controls": 5, "inputs": "2632c37a7f987047fa76fb5dd15876c65a0c6e76d4dc0cfa33b13194b0d1bacb", "outputs": "b24fbca1768562a94fa3f88a5c35ab71d5ff10c45a9c10d1a0e1eb41c355a369"}
+{"writer_states": 167, "deadline_checks": 10, "mismatches": 0, "rejected": 6}
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+38336337fea62e24deebe9794579431dcf0a40843b69c1d2844f3e1a207df96e  src/node115-agent-erase-state/lib.rs
+4e48db233dd9fb05fd09fa040e4979b9c91c5b2b370e03acea1227a04e7d0180  src/node115-agent-erase-state/tracker.rs
+3209764af8b61c4bbfd7a5d25815245d4739c2125f9a8074dee6204ea8d4fd3f  src/node115-agent-erase-state/approval.rs
+b2f26a345cac302da0f0a4784c8f74f72268b1e0306af073ef6628cf9e80c629  research/work-items/RE-010-node115-agent-approval/cases.jsonl
+f280e4452d189e0e43b0906b72ad1a3d73b8dee5e9d09112c27abb5a787b9c4f  research/work-items/RE-010-node115-agent-approval/writes.jsonl
+000e7574 000000000000004c 000e7578 FDE cie=00000000 pc=0000000002cf0c40..0000000002cf1096
+001b7398 0000000000000038 001b739c FDE cie=00000000 pc=0000000003d4f490..0000000003d4f57f
+004e7204 0000000000000050 00150adc FDE cie=0039672c pc=0000000002c75620..0000000002c7637b
+005ff9f8 0000000000000050 002692d0 FDE cie=0039672c pc=00000000044b7020..00000000044b76d8
+00000000064e7fa0  0000000000000008 R_X86_64_RELATIVE                         44b7020
+00000000064e96c0  0000000000000008 R_X86_64_RELATIVE                         3d4f490
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 7d2b95 76616c 69645f66 6f726576 65727661 6c valid_foreverval
+ 7d2ba5 69645f 756e7469 6c                   id_until
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002c05f77
+ 2c05f77:	e8 c4 ac 0e 00       	call   2cf0c40
+ 2cf0cad:	ff 15 bd 02 7f 03    	call   QWORD PTR [rip+0x37f02bd]        # 64e0f70
+ 2cf0d0a:	ff 15 68 02 7f 03    	call   QWORD PTR [rip+0x37f0268]        # 64e0f78
+ 2cf0d34:	57 ff ff
+ 2cf0d37:	e9 1f 01 00 00       	jmp    2cf0e5b
+ 2cf0d3c:	48 8b 56 10          	mov    rdx,QWORD PTR [rsi+0x10]
+ 2cf0d40:	48 83 fa 64          	cmp    rdx,0x64
+ 2cf0d44:	0f 86 80 00 00 00    	jbe    2cf0dca
+ 2cf0d4a:	66 c7 43 10 58 01    	mov    WORD PTR [rbx+0x10],0x158
+ 2cf0da6:	ff 15 f4 fc 7e 03    	call   QWORD PTR [rip+0x37efcf4]        # 64e0aa0
+ 2cf0dfb:	ff 15 9f 71 7f 03    	call   QWORD PTR [rip+0x37f719f]        # 64e7fa0
+ 2cf0e75:	ff 15 f5 00 7f 03    	call   QWORD PTR [rip+0x37f00f5]        # 64e0f70
+ 2cf0ec8:	ff 15 aa 00 7f 03    	call   QWORD PTR [rip+0x37f00aa]        # 64e0f78
+ 2cf0f3e:	ff 15 5c fb 7e 03    	call   QWORD PTR [rip+0x37efb5c]        # 64e0aa0
+ 2cf0fae:	e8 6d 46 f8 ff       	call   2c75620
+ 44b7048:	e8 53 e5 02 00       	call   44e55a0
+ 44b7053:	48 b9 76 61 6c 69 64 	movabs rcx,0x6f665f64696c6176
+ 44b708c:	e8 1f 65 f1 ff       	call   43cd5b0
+ 44b7095:	66 c7 03 57 00       	mov    WORD PTR [rbx],0x57
+ 44b70cd:	ff 15 e5 8b 02 02    	call   QWORD PTR [rip+0x2028be5]        # 64dfcb8
+ 44b7105:	e8 d6 a4 8b ff       	call   3d715e0
+ 44b7130:	e8 cb e1 02 00       	call   44e5300
+ 44b71c0:	ff 15 d2 82 02 02    	call   QWORD PTR [rip+0x20282d2]        # 64df498
+ 44b71d0:	e8 2b e1 02 00       	call   44e5300
+ 44b71ec:	ff 15 a6 82 02 02    	call   QWORD PTR [rip+0x20282a6]        # 64df498
+ 44b71fe:	ff 15 7c 82 02 02    	call   QWORD PTR [rip+0x202827c]        # 64df480
+ 44b7219:	ff 15 e9 82 02 02    	call   QWORD PTR [rip+0x20282e9]        # 64df508
+ 44b7229:	3c 2b                	cmp    al,0x2b
+ 44b72ba:	66 c7 03 57 00       	mov    WORD PTR [rbx],0x57
+ 44b72ff:	ff 15 6b 9c 02 02    	call   QWORD PTR [rip+0x2029c6b]        # 64e0f70
+ 44b735c:	ff 15 16 9c 02 02    	call   QWORD PTR [rip+0x2029c16]        # 64e0f78
+ 44b73cb:	ff 15 cf 96 02 02    	call   QWORD PTR [rip+0x20296cf]        # 64e0aa0
+ 44b7443:	ff 15 57 80 02 02    	call   QWORD PTR [rip+0x2028057]        # 64df4a0
+ 44b745c:	ff 15 1e 80 02 02    	call   QWORD PTR [rip+0x202801e]        # 64df480
+ 44b7477:	ff 15 8b 80 02 02    	call   QWORD PTR [rip+0x202808b]        # 64df508
+ 44b748f:	ff 15 2b 22 03 02    	call   QWORD PTR [rip+0x203222b]        # 64e96c0
+ 44b74bf:	e8 cc fa ff ff       	call   44b6f90
+ 44b7589:	e8 72 dd 02 00       	call   44e5300
+ 44b759d:	ff 15 f5 7e 02 02    	call   QWORD PTR [rip+0x2027ef5]        # 64df498
+ 44b75ee:	ff 15 8c 7e 02 02    	call   QWORD PTR [rip+0x2027e8c]        # 64df480
+ 44b7609:	ff 15 f9 7e 02 02    	call   QWORD PTR [rip+0x2027ef9]        # 64df508
+ 44b7688:	ff 15 0a 7e 02 02    	call   QWORD PTR [rip+0x2027e0a]        # 64df498
+ 44b7696:	ff 15 fc 7d 02 02    	call   QWORD PTR [rip+0x2027dfc]        # 64df498
+ 44b76ac:	ff 15 ee 7d 02 02    	call   QWORD PTR [rip+0x2027dee]        # 64df4a0
+ 44b76ca:	ff 15 d0 7d 02 02    	call   QWORD PTR [rip+0x2027dd0]        # 64df4a0
+ 44b76d3:	e8 78 93 f3 01       	call   63f0a50
+ 2c75822:	66 c7 00 55 00       	mov    WORD PTR [rax],0x55
+ 2c75bd5:	66 c7 00 58 00       	mov    WORD PTR [rax],0x58
+ 2c75d89:	66 c7 00 73 01       	mov    WORD PTR [rax],0x173
+entry 0 primary  16138490 17 123000000
+entry 1 primary  16138490 17 123000000
+entry 2 primary  16138490 17 123000000
+entry 3 primary  16138490 17 123000000
+entry 4 remove 20
+entry 5 extra 20 16139706 17 123000000
+entry 6 remove 61
+entry 7 extra 61 16139706 17 123000000
+entry 8 remove 2020612020
+entry 9 extra 2020612020 16139706 17 123000000
+entry 10 remove 00
+entry 11 extra 00 16139706 17 123000000
+entry 12 remove 78787878787878787878787878787878
+entry 13 extra 78787878787878787878787878787878 16139706 17 123000000
+entry 14 remove 7878787878787878787878787878787878
+entry 15 extra 7878787878787878787878787878787878 16139706 17 123000000
+entry 16 remove 71717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171
+entry 17 extra 71717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171717171 16139706 17 123000000
+entry 18 344
+entry 19 344
+entry 20 remove c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9
+entry 21 extra c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9 16139706 17 123000000
+entry 22 344
+entry 23 344
+entry 24 primary
+entry 25 primary
+entry 26 primary
+entry 27 primary
+entry 28 87
+entry 29 87
+entry 30 87
+entry 31 87
+entry 32 remove 612076616c69645f666f72657665722062
+entry 33 extra 612076616c69645f666f72657665722062
+entry 34 remove 56414c49445f464f5245564552
+entry 35 extra 56414c49445f464f5245564552 16139706 17 123000000
+entry 36 87
+entry 37 87
+entry 38 remove 7876616c69645f756e74696c2031
+entry 39 extra 7876616c69645f756e74696c2031
+entry 40 remove 78
+entry 41 extra 78 16138266 30 0
+entry 42 primary  16138266 23 123000000
+entry 43 primary  16138266 23 123000000
+entry 44 87
+entry 45 87
+entry 46 87
+entry 47 87
+entry 48 remove 78
+entry 49 extra 78 16138266 30 0
+entry 50 primary  16138266 30 0
+entry 51 primary  16138266 30 0
+entry 52 remove 787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878
+entry 53 extra 787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878787878 16138266 30 0
+entry 54 88
+entry 55 88
+entry 56 87
+entry 57 87
+entry 58 87
+entry 59 87
+entry 60 87
+entry 61 87
+entry 62 87
+entry 63 87
+entry 64 87
+entry 65 87
+entry 66 extra c39c
+entry 67 primary
+entry 68 extra c39c 16138266 30 0
+entry 69 primary  16138266 30 0
+entry 70 extra c39c
+entry 71 primary
+entry 72 extra c39c 16138266 30 0
+entry 73 primary  16138266 30 0
+entry 74 extra c39c
+entry 75 primary
+entry 76 extra c39c 16138266 30 0
+entry 77 primary  16138266 30 0
+entry 78 extra c39c
+entry 79 primary
+entry 80 extra c39c 16138266 30 0
+entry 81 primary  16138266 30 0
+entry 82 extra c39c
+entry 83 primary
+entry 84 extra c39c 16138266 30 0
+entry 85 primary  16138266 30 0
+entry 86 extra c39c
+entry 87 primary
+entry 88 extra c39c 16138266 30 0
+entry 89 primary  16138266 30 0
+entry 90 extra c39c
+entry 91 primary
+entry 92 extra c39c 16138266 30 0
+entry 93 primary  16138266 30 0
+entry 94 extra c39c
+entry 95 primary
+entry 96 extra c39c 16138266 30 0
+entry 97 primary  16138266 30 0
+entry 98 extra c39c
+entry 99 primary
+entry 100 extra c39c 16138266 30 0
+entry 101 primary  16138266 30 0
+entry 102 extra c39c
+entry 103 primary
+entry 104 extra c39c 16138266 30 0
+entry 105 primary  16138266 30 0
+entry 106 87
+entry 107 87
+entry 108 87
+entry 109 87
+entry 110 extra c39c
+entry 111 primary
+entry 112 extra c39c 16138266 30 0
+entry 113 primary  16138266 30 0
+entry 114 extra c39c
+entry 115 primary
+entry 116 extra c39c 16138266 30 0
+entry 117 primary  16138266 30 0
+entry 118 extra c39c
+entry 119 primary
+entry 120 extra c39c 16138266 30 0
+entry 121 primary  16138266 30 0
+entry 122 extra c39c
+entry 123 primary
+entry 124 extra c39c 16138266 30 0
+entry 125 primary  16138266 30 0
+entry 126 extra c39c
+entry 127 primary
+entry 128 extra c39c 16138266 30 0
+entry 129 primary  16138266 30 0
+entry 130 87
+entry 131 87
+entry 132 87
+entry 133 87
+entry 134 88
+entry 135 88
+entry 136 88
+entry 137 88
+entry 138 88
+entry 139 88
+entry 140 primary  16138266 23 123000000
+entry 141 extra 41 16138266 23 123000000
+entry 142 primary  16138266 23 124000000
+entry 143 extra 41 16138266 23 124000000
+entry 144 primary  16138282 0 0
+entry 145 extra 41 16138282 0 0
+entry 146 primary  16141146 17 122000000
+entry 147 extra 41 16141146 17 122000000
+entry 148 primary  16141146 17 123000000
+entry 149 extra 41 16141146 17 123000000
+entry 150 88
+entry 151 88
+entry 152 88
+entry 153 88
+entry 154 137
+entry 155 137
+entry 156 137
+entry 157 137
+entry 158 137
+entry 159 137
+entry 160 137
+entry 161 137
+entry 162 87
+entry 163 87
+entry 164 primary  16138490 17 122999999
+entry 165 extra 78 16139706 17 122999999
+entry 166 primary  16138266 23 123000000
+entry 167 88
+entry 168 88
+entry 169 extra 79
+entry 170 primary  16138490 17 123000001
+entry 171 extra 78 16139706 17 123000001
+entry 172 88
+entry 173 primary  16141146 17 123000000
+entry 174 88
+entry 175 extra 79
+entry 176 primary  16138490 86398 999999999
+entry 177 extra 78 16139706 86398 999999999
+entry 178 88
+entry 179 primary  16141146 17 123000000
+entry 180 88
+entry 181 extra 79
+entry 182 primary  2147473118 86399 999999999
+entry 183 extra 78 2147473118 86399 999999999
+entry 184 88
+entry 185 88
+entry 186 88
+entry 187 extra 79
+entry 188 primary  2147473118 86399 999999999
+entry 189 extra 78 2147473118 86399 999999999
+entry 190 88
+entry 191 88
+entry 192 extra ceb7 2147473118 86399 999000000
+entry 193 extra 79
+entry 194 primary  16385188 86399 1
+entry 195 extra 78 16386404 86399 1
+entry 196 88
+entry 197 88
+entry 198 88
+entry 199 extra 79
+entry 200 85
+entry 201 remove 78
+entry 202 85
+entry 203 primary  16138490 17 123000000
+entry 204 85
+entry 205 88
+entry 206 87
+entry 207 87
+entry 208 85
+entry 209 371
+entry 210 85
+entry 211 371
+entry 212 85
+entry 213 88
+entry 214 87
+entry 215 87
+entry 216 85
+entry 217 remove 78
+entry 218 85
+entry 219 primary  16138490 17 123000000
+entry 220 85
+entry 221 88
+entry 222 87
+entry 223 87
+entry 224 85
+entry 225 remove 78
+entry 226 85
+entry 227 primary  16138490 17 123000000
+entry 228 85
+entry 229 88
+entry 230 87
+entry 231 87
+entry 232 85
+entry 233 371
+entry 234 85
+entry 235 371
+entry 236 85
+entry 237 88
+entry 238 87
+entry 239 87
+entry 240 85
+entry 241 remove 78
+entry 242 85
+entry 243 primary  16138490 17 123000000
+entry 244 85
+entry 245 88
+entry 246 87
+entry 247 87
+entry 248 extra 78 16139706 17 123000000
+entry 249 remove 78
+entry 250 primary  16138490 17 123000000
+entry 251 primary  16138490 17 123000000
+entry 252 88
+entry 253 88
+entry 254 87
+entry 255 87
+entry 256 371
+entry 257 371
+entry 258 371
+entry 259 371
+entry 260 88
+entry 261 88
+entry 262 87
+entry 263 87
+entry 264 extra 78 16139706 17 123000000
+entry 265 remove 78
+entry 266 primary  16138490 17 123000000
+entry 267 primary  16138490 17 123000000
+entry 268 88
+entry 269 88
+entry 270 87
+entry 271 87
+entry 272 extra 78 16139706 17 123000000
+entry 273 remove 78
+entry 274 primary  16138490 17 123000000
+entry 275 primary  16138490 17 123000000
+entry 276 88
+entry 277 88
+entry 278 87
+entry 279 87
+entry 280 371
+entry 281 371
+entry 282 371
+entry 283 371
+entry 284 88
+entry 285 88
+entry 286 87
+entry 287 87
+entry 288 extra 78 16139706 17 123000000
+entry 289 remove 78
+entry 290 primary  16138490 17 123000000
+entry 291 primary  16138490 17 123000000
+entry 292 88
+entry 293 88
+entry 294 87
+entry 295 87
+entry 296 extra 78 16139706 17 123000000
+entry 297 remove 78
+entry 298 primary  16138490 17 123000000
+entry 299 primary  16138490 17 123000000
+entry 300 88
+entry 301 88
+entry 302 87
+entry 303 87
+entry 304 371
+entry 305 371
+entry 306 371
+entry 307 371
+entry 308 88
+entry 309 88
+entry 310 87
+entry 311 87
+entry 312 extra 78 16139706 17 123000000
+entry 313 remove 78
+entry 314 primary  16138490 17 123000000
+entry 315 primary  16138490 17 123000000
+entry 316 88
+entry 317 88
+entry 318 87
+entry 319 87
+entry 320 extra 78 16139706 17 123000000
+entry 321 extra 78 16139706 17 123000000
+entry 322 extra 78 16139706 17 123000000
+entry 323 extra 78 16139706 17 123000000
+entry 324 extra 78 16139706 17 123000000
+entry 325 extra 78 16139706 17 123000000
+entry 326 extra 78 16139706 17 123000000
+entry 327 extra 78 16139706 17 123000000
+entry 328 extra 78 16139706 17 123000000
+entry 329 extra 78 16139706 17 123000000
+entry 330 extra 78 16139706 17 123000000
+entry 331 extra 78 16139706 17 123000000
+entry 332 extra 78 16139706 17 123000000
+entry 333 extra 78 16139706 17 123000000
+entry 334 extra 78 16139706 17 123000000
+entry 335 extra 616263 16139706 17 123000000
+entry 336 extra 616263 16139706 17 123000000
+entry 337 extra 616263 16139706 17 123000000
+entry 338 extra 78 16139706 17 123000000
+entry 339 extra 78 16139706 17 123000000
+entry 340 extra 78 16139706 17 123000000
+entry 341 extra 616263 16139706 17 123000000
+entry 342 extra 616263 16139706 17 123000000
+entry 343 extra 616263 16139706 17 123000000
+entry 344 extra 78 16139706 17 123000000
+entry 345 extra 78 16139706 17 123000000
+entry 346 extra 78 16139706 17 123000000
+entry 347 extra 616263 16139706 17 123000000
+entry 348 extra 616263 16139706 17 123000000
+entry 349 extra 616263 16139706 17 123000000
+entry 350 extra 78 16139706 17 123000000
+entry 351 extra 78 16139706 17 123000000
+entry 352 extra 78 16139706 17 123000000
+entry 353 extra 616263 16139706 17 123000000
+entry 354 extra 616263 16139706 17 123000000
+entry 355 extra 616263 16139706 17 123000000
+entry 356 extra 78 16139706 17 123000000
+entry 357 extra 78 16139706 17 123000000
+entry 358 extra 78 16139706 17 123000000
+entry 359 extra 616263 16139706 17 123000000
+entry 360 extra 616263 16139706 17 123000000
+entry 361 extra 616263 16139706 17 123000000
+entry 362 extra 78 16139706 17 123000000
+entry 363 extra 78 16139706 17 123000000
+entry 364 extra 78 16139706 17 123000000
+entry 365 extra 616263 16139706 17 123000000
+entry 366 extra 616263 16139706 17 123000000
+entry 367 extra 616263 16139706 17 123000000
+entry 368 extra 78 16139706 17 123000000
+entry 369 extra 78 16139706 17 123000000
+entry 370 extra 78 16139706 17 123000000
+entry 371 extra 616263 16139706 17 123000000
+entry 372 extra 616263 16139706 17 123000000
+entry 373 extra 616263 16139706 17 123000000
+entry 374 extra 78 16139706 17 123000000
+entry 375 extra 78 16139706 17 123000000
+entry 376 extra 78 16139706 17 123000000
+entry 377 extra 616263 16139706 17 123000000
+entry 378 extra 616263 16139706 17 123000000
+entry 379 extra 616263 16139706 17 123000000
+entry 380 extra 78 16139706 17 123000000
+entry 381 extra 78 16139706 17 123000000
+entry 382 extra 78 16139706 17 123000000
+entry 383 extra 616263 16139706 17 123000000
+entry 384 extra 616263 16139706 17 123000000
+entry 385 extra 616263 16139706 17 123000000
+entry 386 extra 78 16139706 17 123000000
+entry 387 extra 78 16139706 17 123000000
+entry 388 extra 78 16139706 17 123000000
+entry 389 extra 616263 16139706 17 123000000
+entry 390 extra 616263 16139706 17 123000000
+entry 391 extra 616263 16139706 17 123000000
+entry 392 extra 78 16139706 17 123000000
+entry 393 extra 78 16139706 17 123000000
+entry 394 extra 78 16139706 17 123000000
+entry 395 extra 616263 16139706 17 123000000
+entry 396 extra 616263 16139706 17 123000000
+entry 397 extra 616263 16139706 17 123000000
+entry 398 extra 78 16139706 17 123000000
+entry 399 extra 78 16139706 17 123000000
+entry 400 extra 78 16139706 17 123000000
+entry 401 extra 616263 16139706 17 123000000
+entry 402 extra 616263 16139706 17 123000000
+entry 403 extra 616263 16139706 17 123000000
+entry 404 extra 78 16139706 17 123000000
+entry 405 extra 78 16139706 17 123000000
+entry 406 extra 78 16139706 17 123000000
+changed 18 4 remove 78
+changed 24 4 87
+changed 140 4 88
+changed 200 6 extra 78 16139706 17 123000000
+state 0 418 0
+state 1 418 0
+state 2 418 0
+state 3 418 0
+state 4 418 0
+state 5 418 0
+state 6 418 0
+state 7 418 0
+state 8 418 0
+state 9 418 0
+state 10 418 0
+state 11 418 0
+state 12 418 0
+state 13 418 0
+state 14 418 0
+state 15 418 0
+state 16 418 0
+state 17 418 0
+state 18 84 0
+state 19 84 0
+state 20 89 0
+state 21 89 0
+state 22 89 0
+state 23 89 0
+state 24 86 0
+state 25 86 0
+state 26 84 0
+state 27 84 0
+state 28 89 0
+state 29 89 0
+state 30 89 0
+state 31 89 0
+state 32 86 0
+state 33 86 0
+state 34 418 0
+state 35 418 0
+state 36 418 0
+state 37 418 0
+state 38 418 0
+state 39 86 0
+state 40 418 0
+state 41 418 0
+state 42 88 0
+state 43 92 0
+state 44 92 0
+state 45 92 0
+state 46 92 0
+state 47 92 0
+state 48 92 0
+state 49 92 0
+state 50 92 0
+state 51 88 0
+state 52 418 0
+state 53 418 0
+state 54 418 0
+state 55 418 0
+state 56 418 0
+state 57 86 0
+state 58 418 0
+state 59 418 0
+state 60 88 0
+state 61 92 0
+state 62 92 0
+state 63 92 0
+state 64 92 0
+state 65 92 0
+state 66 92 0
+state 67 92 0
+state 68 92 0
+state 69 88 0
+state 70 418 0
+state 71 418 0
+state 72 418 0
+state 73 418 0
+state 74 418 0
+state 75 86 0
+state 76 418 0
+state 77 418 0
+state 78 88 0
+state 79 418 0
+state 80 92 0
+state 81 92 0
+state 82 92 0
+state 83 92 0
+state 84 92 0
+state 85 92 0
+state 86 92 0
+state 87 88 0
+state 88 418 0
+state 89 418 0
+state 90 418 0
+state 91 418 0
+state 92 418 0
+state 93 86 0
+state 94 418 0
+state 95 418 0
+state 96 88 0
+state 97 418 0
+state 98 418 0
+state 99 92 0
+state 100 92 0
+state 101 92 0
+state 102 92 0
+state 103 92 0
+state 104 92 0
+state 105 88 0
+state 106 418 0
+state 107 418 0
+state 108 418 0
+state 109 90 3
+state 110 90 3
+state 111 86 0
+state 112 90 3
+state 113 90 3
+state 114 88 0
+state 115 418 0
+state 116 418 0
+state 117 418 0
+state 118 92 0
+state 119 92 0
+state 120 92 0
+state 121 92 0
+state 122 92 0
+state 123 88 0
+state 124 418 0
+state 125 418 0
+state 126 418 0
+state 127 418 0
+state 128 90 3
+state 129 86 0
+state 130 90 3
+state 131 90 3
+state 132 88 0
+state 133 418 0
+state 134 418 0
+state 135 418 0
+state 136 418 0
+state 137 92 0
+state 138 92 0
+state 139 92 0
+state 140 92 0
+state 141 88 0
+state 142 418 0
+state 143 418 0
+state 144 418 0
+state 145 90 3
+state 146 90 3
+state 147 90 23
+state 148 90 23
+state 149 90 23
+state 150 90 23
+state 151 418 0
+state 152 90 3
+state 153 418 0
+state 154 90 23
+state 155 418 0
+state 156 90 25
+state 157 418 0
+state 158 90 163
+state 159 418 0
+state 160 418 0
+state 161 418 0
+state 162 418 0
+state 163 418 0
+state 164 418 0
+state 165 418 0
+state 166 418 0
+{"entries": 407, "states": 167, "changed": 4, "mismatches": 0}

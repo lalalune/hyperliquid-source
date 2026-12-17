@@ -1,0 +1,115 @@
+artifacts/node/115/hl-node: OK
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+00000000064e6c38  0000000000000008 R_X86_64_RELATIVE                         58225c0
+00000000064e7f78  0000000000000008 R_X86_64_RELATIVE                         5822700
+ 2b78220:	48 85 c9             	test   rcx,rcx
+ 2b78223:	75 d9                	jne    2b781fe
+ 2b78225:	8b 4b 50             	mov    ecx,DWORD PTR [rbx+0x50]
+ 2b78228:	0f c9                	bswap  ecx
+ 2b7822a:	0f b6 43 54          	movzx  eax,BYTE PTR [rbx+0x54]
+ 2b7822e:	31 d2                	xor    edx,edx
+ 2b7903f:	4c 39 73 28          	cmp    QWORD PTR [rbx+0x28],r14
+ 2b79043:	0f 83 7d 01 00 00    	jae    2b791c6
+ 2b791c6:	40 80 fd 01          	cmp    bpl,0x1
+ 5821ae8:	e8 63 f6 ff ff       	call   5821150
+ 5821b02:	49 83 fd 05          	cmp    r13,0x5
+ 5821b0c:	48 8d 05 e9 40 11 fb 	lea    rax,[rip+0xfffffffffb1140e9]        # 935bfc
+ 5821b26:	e8 25 f7 ff ff       	call   5821250
+ 5821db4:	e8 97 f4 ff ff       	call   5821250
+ 5821dd9:	e8 42 97 00 00       	call   582b520
+ 582b546:	e8 05 5c ff ff       	call   5821150
+ 582b560:	83 f8 01             	cmp    eax,0x1
+ 582b563:	74 76                	je     582b5db
+ 582b5e6:	e8 b5 54 2a 00       	call   5ad0aa0
+ 582b72e:	48 83 c2 20          	add    rdx,0x20
+ 582b81d:	e8 ce 9b ff ff       	call   58253f0
+ 582b8a8:	e8 43 9b ff ff       	call   58253f0
+ 582b923:	48 83 c0 e0          	add    rax,0xffffffffffffffe0
+ 5ad0abc:	e8 6f 09 d5 ff       	call   5821430
+ 5ad0b01:	48 8d 15 c8 b4 95 ff 	lea    rdx,[rip+0xffffffffff95b4c8]        # 542bfd0
+ 5ad0b10:	e8 9b 50 d5 ff       	call   5825bb0
+ 5ad0b5f:	e8 cc f7 2e ff       	call   4dc0330
+ 5ad0b91:	e8 aa 54 31 ff       	call   4de6040
+ 4de604d:	48 8d 15 7c 5f 64 00 	lea    rdx,[rip+0x645f7c]        # 542bfd0
+ 4de6059:	e8 b2 00 a4 00       	call   5826110
+ 5825bc1:	49 89 d6             	mov    r14,rdx
+ 5825bd2:	e8 79 b6 ff ff       	call   5821250
+ 5825bf1:	b9 60 00 00 00       	mov    ecx,0x60
+ 5825bf9:	48 f7 e1             	mul    rcx
+ 5825bfe:	49 03 47 20          	add    rax,QWORD PTR [r15+0x20]
+ 5825c02:	72 0d                	jb     5825c11
+ 5825c04:	49 8b 4f 08          	mov    rcx,QWORD PTR [r15+0x8]
+ 5825c08:	49 89 47 20          	mov    QWORD PTR [r15+0x20],rax
+ 5825c0c:	48 39 c8             	cmp    rax,rcx
+ 5825c0f:	76 3b                	jbe    5825c4c
+ 5825c4c:	49 81 fc aa 2a 00 00 	cmp    r12,0x2aaa
+ 5825c53:	bd aa 2a 00 00       	mov    ebp,0x2aaa
+ 5825c58:	49 0f 42 ec          	cmovb  rbp,r12
+ 5825c67:	c1 e0 05             	shl    eax,0x5
+ 5825c6a:	4c 8d 2c 40          	lea    r13,[rax+rax*2]
+ 5825c71:	ff 15 09 98 cb 00    	call   QWORD PTR [rip+0xcb9809]        # 64df480
+ 5825d14:	48 83 c0 a0          	add    rax,0xffffffffffffffa0
+ 5825d27:	41 ff d6             	call   r14
+ 5826121:	49 89 d6             	mov    r14,rdx
+ 5826132:	e8 19 b1 ff ff       	call   5821250
+ 5826151:	b9 60 00 00 00       	mov    ecx,0x60
+ 5826159:	48 f7 e1             	mul    rcx
+ 5826168:	49 89 47 20          	mov    QWORD PTR [r15+0x20],rax
+ 582616c:	48 39 c8             	cmp    rax,rcx
+ 58261ac:	49 81 fc aa 2a 00 00 	cmp    r12,0x2aaa
+ 58261b3:	bd aa 2a 00 00       	mov    ebp,0x2aaa
+ 58261b8:	49 0f 42 ec          	cmovb  rbp,r12
+ 58261c7:	c1 e0 05             	shl    eax,0x5
+ 58261ca:	4c 8d 2c 40          	lea    r13,[rax+rax*2]
+ 58261d1:	ff 15 a9 92 cb 00    	call   QWORD PTR [rip+0xcb92a9]        # 64df480
+ 5826274:	48 83 c0 a0          	add    rax,0xffffffffffffffa0
+ 5826287:	41 ff d6             	call   r14
+ 5821446:	48 83 c1 20          	add    rcx,0x20
+ 5821164:	48 83 c0 04          	add    rax,0x4
+ 5821264:	48 83 c0 08          	add    rax,0x8
+ 582127d:	48 83 f8 08          	cmp    rax,0x8
+ 5821281:	76 6e                	jbe    58212f1
+ 582129b:	81 c2 05 ff ff ff    	add    edx,0xffffff05
+ 58212a1:	83 fa 03             	cmp    edx,0x3
+ 58212a4:	77 77                	ja     582131d
+ 58212b6:	0f b7 51 01          	movzx  edx,WORD PTR [rcx+0x1]
+ 58212fa:	ff 15 38 59 cc 00    	call   QWORD PTR [rip+0xcc5938]        # 64e6c38
+ 5821320:	be 02 00 00 00       	mov    esi,0x2
+ 5821325:	ba 0c 00 00 00       	mov    edx,0xc
+ 582132a:	ff 15 48 6c cc 00    	call   QWORD PTR [rip+0xcc6c48]        # 64e7f78
+ 58225cd:	4c 8d 49 01          	lea    r9,[rcx+0x1]
+ 58225d1:	4c 8d 50 ff          	lea    r10,[rax-0x1]
+ 58225d5:	44 0f b6 01          	movzx  r8d,BYTE PTR [rcx]
+ 58225d9:	4c 89 0e             	mov    QWORD PTR [rsi],r9
+ 58225dc:	4c 89 56 08          	mov    QWORD PTR [rsi+0x8],r10
+ 5822605:	41 81 c0 05 ff ff ff 	add    r8d,0xffffff05
+ 582260c:	41 83 f8 03          	cmp    r8d,0x3
+ 5822610:	0f 87 ce 00 00 00    	ja     58226e4
+ 58226e7:	be 03 00 00 00       	mov    esi,0x3
+ 58226ec:	ba 0c 00 00 00       	mov    edx,0xc
+ 58226f1:	ff 15 81 58 cc 00    	call   QWORD PTR [rip+0xcc5881]        # 64e7f78
+ 5822703:	c6 07 03             	mov    BYTE PTR [rdi],0x3
+ 5822706:	40 88 77 01          	mov    BYTE PTR [rdi+0x1],sil
+ 582270a:	88 57 02             	mov    BYTE PTR [rdi+0x2],dl
+ 542bfe8:	e8 d3 3e 3f 00       	call   581fec0
+ 542c025:	e8 16 55 3f 00       	call   5821540
+ 542c0a3:	e8 98 54 3f 00       	call   5821540
+ 542c194:	4c 8d 4f 01          	lea    r9,[rdi+0x1]
+ 542c1b6:	0f b6 17             	movzx  edx,BYTE PTR [rdi]
+ 581fed8:	48 83 c7 14          	add    rdi,0x14
+ 5825544:	e8 97 9a c0 ff       	call   542efe0
+ 542eff8:	e8 43 25 3f 00       	call   5821540
+ 542f03c:	e8 ff 24 3f 00       	call   5821540
+ 542f109:	4c 8d 4f 01          	lea    r9,[rdi+0x1]
+ 542f127:	0f b6 17             	movzx  edx,BYTE PTR [rdi]
+ 582156b:	48 8d 50 20          	lea    rdx,[rax+0x20]
+ 582156f:	49 89 14 24          	mov    QWORD PTR [r12],rdx
+ 5821573:	48 39 ca             	cmp    rdx,rcx
+ 582158e:	48 83 c0 18          	add    rax,0x18
+ 582159e:	e8 ad fc ff ff       	call   5821250
+ 58215d1:	48 83 c0 f8          	add    rax,0xfffffffffffffff8
+ 58215e1:	e8 6a fc ff ff       	call   5821250
+ 5821614:	48 83 c0 f8          	add    rax,0xfffffffffffffff8
+ 5821624:	e8 27 fc ff ff       	call   5821250
+ 5821653:	48 83 c0 f8          	add    rax,0xfffffffffffffff8
+ 5821663:	e8 e8 fb ff ff       	call   5821250

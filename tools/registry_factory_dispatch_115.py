@@ -170,11 +170,42 @@ class ControlBlock:
         self.use_count = 1
         self.weak_count = 1
         self.object = obj
+        self.disposed = False
+        self.destroyed = False
 
     def __repr__(self):
         return (f"ControlBlock(vtable={self.vtable:#x}, "
                 f"counts=({self.use_count},{self.weak_count}), "
                 f"object={self.object!r})")
+
+
+def _check_control_counts(control):
+    """Validate a control block's counts before a release mutates it."""
+    for name in ("use_count", "weak_count"):
+        value = getattr(control, name, None)
+        if type(value) is not int or value < 0:
+            raise ValueError("control %s is not a live count: %r"
+                             % (name, value))
+    if control.use_count == 0:
+        raise ValueError("control block has no use reference to release")
+    if control.use_count == 1 and control.weak_count == 0:
+        raise ValueError("control block has no weak reference to release")
+
+
+def _release_control(control):
+    """One _M_release step: drop the use count, disposing at zero.
+
+    When the last use goes, the weak count drops too (the implicit
+    weak reference held while the object is alive); the control
+    block itself is destroyed when the weak count reaches zero.
+    """
+    _check_control_counts(control)
+    control.use_count -= 1
+    if control.use_count == 0:
+        control.disposed = True
+        control.weak_count -= 1
+        if control.weak_count == 0:
+            control.destroyed = True
 
 
 class SharedSlot:
@@ -185,16 +216,33 @@ class SharedSlot:
         self.control = None
 
     def store(self, obj, control):
-        """Store a new pair, releasing the old control block first."""
+        """Store a new pair, releasing the old control block.
+
+        Replacing the pair drops the slot's reference to the old
+        control block (a shared_ptr assignment); storing the same
+        control block again keeps its counts, as self-assignment
+        does. The old control block is returned for inspection.
+        """
         old = self.control
+        if old is not None and old is not control:
+            # Refuse a malformed old block before replacing the pair,
+            # so the slot still holds its previous cipher.
+            _check_control_counts(old)
         self.object = obj
         self.control = control
+        if old is not None and old is not control:
+            _release_control(old)
         return old
 
     def release(self):
+        """Empty the slot, releasing its control block."""
         old = self.control
+        if old is not None:
+            _check_control_counts(old)
         self.object = None
         self.control = None
+        if old is not None:
+            _release_control(old)
         return old
 
 

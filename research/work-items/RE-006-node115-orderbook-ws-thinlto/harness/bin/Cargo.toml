@@ -1,0 +1,10 @@
+[package]
+name = "hl_re006_ob_bin"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+hl_re006_ob_l1 = { path = "../l1" }
+hl_re006_ob_ext = { path = "../ext" }
+tikv-jemallocator = "=0.6.0"

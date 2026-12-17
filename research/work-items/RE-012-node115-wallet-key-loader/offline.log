@@ -1,0 +1,36 @@
+Offline log for RE-012-node115-wallet-key-loader (static analysis and compilation only; the captured node is never executed).
+
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+[exit 0]
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+
+$ bash research/work-items/RE-012-node115-wallet-key-loader/build.sh work/wkl-a
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl v0.0.0 (/home/user/hl/work/wkl-a/probe/hl)
+    Finished `release` profile [optimized] target(s) in 12.60s
+[exit 0]
+
+$ python3 research/work-items/RE-012-node115-wallet-key-loader/rebuild.py --objects work/wkl-a --check
+{"windows": 3, "bytes": 1131, "compared_code_bytes": 1007, "raw_equal_bytes": 1027, "operands": 31, "first_party_windows": 3, "first_party_bytes": 1131, "node_runtime_first_party_bytes": 614, "changed_code_bytes_rejected": 1007}
+[exit 0]
+
+$ python3 research/work-items/RE-012-node115-wallet-key-loader/controls.py work/wkl-c
+baseline: {"wallet": {"bytes": 614, "equal": true}, "from_key": {"bytes": 336, "equal": true}, "closure": {"bytes": 181, "equal": true}}
+address helper cannot unwind: {"wallet": {"bytes": 607, "equal": false}, "from_key": {"bytes": 263, "equal": false}, "closure": {"bytes": 181, "equal": true}}
+generic key parser called from base: {"wallet": {"bytes": 702, "equal": false}, "from_key": {"bytes": 455, "equal": false}, "closure": {"bytes": 181, "equal": true}}
+second anyhow message has the same length: {"wallet": {"bytes": 614, "equal": true}, "from_key": {"bytes": 336, "equal": true}, "closure": {"bytes": 176, "equal": false}}
+key string dropped before the wallet is built: {"wallet": {"bytes": 613, "equal": false}, "from_key": {"bytes": 336, "equal": true}, "closure": {"bytes": 181, "equal": true}}
+{"variants": 5}
+[exit 0]
+
+$ python3 -m pytest -q tests/test_node_runtime_wallet_key_loader_115.py
+7 passed in 4.01s
+[exit 0]

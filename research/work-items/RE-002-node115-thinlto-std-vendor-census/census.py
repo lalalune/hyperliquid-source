@@ -45,7 +45,7 @@ MIN_UNMASKED = 16
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
-from byte_progress import RELAXATIONS, compare, relaxation_bytes  # noqa: E402
+from byte_progress import RELAXATIONS, compare, load_registry, relaxation_bytes  # noqa: E402
 
 
 def _load_std_census_helpers():
@@ -136,7 +136,7 @@ def generate(sysroot: Path, builds):
             off = text['offset'] + f['start'] - text['address']
             by_len.setdefault(n, []).append((f['start'], data[off:off + n]))
 
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    registry = load_registry(ROOT)
     taken = [
         (w['start'], w['end'])
         for w in registry['windows']

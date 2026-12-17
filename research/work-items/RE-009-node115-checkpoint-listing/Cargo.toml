@@ -1,0 +1,19 @@
+[package]
+name = "checkpoint-listing"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+[[bin]]
+name = "checkpoint-listing"
+path = "main.rs"
+[dependencies]
+anyhow = "=1.0.86"
+tikv-jemallocator = "=0.6.0"
+[profile.release]
+lto = "thin"
+overflow-checks = true
+[workspace]
+
+[lib]
+path="lib.rs"

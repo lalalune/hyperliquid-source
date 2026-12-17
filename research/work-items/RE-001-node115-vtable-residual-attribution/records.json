@@ -1,0 +1,520 @@
+{
+  "schema_version": 1,
+  "target_release": "node-115",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde_index_total": 135313,
+  "fde_index_total_bytes": 82661417,
+  "cie_fde_counts": {
+    "0xca6ed8": 82631,
+    "0x103d604": 48005,
+    "0x13d7108": 4677
+  },
+  "relro_tables": {
+    "total_tables": 3457,
+    "rust_trait_vtables": 1102,
+    "contiguous_fptr_tables": 2355,
+    "unique_fdes_in_tables": 10054,
+    "single_relro_fptr_slots": 10467,
+    "fdes_referencing_tables": 2878,
+    "sample_rust_vtable_vas_hex": [
+      "0x63f3d50",
+      "0x63f44f0",
+      "0x63f4ad0",
+      "0x63f4d78",
+      "0x63f5ac0",
+      "0x63f6098",
+      "0x63f6520",
+      "0x63f65b8"
+    ],
+    "sample_fptr_table_vas_hex": [
+      "0x63f3fc0",
+      "0x63f4e60",
+      "0x63f4e78",
+      "0x63f56d0",
+      "0x63f6138",
+      "0x63f6650",
+      "0x63f7210",
+      "0x63f72a0"
+    ]
+  },
+  "fixpoint_rounds": 10,
+  "baseline_residual_fdes": 35278,
+  "residual_resolved_fdes": 24035,
+  "global_partition": {
+    "total_fdes": 135313,
+    "total_fde_bytes": 82661417,
+    "assigned_first_party_disjoint_fdes": 9943,
+    "assigned_first_party_disjoint_bytes": 7610880,
+    "first_party_added_via_vtables_fdes": 110,
+    "first_party_added_via_cfg_fdes": 2658,
+    "dependency_and_sysroot_closed_fdes": 114127,
+    "dependency_and_sysroot_closed_bytes": 70210020,
+    "dependency_added_via_vtables_fdes": 2423,
+    "dependency_added_via_vtables_bytes": 404121,
+    "dependency_added_via_exclusive_cfg_fdes": 21083,
+    "dependency_added_via_exclusive_cfg_bytes": 8626656,
+    "remaining_residual_fdes": 11243,
+    "remaining_residual_bytes": 4840517,
+    "remaining_residual_breakdown": {
+      "reachable_only_from_first_party_shared_fdes": 2840,
+      "reachable_only_from_first_party_shared_bytes": 1241842,
+      "reachable_only_from_dependencies_unclosed_fdes": 1770,
+      "reachable_only_from_dependencies_unclosed_bytes": 1218810,
+      "reachable_from_both_fp_and_dep_fdes": 3347,
+      "reachable_from_both_fp_and_dep_bytes": 1275032,
+      "unreachable_indirect_or_leaf_fdes": 3286,
+      "unreachable_indirect_or_leaf_bytes": 1104833
+    }
+  },
+  "components": [
+    {
+      "component": "foundation",
+      "seed_fdes": 1252,
+      "vtable_added_fdes": 5,
+      "exclusive_cfg_added_fdes": 835,
+      "tightened_disjoint_fdes": 2013,
+      "tightened_disjoint_bytes": 1693664,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x15e04b0",
+        "0x16d9690",
+        "0x16d97d0",
+        "0x3f41600",
+        "0x3fb6450"
+      ]
+    },
+    {
+      "component": "serialization",
+      "seed_fdes": 150,
+      "vtable_added_fdes": 0,
+      "exclusive_cfg_added_fdes": 30,
+      "tightened_disjoint_fdes": 154,
+      "tightened_disjoint_bytes": 63965,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x1607c70",
+        "0x1607e10",
+        "0x1607fc0",
+        "0x1608170",
+        "0x1608320",
+        "0x1608340"
+      ]
+    },
+    {
+      "component": "storage",
+      "seed_fdes": 85,
+      "vtable_added_fdes": 8,
+      "exclusive_cfg_added_fdes": 25,
+      "tightened_disjoint_fdes": 116,
+      "tightened_disjoint_bytes": 53466,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x1695d60",
+        "0x1695d90",
+        "0x1695da0",
+        "0x1696010",
+        "0x1696020",
+        "0x1696030"
+      ]
+    },
+    {
+      "component": "transport",
+      "seed_fdes": 133,
+      "vtable_added_fdes": 0,
+      "exclusive_cfg_added_fdes": 27,
+      "tightened_disjoint_fdes": 128,
+      "tightened_disjoint_bytes": 107104,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x154ce40",
+        "0x232b860",
+        "0x232d9e0",
+        "0x24e84c0",
+        "0x24e8690",
+        "0x2600090"
+      ]
+    },
+    {
+      "component": "consensus",
+      "seed_fdes": 320,
+      "vtable_added_fdes": 2,
+      "exclusive_cfg_added_fdes": 139,
+      "tightened_disjoint_fdes": 460,
+      "tightened_disjoint_bytes": 365782,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x2dfa490",
+        "0x2e30d40"
+      ]
+    },
+    {
+      "component": "node-runtime",
+      "seed_fdes": 203,
+      "vtable_added_fdes": 2,
+      "exclusive_cfg_added_fdes": 156,
+      "tightened_disjoint_fdes": 332,
+      "tightened_disjoint_bytes": 358244,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x5431a50",
+        "0x5643c60"
+      ]
+    },
+    {
+      "component": "abci",
+      "seed_fdes": 159,
+      "vtable_added_fdes": 3,
+      "exclusive_cfg_added_fdes": 391,
+      "tightened_disjoint_fdes": 553,
+      "tightened_disjoint_bytes": 277711,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x26ae890",
+        "0x26e1980",
+        "0x46ef6d0"
+      ]
+    },
+    {
+      "component": "action-wire",
+      "seed_fdes": 675,
+      "vtable_added_fdes": 2,
+      "exclusive_cfg_added_fdes": 2,
+      "tightened_disjoint_fdes": 676,
+      "tightened_disjoint_bytes": 238506,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x3d0aa30",
+        "0x3d17ca0"
+      ]
+    },
+    {
+      "component": "action-dispatch",
+      "seed_fdes": 177,
+      "vtable_added_fdes": 0,
+      "exclusive_cfg_added_fdes": 126,
+      "tightened_disjoint_fdes": 303,
+      "tightened_disjoint_bytes": 246511,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x1506710",
+        "0x1d73960",
+        "0x22be440",
+        "0x22be660",
+        "0x22be870",
+        "0x22bf1a0"
+      ]
+    },
+    {
+      "component": "exchange",
+      "seed_fdes": 368,
+      "vtable_added_fdes": 3,
+      "exclusive_cfg_added_fdes": 73,
+      "tightened_disjoint_fdes": 384,
+      "tightened_disjoint_bytes": 174268,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x5431bd0",
+        "0x59458b0",
+        "0x5958370"
+      ]
+    },
+    {
+      "component": "orderbook",
+      "seed_fdes": 576,
+      "vtable_added_fdes": 40,
+      "exclusive_cfg_added_fdes": 49,
+      "tightened_disjoint_fdes": 554,
+      "tightened_disjoint_bytes": 239933,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x22a0d90",
+        "0x22a1520",
+        "0x230c030",
+        "0x230dea0",
+        "0x23123b0",
+        "0x23125c0"
+      ]
+    },
+    {
+      "component": "risk",
+      "seed_fdes": 636,
+      "vtable_added_fdes": 0,
+      "exclusive_cfg_added_fdes": 18,
+      "tightened_disjoint_fdes": 553,
+      "tightened_disjoint_bytes": 141379,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x184dec0",
+        "0x1850400",
+        "0x22e3810",
+        "0x22e3a20",
+        "0x22f5ae0",
+        "0x22f5b60"
+      ]
+    },
+    {
+      "component": "assets",
+      "seed_fdes": 976,
+      "vtable_added_fdes": 0,
+      "exclusive_cfg_added_fdes": 277,
+      "tightened_disjoint_fdes": 1228,
+      "tightened_disjoint_bytes": 2139899,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x1d66a60",
+        "0x2236c60",
+        "0x2250f20",
+        "0x22b2a70",
+        "0x22b3160",
+        "0x22b3d40"
+      ]
+    },
+    {
+      "component": "fees",
+      "seed_fdes": 150,
+      "vtable_added_fdes": 0,
+      "exclusive_cfg_added_fdes": 0,
+      "tightened_disjoint_fdes": 150,
+      "tightened_disjoint_bytes": 35505,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x180de20",
+        "0x1810aa0",
+        "0x23c44c0",
+        "0x23c47d0",
+        "0x23c4af0",
+        "0x23c4be0"
+      ]
+    },
+    {
+      "component": "vaults",
+      "seed_fdes": 140,
+      "vtable_added_fdes": 0,
+      "exclusive_cfg_added_fdes": 0,
+      "tightened_disjoint_fdes": 130,
+      "tightened_disjoint_bytes": 29455,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x23c7d60",
+        "0x23c7ef0",
+        "0x24209e0",
+        "0x25eb8a0",
+        "0x26a1b50",
+        "0x2747b50"
+      ]
+    },
+    {
+      "component": "bridge",
+      "seed_fdes": 143,
+      "vtable_added_fdes": 0,
+      "exclusive_cfg_added_fdes": 29,
+      "tightened_disjoint_fdes": 172,
+      "tightened_disjoint_bytes": 73597,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x1802cc0",
+        "0x18099e0",
+        "0x23c7900",
+        "0x23c7b30",
+        "0x2420a20",
+        "0x2420a60"
+      ]
+    },
+    {
+      "component": "evm",
+      "seed_fdes": 173,
+      "vtable_added_fdes": 0,
+      "exclusive_cfg_added_fdes": 31,
+      "tightened_disjoint_fdes": 196,
+      "tightened_disjoint_bytes": 77723,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x171af90",
+        "0x171f7e0",
+        "0x1808a60",
+        "0x18110a0",
+        "0x1d65ea0",
+        "0x22dc290"
+      ]
+    },
+    {
+      "component": "staking",
+      "seed_fdes": 422,
+      "vtable_added_fdes": 0,
+      "exclusive_cfg_added_fdes": 20,
+      "tightened_disjoint_fdes": 442,
+      "tightened_disjoint_bytes": 145033,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x1808c50",
+        "0x180c6c0",
+        "0x1836e50",
+        "0x1837000",
+        "0x1838d80",
+        "0x183d6d0"
+      ]
+    },
+    {
+      "component": "dex-registry",
+      "seed_fdes": 631,
+      "vtable_added_fdes": 0,
+      "exclusive_cfg_added_fdes": 176,
+      "tightened_disjoint_fdes": 705,
+      "tightened_disjoint_bytes": 713496,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x229ac90",
+        "0x229b270",
+        "0x229bce0",
+        "0x229c670",
+        "0x229cf20",
+        "0x229d8b0"
+      ]
+    },
+    {
+      "component": "l1-shared",
+      "seed_fdes": 106,
+      "vtable_added_fdes": 2,
+      "exclusive_cfg_added_fdes": 73,
+      "tightened_disjoint_fdes": 174,
+      "tightened_disjoint_bytes": 104583,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x38f7430",
+        "0x3915460"
+      ]
+    },
+    {
+      "component": "info-api",
+      "seed_fdes": 188,
+      "vtable_added_fdes": 19,
+      "exclusive_cfg_added_fdes": 60,
+      "tightened_disjoint_fdes": 263,
+      "tightened_disjoint_bytes": 126178,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x29e1040",
+        "0x29e1380",
+        "0x29e1d20",
+        "0x29e2d90",
+        "0x29ebca0",
+        "0x29ec2e0"
+      ]
+    },
+    {
+      "component": "evm-rpc",
+      "seed_fdes": 60,
+      "vtable_added_fdes": 24,
+      "exclusive_cfg_added_fdes": 121,
+      "tightened_disjoint_fdes": 204,
+      "tightened_disjoint_bytes": 172033,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x29eab90",
+        "0x29eb250",
+        "0x29eb2f0",
+        "0x29eb360",
+        "0x29eb5a0",
+        "0x29eb610"
+      ]
+    },
+    {
+      "component": "constants",
+      "seed_fdes": 54,
+      "vtable_added_fdes": 0,
+      "exclusive_cfg_added_fdes": 0,
+      "tightened_disjoint_fdes": 53,
+      "tightened_disjoint_bytes": 32845,
+      "sample_vtable_or_disjoint_fdes_hex": [
+        "0x14bde70",
+        "0x14be010",
+        "0x14be0b0",
+        "0x14bf120",
+        "0x14c07c0",
+        "0x14c12b0"
+      ]
+    }
+  ],
+  "top_uncompared_dependency_crates": [
+    {
+      "crate": "z_vendor/serde_json",
+      "uncompared_location_fdes": 5183,
+      "uncompared_location_bytes": 7893458
+    },
+    {
+      "crate": "z_vendor/rmp-serde",
+      "uncompared_location_fdes": 2928,
+      "uncompared_location_bytes": 11538940
+    },
+    {
+      "crate": "z_vendor/serde_core",
+      "uncompared_location_fdes": 2080,
+      "uncompared_location_bytes": 1594327
+    },
+    {
+      "crate": "z_vendor/serde",
+      "uncompared_location_fdes": 1605,
+      "uncompared_location_bytes": 5086183
+    },
+    {
+      "crate": "rustc/alloc",
+      "uncompared_location_fdes": 1385,
+      "uncompared_location_bytes": 2261647
+    },
+    {
+      "crate": "z_vendor/hashbrown-0.15.2",
+      "uncompared_location_fdes": 833,
+      "uncompared_location_bytes": 1122774
+    },
+    {
+      "crate": "rustc/std",
+      "uncompared_location_fdes": 600,
+      "uncompared_location_bytes": 657163
+    },
+    {
+      "crate": "z_vendor/rayon-core",
+      "uncompared_location_fdes": 571,
+      "uncompared_location_bytes": 407028
+    },
+    {
+      "crate": "z_vendor/tokio",
+      "uncompared_location_fdes": 516,
+      "uncompared_location_bytes": 436471
+    },
+    {
+      "crate": "rustc/core",
+      "uncompared_location_fdes": 448,
+      "uncompared_location_bytes": 506462
+    },
+    {
+      "crate": "z_vendor/indexmap",
+      "uncompared_location_fdes": 380,
+      "uncompared_location_bytes": 647111
+    },
+    {
+      "crate": "z_vendor/rayon",
+      "uncompared_location_fdes": 267,
+      "uncompared_location_bytes": 182660
+    },
+    {
+      "crate": "z_vendor/h2",
+      "uncompared_location_fdes": 199,
+      "uncompared_location_bytes": 522452
+    },
+    {
+      "crate": "z_forks/hyper-fork",
+      "uncompared_location_fdes": 184,
+      "uncompared_location_bytes": 472415
+    },
+    {
+      "crate": "z_vendor/crossbeam-deque",
+      "uncompared_location_fdes": 141,
+      "uncompared_location_bytes": 180909
+    },
+    {
+      "crate": "z_vendor/primitive-types",
+      "uncompared_location_fdes": 124,
+      "uncompared_location_bytes": 723799
+    },
+    {
+      "crate": "z_vendor/http-0.2.12",
+      "uncompared_location_fdes": 88,
+      "uncompared_location_bytes": 185552
+    },
+    {
+      "crate": "z_vendor/ruint",
+      "uncompared_location_fdes": 77,
+      "uncompared_location_bytes": 72274
+    },
+    {
+      "crate": "z_vendor/revm-interpreter",
+      "uncompared_location_fdes": 71,
+      "uncompared_location_bytes": 161241
+    },
+    {
+      "crate": "z_vendor/revm-context-interface",
+      "uncompared_location_fdes": 52,
+      "uncompared_location_bytes": 213081
+    }
+  ],
+  "source_commit": "a37bd6b6b325f1c9757a3780c5fd9e7398b74a88"
+}

@@ -1,0 +1,41 @@
+{
+  "label": "borrowed delayed broadcaster field",
+  "address": "0x282f570",
+  "size": 92,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "1b3e84175af6d7c65aedf89838e34f29b23cccb361a79e93b9d86bafc46acb56",
+  "body_sha256": "28815136a070f13a3cb03e3f33125bbac0e458d9a458eab8545ff90ae7594dfe",
+  "object_hex": "41574156534989d64889f3807e0b007420488d3500000000ba0b0000004989ff4889dfe8000000004c89ff4883f80275104c89f64889da5b415e415fe90000000048b9000000000000008048890f48894708488957105b415e415fc3",
+  "placed_hex": "41574156534989d64889f3807e0b007420488d353d79dcfdba0b0000004989ff4889dfe8b891dbff4c89ff4883f80275104c89f64889da5b415e415fe98fcfabff48b9000000000000008048890f48894708488957105b415e415fc3",
+  "object_equal": false,
+  "raw_equal": true,
+  "masked_bytes": 0,
+  "dependency": false,
+  "relocations": [
+    {
+      "offset": 20,
+      "label": "literal",
+      "address": "0x5f6ec5",
+      "dependency": false,
+      "size": 11,
+      "raw_equal": true
+    },
+    {
+      "offset": 36,
+      "label": "key",
+      "address": "0x25e8750",
+      "dependency": true,
+      "size": 71,
+      "raw_equal": false
+    },
+    {
+      "offset": 61,
+      "label": "variant",
+      "address": "0x22ec540",
+      "dependency": true,
+      "size": 99,
+      "raw_equal": false
+    }
+  ],
+  "corruptions_rejected": 92
+}

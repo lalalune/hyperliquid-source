@@ -1,0 +1,618 @@
+{
+  "work_item": "RE-007-node115-row-requests",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "flags": [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Csave-temps"
+  ],
+  "library": [
+    "--crate-type=rlib",
+    "-Crelocation-model=pic",
+    "-Cembed-bitcode=yes"
+  ],
+  "driver": [
+    "fn main() {\n    probe::retain()\n}\n",
+    "-Clto=thin"
+  ],
+  "builds": {
+    "one owner": [
+      "-Ccodegen-units=2"
+    ],
+    "both owners": [
+      "-Ccodegen-units=16",
+      "--cfg",
+      "both"
+    ]
+  },
+  "location": [
+    "l1/src/clearinghouse/cl_trait.rs",
+    720,
+    28
+  ],
+  "sources": {
+    "research/work-items/RE-007-node115-row-requests/probe.rs": "42694a72aa8d5d978261c452bb4dfa55137b35428680da96b2ed7e776e774281",
+    "research/work-items/RE-007-node115-row-requests/allocator/Cargo.toml": "8413d0cefbb718c58b0380422efe138d0e894ad709c87ab91eb2546fa94828af",
+    "research/work-items/RE-007-node115-row-requests/allocator/Cargo.lock": "6d6830decbd385e2ee1f7f419543f045f2122859cb330e23c9b903db52dcd924",
+    "research/work-items/RE-007-node115-row-requests/allocator/src/lib.rs": "833d4f867501bc29e8143837f88064f660afa36d401057f585f6ecf00e5ec49e",
+    "src/clearinghouse/src/row_requests.rs": "65ad90238c99d2675eaa47faccf32f715257297b89e3c185bd9f02e3aba7b0cf",
+    "src/clearinghouse/src/asset_mark.rs": "1b8f597f20fb77c5fd8cb64b8909bc2490a94aa7efa3f1926930467abd6dfdb6",
+    "src/clearinghouse/src/oracle_notional.rs": "3fdca74aa0e9d2682718eca68057403103cbe7b6a7a8256dbbe7e69f53381876"
+  },
+  "records": [
+    {
+      "function": "IntoIter::fold",
+      "build": "one owner",
+      "start": 40915056,
+      "end": 40915579,
+      "fde": {
+        "fde": 18034872,
+        "cie": 17028612,
+        "start": 40915056,
+        "end": 40915579,
+        "lsda": 2297376
+      },
+      "file_offset": 40910960,
+      "caller": 36810312,
+      "source_offset": 0,
+      "source_body_sha256": "663e81a1f4b0565cd53ab5a51d2d4d80e99d689c04bd694438028812cfca4768",
+      "target_body_sha256": "404cebbbd459f8ba7fb7c45be4a75f2f93d4431e697fd4728158f46f6a786f44",
+      "relocations": [
+        {
+          "offset": 327,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 342,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 376,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 445,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 511,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 519,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "linked_operands": [
+        "0x643b1d0",
+        "0x2c3c2b0",
+        "0x64df508",
+        "0x64df4a0",
+        "0x64df4a0",
+        "0x63f0a50"
+      ],
+      "rejected": [
+        "short source",
+        "instruction",
+        "missing relocation",
+        "operand at 327",
+        "operand at 342",
+        "operand at 376",
+        "operand at 445",
+        "operand at 511",
+        "operand at 519",
+        "other unit grouping",
+        "other unit grouping"
+      ],
+      "bytes": 523,
+      "raw_equal_bytes": 500,
+      "relocation_bytes": 24,
+      "non_relocation_bytes": 499,
+      "equal_non_relocation_bytes": 499,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        327,
+        328,
+        329,
+        330,
+        342,
+        343,
+        344,
+        376,
+        377,
+        378,
+        379,
+        445,
+        446,
+        447,
+        448,
+        511,
+        512,
+        513,
+        514,
+        519,
+        520,
+        521,
+        522
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "function": "IntoIter::fold",
+      "build": "both owners",
+      "start": 92694672,
+      "end": 92695195,
+      "fde": {
+        "fde": 20466032,
+        "cie": 17028612,
+        "start": 92694672,
+        "end": 92695195,
+        "lsda": 4015816
+      },
+      "file_offset": 92690576,
+      "caller": 95619989,
+      "source_offset": 523,
+      "source_body_sha256": "daaaf7f3c4e4c854efe6dd2d407e7c6d45eff9fe2e8e2f73669d0ef8b1e605e2",
+      "target_body_sha256": "642f93e6185c3d7cce9bbee35329fe71d3f14295fa6f23ea2431c6e020249f2f",
+      "relocations": [
+        {
+          "offset": 327,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 342,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 376,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 445,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 511,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 519,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "linked_operands": [
+        "0x64bc7d0",
+        "0x558fe10",
+        "0x64df508",
+        "0x64df4a0",
+        "0x64df4a0",
+        "0x63f0a50"
+      ],
+      "rejected": [
+        "short source",
+        "instruction",
+        "missing relocation",
+        "operand at 327",
+        "operand at 342",
+        "operand at 376",
+        "operand at 445",
+        "operand at 511",
+        "operand at 519",
+        "other unit grouping"
+      ],
+      "bytes": 523,
+      "raw_equal_bytes": 504,
+      "relocation_bytes": 24,
+      "non_relocation_bytes": 499,
+      "equal_non_relocation_bytes": 499,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        327,
+        328,
+        329,
+        342,
+        343,
+        344,
+        345,
+        376,
+        377,
+        378,
+        445,
+        446,
+        447,
+        511,
+        512,
+        513,
+        519,
+        520,
+        521
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "function": "IntoIter::fold",
+      "build": "both owners",
+      "start": 92695200,
+      "end": 92695723,
+      "fde": {
+        "fde": 20466144,
+        "cie": 17028612,
+        "start": 92695200,
+        "end": 92695723,
+        "lsda": 4015832
+      },
+      "file_offset": 92691104,
+      "caller": 95614069,
+      "source_offset": 1046,
+      "source_body_sha256": "daaaf7f3c4e4c854efe6dd2d407e7c6d45eff9fe2e8e2f73669d0ef8b1e605e2",
+      "target_body_sha256": "4741b63d7c2921f23ce03ddc3f6a7ef4f384a5e0a1a6b7753081c241d761c552",
+      "relocations": [
+        {
+          "offset": 327,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 342,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 376,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 445,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 511,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 519,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "linked_operands": [
+        "0x64bc7d0",
+        "0x558ee20",
+        "0x64df508",
+        "0x64df4a0",
+        "0x64df4a0",
+        "0x63f0a50"
+      ],
+      "rejected": [
+        "short source",
+        "instruction",
+        "missing relocation",
+        "operand at 327",
+        "operand at 342",
+        "operand at 376",
+        "operand at 445",
+        "operand at 511",
+        "operand at 519",
+        "other unit grouping"
+      ],
+      "bytes": 523,
+      "raw_equal_bytes": 504,
+      "relocation_bytes": 24,
+      "non_relocation_bytes": 499,
+      "equal_non_relocation_bytes": 499,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        327,
+        328,
+        329,
+        342,
+        343,
+        344,
+        345,
+        376,
+        377,
+        378,
+        445,
+        446,
+        447,
+        511,
+        512,
+        513,
+        519,
+        520,
+        521
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "function": "Vec::from_iter",
+      "build": "both owners",
+      "start": 95619792,
+      "end": 95620101,
+      "fde": {
+        "fde": 20686504,
+        "cie": 17028612,
+        "start": 95619792,
+        "end": 95620101,
+        "lsda": 4146812
+      },
+      "file_offset": 95615696,
+      "caller": 88848312,
+      "source_offset": 1569,
+      "source_body_sha256": "5474f9fa08a2f2a99f96d14b7188ad2e51a53fc75e5f657615e5d707c34debb7",
+      "target_body_sha256": "2eaa96d3d2c63134f4ad3f6d91a36d813500669f5de9011f44e233c47be8745b",
+      "relocations": [
+        {
+          "offset": 44,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 198,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 262,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 297,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "linked_operands": [
+        "0x64df498",
+        "0x64df480",
+        "0x5866890",
+        "0x5b11db0",
+        "0x64df4c0",
+        "0x63f0a50",
+        "0x64df4a0",
+        "0x63f0a50"
+      ],
+      "rejected": [
+        "short source",
+        "instruction",
+        "missing relocation",
+        "operand at 44",
+        "operand at 81",
+        "operand at 198",
+        "operand at 254",
+        "operand at 262",
+        "operand at 282",
+        "operand at 297",
+        "operand at 305"
+      ],
+      "bytes": 309,
+      "raw_equal_bytes": 283,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 277,
+      "equal_non_relocation_bytes": 277,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        44,
+        45,
+        46,
+        81,
+        82,
+        83,
+        198,
+        199,
+        200,
+        201,
+        254,
+        255,
+        256,
+        257,
+        262,
+        263,
+        264,
+        282,
+        283,
+        284,
+        297,
+        298,
+        299,
+        305,
+        306,
+        307
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "function": "Vec::from_iter",
+      "build": "both owners",
+      "start": 95613872,
+      "end": 95614181,
+      "fde": {
+        "fde": 20685612,
+        "cie": 17028612,
+        "start": 95613872,
+        "end": 95614181,
+        "lsda": 4146416
+      },
+      "file_offset": 95609776,
+      "caller": 88797000,
+      "source_offset": 1878,
+      "source_body_sha256": "5474f9fa08a2f2a99f96d14b7188ad2e51a53fc75e5f657615e5d707c34debb7",
+      "target_body_sha256": "5ee8772269ae55eec3264684e6948f0ce33c78f1294ae6bef4a3953c5b36c366",
+      "relocations": [
+        {
+          "offset": 44,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 198,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 262,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 282,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 297,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "linked_operands": [
+        "0x64df498",
+        "0x64df480",
+        "0x5866aa0",
+        "0x5b11db0",
+        "0x64df4c0",
+        "0x63f0a50",
+        "0x64df4a0",
+        "0x63f0a50"
+      ],
+      "rejected": [
+        "short source",
+        "instruction",
+        "missing relocation",
+        "operand at 44",
+        "operand at 81",
+        "operand at 198",
+        "operand at 254",
+        "operand at 262",
+        "operand at 282",
+        "operand at 297",
+        "operand at 305"
+      ],
+      "bytes": 309,
+      "raw_equal_bytes": 286,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 277,
+      "equal_non_relocation_bytes": 277,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        44,
+        46,
+        81,
+        83,
+        198,
+        199,
+        200,
+        201,
+        254,
+        255,
+        256,
+        257,
+        262,
+        264,
+        282,
+        283,
+        284,
+        297,
+        298,
+        299,
+        305,
+        306,
+        307
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

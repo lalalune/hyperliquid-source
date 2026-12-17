@@ -1,0 +1,65 @@
+$ python3 -B research/work-items/RE-001-i3914-l1-shared-drops-and-cmp-wave1/verify.py --double-build --rust-tests --stage-check
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling libc v0.2.191
+   Compiling cc v1.13.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling node115-l1-shared-drops-cmp-w1 v0.1.0 (/tmp/i3914_l1_w1_wf93b36h)
+    Finished `release` profile [optimized] target(s) in 51.84s
+     Running unittests main.rs (target/release/deps/node115_l1_shared_drops_cmp_w1-1bdb73033d9c0537)
+
+running 2 tests
+test tests::string_sub_eq_and_ord_delegate_on_equal_prefix ... ok
+test tests::type_layouts_and_comparisons_match_node115 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-l1-shared-drops-cmp-w1 v0.1.0 (/tmp/i3914_l1_w1_wf93b36h)
+    Finished `release` profile [optimized] target(s) in 0.94s
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling libc v0.2.191
+   Compiling cc v1.13.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling node115-l1-shared-drops-cmp-w1 v0.1.0 (/tmp/i3914_l1_w1_442nxs5j)
+    Finished `release` profile [optimized] target(s) in 41.53s
+CHECK PASS: {'fdes_matched': 8, 'l1_shared_fdes': 7, 'action_wire_fdes': 1, 'raw_equal_fdes': 3, 'total_bytes': 583, 'raw_equal_bytes': 557, 'non_reloc_mismatch_bytes': 0, 'placed_relocations': 11, 'surviving_relocations': 7}
+STAGE CHECK PASS: l1-shared windows=103 bytes=22876 raw_equal_bytes=20583 relocation_bytes=2368
+
+$ python3 -O -B -m unittest -v tests/test_l1_shared_i3914_drops_and_cmp_wave1_115.py
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling libc v0.2.191
+   Compiling cc v1.13.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling node115-l1-shared-drops-cmp-w1 v0.1.0 (/tmp/i3914_l1_w1_wpoua5o1)
+    Finished `release` profile [optimized] target(s) in 1m 56s
+     Running unittests main.rs (target/release/deps/node115_l1_shared_drops_cmp_w1-1bdb73033d9c0537)
+
+running 2 tests
+test tests::string_sub_eq_and_ord_delegate_on_equal_prefix ... ok
+test tests::type_layouts_and_comparisons_match_node115 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-l1-shared-drops-cmp-w1 v0.1.0 (/tmp/i3914_l1_w1_wpoua5o1)
+    Finished `release` profile [optimized] target(s) in 8.02s
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.17
+   Compiling libc v0.2.191
+   Compiling cc v1.13.0
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling tikv-jemallocator v0.6.0
+   Compiling node115-l1-shared-drops-cmp-w1 v0.1.0 (/tmp/i3914_l1_w1_tv9khb1u)
+    Finished `release` profile [optimized] target(s) in 2m 18s
+test_committed_artifacts_match_fresh_double_build (tests.test_l1_shared_i3914_drops_and_cmp_wave1_115.L1SharedDropsAndCmpWave1Tests.test_committed_artifacts_match_fresh_double_build) ... ok
+test_negative_controls_all_rejected (tests.test_l1_shared_i3914_drops_and_cmp_wave1_115.L1SharedDropsAndCmpWave1Tests.test_negative_controls_all_rejected) ... ok
+test_staged_byte_progress_load_coverage_passes (tests.test_l1_shared_i3914_drops_and_cmp_wave1_115.L1SharedDropsAndCmpWave1Tests.test_staged_byte_progress_load_coverage_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 271.797s
+
+OK

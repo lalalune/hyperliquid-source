@@ -1,0 +1,637 @@
+{
+ "work_item": "RE-007-node115-risk-ntl-value-readers",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-ntl-value-readers",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "recipe": "thin-local",
+ "flags": {
+  "common": [
+   "--edition=2021",
+   "-C",
+   "opt-level=3",
+   "-C",
+   "overflow-checks=yes"
+  ],
+  "opaque": [
+   "--crate-type=rlib",
+   "--crate-name",
+   "opaque",
+   "-C",
+   "embed-bitcode=no"
+  ],
+  "main": [
+   "--crate-type=bin",
+   "--crate-name",
+   "recon",
+   "-C",
+   "relocation-model=pie",
+   "-C",
+   "codegen-units=16",
+   "-C",
+   "save-temps"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 3,
+  "target_bytes": 1280,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 3,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 1039,
+  "relocation_bytes": 252,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-user-net-ntl-4479470",
+   "function": "user_net_ntl",
+   "component": "risk",
+   "role": "Clearinghouse user summary notional minus debit",
+   "attribution": "Reads the user-state map at self+0x60 through 0x4716be0 with the clearinghouse fallback static 0x64fda80 (also used by 0x447fe90, l1/src/clearinghouse/clearinghouse.rs:1224); its arithmetic Location 0x64765a0 is l1/src/qtys/impl_ntl.rs:70.",
+   "start": 71799920,
+   "end": 71800197,
+   "start_hex": "0x4479470",
+   "end_hex": "0x4479585",
+   "target_fde_bytes": 277,
+   "built_bytes": 277,
+   "source_offset": 0,
+   "source_body_sha256": "0a43fed3443a54cd8e40917c40124097143f3edf5d717c2842635fabd3785b2f",
+   "target_body_sha256": "20acf61cc5c2b48e58fe51dca11d9c2389484c22d8b23744588590fa6316b377",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 23,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5recon17user_state_lookup17h02593a7db52b7a18E",
+     "resolved": "0x4716be0"
+    },
+    {
+     "offset": 29,
+     "width": 4,
+     "kind": 2,
+     "addend": 116,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17hb1bc463be245979cE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 43,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17hb1bc463be245979cE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 82,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6opaque12user_summary17h31156c95fe41fbdeE",
+     "resolved": "0x64e6d20"
+    },
+    {
+     "offset": 127,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17hb1bc463be245979cE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 149,
+     "width": 4,
+     "kind": 2,
+     "addend": 116,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17hb1bc463be245979cE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 156,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.2",
+     "resolved": "0x648c498"
+    },
+    {
+     "offset": 163,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.4",
+     "resolved": "0x648c4c0"
+    },
+    {
+     "offset": 182,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "resolved": "0x64df9f0"
+    },
+    {
+     "offset": 219,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.10",
+     "resolved": "0x64765a0"
+    },
+    {
+     "offset": 231,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6opaque16report_invariant17h6245c4644e41a5e0E",
+     "resolved": "0x64e4ea8"
+    },
+    {
+     "offset": 243,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.7",
+     "resolved": "0x7bc44d"
+    },
+    {
+     "offset": 250,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.6",
+     "resolved": "0x6478138"
+    },
+    {
+     "offset": 257,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.9",
+     "resolved": "0x6476588"
+    },
+    {
+     "offset": 273,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+     "resolved": "0x64df6a0"
+    }
+   ],
+   "bytes": 277,
+   "raw_equal_bytes": 218,
+   "relocation_bytes": 60,
+   "non_relocation_bytes": 217,
+   "equal_non_relocation_bytes": 217,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-user-free-ntl-446bdd0",
+   "function": "user_free_ntl",
+   "component": "risk",
+   "role": "Clearinghouse user mode-4 net notional less entry amount (floored)",
+   "attribution": "Same user-state map, fallback static 0x64fda80 and summary routine (GOT 0x64e6d20) as 0x4479470; adjacent to 0x446b840 and 0x446c200, which carry l1/src/clearinghouse panic locations.",
+   "start": 71744976,
+   "end": 71745369,
+   "start_hex": "0x446bdd0",
+   "end_hex": "0x446bf59",
+   "target_fde_bytes": 393,
+   "built_bytes": 393,
+   "source_offset": 277,
+   "source_body_sha256": "cfa472baa7dcadfaa5794f43e657d299ca44dcc433e3dca454a54efffd49ee1a",
+   "target_body_sha256": "8fccfb489f8e8fcc21d676ebb7af425019919364e109e67662152de2490cb20f",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 50,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5recon17user_state_lookup17h02593a7db52b7a18E",
+     "resolved": "0x4716be0"
+    },
+    {
+     "offset": 56,
+     "width": 4,
+     "kind": 2,
+     "addend": 116,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17hb1bc463be245979cE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 70,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17hb1bc463be245979cE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 107,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6opaque12user_summary17h31156c95fe41fbdeE",
+     "resolved": "0x64e6d20"
+    },
+    {
+     "offset": 143,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6opaque17address_predicate17h29276049025dfcb0E",
+     "resolved": "0x64e5ae8"
+    },
+    {
+     "offset": 169,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5recon12entry_lookup17h210f4e16d796c612E",
+     "resolved": "0x47171f0"
+    },
+    {
+     "offset": 194,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17hb1bc463be245979cE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 216,
+     "width": 4,
+     "kind": 2,
+     "addend": 116,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17hb1bc463be245979cE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 223,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.2",
+     "resolved": "0x648c498"
+    },
+    {
+     "offset": 230,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.4",
+     "resolved": "0x648c4c0"
+    },
+    {
+     "offset": 249,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "resolved": "0x64df9f0"
+    },
+    {
+     "offset": 286,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.10",
+     "resolved": "0x64765a0"
+    },
+    {
+     "offset": 298,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6opaque16report_invariant17h6245c4644e41a5e0E",
+     "resolved": "0x64e4ea8"
+    },
+    {
+     "offset": 310,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6opaque17address_predicate17h29276049025dfcb0E",
+     "resolved": "0x64e5ae8"
+    },
+    {
+     "offset": 359,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.7",
+     "resolved": "0x7bc44d"
+    },
+    {
+     "offset": 366,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.6",
+     "resolved": "0x6478138"
+    },
+    {
+     "offset": 373,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.9",
+     "resolved": "0x6476588"
+    },
+    {
+     "offset": 389,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+     "resolved": "0x64df6a0"
+    }
+   ],
+   "bytes": 393,
+   "raw_equal_bytes": 326,
+   "relocation_bytes": 72,
+   "non_relocation_bytes": 321,
+   "equal_non_relocation_bytes": 321,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  },
+  {
+   "id": "node115-risk-user-net-less-reserve-447c3b0",
+   "function": "user_net_less_reserve",
+   "component": "risk",
+   "role": "Clearinghouse user net notional less 1.01x entry amount, with state flag",
+   "attribution": "Same user-state map, fallback static 0x64fda80, summary routine and entry map (self+0xa8 through 0x47171f0) as 0x446bdd0; lies in the clearinghouse code range.",
+   "start": 71812016,
+   "end": 71812626,
+   "start_hex": "0x447c3b0",
+   "end_hex": "0x447c612",
+   "target_fde_bytes": 610,
+   "built_bytes": 610,
+   "source_offset": 670,
+   "source_body_sha256": "3e2d6b9a7c4bff8b42f40bec181e2c43f6a6d063773dec37c3a670a9c7f64224",
+   "target_body_sha256": "047ecd587b1ed2a55bc0dd8cbf3c88b649d98658280ef97ddef7afb054359eb4",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 52,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5recon17user_state_lookup17h02593a7db52b7a18E",
+     "resolved": "0x4716be0"
+    },
+    {
+     "offset": 58,
+     "width": 4,
+     "kind": 2,
+     "addend": 116,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17hb1bc463be245979cE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 76,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17hb1bc463be245979cE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 115,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6opaque12user_summary17h31156c95fe41fbdeE",
+     "resolved": "0x64e6d20"
+    },
+    {
+     "offset": 165,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6opaque17address_predicate17h29276049025dfcb0E",
+     "resolved": "0x64e5ae8"
+    },
+    {
+     "offset": 187,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5recon12entry_lookup17h210f4e16d796c612E",
+     "resolved": "0x47171f0"
+    },
+    {
+     "offset": 221,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI8_0",
+     "resolved": "0x4590b8"
+    },
+    {
+     "offset": 229,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI8_1",
+     "resolved": "0x459010"
+    },
+    {
+     "offset": 239,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI8_2",
+     "resolved": "0x459360"
+    },
+    {
+     "offset": 249,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI8_2",
+     "resolved": "0x459360"
+    },
+    {
+     "offset": 269,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI8_0",
+     "resolved": "0x4590b8"
+    },
+    {
+     "offset": 277,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI8_1",
+     "resolved": "0x459010"
+    },
+    {
+     "offset": 296,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".LCPI8_3",
+     "resolved": "0x458e50"
+    },
+    {
+     "offset": 336,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17hb1bc463be245979cE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 358,
+     "width": 4,
+     "kind": 2,
+     "addend": 116,
+     "symbol": ".data._ZN5recon16EMPTY_USER_STATE17hb1bc463be245979cE",
+     "resolved": "0x64fda80"
+    },
+    {
+     "offset": 365,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.2",
+     "resolved": "0x648c498"
+    },
+    {
+     "offset": 372,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.4",
+     "resolved": "0x648c4c0"
+    },
+    {
+     "offset": 391,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4Once4call",
+     "resolved": "0x64df9f0"
+    },
+    {
+     "offset": 428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.10",
+     "resolved": "0x64765a0"
+    },
+    {
+     "offset": 440,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6opaque16report_invariant17h6245c4644e41a5e0E",
+     "resolved": "0x64e4ea8"
+    },
+    {
+     "offset": 515,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.4f0ce7970fac4736342505e829dccb4e.6.llvm.9557142615357251634",
+     "resolved": "0x648ba50"
+    },
+    {
+     "offset": 527,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN6opaque16report_invariant17h6245c4644e41a5e0E",
+     "resolved": "0x64e4ea8"
+    },
+    {
+     "offset": 539,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.7",
+     "resolved": "0x7bc44d"
+    },
+    {
+     "offset": 546,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.6",
+     "resolved": "0x6478138"
+    },
+    {
+     "offset": 553,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.7e35c1aa0bc1d73650b29bf7403dd816.9",
+     "resolved": "0x6476588"
+    },
+    {
+     "offset": 569,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+     "resolved": "0x64df6a0"
+    },
+    {
+     "offset": 576,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.4f0ce7970fac4736342505e829dccb4e.3.llvm.9557142615357251634",
+     "resolved": "0x7db94c"
+    },
+    {
+     "offset": 583,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.4f0ce7970fac4736342505e829dccb4e.2.llvm.9557142615357251634",
+     "resolved": "0x6493768"
+    },
+    {
+     "offset": 590,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.4f0ce7970fac4736342505e829dccb4e.5.llvm.9557142615357251634",
+     "resolved": "0x6493638"
+    },
+    {
+     "offset": 606,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+     "resolved": "0x64df6a0"
+    }
+   ],
+   "bytes": 610,
+   "raw_equal_bytes": 495,
+   "relocation_bytes": 120,
+   "non_relocation_bytes": 490,
+   "equal_non_relocation_bytes": 490,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

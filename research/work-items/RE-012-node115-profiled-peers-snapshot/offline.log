@@ -1,0 +1,208 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-012-node115-profiled-peers-snapshot/build.sh /tmp/fmt/o4
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-012-node115-profiled-peers-snapshot/verify.py --model /tmp/fmt/o4/hl --check
+{"bytes": 580, "relocation_bytes": 92, "raw_differing_bytes": 83, "non_relocation_differences": 0, "relocations": 23, "distinct_destinations": 12, "lsda_call_sites": 9, "model_lsda_equal": true}
+$ python3 -B research/work-items/RE-012-node115-profiled-peers-snapshot/verify.py --check
+{"bytes": 580, "relocation_bytes": 92, "raw_differing_bytes": 83, "non_relocation_differences": 0, "relocations": 23, "distinct_destinations": 12, "lsda_call_sites": 9, "model_lsda_equal": true}
+--- ownership chain: direct callers (e8 rel32 scan; script below)
+import sys, struct, subprocess, bisect
+sys.path.insert(0, "tools")
+import fde_extents as F
+data = open("artifacts/node/115/hl-node", "rb").read()
+hdr = subprocess.run(["readelf", "-SW", "artifacts/node/115/hl-node"], capture_output=True, text=True).stdout
+for l in hdr.splitlines():
+    if " .text " in l:
+        p = l.split(); i = p.index(".text"); va = int(p[i+2], 16); off = int(p[i+3], 16); sz = int(p[i+4], 16)
+text = data[off:off+sz]
+fd = sorted((x["start"], x["end"]) for x in F.eh_frame_records(data)[1]); st = [a for a, b in fd]
+for t in [int(x, 16) for x in sys.argv[1:]]:
+    k = 0; out = []
+    while True:
+        k = text.find(b"\xe8", k)
+        if k < 0: break
+        if va + k + 5 + struct.unpack_from("<i", text, k+1)[0] == t:
+            a = va + k; i = bisect.bisect_right(st, a) - 1
+            out.append((hex(a), hex(fd[i][0]), fd[i][1]-fd[i][0]))
+        k += 1
+    print(hex(t), out)
+$ python3 callers.py 4fbc8f0 4f24140
+0x4fbc8f0 [('0x4f24957', '0x4f24140', 2359)]
+0x4f24140 [('0x5a631f9', '0x5a63100', 4687)]
+--- Location records referenced by 0x5a63100 (script below; rel.txt = R_X86_64_RELATIVE rows of readelf -rW)
+import sys, re, subprocess
+sys.path.insert(0, "research/work-items/RE-012-node115-replay-cold-quorum-load")
+import verify, struct
+B = "artifacts/node/115/hl-node"
+e = verify.Elf(open(B, "rb").read())
+rel = {}
+for l in open("/tmp/fmt/rel.txt"):
+    a, b = l.split(); rel[int(a, 16)] = int(b, 16)
+s, n = int(sys.argv[1], 16), int(sys.argv[2])
+dis = subprocess.run(["objdump", "-d", "-M", "intel", "--no-show-raw-insn", "--start-address=%d" % s, "--stop-address=%d" % (s+n), B], capture_output=True, text=True).stdout
+seen = set()
+for m in re.finditer(r"lea +\w+,\[rip\+0x[0-9a-f]+\] +# ([0-9a-f]+)", dis):
+    t = int(m.group(1), 16)
+    if t in seen: continue
+    seen.add(t)
+    if t in rel:
+        p = rel[t]
+        try:
+            ln, line, col = struct.unpack("<QII", e.read(t+8, 16))
+            txt = e.read(p, min(ln, 80)) if ln < 200 else e.read(p, 40)
+            print(hex(t), "->", hex(p), txt, line, col)
+        except Exception as x:
+            print(hex(t), "->", hex(p), "?")
+    else:
+        try: print(hex(t), e.read(t, 40))
+        except Exception: print(hex(t), "unreadable")
+$ python3 locs.py 5a63100 4687 | grep connections
+0x445db6 b'node/src/connections.rs\x00#error connectin'
+0x64b8648 -> 0x445db6 b'node/src/connections.rs' 164 52
+0x64b8660 -> 0x445db6 b'node/src/connections.rs' 167 58
+$ python3 locs.py 4f24140 2359 | grep -E "src/"
+0x444a53 b'base/src/lock_id.rs\x00\x1areuse idle connecti'
+0x649f8b8 -> 0x444a53 b'base/src/lock_id.rs' 73 43
+0x649f8e8 -> 0x444a53 b'base/src/lock_id.rs' 98 27
+0x649f8d0 -> 0x444a53 b'base/src/lock_id.rs' 108 43
+0x649f900 -> 0x444a53 b'base/src/lock_id.rs' 115 74
+$ readelf -rW artifacts/node/115/hl-node | grep 64e5f80
+00000000064e5f80  0000000000000008 R_X86_64_RELATIVE                         5a8baa0
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x4fbc8f0 --stop-address=0x4fbcb34 artifacts/node/115/hl-node
+ 4fbc8f0:	push   rbp
+ 4fbc8f1:	push   r15
+ 4fbc8f3:	push   r14
+ 4fbc8f5:	push   r12
+ 4fbc8f7:	push   rbx
+ 4fbc8f8:	sub    rsp,0x50
+ 4fbc8fc:	mov    rbx,rdi
+ 4fbc8ff:	mov    edi,0x1
+ 4fbc904:	call   5c842e0
+ 4fbc909:	mov    r14,rax
+ 4fbc90c:	mov    r12d,edx
+ 4fbc90f:	mov    cl,0x1
+ 4fbc911:	xor    eax,eax
+ 4fbc913:	lock cmpxchg BYTE PTR [rbx],cl
+ 4fbc917:	jne    4fbcab7
+ 4fbc91d:	mov    edi,0x1
+ 4fbc922:	call   5c842e0
+ 4fbc927:	mov    r15,rax
+ 4fbc92a:	mov    ebp,edx
+ 4fbc92c:	mov    QWORD PTR [rsp+0x20],rax
+ 4fbc931:	mov    DWORD PTR [rsp+0x28],edx
+ 4fbc935:	mov    QWORD PTR [rsp+0x30],r14
+ 4fbc93a:	mov    DWORD PTR [rsp+0x38],r12d
+ 4fbc93f:	lea    rdi,[rsp+0x8]
+ 4fbc944:	lea    rsi,[rsp+0x20]
+ 4fbc949:	lea    rdx,[rsp+0x30]
+ 4fbc94e:	call   5c84210
+ 4fbc953:	cmp    BYTE PTR [rsp+0x8],0x0
+ 4fbc958:	xorpd  xmm3,xmm3
+ 4fbc95c:	xorpd  xmm0,xmm0
+ 4fbc960:	je     4fbca59
+ 4fbc966:	ucomisd xmm0,QWORD PTR [rip+0xfffffffffb49c6a2]        # 459010
+ 4fbc96e:	jne    4fbca9d
+ 4fbc974:	movsd  QWORD PTR [rsp+0x40],xmm3
+ 4fbc97a:	mov    r14,QWORD PTR [rbx+0x8]
+ 4fbc97e:	lock inc QWORD PTR [r14]
+ 4fbc982:	jle    4fbcab5
+ 4fbc988:	xor    ecx,ecx
+ 4fbc98a:	mov    al,0x1
+ 4fbc98c:	lock cmpxchg BYTE PTR [rbx],cl
+ 4fbc990:	jne    4fbcaca
+ 4fbc996:	mov    QWORD PTR [rsp+0x48],r14
+ 4fbc99b:	mov    edi,0x1
+ 4fbc9a0:	call   5c842e0
+ 4fbc9a5:	mov    QWORD PTR [rsp+0x20],rax
+ 4fbc9aa:	mov    DWORD PTR [rsp+0x28],edx
+ 4fbc9ae:	mov    QWORD PTR [rsp+0x30],r15
+ 4fbc9b3:	mov    DWORD PTR [rsp+0x38],ebp
+ 4fbc9b7:	lea    rdi,[rsp+0x8]
+ 4fbc9bc:	lea    rsi,[rsp+0x20]
+ 4fbc9c1:	lea    rdx,[rsp+0x30]
+ 4fbc9c6:	call   5c84210
+ 4fbc9cb:	cmp    BYTE PTR [rsp+0x8],0x0
+ 4fbc9d0:	xorpd  xmm0,xmm0
+ 4fbc9d4:	xorpd  xmm1,xmm1
+ 4fbc9d8:	jne    4fbca10
+ 4fbc9da:	movsd  xmm2,QWORD PTR [rsp+0x10]
+ 4fbc9e0:	xorps  xmm1,xmm1
+ 4fbc9e3:	cvtsi2sd xmm1,DWORD PTR [rsp+0x18]
+ 4fbc9e9:	unpcklps xmm2,XMMWORD PTR [rip+0xfffffffffb494820]        # 451210
+ 4fbc9f0:	subpd  xmm2,XMMWORD PTR [rip+0xfffffffffb493778]        # 450170
+ 4fbc9f8:	movapd xmm3,xmm2
+ 4fbc9fc:	unpckhpd xmm3,xmm2
+ 4fbca00:	addsd  xmm3,xmm2
+ 4fbca04:	divsd  xmm1,QWORD PTR [rip+0xfffffffffb49c344]        # 458d50
+ 4fbca0c:	addsd  xmm1,xmm3
+ 4fbca10:	ucomisd xmm1,QWORD PTR [rip+0xfffffffffb49c5f8]        # 459010
+ 4fbca18:	je     4fbca1e
+ 4fbca1a:	movapd xmm0,xmm1
+ 4fbca1e:	mov    QWORD PTR [rsp+0x8],r14
+ 4fbca23:	movsd  xmm1,QWORD PTR [rsp+0x40]
+ 4fbca29:	movsd  QWORD PTR [rsp+0x10],xmm1
+ 4fbca2f:	movsd  QWORD PTR [rsp+0x18],xmm0
+ 4fbca35:	cmp    BYTE PTR [rbx+0x2d8],0x1
+ 4fbca3c:	jne    4fbca49
+ 4fbca3e:	mov    edi,0x32
+ 4fbca43:	call   QWORD PTR [rip+0x15245df]        # 64e1028
+ 4fbca49:	mov    rax,r14
+ 4fbca4c:	add    rsp,0x50
+ 4fbca50:	pop    rbx
+ 4fbca51:	pop    r12
+ 4fbca53:	pop    r14
+ 4fbca55:	pop    r15
+ 4fbca57:	pop    rbp
+ 4fbca58:	ret
+ 4fbca59:	movsd  xmm1,QWORD PTR [rsp+0x10]
+ 4fbca5f:	xorps  xmm0,xmm0
+ 4fbca62:	cvtsi2sd xmm0,DWORD PTR [rsp+0x18]
+ 4fbca68:	unpcklps xmm1,XMMWORD PTR [rip+0xfffffffffb4947a1]        # 451210
+ 4fbca6f:	subpd  xmm1,XMMWORD PTR [rip+0xfffffffffb4936f9]        # 450170
+ 4fbca77:	movapd xmm2,xmm1
+ 4fbca7b:	unpckhpd xmm2,xmm1
+ 4fbca7f:	addsd  xmm2,xmm1
+ 4fbca83:	divsd  xmm0,QWORD PTR [rip+0xfffffffffb49c2c5]        # 458d50
+ 4fbca8b:	addsd  xmm0,xmm2
+ 4fbca8f:	ucomisd xmm0,QWORD PTR [rip+0xfffffffffb49c579]        # 459010
+ 4fbca97:	je     4fbc974
+ 4fbca9d:	movapd xmm3,xmm0
+ 4fbcaa1:	movsd  QWORD PTR [rsp+0x40],xmm3
+ 4fbcaa7:	mov    r14,QWORD PTR [rbx+0x8]
+ 4fbcaab:	lock inc QWORD PTR [r14]
+ 4fbcaaf:	jg     4fbc988
+ 4fbcab5:	ud2
+ 4fbcab7:	mov    rdi,rbx
+ 4fbcaba:	mov    edx,0x3b9aca00
+ 4fbcabf:	call   QWORD PTR [rip+0x1523733]        # 64e01f8
+ 4fbcac5:	jmp    4fbc91d
+ 4fbcaca:	mov    rdi,rbx
+ 4fbcacd:	xor    esi,esi
+ 4fbcacf:	call   QWORD PTR [rip+0x1524463]        # 64e0f38
+ 4fbcad5:	jmp    4fbc996
+ 4fbcada:	mov    r15,rax
+ 4fbcadd:	lock dec QWORD PTR [r14]
+ 4fbcae1:	jne    4fbcb19
+ 4fbcae3:	lea    rdi,[rsp+0x8]
+ 4fbcae8:	call   QWORD PTR [rip+0x1529492]        # 64e5f80
+ 4fbcaee:	jmp    4fbcb19
+ 4fbcaf0:	call   QWORD PTR [rip+0x15229ca]        # 64df4c0
+ 4fbcaf6:	mov    r15,rax
+ 4fbcaf9:	lock dec QWORD PTR [r14]
+ 4fbcafd:	jne    4fbcb19
+ 4fbcaff:	lea    rdi,[rsp+0x48]
+ 4fbcb04:	call   QWORD PTR [rip+0x1529476]        # 64e5f80
+ 4fbcb0a:	jmp    4fbcb19
+ 4fbcb0c:	mov    r15,rax
+ 4fbcb0f:	xor    ecx,ecx
+ 4fbcb11:	mov    al,0x1
+ 4fbcb13:	lock cmpxchg BYTE PTR [rbx],cl
+ 4fbcb17:	jne    4fbcb21
+ 4fbcb19:	mov    rdi,r15
+ 4fbcb1c:	call   63f0a50 <_Unwind_Resume@plt>
+ 4fbcb21:	mov    rdi,rbx
+ 4fbcb24:	xor    esi,esi
+ 4fbcb26:	call   QWORD PTR [rip+0x152440c]        # 64e0f38
+ 4fbcb2c:	jmp    4fbcb19
+ 4fbcb2e:	call   QWORD PTR [rip+0x152298c]        # 64df4c0

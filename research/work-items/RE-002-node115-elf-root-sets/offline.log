@@ -1,0 +1,34 @@
+++ for d in work/sets-{a,b}
+++ bash research/work-items/RE-002-node115-elf-root-sets/build.sh work/sets-a
+++ for d in work/sets-{a,b}
+++ bash research/work-items/RE-002-node115-elf-root-sets/build.sh work/sets-b
+++ work/sets-a/sets-test
+
+running 2 tests
+test tests::deques_visit_in_queue_order ... ok
+test tests::sets_visit_in_key_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+++ python3 -B research/work-items/RE-002-node115-elf-root-sets/replay.py work/sets-a work/sets-b
+RE-002-node115-elf-root-sets a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+candidates 150 compiled layouts 28 used 19 matches 38
+bytes 32991 relocation 1920 raw equal 31112
+deque large length 503 matches 3
+deque large length 519 matches 2
+deque small length 646 matches 2
+deque small length 662 matches 6
+set large length 908 matches 7
+set large length 992 matches 10
+set small length 1077 matches 2
+set small length 1125 matches 6
+++ python3 -B -m unittest -v tests/test_elf_root_sets_115.py
+test_population (tests.test_elf_root_sets_115.SetTests.test_population) ... ok
+test_reject_body_and_edge_changes (tests.test_elf_root_sets_115.SetTests.test_reject_body_and_edge_changes) ... ok
+test_reject_wrong_leaf_layouts (tests.test_elf_root_sets_115.SetTests.test_reject_wrong_leaf_layouts) ... ok
+test_reject_wrong_panic_locations (tests.test_elf_root_sets_115.SetTests.test_reject_wrong_panic_locations) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 12.521s
+
+OK

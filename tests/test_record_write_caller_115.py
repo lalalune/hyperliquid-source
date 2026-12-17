@@ -115,6 +115,21 @@ def test_varint_round_trip():
     assert varint_encode(300) == b"\xac\x02"
 
 
+def test_varint_decode_wraps_at_dword_width():
+    # Callee 0x61bd4f0 accumulates into a dword: fifth-byte bits
+    # above bit 31 wrap instead of widening the decoded length.
+    assert varint_decode(bytes([0xFF, 0xFF, 0xFF, 0xFF, 0x7F]), 0) == (
+        0xFFFFFFFF, 5)
+    assert varint_decode(bytes([0x80, 0x80, 0x80, 0x80, 0x10]), 0) == (0, 5)
+
+
+def test_varint_decode_stops_after_five_bytes():
+    assert varint_decode(b"X" + b"\x80" * 4 + b"\x10Y", 1) == (0, 6)
+    for n in range(6):
+        assert varint_decode(b"X" + b"\x80" * n, 1) is None
+    assert varint_decode(b"\x80" * 5 + b"\0") is None
+
+
 def test_status_move_and_build():
     src = Status(4, 0, "Invalid column family specified in write batch")
     dst = Status(0, 0, None)
@@ -317,6 +332,17 @@ def test_sibling_update_path():
     expected ^= stub_hash64((0).to_bytes(8, "little"), 8, SIBLING_FOLD_SEED)
     assert seen["fold"] == expected  # trailer>>8 is 0 here
     assert handle["record"][13:14] == b"W"  # the value overwritten
+
+
+def test_sibling_rejects_missing_length_prefix():
+    slots = _sibling_slots(product1_slot18=lambda _: b"\x80" * 5 + b"\0")
+    try:
+        sibling_write(Status(), make_handle(), 7, 0x2A, {"data": b"K", "len8": 1},
+                      {"data": b"V", "len8": 1}, None, slots)
+    except ValueError as exc:
+        assert str(exc) == "invalid record length prefix"
+    else:
+        raise AssertionError("six-byte prefix accepted by the model")
 
 
 def test_sibling_insert_paths():

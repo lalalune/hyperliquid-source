@@ -1,0 +1,41 @@
+# RE-004-node115-twap-state-number-text offline run, 2026-12-17T08:43:55Z
+# python: Python 3.12.3; rustc: rustc 1.95.0 (59807616e 2026-04-14); ar: GNU ar (GNU Binutils for Ubuntu) 2.42
+$ python3 research/work-items/RE-004-node115-twap-state-number-text/verify.py
+{
+ "functions": 28,
+ "edges": 25,
+ "anchors": 67,
+ "twap_state_fields": 12,
+ "parent_fields": 17,
+ "trim_cases": 24,
+ "trim_controls": {
+  "'.0' stop never matches (0x44a6236 imm '.' -> '/')": 8,
+  "'-0.0' kept (0x44a625f imm '-' -> '+')": 3,
+  "trim starts on a trailing '1' (0x44a6220 imm '0' -> '1')": 16,
+  "'-0.0' length test after a '.0' stop (0x44a62be cmp rcx,4 -> cmp rcx,5)": 3
+ },
+ "template": "c5200000700a0000",
+ "display": "_RNvXs7_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_7Display3fmt",
+ "comment": "rustc version 1.95.0 (59807616e 2026-04-14)"
+}
+exit 0
+$ python3 research/work-items/RE-004-node115-twap-state-number-text/verify.py --check
+verify: committed records reproduced
+{
+ "functions": 28,
+ "edges": 25,
+ "anchors": 67,
+ "twap_state_fields": 12,
+ "parent_fields": 17,
+ "trim_cases": 24,
+ "trim_controls": {
+  "'.0' stop never matches (0x44a6236 imm '.' -> '/')": 8,
+  "'-0.0' kept (0x44a625f imm '-' -> '+')": 3,
+  "trim starts on a trailing '1' (0x44a6220 imm '0' -> '1')": 16,
+  "'-0.0' length test after a '.0' stop (0x44a62be cmp rcx,4 -> cmp rcx,5)": 3
+ },
+ "template": "c5200000700a0000",
+ "display": "_RNvXs7_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_7Display3fmt",
+ "comment": "rustc version 1.95.0 (59807616e 2026-04-14)"
+}
+exit 0

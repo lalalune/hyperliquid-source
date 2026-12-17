@@ -1,0 +1,64 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ CARGO_TARGET_DIR=/tmp/wsb RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-wei-two-leg-settle/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 3.69s
+$ python3 research/work-items/RE-004-node115-wei-two-leg-settle/compare.py /tmp/wsb/x86_64-unknown-linux-gnu/release/deps
+symbol _ZN8hl_ws_l12wr3Eng6settle17h424ef593d7b18bb5E
+== target 0x2c619b0 compiled size 371 target size 371
+relocation_qualified True raw_equal_bytes 343 non_relocation_difference_bytes 0
+instructions target 88 compiled 88
+== target 0x55debb0 compiled size 371 target size 371
+relocation_qualified True raw_equal_bytes 350 non_relocation_difference_bytes 0
+instructions target 88 compiled 88
+$ python3 research/work-items/RE-004-node115-wei-two-leg-settle/census.py --generate /tmp/wsb/x86_64-unknown-linux-gnu/release/deps
+Generated 2 windows (742 B, raw_equal=693 B, unique_bodies=1, bodies.bin=371 B)
+$ python3 research/work-items/RE-004-node115-wei-two-leg-settle/census.py --verify --rebuild 2>&1 | tail -2
+    Finished `release` profile [optimized] target(s) in 3.83s
+Verified 2 complete first-party assets FDE(s) (742 B, raw_equal=693 B / 93.40%)
+$ NEGATIVE CONTROL: harness copy /tmp/wsneg with Req field a declared last (after c) instead of second
+$ CARGO_TARGET_DIR=/tmp/wsnegt RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path /tmp/wsneg/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 3.85s
+$ python3 research/work-items/RE-004-node115-wei-two-leg-settle/compare.py /tmp/wsnegt/x86_64-unknown-linux-gnu/release/deps
+symbol _ZN8hl_ws_l12wr3Eng6settle17h424ef593d7b18bb5E
+== target 0x2c619b0 compiled size 371 target size 371
+relocation_qualified False raw_equal_bytes 284 non_relocation_difference_bytes 59
+instructions target 88 compiled 88
+--- target
++++ compiled
+@@ -18,3 +18,2 @@
+ movups XMMWORD PTR [rsp+X],xmm0
+-mov QWORD PTR [rsp+X],rdx
+ mov QWORD PTR [rsp],X
+@@ -24,2 +23,3 @@
+ mov QWORD PTR [rsp+X],r14
++mov QWORD PTR [rsp+X],rdx
+ lea rdi,[rsp+X]
+@@ -52,3 +52,2 @@
+ movups XMMWORD PTR [rsp+X],xmm0
+-mov QWORD PTR [rsp+X],r13
+ mov QWORD PTR [rsp],X
+@@ -60,2 +59,3 @@
+ mov QWORD PTR [rsp+X],r14
++mov QWORD PTR [rsp+X],r13
+ lea rdi,[rsp+X]
+== target 0x55debb0 compiled size 371 target size 371
+relocation_qualified False raw_equal_bytes 291 non_relocation_difference_bytes 59
+instructions target 88 compiled 88
+--- target
++++ compiled
+@@ -18,3 +18,2 @@
+ movups XMMWORD PTR [rsp+X],xmm0
+-mov QWORD PTR [rsp+X],rdx
+ mov QWORD PTR [rsp],X
+@@ -24,2 +23,3 @@
+ mov QWORD PTR [rsp+X],r14
++mov QWORD PTR [rsp+X],rdx
+ lea rdi,[rsp+X]
+@@ -52,3 +52,2 @@
+ movups XMMWORD PTR [rsp+X],xmm0
+-mov QWORD PTR [rsp+X],r13
+ mov QWORD PTR [rsp],X
+@@ -60,2 +59,3 @@
+ mov QWORD PTR [rsp+X],r14
++mov QWORD PTR [rsp+X],r13
+ lea rdi,[rsp+X]

@@ -1,0 +1,75 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Base 524f4b8e6c3582222bc9abdcafddcd9e38e03987
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+CARGO_PROFILE_DEV_DEBUG=0 CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=2
+Original
+cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --test cli_and_workspace cli_
+running 2 tests
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+exit 0
+Updated test file only
+cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --test cli_and_workspace cli_ -- --test-threads=1
+running 3 tests
+test cli_aux_writers_follow_setter_order_with_and_without_rpc ... FAILED
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... FAILED
+
+failures:
+
+---- cli_aux_writers_follow_setter_order_with_and_without_rpc stdout ----
+
+thread 'cli_aux_writers_follow_setter_order_with_and_without_rpc' panicked at tests/cli_and_workspace.rs:170:9:
+assertion `left == right` failed
+  left: []
+ right: ["evm_block_and_receipts"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- cli_rejects_invalid_node115_validator_inputs stdout ----
+
+thread 'cli_rejects_invalid_node115_validator_inputs' panicked at tests/cli_and_workspace.rs:152:5:
+assertion `left == right` failed
+  left: ["node_trades", "node_fills", "node_order_statuses"]
+ right: ["node_trades", "node_fills", "node_twap_statuses", "node_order_statuses", "evm_block_and_receipts"]
+
+
+failures:
+    cli_aux_writers_follow_setter_order_with_and_without_rpc
+    cli_rejects_invalid_node115_validator_inputs
+
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test cli_and_workspace`
+exit 101
+Updated parser and runtime
+cargo +1.95.0 test --locked --offline --manifest-path src/hl-node/Cargo.toml --test cli_and_workspace cli_ -- --test-threads=1
+running 3 tests
+test cli_aux_writers_follow_setter_order_with_and_without_rpc ... ok
+test cli_parses_all_14_node115_subcommands_and_aliases ... ok
+test cli_rejects_invalid_node115_validator_inputs ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+exit 0
+cargo +1.95.0 test --locked --offline --manifest-path src/node-runtime/Cargo.toml --test aux_and_samplers --test common_run_settings -- --test-threads=1
+running 3 tests
+test aux_stream_config_enforces_node115_names_and_mutual_exclusion ... ok
+test group_sampler_preserves_split_duration_rounding_in_reported_stats ... ok
+test priority_channel_group_sampler_and_block_on_guard ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test an_unrelated_flag_does_not_enable_rpc ... ok
+test both_run_commands_read_the_same_writer_and_rpc_options ... ok
+test rpc_switches_ignore_attached_text_and_share_one_count ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
+9fc6c4b417668adf5fabc5410e954404d1a1646d3908adc8a436ab33568da792  src/node-runtime/src/aux.rs
+d80c1defab79fa72ef9ab01bb1751a51b1beaa81aa676eb1f0b1696755d77fa3  src/hl-node/src/cli.rs
+c9d302ba5ad670599b291e2613b22bad5ec033f0ea137ea8dd3207baa4eddfbb  src/hl-node/tests/cli_and_workspace.rs
+7ed082c50ee470ef2e30f896033cb0c5886f1b3409f25189cc41f81edfbdac52  src/hl-node/Cargo.lock
+743cc7c269cf7acf163e6660eb052f9f7f7b5845ec4d622b7d7a381e5b2689d9  src/node-runtime/Cargo.lock

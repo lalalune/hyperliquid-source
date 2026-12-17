@@ -1,0 +1,76 @@
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+864d0afef05be745be41ca5251773035d98f20d133263732723ab960b91423e2  src/node115-fees/Cargo.lock
+cee640e62c437ea4e1868011ba9cc13aa4e99ba2dcd7ec4cbeab6820359a3881  src/node115-fees/src/selection.rs
+5a9b12cd8652bb77b3656fceac1ca35e006eca867453f52a90b48bd610b8f907  src/node115-fees/tests/tier_selection.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+0x54c2af0	0x54c4508	6680	.text	0x1353a58	0x103d604	0x3ac840	106755
+0x54c4510	0x54c5f28	6680	.text	0x1353aac	0x103d604	0x3ac8b4	106756
+0x54c7b10	0x54c870b	3067	.text	0x1353ca4	0x103d604	0x3aca58	106762
+ 54c2e1b:	49 89 de             	mov    r14,rbx
+ 54c2e1e:	49 81 c4 10 05 00 00 	add    r12,0x510
+ 54c2e25:	4c 89 f3             	mov    rbx,r14
+ 54c2e28:	4c 39 64 24 28       	cmp    QWORD PTR [rsp+0x28],r12
+ 54c2e2d:	0f 84 70 02 00 00    	je     54c30a3
+ 54c2e33:	66 66 66 66 2e 0f 1f 84 00 00 00 00 00 	data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+ 54c2e40:	48 8b 04 24          	mov    rax,QWORD PTR [rsp]
+ 54c2e44:	80 b8 9a 0b 00 00 02 	cmp    BYTE PTR [rax+0xb9a],0x2
+ 54c2e4b:	75 23                	jne    54c2e70
+ 54c2e4d:	4b 8b 44 25 50       	mov    rax,QWORD PTR [r13+r12*1+0x50]
+ 54c2e52:	48 83 f8 3c          	cmp    rax,0x3c
+ 54c2e56:	0f 87 8f 01 00 00    	ja     54c2feb
+ 54c2e5c:	48 b9 01 00 04 00 00 10 a0 1c 	movabs rcx,0x1ca0100000040001
+ 54c2e66:	48 0f a3 c1          	bt     rcx,rax
+ 54c2e6a:	0f 83 7b 01 00 00    	jae    54c2feb
+ 54c2e70:	48 89 6c 24 60       	mov    QWORD PTR [rsp+0x60],rbp
+ 54c2fa4:	ba 0e 00 00 00       	mov    edx,0xe
+ 54c2fa9:	e8 c2 16 1b fe       	call   3674670
+ 54c2feb:	48 83 c0 94          	add    rax,0xffffffffffffff94
+ 54c2fef:	48 83 f8 02          	cmp    rax,0x2
+ 54c2ff3:	0f 82 77 fe ff ff    	jb     54c2e70
+ 54c2ff9:	e9 1d fe ff ff       	jmp    54c2e1b
+ 54c4860:	48 8b 04 24          	mov    rax,QWORD PTR [rsp]
+ 54c4864:	80 b8 0a 17 00 00 02 	cmp    BYTE PTR [rax+0x170a],0x2
+ 54c486b:	75 23                	jne    54c4890
+ 54c486d:	4b 8b 44 25 50       	mov    rax,QWORD PTR [r13+r12*1+0x50]
+ 54c4872:	48 83 f8 3c          	cmp    rax,0x3c
+ 54c4876:	0f 87 8f 01 00 00    	ja     54c4a0b
+ 54c487c:	48 b9 01 00 04 00 00 10 a0 1c 	movabs rcx,0x1ca0100000040001
+ 54c4886:	48 0f a3 c1          	bt     rcx,rax
+ 54c488a:	0f 83 7b 01 00 00    	jae    54c4a0b
+ 54c4a0b:	48 83 c0 94          	add    rax,0xffffffffffffff94
+ 54c4a0f:	48 83 f8 02          	cmp    rax,0x2
+ 54c4a13:	0f 82 77 fe ff ff    	jb     54c4890
+ 54c4a19:	e9 1d fe ff ff       	jmp    54c483b
+ 54c7d13:	4d 8b bf c8 07 00 00 	mov    r15,QWORD PTR [r15+0x7c8]
+ 54c7d1a:	4c 69 e8 10 05 00 00 	imul   r13,rax,0x510
+ 54c7d21:	49 bc 01 00 04 00 00 10 a0 1c 	movabs r12,0x1ca0100000040001
+ 54c7d2b:	48 8d 1d 16 bc fc 00 	lea    rbx,[rip+0xfcbc16]        # 6493948
+ 54c7d32:	66 66 66 66 66 2e 0f 1f 84 00 00 00 00 00 	data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+ 54c7d40:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+ 54c7d45:	80 b8 9a 0b 00 00 02 	cmp    BYTE PTR [rax+0xb9a],0x2
+ 54c7d4c:	75 10                	jne    54c7d5e
+ 54c7d4e:	49 8b 47 50          	mov    rax,QWORD PTR [r15+0x50]
+ 54c7d52:	48 83 f8 3c          	cmp    rax,0x3c
+ 54c7d56:	77 32                	ja     54c7d8a
+ 54c7d58:	49 0f a3 c4          	bt     r12,rax
+ 54c7d5c:	73 2c                	jae    54c7d8a
+ 54c7d5e:	4c 89 ff             	mov    rdi,r15
+ 54c7d61:	89 ee                	mov    esi,ebp
+ 54c7d63:	ba 0e 00 00 00       	mov    edx,0xe
+ 54c7d68:	e8 33 98 63 00       	call   5b015a0
+ 54c7d6d:	48 89 c1             	mov    rcx,rax
+ 54c7d70:	4c 01 f1             	add    rcx,r14
+ 54c7d73:	72 24                	jb     54c7d99
+ 54c7d75:	49 81 c7 10 05 00 00 	add    r15,0x510
+ 54c7d7c:	49 89 ce             	mov    r14,rcx
+ 54c7d7f:	49 81 c5 f0 fa ff ff 	add    r13,0xfffffffffffffaf0
+ 54c7d86:	75 b8                	jne    54c7d40
+ 54c7d88:	eb 75                	jmp    54c7dff
+ 54c7d8a:	48 83 c0 94          	add    rax,0xffffffffffffff94
+ 54c7d8e:	48 83 f8 02          	cmp    rax,0x2
+ 54c7d92:	72 ca                	jb     54c7d5e
+ 54c7d94:	4c 89 f1             	mov    rcx,r14
+ 54c7d97:	eb dc                	jmp    54c7d75

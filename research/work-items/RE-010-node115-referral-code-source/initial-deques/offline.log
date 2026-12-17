@@ -1,0 +1,83 @@
+RE-010 #3924 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7 rustc 1.95.0 (59807616e 2026-04-14)
+parent FDE, bytes, facts and controls passed
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+00000000064dfb50  0000000c00000006 R_X86_64_GLOB_DAT      0000000000000000 memcmp@GLIBC_2.2.5 + 0
+pc=00000000043bd550..00000000043bd639
+0x43bd550 4157 push r15
+0x43bd552 4156 push r14
+0x43bd554 4154 push r12
+0x43bd556 53 push rbx
+0x43bd557 50 push rax
+0x43bd558 4c89c8 mov rax, r9
+0x43bd55b 4d89c7 mov r15, r8
+0x43bd55e 4989d0 mov r8, rdx
+0x43bd561 4889fb mov rbx, rdi
+0x43bd564 48f7e1 mul rcx
+0x43bd567 4989c6 mov r14, rax
+0x43bd56a 0f90c0 seto al
+0x43bd56d 48b90000000000000080 movabs rcx, 0x8000000000000000
+0x43bd577 4c29f9 sub rcx, r15
+0x43bd57a 4939ce cmp r14, rcx
+0x43bd57d 0f97c1 seta cl
+0x43bd580 08c1 or cl, al
+0x43bd582 41bc01000000 mov r12d, 1
+0x43bd588 740d je 0x43bd597
+0x43bd58a b808000000 mov eax, 8
+0x43bd58f 4531f6 xor r14d, r14d
+0x43bd592 e98f000000 jmp 0x43bd626
+0x43bd597 4885f6 test rsi, rsi
+0x43bd59a 7437 je 0x43bd5d3
+0x43bd59c 4983ff11 cmp r15, 0x11
+0x43bd5a0 0f92c0 setb al
+0x43bd5a3 4d39f7 cmp r15, r14
+0x43bd5a6 0f96c1 setbe cl
+0x43bd5a9 84c8 test al, cl
+0x43bd5ab 7518 jne 0x43bd5c5
+0x43bd5ad f3490fbcd7 tzcnt rdx, r15
+0x43bd5b2 4885d2 test rdx, rdx
+0x43bd5b5 740e je 0x43bd5c5
+0x43bd5b7 4c89c7 mov rdi, r8
+0x43bd5ba 4c89f6 mov rsi, r14
+0x43bd5bd ff15bd1f1202 call qword ptr [rip + 0x2121fbd]
+0x43bd5c3 eb42 jmp 0x43bd607
+0x43bd5c5 4c89c7 mov rdi, r8
+0x43bd5c8 4c89f6 mov rsi, r14
+0x43bd5cb ff15b71f1202 call qword ptr [rip + 0x2121fb7]
+0x43bd5d1 eb34 jmp 0x43bd607
+0x43bd5d3 4d85f6 test r14, r14
+0x43bd5d6 743f je 0x43bd617
+0x43bd5d8 4983ff11 cmp r15, 0x11
+0x43bd5dc 0f92c0 setb al
+0x43bd5df 4d39f7 cmp r15, r14
+0x43bd5e2 0f96c1 setbe cl
+0x43bd5e5 84c8 test al, cl
+0x43bd5e7 7515 jne 0x43bd5fe
+0x43bd5e9 f3490fbcf7 tzcnt rsi, r15
+0x43bd5ee 4885f6 test rsi, rsi
+0x43bd5f1 740b je 0x43bd5fe
+0x43bd5f3 4c89f7 mov rdi, r14
+0x43bd5f6 ff15941f1202 call qword ptr [rip + 0x2121f94]
+0x43bd5fc eb09 jmp 0x43bd607
+0x43bd5fe 4c89f7 mov rdi, r14
+0x43bd601 ff15791e1202 call qword ptr [rip + 0x2121e79]
+0x43bd607 4885c0 test rax, rax
+0x43bd60a 750e jne 0x43bd61a
+0x43bd60c 4c897b08 mov qword ptr [rbx + 8], r15
+0x43bd610 b810000000 mov eax, 0x10
+0x43bd615 eb0f jmp 0x43bd626
+0x43bd617 4c89f8 mov rax, r15
+0x43bd61a 48894308 mov qword ptr [rbx + 8], rax
+0x43bd61e b810000000 mov eax, 0x10
+0x43bd623 4531e4 xor r12d, r12d
+0x43bd626 4c893403 mov qword ptr [rbx + rax], r14
+0x43bd62a 4c8923 mov qword ptr [rbx], r12
+0x43bd62d 4883c408 add rsp, 8
+0x43bd631 5b pop rbx
+0x43bd632 415c pop r12
+0x43bd634 415e pop r14
+0x43bd636 415f pop r15
+0x43bd638 c3 ret
+changed instruction controls rejected 21
+00000000064df480  0000000000000008 R_X86_64_RELATIVE                         6355830
+paired snapshots 192 unsupported conversions 3 invalid IDs 5 volume rejection 1
+all outputs 656c84b2fcf4f4a9f40c603771c48e1b3522effa8eb609d24ad28db8f61d1bbd

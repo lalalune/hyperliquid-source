@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-006-node115-orderbook-behavior-emulation",
+  "component": "orderbook",
+  "issue": 3915,
+  "target_binary": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "emulated_fdes": [
+    {
+      "start": "0x1839480",
+      "end": "0x1839913",
+      "size": 1171
+    },
+    {
+      "start": "0x23d4790",
+      "end": "0x23d76bc",
+      "size": 12076
+    },
+    {
+      "start": "0x23d76c0",
+      "end": "0x23da5ec",
+      "size": 12076
+    },
+    {
+      "start": "0x25ced60",
+      "end": "0x25cee5f",
+      "size": 255
+    },
+    {
+      "start": "0x25cee60",
+      "end": "0x25cef45",
+      "size": 229
+    },
+    {
+      "start": "0x2891f50",
+      "end": "0x289214b",
+      "size": 507
+    },
+    {
+      "start": "0x2fbf570",
+      "end": "0x2fbfa03",
+      "size": 1171
+    },
+    {
+      "start": "0x4447330",
+      "end": "0x444742f",
+      "size": 255
+    },
+    {
+      "start": "0x4447430",
+      "end": "0x4447515",
+      "size": 229
+    },
+    {
+      "start": "0x46a6370",
+      "end": "0x46a685c",
+      "size": 1260
+    },
+    {
+      "start": "0x48117a0",
+      "end": "0x4811c33",
+      "size": 1171
+    },
+    {
+      "start": "0x52087b0",
+      "end": "0x520888a",
+      "size": 218
+    },
+    {
+      "start": "0x5208890",
+      "end": "0x520896a",
+      "size": 218
+    },
+    {
+      "start": "0x58df360",
+      "end": "0x58df78b",
+      "size": 1067
+    },
+    {
+      "start": "0x58df790",
+      "end": "0x58dfbbb",
+      "size": 1067
+    },
+    {
+      "start": "0x58dfbc0",
+      "end": "0x58dff1c",
+      "size": 860
+    },
+    {
+      "start": "0x58dff20",
+      "end": "0x58e027c",
+      "size": 860
+    },
+    {
+      "start": "0x58e74c0",
+      "end": "0x58e8968",
+      "size": 5288
+    },
+    {
+      "start": "0x58e8970",
+      "end": "0x58e9e18",
+      "size": 5288
+    },
+    {
+      "start": "0x5a01110",
+      "end": "0x5a0130b",
+      "size": 507
+    }
+  ],
+  "emulated_fde_count": 20,
+  "vector_count": 426,
+  "subsystems": {
+    "slab_insert_b1": 6,
+    "slab_insert_b2": 6,
+    "slab_unlink_b1": 9,
+    "slab_unlink_b2": 9,
+    "impact_walk": 16,
+    "tick_5a01110": 132,
+    "tick_2891f50": 132,
+    "modify_perp_wrapper": 12,
+    "modify_spot_wrapper": 12,
+    "assert_not_crossed_mode0": 4,
+    "tif_str_0x25cee60": 14,
+    "tif_str_0x4447430": 14,
+    "tif_bytes_0x25ced60": 15,
+    "tif_bytes_0x4447330": 15,
+    "priority_three_0x1839480": 10,
+    "priority_three_0x2fbf570": 10,
+    "priority_three_0x48117a0": 10
+  },
+  "vectors_tsv_sha256": "ffdc645147a9f2f3185c9df42c84d45b33a85262b3d44f3eccd42511e547052a"
+}

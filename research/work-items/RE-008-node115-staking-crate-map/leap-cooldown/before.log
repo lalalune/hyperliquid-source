@@ -1,0 +1,31 @@
+   Compiling node115-staking-projection v0.1.0 (/home/user/project/src/node115-staking-projection)
+   Compiling node115-governance-codec v0.1.0 (/home/user/project/src/node115-governance-codec)
+   Compiling node115-staking v0.1.0 (/home/user/project/src/node115-staking)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.39s
+     Running tests/supplied_cooldown.rs (src/node115-staking/target/debug/deps/supplied_cooldown-15fbbabcc08fea3d)
+
+running 2 tests
+test leap_second_manual_unjail_boundary ... FAILED
+test leap_second_profile_boundaries ... FAILED
+
+failures:
+
+---- leap_second_manual_unjail_boundary stdout ----
+
+thread 'leap_second_manual_unjail_boundary' (62901) panicked at tests/supplied_cooldown.rs:344:37:
+called `Result::unwrap()` on an `Err` value: ManualUnjailCooldown
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- leap_second_profile_boundaries stdout ----
+
+thread 'leap_second_profile_boundaries' (62902) panicked at tests/supplied_cooldown.rs:317:62:
+called `Result::unwrap()` on an `Err` value: ValidatorSignerOrIpChangedRecently
+
+
+failures:
+    leap_second_manual_unjail_boundary
+    leap_second_profile_boundaries
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test supplied_cooldown`

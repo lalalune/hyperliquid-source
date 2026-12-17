@@ -1,0 +1,19 @@
+running 2 tests
+test eagain_register_recheck_and_finish ... ok
+test two_samples ... sample 11206656 13434880 2 0 0 0
+
+thread 'two_samples' (72337) panicked at tests/writable.rs:46:13:
+assertion `left == right` failed
+  left: 13434880
+ right: 11206656
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+
+failures:
+
+failures:
+    two_samples
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test writable`

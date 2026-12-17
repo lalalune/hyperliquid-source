@@ -37,7 +37,7 @@ def _qword(name, value):
 
 
 def _require(mapping, key):
-    if not isinstance(mapping, dict) or key not in mapping:
+    if type(mapping) is not dict or key not in mapping:
         raise ValueError("missing field %r" % (key,))
     return mapping[key]
 

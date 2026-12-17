@@ -325,6 +325,73 @@ fn dispatch_guard_precedence_and_recovery_arguments() {
 }
 
 #[test]
+fn replay_full_width_chain_ids_from_wire_to_recovery() {
+    use action_wire::ActionContext;
+    let vectors =
+        include_str!("../../../research/work-items/RE-010-i3912-chain-id-roundtrip/vectors.tsv");
+    let ctx = ActionContext {
+        chain: ChainSelector::Mainnet,
+        nonce: 5,
+        vault_address: None,
+        expires_after: None,
+    };
+    let mut signature = std::array::from_fn(|i| i as u8);
+    signature[64] = 28;
+    let multi = MultiSigPayload {
+        payload_multi_sig_user: [1; 20],
+        outer_signer: [1; 20],
+    };
+    let mut seen = std::collections::BTreeSet::new();
+    for line in vectors.lines().skip(1) {
+        let mut fields = line.split('\t');
+        let index: usize = fields.next().unwrap().parse().unwrap();
+        let case: usize = fields.next().unwrap().parse().unwrap();
+        assert!(case < 8 && seen.insert((index, case)));
+        let chain = bytes(fields.next().unwrap());
+        let mode = match fields.next().unwrap() {
+            "map" => ContainerMode::Map,
+            "array" => ContainerMode::Array,
+            _ => panic!("unknown container"),
+        };
+        let data = match fields.next().unwrap() {
+            "binary" => DataMode::Binary,
+            "hex" => DataMode::Hex,
+            _ => panic!("unknown data mode"),
+        };
+        let wire = bytes(fields.next().unwrap());
+        let mut scratch = [0; 2];
+        let truncated = &wire[..wire.len() - 1];
+        assert!(match data {
+            DataMode::Binary => UserSignedAction::decode_binary(truncated),
+            DataMode::Hex => UserSignedAction::decode_hex(truncated, &mut scratch),
+        }
+        .is_none());
+        let value = match data {
+            DataMode::Binary => UserSignedAction::decode_binary(&wire),
+            DataMode::Hex => UserSignedAction::decode_hex(&wire, &mut scratch),
+        }
+        .unwrap_or_else(|| panic!("decode action {index}, case {case}"));
+        assert_eq!(value.action.variant().index, index);
+        assert_eq!(value.signature_chain_id_le.as_slice(), chain);
+        assert_eq!(value.encode(mode, data).unwrap(), wire);
+        for payload in [None, Some(multi)] {
+            let curve = CheckInputs {
+                digest: bytes(fields.next().unwrap()).try_into().unwrap(),
+                calls: 0.into(),
+                fail: false,
+            };
+            let addr = value
+                .recover_signer(&ctx, &curve, &signature, payload)
+                .unwrap();
+            assert_eq!(addr, action_wire::keccak256(&[0x31; 64])[12..]);
+            assert_eq!(curve.calls.get(), 1);
+        }
+        assert_eq!(fields.next(), None);
+    }
+    assert_eq!(seen.len(), 160);
+}
+
+#[test]
 fn signed_and_unsigned_representations_are_distinct() {
     let absent = sample(1, 0);
     let mut empty = absent;

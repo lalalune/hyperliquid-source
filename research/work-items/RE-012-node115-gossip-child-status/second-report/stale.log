@@ -1,0 +1,30 @@
+
+running 5 tests
+.. 2/5
+absent_empty_and_count_only_changes_are_distinct --- FAILED
+. 4/5
+second_snapshot_replaces_the_first_only_on_change --- FAILED
+
+failures:
+
+---- absent_empty_and_count_only_changes_are_distinct stdout ----
+
+thread 'absent_empty_and_count_only_changes_are_distinct' (325378) panicked at tests/child_peers_report.rs:116:9:
+assertion `left == right` failed
+  left: true
+ right: false
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- second_snapshot_replaces_the_first_only_on_change stdout ----
+
+thread 'second_snapshot_replaces_the_first_only_on_change' (325382) panicked at tests/child_peers_report.rs:78:5:
+assertion `left == right` failed
+  left: Ok(Some("[\"later\",[\"child_peers status\",[[{\"Ip\":\"192.0.2.10\"},{\"verified\":true,\"connection_count\":1}]]]]\n"))
+ right: Ok(None)
+
+
+failures:
+    absent_empty_and_count_only_changes_are_distinct
+    second_snapshot_replaces_the_first_only_on_change
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

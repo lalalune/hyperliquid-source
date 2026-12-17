@@ -1,0 +1,28 @@
+error[E0432]: unresolved imports `clearinghouse::position_risk::user_entry_notional_bits`, `clearinghouse::position_risk::user_position_size`, `clearinghouse::position_risk::UserPositions`
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f7243825774207daa573dfb36930ae985490a2ebde99acbc934b76cc525f8fde  src/clearinghouse/src/position_risk.rs
+1c17ad32a5f5f96ba218cd60f7587b79ab5e2d22625b7cf311f8295a3c52e487  src/clearinghouse/tests/position_readers.rs
+wrong_key exit 101
+test full_asset_keys_and_both_position_words_survive_ring_wrap_and_tree_lookup ... FAILED
+  left: -5
+ right: 3
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+zero_means_absent exit 101
+test full_asset_keys_and_both_position_words_survive_ring_wrap_and_tree_lookup ... FAILED
+  left: None
+ right: Some(0)
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+user_stub exit 101
+test full_asset_keys_and_both_position_words_survive_ring_wrap_and_tree_lookup ... FAILED
+  left: 0
+ right: -5
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+wrong_word exit 101
+test full_asset_keys_and_both_position_words_survive_ring_wrap_and_tree_lookup ... FAILED
+  left: 900
+ right: -5
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+correct exit 0
+test full_asset_keys_and_both_position_words_survive_ring_wrap_and_tree_lookup ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

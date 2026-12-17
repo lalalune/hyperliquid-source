@@ -1,0 +1,68 @@
+{
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "1.95.0 (59807616e 2026-04-14)",
+ "flags": [
+  "--edition=2021",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Csymbol-mangling-version=v0",
+  "-Crelocation-model=pie",
+  "--crate-type=rlib",
+  "--emit=obj"
+ ],
+ "records": [
+  {
+   "function": "record",
+   "start": 93751360,
+   "end": 93751680,
+   "bytes": 320,
+   "raw_equal_bytes": 320,
+   "target_body_sha256": "0c2c5b75b9ab949f169bd4ba08335209461a5b7db6c06397ce9a85e7ab6cbc78",
+   "compiled_body_sha256": "202576401bdb2b42cc4336bfc3a44ae4078bf36b8939d7167f1da4fd91ea57eb",
+   "source_offset": 0,
+   "source_length": 320,
+   "body_sha256": "0c2c5b75b9ab949f169bd4ba08335209461a5b7db6c06397ce9a85e7ab6cbc78",
+   "calls": [
+    {
+     "offset": 51,
+     "callee": "0x5821340",
+     "rule": "registered window labelled <usize as Decode>::decode::<DecoderImpl<SliceReader, Configuration>>",
+     "target_copies": [
+      "0x2cd7bb0",
+      "0x5821340"
+     ]
+    },
+    {
+     "offset": 75,
+     "callee": "0x5821340",
+     "rule": "registered window labelled <usize as Decode>::decode::<DecoderImpl<SliceReader, Configuration>>",
+     "target_copies": [
+      "0x2cd7bb0",
+      "0x5821340"
+     ]
+    },
+    {
+     "offset": 99,
+     "callee": "0x58214b0",
+     "rule": "FDE body equal to compiled decode_u8_array::<2048> outside its relocation fields",
+     "target_copies": [
+      "0x58214b0"
+     ]
+    },
+    {
+     "offset": 224,
+     "callee": "0x64df508",
+     "rule": "R_X86_64_GLOB_DAT slot of memcpy"
+    }
+   ]
+  }
+ ],
+ "total": {
+  "windows": 1,
+  "bytes": 320,
+  "raw_equal_bytes": 320
+ }
+}

@@ -1,0 +1,16 @@
+[package]
+name = "ladder_probe"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+jem = { path = "jem" }
+
+[profile.release]
+lto = "thin"
+codegen-units = 16
+overflow-checks = true
+
+[workspace]

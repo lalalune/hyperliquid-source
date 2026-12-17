@@ -1,0 +1,280 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "source_sha256": {
+  "base": "c087aed7e80400a764bfe844f740b18f83daf27bec8a92b40a293f2a72d31d3e",
+  "up": "93ddfcfd5594eced6f17143a16409aa398bbfe7cd72f9c102bf224aece079612",
+  "run": "2b36ca56205294162de716e09470a5f258510e1d7837ac4044517ce099cb2faa"
+ },
+ "records": [
+  {
+   "symbol": "_ZN103_$LT$alloc..vec..into_iter..IntoIter$LT$T$C$A$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$8try_fold",
+   "start": 40920320,
+   "end": 40921159,
+   "target_body_sha256": "46c24f8f2291daa513518c454663138b7fee67a916319835a142c0a93d02b662",
+   "source_offset": 0,
+   "source_length": 839,
+   "source_body_sha256": "f92dc2a19c119513d250a5ae1e1eb360c267abb4372886c7ccc8a58d58f22a68",
+   "relocations": [
+    {
+     "offset": 229,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 295,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 426,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 442,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 543,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 646,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 716,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 741,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 785,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 803,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 811,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 827,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 835,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "links": [
+    {
+     "offset": 229,
+     "kind": 9,
+     "source_symbol": "ext_gate",
+     "effective_va": "0x64e6430",
+     "destination": "0x3c3cfc0"
+    },
+    {
+     "offset": 295,
+     "kind": 4,
+     "source_symbol": "_ZN3run5admit",
+     "effective_va": "0x2c766e0"
+    },
+    {
+     "offset": 426,
+     "kind": 4,
+     "source_symbol": "_ZN4core3ptr33drop_in_place$LT$base..Status$GT$",
+     "effective_va": "0x277e390"
+    },
+    {
+     "offset": 442,
+     "kind": 4,
+     "source_symbol": "_ZN3run11by_priority",
+     "effective_va": "0x22ee150"
+    },
+    {
+     "offset": 543,
+     "kind": 4,
+     "source_symbol": "_ZN5alloc3vec16in_place_collect108_$LT$impl$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$9from_iter",
+     "effective_va": "0x231b9c0"
+    },
+    {
+     "offset": 646,
+     "kind": 4,
+     "source_symbol": "_ZN5alloc3vec16in_place_collect108_$LT$impl$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$u20$for$u20$alloc..vec..Vec$LT$T$GT$$GT$9from_iter",
+     "effective_va": "0x231b820"
+    },
+    {
+     "offset": 716,
+     "kind": 4,
+     "source_symbol": "_ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left",
+     "effective_va": "0x26c9020"
+    },
+    {
+     "offset": 741,
+     "kind": 9,
+     "source_symbol": "_ZN4core5slice4sort6stable14driftsort_main",
+     "effective_va": "0x64e6438",
+     "destination": "0x4f3cdd0"
+    },
+    {
+     "offset": 785,
+     "kind": 4,
+     "source_symbol": ".text._ZN4core3ptr71drop_in_place$LT$alloc..vec..Vec$LT$$LP$up..Outcome$C$usize$RP$$GT$$GT$",
+     "effective_va": "0x2775050"
+    },
+    {
+     "offset": 803,
+     "kind": 4,
+     "source_symbol": ".text._ZN4core3ptr56drop_in_place$LT$alloc..vec..Vec$LT$run..Checked$GT$$GT$",
+     "effective_va": "0x277bad0"
+    },
+    {
+     "offset": 811,
+     "kind": 9,
+     "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+     "effective_va": "0x64df4c0",
+     "destination": "0x1680cab"
+    },
+    {
+     "offset": 827,
+     "kind": 4,
+     "source_symbol": ".text._ZN4core3ptr101drop_in_place$LT$alloc..vec..in_place_drop..InPlaceDrop$LT$alloc..vec..Vec$LT$up..Outcome$GT$$GT$$GT$",
+     "effective_va": "0x2777f90"
+    },
+    {
+     "offset": 835,
+     "kind": 4,
+     "source_symbol": "_Unwind_Resume",
+     "effective_va": "0x63f0a50"
+    }
+   ],
+   "comparison": {
+    "bytes": 839,
+    "raw_equal_bytes": 793,
+    "relocation_bytes": 52,
+    "non_relocation_bytes": 787,
+    "equal_non_relocation_bytes": 787,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     229,
+     230,
+     231,
+     232,
+     295,
+     297,
+     426,
+     427,
+     428,
+     442,
+     443,
+     444,
+     445,
+     543,
+     544,
+     545,
+     546,
+     646,
+     647,
+     648,
+     649,
+     716,
+     717,
+     718,
+     719,
+     741,
+     742,
+     743,
+     744,
+     785,
+     786,
+     787,
+     803,
+     804,
+     805,
+     811,
+     812,
+     813,
+     814,
+     827,
+     828,
+     829,
+     835,
+     836,
+     837,
+     838
+    ],
+    "non_relocation_difference_offsets": []
+   },
+   "direct_callers": [
+    "0x22ed710"
+   ]
+  }
+ ],
+ "controls": [
+  {
+   "control": "status without a shared owner",
+   "body_bytes": [
+    64,
+    733
+   ]
+  },
+  {
+   "control": "address not borrowed later",
+   "body_bytes": [
+    64,
+    880
+   ]
+  },
+  {
+   "control": "partition kept in a variable",
+   "body_bytes": [
+    64,
+    840
+   ]
+  },
+  {
+   "control": "sort made in the runner crate",
+   "body_bytes": [
+    64,
+    864
+   ]
+  },
+  {
+   "control": "refused batch keeps its flag",
+   "body_bytes": [
+    64,
+    834
+   ]
+  }
+ ]
+}

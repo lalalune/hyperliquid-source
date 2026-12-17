@@ -1,0 +1,17 @@
+RE-010 #3919 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+5542839ad3c775a87588d0022233aa3397f118f910f88b15a9a1ce9ac12711cd  src/exchange/Cargo.lock
+fe049064cc1aa1a7b15ef42bb6cbdac835565f37746f89fbb6557f3e6b7ab19f  src/exchange/src/perp_match_size.rs
+3684e8c55557ff6e27586aa9bb1ae4e9002de5e68ec5e0f95e9166ec0219e2bb  src/exchange/tests/perp_match_size.rs
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo 1.97.1 (c980f4866 2026-06-30)
+cargo test --offline --locked --manifest-path src/exchange/Cargo.toml --test perp_match_size
+before feb06227ff8c088efcbb1ad204752650cbf02e4e
+error: no test target named `perp_match_size` in default-run packages
+after on db10a157849d720c7ca8d08b67786e591fcdc0e1
+running 4 tests
+test maker_capacity_overrides_reduction_and_zero_skips_taker ... ok
+test taker_reason_uses_the_post_maker_candidate_even_on_partial_fills ... ok
+test early_stops_precede_both_limits ... ok
+test reduction_requires_the_opposite_position_and_two_strict_bounds ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

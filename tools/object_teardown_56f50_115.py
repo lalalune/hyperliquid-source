@@ -62,6 +62,15 @@ Records are dicts: {"elem_210": id or None,
 "strvec_buf": free-only buffer, "flag_00": bool,
 "buf_50": reset-capable buffer}. Objects are dicts with the keys used
 by teardown(); teardown returns the operation list.
+
+Shapes are read exactly: the object, each record and each buffer must
+be a plain dict carrying every read member under a plain-str key,
+flags and buffer begin/end_differs must be plain bools, each string
+and element a plain 2-tuple, and each vector a plain list. Malformed
+shapes are refused with ValueError before any op is emitted. Slots
+the routine never reads stay unread: extra members, a null-begin
+buffer's size, a string's text, and pointer/member identities (only
+null-ness is read).
 """
 
 ENTRY_CALL = 0x5F3C850
@@ -74,88 +83,215 @@ RECORD_STRIDE = 0x218
 
 MASK64 = (1 << 64) - 1
 
-
 def _qword(name, value):
     """Read a field at native qword width (exact integers only)."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
 
-def _dispose_string(owner, string, ops):
-    text, heap_cap = string
+def _members(name, mapping, required):
+    """Read the required members of a plain dict under plain-str keys.
+
+    Extra members are never read and stay unread.
+    """
+    if type(mapping) is not dict:
+        raise ValueError("%s is not a plain dict: %r" % (name, mapping))
+    for key in mapping:
+        if type(key) is not str and isinstance(key, str) and \
+                any(str.__eq__(key, req) for req in required):
+            raise ValueError(
+                "%s key is not a plain str: %r" % (name, key))
+    members = {}
+    for key in required:
+        if key not in mapping:
+            raise ValueError("%s is missing %r" % (name, key))
+        members[key] = mapping[key]
+    return members
+
+
+def _bool(name, value):
+    if type(value) is not bool:
+        raise ValueError("%s is not a plain bool: %r" % (name, value))
+    return value
+
+
+def _string(name, string):
+    """Snapshot a string as its sized-delete size, or None if short.
+
+    The text is never read; only the heap capacity is.
+    """
+    if type(string) is not tuple or len(string) != 2:
+        raise ValueError("%s is not a plain 2-tuple: %r" % (name, string))
+    heap_cap = string[1]
     if heap_cap is None:
+        return None
+    return (_qword(name + ".capacity", heap_cap) + 1) & MASK64
+
+
+def _buffer(name, buf, reset):
+    """Snapshot a buffer as (begin, end_differs, masked size or None).
+
+    The size is read only when begin is non-null; a null-begin
+    buffer's size stays unread, even when absent.
+    """
+    required = ("begin", "end_differs") if reset else ("begin",)
+    members = _members(name, buf, required)
+    begin = _bool(name + ".begin", members["begin"])
+    end_differs = (_bool(name + ".end_differs", members["end_differs"])
+                   if reset else False)
+    size = None
+    if begin:
+        size = _qword(name + ".size",
+                      _members(name, buf, ("size",))["size"])
+    return (begin, end_differs, size)
+
+
+def _vector(name, value):
+    if type(value) is not list:
+        raise ValueError("%s is not a plain list: %r" % (name, value))
+    return list(value)
+
+
+def _strings(name, value):
+    return [_string("%s[%d]" % (name, i), string)
+            for i, string in enumerate(_vector(name, value))]
+
+
+def _pair(name, value):
+    if type(value) is not tuple or len(value) != 2:
+        raise ValueError("%s is not a plain 2-tuple: %r" % (name, value))
+    return value
+
+
+def _record(name, record):
+    members = _members(name, record, (
+        "elem_210", "count_strings", "strvec", "strvec_buf",
+        "flag_00", "buf_50"))
+    return (
+        members["elem_210"],
+        _strings(name + ".count_strings", members["count_strings"]),
+        _strings(name + ".strvec", members["strvec"]),
+        _buffer(name + ".strvec_buf", members["strvec_buf"], False),
+        _bool(name + ".flag_00", members["flag_00"]),
+        _buffer(name + ".buf_50", members["buf_50"], True),
+    )
+
+
+def _dispose_string(owner, sized, ops):
+    if sized is None:
         ops.append(("dispose_string", owner, "short"))
     else:
-        ops.append(("dispose_string", owner, "sized",
-                    (_qword("capacity", heap_cap) + 1) & MASK64))
+        ops.append(("dispose_string", owner, "sized", sized))
 
 
 def _reset_buffer(field, buf, ops):
-    if buf["end_differs"]:
+    begin, end_differs, size = buf
+    if end_differs:
         ops.append(("reset_end", field))
-    if buf["begin"]:
-        ops.append(("free_buffer", field, _qword("size", buf["size"])))
+    if begin:
+        ops.append(("free_buffer", field, size))
 
 
 def _free_buffer(field, buf, ops):
-    if buf["begin"]:
-        ops.append(("free_buffer", field, _qword("size", buf["size"])))
+    begin, _end_differs, size = buf
+    if begin:
+        ops.append(("free_buffer", field, size))
 
 
 def _teardown_record(record, index, ops):
-    elem = record["elem_210"]
+    elem, count_strings, strvec, strvec_buf, flag_00, buf_50 = record
     if elem is not None:
         ops.append(("member_call", f"record{index}+0x210", RECORD_CALL))
         ops.append(("free", f"record{index}+0x210", RECORD_ELEM_SIZE))
-    for i, string in enumerate(reversed(record["count_strings"])):
-        _dispose_string(f"record{index}+0x1f0[{i}]", string, ops)
+    for i, sized in enumerate(reversed(count_strings)):
+        _dispose_string(f"record{index}+0x1f0[{i}]", sized, ops)
     ops.append(("clear_count", f"record{index}+0x68"))
-    for i, string in enumerate(record["strvec"]):
-        _dispose_string(f"record{index}+0x1f8[{i}]", string, ops)
-    if record["strvec"]:
+    for i, sized in enumerate(strvec):
+        _dispose_string(f"record{index}+0x1f8[{i}]", sized, ops)
+    if strvec:
         # An empty vector jumps straight to the buffer free, so the
         # end reset only happens after a non-empty dispose pass.
         ops.append(("reset_end", f"record{index}+0x200"))
-    _free_buffer(f"record{index}+0x1f8", record["strvec_buf"], ops)
-    if record["flag_00"]:
+    _free_buffer(f"record{index}+0x1f8", strvec_buf, ops)
+    if flag_00:
         ops.append(("clear_flag", f"record{index}+0x00"))
-    _reset_buffer(f"record{index}+0x50", record["buf_50"], ops)
+    _reset_buffer(f"record{index}+0x50", buf_50, ops)
 
 
 def teardown(obj):
-    """Tear down `obj` per routine 0x5d56f50; return the operation list."""
+    """Tear down `obj` per routine 0x5d56f50; return the operation list.
+
+    Every shape is read exactly and validated before the first op is
+    emitted, so a malformed member is refused with ValueError and no
+    partial op list escapes.
+    """
+    members = _members("obj", obj, (
+        "ptr_1f0", "flag_148", "buf_198", "records", "record_array",
+        "flag_c8", "buf_118", "buf_98", "buf_80", "strvec_68",
+        "buf_68", "buf_50", "elems_38", "buf_38", "elems_08",
+        "buf_08"))
+    ptr_1f0 = members["ptr_1f0"]
+    flag_148 = _bool("obj.flag_148", members["flag_148"])
+    buf_198 = _buffer("obj.buf_198", members["buf_198"], True)
+    records = [_record("obj.records[%d]" % i, record)
+               for i, record in enumerate(
+                   _vector("obj.records", members["records"]))]
+    record_array = _buffer("obj.record_array",
+                           members["record_array"], False)
+    flag_c8 = _bool("obj.flag_c8", members["flag_c8"])
+    buf_118 = _buffer("obj.buf_118", members["buf_118"], True)
+    buf_98 = _buffer("obj.buf_98", members["buf_98"], False)
+    buf_80 = _buffer("obj.buf_80", members["buf_80"], False)
+    strvec_68 = _strings("obj.strvec_68", members["strvec_68"])
+    buf_68 = _buffer("obj.buf_68", members["buf_68"], False)
+    buf_50 = _buffer("obj.buf_50", members["buf_50"], False)
+    elems_38 = []
+    for i, elem in enumerate(_vector("obj.elems_38",
+                                     members["elems_38"])):
+        member, string = _pair("obj.elems_38[%d]" % i, elem)
+        elems_38.append((member, _string(
+            "obj.elems_38[%d].string" % i, string)))
+    buf_38 = _buffer("obj.buf_38", members["buf_38"], False)
+    elems_08 = []
+    for i, elem in enumerate(_vector("obj.elems_08",
+                                     members["elems_08"])):
+        string_b, string_a = _pair("obj.elems_08[%d]" % i, elem)
+        elems_08.append((
+            _string("obj.elems_08[%d].string_b" % i, string_b),
+            _string("obj.elems_08[%d].string_a" % i, string_a)))
+    buf_08 = _buffer("obj.buf_08", members["buf_08"], False)
+
     ops = []
-    if obj["ptr_1f0"] is not None:
+    if ptr_1f0 is not None:
         ops.append(("member_call", "obj+0x1f0", ENTRY_CALL))
         ops.append(("free", "obj+0x1f0", ENTRY_SIZE))
-    if obj["flag_148"]:
+    if flag_148:
         ops.append(("clear_flag", "obj+0x148"))
-    _reset_buffer("obj+0x198", obj["buf_198"], ops)
-    for i, record in enumerate(obj["records"]):
+    _reset_buffer("obj+0x198", buf_198, ops)
+    for i, record in enumerate(records):
         _teardown_record(record, i, ops)
-    _free_buffer("obj+0x130", obj["record_array"], ops)
-    if obj["flag_c8"]:
+    _free_buffer("obj+0x130", record_array, ops)
+    if flag_c8:
         ops.append(("clear_flag", "obj+0xc8"))
-    _reset_buffer("obj+0x118", obj["buf_118"], ops)
+    _reset_buffer("obj+0x118", buf_118, ops)
     ops.append(("member_call", "obj+0xb0", MEMBER_CALL))
-    _free_buffer("obj+0x98", obj["buf_98"], ops)
-    _free_buffer("obj+0x80", obj["buf_80"], ops)
-    for i, string in enumerate(obj["strvec_68"]):
-        _dispose_string(f"obj+0x68[{i}]", string, ops)
-    _free_buffer("obj+0x68", obj["buf_68"], ops)
-    _free_buffer("obj+0x50", obj["buf_50"], ops)
-    for i, (member, string) in enumerate(obj["elems_38"]):
+    _free_buffer("obj+0x98", buf_98, ops)
+    _free_buffer("obj+0x80", buf_80, ops)
+    for i, sized in enumerate(strvec_68):
+        _dispose_string(f"obj+0x68[{i}]", sized, ops)
+    _free_buffer("obj+0x68", buf_68, ops)
+    _free_buffer("obj+0x50", buf_50, ops)
+    for i, (member, sized) in enumerate(elems_38):
         if member is not None:
             ops.append(("member_call", f"obj+0x38[{i}]+0x38", ELEM_CALL))
-        _dispose_string(f"obj+0x38[{i}]", string, ops)
-    _free_buffer("obj+0x38", obj["buf_38"], ops)
-    for i, (string_b, string_a) in enumerate(obj["elems_08"]):
-        _dispose_string(f"obj+0x08[{i}]+0x20", string_b, ops)
-        _dispose_string(f"obj+0x08[{i}]+0x00", string_a, ops)
-    if obj["buf_08"]["begin"]:
-        ops.append(("tail_free_buffer", "obj+0x08",
-                    _qword("size", obj["buf_08"]["size"])))
+        _dispose_string(f"obj+0x38[{i}]", sized, ops)
+    _free_buffer("obj+0x38", buf_38, ops)
+    for i, (sized_b, sized_a) in enumerate(elems_08):
+        _dispose_string(f"obj+0x08[{i}]+0x20", sized_b, ops)
+        _dispose_string(f"obj+0x08[{i}]+0x00", sized_a, ops)
+    if buf_08[0]:
+        ops.append(("tail_free_buffer", "obj+0x08", buf_08[2]))
     else:
         ops.append(("plain_return",))
     return ops

@@ -10,7 +10,7 @@ The authenticated inventory contains 180 allowlisted source-path observations. D
 Time, logging, wallets, collections and shared runtime utilities.
 
 - Target: node115.
-- Implementation paths: `src/node115-latency-pair`, `src/node115-nonce-ring`, `src/node115-nonce-text`, `src/node115-u128-binary64`, `src/node115-tagged-count`, `src/node115-liquidity-bucket`, `src/node115-host-ip-gates`, `src/node115-packed-millis`, `src/node115-utf8-admission`, `src/node115-reverse-path-components`, `src/node115-rng-buffer-selection`, `src/node115-time-producer`, `src/node115-date-time-display`, `src/node115-checkpoint-clock-text`, `src/node115-owned-cstring`, `src/node115-iso-week-date`, `src/node115-timespec-difference`, `src/node115-command-construction`, `src/node115-elf-build-id`, `src/node115-u64-key-hash`, `src/node115-limb-add-family`, `src/node115-wrapped-u64-search`, `src/node115-sponge-permutation`, `src/node115-stable-record-insertion`, `src/node115-bounded-offset`, `src/node115-two-span-projection`, `src/node115-file-write-lifecycle`, `src/node115-recursive-directory-create`, `src/node115-billion-remainder`, `src/node115-buffer-hash32`, `src/node115-byte-prefix-step-projection`, `src/node115-cpu-quota`, `src/node115-daycount-date`, `src/node115-f64-powi-leaf`, `src/node115-gated-byte-consume`, `src/node115-json-error-position`, `src/node115-json-string-scanner`, `src/node115-latency-ema-projection`, `src/node115-newline-requests`, `src/node115-numeric-selector`, `src/node115-ready-identity`, `src/node115-reverse-word256`, `src/node115-rng-refill`, `src/node115-scalar-reduction`, `src/node115-shortstring-intern`, `src/node115-three-digit-decimal`, `src/node115-wide-byte-select`, `src/node115-base`, `src/node115-first-party-byte-census`, `src/node115-packed-date-difference`.
+- Implementation paths: `src/node115-latency-pair`, `src/node115-nonce-ring`, `src/node115-nonce-text`, `src/node115-u128-binary64`, `src/node115-tagged-count`, `src/node115-liquidity-bucket`, `src/node115-host-ip-gates`, `src/node115-packed-millis`, `src/node115-utf8-admission`, `src/node115-reverse-path-components`, `src/node115-rng-buffer-selection`, `src/node115-entropy-provider`, `src/node115-time-producer`, `src/node115-date-time-display`, `src/node115-checkpoint-clock-text`, `src/node115-owned-cstring`, `src/node115-iso-week-date`, `src/node115-timespec-difference`, `src/node115-command-construction`, `src/node115-elf-build-id`, `src/node115-u64-key-hash`, `src/node115-limb-add-family`, `src/node115-wrapped-u64-search`, `src/node115-sponge-permutation`, `src/node115-stable-record-insertion`, `src/node115-bounded-offset`, `src/node115-two-span-projection`, `src/node115-file-write-lifecycle`, `src/node115-recursive-directory-create`, `src/node115-billion-remainder`, `src/node115-buffer-hash32`, `src/node115-byte-prefix-step-projection`, `src/node115-cpu-quota`, `src/node115-daycount-date`, `src/node115-f64-powi-leaf`, `src/node115-gated-byte-consume`, `src/node115-json-error-position`, `src/node115-json-string-scanner`, `src/node115-latency-ema-projection`, `src/node115-newline-requests`, `src/node115-numeric-selector`, `src/node115-ready-identity`, `src/node115-reverse-word256`, `src/node115-rng-refill`, `src/node115-scalar-reduction`, `src/node115-shortstring-intern`, `src/node115-three-digit-decimal`, `src/node115-wide-byte-select`, `src/node115-base`, `src/node115-first-party-byte-census`, `src/node115-packed-date-difference`, `src/node115-overflow-event`.
 - Observed diagnostic paths: 33.
 - First task: Map time/quantity conversion helpers; distinguish standard-library code from private helpers.
 
@@ -20,7 +20,7 @@ Time, logging, wallets, collections and shared runtime utilities.
 Private bincode wire codecs and integer encodings.
 
 - Target: node115.
-- Implementation paths: `src/node115-gossip-response-v2-envelope`, `src/node115-client-blocks-error`, `src/node115-gossip-address-vector`, `src/node115-bulk-record-decoder`, `src/node115-varint-buffer-writer`, `src/node115-octet-record-encoder`, `src/node115-fixed20-record-encoder`, `src/node115-four-word-prefix`, `src/node115-attachment-reader`, `src/node115-checked-read32-projection`, `src/node115-client-block-success`, `src/node115-replay-completed-payload`, `src/node115-replay-wire-encoder`, `src/node115-replay-forward-frame`, `src/node115-fee-rate-map-codec`, `src/node115-field1-5-varint-reader`, `src/node115-gossip-response-composed`, `src/node115-gossip-response-record`, `src/node115-gossip-rpc-request`, `src/node115-greeting-encoder`, `src/node115-rmp-ring-slices`, `src/node115-signed-scalar`, `src/node115-u32-varint`, `src/node115-u64-reader-state`, `src/node115-varint-size-state`, `src/bincode-fork`, `src/node115-asset-metadata-encoder`, `src/node115-rlp-flag-pair`.
+- Implementation paths: `src/node115-gossip-response-v2-envelope`, `src/node115-client-blocks-error`, `src/node115-gossip-address-vector`, `src/node115-bulk-record-decoder`, `src/node115-varint-buffer-writer`, `src/node115-octet-record-encoder`, `src/node115-fixed20-record-encoder`, `src/node115-four-word-prefix`, `src/node115-attachment-reader`, `src/node115-checked-read32-projection`, `src/node115-client-block-success`, `src/node115-replay-completed-payload`, `src/node115-replay-wire-encoder`, `src/node115-replay-forward-frame`, `src/node115-fee-rate-map-codec`, `src/node115-field1-5-varint-reader`, `src/node115-gossip-response-composed`, `src/node115-gossip-response-record`, `src/node115-gossip-rpc-request`, `src/node115-greeting-encoder`, `src/node115-rmp-ring-slices`, `src/node115-signed-scalar`, `src/node115-u32-varint`, `src/node115-u64-reader-state`, `src/node115-varint-size-state`, `src/bincode-fork`, `src/node115-asset-metadata-encoder`, `src/node115-rlp-flag-pair`, `src/node115-bincode-container-codec`.
 - Observed diagnostic paths: 0.
 - First task: Recover varint boundaries and encoding mode; compare malformed, truncated and boundary inputs.
 
@@ -50,7 +50,7 @@ TCP framing, LZ4, channels, rate limits and reconnects.
 Votes, rounds, quorum certificates, validator sets and timers.
 
 - Target: node115.
-- Implementation paths: `src/node115-weighted-fastfold`, `src/node115-tree-next`, `src/node115-rpc-flat-materializer`, `src/node115-stake-predicate`, `src/node115-adjacent-last`, `src/node115-indirect-triplet-insert`, `src/node115-execution-history-selection`, `src/node115-certificate-caller`, `src/node115-certificate-long-sort`, `src/node115-consensus-batch-floor`, `src/node115-consensus-timer-conversion`, `src/node115-execution-order`, `src/node115-execution-projection`, `src/node115-execution-publication`, `src/node115-nested-certificate-decision`, `src/node115-peer-address-admission`, `src/node115-validator-snapshot-publication`, `src/node115-vote-eligibility`, `src/node115-consensus`, `src/node115-stake-count-gate`.
+- Implementation paths: `src/node115-weighted-fastfold`, `src/node115-tree-next`, `src/node115-rpc-flat-materializer`, `src/node115-stake-predicate`, `src/node115-adjacent-last`, `src/node115-indirect-triplet-insert`, `src/node115-execution-history-selection`, `src/node115-certificate-caller`, `src/node115-certificate-long-sort`, `src/node115-consensus-batch-floor`, `src/node115-consensus-timer-conversion`, `src/node115-execution-order`, `src/node115-execution-projection`, `src/node115-execution-publication`, `src/node115-nested-certificate-decision`, `src/node115-peer-address-admission`, `src/node115-validator-snapshot-publication`, `src/node115-vote-eligibility`, `src/node115-consensus`, `src/node115-alt-chain-visitors`, `src/node115-stake-count-gate`.
 - Observed diagnostic paths: 17.
 - First task: Map signed wire types and quorum arithmetic; validate invalid signatures and timeout transitions.
 
@@ -80,7 +80,7 @@ Block application, state roots and checkpoint handoff.
 Action envelopes, signing payloads and delayed actions.
 
 - Target: node115.
-- Implementation paths: `src/node115-signed-action-four-field`, `src/node115-usd-class-transfer`, `src/node115-action-admission-binding`, `src/node115-action-any-reader`, `src/node115-action-enum-variant-matchers`, `src/node115-governance-codec`, `src/node115-msgpack-number-identifier`, `src/node115-noop-preimage`, `src/node115-twap-action-wire`, `src/node115-twap-cancel-signing-input`, `src/node115-vote-choice-weight`, `src/action-wire`.
+- Implementation paths: `src/node115-signed-action-four-field`, `src/node115-usd-class-transfer`, `src/node115-action-admission-binding`, `src/node115-action-any-reader`, `src/node115-action-enum-variant-matchers`, `src/node115-governance-codec`, `src/node115-msgpack-number-identifier`, `src/node115-noop-preimage`, `src/node115-twap-action-wire`, `src/node115-twap-cancel-signing-input`, `src/node115-vote-choice-weight`, `src/action-wire`, `src/node115-alt-trading-action-serialize`, `src/node115-alt-trading-action-deserialize`.
 - Observed diagnostic paths: 5.
 - First task: Recover tags, signing domains, replay checks and error precedence.
 
@@ -100,7 +100,7 @@ Agent-created handler splits and central dispatch.
 Trading orchestration, block hooks, deployment and ledger updates.
 
 - Target: node115.
-- Implementation paths: `src/exchange`, `src/node115-abstraction-kind-decoder`, `src/node115-bole-entry-prefix`, `src/node115-bole-record-bound`, `src/node115-exchange-freeze-prelude`, `src/node115-funding-premium`, `src/node115-funding-rate`, `src/node115-funding-read-reset`, `src/node115-funding-settlement-user`, `src/node115-modify-window-admission`, `src/node115-outcome-account-projection`, `src/node115-outcome-fraction-scale`, `src/node115-stake-cursor`, `src/node115-symbol-prefix`, `src/node115-user-admission-prefix`.
+- Implementation paths: `src/exchange`, `src/node115-abstraction-kind-decoder`, `src/node115-bole-entry-prefix`, `src/node115-bole-record-bound`, `src/node115-exchange-freeze-prelude`, `src/node115-funding-premium`, `src/node115-funding-rate`, `src/node115-funding-read-reset`, `src/node115-funding-settlement-user`, `src/node115-modify-window-admission`, `src/node115-outcome-account-projection`, `src/node115-outcome-fraction-scale`, `src/node115-stake-cursor`, `src/node115-symbol-prefix`, `src/node115-user-admission-prefix`, `src/node115-exchange-outcome-deploy-limit`, `src/node115-risk-question-outcome`, `src/node115-risk-question-settle`.
 - Observed diagnostic paths: 15.
 - First task: Trace order placement through risk checks, matching, fees and ledger writes.
 
@@ -120,7 +120,7 @@ Book storage, price/time priority and order lifecycle.
 Positions, margin, oracles, liquidations and spot balances.
 
 - Target: node115.
-- Implementation paths: `src/clearinghouse`, `src/node115-borrow-lend-codec`, `src/node115-borrow-lend-content-assembly`, `src/node115-clearinghouse-ntl-ratio`, `src/node115-finite-ratio-clamp`, `src/node115-leverage-aggregate`, `src/node115-margin-flat-compose`, `src/node115-margin-mode-codec`, `src/node115-margin-mode-identifier`, `src/node115-margin-range`, `src/node115-margin-row`, `src/node115-margin-tree-range`, `src/node115-notional-collector`, `src/node115-open-interest-cap`, `src/node115-oracle-entry-lifecycle`, `src/node115-oracle-nested-keys`, `src/node115-oracle-outcome-kind`, `src/node115-outcome-payload`, `src/node115-outcome-record-msgpack`, `src/node115-portfolio-split-entries`, `src/node115-position-transition`, `src/node115-price-list-retain`, `src/node115-quantity-notification`, `src/node115-scale-zero-caller`.
+- Implementation paths: `src/clearinghouse`, `src/node115-borrow-lend-codec`, `src/node115-borrow-lend-content-assembly`, `src/node115-clearinghouse-ntl-ratio`, `src/node115-finite-ratio-clamp`, `src/node115-leverage-aggregate`, `src/node115-margin-flat-compose`, `src/node115-margin-mode-codec`, `src/node115-margin-mode-identifier`, `src/node115-margin-range`, `src/node115-margin-row`, `src/node115-margin-tree-range`, `src/node115-notional-collector`, `src/node115-open-interest-cap`, `src/node115-oracle-entry-lifecycle`, `src/node115-oracle-nested-keys`, `src/node115-oracle-outcome-kind`, `src/node115-outcome-payload`, `src/node115-outcome-record-msgpack`, `src/node115-portfolio-split-entries`, `src/node115-position-transition`, `src/node115-price-list-retain`, `src/node115-scale-zero-caller`, `src/node115-risk-spot-balance-guards`, `src/node115-risk-spot-hold-release`, `src/node115-risk-spot-value`, `src/node115-risk-indexmap-lookups`, `src/node115-risk-spot-hold-reserve`, `src/node115-risk-spot-keyed-refresh`, `src/node115-risk-spot-try-hold`, `src/node115-risk-indexmap-get-or-err`, `src/node115-risk-book-lookups`, `src/node115-risk-book-chain`, `src/node115-risk-book-counter`, `src/node115-risk-book-status`, `src/node115-alt-trading-first-party`, `src/node115-risk-question-template`, `src/node115-risk-margin-table`, `src/node115-risk-question-add`, `src/node115-risk-newtype-de`, `src/node115-risk-question-json`, `src/node115-risk-ntl-share`, `src/node115-risk-question-rmp`, `src/node115-risk-asset-ntl-fold`, `src/node115-risk-user-pos-apply`, `src/node115-risk-mark-collect`, `src/node115-risk-question-entry`, `src/node115-risk-ntl-value-readers`, `src/node115-risk-oracle-scaled-value`, `src/node115-risk-position-readers`, `src/node115-risk-user-state-ntl`, `src/node115-risk-available-margin`, `src/node115-risk-deficit-collect`, `src/node115-risk-deficit-consume`, `src/node115-risk-leverage-update`, `src/node115-risk-leverage-default`, `src/node115-risk-rank-collect`, `src/node115-risk-average-samples`, `src/node115-risk-serde-visitors`, `src/node115-risk-margin-table-serde`, `src/node115-risk-margin-reader`, `src/node115-risk-initial-shortfall`.
 - Observed diagnostic paths: 14.
 - First task: Map margin/liquidation formulas and state mutations; prove sign and unit conventions.
 
@@ -130,7 +130,7 @@ Positions, margin, oracles, liquidations and spot balances.
 Price, size, notional and wei arithmetic plus asset metadata.
 
 - Target: node115.
-- Implementation paths: `src/node115-quantity-preparation`, `src/node115-price-core`, `src/node115-signed-bound-kernel`, `src/node115-spot-decimal`, `src/node115-perp-tier-selector`, `src/node115-mixed-tuple-threshold`, `src/node115-decimal96-conversion`, `src/node115-decimal96-normalize`, `src/node115-f64-decimal`, `src/node115-five-significant-digits`, `src/node115-order-band-gates`, `src/node115-quantity-change`, `src/node115-ring-span`, `src/node115-spot-price-band`, `src/node115-spot-scalar-conversions`, `src/node115-sub256-borrow`, `src/node115-u256-decimal-scale`, `src/node115-assets`, `src/node115-quantity-preparation-adapter`.
+- Implementation paths: `src/node115-quantity-preparation`, `src/node115-price-core`, `src/node115-signed-bound-kernel`, `src/node115-spot-decimal`, `src/node115-perp-tier-selector`, `src/node115-mixed-tuple-threshold`, `src/node115-decimal96-conversion`, `src/node115-decimal96-normalize`, `src/node115-f64-decimal`, `src/node115-five-significant-digits`, `src/node115-order-band-gates`, `src/node115-quantity-change`, `src/node115-ring-span`, `src/node115-spot-price-band`, `src/node115-spot-scalar-conversions`, `src/node115-sub256-borrow`, `src/node115-u256-decimal-scale`, `src/node115-assets`, `src/node115-quantity-preparation-adapter`, `src/node115-quantity-notification`, `src/node115-quantity-source`.
 - Observed diagnostic paths: 8.
 - First task: Start with bounded arithmetic helpers: recover width, rounding, scale and overflow branches.
 
@@ -150,7 +150,7 @@ Fee tiers, volume accounting and rebates.
 Vault and subaccount accounting and permissions.
 
 - Target: node115.
-- Implementation paths: `src/node115-vault-identity-guards`, `src/node115-vault-create-context`, `src/node115-quantity-source`, `src/node115-vault-address`, `src/node115-vault-redistribution`, `src/node115-vault-weight-update`, `src/vaults`.
+- Implementation paths: `src/node115-vault-identity-guards`, `src/node115-vault-create-context`, `src/node115-vault-address`, `src/node115-vault-redistribution`, `src/node115-vault-weight-update`, `src/vaults`, `src/node115-vaults-field-visitors`.
 - Observed diagnostic paths: 2.
 - First task: Recover share accounting, transfer restrictions and liquidation interaction.
 
@@ -170,7 +170,7 @@ Deposit/withdrawal requests and cross-chain signing.
 EVM state, database adapters, transaction execution and hashing.
 
 - Target: node115.
-- Implementation paths: `src/evm`, `src/node115-bole-reserve-reply`, `src/node115-bole-user-reply`, `src/node115-child-reserve-fold`, `src/node115-evm-precompile-outcome-names`, `src/node115-evm-tx-type-names`, `src/node115-read-precompile-result`, `src/node115-sstore-warm`, `src/node115-storage-value-decode`, `src/node115-transient-rollback-branches`.
+- Implementation paths: `src/evm`, `src/node115-alt-chain-fields`, `src/node115-alt-chain-visitors`, `src/node115-bole-reserve-reply`, `src/node115-bole-user-reply`, `src/node115-child-reserve-fold`, `src/node115-evm-precompile-outcome-names`, `src/node115-evm-tx-type-names`, `src/node115-read-precompile-result`, `src/node115-sstore-warm`, `src/node115-sstore-journaled`, `src/node115-storage-value-decode`, `src/node115-transient-rollback-branches`, `src/node115-evm-scaled-precompile-selector`, `src/node115-l1-block-number-precompile`.
 - Observed diagnostic paths: 4.
 - First task: Identify reth/revm private fork boundaries and state transition inputs.
 
@@ -180,7 +180,7 @@ EVM state, database adapters, transaction execution and hashing.
 Stake, validator membership and jailing.
 
 - Target: node115.
-- Implementation paths: `src/node115-staking-error-text`, `src/node115-validator-epoch-ring`, `src/node115-link-staking-state`, `src/node115-staking-projection`, `src/node115-staking-weight-comparison`, `src/node115-validator-unregister`, `src/node115-staking`, `src/node115-link-staking-logical-state`.
+- Implementation paths: `src/node115-staking-error-text`, `src/node115-validator-epoch-ring`, `src/node115-link-staking-state`, `src/node115-staking-projection`, `src/node115-staking-weight-comparison`, `src/node115-validator-unregister`, `src/node115-staking`, `src/node115-alt-chain-fields`, `src/node115-alt-chain-visitors`, `src/node115-link-staking-logical-state`, `src/node115-staking-field-visitors`.
 - Observed diagnostic paths: 2.
 - First task: Recover stake accounting and epoch transitions separately for #115.
 
@@ -220,7 +220,7 @@ Read-only info requests and position responses.
 JSON-RPC routing, EVM reads and transaction forwarding.
 
 - Target: node115.
-- Implementation paths: `src/evm-rpc`, `src/node115-block-number-text`, `src/node115-fee-history-reward`, `src/node115-raw-hex-decoder`, `src/node115-raw-response-translation`, `src/node115-rpc-store-fifo`, `src/node115-storage-key-builder`.
+- Implementation paths: `src/evm-rpc`, `src/node115-block-number-text`, `src/node115-fee-history-reward`, `src/node115-raw-hex-decoder`, `src/node115-raw-response-translation`, `src/node115-rpc-store-fifo`, `src/node115-storage-key-builder`, `src/node115-evm-rpc-field-identifier-expecting`, `src/node115-evm-rpc-expensive-call-limiter`.
 - Observed diagnostic paths: 6.
 - First task: Map method dispatch and wire errors against the captured release.
 

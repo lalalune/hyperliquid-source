@@ -1,0 +1,453 @@
+Initial trailing separator regression before prefix fix (fixture root normalized)
+test exact_and_full_scans_observe_the_argument_cache_at_different_sites ... FAILED
+called `Result::unwrap()` on an `Err` value: NoHeights({"<fixture>///007", "<fixture>///7", "<fixture>///8"})
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+Final check.sh, checkout path normalized
+0x1500a60 291 65 state reads 1
+0x1500d20 291 65 state reads 1
+0x1696780 231 64 state reads 1
+0x4468c20 518 140 state reads 2
+0x4468e30 2960 646 state reads 3
+0x25d3f20 3467 762 state reads 5
+0x59ffa30 3467 762 state reads 5
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7 redirected state-word controls passed
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.04s
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo +1.95.0 test --offline --locked  --manifest-path src/node115-checkpoint-discovery/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
+     Running unittests src/lib.rs (work/storage115/j/debug/deps/node115_checkpoint_discovery-1fd89243cc237cd0)
+
+running 3 tests
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test tests::first_failure_short_circuits_and_only_second_failure_initializes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/discovery.rs (work/storage115/j/debug/deps/discovery-350d65730186be18)
+
+running 8 tests
+test diagnostics_share_one_utf8_byte_budget_across_the_whole_message ... ok
+test admits_the_node115_uppercase_evm_marker ... ok
+test canonical_spelling_precedes_marker_admission_and_preserves_duplicates ... ok
+test scan_errors_retain_the_original_or_canonical_names_at_each_stage ... ok
+test exact_and_full_scans_observe_the_argument_cache_at_different_sites ... ok
+test only_global_or_uppercase_evm_marker_qualifies ... ok
+test selects_an_exact_numeric_height_and_requires_a_regular_marker ... ok
+test visits_more_than_one_small_sort_window ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_checkpoint_discovery
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-checkpoint-discovery/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 0.00s
+     Running unittests src/lib.rs (work/storage115/j/release/deps/node115_checkpoint_discovery-4d436e381cc3cce5)
+
+running 3 tests
+test limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test tests::first_failure_short_circuits_and_only_second_failure_initializes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/discovery.rs (work/storage115/j/release/deps/discovery-7f2ac46dc3a6ff6a)
+
+running 8 tests
+test diagnostics_share_one_utf8_byte_budget_across_the_whole_message ... ok
+test canonical_spelling_precedes_marker_admission_and_preserves_duplicates ... ok
+test admits_the_node115_uppercase_evm_marker ... ok
+test scan_errors_retain_the_original_or_canonical_names_at_each_stage ... ok
+test selects_an_exact_numeric_height_and_requires_a_regular_marker ... ok
+test exact_and_full_scans_observe_the_argument_cache_at_different_sites ... ok
+test only_global_or_uppercase_evm_marker_qualifies ... ok
+test visits_more_than_one_small_sort_window ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_checkpoint_discovery
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --offline --locked  --manifest-path src/node115-db/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (work/storage115/j/debug/deps/node115_db-e187b9c7ae354ad4)
+
+running 2 tests
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+test db_home::restore::temporary_path_preserves_the_complete_first_name_across_both_failures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_table.rs (work/storage115/j/debug/deps/block_table-6c77517002a83cbd)
+
+running 3 tests
+test empty_prefix_and_equal_endpoints_preserve_zero_height ... ok
+test point_and_range_share_big_endian_keys_and_a_namespace ... ok
+test only_successful_rows_consume_the_limit_in_either_direction ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_home.rs (work/storage115/j/debug/deps/checkpoint_home-d77a4eaa06d72cf1)
+
+running 3 tests
+test offline_non_utf8_home_keeps_its_bytes ... ok
+test spellings_reach_the_shard_marker_unchanged ... ok
+test exact_and_latest_scan_the_same_outer_directory ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/storage115/j/debug/deps/integration-9692cf609b7e5677)
+
+running 14 tests
+test db_home_checkpoint_subdir_lt_hashes_and_74_slot_capture_offsets ... ok
+test db_hub_29_kind_prefix_table_and_3_shard_routing ... ok
+test checkpoint_shard_marker_uses_node115_ascii_uppercase ... ok
+test indexed_block_reader_point_and_range_query_inclusive ... ok
+test latest_checkpoint_checks_both_regular_marker_forms ... ok
+test latest_checkpoint_checks_markers_under_rendered_heights ... ok
+test owned_db_home_checkpoint_guard_and_live_vs_slow_budgets ... ok
+test db_hub_byte_key_storage_decode_and_snapshot_selectors ... ok
+test latest_checkpoint_parses_only_directories ... ok
+test rocks_db_niche_block_reader_and_indexed_artifact_variants ... ok
+test rocks_db_owned_db_dir_guard ... ok
+test db_home_guard_discovery_plan_restore_copy_and_replica_height ... ok
+test storage_db_closure_latest_checkpoint_loader_db_hub_path_and_single_run_block_query ... ok
+test rocksdb_3_shard_profiles_tcp_ceiling_and_persistent_checkpoint_roundtrip ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/kv_snapshot_exhaustion.rs (work/storage115/j/debug/deps/kv_snapshot_exhaustion-69f28479815ba1bf)
+
+running 1 test
+test shard_restore_requires_exactly_one_complete_column_family_record ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/owned_directory.rs (work/storage115/j/debug/deps/owned_directory-93772ff8270de4ba)
+
+running 3 tests
+test exact_names_are_exclusive_until_the_final_strong_reference_drops ... ok
+test two_threads_cannot_acquire_the_same_path ... ok
+test search_checks_all_offsets_and_uses_the_original_path ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/restore.rs (work/storage115/j/debug/deps/restore-6d1b814fc02d3ae6)
+
+running 9 tests
+test zero_mode_height_publication_reports_temp_failure_without_a_move ... ok
+test both_directory_failures_stop_before_publication ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test checkpoint_publication_hands_off_the_marker_before_hashes_and_height ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/shard_guards.rs (work/storage115/j/debug/deps/shard_guards-aac0379e7edc1181)
+
+running 4 tests
+test opening_a_shard_checks_its_bundle_group_before_creating_directories ... ok
+test writer_names_follow_the_configuration_mask_and_table_kind ... ok
+test bundle_names_are_case_sensitive_substrings_in_the_rendered_home ... ok
+test block_size_follows_the_open_body_even_with_cache_override ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.10s
+
+     Running tests/shard_write_rollback.rs (work/storage115/j/debug/deps/shard_write_rollback-01e92ed808ea9e9f)
+
+running 1 test
+test failed_single_writes_leave_live_and_reopened_shard_values_unchanged ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/typed_marker_retry.rs (work/storage115/j/debug/deps/typed_marker_retry-a8bd03e045502cd3)
+
+running 2 tests
+test checkpoint_retry_preserves_an_existing_typed_marker_file ... ok
+test completed_evm_retry_does_not_recopy_live_data_or_publish_a_global_marker ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/write_batch_validation.rs (work/storage115/j/debug/deps/write_batch_validation-eda748540298f26e)
+
+running 1 test
+test bad_column_family_leaves_earlier_batch_operations_unapplied ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_db
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-db/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 0.00s
+     Running unittests src/lib.rs (work/storage115/j/release/deps/node115_db-7d9c80f92866e9c1)
+
+running 2 tests
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+test db_home::restore::temporary_path_preserves_the_complete_first_name_across_both_failures ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/block_table.rs (work/storage115/j/release/deps/block_table-c1bf83b7a4717fd0)
+
+running 3 tests
+test empty_prefix_and_equal_endpoints_preserve_zero_height ... ok
+test only_successful_rows_consume_the_limit_in_either_direction ... ok
+test point_and_range_share_big_endian_keys_and_a_namespace ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/checkpoint_home.rs (work/storage115/j/release/deps/checkpoint_home-bd25f1c695b6eb50)
+
+running 3 tests
+test offline_non_utf8_home_keeps_its_bytes ... ok
+test spellings_reach_the_shard_marker_unchanged ... ok
+test exact_and_latest_scan_the_same_outer_directory ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/storage115/j/release/deps/integration-37923ac4424c233e)
+
+running 14 tests
+test checkpoint_shard_marker_uses_node115_ascii_uppercase ... ok
+test db_home_checkpoint_subdir_lt_hashes_and_74_slot_capture_offsets ... ok
+test db_hub_29_kind_prefix_table_and_3_shard_routing ... ok
+test db_hub_byte_key_storage_decode_and_snapshot_selectors ... ok
+test indexed_block_reader_point_and_range_query_inclusive ... ok
+test owned_db_home_checkpoint_guard_and_live_vs_slow_budgets ... ok
+test rocks_db_niche_block_reader_and_indexed_artifact_variants ... ok
+test db_home_guard_discovery_plan_restore_copy_and_replica_height ... ok
+test rocks_db_owned_db_dir_guard ... ok
+test latest_checkpoint_parses_only_directories ... ok
+test latest_checkpoint_checks_both_regular_marker_forms ... ok
+test latest_checkpoint_checks_markers_under_rendered_heights ... ok
+test storage_db_closure_latest_checkpoint_loader_db_hub_path_and_single_run_block_query ... ok
+test rocksdb_3_shard_profiles_tcp_ceiling_and_persistent_checkpoint_roundtrip ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/kv_snapshot_exhaustion.rs (work/storage115/j/release/deps/kv_snapshot_exhaustion-40a6630c0aad4d65)
+
+running 1 test
+test shard_restore_requires_exactly_one_complete_column_family_record ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/owned_directory.rs (work/storage115/j/release/deps/owned_directory-990f9b6508bf4250)
+
+running 3 tests
+test exact_names_are_exclusive_until_the_final_strong_reference_drops ... ok
+test two_threads_cannot_acquire_the_same_path ... ok
+test search_checks_all_offsets_and_uses_the_original_path ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/restore.rs (work/storage115/j/release/deps/restore-9f0df459535f7bae)
+
+running 9 tests
+test zero_mode_height_publication_reports_temp_failure_without_a_move ... ok
+test both_directory_failures_stop_before_publication ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test checkpoint_publication_hands_off_the_marker_before_hashes_and_height ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/shard_guards.rs (work/storage115/j/release/deps/shard_guards-f34e0ed7474fd300)
+
+running 4 tests
+test block_size_follows_the_open_body_even_with_cache_override ... ok
+test bundle_names_are_case_sensitive_substrings_in_the_rendered_home ... ok
+test writer_names_follow_the_configuration_mask_and_table_kind ... ok
+test opening_a_shard_checks_its_bundle_group_before_creating_directories ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/shard_write_rollback.rs (work/storage115/j/release/deps/shard_write_rollback-1d893c1dd6a40c0d)
+
+running 1 test
+test failed_single_writes_leave_live_and_reopened_shard_values_unchanged ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/typed_marker_retry.rs (work/storage115/j/release/deps/typed_marker_retry-ecf99ff27f64f100)
+
+running 2 tests
+test checkpoint_retry_preserves_an_existing_typed_marker_file ... ok
+test completed_evm_retry_does_not_recopy_live_data_or_publish_a_global_marker ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/write_batch_validation.rs (work/storage115/j/release/deps/write_batch_validation-3133cd5e4cf2a7fd)
+
+running 1 test
+test bad_column_family_leaves_earlier_batch_operations_unapplied ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_db
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --offline --locked  --manifest-path src/node115-abci-checkpoint-replay-fixture/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (work/storage115/j/debug/deps/node115_abci_checkpoint_replay_fixture-ed555f4cb1d007e5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/compact_local_restore.rs (work/storage115/j/debug/deps/compact_local_restore-37ac833aa11811ee)
+
+running 3 tests
+test absent_freeze_ignores_payload_and_tag_padding ... ok
+test original_hardfork_and_context_round_remain_distinct ... ok
+test shape_height_and_ordinary_discriminant_are_checked ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fixture_contract.rs (work/storage115/j/debug/deps/fixture_contract-c5e8fa35a25384f3)
+
+running 7 tests
+test comparison_runs_before_end_root_selector_so_same_block_local_root_is_missing ... ok
+test root_selector_all_four_arms_fallback_word_distinction_and_repeated_reads ... ok
+test end_to_end_restore_h_plus_1_and_external_quorum_match ... ok
+test history_pruning_runs_after_comparison_and_before_root_insertion ... ok
+test single_byte_mismatch_preserves_sink_before_comparison_and_stops_prefix ... ok
+test checkpoint_cadence_controls_first_block_root_eligibility ... ok
+test negative_controls_restore_admission_height_limit_and_conflict ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/local_restore.rs (work/storage115/j/debug/deps/local_restore-588b3db5ad5abfe0)
+
+running 3 tests
+test preserves_disk_pair_without_an_exact_freeze ... ok
+test first_replay_reads_the_rewritten_pair_with_saturation ... ok
+test rejects_past_freeze_and_mismatched_checkpoint_height ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_abci_checkpoint_replay_fixture
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-abci-checkpoint-replay-fixture/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 0.00s
+     Running unittests src/lib.rs (work/storage115/j/release/deps/node115_abci_checkpoint_replay_fixture-61de02fcafc25431)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/compact_local_restore.rs (work/storage115/j/release/deps/compact_local_restore-c0fd97688ac52e19)
+
+running 3 tests
+test absent_freeze_ignores_payload_and_tag_padding ... ok
+test original_hardfork_and_context_round_remain_distinct ... ok
+test shape_height_and_ordinary_discriminant_are_checked ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fixture_contract.rs (work/storage115/j/release/deps/fixture_contract-fd2c3ee6129522eb)
+
+running 7 tests
+test root_selector_all_four_arms_fallback_word_distinction_and_repeated_reads ... ok
+test checkpoint_cadence_controls_first_block_root_eligibility ... ok
+test history_pruning_runs_after_comparison_and_before_root_insertion ... ok
+test end_to_end_restore_h_plus_1_and_external_quorum_match ... ok
+test comparison_runs_before_end_root_selector_so_same_block_local_root_is_missing ... ok
+test negative_controls_restore_admission_height_limit_and_conflict ... ok
+test single_byte_mismatch_preserves_sink_before_comparison_and_stops_prefix ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/local_restore.rs (work/storage115/j/release/deps/local_restore-217be39857f3db62)
+
+running 3 tests
+test preserves_disk_pair_without_an_exact_freeze ... ok
+test first_replay_reads_the_rewritten_pair_with_saturation ... ok
+test rejects_past_freeze_and_mismatched_checkpoint_height ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_abci_checkpoint_replay_fixture
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --offline --locked  --manifest-path src/node115-owned-db-open/restore-copy/Cargo.toml
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (work/storage115/j/debug/deps/node115_restore_copy-fc7445fa9821833b)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/restore.rs (work/storage115/j/debug/deps/restore-9a2019f006dd9612)
+
+running 3 tests
+test formatted_source_preserves_the_separator ... ok
+test missing_subtree_and_unusable_home_fail_at_different_points ... ok
+test selected_directory_is_source_and_live_home_is_destination ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_restore_copy
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +1.95.0 test --offline --locked --release --manifest-path src/node115-owned-db-open/restore-copy/Cargo.toml
+    Finished `release` profile [optimized] target(s) in 0.00s
+     Running unittests src/lib.rs (work/storage115/j/release/deps/node115_restore_copy-978608c16a819e19)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/restore.rs (work/storage115/j/release/deps/restore-ff80cc91dbadf675)
+
+running 3 tests
+test formatted_source_preserves_the_separator ... ok
+test missing_subtree_and_unusable_home_fail_at_different_points ... ok
+test selected_directory_is_source_and_live_home_is_destination ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_restore_copy
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

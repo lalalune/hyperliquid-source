@@ -1,0 +1,403 @@
+{
+  "work_item": "RE-012-node115-transport-mapped-inventory",
+  "component": "transport",
+  "issue": 3911,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size_bytes": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "tsv_sha256": {
+    "inventory.tsv": "6e6c9f7743bc1d1f32dc24113290c4186df82f17927fa9bf80e2ffb4640db43b",
+    "excluded_caller_inliners.tsv": "006a1abee43199c547016efac461b2fc4a8976c0006bf2fc43bb1fc57168fe99",
+    "dependency_windows.tsv": "7a3b37f1ab3d6e618c19c08fd16315dffa1b233de55b7fefa0acb76bcaf420d4",
+    "vtables.tsv": "1be1f74b24493d6b5d03dca8a8b361eef3f8a6d059e42479bfa56af8e04ad70b"
+  },
+  "total_elf_text_fdes": 135313,
+  "total_function_windows_for_identity": null,
+  "unified_owned_fdes": 192,
+  "unified_owned_bytes": 137014,
+  "non_location_owned_fdes": 160,
+  "closure_reconciliation": {
+    "total_closure_fdes": 62,
+    "total_closure_bytes": 258511,
+    "owned_location_fdes": 32,
+    "owned_location_bytes": 51485,
+    "excluded_caller_inliner_fdes": 30,
+    "excluded_caller_inliner_bytes": 207026,
+    "dec11_example_0x2ad7140_excluded": true
+  },
+  "registered_windows": {
+    "first_party_matched_count": 147,
+    "first_party_matched_bytes": 69463,
+    "first_party_raw_equal_count": 86,
+    "first_party_extent_mismatch_count": 7,
+    "first_party_extent_mismatch_bytes": 26899,
+    "extent_mismatch_ids": [
+      "node115-fp-chunk-write-5ab5be0",
+      "node115-fp-frame-read-2b788e0",
+      "node115-fp-frame-read-5ab4390",
+      "node115-fp-greeting-write-2b7a290",
+      "node115-fp-rw-observers-4772530",
+      "node115-fp-tcp-client-5ab2680",
+      "node115-fp-tcp-client-5ab2e60"
+    ],
+    "dependency_helper_count": 249,
+    "dependency_helper_bytes": 61529,
+    "dependency_helper_by_bucket": {
+      "rust-alloc": 23,
+      "rust-core": 160,
+      "rust-std": 22,
+      "socket2": 2,
+      "vendored-crates": 42
+    }
+  },
+  "src_cited": {
+    "implementation_crates_verified": 19,
+    "owned_cited_fdes": 55,
+    "excluded_sibling_registered": {
+      "abci": 1,
+      "foundation": 26,
+      "node-runtime": 5,
+      "serialization": 11
+    },
+    "excluded_caller_inliners": 17,
+    "crates": [
+      {
+        "path": "src/node115-lz4-decode",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/node115-ipv6-groups",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/node115-lz4-literal-encoder",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/node115-lz4-dictionary-kernel",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/node115-tcp-compression-plan",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/node115-lz4-match-extension",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/node115-lz4-match-sequence",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/node115-tcp-stream-frame-lz4",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/node115-frame-stream",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/node115-h2-framing",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/node115-http-header-writer",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/node115-listener-prefix",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/node115-owned-frame-send",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/node115-owned-tcp-receive",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/node115-packed-word-step",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/node115-tcp-bincode-error",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/node115-tcp-frame-plan",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/node115-write-progress",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      },
+      {
+        "path": "src/net-utils",
+        "has_cargo_toml": true,
+        "has_cargo_lock": true,
+        "crates_io_entries": 0
+      }
+    ]
+  },
+  "bracketed_residuals": {
+    "strict_fp_bracketed_count": 16,
+    "strict_fp_bracketed_bytes": 9905
+  },
+  "data_and_vtables": {
+    "source_files_verified": 12,
+    "source_files": [
+      "net_utils/src/async_sleep_retry.rs",
+      "net_utils/src/channel.rs",
+      "net_utils/src/ip_semaphore.rs",
+      "net_utils/src/rate_limiter.rs",
+      "net_utils/src/rw_lock.rs",
+      "net_utils/src/tcp/lz4_stats.rs",
+      "net_utils/src/tcp/read.rs",
+      "net_utils/src/tcp/tcp_client.rs",
+      "net_utils/src/tcp/tcp_listener.rs",
+      "net_utils/src/tcp/tcp_stream.rs",
+      "net_utils/src/tcp/traffic_recorder.rs",
+      "net_utils/src/tcp/write.rs"
+    ],
+    "locations_verified": 68,
+    "rodata_literals_verified": 11,
+    "rodata_literals": [
+      {
+        "name": "ip_semaphore_path",
+        "va": "0x432e0f",
+        "ascii": "net_utils/src/ip_semaphore.rs",
+        "len": 29
+      },
+      {
+        "name": "profiled_rw_lock_prefix",
+        "va": "0x432e2e",
+        "ascii": "profiled_rw_lock/",
+        "len": 17
+      },
+      {
+        "name": "async_sleep_retry_exhausted",
+        "va": "0x444d46",
+        "ascii": "async_sleep_retry retries exhausted: ",
+        "len": 37
+      },
+      {
+        "name": "lz4_dir_in",
+        "va": "0x7e1c9c",
+        "ascii": "in",
+        "len": 2
+      },
+      {
+        "name": "lz4_dir_out",
+        "va": "0x7e1c9e",
+        "ascii": "out",
+        "len": 3
+      },
+      {
+        "name": "alert_config_type",
+        "va": "0x7e13cd",
+        "ascii": "AlertConfig",
+        "len": 11
+      },
+      {
+        "name": "tcp_client_not_connected",
+        "va": "0x93c582",
+        "ascii": "TcpClient not connected",
+        "len": 23
+      },
+      {
+        "name": "tcp_ip_not_v4",
+        "va": "0x93c599",
+        "ascii": "ip not v4",
+        "len": 9
+      },
+      {
+        "name": "tcp_bytes_metric",
+        "va": "0x93c5a2",
+        "ascii": "tcp_bytes",
+        "len": 9
+      },
+      {
+        "name": "tcp_read_over_limit",
+        "va": "0x606ed5",
+        "ascii": "tcp read bytes over limit",
+        "len": 25
+      },
+      {
+        "name": "tcp_stream_early_eof",
+        "va": "0x94d48e",
+        "ascii": "early eof",
+        "len": 9
+      }
+    ],
+    "rodata_f64_verified": 5,
+    "rodata_f64_constants": [
+      {
+        "name": "traffic_recorder_30s",
+        "va": "0x458cd8",
+        "value": 30.0,
+        "bits_hex": "0x403e000000000000"
+      },
+      {
+        "name": "lz4_stats_300s",
+        "va": "0x458f40",
+        "value": 300.0,
+        "bits_hex": "0x4072c00000000000"
+      },
+      {
+        "name": "rw_lock_50ms",
+        "va": "0x459038",
+        "value": 0.05,
+        "bits_hex": "0x3fa999999999999a"
+      },
+      {
+        "name": "rw_lock_350ms",
+        "va": "0x458f50",
+        "value": 0.35,
+        "bits_hex": "0x3fd6666666666666"
+      },
+      {
+        "name": "ip_semaphore_1_0",
+        "va": "0x4592b0",
+        "value": 1.0,
+        "bits_hex": "0x3ff0000000000000"
+      }
+    ],
+    "instruction_anchors_verified": 10,
+    "instruction_anchors": [
+      {
+        "name": "ip_semaphore_60s_interval",
+        "va": "0x477116a",
+        "hex": "48b80000000000004e40",
+        "note": "movabs $0x404e000000000000,%rax (60.0s telemetry/cleanup interval)"
+      },
+      {
+        "name": "ip_semaphore_0_8_threshold",
+        "va": "0x4771300",
+        "hex": "48b89a9999999999e93f",
+        "note": "movabs $0x3fe999999999999a,%rax (0.8 permit utilization warn threshold)"
+      },
+      {
+        "name": "traffic_recorder_30s_window",
+        "va": "0x4781d3a",
+        "hex": "f20f1005966fcdfb",
+        "note": "movsd .rodata(0x458cd8),%xmm0 (30.0s traffic reporting window)"
+      },
+      {
+        "name": "lz4_stats_300s_window",
+        "va": "0x478540b",
+        "hex": "f20f10052d3bcdfb",
+        "note": "movsd .rodata(0x458f40),%xmm0 (300.0s LZ4 stats reporting window)"
+      },
+      {
+        "name": "lz4_stats_0_5_threshold",
+        "va": "0x47857c0",
+        "hex": "48b8000000000000e03f",
+        "note": "movabs $0x3fe0000000000000,%rax (0.5 LZ4 ratio warn threshold)"
+      },
+      {
+        "name": "rw_lock_50ms_threshold",
+        "va": "0x56496fb",
+        "hex": "f20f100535f9e0fa",
+        "note": "movsd .rodata(0x459038),%xmm0 (0.05s / 50ms slow-lock threshold)"
+      },
+      {
+        "name": "rw_lock_350ms_threshold",
+        "va": "0x5649789",
+        "hex": "f20f1005bff7e0fa",
+        "note": "movsd .rodata(0x458f50),%xmm0 (0.35s / 350ms critical-lock threshold)"
+      },
+      {
+        "name": "tcp_write_60s_timeout",
+        "va": "0x2b7a193",
+        "hex": "48b80000000000004e40",
+        "note": "movabs $0x404e000000000000,%rax (60.0s TCP write timeout)"
+      },
+      {
+        "name": "tcp_client_60s_timeout",
+        "va": "0x5ab3556",
+        "hex": "48be0000000000004e40",
+        "note": "movabs $0x404e000000000000,%rsi (60.0s TcpClient write timeout)"
+      },
+      {
+        "name": "tcp_listener_1s_retry",
+        "va": "0x2afb0d4",
+        "hex": "48b8000000000000f03f",
+        "note": "movabs $0x3ff0000000000000,%rax (1.0s TcpListener accept retry sleep)"
+      }
+    ],
+    "data_rel_ro_vtable_slots": 52,
+    "data_rel_ro_vtable_unique_fdes": 34
+  },
+  "domain_breakdown": {
+    "bracketed_residual": 19,
+    "channel": 13,
+    "ip_admission": 19,
+    "lz4_codec": 4,
+    "rate_limiter": 3,
+    "rw_lock": 14,
+    "serde_debug_visitor": 44,
+    "src_cited_transport": 21,
+    "tcp_admission": 1,
+    "tcp_client": 2,
+    "tcp_framing_io": 18,
+    "tcp_read": 2,
+    "tcp_stream": 2,
+    "tcp_telemetry": 4,
+    "tcp_write": 2,
+    "wire_codec": 24
+  },
+  "domain_anchors_verified": 33,
+  "call_graph_e8": {
+    "internal_edges": 52,
+    "outbound_registered_edges_by_component": {
+      "consensus": 14,
+      "dex-registry": 3,
+      "evm": 3,
+      "foundation": 332,
+      "node-runtime": 5,
+      "serialization": 32,
+      "transport": 118
+    },
+    "distinct_uncompared_outbound_callees": 52
+  }
+}

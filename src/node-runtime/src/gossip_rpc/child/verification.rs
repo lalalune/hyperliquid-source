@@ -4,6 +4,7 @@ use super::{
     Arc, ChildPeerStatuses, DailyLiner, Duration, GossipRpc, Ipv4Addr, Mutex, NaiveDateTime,
     RootNodeIp, RwLock,
 };
+use net_utils::gossip::TcpGreeting;
 use node115_base::l1_map::Entry;
 
 type Shared = Arc<RwLock<ChildPeerStatuses>>;
@@ -81,6 +82,48 @@ pub struct GossipConnectionLog {
 }
 
 impl GossipConnectionLog {
+    /// Both listeners report a decoded greeting before checking quorum,
+    /// verifying the peer or attempting to claim a slot.
+    pub fn record_greeting(
+        &self,
+        ip: Ipv4Addr,
+        greeting: &TcpGreeting,
+        clock: impl FnOnce() -> NaiveDateTime,
+    ) {
+        let mut log = self.output.lock().unwrap();
+        let time = clock();
+        let event = ("got tcp greeting", RootNodeIp::Ip(ip), greeting.send_abci);
+        log.write_line(&time, |line| serde_json::to_writer(line, &(time, event)));
+    }
+
+    /// Run the established send loop with its first-success callback.
+    /// The loop returns the successful-check count and the write or peer
+    /// failure text. Release the listener claim after this future returns.
+    pub async fn run_stream(
+        &self,
+        ip: Ipv4Addr,
+        mut clock: impl FnMut() -> NaiveDateTime + Send,
+        send: impl AsyncFnOnce(&mut (dyn FnMut() + Send)) -> (u64, String),
+    ) -> (u64, String) {
+        // 0x2acf3d9 and 0x2ad33a6 sample UTC when the send loop starts.
+        let started = clock();
+        let mut checks = self.checks(ip);
+        let (count, reason) = send(&mut || checks.record_success(&mut clock)).await;
+        // 0x2ad0683 and 0x2ad4690 acquire the writer before reading the
+        // second timestamp. The earlier timestamp is the final tuple member.
+        let mut log = self.output.lock().unwrap();
+        let time = clock();
+        let event = (
+            "dropping connection",
+            RootNodeIp::Ip(ip),
+            &reason,
+            count,
+            started,
+        );
+        log.write_line(&time, |line| serde_json::to_writer(line, &(time, event)));
+        (count, reason)
+    }
+
     /// Start after the initial greeting, once for each live stream.
     pub fn checks(&self, ip: Ipv4Addr) -> ChildPeerChecks {
         ChildPeerChecks {

@@ -3,6 +3,7 @@
 
 #[cfg(unix)]
 use node115_base::time::NaiveDateTime;
+use std::collections::BTreeSet;
 use std::net::Ipv4Addr;
 #[cfg(unix)]
 use std::{
@@ -27,23 +28,38 @@ pub const OVERRIDE_GOSSIP_CONFIG_FILENAME: &str = "override_gossip_config.json";
 
 /// Resolved form of the six fields at 0x5656a20. The last name ends
 /// at 0x92a7f5, where the slow ABCI read counter's timing label starts.
+/// `reserved_peer_ips` (+0x28) is a set in #115: its Debug impl 0x5431a50
+/// prints `{..}` over a B-tree and its drop 0x5249e80 frees 0x38/0x98-byte
+/// nodes (RE-012-node115-gossip-config-field-types). `root_node_ips` (+0x10)
+/// keeps the four-byte `Ip(..)` entries, and `n_gossip_peers` (+0x0) stays an
+/// Option: startup stores tag 0 at 0x5645408/0x5645b75, and only admission
+/// applies the 8 (RE-012-node115-gossip-peer-count-option).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct GossipConfigInner {
-    pub root_node_ips: Vec<Ipv4Addr>,
+    pub root_node_ips: Vec<RootNodeIp>,
     pub try_new_peers: bool,
     pub chain: Chain,
-    pub reserved_peer_ips: Vec<Ipv4Addr>,
-    pub n_gossip_peers: usize,
+    pub reserved_peer_ips: BTreeSet<Ipv4Addr>,
+    pub n_gossip_peers: Option<usize>,
     pub split_client_blocks: bool,
 }
 
 impl GossipConfigInner {
     pub const DEFAULT_GOSSIP_PEERS: usize = 8;
 
-    /// Connection admission clamps the configured count at 0x5a62b6f.
-    /// Keep the original value for file reloads and diagnostics.
+    /// Connection admission reads the Option at 0x5a62b6f: tag 0 stores 8
+    /// (0x5a62c23), otherwise the payload is clipped to 8..=100. The config
+    /// keeps the original value for file reloads and diagnostics.
     pub fn effective_peer_limit(&self) -> usize {
-        self.n_gossip_peers.clamp(Self::DEFAULT_GOSSIP_PEERS, 100)
+        self.n_gossip_peers
+            .map_or(Self::DEFAULT_GOSSIP_PEERS, |count| {
+                count.clamp(Self::DEFAULT_GOSSIP_PEERS, 100)
+            })
+    }
+
+    /// The root addresses in configuration order, duplicates included.
+    pub fn root_ips(&self) -> impl ExactSizeIterator<Item = Ipv4Addr> + Clone + '_ {
+        self.root_node_ips.iter().map(|&RootNodeIp::Ip(ip)| ip)
     }
 
     /// Validate invariants enforced in `node/src/gossip_config.rs`
@@ -66,13 +82,15 @@ impl GossipConfigInner {
         Ok(cfg)
     }
 
+    /// The fixed startup value built at 0x5645408..0x5645435: no count,
+    /// discovery on, no split, no reserved peers.
     fn for_roots(chain: Chain, root_node_ips: Vec<Ipv4Addr>) -> Self {
         Self {
-            root_node_ips,
+            root_node_ips: root_node_ips.into_iter().map(RootNodeIp::Ip).collect(),
             try_new_peers: true,
             chain,
-            reserved_peer_ips: Vec::new(),
-            n_gossip_peers: Self::DEFAULT_GOSSIP_PEERS,
+            reserved_peer_ips: BTreeSet::new(),
+            n_gossip_peers: None,
             split_client_blocks: false,
         }
     }
@@ -148,14 +166,43 @@ impl GossipConfigReloader {
         } else {
             directory.join(OVERRIDE_GOSSIP_CONFIG_FILENAME)
         };
-        let Ok(metadata) = fs::metadata(&path) else {
-            return Ok(None);
-        };
-        if !metadata.is_file() {
+        if !path.is_file() {
             return Ok(None);
         }
-        let stamp = metadata_stamp(&path, &metadata)?;
-        let file = GossipConfigFile::read_resolved(&path)?;
+        // After the regular-file probe (0x5645036), 0x57d260d reads fresh
+        // metadata. Its failures join decoder errors at 0x57d2652 (tag 0x41
+        // at 0x56453db), so they cannot select a chain default.
+        let invalid = |err: &dyn std::fmt::Display| NodeError::InvalidConfigFln {
+            fln: path.display().to_string(),
+            err: err.to_string(),
+        };
+        let modified = fs::metadata(&path)
+            .and_then(|metadata| metadata.modified())
+            .map_err(|err| invalid(&err))?;
+        let elapsed = modified
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_err(|err| invalid(&err))?;
+        let seconds = u32::try_from(elapsed.as_secs()).map_err(|err| invalid(&err))?;
+        let stamp = file_mtime_stamp(i64::from(seconds), 0)
+            .expect("all u32 Unix seconds have a representable date");
+        Self::from_stamped_override(path, chain, stamp).map(Some)
+    }
+
+    #[cfg(unix)]
+    fn from_stamped_override(
+        path: PathBuf,
+        chain: Chain,
+        stamp: [u32; 3],
+    ) -> Result<Self, NodeError> {
+        // The decoder's failed probe (0x50dbce5) formats 0x446b15
+        // and returns tag 2. Startup wraps it like other decode failures.
+        let file = GossipConfigFile::read_resolved(&path).map_err(|error| match error {
+            NodeError::MissingConfigFln(fln) => NodeError::InvalidConfigFln {
+                err: format!("missing file: {fln}"),
+                fln,
+            },
+            other => other,
+        })?;
         if file.chain != chain {
             return Err(NodeError::Config(format!(
                 "{} specifies chain {}, expected {}",
@@ -170,7 +217,7 @@ impl GossipConfigReloader {
             last_check: None,
             last_error: None,
         });
-        Ok(Some(tracker))
+        Ok(tracker)
     }
 
     /// The error at +0x78 is replaced on a failed parse and cleared on
@@ -220,8 +267,8 @@ impl GossipConfigReloader {
         }
     }
 
-    /// Apply `candidate` only if `metadata_gate_opens(stamp, cached_stamp)` is true
-    /// and `candidate.validate()` succeeds. Returns `Ok(true)` if reloaded.
+    /// Apply a decoded snapshot only for a strictly newer stamp. The root
+    /// assertion belongs to initial construction, not replacement (0x57d311e).
     pub fn try_reload(
         &mut self,
         stamp: [u32; 3],
@@ -242,6 +289,15 @@ impl GossipConfigReloader {
             .map_err(|err| NodeError::Config(format!("metadata for {}: {err}", path.display())))?;
         let stamp = metadata_stamp(path, &metadata)?;
         self.try_reload_with(stamp, || load(path))
+            .inspect_err(|error| {
+                // Only a failed decode of the watched file writes +0x78
+                // (0x57d3104). Stat errors and stale stamps bypass that store.
+                if let Some(file) = &mut self.file
+                    && file.path == path
+                {
+                    file.last_error = Some(error.clone());
+                }
+            })
     }
 
     /// Reload the native gossip configuration file, including its extension-selected decoder.
@@ -249,7 +305,7 @@ impl GossipConfigReloader {
     pub fn try_reload_file(&mut self, path: &Path) -> Result<bool, NodeError> {
         let path = file::resolve_path(path);
         self.try_reload_from_path(&path, |resolved| {
-            GossipConfigFile::read_resolved(resolved)?.into_runtime()
+            GossipConfigFile::read_resolved(resolved).map(GossipConfigFile::into_snapshot)
         })
     }
 
@@ -261,9 +317,7 @@ impl GossipConfigReloader {
         if !metadata_gate_opens(stamp, self.cached_stamp) {
             return Ok(false);
         }
-        let candidate = load()?;
-        candidate.validate()?;
-        self.current = candidate;
+        self.current = load()?;
         self.cached_stamp = stamp;
         #[cfg(unix)]
         if let Some(file) = &mut self.file {
@@ -275,7 +329,39 @@ impl GossipConfigReloader {
 
 #[cfg(all(test, unix))]
 mod tests {
-    use super::file_mtime_stamp;
+    use super::*;
+
+    #[test]
+    fn missing_after_stamp_is_an_invalid_selected_override() {
+        let dir = std::env::temp_dir().join(format!("gossip-stamped-{}", std::process::id()));
+        fs::create_dir(&dir).unwrap();
+        let path = dir.join(OVERRIDE_GOSSIP_CONFIG_FILENAME);
+        fs::write(&path, b"{").unwrap();
+        let stamp = metadata_stamp(&path, &fs::metadata(&path).unwrap()).unwrap();
+        fs::remove_file(&path).unwrap();
+
+        // Stop between timestamp and decode without racing another thread.
+        let decode = || {
+            GossipConfigReloader::from_stamped_override(path.clone(), Chain::Testnet, stamp)
+                .unwrap_err()
+        };
+        let removed = decode();
+        fs::create_dir(&path).unwrap();
+        let replaced = decode();
+        let initial = GossipConfigReloader::from_startup_override(&dir, Chain::Testnet).unwrap();
+        fs::remove_dir_all(dir).unwrap();
+
+        assert!(initial.is_none());
+        for error in [removed, replaced] {
+            assert_eq!(
+                error,
+                NodeError::InvalidConfigFln {
+                    fln: path.display().to_string(),
+                    err: format!("missing file: {}", path.display()),
+                }
+            );
+        }
+    }
 
     #[test]
     fn file_stamp_matches_node115_projection_boundaries() {

@@ -1,0 +1,49 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x4000000 --stop-address=0x5c00000 artifacts/node/115/hl-node | grep -B2 "jmp *47a1da0"
+ 4d6dbd0:	lea    rdx,[rip+0xfffffffffbba850e]        # 9160e5
+ 4d6dbd7:	mov    ecx,0x5
+ 4d6dbdc:	jmp    47a1da0
+--
+ 535ea20:	lea    rdx,[rip+0xfffffffffb5c62e3]        # 924d0a
+ 535ea27:	mov    ecx,0x5
+ 535ea2c:	jmp    47a1da0
+--
+ 535eb60:	lea    rdx,[rip+0xfffffffffb5c61af]        # 924d16
+ 535eb67:	mov    ecx,0xb
+ 535eb6c:	jmp    47a1da0
+--
+ 537f6e0:	lea    rdx,[rip+0xfffffffffb5a5821]        # 924f08
+ 537f6e7:	mov    ecx,0x9
+ 537f6ec:	jmp    47a1da0
+--
+ 53d4a10:	lea    rdx,[rip+0xfffffffffb550a6c]        # 925483
+ 53d4a17:	mov    ecx,0x7
+ 53d4a1c:	jmp    47a1da0
+--
+ 5913df0:	lea    rdx,[rip+0xfffffffffb024218]        # 93800f
+ 5913df7:	mov    ecx,0x3
+ 5913dfc:	jmp    47a1da0
+--
+ 5a0f570:	lea    rdx,[rip+0xfffffffffaf2b1c8]        # 93a73f
+ 5a0f577:	mov    ecx,0x6
+ 5a0f57c:	jmp    47a1da0
+$ python3 -B research/work-items/RE-008-node115-newtype-deserialize-forwarders/verify.py
+jmp destination 47a1da0 registered as rmp-serde (1.3.0) _ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$ser
+4d6dbd0 Nonce       raw 9/17, non-reloc 9/9, literal 9160e5 'Nonce' in .rodata, jmp 47a1da0, linked equal, 17 mutation controls
+535ea20 Round       raw 9/17, non-reloc 9/9, literal 924d0a 'Round' in .rodata, jmp 47a1da0, linked equal, 17 mutation controls
+535eb60 BridgeEpoch raw 9/17, non-reloc 9/9, literal 924d16 'BridgeEpoch' in .rodata, jmp 47a1da0, linked equal, 17 mutation controls
+537f6e0 FpDecimal   raw 9/17, non-reloc 9/9, literal 924f08 'FpDecimal' in .rodata, jmp 47a1da0, linked equal, 17 mutation controls
+53d4a10 Decibps     raw 9/17, non-reloc 9/9, literal 925483 'Decibps' in .rodata, jmp 47a1da0, linked equal, 17 mutation controls
+5913df0 Oid         raw 9/17, non-reloc 9/9, literal 93800f 'Oid' in .rodata, jmp 47a1da0, linked equal, 17 mutation controls
+5a0f570 TwapId      raw 9/17, non-reloc 9/9, literal 93a73f 'TwapId' in .rodata, jmp 47a1da0, linked equal, 17 mutation controls
+PASS 7 windows, 119 bytes, two builds, callee identity, literal identity, per-byte mutation controls
+$ overlaps.py (node115 window overlap scan after registration; no output = none)

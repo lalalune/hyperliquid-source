@@ -1,0 +1,41 @@
+   Compiling node115-staking-projection v0.1.0 (./src/node115-staking-projection)
+   Compiling node115-staking v0.1.0 (./src/node115-staking)
+warning: unused variable: `skip_jail`
+   --> src/validator_lifecycle.rs:383:9
+    |
+383 |         skip_jail: bool,
+    |         ^^^^^^^^^ help: if this is intentional, prefix it with an underscore: `_skip_jail`
+    |
+    = note: `#[warn(unused_variables)]` (part of `#[warn(unused)]`) on by default
+
+warning: `node115-staking` (lib) generated 1 warning (run `cargo fix --lib -p node115-staking` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.26s
+     Running tests/profile_ip_jail.rs (src/node115-staking/target/debug/deps/profile_ip_jail-ac2212600690c115)
+
+running 2 tests
+test blocked_jail_keeps_profile_but_failed_cooldown_keeps_everything ... FAILED
+test ip_call_uses_merged_signer_and_does_not_retire_it ... FAILED
+
+failures:
+
+---- blocked_jail_keeps_profile_but_failed_cooldown_keeps_everything stdout ----
+
+thread 'blocked_jail_keeps_profile_but_failed_cooldown_keeps_everything' (35544) panicked at tests/profile_ip_jail.rs:87:5:
+assertion failed: s.jailed_signers.contains(&OLD)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- ip_call_uses_merged_signer_and_does_not_retire_it stdout ----
+
+thread 'ip_call_uses_merged_signer_and_does_not_retire_it' (35545) panicked at tests/profile_ip_jail.rs:57:17:
+assertion `left == right` failed: Some([8, 8, 8, 8]) None false
+  left: {}
+ right: {[2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2]}
+
+
+failures:
+    blocked_jail_keeps_profile_but_failed_cooldown_keeps_everything
+    ip_call_uses_merged_signer_and_does_not_retire_it
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test profile_ip_jail`

@@ -1,0 +1,678 @@
+//! HyperEVM transaction and block executor: the state transition behind
+//! `build_small_evm_block_and_apply_l1_effects` (`0x2c71eb0`, label `0x60ea04`) and
+//! `build_big_evm_block_and_apply_l1_effects` (`0x2c71eb0`, label `0x60ea2e`).
+//!
+//! Binary-backed (node #115, see `RE-011-node115-evm-dual-block-and-core-writer`):
+//! - lane selection, block gas limit (`3,000,000` / `30,000,000`), bucket-guard pairs;
+//! - Osaka EIP-7825 transaction gas cap, `100_000_000` wei base-fee floor and
+//!   admission through [`HyperEvmBlockEnv::admit_tx`] (`0x433dc40`);
+//! - mode-13 intrinsic gas and EIP-7623 floor (`0x5be2560`, `0x2b93030`);
+//! - the 21 read precompiles (`0x0800..=0x0814`) through [`dispatch_read_precompile`];
+//! - `RawAction(address,bytes)` -> CoreWriter frame validation (`0x38bf120`) and
+//!   `Received(address,uint256)` HYPE deposits (`0x3897560`) as L1 effects.
+//!
+//! Authored from the public EVM specification, not transcribed: base-fee burn, refunds
+//! (EIP-3529), sender checks (EIP-3607/2681), the opcode schedule in [`crate::interpreter`].
+//! Explicit unknowns (kept as configuration, not claims): the fee recipient of priority
+//! tips, `prevrandao`, `chain_id`, `ecrecover`/`modexp`/`bn254`/`blake2f`/`kzg`/`bls`
+//! precompile bodies (calling one aborts the block with [`Fatal::UnimplementedPrecompile`]),
+//! and EIP-7702 authorization lists.
+
+use std::rc::Rc;
+
+use crate::db_adapter::{CommitError, EvmDatabaseCommit, KECCAK_EMPTY};
+use crate::deposit_logs::{decode_received, RECEIVED_TOPIC};
+use crate::fork_state::{
+    dispatch_read_precompile, EvmStateAdapter, HyperEvmBlockEnv, HyperEvmSpecId,
+    ReadPrecompileProvider, TxAdmissionError,
+};
+use crate::gas::{admit_mode13_gas, compute_mode13_gas, Mode13GasAdmission, Mode13GasInput};
+use crate::interpreter::{
+    BlockContext, CallInputs, CallKind, CreateInputs, CreateScheme, ExecContext, ExitKind, Fatal,
+    Machine, PrecompileResult, Precompiles, MAX_INITCODE_SIZE,
+};
+use crate::journal::{Journal, Log};
+use crate::precompiles::{read_precompile_address, ReadPrecompileOutput, READ_PRECOMPILE_SUFFIXES};
+use crate::sha256::sha256;
+use crate::system::{
+    parse_core_writer_frame, CoreWriterFrameError, EvmBlockKind, CORE_WRITER_ADDRESS,
+    HYPE_SYSTEM_ADDRESS,
+};
+use crate::u256::U256;
+use crate::{keccak256, Address, B256};
+
+/// `keccak256("RawAction(address,bytes)")` (`.rodata` `0x7a0b19`).
+pub fn raw_action_topic() -> B256 {
+    keccak256(crate::system::CORE_WRITER_RAW_ACTION_EVENT.as_bytes())
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum TxKind {
+    Call(Address),
+    Create,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct AccessListItem {
+    pub address: Address,
+    pub slots: Vec<B256>,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Transaction {
+    pub caller: Address,
+    pub kind: TxKind,
+    pub nonce: u64,
+    pub value: U256,
+    pub data: Vec<u8>,
+    pub gas_limit: u64,
+    pub max_fee_per_gas: U256,
+    pub max_priority_fee_per_gas: U256,
+    pub access_list: Vec<AccessListItem>,
+}
+
+impl Transaction {
+    /// Legacy/EIP-2930 style transaction: one `gas_price` caps and sets the fee.
+    pub fn legacy(
+        caller: Address,
+        kind: TxKind,
+        nonce: u64,
+        value: U256,
+        data: Vec<u8>,
+        gas_limit: u64,
+        gas_price: U256,
+    ) -> Self {
+        Self {
+            caller,
+            kind,
+            nonce,
+            value,
+            data,
+            gas_limit,
+            max_fee_per_gas: gas_price,
+            max_priority_fee_per_gas: gas_price,
+            access_list: Vec::new(),
+        }
+    }
+}
+
+/// Executor configuration that the binary evidence does not fix.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ExecutorConfig {
+    pub chain_id: u64,
+    /// `COINBASE` opcode value (EIP-3651 warms it).
+    pub coinbase: Address,
+    /// Credit `(effective_price - base_fee) * gas_used` to `coinbase`; otherwise tips burn.
+    pub credit_priority_fee: bool,
+    pub prevrandao: B256,
+    pub blob_base_fee: U256,
+}
+
+impl Default for ExecutorConfig {
+    fn default() -> Self {
+        Self {
+            chain_id: 1,
+            coinbase: [0u8; 20],
+            credit_priority_fee: false,
+            prevrandao: [0u8; 32],
+            blob_base_fee: U256::ONE,
+        }
+    }
+}
+
+/// Why a transaction cannot be included. Rejection leaves state untouched.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum TxRejection {
+    Admission(TxAdmissionError),
+    /// Mode-13 intrinsic (`3`) or EIP-7623 floor (`4`) exceeds the gas limit.
+    IntrinsicGas(Mode13GasAdmission),
+    IntrinsicGasOverflow,
+    /// `gas_limit` exceeds what is left in the block.
+    BlockGasExhausted { gas_limit: u64, remaining: u64 },
+    PriorityFeeAboveMaxFee,
+    NonceTooLow { tx: u64, state: u64 },
+    NonceTooHigh { tx: u64, state: u64 },
+    /// EIP-2681: nonce `u64::MAX` cannot be incremented.
+    NonceMax,
+    /// EIP-3607.
+    SenderHasCode,
+    InsufficientFunds,
+    /// EIP-3860.
+    InitCodeTooLarge(usize),
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ExecError {
+    Rejected(TxRejection),
+    Fatal(Fatal),
+    Commit(CommitError),
+}
+
+impl From<TxRejection> for ExecError {
+    fn from(r: TxRejection) -> Self {
+        ExecError::Rejected(r)
+    }
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Receipt {
+    pub exit: ExitKind,
+    pub gas_used: u64,
+    pub cumulative_gas_used: u64,
+    /// Gas refund applied (after the EIP-3529 cap).
+    pub gas_refunded: u64,
+    pub logs: Vec<Log>,
+    pub output: Vec<u8>,
+    pub contract_address: Option<Address>,
+}
+
+impl Receipt {
+    pub fn success(&self) -> bool {
+        self.exit == ExitKind::Success
+    }
+}
+
+/// An effect on the L1 (Core) side requested by an included EVM transaction.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum L1Effect {
+    /// A well-formed `CoreWriter` v1 `RawAction` (`0x38bf120`).
+    CoreWriterAction {
+        tx_index: usize,
+        user: Address,
+        version: u8,
+        action_id: u32,
+        payload: Vec<u8>,
+    },
+    /// `RawAction` whose frame the node's parser rejects.
+    CoreWriterRejected { tx_index: usize, user: Address, error: CoreWriterFrameError },
+    /// `RawAction` log whose ABI `bytes` encoding is malformed.
+    CoreWriterMalformed { tx_index: usize },
+    /// Native HYPE sent to `0x2222..2222` (`Received(address,uint256)`, `0x3897560`).
+    HypeReceived { tx_index: usize, user: Address, amount: [u8; 32] },
+}
+
+/// Receiver of L1 effects (the Core engine).
+pub trait L1EffectSink {
+    fn apply(&mut self, effect: &L1Effect);
+}
+
+impl L1EffectSink for Vec<L1Effect> {
+    fn apply(&mut self, effect: &L1Effect) {
+        self.push(effect.clone());
+    }
+}
+
+/// Decode ABI `bytes` as the sole dynamic argument (`offset == 0x20`).
+fn decode_abi_bytes(data: &[u8]) -> Option<&[u8]> {
+    if data.len() < 64 {
+        return None;
+    }
+    let offset = U256::from_be_slice(&data[0..32]).to_u64()?;
+    if offset != 32 {
+        return None;
+    }
+    let len = U256::from_be_slice(&data[32..64]).to_u64()? as usize;
+    data.get(64..64usize.checked_add(len)?)
+}
+
+/// Turn the logs of included transaction `tx_index` into L1 effects.
+pub fn extract_l1_effects(
+    tx_index: usize,
+    logs: &[Log],
+    is_disabled: &dyn Fn(u8, u32) -> bool,
+) -> Vec<L1Effect> {
+    let raw_topic = raw_action_topic();
+    let mut out = Vec::new();
+    for log in logs {
+        if log.address == CORE_WRITER_ADDRESS
+            && log.topics.len() == 2
+            && log.topics[0] == raw_topic
+        {
+            let mut user = [0u8; 20];
+            user.copy_from_slice(&log.topics[1][12..]);
+            match decode_abi_bytes(&log.data) {
+                None => out.push(L1Effect::CoreWriterMalformed { tx_index }),
+                Some(raw) => match parse_core_writer_frame(raw, is_disabled) {
+                    Ok(frame) => out.push(L1Effect::CoreWriterAction {
+                        tx_index,
+                        user,
+                        version: frame.version,
+                        action_id: frame.action_id,
+                        payload: frame.payload.to_vec(),
+                    }),
+                    Err(error) => out.push(L1Effect::CoreWriterRejected { tx_index, user, error }),
+                },
+            }
+        } else if log.address == HYPE_SYSTEM_ADDRESS
+            && log.topics.first() == Some(&RECEIVED_TOPIC)
+        {
+            if let Ok(r) = decode_received(&log.topics, &log.data) {
+                out.push(L1Effect::HypeReceived { tx_index, user: r.user, amount: r.amount });
+            }
+        }
+    }
+    out
+}
+
+// ---- precompile set --------------------------------------------------------------------
+
+/// Standard + HyperEVM read precompile routing for one block.
+pub struct HyperEvmPrecompiles<'p> {
+    pub spec: HyperEvmSpecId,
+    pub read_provider: Option<&'p dyn ReadPrecompileProvider>,
+}
+
+impl HyperEvmPrecompiles<'_> {
+    fn standard_last_byte(&self, a: &Address) -> Option<u8> {
+        if a[..19] != [0u8; 19] {
+            return None;
+        }
+        let max = if self.spec >= HyperEvmSpecId::Prague { 0x11 } else { 0x0a };
+        (1..=max).contains(&a[19]).then_some(a[19])
+    }
+
+    fn read_suffix(&self, a: &Address) -> Option<u16> {
+        self.read_provider?;
+        READ_PRECOMPILE_SUFFIXES.iter().copied().find(|s| read_precompile_address(*s) == *a)
+    }
+
+    /// Every precompile address that EIP-2929 pre-warms.
+    pub fn warm_addresses(&self) -> Vec<Address> {
+        let mut v = Vec::new();
+        let max = if self.spec >= HyperEvmSpecId::Prague { 0x11u8 } else { 0x0a };
+        for b in 1..=max {
+            let mut a = [0u8; 20];
+            a[19] = b;
+            v.push(a);
+        }
+        if self.read_provider.is_some() {
+            v.extend(READ_PRECOMPILE_SUFFIXES.iter().map(|s| read_precompile_address(*s)));
+        }
+        v
+    }
+}
+
+impl Precompiles for HyperEvmPrecompiles<'_> {
+    fn is_precompile(&self, a: &Address) -> bool {
+        self.standard_last_byte(a).is_some() || self.read_suffix(a).is_some()
+    }
+
+    fn run(
+        &mut self,
+        a: &Address,
+        input: &[u8],
+        gas_limit: u64,
+    ) -> Result<PrecompileResult, Fatal> {
+        if let Some(suffix) = self.read_suffix(a) {
+            let provider = self.read_provider.expect("read_suffix requires a provider");
+            return Ok(match dispatch_read_precompile(suffix, input, gas_limit, provider) {
+                ReadPrecompileOutput::Ok { gas_used, bytes } => {
+                    PrecompileResult::Ok { gas_used, output: bytes }
+                }
+                ReadPrecompileOutput::OutOfGas => PrecompileResult::OutOfGas,
+                ReadPrecompileOutput::Error(_) | ReadPrecompileOutput::UnexpectedError(_) => {
+                    PrecompileResult::Failed
+                }
+            });
+        }
+        let words = (input.len() as u64).div_ceil(32);
+        match self.standard_last_byte(a) {
+            // SHA-256: 60 + 12 per word.
+            Some(0x02) => {
+                let gas = 60 + 12 * words;
+                Ok(if gas > gas_limit {
+                    PrecompileResult::OutOfGas
+                } else {
+                    PrecompileResult::Ok { gas_used: gas, output: sha256(input).to_vec() }
+                })
+            }
+            // Identity: 15 + 3 per word.
+            Some(0x04) => {
+                let gas = 15 + 3 * words;
+                Ok(if gas > gas_limit {
+                    PrecompileResult::OutOfGas
+                } else {
+                    PrecompileResult::Ok { gas_used: gas, output: input.to_vec() }
+                })
+            }
+            _ => Err(Fatal::UnimplementedPrecompile(*a)),
+        }
+    }
+}
+
+// ---- block executor --------------------------------------------------------------------
+
+/// Output of one built EVM block.
+#[derive(Clone, Debug, PartialEq)]
+pub struct BlockOutput {
+    pub kind: EvmBlockKind,
+    pub builder_label: &'static str,
+    pub guard_pair: (f64, f64),
+    pub block_gas_limit: u64,
+    pub gas_used: u64,
+    /// `(index into the input transactions, receipt)` for every included transaction.
+    pub receipts: Vec<(usize, Receipt)>,
+    pub rejected: Vec<(usize, TxRejection)>,
+    pub l1_effects: Vec<L1Effect>,
+}
+
+pub struct BlockExecutor<'s> {
+    state: &'s mut EvmStateAdapter,
+    env: HyperEvmBlockEnv,
+    cfg: ExecutorConfig,
+    gas_used: u64,
+}
+
+impl<'s> BlockExecutor<'s> {
+    pub fn new(state: &'s mut EvmStateAdapter, env: HyperEvmBlockEnv, cfg: ExecutorConfig) -> Self {
+        Self { state, env, cfg, gas_used: 0 }
+    }
+
+    pub fn gas_used(&self) -> u64 {
+        self.gas_used
+    }
+
+    pub fn env(&self) -> &HyperEvmBlockEnv {
+        &self.env
+    }
+
+    /// Execute one transaction against the state, committing it on success.
+    pub fn transact(
+        &mut self,
+        tx: &Transaction,
+        precompiles: &mut dyn Precompiles,
+        warm_precompiles: &[Address],
+    ) -> Result<Receipt, ExecError> {
+        let env = self.env;
+        let spec = env.spec_id;
+        let is_create = tx.kind == TxKind::Create;
+
+        // 1. Block/fork admission (0x433dc40) and remaining block gas.
+        let max_fee_u64 = tx.max_fee_per_gas.to_u64().unwrap_or(u64::MAX);
+        env.admit_tx(tx.gas_limit, max_fee_u64).map_err(TxRejection::Admission)?;
+        let remaining = env.block_gas_limit - self.gas_used;
+        if tx.gas_limit > remaining {
+            return Err(TxRejection::BlockGasExhausted { gas_limit: tx.gas_limit, remaining }.into());
+        }
+        if tx.max_priority_fee_per_gas > tx.max_fee_per_gas {
+            return Err(TxRejection::PriorityFeeAboveMaxFee.into());
+        }
+        if is_create && spec.has_cancun_features() && tx.data.len() > MAX_INITCODE_SIZE {
+            return Err(TxRejection::InitCodeTooLarge(tx.data.len()).into());
+        }
+
+        // 2. Mode-13 intrinsic gas with EIP-7623 floor from Prague on (0x5be2560, 0x2b93030).
+        let mut gas_input = Mode13GasInput::from_calldata(&tx.data, is_create);
+        gas_input.access_addresses = tx.access_list.len() as u64;
+        gas_input.access_slots = tx.access_list.iter().map(|i| i.slots.len() as u64).sum();
+        let breakdown = compute_mode13_gas(gas_input).ok_or(TxRejection::IntrinsicGasOverflow)?;
+        match admit_mode13_gas(breakdown, tx.gas_limit, spec < HyperEvmSpecId::Prague) {
+            Mode13GasAdmission::Admitted => {}
+            other => return Err(TxRejection::IntrinsicGas(other).into()),
+        }
+
+        // 3. Effective gas price (EIP-1559) and upfront funds.
+        let base_fee = U256::from_u64(env.base_fee_wei);
+        let effective_price = core::cmp::min(
+            tx.max_fee_per_gas,
+            base_fee.checked_add(tx.max_priority_fee_per_gas).unwrap_or(U256::MAX),
+        );
+        let gas_limit_w = U256::from_u64(tx.gas_limit);
+        let upfront_max = gas_limit_w
+            .checked_mul(tx.max_fee_per_gas)
+            .and_then(|v| v.checked_add(tx.value))
+            .ok_or(TxRejection::InsufficientFunds)?;
+        let upfront_charge = gas_limit_w.wrapping_mul(effective_price);
+
+        let ctx = ExecContext {
+            block: BlockContext {
+                number: env.block_number,
+                timestamp: env.timestamp,
+                coinbase: self.cfg.coinbase,
+                gas_limit: env.block_gas_limit,
+                base_fee,
+                prevrandao: self.cfg.prevrandao,
+                chain_id: self.cfg.chain_id,
+                blob_base_fee: self.cfg.blob_base_fee,
+                spec,
+            },
+            origin: tx.caller,
+            gas_price: effective_price,
+        };
+
+        let (changes, receipt_parts) = {
+            let mut journal = Journal::new(&*self.state);
+            let sender = journal.info(&tx.caller);
+            if sender.code_hash != KECCAK_EMPTY {
+                return Err(TxRejection::SenderHasCode.into());
+            }
+            if sender.nonce == u64::MAX {
+                return Err(TxRejection::NonceMax.into());
+            }
+            if tx.nonce < sender.nonce {
+                return Err(TxRejection::NonceTooLow { tx: tx.nonce, state: sender.nonce }.into());
+            }
+            if tx.nonce > sender.nonce {
+                return Err(TxRejection::NonceTooHigh { tx: tx.nonce, state: sender.nonce }.into());
+            }
+            if sender.balance < upfront_max {
+                return Err(TxRejection::InsufficientFunds.into());
+            }
+
+            journal.sub_balance(&tx.caller, upfront_charge).expect("balance checked");
+            journal.warm_address(&tx.caller);
+            if spec.has_cancun_features() {
+                journal.warm_address(&ctx.block.coinbase); // EIP-3651
+            }
+            for a in warm_precompiles {
+                journal.warm_address(a);
+            }
+            for item in &tx.access_list {
+                journal.warm_address(&item.address);
+                for slot in &item.slots {
+                    journal.warm_slot(&item.address, &U256::from_be_bytes(*slot));
+                }
+            }
+
+            let gas = tx.gas_limit - breakdown.initial;
+            let mut machine = Machine::new(journal, &ctx, precompiles);
+            let outcome = match tx.kind {
+                TxKind::Call(to) => {
+                    machine.journal.bump_nonce(&tx.caller);
+                    machine.journal.warm_address(&to);
+                    machine
+                        .call(CallInputs {
+                            kind: CallKind::Call,
+                            caller: tx.caller,
+                            target: to,
+                            code_address: to,
+                            value: tx.value,
+                            transfers_value: true,
+                            input: Rc::new(tx.data.clone()),
+                            gas,
+                            is_static: false,
+                            depth: 0,
+                        })
+                        .map_err(ExecError::Fatal)?
+                }
+                TxKind::Create => machine
+                    .create(CreateInputs {
+                        caller: tx.caller,
+                        value: tx.value,
+                        init_code: tx.data.clone(),
+                        gas,
+                        scheme: CreateScheme::Create,
+                        depth: 0,
+                    })
+                    .map_err(ExecError::Fatal)?,
+            };
+
+            // Refund (EIP-3529: at most gas_used / 5) and EIP-7623 floor.
+            let gas_before_refund = tx.gas_limit - outcome.gas_left;
+            let refund = (machine.journal.refund().max(0) as u64).min(gas_before_refund / 5);
+            let mut gas_used = gas_before_refund - refund;
+            if spec >= HyperEvmSpecId::Prague {
+                gas_used = gas_used.max(breakdown.floor);
+            }
+            let gas_used = gas_used.min(tx.gas_limit);
+            let reimburse = U256::from_u64(tx.gas_limit - gas_used).wrapping_mul(effective_price);
+            let _ = machine.journal.add_balance(&tx.caller, reimburse);
+            if self.cfg.credit_priority_fee {
+                let tip = effective_price.wrapping_sub(base_fee);
+                let reward = U256::from_u64(gas_used).wrapping_mul(tip);
+                let _ = machine.journal.add_balance(&self.cfg.coinbase, reward);
+                machine.journal.touch(&self.cfg.coinbase);
+            }
+            let (changes, logs) = machine.journal.finish();
+            (changes, (outcome, gas_used, refund, logs))
+        };
+
+        let (outcome, gas_used, refund, logs) = receipt_parts;
+        self.state.commit(changes).map_err(ExecError::Commit)?;
+        self.gas_used += gas_used;
+        Ok(Receipt {
+            exit: outcome.kind,
+            gas_used,
+            cumulative_gas_used: self.gas_used,
+            gas_refunded: refund,
+            logs,
+            output: outcome.output,
+            contract_address: outcome.created,
+        })
+    }
+}
+
+/// Build one HyperEVM block of the given lane from candidate transactions and extract its L1
+/// effects (`build_small_evm_block_and_apply_l1_effects` /
+/// `build_big_evm_block_and_apply_l1_effects`).
+///
+/// Transactions that fail admission are dropped from the block and reported in
+/// [`BlockOutput::rejected`]. A [`Fatal`] condition (unimplemented precompile) or a commit
+/// failure aborts the whole block and restores the state exactly as it was.
+pub fn build_evm_block_and_apply_l1_effects(
+    state: &mut EvmStateAdapter,
+    env: HyperEvmBlockEnv,
+    cfg: ExecutorConfig,
+    txs: &[Transaction],
+    read_provider: Option<&dyn ReadPrecompileProvider>,
+    is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
+    sink: &mut dyn L1EffectSink,
+) -> Result<BlockOutput, ExecError> {
+    let kind = env.kind;
+    let snapshot = state.checkpoint();
+    let mut precompiles = HyperEvmPrecompiles { spec: env.spec_id, read_provider };
+    let warm = precompiles.warm_addresses();
+    let mut exec = BlockExecutor::new(state, env, cfg);
+    let mut receipts = Vec::new();
+    let mut rejected = Vec::new();
+    let mut effects = Vec::new();
+    let mut failure = None;
+    for (i, tx) in txs.iter().enumerate() {
+        match exec.transact(tx, &mut precompiles, &warm) {
+            Ok(receipt) => {
+                if receipt.success() {
+                    effects.extend(extract_l1_effects(i, &receipt.logs, is_core_writer_action_disabled));
+                }
+                receipts.push((i, receipt));
+            }
+            Err(ExecError::Rejected(r)) => rejected.push((i, r)),
+            Err(e) => {
+                failure = Some(e);
+                break;
+            }
+        }
+    }
+    let gas_used = exec.gas_used();
+    if let Some(e) = failure {
+        state.rollback(snapshot);
+        return Err(e);
+    }
+    state.end_transaction();
+    for e in &effects {
+        sink.apply(e);
+    }
+    Ok(BlockOutput {
+        kind,
+        builder_label: kind.builder_label(),
+        guard_pair: kind.guard_pair(),
+        block_gas_limit: kind.gas_limit(),
+        gas_used,
+        receipts,
+        rejected,
+        l1_effects: effects,
+    })
+}
+
+/// Execute a small HyperEVM block (`3_000_000` gas limit, guard `(0.03, 0.07)`,
+/// node #115 `0x2c71eb0 -> 0x2c72050`, label `build_small_evm_block_and_apply_l1_effects`)
+/// and apply its extracted L1 effects to `sink`.
+#[allow(clippy::too_many_arguments)]
+pub fn build_small_evm_block_and_apply_l1_effects(
+    state: &mut EvmStateAdapter,
+    block_number: u64,
+    timestamp: u64,
+    raw_base_fee_wei: u64,
+    spec_id: HyperEvmSpecId,
+    cfg: ExecutorConfig,
+    txs: &[Transaction],
+    read_provider: Option<&dyn ReadPrecompileProvider>,
+    is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
+    sink: &mut dyn L1EffectSink,
+) -> Result<BlockOutput, ExecError> {
+    let env = HyperEvmBlockEnv::build(
+        block_number,
+        timestamp,
+        EvmBlockKind::Small,
+        raw_base_fee_wei,
+        spec_id,
+        0,
+        block_number,
+        0,
+    );
+    build_evm_block_and_apply_l1_effects(
+        state,
+        env,
+        cfg,
+        txs,
+        read_provider,
+        is_core_writer_action_disabled,
+        sink,
+    )
+}
+
+/// Execute a big HyperEVM block (`30_000_000` gas limit, guard `(0.05, 0.05)`,
+/// node #115 `0x2c71eb0 -> 0x2c72560`, label `build_big_evm_block_and_apply_l1_effects`)
+/// and apply its extracted L1 effects to `sink`.
+#[allow(clippy::too_many_arguments)]
+pub fn build_big_evm_block_and_apply_l1_effects(
+    state: &mut EvmStateAdapter,
+    block_number: u64,
+    timestamp: u64,
+    raw_base_fee_wei: u64,
+    spec_id: HyperEvmSpecId,
+    cfg: ExecutorConfig,
+    txs: &[Transaction],
+    read_provider: Option<&dyn ReadPrecompileProvider>,
+    is_core_writer_action_disabled: &dyn Fn(u8, u32) -> bool,
+    sink: &mut dyn L1EffectSink,
+) -> Result<BlockOutput, ExecError> {
+    let env = HyperEvmBlockEnv::build(
+        block_number,
+        timestamp,
+        EvmBlockKind::Big,
+        raw_base_fee_wei,
+        spec_id,
+        0,
+        block_number,
+        0,
+    );
+    build_evm_block_and_apply_l1_effects(
+        state,
+        env,
+        cfg,
+        txs,
+        read_provider,
+        is_core_writer_action_disabled,
+        sink,
+    )
+}

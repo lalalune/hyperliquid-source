@@ -1,0 +1,42 @@
+$ bash build.sh work/native   # 2026-12-17, rustc 1.95.0, cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+hl-node: exit 0, 7 compile commands recorded
+rocksdb-checkpoint: exit 0, 381 compile commands recorded
+node115-risk-spot-keyed-refresh: exit 0, 236 compile commands recorded
+$ native_audit.py --record work/native
+{'hl-node': 57, 'rocksdb-checkpoint': 899, 'node115-risk-spot-keyed-refresh': 176} commands {'hl-node': 7, 'rocksdb-checkpoint': 381, 'node115-risk-spot-keyed-refresh': 236} generated {'hl-node': 1, 'rocksdb-checkpoint': 7, 'node115-risk-spot-keyed-refresh': 4}
+$ native_audit.py
+bzip2-sys-0.1.13+1.0.8 | compiled 9 {'GPL + bzip2': 1, 'bzip2': 8}
+bzip2-sys-0.1.13+1.0.8 | not compiled 6 {'bzip2': 5, 'no wording; covered by tree licence': 1}
+cc-1.12.0 | not compiled 2 {'no wording; covered by tree licence': 2}
+cc-1.13.0 | not compiled 2 {'no wording; covered by tree licence': 2}
+cc-1.14.0 | not compiled 2 {'no wording; covered by tree licence': 2}
+cexpr-0.6.0 | not compiled 7 {'no wording; covered by tree licence': 7}
+clang-sys-1.9.1 | not compiled 1 {'no wording; covered by tree licence': 1}
+librocksdb-sys-0.11.0+8.1.1 | compiled 770 {'BSD': 26, 'GPL + Apache-2.0': 486, 'GPL + Apache-2.0 + BSD': 249, 'GPL + Apache-2.0 + MIT + public domain': 2, 'GPL + Apache-2.0 + public domain': 1, 'no wording; covered by tree licence': 6}
+librocksdb-sys-0.11.0+8.1.1 | not compiled 485 {'BSD': 18, 'GPL + Apache-2.0': 336, 'GPL + Apache-2.0 + BSD': 121, 'GPL + Apache-2.0 + public domain': 1, 'GPL wording only': 2, 'no wording; covered by tree licence': 7}
+libz-sys-1.1.33 | compiled 26 {'Zlib': 23, 'no wording; covered by tree licence': 3}
+libz-sys-1.1.33 | not compiled 160 {'Zlib': 128, 'no wording; covered by tree licence': 32}
+lz4-sys-1.11.1+lz4-1.10.0 | compiled 8 {'BSD': 8}
+lz4-sys-1.11.1+lz4-1.10.0 | not compiled 65 {'BSD': 7, 'GPL + BSD': 3, 'GPL wording only': 25, 'no wording; covered by tree licence': 30}
+secp256k1-sys-0.10.0 | compiled 57 {'MIT': 41, 'no wording; covered by tree licence': 16}
+secp256k1-sys-0.10.0 | not compiled 21 {'MIT': 16, 'no wording; covered by tree licence': 5}
+syn-solidity-1.8.1 | not compiled 1 {'no wording; covered by tree licence': 1}
+tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 | compiled 176 {'no wording; covered by tree licence': 176}
+tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 | not compiled 187 {'BSD': 17, 'MIT': 1, 'no wording; covered by tree licence': 169}
+zstd-sys-2.2.0+zstd.1.6.0 | compiled 86 {'GPL + BSD': 84, 'MIT': 2}
+zstd-sys-2.2.0+zstd.1.6.0 | not compiled 16 {'GPL + BSD': 7, 'no wording; covered by tree licence': 9}
+exceptions Counter({('lz4-sys-1.11.1+lz4-1.10.0', 'GPL wording only', 'not compiled'): 25, ('librocksdb-sys-0.11.0+8.1.1', 'GPL wording only', 'not compiled'): 2})
+   3 secp256k1-sys-0.10.0/LICENSE []
+   54 secp256k1-sys-0.10.0/depend/secp256k1/COPYING ['MIT']
+   9 bzip2-sys-0.1.13+1.0.8/bzip2-1.0.8/LICENSE ['BSD', 'bzip2']
+   2 librocksdb-sys-0.11.0+8.1.1/LICENSE ['Apache-2.0']
+   760 librocksdb-sys-0.11.0+8.1.1/rocksdb/COPYING ['GPL']
+   760 librocksdb-sys-0.11.0+8.1.1/rocksdb/LICENSE.Apache ['Apache-2.0']
+   760 librocksdb-sys-0.11.0+8.1.1/rocksdb/LICENSE.leveldb ['BSD']
+   8 librocksdb-sys-0.11.0+8.1.1/snappy/COPYING ['BSD', 'public domain']
+   26 libz-sys-1.1.33/src/zlib/LICENSE ['Zlib']
+   8 lz4-sys-1.11.1+lz4-1.10.0/liblz4/lib/LICENSE ['BSD']
+   86 zstd-sys-2.2.0+zstd.1.6.0/zstd/COPYING ['GPL']
+   86 zstd-sys-2.2.0+zstd.1.6.0/zstd/LICENSE ['BSD']
+   176 tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7/jemalloc/COPYING ['BSD']
+no compiled native source has GPL wording only or lacks a licence

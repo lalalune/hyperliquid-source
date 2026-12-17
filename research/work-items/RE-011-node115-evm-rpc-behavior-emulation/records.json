@@ -1,0 +1,142 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-011-node115-evm-rpc-behavior-emulation",
+  "component": "evm-rpc",
+  "issue": 3922,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "total_vectors": 153,
+  "vectors_by_subsystem": {
+    "gas_price": 26,
+    "block_number_text": 49,
+    "raw_hex_decoder": 36,
+    "block_table_key": 24,
+    "rpc_network_ids": 4,
+    "param_sequence": 14
+  },
+  "fdes_verified": {
+    "calc_next_block_base_fee": [
+      "0x143e6d0",
+      "0x143e8fe",
+      558
+    ],
+    "eth_gasPrice_helper": [
+      "0x2a53630",
+      "0x2a53bd7",
+      1447
+    ],
+    "eth_bigBlockGasPrice_helper": [
+      "0x2a4bed0",
+      "0x2a4c477",
+      1447
+    ],
+    "block_number_from_str": [
+      "0x143e0e0",
+      "0x143e325",
+      581
+    ],
+    "str_to_lowercase": [
+      "0x141cc40",
+      "0x141d8e1",
+      3233
+    ],
+    "const_hex_decode_inner": [
+      "0x167afd0",
+      "0x167b261",
+      657
+    ],
+    "const_hex_error_finder": [
+      "0x167a940",
+      "0x167a9b2",
+      114
+    ],
+    "block_table_key": [
+      "0x26990d0",
+      "0x26991c1",
+      241
+    ],
+    "block_table_prefix": [
+      "0x2697f20",
+      "0x2698000",
+      224
+    ],
+    "slice_concat": [
+      "0x231fef0",
+      "0x2320078",
+      392
+    ],
+    "chain_spec_accessor": [
+      "0x46f3eb0",
+      "0x46f3fbe",
+      270
+    ],
+    "chain_spec_constructor": [
+      "0x4345010",
+      "0x4345473",
+      1123
+    ],
+    "eth_chainId_callback": [
+      "0x2d01390",
+      "0x2d01516",
+      390
+    ],
+    "net_version_callback": [
+      "0x2cffb40",
+      "0x2cffd4c",
+      524
+    ],
+    "u64_decimal_format": [
+      "0x167fea0",
+      "0x167ff90",
+      240
+    ],
+    "param_seq_next_bool": [
+      "0x2d0fff0",
+      "0x2d1030b",
+      795
+    ],
+    "param_seq_err_string": [
+      "0x2d10f30",
+      "0x2d1100a",
+      218
+    ],
+    "str_trim_start": [
+      "0x25fa840",
+      "0x25fa9be",
+      382
+    ]
+  },
+  "executed_instruction_counts": {
+    "calc_next_block_base_fee": 142,
+    "eth_gasPrice_helper": 16,
+    "eth_bigBlockGasPrice_helper": 16,
+    "block_number_from_str": 152,
+    "str_to_lowercase": 64,
+    "const_hex_decode_inner": 130,
+    "const_hex_error_finder": 24,
+    "block_table_key": 41,
+    "block_table_prefix": 46,
+    "slice_concat": 72,
+    "chain_spec_accessor": 35,
+    "chain_spec_constructor": 18,
+    "eth_chainId_callback": 4,
+    "net_version_callback": 7,
+    "u64_decimal_format": 38,
+    "param_seq_next_bool": 139,
+    "param_seq_err_string": 44,
+    "str_trim_start": 33
+  },
+  "mutation_controls": [
+    "gas_price_floor_patch",
+    "gas_price_big_floor_patch",
+    "block_number_safe_tag_patch",
+    "raw_hex_prefix_x_patch",
+    "block_table_key_bswap_nop",
+    "chain_id_addend_patch",
+    "param_seq_err_code_patch",
+    "param_seq_comma_check_patch"
+  ],
+  "vectors_tsv_sha256": "346b895b0585a4e449530e37230276f5930ad3724cd2f1fdce944d0aa16e9b0a"
+}

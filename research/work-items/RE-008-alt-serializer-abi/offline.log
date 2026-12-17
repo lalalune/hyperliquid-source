@@ -1,0 +1,100 @@
+export PYTHONDONTWRITEBYTECODE=1 CARGO_TARGET_DIR=$PWD/work/target-consensus-evm-alt
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-node115-first-party-serialize-census/harness/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-node115-first-party-serialize-wave2-census/harness/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-node115-first-party-serialize-wave3-census/harness/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-node115-first-party-serialize-wave4-census/harness/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-001-node115-first-party-serialize-wave5-census/harness/Cargo.toml
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -B research/work-items/RE-008-alt-serializer-abi/replay.py --write
+RE-008-alt-serializer-abi a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'windows': 135, 'exact': 0, 'fields': 662, 'gain': 2466, 'masked': 841, 'bytes': 81955} {'reserve': 197, 'key': 86, 'unreachable': 66, 'unreachable_site': 66, 'add': 105, 'sub': 105, 'slice': 37} mutation and reversal controls passed
+python3 -B -m unittest -v tests/test_alt_serializer_abi_115.py
+test_bracketing_requires_both_sides_and_agreement (tests.test_alt_serializer_abi_115.SerializerABI.test_bracketing_requires_both_sides_and_agreement) ... ok
+test_compiler_argument_change (tests.test_alt_serializer_abi_115.SerializerABI.test_compiler_argument_change) ... ok
+test_replay (tests.test_alt_serializer_abi_115.SerializerABI.test_replay) ... ok
+test_swapped_locations (tests.test_alt_serializer_abi_115.SerializerABI.test_swapped_locations) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.253s
+
+OK
+RE-008-alt-serializer-abi a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'windows': 135, 'exact': 0, 'fields': 662, 'gain': 2466, 'masked': 841, 'bytes': 81955} {'reserve': 197, 'key': 86, 'unreachable': 66, 'unreachable_site': 66, 'add': 105, 'sub': 105, 'slice': 37} mutation and reversal controls passed
+python3 -B -m unittest -v tests/test_alt_serializer_reserve_115.py
+test_peer_replay (tests.test_alt_serializer_reserve_115.SerializerReserve.test_peer_replay) ... ok
+test_require_distinct_unanimous_callers (tests.test_alt_serializer_reserve_115.SerializerReserve.test_require_distinct_unanimous_callers) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.008s
+
+OK
+RE-008-alt-serializer-reserve a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{"windows": 163, "exact": 3, "fields": 997, "gain": 3698, "masked": 1674, "bytes": 95272} all field and opcode mutations rejected
+python3 -B -m unittest -v tests/test_first_party_serialize_census_115.py
+test_all_records_strict_first_party_and_anchored (tests.test_first_party_serialize_census_115.FirstPartySerializeCensus115Test.test_all_records_strict_first_party_and_anchored) ... ok
+test_cli_verify_self_test (tests.test_first_party_serialize_census_115.FirstPartySerializeCensus115Test.test_cli_verify_self_test) ... ok
+test_dry_run_byte_progress_load_coverage (tests.test_first_party_serialize_census_115.FirstPartySerializeCensus115Test.test_dry_run_byte_progress_load_coverage) ... ok
+test_manifest_and_forbid_unsafe (tests.test_first_party_serialize_census_115.FirstPartySerializeCensus115Test.test_manifest_and_forbid_unsafe) ... ok
+test_verify_and_negative_controls (tests.test_first_party_serialize_census_115.FirstPartySerializeCensus115Test.test_verify_and_negative_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 11.881s
+
+OK
+python3 -B -m unittest -v tests/test_first_party_serialize_wave2_census_115.py
+test_all_records_strict_first_party_and_rodata_anchored (tests.test_first_party_serialize_wave2_census_115.FirstPartySerializeWave2Census115Test.test_all_records_strict_first_party_and_rodata_anchored) ... ok
+test_cli_verify_self_test (tests.test_first_party_serialize_wave2_census_115.FirstPartySerializeWave2Census115Test.test_cli_verify_self_test) ... ok
+test_manifest_and_forbid_unsafe (tests.test_first_party_serialize_wave2_census_115.FirstPartySerializeWave2Census115Test.test_manifest_and_forbid_unsafe) ... ok
+test_verify_and_negative_controls (tests.test_first_party_serialize_wave2_census_115.FirstPartySerializeWave2Census115Test.test_verify_and_negative_controls) ... ok
+test_zero_overlap_against_byte_windows (tests.test_first_party_serialize_wave2_census_115.FirstPartySerializeWave2Census115Test.test_zero_overlap_against_byte_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 14.726s
+
+OK
+python3 -B -m unittest -v tests/test_first_party_serialize_wave3_census_115.py
+test_all_records_strict_first_party_and_rodata_anchored (tests.test_first_party_serialize_wave3_census_115.FirstPartySerializeWave3Census115Test.test_all_records_strict_first_party_and_rodata_anchored) ... ok
+test_cli_verify_self_test (tests.test_first_party_serialize_wave3_census_115.FirstPartySerializeWave3Census115Test.test_cli_verify_self_test) ... ok
+test_manifest_and_forbid_unsafe (tests.test_first_party_serialize_wave3_census_115.FirstPartySerializeWave3Census115Test.test_manifest_and_forbid_unsafe) ... ok
+test_verify_and_negative_controls (tests.test_first_party_serialize_wave3_census_115.FirstPartySerializeWave3Census115Test.test_verify_and_negative_controls) ... ok
+test_zero_overlap_against_byte_windows (tests.test_first_party_serialize_wave3_census_115.FirstPartySerializeWave3Census115Test.test_zero_overlap_against_byte_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 12.719s
+
+OK
+python3 -B -m unittest -v tests/test_first_party_serialize_wave4_census_115.py
+test_all_records_strict_first_party_and_rodata_anchored (tests.test_first_party_serialize_wave4_census_115.FirstPartySerializeWave4Census115Test.test_all_records_strict_first_party_and_rodata_anchored) ... ok
+test_cli_verify_self_test (tests.test_first_party_serialize_wave4_census_115.FirstPartySerializeWave4Census115Test.test_cli_verify_self_test) ... ok
+test_manifest_and_forbid_unsafe (tests.test_first_party_serialize_wave4_census_115.FirstPartySerializeWave4Census115Test.test_manifest_and_forbid_unsafe) ... ok
+test_verify_and_negative_controls (tests.test_first_party_serialize_wave4_census_115.FirstPartySerializeWave4Census115Test.test_verify_and_negative_controls) ... ok
+test_zero_overlap_against_byte_windows (tests.test_first_party_serialize_wave4_census_115.FirstPartySerializeWave4Census115Test.test_zero_overlap_against_byte_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 9.317s
+
+OK
+python3 -B -m unittest -v tests/test_first_party_serialize_wave5_census_115.py
+test_all_records_strict_first_party_and_rodata_anchored (tests.test_first_party_serialize_wave5_census_115.FirstPartySerializeWave5Census115Test.test_all_records_strict_first_party_and_rodata_anchored) ... ok
+test_cli_verify_self_test (tests.test_first_party_serialize_wave5_census_115.FirstPartySerializeWave5Census115Test.test_cli_verify_self_test) ... ok
+test_manifest_and_forbid_unsafe (tests.test_first_party_serialize_wave5_census_115.FirstPartySerializeWave5Census115Test.test_manifest_and_forbid_unsafe) ... ok
+test_verify_and_negative_controls (tests.test_first_party_serialize_wave5_census_115.FirstPartySerializeWave5Census115Test.test_verify_and_negative_controls) ... ok
+test_zero_overlap_against_byte_windows (tests.test_first_party_serialize_wave5_census_115.FirstPartySerializeWave5Census115Test.test_zero_overlap_against_byte_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 8.391s
+
+OK
+python3 -B research/work-items/RE-008-node115-consensus-signing-bindings/references.py
+helper intersection {'dependency': 77, 'unmapped': 173, 'first-party': 46, 'extent-mismatch': 4}
+helpers.tsv 300 9a863b327651b903653312a203031f3ae307fae20c95b942c6221bd70bba5ab6
+windows.tsv 258 fc79e29f6ae328687ec0af8c884d22f55205e47f67f73dcbca3c3627fd621950
+operands.tsv 2467 50a49fa20c175b00df7ce307f236173993645eb329484d641968fe0f5746c70b
+targets.tsv 559 04cad451a589152f258e0511b34f4cd71f587867b7e2cad56db5c66daf73fe6a
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+references {'.data.rel.ro': 330, '.text': 1039, '.got': 487, '.rodata': 600, '.plt': 11}
+destinations {'.rodata': 193, '.text': 279, '.plt': 1, '.data.rel.ro': 69, '.got': 17}
+distinct FDEs 300 external symbols 3 Location candidates 26

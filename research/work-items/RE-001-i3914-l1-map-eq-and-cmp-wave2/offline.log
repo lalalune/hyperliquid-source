@@ -1,0 +1,27 @@
+$ python3 -B research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/verify.py --double-build --rust-tests --stage-check
+
+running 2 tests
+test tests::l1map_and_entry_strides_match_node115_layouts ... ok
+test tests::small_and_large_representations_compare_identically ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+CHECK PASS: {'fdes_matched': 124, 'l1_shared_fdes': 15, 'foundation_fdes': 109, 'eq_fdes': 77, 'cmp_fdes': 47, 'total_bytes': 51355, 'raw_equal_bytes': 50943, 'non_reloc_mismatch_bytes': 0, 'surviving_relocations': 124}
+STAGE CHECK PASS: l1-shared windows=119 bytes=29866 | foundation(fp) windows=1410 bytes=835841
+
+$ python3 -O -B -m unittest -v tests/test_l1_shared_i3914_map_eq_and_cmp_wave2_115.py
+
+running 2 tests
+test tests::l1map_and_entry_strides_match_node115_layouts ... ok
+test tests::small_and_large_representations_compare_identically ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_committed_artifacts_match_fresh_double_build (tests.test_l1_shared_i3914_map_eq_and_cmp_wave2_115.L1MapEqAndCmpWave2Tests.test_committed_artifacts_match_fresh_double_build) ... ok
+test_negative_controls_all_rejected (tests.test_l1_shared_i3914_map_eq_and_cmp_wave2_115.L1MapEqAndCmpWave2Tests.test_negative_controls_all_rejected) ... ok
+test_staged_byte_progress_load_coverage_passes (tests.test_l1_shared_i3914_map_eq_and_cmp_wave2_115.L1MapEqAndCmpWave2Tests.test_staged_byte_progress_load_coverage_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 6.920s
+
+OK

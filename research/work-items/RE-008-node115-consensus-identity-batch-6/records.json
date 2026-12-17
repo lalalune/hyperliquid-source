@@ -1,0 +1,194 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--crate-name=dispatch",
+    "--crate-type=rlib",
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Coverflow-checks=yes",
+    "-Ccodegen-units=1",
+    "-Crelocation-model=pie",
+    "--emit=obj",
+    "-o",
+    "dispatch.o",
+    "probe.rs"
+  ],
+  "source_sha256": "b1f92cccdc805cb50338e45f40613fdff8f81b02847a0ba872a0530dd09c58bd",
+  "object_sha256": "cc4dc32720bc6e3a5b99c309731828e1bb000a151427752f271dea79d3d5ca65",
+  "records": [
+    {
+      "name": "Consensus signed block admission (0x2786870)",
+      "start": 41445488,
+      "end": 41445913,
+      "bounds": "Whole #115 FDE, two direct callers, three admission slots and full Rust function section",
+      "source_symbol": "admit",
+      "source_offset": 0,
+      "source_body_sha256": "0b4e4a87f9eedb84bf74178381f5d35b192df2ee7f2ca9612a424063fc104c75",
+      "source_length": 425,
+      "target_body_sha256": "acc1aff41e9450e6bfe6de2af93d250c6796db8dcc89124afc384312dad3b263",
+      "prediction_sha256": "acc1aff41e9450e6bfe6de2af93d250c6796db8dcc89124afc384312dad3b263",
+      "comparison": {
+        "bytes": 425,
+        "raw_equal_bytes": 389,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 389,
+        "equal_non_relocation_bytes": 389,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          83,
+          84,
+          85,
+          86,
+          136,
+          137,
+          138,
+          139,
+          155,
+          156,
+          157,
+          158,
+          178,
+          179,
+          180,
+          181,
+          368,
+          369,
+          370,
+          371,
+          376,
+          377,
+          378,
+          379,
+          407,
+          408,
+          409,
+          410,
+          415,
+          416,
+          417,
+          418,
+          421,
+          422,
+          423,
+          424
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 83,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 155,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 368,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 376,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 407,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 415,
+          "type": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 421,
+          "type": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "edges": [
+        {
+          "role": "lookup",
+          "symbol": "lookup",
+          "destination": 105800880,
+          "got_target": 93709760
+        },
+        {
+          "role": "check",
+          "symbol": "check",
+          "destination": 105800888,
+          "got_target": 92179408
+        },
+        {
+          "role": "rules",
+          "symbol": "rules",
+          "destination": 105800896,
+          "got_target": 94202752
+        },
+        {
+          "role": "memcpy",
+          "symbol": "memcpy",
+          "destination": 105772296,
+          "got_target": null
+        },
+        {
+          "role": "_rjem_sdallocx",
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "got_target": 104193584
+        },
+        {
+          "role": "7release",
+          "symbol": "_ZN8dispatch7release17hd3ffa2091c535accE",
+          "destination": 41419600,
+          "got_target": null
+        },
+        {
+          "role": "drop_in_place",
+          "symbol": ".text._ZN4core3ptr36drop_in_place$LT$dispatch..Block$GT$17h1d99481a894c3b0fE",
+          "destination": 41387024,
+          "got_target": null
+        },
+        {
+          "role": "_Unwind_Resume",
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704,
+          "got_target": null
+        },
+        {
+          "role": "panic_in_cleanup",
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": 105772224,
+          "got_target": 23596203
+        }
+      ]
+    }
+  ]
+}

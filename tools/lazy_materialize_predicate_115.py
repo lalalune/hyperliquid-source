@@ -24,8 +24,9 @@ a6e2897c...5301):
     writes a status byte and, on success, a result object pointer
     plus two buffers. The oracle itself is NOT modelled: the model
     takes it as a callable returning (status_byte, result or None).
-    Set flag = 1 BEFORE reading the status, so every attempt --
-    success, error, or null result -- marks the element attempted.
+    Compare the status byte to zero, then set flag = 1 before
+    branching on the comparison. Success, error and null result
+    all mark the element attempted.
     If status is nonzero (error path): report through callee
     0x5fcf060 with code 3, the target at [obj + 0x1020] + 0xd0
     + 0x30, the element's +0x08 field masked with
@@ -101,8 +102,9 @@ def lazy_materialize_predicate(obj, elt, oracle, error_calls=None):
         return 0
     status, result = oracle(obj, elt)
     status &= 0xFF  # status is a byte
-    elt[FLAG_FIELD] = 1
-    if status != 0:
+    failed = status != 0  # 0x5f77214
+    elt[FLAG_FIELD] = 1   # 0x5f77219 preserves the comparison flags
+    if failed:            # 0x5f77220
         if error_calls is not None:
             error_calls.append({
                 "code": ERROR_CODE,

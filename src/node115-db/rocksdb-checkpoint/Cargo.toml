@@ -15,3 +15,41 @@ node115-db = { path = ".." }
 rocksdb = "=0.21.0"
 
 [workspace]
+
+[patch.crates-io]
+bindgen = { path = "../vendor/bindgen-0.65.1" }
+bitflags = { path = "../vendor/bitflags-1.3.2" }
+bzip2-sys = { path = "../vendor/bzip2-sys-0.1.13+1.0.8" }
+cc = { path = "../vendor/cc-1.13.0" }
+cexpr = { path = "../vendor/cexpr-0.6.0" }
+cfg-if = { path = "../../net-utils/vendor/cfg-if-1.0.5" }
+clang-sys = { path = "../vendor/clang-sys-1.9.1" }
+find-msvc-tools = { path = "../vendor/find-msvc-tools-0.1.17" }
+glob = { path = "../vendor/glob-0.3.4" }
+jobserver = { path = "../vendor/jobserver-0.1.35" }
+lazy_static = { path = "../vendor/lazy_static-1.5.1" }
+lazycell = { path = "../vendor/lazycell-1.3.0" }
+libc = { path = "../../net-utils/vendor/libc-0.2.191" }
+libloading = { path = "../vendor/libloading-0.8.9" }
+librocksdb-sys = { path = "../vendor/librocksdb-sys-0.11.0+8.1.1" }
+libz-sys = { path = "../vendor/libz-sys-1.1.33" }
+lz4-sys = { path = "../vendor/lz4-sys-1.11.1+lz4-1.10.0" }
+memchr = { path = "../vendor/memchr-2.8.4" }
+minimal-lexical = { path = "../vendor/minimal-lexical-0.2.1" }
+nom = { path = "../vendor/nom-7.1.3" }
+peeking_take_while = { path = "../vendor/peeking_take_while-0.1.2" }
+pkg-config = { path = "../vendor/pkg-config-0.3.34" }
+prettyplease = { path = "../vendor/prettyplease-0.2.37" }
+proc-macro2 = { path = "../../node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../../node-runtime/vendor/quote-1.0.47" }
+regex = { path = "../vendor/regex-1.13.2" }
+regex-automata = { path = "../vendor/regex-automata-0.4.19" }
+regex-syntax = { path = "../vendor/regex-syntax-0.8.12" }
+rocksdb = { path = "../vendor/rocksdb-0.21.0" }
+rustc-hash = { path = "../vendor/rustc-hash-1.1.0" }
+shlex-1-3-0 = { package = "shlex", path = "../vendor/shlex-1.3.0" }
+shlex-2-0-1 = { package = "shlex", path = "../../node115-consensus/vendor/shlex-2.0.1" }
+syn = { path = "../../node115-l1-block-number-precompile/vendor/syn-2.0.119" }
+unicode-ident = { path = "../../node-runtime/vendor/unicode-ident-1.0.27" }
+vcpkg = { path = "../vendor/vcpkg-0.2.15" }
+zstd-sys = { path = "../vendor/zstd-sys-2.2.0+zstd.1.6.0" }

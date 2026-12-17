@@ -1,0 +1,18 @@
+source 1b6d1cb63caae6a15ba3c35c0ed9b060658e081c
+docker 29.7.0
+image sha256:5f131e8c786c78158609141c215f80927e1c2bd37630ffed46ecb64fd1c7c20e linux/amd64 user=hluser
+interfaces: lo
+== follower starts before its peer
+port 3002: height 1 root 0x0ec798b8a46ca505ba94ddae9928f94f274c75035359f4390cc94f0af61e460d
+port 3002: open order ids: 1 2
+uid=10000(hluser) gid=10000(hluser) groups=10000(hluser)
+== seed starts: the follower fetches block 2 with the signed cancel
+port 3002: height 2 root 0x69c4db28593eb2fd5d485101011584f3b69aa54f5bb83b4cb0c4a0c1ab59f5ec
+port 3002: open order ids: 2
+== both killed; the follower restarts alone
+port 3002: height 2 root 0x69c4db28593eb2fd5d485101011584f3b69aa54f5bb83b4cb0c4a0c1ab59f5ec
+port 3002: open order ids: 2
+== negative control: one byte of every stored ledgers.bin changed
+error: checkpoint restore failed: checkpoint load error: /home/hluser/hl/data/checkpoint/2/ledgers.bin: UnexpectedEnd { additional: 20 }
+exit 4
+PASS

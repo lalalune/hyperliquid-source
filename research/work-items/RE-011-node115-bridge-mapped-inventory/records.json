@@ -1,0 +1,960 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-node115-bridge-mapped-inventory",
+  "component": "bridge",
+  "issue": 3917,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "total_function_windows_for_identity": null,
+  "identity_denominator_note": "Unified mapped inventory covers all 31 closure FDEs, all 290 registered bridge windows, all 28 enumerated non-panicking bridge2/bridge_request entrypoints, all bridge-owned src-cited FDEs, and all strictly bridge-bracketed residual FDEs. Uncompared callees in mixed/dependency brackets remain outside an exact identity denominator, so total_function_windows remains null for identity.",
+  "source_counts": {
+    "source_files_in_rodata": 2,
+    "panic_locations_in_data_rel_ro": 7,
+    "location_referencing_fdes": 6,
+    "closure_fdes": 31,
+    "closure_fdes_now_registered_bridge": 29,
+    "closure_fdes_unregistered": 2,
+    "registered_bridge_windows": 290,
+    "registered_bridge_bytes": 190171,
+    "registered_extent_mismatches": 0,
+    "nonpanic_bridge_entrypoints": 28,
+    "src_cited_bridge_owned_fdes": 77,
+    "excluded_cross_component_src_refs": 31,
+    "readiness_historical_bracketed_residuals": 9,
+    "readiness_historical_now_registered": 1,
+    "readiness_historical_still_unregistered": 8,
+    "bridge_bracketed_residual_fdes": 28,
+    "bridge_bracketed_residual_bytes": 29100,
+    "unified_distinct_fdes": 365,
+    "unified_total_bytes": 311429,
+    "outside_panic_location_fdes": 359
+  },
+  "source_files_rodata": [
+    {
+      "va": "0x43e33a",
+      "path": "l1/src/bridge2.rs"
+    },
+    {
+      "va": "0x43e34c",
+      "path": "l1/src/bridge_request.rs"
+    }
+  ],
+  "locations": [
+    {
+      "va": "0x648c3d0",
+      "file": "l1/src/bridge2.rs",
+      "line": 177,
+      "column": 40
+    },
+    {
+      "va": "0x648c3e8",
+      "file": "l1/src/bridge2.rs",
+      "line": 178,
+      "column": 45
+    },
+    {
+      "va": "0x648c400",
+      "file": "l1/src/bridge2.rs",
+      "line": 385,
+      "column": 43
+    },
+    {
+      "va": "0x648c418",
+      "file": "l1/src/bridge2.rs",
+      "line": 145,
+      "column": 95
+    },
+    {
+      "va": "0x648c430",
+      "file": "l1/src/bridge2.rs",
+      "line": 147,
+      "column": 68
+    },
+    {
+      "va": "0x648f278",
+      "file": "l1/src/bridge_request.rs",
+      "line": 83,
+      "column": 78
+    },
+    {
+      "va": "0x64bc8a8",
+      "file": "l1/src/bridge2.rs",
+      "line": 477,
+      "column": 60
+    }
+  ],
+  "location_referencing_fdes": [
+    {
+      "start_va": "0x44d7b10",
+      "end_va": "0x44d7f07",
+      "size": 1015,
+      "location_vas": [
+        "0x648c3d0",
+        "0x648c3e8"
+      ]
+    },
+    {
+      "start_va": "0x44d7f10",
+      "end_va": "0x44d83e2",
+      "size": 1234,
+      "location_vas": [
+        "0x648c400"
+      ]
+    },
+    {
+      "start_va": "0x44d83f0",
+      "end_va": "0x44d8583",
+      "size": 403,
+      "location_vas": [
+        "0x648c418",
+        "0x648c430"
+      ]
+    },
+    {
+      "start_va": "0x4526e40",
+      "end_va": "0x45270f8",
+      "size": 696,
+      "location_vas": [
+        "0x648f278"
+      ]
+    },
+    {
+      "start_va": "0x5afedf0",
+      "end_va": "0x5aff7bd",
+      "size": 2509,
+      "location_vas": [
+        "0x64bc8a8"
+      ]
+    },
+    {
+      "start_va": "0x5aff7c0",
+      "end_va": "0x5b0018d",
+      "size": 2509,
+      "location_vas": [
+        "0x64bc8a8"
+      ]
+    }
+  ],
+  "bridge_request_jump_table": {
+    "va": "0x7d3708",
+    "dispatcher_fde": "0x4526230",
+    "arms": [
+      {
+        "tag": 0,
+        "rel_i32": 64301903,
+        "target_va": "0x4526257"
+      },
+      {
+        "tag": 1,
+        "rel_i32": 64303012,
+        "target_va": "0x45266ac"
+      },
+      {
+        "tag": 2,
+        "rel_i32": 64302259,
+        "target_va": "0x45263bb"
+      },
+      {
+        "tag": 3,
+        "rel_i32": 64302580,
+        "target_va": "0x45264fc"
+      },
+      {
+        "tag": 4,
+        "rel_i32": 64302242,
+        "target_va": "0x45263aa"
+      },
+      {
+        "tag": 5,
+        "rel_i32": 64303333,
+        "target_va": "0x45267ed"
+      },
+      {
+        "tag": 6,
+        "rel_i32": 64303698,
+        "target_va": "0x452695a"
+      },
+      {
+        "tag": 7,
+        "rel_i32": 64302904,
+        "target_va": "0x4526640"
+      }
+    ]
+  },
+  "nonpanic_entrypoints": [
+    {
+      "start_va": "0x154d390",
+      "end_va": "0x154e96a",
+      "size": 5594,
+      "role": "arbitrum_contract_registry_init",
+      "registered_bridge": true
+    },
+    {
+      "start_va": "0x364cc80",
+      "end_va": "0x364cee6",
+      "size": 614,
+      "role": "bridge2_valset_update_check_range",
+      "registered_bridge": false
+    },
+    {
+      "start_va": "0x3676390",
+      "end_va": "0x3676427",
+      "size": 151,
+      "role": "bridge_request_tag4_valset_wrapper",
+      "registered_bridge": true
+    },
+    {
+      "start_va": "0x3688f90",
+      "end_va": "0x368914d",
+      "size": 445,
+      "role": "bridge2_open_signature_round",
+      "registered_bridge": false
+    },
+    {
+      "start_va": "0x368a570",
+      "end_va": "0x368accc",
+      "size": 1884,
+      "role": "bridge2_prune_older_valset_rounds",
+      "registered_bridge": false
+    },
+    {
+      "start_va": "0x368b9d0",
+      "end_va": "0x368c5ab",
+      "size": 3035,
+      "role": "bridge2_valset_finalized_vote_insert",
+      "registered_bridge": false
+    },
+    {
+      "start_va": "0x368c5b0",
+      "end_va": "0x368d379",
+      "size": 3529,
+      "role": "bridge2_withdrawal_finalized_vote_insert",
+      "registered_bridge": false
+    },
+    {
+      "start_va": "0x368d380",
+      "end_va": "0x368e2dd",
+      "size": 3933,
+      "role": "bridge2_deposit_vote_insert",
+      "registered_bridge": false
+    },
+    {
+      "start_va": "0x368e2e0",
+      "end_va": "0x368eeac",
+      "size": 3020,
+      "role": "bridge2_valset_sig_round_insert",
+      "registered_bridge": false
+    },
+    {
+      "start_va": "0x3b5eaf0",
+      "end_va": "0x3b5efaf",
+      "size": 1215,
+      "role": "bridge_request_tag4_valset_encode_hash",
+      "registered_bridge": true
+    },
+    {
+      "start_va": "0x422e0f0",
+      "end_va": "0x422e273",
+      "size": 387,
+      "role": "bridge2_has_quorum_check",
+      "registered_bridge": false
+    },
+    {
+      "start_va": "0x4351f60",
+      "end_va": "0x43523ce",
+      "size": 1134,
+      "role": "bridge2_open_withdrawal_votes_count",
+      "registered_bridge": false
+    },
+    {
+      "start_va": "0x4352850",
+      "end_va": "0x4352bc9",
+      "size": 889,
+      "role": "bridge2_open_valset_finalized_votes_count",
+      "registered_bridge": false
+    },
+    {
+      "start_va": "0x4352bd0",
+      "end_va": "0x435310e",
+      "size": 1342,
+      "role": "bridge2_open_deposit_votes_count",
+      "registered_bridge": false
+    },
+    {
+      "start_va": "0x4353290",
+      "end_va": "0x4353609",
+      "size": 889,
+      "role": "bridge2_open_valset_sig_rounds_count",
+      "registered_bridge": false
+    },
+    {
+      "start_va": "0x44d6400",
+      "end_va": "0x44d667c",
+      "size": 636,
+      "role": "bridge2_vote_eth_deposit",
+      "registered_bridge": false
+    },
+    {
+      "start_va": "0x44d6680",
+      "end_va": "0x44d69e7",
+      "size": 871,
+      "role": "bridge2_apply_eth_deposit",
+      "registered_bridge": false
+    },
+    {
+      "start_va": "0x44d69f0",
+      "end_va": "0x44d7210",
+      "size": 2080,
+      "role": "bridge2_sign_validator_set_update",
+      "registered_bridge": false
+    },
+    {
+      "start_va": "0x44d7210",
+      "end_va": "0x44d7860",
+      "size": 1616,
+      "role": "bridge2_sign_withdrawal",
+      "registered_bridge": false
+    },
+    {
+      "start_va": "0x44d7860",
+      "end_va": "0x44d7b10",
+      "size": 688,
+      "role": "bridge2_prune",
+      "registered_bridge": false
+    },
+    {
+      "start_va": "0x44e6980",
+      "end_va": "0x44e6ae5",
+      "size": 357,
+      "role": "bridge_request_tags123_u64_pair",
+      "registered_bridge": true
+    },
+    {
+      "start_va": "0x44e6c40",
+      "end_va": "0x44e6de4",
+      "size": 420,
+      "role": "bridge_request_tag7_invalidate",
+      "registered_bridge": true
+    },
+    {
+      "start_va": "0x44e82d0",
+      "end_va": "0x44e84a8",
+      "size": 472,
+      "role": "bridge_request_tag0_modify_role",
+      "registered_bridge": true
+    },
+    {
+      "start_va": "0x44e8f00",
+      "end_va": "0x44e9694",
+      "size": 1940,
+      "role": "bridge_request_tag4_update_valset",
+      "registered_bridge": true
+    },
+    {
+      "start_va": "0x44e96a0",
+      "end_va": "0x44e9835",
+      "size": 405,
+      "role": "bridge_request_tag5_withdrawal",
+      "registered_bridge": true
+    },
+    {
+      "start_va": "0x44ea040",
+      "end_va": "0x44ea7f4",
+      "size": 1972,
+      "role": "bridge_request_tag6_unlock",
+      "registered_bridge": true
+    },
+    {
+      "start_va": "0x4526230",
+      "end_va": "0x4526e40",
+      "size": 3088,
+      "role": "bridge_request_abi_dispatch",
+      "registered_bridge": true
+    },
+    {
+      "start_va": "0x457cf20",
+      "end_va": "0x457cf52",
+      "size": 50,
+      "role": "bridge_role_display",
+      "registered_bridge": true
+    }
+  ],
+  "readiness_bracketed_reconciliation": [
+    {
+      "start_va": "0x2862730",
+      "end_va": "0x2863212",
+      "size": 2786,
+      "status_now": "unregistered_bracketed",
+      "window_id": null
+    },
+    {
+      "start_va": "0x2863220",
+      "end_va": "0x2863d20",
+      "size": 2816,
+      "status_now": "unregistered_bracketed",
+      "window_id": null
+    },
+    {
+      "start_va": "0x2863d20",
+      "end_va": "0x2863eae",
+      "size": 398,
+      "status_now": "unregistered_bracketed",
+      "window_id": null
+    },
+    {
+      "start_va": "0x2863eb0",
+      "end_va": "0x2863f92",
+      "size": 226,
+      "status_now": "unregistered_bracketed",
+      "window_id": null
+    },
+    {
+      "start_va": "0x2863fa0",
+      "end_va": "0x28641cc",
+      "size": 556,
+      "status_now": "unregistered_bracketed",
+      "window_id": null
+    },
+    {
+      "start_va": "0x291f850",
+      "end_va": "0x291fca2",
+      "size": 1106,
+      "status_now": "unregistered_bracketed",
+      "window_id": null
+    },
+    {
+      "start_va": "0x29a0440",
+      "end_va": "0x29a052a",
+      "size": 234,
+      "status_now": "unregistered_bracketed",
+      "window_id": null
+    },
+    {
+      "start_va": "0x29a0530",
+      "end_va": "0x29a0675",
+      "size": 325,
+      "status_now": "unregistered_bracketed",
+      "window_id": null
+    },
+    {
+      "start_va": "0x44d7f10",
+      "end_va": "0x44d83e2",
+      "size": 1234,
+      "status_now": "registered_bridge",
+      "window_id": "node115-i3917-bridge-finalized-validator-set-vote-step-44d7f10"
+    }
+  ],
+  "excluded_cross_component_src_refs": [
+    {
+      "start_va": "0x14cca30",
+      "end_va": "0x14cca5d",
+      "size": 45,
+      "registered_component": "action-wire",
+      "cited_by": [
+        "src/node115-bridge-request-abi/src/tracker.rs"
+      ]
+    },
+    {
+      "start_va": "0x154aa00",
+      "end_va": "0x154abe3",
+      "size": 483,
+      "registered_component": "constants",
+      "cited_by": [
+        "src/bridge/tests/ledger_recorder_constructor_emulated.rs",
+        "src/bridge/src/finalized_withdrawal.rs"
+      ]
+    },
+    {
+      "start_va": "0x15ed960",
+      "end_va": "0x15edb81",
+      "size": 545,
+      "registered_component": "foundation",
+      "cited_by": [
+        "src/bridge/src/finalized_withdrawal.rs"
+      ]
+    },
+    {
+      "start_va": "0x16290d0",
+      "end_va": "0x16292fc",
+      "size": 556,
+      "registered_component": "foundation",
+      "cited_by": [
+        "src/bridge/src/finalized_withdrawal.rs"
+      ]
+    },
+    {
+      "start_va": "0x1629690",
+      "end_va": "0x1629795",
+      "size": 261,
+      "registered_component": "foundation",
+      "cited_by": [
+        "src/bridge/src/finalized_withdrawal.rs"
+      ]
+    },
+    {
+      "start_va": "0x162a9a0",
+      "end_va": "0x162ab02",
+      "size": 354,
+      "registered_component": "foundation",
+      "cited_by": [
+        "src/bridge/src/finalized_withdrawal.rs"
+      ]
+    },
+    {
+      "start_va": "0x169e350",
+      "end_va": "0x169e59b",
+      "size": 587,
+      "registered_component": "action-wire",
+      "cited_by": [
+        "src/bridge/src/request.rs"
+      ]
+    },
+    {
+      "start_va": "0x169e950",
+      "end_va": "0x169f713",
+      "size": 3523,
+      "registered_component": "action-wire",
+      "cited_by": [
+        "src/node115-bridge-request-abi/src/tracker.rs"
+      ]
+    },
+    {
+      "start_va": "0x285eb90",
+      "end_va": "0x285ef17",
+      "size": 903,
+      "registered_component": "action-dispatch",
+      "cited_by": [
+        "src/bridge/src/deposit_votes.rs"
+      ]
+    },
+    {
+      "start_va": "0x290cb40",
+      "end_va": "0x290ce07",
+      "size": 711,
+      "registered_component": "action-wire",
+      "cited_by": [
+        "src/bridge/src/eth_event.rs"
+      ]
+    },
+    {
+      "start_va": "0x2c02dd0",
+      "end_va": "0x2c03083",
+      "size": 691,
+      "registered_component": "dex-registry",
+      "cited_by": [
+        "src/bridge/tests/finalized_withdrawal_emulated.rs",
+        "src/bridge/tests/ledger_recorder_emulated.rs",
+        "src/bridge/tests/finalized_withdrawal.rs",
+        "src/bridge/src/finalized_withdrawal.rs",
+        "src/bridge/src/finalized_withdrawal/epoch.rs"
+      ]
+    },
+    {
+      "start_va": "0x36c7b30",
+      "end_va": "0x36c7f6d",
+      "size": 1085,
+      "registered_component": "staking",
+      "cited_by": [
+        "src/bridge/src/machine.rs",
+        "src/bridge/src/finalize_set.rs"
+      ]
+    },
+    {
+      "start_va": "0x36c7f70",
+      "end_va": "0x36c8424",
+      "size": 1204,
+      "registered_component": "staking",
+      "cited_by": [
+        "src/bridge/tests/raw_signature_tracker.rs",
+        "src/bridge/src/machine.rs",
+        "src/bridge/src/raw_signature_tracker.rs",
+        "src/bridge/src/hard_quorum.rs"
+      ]
+    },
+    {
+      "start_va": "0x36ca5b0",
+      "end_va": "0x36ca93b",
+      "size": 907,
+      "registered_component": "staking",
+      "cited_by": [
+        "src/node115-bridge-request-abi/src/stake.rs",
+        "src/bridge/src/machine.rs",
+        "src/bridge/src/raw_signature_tracker.rs",
+        "src/bridge/src/finalize_set.rs",
+        "src/bridge/src/state.rs",
+        "src/bridge/src/finalize_vote.rs",
+        "src/bridge/src/finalized_withdrawal.rs",
+        "src/bridge/src/finalized_withdrawal/epoch.rs"
+      ]
+    },
+    {
+      "start_va": "0x3935fe0",
+      "end_va": "0x39362ba",
+      "size": 730,
+      "registered_component": "foundation",
+      "cited_by": [
+        "src/bridge/src/state.rs"
+      ]
+    },
+    {
+      "start_va": "0x3cd29b0",
+      "end_va": "0x3cd2dca",
+      "size": 1050,
+      "registered_component": "foundation",
+      "cited_by": [
+        "src/bridge/src/raw_signature_tracker.rs"
+      ]
+    },
+    {
+      "start_va": "0x3cddd50",
+      "end_va": "0x3cde2f9",
+      "size": 1449,
+      "registered_component": "foundation",
+      "cited_by": [
+        "src/node115-bridge-request-abi/src/slots.rs"
+      ]
+    },
+    {
+      "start_va": "0x3f161e0",
+      "end_va": "0x3f163a3",
+      "size": 451,
+      "registered_component": "foundation",
+      "cited_by": [
+        "src/bridge/src/raw_signature_tracker.rs"
+      ]
+    },
+    {
+      "start_va": "0x3f17320",
+      "end_va": "0x3f174b7",
+      "size": 407,
+      "registered_component": "foundation",
+      "cited_by": [
+        "src/bridge/src/raw_signature_tracker.rs"
+      ]
+    },
+    {
+      "start_va": "0x3fbb2a0",
+      "end_va": "0x3fbb420",
+      "size": 384,
+      "registered_component": "action-dispatch",
+      "cited_by": [
+        "src/bridge/tests/finalized_withdrawal.rs",
+        "src/bridge/src/finalized_withdrawal.rs"
+      ]
+    },
+    {
+      "start_va": "0x45521d0",
+      "end_va": "0x4552397",
+      "size": 455,
+      "registered_component": "foundation",
+      "cited_by": [
+        "src/node115-bridge-request-abi/src/ring.rs"
+      ]
+    },
+    {
+      "start_va": "0x455eba0",
+      "end_va": "0x455ec44",
+      "size": 164,
+      "registered_component": "foundation",
+      "cited_by": [
+        "src/bridge/src/state.rs"
+      ]
+    },
+    {
+      "start_va": "0x46ef710",
+      "end_va": "0x46f312f",
+      "size": 14879,
+      "registered_component": "action-wire",
+      "cited_by": [
+        "src/bridge/tests/finalized_withdrawal_emulated.rs"
+      ]
+    },
+    {
+      "start_va": "0x4e3be20",
+      "end_va": "0x4e3bffd",
+      "size": 477,
+      "registered_component": "foundation",
+      "cited_by": [
+        "src/bridge/src/finalized_withdrawal.rs"
+      ]
+    },
+    {
+      "start_va": "0x4e3c5a0",
+      "end_va": "0x4e3c77d",
+      "size": 477,
+      "registered_component": "foundation",
+      "cited_by": [
+        "src/bridge/src/finalized_withdrawal.rs"
+      ]
+    },
+    {
+      "start_va": "0x4e3d4a0",
+      "end_va": "0x4e3d67d",
+      "size": 477,
+      "registered_component": "foundation",
+      "cited_by": [
+        "src/bridge/tests/ledger_recorder_drain_emulated.rs",
+        "src/bridge/src/finalized_withdrawal.rs"
+      ]
+    },
+    {
+      "start_va": "0x51cb290",
+      "end_va": "0x51cb3d9",
+      "size": 329,
+      "registered_component": "abci",
+      "cited_by": [
+        "src/bridge/src/finalized_withdrawal.rs"
+      ]
+    },
+    {
+      "start_va": "0x51cd590",
+      "end_va": "0x51cd6dc",
+      "size": 332,
+      "registered_component": "node-runtime",
+      "cited_by": [
+        "src/bridge/src/finalized_withdrawal.rs"
+      ]
+    },
+    {
+      "start_va": "0x51ce1a0",
+      "end_va": "0x51ce2f5",
+      "size": 341,
+      "registered_component": "node-runtime",
+      "cited_by": [
+        "src/bridge/src/finalized_withdrawal.rs"
+      ]
+    },
+    {
+      "start_va": "0x54f2840",
+      "end_va": "0x54f2b09",
+      "size": 713,
+      "registered_component": "action-dispatch",
+      "cited_by": [
+        "src/bridge/tests/finalized_withdrawal_emulated.rs",
+        "src/bridge/tests/ledger_recorder_emulated.rs",
+        "src/bridge/tests/ledger_recorder_drain_emulated.rs",
+        "src/bridge/src/finalized_withdrawal.rs"
+      ]
+    },
+    {
+      "start_va": "0x54f2b10",
+      "end_va": "0x54f2dc3",
+      "size": 691,
+      "registered_component": "action-dispatch",
+      "cited_by": [
+        "src/bridge/tests/finalized_withdrawal_emulated.rs",
+        "src/bridge/src/finalized_withdrawal.rs"
+      ]
+    }
+  ],
+  "rodata_literals": [
+    {
+      "name": "usdc2_mainnet_key",
+      "va": "0x466e9f",
+      "text": "Usdc2Mainnet"
+    },
+    {
+      "name": "usdc2_mainnet_addr",
+      "va": "0x466eab",
+      "text": "0xaf88d065e77c8cC2239327C5EDb3A432268e5831"
+    },
+    {
+      "name": "bridge2_mainnet_key",
+      "va": "0x466ed5",
+      "text": "Bridge2Mainnet"
+    },
+    {
+      "name": "bridge2_mainnet_addr",
+      "va": "0x466ee3",
+      "text": "0x2Df1c51E09aECF9cacB7bc98cB1742757f163dF7"
+    },
+    {
+      "name": "bridge2_testnet_key",
+      "va": "0x466f0d",
+      "text": "Bridge2Testnet"
+    },
+    {
+      "name": "bridge2_testnet_addr",
+      "va": "0x466f1b",
+      "text": "0x08cfc1B6b2dCF36A1480b99353A354AA8AC56f89"
+    },
+    {
+      "name": "usdc2_testnet_key",
+      "va": "0x466f45",
+      "text": "Usdc2Testnet"
+    },
+    {
+      "name": "usdc2_testnet_addr",
+      "va": "0x466f51",
+      "text": "0x1baAbB04529D43a73232B713C0FE471f7c7334d5"
+    },
+    {
+      "name": "contract_addresses_subdir",
+      "va": "0x432654",
+      "text": "/contract_addresses/"
+    },
+    {
+      "name": "withdrawal_balance_bug",
+      "va": "0x7d30e2",
+      "text": "bridge2 withdrawal balance bug"
+    },
+    {
+      "name": "abi_change_dispute_period",
+      "va": "0x7d3b74",
+      "text": "changeDisputePeriodSeconds"
+    },
+    {
+      "name": "abi_change_block_duration",
+      "va": "0x7d3b8e",
+      "text": "changeBlockDurationMillis"
+    },
+    {
+      "name": "abi_change_locker_threshold",
+      "va": "0x7d3ba7",
+      "text": "changeLockerThreshold"
+    },
+    {
+      "name": "abi_request_withdrawal",
+      "va": "0x7d3bbc",
+      "text": "requestWithdrawal"
+    },
+    {
+      "name": "abi_invalidate_withdrawals",
+      "va": "0x7d3bcd",
+      "text": "invalidateWithdrawals"
+    },
+    {
+      "name": "abi_update_validator_set",
+      "va": "0x7b1c0e",
+      "text": "updateValidatorSet"
+    }
+  ],
+  "bridge2_schema_fields": [
+    {
+      "field": "eth_id_to_deposit_votes",
+      "rodata_va": "0x5c8af4"
+    },
+    {
+      "field": "finished_deposits_data",
+      "rodata_va": "0x5c8b0b"
+    },
+    {
+      "field": "dvp",
+      "rodata_va": "0x459f80"
+    },
+    {
+      "field": "dvpd",
+      "rodata_va": "0x459f80"
+    },
+    {
+      "field": "dvs",
+      "rodata_va": "0x5c8b24"
+    },
+    {
+      "field": "lfd",
+      "rodata_va": "0x5c8b27"
+    },
+    {
+      "field": "withdrawal_signatures",
+      "rodata_va": "0x5c8b2a"
+    },
+    {
+      "field": "withdrawal_finalized_votes",
+      "rodata_va": "0x5c8b3f"
+    },
+    {
+      "field": "finished_withdrawal_to_time",
+      "rodata_va": "0x5c8b59"
+    },
+    {
+      "field": "validator_set_signatures",
+      "rodata_va": "0x5c8b74"
+    },
+    {
+      "field": "validator_set_finalized_votes",
+      "rodata_va": "0x5c8b8c"
+    },
+    {
+      "field": "bal",
+      "rodata_va": "0x430900"
+    },
+    {
+      "field": "last_pruned_deposit_block_number",
+      "rodata_va": "0x458380"
+    },
+    {
+      "field": "oaw",
+      "rodata_va": "0x5c8bac"
+    },
+    {
+      "field": "r",
+      "rodata_va": "0x430429"
+    }
+  ],
+  "instruction_anchors": [
+    {
+      "name": "bridge2_ok_discriminant_0x1a2",
+      "va": "0x44d8448",
+      "bytes_hex": "6681bc24b0000000a201",
+      "description": "cmpw $0x1a2, 0xb0(%rsp) (BRIDGE2_OK_DISCRIMINANT)"
+    },
+    {
+      "name": "bridge2_bal_checked_sub",
+      "va": "0x44d8454",
+      "bytes_hex": "488b83c80100004c29f00f82ad000000",
+      "description": "mov 0x1c8(%rbx),%rax; sub %r14,%rax; jb 0x44d8511 (withdrawal balance underflow guard)"
+    },
+    {
+      "name": "bridge2_deposit_ring_stride_0x68",
+      "va": "0x44d7d4b",
+      "bytes_hex": "486bca68",
+      "description": "imul $0x68, %rdx, %rcx (BRIDGE2_DEPOSIT_RING_STRIDE = 104 B)"
+    },
+    {
+      "name": "bridge_request_jump_table_lea",
+      "va": "0x4526247",
+      "bytes_hex": "488d0dbad42afc",
+      "description": "lea -0x3d52b46(%rip), %rcx -> 0x7d3708 (8-variant BridgeRequest jump table)"
+    },
+    {
+      "name": "bridge_agent_source_a_and_mainnet_cmp",
+      "va": "0x452704b",
+      "bytes_hex": "4080fd03c60061",
+      "description": "cmp $0x3, %bpl; movb $0x61, (%rax) (ChainName::Mainnet check + source = 'a')"
+    },
+    {
+      "name": "bridge_agent_arb_chain_ids",
+      "va": "0x4527052",
+      "bytes_hex": "b9b1a40000baee6e0600480f44d1",
+      "description": "mov $0xa4b1,%ecx (42161); mov $0x66eee,%edx (421614); cmove %rcx,%rdx"
+    },
+    {
+      "name": "bridge_agent_chain_selector_xor3",
+      "va": "0x4526eda",
+      "bytes_hex": "4080fd030f94c183f103",
+      "description": "cmp $0x3,%bpl; sete %cl; xor $0x3,%ecx (Bridge2 contract chain selector)"
+    }
+  ],
+  "call_graph_summary": {
+    "internal_e8_edges": 180,
+    "outbound_registered_component_edges": {
+      "abci": 8,
+      "action-dispatch": 1,
+      "action-wire": 26,
+      "assets": 3,
+      "consensus": 3,
+      "dex-registry": 2,
+      "evm": 2,
+      "evm-rpc": 1,
+      "foundation": 790,
+      "l1-shared": 1,
+      "node-runtime": 4,
+      "staking": 4,
+      "storage": 6
+    },
+    "outbound_uncompared_distinct_callees": 160
+  },
+  "inventory_tsv_sha256": "b6057f8fab3a43702b86758d564f19e4f8e3b4bb576788de076baaa523316a69"
+}

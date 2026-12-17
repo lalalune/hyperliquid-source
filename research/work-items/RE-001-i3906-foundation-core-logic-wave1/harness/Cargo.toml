@@ -1,0 +1,15 @@
+[package]
+name = "foundation_core_logic_wave1"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+tikv-jemallocator = "0.6"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+codegen-units = 1

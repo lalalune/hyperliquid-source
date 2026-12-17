@@ -1,0 +1,97 @@
+{
+ "work_item": "RE-015-node115-info-api-reply-body-drop",
+ "component": "info-api",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "rustc",
+  "-p",
+  "mybin",
+  "--bin",
+  "mybin",
+  "--release",
+  "--offline",
+  "--locked",
+  "--",
+  "-C",
+  "save-temps"
+ ],
+ "bodies_sha256": "cb85cc2637874355b8beef28e5923f43755a6f962479bdcbbe82ba053da4af16",
+ "sources": {
+  "harness/Cargo.lock": "88374580d1c16f593bc8e0551a1c63d4bfa7aaa913b97708ef08428f7d5b4e23",
+  "harness/Cargo.toml": "7ad87b9528dc180ed41a73687d3764d1304174bdf86a18c35e643a6d74d03f05",
+  "harness/mybin/Cargo.toml": "d8841e1a4ef70163d2339748f7763e2d31073f78046d4cbf0a974ebf5f2d8ee5",
+  "harness/mybin/src/main.rs": "793550e510ee6b9438c95ab506b0ae1b6543e4c3dbad0a67cc1d3a0377d786f4",
+  "harness/myinner/Cargo.toml": "5cacbbddc8fa865658a2c438907e87b6d618f89e1f6f9eac25bc1ce104bfa3c2",
+  "harness/myinner/src/lib.rs": "a8d17850c005d573d227d46b3d9941b4176636da56f8a95e5213d9d3100dc568",
+  "harness/mylib/Cargo.toml": "ac510870842d08dd3e6de294b7c083274f4ced5232ec0f5803e0518210b8c6be",
+  "harness/mylib/src/lib.rs": "9a8652f46116f7027beb80886272c79730a31b2fc5fd46cd686fdc9a418e2228"
+ },
+ "records": [
+  {
+   "id": "node115-info-api-i3921-drop-29f2e20",
+   "start": 43986464,
+   "end": 43986631,
+   "symbol": "drop_in_place<myinner::Body>",
+   "source_offset": 0,
+   "target_sha256": "a4297d3044130fe1643866cc5066fed42de048ee14612423bfef6abada0c195a",
+   "source_body_sha256": "cb85cc2637874355b8beef28e5923f43755a6f962479bdcbbe82ba053da4af16",
+   "relocations": [
+    {
+     "offset": 20,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 41,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 62,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 83,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 104,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 133,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 161,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "comparison": {
+    "bytes": 167,
+    "raw_equal_bytes": 139,
+    "relocation_bytes": 28,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+vector	expected	observed
+missing_genesis_empty_forks	panic:0x940a8c:23:0x64be3f8	panic:0x940a8c:23:0x64be3f8
+missing_genesis_with_paris_ttd	panic:0x940a8c:23:0x64be3f8	panic:0x940a8c:23:0x64be3f8
+missing_chain_empty_forks	panic:0x940aa3:21:0x64be410	panic:0x940aa3:21:0x64be410
+missing_chain_with_paris_ttd	panic:0x940aa3:21:0x64be410	panic:0x940aa3:21:0x64be410
+ok_empty_forks_mainnet	ok:paris=0:0:[0, 0, 0, 0]:chain=0:1	ok:paris=0:0:[0, 0, 0, 0]:chain=0:1
+ok_no_paris_only_other_forks	ok:paris=0:0:[0, 0, 0, 0]:chain=1:999	ok:paris=0:0:[0, 0, 0, 0]:chain=1:999
+ok_paris_prefix_miss	ok:paris=0:0:[0, 0, 0, 0]:chain=1:998	ok:paris=0:0:[0, 0, 0, 0]:chain=1:998
+ok_paris_block_not_ttd	ok:paris=0:0:[0, 0, 0, 0]:chain=0:1	ok:paris=0:0:[0, 0, 0, 0]:chain=0:1
+ok_paris_timestamp_not_ttd	ok:paris=0:0:[0, 0, 0, 0]:chain=0:1	ok:paris=0:0:[0, 0, 0, 0]:chain=0:1
+ok_paris_never_not_ttd	ok:paris=0:0:[0, 0, 0, 0]:chain=0:1	ok:paris=0:0:[0, 0, 0, 0]:chain=0:1
+ok_paris_tag6_not_ttd	ok:paris=0:0:[0, 0, 0, 0]:chain=0:1	ok:paris=0:0:[0, 0, 0, 0]:chain=0:1
+ok_paris_ttd_none_zero	ok:paris=1:0:[0, 0, 0, 0]:chain=0:1	ok:paris=1:0:[0, 0, 0, 0]:chain=0:1
+ok_paris_ttd_none_mainnet	ok:paris=1:15537394:[1311768467463790320, 1147797409030816545, 4369, 8738]:chain=0:1	ok:paris=1:15537394:[1311768467463790320, 1147797409030816545, 4369, 8738]:chain=0:1
+ok_paris_ttd_some_with_fork_blk	ok:paris=1:15537394:[15570585907140471125, 3184, 0, 0]:chain=1:999	ok:paris=1:15537394:[15570585907140471125, 3184, 0, 0]:chain=1:999
+ok_paris_ttd_among_7_forks	ok:paris=1:15537394:[77, 88, 99, 111]:chain=1:999	ok:paris=1:15537394:[77, 88, 99, 111]:chain=1:999
+ok_paris_first_in_leaf	ok:paris=1:42:[1, 0, 0, 0]:chain=1:998	ok:paris=1:42:[1, 0, 0, 0]:chain=1:998
+ok_paris_last_in_leaf	ok:paris=1:99:[5, 6, 7, 8]:chain=1:999	ok:paris=1:99:[5, 6, 7, 8]:chain=1:999
+ok_paris_u64_max_act_blk	ok:paris=1:18446744073709551615:[18446744073709551615, 0, 0, 1]:chain=0:1	ok:paris=1:18446744073709551615:[18446744073709551615, 0, 0, 1]:chain=0:1

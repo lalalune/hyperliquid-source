@@ -1,0 +1,2790 @@
+1d722cd3d5108304bdefe41c6f8e943d092e5f06d277c20bff14d4228862538c  src/node115-owned-frame-send/lib.rs
+838df04f2e18b237c4dc7604a49159d94b3b302fe7f877b85f6677799d5e55e5  src/node115-owned-frame-send/Cargo.lock
+13caaace4cd9952b7b6e28d469e2623e637dfafaf6eb5b08cf9aadc49cb5b39a  src/node115-owned-frame-send/tests/adversarial.rs
+1750ea9c14482af5adb8db2abe8c486c0277f4c58a1c5c62deacf4f7cfe6dbe6  src/node115-owned-frame-send/tests/arbitration.rs
+1b2a1c1f236c5fa0f435c357dff039de3349e34d46ac826c50e28fd44c71980b  src/node115-owned-frame-send/tests/budget.rs
+9b08c2b8a622fdcac391cda4884ffbf996e7120ded1b09a5d211ab7ca9f8ded9  src/node115-owned-frame-send/tests/deadline.rs
+f1afa4116db9dc29fadc49ba3f1e13bd9759f7b474eb9d52974004fe6e6650c7  src/node115-owned-frame-send/tests/epoll.rs
+7367f073f003ec148c9ac69ee289590980117444f480fba7a89c4f399a201746  src/node115-owned-frame-send/tests/notification.rs
+181c9e5697ddc9dd9fff26d3d71d008e472031fe92bd6d85bd628c975ea375ca  src/node115-owned-frame-send/tests/registration.rs
+35adbc1df323d2136602a0ed1916d93c32833c09eefa75fa0a266e24bb59c355  src/node115-owned-frame-send/tests/signal.rs
+0ba138e43167f19787100e228c3e4796122bf643ae3822a8ff2c200e3fe1292a  src/node115-owned-frame-send/tests/socket.rs
+07f8b7674f6a69a710b2f0d300c8eef66b2441b2e198da24ae21ab50c4812cbc  src/node115-owned-frame-send/tests/timer.rs
+4b40effb9619f7ece993e41de2ca75ec89b031407926f7042cdd0045b04a237e  src/node115-owned-frame-send/tests/wait.rs
+c5ea9174e3aaa717231257b0cdf02c3a75975a99d3fb7c1b385262dde14f622b  src/node115-owned-frame-send/tests/writable.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+1d722cd3d5108304bdefe41c6f8e943d092e5f06d277c20bff14d4228862538c  src/node115-owned-frame-send/lib.rs
+838df04f2e18b237c4dc7604a49159d94b3b302fe7f877b85f6677799d5e55e5  src/node115-owned-frame-send/Cargo.lock
+9b08c2b8a622fdcac391cda4884ffbf996e7120ded1b09a5d211ab7ca9f8ded9  src/node115-owned-frame-send/tests/deadline.rs
+181c9e5697ddc9dd9fff26d3d71d008e472031fe92bd6d85bd628c975ea375ca  src/node115-owned-frame-send/tests/registration.rs
+   Compiling node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.75s
+     Running unittests lib.rs (src/node115-owned-frame-send/target/debug/deps/node115_owned_frame_send-2789045a44cebffb)
+
+running 5 tests
+test tests::error_after_partial_write_releases_frame ... ok
+test tests::multi_chunk_and_empty_payload ... ok
+test tests::pending_in_second_chunk_resumes_without_charging_twice ... ok
+test tests::short_write_pending_resume_preserves_frame_and_does_not_recharge ... ok
+test tests::zero_progress_releases_frame ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/adversarial.rs (src/node115-owned-frame-send/target/debug/deps/adversarial-a4cf1d031fdd54c6)
+
+running 3 tests
+test lazy_timer_rounds_up_and_chunk_deadlines_uses_30_year_fallback ... ok
+test timed_sender_timeout_on_would_block_and_post_failure_retry ... ok
+test write_all_retries_interrupted_and_rejects_oversize_writer_count ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/arbitration.rs (src/node115-owned-frame-send/target/debug/deps/arbitration-0997b32a2f1ad42b)
+
+running 2 tests
+test ready_success_zero_and_error_win_even_if_expired ... ok
+test second_chunk_suspends_then_expires_once ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/budget.rs (src/node115-owned-frame-send/target/debug/deps/budget-9fc2f1a86f4c9db6)
+
+running 2 tests
+test budget_matrix ... matrix -1 -1 0 -1 -1 0 0
+matrix -1 -1 1 -1 -1 0 1
+matrix -1 0 0 -1 0 0 0
+matrix -1 0 1 -1 0 0 1
+matrix -1 1 0 0 1 0 0
+matrix -1 1 1 0 0 0 1
+matrix -1 2 0 1 2 0 0
+matrix -1 2 1 1 1 0 1
+matrix -1 255 0 254 255 0 0
+matrix -1 255 1 254 254 0 1
+matrix 0 -1 0 -1 -1 0 0
+matrix 0 -1 1 -1 -1 0 1
+matrix 0 0 0 -2 0 1 0
+matrix 0 0 1 -2 0 1 0
+matrix 0 1 0 0 1 0 0
+matrix 0 1 1 0 0 0 1
+matrix 0 2 0 1 2 0 0
+matrix 0 2 1 1 1 0 1
+matrix 0 255 0 254 255 0 0
+matrix 0 255 1 254 254 0 1
+matrix 1 -1 0 -1 -1 0 0
+matrix 1 -1 1 -1 -1 0 1
+matrix 1 0 0 -1 0 0 0
+matrix 1 0 1 -1 0 0 1
+matrix 1 1 0 0 1 0 0
+matrix 1 1 1 0 0 0 1
+matrix 1 2 0 1 2 0 0
+matrix 1 2 1 1 1 0 1
+matrix 1 255 0 254 255 0 0
+matrix 1 255 1 254 254 0 1
+matrix 255 -1 0 -1 -1 0 0
+matrix 255 -1 1 -1 -1 0 1
+matrix 255 0 0 -1 0 0 0
+matrix 255 0 1 -1 0 0 1
+matrix 255 1 0 0 1 0 0
+matrix 255 1 1 0 0 0 1
+matrix 255 2 0 1 2 0 0
+matrix 255 2 1 1 1 0 1
+matrix 255 255 0 254 255 0 0
+matrix 255 255 1 254 254 0 1
+ok
+test unwind_restores_both_kinds_of_guard ...
+thread 'unwind_restores_both_kinds_of_guard' (90959) panicked at tests/budget.rs:74:68:
+timer
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'unwind_restores_both_kinds_of_guard' (90959) panicked at tests/budget.rs:74:68:
+timer
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deadline.rs (src/node115-owned-frame-send/target/debug/deps/deadline-6a874bbda9076d73)
+
+running 3 tests
+test each_chunk_samples_again ... ok
+test limits ... vector 7 999999998 2 1 9 999999999 1
+vector 7 999999999 2 1 10 0 1
+vector 9223372036854775806 999999999 1 0 9223372036854775807 999999999 1
+vector 9223372036854775806 999999999 1 1 946080013 17 2
+vector 5 0 9223372036854775807 0 946080013 17 2
+vector 0 0 9223372036854775808 0 946080013 17 2
+vector 1 0 18446744073709551615 0 946080013 17 2
+ok
+test second_overflow - should panic ...
+thread 'second_overflow' (90963) panicked at lib.rs:190:18:
+overflow when adding duration to instant
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/epoll.rs (src/node115-owned-frame-send/target/debug/deps/epoll-12d846ea7605e5db)
+
+running 2 tests
+test admitted_flags ... eptrace 0 65536 0 0
+eptrace 1 65537 0 0
+eptrace 2 65553 0 0
+eptrace 3 65553 0 0
+eptrace 4 65538 1 1
+eptrace 5 65539 1 1
+eptrace 6 65555 1 1
+eptrace 7 65555 1 1
+eptrace 8 65576 1 1
+eptrace 9 65569 0 0
+eptrace 10 65585 0 0
+eptrace 11 65585 0 0
+eptrace 12 65578 1 1
+eptrace 13 65579 1 1
+eptrace 14 65595 1 1
+eptrace 15 65595 1 1
+eptrace 16 65548 1 1
+eptrace 17 65549 1 1
+eptrace 18 65565 1 1
+eptrace 19 65565 1 1
+eptrace 20 65550 1 1
+eptrace 21 65551 1 1
+eptrace 22 65567 1 1
+eptrace 23 65567 1 1
+eptrace 24 65580 1 1
+eptrace 25 65581 1 1
+eptrace 26 65597 1 1
+eptrace 27 65597 1 1
+eptrace 28 65582 1 1
+eptrace 29 65583 1 1
+eptrace 30 65599 1 1
+eptrace 31 65599 1 1
+eptrace 8192 65536 0 0
+eptrace 8193 65541 0 0
+eptrace 8194 65553 0 0
+eptrace 8195 65557 0 0
+eptrace 8196 65538 1 1
+eptrace 8197 65543 1 1
+eptrace 8198 65555 1 1
+eptrace 8199 65559 1 1
+eptrace 8200 65568 0 0
+eptrace 8201 65573 0 0
+eptrace 8202 65585 0 0
+eptrace 8203 65589 0 0
+eptrace 8204 65578 1 1
+eptrace 8205 65583 1 1
+eptrace 8206 65595 1 1
+eptrace 8207 65599 1 1
+eptrace 8208 65548 1 1
+eptrace 8209 65549 1 1
+eptrace 8210 65565 1 1
+eptrace 8211 65565 1 1
+eptrace 8212 65550 1 1
+eptrace 8213 65551 1 1
+eptrace 8214 65567 1 1
+eptrace 8215 65567 1 1
+eptrace 8216 65580 1 1
+eptrace 8217 65581 1 1
+eptrace 8218 65597 1 1
+eptrace 8219 65597 1 1
+eptrace 8220 65582 1 1
+eptrace 8221 65583 1 1
+eptrace 8222 65599 1 1
+eptrace 8223 65599 1 1
+eptrace 2147483648 65536 0 0
+eptrace 2147483649 65537 0 0
+eptrace 2147483650 65553 0 0
+eptrace 2147483651 65553 0 0
+eptrace 2147483652 65538 1 1
+eptrace 2147483653 65539 1 1
+eptrace 2147483654 65555 1 1
+eptrace 2147483655 65555 1 1
+eptrace 2147483656 65568 0 0
+eptrace 2147483657 65569 0 0
+eptrace 2147483658 65585 0 0
+eptrace 2147483659 65585 0 0
+eptrace 2147483660 65578 1 1
+eptrace 2147483661 65579 1 1
+eptrace 2147483662 65595 1 1
+eptrace 2147483663 65595 1 1
+eptrace 2147483664 65548 1 1
+eptrace 2147483665 65549 1 1
+eptrace 2147483666 65565 1 1
+eptrace 2147483667 65565 1 1
+eptrace 2147483668 65550 1 1
+eptrace 2147483669 65551 1 1
+eptrace 2147483670 65567 1 1
+eptrace 2147483671 65567 1 1
+eptrace 2147483672 65580 1 1
+eptrace 2147483673 65581 1 1
+eptrace 2147483674 65597 1 1
+eptrace 2147483675 65597 1 1
+eptrace 2147483676 65582 1 1
+eptrace 2147483677 65583 1 1
+eptrace 2147483678 65599 1 1
+eptrace 2147483679 65599 1 1
+eptrace 4294967264 65536 0 0
+eptrace 4294967265 65541 0 0
+eptrace 4294967266 65553 0 0
+eptrace 4294967267 65557 0 0
+eptrace 4294967268 65538 1 1
+eptrace 4294967269 65543 1 1
+eptrace 4294967270 65555 1 1
+eptrace 4294967271 65559 1 1
+eptrace 4294967272 65568 0 0
+eptrace 4294967273 65573 0 0
+eptrace 4294967274 65585 0 0
+eptrace 4294967275 65589 0 0
+eptrace 4294967276 65578 1 1
+eptrace 4294967277 65583 1 1
+eptrace 4294967278 65595 1 1
+eptrace 4294967279 65599 1 1
+eptrace 4294967280 65548 1 1
+eptrace 4294967281 65549 1 1
+eptrace 4294967282 65565 1 1
+eptrace 4294967283 65565 1 1
+eptrace 4294967284 65550 1 1
+eptrace 4294967285 65551 1 1
+eptrace 4294967286 65567 1 1
+eptrace 4294967287 65567 1 1
+eptrace 4294967288 65580 1 1
+eptrace 4294967289 65581 1 1
+eptrace 4294967290 65597 1 1
+eptrace 4294967291 65597 1 1
+eptrace 4294967292 65582 1 1
+eptrace 4294967293 65583 1 1
+eptrace 4294967294 65599 1 1
+eptrace 4294967295 65599 1 1
+ok
+test repeated_and_reserved_tokens ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/notification.rs (src/node115-owned-frame-send/target/debug/deps/notification-87f6040ea1428d2c)
+
+running 3 tests
+test callback_can_reenter ... ok
+test notification_cases ... notify 0 0 65536 0 1
+notify 0 1 65537 0 1
+notify 0 2 65538 1 0
+notify 0 3 65539 1 0
+notify 0 4 65540 0 1
+notify 0 5 65541 0 1
+notify 0 6 65542 1 0
+notify 0 7 65543 1 0
+notify 0 8 65544 1 0
+notify 0 9 65545 1 0
+notify 0 10 65546 1 0
+notify 0 11 65547 1 0
+notify 0 12 65548 1 0
+notify 0 13 65549 1 0
+notify 0 14 65550 1 0
+notify 0 15 65551 1 0
+notify 0 16 65552 0 1
+notify 0 17 65553 0 1
+notify 0 18 65554 1 0
+notify 0 19 65555 1 0
+notify 0 20 65556 0 1
+notify 0 21 65557 0 1
+notify 0 22 65558 1 0
+notify 0 23 65559 1 0
+notify 0 24 65560 1 0
+notify 0 25 65561 1 0
+notify 0 26 65562 1 0
+notify 0 27 65563 1 0
+notify 0 28 65564 1 0
+notify 0 29 65565 1 0
+notify 0 30 65566 1 0
+notify 0 31 65567 1 0
+notify 0 32 65568 0 1
+notify 0 33 65569 0 1
+notify 0 34 65570 1 0
+notify 0 35 65571 1 0
+notify 0 36 65572 0 1
+notify 0 37 65573 0 1
+notify 0 38 65574 1 0
+notify 0 39 65575 1 0
+notify 0 40 65576 1 0
+notify 0 41 65577 1 0
+notify 0 42 65578 1 0
+notify 0 43 65579 1 0
+notify 0 44 65580 1 0
+notify 0 45 65581 1 0
+notify 0 46 65582 1 0
+notify 0 47 65583 1 0
+notify 0 48 65584 0 1
+notify 0 49 65585 0 1
+notify 0 50 65586 1 0
+notify 0 51 65587 1 0
+notify 0 52 65588 0 1
+notify 0 53 65589 0 1
+notify 0 54 65590 1 0
+notify 0 55 65591 1 0
+notify 0 56 65592 1 0
+notify 0 57 65593 1 0
+notify 0 58 65594 1 0
+notify 0 59 65595 1 0
+notify 0 60 65596 1 0
+notify 0 61 65597 1 0
+notify 0 62 65598 1 0
+notify 0 63 65599 1 0
+notify 0 64 2147483648 1 0
+notify 5 0 65541 0 1
+notify 5 1 65541 0 1
+notify 5 2 65543 1 0
+notify 5 3 65543 1 0
+notify 5 4 65541 0 1
+notify 5 5 65541 0 1
+notify 5 6 65543 1 0
+notify 5 7 65543 1 0
+notify 5 8 65549 1 0
+notify 5 9 65549 1 0
+notify 5 10 65551 1 0
+notify 5 11 65551 1 0
+notify 5 12 65549 1 0
+notify 5 13 65549 1 0
+notify 5 14 65551 1 0
+notify 5 15 65551 1 0
+notify 5 16 65557 0 1
+notify 5 17 65557 0 1
+notify 5 18 65559 1 0
+notify 5 19 65559 1 0
+notify 5 20 65557 0 1
+notify 5 21 65557 0 1
+notify 5 22 65559 1 0
+notify 5 23 65559 1 0
+notify 5 24 65565 1 0
+notify 5 25 65565 1 0
+notify 5 26 65567 1 0
+notify 5 27 65567 1 0
+notify 5 28 65565 1 0
+notify 5 29 65565 1 0
+notify 5 30 65567 1 0
+notify 5 31 65567 1 0
+notify 5 32 65573 0 1
+notify 5 33 65573 0 1
+notify 5 34 65575 1 0
+notify 5 35 65575 1 0
+notify 5 36 65573 0 1
+notify 5 37 65573 0 1
+notify 5 38 65575 1 0
+notify 5 39 65575 1 0
+notify 5 40 65581 1 0
+notify 5 41 65581 1 0
+notify 5 42 65583 1 0
+notify 5 43 65583 1 0
+notify 5 44 65581 1 0
+notify 5 45 65581 1 0
+notify 5 46 65583 1 0
+notify 5 47 65583 1 0
+notify 5 48 65589 0 1
+notify 5 49 65589 0 1
+notify 5 50 65591 1 0
+notify 5 51 65591 1 0
+notify 5 52 65589 0 1
+notify 5 53 65589 0 1
+notify 5 54 65591 1 0
+notify 5 55 65591 1 0
+notify 5 56 65597 1 0
+notify 5 57 65597 1 0
+notify 5 58 65599 1 0
+notify 5 59 65599 1 0
+notify 5 60 65597 1 0
+notify 5 61 65597 1 0
+notify 5 62 65599 1 0
+notify 5 63 65599 1 0
+notify 5 64 2147483653 1 0
+notify 10 0 65546 0 1
+notify 10 1 65547 0 1
+notify 10 2 65546 1 0
+notify 10 3 65547 1 0
+notify 10 4 65550 0 1
+notify 10 5 65551 0 1
+notify 10 6 65550 1 0
+notify 10 7 65551 1 0
+notify 10 8 65546 1 0
+notify 10 9 65547 1 0
+notify 10 10 65546 1 0
+notify 10 11 65547 1 0
+notify 10 12 65550 1 0
+notify 10 13 65551 1 0
+notify 10 14 65550 1 0
+notify 10 15 65551 1 0
+notify 10 16 65562 0 1
+notify 10 17 65563 0 1
+notify 10 18 65562 1 0
+notify 10 19 65563 1 0
+notify 10 20 65566 0 1
+notify 10 21 65567 0 1
+notify 10 22 65566 1 0
+notify 10 23 65567 1 0
+notify 10 24 65562 1 0
+notify 10 25 65563 1 0
+notify 10 26 65562 1 0
+notify 10 27 65563 1 0
+notify 10 28 65566 1 0
+notify 10 29 65567 1 0
+notify 10 30 65566 1 0
+notify 10 31 65567 1 0
+notify 10 32 65578 0 1
+notify 10 33 65579 0 1
+notify 10 34 65578 1 0
+notify 10 35 65579 1 0
+notify 10 36 65582 0 1
+notify 10 37 65583 0 1
+notify 10 38 65582 1 0
+notify 10 39 65583 1 0
+notify 10 40 65578 1 0
+notify 10 41 65579 1 0
+notify 10 42 65578 1 0
+notify 10 43 65579 1 0
+notify 10 44 65582 1 0
+notify 10 45 65583 1 0
+notify 10 46 65582 1 0
+notify 10 47 65583 1 0
+notify 10 48 65594 0 1
+notify 10 49 65595 0 1
+notify 10 50 65594 1 0
+notify 10 51 65595 1 0
+notify 10 52 65598 0 1
+notify 10 53 65599 0 1
+notify 10 54 65598 1 0
+notify 10 55 65599 1 0
+notify 10 56 65594 1 0
+notify 10 57 65595 1 0
+notify 10 58 65594 1 0
+notify 10 59 65595 1 0
+notify 10 60 65598 1 0
+notify 10 61 65599 1 0
+notify 10 62 65598 1 0
+notify 10 63 65599 1 0
+notify 10 64 2147483658 1 0
+notify 16711681 0 16777217 0 1
+notify 16711681 1 16777217 0 1
+notify 16711681 2 16777219 1 0
+notify 16711681 3 16777219 1 0
+notify 16711681 4 16777221 0 1
+notify 16711681 5 16777221 0 1
+notify 16711681 6 16777223 1 0
+notify 16711681 7 16777223 1 0
+notify 16711681 8 16777225 1 0
+notify 16711681 9 16777225 1 0
+notify 16711681 10 16777227 1 0
+notify 16711681 11 16777227 1 0
+notify 16711681 12 16777229 1 0
+notify 16711681 13 16777229 1 0
+notify 16711681 14 16777231 1 0
+notify 16711681 15 16777231 1 0
+notify 16711681 16 16777233 0 1
+notify 16711681 17 16777233 0 1
+notify 16711681 18 16777235 1 0
+notify 16711681 19 16777235 1 0
+notify 16711681 20 16777237 0 1
+notify 16711681 21 16777237 0 1
+notify 16711681 22 16777239 1 0
+notify 16711681 23 16777239 1 0
+notify 16711681 24 16777241 1 0
+notify 16711681 25 16777241 1 0
+notify 16711681 26 16777243 1 0
+notify 16711681 27 16777243 1 0
+notify 16711681 28 16777245 1 0
+notify 16711681 29 16777245 1 0
+notify 16711681 30 16777247 1 0
+notify 16711681 31 16777247 1 0
+notify 16711681 32 16777249 0 1
+notify 16711681 33 16777249 0 1
+notify 16711681 34 16777251 1 0
+notify 16711681 35 16777251 1 0
+notify 16711681 36 16777253 0 1
+notify 16711681 37 16777253 0 1
+notify 16711681 38 16777255 1 0
+notify 16711681 39 16777255 1 0
+notify 16711681 40 16777257 1 0
+notify 16711681 41 16777257 1 0
+notify 16711681 42 16777259 1 0
+notify 16711681 43 16777259 1 0
+notify 16711681 44 16777261 1 0
+notify 16711681 45 16777261 1 0
+notify 16711681 46 16777263 1 0
+notify 16711681 47 16777263 1 0
+notify 16711681 48 16777265 0 1
+notify 16711681 49 16777265 0 1
+notify 16711681 50 16777267 1 0
+notify 16711681 51 16777267 1 0
+notify 16711681 52 16777269 0 1
+notify 16711681 53 16777269 0 1
+notify 16711681 54 16777271 1 0
+notify 16711681 55 16777271 1 0
+notify 16711681 56 16777273 1 0
+notify 16711681 57 16777273 1 0
+notify 16711681 58 16777275 1 0
+notify 16711681 59 16777275 1 0
+notify 16711681 60 16777277 1 0
+notify 16711681 61 16777277 1 0
+notify 16711681 62 16777279 1 0
+notify 16711681 63 16777279 1 0
+notify 16711681 64 2164195329 1 0
+notify 2147418175 0 63 0 1
+notify 2147418175 1 63 0 1
+notify 2147418175 2 63 1 0
+notify 2147418175 3 63 1 0
+notify 2147418175 4 63 0 1
+notify 2147418175 5 63 0 1
+notify 2147418175 6 63 1 0
+notify 2147418175 7 63 1 0
+notify 2147418175 8 63 1 0
+notify 2147418175 9 63 1 0
+notify 2147418175 10 63 1 0
+notify 2147418175 11 63 1 0
+notify 2147418175 12 63 1 0
+notify 2147418175 13 63 1 0
+notify 2147418175 14 63 1 0
+notify 2147418175 15 63 1 0
+notify 2147418175 16 63 0 1
+notify 2147418175 17 63 0 1
+notify 2147418175 18 63 1 0
+notify 2147418175 19 63 1 0
+notify 2147418175 20 63 0 1
+notify 2147418175 21 63 0 1
+notify 2147418175 22 63 1 0
+notify 2147418175 23 63 1 0
+notify 2147418175 24 63 1 0
+notify 2147418175 25 63 1 0
+notify 2147418175 26 63 1 0
+notify 2147418175 27 63 1 0
+notify 2147418175 28 63 1 0
+notify 2147418175 29 63 1 0
+notify 2147418175 30 63 1 0
+notify 2147418175 31 63 1 0
+notify 2147418175 32 63 0 1
+notify 2147418175 33 63 0 1
+notify 2147418175 34 63 1 0
+notify 2147418175 35 63 1 0
+notify 2147418175 36 63 0 1
+notify 2147418175 37 63 0 1
+notify 2147418175 38 63 1 0
+notify 2147418175 39 63 1 0
+notify 2147418175 40 63 1 0
+notify 2147418175 41 63 1 0
+notify 2147418175 42 63 1 0
+notify 2147418175 43 63 1 0
+notify 2147418175 44 63 1 0
+notify 2147418175 45 63 1 0
+notify 2147418175 46 63 1 0
+notify 2147418175 47 63 1 0
+notify 2147418175 48 63 0 1
+notify 2147418175 49 63 0 1
+notify 2147418175 50 63 1 0
+notify 2147418175 51 63 1 0
+notify 2147418175 52 63 0 1
+notify 2147418175 53 63 0 1
+notify 2147418175 54 63 1 0
+notify 2147418175 55 63 1 0
+notify 2147418175 56 63 1 0
+notify 2147418175 57 63 1 0
+notify 2147418175 58 63 1 0
+notify 2147418175 59 63 1 0
+notify 2147418175 60 63 1 0
+notify 2147418175 61 63 1 0
+notify 2147418175 62 63 1 0
+notify 2147418175 63 63 1 0
+notify 2147418175 64 4294901823 1 0
+notify 2147483650 0 65538 0 1
+notify 2147483650 1 65539 0 1
+notify 2147483650 2 65538 1 0
+notify 2147483650 3 65539 1 0
+notify 2147483650 4 65542 0 1
+notify 2147483650 5 65543 0 1
+notify 2147483650 6 65542 1 0
+notify 2147483650 7 65543 1 0
+notify 2147483650 8 65546 1 0
+notify 2147483650 9 65547 1 0
+notify 2147483650 10 65546 1 0
+notify 2147483650 11 65547 1 0
+notify 2147483650 12 65550 1 0
+notify 2147483650 13 65551 1 0
+notify 2147483650 14 65550 1 0
+notify 2147483650 15 65551 1 0
+notify 2147483650 16 65554 0 1
+notify 2147483650 17 65555 0 1
+notify 2147483650 18 65554 1 0
+notify 2147483650 19 65555 1 0
+notify 2147483650 20 65558 0 1
+notify 2147483650 21 65559 0 1
+notify 2147483650 22 65558 1 0
+notify 2147483650 23 65559 1 0
+notify 2147483650 24 65562 1 0
+notify 2147483650 25 65563 1 0
+notify 2147483650 26 65562 1 0
+notify 2147483650 27 65563 1 0
+notify 2147483650 28 65566 1 0
+notify 2147483650 29 65567 1 0
+notify 2147483650 30 65566 1 0
+notify 2147483650 31 65567 1 0
+notify 2147483650 32 65570 0 1
+notify 2147483650 33 65571 0 1
+notify 2147483650 34 65570 1 0
+notify 2147483650 35 65571 1 0
+notify 2147483650 36 65574 0 1
+notify 2147483650 37 65575 0 1
+notify 2147483650 38 65574 1 0
+notify 2147483650 39 65575 1 0
+notify 2147483650 40 65578 1 0
+notify 2147483650 41 65579 1 0
+notify 2147483650 42 65578 1 0
+notify 2147483650 43 65579 1 0
+notify 2147483650 44 65582 1 0
+notify 2147483650 45 65583 1 0
+notify 2147483650 46 65582 1 0
+notify 2147483650 47 65583 1 0
+notify 2147483650 48 65586 0 1
+notify 2147483650 49 65587 0 1
+notify 2147483650 50 65586 1 0
+notify 2147483650 51 65587 1 0
+notify 2147483650 52 65590 0 1
+notify 2147483650 53 65591 0 1
+notify 2147483650 54 65590 1 0
+notify 2147483650 55 65591 1 0
+notify 2147483650 56 65594 1 0
+notify 2147483650 57 65595 1 0
+notify 2147483650 58 65594 1 0
+notify 2147483650 59 65595 1 0
+notify 2147483650 60 65598 1 0
+notify 2147483650 61 65599 1 0
+notify 2147483650 62 65598 1 0
+notify 2147483650 63 65599 1 0
+notify 2147483650 64 2147483650 1 0
+notify 18446744073709551615 0 63 0 1
+notify 18446744073709551615 1 63 0 1
+notify 18446744073709551615 2 63 1 0
+notify 18446744073709551615 3 63 1 0
+notify 18446744073709551615 4 63 0 1
+notify 18446744073709551615 5 63 0 1
+notify 18446744073709551615 6 63 1 0
+notify 18446744073709551615 7 63 1 0
+notify 18446744073709551615 8 63 1 0
+notify 18446744073709551615 9 63 1 0
+notify 18446744073709551615 10 63 1 0
+notify 18446744073709551615 11 63 1 0
+notify 18446744073709551615 12 63 1 0
+notify 18446744073709551615 13 63 1 0
+notify 18446744073709551615 14 63 1 0
+notify 18446744073709551615 15 63 1 0
+notify 18446744073709551615 16 63 0 1
+notify 18446744073709551615 17 63 0 1
+notify 18446744073709551615 18 63 1 0
+notify 18446744073709551615 19 63 1 0
+notify 18446744073709551615 20 63 0 1
+notify 18446744073709551615 21 63 0 1
+notify 18446744073709551615 22 63 1 0
+notify 18446744073709551615 23 63 1 0
+notify 18446744073709551615 24 63 1 0
+notify 18446744073709551615 25 63 1 0
+notify 18446744073709551615 26 63 1 0
+notify 18446744073709551615 27 63 1 0
+notify 18446744073709551615 28 63 1 0
+notify 18446744073709551615 29 63 1 0
+notify 18446744073709551615 30 63 1 0
+notify 18446744073709551615 31 63 1 0
+notify 18446744073709551615 32 63 0 1
+notify 18446744073709551615 33 63 0 1
+notify 18446744073709551615 34 63 1 0
+notify 18446744073709551615 35 63 1 0
+notify 18446744073709551615 36 63 0 1
+notify 18446744073709551615 37 63 0 1
+notify 18446744073709551615 38 63 1 0
+notify 18446744073709551615 39 63 1 0
+notify 18446744073709551615 40 63 1 0
+notify 18446744073709551615 41 63 1 0
+notify 18446744073709551615 42 63 1 0
+notify 18446744073709551615 43 63 1 0
+notify 18446744073709551615 44 63 1 0
+notify 18446744073709551615 45 63 1 0
+notify 18446744073709551615 46 63 1 0
+notify 18446744073709551615 47 63 1 0
+notify 18446744073709551615 48 63 0 1
+notify 18446744073709551615 49 63 0 1
+notify 18446744073709551615 50 63 1 0
+notify 18446744073709551615 51 63 1 0
+notify 18446744073709551615 52 63 0 1
+notify 18446744073709551615 53 63 0 1
+notify 18446744073709551615 54 63 1 0
+notify 18446744073709551615 55 63 1 0
+notify 18446744073709551615 56 63 1 0
+notify 18446744073709551615 57 63 1 0
+notify 18446744073709551615 58 63 1 0
+notify 18446744073709551615 59 63 1 0
+notify 18446744073709551615 60 63 1 0
+notify 18446744073709551615 61 63 1 0
+notify 18446744073709551615 62 63 1 0
+notify 18446744073709551615 63 63 1 0
+notify 18446744073709551615 64 18446744073709551615 1 0
+ok
+test stale_eagain_and_shutdown ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/registration.rs (src/node115-owned-frame-send/target/debug/deps/registration-455930c12411c4bb)
+
+running 3 tests
+test register_once_and_release_after_outer_handle ... events 0 false ["handle"]
+events 2 false ["register", "poll", "poll", "handle", "entry"]
+events 1 true ["register", "poll", "handle", "entry"]
+ok
+test rounding_overflows_only_on_poll - should panic ...
+thread 'rounding_overflows_only_on_poll' (90973) panicked at lib.rs:166:18:
+overflow when adding duration to instant
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test ticks ... tick 1 0 2 0 0
+tick 1 123 1 123 0
+tick 1 124 1 123 1
+tick 1 1000123 1 123 1
+tick 1 1000124 1 123 2
+tick 2 999000000 1 999000001 1000
+tick 2 999000001 1 999000000 1001
+tick 3 0 1 900000000 1100
+tick 18446744073709551 612000000 0 0 18446744073709551612
+tick 18446744073709551 613000000 0 0 18446744073709551613
+tick 18446744073709551 614000000 0 0 18446744073709551613
+tick 18446744073709552 0 0 0 18446744073709551613
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/signal.rs (src/node115-owned-frame-send/target/debug/deps/signal-2f4169909ec0cb73)
+
+running 2 tests
+test drain_errno_table ... drain 0 -1 3 0 0 1 0
+drain 1 1 3 0 0 1 0
+drain 2 2 3 0 0 1 0
+drain 3 3 3 0 0 1 0
+drain 4 4 3 0 0 1 0
+drain 5 5 3 0 0 1 0
+drain 6 6 3 0 0 1 0
+drain 7 7 3 0 0 1 0
+drain 8 8 3 0 0 1 0
+drain 9 9 3 0 0 1 0
+drain 10 10 3 0 0 1 0
+drain 11 0 3 1 0 0 2
+drain 12 12 3 0 0 1 0
+drain 13 13 3 0 0 1 0
+drain 14 14 3 0 0 1 0
+drain 15 15 3 0 0 1 0
+drain 16 16 3 0 0 1 0
+drain 17 17 3 0 0 1 0
+drain 18 18 3 0 0 1 0
+drain 19 19 3 0 0 1 0
+drain 20 20 3 0 0 1 0
+drain 21 21 3 0 0 1 0
+drain 22 22 3 0 0 1 0
+drain 23 23 3 0 0 1 0
+drain 24 24 3 0 0 1 0
+drain 25 25 3 0 0 1 0
+drain 26 26 3 0 0 1 0
+drain 27 27 3 0 0 1 0
+drain 28 28 3 0 0 1 0
+drain 29 29 3 0 0 1 0
+drain 30 30 3 0 0 1 0
+drain 31 31 3 0 0 1 0
+drain 32 32 3 0 0 1 0
+drain 33 33 3 0 0 1 0
+drain 34 34 3 0 0 1 0
+drain 35 35 3 0 0 1 0
+drain 36 36 3 0 0 1 0
+drain 37 37 3 0 0 1 0
+drain 38 38 3 0 0 1 0
+drain 39 39 3 0 0 1 0
+drain 40 40 3 0 0 1 0
+drain 41 41 3 0 0 1 0
+drain 42 42 3 0 0 1 0
+drain 43 43 3 0 0 1 0
+drain 44 44 3 0 0 1 0
+drain 45 45 3 0 0 1 0
+drain 46 46 3 0 0 1 0
+drain 47 47 3 0 0 1 0
+drain 48 48 3 0 0 1 0
+drain 49 49 3 0 0 1 0
+drain 50 50 3 0 0 1 0
+drain 51 51 3 0 0 1 0
+drain 52 52 3 0 0 1 0
+drain 53 53 3 0 0 1 0
+drain 54 54 3 0 0 1 0
+drain 55 55 3 0 0 1 0
+drain 56 56 3 0 0 1 0
+drain 57 57 3 0 0 1 0
+drain 58 58 3 0 0 1 0
+drain 59 59 3 0 0 1 0
+drain 60 60 3 0 0 1 0
+drain 61 61 3 0 0 1 0
+drain 62 62 3 0 0 1 0
+drain 63 63 3 0 0 1 0
+drain 64 64 3 0 0 1 0
+drain 65 65 3 0 0 1 0
+drain 66 66 3 0 0 1 0
+drain 67 67 3 0 0 1 0
+drain 68 68 3 0 0 1 0
+drain 69 69 3 0 0 1 0
+drain 70 70 3 0 0 1 0
+drain 71 71 3 0 0 1 0
+drain 72 72 3 0 0 1 0
+drain 73 73 3 0 0 1 0
+drain 74 74 3 0 0 1 0
+drain 75 75 3 0 0 1 0
+drain 76 76 3 0 0 1 0
+drain 77 77 3 0 0 1 0
+drain 78 78 3 0 0 1 0
+drain 79 79 3 0 0 1 0
+drain 80 80 3 0 0 1 0
+drain 81 81 3 0 0 1 0
+drain 82 82 3 0 0 1 0
+drain 83 83 3 0 0 1 0
+drain 84 84 3 0 0 1 0
+drain 85 85 3 0 0 1 0
+drain 86 86 3 0 0 1 0
+drain 87 87 3 0 0 1 0
+drain 88 88 3 0 0 1 0
+drain 89 89 3 0 0 1 0
+drain 90 90 3 0 0 1 0
+drain 91 91 3 0 0 1 0
+drain 92 92 3 0 0 1 0
+drain 93 93 3 0 0 1 0
+drain 94 94 3 0 0 1 0
+drain 95 95 3 0 0 1 0
+drain 96 96 3 0 0 1 0
+drain 97 97 3 0 0 1 0
+drain 98 98 3 0 0 1 0
+drain 99 99 3 0 0 1 0
+drain 100 100 3 0 0 1 0
+drain 101 101 3 0 0 1 0
+drain 102 102 3 0 0 1 0
+drain 103 103 3 0 0 1 0
+drain 104 104 3 0 0 1 0
+drain 105 105 3 0 0 1 0
+drain 106 106 3 0 0 1 0
+drain 107 107 3 0 0 1 0
+drain 108 108 3 0 0 1 0
+drain 109 109 3 0 0 1 0
+drain 110 110 3 0 0 1 0
+drain 111 111 3 0 0 1 0
+drain 112 112 3 0 0 1 0
+drain 113 113 3 0 0 1 0
+drain 114 114 3 0 0 1 0
+drain 115 115 3 0 0 1 0
+drain 116 116 3 0 0 1 0
+drain 117 117 3 0 0 1 0
+drain 118 118 3 0 0 1 0
+drain 119 119 3 0 0 1 0
+drain 120 120 3 0 0 1 0
+drain 121 121 3 0 0 1 0
+drain 122 122 3 0 0 1 0
+drain 123 123 3 0 0 1 0
+ok
+test writer_precedes_signal_delivery ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/socket.rs (src/node115-owned-frame-send/target/debug/deps/socket-d328f6442655c0b0)
+
+running 5 tests
+test linux_errno_classes ... errno_case 1 1
+errno_case 2 1
+errno_case 3 1
+errno_case 4 1
+errno_case 5 1
+errno_case 6 1
+errno_case 7 1
+errno_case 8 1
+errno_case 9 1
+errno_case 10 1
+errno_case 11 2
+errno_case 12 1
+errno_case 13 1
+errno_case 14 1
+errno_case 15 1
+errno_case 16 1
+errno_case 17 1
+errno_case 18 1
+errno_case 19 1
+errno_case 20 1
+errno_case 21 1
+errno_case 22 1
+errno_case 23 1
+errno_case 24 1
+errno_case 25 1
+errno_case 26 1
+errno_case 27 1
+errno_case 28 1
+errno_case 29 1
+errno_case 30 1
+errno_case 31 1
+errno_case 32 1
+errno_case 33 1
+errno_case 34 1
+errno_case 35 1
+errno_case 36 1
+errno_case 37 1
+errno_case 38 1
+errno_case 39 1
+errno_case 40 1
+errno_case 41 1
+errno_case 42 1
+errno_case 43 1
+errno_case 44 1
+errno_case 45 1
+errno_case 46 1
+errno_case 47 1
+errno_case 48 1
+errno_case 49 1
+errno_case 50 1
+errno_case 51 1
+errno_case 52 1
+errno_case 53 1
+errno_case 54 1
+errno_case 55 1
+errno_case 56 1
+errno_case 57 1
+errno_case 58 1
+errno_case 59 1
+errno_case 60 1
+errno_case 61 1
+errno_case 62 1
+errno_case 63 1
+errno_case 64 1
+errno_case 65 1
+errno_case 66 1
+errno_case 67 1
+errno_case 68 1
+errno_case 69 1
+errno_case 70 1
+errno_case 71 1
+errno_case 72 1
+errno_case 73 1
+errno_case 74 1
+errno_case 75 1
+errno_case 76 1
+errno_case 77 1
+errno_case 78 1
+errno_case 79 1
+errno_case 80 1
+errno_case 81 1
+errno_case 82 1
+errno_case 83 1
+errno_case 84 1
+errno_case 85 1
+errno_case 86 1
+errno_case 87 1
+errno_case 88 1
+errno_case 89 1
+errno_case 90 1
+errno_case 91 1
+errno_case 92 1
+errno_case 93 1
+errno_case 94 1
+errno_case 95 1
+errno_case 96 1
+errno_case 97 1
+errno_case 98 1
+errno_case 99 1
+errno_case 100 1
+errno_case 101 1
+errno_case 102 1
+errno_case 103 1
+errno_case 104 1
+errno_case 105 1
+errno_case 106 1
+errno_case 107 1
+errno_case 108 1
+errno_case 109 1
+errno_case 110 1
+errno_case 111 1
+errno_case 112 1
+errno_case 113 1
+errno_case 114 1
+errno_case 115 1
+errno_case 116 1
+errno_case 117 1
+errno_case 118 1
+errno_case 119 1
+errno_case 120 1
+errno_case 121 1
+errno_case 122 1
+errno_case 123 1
+ok
+test readiness_retry_refund_and_resume ... ok
+test refresh_snapshot_at_next_chunk ... ok
+test send_routes ... socket -11 0 0 18446744073709551615 1 1 1
+socket -11 0 1 18446744073709551615 1 1 1
+socket -11 0 2 18446744073709551615 1 1 1
+socket -11 0 12 18446744073709551615 1 1 1
+socket -11 0 48 18446744073709551615 1 1 1
+socket -11 0 18446744073709551615 18446744073709551615 1 1 1
+socket -11 255 0 16711743 1 1 1
+socket -11 255 1 16711742 1 1 1
+socket -11 255 2 16711741 1 1 1
+socket -11 255 12 16711743 1 1 1
+socket -11 255 48 16711695 1 1 1
+socket -11 255 18446744073709551615 16711692 1 1 1
+socket -4 0 0 18446744073709551615 -4 0 0
+socket -4 0 1 18446744073709551615 -4 0 0
+socket -4 0 2 18446744073709551615 -4 0 0
+socket -4 0 12 18446744073709551615 -4 0 0
+socket -4 0 48 18446744073709551615 -4 0 0
+socket -4 0 18446744073709551615 18446744073709551615 -4 0 0
+socket -4 255 0 18446744073709551615 -4 0 0
+socket -4 255 1 18446744073709551615 -4 0 0
+socket -4 255 2 18446744073709551615 -4 0 0
+socket -4 255 12 18446744073709551615 -4 0 0
+socket -4 255 48 18446744073709551615 -4 0 0
+socket -4 255 18446744073709551615 18446744073709551615 -4 0 0
+socket -32 0 0 18446744073709551615 -32 0 0
+socket -32 0 1 18446744073709551615 -32 0 0
+socket -32 0 2 18446744073709551615 -32 0 0
+socket -32 0 12 18446744073709551615 -32 0 0
+socket -32 0 48 18446744073709551615 -32 0 0
+socket -32 0 18446744073709551615 18446744073709551615 -32 0 0
+socket -32 255 0 18446744073709551615 -32 0 0
+socket -32 255 1 18446744073709551615 -32 0 0
+socket -32 255 2 18446744073709551615 -32 0 0
+socket -32 255 12 18446744073709551615 -32 0 0
+socket -32 255 48 18446744073709551615 -32 0 0
+socket -32 255 18446744073709551615 18446744073709551615 -32 0 0
+socket 0 0 0 18446744073709551615 2 0 0
+socket 0 0 1 18446744073709551615 2 0 0
+socket 0 0 2 18446744073709551615 2 0 0
+socket 0 0 12 18446744073709551615 2 0 0
+socket 0 0 48 18446744073709551615 2 0 0
+socket 0 0 18446744073709551615 18446744073709551615 2 0 0
+socket 0 255 0 18446744073709551615 2 0 0
+socket 0 255 1 18446744073709551615 2 0 0
+socket 0 255 2 18446744073709551615 2 0 0
+socket 0 255 12 18446744073709551615 2 0 0
+socket 0 255 48 18446744073709551615 2 0 0
+socket 0 255 18446744073709551615 18446744073709551615 2 0 0
+socket 1 0 0 18446744073709551615 1 1 1
+socket 1 0 1 18446744073709551615 1 1 1
+socket 1 0 2 18446744073709551615 1 1 1
+socket 1 0 12 18446744073709551615 1 1 1
+socket 1 0 48 18446744073709551615 1 1 1
+socket 1 0 18446744073709551615 18446744073709551615 1 1 1
+socket 1 255 0 16711743 1 1 1
+socket 1 255 1 16711742 1 1 1
+socket 1 255 2 16711741 1 1 1
+socket 1 255 12 16711743 1 1 1
+socket 1 255 48 16711695 1 1 1
+socket 1 255 18446744073709551615 16711692 1 1 1
+socket 6 0 0 18446744073709551615 0 0 0
+socket 6 0 1 18446744073709551615 0 0 0
+socket 6 0 2 18446744073709551615 0 0 0
+socket 6 0 12 18446744073709551615 0 0 0
+socket 6 0 48 18446744073709551615 0 0 0
+socket 6 0 18446744073709551615 18446744073709551615 0 0 0
+socket 6 255 0 18446744073709551615 0 0 0
+socket 6 255 1 18446744073709551615 0 0 0
+socket 6 255 2 18446744073709551615 0 0 0
+socket 6 255 12 18446744073709551615 0 0 0
+socket 6 255 48 18446744073709551615 0 0 0
+socket 6 255 18446744073709551615 18446744073709551615 0 0 0
+ok
+test shutdown_refunds_and_preempts_expiry ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/timer.rs (src/node115-owned-frame-send/target/debug/deps/timer-51321334842f6578)
+
+running 1 test
+test arm_before_write_reuse_across_pending_release_before_next_arm ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/wait.rs (src/node115-owned-frame-send/target/debug/deps/wait-51ac4ab625469f0a)
+
+running 2 tests
+test one_wait_only ... waitret 1 1 0 0
+waitret 3 3 0 0
+waitret 4 0 0 0
+waitret 5 5 0 0
+waitret 11 11 0 0
+waitret 22 22 0 0
+waitret 0 0 1 65538
+ok
+test wait_boundaries ... waitms 0 0 0
+waitms 0 1 1
+waitms 0 999999 1
+waitms 0 1000000 1
+waitms 0 1000001 2
+waitms 0 646000000 646
+waitms 0 646000001 647
+waitms 0 647000000 647
+waitms 0 999000000 999
+waitms 0 999000001 1000
+waitms 0 999999999 1000
+waitms 0 1000000000 -1
+waitms 1 0 1000
+waitms 1 1 1001
+waitms 1 999999 1001
+waitms 1 1000000 1001
+waitms 1 1000001 1002
+waitms 1 646000000 1646
+waitms 1 646000001 1647
+waitms 1 647000000 1647
+waitms 1 999000000 1999
+waitms 1 999000001 2000
+waitms 1 999999999 2000
+waitms 1 1000000000 -1
+waitms 2147483 0 2147483000
+waitms 2147483 1 2147483001
+waitms 2147483 999999 2147483001
+waitms 2147483 1000000 2147483001
+waitms 2147483 1000001 2147483002
+waitms 2147483 646000000 2147483646
+waitms 2147483 646000001 2147483647
+waitms 2147483 647000000 2147483647
+waitms 2147483 999000000 2147483647
+waitms 2147483 999000001 2147483647
+waitms 2147483 999999999 2147483647
+waitms 2147483 1000000000 -1
+waitms 2147484 0 2147483647
+waitms 2147484 1 2147483647
+waitms 2147484 999999 2147483647
+waitms 2147484 1000000 2147483647
+waitms 2147484 1000001 2147483647
+waitms 2147484 646000000 2147483647
+waitms 2147484 646000001 2147483647
+waitms 2147484 647000000 2147483647
+waitms 2147484 999000000 2147483647
+waitms 2147484 999000001 2147483647
+waitms 2147484 999999999 2147483647
+waitms 2147484 1000000000 -1
+waitms 18446744073709552 0 2147483647
+waitms 18446744073709552 1 2147483647
+waitms 18446744073709552 999999 2147483647
+waitms 18446744073709552 1000000 2147483647
+waitms 18446744073709552 1000001 2147483647
+waitms 18446744073709552 646000000 2147483647
+waitms 18446744073709552 646000001 2147483647
+waitms 18446744073709552 647000000 2147483647
+waitms 18446744073709552 999000000 2147483647
+waitms 18446744073709552 999000001 2147483647
+waitms 18446744073709552 999999999 2147483647
+waitms 18446744073709552 1000000000 -1
+waitms 18446744073709551615 0 2147483647
+waitms 18446744073709551615 1 2147483647
+waitms 18446744073709551615 999999 2147483647
+waitms 18446744073709551615 1000000 2147483647
+waitms 18446744073709551615 1000001 2147483647
+waitms 18446744073709551615 646000000 2147483647
+waitms 18446744073709551615 646000001 2147483647
+waitms 18446744073709551615 647000000 2147483647
+waitms 18446744073709551615 999000000 2147483647
+waitms 18446744073709551615 999000001 2147483647
+waitms 18446744073709551615 999999999 2147483647
+waitms 18446744073709551615 1000000000 -1
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/writable.rs (src/node115-owned-frame-send/target/debug/deps/writable-22d4b19b52f3f1bc)
+
+running 2 tests
+test eagain_register_recheck_and_finish ... ok
+test two_samples ... sample 11206656 13434880 2 0 0 1
+sample 11206656 13434885 2 0 0 1
+sample 11206656 13434888 0 8 205 1
+sample 11206656 13434882 0 2 205 1
+sample 11206656 13434890 0 10 205 1
+sample 11206656 2160918528 1 0 0 1
+sample 11206656 2160918538 1 0 0 1
+sample 11206657 13434880 2 0 0 1
+sample 11206657 13434885 2 0 0 1
+sample 11206657 13434888 0 8 205 1
+sample 11206657 13434882 0 2 205 1
+sample 11206657 13434890 0 10 205 1
+sample 11206657 2160918528 1 0 0 1
+sample 11206657 2160918538 1 0 0 1
+sample 11206660 13434880 2 0 0 1
+sample 11206660 13434885 2 0 0 1
+sample 11206660 13434888 0 8 205 1
+sample 11206660 13434882 0 2 205 1
+sample 11206660 13434890 0 10 205 1
+sample 11206660 2160918528 1 0 0 1
+sample 11206660 2160918538 1 0 0 1
+sample 11206664 13434880 0 8 171 0
+sample 11206664 13434885 0 8 171 0
+sample 11206664 13434888 0 8 171 0
+sample 11206664 13434882 0 8 171 0
+sample 11206664 13434890 0 8 171 0
+sample 11206664 2160918528 0 8 171 0
+sample 11206664 2160918538 0 8 171 0
+sample 11206658 13434880 0 2 171 0
+sample 11206658 13434885 0 2 171 0
+sample 11206658 13434888 0 2 171 0
+sample 11206658 13434882 0 2 171 0
+sample 11206658 13434890 0 2 171 0
+sample 11206658 2160918528 0 2 171 0
+sample 11206658 2160918538 0 2 171 0
+sample 11206666 13434880 0 10 171 0
+sample 11206666 13434885 0 10 171 0
+sample 11206666 13434888 0 10 171 0
+sample 11206666 13434882 0 10 171 0
+sample 11206666 13434890 0 10 171 0
+sample 11206666 2160918528 0 10 171 0
+sample 11206666 2160918538 0 10 171 0
+sample 2158690306 13434880 1 0 0 0
+sample 2158690306 13434885 1 0 0 0
+sample 2158690306 13434888 1 0 0 0
+sample 2158690306 13434882 1 0 0 0
+sample 2158690306 13434890 1 0 0 0
+sample 2158690306 2160918528 1 0 0 0
+sample 2158690306 2160918538 1 0 0 0
+sample 2158690304 13434880 1 0 0 0
+sample 2158690304 13434885 1 0 0 0
+sample 2158690304 13434888 1 0 0 0
+sample 2158690304 13434882 1 0 0 0
+sample 2158690304 13434890 1 0 0 0
+sample 2158690304 2160918528 1 0 0 0
+sample 2158690304 2160918538 1 0 0 0
+sample 9223372036865982464 13434880 2 0 0 1
+sample 9223372036865982464 13434885 2 0 0 1
+sample 9223372036865982464 13434888 0 8 205 1
+sample 9223372036865982464 13434882 0 2 205 1
+sample 9223372036865982464 13434890 0 10 205 1
+sample 9223372036865982464 2160918528 1 0 0 1
+sample 9223372036865982464 2160918538 1 0 0 1
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_owned_frame_send
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+    Finished `release` profile [optimized] target(s) in 1.88s
+     Running unittests lib.rs (src/node115-owned-frame-send/target/release/deps/node115_owned_frame_send-ba6e95b33b3c734c)
+
+running 5 tests
+test tests::error_after_partial_write_releases_frame ... ok
+test tests::multi_chunk_and_empty_payload ... ok
+test tests::pending_in_second_chunk_resumes_without_charging_twice ... ok
+test tests::short_write_pending_resume_preserves_frame_and_does_not_recharge ... ok
+test tests::zero_progress_releases_frame ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/adversarial.rs (src/node115-owned-frame-send/target/release/deps/adversarial-d1e520a34b1d721d)
+
+running 3 tests
+test lazy_timer_rounds_up_and_chunk_deadlines_uses_30_year_fallback ... ok
+test timed_sender_timeout_on_would_block_and_post_failure_retry ... ok
+test write_all_retries_interrupted_and_rejects_oversize_writer_count ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/arbitration.rs (src/node115-owned-frame-send/target/release/deps/arbitration-04118a66c3d7b22f)
+
+running 2 tests
+test ready_success_zero_and_error_win_even_if_expired ... ok
+test second_chunk_suspends_then_expires_once ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/budget.rs (src/node115-owned-frame-send/target/release/deps/budget-c71c902cac0dd260)
+
+running 2 tests
+test budget_matrix ... matrix -1 -1 0 -1 -1 0 0
+matrix -1 -1 1 -1 -1 0 1
+matrix -1 0 0 -1 0 0 0
+matrix -1 0 1 -1 0 0 1
+matrix -1 1 0 0 1 0 0
+matrix -1 1 1 0 0 0 1
+matrix -1 2 0 1 2 0 0
+matrix -1 2 1 1 1 0 1
+matrix -1 255 0 254 255 0 0
+matrix -1 255 1 254 254 0 1
+matrix 0 -1 0 -1 -1 0 0
+matrix 0 -1 1 -1 -1 0 1
+matrix 0 0 0 -2 0 1 0
+matrix 0 0 1 -2 0 1 0
+matrix 0 1 0 0 1 0 0
+matrix 0 1 1 0 0 0 1
+matrix 0 2 0 1 2 0 0
+matrix 0 2 1 1 1 0 1
+matrix 0 255 0 254 255 0 0
+matrix 0 255 1 254 254 0 1
+matrix 1 -1 0 -1 -1 0 0
+matrix 1 -1 1 -1 -1 0 1
+matrix 1 0 0 -1 0 0 0
+matrix 1 0 1 -1 0 0 1
+matrix 1 1 0 0 1 0 0
+matrix 1 1 1 0 0 0 1
+matrix 1 2 0 1 2 0 0
+matrix 1 2 1 1 1 0 1
+matrix 1 255 0 254 255 0 0
+matrix 1 255 1 254 254 0 1
+matrix 255 -1 0 -1 -1 0 0
+matrix 255 -1 1 -1 -1 0 1
+matrix 255 0 0 -1 0 0 0
+matrix 255 0 1 -1 0 0 1
+matrix 255 1 0 0 1 0 0
+matrix 255 1 1 0 0 0 1
+matrix 255 2 0 1 2 0 0
+matrix 255 2 1 1 1 0 1
+matrix 255 255 0 254 255 0 0
+matrix 255 255 1 254 254 0 1
+ok
+test unwind_restores_both_kinds_of_guard ...
+thread 'unwind_restores_both_kinds_of_guard' (91283) panicked at tests/budget.rs:74:68:
+timer
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'unwind_restores_both_kinds_of_guard' (91283) panicked at tests/budget.rs:74:68:
+timer
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deadline.rs (src/node115-owned-frame-send/target/release/deps/deadline-78d3660d5a17a4a2)
+
+running 3 tests
+test each_chunk_samples_again ... ok
+test limits ... vector 7 999999998 2 1 9 999999999 1
+vector 7 999999999 2 1 10 0 1
+vector 9223372036854775806 999999999 1 0 9223372036854775807 999999999 1
+vector 9223372036854775806 999999999 1 1 946080013 17 2
+vector 5 0 9223372036854775807 0 946080013 17 2
+vector 0 0 9223372036854775808 0 946080013 17 2
+vector 1 0 18446744073709551615 0 946080013 17 2
+ok
+test second_overflow - should panic ...
+thread 'second_overflow' (91287) panicked at lib.rs:190:18:
+overflow when adding duration to instant
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/epoll.rs (src/node115-owned-frame-send/target/release/deps/epoll-d36fb583599f9d26)
+
+running 2 tests
+test admitted_flags ... eptrace 0 65536 0 0
+eptrace 1 65537 0 0
+eptrace 2 65553 0 0
+eptrace 3 65553 0 0
+eptrace 4 65538 1 1
+eptrace 5 65539 1 1
+eptrace 6 65555 1 1
+eptrace 7 65555 1 1
+eptrace 8 65576 1 1
+eptrace 9 65569 0 0
+eptrace 10 65585 0 0
+eptrace 11 65585 0 0
+eptrace 12 65578 1 1
+eptrace 13 65579 1 1
+eptrace 14 65595 1 1
+eptrace 15 65595 1 1
+eptrace 16 65548 1 1
+eptrace 17 65549 1 1
+eptrace 18 65565 1 1
+eptrace 19 65565 1 1
+eptrace 20 65550 1 1
+eptrace 21 65551 1 1
+eptrace 22 65567 1 1
+eptrace 23 65567 1 1
+eptrace 24 65580 1 1
+eptrace 25 65581 1 1
+eptrace 26 65597 1 1
+eptrace 27 65597 1 1
+eptrace 28 65582 1 1
+eptrace 29 65583 1 1
+eptrace 30 65599 1 1
+eptrace 31 65599 1 1
+eptrace 8192 65536 0 0
+eptrace 8193 65541 0 0
+eptrace 8194 65553 0 0
+eptrace 8195 65557 0 0
+eptrace 8196 65538 1 1
+eptrace 8197 65543 1 1
+eptrace 8198 65555 1 1
+eptrace 8199 65559 1 1
+eptrace 8200 65568 0 0
+eptrace 8201 65573 0 0
+eptrace 8202 65585 0 0
+eptrace 8203 65589 0 0
+eptrace 8204 65578 1 1
+eptrace 8205 65583 1 1
+eptrace 8206 65595 1 1
+eptrace 8207 65599 1 1
+eptrace 8208 65548 1 1
+eptrace 8209 65549 1 1
+eptrace 8210 65565 1 1
+eptrace 8211 65565 1 1
+eptrace 8212 65550 1 1
+eptrace 8213 65551 1 1
+eptrace 8214 65567 1 1
+eptrace 8215 65567 1 1
+eptrace 8216 65580 1 1
+eptrace 8217 65581 1 1
+eptrace 8218 65597 1 1
+eptrace 8219 65597 1 1
+eptrace 8220 65582 1 1
+eptrace 8221 65583 1 1
+eptrace 8222 65599 1 1
+eptrace 8223 65599 1 1
+eptrace 2147483648 65536 0 0
+eptrace 2147483649 65537 0 0
+eptrace 2147483650 65553 0 0
+eptrace 2147483651 65553 0 0
+eptrace 2147483652 65538 1 1
+eptrace 2147483653 65539 1 1
+eptrace 2147483654 65555 1 1
+eptrace 2147483655 65555 1 1
+eptrace 2147483656 65568 0 0
+eptrace 2147483657 65569 0 0
+eptrace 2147483658 65585 0 0
+eptrace 2147483659 65585 0 0
+eptrace 2147483660 65578 1 1
+eptrace 2147483661 65579 1 1
+eptrace 2147483662 65595 1 1
+eptrace 2147483663 65595 1 1
+eptrace 2147483664 65548 1 1
+eptrace 2147483665 65549 1 1
+eptrace 2147483666 65565 1 1
+eptrace 2147483667 65565 1 1
+eptrace 2147483668 65550 1 1
+eptrace 2147483669 65551 1 1
+eptrace 2147483670 65567 1 1
+eptrace 2147483671 65567 1 1
+eptrace 2147483672 65580 1 1
+eptrace 2147483673 65581 1 1
+eptrace 2147483674 65597 1 1
+eptrace 2147483675 65597 1 1
+eptrace 2147483676 65582 1 1
+eptrace 2147483677 65583 1 1
+eptrace 2147483678 65599 1 1
+eptrace 2147483679 65599 1 1
+eptrace 4294967264 65536 0 0
+eptrace 4294967265 65541 0 0
+eptrace 4294967266 65553 0 0
+eptrace 4294967267 65557 0 0
+eptrace 4294967268 65538 1 1
+eptrace 4294967269 65543 1 1
+eptrace 4294967270 65555 1 1
+eptrace 4294967271 65559 1 1
+eptrace 4294967272 65568 0 0
+eptrace 4294967273 65573 0 0
+eptrace 4294967274 65585 0 0
+eptrace 4294967275 65589 0 0
+eptrace 4294967276 65578 1 1
+eptrace 4294967277 65583 1 1
+eptrace 4294967278 65595 1 1
+eptrace 4294967279 65599 1 1
+eptrace 4294967280 65548 1 1
+eptrace 4294967281 65549 1 1
+eptrace 4294967282 65565 1 1
+eptrace 4294967283 65565 1 1
+eptrace 4294967284 65550 1 1
+eptrace 4294967285 65551 1 1
+eptrace 4294967286 65567 1 1
+eptrace 4294967287 65567 1 1
+eptrace 4294967288 65580 1 1
+eptrace 4294967289 65581 1 1
+eptrace 4294967290 65597 1 1
+eptrace 4294967291 65597 1 1
+eptrace 4294967292 65582 1 1
+eptrace 4294967293 65583 1 1
+eptrace 4294967294 65599 1 1
+eptrace 4294967295 65599 1 1
+ok
+test repeated_and_reserved_tokens ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/notification.rs (src/node115-owned-frame-send/target/release/deps/notification-faab4e6ad1e0bd68)
+
+running 3 tests
+test callback_can_reenter ... ok
+test notification_cases ... notify 0 0 65536 0 1
+notify 0 1 65537 0 1
+notify 0 2 65538 1 0
+notify 0 3 65539 1 0
+notify 0 4 65540 0 1
+notify 0 5 65541 0 1
+notify 0 6 65542 1 0
+notify 0 7 65543 1 0
+notify 0 8 65544 1 0
+notify 0 9 65545 1 0
+notify 0 10 65546 1 0
+notify 0 11 65547 1 0
+notify 0 12 65548 1 0
+notify 0 13 65549 1 0
+notify 0 14 65550 1 0
+notify 0 15 65551 1 0
+notify 0 16 65552 0 1
+notify 0 17 65553 0 1
+notify 0 18 65554 1 0
+notify 0 19 65555 1 0
+notify 0 20 65556 0 1
+notify 0 21 65557 0 1
+notify 0 22 65558 1 0
+notify 0 23 65559 1 0
+notify 0 24 65560 1 0
+notify 0 25 65561 1 0
+notify 0 26 65562 1 0
+notify 0 27 65563 1 0
+notify 0 28 65564 1 0
+notify 0 29 65565 1 0
+notify 0 30 65566 1 0
+notify 0 31 65567 1 0
+notify 0 32 65568 0 1
+notify 0 33 65569 0 1
+notify 0 34 65570 1 0
+notify 0 35 65571 1 0
+notify 0 36 65572 0 1
+notify 0 37 65573 0 1
+notify 0 38 65574 1 0
+notify 0 39 65575 1 0
+notify 0 40 65576 1 0
+notify 0 41 65577 1 0
+notify 0 42 65578 1 0
+notify 0 43 65579 1 0
+notify 0 44 65580 1 0
+notify 0 45 65581 1 0
+notify 0 46 65582 1 0
+notify 0 47 65583 1 0
+notify 0 48 65584 0 1
+notify 0 49 65585 0 1
+notify 0 50 65586 1 0
+notify 0 51 65587 1 0
+notify 0 52 65588 0 1
+notify 0 53 65589 0 1
+notify 0 54 65590 1 0
+notify 0 55 65591 1 0
+notify 0 56 65592 1 0
+notify 0 57 65593 1 0
+notify 0 58 65594 1 0
+notify 0 59 65595 1 0
+notify 0 60 65596 1 0
+notify 0 61 65597 1 0
+notify 0 62 65598 1 0
+notify 0 63 65599 1 0
+notify 0 64 2147483648 1 0
+notify 5 0 65541 0 1
+notify 5 1 65541 0 1
+notify 5 2 65543 1 0
+notify 5 3 65543 1 0
+notify 5 4 65541 0 1
+notify 5 5 65541 0 1
+notify 5 6 65543 1 0
+notify 5 7 65543 1 0
+notify 5 8 65549 1 0
+notify 5 9 65549 1 0
+notify 5 10 65551 1 0
+notify 5 11 65551 1 0
+notify 5 12 65549 1 0
+notify 5 13 65549 1 0
+notify 5 14 65551 1 0
+notify 5 15 65551 1 0
+notify 5 16 65557 0 1
+notify 5 17 65557 0 1
+notify 5 18 65559 1 0
+notify 5 19 65559 1 0
+notify 5 20 65557 0 1
+notify 5 21 65557 0 1
+notify 5 22 65559 1 0
+notify 5 23 65559 1 0
+notify 5 24 65565 1 0
+notify 5 25 65565 1 0
+notify 5 26 65567 1 0
+notify 5 27 65567 1 0
+notify 5 28 65565 1 0
+notify 5 29 65565 1 0
+notify 5 30 65567 1 0
+notify 5 31 65567 1 0
+notify 5 32 65573 0 1
+notify 5 33 65573 0 1
+notify 5 34 65575 1 0
+notify 5 35 65575 1 0
+notify 5 36 65573 0 1
+notify 5 37 65573 0 1
+notify 5 38 65575 1 0
+notify 5 39 65575 1 0
+notify 5 40 65581 1 0
+notify 5 41 65581 1 0
+notify 5 42 65583 1 0
+notify 5 43 65583 1 0
+notify 5 44 65581 1 0
+notify 5 45 65581 1 0
+notify 5 46 65583 1 0
+notify 5 47 65583 1 0
+notify 5 48 65589 0 1
+notify 5 49 65589 0 1
+notify 5 50 65591 1 0
+notify 5 51 65591 1 0
+notify 5 52 65589 0 1
+notify 5 53 65589 0 1
+notify 5 54 65591 1 0
+notify 5 55 65591 1 0
+notify 5 56 65597 1 0
+notify 5 57 65597 1 0
+notify 5 58 65599 1 0
+notify 5 59 65599 1 0
+notify 5 60 65597 1 0
+notify 5 61 65597 1 0
+notify 5 62 65599 1 0
+notify 5 63 65599 1 0
+notify 5 64 2147483653 1 0
+notify 10 0 65546 0 1
+notify 10 1 65547 0 1
+notify 10 2 65546 1 0
+notify 10 3 65547 1 0
+notify 10 4 65550 0 1
+notify 10 5 65551 0 1
+notify 10 6 65550 1 0
+notify 10 7 65551 1 0
+notify 10 8 65546 1 0
+notify 10 9 65547 1 0
+notify 10 10 65546 1 0
+notify 10 11 65547 1 0
+notify 10 12 65550 1 0
+notify 10 13 65551 1 0
+notify 10 14 65550 1 0
+notify 10 15 65551 1 0
+notify 10 16 65562 0 1
+notify 10 17 65563 0 1
+notify 10 18 65562 1 0
+notify 10 19 65563 1 0
+notify 10 20 65566 0 1
+notify 10 21 65567 0 1
+notify 10 22 65566 1 0
+notify 10 23 65567 1 0
+notify 10 24 65562 1 0
+notify 10 25 65563 1 0
+notify 10 26 65562 1 0
+notify 10 27 65563 1 0
+notify 10 28 65566 1 0
+notify 10 29 65567 1 0
+notify 10 30 65566 1 0
+notify 10 31 65567 1 0
+notify 10 32 65578 0 1
+notify 10 33 65579 0 1
+notify 10 34 65578 1 0
+notify 10 35 65579 1 0
+notify 10 36 65582 0 1
+notify 10 37 65583 0 1
+notify 10 38 65582 1 0
+notify 10 39 65583 1 0
+notify 10 40 65578 1 0
+notify 10 41 65579 1 0
+notify 10 42 65578 1 0
+notify 10 43 65579 1 0
+notify 10 44 65582 1 0
+notify 10 45 65583 1 0
+notify 10 46 65582 1 0
+notify 10 47 65583 1 0
+notify 10 48 65594 0 1
+notify 10 49 65595 0 1
+notify 10 50 65594 1 0
+notify 10 51 65595 1 0
+notify 10 52 65598 0 1
+notify 10 53 65599 0 1
+notify 10 54 65598 1 0
+notify 10 55 65599 1 0
+notify 10 56 65594 1 0
+notify 10 57 65595 1 0
+notify 10 58 65594 1 0
+notify 10 59 65595 1 0
+notify 10 60 65598 1 0
+notify 10 61 65599 1 0
+notify 10 62 65598 1 0
+notify 10 63 65599 1 0
+notify 10 64 2147483658 1 0
+notify 16711681 0 16777217 0 1
+notify 16711681 1 16777217 0 1
+notify 16711681 2 16777219 1 0
+notify 16711681 3 16777219 1 0
+notify 16711681 4 16777221 0 1
+notify 16711681 5 16777221 0 1
+notify 16711681 6 16777223 1 0
+notify 16711681 7 16777223 1 0
+notify 16711681 8 16777225 1 0
+notify 16711681 9 16777225 1 0
+notify 16711681 10 16777227 1 0
+notify 16711681 11 16777227 1 0
+notify 16711681 12 16777229 1 0
+notify 16711681 13 16777229 1 0
+notify 16711681 14 16777231 1 0
+notify 16711681 15 16777231 1 0
+notify 16711681 16 16777233 0 1
+notify 16711681 17 16777233 0 1
+notify 16711681 18 16777235 1 0
+notify 16711681 19 16777235 1 0
+notify 16711681 20 16777237 0 1
+notify 16711681 21 16777237 0 1
+notify 16711681 22 16777239 1 0
+notify 16711681 23 16777239 1 0
+notify 16711681 24 16777241 1 0
+notify 16711681 25 16777241 1 0
+notify 16711681 26 16777243 1 0
+notify 16711681 27 16777243 1 0
+notify 16711681 28 16777245 1 0
+notify 16711681 29 16777245 1 0
+notify 16711681 30 16777247 1 0
+notify 16711681 31 16777247 1 0
+notify 16711681 32 16777249 0 1
+notify 16711681 33 16777249 0 1
+notify 16711681 34 16777251 1 0
+notify 16711681 35 16777251 1 0
+notify 16711681 36 16777253 0 1
+notify 16711681 37 16777253 0 1
+notify 16711681 38 16777255 1 0
+notify 16711681 39 16777255 1 0
+notify 16711681 40 16777257 1 0
+notify 16711681 41 16777257 1 0
+notify 16711681 42 16777259 1 0
+notify 16711681 43 16777259 1 0
+notify 16711681 44 16777261 1 0
+notify 16711681 45 16777261 1 0
+notify 16711681 46 16777263 1 0
+notify 16711681 47 16777263 1 0
+notify 16711681 48 16777265 0 1
+notify 16711681 49 16777265 0 1
+notify 16711681 50 16777267 1 0
+notify 16711681 51 16777267 1 0
+notify 16711681 52 16777269 0 1
+notify 16711681 53 16777269 0 1
+notify 16711681 54 16777271 1 0
+notify 16711681 55 16777271 1 0
+notify 16711681 56 16777273 1 0
+notify 16711681 57 16777273 1 0
+notify 16711681 58 16777275 1 0
+notify 16711681 59 16777275 1 0
+notify 16711681 60 16777277 1 0
+notify 16711681 61 16777277 1 0
+notify 16711681 62 16777279 1 0
+notify 16711681 63 16777279 1 0
+notify 16711681 64 2164195329 1 0
+notify 2147418175 0 63 0 1
+notify 2147418175 1 63 0 1
+notify 2147418175 2 63 1 0
+notify 2147418175 3 63 1 0
+notify 2147418175 4 63 0 1
+notify 2147418175 5 63 0 1
+notify 2147418175 6 63 1 0
+notify 2147418175 7 63 1 0
+notify 2147418175 8 63 1 0
+notify 2147418175 9 63 1 0
+notify 2147418175 10 63 1 0
+notify 2147418175 11 63 1 0
+notify 2147418175 12 63 1 0
+notify 2147418175 13 63 1 0
+notify 2147418175 14 63 1 0
+notify 2147418175 15 63 1 0
+notify 2147418175 16 63 0 1
+notify 2147418175 17 63 0 1
+notify 2147418175 18 63 1 0
+notify 2147418175 19 63 1 0
+notify 2147418175 20 63 0 1
+notify 2147418175 21 63 0 1
+notify 2147418175 22 63 1 0
+notify 2147418175 23 63 1 0
+notify 2147418175 24 63 1 0
+notify 2147418175 25 63 1 0
+notify 2147418175 26 63 1 0
+notify 2147418175 27 63 1 0
+notify 2147418175 28 63 1 0
+notify 2147418175 29 63 1 0
+notify 2147418175 30 63 1 0
+notify 2147418175 31 63 1 0
+notify 2147418175 32 63 0 1
+notify 2147418175 33 63 0 1
+notify 2147418175 34 63 1 0
+notify 2147418175 35 63 1 0
+notify 2147418175 36 63 0 1
+notify 2147418175 37 63 0 1
+notify 2147418175 38 63 1 0
+notify 2147418175 39 63 1 0
+notify 2147418175 40 63 1 0
+notify 2147418175 41 63 1 0
+notify 2147418175 42 63 1 0
+notify 2147418175 43 63 1 0
+notify 2147418175 44 63 1 0
+notify 2147418175 45 63 1 0
+notify 2147418175 46 63 1 0
+notify 2147418175 47 63 1 0
+notify 2147418175 48 63 0 1
+notify 2147418175 49 63 0 1
+notify 2147418175 50 63 1 0
+notify 2147418175 51 63 1 0
+notify 2147418175 52 63 0 1
+notify 2147418175 53 63 0 1
+notify 2147418175 54 63 1 0
+notify 2147418175 55 63 1 0
+notify 2147418175 56 63 1 0
+notify 2147418175 57 63 1 0
+notify 2147418175 58 63 1 0
+notify 2147418175 59 63 1 0
+notify 2147418175 60 63 1 0
+notify 2147418175 61 63 1 0
+notify 2147418175 62 63 1 0
+notify 2147418175 63 63 1 0
+notify 2147418175 64 4294901823 1 0
+notify 2147483650 0 65538 0 1
+notify 2147483650 1 65539 0 1
+notify 2147483650 2 65538 1 0
+notify 2147483650 3 65539 1 0
+notify 2147483650 4 65542 0 1
+notify 2147483650 5 65543 0 1
+notify 2147483650 6 65542 1 0
+notify 2147483650 7 65543 1 0
+notify 2147483650 8 65546 1 0
+notify 2147483650 9 65547 1 0
+notify 2147483650 10 65546 1 0
+notify 2147483650 11 65547 1 0
+notify 2147483650 12 65550 1 0
+notify 2147483650 13 65551 1 0
+notify 2147483650 14 65550 1 0
+notify 2147483650 15 65551 1 0
+notify 2147483650 16 65554 0 1
+notify 2147483650 17 65555 0 1
+notify 2147483650 18 65554 1 0
+notify 2147483650 19 65555 1 0
+notify 2147483650 20 65558 0 1
+notify 2147483650 21 65559 0 1
+notify 2147483650 22 65558 1 0
+notify 2147483650 23 65559 1 0
+notify 2147483650 24 65562 1 0
+notify 2147483650 25 65563 1 0
+notify 2147483650 26 65562 1 0
+notify 2147483650 27 65563 1 0
+notify 2147483650 28 65566 1 0
+notify 2147483650 29 65567 1 0
+notify 2147483650 30 65566 1 0
+notify 2147483650 31 65567 1 0
+notify 2147483650 32 65570 0 1
+notify 2147483650 33 65571 0 1
+notify 2147483650 34 65570 1 0
+notify 2147483650 35 65571 1 0
+notify 2147483650 36 65574 0 1
+notify 2147483650 37 65575 0 1
+notify 2147483650 38 65574 1 0
+notify 2147483650 39 65575 1 0
+notify 2147483650 40 65578 1 0
+notify 2147483650 41 65579 1 0
+notify 2147483650 42 65578 1 0
+notify 2147483650 43 65579 1 0
+notify 2147483650 44 65582 1 0
+notify 2147483650 45 65583 1 0
+notify 2147483650 46 65582 1 0
+notify 2147483650 47 65583 1 0
+notify 2147483650 48 65586 0 1
+notify 2147483650 49 65587 0 1
+notify 2147483650 50 65586 1 0
+notify 2147483650 51 65587 1 0
+notify 2147483650 52 65590 0 1
+notify 2147483650 53 65591 0 1
+notify 2147483650 54 65590 1 0
+notify 2147483650 55 65591 1 0
+notify 2147483650 56 65594 1 0
+notify 2147483650 57 65595 1 0
+notify 2147483650 58 65594 1 0
+notify 2147483650 59 65595 1 0
+notify 2147483650 60 65598 1 0
+notify 2147483650 61 65599 1 0
+notify 2147483650 62 65598 1 0
+notify 2147483650 63 65599 1 0
+notify 2147483650 64 2147483650 1 0
+notify 18446744073709551615 0 63 0 1
+notify 18446744073709551615 1 63 0 1
+notify 18446744073709551615 2 63 1 0
+notify 18446744073709551615 3 63 1 0
+notify 18446744073709551615 4 63 0 1
+notify 18446744073709551615 5 63 0 1
+notify 18446744073709551615 6 63 1 0
+notify 18446744073709551615 7 63 1 0
+notify 18446744073709551615 8 63 1 0
+notify 18446744073709551615 9 63 1 0
+notify 18446744073709551615 10 63 1 0
+notify 18446744073709551615 11 63 1 0
+notify 18446744073709551615 12 63 1 0
+notify 18446744073709551615 13 63 1 0
+notify 18446744073709551615 14 63 1 0
+notify 18446744073709551615 15 63 1 0
+notify 18446744073709551615 16 63 0 1
+notify 18446744073709551615 17 63 0 1
+notify 18446744073709551615 18 63 1 0
+notify 18446744073709551615 19 63 1 0
+notify 18446744073709551615 20 63 0 1
+notify 18446744073709551615 21 63 0 1
+notify 18446744073709551615 22 63 1 0
+notify 18446744073709551615 23 63 1 0
+notify 18446744073709551615 24 63 1 0
+notify 18446744073709551615 25 63 1 0
+notify 18446744073709551615 26 63 1 0
+notify 18446744073709551615 27 63 1 0
+notify 18446744073709551615 28 63 1 0
+notify 18446744073709551615 29 63 1 0
+notify 18446744073709551615 30 63 1 0
+notify 18446744073709551615 31 63 1 0
+notify 18446744073709551615 32 63 0 1
+notify 18446744073709551615 33 63 0 1
+notify 18446744073709551615 34 63 1 0
+notify 18446744073709551615 35 63 1 0
+notify 18446744073709551615 36 63 0 1
+notify 18446744073709551615 37 63 0 1
+notify 18446744073709551615 38 63 1 0
+notify 18446744073709551615 39 63 1 0
+notify 18446744073709551615 40 63 1 0
+notify 18446744073709551615 41 63 1 0
+notify 18446744073709551615 42 63 1 0
+notify 18446744073709551615 43 63 1 0
+notify 18446744073709551615 44 63 1 0
+notify 18446744073709551615 45 63 1 0
+notify 18446744073709551615 46 63 1 0
+notify 18446744073709551615 47 63 1 0
+notify 18446744073709551615 48 63 0 1
+notify 18446744073709551615 49 63 0 1
+notify 18446744073709551615 50 63 1 0
+notify 18446744073709551615 51 63 1 0
+notify 18446744073709551615 52 63 0 1
+notify 18446744073709551615 53 63 0 1
+notify 18446744073709551615 54 63 1 0
+notify 18446744073709551615 55 63 1 0
+notify 18446744073709551615 56 63 1 0
+notify 18446744073709551615 57 63 1 0
+notify 18446744073709551615 58 63 1 0
+notify 18446744073709551615 59 63 1 0
+notify 18446744073709551615 60 63 1 0
+notify 18446744073709551615 61 63 1 0
+notify 18446744073709551615 62 63 1 0
+notify 18446744073709551615 63 63 1 0
+notify 18446744073709551615 64 18446744073709551615 1 0
+ok
+test stale_eagain_and_shutdown ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/registration.rs (src/node115-owned-frame-send/target/release/deps/registration-3478f11319150e87)
+
+running 3 tests
+test register_once_and_release_after_outer_handle ... events 0 false ["handle"]
+events 2 false ["register", "poll", "poll", "handle", "entry"]
+events 1 true ["register", "poll", "handle", "entry"]
+ok
+test rounding_overflows_only_on_poll - should panic ...
+thread 'rounding_overflows_only_on_poll' (91297) panicked at lib.rs:166:18:
+overflow when adding duration to instant
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+ok
+test ticks ... tick 1 0 2 0 0
+tick 1 123 1 123 0
+tick 1 124 1 123 1
+tick 1 1000123 1 123 1
+tick 1 1000124 1 123 2
+tick 2 999000000 1 999000001 1000
+tick 2 999000001 1 999000000 1001
+tick 3 0 1 900000000 1100
+tick 18446744073709551 612000000 0 0 18446744073709551612
+tick 18446744073709551 613000000 0 0 18446744073709551613
+tick 18446744073709551 614000000 0 0 18446744073709551613
+tick 18446744073709552 0 0 0 18446744073709551613
+ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/signal.rs (src/node115-owned-frame-send/target/release/deps/signal-de336521f9c04fc6)
+
+running 2 tests
+test drain_errno_table ... drain 0 -1 3 0 0 1 0
+drain 1 1 3 0 0 1 0
+drain 2 2 3 0 0 1 0
+drain 3 3 3 0 0 1 0
+drain 4 4 3 0 0 1 0
+drain 5 5 3 0 0 1 0
+drain 6 6 3 0 0 1 0
+drain 7 7 3 0 0 1 0
+drain 8 8 3 0 0 1 0
+drain 9 9 3 0 0 1 0
+drain 10 10 3 0 0 1 0
+drain 11 0 3 1 0 0 2
+drain 12 12 3 0 0 1 0
+drain 13 13 3 0 0 1 0
+drain 14 14 3 0 0 1 0
+drain 15 15 3 0 0 1 0
+drain 16 16 3 0 0 1 0
+drain 17 17 3 0 0 1 0
+drain 18 18 3 0 0 1 0
+drain 19 19 3 0 0 1 0
+drain 20 20 3 0 0 1 0
+drain 21 21 3 0 0 1 0
+drain 22 22 3 0 0 1 0
+drain 23 23 3 0 0 1 0
+drain 24 24 3 0 0 1 0
+drain 25 25 3 0 0 1 0
+drain 26 26 3 0 0 1 0
+drain 27 27 3 0 0 1 0
+drain 28 28 3 0 0 1 0
+drain 29 29 3 0 0 1 0
+drain 30 30 3 0 0 1 0
+drain 31 31 3 0 0 1 0
+drain 32 32 3 0 0 1 0
+drain 33 33 3 0 0 1 0
+drain 34 34 3 0 0 1 0
+drain 35 35 3 0 0 1 0
+drain 36 36 3 0 0 1 0
+drain 37 37 3 0 0 1 0
+drain 38 38 3 0 0 1 0
+drain 39 39 3 0 0 1 0
+drain 40 40 3 0 0 1 0
+drain 41 41 3 0 0 1 0
+drain 42 42 3 0 0 1 0
+drain 43 43 3 0 0 1 0
+drain 44 44 3 0 0 1 0
+drain 45 45 3 0 0 1 0
+drain 46 46 3 0 0 1 0
+drain 47 47 3 0 0 1 0
+drain 48 48 3 0 0 1 0
+drain 49 49 3 0 0 1 0
+drain 50 50 3 0 0 1 0
+drain 51 51 3 0 0 1 0
+drain 52 52 3 0 0 1 0
+drain 53 53 3 0 0 1 0
+drain 54 54 3 0 0 1 0
+drain 55 55 3 0 0 1 0
+drain 56 56 3 0 0 1 0
+drain 57 57 3 0 0 1 0
+drain 58 58 3 0 0 1 0
+drain 59 59 3 0 0 1 0
+drain 60 60 3 0 0 1 0
+drain 61 61 3 0 0 1 0
+drain 62 62 3 0 0 1 0
+drain 63 63 3 0 0 1 0
+drain 64 64 3 0 0 1 0
+drain 65 65 3 0 0 1 0
+drain 66 66 3 0 0 1 0
+drain 67 67 3 0 0 1 0
+drain 68 68 3 0 0 1 0
+drain 69 69 3 0 0 1 0
+drain 70 70 3 0 0 1 0
+drain 71 71 3 0 0 1 0
+drain 72 72 3 0 0 1 0
+drain 73 73 3 0 0 1 0
+drain 74 74 3 0 0 1 0
+drain 75 75 3 0 0 1 0
+drain 76 76 3 0 0 1 0
+drain 77 77 3 0 0 1 0
+drain 78 78 3 0 0 1 0
+drain 79 79 3 0 0 1 0
+drain 80 80 3 0 0 1 0
+drain 81 81 3 0 0 1 0
+drain 82 82 3 0 0 1 0
+drain 83 83 3 0 0 1 0
+drain 84 84 3 0 0 1 0
+drain 85 85 3 0 0 1 0
+drain 86 86 3 0 0 1 0
+drain 87 87 3 0 0 1 0
+drain 88 88 3 0 0 1 0
+drain 89 89 3 0 0 1 0
+drain 90 90 3 0 0 1 0
+drain 91 91 3 0 0 1 0
+drain 92 92 3 0 0 1 0
+drain 93 93 3 0 0 1 0
+drain 94 94 3 0 0 1 0
+drain 95 95 3 0 0 1 0
+drain 96 96 3 0 0 1 0
+drain 97 97 3 0 0 1 0
+drain 98 98 3 0 0 1 0
+drain 99 99 3 0 0 1 0
+drain 100 100 3 0 0 1 0
+drain 101 101 3 0 0 1 0
+drain 102 102 3 0 0 1 0
+drain 103 103 3 0 0 1 0
+drain 104 104 3 0 0 1 0
+drain 105 105 3 0 0 1 0
+drain 106 106 3 0 0 1 0
+drain 107 107 3 0 0 1 0
+drain 108 108 3 0 0 1 0
+drain 109 109 3 0 0 1 0
+drain 110 110 3 0 0 1 0
+drain 111 111 3 0 0 1 0
+drain 112 112 3 0 0 1 0
+drain 113 113 3 0 0 1 0
+drain 114 114 3 0 0 1 0
+drain 115 115 3 0 0 1 0
+drain 116 116 3 0 0 1 0
+drain 117 117 3 0 0 1 0
+drain 118 118 3 0 0 1 0
+drain 119 119 3 0 0 1 0
+drain 120 120 3 0 0 1 0
+drain 121 121 3 0 0 1 0
+drain 122 122 3 0 0 1 0
+drain 123 123 3 0 0 1 0
+ok
+test writer_precedes_signal_delivery ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/socket.rs (src/node115-owned-frame-send/target/release/deps/socket-795e15de834d5660)
+
+running 5 tests
+test linux_errno_classes ... errno_case 1 1
+errno_case 2 1
+errno_case 3 1
+errno_case 4 1
+errno_case 5 1
+errno_case 6 1
+errno_case 7 1
+errno_case 8 1
+errno_case 9 1
+errno_case 10 1
+errno_case 11 2
+errno_case 12 1
+errno_case 13 1
+errno_case 14 1
+errno_case 15 1
+errno_case 16 1
+errno_case 17 1
+errno_case 18 1
+errno_case 19 1
+errno_case 20 1
+errno_case 21 1
+errno_case 22 1
+errno_case 23 1
+errno_case 24 1
+errno_case 25 1
+errno_case 26 1
+errno_case 27 1
+errno_case 28 1
+errno_case 29 1
+errno_case 30 1
+errno_case 31 1
+errno_case 32 1
+errno_case 33 1
+errno_case 34 1
+errno_case 35 1
+errno_case 36 1
+errno_case 37 1
+errno_case 38 1
+errno_case 39 1
+errno_case 40 1
+errno_case 41 1
+errno_case 42 1
+errno_case 43 1
+errno_case 44 1
+errno_case 45 1
+errno_case 46 1
+errno_case 47 1
+errno_case 48 1
+errno_case 49 1
+errno_case 50 1
+errno_case 51 1
+errno_case 52 1
+errno_case 53 1
+errno_case 54 1
+errno_case 55 1
+errno_case 56 1
+errno_case 57 1
+errno_case 58 1
+errno_case 59 1
+errno_case 60 1
+errno_case 61 1
+errno_case 62 1
+errno_case 63 1
+errno_case 64 1
+errno_case 65 1
+errno_case 66 1
+errno_case 67 1
+errno_case 68 1
+errno_case 69 1
+errno_case 70 1
+errno_case 71 1
+errno_case 72 1
+errno_case 73 1
+errno_case 74 1
+errno_case 75 1
+errno_case 76 1
+errno_case 77 1
+errno_case 78 1
+errno_case 79 1
+errno_case 80 1
+errno_case 81 1
+errno_case 82 1
+errno_case 83 1
+errno_case 84 1
+errno_case 85 1
+errno_case 86 1
+errno_case 87 1
+errno_case 88 1
+errno_case 89 1
+errno_case 90 1
+errno_case 91 1
+errno_case 92 1
+errno_case 93 1
+errno_case 94 1
+errno_case 95 1
+errno_case 96 1
+errno_case 97 1
+errno_case 98 1
+errno_case 99 1
+errno_case 100 1
+errno_case 101 1
+errno_case 102 1
+errno_case 103 1
+errno_case 104 1
+errno_case 105 1
+errno_case 106 1
+errno_case 107 1
+errno_case 108 1
+errno_case 109 1
+errno_case 110 1
+errno_case 111 1
+errno_case 112 1
+errno_case 113 1
+errno_case 114 1
+errno_case 115 1
+errno_case 116 1
+errno_case 117 1
+errno_case 118 1
+errno_case 119 1
+errno_case 120 1
+errno_case 121 1
+errno_case 122 1
+errno_case 123 1
+ok
+test readiness_retry_refund_and_resume ... ok
+test refresh_snapshot_at_next_chunk ... ok
+test send_routes ... socket -11 0 0 18446744073709551615 1 1 1
+socket -11 0 1 18446744073709551615 1 1 1
+socket -11 0 2 18446744073709551615 1 1 1
+socket -11 0 12 18446744073709551615 1 1 1
+socket -11 0 48 18446744073709551615 1 1 1
+socket -11 0 18446744073709551615 18446744073709551615 1 1 1
+socket -11 255 0 16711743 1 1 1
+socket -11 255 1 16711742 1 1 1
+socket -11 255 2 16711741 1 1 1
+socket -11 255 12 16711743 1 1 1
+socket -11 255 48 16711695 1 1 1
+socket -11 255 18446744073709551615 16711692 1 1 1
+socket -4 0 0 18446744073709551615 -4 0 0
+socket -4 0 1 18446744073709551615 -4 0 0
+socket -4 0 2 18446744073709551615 -4 0 0
+socket -4 0 12 18446744073709551615 -4 0 0
+socket -4 0 48 18446744073709551615 -4 0 0
+socket -4 0 18446744073709551615 18446744073709551615 -4 0 0
+socket -4 255 0 18446744073709551615 -4 0 0
+socket -4 255 1 18446744073709551615 -4 0 0
+socket -4 255 2 18446744073709551615 -4 0 0
+socket -4 255 12 18446744073709551615 -4 0 0
+socket -4 255 48 18446744073709551615 -4 0 0
+socket -4 255 18446744073709551615 18446744073709551615 -4 0 0
+socket -32 0 0 18446744073709551615 -32 0 0
+socket -32 0 1 18446744073709551615 -32 0 0
+socket -32 0 2 18446744073709551615 -32 0 0
+socket -32 0 12 18446744073709551615 -32 0 0
+socket -32 0 48 18446744073709551615 -32 0 0
+socket -32 0 18446744073709551615 18446744073709551615 -32 0 0
+socket -32 255 0 18446744073709551615 -32 0 0
+socket -32 255 1 18446744073709551615 -32 0 0
+socket -32 255 2 18446744073709551615 -32 0 0
+socket -32 255 12 18446744073709551615 -32 0 0
+socket -32 255 48 18446744073709551615 -32 0 0
+socket -32 255 18446744073709551615 18446744073709551615 -32 0 0
+socket 0 0 0 18446744073709551615 2 0 0
+socket 0 0 1 18446744073709551615 2 0 0
+socket 0 0 2 18446744073709551615 2 0 0
+socket 0 0 12 18446744073709551615 2 0 0
+socket 0 0 48 18446744073709551615 2 0 0
+socket 0 0 18446744073709551615 18446744073709551615 2 0 0
+socket 0 255 0 18446744073709551615 2 0 0
+socket 0 255 1 18446744073709551615 2 0 0
+socket 0 255 2 18446744073709551615 2 0 0
+socket 0 255 12 18446744073709551615 2 0 0
+socket 0 255 48 18446744073709551615 2 0 0
+socket 0 255 18446744073709551615 18446744073709551615 2 0 0
+socket 1 0 0 18446744073709551615 1 1 1
+socket 1 0 1 18446744073709551615 1 1 1
+socket 1 0 2 18446744073709551615 1 1 1
+socket 1 0 12 18446744073709551615 1 1 1
+socket 1 0 48 18446744073709551615 1 1 1
+socket 1 0 18446744073709551615 18446744073709551615 1 1 1
+socket 1 255 0 16711743 1 1 1
+socket 1 255 1 16711742 1 1 1
+socket 1 255 2 16711741 1 1 1
+socket 1 255 12 16711743 1 1 1
+socket 1 255 48 16711695 1 1 1
+socket 1 255 18446744073709551615 16711692 1 1 1
+socket 6 0 0 18446744073709551615 0 0 0
+socket 6 0 1 18446744073709551615 0 0 0
+socket 6 0 2 18446744073709551615 0 0 0
+socket 6 0 12 18446744073709551615 0 0 0
+socket 6 0 48 18446744073709551615 0 0 0
+socket 6 0 18446744073709551615 18446744073709551615 0 0 0
+socket 6 255 0 18446744073709551615 0 0 0
+socket 6 255 1 18446744073709551615 0 0 0
+socket 6 255 2 18446744073709551615 0 0 0
+socket 6 255 12 18446744073709551615 0 0 0
+socket 6 255 48 18446744073709551615 0 0 0
+socket 6 255 18446744073709551615 18446744073709551615 0 0 0
+ok
+test shutdown_refunds_and_preempts_expiry ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/timer.rs (src/node115-owned-frame-send/target/release/deps/timer-d01f2353583afff2)
+
+running 1 test
+test arm_before_write_reuse_across_pending_release_before_next_arm ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wait.rs (src/node115-owned-frame-send/target/release/deps/wait-2df0c500a71e9170)
+
+running 2 tests
+test one_wait_only ... waitret 1 1 0 0
+waitret 3 3 0 0
+waitret 4 0 0 0
+waitret 5 5 0 0
+waitret 11 11 0 0
+waitret 22 22 0 0
+waitret 0 0 1 65538
+ok
+test wait_boundaries ... waitms 0 0 0
+waitms 0 1 1
+waitms 0 999999 1
+waitms 0 1000000 1
+waitms 0 1000001 2
+waitms 0 646000000 646
+waitms 0 646000001 647
+waitms 0 647000000 647
+waitms 0 999000000 999
+waitms 0 999000001 1000
+waitms 0 999999999 1000
+waitms 0 1000000000 -1
+waitms 1 0 1000
+waitms 1 1 1001
+waitms 1 999999 1001
+waitms 1 1000000 1001
+waitms 1 1000001 1002
+waitms 1 646000000 1646
+waitms 1 646000001 1647
+waitms 1 647000000 1647
+waitms 1 999000000 1999
+waitms 1 999000001 2000
+waitms 1 999999999 2000
+waitms 1 1000000000 -1
+waitms 2147483 0 2147483000
+waitms 2147483 1 2147483001
+waitms 2147483 999999 2147483001
+waitms 2147483 1000000 2147483001
+waitms 2147483 1000001 2147483002
+waitms 2147483 646000000 2147483646
+waitms 2147483 646000001 2147483647
+waitms 2147483 647000000 2147483647
+waitms 2147483 999000000 2147483647
+waitms 2147483 999000001 2147483647
+waitms 2147483 999999999 2147483647
+waitms 2147483 1000000000 -1
+waitms 2147484 0 2147483647
+waitms 2147484 1 2147483647
+waitms 2147484 999999 2147483647
+waitms 2147484 1000000 2147483647
+waitms 2147484 1000001 2147483647
+waitms 2147484 646000000 2147483647
+waitms 2147484 646000001 2147483647
+waitms 2147484 647000000 2147483647
+waitms 2147484 999000000 2147483647
+waitms 2147484 999000001 2147483647
+waitms 2147484 999999999 2147483647
+waitms 2147484 1000000000 -1
+waitms 18446744073709552 0 2147483647
+waitms 18446744073709552 1 2147483647
+waitms 18446744073709552 999999 2147483647
+waitms 18446744073709552 1000000 2147483647
+waitms 18446744073709552 1000001 2147483647
+waitms 18446744073709552 646000000 2147483647
+waitms 18446744073709552 646000001 2147483647
+waitms 18446744073709552 647000000 2147483647
+waitms 18446744073709552 999000000 2147483647
+waitms 18446744073709552 999000001 2147483647
+waitms 18446744073709552 999999999 2147483647
+waitms 18446744073709552 1000000000 -1
+waitms 18446744073709551615 0 2147483647
+waitms 18446744073709551615 1 2147483647
+waitms 18446744073709551615 999999 2147483647
+waitms 18446744073709551615 1000000 2147483647
+waitms 18446744073709551615 1000001 2147483647
+waitms 18446744073709551615 646000000 2147483647
+waitms 18446744073709551615 646000001 2147483647
+waitms 18446744073709551615 647000000 2147483647
+waitms 18446744073709551615 999000000 2147483647
+waitms 18446744073709551615 999000001 2147483647
+waitms 18446744073709551615 999999999 2147483647
+waitms 18446744073709551615 1000000000 -1
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/writable.rs (src/node115-owned-frame-send/target/release/deps/writable-e9d049bbab815ffe)
+
+running 2 tests
+test eagain_register_recheck_and_finish ... ok
+test two_samples ... sample 11206656 13434880 2 0 0 1
+sample 11206656 13434885 2 0 0 1
+sample 11206656 13434888 0 8 205 1
+sample 11206656 13434882 0 2 205 1
+sample 11206656 13434890 0 10 205 1
+sample 11206656 2160918528 1 0 0 1
+sample 11206656 2160918538 1 0 0 1
+sample 11206657 13434880 2 0 0 1
+sample 11206657 13434885 2 0 0 1
+sample 11206657 13434888 0 8 205 1
+sample 11206657 13434882 0 2 205 1
+sample 11206657 13434890 0 10 205 1
+sample 11206657 2160918528 1 0 0 1
+sample 11206657 2160918538 1 0 0 1
+sample 11206660 13434880 2 0 0 1
+sample 11206660 13434885 2 0 0 1
+sample 11206660 13434888 0 8 205 1
+sample 11206660 13434882 0 2 205 1
+sample 11206660 13434890 0 10 205 1
+sample 11206660 2160918528 1 0 0 1
+sample 11206660 2160918538 1 0 0 1
+sample 11206664 13434880 0 8 171 0
+sample 11206664 13434885 0 8 171 0
+sample 11206664 13434888 0 8 171 0
+sample 11206664 13434882 0 8 171 0
+sample 11206664 13434890 0 8 171 0
+sample 11206664 2160918528 0 8 171 0
+sample 11206664 2160918538 0 8 171 0
+sample 11206658 13434880 0 2 171 0
+sample 11206658 13434885 0 2 171 0
+sample 11206658 13434888 0 2 171 0
+sample 11206658 13434882 0 2 171 0
+sample 11206658 13434890 0 2 171 0
+sample 11206658 2160918528 0 2 171 0
+sample 11206658 2160918538 0 2 171 0
+sample 11206666 13434880 0 10 171 0
+sample 11206666 13434885 0 10 171 0
+sample 11206666 13434888 0 10 171 0
+sample 11206666 13434882 0 10 171 0
+sample 11206666 13434890 0 10 171 0
+sample 11206666 2160918528 0 10 171 0
+sample 11206666 2160918538 0 10 171 0
+sample 2158690306 13434880 1 0 0 0
+sample 2158690306 13434885 1 0 0 0
+sample 2158690306 13434888 1 0 0 0
+sample 2158690306 13434882 1 0 0 0
+sample 2158690306 13434890 1 0 0 0
+sample 2158690306 2160918528 1 0 0 0
+sample 2158690306 2160918538 1 0 0 0
+sample 2158690304 13434880 1 0 0 0
+sample 2158690304 13434885 1 0 0 0
+sample 2158690304 13434888 1 0 0 0
+sample 2158690304 13434882 1 0 0 0
+sample 2158690304 13434890 1 0 0 0
+sample 2158690304 2160918528 1 0 0 0
+sample 2158690304 2160918538 1 0 0 0
+sample 9223372036865982464 13434880 2 0 0 1
+sample 9223372036865982464 13434885 2 0 0 1
+sample 9223372036865982464 13434888 0 8 205 1
+sample 9223372036865982464 13434882 0 2 205 1
+sample 9223372036865982464 13434890 0 10 205 1
+sample 9223372036865982464 2160918528 1 0 0 1
+sample 9223372036865982464 2160918538 1 0 0 1
+ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_owned_frame_send
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.72s
+rustc 1.95.0 (59807616e 2026-04-14)
+1d722cd3d5108304bdefe41c6f8e943d092e5f06d277c20bff14d4228862538c  src/node115-owned-frame-send/lib.rs
+838df04f2e18b237c4dc7604a49159d94b3b302fe7f877b85f6677799d5e55e5  src/node115-owned-frame-send/Cargo.lock
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests lib.rs (src/node115-owned-frame-send/target/debug/deps/node115_owned_frame_send-2789045a44cebffb)
+
+running 5 tests
+test tests::error_after_partial_write_releases_frame ... ok
+test tests::short_write_pending_resume_preserves_frame_and_does_not_recharge ... ok
+test tests::zero_progress_releases_frame ... ok
+test tests::pending_in_second_chunk_resumes_without_charging_twice ... ok
+test tests::multi_chunk_and_empty_payload ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/adversarial.rs (src/node115-owned-frame-send/target/debug/deps/adversarial-a4cf1d031fdd54c6)
+
+running 3 tests
+test timed_sender_timeout_on_would_block_and_post_failure_retry ... ok
+test lazy_timer_rounds_up_and_chunk_deadlines_uses_30_year_fallback ... ok
+test write_all_retries_interrupted_and_rejects_oversize_writer_count ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/arbitration.rs (src/node115-owned-frame-send/target/debug/deps/arbitration-0997b32a2f1ad42b)
+
+running 2 tests
+test ready_success_zero_and_error_win_even_if_expired ... ok
+test second_chunk_suspends_then_expires_once ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/budget.rs (src/node115-owned-frame-send/target/debug/deps/budget-9fc2f1a86f4c9db6)
+
+running 2 tests
+test budget_matrix ... ok
+test unwind_restores_both_kinds_of_guard ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deadline.rs (src/node115-owned-frame-send/target/debug/deps/deadline-6a874bbda9076d73)
+
+running 3 tests
+test limits ... ok
+test second_overflow - should panic ... ok
+test each_chunk_samples_again ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/epoll.rs (src/node115-owned-frame-send/target/debug/deps/epoll-12d846ea7605e5db)
+
+running 2 tests
+test repeated_and_reserved_tokens ... ok
+test admitted_flags ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/notification.rs (src/node115-owned-frame-send/target/debug/deps/notification-87f6040ea1428d2c)
+
+running 3 tests
+test stale_eagain_and_shutdown ... ok
+test callback_can_reenter ... ok
+test notification_cases ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/registration.rs (src/node115-owned-frame-send/target/debug/deps/registration-455930c12411c4bb)
+
+running 3 tests
+test register_once_and_release_after_outer_handle ... ok
+test ticks ... ok
+test rounding_overflows_only_on_poll - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/signal.rs (src/node115-owned-frame-send/target/debug/deps/signal-2f4169909ec0cb73)
+
+running 2 tests
+test drain_errno_table ... ok
+test writer_precedes_signal_delivery ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/socket.rs (src/node115-owned-frame-send/target/debug/deps/socket-d328f6442655c0b0)
+
+running 5 tests
+test readiness_retry_refund_and_resume ... ok
+test linux_errno_classes ... ok
+test shutdown_refunds_and_preempts_expiry ... ok
+test send_routes ... ok
+test refresh_snapshot_at_next_chunk ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/timer.rs (src/node115-owned-frame-send/target/debug/deps/timer-51321334842f6578)
+
+running 1 test
+test arm_before_write_reuse_across_pending_release_before_next_arm ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wait.rs (src/node115-owned-frame-send/target/debug/deps/wait-51ac4ab625469f0a)
+
+running 2 tests
+test one_wait_only ... ok
+test wait_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/writable.rs (src/node115-owned-frame-send/target/debug/deps/writable-22d4b19b52f3f1bc)
+
+running 2 tests
+test eagain_register_recheck_and_finish ... ok
+test two_samples ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_owned_frame_send
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.01s
+owned=true exit=0 release=12
+owned=true exit=1 release=12
+owned=true exit=2 release=12
+owned=true exit=3 release=12
+owned=false exit=0 release=1
+owned=false exit=1 release=1
+owned=false exit=2 release=1
+owned=false exit=3 release=1
+    Finished `release` profile [optimized] target(s) in 0.01s
+     Running unittests lib.rs (src/node115-owned-frame-send/target/release/deps/node115_owned_frame_send-ba6e95b33b3c734c)
+
+running 5 tests
+test tests::short_write_pending_resume_preserves_frame_and_does_not_recharge ... ok
+test tests::error_after_partial_write_releases_frame ... ok
+test tests::zero_progress_releases_frame ... ok
+test tests::pending_in_second_chunk_resumes_without_charging_twice ... ok
+test tests::multi_chunk_and_empty_payload ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/adversarial.rs (src/node115-owned-frame-send/target/release/deps/adversarial-d1e520a34b1d721d)
+
+running 3 tests
+test lazy_timer_rounds_up_and_chunk_deadlines_uses_30_year_fallback ... ok
+test timed_sender_timeout_on_would_block_and_post_failure_retry ... ok
+test write_all_retries_interrupted_and_rejects_oversize_writer_count ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/arbitration.rs (src/node115-owned-frame-send/target/release/deps/arbitration-04118a66c3d7b22f)
+
+running 2 tests
+test ready_success_zero_and_error_win_even_if_expired ... ok
+test second_chunk_suspends_then_expires_once ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/budget.rs (src/node115-owned-frame-send/target/release/deps/budget-c71c902cac0dd260)
+
+running 2 tests
+test budget_matrix ... ok
+test unwind_restores_both_kinds_of_guard ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/deadline.rs (src/node115-owned-frame-send/target/release/deps/deadline-78d3660d5a17a4a2)
+
+running 3 tests
+test limits ... ok
+test second_overflow - should panic ... ok
+test each_chunk_samples_again ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/epoll.rs (src/node115-owned-frame-send/target/release/deps/epoll-d36fb583599f9d26)
+
+running 2 tests
+test repeated_and_reserved_tokens ... ok
+test admitted_flags ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/notification.rs (src/node115-owned-frame-send/target/release/deps/notification-faab4e6ad1e0bd68)
+
+running 3 tests
+test callback_can_reenter ... ok
+test stale_eagain_and_shutdown ... ok
+test notification_cases ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/registration.rs (src/node115-owned-frame-send/target/release/deps/registration-3478f11319150e87)
+
+running 3 tests
+test register_once_and_release_after_outer_handle ... ok
+test ticks ... ok
+test rounding_overflows_only_on_poll - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/signal.rs (src/node115-owned-frame-send/target/release/deps/signal-de336521f9c04fc6)
+
+running 2 tests
+test drain_errno_table ... ok
+test writer_precedes_signal_delivery ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/socket.rs (src/node115-owned-frame-send/target/release/deps/socket-795e15de834d5660)
+
+running 5 tests
+test linux_errno_classes ... ok
+test readiness_retry_refund_and_resume ... ok
+test send_routes ... ok
+test shutdown_refunds_and_preempts_expiry ... ok
+test refresh_snapshot_at_next_chunk ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/timer.rs (src/node115-owned-frame-send/target/release/deps/timer-d01f2353583afff2)
+
+running 1 test
+test arm_before_write_reuse_across_pending_release_before_next_arm ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/wait.rs (src/node115-owned-frame-send/target/release/deps/wait-2df0c500a71e9170)
+
+running 2 tests
+test one_wait_only ... ok
+test wait_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/writable.rs (src/node115-owned-frame-send/target/release/deps/writable-e9d049bbab815ffe)
+
+running 2 tests
+test two_samples ... ok
+test eagain_register_recheck_and_finish ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_owned_frame_send
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `release` profile [optimized] target(s) in 0.01s
+owned=true exit=0 release=12
+owned=true exit=1 release=12
+owned=true exit=2 release=12
+owned=true exit=3 release=12
+owned=false exit=0 release=1
+owned=false exit=1 release=1
+owned=false exit=2 release=1
+owned=false exit=3 release=1
+TimedSender debug
+owned=true exit=0 release=312
+owned=true exit=1 release=312
+owned=true exit=2 release=312
+owned=true exit=3 release=312
+owned=false exit=0 release=31
+owned=false exit=1 release=31
+owned=false exit=2 release=31
+owned=false exit=3 release=31
+TimedSender release
+owned=true exit=0 release=312
+owned=true exit=1 release=312
+owned=true exit=2 release=312
+owned=true exit=3 release=312
+owned=false exit=0 release=31
+owned=false exit=1 release=31
+owned=false exit=2 release=31
+owned=false exit=3 release=31

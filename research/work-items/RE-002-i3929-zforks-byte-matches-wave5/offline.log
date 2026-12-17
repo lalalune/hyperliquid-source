@@ -1,0 +1,9 @@
+MATCH node115-zforks-w5-2355610 (z_forks/reth-rpc-eth-types src/fee_history.rs:34:28): 0x2355610..0x23558f1 737 B, 701/701 non-reloc equal outside 9 relocs
+MATCH node115-zforks-w5-5bda990 (z_forks/reth-rpc-server-types src/result.rs:143:18): 0x5bda990..0x5bdaabd 301 B, 245/245 non-reloc equal outside 14 relocs
+MATCH node115-zforks-w5-5bee150 (z_forks/revm-precompile src/kzg_point_evaluation/blst.rs:80:17): 0x5bee150..0x5bee22e 222 B, 190/190 non-reloc equal outside 8 relocs
+MATCH node115-zforks-w5-5bee3b0 (z_forks/revm-precompile src/kzg_point_evaluation/blst.rs:80:17): 0x5bee3b0..0x5bee48e 222 B, 190/190 non-reloc equal outside 8 relocs
+BYTE CONTROLS OK: 4/4 single-byte flips rejected
+SOURCE CONTROL OK: rpc_err ('"serializing String can\'t fail"' -> '"serializing String can\'t fail!"') broke match
+SOURCE CONTROL OK: kzg_g2_init_closure ('"Failed to deserialize trusted setup G2 point"' -> '"Failed to deserialize trusted setup G2 point!"') broke match
+SOURCE CONTROL OK: fee_history_collect ('if self.tag >= 2 {' -> 'if self.tag >= 3 {') broke match
+ALL CHECKS PASSED: 4/4 z_forks FDEs (1482 B, 1326/1326 non-reloc equal), 2x deterministic rebuild, 4/4 byte controls, 3/3 source controls

@@ -1,0 +1,10 @@
+[package]
+name = "probe"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+eq_lib = { path = "../eq_lib" }
+indexmap = "=2.10.0"
+hashbrown = "=0.15.2"
+tikv-jemallocator = "=0.6.0"

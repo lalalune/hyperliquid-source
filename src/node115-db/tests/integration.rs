@@ -222,6 +222,8 @@ fn db_hub_29_kind_prefix_table_and_3_shard_routing() {
     let mut core_count = 0usize;
     for kind in DbKind::ALL {
         shard_counts[kind.shard_id() as usize] += 1;
+        assert_eq!(kind.shard() as u8, kind.shard_id(), "typed shard for {kind:?}");
+        assert_eq!(kind.has_dhs_writer(), (21..=23).contains(&(kind as u8)));
         if kind.is_core_l1_tier() {
             assert!((kind as u8) <= DB_HUB_CORE_TIER_MAX_INDEX);
             core_count += 1;

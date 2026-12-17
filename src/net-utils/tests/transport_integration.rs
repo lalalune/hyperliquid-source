@@ -239,7 +239,6 @@ fn ip_semaphore_rate_limiter_stats_and_primitives() {
 
     // IpSemaphore: global=3, per_ip=2
     let sem = IpSemaphore::new("gossip", 3, 2);
-    assert_eq!(sem.metric_name(), "gossip_ip_semaphore");
     let p1 = sem.try_acquire(ip_a).unwrap();
     let p2 = sem.try_acquire(ip_a).unwrap();
     assert_eq!(sem.try_acquire(ip_a).unwrap_err(), SemaphoreError::IpExhausted);

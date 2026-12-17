@@ -426,3 +426,31 @@ fn eth_event_all_variants_msgpack_boundaries_and_empty_abi_arrays() {
         assert_eq!(payload.arb_chain_id, ARB_SEPOLIA_CHAIN_ID);
     }
 }
+
+#[test]
+fn parameter_changes_keep_two_independent_zero_extended_words() {
+    // All three calls into 0x44e6980 use +24 followed by +32. The stores
+    // at 0x44e69c3..0x44e69df clear 24 upper bytes of each uint token.
+    let parameter = 0x8001_0203_0405_0607;
+    let nonce = u64::MAX;
+    for request in [
+        BridgeRequest::ChangeDisputePeriodSeconds {
+            dispute_period_seconds: parameter,
+            nonce,
+        },
+        BridgeRequest::ChangeBlockDurationMillis {
+            block_duration_millis: parameter,
+            nonce,
+        },
+        BridgeRequest::ChangeLockerThreshold {
+            locker_threshold: parameter,
+            nonce,
+        },
+    ] {
+        let bytes = request.abi_encode();
+        assert_eq!(&bytes[32..56], &[0; 24]);
+        assert_eq!(&bytes[56..64], &parameter.to_be_bytes());
+        assert_eq!(&bytes[64..88], &[0; 24]);
+        assert_eq!(&bytes[88..96], &nonce.to_be_bytes());
+    }
+}

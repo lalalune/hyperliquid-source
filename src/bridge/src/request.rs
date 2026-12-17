@@ -101,6 +101,60 @@ pub struct BridgeAgentPayload {
     pub arb_chain_id: u64,
 }
 
+/// Owned result at 0x4526e40. The chain ID occupies four little-endian limbs.
+#[repr(C)]
+#[derive(Debug, PartialEq, Eq)]
+pub struct OwnedBridgeAgent {
+    pub source: String,
+    pub connection_id: [u8; 32],
+    pub chain_id: [u64; 4],
+}
+
+/// Return lanes of the lookup through 0x64e1060. Only nonzero tags carry an
+/// address. The payload is ignored on failure.
+#[repr(C)]
+pub struct ContractLookup {
+    pub present: u8,
+    pub address: [u8; 20],
+}
+
+/// Operations called by the native agent builder. The registry and its
+/// key representation are supplied by the caller.
+pub trait AgentRequest {
+    type Key;
+    fn request_hash(&self) -> [u8; 32];
+    fn key(name: &str) -> Self::Key;
+    fn lookup(key: Self::Key, mode: u8) -> ContractLookup;
+    fn connection_id(pair: &([u8; 20], [u8; 32])) -> [u8; 32];
+
+    /// Mirrors the native failure at bridge_request.rs:83:78.
+    ///
+    /// # Panics
+    /// Panics if the selected registry has no address for this chain.
+    #[inline(never)]
+    fn build_agent(&self, chain: ChainName) -> OwnedBridgeAgent {
+        let inner = self.request_hash();
+        let key = Self::key(&std::fmt::format(format_args!(
+            "Bridge2{}",
+            ChainDisplay(chain)
+        )));
+        let mode = if chain == ChainName::Mainnet { 2 } else { 3 };
+        let found = Self::lookup(key, mode);
+        let address = (found.present != 0).then_some(&found.address).unwrap();
+        let pair = (*address, inner);
+        let connection_id = Self::connection_id(&pair);
+        let source = BRIDGE_AGENT_SOURCE.to_owned();
+        let id = arb_chain_id_for(chain);
+        let mut chain_id = [0; 4];
+        chain_id[0] = id;
+        OwnedBridgeAgent {
+            source,
+            connection_id,
+            chain_id,
+        }
+    }
+}
+
 /// Select the Arbitrum EIP-712 chain ID matching `0x4526e40` (`cmp bpl, 3`).
 #[inline]
 pub const fn arb_chain_id_for(chain: ChainName) -> u64 {

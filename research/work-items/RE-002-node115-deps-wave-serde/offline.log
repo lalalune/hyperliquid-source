@@ -1,0 +1,16 @@
+be4e016186df1596093a3c2385c4c9cdc8ded7b835d598e90cdf147f8fe5a896 previous.json
+128e7b3eb98ae2f9c8cebcafff714e5542fde011abe07e5c99ca625d143a0da8 comparison.json
+2a31f80213af61d7aaa6241248e43e69da48c4cf1f1f5674717817331a4f02c5 placed.bin
+d1f38ce7a5c71af75a51badd25fa739f7eb3458ce0430be869495d0dc904fab8 rejected.bin
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 2717 inputs 479 templates 722 witnesses
+stats {"after_equal": 755676, "attempted": 1995, "before_equal": 717499, "cross_region": 226, "full": 27, "full_bytes": 19716, "peer_only_bytes": 16076, "peer_only_full": 22, "registered": 1995, "rejected": 1968, "remaining_differences": 16939, "remaining_fields": 4891, "shifted_changed_bytes": 10615, "shifted_fields": 10282, "trial_bytes": 772615, "trial_equal": 758429}
+counts {"2": {"accepted": 2104, "accepted_translated": 264, "proposed": 3428, "translated": 271}, "4": {"accepted": 4135, "accepted_translated": 246, "proposed": 7527, "translated": 256}, "9": {"accepted": 4043, "accepted_translated": 0, "proposed": 4218, "translated": 0}}
+totals {"rust-alloc": {"attempts": 92, "full": 1, "full_bytes": 2075, "gain": 1183, "registered": 92}, "rust-core": {"attempts": 25, "full": 0, "full_bytes": 0, "gain": 1044, "registered": 25}, "vendored-crates": {"attempts": 1878, "full": 26, "full_bytes": 17641, "gain": 35950, "registered": 1878}}
+test_replay (test_deps_wave_serde_115.SerdePlacementTests.test_replay) ... ok
+test_witness_leak_rejected (test_deps_wave_serde_115.SerdePlacementTests.test_witness_leak_rejected) ... ok
+test_witness_separation_and_placed_bit_flips (test_deps_wave_serde_115.SerdePlacementTests.test_witness_separation_and_placed_bit_flips) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.713s
+
+OK

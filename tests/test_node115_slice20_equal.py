@@ -242,6 +242,22 @@ class Slice20EqualTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             packet = Path(folder) / 'packet'
             shutil.copytree(subject.PACKET, packet, ignore=shutil.ignore_patterns('__pycache__'))
+            unexpected = packet / 'unlisted-child'
+            unexpected.mkdir()
+            (unexpected / 'MANIFEST.sha256').touch()
+            with self.assertRaisesRegex(ValueError, 'file whitelist'):
+                self.verifier.verify(packet, ROOT)
+            shutil.rmtree(unexpected)
+            child = packet / 'tag95'
+            shutil.rmtree(child)
+            child.mkdir()
+            with self.assertRaisesRegex(ValueError, 'file whitelist'):
+                self.verifier.verify(packet, ROOT)
+            child.rmdir()
+            child.symlink_to(subject.PACKET / 'tag95', target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, 'file whitelist'):
+                self.verifier.verify(packet, ROOT)
+            child.unlink()
             original = (packet / 'MANIFEST.sha256').read_bytes()
             for bad in (original + original.splitlines(keepends=True)[0],
                         original + b'0' * 64 + b'  ../escape\n',

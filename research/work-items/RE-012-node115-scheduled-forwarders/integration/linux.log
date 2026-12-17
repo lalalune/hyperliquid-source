@@ -1,0 +1,23 @@
+Thu Dec 17 03:38:46 AM UTC 2026
+ad801218fa227f5b70e5c4f4327fec27b9338b2b29b05b5cb6db44edb61f4a98  work/runtime-gossip-115/run1/Cargo.lock
+6e89094bbda9aaf14a2e6f4973ca2046a566a3f8f1c0d441535b58e2579c78f5  work/runtime-gossip-115/run1/submitted.lock
+running 5 tests
+test midnight_after_a_leap_second_does_not_turn_a_negative_delta_into_a_wait ... ok
+test direct_launch_bypasses_observers_and_the_external_label_is_suffixed_again ... ok
+test pending_input_samples_no_clock_and_closed_output_stops_receiving ... ok
+test cancelling_a_timer_drops_the_retained_item ... ok
+test the_head_holds_its_place_across_repolls ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+824955b6c5e0ccfb5ce79c9c868b85efc72267b65d65e210679ec597b654b0a2  work/runtime-gossip-115/run1/target/release/verify-peer
+824955b6c5e0ccfb5ce79c9c868b85efc72267b65d65e210679ec597b654b0a2  work/runtime-gossip-115/run2/target/release/verify-peer
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 cases 599 instruction changes 19 send tags 512
+0x2e071c0 {'end': '0x2e075e8', 'sha256': '8c0c5ad618ba0fc18b44c1e4caab19b95d87dffbfeabef47c6d2cf4dc3e79204', 'sites': 169, 'visited_bytes': 708}
+0x2e075f0 {'end': '0x2e079f6', 'sha256': '51a310cbde6b88f50813a743e9708c622ecb91aadfb0cfa43e436cc7b533e4cb', 'sites': 167, 'visited_bytes': 670}
+0x5a71040 {'end': '0x5a7172a', 'sha256': '45944fd48c4be9274b0e6670e76a1727305dd05c6fd37a5309880b91357b2e62', 'sites': 207, 'visited_bytes': 899}
+paused Tokio channel, 5002 ordered items, no sends through 999 ms, EOF
+work/runtime-gossip-115/run1 824955b6c5e0ccfb5ce79c9c868b85efc72267b65d65e210679ec597b654b0a2 23928 output bytes a9f0e7e67908c6e80977d35518e1e44a7cb463ffaf744d6ca2ac3f9c1c6f0fa3
+paused Tokio channel, 5002 ordered items, no sends through 999 ms, EOF
+work/runtime-gossip-115/run2 824955b6c5e0ccfb5ce79c9c868b85efc72267b65d65e210679ec597b654b0a2 23928 output bytes a9f0e7e67908c6e80977d35518e1e44a7cb463ffaf744d6ca2ac3f9c1c6f0fa3
+Both worker comparisons and retained results agree.
+Thu Dec 17 03:40:14 AM UTC 2026
+exit 0

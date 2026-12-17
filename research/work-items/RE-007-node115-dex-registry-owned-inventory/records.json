@@ -1,0 +1,3998 @@
+{
+  "bytes_by_class": {
+    "caller:other-first-party": 856992,
+    "caller:registered-elsewhere": 4708,
+    "dependency-helper": 34021,
+    "owned": 410078,
+    "unattributed": 293222
+  },
+  "component": "dex-registry",
+  "data_inventory": {
+    "dex_registry_locations": [
+      {
+        "col": 29,
+        "file": "l1/src/dex_registry/perp_dex.rs",
+        "line": 29,
+        "va": "0x6483e08"
+      },
+      {
+        "col": 33,
+        "file": "l1/src/dex_registry/perp_dex.rs",
+        "line": 34,
+        "va": "0x6483e20"
+      },
+      {
+        "col": 48,
+        "file": "l1/src/dex_registry/dex_registry.rs",
+        "line": 37,
+        "va": "0x648b978"
+      },
+      {
+        "col": 29,
+        "file": "l1/src/dex_registry/clearinghouses.rs",
+        "line": 11,
+        "va": "0x648b990"
+      },
+      {
+        "col": 33,
+        "file": "l1/src/dex_registry/clearinghouses.rs",
+        "line": 17,
+        "va": "0x648b9a8"
+      }
+    ],
+    "dex_registry_source_files": [
+      "l1/src/dex_registry/clearinghouses.rs",
+      "l1/src/dex_registry/dex_registry.rs",
+      "l1/src/dex_registry/perp_dex.rs"
+    ],
+    "first_party_locations_total": 1359,
+    "locations_total": 8475
+  },
+  "definitions": "see verify.py docstring: owned = exact registered dex-registry window; excluded = Location-referencing FDE that is not owned",
+  "inventory_rows": 834,
+  "limitations": [
+    "References are lea r64,[rip+disp] only; register-indirect Location use is not searched.",
+    "owned means a registered exact-FDE window, not a source-attribution proof.",
+    "unattributed FDEs reference only dex_registry/sysroot Locations and have no registered owner; they are excluded from the owned set but NOT proven caller-owned (open residual).",
+    "Call-graph ownership and data objects beyond the 5 Locations are out of scope of this packet."
+  ],
+  "location_fdes": {
+    "by_class": {
+      "caller:other-first-party": 165,
+      "caller:registered-elsewhere": 7,
+      "owned": 66,
+      "unattributed": 135
+    },
+    "bytes_by_class": {
+      "caller:other-first-party": 856992,
+      "caller:registered-elsewhere": 4708,
+      "owned": 22863,
+      "unattributed": 293222
+    },
+    "total": 373,
+    "total_bytes": 1177785
+  },
+  "pinned_windows": [
+    [
+      "action-dispatch",
+      89073728,
+      89074441,
+      "Action dispatch vote log caller (recording copy) at 0x54f2840",
+      ""
+    ],
+    [
+      "action-dispatch",
+      89074448,
+      89075139,
+      "Action dispatch apply vote event (timed copy) at 0x54f2b10",
+      ""
+    ],
+    [
+      "assets",
+      46591696,
+      46592163,
+      "names::asset_name_a (RE-004 i3908-b13 reconstruction; lead l1/src/spot_meta.rs)",
+      ""
+    ],
+    [
+      "assets",
+      46592176,
+      46592643,
+      "names::asset_name_b (RE-004 i3908-b13 reconstruction; lead l1/src/spot_meta.rs)",
+      ""
+    ],
+    [
+      "dex-registry",
+      22656432,
+      22656769,
+      "serde library helper called by dex-registry encoders (0x227e5c0) [FDE twin of 0x227e5c0; relocation destinations unverified]",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      25152480,
+      25153205,
+      "<<alt_state_decode::dex::Hip3State as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::ite (0x17fcbe0) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
+      ""
+    ],
+    [
+      "dex-registry",
+      25154208,
+      25156105,
+      "<<alt_state_decode::dex::Hip3Schema as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::it (0x17fd2a0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      25172000,
+      25172527,
+      "<<alt_state_decode::dex::Hip3StarState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core: (0x1801820)",
+      ""
+    ],
+    [
+      "dex-registry",
+      25198112,
+      25198574,
+      "<<alt_state_decode::dex::Hip3DeployerFeeState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserialize (0x1807e20)",
+      ""
+    ],
+    [
+      "dex-registry",
+      25579728,
+      25580910,
+      "<<<alt_state_decode::dex::MainOrHip3 as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__Visitor as serde_core::de::Visitor>::visit_s (0x18650d0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      25702832,
+      25702878,
+      "dex-registry serde helper (0x26aab90) [FDE twin of 0x26aab90; every relocation destination equals the canonical one]",
+      ""
+    ],
+    [
+      "dex-registry",
+      26097728,
+      26102575,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3DeployerFee as serde_core::de::Deserialize>::deserialize::__Visit (0x18e3840)",
+      ""
+    ],
+    [
+      "dex-registry",
+      26458816,
+      26464335,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3StarState as serde_core::de::Deserialize>::deserialize::__Visitor (0x193bac0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      27121200,
+      27127522,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3State as serde_core::de::Deserialize>::deserialize::__Visitor> (0x19dd630) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
+      ""
+    ],
+    [
+      "dex-registry",
+      27617488,
+      27627551,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<<alt_state_decode::dex::MainOrHip3 as serde_core::de::Deserialize>::deserialize::__Visitor a (0x1a568d0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      28264912,
+      28276871,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3Schema as serde_core::de::Deserialize>::deserialize::__Visitor> (0x1af49d0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      29520640,
+      29526620,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3BackstopLiquidatorState as serde_core::de::Deserialize>::deserial (0x1c27300) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
+      ""
+    ],
+    [
+      "dex-registry",
+      29583792,
+      29589395,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3DeployerFeeState as serde_core::de::Deserialize>::deserialize::__ (0x1c369b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      31046736,
+      31046782,
+      "dex-registry serde helper (0x26aab90) [FDE twin of 0x26aab90; every relocation destination equals the canonical one]",
+      ""
+    ],
+    [
+      "dex-registry",
+      31515232,
+      31522005,
+      "<serde_json::de::VariantAccess<serde_json::read::StrRead> as serde_core::de::VariantAccess>::struct_variant::<<<alt_state_decode::dex::MainOrHip3 as serde_core::de::Deserialize>::d (0x1e0e260)",
+      ""
+    ],
+    [
+      "dex-registry",
+      31797888,
+      31800824,
+      "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3State as serde_core::de::Deserializ (0x1e53280)",
+      ""
+    ],
+    [
+      "dex-registry",
+      32817264,
+      32820093,
+      "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3BackstopLiquidatorState as serde_co (0x1f4c070)",
+      ""
+    ],
+    [
+      "dex-registry",
+      32824160,
+      32826061,
+      "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3DeployerFeeState as serde_core::de: (0x1f4db60)",
+      ""
+    ],
+    [
+      "dex-registry",
+      32938736,
+      32947226,
+      "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3Schema as serde_core::de::Deseriali (0x1f69af0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      33121136,
+      33124508,
+      "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3StarState as serde_core::de::Deseri (0x1f96370)",
+      ""
+    ],
+    [
+      "dex-registry",
+      33143360,
+      33145163,
+      "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3DeployerFee as serde_core::de::Dese (0x1f9ba40)",
+      ""
+    ],
+    [
+      "dex-registry",
+      35601680,
+      35601955,
+      "_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_fieldE reached from HIP-3 encoders (0x21f3d10)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      35604032,
+      35604119,
+      "serde library helper called by dex-registry encoders (0x21f4640)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      35606400,
+      35606675,
+      "_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_fieldE reached from HIP-3 encoders (0x21f4f80)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      35606688,
+      35606775,
+      "serde library helper called by dex-registry encoders (0x21f50a0)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      35607680,
+      35607955,
+      "_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_fieldE reached from HIP-3 encoders (0x21f5480)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      35612176,
+      35612451,
+      "_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_fieldE reached from HIP-3 encoders (0x21f6610)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      35695904,
+      35696548,
+      "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seqE reached from HIP-3 encoders (0x220ad20)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      35769488,
+      35770859,
+      "serde library association loop helper",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      35947824,
+      35948468,
+      "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seqE reached from HIP-3 encoders (0x220ad20) [FDE twin of 0x220ad20; relocation destinations unverified]",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      35960464,
+      35962195,
+      "serde library association loop helper",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      36087056,
+      36087167,
+      "serde library helper called by dex-registry encoders (0x226a510)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      36087168,
+      36087279,
+      "serde library helper called by dex-registry encoders (0x226a510) [FDE twin of 0x226a510; relocation destinations unverified]",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      36087280,
+      36087391,
+      "serde library helper called by dex-registry encoders (0x226a510) [FDE twin of 0x226a510; relocation destinations unverified]",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      36087392,
+      36087503,
+      "serde library helper called by dex-registry encoders (0x226a660)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      36097904,
+      36098076,
+      "serde library helper called by dex-registry encoders (0x226cf70)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      36106544,
+      36106716,
+      "serde library helper called by dex-registry encoders (0x226f130)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      36169152,
+      36169489,
+      "serde library helper called by dex-registry encoders (0x227e5c0)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      36169504,
+      36169779,
+      "serde library helper called by dex-registry encoders (0x227e720)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      36170080,
+      36170417,
+      "serde library helper called by dex-registry encoders (0x227e960)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      36214496,
+      36215032,
+      "serde library association loop helper",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      36247312,
+      36248002,
+      "serde library association loop helper",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      36251632,
+      36252085,
+      "HIP-3 sub_deployers pair element writer (0x22927f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      36278352,
+      36278639,
+      "HIP-3 sub_deployers address tuple stage (0x2299050)",
+      ""
+    ],
+    [
+      "dex-registry",
+      36770656,
+      36770813,
+      "Registry drop of 72-byte annotation payload (0x2311360)",
+      "rust-core"
+    ],
+    [
+      "dex-registry",
+      36805968,
+      36806616,
+      "Registry reduction of equal labels in 96-byte rows (0x2319d50)",
+      "rust-alloc"
+    ],
+    [
+      "dex-registry",
+      36809600,
+      36810098,
+      "Registry reduction of equal labels in 48-byte rows (0x231ab80)",
+      "rust-alloc"
+    ],
+    [
+      "dex-registry",
+      36939280,
+      36939372,
+      "serde library helper called by dex-registry encoders (0x2cea800) [FDE twin of 0x2cea800; relocation destinations unverified]",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      36940992,
+      36941084,
+      "serde library helper called by dex-registry encoders (0x2cea800) [FDE twin of 0x2cea800; relocation destinations unverified]",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      39226544,
+      39228526,
+      "_ZN10serde_core3ser10Serializer11collect_seqE reached from HIP-3 encoders (0x2568cb0)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      39383792,
+      39384046,
+      "serde library helper called by dex-registry encoders (0x25b0940) [FDE twin of 0x25b0940; relocation destinations unverified]",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      39458928,
+      39459295,
+      "_ZN10serde_core3ser12SerializeMap15serialize_entryE reached from HIP-3 encoders (0x25a1870)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      39520576,
+      39520830,
+      "serde library helper called by dex-registry encoders (0x25b0940)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      39660784,
+      39661449,
+      "dex-registry dex-registry enum visit_bytes [dateTime, date, string, ... (7 total)] (0x25d2cf0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      39661456,
+      39662135,
+      "dex-registry enum visit_bytes [dateTime, date, string, ... (7 total)] (0x25d2f90)",
+      ""
+    ],
+    [
+      "dex-registry",
+      39662144,
+      39662396,
+      "l1/dex_registry OutcomeFieldType (7-variant) RMP visit_str (0x25d3240)",
+      ""
+    ],
+    [
+      "dex-registry",
+      39662400,
+      39662678,
+      "l1/dex_registry OutcomeFieldType (7-variant) JSON visit_str (0x25d3340)",
+      ""
+    ],
+    [
+      "dex-registry",
+      39679200,
+      39679370,
+      "dex-registry enum serialize Fam43 (0x25d74e0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      39679376,
+      39680550,
+      "dex-registry enum serialize Fam43 (0x25d7590)",
+      ""
+    ],
+    [
+      "dex-registry",
+      40501200,
+      40501412,
+      "dex-registry dex-registry struct visit_bytes [venueName] (0x269ffd0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      40501424,
+      40501610,
+      "dex-registry dex-registry struct visit_bytes [venueName] (0x26a00b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      40545168,
+      40545214,
+      "dex-registry serde helper (0x26aab90)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41191456,
+      41192966,
+      "dex-registry dex-registry enum visit_bytes [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, ... (5 total)] (0x2748820)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41192976,
+      41194500,
+      "dex-registry enum visit_bytes [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, ... (5 total)] (0x2748e10)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41194512,
+      41194791,
+      "l1/dex_registry OutcomeTemplateAction (5-variant) JSON visit_str (0x2749410)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41194800,
+      41195078,
+      "l1/dex_registry OutcomeTemplateAction (5-variant) RMP visit_str (0x2749530)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41231712,
+      41232387,
+      "dex-registry struct serialize PerpDexKeyTracker (0x2752560)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41236304,
+      41236536,
+      "dex-registry dex_ex_perp3ac0_book_summary_232 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41237104,
+      41237243,
+      "dex-registry dex_ex_ch7c0_asset_139 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41237248,
+      41237387,
+      "dex-registry dex_ex_perp3ac0_asset_139 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41238224,
+      41238416,
+      "dex-registry dex_ex_perp3ac0_book_get_192 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41270624,
+      41271104,
+      "dex-registry enum serialize Fam33 (0x275bd60)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41271104,
+      41271307,
+      "dex-registry enum serialize Fam33 (0x275bf40)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41271312,
+      41271792,
+      "dex-registry enum serialize Fam33 (0x275c010)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41271792,
+      41272421,
+      "dex-registry enum serialize Fam33 (0x275c1f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41341024,
+      41341157,
+      "dex-registry dex_clearinghouses_by_asset_133 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41345024,
+      41345222,
+      "dex-registry dex_ex_perp3ac0_book_idx_198 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41345232,
+      41345430,
+      "dex-registry dex_ex_perp4630_book_idx_198 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41345440,
+      41345638,
+      "dex-registry dex_ex_perp1fa0_book_idx_198 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41367376,
+      41367401,
+      "dex-registry Visitor::expecting(struct DeployerState) (0x2773750)",
+      ""
+    ],
+    [
+      "dex-registry",
+      41367888,
+      41367913,
+      "serde Visitor::expecting (struct Hip3BackstopLiquidatorState) (0x2773950)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42440160,
+      42443106,
+      "dex-registry enum visit_bytes [registerAsset, registerAsset2, setOracle, ... (18 total)] (0x28795e0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42443120,
+      42446052,
+      "dex-registry dex-registry enum visit_bytes [registerAsset, registerAsset2, setOracle, ... (18 total)] (0x287a170)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42446064,
+      42446968,
+      "l1/dex_registry PerpDeployActionV2 (18-variant) JSON visit_str (0x287acf0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42446976,
+      42447850,
+      "l1/dex_registry PerpDeployActionV2 (18-variant) RMP visit_str (0x287b080)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42472432,
+      42473070,
+      "dex-registry dex-registry enum visit_bytes [splitOutcome, mergeOutcome, mergeQuestion, ... (4 total)] (0x28813f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42473072,
+      42473724,
+      "dex-registry enum visit_bytes [splitOutcome, mergeOutcome, mergeQuestion, ... (4 total)] (0x2881670)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42473728,
+      42473953,
+      "l1/dex_registry OutcomeTokenOp (4-variant) JSON visit_str (0x2881900)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42473968,
+      42474171,
+      "l1/dex_registry OutcomeTokenOp (4-variant) RMP visit_str (0x28819f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42475360,
+      42475994,
+      "dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x2881f60)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42476000,
+      42476620,
+      "dex-registry dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x28821e0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42476624,
+      42476864,
+      "l1/dex_registry RegisterPerpAsset fields (5f) JSON visit_str (0x2882450)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42476864,
+      42477082,
+      "l1/dex_registry RegisterPerpAsset fields (5f) RMP visit_str (0x2882540)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42477648,
+      42478255,
+      "dex-registry dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x2882850)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42478256,
+      42478877,
+      "dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x2882ab0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42478880,
+      42479103,
+      "l1/dex_registry RegisterPerpAsset2 fields (5f) RMP visit_str (0x2882d20)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42479104,
+      42479349,
+      "l1/dex_registry RegisterPerpAsset2 fields (5f) JSON visit_str (0x2882e00)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42493696,
+      42497212,
+      "dex-registry dex-registry enum visit_bytes [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, ... (13 total)] (0x2886700)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42497216,
+      42500746,
+      "dex-registry enum visit_bytes [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, ... (13 total)] (0x28874c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42500752,
+      42501459,
+      "l1/dex_registry OutcomeDeployAction (13-variant) JSON visit_str (0x2888290)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42501472,
+      42502199,
+      "l1/dex_registry OutcomeDeployAction (13-variant) RMP visit_str (0x2888560)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42505296,
+      42505822,
+      "dex-registry dex-registry enum visit_bytes [standaloneOutcome, question, questionOutcome] (0x2889450)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42505824,
+      42506364,
+      "dex-registry enum visit_bytes [standaloneOutcome, question, questionOutcome] (0x2889660)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42506368,
+      42506530,
+      "l1/dex_registry OutcomeEntryKind (3-variant) RMP visit_str (0x2889880)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42522176,
+      42522449,
+      "dex-registry dex-registry struct visit_bytes [dex, ntl, isDeposit] (0x288d640)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42522464,
+      42522751,
+      "dex-registry dex-registry struct visit_bytes [dex, ntl, isDeposit] (0x288d760)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42990800,
+      42991165,
+      "dex-registry struct serialize OutcomeMetaDetails (0x28ffcd0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42991168,
+      42991665,
+      "dex-registry struct serialize OutcomeMetaDetails (0x28ffe40)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42996112,
+      42996447,
+      "dex-registry struct serialize OutcomeTemplateMeta (0x2901190)",
+      ""
+    ],
+    [
+      "dex-registry",
+      42996448,
+      42997009,
+      "dex-registry struct serialize OutcomeTemplateMeta (0x29012e0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      43025104,
+      43025430,
+      "dex-registry struct serialize OutcomeTemplateFee (0x29082d0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      43025440,
+      43025992,
+      "dex-registry struct serialize OutcomeTemplateFee (0x2908420)",
+      ""
+    ],
+    [
+      "dex-registry",
+      43026144,
+      43026470,
+      "dex-registry struct serialize QuoteOutcomeDesc3 (0x29086e0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      43026480,
+      43027246,
+      "dex-registry struct serialize QuoteOutcomeDesc3A (0x2908830)",
+      ""
+    ],
+    [
+      "dex-registry",
+      43030720,
+      43031293,
+      "dex-registry struct serialize OutcomeTemplateKeyword (0x29098c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      43031616,
+      43031900,
+      "dex-registry struct serialize OutcomeTemplateKeyword (0x2909c40)",
+      ""
+    ],
+    [
+      "dex-registry",
+      43143472,
+      43144192,
+      "<alt_state_decode::dex::GrowthMode as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> (0x2925130)",
+      ""
+    ],
+    [
+      "dex-registry",
+      43173648,
+      43173673,
+      "dex-registry Visitor::expecting(enum GrowthMode) (0x292c710)",
+      ""
+    ],
+    [
+      "dex-registry",
+      43175632,
+      43175657,
+      "serde Visitor::expecting (struct Hip3SchemaInput) (0x292ced0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      43177936,
+      43177961,
+      "serde Visitor::expecting (struct PerpDex) (0x292d7d0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      43178224,
+      43178249,
+      "serde Visitor::expecting (tuple struct PerpDexs) (0x292d8f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      43178960,
+      43178985,
+      "dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x292dbd0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      43301072,
+      43301479,
+      "l1/dex_registry per-perp Map::fold into Vec<Option<_>> with pdi lookup ok_or(0x156).unwrap() (0x294b8d0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      43903968,
+      43904477,
+      "l1/dex_registry address price/time helper: clearinghouse 0 (Err 0x156 panics), GOT price query with (clearinghouse, &state+0x80, &state+0x670); 0 -> None, else Some(price/1e6 as f64, max(timestamp_millis of GOT time lookup, 0) as u64, address) (state +0x1330) (0x29debe0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      44599840,
+      44600042,
+      "l1/dex_registry pdi -> clearinghouse lookup and tail dispatch to 0x2a88650 (0x2a88a20)",
+      ""
+    ],
+    [
+      "dex-registry",
+      44610272,
+      44610411,
+      "dex-registry dex_ex_ch7c0_rev_139 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      44610416,
+      44610555,
+      "dex-registry dex_ex_ch7c0_rev_139 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45596480,
+      45597174,
+      "serde library helper called by dex-registry encoders (0x2b7bf40)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      45698208,
+      45698431,
+      "dex-registry dex-registry enum visit_bytes [Main, Hip3] (0x2b94ca0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45698432,
+      45698499,
+      "l1/dex_registry Main/Hip3 RMP visit_str (0x2b94d80)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45699856,
+      45700328,
+      "dex-registry dex-registry enum visit_bytes [Na, UserDisabled, ValidatorDisabled, ... (4 total)] (0x2b95310)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45700336,
+      45700535,
+      "l1/dex_registry DisabledState JSON visit_str (0x2b954f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45700544,
+      45700720,
+      "l1/dex_registry DisabledState RMP visit_str (0x2b955c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45758224,
+      45759378,
+      "dex-registry dex-registry enum visit_bytes [modifyApproval, modifyBackstopLiquidatorApproval, setReduceOnly, ... (8 total)] (0x2ba3710)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45759392,
+      45760560,
+      "dex-registry dex-registry enum visit_bytes [modifyApproval, modifyBackstopLiquidatorApproval, setReduceOnly, ... (8 total)] (0x2ba3ba0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45760560,
+      45760949,
+      "l1/dex_registry Hip3Star (8-variant) JSON visit_str (0x2ba4030)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45760960,
+      45761326,
+      "l1/dex_registry Hip3Star (8-variant) RMP visit_str (0x2ba41c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45794688,
+      45795657,
+      "<<<alt_state_decode::dex::MainOrHip3 as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__FieldVisitor as serde_core::de::Visitor>::vi (0x2bac580)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45800496,
+      45801029,
+      "dex-registry struct serialize DeployGasAuction (0x2badc30)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45876160,
+      45876889,
+      "HIP-3 Hip3State serde encoder (0x2bc03c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45876896,
+      45877497,
+      "HIP-3 Hip3State serde encoder (0x2bc06a0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45877504,
+      45878566,
+      "HIP-3 Hip3State serde encoder (0x2bc0900)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45878704,
+      45879262,
+      "HIP-3 Hip3Limits serde encoder (0x2bc0db0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45879264,
+      45879690,
+      "dex-registry struct serialize PerpDexLimits (0x2bc0fe0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45879696,
+      45880606,
+      "HIP-3 Hip3Limits serde encoder (0x2bc1190)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45880608,
+      45881272,
+      "HIP-3 Hip3Schema serde encoder (0x2bc1520)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45881280,
+      45882325,
+      "HIP-3 Hip3Schema serde encoder (0x2bc17c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45882336,
+      45882933,
+      "HIP-3 Hip3Schema serde encoder (0x2bc1be0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45882944,
+      45884055,
+      "HIP-3 DexMetadata serde encoder (0x2bc1e40)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45884064,
+      45885174,
+      "HIP-3 DexMetadata serde encoder (0x2bc22a0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45885184,
+      45887028,
+      "HIP-3 DexMetadata serde encoder (0x2bc2700)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45888304,
+      45888433,
+      "<alt_state_decode::dex::Hip3Deployer as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> (0x2bc3330)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45888448,
+      45889433,
+      "HIP-3 Hip3StarState serde encoder (0x2bc33c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45889440,
+      45890607,
+      "HIP-3 Hip3StarState serde encoder (0x2bc37a0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45890608,
+      45891546,
+      "HIP-3 AdmissionSets serde encoder (0x2bc3c30)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45891552,
+      45892229,
+      "dex-registry struct serialize Hip3DeployerFeeMetrics (0x2bc3fe0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45892368,
+      45892767,
+      "dex-registry enum serialize Fam71 (0x2bc4310)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45893616,
+      45894206,
+      "HIP-3 DeployerFeeState serde encoder (0x2bc47f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45894208,
+      45894893,
+      "dex-registry struct serialize Hip3DeployerFeeState (0x2bc4a40)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45894896,
+      45895859,
+      "HIP-3 DeployerFeeState serde encoder (0x2bc4cf0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45899920,
+      45900099,
+      "dex-registry enum serialize Fam36 (0x2bc6090)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45900112,
+      45901469,
+      "dex-registry enum serialize Fam36 (0x2bc6150)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45905424,
+      45908320,
+      "HIP-3 Hip3DeployAction serde encoder (0x2bc7610)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45908320,
+      45910600,
+      "HIP-3 Hip3DeployAction serde encoder (0x2bc8160)",
+      ""
+    ],
+    [
+      "dex-registry",
+      45910608,
+      45911393,
+      "HIP-3 deploy-action encoder (0x2bc8a50)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46064944,
+      46065252,
+      "l1/dex_registry Exchange(+0x7c8)::check_hip3_clearinghouse_asset copy 1 (0x2bee530)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46083184,
+      46083778,
+      "l1/dex_registry generic time gate: pdi lookup, kind 1/2 ? 300 s : 3600 s, last + delta (saturating at NaiveDateTime::MAX) > now -> Err(0x7d), else follow-up call (state +0x7c0) (0x2bf2c70)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46107360,
+      46108004,
+      "l1/dex_registry sweep: collect clearinghouse +0x50 values into a Vec, per value look up the 0x200-byte record at state +0x3ac0 (Err 0x156 unwrap), fill an empty Vec from record +0x188 (direct callee) and pass it with the value to a second direct callee, then fill a Vec from state +0x3ce8 and pass it to a third direct callee (0x2bf8ae0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46110304,
+      46110988,
+      "l1/dex_registry sweep: collect clearinghouse +0x50 values into a Vec, per value look up the 0x200-byte record at state +0x3ac0 (Err 0x156 unwrap), per 0x120-byte item fill an empty Vec (direct callee) and pass it with item +0x110 / 10000 to a second direct callee (0x2bf9660)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46149072,
+      46149763,
+      "l1/dex_registry action step: reject amount >= 922337203685477580 (Err 0x154), bridge vote step 0x44d7b10 (GOT) returning Result<Option<[u8; 32]>>, first clearinghouse (Err 0x156 unwrap), 0xb0-byte event (amount / 1e6, request +0x20, clearinghouse +0x4c0 / 1e6) with vec![user] to the sink at state +0xb9b (GOT 0x3fbb2a0) (0x2c02dd0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46360432,
+      46360887,
+      "l1/dex_registry generic pdi lookup + name len <= 100 guard + resolve? + submit (state with clearinghouses at +0x7c0) (0x2c36770)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46408544,
+      46409155,
+      "l1/dex_registry asset flag update: for each (asset, flag) of a moved VecDeque/BTreeMap collection, clearinghouse asset/10000 (Err 0x156 panics), entry asset%10000 when the clearinghouse index matches gets flag at +0x1c, else Err 0x64 dropped (0x2c42360)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46415600,
+      46416056,
+      "dex-registry node115-i3920-dexreg-apply-items-st1-2c43ef0 (0x2c43ef0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46484960,
+      46485562,
+      "l1/dex_registry generic request forward: optional pair or (0, state +0x80 value), membership check (GOT) and zero-address test give Option<address>, state time +0x60, clearinghouse 0 (Err 0x156 panics), 0x71-byte request passed with &state+0x90 to a GOT callee (state +0x7c0) (0x2c54de0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46567488,
+      46567967,
+      "dex-registry node115-i3920-dexreg-fee-gate-st1-2c69040 (0x2c69040)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46625984,
+      46626368,
+      "l1/dex_registry zipped (perp_dexes, clearinghouses) user-state scan closure (0x2c774c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46648384,
+      46648409,
+      "serde Visitor::expecting (struct variant MainOrHip3::Main) (0x2c7cc40)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46648544,
+      46648569,
+      "dex-registry Visitor::expecting(struct Hip3ApprovedUserState) (0x2c7cce0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46648848,
+      46648873,
+      "serde Visitor::expecting (enum MainOrHip3) (0x2c7ce10)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46648912,
+      46648937,
+      "serde Visitor::expecting (struct Hip3DeployerFeeState) (0x2c7ce50)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46649008,
+      46649033,
+      "dex-registry Visitor::expecting(enum DexDisabledState) (0x2c7ceb0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46649040,
+      46649065,
+      "serde Visitor::expecting (struct Hip3DeployerFee) (0x2c7ced0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46649104,
+      46649129,
+      "dex-registry Visitor::expecting(enum Hip3SubDeployerActionVariant) (0x2c7cf10)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46649232,
+      46649257,
+      "serde Visitor::expecting (struct Hip3BackstopLiquidatorParams) (0x2c7cf90)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46649328,
+      46649353,
+      "serde Visitor::expecting (struct Hip3Limits) (0x2c7cff0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46649392,
+      46649417,
+      "serde Visitor::expecting (struct Hip3State) (0x2c7d030)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46649520,
+      46649545,
+      "serde Visitor::expecting (struct variant MainOrHip3::Hip3) (0x2c7d0b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46650032,
+      46650057,
+      "dex-registry Visitor::expecting(struct Hip3StarState) (0x2c7d2b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46650320,
+      46650345,
+      "dex-registry Visitor::expecting(tuple struct Hip3Deployer) (0x2c7d3d0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      46650544,
+      46650569,
+      "dex-registry Visitor::expecting(struct Hip3Schema) (0x2c7d4b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      47083408,
+      47083605,
+      "HIP-3 sub_deployers field writer (0x2ce6f90)",
+      ""
+    ],
+    [
+      "dex-registry",
+      47093024,
+      47093304,
+      "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fieldE reached from HIP-3 encoders (0x2ce9520)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      47093408,
+      47093823,
+      "HIP-3 max_n_users_with_positions field writer (0x2ce96a0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      47097856,
+      47097948,
+      "serde library helper called by dex-registry encoders (0x2cea800)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      47098144,
+      47098396,
+      "HIP-3 max_n_users_with_positions field writer (0x2cea920)",
+      ""
+    ],
+    [
+      "dex-registry",
+      47161296,
+      47161810,
+      "Paired DEX registry scan and 48-byte row collection (0x2cf9fd0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      47161824,
+      47162338,
+      "Paired DEX registry scan and 96-byte row collection (0x2cfa1e0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      47298752,
+      47299075,
+      "dex-registry struct serialize SubDeployerAllow (0x2d1b8c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      47489152,
+      47489177,
+      "dex-registry Visitor::expecting(tuple struct SubDeployers) (0x2d4a080)",
+      ""
+    ],
+    [
+      "dex-registry",
+      47489184,
+      47489209,
+      "dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x2d4a0a0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      47490736,
+      47490761,
+      "dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x2d4a6b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      47538928,
+      47539146,
+      "HIP-3 association serde encoder (0x2d562f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      47544528,
+      47544746,
+      "HIP-3 association writer",
+      ""
+    ],
+    [
+      "dex-registry",
+      49120192,
+      49120518,
+      "dex-registry struct serialize OutcomeVoteEntry (0x2ed83c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49147152,
+      49147632,
+      "dex-registry enum serialize Fam33 (0x2eded10)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49148512,
+      49150327,
+      "HIP-3 deploy-action encoder (0x2edf260)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49161792,
+      49162154,
+      "dex-registry struct serialize OutcomeTemplateApi (0x2ee2640)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49163488,
+      49164125,
+      "dex-registry enum serialize Fam43 (0x2ee2ce0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49306816,
+      49307197,
+      "dex-registry struct serialize GasAuctionApi (0x2f05cc0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49307200,
+      49307481,
+      "dex-registry struct serialize DeployStatesAuction (0x2f05e40)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49351344,
+      49351709,
+      "dex-registry struct serialize OutcomeMetaDetails (0x2f10ab0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49351712,
+      49352047,
+      "dex-registry struct serialize OutcomeTemplateMeta (0x2f10c20)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49358640,
+      49358966,
+      "dex-registry struct serialize OutcomeTemplateFee (0x2f12730)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49358976,
+      49359302,
+      "dex-registry struct serialize QuoteOutcomeDesc3 (0x2f12880)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49359312,
+      49359596,
+      "dex-registry struct serialize OutcomeTemplateKeyword (0x2f129d0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49362096,
+      49362380,
+      "dex-registry struct serialize UserPerpDexStates (0x2f134b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49369520,
+      49370123,
+      "dex-registry struct serialize PerpDexMetaApi (0x2f151b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49370128,
+      49370460,
+      "dex-registry struct serialize PerpDexLimitsApi (0x2f15410)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49370688,
+      49371011,
+      "dex-registry struct serialize SubDeployerAllow (0x2f15640)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49374368,
+      49374776,
+      "dex-registry struct serialize SettledQuestionApi (0x2f164a0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49375360,
+      49375741,
+      "dex-registry struct serialize QuestionMetaApi (0x2f16880)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49377184,
+      49377510,
+      "dex-registry struct serialize QuestionMeta (0x2f16fa0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49377520,
+      49377804,
+      "dex-registry struct serialize OutcomeDeployerLimits (0x2f170f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      49811248,
+      49811973,
+      "<<alt_state_decode::dex::Hip3State as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::ite (0x2f80f30) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
+      ""
+    ],
+    [
+      "dex-registry",
+      49858224,
+      49858686,
+      "<<alt_state_decode::dex::Hip3DeployerFeeState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserialize (0x2f8c6b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      51090848,
+      51096451,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3DeployerFeeState as serde_core::de::Deserialize>::deserialize::__ (0x30b95a0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      51209344,
+      51215666,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3State as serde_core::de::Deserialize>::deserialize::__Visitor> (0x30d6480) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
+      ""
+    ],
+    [
+      "dex-registry",
+      52388272,
+      52393119,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3DeployerFee as serde_core::de::Deserialize>::deserialize::__Visit (0x31f61b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      52452064,
+      52458919,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3StarState as serde_core::de::Deserialize>::deserialize::__Visitor (0x3205ae0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      53854208,
+      53860188,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3BackstopLiquidatorState as serde_core::de::Deserialize>::deserial (0x335c000) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
+      ""
+    ],
+    [
+      "dex-registry",
+      54067392,
+      54079597,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<<alt_state_decode::dex::MainOrHip3 as serde_core::de::Deserialize>::deserialize::__Visitor a (0x33900c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      56358592,
+      56358960,
+      "alloc BTreeMap<Hip3DeployActionVariant, BTreeSet<User>> search_tree (0x35bf6c0)",
+      "rust-alloc"
+    ],
+    [
+      "dex-registry",
+      57034736,
+      57034761,
+      "serde Visitor::expecting (struct Hip3SchemaInput) (0x36647f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      57038592,
+      57041538,
+      "dex-registry enum visit_bytes [registerAsset, registerAsset2, setOracle, ... (18 total)] (0x3665700)",
+      ""
+    ],
+    [
+      "dex-registry",
+      57041552,
+      57044484,
+      "dex-registry dex-registry enum visit_bytes [registerAsset, registerAsset2, setOracle, ... (18 total)] (0x3666290)",
+      ""
+    ],
+    [
+      "dex-registry",
+      57044496,
+      57045370,
+      "l1/dex_registry PerpDeployActionV2 (18-variant) RMP visit_str (0x3666e10)",
+      ""
+    ],
+    [
+      "dex-registry",
+      57045376,
+      57046280,
+      "l1/dex_registry PerpDeployActionV2 (18-variant) JSON visit_str (0x3667180)",
+      ""
+    ],
+    [
+      "dex-registry",
+      59459328,
+      59460152,
+      "l1/dex_registry clearinghouse slot apply: by-value slot (new boxed perp dex + clearinghouse, or existing index with registry; Err 0x156 unwraps), GOT 0x469be20 (owned argument, clearinghouse +0x58) -> 0x40-byte value, GOT 0x3c42880 (clearinghouse, value), errors returned with a new slot dropped (perp dex drop, clearinghouse drop, sized free 0x710), else slot returned (0x38b4700)",
+      ""
+    ],
+    [
+      "dex-registry",
+      59460160,
+      59460581,
+      "l1/dex_registry clearinghouse slot step: by-value slot (new boxed perp dex + clearinghouse, or existing index with registry; Err 0x156 unwraps), i64::MIN at clearinghouse +0x378 -> Err 0x156 (new slot dropped: perp dex drop, clearinghouse drop, sized free 0x710), else store at +0x448, flag +0x469, return slot (0x38b4a40)",
+      ""
+    ],
+    [
+      "dex-registry",
+      62782720,
+      62784230,
+      "dex-registry dex-registry enum visit_bytes [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, ... (5 total)] (0x3bdfd00)",
+      ""
+    ],
+    [
+      "dex-registry",
+      62784240,
+      62785764,
+      "dex-registry enum visit_bytes [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, ... (5 total)] (0x3be02f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      62785776,
+      62786055,
+      "l1/dex_registry OutcomeTemplateAction (5-variant) JSON visit_str (0x3be08f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      62786064,
+      62786342,
+      "l1/dex_registry OutcomeTemplateAction (5-variant) RMP visit_str (0x3be0a10)",
+      ""
+    ],
+    [
+      "dex-registry",
+      62807680,
+      62808213,
+      "dex-registry struct serialize DeployGasAuction (0x3be5e80)",
+      ""
+    ],
+    [
+      "dex-registry",
+      62961664,
+      62962144,
+      "dex-registry enum serialize Fam33 (0x3c0b800)",
+      ""
+    ],
+    [
+      "dex-registry",
+      62962144,
+      62962347,
+      "dex-registry enum serialize Fam33 (0x3c0b9e0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      62962352,
+      62962981,
+      "dex-registry enum serialize Fam33 (0x3c0bab0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      63182160,
+      63182880,
+      "<alt_state_decode::dex::GrowthMode as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>> (0x3c41550)",
+      ""
+    ],
+    [
+      "dex-registry",
+      63231440,
+      63231465,
+      "dex-registry Visitor::expecting(enum GrowthMode) (0x3c4d5d0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      63231632,
+      63231657,
+      "dex-registry Visitor::expecting(struct DeployerState) (0x3c4d690)",
+      ""
+    ],
+    [
+      "dex-registry",
+      63369808,
+      63370026,
+      "HIP-3 association serde encoder (0x3c6f250)",
+      ""
+    ],
+    [
+      "dex-registry",
+      67231184,
+      67234240,
+      "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3State as serde_core::de::Deserializ (0x401ddd0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      67766432,
+      67769331,
+      "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3BackstopLiquidatorState as serde_co (0x40a08a0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      67833216,
+      67835112,
+      "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3DeployerFee as serde_core::de::Dese (0x40b0d80)",
+      ""
+    ],
+    [
+      "dex-registry",
+      68000272,
+      68002279,
+      "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::dex::Hip3DeployerFeeState as serde_core::de: (0x40d9a10)",
+      ""
+    ],
+    [
+      "dex-registry",
+      68426816,
+      68428547,
+      "serde library association loop helper",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      68601344,
+      68601988,
+      "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seqE reached from HIP-3 encoders (0x416c600)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      68787536,
+      68787647,
+      "serde library helper called by dex-registry encoders (0x4199d50)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      68787648,
+      68787759,
+      "serde library helper called by dex-registry encoders (0x4199dc0)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      68881024,
+      68881361,
+      "serde library helper called by dex-registry encoders (0x41b0a80)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      68881952,
+      68882289,
+      "serde library helper called by dex-registry encoders (0x41b0e20)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      68940704,
+      68941394,
+      "serde library association loop helper",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      68955184,
+      68955637,
+      "HIP-3 sub_deployers pair element writer (0x41c2c30)",
+      ""
+    ],
+    [
+      "dex-registry",
+      69025024,
+      69025311,
+      "HIP-3 sub_deployers address tuple stage (0x41d3d00)",
+      ""
+    ],
+    [
+      "dex-registry",
+      69211984,
+      69212097,
+      "dex-registry dex_perp_dexes_get_113 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      69212112,
+      69212225,
+      "dex-registry dex_perp_dexes_get_113 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      69237792,
+      69238467,
+      "dex-registry struct serialize PerpDexKeyTracker (0x4207c20)",
+      ""
+    ],
+    [
+      "dex-registry",
+      69373808,
+      69373833,
+      "serde Visitor::expecting (struct PerpDex) (0x4228f70)",
+      ""
+    ],
+    [
+      "dex-registry",
+      69374048,
+      69374073,
+      "serde Visitor::expecting (tuple struct PerpDexs) (0x4229060)",
+      ""
+    ],
+    [
+      "dex-registry",
+      70580960,
+      70581289,
+      "l1/dex_registry name len guard + get_by_name? + pdi -> clearinghouse lookup + state predicate (0x434fae0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      70587392,
+      70587417,
+      "serde Visitor::expecting (struct Hip3BackstopLiquidatorState) (0x4351400)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71565600,
+      71565823,
+      "dex-registry dex-registry enum visit_bytes [Main, Hip3] (0x4440120)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71565856,
+      71565923,
+      "l1/dex_registry Main/Hip3 RMP visit_str (0x4440220)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71592768,
+      71593240,
+      "dex-registry dex-registry enum visit_bytes [Na, UserDisabled, ValidatorDisabled, ... (4 total)] (0x4446b40)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71593248,
+      71593424,
+      "l1/dex_registry DisabledState RMP visit_str (0x4446d20)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71593424,
+      71593623,
+      "l1/dex_registry DisabledState JSON visit_str (0x4446dd0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71619152,
+      71620320,
+      "dex-registry dex-registry enum visit_bytes [modifyApproval, modifyBackstopLiquidatorApproval, setReduceOnly, ... (8 total)] (0x444d250)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71620320,
+      71621474,
+      "dex-registry dex-registry enum visit_bytes [modifyApproval, modifyBackstopLiquidatorApproval, setReduceOnly, ... (8 total)] (0x444d6e0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71621488,
+      71621854,
+      "l1/dex_registry Hip3Star (8-variant) RMP visit_str (0x444db70)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71621856,
+      71622245,
+      "l1/dex_registry Hip3Star (8-variant) JSON visit_str (0x444dce0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71671856,
+      71675372,
+      "dex-registry dex-registry enum visit_bytes [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, ... (13 total)] (0x445a030)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71675376,
+      71678906,
+      "dex-registry enum visit_bytes [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, ... (13 total)] (0x445adf0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71678912,
+      71679639,
+      "l1/dex_registry OutcomeDeployAction (13-variant) RMP visit_str (0x445bbc0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71679648,
+      71680355,
+      "l1/dex_registry OutcomeDeployAction (13-variant) JSON visit_str (0x445bea0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71681072,
+      71681598,
+      "dex-registry dex-registry enum visit_bytes [standaloneOutcome, question, questionOutcome] (0x445c430)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71681600,
+      71682140,
+      "dex-registry enum visit_bytes [standaloneOutcome, question, questionOutcome] (0x445c640)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71682144,
+      71682306,
+      "l1/dex_registry OutcomeEntryKind (3-variant) RMP visit_str (0x445c860)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71703888,
+      71704567,
+      "dex-registry enum visit_bytes [dateTime, date, string, ... (7 total)] (0x4461d50)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71704576,
+      71705241,
+      "dex-registry dex-registry enum visit_bytes [dateTime, date, string, ... (7 total)] (0x4462000)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71705248,
+      71705526,
+      "l1/dex_registry OutcomeFieldType (7-variant) JSON visit_str (0x44622a0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71705536,
+      71705788,
+      "l1/dex_registry OutcomeFieldType (7-variant) RMP visit_str (0x44623c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71739488,
+      71739602,
+      "dex-registry perp DEX name validation error message constructor (0x446a860)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71741168,
+      71741288,
+      "DEX name prefix lookup by symbol (0x446aef0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71741296,
+      71741550,
+      "dex-registry dex_clearinghouses_get_by_name_254 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71741552,
+      71741806,
+      "dex-registry dex_clearinghouses_get_by_name_254 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71741808,
+      71742181,
+      "dex-registry one-DEX-per-deployer check over live HIP-3 clearinghouses (0x446b170)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71742192,
+      71742305,
+      "dex-registry dex_clearinghouses_get_113 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71742320,
+      71742433,
+      "dex-registry dex_clearinghouses_get_113 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71742448,
+      71742561,
+      "dex-registry dex_clearinghouses_get_113 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71888768,
+      71888938,
+      "dex-registry enum serialize Fam43 (0x448ef80)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71888944,
+      71889581,
+      "dex-registry enum serialize Fam43 (0x448f030)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71889584,
+      71890758,
+      "dex-registry enum serialize Fam43 (0x448f2b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71948624,
+      71949236,
+      "HIP-3 Hip3State serde encoder (0x449d950)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71949248,
+      71950297,
+      "HIP-3 Hip3State serde encoder (0x449dbc0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71950304,
+      71951033,
+      "HIP-3 Hip3State serde encoder (0x449dfe0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71951168,
+      71951575,
+      "dex-registry struct serialize PerpDexLimitsLite (0x449e340)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71951584,
+      71952126,
+      "HIP-3 Hip3Limits serde encoder (0x449e4e0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71952128,
+      71953038,
+      "HIP-3 Hip3Limits serde encoder (0x449e700)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71953040,
+      71953637,
+      "HIP-3 Hip3Schema serde encoder (0x449ea90)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71953648,
+      71954312,
+      "HIP-3 Hip3Schema serde encoder (0x449ecf0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71954320,
+      71955365,
+      "HIP-3 Hip3Schema serde encoder (0x449ef90)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71957968,
+      71959135,
+      "HIP-3 Hip3StarState serde encoder (0x449fdd0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71959136,
+      71960121,
+      "HIP-3 Hip3StarState serde encoder (0x44a0260)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71960128,
+      71961066,
+      "HIP-3 AdmissionSets serde encoder (0x44a0640)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71961072,
+      71961749,
+      "dex-registry struct serialize Hip3DeployerFeeMetrics (0x44a09f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71961760,
+      71962159,
+      "dex-registry enum serialize Fam71 (0x44a0ca0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71962288,
+      71962972,
+      "HIP-3 DisabledState JSON decoder (0x44a0eb0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71962976,
+      71963661,
+      "dex-registry struct serialize Hip3DeployerFeeState (0x44a1160)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71964256,
+      71965224,
+      "HIP-3 DeployerFeeState serde encoder (0x44a1660)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71968960,
+      71969139,
+      "dex-registry enum serialize Fam36 (0x44a28c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71969152,
+      71970509,
+      "dex-registry enum serialize Fam36 (0x44a2980)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71970512,
+      71971232,
+      "HIP-3 ShortMode JSON decoder (0x44a2ed0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71971488,
+      71972208,
+      "HIP-3 TradingMode JSON decoder (0x44a32a0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71972208,
+      71973023,
+      "HIP-3 StarAction JSON decoder (0x44a3570)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71974304,
+      71977200,
+      "HIP-3 Hip3DeployAction serde encoder (0x44a3da0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71978336,
+      71979121,
+      "HIP-3 Hip3DeployAction serde encoder (0x44a4d60)",
+      ""
+    ],
+    [
+      "dex-registry",
+      71979136,
+      71981416,
+      "HIP-3 deploy-action encoder (0x44a5080)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72058704,
+      72059201,
+      "dex-registry struct serialize OutcomeMetaDetails (0x44b8750)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72064080,
+      72064641,
+      "dex-registry struct serialize OutcomeTemplateMeta (0x44b9c50)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72085344,
+      72085896,
+      "dex-registry struct serialize OutcomeTemplateFee (0x44bef60)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72086048,
+      72086720,
+      "dex-registry struct serialize QuoteOutcomeDesc3B (0x44bf220)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72090192,
+      72090765,
+      "dex-registry struct serialize OutcomeTemplateKeyword (0x44c0250)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72200656,
+      72200842,
+      "dex-registry dex-registry struct visit_bytes [venueName] (0x44db1d0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72200848,
+      72201060,
+      "dex-registry dex-registry struct visit_bytes [venueName] (0x44db290)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72204432,
+      72204457,
+      "dex-registry Visitor::expecting(enum DexDisabledState) (0x44dc090)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72204624,
+      72204649,
+      "dex-registry Visitor::expecting(tuple struct Hip3Deployer) (0x44dc150)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72204848,
+      72204873,
+      "serde Visitor::expecting (struct Hip3State) (0x44dc230)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72204880,
+      72204905,
+      "dex-registry Visitor::expecting(enum Hip3SubDeployerActionVariant) (0x44dc250)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72205040,
+      72205065,
+      "serde Visitor::expecting (struct Hip3Limits) (0x44dc2f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72205104,
+      72205129,
+      "serde Visitor::expecting (struct variant MainOrHip3::Main) (0x44dc330)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72205296,
+      72205321,
+      "dex-registry Visitor::expecting(struct Hip3ApprovedUserState) (0x44dc3f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72205648,
+      72205673,
+      "serde Visitor::expecting (struct Hip3DeployerFeeState) (0x44dc550)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72205840,
+      72205865,
+      "serde Visitor::expecting (struct Hip3BackstopLiquidatorParams) (0x44dc610)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72206320,
+      72206345,
+      "dex-registry Visitor::expecting(struct Hip3Schema) (0x44dc7f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72206704,
+      72206729,
+      "serde Visitor::expecting (enum MainOrHip3) (0x44dc970)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72207280,
+      72207305,
+      "dex-registry Visitor::expecting(struct Hip3StarState) (0x44dcbb0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72207408,
+      72207433,
+      "serde Visitor::expecting (struct variant MainOrHip3::Hip3) (0x44dcc30)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72207664,
+      72207689,
+      "serde Visitor::expecting (struct Hip3DeployerFee) (0x44dcd30)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72317008,
+      72317153,
+      "dex-registry serde helper (0x44f7850)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72317264,
+      72317679,
+      "HIP-3 max_n_users_with_positions field writer (0x44f7950)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72322768,
+      72322965,
+      "HIP-3 sub_deployers field writer (0x44f8ed0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72323456,
+      72323548,
+      "serde library helper called by dex-registry encoders (0x44f9180)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      72329264,
+      72329544,
+      "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fieldE reached from HIP-3 encoders (0x44fa830)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      72335120,
+      72335372,
+      "HIP-3 max_n_users_with_positions field writer (0x44fbf10)",
+      ""
+    ],
+    [
+      "dex-registry",
+      72691056,
+      72691849,
+      "alloc VecDeque<(Hip3DeployActionVariant, BTreeSet<User>)> binary_search_by (0x4552d70)",
+      "rust-alloc"
+    ],
+    [
+      "dex-registry",
+      73604096,
+      73606078,
+      "_ZN10serde_core3ser10Serializer11collect_seqE reached from HIP-3 encoders (0x4631c00)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      73758448,
+      73758702,
+      "serde library helper called by dex-registry encoders (0x46576f0)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      73806048,
+      73806415,
+      "_ZN10serde_core3ser12SerializeMap15serialize_entryE reached from HIP-3 encoders (0x46630e0)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      73995392,
+      73996026,
+      "dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x4691480)",
+      ""
+    ],
+    [
+      "dex-registry",
+      73996032,
+      73996652,
+      "dex-registry dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x4691700)",
+      ""
+    ],
+    [
+      "dex-registry",
+      73996656,
+      73996874,
+      "l1/dex_registry RegisterPerpAsset fields (5f) RMP visit_str (0x4691970)",
+      ""
+    ],
+    [
+      "dex-registry",
+      73996880,
+      73997120,
+      "l1/dex_registry RegisterPerpAsset fields (5f) JSON visit_str (0x4691a50)",
+      ""
+    ],
+    [
+      "dex-registry",
+      73998144,
+      73998765,
+      "dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x4691f40)",
+      ""
+    ],
+    [
+      "dex-registry",
+      73998768,
+      73999375,
+      "dex-registry dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x46921b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      73999376,
+      73999599,
+      "l1/dex_registry RegisterPerpAsset2 fields (5f) RMP visit_str (0x4692410)",
+      ""
+    ],
+    [
+      "dex-registry",
+      73999600,
+      73999845,
+      "l1/dex_registry RegisterPerpAsset2 fields (5f) JSON visit_str (0x46924f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      74020560,
+      74020585,
+      "dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x46976d0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      74020656,
+      74020943,
+      "dex-registry dex-registry struct visit_bytes [dex, ntl, isDeposit] (0x4697730)",
+      ""
+    ],
+    [
+      "dex-registry",
+      74020944,
+      74021217,
+      "dex-registry dex-registry struct visit_bytes [dex, ntl, isDeposit] (0x4697850)",
+      ""
+    ],
+    [
+      "dex-registry",
+      74047856,
+      74048210,
+      "HIP-3 explicit sub-deployer selector and address membership (0x469e170)",
+      ""
+    ],
+    [
+      "dex-registry",
+      74308784,
+      74308809,
+      "dex-registry Visitor::expecting(tuple struct SubDeployers) (0x46ddcb0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      74309584,
+      74309609,
+      "dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x46ddfd0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      74309616,
+      74309641,
+      "dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x46ddff0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      75316672,
+      75317397,
+      "<<alt_state_decode::dex::Hip3State as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::ite (0x47d3dc0) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
+      ""
+    ],
+    [
+      "dex-registry",
+      75318400,
+      75320297,
+      "<<alt_state_decode::dex::Hip3Schema as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core::it (0x47d4480)",
+      ""
+    ],
+    [
+      "dex-registry",
+      75336400,
+      75336927,
+      "<<alt_state_decode::dex::Hip3StarState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserializer<core: (0x47d8ad0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      75363312,
+      75363774,
+      "<<alt_state_decode::dex::Hip3DeployerFeeState as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_seq::<serde_core::de::value::SeqDeserialize (0x47df3f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      75735376,
+      75736558,
+      "<<<alt_state_decode::dex::MainOrHip3 as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__Visitor as serde_core::de::Visitor>::visit_s (0x483a150)",
+      ""
+    ],
+    [
+      "dex-registry",
+      76298256,
+      76304236,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3BackstopLiquidatorState as serde_core::de::Deserialize>::deserial (0x48c3810) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
+      ""
+    ],
+    [
+      "dex-registry",
+      76434368,
+      76439215,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3DeployerFee as serde_core::de::Deserialize>::deserialize::__Visit (0x48e4bc0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      76891600,
+      76897119,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3StarState as serde_core::de::Deserialize>::deserialize::__Visitor (0x49545d0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      76902288,
+      76912351,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<<alt_state_decode::dex::MainOrHip3 as serde_core::de::Deserialize>::deserialize::__Visitor a (0x4956f90)",
+      ""
+    ],
+    [
+      "dex-registry",
+      77318752,
+      77330711,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3Schema as serde_core::de::Deserialize>::deserialize::__Visitor> (0x49bca60)",
+      ""
+    ],
+    [
+      "dex-registry",
+      78420256,
+      78426578,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3State as serde_core::de::Deserialize>::deserialize::__Visitor> (0x4ac9920) [body matched at 3 addresses; layout-equivalent stand-in types, original node type unknown; relocation destinations checked as FDE starts only]",
+      ""
+    ],
+    [
+      "dex-registry",
+      79271824,
+      79277427,
+      "<rmp_serde::decode::Deserializer<rmp_serde::decode::ReadRefReader<[u8]>>>::any_inner::<<alt_state_decode::dex::Hip3DeployerFeeState as serde_core::de::Deserialize>::deserialize::__ (0x4b99790)",
+      ""
+    ],
+    [
+      "dex-registry",
+      81182992,
+      81184516,
+      "dex-registry enum visit_bytes [registerAndAssociateNamedOutcomeFromTemplate, registerQuestionFromTemplate, registerStandaloneOutcomeFromTemplate, ... (5 total)] (0x4d6c110)",
+      ""
+    ],
+    [
+      "dex-registry",
+      81184528,
+      81184806,
+      "l1/dex_registry OutcomeTemplateAction (5-variant) RMP visit_str (0x4d6c710)",
+      ""
+    ],
+    [
+      "dex-registry",
+      81212704,
+      81213379,
+      "dex-registry struct serialize PerpDexKeyTracker (0x4d73520)",
+      ""
+    ],
+    [
+      "dex-registry",
+      81250384,
+      81250864,
+      "dex-registry enum serialize Fam33 (0x4d7c850)",
+      ""
+    ],
+    [
+      "dex-registry",
+      81250864,
+      81251067,
+      "dex-registry enum serialize Fam33 (0x4d7ca30)",
+      ""
+    ],
+    [
+      "dex-registry",
+      81251072,
+      81251701,
+      "dex-registry enum serialize Fam33 (0x4d7cb00)",
+      ""
+    ],
+    [
+      "dex-registry",
+      81251712,
+      81252192,
+      "dex-registry enum serialize Fam33 (0x4d7cd80)",
+      ""
+    ],
+    [
+      "dex-registry",
+      81380144,
+      81380169,
+      "dex-registry Visitor::expecting(struct DeployerState) (0x4d9c330)",
+      ""
+    ],
+    [
+      "dex-registry",
+      81434512,
+      81434730,
+      "HIP-3 association serde encoder (0x4da9790)",
+      ""
+    ],
+    [
+      "dex-registry",
+      82113456,
+      82113502,
+      "dex-registry serde helper (0x4e4f3b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      83893264,
+      83895246,
+      "_ZN10serde_core3ser10Serializer11collect_seqE reached from HIP-3 encoders (0x5001c10)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      84318224,
+      84318478,
+      "serde library helper called by dex-registry encoders (0x5069810)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      84533376,
+      84533743,
+      "_ZN10serde_core3ser12SerializeMap15serialize_entryE reached from HIP-3 encoders (0x509e080)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      84639872,
+      84643402,
+      "dex-registry enum visit_bytes [registerTokensAndStandaloneOutcome, registerTokensAndQuestion, settleOutcome, ... (13 total)] (0x50b8080)",
+      ""
+    ],
+    [
+      "dex-registry",
+      84643408,
+      84644135,
+      "l1/dex_registry OutcomeDeployAction (13-variant) RMP visit_str (0x50b8e50)",
+      ""
+    ],
+    [
+      "dex-registry",
+      84646096,
+      84646636,
+      "dex-registry enum visit_bytes [standaloneOutcome, question, questionOutcome] (0x50b98d0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      84646640,
+      84646802,
+      "l1/dex_registry OutcomeEntryKind (3-variant) RMP visit_str (0x50b9af0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      85410272,
+      85413218,
+      "dex-registry enum visit_bytes [registerAsset, registerAsset2, setOracle, ... (18 total)] (0x51741e0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      85413232,
+      85414106,
+      "l1/dex_registry PerpDeployActionV2 (18-variant) RMP visit_str (0x5174d70)",
+      ""
+    ],
+    [
+      "dex-registry",
+      85646192,
+      85646217,
+      "serde Visitor::expecting (struct Hip3SchemaInput) (0x51adb70)",
+      ""
+    ],
+    [
+      "dex-registry",
+      86440848,
+      86441123,
+      "_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_fieldE reached from HIP-3 encoders (0x526fb90)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      86443760,
+      86443847,
+      "serde library helper called by dex-registry encoders (0x52706f0)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      86444080,
+      86444355,
+      "_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_fieldE reached from HIP-3 encoders (0x5270830)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      86445088,
+      86445363,
+      "_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_fieldE reached from HIP-3 encoders (0x5270c20)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      86446496,
+      86446771,
+      "_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_fieldE reached from HIP-3 encoders (0x52711a0)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      86447728,
+      86447815,
+      "serde library helper called by dex-registry encoders (0x5271670)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      86571440,
+      86573036,
+      "serde library association loop helper",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      86582336,
+      86582980,
+      "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seqE reached from HIP-3 encoders (0x5292440)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      86785520,
+      86787503,
+      "serde library association loop helper",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      87004800,
+      87004972,
+      "serde library helper called by dex-registry encoders (0x52f9680)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      87021264,
+      87021436,
+      "serde library helper called by dex-registry encoders (0x52fd6d0)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      87056992,
+      87057551,
+      "serde library association loop helper",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      87060560,
+      87060835,
+      "serde library helper called by dex-registry encoders (0x5307050)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      87060848,
+      87061185,
+      "serde library helper called by dex-registry encoders (0x5307170)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      87061776,
+      87062113,
+      "serde library helper called by dex-registry encoders (0x5307510)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      87106432,
+      87106885,
+      "HIP-3 sub_deployers pair element writer (0x5312380)",
+      ""
+    ],
+    [
+      "dex-registry",
+      87117840,
+      87118530,
+      "serde library association loop helper",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      87122944,
+      87123480,
+      "serde library association loop helper",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      87164912,
+      87165199,
+      "HIP-3 sub_deployers address tuple stage (0x53207f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      87397136,
+      87397770,
+      "dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x5359310)",
+      ""
+    ],
+    [
+      "dex-registry",
+      87397776,
+      87397994,
+      "l1/dex_registry RegisterPerpAsset fields (5f) RMP visit_str (0x5359590)",
+      ""
+    ],
+    [
+      "dex-registry",
+      87398336,
+      87398957,
+      "dex-registry struct visit_bytes [coin, szDecimals, oraclePx, ... (5 total)] (0x53597c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      87398960,
+      87399183,
+      "l1/dex_registry RegisterPerpAsset2 fields (5f) RMP visit_str (0x5359a30)",
+      ""
+    ],
+    [
+      "dex-registry",
+      87410880,
+      87411167,
+      "dex-registry dex-registry struct visit_bytes [dex, ntl, isDeposit] (0x535c8c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      87435392,
+      87435715,
+      "dex-registry struct serialize SubDeployerAllow (0x5362880)",
+      ""
+    ],
+    [
+      "dex-registry",
+      87906288,
+      87906313,
+      "serde Visitor::expecting (struct PerpDex) (0x53d57f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      87906608,
+      87906633,
+      "dex-registry Visitor::expecting(tuple struct SubDeployers) (0x53d5930)",
+      ""
+    ],
+    [
+      "dex-registry",
+      87907984,
+      87908009,
+      "serde Visitor::expecting (tuple struct PerpDexs) (0x53d5e90)",
+      ""
+    ],
+    [
+      "dex-registry",
+      87908080,
+      87908105,
+      "dex-registry Visitor::expecting(struct Hip3LiquidatorTransferAction) (0x53d5ef0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      87908432,
+      87908457,
+      "serde Visitor::expecting (struct Hip3BackstopLiquidatorState) (0x53d6050)",
+      ""
+    ],
+    [
+      "dex-registry",
+      87909168,
+      87909193,
+      "dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x53d6330)",
+      ""
+    ],
+    [
+      "dex-registry",
+      87910288,
+      87910313,
+      "dex-registry Visitor::expecting(struct SetSubDeployerInput) (0x53d6790)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88514096,
+      88514319,
+      "dex-registry dex-registry enum visit_bytes [Main, Hip3] (0x5469e30)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88514320,
+      88514387,
+      "l1/dex_registry Main/Hip3 RMP visit_str (0x5469f10)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88514976,
+      88515448,
+      "dex-registry dex-registry enum visit_bytes [Na, UserDisabled, ValidatorDisabled, ... (4 total)] (0x546a1a0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88515456,
+      88515632,
+      "l1/dex_registry DisabledState RMP visit_str (0x546a380)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88539792,
+      88540960,
+      "dex-registry dex-registry enum visit_bytes [modifyApproval, modifyBackstopLiquidatorApproval, setReduceOnly, ... (8 total)] (0x5470290)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88540960,
+      88541326,
+      "l1/dex_registry Hip3Star (8-variant) RMP visit_str (0x5470720)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88574752,
+      88575431,
+      "dex-registry enum visit_bytes [dateTime, date, string, ... (7 total)] (0x5478b20)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88575440,
+      88575692,
+      "l1/dex_registry OutcomeFieldType (7-variant) RMP visit_str (0x5478dd0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88576016,
+      88576985,
+      "<<<alt_state_decode::dex::MainOrHip3 as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__FieldVisitor as serde_core::de::Visitor>::vi (0x5479010)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88585008,
+      88585178,
+      "dex-registry enum serialize Fam43 (0x547b330)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88585184,
+      88585821,
+      "dex-registry enum serialize Fam43 (0x547b3e0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88585824,
+      88586998,
+      "dex-registry enum serialize Fam43 (0x547b660)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88587008,
+      88587645,
+      "dex-registry enum serialize Fam43 (0x547bb00)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88716304,
+      88716905,
+      "HIP-3 Hip3State serde encoder (0x549b410)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88716912,
+      88717641,
+      "HIP-3 Hip3State serde encoder (0x549b670)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88717648,
+      88718710,
+      "HIP-3 Hip3State serde encoder (0x549b950)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88718848,
+      88719774,
+      "HIP-3 Hip3Limits serde encoder (0x549be00)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88719776,
+      88720202,
+      "dex-registry struct serialize PerpDexLimits (0x549c1a0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88720208,
+      88720766,
+      "HIP-3 Hip3Limits serde encoder (0x549c350)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88720768,
+      88721814,
+      "HIP-3 Hip3Schema serde encoder (0x549c580)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88721824,
+      88722487,
+      "HIP-3 Hip3Schema serde encoder (0x549c9a0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88722496,
+      88723093,
+      "HIP-3 Hip3Schema serde encoder (0x549cc40)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88723104,
+      88724224,
+      "HIP-3 DexMetadata serde encoder (0x549cea0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88724224,
+      88725335,
+      "HIP-3 DexMetadata serde encoder (0x549d300)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88725344,
+      88727188,
+      "HIP-3 DexMetadata serde encoder (0x549d760)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88727776,
+      88728761,
+      "HIP-3 Hip3StarState serde encoder (0x549e0e0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88728768,
+      88729706,
+      "HIP-3 AdmissionSets serde encoder (0x549e4c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88729712,
+      88730879,
+      "HIP-3 Hip3StarState serde encoder (0x549e870)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88730880,
+      88731557,
+      "dex-registry struct serialize Hip3DeployerFeeMetrics (0x549ed00)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88731696,
+      88732095,
+      "dex-registry enum serialize Fam71 (0x549f030)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88732224,
+      88732909,
+      "dex-registry struct serialize Hip3DeployerFeeState (0x549f240)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88732912,
+      88733502,
+      "HIP-3 DeployerFeeState serde encoder (0x549f4f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88733504,
+      88734467,
+      "HIP-3 DeployerFeeState serde encoder (0x549f740)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88738528,
+      88739885,
+      "dex-registry enum serialize Fam36 (0x54a0ae0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88739888,
+      88740067,
+      "dex-registry enum serialize Fam36 (0x54a1030)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88741808,
+      88744088,
+      "HIP-3 Hip3DeployAction serde encoder (0x54a17b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88744096,
+      88746992,
+      "HIP-3 Hip3DeployAction serde encoder (0x54a20a0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88746992,
+      88747777,
+      "HIP-3 Hip3DeployAction serde encoder (0x54a2bf0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88905744,
+      88906052,
+      "l1/dex_registry Exchange(+0x1338)::check_hip3_clearinghouse_asset (0x54c9810)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88906064,
+      88906372,
+      "l1/dex_registry Exchange(+0x7c8)::check_hip3_clearinghouse_asset copy 2 (0x54c9950)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88929744,
+      88930338,
+      "l1/dex_registry generic time gate: pdi lookup, kind 1/2 ? 300 s : 3600 s, last + delta (saturating at NaiveDateTime::MAX) > now -> Err(0x7d), else follow-up call (state +0x7c0, second CGU copy) (0x54cf5d0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88930352,
+      88930946,
+      "l1/dex_registry generic time gate: pdi lookup, kind 1/2 ? 300 s : 3600 s, last + delta (saturating at NaiveDateTime::MAX) > now -> Err(0x7d), else follow-up call (state +0x1330) (0x54cf830)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88979216,
+      88979860,
+      "l1/dex_registry sweep: collect clearinghouse +0x50 values into a Vec, per value look up the 0x200-byte record at state +0x4630 (Err 0x156 unwrap), fill an empty Vec from record +0x188 (direct callee) and pass it with the value to a second direct callee, then fill a Vec from state +0x4858 and pass it to a third direct callee (0x54db710)",
+      ""
+    ],
+    [
+      "dex-registry",
+      88984192,
+      88984876,
+      "l1/dex_registry sweep: collect clearinghouse +0x50 values into a Vec, per value look up the 0x200-byte record at state +0x4630 (Err 0x156 unwrap), per 0x120-byte item fill an empty Vec (direct callee) and pass it with item +0x110 / 10000 to a second direct callee (0x54dca80)",
+      ""
+    ],
+    [
+      "dex-registry",
+      89643040,
+      89643495,
+      "l1/dex_registry generic pdi lookup + name len <= 100 guard + resolve? + submit (state with clearinghouses at +0x1330) (0x557d820)",
+      ""
+    ],
+    [
+      "dex-registry",
+      89643504,
+      89643959,
+      "l1/dex_registry generic pdi lookup + name len <= 100 guard + resolve? + submit (state with clearinghouses at +0x7c0, second codegen-unit copy) (0x557d9f0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      89794528,
+      89795139,
+      "l1/dex_registry asset flag update: for each (asset, flag) of a moved VecDeque/BTreeMap collection, clearinghouse asset/10000 (Err 0x156 panics), entry asset%10000 when the clearinghouse index matches gets flag at +0x1c, else Err 0x64 dropped (second CGU copy) (0x55a27e0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      89807728,
+      89808184,
+      "dex-registry node115-i3920-dexreg-apply-items-st1-55a5b70 (0x55a5b70)",
+      ""
+    ],
+    [
+      "dex-registry",
+      89808192,
+      89808648,
+      "dex-registry node115-i3920-dexreg-apply-items-st2-55a5d40 (0x55a5d40)",
+      ""
+    ],
+    [
+      "dex-registry",
+      89945664,
+      89946266,
+      "l1/dex_registry generic request forward: optional pair or (0, state +0x80 value), membership check (GOT) and zero-address test give Option<address>, state time +0x60, clearinghouse 0 (Err 0x156 panics), 0x71-byte request passed with &state+0x90 to a GOT callee (state +0x1330) (0x55c7640)",
+      ""
+    ],
+    [
+      "dex-registry",
+      89946272,
+      89946874,
+      "l1/dex_registry generic request forward: optional pair or (0, state +0x80 value), membership check (GOT) and zero-address test give Option<address>, state time +0x60, clearinghouse 0 (Err 0x156 panics), 0x71-byte request passed with &state+0x90 to a GOT callee (state +0x7c0, second CGU copy) (0x55c78a0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90084112,
+      90084251,
+      "dex-registry dex_ex_ch1330_rev_139 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90084256,
+      90084395,
+      "dex-registry dex_ex_ch7c0_rev_139 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90129312,
+      90129791,
+      "dex-registry node115-i3920-dexreg-fee-gate-st1-55f43a0 (0x55f43a0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90129792,
+      90130271,
+      "dex-registry node115-i3920-dexreg-fee-gate-st2-55f4580 (0x55f4580)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90241168,
+      90241552,
+      "l1/dex_registry zipped (perp_dexes, clearinghouses) user-state scan closure (0x560f890)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90269456,
+      90269481,
+      "serde Visitor::expecting (struct Hip3State) (0x5616710)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90269552,
+      90269577,
+      "dex-registry Visitor::expecting(struct Hip3Schema) (0x5616770)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90269616,
+      90269641,
+      "serde Visitor::expecting (struct Hip3BackstopLiquidatorParams) (0x56167b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90269808,
+      90269833,
+      "dex-registry Visitor::expecting(struct Hip3StarState) (0x5616870)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90269872,
+      90269897,
+      "serde Visitor::expecting (struct variant MainOrHip3::Main) (0x56168b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90270128,
+      90270153,
+      "serde Visitor::expecting (struct Hip3DeployerFee) (0x56169b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90270224,
+      90270249,
+      "dex-registry Visitor::expecting(enum DexDisabledState) (0x5616a10)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90270288,
+      90270313,
+      "serde Visitor::expecting (enum MainOrHip3) (0x5616a50)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90270480,
+      90270505,
+      "serde Visitor::expecting (struct Hip3Limits) (0x5616b10)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90270640,
+      90270665,
+      "dex-registry Visitor::expecting(enum Hip3SubDeployerActionVariant) (0x5616bb0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90270672,
+      90270697,
+      "serde Visitor::expecting (struct Hip3DeployerFeeState) (0x5616bd0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90270768,
+      90270793,
+      "dex-registry Visitor::expecting(tuple struct Hip3Deployer) (0x5616c30)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90271088,
+      90271113,
+      "dex-registry Visitor::expecting(struct Hip3ApprovedUserState) (0x5616d70)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90271152,
+      90271177,
+      "serde Visitor::expecting (struct variant MainOrHip3::Hip3) (0x5616db0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90654400,
+      90654597,
+      "HIP-3 sub_deployers field writer (0x56746c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90664288,
+      90664703,
+      "HIP-3 max_n_users_with_positions field writer (0x5676d60)",
+      ""
+    ],
+    [
+      "dex-registry",
+      90665600,
+      90665880,
+      "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_fieldE reached from HIP-3 encoders (0x5677280)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      90672336,
+      90672428,
+      "serde library helper called by dex-registry encoders (0x5678cd0)",
+      "vendored-crates"
+    ],
+    [
+      "dex-registry",
+      94378176,
+      94378687,
+      "dex-registry struct serialize DeployGasAuctionLite (0x5a018c0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      94551824,
+      94552036,
+      "dex-registry dex-registry struct visit_bytes [venueName] (0x5a2bf10)",
+      ""
+    ],
+    [
+      "dex-registry",
+      94565040,
+      94565065,
+      "dex-registry Visitor::expecting(enum GrowthMode) (0x5a2f2b0)",
+      ""
+    ],
+    [
+      "dex-registry",
+      95342736,
+      95342968,
+      "dex-registry dex_ex_perp4630_book_summary_232 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      95342976,
+      95343208,
+      "dex-registry dex_ex_perp3ac0_book_summary_232 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      95344336,
+      95344475,
+      "dex-registry dex_ex_ch7c0_asset_139 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      95344480,
+      95344619,
+      "dex-registry dex_ex_ch1330_asset_139 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      95344624,
+      95344763,
+      "dex-registry dex_ex_perp4630_asset_139 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      95344768,
+      95344907,
+      "dex-registry dex_ex_perp3ac0_asset_139 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      95346576,
+      95346768,
+      "dex-registry dex_ex_perp3ac0_book_get_192 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      95346768,
+      95346960,
+      "dex-registry dex_ex_perp4630_book_get_192 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      95424080,
+      95424213,
+      "dex-registry dex_clearinghouses_by_asset_133 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      95424224,
+      95424357,
+      "dex-registry dex_clearinghouses_by_asset_133 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      95435280,
+      95435478,
+      "dex-registry dex_ex_perp4630_book_idx_198 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "dex-registry",
+      95435488,
+      95435686,
+      "dex-registry dex_ex_perp3ac0_book_idx_198 (RE-007-node115-dex-registry-logic-byte-matches)",
+      ""
+    ],
+    [
+      "evm",
+      59501552,
+      59502203,
+      "evm perp position read helper, dex n/10000 asset n%10000, LazyLock default user state (0x38bebf0)",
+      ""
+    ],
+    [
+      "evm",
+      59635264,
+      59636555,
+      "HyperEVM read precompile 0x0803 withdrawable (0x38df640)",
+      ""
+    ],
+    [
+      "evm",
+      59638016,
+      59639443,
+      "HyperEVM read precompile 0x080e best bid and offer (0x38e0100)",
+      ""
+    ],
+    [
+      "evm",
+      59668208,
+      59669638,
+      "HyperEVM read precompile 0x0806 perp mark price (0x38e76f0)",
+      ""
+    ],
+    [
+      "evm",
+      59674176,
+      59675605,
+      "HyperEVM read precompile 0x0807 perp oracle price (0x38e8e40)",
+      ""
+    ],
+    [
+      "info-api",
+      85250176,
+      85252435,
+      "Position row builder",
+      ""
+    ],
+    [
+      "orderbook",
+      46319040,
+      46320437,
+      "rest_a::perp_rest (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)",
+      ""
+    ],
+    [
+      "orderbook",
+      46340368,
+      46340822,
+      "perp_cancel::m_2c31910::perp_cancel (RE-006 order-book reconstruction; lead caller of perp cursor (l1/src/books.rs:19:47))",
+      ""
+    ],
+    [
+      "orderbook",
+      46396304,
+      46396889,
+      "perp_op::m_2c3f390::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)",
+      ""
+    ],
+    [
+      "orderbook",
+      46566016,
+      46566307,
+      "cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)",
+      ""
+    ],
+    [
+      "orderbook",
+      46591152,
+      46591413,
+      "dex::ExA::ctx (Wave-20 fp-l1 reconstruction; lead l1/src/books.rs)",
+      ""
+    ],
+    [
+      "orderbook",
+      46591424,
+      46591685,
+      "dex::ExB::ctx (Wave-20 fp-l1 reconstruction; lead l1/src/books.rs)",
+      ""
+    ],
+    [
+      "orderbook",
+      88906864,
+      88908161,
+      "halt_l::halt_perp_asset (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)",
+      ""
+    ],
+    [
+      "orderbook",
+      88908176,
+      88909473,
+      "halt_m::halt_perp_asset (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)",
+      ""
+    ],
+    [
+      "orderbook",
+      89557632,
+      89559029,
+      "rest_b::perp_rest (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)",
+      ""
+    ],
+    [
+      "orderbook",
+      89559040,
+      89560437,
+      "rest_c::perp_rest (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)",
+      ""
+    ],
+    [
+      "orderbook",
+      89602064,
+      89602518,
+      "perp_cancel::l_5573810::perp_cancel (RE-006 order-book reconstruction; lead caller of perp cursor (l1/src/books.rs:19:47))",
+      ""
+    ],
+    [
+      "orderbook",
+      89602528,
+      89602982,
+      "perp_cancel::m_55739e0::perp_cancel (RE-006 order-book reconstruction; lead caller of perp cursor (l1/src/books.rs:19:47))",
+      ""
+    ],
+    [
+      "orderbook",
+      89734848,
+      89735433,
+      "perp_op::m_5593ec0::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)",
+      ""
+    ],
+    [
+      "orderbook",
+      89770768,
+      89771353,
+      "perp_op::l_559cb10::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)",
+      ""
+    ],
+    [
+      "orderbook",
+      90086864,
+      90087155,
+      "cursor::ExL::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)",
+      ""
+    ],
+    [
+      "orderbook",
+      90087168,
+      90087459,
+      "cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)",
+      ""
+    ],
+    [
+      "risk",
+      37892064,
+      37892553,
+      "Lazy oracle mark insert, Entry::or_insert_with, dex vector at +0x7c0",
+      ""
+    ],
+    [
+      "risk",
+      81411376,
+      81411865,
+      "Lazy oracle mark insert, Entry::or_insert_with, dex vector at +0x7c0",
+      ""
+    ],
+    [
+      "risk",
+      81413536,
+      81414025,
+      "Lazy oracle mark insert, Entry::or_insert_with, dex vector at +0x1330",
+      ""
+    ]
+  ],
+  "rows_by_class": {
+    "caller:other-first-party": 165,
+    "caller:registered-elsewhere": 7,
+    "dependency-helper": 70,
+    "owned": 457,
+    "unattributed": 135
+  },
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "window_reconciliation": {
+    "dependency_helper_bytes_by_attribution": {
+      "rust-alloc": 2307,
+      "rust-core": 157,
+      "vendored-crates": 31557
+    },
+    "dependency_helper_windows": 70,
+    "first_party_window_bytes": 410078,
+    "first_party_windows": 457,
+    "registered_dex_registry_windows": 527,
+    "registered_window_bytes": 444099,
+    "window_set_sha256": "5c1b933f81bbbc95ce6e371c0c32ddac09ae5fca8d89fedd2b3cbce2fb40a5f4",
+    "windows_also_registered_by_other_component": [],
+    "windows_exact_fde_extent": 527,
+    "windows_with_dex_location_reference": 66,
+    "windows_without_location_reference": 461
+  },
+  "work_item": "RE-007-node115-dex-registry-owned-inventory"
+}

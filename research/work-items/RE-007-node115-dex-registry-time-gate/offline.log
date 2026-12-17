@@ -1,0 +1,54 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+
+$ python3 -c "import rebuild as r; f=r.load_fde_map(); print([(hex(s), hex(f[s]), f[s]-s) for s in (0x2bf2c70, 0x54cf5d0, 0x54cf830)])"
+[('0x2bf2c70', '0x2bf2ec2', 594), ('0x54cf5d0', '0x54cf822', 594), ('0x54cf830', '0x54cfa82', 594)]
+
+$ python3 rebuild.py --write --self-test --source-negatives --write-delta /tmp/timegate-delta.json 2>/dev/null
+local_helper negative node115-fp-dexreg-time-gate-st-2bf2c70: compiled lengths [551] vs target 594, qualified=0
+local_helper negative node115-fp-dexreg-time-gate-st-54cf5d0: compiled lengths [551] vs target 594, qualified=0
+local_helper negative node115-fp-dexreg-time-gate-st2-54cf830: compiled lengths [551] vs target 594, qualified=0
+shape_now_lt negative node115-fp-dexreg-time-gate-st-2bf2c70: compiled lengths [611] vs target 594, qualified=0
+shape_now_lt negative node115-fp-dexreg-time-gate-st-54cf5d0: compiled lengths [611] vs target 594, qualified=0
+shape_now_lt negative node115-fp-dexreg-time-gate-st2-54cf830: compiled lengths [611] vs target 594, qualified=0
+shape_now_first negative node115-fp-dexreg-time-gate-st-2bf2c70: compiled lengths [611] vs target 594, qualified=0
+shape_now_first negative node115-fp-dexreg-time-gate-st-54cf5d0: compiled lengths [611] vs target 594, qualified=0
+shape_now_first negative node115-fp-dexreg-time-gate-st2-54cf830: compiled lengths [611] vs target 594, qualified=0
+PASS: 3/3 dex-registry time-gate FDEs verified (1782 B first-party; raw_equal=1602/1782 B, reloc=192 B, negative_controls=6/6)
+
+$ python3 rebuild.py --verify-only --self-test
+PASS: 3/3 dex-registry time-gate FDEs verified (1782 B first-party; raw_equal=1602/1782 B, reloc=192 B, negative_controls=6/6)
+
+$ objdump -d -M intel --start-address=0x2bf2c70 --stop-address=0x2bf2ec2 ../../../artifacts/node/115/hl-node | grep -E "call|lea .*rip|movsd|0x7d|0x1a2|0x156"
+ 2bf2c98:	48 3b 96 d0 07 00 00 	cmp    rdx,QWORD PTR [rsi+0x7d0]
+ 2bf2cb9:	66 c7 44 24 20 56 01 	mov    WORD PTR [rsp+0x20],0x156
+ 2bf2cc5:	e8 46 db 8e 01       	call   44e0810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1867c20>
+ 2bf2cee:	48 8d 05 9b 24 86 fd 	lea    rax,[rip+0xfffffffffd86249b]        # 455190 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58f32a0>
+ 2bf2cf5:	f2 0f 10 04 c8       	movsd  xmm0,QWORD PTR [rax+rcx*8]
+ 2bf2d13:	ff 15 57 e2 8e 03    	call   QWORD PTR [rip+0x38ee257]        # 64e0f70 <__register_atfork@plt+0xef3e0>
+ 2bf2d70:	ff 15 02 e2 8e 03    	call   QWORD PTR [rip+0x38ee202]        # 64e0f78 <__register_atfork@plt+0xef3e8>
+ 2bf2dda:	ff 15 c0 dc 8e 03    	call   QWORD PTR [rip+0x38edcc0]        # 64e0aa0 <__register_atfork@plt+0xeef10>
+ 2bf2e12:	4c 8d 25 b7 4b 87 fd 	lea    r12,[rip+0xfffffffffd874bb7]        # 4679d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58e0a60>
+ 2bf2e19:	48 8d 05 b8 4b 87 fd 	lea    rax,[rip+0xfffffffffd874bb8]        # 4679d8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58e0a58>
+ 2bf2e20:	48 8d 0d ad 4b 87 fd 	lea    rcx,[rip+0xfffffffffd874bad]        # 4679d4 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58e0a5c>
+ 2bf2e43:	66 b9 7d 00          	mov    cx,0x7d
+ 2bf2e4d:	66 b9 7d 00          	mov    cx,0x7d
+ 2bf2e5b:	e8 00 b9 ff ff       	call   2bee760 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3159cd0>
+ 2bf2e60:	66 b9 a2 01          	mov    cx,0x1a2
+ 2bf2e79:	66 c7 44 24 20 56 01 	mov    WORD PTR [rsp+0x20],0x156
+ 2bf2e80:	48 8d 3d 8b 03 be fd 	lea    rdi,[rip+0xfffffffffdbe038b]        # 7d3212 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x557521e>
+ 2bf2e87:	48 8d 0d 6a 97 89 03 	lea    rcx,[rip+0x389976a]        # 648c5f8 <__register_atfork@plt+0x9aa68>
+ 2bf2e8e:	4c 8d 05 fb 8a 89 03 	lea    r8,[rip+0x3898afb]        # 648b990 <__register_atfork@plt+0x99e00>
+ 2bf2e9f:	ff 15 fb c7 8e 03    	call   QWORD PTR [rip+0x38ec7fb]        # 64df6a0 <__register_atfork@plt+0xedb10>
+ 2bf2eaf:	e8 5c d9 8e 01       	call   44e0810 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1867c20>
+ 2bf2eb7:	e8 94 db 7f 03       	call   63f0a50 <_Unwind_Resume@plt>
+ 2bf2ebc:	ff 15 fe c5 8e 03    	call   QWORD PTR [rip+0x38ec5fe]        # 64df4c0 <__register_atfork@plt+0xed930>
+
+$ objdump -s --start-address=0x455190 --stop-address=0x4551a0 ../../../artifacts/node/115/hl-node | tail -1
+ 455190 00000000 0020ac40 00000000 00c07240  ..... .@......r@
+
+$ objdump -s --start-address=0x4679d0 --stop-address=0x4679dc ../../../artifacts/node/115/hl-node | tail -1
+ 4679d0 ded6ff7f 7f510100 ffc99a3b           .....Q.....;

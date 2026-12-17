@@ -28,7 +28,7 @@ class BTreeLayoutCensus115Tests(unittest.TestCase):
         cls.secs = sections(cls.node)
         cls.census = json.loads((PACKET / 'census.json').read_text())
         cls.blob = (PACKET / 'bodies.bin').read_bytes()
-        cls.registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        cls.registry = byte_progress.load_registry(ROOT)
 
     def read(self, va, n):
         for s in self.secs:
@@ -54,14 +54,65 @@ class BTreeLayoutCensus115Tests(unittest.TestCase):
         self.assertTrue(lib.startswith(head) and lib.endswith(tail))
 
     def test_windows_registered_and_qualified(self):
+        self.assertEqual(sha(self.node), self.census['target']['sha256'])
         records = self.census['records']
         self.assertEqual(sha(self.blob), self.census['bodies']['sha256'])
         self.assertEqual(self.census['summary']['windows'], len(records))
         rows = {w['start']: w for w in self.registry['windows'] if w['id'].startswith('node115-btl-')}
+        # Reconstruct the seven layout candidates preceding the split placements.
+        splits = [w for w in rows.values()
+                  if w['evidence'].endswith('node115-hashbrown-collection-splits-link/linked-comparison.json')]
+        self.assertEqual(len(splits), 7)
+        for w in splits:
+            prior = w['prior_candidate']
+            for key in ('id', 'start', 'end', 'target_body_sha256', 'dependency', 'label'):
+                self.assertEqual(w[key], prior[key])
+            self.assertEqual(w['target_body_sha256'], w['source']['body_sha256'])
+            self.assertIsNone(w['relocations'])
+            self.assertTrue(prior['relocations'])
+            rows[w['start']] = prior
+        # Check the input census mask separately from the residual mask.
+        path = 'research/work-items/RE-002-node115-collections-peer-relocations/previous.json'
+        previous = json.loads((ROOT / path).read_bytes())
+        placed = [w for w in rows.values() if w.get('prior_candidate', {}).get('path') == path]
+        self.assertEqual(len(placed), 130)
+        for w in placed:
+            index, = w['prior_candidate']['pointer']
+            prior = previous[index]
+            for key in ('id', 'start', 'end', 'target_body_sha256', 'dependency'):
+                self.assertEqual(prior[key], w[key])
+            rows[w['start']] = prior
         # Several source builds cover the same FDE. Check this packet's
         # candidate even where the registry counts a different build.
-        shared = [w for w in self.registry['windows']
-                  if w.get('prior_candidate', {}).get('id', '').startswith('node115-btl-')]
+        shared = []
+        peer_count = 0
+        storage_starts = []
+        for active in self.registry['windows']:
+            if active['id'].startswith('node115-btl-'):
+                continue
+            prior = active.get('prior_candidate', {})
+            if prior.get('prior_candidate', {}).get('id', '').startswith('node115-btl-'):
+                # Storage wave 4 placed seven relocations on the archive VecDeque::shrink_to build.
+                if active['id'] == 'node115-rust-alloc-storage-archive-24d2dd0':
+                    self.assertEqual(active['evidence'],
+                                     'research/work-items/RE-009-i3910-storage-relocations-wave4/comparison.json')
+                    self.assertEqual(prior['evidence'],
+                                     'research/work-items/RE-009-node115-archive-admission/records.json')
+                    self.assertEqual(prior['source']['body_sha256'],
+                                     prior['prior_candidate']['source']['body_sha256'])
+                    storage_starts.append(active['start'])
+                else:
+                    self.assertEqual(active['evidence'],
+                                     'research/work-items/RE-002-i3929-sysroot-peer-relocations/comparison.json')
+                    peer_count += 1
+                for field in ('id', 'start', 'end', 'target_body_sha256', 'target', 'dependency'):
+                    self.assertEqual(active[field], prior[field])
+                active = prior
+                prior = active['prior_candidate']
+            if prior.get('id', '').startswith('node115-btl-'):
+                shared.append(active)
+        self.assertEqual(storage_starts, [0x24d2dd0])
+        self.assertEqual(peer_count, 22)
         self.assertEqual(len(shared), 36)
         for active in shared:
             prior = active['prior_candidate']
@@ -72,6 +123,8 @@ class BTreeLayoutCensus115Tests(unittest.TestCase):
         self.assertEqual(sorted(rows), [r['start'] for r in records])
         for i, r in enumerate(records):
             w = rows[r['start']]
+            self.assertEqual(w['target_body_sha256'], r['target_body_sha256'])
+            self.assertEqual(w['source']['body_sha256'], r['source_body_sha256'])
             self.assertEqual((w['end'], w['dependency']), (r['end'], 'rust-alloc'))
             self.assertIn(r['family'], ('alloc::collections::btree', 'alloc::collections::vec_deque'))
             self.assertEqual(w['relocations'], {'path': str(PACKET.relative_to(ROOT) / 'census.json'),

@@ -1,0 +1,20 @@
+$ verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+transfer 0x2c037a0..0x2c03970 raw 424/464, 10 operands placed
+vote 0x54f2840..0x54f2b09 raw 652/713, 18 operands placed
+transfer 0x54f3980..0x54f3b50 raw 430/464, 10 operands placed
+transfer 0x54f3b50..0x54f3d20 raw 429/464, 10 operands placed
+4 FDEs 2105 bytes
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+transfer 0x2c037a0..0x2c03970 raw 424/464, 10 operands placed
+vote 0x54f2840..0x54f2b09 raw 652/713, 18 operands placed
+transfer 0x54f3980..0x54f3b50 raw 430/464, 10 operands placed
+transfer 0x54f3b50..0x54f3d20 raw 429/464, 10 operands placed
+4 FDEs 2105 bytes
+$ unittest
+....
+----------------------------------------------------------------------
+Ran 4 tests
+
+OK

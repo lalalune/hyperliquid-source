@@ -1,0 +1,193 @@
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+00000000064b0ed8  0000000000000008 R_X86_64_RELATIVE                         14cd3b0
+00000000064dfc28  0000000000000008 R_X86_64_RELATIVE                         1457050
+00000000064e0008  0000000000000008 R_X86_64_RELATIVE                         154ce40
+00000000064e0930  0000000000000008 R_X86_64_RELATIVE                         5c9c810
+00000000064e0948  0000000000000008 R_X86_64_RELATIVE                         1500c10
+00000000064e0950  0000000000000008 R_X86_64_RELATIVE                         1500d20
+00000000064e09c0  0000000000000008 R_X86_64_RELATIVE                         5ca4940
+00000000064e0a10  0000000000000008 R_X86_64_RELATIVE                         15027d0
+00000000064e0b18  0000000000000008 R_X86_64_RELATIVE                         150b310
+0x446b15 b'\x0emissing file: \xc0\x00'
+0x91c30a b'rmp'
+0x43aa89 b'\x10read_to_string: \xc0\x02: \xc0\x00'
+0x434554 b'\x16serde_json::from_str: \xc0\x02: \xc0\x00'
+0x432625 b'&Error updating FileModTimeTracker for \xc0\x02: \xc0\x00'
+0x443c67 b'(Last load of FileModTimeTracker failed: \xc0\x00'
+0x9365e2 b'[...]'
+0x4fbb630..0x4fbba00
+4fbb6fb: 48 8d 7b 08 lea rdi,[rbx+0x8]
+4fbb706: e8 85 75 81 00 call 57d2c90
+4fbb70b: 48 83 7b 60 00 cmp QWORD PTR [rbx+0x60],0x0
+4fbb710: 0f 84 81 00 00 00 je 4fbb797
+4fbb752: 48 8d 05 0e 85 48 fb lea rax,[rip+0xfffffffffb48850e] # 443c67
+4fbb76d: 48 8d 05 ac ea 86 00 lea rax,[rip+0x86eaac] # 582a220
+4fbb791: ff 15 81 53 52 01 call QWORD PTR [rip+0x1525381] # 64e0b18
+4fbb797: 80 7b 40 00 cmp BYTE PTR [rbx+0x40],0x0
+4fbb79b: 75 1d jne 4fbb7ba
+4fbb79d: 41 f6 c6 01 test r14b,0x1
+4fbb7a1: 75 17 jne 4fbb7ba
+4fbb7ba: 48 8d 73 20 lea rsi,[rbx+0x20]
+0x57d2c90..0x57d2f7c
+57d2ca4: 48 89 fb mov rbx,rdi
+57d2cab: 4c 8d 7c 24 68 lea r15,[rsp+0x68]
+57d2cbf: ff 15 43 d3 d0 00 call QWORD PTR [rip+0xd0d343] # 64e0008
+57d2cc5: 84 c0 test al,al
+57d2cc7: 0f 84 58 01 00 00 je 57d2e25
+57d2ce0: ff 15 2a dd d0 00 call QWORD PTR [rip+0xd0dd2a] # 64e0a10
+57d2ce6: 8b 6c 24 08 mov ebp,DWORD PTR [rsp+0x8]
+57d2cea: 83 fd 01 cmp ebp,0x1
+57d2ced: 75 13 jne 57d2d02
+57d2cef: 40 80 f5 01 xor bpl,0x1
+57d2cf3: 48 8b 7c 24 10 mov rdi,QWORD PTR [rsp+0x10]
+57d2cf8: 48 8b 07 mov rax,QWORD PTR [rdi]
+57d2cfb: ff 10 call QWORD PTR [rax]
+57d2cfd: e9 25 01 00 00 jmp 57d2e27
+57d2d19: 3b 43 60 cmp eax,DWORD PTR [rbx+0x60]
+57d2d1c: 0f 9f c0 setg al
+57d2d1f: 75 1a jne 57d2d3b
+57d2d25: 3b 43 64 cmp eax,DWORD PTR [rbx+0x64]
+57d2d28: 0f 97 c0 seta al
+57d2d2b: 75 0e jne 57d2d3b
+57d2d30: 3b 43 68 cmp eax,DWORD PTR [rbx+0x68]
+57d2d33: 0f 86 ec 00 00 00 jbe 57d2e25
+57d2d3d: 0f 84 e2 00 00 00 je 57d2e25
+57d2d51: e8 da 8b 90 ff call 50db930
+57d2d56: 48 b8 00 00 00 00 00 00 00 80 movabs rax,0x8000000000000000
+57d2d60: 48 8d 48 01 lea rcx,[rax+0x1]
+57d2d64: 48 39 4c 24 40 cmp QWORD PTR [rsp+0x40],rcx
+57d2d69: 0f 85 cc 00 00 00 jne 57d2e3b
+57d2d6f: 48 8b 44 24 48 mov rax,QWORD PTR [rsp+0x48]
+57d2d74: 48 89 44 24 18 mov QWORD PTR [rsp+0x18],rax
+57d2d91: 48 89 5c 24 68 mov QWORD PTR [rsp+0x68],rbx
+57d2d96: 48 8d 05 03 6a fe ff lea rax,[rip+0xfffffffffffe6a03] # 57b97a0
+57d2d9d: 48 89 44 24 70 mov QWORD PTR [rsp+0x70],rax
+57d2da2: 48 8d 44 24 18 lea rax,[rsp+0x18]
+57d2da7: 48 89 44 24 78 mov QWORD PTR [rsp+0x78],rax
+57d2dac: 48 8b 05 75 ce d0 00 mov rax,QWORD PTR [rip+0xd0ce75] # 64dfc28
+57d2db3: 48 89 84 24 80 00 00 00 mov QWORD PTR [rsp+0x80],rax
+57d2dbb: 48 8d 05 63 f8 c5 fa lea rax,[rip+0xfffffffffac5f863] # 432625
+57d2dc2: 48 89 84 24 88 00 00 00 mov QWORD PTR [rsp+0x88],rax
+57d2dca: 4c 89 bc 24 90 00 00 00 mov QWORD PTR [rsp+0x90],r15
+57d2dd2: 48 8d 84 24 88 00 00 00 lea rax,[rsp+0x88]
+57d2dda: 48 89 84 24 98 00 00 00 mov QWORD PTR [rsp+0x98],rax
+57d2de2: 48 8d 05 37 74 05 00 lea rax,[rip+0x57437] # 582a220
+57d2de9: 48 89 84 24 a0 00 00 00 mov QWORD PTR [rsp+0xa0],rax
+57d2dfd: 48 8d 94 24 98 00 00 00 lea rdx,[rsp+0x98]
+57d2e08: ff 15 0a dd d0 00 call QWORD PTR [rip+0xd0dd0a] # 64e0b18
+57d2e0e: 4c 8b 7c 24 18 mov r15,QWORD PTR [rsp+0x18]
+57d2e13: 48 8b 7b 58 mov rdi,QWORD PTR [rbx+0x58]
+57d2e17: 48 85 ff test rdi,rdi
+57d2e1a: 74 05 je 57d2e21
+57d2e1c: 48 8b 07 mov rax,QWORD PTR [rdi]
+57d2e1f: ff 10 call QWORD PTR [rax]
+57d2e21: 4c 89 7b 58 mov QWORD PTR [rbx+0x58],r15
+57d2e25: 31 ed xor ebp,ebp
+57d2e27: 89 e8 mov eax,ebp
+57d2e3b: 4c 8d 7b 18 lea r15,[rbx+0x18]
+57d2e6d: 49 89 47 20 mov QWORD PTR [r15+0x20],rax
+57d2e7b: 41 0f 11 4f 10 movups XMMWORD PTR [r15+0x10],xmm1
+57d2e80: 41 0f 11 07 movups XMMWORD PTR [r15],xmm0
+57d2e88: 89 43 60 mov DWORD PTR [rbx+0x60],eax
+57d2e8f: 89 43 64 mov DWORD PTR [rbx+0x64],eax
+57d2e95: 89 43 68 mov DWORD PTR [rbx+0x68],eax
+57d2ea6: 48 c7 43 58 00 00 00 00 mov QWORD PTR [rbx+0x58],0x0
+57d2ec3: 40 b5 01 mov bpl,0x1
+0x1500d20..0x1500e43
+1500d3d: ff 15 ed fb fd 04 call QWORD PTR [rip+0x4fdfbed] # 64e0930
+1500d43: 83 7c 24 10 02 cmp DWORD PTR [rsp+0x10],0x2
+1500d48: 75 1b jne 1500d65
+1500d63: eb 26 jmp 1500d8b
+1500d93: e8 f8 b7 00 00 call 150c590
+1500d98: 31 c0 xor eax,eax
+1500db2: ff 15 78 fb fd 04 call QWORD PTR [rip+0x4fdfb78] # 64e0930
+1500db8: 83 7c 24 10 02 cmp DWORD PTR [rsp+0x10],0x2
+1500dbd: 75 1b jne 1500dda
+1500dd8: eb b9 jmp 1500d93
+1500dda: b8 00 f0 00 00 mov eax,0xf000
+1500ddf: 23 44 24 48 and eax,DWORD PTR [rsp+0x48]
+1500de3: 3d 00 80 00 00 cmp eax,0x8000
+1500de8: 0f 94 c0 sete al
+1500deb: eb ad jmp 1500d9a
+1500e26: eb ab jmp 1500dd3
+0x50db930..0x50dbcb0
+50db93e: 48 89 fb mov rbx,rdi
+50db949: ff 15 f9 4f 40 01 call QWORD PTR [rip+0x1404ff9] # 64e0948
+50db95f: ff 15 eb 4f 40 01 call QWORD PTR [rip+0x1404feb] # 64e0950
+50db965: 84 c0 test al,al
+50db967: 74 15 je 50db97e
+50db98f: 48 8d 05 7f b1 36 fb lea rax,[rip+0xfffffffffb36b17f] # 446b15
+50db9b8: 48 8d 05 61 e8 74 00 lea rax,[rip+0x74e861] # 582a220
+50db9e6: e8 45 28 df ff call 4ece230
+50db9eb: 48 89 43 08 mov QWORD PTR [rbx+0x8],rax
+50db9ef: 48 b8 01 00 00 00 00 00 00 80 movabs rax,0x8000000000000001
+50db9f9: 48 89 03 mov QWORD PTR [rbx],rax
+50db9fc: e9 ac 01 00 00 jmp 50dbbad
+50dba80: 48 8d 15 83 08 84 fb lea rdx,[rip+0xfffffffffb840883] # 91c30a
+50dba8c: e8 0f 42 4c fc call 159fca0
+50dba93: 74 46 je 50dbadb
+50dbaea: ff 15 d0 4e 40 01 call QWORD PTR [rip+0x1404ed0] # 64e09c0
+50dbaf0: 49 bc 01 00 00 00 00 00 00 80 movabs r12,0x8000000000000001
+50dbb04: 49 8d 44 24 ff lea rax,[r12-0x1]
+50dbb09: 49 39 c7 cmp r15,rax
+50dbb0c: 75 19 jne 50dbb27
+50dbb16: e8 d5 19 00 00 call 50dd4f0
+50dbb1b: 48 89 43 08 mov QWORD PTR [rbx+0x8],rax
+50dbb1f: 4c 89 23 mov QWORD PTR [rbx],r12
+50dbb22: e9 86 00 00 00 jmp 50dbbad
+50dbb52: e8 59 c1 17 00 call 5257cb0
+50dbb57: 48 8b 44 24 68 mov rax,QWORD PTR [rsp+0x68]
+50dbb61: 4c 39 e0 cmp rax,r12
+50dbb64: 75 18 jne 50dbb7e
+50dbb6b: e8 a0 1a 00 00 call 50dd610
+50dbb70: 48 89 43 08 mov QWORD PTR [rbx+0x8],rax
+50dbb74: 4c 89 23 mov QWORD PTR [rbx],r12
+50dbb93: 48 89 03 mov QWORD PTR [rbx],rax
+0x5257cb0..0x5257e24
+5257cfb: e8 00 8e 00 00 call 5260b00
+5257d00: 49 be 01 00 00 00 00 00 00 80 movabs r14,0x8000000000000001
+5257d0a: 4c 39 33 cmp QWORD PTR [rbx],r14
+5257d0d: 74 67 je 5257d76
+5257d36: 73 3e jae 5257d76
+5257d43: 48 be 00 26 00 00 01 00 00 00 movabs rsi,0x100002600
+5257d50: 0f b6 7c 0a ff movzx edi,BYTE PTR [rdx+rcx*1-0x1]
+5257d55: 48 83 ff 20 cmp rdi,0x20
+5257d59: 77 3f ja 5257d9a
+5257d5b: 48 0f a3 fe bt rsi,rdi
+5257d5f: 73 39 jae 5257d9a
+5257d9a: 48 c7 84 24 80 00 00 00 16 00 00 00 mov QWORD PTR [rsp+0x80],0x16
+5257db1: e8 9a 12 00 00 call 5259050
+5257db6: 48 89 43 08 mov QWORD PTR [rbx+0x8],rax
+5257dba: 4c 89 33 mov QWORD PTR [rbx],r14
+0x50dd4f0..0x50dd563
+50dd521: 48 8d 3d 61 d5 35 fb lea rdi,[rip+0xfffffffffb35d561] # 43aa89
+50dd52d: e8 3e 3b 02 00 call 5101070
+0x50dd610..0x50dd6d6
+50dd640: 48 8d 3d 0d 6f 35 fb lea rdi,[rip+0xfffffffffb356f0d] # 434554
+50dd64c: e8 1f 3a 02 00 call 5101070
+0x582a220..0x582a298
+582a229: 48 c7 44 24 10 10 27 00 00 mov QWORD PTR [rsp+0x10],0x2710
+582a243: 48 8d 35 76 6c c8 00 lea rsi,[rip+0xc86c76] # 64b0ec0
+582a25b: ff 15 8f 54 cb 00 call QWORD PTR [rip+0xcb548f] # 64df6f0
+582a267: 75 2a jne 582a293
+582a269: 48 83 7c 24 10 00 cmp QWORD PTR [rsp+0x10],0x0
+582a26f: 74 07 je 582a278
+582a284: 48 8d 35 57 c3 10 fb lea rsi,[rip+0xfffffffffb10c357] # 9365e2
+582a28b: ba 05 00 00 00 mov edx,0x5
+582a290: ff 50 18 call QWORD PTR [rax+0x18]
+0x14cd3b0..0x14cd3f9
+14cd3b0: 48 8b 4f 08 mov rcx,QWORD PTR [rdi+0x8]
+14cd3b7: 74 26 je 14cd3df
+14cd3b9: 48 89 c8 mov rax,rcx
+14cd3bc: 48 29 d0 sub rax,rdx
+14cd3bf: 73 24 jae 14cd3e5
+14cd3c1: 31 c0 xor eax,eax
+14cd3d0: 80 3c 0e bf cmp BYTE PTR [rsi+rcx*1],0xbf
+14cd3d4: 7f 0c jg 14cd3e2
+14cd3d6: 48 ff c9 dec rcx
+14cd3d9: 75 f5 jne 14cd3d0
+14cd3e2: 48 89 ca mov rdx,rcx
+14cd3e5: 48 89 47 08 mov QWORD PTR [rdi+0x8],rax
+14cd3f7: ff e0 jmp rax

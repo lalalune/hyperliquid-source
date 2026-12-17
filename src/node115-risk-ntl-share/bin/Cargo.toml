@@ -1,0 +1,16 @@
+[package]
+name = "recon"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "recon"
+path = "src/main.rs"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[dependencies]
+ntl_share_l1 = { path = "../l1" }

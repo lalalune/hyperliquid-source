@@ -80,6 +80,10 @@ fn sat_nonneg_basis_i64(x: f64) -> i64 {
 }
 
 /// Reconstructs `Vault::distribute` (`0x44a97b0`, `l1/src/vault/mod.rs:517,525,526`).
+///
+/// # Panics
+/// A negative `vault_entry_usd` panics before either write to that follower.
+/// Earlier followers retain their updates.
 pub fn distribute_vault(
     requested_usd: Option<u64>,
     vault_equity: i64,
@@ -142,7 +146,9 @@ pub fn distribute_vault(
 
     for f in followers.iter_mut() {
         let ledger_change = finite_clamp_i64(f.weight_fraction * usd_f);
-        let entry_f = f.vault_entry_usd.max(0) as f64;
+        // Row +8 is unsigned. #115 checks it fits i64 at 0x44aa145 before cvtsi2sd.
+        let raw_basis = f.vault_entry_usd as u64;
+        let entry_f = i64::try_from(raw_basis).unwrap() as f64;
         let basis_change = sat_nonneg_basis_i64(entry_f * fraction);
         let profit = ledger_change.saturating_sub(basis_change);
         let commission_usd = finite_clamp_i64((profit as f64) * leader_commission).max(0);
@@ -150,7 +156,9 @@ pub fn distribute_vault(
         let non_positive_warning = user_ledger_change <= 0;
 
         f.net_deposit = f.net_deposit.saturating_sub(user_ledger_change);
-        f.vault_entry_usd = f.vault_entry_usd.saturating_sub(basis_change.max(0));
+        // 0x44aa3c6..0x44aa3ea checks unsigned borrow. A rounded basis
+        // change can exceed the original even at a distribution fraction of 1.
+        f.vault_entry_usd = f.vault_entry_usd.saturating_sub(basis_change).max(0);
 
         total_ledger_change = total_ledger_change.saturating_add(ledger_change);
         total_commission = total_commission.saturating_add(commission_usd);

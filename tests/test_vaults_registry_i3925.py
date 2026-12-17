@@ -1,0 +1,107 @@
+"""Tests for tools/vaults_registry_i3925.py duplicate/partial-write guards."""
+
+import json
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+
+import vaults_registry_i3925 as vreg  # noqa: E402
+
+SHARD = "research/byte-windows/fp-vaults.json"
+
+
+def _setup(root, inline=(), sharded=()):
+    (root / "research" / "byte-windows").mkdir(parents=True)
+    index = {"schema_version": 1, "shards": [SHARD],
+             "windows": list(inline), "evidence_sha256": {}}
+    (root / "research" / "byte-windows.json").write_text(json.dumps(index))
+    (root / SHARD).write_text(json.dumps(
+        {"schema_version": 1, "windows": list(sharded)}))
+    vreg.ROOT = root
+
+
+def _shard_windows(root):
+    return json.loads((root / SHARD).read_text())["windows"]
+
+
+def _inline_windows(root):
+    return json.loads(
+        (root / "research" / "byte-windows.json").read_text())["windows"]
+
+
+def test_duplicate_fresh_ids_are_refused_before_writing():
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        _setup(root)
+        try:
+            vreg.upsert_windows([{"id": "a", "v": 1}, {"id": "a", "v": 2}])
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("duplicate fresh id accepted")
+        assert _shard_windows(root) == []
+
+
+def test_replace_unknown_id_leaves_shards_unchanged():
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        _setup(root, sharded=[{"id": "a", "v": 1}])
+        before = (root / SHARD).read_bytes()
+        try:
+            vreg.replace_windows([{"id": "a", "v": 2}, {"id": "missing"}])
+        except KeyError:
+            pass
+        else:
+            raise AssertionError("unknown id accepted")
+        assert (root / SHARD).read_bytes() == before
+
+
+def test_replace_updates_inline_and_shard_copies():
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        _setup(root, inline=[{"id": "a", "v": 1}],
+               sharded=[{"id": "a", "v": 1}])
+        vreg.replace_windows([{"id": "a", "v": 2}])
+        assert _inline_windows(root) == [{"id": "a", "v": 2}]
+        assert _shard_windows(root) == [{"id": "a", "v": 2}]
+
+
+def test_upsert_to_unlisted_shard_is_refused_before_replacing():
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        _setup(root, sharded=[{"id": "a", "v": 1}])
+        (root / "research" / "byte-windows" / "other.json").write_text(
+            json.dumps({"schema_version": 1, "windows": []}))
+        try:
+            vreg.upsert_windows(
+                [{"id": "a", "v": 2}, {"id": "b", "v": 1}],
+                shard="research/byte-windows/other.json")
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("unlisted shard accepted")
+        assert _shard_windows(root) == [{"id": "a", "v": 1}]
+
+
+def test_upsert_is_idempotent():
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        _setup(root)
+        assert vreg.upsert_windows([{"id": "a", "v": 1}]) == (0, 1)
+        assert vreg.upsert_windows([{"id": "a", "v": 1}]) == (1, 0)
+        assert _shard_windows(root) == [{"id": "a", "v": 1}]
+
+
+def main():
+    tests = [(name, fn) for name, fn in sorted(globals().items())
+             if name.startswith("test_")]
+    for name, fn in tests:
+        fn()
+        print("ok %s" % name)
+    print("ALL TESTS PASSED")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,322 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-010-node115-action-wire-mapped-inventory",
+  "component": "action-wire",
+  "issue": 3912,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size_bytes": 105896032
+  },
+  "claim_status": "observation for .eh_frame FDE extents, .data.rel.ro Locations, .rodata literals/jump tables, instruction anchors, and static E8 call xrefs; supports mapped gate only (total_function_windows for identity stays null pending uncompared outbound callee attribution)",
+  "total_function_windows": null,
+  "implementation_and_path_dep_crates": [
+    "src/node115-signed-action-four-field",
+    "src/node115-usd-class-transfer",
+    "src/node115-action-admission-binding",
+    "src/node115-action-any-reader",
+    "src/node115-action-enum-variant-matchers",
+    "src/node115-governance-codec",
+    "src/node115-msgpack-number-identifier",
+    "src/node115-noop-preimage",
+    "src/node115-twap-action-wire",
+    "src/node115-twap-cancel-signing-input",
+    "src/node115-vote-choice-weight",
+    "src/action-wire",
+    "src/node115-alt-trading-action-serialize",
+    "src/node115-alt-trading-action-deserialize",
+    "src/l1-shared",
+    "src/node115-action-msgpack-identifier",
+    "src/node115-vault-address"
+  ],
+  "source_counts": {
+    "closure_owned_fdes": 19,
+    "closure_excluded_foundation_fdes": 2,
+    "registered_action_wire_windows": 3938,
+    "src_cited_action_wire_fdes": 178,
+    "src_cited_unregistered_fdes": 79,
+    "action_wire_bracketed_residual_fdes": 858,
+    "unified_distinct_fdes": 4875,
+    "unified_total_bytes": 4239495,
+    "verified_locations": 13,
+    "verified_rodata_literals": 5,
+    "verified_rodata_jump_tables": 7,
+    "verified_rodata_jump_table_arms": 970,
+    "verified_instruction_anchors": 6
+  },
+  "call_graph": {
+    "internal_e8_edges": 4375,
+    "outbound_e8_edges_by_component": {
+      "abci": 5,
+      "action-dispatch": 30,
+      "assets": 46,
+      "bridge": 43,
+      "consensus": 12,
+      "constants": 90,
+      "dex-registry": 34,
+      "evm": 208,
+      "exchange": 13,
+      "fees": 2,
+      "foundation": 14436,
+      "info-api": 3,
+      "l1-shared": 7,
+      "node-runtime": 18,
+      "orderbook": 24,
+      "risk": 33,
+      "staking": 18,
+      "storage": 13,
+      "transport": 10,
+      "vaults": 2
+    },
+    "distinct_uncompared_outbound_callees": 1160
+  },
+  "excluded_foundation_fdes": [
+    {
+      "va": "0x1680500",
+      "end": "0x16806c0",
+      "size": 448,
+      "registered_component": "foundation",
+      "note": "foundation: core::fmt::write (excluded from action-wire own FDEs)"
+    },
+    {
+      "va": "0x44e5db0",
+      "end": "0x44e5f3d",
+      "size": 397,
+      "registered_component": "foundation",
+      "note": "foundation: alloc <[V] as Concat<T>>::concat (excluded from action-wire own FDEs)"
+    }
+  ],
+  "core_action_wire_checks": {
+    "standalone_signer_dispatch_92_0x36c2050": true,
+    "multisig_payload_signer_dispatch_92_0x36c3180": true,
+    "direct_l1_action_signer_0x36aadf0": true,
+    "signer_recovery_collector_0x3713300": true,
+    "action_serializer_dispatch_1_92_0x2bce570": true,
+    "action_serializer_dispatch_2_92_0x36b3f80": true,
+    "action_serializer_dispatch_3_92_0x4d84400": true,
+    "action_serializer_dispatch_4_92_0x4d86d80": true,
+    "error_display_418_tags_0x46ef710": true,
+    "eip712_domain_separator_0x169e950": true,
+    "rmp_signable_connection_id_1_0x36aa9a0": true,
+    "rmp_signable_connection_id_2_0x3c267e0": true,
+    "rmp_signable_connection_id_3_0x421bb70": true,
+    "user_outcome_executor_node_0x283b5b0": true,
+    "user_outcome_executor_replica_1_0x567c830": true,
+    "user_outcome_executor_replica_2_0x567d220": true,
+    "vault_transfer_fold_action_result_1_0x283c6b0": true,
+    "vault_transfer_fold_action_result_2_0x532f980": true,
+    "vault_transfer_fold_action_result_3_0x532fa40": true,
+    "withdraw3_fold_action_result_1_0x246cd10": true,
+    "withdraw3_fold_action_result_2_0x59da3e0": true,
+    "withdraw3_fold_action_result_3_0x59da4a0": true,
+    "vote_global_1_0x28cd7a0": true,
+    "vote_global_2_0x538cd30": true,
+    "vote_global_3_0x5397b50": true
+  },
+  "locations": [
+    {
+      "va": "0x6468c58",
+      "file": "l1/src/action/rmp_signable.rs",
+      "line": 14,
+      "col": 55
+    },
+    {
+      "va": "0x6476860",
+      "file": "l1/src/action/rmp_signable.rs",
+      "line": 14,
+      "col": 55
+    },
+    {
+      "va": "0x6483fc8",
+      "file": "l1/src/action/rmp_signable.rs",
+      "line": 14,
+      "col": 55
+    },
+    {
+      "va": "0x643baf0",
+      "file": "l1/src/action/user_outcome.rs",
+      "line": 55,
+      "col": 56
+    },
+    {
+      "va": "0x64abb40",
+      "file": "l1/src/action/user_outcome.rs",
+      "line": 55,
+      "col": 56
+    },
+    {
+      "va": "0x643bb08",
+      "file": "l1/src/action/user_outcome.rs",
+      "line": 59,
+      "col": 26
+    },
+    {
+      "va": "0x64abb58",
+      "file": "l1/src/action/user_outcome.rs",
+      "line": 59,
+      "col": 26
+    },
+    {
+      "va": "0x643bb20",
+      "file": "l1/src/action/vault_transfer.rs",
+      "line": 27,
+      "col": 18
+    },
+    {
+      "va": "0x64a4748",
+      "file": "l1/src/action/vault_transfer.rs",
+      "line": 27,
+      "col": 18
+    },
+    {
+      "va": "0x6440748",
+      "file": "l1/src/action/vote_global.rs",
+      "line": 1504,
+      "col": 40
+    },
+    {
+      "va": "0x64a7f20",
+      "file": "l1/src/action/vote_global.rs",
+      "line": 1504,
+      "col": 40
+    },
+    {
+      "va": "0x64304d8",
+      "file": "l1/src/action/withdraw3.rs",
+      "line": 17,
+      "col": 22
+    },
+    {
+      "va": "0x64b6f50",
+      "file": "l1/src/action/withdraw3.rs",
+      "line": 17,
+      "col": 22
+    }
+  ],
+  "rodata_literals": [
+    {
+      "name": "action_delayer_struct_desc",
+      "va": "0x5c9a34",
+      "ascii": "struct ActionDelayer with 6 elements"
+    },
+    {
+      "name": "delayed_action_struct_name",
+      "va": "0x5c9a83",
+      "ascii": "struct DelayedAction"
+    },
+    {
+      "name": "rmp_signable_path",
+      "va": "0x4470c4",
+      "ascii": "l1/src/action/rmp_signable.rs"
+    },
+    {
+      "name": "vault_transfer_path",
+      "va": "0x431977",
+      "ascii": "l1/src/action/vault_transfer.rs"
+    },
+    {
+      "name": "user_outcome_path",
+      "va": "0x43f111",
+      "ascii": "l1/src/action/user_outcome.rs"
+    }
+  ],
+  "rodata_jump_tables": [
+    {
+      "name": "standalone_signer_92",
+      "table_va": "0x79a9f0",
+      "entries": 92,
+      "fde_start": "0x36c2050",
+      "fde_end": "0x36c2f99",
+      "distinct_targets": 23,
+      "table_sha256": "383e6fbf4c571f6e8fe73bf40bec81e957e3ca31ef14de1449c952ed8e97daed"
+    },
+    {
+      "name": "multisig_payload_signer_92",
+      "table_va": "0x79b120",
+      "entries": 92,
+      "fde_start": "0x36c3180",
+      "fde_end": "0x36c5348",
+      "distinct_targets": 92,
+      "table_sha256": "364096024d8b68b0f3b5708d0e861d798585b7bc63a6e48ec46e51e141fbe80f"
+    },
+    {
+      "name": "action_serializer_1_92",
+      "table_va": "0x60974c",
+      "entries": 92,
+      "fde_start": "0x2bce570",
+      "fde_end": "0x2bd0ee5",
+      "distinct_targets": 92,
+      "table_sha256": "a6ae7da3b588264b17535286fac27835b57299bac1a2c064da55961439a9c576"
+    },
+    {
+      "name": "action_serializer_2_92",
+      "table_va": "0x79a0cc",
+      "entries": 92,
+      "fde_start": "0x36b3f80",
+      "fde_end": "0x36b68fd",
+      "distinct_targets": 92,
+      "table_sha256": "e254af8f54c61d524878c2b7d59f1783366a4445a28a3fac5fcff7dd9fb6585d"
+    },
+    {
+      "name": "action_serializer_3_92",
+      "table_va": "0x914824",
+      "entries": 92,
+      "fde_start": "0x4d84400",
+      "fde_end": "0x4d86d76",
+      "distinct_targets": 92,
+      "table_sha256": "7662be9557174a3012f2514f41e5a65e2ca95da1b96f44549d87d0e3265212b2"
+    },
+    {
+      "name": "action_serializer_4_92",
+      "table_va": "0x914994",
+      "entries": 92,
+      "fde_start": "0x4d86d80",
+      "fde_end": "0x4d896f6",
+      "distinct_targets": 92,
+      "table_sha256": "ee07619d4c69ec29bccfc0da1ec6095461de63b4d6c7e91bce065e9d0f92f949"
+    },
+    {
+      "name": "error_display_418",
+      "table_va": "0x7d8c1c",
+      "entries": 418,
+      "fde_start": "0x46ef710",
+      "fde_end": "0x46f312f",
+      "distinct_targets": 418,
+      "table_sha256": "70ea43a867d735f88acfcf3d70a9b569e99ab828f6c75068cea260c97f1da129"
+    }
+  ],
+  "instruction_anchors": [
+    {
+      "name": "rmp_signable_bswap_nonce",
+      "va": "0x36aaa26",
+      "hex": "4d8b6710488b04244889c14c29f14883f9070f8653020000490fcc48"
+    },
+    {
+      "name": "rmp_signable_vault_tag_1",
+      "va": "0x36aaa53",
+      "hex": "41807f1801755d4839c2750e4889e7ff1520"
+    },
+    {
+      "name": "vault_transfer_loc_call",
+      "va": "0x283c6dc",
+      "hex": "4c8d1d3df4bf03488d7c2438488d5424084c8d4c24204889"
+    },
+    {
+      "name": "withdraw3_loc_call",
+      "va": "0x246cd3c",
+      "hex": "4c8d1d9537fc03488d7c2438488d5424084c8d4c24204889"
+    },
+    {
+      "name": "user_outcome_enable_guard",
+      "va": "0x283b5b0",
+      "hex": "4889f880b9a902000000741780b9a802000000741866c7401093"
+    },
+    {
+      "name": "vote_global_loc_call",
+      "va": "0x28d467a",
+      "hex": "80f9010f8513120000488d35bec0b603bf03000000ff1513"
+    }
+  ],
+  "inventory_tsv": "inventory.tsv",
+  "inventory_tsv_sha256": "8d37eb58e50d7d6d882a6edd6149fd734bcd41690aa6de44ca4c31df5e4daa98"
+}

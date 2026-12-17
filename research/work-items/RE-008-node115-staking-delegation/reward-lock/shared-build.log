@@ -1,0 +1,22 @@
+     Running tests/delegate_commit.rs (work/reward-lock/build/debug/deps/delegate_commit-120d1765f8d39743)
+
+running 1 test
+test delegations_that_pass_the_balance_test_commit_without_refusal ... FAILED
+
+failures:
+
+---- delegations_that_pass_the_balance_test_commit_without_refusal stdout ----
+
+thread 'delegations_that_pass_the_balance_test_commit_without_refusal' (139997) panicked at tests/delegate_commit.rs:459:9:
+assertion `left == right` failed: new_no_lockup: delegations
+  left: {[49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49]: {[97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97]: UserDelegation { amount: 500, locked_until: JailingTime { major: 739418, seconds: 3600, nanos: 0 } }, [112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112]: UserDelegation { amount: 77, locked_until: JailingTime { major: 739351, seconds: 5, nanos: 0 } }}}
+ right: {[49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49, 49]: {[97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97, 97]: UserDelegation { amount: 500, locked_until: JailingTime { major: 739417, seconds: 3600, nanos: 0 } }, [112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112, 112]: UserDelegation { amount: 77, locked_until: JailingTime { major: 739351, seconds: 5, nanos: 0 } }}}
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    delegations_that_pass_the_balance_test_commit_without_refusal
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test delegate_commit`

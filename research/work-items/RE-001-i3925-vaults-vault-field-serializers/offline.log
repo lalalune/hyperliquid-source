@@ -1,0 +1,39 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-001-i3925-vaults-vault-field-serializers/verify.py --rebuild
+  leader_commission-direct 126 B masked occurrences in .text: ['0x293d5d0']
+  lockup_duration-direct 126 B masked occurrences in .text: ['0x2940ae0', '0x4e0dab0']
+  relationship-direct 798 B masked occurrences in .text: ['0x293f740', '0x44f8060', '0x4e0cbf0']
+  s-direct 139 B masked occurrences in .text: ['0x293d110', '0x44fc0b0', '0x4e0d660']
+  leader_commission-vec 400 B masked occurrences in .text: ['0x293e6c0', '0x44faf30', '0x4e0c400']
+  f64-vec-immediate-key 391 B masked occurrences in .text: ['0x293d950', '0x44f9e90', '0x4e0b9b0']
+  relationship-vec 1882 B masked occurrences in .text: ['0x293c870', '0x44f5fb0', '0x4e0e590']
+  s-vec-immediate-key 500 B masked occurrences in .text: ['0x2940df0', '0x44fa3c0', '0x4e0e390']
+0x293d5d0 126 B leader_commission-direct relocs 3 rodata literals equal 1 raw_equal False negative {'bit_flips_rejected': 114, 'bit_flip_sites': 114, 'reloc_shifts_rejected': 3, 'truncation_rejected': 1}
+0x2940ae0 126 B lockup_duration-direct relocs 3 rodata literals equal 1 raw_equal False negative {'bit_flips_rejected': 114, 'bit_flip_sites': 114, 'reloc_shifts_rejected': 3, 'truncation_rejected': 1}
+0x4e0dab0 126 B lockup_duration-direct relocs 3 rodata literals equal 1 raw_equal False negative {'bit_flips_rejected': 114, 'bit_flip_sites': 114, 'reloc_shifts_rejected': 3, 'truncation_rejected': 1}
+0x293f740 798 B relationship-direct relocs 27 rodata literals equal 9 raw_equal False negative {'bit_flips_rejected': 690, 'bit_flip_sites': 690, 'reloc_shifts_rejected': 27, 'truncation_rejected': 1}
+0x44f8060 798 B relationship-direct relocs 27 rodata literals equal 9 raw_equal False negative {'bit_flips_rejected': 690, 'bit_flip_sites': 690, 'reloc_shifts_rejected': 27, 'truncation_rejected': 1}
+0x4e0cbf0 798 B relationship-direct relocs 27 rodata literals equal 9 raw_equal False negative {'bit_flips_rejected': 690, 'bit_flip_sites': 690, 'reloc_shifts_rejected': 27, 'truncation_rejected': 1}
+0x293d110 139 B s-direct relocs 5 rodata literals equal 3 raw_equal False negative {'bit_flips_rejected': 119, 'bit_flip_sites': 119, 'reloc_shifts_rejected': 5, 'truncation_rejected': 1}
+0x44fc0b0 139 B s-direct relocs 5 rodata literals equal 3 raw_equal False negative {'bit_flips_rejected': 119, 'bit_flip_sites': 119, 'reloc_shifts_rejected': 5, 'truncation_rejected': 1}
+0x4e0d660 139 B s-direct relocs 5 rodata literals equal 3 raw_equal False negative {'bit_flips_rejected': 119, 'bit_flip_sites': 119, 'reloc_shifts_rejected': 5, 'truncation_rejected': 1}
+0x293e6c0 400 B leader_commission-vec relocs 5 rodata literals equal 1 raw_equal False negative {'bit_flips_rejected': 380, 'bit_flip_sites': 380, 'reloc_shifts_rejected': 5, 'truncation_rejected': 1}
+0x44faf30 400 B leader_commission-vec relocs 5 rodata literals equal 1 raw_equal False negative {'bit_flips_rejected': 380, 'bit_flip_sites': 380, 'reloc_shifts_rejected': 5, 'truncation_rejected': 1}
+0x4e0c400 400 B leader_commission-vec relocs 5 rodata literals equal 1 raw_equal False negative {'bit_flips_rejected': 380, 'bit_flip_sites': 380, 'reloc_shifts_rejected': 5, 'truncation_rejected': 1}
+0x293d950 391 B f64-vec-immediate-key relocs 4 rodata literals equal 0 raw_equal False negative {'bit_flips_rejected': 375, 'bit_flip_sites': 375, 'reloc_shifts_rejected': 4, 'truncation_rejected': 1}
+0x44f9e90 391 B f64-vec-immediate-key relocs 4 rodata literals equal 0 raw_equal False negative {'bit_flips_rejected': 375, 'bit_flip_sites': 375, 'reloc_shifts_rejected': 4, 'truncation_rejected': 1}
+0x4e0b9b0 391 B f64-vec-immediate-key relocs 4 rodata literals equal 0 raw_equal False negative {'bit_flips_rejected': 375, 'bit_flip_sites': 375, 'reloc_shifts_rejected': 4, 'truncation_rejected': 1}
+0x293c870 1882 B relationship-vec relocs 24 rodata literals equal 1 raw_equal False negative {'bit_flips_rejected': 1786, 'bit_flip_sites': 1786, 'reloc_shifts_rejected': 24, 'truncation_rejected': 1}
+0x44f5fb0 1882 B relationship-vec relocs 24 rodata literals equal 1 raw_equal False negative {'bit_flips_rejected': 1786, 'bit_flip_sites': 1786, 'reloc_shifts_rejected': 24, 'truncation_rejected': 1}
+0x4e0e590 1882 B relationship-vec relocs 24 rodata literals equal 1 raw_equal False negative {'bit_flips_rejected': 1786, 'bit_flip_sites': 1786, 'reloc_shifts_rejected': 24, 'truncation_rejected': 1}
+0x2940df0 500 B s-vec-immediate-key relocs 6 rodata literals equal 0 raw_equal False negative {'bit_flips_rejected': 476, 'bit_flip_sites': 476, 'reloc_shifts_rejected': 6, 'truncation_rejected': 1}
+0x44fa3c0 500 B s-vec-immediate-key relocs 6 rodata literals equal 0 raw_equal False negative {'bit_flips_rejected': 476, 'bit_flip_sites': 476, 'reloc_shifts_rejected': 6, 'truncation_rejected': 1}
+0x4e0e390 500 B s-vec-immediate-key relocs 6 rodata literals equal 0 raw_equal False negative {'bit_flips_rejected': 476, 'bit_flip_sites': 476, 'reloc_shifts_rejected': 6, 'truncation_rejected': 1}
+rebuild reproduces committed bodies and relocations
+VERIFIED research/work-items/RE-001-i3925-vaults-vault-field-serializers: 21 FDEs relocation-qualified, 12708 B, 0 raw-equal, 888 relocation bytes, 0 non-relocation differences
+$ python3 research/work-items/RE-001-i3925-vaults-vault-field-serializers/register.py
+21 unclaimed of 21 records: 3 added, 18 replaced
+$ python3 overlaps.py (repo-wide node115 overlap check; prints nothing when clean)

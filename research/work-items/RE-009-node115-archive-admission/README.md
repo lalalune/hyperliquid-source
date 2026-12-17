@@ -141,6 +141,20 @@ bash "$a/check.sh"
 (cd "$a" && sha256sum -c MANIFEST.sha256)
 ```
 
+check.sh compares the regenerated records.json with legacy symbol hashes
+(`17h<16 hex>E`) and `.llvm.<N>` suffixes normalized. The probe's first-party
+crates are path dependencies outside this packet's workspace, so Cargo derives
+those hashes from the absolute checkout path and they differ between clones.
+Every other field and rebuilt.hex must match exactly; `--write` leaves the
+files unchanged when only those hashes differ.
+
+Other packets pin rebuilt.hex and records.json by digest:
+RE-002-node115-deps-wave-copies/selection.json (checked by
+tests/test_deps_wave_copies_115.py), RE-009-i3910-storage-relocations-wave4
+inputs.json and research/byte-windows.json. A commit that rewrites either
+file re-pins them in the same change, after confirming that the bodies and
+records those packets read are unchanged.
+
 
 The [stored diagnostic follow-up](../RE-009-node115-stored-archive-errors/README.md)
 refreshes the native build and preserves the earlier measurements.

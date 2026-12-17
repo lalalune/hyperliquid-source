@@ -1,0 +1,62 @@
+Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+target 27 calls, 17 LSDA ranges, 13 call-to-pad edges
+  +0x33 type -> +0x3ea
+  +0x13b field -> +0x3a2
+  +0x195 field -> +0x3d1
+  +0x218 encode -> +0x39d
+  +0x2be update -> +0x3a7
+  +0x2ec final -> +0x3a7
+  +0x361 element -> +0x40b
+  +0x385 fail -> +0x3d1
+  +0x395 fail -> +0x3a2
+  +0x3c4 vector -> +0x405
+  +0x3d9 local -> +0x405
+  +0x3e3 local -> +0x405
+  +0x41c element -> +0x426
+Rejected 3 skipped cleanups and 2 changed resume arguments
+source 26 calls, 15 LSDA ranges, 13 call-to-pad edges
+  +0x33 type -> +0x3e4
+  +0x13b field -> +0x3a2
+  +0x195 field -> +0x3cb
+  +0x218 encode -> +0x39d
+  +0x2be update -> +0x3a7
+  +0x2ec final -> +0x3a7
+  +0x361 element -> +0x405
+  +0x385 fail -> +0x3cb
+  +0x395 fail -> +0x3a2
+  +0x3c4 vector -> +0x3ff
+  +0x3d3 local -> +0x3ff
+  +0x3dd local -> +0x3ff
+  +0x41c element -> +0x426
+Rejected 3 skipped cleanups and 1 changed resume arguments
+source-a alloc type alloc copy string alloc fixed encode update copy final free-abi element0 element1 element2 free-tokens
+source-b alloc type alloc copy string alloc fixed encode update copy final free-abi element0 element1 element2 free-tokens
+source-empty alloc type string alloc fixed encode update copy final free-abi element0 element1 element2 free-tokens
+source-utf8 alloc type alloc copy string alloc fixed encode update copy final free-abi element0 element1 element2 free-tokens
+source-zeros-257 alloc type alloc copy string alloc fixed encode update copy final free-abi element0 element1 element2 free-tokens
+type-error alloc type free-tokens
+oom alloc oom
+type alloc throw-type free-tokens resume
+string alloc type alloc copy throw-string local0 free-tokens resume
+string+local0 alloc type alloc copy throw-string throw-local0 abort
+oom-string alloc type alloc throw-fail local0 free-tokens resume
+oom-string+local0 alloc type alloc throw-fail throw-local0 abort
+fixed alloc type alloc copy string alloc throw-fixed local1 local0 free-tokens resume
+fixed+local1 alloc type alloc copy string alloc throw-fixed throw-local1 abort
+fixed+local0 alloc type alloc copy string alloc throw-fixed local1 throw-local0 abort
+oom-fixed alloc type alloc copy string alloc throw-fail local1 local0 free-tokens resume
+oom-fixed+local1 alloc type alloc copy string alloc throw-fail throw-local1 abort
+oom-fixed+local0 alloc type alloc copy string alloc throw-fail local1 throw-local0 abort
+encode alloc type alloc copy string alloc fixed throw-encode vector resume
+encode+vector alloc type alloc copy string alloc fixed throw-encode throw-vector abort
+update alloc type alloc copy string alloc fixed encode throw-update free-abi vector resume
+update+vector alloc type alloc copy string alloc fixed encode throw-update free-abi throw-vector abort
+final alloc type alloc copy string alloc fixed encode update copy throw-final free-abi vector resume
+final+vector alloc type alloc copy string alloc fixed encode update copy throw-final free-abi throw-vector abort
+element0 alloc type alloc copy string alloc fixed encode update copy final free-abi throw-element0 element1 element2 free-tokens resume
+element0+element1 alloc type alloc copy string alloc fixed encode update copy final free-abi throw-element0 throw-element1 abort
+element0+element2 alloc type alloc copy string alloc fixed encode update copy final free-abi throw-element0 element1 throw-element2 abort
+element1 alloc type alloc copy string alloc fixed encode update copy final free-abi element0 throw-element1 element2 free-tokens resume
+element1+element2 alloc type alloc copy string alloc fixed encode update copy final free-abi element0 throw-element1 throw-element2 abort
+element2 alloc type alloc copy string alloc fixed encode update copy final free-abi element0 element1 throw-element2 free-tokens resume
+30 paired traces, 53 non-relocation differences still open

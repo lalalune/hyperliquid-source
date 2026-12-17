@@ -1,0 +1,9 @@
+$ git rev-parse HEAD
+90783f23f3952ff8395a39ce0bc733712ad8052f
+$ python3 research/work-items/RE-010-node115-timed-router-second-instance/verify.py 
+ok: timed router 906/1013 identical, 86 calls (82 equal-size), 9 shifted; timed router caller 420/457 identical, 3 calls (3 equal-size), 19 shifted; action router 614/714 identical, 92 calls (92 equal-size), 0 shifted; rust body 3905/3905 non-field bytes equal (unshifted control 18 differ); controls 7/7
+exit 0
+$ python3 research/work-items/RE-010-node115-timed-router-second-instance/verify.py --rebuild
+rebuild: rustc 1.95.0 shifted timed body reproduced, sha256 250f164a87f29ad78c5fc8564cf21c6534a81022a638e0f5b3b0e276a637cd4c
+ok: timed router 906/1013 identical, 86 calls (82 equal-size), 9 shifted; timed router caller 420/457 identical, 3 calls (3 equal-size), 19 shifted; action router 614/714 identical, 92 calls (92 equal-size), 0 shifted; rust body 3905/3905 non-field bytes equal (unshifted control 18 differ); controls 7/7
+exit 0

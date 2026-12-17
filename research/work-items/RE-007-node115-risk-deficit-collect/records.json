@@ -1,0 +1,138 @@
+{
+ "work_item": "RE-007-node115-risk-deficit-collect",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-deficit-collect",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": "default"
+  },
+  "locked": {
+   "indexmap": "2.7.1",
+   "rayon": "1.10.0",
+   "rayon-core": "1.12.1",
+   "tikv-jemallocator": "0.6.0"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 278,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 251,
+  "relocation_bytes": 28,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-deficit-collect-extend-35c3200",
+   "function": "consume_iter",
+   "component": "risk",
+   "role": "rayon 1.10.0 ListVecFolder<Deficit>::consume_iter::<Vec<Deficit>> (vec.extend(iter); self) for the 48-byte Deficit rows of UserState::margin_deficits",
+   "attribution": "Only direct caller is 0x442db80 (rayon FlatMapIterFolder::consume, 144 B, unregistered), which calls the registered risk window 0x3beb390 (UserState::margin_deficits) and passes its Vec<Deficit> result here; 0x442db80 is called from the two 946-byte bridge helpers 0x3ec0260 and 0x3ec0cf0. Upstream rayon code instantiated for a risk type: dependency vendored-crates, not first-party credit.",
+   "dependency": "vendored-crates",
+   "start": 56373760,
+   "end": 56374038,
+   "start_hex": "0x35c3200",
+   "end_hex": "0x35c3316",
+   "target_fde_bytes": 278,
+   "built_bytes": 278,
+   "source_offset": 0,
+   "source_body_sha256": "82b40d25530d8752a4f51f0a7bb1864e0478a3d77136111eda5c18ab69892415",
+   "target_body_sha256": "0b7b8b46b7d224b67cb11d436527f7f21a4ea61b4c5361b5c1737eff2fb03a8d",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 83,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "resolved": "0x64df508"
+    },
+    {
+     "offset": 121,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 179,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_RINvNvMs2_NtCslNYArtu3iFV_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECseKVW2vfr6Sv_5recon",
+     "resolved": "0x43bd910"
+    },
+    {
+     "offset": 212,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "resolved": "0x63f0a50"
+    },
+    {
+     "offset": 238,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 266,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 274,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "resolved": "0x63f0a50"
+    }
+   ],
+   "bytes": 278,
+   "raw_equal_bytes": 251,
+   "relocation_bytes": 28,
+   "non_relocation_bytes": 250,
+   "equal_non_relocation_bytes": 250,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

@@ -11,15 +11,40 @@ pub fn traffic_report() -> Vec<(Key, f64)> {
     rows
 }
 
+// Ascending order on the negated rate. The sign word at 0x4559c0
+// also occurs in the 4- and 8-element paths of the large sort.
+struct RateKey(f64);
+
+impl RateKey {
+    fn rank(&self) -> u64 {
+        const SIGN: u64 = 1 << 63;
+        let bits = self.0.to_bits();
+        if bits & SIGN == 0 { bits | SIGN } else { !bits }
+    }
+}
+
+impl PartialEq for RateKey {
+    fn eq(&self, rhs: &Self) -> bool {
+        self.rank() == rhs.rank()
+    }
+}
+
+impl Eq for RateKey {}
+
+impl Ord for RateKey {
+    fn cmp(&self, rhs: &Self) -> std::cmp::Ordering {
+        self.rank().cmp(&rhs.rank())
+    }
+}
+
+impl PartialOrd for RateKey {
+    fn partial_cmp(&self, rhs: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(rhs))
+    }
+}
+
 fn sort_traffic(rows: &mut [(Key, f64)]) {
-    rows.sort_by_key(|(_, rate)| {
-        let bits = rate.to_bits();
-        if rate.is_sign_negative() {
-            bits
-        } else {
-            bits ^ (i64::MAX as u64)
-        }
-    });
+    rows.sort_by_key(|(_, rate)| RateKey(-*rate));
 }
 
 /// One nonempty interval. The ratio includes the LZ4 size field.
@@ -74,6 +99,50 @@ mod tests {
     use crate::tcp::Direction::{In, Out};
     use crate::tcp::asynchronous::{Compression, Stream};
     use std::net::Ipv4Addr;
+
+    #[test]
+    fn rate_key_preserves_nan_payloads_zero_sign_and_ties_at_sort_boundaries() {
+        // Order obtained by applying the unsigned comparison at 0x4768ff4
+        // to the sign-flipped words. Reverse the payload order for negative NaNs.
+        let expected = [
+            0x7ff8_0000_0000_0002u64,
+            0x7ff8_0000_0000_0001,
+            0x7ff0_0000_0000_0001,
+            0x7ff0_0000_0000_0000,
+            0x7fef_ffff_ffff_ffff,
+            1,
+            0,
+            0x8000_0000_0000_0000,
+            0x8000_0000_0000_0001,
+            0xffef_ffff_ffff_ffff,
+            0xfff0_0000_0000_0000,
+            0xfff0_0000_0000_0001,
+            0xfff8_0000_0000_0001,
+            0xfff8_0000_0000_0002,
+        ];
+        for len in [14, 20, 21, 64, 65, 256, 257, 1025] {
+            let mut rows: Vec<_> = (0..len)
+                .map(|i| {
+                    let bits = expected[(i * 11 + 9) % expected.len()];
+                    ((Ipv4Addr::LOCALHOST, i as u16, Out), f64::from_bits(bits))
+                })
+                .collect();
+            let mut ordered = Vec::new();
+            for bits in expected {
+                ordered.extend(
+                    rows.iter()
+                        .filter(|(_, rate)| rate.to_bits() == bits)
+                        .map(|(key, _)| (*key, bits)),
+                );
+            }
+            sort_traffic(&mut rows);
+            let actual: Vec<_> = rows
+                .iter()
+                .map(|(key, rate)| (*key, rate.to_bits()))
+                .collect();
+            assert_eq!(actual, ordered);
+        }
+    }
 
     #[test]
     fn traffic_order_is_stable_across_the_two_sort_paths() {

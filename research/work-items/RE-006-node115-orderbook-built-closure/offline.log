@@ -1,0 +1,737 @@
+# Clean-CARGO_HOME offline test log for all 16 orderbook crates + 9 nested node115-priority-three sub-crates
+# Target: artifacts/node/115/hl-node sha256=a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# Toolchain: rustc 1.95.0 (59807616e 2026-04-14) | cargo 1.95.0 (f2d3ce0bd 2026-03-21) | Host: Linux 7.0.0-44-generic x86_64
+# Base commit: da99cd100beb480eb2f0c502e6c30408da80944d | Date: 2026-12-17T13:22:26Z
+
+=== src/node115-tif-name-codec (registry_entries=0) ===
+   Compiling node115-tif-name-codec v0.1.0 (/tmp/lob-2294361/src/node115-tif-name-codec)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.55s
+     Running unittests src/lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_tif_name_codec-1f671adacc848e27)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (/tmp/lob-tgt-2294361/debug/deps/adversarial_115-e4d434653c8c1745)
+
+running 4 tests
+test msgpack_fixstr_appends_without_clobbering_prefix ... ok
+test invalid_utf8_bytes_take_lossy_unknown_path ... ok
+test near_miss_case_whitespace_and_nul_names_rejected ... ok
+test all_five_variants_round_trip_with_exact_tags_and_words ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/target_vectors.rs (/tmp/lob-tgt-2294361/debug/deps/target_vectors-f00fa60b23a7440f)
+
+running 2 tests
+test serializers_match_all_target_interpreter_wire_vectors ... ok
+test visitors_match_all_target_interpreter_name_vectors ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_tif_name_codec
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-post-broadcast-targets (registry_entries=0) ===
+   Compiling node115-post-broadcast-targets v0.1.0 (/tmp/lob-2294361/src/node115-post-broadcast-targets)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.37s
+     Running unittests lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_post_broadcast_targets-29e8011378d863d2)
+
+running 4 tests
+test tests::empty_first_does_not_suppress_second_and_keys_are_full_width ... ok
+test tests::every_small_wrap_and_filter_tag ... ok
+test tests::tree_and_invalid_snapshots_stop_without_claiming_mutation ... ok
+test tests::two_record_layouts_preserve_order_and_duplicates ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_post_broadcast_targets
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-twap-tag4-cleanup (registry_entries=0) ===
+   Compiling node115-twap-tag4-cleanup v0.1.0 (/tmp/lob-2294361/src/node115-twap-tag4-cleanup)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s
+     Running unittests lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_twap_tag4_cleanup-8f46139cb777c25b)
+
+running 2 tests
+test tests::all_small_allocation_combinations ... ok
+test tests::both_routes_detach_and_release_in_record_order ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (/tmp/lob-tgt-2294361/debug/deps/adversarial_115-0a7b95d4e92d0347)
+
+running 3 tests
+test large_mixed_queue_preserves_exact_fifo_release_order ... ok
+test empty_queue_on_both_routes_reports_zero ... ok
+test all_empty_payload_records_count_original_without_releasing ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_twap_tag4_cleanup
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-level-change-record (registry_entries=0) ===
+   Compiling node115-level-change-record v0.1.0 (/tmp/lob-2294361/src/node115-level-change-record)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.50s
+     Running unittests lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_level_change_record-6f3b85146f30b0ac)
+
+running 2 tests
+test tests::equal_is_no_record_and_every_identity_byte_is_distinct ... ok
+test tests::exact_offsets_and_inactive_bytes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (/tmp/lob-tgt-2294361/debug/deps/adversarial_115-6931fceb47c045e9)
+
+running 4 tests
+test consumer_payload_slices_bytes_8_through_80_and_distinguishes_direction ... ok
+test equal_sizes_short_circuit_for_extreme_values_and_both_routes ... ok
+test prefix_layout_and_opaque_tail_match_exact_offsets ... ok
+test route_record_widths_match_node115_event_strides ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_level_change_record
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-order-group-admission (registry_entries=0) ===
+   Compiling node115-order-group-admission v0.1.0 (/tmp/lob-2294361/src/node115-order-group-admission)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.70s
+     Running unittests src/lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_order_group_admission-9f3e793543f85258)
+
+running 14 tests
+test conversion::band_edges_and_earlier_failure_precedence ... ok
+test conversion::limit_route_reuses_client_slot_for_notional ... ok
+test conversion::activation_exception_is_variant_specific ... ok
+test conversion::price_errors_preserve_the_correct_buffer_before_market_access ... ok
+test conversion::spot::reverse_prefers_first_side_and_saturates ... ok
+test conversion::mark_precedes_selector_and_check ... ok
+test conversion::trigger_crossing_a_decade_changes_the_tick_before_advancing ... ok
+test tests::count_matrix_and_direction_symmetry ... ok
+test tests::explicit_premise_errors_are_not_native_statuses ... ok
+test tests::failure_precedence_is_row_order_before_count ... ok
+test conversion::trigger_grid_precedes_notional_and_limit_grid_follows_it ... ok
+test conversion::storage::growth_rejects_oversize_before_allocator_call ... ok
+test tests::whole_identity_and_unread_bytes ... ok
+test tests::modes_zero_and_three_skip_the_late_group_checks_only ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/prepared.rs (/tmp/lob-tgt-2294361/debug/deps/prepared-dbeefb2ffa0fd0d8)
+
+running 9 tests
+test client_id_follows_lookup_and_reuses_only_the_helper_slot ... ok
+test conversion_success_feeds_group_checks ... ok
+test market_lookup_before_client_id_preserves_inner_error ... ok
+test helper_payload_is_forwarded_only_on_helper_failure ... ok
+test failure_before_bid_cap_discards_converted_prefix ... ok
+test preconditions_and_short_circuits ... ok
+test scale_precedence_and_success_image ... ok
+test rejected_premises_leave_result_untouched ... ok
+test terminator_truncates_conversion_after_full_precheck ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_order_group_admission
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-book-order-unlink (registry_entries=0) ===
+   Compiling node115-book-order-unlink v0.1.0 (/tmp/lob-2294361/src/node115-book-order-unlink)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.18s
+     Running unittests lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_book_order_unlink-94754391f0cbbd22)
+
+running 8 tests
+test tests::cached_head_is_replaced_before_a_side_call_boundary ... ok
+test tests::even_zero_link_updates_both_level_pairs_and_the_flag ... ok
+test tests::full_event_stops_after_the_free_list ... ok
+test tests::negative_field_panics_only_with_a_level ... ok
+test tests::null_level_pushes_the_free_list_and_subtracts ... ok
+test tests::odd_link_rewrites_the_neighbor_and_rejects_a_vacant_slot ... ok
+test tests::underflow_records_the_helper_and_stores_zero ... ok
+test tests::vacant_and_out_of_range_do_not_mutate ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_book_order_unlink
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-mid-market-order-builder (registry_entries=0) ===
+   Compiling node115-mid-market-order-builder v0.1.0 (/tmp/lob-2294361/src/node115-mid-market-order-builder)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.24s
+     Running unittests src/lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_mid_market_order_builder-1dddd3cf5670c05e)
+
+running 2 tests
+test tests::preserves_unwritten_record_bytes_and_documented_offsets ... ok
+test tests::matches_saved_builder_outcomes_and_limits ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/adversarial_115.rs (/tmp/lob-tgt-2294361/debug/deps/adversarial_115-ca8bf688fad28b3a)
+
+running 5 tests
+test early_exit_precedence_matches_node115_guards ... ok
+test extreme_prices_use_overflow_free_midpoint_and_saturation ... ok
+test target_digest_and_invalid_copy_rejected ... ok
+test tick_size_five_sig_fig_and_decimal_cap_boundaries ... ok
+test record_layout_and_tight_vs_wide_copy_families ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_mid_market_order_builder
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-mid-market-plan (registry_entries=0) ===
+   Compiling node115-mid-market-plan v0.1.0 (/tmp/lob-2294361/src/node115-mid-market-plan)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running unittests lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_mid_market_plan-bc624d9fb8a58bbf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (/tmp/lob-tgt-2294361/debug/deps/contract-d95116caecb08b83)
+
+running 5 tests
+test date_and_domain ... ok
+test guard_order_and_missing_price ... ok
+test factors_whole_tick_and_active_plan ... ok
+test independent_calendar_fixtures ... ok
+test independent_exact_rational_price_and_tick_fixtures ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_mid_market_plan
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-order-ring-growth (registry_entries=0) ===
+   Compiling node115-order-ring-growth v0.1.0 (/tmp/lob-2294361/src/node115-order-ring-growth)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_order_ring_growth-c3dbcab8f656812e)
+
+running 5 tests
+test tests::target_allocation_bound ... ok
+test tests::empty_and_contiguous ... ok
+test tests::appending_after_growth_preserves_saved_word_and_neighbors ... ok
+test tests::smaller_segment_and_tie_choose_native_side ... ok
+test tests::all_full_small_rings_preserve_whole_rows ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.27s
+
+   Doc-tests node115_order_ring_growth
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-order-unlink-level (registry_entries=0) ===
+   Compiling node115-order-unlink-level v0.1.0 (/tmp/lob-2294361/src/node115-order-unlink-level)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.43s
+     Running unittests lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_order_unlink_level-d6972e6c3a6c09a5)
+
+running 12 tests
+test prior::tests::cached_head_is_replaced_before_a_side_call_boundary ... ok
+test tests::non_sidecall_leaves_level_unchanged ... ok
+test prior::tests::full_event_stops_after_the_free_list ... ok
+test prior::tests::vacant_and_out_of_range_do_not_mutate ... ok
+test prior::tests::even_zero_link_updates_both_level_pairs_and_the_flag ... ok
+test tests::representation_boundary_uses_post_removal_length ... ok
+test prior::tests::underflow_records_the_helper_and_stores_zero ... ok
+test prior::tests::negative_field_panics_only_with_a_level ... ok
+test prior::tests::null_level_pushes_the_free_list_and_subtracts ... ok
+test tests::prior_prefix_to_level_continuation ... ok
+test prior::tests::odd_link_rewrites_the_neighbor_and_rejects_a_vacant_slot ... ok
+test tests::miss_still_updates_totals_and_can_flatten ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_order_unlink_level
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-priority-three (registry_entries=0) ===
+   Compiling node115-priority-three v0.1.0 (/tmp/lob-2294361/src/node115-priority-three)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+     Running unittests src/lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_priority_three-0019b8a8192b5ff9)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/target_vectors.rs (/tmp/lob-tgt-2294361/debug/deps/target_vectors-01a33ffd1ee866ec)
+
+running 5 tests
+test cursor_and_count_boundaries_and_overflow_refusal ... ok
+test probe_c_abi_writes_exact_nine_words_on_qualified_input ... ok
+test distinct_lanes_preserve_order_and_power_of_two_edges ... ok
+test probe_c_abi_refusal_sets_word0_zero_and_leaves_tail_untouched ... ok
+test all_256_bytes_match_ieee754_binary64_bits ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_priority_three
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-priority-three/book-ring-append (registry_entries=0) ===
+   Compiling node115-book-ring-append v0.1.0 (/tmp/lob-2294361/src/node115-priority-three/book-ring-append)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.16s
+     Running unittests src/lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_book_ring_append-0dee75f1e2c0d862)
+
+running 4 tests
+test tests::frozen_ring_vectors ... ok
+test tests::full_ring_requires_growth_and_uses_new_capacity ... ok
+test tests::rejects_invalid_ring_coordinates ... ok
+test tests::large_valid_coordinates_wrap_without_overflow ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_book_ring_append
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-priority-three/cursor-search (registry_entries=0) ===
+   Compiling node115-cursor-search v0.1.0 (/tmp/lob-2294361/src/node115-priority-three/cursor-search)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.19s
+     Running unittests src/lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_cursor_search-4b9daca18f61dbc7)
+
+running 3 tests
+test tests::descends_and_reports_final_height ... ok
+test tests::rejects_invalid_layouts ... ok
+test tests::frozen_flat_search_vectors ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_cursor_search
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-priority-three/element-argument (registry_entries=0) ===
+   Compiling node115-element-argument v0.1.0 (/tmp/lob-2294361/src/node115-priority-three/element-argument)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_element_argument-9d8b2d87528bcc59)
+
+running 2 tests
+test tests::bytes_after_the_element_are_not_observed ... ok
+test tests::staged_copy_preserves_the_full_element ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_element_argument
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-priority-three/element-builder (registry_entries=0) ===
+   Compiling node115-element-builder v0.1.0 (/tmp/lob-2294361/src/node115-priority-three/element-builder)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.41s
+     Running unittests src/lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_element_builder-69730253e1eb2caf)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/target_rows.rs (/tmp/lob-tgt-2294361/debug/deps/target_rows-2b04d585c5f7eb0f)
+
+running 3 tests
+test cap_limits_match_the_target ... ok
+test checks_match_the_target ... ok
+test upserts_match_the_target ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_element_builder
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-priority-three/gate-scaler (registry_entries=0) ===
+   Compiling node115-gate-scaler v0.1.0 (/tmp/lob-2294361/src/node115-priority-three/gate-scaler)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_gate_scaler-ad6926eca08a15f4)
+
+running 2 tests
+test tests::rejects_bad_index_and_scale ... ok
+test tests::scale_and_rounding_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_gate_scaler
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-priority-three/insert-return (registry_entries=0) ===
+   Compiling node115-insert-return v0.1.0 (/tmp/lob-2294361/src/node115-priority-three/insert-return)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.13s
+     Running unittests src/lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_insert_return-e2c7e2b2080ef65d)
+
+running 7 tests
+test tests::append_index_overflow_is_rejected ... ok
+test tests::append_at_capacity_requests_growth ... ok
+test tests::counter_saturates_before_the_decision ... ok
+test tests::append_returns_pre_insert_length ... ok
+test tests::head_beyond_length_is_rejected ... ok
+test tests::occupied_reuse_slot_is_rejected ... ok
+test tests::vacant_reuse_returns_old_head_and_installs_link ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_insert_return
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-priority-three/sorted-set-read (registry_entries=0) ===
+   Compiling node115-sorted-set-read v0.1.0 (/tmp/lob-2294361/src/node115-priority-three/sorted-set-read)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_sorted_set_read-e4f4ff544cba639d)
+
+running 3 tests
+test tests::descends_to_the_matching_leaf ... ok
+test tests::exhaustive_small_flat_sets ... ok
+test tests::rejects_invalid_nodes ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_sorted_set_read
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-priority-three/u32-twin-search (registry_entries=0) ===
+   Compiling node115-u32-twin-search v0.1.0 (/tmp/lob-2294361/src/node115-priority-three/u32-twin-search)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.20s
+     Running unittests src/lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_u32_twin_search-fb1033da5581a9d6)
+
+running 3 tests
+test tests::descends_and_uses_u32_search_order ... ok
+test tests::frozen_u32_cursor_vectors ... ok
+test tests::rejects_invalid_layouts ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_u32_twin_search
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-priority-three/variant-a-cursor (registry_entries=0) ===
+   Compiling node115-variant-a-cursor v0.1.0 (/tmp/lob-2294361/src/node115-priority-three/variant-a-cursor)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
+     Running unittests src/lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_variant_a_cursor-cdba56112a17555d)
+
+running 8 tests
+test tests::follows_child_at_scan_position_and_decrements_height ... ok
+test tests::exhausted_height_returns_flag_one_at_count ... ok
+test tests::equal_key_hits_and_missing_key_returns_insertion_position ... ok
+test tests::missing_interior_key_descends_at_the_insertion_position ... ok
+test tests::rejects_bad_count_and_missing_nodes ... ok
+test tests::missing_key_below_first_descends_child_zero ... ok
+test tests::supports_the_full_22_key_capacity ... ok
+test tests::target_below_first_key_returns_position_zero ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_variant_a_cursor
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-twap-advance (registry_entries=0) ===
+   Compiling node115-daycount-date v0.1.0 (/tmp/lob-2294361/src/node115-daycount-date)
+   Compiling node115-twap-advance v0.1.0 (/tmp/lob-2294361/src/node115-twap-advance)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.96s
+     Running unittests lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_twap_advance-710b51bcf39a06a2)
+
+running 3 tests
+test detail::packed_millis::tests::frozen_native_rows_across_five_instances ... ok
+test orders::tests::replacement_at_capacity_and_post_take_boundaries ... ok
+test orders::tests::split_ring_and_repeated_tree_transitions_preserve_sorted_values ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/contract.rs (/tmp/lob-tgt-2294361/debug/deps/contract-34c8d9f341399291)
+
+running 7 tests
+test duration_counter_and_invalid_moments ... ok
+test next_step_catches_up_and_updates_before_finish ... ok
+test maximum_date_uses_saturated_fallback ... ok
+test one_pass_cap_and_max_counter_are_preserved ... ok
+test missing_user_is_inserted_and_missing_order_is_unchanged ... ok
+test heap_orders_due_then_user_then_order ... ok
+test independent_calendar_and_float_cases ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/detail.rs (/tmp/lob-tgt-2294361/debug/deps/detail-2ec66b61d9634e94)
+
+running 2 tests
+test append_then_replace_at_last_local_index ... ok
+test divergent_paths_leave_existing_order_and_event_untouched ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/start.rs (/tmp/lob-tgt-2294361/debug/deps/start-3555221409f636df)
+
+running 2 tests
+test initial_step_counts_toward_finish ... ok
+test replace_after_promotion_and_advance ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/wide.rs (/tmp/lob-tgt-2294361/debug/deps/wide-1164570e8dfa5850)
+
+running 1 test
+test invalid_replacement_preserves_started_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_twap_advance
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-twap-finish (registry_entries=0) ===
+   Compiling node115-twap-finish v0.1.0 (/tmp/lob-2294361/src/node115-twap-finish)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.27s
+     Running unittests src/lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_twap_finish-7d336326473da21f)
+
+running 5 tests
+test tests::missing_does_not_mutate_existing_user ... ok
+test tests::missing_user_and_other_users_remain_unchanged ... ok
+test tests::market_failure_occurs_after_removal ... ok
+test tests::sentinel_is_rejected_before_insertion ... ok
+test tests::remove_one_then_last_and_emit_fields ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_twap_finish
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-twap-limit-price (registry_entries=0) ===
+   Compiling node115-twap-limit-price v0.1.0 (/tmp/lob-2294361/src/node115-twap-limit-price)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.17s
+     Running unittests src/lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_twap_limit_price-b5a46ecdbbdbb961)
+
+running 2 tests
+test tests::missing_reference_or_tick_produces_no_price ... ok
+test tests::matches_price_outputs_from_all_four_copy_case_sets ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_115.rs (/tmp/lob-tgt-2294361/debug/deps/adversarial_115-ee526c80f275219a)
+
+running 4 tests
+test u64_max_midpoint_and_tick_multiplication_saturate_cleanly ... ok
+test zero_tick_or_missing_reference_returns_none ... ok
+test buy_vs_sell_slippage_and_side_nonzero_equivalence ... ok
+test tiny_reference_floors_to_one_when_tick_exceeds_price ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_twap_limit_price
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-twap-quantity (registry_entries=0) ===
+   Compiling node115-twap-quantity v0.1.0 (/tmp/lob-2294361/src/node115-twap-quantity)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.21s
+     Running unittests lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_twap_quantity-82a2dffac14926b5)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (/tmp/lob-tgt-2294361/debug/deps/contract-29847499f0f4a319)
+
+running 4 tests
+test duration_normalization_and_saturation ... ok
+test notional_boundary_and_minimum_rounding ... ok
+test terminal_index_skips_target_float_and_size_rounding ... ok
+test rational_binary64_reference ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests node115_twap_quantity
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+=== src/node115-orderbook (registry_entries=0) ===
+   Compiling node115-open-interest-cap v0.1.0 (/tmp/lob-2294361/src/node115-open-interest-cap)
+   Compiling node115-quantity-preparation-adapter v0.1.0 (/tmp/lob-2294361/src/node115-quantity-preparation-adapter)
+   Compiling node115-five-significant-digits v0.1.0 (/tmp/lob-2294361/src/node115-five-significant-digits)
+   Compiling node115-three-digit-decimal v0.1.0 (/tmp/lob-2294361/src/node115-three-digit-decimal)
+   Compiling node115-quantity-notification v0.1.0 (/tmp/lob-2294361/src/node115-quantity-notification)
+   Compiling node115-u256-decimal-scale v0.1.0 (/tmp/lob-2294361/src/node115-u256-decimal-scale)
+   Compiling node115-signed-scalar v0.1.0 (/tmp/lob-2294361/src/node115-signed-scalar)
+   Compiling node115-quantity-source v0.1.0 (/tmp/lob-2294361/src/node115-quantity-source)
+   Compiling node115-spot-price-band v0.1.0 (/tmp/lob-2294361/src/node115-spot-price-band)
+   Compiling node115-fee-point-classifier v0.1.0 (/tmp/lob-2294361/src/node115-fee-point-classifier)
+   Compiling node115-decimal96-conversion v0.1.0 (/tmp/lob-2294361/src/node115-decimal96-conversion)
+   Compiling node115-f64-powi-leaf v0.1.0 (/tmp/lob-2294361/src/node115-f64-powi-leaf)
+   Compiling node115-f64-decimal v0.1.0 (/tmp/lob-2294361/src/node115-f64-decimal)
+   Compiling node115-spot-scalar-conversions v0.1.0 (/tmp/lob-2294361/src/node115-spot-scalar-conversions)
+   Compiling node115-fee-trial v0.1.0 (/tmp/lob-2294361/src/node115-fee-trial)
+   Compiling node115-fee-history-reward v0.1.0 (/tmp/lob-2294361/src/node115-fee-history-reward)
+   Compiling node115-price-list-retain v0.1.0 (/tmp/lob-2294361/src/node115-price-list-retain)
+   Compiling node115-fee-failure-selection v0.1.0 (/tmp/lob-2294361/src/node115-fee-failure-selection)
+   Compiling node115-twap-cancel-permutation-adapter v0.1.0 (/tmp/lob-2294361/src/node115-twap-cancel-signing-input/permutation-adapter)
+   Compiling node115-fee-map-iteration v0.1.0 (/tmp/lob-2294361/src/node115-fee-map-iteration)
+   Compiling node115-fee-schedule-compose v0.1.0 (/tmp/lob-2294361/src/node115-fee-schedule-compose)
+   Compiling node115-fee-rate-map-codec v0.1.0 (/tmp/lob-2294361/src/node115-fee-rate-map-codec)
+   Compiling node115-twap-action-wire v0.1.0 (/tmp/lob-2294361/src/node115-twap-action-wire)
+   Compiling node115-schedule-cancel v0.1.0 (/tmp/lob-2294361/src/node115-schedule-cancel)
+   Compiling node115-twap-cancel-signing-input v0.1.0 (/tmp/lob-2294361/src/node115-twap-cancel-signing-input)
+   Compiling node115-twap-advance v0.1.0 (/tmp/lob-2294361/src/node115-twap-advance)
+   Compiling node115-order-unlink-level v0.1.0 (/tmp/lob-2294361/src/node115-order-unlink-level)
+   Compiling node115-mid-market-plan v0.1.0 (/tmp/lob-2294361/src/node115-mid-market-plan)
+   Compiling node115-order-group-admission v0.1.0 (/tmp/lob-2294361/src/node115-order-group-admission)
+   Compiling node115-tif-name-codec v0.1.0 (/tmp/lob-2294361/src/node115-tif-name-codec)
+   Compiling node115-mid-market-order-builder v0.1.0 (/tmp/lob-2294361/src/node115-mid-market-order-builder)
+   Compiling node115-twap-tag4-cleanup v0.1.0 (/tmp/lob-2294361/src/node115-twap-tag4-cleanup)
+   Compiling node115-twap-limit-price v0.1.0 (/tmp/lob-2294361/src/node115-twap-limit-price)
+   Compiling node115-level-change-record v0.1.0 (/tmp/lob-2294361/src/node115-level-change-record)
+   Compiling node115-post-broadcast-targets v0.1.0 (/tmp/lob-2294361/src/node115-post-broadcast-targets)
+   Compiling node115-twap-finish v0.1.0 (/tmp/lob-2294361/src/node115-twap-finish)
+   Compiling node115-twap-quantity v0.1.0 (/tmp/lob-2294361/src/node115-twap-quantity)
+   Compiling node115-order-ring-growth v0.1.0 (/tmp/lob-2294361/src/node115-order-ring-growth)
+   Compiling node115-priority-three v0.1.0 (/tmp/lob-2294361/src/node115-priority-three)
+   Compiling node115-order-band-gates v0.1.0 (/tmp/lob-2294361/src/node115-order-band-gates)
+   Compiling node115-assets v0.1.0 (/tmp/lob-2294361/src/node115-assets)
+   Compiling node115-fees v0.1.0 (/tmp/lob-2294361/src/node115-fees)
+   Compiling node115-orderbook v0.1.0 (/tmp/lob-2294361/src/node115-orderbook)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 3.36s
+     Running unittests src/lib.rs (/tmp/lob-tgt-2294361/debug/deps/node115_orderbook-3f9190481e5434e1)
+
+running 1 test
+test priority_level::default_priority_window_expires_at_400_ms ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/adversarial_matching.rs (/tmp/lob-tgt-2294361/debug/deps/adversarial_matching-9853d0f5acaa50c7)
+
+running 6 tests
+test impact_walk_0x46a6370_overflow_zero_and_exact_cap_boundaries ... ok
+test deterministic_open_orders_books_iter_and_modify_cloid_lifecycle ... ok
+test l2_bucketing_floors_bids_and_ceils_asks_deterministically ... ok
+test matching_alo_ioc_stp_oi_cap_and_zero_validation ... ok
+test trigger_book_oco_peer_isolation_and_deterministic_queries ... ok
+test same_price_modify_rejoins_the_tail_even_when_size_decreases ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (/tmp/lob-tgt-2294361/debug/deps/integration-93a1888a9b4dba44)
+
+running 19 tests
+test book_not_crossed_invariant_and_books_bounds_closure ... ok
+test five_figure_snapshot_groups_short_prices_by_mantissa ... ok
+test impact_walk_l2_aggregation_and_order_price_shape_match_node115 ... ok
+test modify_keeps_builder_for_both_roles_and_clears_priority ... ok
+test cloid_spot_oi_cap_trigger_oco_twap_and_schedule_cancel ... ok
+test owner_target_snapshot_survives_slot_reuse_and_partial_fills ... ok
+test maker_and_taker_quote_their_own_builder_across_a_crossing_remainder ... ok
+test priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115 ... ok
+test resting_reduce_only_and_margin_clamping ... ok
+test self_trade_prevention_identical_user_and_hlp_vaults ... ok
+test slab_recycling_peer_links_cancel_modify_and_books ... ok
+test taker_bound_after_maker_clip_keeps_prior_fill_and_maker_tag ... ok
+test taker_bound_no_fill_preserves_self_cross_and_best_maker ... ok
+test taker_bound_equal_candidate_allows_uncrossed_residual ... ok
+test taker_bound_stops_at_equal_price_after_better_fill_and_self_cross ... ok
+test tif_alo_ioc_gtc_and_fifo_matching ... ok
+test twap_advances_when_plan_yields_no_slice ... ok
+test impact_quote_only_reports_overflow_from_a_level_it_visits ... ok
+test partial_fill_after_saturation_replaces_the_old_size ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/modify_price_guard.rs (/tmp/lob-tgt-2294361/debug/deps/modify_price_guard-dd1a480c052905e2)
+
+running 3 tests
+test absent_level_checks_sign_after_record_diff_and_total ... ok
+test unchanged_size_skips_sign_check_and_arithmetic_without_level ... ok
+test present_level_bypasses_sign_check_even_on_total_borrow ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/price_shape_tick.rs (/tmp/lob-tgt-2294361/debug/deps/price_shape_tick-699b69df55f4fec1)
+
+running 2 tests
+test price_shape_uses_the_moved_side_price_to_select_the_tick ... ok
+test both_native_tick_helpers_agree_with_the_market_cap_path ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/priority_expiry.rs (/tmp/lob-tgt-2294361/debug/deps/priority_expiry-c41ae89f270646bf)
+
+running 9 tests
+test cancel_ages_ordinary_cursor_before_unlink_but_size_change_does_not ... ok
+test cancel_at_deadline_protects_fresh_predecessor_across_ordinary_replacement ... ok
+test cancel_checks_slot_and_price_before_aging ... ok
+test cancelled_key_does_not_drain_live_prefix ... ok
+test cursor_advance_resets_even_fresh_priority_without_unlinking ... ok
+test deadline_does_not_wrap_and_nonfinite_window_is_zero ... ok
+test insertion_expires_before_splicing_and_keeps_both_samples ... ok
+test later_bid_cannot_jump_expired_prefix ... ok
+test rejected_price_does_not_expire_the_level ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_drain.rs (/tmp/lob-tgt-2294361/debug/deps/twap_drain-cb50ff16d71cabb2)
+
+running 4 tests
+test a_rescheduled_slice_cannot_reenter_the_current_batch ... ok
+test canceled_heads_are_removed_even_in_future_but_live_future_stops_scan ... ok
+test inclusive_deadline_and_full_key_order_across_day_boundary ... ok
+test lookup_uses_membership_without_rechecking_order_time_or_deduplicating ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_reference.rs (/tmp/lob-tgt-2294361/debug/deps/twap_reference-4bca8e4fda355f9f)
+
+running 2 tests
+test either_missing_perp_side_advances_without_consuming_depth ... ok
+test missing_reference_reschedules_then_finishes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/twap_take.rs (/tmp/lob-tgt-2294361/debug/deps/twap_take-f2b130a3e3071028)
+
+running 2 tests
+test missing_take_preserves_the_user_created_by_advance ... ok
+test only_a_successful_last_take_removes_the_user ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_orderbook
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+SUMMARY: 25/25 orderbook manifests (16 top-level + 9 priority-three sub-crates) PASS offline --locked under empty CARGO_HOME, total_tests_passed=199, registry_entries=0

@@ -1,0 +1,178 @@
+{
+  "work_item": "RE-005-i3912-tagged-arm-serializers",
+  "issue": 3912,
+  "component": "action-wire",
+  "target_binary": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "flags": "--edition=2021 -Copt-level=3 -Coverflow-checks=yes -Clto=thin -Csave-temps --target x86_64-unknown-linux-gnu",
+  "rebuilt_sha256": "efb6f15b0cfb4d9974e0083c9b7ab5518d8acb33694d0b56ad7f77b282d4caf3",
+  "rebuilt_bytes": 190,
+  "records": [
+    {
+      "id": "node115-fp-i3912-tagged-arm-schedule-cancel-44c4360",
+      "label": "action-wire tagged Action::ScheduleCancel ScheduleCancelAction MessagePack Serialize::serialize (0x44c4360)",
+      "component": "action-wire",
+      "target": "node115",
+      "start": 72106848,
+      "end": 72107038,
+      "start_va": "0x44c4360",
+      "end_va": "0x44c441e",
+      "length": 190,
+      "lsda": null,
+      "source_offset": 0,
+      "source_body_sha256": "efb6f15b0cfb4d9974e0083c9b7ab5518d8acb33694d0b56ad7f77b282d4caf3",
+      "target_body_sha256": "1471b7b6aa56dd71f0f07a3260248772b2e71635aa3fd25d19b14a930ef2bfff",
+      "compiled_symbol": "_ZN14tagged_arm_rmp4arms1_94_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..ScheduleCancelAction$GT$9serialize17hf4249b276cfbf921E",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "resolved_relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x7d2de6",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "ScheduleCancelAction"
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x471b870",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 88,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "target_va": "0x459e8c",
+          "binding_kind": "rodata_literal",
+          "literal_ascii": "time"
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x41c6110",
+          "binding_kind": "fde_call"
+        },
+        {
+          "offset": 122,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": "0x3d517e0",
+          "binding_kind": "fde_call"
+        }
+      ],
+      "caller_sites": [
+        {
+          "site_va": "0x36b3173",
+          "target_va": "0x44c4360"
+        }
+      ],
+      "caller_literals": [
+        {
+          "lea_va": "0x36b3112",
+          "literal_va": "0x79d5a6",
+          "length": 6,
+          "literal_ascii": "Action"
+        },
+        {
+          "lea_va": "0x36b3127",
+          "literal_va": "0x79d654",
+          "length": 14,
+          "literal_ascii": "ScheduleCancel"
+        },
+        {
+          "lea_va": "0x36b313c",
+          "literal_va": "0x45a144",
+          "length": 4,
+          "literal_ascii": "type"
+        },
+        {
+          "lea_va": "0x36b3151",
+          "literal_va": "0x79c7c6",
+          "length": 14,
+          "literal_ascii": "scheduleCancel"
+        }
+      ],
+      "comparison": {
+        "bytes": 190,
+        "raw_equal_bytes": 171,
+        "relocation_bytes": 20,
+        "non_relocation_bytes": 170,
+        "equal_non_relocation_bytes": 170,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          33,
+          34,
+          35,
+          36,
+          55,
+          56,
+          57,
+          88,
+          89,
+          90,
+          91,
+          101,
+          102,
+          103,
+          104,
+          122,
+          123,
+          124,
+          125
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "summary": {
+    "fdes": 1,
+    "total_bytes": 190,
+    "raw_equal_bytes": 171,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 170,
+    "equal_non_relocation_bytes": 170,
+    "relocation_qualified_fdes": 1,
+    "total_relocations": 5
+  }
+}

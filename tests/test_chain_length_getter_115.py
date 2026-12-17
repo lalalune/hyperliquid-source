@@ -102,13 +102,71 @@ def test_packet_records():
 def test_node_pointers_read_at_qword_width():
     chain = {0x1000: (1 << 64) + 0x2000, 0x2000: (1 << 64) + 0x1000}
     assert chain_length((1 << 64) + 0x1000, chain) == 1
-    assert chain_length(0x1000, {0x1000: 1 << 64, 0: 0x1000}) == 1
     try:
         chain_length(0x1000, {0x1000: 0x1000,
                               (1 << 64) + 0x1000: 0x1000})
         raise AssertionError("masked node collision did not raise")
     except ValueError:
         pass
+
+def test_float_pointer_does_not_alias_a_node():
+    chain = {1: 2, 2: 1}
+    for bad_head in (1.0, 2.0):
+        try:
+            chain_length(bad_head, chain)
+            raise AssertionError("float head %r did not raise" % bad_head)
+        except ValueError:
+            pass
+    try:
+        chain_length(1, {1: 2.0, 2: 1})
+        raise AssertionError("float link did not raise")
+    except ValueError:
+        pass
+
+
+def test_getter_refuses_malformed_shapes():
+    chain = {"h": "a", "a": "h"}
+    outer = {"field788": {"field28": "h"}}
+    for bad_out in ({}, [None, None], "x"):
+        try:
+            chain_length_getter(outer, bad_out, chain)
+            raise AssertionError("bad out %r did not raise" % (bad_out,))
+        except ValueError:
+            pass
+    try:
+        chain_length("h", [("h", "h")])
+        raise AssertionError("list chain did not raise")
+    except ValueError:
+        pass
+
+
+def test_null_head_and_link_fault_instead_of_reading_null_records():
+    # The counter reads [head + 0x1028] first and [node + 0x1028]
+    # at each step, with no null check: a null head or link faults
+    # (KeyError, like a missing link) instead of walking the record
+    # filed under the null address. Only returning to the head
+    # ends the walk, so null is not a terminator.
+    for null in (None, 0, 1 << 64):
+        for head, chain in (
+                (null, {None: None, 0: 0}),
+                (0x1000, {0x1000: null, None: 0x1000, 0: 0x1000})):
+            try:
+                chain_length(head, chain)
+                raise AssertionError(
+                    "null %r head/link did not raise" % (null,))
+            except KeyError:
+                pass
+    # A null-address record the walk never reaches stays unread.
+    assert chain_length(0x1000, {0x1000: 0x1000, 0: 0x9999}) == 0
+    assert chain_length("h", {"h": "h", None: "ghost"}) == 0
+
+    # Unreachable records stay unread even when two of their
+    # spellings mask to one address, or a key is malformed: the
+    # self-loop walk reads only the head record and returns 0.
+    assert chain_length(0x1000, {0x1000: 0x1000, 0x2000: 0x2000,
+                                 (1 << 64) + 0x2000: 0x2000}) == 0
+    assert chain_length(0x1000, {0x1000: 0x1000, 2.5: 0x1000}) == 0
+
 
 def main():
     tests = [v for k, v in sorted(globals().items())

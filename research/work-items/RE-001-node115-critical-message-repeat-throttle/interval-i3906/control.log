@@ -1,0 +1,21 @@
+running 2 tests
+. 1/2
+long_gate_skips_short_gate_and_preserves_pending_repeats --- FAILED
+
+failures:
+
+---- long_gate_skips_short_gate_and_preserves_pending_repeats stdout ----
+
+thread 'long_gate_skips_short_gate_and_preserves_pending_repeats' (100502) panicked at tests/crit_msg_repeat.rs:27:5:
+assertion `left == right` failed
+  left: Drain(1)
+ right: Drain(2)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    long_gate_skips_short_gate_and_preserves_pending_repeats
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test crit_msg_repeat`

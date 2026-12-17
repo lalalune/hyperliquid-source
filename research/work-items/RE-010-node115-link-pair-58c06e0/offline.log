@@ -1,0 +1,16 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit=0
+$ python3 research/work-items/RE-010-node115-link-pair-58c06e0/verify.py
+{"placed_equal": ["0x58c06e0"], "raw_equal_unplaced": [225]}
+exit=0
+$ python3 research/work-items/RE-010-node115-link-pair-58c06e0/verify.py --negative
+{"variant": "let r = if a.flag { link(&mut ex.m, (user, a.addr)) } else { unlink(ex, (a.addr, user)) }; match r { Ok(()) => {}, Err(e) => return Err(e) }", "size": 229, "placed_equal": false}
+exit=0
+$ python3 -c (records summary)
+{"start": "0x58c06e0", "end": "0x58c07c8", "sha256": "b50f908f496b0779acd703a71ed0163b55d5faa2df358ad08069f2dc8c763c46", "got_slot": "0x64e7a80", "got_slot_function": "0x469fe90", "direct_callee": "0x5611a20", "direct_callee_fde": ["0x5611a20", "0x5611bc9"], "callee_fde": ["0x469fe90", "0x46a02ea"], "router_call": "0x55fafe0", "router": "timed 0x55faa80", "raw_equal_unplaced": 225, "placed_equal": true, "bit_flips_rejected": 1856, "call_free_prefix_len": 70, "call_free_prefix_hits_in_image": 1}
+{"symbol": "_ZN2lp17link_pair_handler17h99357f38c2a75365E", "size": 232, "sha256": "0e4b1f75eb2b91d7b5b6454edcd84bd024d3b6f458317cc3d5259334f4522006", "relocations": [{"offset": 71, "kind": 9, "symbol": "_ZN3ext4link17h3a195b0e47141018E", "addend": -4}, {"offset": 203, "kind": 4, "symbol": ".text._ZN2lp6unlink17h19d2e67026c42288E", "addend": -4}]}
+$ python3 -m pytest -q tests/test_action_dispatch_link_pair_115.py
+...                                                                      [100%]
+3 passed in 1.18s
+exit=0

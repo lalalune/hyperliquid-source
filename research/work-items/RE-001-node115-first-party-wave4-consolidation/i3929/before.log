@@ -1,0 +1,27 @@
+test_io_error_imports_match_the_constants_body (__main__.FirstPartyWave4Consolidation115Tests.test_io_error_imports_match_the_constants_body) ... ok
+test_negative_control_byte_mutation (__main__.FirstPartyWave4Consolidation115Tests.test_negative_control_byte_mutation) ... ok
+test_packet_verifies_and_manifest (__main__.FirstPartyWave4Consolidation115Tests.test_packet_verifies_and_manifest) ... ok
+test_registry_rows_keep_crate_attribution_and_are_disjoint (__main__.FirstPartyWave4Consolidation115Tests.test_registry_rows_keep_crate_attribution_and_are_disjoint) ... FAIL
+
+======================================================================
+FAIL: test_registry_rows_keep_crate_attribution_and_are_disjoint (__main__.FirstPartyWave4Consolidation115Tests.test_registry_rows_keep_crate_attribution_and_are_disjoint)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "work/i3929-wave4-base.py", line 46, in test_registry_rows_keep_crate_attribution_and_are_disjoint
+    self.assertEqual({r['id'] for r in deps}, expected | {'node115-fp-w4-1609960'})
+AssertionError: Items in the first set but not the second:
+'node115-fp-w4-1777fb0'
+'node115-fp-w4-1774bf0'
+'node115-fp-w4-17785b0'
+'node115-fp-w4-1774e40'
+'node115-fp-w4-1772f80'
+'node115-fp-w4-1778590'
+'node115-fp-w4-1774c60'
+'node115-fp-w4-1774c80'
+'node115-fp-w4-1778840'
+
+----------------------------------------------------------------------
+Ran 4 tests in 10.988s
+
+FAILED (failures=1)
+VERIFIED RE-001-node115-first-party-wave4-consolidation: 511 windows, 116,064 bytes across 19 components

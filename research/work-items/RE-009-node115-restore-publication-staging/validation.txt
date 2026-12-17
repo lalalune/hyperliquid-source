@@ -1,0 +1,209 @@
+RE-009 node115 restore publication staging: offline validation
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (artifacts/node/115/hl-node, never executed)
+tree: uncommitted change on 3a59f1671fd99b428f448cf3fdce4b5c475e4073
+tools: Python 3.12.3, capstone/numpy 5.0.7 2.3.5, rustc 1.95.0 (59807616e 2026-04-14), Linux 6.8.0-117-generic x86_64
+
+== python3 -B research/work-items/RE-009-node115-restore-publication-staging/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+11 exact FDE extents, 121 instruction and 14 data facts, 823 one-bit mutations rejected, 23 equivalent REX.B encodings
+closure 935 functions, 120 imports, {'call memory': 192, 'call register': 176, 'jmp register': 67, 'jmp memory': 1, 'unrelocated slot': 2}
+sync/rename call sites 14 in 13 bodies; none reachable
+records.json matches
+elapsed=43.26 maxrss_kb=981212
+exit=0
+
+== (cd src/node115-db && cargo +1.95.0 test --offline --locked)
+-- tests/file_publication.rs
+test generated_names_follow_the_native_display_shape ... ok
+test a_failed_staged_write_skips_the_parent_and_the_move ... ok
+test a_touched_regular_file_is_not_rewritten ... ok
+test an_unprepared_destination_parent_keeps_the_staged_bytes ... ok
+test the_fallback_prefixes_slash_tmp_to_the_whole_primary_path ... ok
+test the_configured_base_holds_the_staged_files ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+-- tests/restore.rs
+test both_directory_failures_stop_before_publication ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+-- tests/restore_publication.rs
+test an_interrupted_height_move_keeps_the_staged_decimal ... ok
+test a_directory_at_the_marker_receives_the_staged_file ... ok
+test marker_and_height_are_staged_then_moved ... ok
+test the_default_entry_points_stage_below_the_home_and_move_themselves ... ok
+test an_interrupted_marker_move_keeps_only_the_staged_file ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+-- whole crate: 41 ok result lines, 0 failed result lines, 117 passed, 0 failed; exit=0
+
+== (cd src/node115-db && cargo +1.95.0 test --offline --locked --release)
+-- tests/file_publication.rs
+test generated_names_follow_the_native_display_shape ... ok
+test a_touched_regular_file_is_not_rewritten ... ok
+test a_failed_staged_write_skips_the_parent_and_the_move ... ok
+test an_unprepared_destination_parent_keeps_the_staged_bytes ... ok
+test the_fallback_prefixes_slash_tmp_to_the_whole_primary_path ... ok
+test the_configured_base_holds_the_staged_files ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+-- tests/restore.rs
+test both_directory_failures_stop_before_publication ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+-- tests/restore_publication.rs
+test an_interrupted_height_move_keeps_the_staged_decimal ... ok
+test the_default_entry_points_stage_below_the_home_and_move_themselves ... ok
+test marker_and_height_are_staged_then_moved ... ok
+test a_directory_at_the_marker_receives_the_staged_file ... ok
+test an_interrupted_marker_move_keeps_only_the_staged_file ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+-- whole crate: 41 ok result lines, 0 failed result lines, 117 passed, 0 failed; exit=0
+
+== proof on the base: research/work-items/RE-009-node115-restore-publication-staging/base_proof.rs (legacy entry points only) in a detached worktree of 3a59f1671fd99b428f448cf3fdce4b5c475e4073
+test proof_restore_stages_below_the_home ... FAILED
+test proof_a_directory_at_the_marker_receives_the_staged_file ... FAILED
+Error: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+Error: Os { code: 21, kind: IsADirectory, message: "Is a directory" }
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+exit=101
+
+== proof with the change: the same file in src/node115-db/tests (removed afterwards)
+test proof_restore_stages_below_the_home ... ok
+test proof_a_directory_at_the_marker_receives_the_staged_file ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+exit=0
+
+== make verify catalogue-check
+python3 tools/verify_packets.py
+Verified 7368 evidence-packet manifests and 51875 entries (0 grandfathered rows reference no committed file).
+make verify exit=0
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+make catalogue-check exit=2
+
+== not run: src/node115-db/rocksdb-checkpoint tests and the RE-009 owned/exact restore probes (rocksdb =0.21.0 absent from the offline registry)
+
+== review fixes (2026-12-17 UTC, finding 1) at 1a47578ca + working tree
+$ python3 -B research/work-items/RE-009-node115-restore-publication-staging/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+13 exact FDE extents, 137 instruction and 15 data facts, 932 one-bit mutations rejected, 24 equivalent REX.B encodings
+closure 935 functions, 120 imports, {'call memory': 192, 'call register': 176, 'jmp register': 67, 'jmp memory': 1, 'unrelocated slot': 2}
+sync/rename call sites 14 in 13 bodies; none reachable
+records.json matches
+exit=0
+$ cargo +1.95.0 test --offline --locked --test file_publication --test restore --test restore_publication (src/node115-db)
+test generated_names_follow_the_native_display_shape ... ok
+test a_failed_staged_write_skips_the_parent_and_the_move ... ok
+test a_touched_regular_file_is_not_rewritten ... ok
+test a_non_utf8_parent_prepares_the_whole_path ... ok
+test a_touch_whose_parent_cannot_be_created_stages_nothing ... ok
+test an_unprepared_destination_parent_keeps_the_staged_bytes ... ok
+test created_directories_use_mode_0777_under_the_umask ... ok
+test staging_returns_the_primary_when_both_preparations_fail ... ok
+test the_fallback_prefixes_slash_tmp_to_the_whole_primary_path ... ok
+test a_failing_mv_is_an_error_and_keeps_the_staged_bytes ... ok
+test the_configured_base_holds_the_staged_files ... ok
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test both_directory_failures_stop_before_publication ... ok
+test marker_and_height_errors_do_not_abort_the_sequence ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test zero_and_completed_routes_still_copy_live_and_write_the_height ... ok
+test both_tree_copies_link_the_same_data_before_metadata_and_height ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test an_interrupted_height_move_keeps_the_staged_decimal ... ok
+test the_default_entry_points_stage_below_the_home_and_move_themselves ... ok
+test marker_and_height_are_staged_then_moved ... ok
+test a_directory_at_the_marker_receives_the_staged_file ... ok
+test an_interrupted_marker_move_keeps_only_the_staged_file ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+exit=0
+-- whole crate (debug): 41 result lines, 125 passed, 0 failed
+-- whole crate (release): 41 result lines, 125 passed, 0 failed
+$ python3 -B research/work-items/RE-009-node115-restore-publication-staging/mutations.py
+M0 exit=0 passed=23 failed=[]
+M3 exit=101 passed=22 failed=['staging_returns_the_primary_when_both_preparations_fail']
+M4 exit=101 passed=22 failed=['a_non_utf8_parent_prepares_the_whole_path']
+M5 exit=101 passed=22 failed=['created_directories_use_mode_0777_under_the_umask']
+M8 exit=101 passed=22 failed=['a_failing_mv_is_an_error_and_keeps_the_staged_bytes']
+M9 exit=101 passed=22 failed=['a_touch_whose_parent_cannot_be_created_stages_nothing']
+mutations killed: 5/5
+exit=0
+publish.rs unchanged after the mutation run
+
+2026-12-17 review finding 2: checkpoint-creation marker callers and the RocksDB checks
+$ python3 -B research/work-items/RE-009-node115-restore-publication-staging/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+14 exact FDE extents, 141 instruction and 15 data facts, 953 one-bit mutations rejected, 24 equivalent REX.B encodings
+closure 935 functions, 120 imports, {'call memory': 192, 'call register': 176, 'jmp register': 67, 'jmp memory': 1, 'unrelocated slot': 2}
+sync/rename call sites 14 in 13 bodies; none reachable
+0x1505a50 callers through slot 0x64e09e0: 11 sites, incl. 0x1692e90 in 0x1692ca0
+records.json matches
+$ python3 -B research/work-items/RE-009-node115-restore-publication-staging/mutations.py
+M0 exit=0 passed=24 failed=[]
+M3 exit=101 passed=23 failed=['staging_returns_the_primary_when_both_preparations_fail']
+M4 exit=101 passed=23 failed=['a_non_utf8_parent_prepares_the_whole_path']
+M5 exit=101 passed=23 failed=['created_directories_use_mode_0777_under_the_umask']
+M8 exit=101 passed=23 failed=['a_failing_mv_is_an_error_and_keeps_the_staged_bytes']
+M9 exit=101 passed=23 failed=['a_touch_whose_parent_cannot_be_created_stages_nothing']
+mutations killed: 5/5
+RocksDB-dependent checks (rocksdb 0.21.0 now in the offline cache), each check.sh run
+with --write and then unmodified in a fresh target; summary lines:
+crate-tests exit=0 6s
+exact-evm-restore write exit=0 37s
+exact-evm-restore check exit=0 11s
+owned-evm-restore write exit=0 96s
+owned-evm-restore check exit=0 5s
+current-evm-snapshot write exit=0 35s
+current-evm-snapshot check exit=0 3s
+checkpoint-hash-cache write exit=0 66s
+checkpoint-hash-cache check exit=0 2s
+checkpoint-hash-batches write exit=0 56s
+checkpoint-hash-batches check exit=0 2s
+rocksdb-checkpoint-properties write exit=0 42s
+rocksdb-checkpoint-properties check exit=0 2s
+crate-tests: rocksdb-checkpoint unit tests 2/2 in debug and release. The owned-evm-restore
+check also ran the node115-db and rocksdb-checkpoint suites in debug and release:
+256 passed, 0 failed. Records that changed only in compiler symbol names were reverted:
+rocksdb-checkpoint-properties 81, exact-evm-restore 15, current-evm-snapshot 15, checkpoint-hash-cache 20, checkpoint-hash-batches 16 lines.
+
+Review fix (2026-12-17T12:08Z, box b3, origin/main f758aa1a84, Python 3.12.3, Capstone 5.0.7;
+static only). Fact controls now flip all 8 bits of each byte; a slot fact requires the
+near call ff /2. Times from /usr/bin/time.
+$ python3 -B research/work-items/RE-009-node115-restore-publication-staging/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+14 exact FDE extents, 141 instruction and 15 data facts; 6064 one-bit mutants (all 8 bits of each byte): 5987 rejected, 77 equivalent (direction_same_register 3, rex_b_rip_relative 24, rex_r_without_register 9, rex_x_without_sib 41); 219 data bytes compared exactly
+closure 935 functions, 120 imports, {'call memory': 192, 'call register': 176, 'jmp register': 67, 'jmp memory': 1, 'unrelocated slot': 2}
+sync/rename call sites 14 in 13 bodies; none reachable
+0x1505a50 callers through slot 0x64e09e0: 11 sites, incl. 0x1692e90 in 0x1692ca0
+records.json matches
+46.86 s
+exit=0
+$ (control) the pre-fix records.json in place of the new one, then the plain run
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+14 exact FDE extents, 141 instruction and 15 data facts; 6064 one-bit mutants (all 8 bits of each byte): 5987 rejected, 77 equivalent (direction_same_register 3, rex_b_rip_relative 24, rex_r_without_register 9, rex_x_without_sib 41); 219 data bytes compared exactly
+closure 935 functions, 120 imports, {'call memory': 192, 'call register': 176, 'jmp register': 67, 'jmp memory': 1, 'unrelocated slot': 2}
+sync/rename call sites 14 in 13 bodies; none reachable
+0x1505a50 callers through slot 0x64e09e0: 11 sites, incl. 0x1692e90 in 0x1692ca0
+FAIL: records.json
+exit=1
+The new records.json was restored (cmp equal).
+$ c=research/work-items/RE-009-node115-restore-publication-staging/checker_controls.py
+$ for m in old-slot old-rule any-rule; do python3 -B $c RE-009-node115-restore-publication-staging $m; echo exit=$?; done
+RE-009-node115-restore-publication-staging old-slot -> FAIL: accepted mutation 0x150212e+1 bit 3: ff1d04e8fd04
+exit=0
+RE-009-node115-restore-publication-staging old-rule -> FAIL: accepted mutation 0x1500bc1+0 bit 1: 4a8d3d6a09f3fe
+exit=0
+RE-009-node115-restore-publication-staging any-rule -> FAIL: accepted mutation 0x150212e+1 bit 3: ff1d04e8fd04
+exit=0
+Each control stopped with FAIL as required (exit 0 means the control fired).
+$ python3 -B research/work-items/abci-state-save-generic-115/correction_check.py
+exit=0; 21 lines, all facts ok; last line: correction facts: 13 instructions, 4 data, 4 bodies; 0x1502da0 runs mv, it is not a rename

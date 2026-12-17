@@ -1,0 +1,37 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "cargo rustc --release --offline --lib in src/node115-base, CARGO_PROFILE_RELEASE_OVERFLOW_CHECKS=true, CARGO_PROFILE_RELEASE_CODEGEN_UNITS=1, chrono path dependency src/node115-base/vendor/chrono-0.4.38",
+ "records": [
+  {
+   "label": "time::unix_millis",
+   "symbol": "_ZN12node115_base4time11unix_millis",
+   "start": 22444432,
+   "end": 22444600,
+   "source_offset": 0,
+   "source_body_sha256": "3b50c6584eabfbfcf5c1329c126ef90709008448ffb170463d06412040b0b02f",
+   "target_body_sha256": "3b50c6584eabfbfcf5c1329c126ef90709008448ffb170463d06412040b0b02f",
+   "relocations": []
+  },
+  {
+   "label": "time::unix_millis (second copy)",
+   "symbol": "_ZN12node115_base4time11unix_millis",
+   "start": 64287712,
+   "end": 64287880,
+   "source_offset": 0,
+   "source_body_sha256": "3b50c6584eabfbfcf5c1329c126ef90709008448ffb170463d06412040b0b02f",
+   "target_body_sha256": "3b50c6584eabfbfcf5c1329c126ef90709008448ffb170463d06412040b0b02f",
+   "relocations": []
+  },
+  {
+   "label": "bucket_guard::BucketGuard::restart",
+   "symbol": "_ZN12node115_base12bucket_guard11BucketGuard7restart",
+   "start": 74037216,
+   "end": 74037433,
+   "source_offset": 168,
+   "source_body_sha256": "9684dfc502bd2435046441d6cff45b9df9ba11b3ad7d6a704651fc3f0851166e",
+   "target_body_sha256": "9684dfc502bd2435046441d6cff45b9df9ba11b3ad7d6a704651fc3f0851166e",
+   "relocations": []
+  }
+ ]
+}

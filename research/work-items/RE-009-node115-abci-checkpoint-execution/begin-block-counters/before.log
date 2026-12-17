@@ -1,0 +1,36 @@
+   Compiling node115-abci v0.1.0 (/tmp/source/src/node115-abci)
+    Finished `test` profile [unoptimized] target(s) in 5.00s
+     Running tests/checkpoint_execution.rs (/tmp/counters-old/debug/deps/checkpoint_execution-4d712793d0cb3d5f)
+
+running 5 tests
+test compact_begin_action_counts_use_the_stored_dates_only_on_a_new_bucket ... FAILED
+test compact_begin_bucket_precedes_duplicate_rows_and_respects_count_guard ... ok
+test compact_begin_empty_and_duplicate_rows_use_incoming_time_even_if_clock_stays_ahead ... ok
+test compact_begin_empty_block_cannot_complete_with_zero_period ... ok
+test compact_begin_resets_action_counts_before_the_first_group ... FAILED
+
+failures:
+
+---- compact_begin_action_counts_use_the_stored_dates_only_on_a_new_bucket stdout ----
+
+thread 'compact_begin_action_counts_use_the_stored_dates_only_on_a_new_bucket' (2727482) panicked at tests/checkpoint_execution.rs:1054:9:
+assertion `left == right` failed: f6402a 9 86400
+  left: (13, 9)
+ right: (0, 0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- compact_begin_resets_action_counts_before_the_first_group stdout ----
+
+thread 'compact_begin_resets_action_counts_before_the_first_group' (2727486) panicked at tests/checkpoint_execution.rs:995:13:
+assertion `left == right` failed
+  left: (18446744073709551615, 9)
+ right: (0, 0)
+
+
+failures:
+    compact_begin_action_counts_use_the_stored_dates_only_on_a_new_bucket
+    compact_begin_resets_action_counts_before_the_first_group
+
+test result: FAILED. 3 passed; 2 failed; 0 ignored; 0 measured; 18 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test checkpoint_execution`

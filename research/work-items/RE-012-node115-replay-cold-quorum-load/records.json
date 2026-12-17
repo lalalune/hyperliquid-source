@@ -1,0 +1,62 @@
+{
+ "facts": {
+  "0x93b0f0": "initial_nv_stream_greeting_src",
+  "0x43bf07": "hex:c02c2f68797065726c69717569645f646174612f7265706c61795f6465706c6f795f636f6c645f71756f72756d2fc0052e6a736f6e00",
+  "0x64b8b50": "Location len 16 line 1012 col 9",
+  "0x64b8b68": "Location len 16 line 1013 col 14"
+ },
+ "functions": {
+  "replay-load": {
+   "target": {
+    "start": "0x5a6d760",
+    "end": "0x5a6db2a",
+    "bytes": 970,
+    "body_sha256": "063347d2884183bee4e270a999fad472070b3758aee88724b143de10d7e15997"
+   },
+   "model": {
+    "bytes": 967,
+    "body_sha256": "9bbd3ace2acd9db7e0c0bebf0c6f27def2b29357ff1b34d7a065265d5a36a03b",
+    "raw_equal": false
+   },
+   "comparison": {
+    "target_instructions": 184,
+    "model_instructions": 183,
+    "aligned_equal_instructions": 181,
+    "target_multiset_equal": false,
+    "residual_hunks": [
+     {
+      "op": "insert",
+      "model": [],
+      "target": [
+       "mov rax, qword ptr [rsp + 0x10]"
+      ]
+     },
+     {
+      "op": "delete",
+      "model": [
+       "mov rax, qword ptr [rsp + 0x10]"
+      ],
+      "target": []
+     },
+     {
+      "op": "insert",
+      "model": [],
+      "target": [
+       "lea r12, [rsp + 0xd0]"
+      ]
+     },
+     {
+      "op": "replace",
+      "model": [
+       "lea rdi, [rsp + 0xc0]"
+      ],
+      "target": [
+       "mov rdi, r12"
+      ]
+     }
+    ]
+   }
+  }
+ },
+ "controls_rejected": 4
+}

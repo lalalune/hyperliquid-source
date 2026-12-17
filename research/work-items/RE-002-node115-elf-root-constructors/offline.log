@@ -1,0 +1,30 @@
++ p=research/work-items/RE-002-node115-elf-root-constructors
++ for d in work/nodes-{a,b}
++ mkdir -p work/nodes-a
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=true -Clto=thin -Ccodegen-units=4 --emit=obj --out-dir work/nodes-a research/work-items/RE-002-node115-elf-root-constructors/nodes.rs
++ for d in work/nodes-{a,b}
++ mkdir -p work/nodes-b
++ rustc +1.95.0 --edition=2024 -Copt-level=3 -Coverflow-checks=true -Clto=thin -Ccodegen-units=4 --emit=obj --out-dir work/nodes-b research/work-items/RE-002-node115-elf-root-constructors/nodes.rs
++ rustc +1.95.0 --edition=2024 --test -Copt-level=3 -Coverflow-checks=true research/work-items/RE-002-node115-elf-root-constructors/nodes.rs -o work/nodes-test
++ work/nodes-test
+
+running 1 test
+test empty_slots ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ python3 -B research/work-items/RE-002-node115-elf-root-constructors/replay.py --write work/nodes-a work/nodes-b
+RE-002-node115-elf-root-constructors a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+trials 6937 excluded 10
+matches 383 before 29340 linked 32358
+descriptors 1080 with drop 642
+counts [(1, 29), (2, 155), (3, 84), (4, 31), (5, 25), (6, 18), (7, 8), (8, 5), (9, 10), (10, 5), (11, 3), (12, 1), (13, 3), (14, 1), (15, 3), (16, 2)]
++ python3 -B -m unittest -v tests/test_elf_root_constructors_115.py
+test_descriptor_bounds_and_relocations (tests.test_elf_root_constructors_115.ConstructorTests.test_descriptor_bounds_and_relocations) ... ok
+test_population (tests.test_elf_root_constructors_115.ConstructorTests.test_population) ... ok
+test_reject_shifted_calls_or_wrong_niche (tests.test_elf_root_constructors_115.ConstructorTests.test_reject_shifted_calls_or_wrong_niche) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.875s
+
+OK

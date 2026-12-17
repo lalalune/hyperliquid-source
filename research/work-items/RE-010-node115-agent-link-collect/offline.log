@@ -1,0 +1,13 @@
+$ python3 -B research/work-items/RE-010-node115-agent-link-collect/verify.py
+[1, 631, 615, 615]
+
+$ scratch sweep of the insert spelling (work/d1/prune/probe, not part of replay; base = probe/src/main.rs with out.insert((*agent, *user)) under if gone.hit(..)): normalized objdump diff lines vs 0x3d973d0
+base ok target 153 probe 143 difflines 50 size 568
+letpair ok target 153 probe 143 difflines 50 size 568
+then ok target 153 probe 143 difflines 50 size 568
+then_some ok target 153 probe 153 difflines 0 size 631
+pairfirst ok target 153 probe 143 difflines 126 size 577
+clone ok target 153 probe 143 difflines 50 size 568
+
+scratch notes (outputs not retained, not evidence): Gone::hit(&self) -> 118 diff lines (target reaches the context through one more pointer); hit(self: &&Self) -> 50; then_some -> 0
+a minimal probe with only collect_links inlines BTreeMap::insert (one caller) and does not match (240 diff lines); the packet keeps the agents and nonce passes so insert stays out of line as in the target

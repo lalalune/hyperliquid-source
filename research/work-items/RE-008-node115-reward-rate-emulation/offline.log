@@ -1,0 +1,131 @@
+# RE-008 reward-rate interpretation, offline run
+# base d3251a045921e0bf4b8b4740f7e03273a23a8cdf
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+numpy 2.3.5
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 -B research/work-items/RE-008-node115-reward-rate-emulation/verify.py --cargo --rust-controls
+{
+ "cases": 250,
+ "layouts": {
+  "deque": 85,
+  "wrap": 49,
+  "tree0": 70,
+  "tree1": 46
+ },
+ "result_classes": {
+  "none": 11,
+  "zero": 59,
+  "inf": 22,
+  "finite_positive": 158
+ },
+ "coverage": {
+  "rate": {
+   "instructions": 126,
+   "executed": 126,
+   "not_executed": []
+  },
+  "sum": {
+   "instructions": 101,
+   "executed": 79,
+   "not_executed": [
+    "0x434f167",
+    "0x434f207",
+    "0x434f210",
+    "0x434f215",
+    "0x434f21a",
+    "0x434f21d",
+    "0x434f21f",
+    "0x434f224",
+    "0x434f228",
+    "0x434f22d",
+    "0x434f232",
+    "0x434f237",
+    "0x434f23c",
+    "0x434f23e",
+    "0x434f242",
+    "0x434f247",
+    "0x434f24b",
+    "0x434f250",
+    "0x434f253",
+    "0x434f270",
+    "0x434f272",
+    "0x434f274"
+   ]
+  },
+  "btree_next_executed": 89
+ },
+ "zero_total_cases_all_nonzero": [
+  "empty_deque",
+  "empty_tree",
+  "zero_stakes",
+  "zero_stakes_tree",
+  "period_zero_zero_stake",
+  "r016",
+  "r025",
+  "r029",
+  "r035",
+  "r043",
+  "r056",
+  "r067",
+  "r080",
+  "r095",
+  "r110",
+  "r116",
+  "r168",
+  "r186",
+  "r191",
+  "r213"
+ ],
+ "results_sha256": "a1c43a221fa372f105600615fce4c280c7cfb9fa3aca64d34cbe21fb8208936f"
+}
+control maxsd_to_minsd_0x3c3851b               first change at empty_deque: 0x3eafe5f542c47d95 (9.506426344208685e-07) -> 0xfff8000000000000 (nan)
+control and_to_or_0x3c3846b                    first change at supply_zero_empty: 0x0000000000000000 (0.0) -> 0x3eafe5f542c47d95 (9.506426344208685e-07)
+control steps_inf_test_inverted_0x3c38507      first change at empty_deque: 0x3eafe5f542c47d95 (9.506426344208685e-07) -> 0x7ff0000000000000 (inf)
+control deque_carry_test_inverted_0x434f18c    first change at zero_stakes: 0x3eafe5f542c47d95 (9.506426344208685e-07) -> 0x0000000000000000 (0.0)
+control floor_constant_plus_one_ulp            first change at ratio_one: 0x3e5e64865b439cee (2.830538443988136e-08) -> 0x3e5e64865b439cef (2.8305384439881363e-08)
+control coefficient_minus_quarter              first change at empty_deque: 0x3eafe5f542c47d95 (9.506426344208685e-07) -> 0x3eb7ec77f2135e30 (1.4259639516313027e-06)
+control one_byte_image_change                  SHA-256 mismatch detected
+
+running 2 tests
+test reward_rate_matches_node115_interpretation ... ok
+test zero_stake_total_reaches_the_floor_and_overflow_returns_zero ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+rust mutant zero_total_shortcut  exit 101  thread 'reward_rate_matches_node115_interpretation' panicked at tests/reward_rate_115.rs:285:9: |   left: Some(0) |  right: Some(4517081792825818517)
+rust mutant saturating_sum       exit 101  thread 'reward_rate_matches_node115_interpretation' panicked at tests/reward_rate_115.rs:285:9: |   left: Some(4394923442507869400) |  right: Some(0)
+rust mutant no_floor             exit 101  thread 'zero_stake_total_reaches_the_floor_and_overflow_returns_zero' panicked at tests/reward_rate_115.rs:293:5: |   left: Some(NaN) |  right: Some(9.506426344208685e-7)
+rust mutant reciprocal_steps     exit 101  thread 'reward_rate_matches_node115_interpretation' panicked at tests/reward_rate_115.rs:285:9: |   left: Some(4394923442507869399) |  right: Some(4394923442507869400)
+verify: ok
+exit 0
+$ cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml (summary lines)
+     Running unittests src/lib.rs (work/target/node115-staking/debug/deps/node115_staking-7f07474c25443303)
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/change_input_bounds.rs (work/target/node115-staking/debug/deps/change_input_bounds-8ff3a4ff79ab4ea5)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (work/target/node115-staking/debug/deps/integration-b18a3fb762a28898)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/live_jailing.rs (work/target/node115-staking/debug/deps/live_jailing-f500ec1b72c566d7)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/manual_unjail.rs (work/target/node115-staking/debug/deps/manual_unjail-956a46ecf8f94379)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/optional_profile.rs (work/target/node115-staking/debug/deps/optional_profile-779c916efbbe9ad8)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/profile_conflicts.rs (work/target/node115-staking/debug/deps/profile_conflicts-7c40cc3d10e2e548)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests/profile_ip_jail.rs (work/target/node115-staking/debug/deps/profile_ip_jail-921642b0a7918905)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/protected_signer.rs (work/target/node115-staking/debug/deps/protected_signer-3592827debb2fbbc)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/registration_jail.rs (work/target/node115-staking/debug/deps/registration_jail-c2ba3a5654953f00)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/registration_profile_precedence.rs (work/target/node115-staking/debug/deps/registration_profile_precedence-93a7af79aeff30d2)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/reward_rate_115.rs (work/target/node115-staking/debug/deps/reward_rate_115-ace646898ecaff6c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/supplied_cooldown.rs (work/target/node115-staking/debug/deps/supplied_cooldown-6cce244bdda49efa)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

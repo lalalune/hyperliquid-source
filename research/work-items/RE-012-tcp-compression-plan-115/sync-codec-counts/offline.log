@@ -1,0 +1,125 @@
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo 1.97.1 (c980f4866 2026-06-30)
+48e6630d3c88a51f9181277969725b1ea753fcd7000ac0cdce6258042c02f4e8  src/net-utils/Cargo.lock
+d5437c225a722819e8b5d2c6221fd366b8c43f3c0eee2fbaf4ef74f4e474c62a  src/net-utils/src/tcp.rs
+8e242c4679c86d128505f08f705cd5139f2f078b89a517cf882df8b9428d3f71  src/net-utils/src/tcp/frame_stats.rs
+5c1ca189e625aa96017818b9ab3478dad8d70b9ba198370ad806dceae763e66a  src/net-utils/src/tcp/send_traffic.rs
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --target-dir work/w2/target --lib tcp::frame_stats -- --test-threads=1
+     Running unittests src/lib.rs (work/w2/target/debug/deps/net_utils-4f7d095f732db422)
+
+running 5 tests
+test tcp::frame_stats::block_counters_wrap_independently ... ok
+test tcp::frame_stats::compressed_write_counts_body_even_when_io_fails ... ok
+test tcp::frame_stats::exact_limit_counts_actual_output_and_inner_prefix ... ok
+test tcp::frame_stats::plain_frames_skip_codec_counts_in_both_directions ... ok
+test tcp::frame_stats::rejected_lengths_and_empty_compressed_body_do_not_report ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.00s
+
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --target-dir work/w2/target --lib tcp::send_traffic -- --test-threads=1
+     Running unittests src/lib.rs (work/w2/target/debug/deps/net_utils-4f7d095f732db422)
+
+running 5 tests
+test tcp::send_traffic::compressed_failure_charges_selected_wire_length ... ok
+test tcp::send_traffic::failed_flush_keeps_header_charge ... ok
+test tcp::send_traffic::failed_retry_does_not_charge_unstarted_tail ... ok
+test tcp::send_traffic::interruption_and_short_write_reuse_one_charge ... ok
+test tcp::send_traffic::second_chunk_is_charged_even_on_zero_progress ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.01s
+
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --target-dir work/w2/target --lib tcp::frame_ownership -- --test-threads=1
+     Running unittests src/lib.rs (work/w2/target/debug/deps/net_utils-4f7d095f732db422)
+
+running 2 tests
+test tcp::frame_ownership::raw_uses_original_slice ... ok
+test tcp::frame_ownership::selected_buffer_has_no_unused_tail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.01s
+
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --target-dir work/w2/target --test tcp_selected_send -- --test-threads=1
+     Running tests/tcp_selected_send.rs (work/w2/target/debug/deps/tcp_selected_send-9b54dd466e05e865)
+
+running 3 tests
+test blocking_adapter_retries_interrupt_and_preserves_would_block ... ok
+test expanded_lz4_crosses_chunk_boundary_without_raw_fallback ... ok
+test resumed_selection_preserves_prefix_and_charges ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --target-dir work/w2/target --test lz4_block_bytes -- --test-threads=1
+     Running tests/lz4_block_bytes.rs (work/w2/target/debug/deps/lz4_block_bytes-8a64d110dc78d210)
+
+running 2 tests
+test match_end_seed_and_backward_extension_select_the_next_match ... ok
+test repeated_spans_preserve_the_reference_literal_and_offset_bytes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --target-dir work/w2/target --test transport_integration tcp_compression_policy_and_5byte_frame_codec -- --test-threads=1
+     Running tests/transport_integration.rs (work/w2/target/debug/deps/transport_integration-2f2c69efcad88d54)
+
+running 1 test
+test tcp_compression_policy_and_5byte_frame_codec ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --target-dir work/w2/target --release --lib tcp::frame_stats -- --test-threads=1
+     Running unittests src/lib.rs (work/w2/target/release/deps/net_utils-b9b57b61f1ff8126)
+
+running 5 tests
+test tcp::frame_stats::block_counters_wrap_independently ... ok
+test tcp::frame_stats::compressed_write_counts_body_even_when_io_fails ... ok
+test tcp::frame_stats::exact_limit_counts_actual_output_and_inner_prefix ... ok
+test tcp::frame_stats::plain_frames_skip_codec_counts_in_both_directions ... ok
+test tcp::frame_stats::rejected_lengths_and_empty_compressed_body_do_not_report ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.00s
+
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --target-dir work/w2/target --release --lib tcp::send_traffic -- --test-threads=1
+     Running unittests src/lib.rs (work/w2/target/release/deps/net_utils-b9b57b61f1ff8126)
+
+running 5 tests
+test tcp::send_traffic::compressed_failure_charges_selected_wire_length ... ok
+test tcp::send_traffic::failed_flush_keeps_header_charge ... ok
+test tcp::send_traffic::failed_retry_does_not_charge_unstarted_tail ... ok
+test tcp::send_traffic::interruption_and_short_write_reuse_one_charge ... ok
+test tcp::send_traffic::second_chunk_is_charged_even_on_zero_progress ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.01s
+
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --target-dir work/w2/target --release --lib tcp::frame_ownership -- --test-threads=1
+     Running unittests src/lib.rs (work/w2/target/release/deps/net_utils-b9b57b61f1ff8126)
+
+running 2 tests
+test tcp::frame_ownership::raw_uses_original_slice ... ok
+test tcp::frame_ownership::selected_buffer_has_no_unused_tail ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 41 filtered out; finished in 0.00s
+
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --target-dir work/w2/target --release --test tcp_selected_send -- --test-threads=1
+     Running tests/tcp_selected_send.rs (work/w2/target/release/deps/tcp_selected_send-0bdc9460b2ca2a96)
+
+running 3 tests
+test blocking_adapter_retries_interrupt_and_preserves_would_block ... ok
+test expanded_lz4_crosses_chunk_boundary_without_raw_fallback ... ok
+test resumed_selection_preserves_prefix_and_charges ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --target-dir work/w2/target --release --test lz4_block_bytes -- --test-threads=1
+     Running tests/lz4_block_bytes.rs (work/w2/target/release/deps/lz4_block_bytes-ff9b517220b30f1d)
+
+running 2 tests
+test match_end_seed_and_backward_extension_select_the_next_match ... ok
+test repeated_spans_preserve_the_reference_literal_and_offset_bytes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --target-dir work/w2/target --release --test transport_integration tcp_compression_policy_and_5byte_frame_codec -- --test-threads=1
+     Running tests/transport_integration.rs (work/w2/target/release/deps/transport_integration-855b7d4b92ee336c)
+
+running 1 test
+test tcp_compression_policy_and_5byte_frame_codec ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s

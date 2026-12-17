@@ -1,0 +1,55 @@
+RE-012 #3911 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+Base 3c6247f897a87e8b44e247e16845c11f529dedf7 with only the updated send_traffic.rs
+cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --lib tcp::send_traffic -- --test-threads=1
+     Running unittests src/lib.rs (work/re012-errno/debug/deps/net_utils-b2c2334aaf5cc4be)
+
+running 6 tests
+test tcp::send_traffic::compressed_failure_charges_selected_wire_length ... ok
+test tcp::send_traffic::failed_flush_keeps_header_charge ... ok
+test tcp::send_traffic::interruption_after_short_write_does_not_charge_unstarted_tail ... FAILED
+test tcp::send_traffic::second_chunk_is_charged_even_on_zero_progress ... ok
+test tcp::send_traffic::short_write_reuses_one_charge ... ok
+test tcp::send_traffic::socket_write_preserves_errno_after_partial_header ... FAILED
+
+failures:
+
+---- tcp::send_traffic::interruption_after_short_write_does_not_charge_unstarted_tail stdout ----
+
+thread 'tcp::send_traffic::interruption_after_short_write_does_not_charge_unstarted_tail' (48272) panicked at src/tcp/send_traffic.rs:63:13:
+assertion `left == right` failed
+  left: Some(Interrupted)
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tcp::send_traffic::socket_write_preserves_errno_after_partial_header stdout ----
+
+thread 'tcp::send_traffic::socket_write_preserves_errno_after_partial_header' (48275) panicked at src/tcp/send_traffic.rs:157:9:
+assertion `left == right` failed: errno 4, result Ok((8, false))
+  left: [8, 6, 6]
+ right: [8, 6]
+
+
+failures:
+    tcp::send_traffic::interruption_after_short_write_does_not_charge_unstarted_tail
+    tcp::send_traffic::socket_write_preserves_errno_after_partial_header
+
+test result: FAILED. 4 passed; 2 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--lib`
+exit 101
+Release log filename collision (checkout path redacted)
+error: failed to create directory `work/re012-errno/release`
+
+Caused by:
+  File exists (os error 17)
+Initial hand-derived arm check: assert retry == [11] and dest(0x94c7b4, 3) == 0x5cdf201
+errno=4 arm=0x5cdf24c bytes=b023c3
+errno=11 arm=0x5cdf243 bytes=b00dc3
+errno=32 arm=0x5cdf249 bytes=b00bc3
+indices reaching 0x5cdf243 (one-based) [11]
+Traceback (most recent call last):
+  File "<stdin>", line 16, in <module>
+AssertionError

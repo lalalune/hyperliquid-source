@@ -1,0 +1,180 @@
+RE-010 #3914 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+initial reserve limit=131072 elements (1048576 bytes)
+0x2923c30 name=0x5ffd73 reader=0x17ca720 table=0x49f898 raw=607/607 rebound_diff=0 selected_sha256=64e7043c148d0b35de8a292602ab8b1eff36c65567505655a0e717dbf3ee6cfc
+0x4227d30 name=0x7c9582 reader=0x2f44ba0 table=0x646ba0 raw=591/607 rebound_diff=0 selected_sha256=82537fb8bcddf4692cb8bd00a1479bbb9f4be20bda58ee8c62475425edd06c2e
+0x5b07c50 name=0x93eba4 reader=0x47c1ba0 table=0x7ed380 raw=592/607 rebound_diff=0 selected_sha256=1d8a3cbf88a0616eadce73b1bd840970dabd48af6d82e021d053d3a28d2c651c
+rejected reader bit flip +0x139
+rejected reader bit flip +0x23e
+rejected reader bit flip +0x246
+rejected reader bit flip +0x292
+rejected reader bit flip +0x35e
+rejected reader bit flip +0x454
+ 17ca720:	55                   	push   rbp
+ 17ca721:	41 57                	push   r15
+ 17ca723:	41 56                	push   r14
+ 17ca725:	41 55                	push   r13
+ 17ca727:	41 54                	push   r12
+ 17ca729:	53                   	push   rbx
+ 17ca72a:	48 81 ec d8 00 00 00 	sub    rsp,0xd8
+ 17ca731:	49 89 f6             	mov    r14,rsi
+ 17ca734:	48 89 fb             	mov    rbx,rdi
+ 17ca737:	48 83 f9 0a          	cmp    rcx,0xa
+ 17ca73b:	75 1d                	jne    17ca75a
+ 17ca73d:	48 b8 5f 45 78 74 53 74 72 75 	movabs rax,0x757274537478455f
+ 17ca747:	48 33 02             	xor    rax,QWORD PTR [rdx]
+ 17ca74a:	0f b7 4a 08          	movzx  ecx,WORD PTR [rdx+0x8]
+ 17ca74e:	48 81 f1 63 74 00 00 	xor    rcx,0x7463
+ 17ca755:	48 09 c1             	or     rcx,rax
+ 17ca758:	74 40                	je     17ca79a
+ 17ca75a:	41 0f b6 46 20       	movzx  eax,BYTE PTR [r14+0x20]
+ 17ca75f:	41 0f b6 56 21       	movzx  edx,BYTE PTR [r14+0x21]
+ 17ca764:	41 c6 46 20 01       	mov    BYTE PTR [r14+0x20],0x1
+ 17ca769:	3c 01                	cmp    al,0x1
+ 17ca76b:	0f 85 e2 00 00 00    	jne    17ca853
+ 17ca771:	49 8b 4e 18          	mov    rcx,QWORD PTR [r14+0x18]
+ 17ca775:	48 85 c9             	test   rcx,rcx
+ 17ca778:	74 65                	je     17ca7df
+ 17ca77a:	49 8b 56 10          	mov    rdx,QWORD PTR [r14+0x10]
+ 17ca77e:	48 ff c9             	dec    rcx
+ 17ca781:	0f b6 02             	movzx  eax,BYTE PTR [rdx]
+ 17ca784:	48 ff c2             	inc    rdx
+ 17ca787:	49 89 56 10          	mov    QWORD PTR [r14+0x10],rdx
+ 17ca78b:	49 89 4e 18          	mov    QWORD PTR [r14+0x18],rcx
+ 17ca78f:	84 c0                	test   al,al
+ 17ca791:	78 56                	js     17ca7e9
+ 17ca793:	31 f6                	xor    esi,esi
+ 17ca795:	e9 d0 00 00 00       	jmp    17ca86a
+ 17ca7e9:	40 b6 e0             	mov    sil,0xe0
+ 17ca7ec:	3c df                	cmp    al,0xdf
+ 17ca7ee:	77 7a                	ja     17ca86a
+ 17ca7f0:	3c 90                	cmp    al,0x90
+ 17ca7f2:	73 24                	jae    17ca818
+ 17ca818:	3c a0                	cmp    al,0xa0
+ 17ca81a:	73 2a                	jae    17ca846
+ 17ca81c:	24 0f                	and    al,0xf
+ 17ca81e:	89 c2                	mov    edx,eax
+ 17ca820:	e9 16 01 00 00       	jmp    17ca93b
+ 17ca846:	89 c2                	mov    edx,eax
+ 17ca848:	80 e2 1f             	and    dl,0x1f
+ 17ca84b:	3c c0                	cmp    al,0xc0
+ 17ca84d:	0f 82 fd 02 00 00    	jb     17cab50
+ 17ca853:	0f b6 f0             	movzx  esi,al
+ 17ca856:	48 8d 0d 3b 50 cd fe 	lea    rcx,[rip+0xfffffffffecd503b]        # 49f898
+ 17ca85d:	48 63 3c b1          	movsxd rdi,DWORD PTR [rcx+rsi*4]
+ 17ca861:	48 01 cf             	add    rdi,rcx
+ 17ca864:	ff e7                	jmp    rdi
+ 17ca93b:	0f b6 ea             	movzx  ebp,dl
+ 17ca93e:	41 0f b7 46 22       	movzx  eax,WORD PTR [r14+0x22]
+ 17ca943:	66 85 c0             	test   ax,ax
+ 17ca946:	0f 84 4b 0b 00 00    	je     17cb497
+ 17ca94c:	66 ff c8             	dec    ax
+ 17ca94f:	66 41 89 46 22       	mov    WORD PTR [r14+0x22],ax
+ 17ca954:	0f 84 5a 05 00 00    	je     17caeb4
+ 17ca95a:	81 fd 00 00 02 00    	cmp    ebp,0x20000
+ 17ca960:	41 bc 00 00 02 00    	mov    r12d,0x20000
+ 17ca966:	44 0f 42 e5          	cmovb  r12d,ebp
+ 17ca96a:	85 ed                	test   ebp,ebp
+ 17ca96c:	0f 84 a7 03 00 00    	je     17cad19
+ 17ca972:	46 8d 3c e5 00 00 00 00 	lea    r15d,[r12*8+0x0]
+ 17ca97a:	4c 89 ff             	mov    rdi,r15
+ 17ca97d:	ff 15 fd 4a d1 04    	call   QWORD PTR [rip+0x4d14afd]        # 64df480
+ 17ca983:	48 85 c0             	test   rax,rax
+ 17ca986:	0f 84 18 0b 00 00    	je     17cb4a4
+ 17ca98c:	0f 57 c0             	xorps  xmm0,xmm0
+ 17ca98f:	0f 11 44 24 10       	movups XMMWORD PTR [rsp+0x10],xmm0
+ 17ca994:	4c 89 24 24          	mov    QWORD PTR [rsp],r12
+ 17ca998:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+ 17ca99d:	4c 8d 7c 24 30       	lea    r15,[rsp+0x30]
+ 17ca9a2:	eb 30                	jmp    17ca9d4
+ 17ca9a4:	48 8d 48 01          	lea    rcx,[rax+0x1]
+ 17ca9a8:	48 89 4c 24 18       	mov    QWORD PTR [rsp+0x18],rcx
+ 17ca9ad:	48 03 44 24 10       	add    rax,QWORD PTR [rsp+0x10]
+ 17ca9b2:	ff cd                	dec    ebp
+ 17ca9b4:	48 39 f0             	cmp    rax,rsi
+ 17ca9b7:	b9 00 00 00 00       	mov    ecx,0x0
+ 17ca9bc:	48 0f 42 f1          	cmovb  rsi,rcx
+ 17ca9c0:	48 29 f0             	sub    rax,rsi
+ 17ca9c3:	48 8b 4c 24 08       	mov    rcx,QWORD PTR [rsp+0x8]
+ 17ca9c8:	4c 89 24 c1          	mov    QWORD PTR [rcx+rax*8],r12
+ 17ca9cc:	85 ed                	test   ebp,ebp
+ 17ca9ce:	0f 84 ed 03 00 00    	je     17cadc1
+ 17ca9d4:	41 0f b6 4e 20       	movzx  ecx,BYTE PTR [r14+0x20]
+ 17ca9d9:	41 0f b6 46 21       	movzx  eax,BYTE PTR [r14+0x21]
+ 17ca9de:	41 c6 46 20 01       	mov    BYTE PTR [r14+0x20],0x1
+ 17ca9e3:	80 f9 01             	cmp    cl,0x1
+ 17ca9e6:	75 58                	jne    17caa40
+ 17ca9e8:	49 8b 4e 18          	mov    rcx,QWORD PTR [r14+0x18]
+ 17ca9ec:	48 85 c9             	test   rcx,rcx
+ 17ca9ef:	0f 84 9d 08 00 00    	je     17cb292
+ 17ca9f5:	49 8b 56 10          	mov    rdx,QWORD PTR [r14+0x10]
+ 17ca9f9:	48 ff c9             	dec    rcx
+ 17ca9fc:	0f b6 02             	movzx  eax,BYTE PTR [rdx]
+ 17ca9ff:	48 ff c2             	inc    rdx
+ 17caa02:	49 89 56 10          	mov    QWORD PTR [r14+0x10],rdx
+ 17caa06:	49 89 4e 18          	mov    QWORD PTR [r14+0x18],rcx
+ 17caa0a:	84 c0                	test   al,al
+ 17caa0c:	78 04                	js     17caa12
+ 17caa0e:	31 c9                	xor    ecx,ecx
+ 17caa10:	eb 2e                	jmp    17caa40
+ 17caa12:	b1 e0                	mov    cl,0xe0
+ 17caa14:	3c df                	cmp    al,0xdf
+ 17caa16:	77 28                	ja     17caa40
+ 17caa18:	3c 90                	cmp    al,0x90
+ 17caa1a:	73 06                	jae    17caa22
+ 17caa1c:	24 0f                	and    al,0xf
+ 17caa1e:	b1 80                	mov    cl,0x80
+ 17caa20:	eb 1e                	jmp    17caa40
+ 17caa22:	3c a0                	cmp    al,0xa0
+ 17caa24:	73 06                	jae    17caa2c
+ 17caa26:	24 0f                	and    al,0xf
+ 17caa28:	b1 90                	mov    cl,0x90
+ 17caa2a:	eb 14                	jmp    17caa40
+ 17caa2c:	89 c2                	mov    edx,eax
+ 17caa2e:	80 e2 1f             	and    dl,0x1f
+ 17caa31:	3c c0                	cmp    al,0xc0
+ 17caa33:	0f b6 c8             	movzx  ecx,al
+ 17caa36:	b8 a0 00 00 00       	mov    eax,0xa0
+ 17caa3b:	0f 42 c8             	cmovb  ecx,eax
+ 17caa3e:	89 d0                	mov    eax,edx
+ 17caa40:	0f b6 d1             	movzx  edx,cl
+ 17caa43:	0f b6 c8             	movzx  ecx,al
+ 17caa46:	4c 89 ff             	mov    rdi,r15
+ 17caa49:	4c 89 f6             	mov    rsi,r14
+ 17caa4c:	ff 15 2e 7b d1 04    	call   QWORD PTR [rip+0x4d17b2e]        # 64e2580
+ 17caa52:	44 0f b6 6c 24 30    	movzx  r13d,BYTE PTR [rsp+0x30]
+ 17caa58:	4c 8b 64 24 38       	mov    r12,QWORD PTR [rsp+0x38]
+ 17caa5d:	48 8b 34 24          	mov    rsi,QWORD PTR [rsp]
+ 17caa61:	41 80 fd 09          	cmp    r13b,0x9
+ 17caa65:	0f 85 35 08 00 00    	jne    17cb2a0
+ 17caa6b:	48 8b 44 24 18       	mov    rax,QWORD PTR [rsp+0x18]
+ 17caa70:	48 39 f0             	cmp    rax,rsi
+ 17caa73:	0f 85 2b ff ff ff    	jne    17ca9a4
+ 17caa79:	48 89 e7             	mov    rdi,rsp
+ 17caa7c:	ff 15 9e 7b d1 04    	call   QWORD PTR [rip+0x4d17b9e]        # 64e2620
+ 17caa82:	48 8b 34 24          	mov    rsi,QWORD PTR [rsp]
+ 17caa86:	48 8b 44 24 18       	mov    rax,QWORD PTR [rsp+0x18]
+ 17caa8b:	e9 14 ff ff ff       	jmp    17ca9a4
+ 17cab58:	49 8b 46 10          	mov    rax,QWORD PTR [r14+0x10]
+ 17cab5c:	49 8b 4e 18          	mov    rcx,QWORD PTR [r14+0x18]
+ 17cab60:	48 83 f9 04          	cmp    rcx,0x4
+ 17cab64:	0f 82 b5 00 00 00    	jb     17cac1f
+ 17cab6a:	48 83 c1 fc          	add    rcx,0xfffffffffffffffc
+ 17cab6e:	8b 28                	mov    ebp,DWORD PTR [rax]
+ 17cab70:	48 83 c0 04          	add    rax,0x4
+ 17cab74:	0f cd                	bswap  ebp
+ 17cab76:	49 89 46 10          	mov    QWORD PTR [r14+0x10],rax
+ 17cab7a:	49 89 4e 18          	mov    QWORD PTR [r14+0x18],rcx
+ 17cab7e:	e9 bb fd ff ff       	jmp    17ca93e
+ 17cabe0:	49 8b 46 10          	mov    rax,QWORD PTR [r14+0x10]
+ 17cabe4:	49 8b 4e 18          	mov    rcx,QWORD PTR [r14+0x18]
+ 17cabe8:	48 83 f9 02          	cmp    rcx,0x2
+ 17cabec:	72 31                	jb     17cac1f
+ 17cabee:	48 83 c1 fe          	add    rcx,0xfffffffffffffffe
+ 17cabf2:	0f b7 10             	movzx  edx,WORD PTR [rax]
+ 17cabf5:	66 c1 c2 08          	rol    dx,0x8
+ 17cabf9:	48 83 c0 02          	add    rax,0x2
+ 17cabfd:	49 89 46 10          	mov    QWORD PTR [r14+0x10],rax
+ 17cac01:	49 89 4e 18          	mov    QWORD PTR [r14+0x18],rcx
+ 17cac05:	0f b7 ea             	movzx  ebp,dx
+ 17cac08:	e9 31 fd ff ff       	jmp    17ca93e

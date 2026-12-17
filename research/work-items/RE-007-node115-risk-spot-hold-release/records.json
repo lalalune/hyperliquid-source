@@ -1,0 +1,144 @@
+{
+ "work_item": "RE-007-node115-risk-spot-hold-release",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-spot-hold-release",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "command": [
+   "cargo",
+   "+1.95.0",
+   "rustc",
+   "--offline",
+   "--locked",
+   "--release",
+   "--bin",
+   "spot_release",
+   "-q",
+   "--",
+   "--emit=obj"
+  ],
+  "profile": [
+   "opt-level=3",
+   "codegen-units=1",
+   "overflow-checks=true",
+   "relocation-model=pie (cargo default)"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 317,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 286,
+  "relocation_bytes": 36,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-spot-hold-release-3c0daf0",
+   "function": "spot_hold_release",
+   "component": "risk",
+   "role": "SpotClearinghouse hold release (hold -= wei, floor 0 with reporter)",
+   "attribution": "Reaches the same user-state IndexMap at self+0x370 as the spot hold raise 0x3bf4b00 (hash 0x4717440, find 0x3ee69c0, balance entry 0x3ccabb0 and or_default 0x3f16820); underflow reporter GOT 0x64e4ea8 -> 0x4524e40 with Location 0x6487478 = l1/src/qtys/impl_wei.rs:6:1, as in the registered spot balance guards; lies in the l1/src/spot_clearinghouse code range.",
+   "start": 62970608,
+   "end": 62970925,
+   "start_hex": "0x3c0daf0",
+   "end_hex": "0x3c0dc2d",
+   "target_fde_bytes": 317,
+   "built_bytes": 317,
+   "source_offset": 0,
+   "source_body_sha256": "cbd4129b5fc74563c358fd564554db6985165779912fbc7be09ef90de9d82bf7",
+   "target_body_sha256": "70b8aae6a3c38ba14bcfa96c76bdf7bb6350c30aa916143f357d0aa963930b84",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 37,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN3ext14spot_token_wei17hb4cdcfb9f1353477E",
+     "resolved": "0x64e4ef8"
+    },
+    {
+     "offset": 80,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h44d6490e646816e2E",
+     "resolved": "0x4717440"
+    },
+    {
+     "offset": 141,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h80d5d5d302d1756fE",
+     "resolved": "0x3ee69c0"
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default17h4c9978d24740f1b8E",
+     "resolved": "0x4717fb0"
+    },
+    {
+     "offset": 234,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN12spot_release13balance_entry17h1063c7f702f20ce1E",
+     "resolved": "0x3ccabb0"
+    },
+    {
+     "offset": 242,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN12spot_release12BalanceEntry10or_default17hf5275be27ec425e0E",
+     "resolved": "0x3f16820"
+    },
+    {
+     "offset": 266,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN12spot_release7Tracker5touch17hb51e709744112955E",
+     "resolved": "0x3c003c0"
+    },
+    {
+     "offset": 283,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.35bcbd8ce2e0089c7fb1893c3df4cf51.3",
+     "resolved": "0x6487478"
+    },
+    {
+     "offset": 293,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN3ext6report17h21cdbaeb1e77d76aE",
+     "resolved": "0x64e4ea8"
+    }
+   ],
+   "bytes": 317,
+   "raw_equal_bytes": 286,
+   "relocation_bytes": 36,
+   "non_relocation_bytes": 281,
+   "equal_non_relocation_bytes": 281,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

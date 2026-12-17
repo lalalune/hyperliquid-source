@@ -1,0 +1,531 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=cdylib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Clto=thin",
+  "-Csave-temps",
+  "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "validate_profile",
+   "start": 63153920,
+   "end": 63155701,
+   "source_offset": 0,
+   "source_body_sha256": "a0930af37806fed221b5a6ce21d0bb3c0117260da913ca97c0e19baf6fdba08b",
+   "target_body_sha256": "490dc3f509f68de3cdc8d54cb23f6305514ed075839ae65a0634d758b28f1ebf",
+   "relocations": [
+    {
+     "offset": 120,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 169,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 377,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1012,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1356,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1566,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1595,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1612,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1769,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1777,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 120,
+     "target": "0x64e5be8",
+     "role": "users allowed a private IP, 0x46f3fc0 (contract)"
+    },
+    {
+     "offset": 169,
+     "target": "0x64dfb50",
+     "role": "memcmp, private IP set"
+    },
+    {
+     "offset": 377,
+     "target": "0x64e9650",
+     "role": "field checks, 0x469b540 (contract)"
+    },
+    {
+     "offset": 1012,
+     "target": "0x37c8560",
+     "role": "B-tree iterator step (contract)"
+    },
+    {
+     "offset": 1356,
+     "target": "0x64dfb50",
+     "role": "memcmp, signer map"
+    },
+    {
+     "offset": 1566,
+     "target": "0x64df4a0",
+     "role": "release the name"
+    },
+    {
+     "offset": 1595,
+     "target": "0x64df4a0",
+     "role": "release the description"
+    },
+    {
+     "offset": 1612,
+     "target": "0x455a9e0",
+     "role": "ring search, signer map (contract)"
+    },
+    {
+     "offset": 1769,
+     "target": "0x3d11330",
+     "role": "drop the profile while unwinding"
+    },
+    {
+     "offset": 1777,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    }
+   ],
+   "comparison": {
+    "bytes": 1781,
+    "raw_equal_bytes": 1744,
+    "relocation_bytes": 40,
+    "non_relocation_bytes": 1741,
+    "equal_non_relocation_bytes": 1741,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     120,
+     121,
+     122,
+     123,
+     169,
+     170,
+     171,
+     172,
+     377,
+     378,
+     379,
+     380,
+     1012,
+     1013,
+     1014,
+     1015,
+     1357,
+     1358,
+     1359,
+     1566,
+     1567,
+     1568,
+     1569,
+     1595,
+     1596,
+     1597,
+     1598,
+     1612,
+     1613,
+     1614,
+     1769,
+     1770,
+     1771,
+     1777,
+     1778,
+     1779,
+     1780
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "enqueue",
+   "start": 57456496,
+   "end": 57457233,
+   "source_offset": 1781,
+   "source_body_sha256": "eb34921ac918dfce6901dfda25d927c61188bc1852065df5ad859d718bbe311f",
+   "target_body_sha256": "ddf7382eaeb10702c3edcdb5aa04bbf04b095374646753c37990f38381306102",
+   "relocations": [
+    {
+     "offset": 64,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 242,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 306,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 331,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 424,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 531,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 566,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 604,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 612,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 633,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 715,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 722,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 733,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 64,
+     "target": "0x3cd4de0",
+     "role": "pending entry (contract)"
+    },
+    {
+     "offset": 242,
+     "target": "0x3f153c0",
+     "role": "pending row (contract)"
+    },
+    {
+     "offset": 306,
+     "target": "0x450d00",
+     "role": "withdrawal delays"
+    },
+    {
+     "offset": 331,
+     "target": "0x64e0f70",
+     "role": "seconds to duration (contract)"
+    },
+    {
+     "offset": 424,
+     "target": "0x64e0f78",
+     "role": "time of day add (contract)"
+    },
+    {
+     "offset": 531,
+     "target": "0x64e0aa0",
+     "role": "date add (contract)"
+    },
+    {
+     "offset": 566,
+     "target": "0x4679d0",
+     "role": "latest representable time"
+    },
+    {
+     "offset": 604,
+     "target": "0x3ccfa20",
+     "role": "maturity entry (contract)"
+    },
+    {
+     "offset": 612,
+     "target": "0x3f16920",
+     "role": "maturity row (contract)"
+    },
+    {
+     "offset": 633,
+     "target": "0x64e6140",
+     "role": "grow the row list, 0x43bbe20 (contract)"
+    },
+    {
+     "offset": 715,
+     "target": "0x7c624d",
+     "role": "panic text"
+    },
+    {
+     "offset": 722,
+     "target": "0x647dc70",
+     "role": "panic location, l1_map/entry.rs:60:13"
+    },
+    {
+     "offset": 733,
+     "target": "0x64df770",
+     "role": "panic"
+    }
+   ],
+   "comparison": {
+    "bytes": 737,
+    "raw_equal_bytes": 689,
+    "relocation_bytes": 52,
+    "non_relocation_bytes": 685,
+    "equal_non_relocation_bytes": 685,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     64,
+     65,
+     66,
+     242,
+     243,
+     244,
+     306,
+     307,
+     308,
+     309,
+     331,
+     332,
+     333,
+     334,
+     424,
+     425,
+     426,
+     427,
+     531,
+     532,
+     533,
+     534,
+     566,
+     567,
+     568,
+     569,
+     604,
+     605,
+     606,
+     612,
+     613,
+     614,
+     633,
+     634,
+     635,
+     636,
+     715,
+     716,
+     717,
+     718,
+     722,
+     723,
+     724,
+     725,
+     733,
+     734,
+     735,
+     736
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "lock_account",
+   "start": 63173664,
+   "end": 63174041,
+   "source_offset": 2518,
+   "source_body_sha256": "08b726dee39f0196c790f8645e9a2ecf45ebc6bf30584275fd5f10f9e0b4dff9",
+   "target_body_sha256": "dd68c7f89a64d5119c7623c3a2a869e8db5521436c8d59bfc56cb21ab5386db6",
+   "relocations": [
+    {
+     "offset": 39,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 64,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 157,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 264,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 299,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 340,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 348,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 39,
+     "target": "0x454770",
+     "role": "lock durations"
+    },
+    {
+     "offset": 64,
+     "target": "0x64e0f70",
+     "role": "seconds to duration (contract)"
+    },
+    {
+     "offset": 157,
+     "target": "0x64e0f78",
+     "role": "time of day add (contract)"
+    },
+    {
+     "offset": 264,
+     "target": "0x64e0aa0",
+     "role": "date add (contract)"
+    },
+    {
+     "offset": 299,
+     "target": "0x4679d0",
+     "role": "latest representable time"
+    },
+    {
+     "offset": 340,
+     "target": "0x3cd7640",
+     "role": "account entry (contract)"
+    },
+    {
+     "offset": 348,
+     "target": "0x3f166d0",
+     "role": "account row (contract)"
+    }
+   ],
+   "comparison": {
+    "bytes": 377,
+    "raw_equal_bytes": 351,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 349,
+    "equal_non_relocation_bytes": 349,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     39,
+     40,
+     41,
+     42,
+     64,
+     65,
+     66,
+     67,
+     157,
+     158,
+     159,
+     160,
+     264,
+     265,
+     266,
+     267,
+     299,
+     300,
+     301,
+     302,
+     340,
+     341,
+     342,
+     348,
+     349,
+     350
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

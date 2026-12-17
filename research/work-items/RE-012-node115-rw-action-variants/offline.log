@@ -1,0 +1,27 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR=$d/dep cargo +1.95.0 build --offline --release --manifest-path research/work-items/RE-012-node115-lz4-timing/Cargo.toml --message-format=json > $d/a.json
+(--locked refused: the lz4-timing Cargo.lock is stale on this tree and cargo added 17 lines offline; the lock change was discarded after the build)
+$ python3 -B research/work-items/RE-012-node115-rw-action-variants/run.py $d/a.json v1 v1+ta v1+tb v1+tc v2 v3 v4 wb wc wd we wf wg wh wi wj wk wl wm wn wo
+target 0x4772530 1203 289 sub    rsp,0x98
+v1 1212 290 sub    rsp,0x98 diff_lines 197
+v1+ta 1212 290 sub    rsp,0x98 diff_lines 197
+v1+tb 1212 290 sub    rsp,0x98 diff_lines 197
+v1+tc 1212 290 sub    rsp,0x98 diff_lines 197
+v2 1221 288 sub    rsp,0xa8 diff_lines 263
+v3 1203 283 sub    rsp,0xa8 diff_lines 232
+v4 1203 283 sub    rsp,0xa8 diff_lines 232
+wb 1212 290 sub    rsp,0x98 diff_lines 197
+wc 1212 290 sub    rsp,0x98 diff_lines 197
+wd 1226 290 sub    rsp,0xa8 diff_lines 247
+we 1212 290 sub    rsp,0x98 diff_lines 197
+wf 1212 290 sub    rsp,0x98 diff_lines 197
+wg 1225 292 sub    rsp,0x98 diff_lines 155
+wh 1212 290 sub    rsp,0x98 diff_lines 197
+wi 1203 283 sub    rsp,0xa8 diff_lines 232
+wj 1188 282 sub    rsp,0xa8 diff_lines 229
+wk 1212 290 sub    rsp,0x98 diff_lines 197
+wl 1212 290 sub    rsp,0x98 diff_lines 197
+wm 1226 291 sub    rsp,0xa8 diff_lines 240
+wn 1212 290 sub    rsp,0x98 diff_lines 197
+wo 1214 288 sub    rsp,0x98 diff_lines 281

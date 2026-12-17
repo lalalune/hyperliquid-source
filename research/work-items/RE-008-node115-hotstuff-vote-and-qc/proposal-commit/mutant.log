@@ -1,0 +1,68 @@
+RE-008 #3926 Linux x86-64 #115
+751a7625d5d3e169f792525d60779c8e720b02cc
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  work/receipt3926/mutant/Cargo.lock
+18f2292c250dc7b9ef9ae8ea87b82e2d6a197f7b7a6b50bfa00b614dfe17ded8  work/receipt3926/mutant/src/voting.rs
+06e24079290d2c69e4208bf8e97d427371d530cbc8575950debf239cde69b05d  work/receipt3926/mutant/tests/commit_batches.rs
+cargo +stable test --locked --offline --manifest-path work/receipt3926/mutant/Cargo.toml --test commit_batches proposal_commit
+
+running 2 tests
+test proposal_commit_sees_the_new_row_for_a_previously_retained_qc ... ok
+test proposal_commit_survives_storage_failure_and_uses_the_new_parent_qc ... FAILED
+
+failures:
+
+---- proposal_commit_survives_storage_failure_and_uses_the_new_parent_qc stdout ----
+
+thread 'proposal_commit_survives_storage_failure_and_uses_the_new_parent_qc' (57349) panicked at tests/commit_batches.rs:310:13:
+assertion failed: matches!(commit, TwoChainCommitOutcome::Committed
+    { new_committed_round: 4, .. })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    proposal_commit_survives_storage_failure_and_uses_the_new_parent_qc
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test commit_batches`
+exit 101
+RE-008 #3926 Linux x86-64 #115
+751a7625d5d3e169f792525d60779c8e720b02cc
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+057ac4075d18a27e4d55cb0321ec42e896459bbc00547c0fd84b620239a64847  work/receipt3926/mutant/Cargo.lock
+abfe729657d8b1549b007d145365ed82227cbf149fe47d1757c27c18655bb41f  work/receipt3926/mutant/src/voting.rs
+06e24079290d2c69e4208bf8e97d427371d530cbc8575950debf239cde69b05d  work/receipt3926/mutant/tests/commit_batches.rs
+cargo +stable test --locked --offline --manifest-path work/receipt3926/mutant/Cargo.toml --test commit_batches proposal_commit
+
+running 2 tests
+test proposal_commit_survives_storage_failure_and_uses_the_new_parent_qc ... FAILED
+test proposal_commit_sees_the_new_row_for_a_previously_retained_qc ... FAILED
+
+failures:
+
+---- proposal_commit_survives_storage_failure_and_uses_the_new_parent_qc stdout ----
+
+thread 'proposal_commit_survives_storage_failure_and_uses_the_new_parent_qc' (57780) panicked at tests/commit_batches.rs:310:13:
+assertion failed: matches!(commit, TwoChainCommitOutcome::Committed
+    { new_committed_round: 4, .. })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- proposal_commit_sees_the_new_row_for_a_previously_retained_qc stdout ----
+
+thread 'proposal_commit_sees_the_new_row_for_a_previously_retained_qc' (57779) panicked at tests/commit_batches.rs:263:9:
+the newly available certified block must extend the walk
+
+
+failures:
+    proposal_commit_sees_the_new_row_for_a_previously_retained_qc
+    proposal_commit_survives_storage_failure_and_uses_the_new_parent_qc
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test commit_batches`
+exit 101

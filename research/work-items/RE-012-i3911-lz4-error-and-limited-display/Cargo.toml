@@ -1,0 +1,20 @@
+[workspace]
+
+[package]
+name = "lz4-error-and-limited-display-115"
+edition = "2021"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+anyhow = "=1.0.86"
+lz4_flex = { version = "=0.11.6", default-features = false, features = ["std", "safe-encode", "safe-decode", "checked-decode"] }
+node115-base = { path = "../../../src/node115-base" }
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16

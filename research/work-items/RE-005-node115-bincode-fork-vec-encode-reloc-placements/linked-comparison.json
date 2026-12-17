@@ -1,0 +1,1417 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "refund_location": {
+  "path": "z_forks/bincode-fork/src/de/decoder.rs",
+  "line": 93,
+  "column": 13
+ },
+ "windows": [
+  {
+   "id": "node115-fp-i3929-serialization-enc-to-vec-232bc10",
+   "start": "0x232bc10",
+   "end": "0x232bd57",
+   "bytes": 327,
+   "source": "RE-005-i3929-serialization-encode-to-vec-and-u8x20#0",
+   "raw_equal": false,
+   "linked_offset": 0,
+   "source_sha256": "8e4eb22e1fe61dca35c70d328428475f0234ee246d1210d00004aa7cd4240a91",
+   "linked_sha256": "cdf07bd6ba03aea88b8330ff42879ed91bde14c0a294ceb56dab289cdef06187",
+   "target_sha256": "cbdf2ac18fe8040797c6d662ec44757dc44ca2df5c47a64b32a96a76531ac597",
+   "relocations": [
+    {
+     "offset": 60,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 187,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 60,
+     "role": "element_codec",
+     "destination": null,
+     "basis": "open: the harness uses a stand-in element type"
+    },
+    {
+     "offset": 92,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 111,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 187,
+     "role": "element_codec",
+     "destination": null,
+     "basis": "open: the harness uses a stand-in element type"
+    },
+    {
+     "offset": 263,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 289,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 315,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 323,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-vec-dec-96a8-232be90",
+   "start": "0x232be90",
+   "end": "0x232c13f",
+   "bytes": 687,
+   "source": "RE-005-i3929-serialization-vec-decode#0",
+   "raw_equal": true,
+   "linked_offset": 327,
+   "source_sha256": "448a87b76b76cf796706c2e0a09dc845cac246f7497122465e3402d1df3b5a79",
+   "linked_sha256": "dfce92bfc02b8bfc8d725435a6e9ddb25d9bcc869b09c9c40fbbd87322010c82",
+   "target_sha256": "dfce92bfc02b8bfc8d725435a6e9ddb25d9bcc869b09c9c40fbbd87322010c82",
+   "relocations": [],
+   "sites": [
+    {
+     "offset": 35,
+     "role": "u64_decoder",
+     "destination": "0x2cd7ac0",
+     "basis": "full-body match whose outside call sites enclose this body"
+    },
+    {
+     "offset": 195,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 469,
+     "role": "grow_one",
+     "destination": "0x64e4fd8",
+     "basis": "first-use slot order between two outside neighbours"
+    },
+    {
+     "offset": 589,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 617,
+     "role": "refund_location",
+     "destination": "0x642e2a0",
+     "basis": "equal record used by the four nearest outside users"
+    },
+    {
+     "offset": 623,
+     "role": "external",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 639,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 675,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 683,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-vec-dec-32a1-232c3c0",
+   "start": "0x232c3c0",
+   "end": "0x232c5eb",
+   "bytes": 555,
+   "source": "RE-005-i3929-serialization-vec-decode#1",
+   "raw_equal": true,
+   "linked_offset": 1014,
+   "source_sha256": "c51b930a663573c1adef629f502920f9150d69e9b1ed963411c7eba2a1ef47d4",
+   "linked_sha256": "5ae5625fbd35abcbe801ddcbb06507112f295bc7428343b18bfe32f8497c85f7",
+   "target_sha256": "5ae5625fbd35abcbe801ddcbb06507112f295bc7428343b18bfe32f8497c85f7",
+   "relocations": [],
+   "sites": [
+    {
+     "offset": 29,
+     "role": "u64_decoder",
+     "destination": "0x2cd7ac0",
+     "basis": "full-body match whose outside call sites enclose this body"
+    },
+    {
+     "offset": 173,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 350,
+     "role": "grow_one",
+     "destination": "0x64e4fe8",
+     "basis": "first-use slot order between two outside neighbours"
+    },
+    {
+     "offset": 465,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 490,
+     "role": "refund_location",
+     "destination": "0x642e2a0",
+     "basis": "equal record used by the four nearest outside users"
+    },
+    {
+     "offset": 496,
+     "role": "external",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 512,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 543,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 551,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-vec-dec-96a8-232c5f0",
+   "start": "0x232c5f0",
+   "end": "0x232c89f",
+   "bytes": 687,
+   "source": "RE-005-i3929-serialization-vec-decode#2",
+   "raw_equal": true,
+   "linked_offset": 1569,
+   "source_sha256": "448a87b76b76cf796706c2e0a09dc845cac246f7497122465e3402d1df3b5a79",
+   "linked_sha256": "df3c1717bd7f478ccaab3e835c7c9a0bee1e5ca9369c1e590a37e0db05ae546c",
+   "target_sha256": "df3c1717bd7f478ccaab3e835c7c9a0bee1e5ca9369c1e590a37e0db05ae546c",
+   "relocations": [],
+   "sites": [
+    {
+     "offset": 35,
+     "role": "u64_decoder",
+     "destination": "0x2cd7ac0",
+     "basis": "full-body match whose outside call sites enclose this body"
+    },
+    {
+     "offset": 195,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 469,
+     "role": "grow_one",
+     "destination": "0x64e4ff0",
+     "basis": "first-use slot order between two outside neighbours"
+    },
+    {
+     "offset": 589,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 617,
+     "role": "refund_location",
+     "destination": "0x642e2a0",
+     "basis": "equal record used by the four nearest outside users"
+    },
+    {
+     "offset": 623,
+     "role": "external",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 639,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 675,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 683,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-vec-dec-104a8-232c8a0",
+   "start": "0x232c8a0",
+   "end": "0x232cb55",
+   "bytes": 693,
+   "source": "RE-005-i3929-serialization-vec-decode#3",
+   "raw_equal": true,
+   "linked_offset": 2256,
+   "source_sha256": "c13a09c6bc0149ddd649cfe4022a37110a0041a45003a70ebc06cd718e1d3c50",
+   "linked_sha256": "1310bd21b6552e01382db0db6cd075e21e7c1eab8577ff9382faf5a798f8e8c4",
+   "target_sha256": "1310bd21b6552e01382db0db6cd075e21e7c1eab8577ff9382faf5a798f8e8c4",
+   "relocations": [],
+   "sites": [
+    {
+     "offset": 35,
+     "role": "u64_decoder",
+     "destination": "0x2cd7ac0",
+     "basis": "full-body match whose outside call sites enclose this body"
+    },
+    {
+     "offset": 190,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 483,
+     "role": "grow_one",
+     "destination": "0x64e4ff8",
+     "basis": "first-use slot order between two outside neighbours"
+    },
+    {
+     "offset": 599,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 627,
+     "role": "refund_location",
+     "destination": "0x642e2a0",
+     "basis": "equal record used by the four nearest outside users"
+    },
+    {
+     "offset": 633,
+     "role": "external",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 649,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 681,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 689,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-vec-dec-32a8-232cb60",
+   "start": "0x232cb60",
+   "end": "0x232cd83",
+   "bytes": 547,
+   "source": "RE-005-i3929-serialization-vec-decode#4",
+   "raw_equal": true,
+   "linked_offset": 2949,
+   "source_sha256": "58d6edddc247257253c825128ef5648d4a66f725871ce691c81c7aaa2de71e30",
+   "linked_sha256": "835f6959bff375f7809ef14f1917f2257585b6f72a52da0dff999f7446dafc1e",
+   "target_sha256": "835f6959bff375f7809ef14f1917f2257585b6f72a52da0dff999f7446dafc1e",
+   "relocations": [],
+   "sites": [
+    {
+     "offset": 29,
+     "role": "u64_decoder",
+     "destination": "0x2cd7ac0",
+     "basis": "full-body match whose outside call sites enclose this body"
+    },
+    {
+     "offset": 173,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 352,
+     "role": "grow_one",
+     "destination": "0x64e5000",
+     "basis": "first-use slot order between two outside neighbours"
+    },
+    {
+     "offset": 457,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 482,
+     "role": "refund_location",
+     "destination": "0x642e2a0",
+     "basis": "equal record used by the four nearest outside users"
+    },
+    {
+     "offset": 488,
+     "role": "external",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 504,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 535,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 543,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-vec-dec-24a8-232cd90",
+   "start": "0x232cd90",
+   "end": "0x232cfd2",
+   "bytes": 578,
+   "source": "RE-005-i3929-serialization-vec-decode#5",
+   "raw_equal": true,
+   "linked_offset": 3496,
+   "source_sha256": "b74cccfadb8d97ad495d84814d389818cd73e6d91e6cc33658ea4262eca075b2",
+   "linked_sha256": "4e7fa3b1af1e78b478b3f30191fa1aabb2f0a79610903797425e6f08d83606a0",
+   "target_sha256": "4e7fa3b1af1e78b478b3f30191fa1aabb2f0a79610903797425e6f08d83606a0",
+   "relocations": [],
+   "sites": [
+    {
+     "offset": 29,
+     "role": "u64_decoder",
+     "destination": "0x2cd7ac0",
+     "basis": "full-body match whose outside call sites enclose this body"
+    },
+    {
+     "offset": 178,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 345,
+     "role": "grow_one",
+     "destination": "0x64e5008",
+     "basis": "first-use slot order between two outside neighbours"
+    },
+    {
+     "offset": 484,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 509,
+     "role": "refund_location",
+     "destination": "0x642e2a0",
+     "basis": "equal record used by the four nearest outside users"
+    },
+    {
+     "offset": 515,
+     "role": "external",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 531,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 566,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 574,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-vec-dec-72a8-232cfe0",
+   "start": "0x232cfe0",
+   "end": "0x232d262",
+   "bytes": 642,
+   "source": "RE-005-i3929-serialization-vec-decode#6",
+   "raw_equal": false,
+   "linked_offset": 4074,
+   "source_sha256": "cc6794d638eb1de9b2e97ecfdc3f3158c71bef46e949e2fe324d614ae9ccfe56",
+   "linked_sha256": "9e13aff2f3914427d5b513d98147dfd94eb67f4f705e00a98704bde5e758b3e2",
+   "target_sha256": "e6d0ac692e0fcc6f1a8c17d8cf26ded6a9c65952001720f2b6a47270d661279a",
+   "relocations": [
+    {
+     "offset": 424,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 32,
+     "role": "u64_decoder",
+     "destination": "0x2cd7ac0",
+     "basis": "full-body match whose outside call sites enclose this body"
+    },
+    {
+     "offset": 176,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 424,
+     "role": "grow_one",
+     "destination": null,
+     "basis": "open: 16 slots lead to equal bodies"
+    },
+    {
+     "offset": 544,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 572,
+     "role": "refund_location",
+     "destination": "0x642e2a0",
+     "basis": "equal record used by the four nearest outside users"
+    },
+    {
+     "offset": 578,
+     "role": "external",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 594,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 630,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 638,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-vec-dec-96a8-232d270",
+   "start": "0x232d270",
+   "end": "0x232d51f",
+   "bytes": 687,
+   "source": "RE-005-i3929-serialization-vec-decode#7",
+   "raw_equal": true,
+   "linked_offset": 4716,
+   "source_sha256": "448a87b76b76cf796706c2e0a09dc845cac246f7497122465e3402d1df3b5a79",
+   "linked_sha256": "33a844f42602fc824b1f7451d7487bcdbf6c948ae85338b7b61ccaeb6643d287",
+   "target_sha256": "33a844f42602fc824b1f7451d7487bcdbf6c948ae85338b7b61ccaeb6643d287",
+   "relocations": [],
+   "sites": [
+    {
+     "offset": 35,
+     "role": "u64_decoder",
+     "destination": "0x2cd7ac0",
+     "basis": "full-body match whose outside call sites enclose this body"
+    },
+    {
+     "offset": 195,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 469,
+     "role": "grow_one",
+     "destination": "0x64e5010",
+     "basis": "first-use slot order between two outside neighbours"
+    },
+    {
+     "offset": 589,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 617,
+     "role": "refund_location",
+     "destination": "0x642e2a0",
+     "basis": "equal record used by the four nearest outside users"
+    },
+    {
+     "offset": 623,
+     "role": "external",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 639,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 675,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 683,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-vec-dec-32a8-232d520",
+   "start": "0x232d520",
+   "end": "0x232d743",
+   "bytes": 547,
+   "source": "RE-005-i3929-serialization-vec-decode#8",
+   "raw_equal": true,
+   "linked_offset": 5403,
+   "source_sha256": "58d6edddc247257253c825128ef5648d4a66f725871ce691c81c7aaa2de71e30",
+   "linked_sha256": "2b6f9a229e98e751fa7e3c61018fae79c61e7f7098524943d7dbad95caa9cea7",
+   "target_sha256": "2b6f9a229e98e751fa7e3c61018fae79c61e7f7098524943d7dbad95caa9cea7",
+   "relocations": [],
+   "sites": [
+    {
+     "offset": 29,
+     "role": "u64_decoder",
+     "destination": "0x2cd7ac0",
+     "basis": "full-body match whose outside call sites enclose this body"
+    },
+    {
+     "offset": 173,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 352,
+     "role": "grow_one",
+     "destination": "0x64e5018",
+     "basis": "first-use slot order between two outside neighbours"
+    },
+    {
+     "offset": 457,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 482,
+     "role": "refund_location",
+     "destination": "0x642e2a0",
+     "basis": "equal record used by the four nearest outside users"
+    },
+    {
+     "offset": 488,
+     "role": "external",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 504,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 535,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 543,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-enc-to-vec-5822f70",
+   "start": "0x5822f70",
+   "end": "0x58230b7",
+   "bytes": 327,
+   "source": "RE-005-i3929-serialization-encode-to-vec-and-u8x20#2",
+   "raw_equal": false,
+   "linked_offset": 5950,
+   "source_sha256": "8e4eb22e1fe61dca35c70d328428475f0234ee246d1210d00004aa7cd4240a91",
+   "linked_sha256": "5a43844c9c729d57094c3c0d10367f6d5de34587acc67e68fb3987224e30712c",
+   "target_sha256": "ffa7aeeb0210976913a11f652573b640f1d5238e57d56ad1a376f7dff9634ba5",
+   "relocations": [
+    {
+     "offset": 60,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 187,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 60,
+     "role": "element_codec",
+     "destination": null,
+     "basis": "open: the harness uses a stand-in element type"
+    },
+    {
+     "offset": 92,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 111,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 187,
+     "role": "element_codec",
+     "destination": null,
+     "basis": "open: the harness uses a stand-in element type"
+    },
+    {
+     "offset": 263,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 289,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 315,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 323,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-enc-to-vec-58230c0",
+   "start": "0x58230c0",
+   "end": "0x5823207",
+   "bytes": 327,
+   "source": "RE-005-i3929-serialization-encode-to-vec-and-u8x20#3",
+   "raw_equal": false,
+   "linked_offset": 6277,
+   "source_sha256": "8e4eb22e1fe61dca35c70d328428475f0234ee246d1210d00004aa7cd4240a91",
+   "linked_sha256": "e8b7898a06cc18490166e6095eacf3b21a8d924b09b166cfe8f63482fbe31803",
+   "target_sha256": "8c833a8c9e13c22f536e17867cfd4c3b32f39804231ec4eb0799bc46984bb91f",
+   "relocations": [
+    {
+     "offset": 60,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 187,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 60,
+     "role": "element_codec",
+     "destination": null,
+     "basis": "open: the harness uses a stand-in element type"
+    },
+    {
+     "offset": 92,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 111,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 187,
+     "role": "element_codec",
+     "destination": null,
+     "basis": "open: the harness uses a stand-in element type"
+    },
+    {
+     "offset": 263,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 289,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 315,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 323,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-enc-to-vec-5823480",
+   "start": "0x5823480",
+   "end": "0x58235c7",
+   "bytes": 327,
+   "source": "RE-005-i3929-serialization-encode-to-vec-and-u8x20#4",
+   "raw_equal": false,
+   "linked_offset": 6604,
+   "source_sha256": "8e4eb22e1fe61dca35c70d328428475f0234ee246d1210d00004aa7cd4240a91",
+   "linked_sha256": "117369782cf2b6a0b492ae006270d555593a1f227bbd5f7f91e7f3f7e9cbaf67",
+   "target_sha256": "7ec10905b5a1ecd36e964c7e802d4e021569386a4e4ebf465b5a86ed293c1be3",
+   "relocations": [
+    {
+     "offset": 60,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 187,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 60,
+     "role": "element_codec",
+     "destination": null,
+     "basis": "open: the harness uses a stand-in element type"
+    },
+    {
+     "offset": 92,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 111,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 187,
+     "role": "element_codec",
+     "destination": null,
+     "basis": "open: the harness uses a stand-in element type"
+    },
+    {
+     "offset": 263,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 289,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 315,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 323,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-enc-to-vec-5823750",
+   "start": "0x5823750",
+   "end": "0x5823892",
+   "bytes": 322,
+   "source": "RE-005-i3929-serialization-encode-to-vec-and-u8x20#5",
+   "raw_equal": false,
+   "linked_offset": 6931,
+   "source_sha256": "9a6cb92f2c0faa22fa317b93a47e735fdc5fa2733881060d26066de9c796b0b4",
+   "linked_sha256": "f5e70261d049207cf319164ce7ae63fd9a27a3498e0ff5d015773f33d5c5e9bb",
+   "target_sha256": "1424451dd579725e1031bda3cd1ec63cf130df447d8e62d9ba3bb5944b06da1f",
+   "relocations": [
+    {
+     "offset": 55,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 180,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 55,
+     "role": "element_codec",
+     "destination": null,
+     "basis": "open: the harness uses a stand-in element type"
+    },
+    {
+     "offset": 87,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 106,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 180,
+     "role": "element_codec",
+     "destination": null,
+     "basis": "open: the harness uses a stand-in element type"
+    },
+    {
+     "offset": 256,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 284,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 310,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 318,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-enc-to-vec-58241f0",
+   "start": "0x58241f0",
+   "end": "0x5824337",
+   "bytes": 327,
+   "source": "RE-005-i3929-serialization-encode-to-vec-and-u8x20#6",
+   "raw_equal": false,
+   "linked_offset": 7253,
+   "source_sha256": "8e4eb22e1fe61dca35c70d328428475f0234ee246d1210d00004aa7cd4240a91",
+   "linked_sha256": "4b5155d77984f03322f237966df70c1863fd8414e1badc7526587c4f4638b067",
+   "target_sha256": "6bb951d4317ba526e86678f07a691d4a09b61dc6f02a37c5ad1c9a8f65ff404a",
+   "relocations": [
+    {
+     "offset": 60,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 187,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 60,
+     "role": "element_codec",
+     "destination": null,
+     "basis": "open: the harness uses a stand-in element type"
+    },
+    {
+     "offset": 92,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 111,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 187,
+     "role": "element_codec",
+     "destination": null,
+     "basis": "open: the harness uses a stand-in element type"
+    },
+    {
+     "offset": 263,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 289,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 315,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 323,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-vec-dec-24a8-58251a0",
+   "start": "0x58251a0",
+   "end": "0x58253e2",
+   "bytes": 578,
+   "source": "RE-005-i3929-serialization-vec-decode#9",
+   "raw_equal": false,
+   "linked_offset": 7580,
+   "source_sha256": "b74cccfadb8d97ad495d84814d389818cd73e6d91e6cc33658ea4262eca075b2",
+   "linked_sha256": "e9330a1f605eedde4c3afb3a6712bb4832430a2a00ff6461db6afef7f6d36a52",
+   "target_sha256": "f8e5d7170bcb8c8519bb4e6cb13469ef6b0891adb646e13fffc0e2a0e8f588f2",
+   "relocations": [
+    {
+     "offset": 345,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 29,
+     "role": "u64_decoder",
+     "destination": "0x5821250",
+     "basis": "full-body match whose outside call sites enclose this body"
+    },
+    {
+     "offset": 178,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 345,
+     "role": "grow_one",
+     "destination": null,
+     "basis": "open: 36 slots lead to equal bodies"
+    },
+    {
+     "offset": 484,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 509,
+     "role": "refund_location",
+     "destination": "0x64b0ff0",
+     "basis": "equal record used by the four nearest outside users"
+    },
+    {
+     "offset": 515,
+     "role": "external",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 531,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 566,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 574,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-vec-dec-72a8-dir-58253f0",
+   "start": "0x58253f0",
+   "end": "0x582566f",
+   "bytes": 639,
+   "source": "RE-005-i3929-serialization-vec-decode#10",
+   "raw_equal": false,
+   "linked_offset": 8158,
+   "source_sha256": "e2b7e371775cedf9a145a04bbcd450a4d840223c8f534e9775770eabb28bc023",
+   "linked_sha256": "b3c9d47864dcb2a18137ccc645ecea3b1f722fc47a49edf5e9cf49505f917c65",
+   "target_sha256": "9c59b664d8a302fae94ab9804cd7bcd41a4ea3f9f27d8297367ef9aceb614941",
+   "relocations": [
+    {
+     "offset": 341,
+     "type": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 424,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 29,
+     "role": "u64_decoder",
+     "destination": "0x5821250",
+     "basis": "full-body match whose outside call sites enclose this body"
+    },
+    {
+     "offset": 175,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 341,
+     "role": "element_codec",
+     "destination": null,
+     "basis": "open: the harness uses a stand-in element type"
+    },
+    {
+     "offset": 424,
+     "role": "grow_one",
+     "destination": null,
+     "basis": "open: 16 slots lead to equal bodies"
+    },
+    {
+     "offset": 544,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 569,
+     "role": "refund_location",
+     "destination": "0x64b0ff0",
+     "basis": "equal record used by the four nearest outside users"
+    },
+    {
+     "offset": 575,
+     "role": "external",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 591,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 627,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 635,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-vec-dec-96a8-5825bb0",
+   "start": "0x5825bb0",
+   "end": "0x5825e5f",
+   "bytes": 687,
+   "source": "RE-005-i3929-serialization-vec-decode#11",
+   "raw_equal": false,
+   "linked_offset": 8797,
+   "source_sha256": "448a87b76b76cf796706c2e0a09dc845cac246f7497122465e3402d1df3b5a79",
+   "linked_sha256": "10a8c9a22425682b3a696dff48194df83f5ac8b5e9afa03563910c948cc835b6",
+   "target_sha256": "f26876ce953cd2a47d37254521bac07c2150d9650b221c843d47e177fe78805f",
+   "relocations": [
+    {
+     "offset": 469,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 35,
+     "role": "u64_decoder",
+     "destination": "0x5821250",
+     "basis": "full-body match whose outside call sites enclose this body"
+    },
+    {
+     "offset": 195,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 469,
+     "role": "grow_one",
+     "destination": null,
+     "basis": "open: 25 slots lead to equal bodies"
+    },
+    {
+     "offset": 589,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 617,
+     "role": "refund_location",
+     "destination": "0x64b0ff0",
+     "basis": "equal record used by the four nearest outside users"
+    },
+    {
+     "offset": 623,
+     "role": "external",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 639,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 675,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 683,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  },
+  {
+   "id": "node115-fp-i3929-serialization-vec-dec-96a8-5826110",
+   "start": "0x5826110",
+   "end": "0x58263bf",
+   "bytes": 687,
+   "source": "RE-005-i3929-serialization-vec-decode#12",
+   "raw_equal": false,
+   "linked_offset": 9484,
+   "source_sha256": "448a87b76b76cf796706c2e0a09dc845cac246f7497122465e3402d1df3b5a79",
+   "linked_sha256": "dfb420a4e65d15e64f5dbb863b1b8bf3a42ff63d7ecff7602139e8af60d81e3b",
+   "target_sha256": "4ef8cb3080eef925589b00e6bc942372e7114174600015f0cf4faf46eaa50faf",
+   "relocations": [
+    {
+     "offset": 469,
+     "type": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "sites": [
+    {
+     "offset": 35,
+     "role": "u64_decoder",
+     "destination": "0x5821250",
+     "basis": "full-body match whose outside call sites enclose this body"
+    },
+    {
+     "offset": 195,
+     "role": "external",
+     "destination": "0x64df480",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 469,
+     "role": "grow_one",
+     "destination": null,
+     "basis": "open: 25 slots lead to equal bodies"
+    },
+    {
+     "offset": 589,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 617,
+     "role": "refund_location",
+     "destination": "0x64b0ff0",
+     "basis": "equal record used by the four nearest outside users"
+    },
+    {
+     "offset": 623,
+     "role": "external",
+     "destination": "0x64df848",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 639,
+     "role": "external",
+     "destination": "0x64df498",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 675,
+     "role": "external",
+     "destination": "0x64df4a0",
+     "basis": "pinned external slot"
+    },
+    {
+     "offset": 683,
+     "role": "external",
+     "destination": "0x63f0a50",
+     "basis": "pinned external slot"
+    }
+   ]
+  }
+ ],
+ "controls": {
+  "shifted": 148,
+  "other_slot": 596,
+  "other_decoder": 13,
+  "other_location": 26,
+  "body_flip": 19
+ }
+}

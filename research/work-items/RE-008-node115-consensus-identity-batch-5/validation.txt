@@ -1,0 +1,176 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 -B research/work-items/RE-008-node115-consensus-identity-batch-5/verify.py
+   Compiling libc v0.2.189
+   Compiling autocfg v1.5.0
+   Compiling parking_lot_core v0.9.11
+   Compiling scopeguard v1.2.0
+   Compiling cfg-if v1.0.4
+   Compiling smallvec v1.15.1
+   Compiling lock_api v0.4.13
+   Compiling parking_lot v0.12.4
+   Compiling rpc-probe v0.1.0 (/workspace/workers/consensus-3926/work/tmpttmxy6o7)
+    Finished `release` profile [optimized] target(s) in 1.40s
+warning: trait `TransactionStore` is never used
+  --> rpc_store.rs:28:11
+   |
+28 | pub trait TransactionStore<V> {
+   |           ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `store_transaction` is never used
+  --> rpc_store.rs:36:8
+   |
+36 | pub fn store_transaction<G: DerefMut, V>(
+   |        ^^^^^^^^^^^^^^^^^
+
+warning: 2 warnings emitted
+
+   Compiling libc v0.2.189
+   Compiling autocfg v1.5.0
+   Compiling parking_lot_core v0.9.11
+   Compiling cfg-if v1.0.4
+   Compiling scopeguard v1.2.0
+   Compiling smallvec v1.15.1
+   Compiling lock_api v0.4.13
+   Compiling parking_lot v0.12.4
+   Compiling rpc-probe v0.1.0 (/workspace/workers/consensus-3926/work/tmp_5vx34ec)
+    Finished `release` profile [optimized] target(s) in 0.97s
+warning: trait `TransactionStore` is never used
+  --> rpc_store.rs:28:11
+   |
+28 | pub trait TransactionStore<V> {
+   |           ^^^^^^^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `store_transaction` is never used
+  --> rpc_store.rs:36:8
+   |
+36 | pub fn store_transaction<G: DerefMut, V>(
+   |        ^^^^^^^^^^^^^^^^^
+
+warning: 2 warnings emitted
+
+{'bytes': 437, 'raw_equal_bytes': 367, 'relocation_bytes': 76, 'non_relocation_bytes': 361, 'equal_non_relocation_bytes': 361, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [39, 40, 41, 69, 70, 71, 113, 114, 115, 159, 160, 161, 162, 166, 167, 168, 169, 183, 184, 185, 202, 203, 204, 205, 221, 222, 223, 259, 260, 261, 279, 280, 281, 282, 311, 312, 313, 314, 327, 328, 329, 330, 350, 351, 352, 353, 370, 371, 372, 373, 378, 379, 380, 381, 406, 407, 408, 409, 414, 415, 416, 417, 425, 426, 427, 428, 433, 434, 435, 436], 'non_relocation_difference_offsets': []}
+PASS #115 block store, two builds, Location, 19 operands, instruction and edge controls
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-consensus/Cargo.toml
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (src/node115-consensus/target/debug/deps/node115_consensus-08deaee5410809ec)
+running 29 tests
+test admission::tests::block_certificate_round_selection_matches_rule1 ... ok
+test commit::tests::quorum_u128_enforces_strict_two_thirds_without_u64_overflow ... ok
+test admission::tests::signed_block_admission_enforces_stakes_signer_and_rules ... ok
+test admission::tests::signed_timeout_admission_enforces_pair_round_order_and_nested_qc ... ok
+test heartbeat::tests::heartbeat_tracker_window_180s_and_ema_snapshot ... ok
+test commit::tests::two_chain_commit_and_register_guards_match_node115_rules ... ok
+test liner::tests::exact_threshold_and_non_hex_content ... ok
+test block_rules::tests::block_rules_enforces_proposer_tx_cap_100_dedup_and_extra_qc_bounds ... ok
+test proposer::tests::missing_history_and_empty_schedule_return_native_tags ... ok
+test liner::tests::bypass_preserves_allocation ... ok
+test round_progression::tests::advance_round_rejects_stale_and_saturates_at_u64_max ... ok
+test proposer::tests::proposer_selection_excludes_jailed_and_wraps_by_schedule_len ... ok
+test round_progression::tests::jailed_query_round_matches_fast_window_and_saturation ... ok
+test round_progression::tests::jailed_history_lookup_warns_without_rejecting_and_rejects_empty ... ok
+test round_progression::tests::amplify_timeout_matches_saturating_mul3_and_u64_max_boundary ... ok
+test round_progression::tests::tc_builder_empty_returns_none_and_ties_prefer_last_element ... ok
+test round_progression::tests::timeout_amplification_then_quorum_advances_round_and_enables_leader_timer ... ok
+test rpc_block::tests::move_whole_block_before_sampling ... ok
+test rpc_store::tests::sample_after_release_only_for_one ... ok
+test tc_verify::tests::tc_verify_checks_empty_round_invariant_quorum_nested_qc_and_sigs ... ok
+test voting::tests::process_qc_detects_equivocation_and_advances_round ... ok
+test voting::tests::try_vote_enforces_5mb_cap_timeout_excl_3_5s_drift_and_50ms_pacing ... ok
+test wire_codec::tests::zigzag_and_try_propose_guards_work_end_to_end ... ok
+test liner::tests::byte_budgets_respect_all_scalar_widths ... ok
+test timeout_flow::tests::timer_selector_clears_enabled_sets_done_and_reports_pending_or_complete ... ok
+test wire_codec::tests::vote_timeout_and_peer_serializers_match_0x5823db0_layout ... ok
+test timeout_flow::tests::saturating_timeout_counter_thresholds_and_u64_max ... ok
+test rpc_block::tests::unwind_drops_owned_block_once_without_sampling ... ok
+test rpc_store::tests::unwind_before_and_during_insert_releases_one_owner ... ok
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/highest_qc.rs (src/node115-consensus/target/debug/deps/highest_qc-d6c1d68dc5f1272e)
+running 3 tests
+test maximum_round_repeats_advance_without_replacing_payload ... ok
+test summary_replacement_cannot_leave_stale_signatures ... ok
+test retention_and_round_advance_have_distinct_thresholds ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/integration.rs (src/node115-consensus/target/debug/deps/integration-4831a6c37d4bc667)
+running 1 test
+test hotstuff2_propose_vote_quorum_two_chain_commit_and_heartbeat_loop ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/signature_decode.rs (src/node115-consensus/target/debug/deps/signature_decode-7cc6df0f6449da09)
+running 4 tests
+test both_precharges_and_final_byte_have_distinct_failure_points ... ok
+test fast_and_slow_invalid_markers_and_nonminimal_payloads ... ok
+test limb_boundaries_and_uninterpreted_recovery ... ok
+test short_reads_commit_the_marker_and_keep_the_unread_payload ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/signing.rs (src/node115-consensus/target/debug/deps/signing-b6afa708282615ce)
+running 8 tests
+test admission_digests_are_bound_to_the_same_inputs_as_the_rules ... ok
+test tc_selects_before_normalization_and_keeps_whole_last_duplicate ... ok
+test admitted_timeout_advances_and_supplies_a_verifiable_block_parent ... ok
+test packed_calendar_reaches_the_block_preimage ... ok
+test five_dispatch_arms_and_all_snapshot_options ... ok
+test published_secp256k1_recovery_vector_and_rejections ... ok
+test quorum_uses_both_thresholds_and_rechecks_each_retained_round ... ok
+test stake_lookup_uses_the_selected_certificate_before_hashing ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/timeout_ingress.rs (src/node115-consensus/target/debug/deps/timeout_ingress-2467c89571c77f5e)
+running 9 tests
+test proposal_refresh_precedes_both_round_loads_and_skips_equal_tc ... ok
+test proposal_uses_stake_keys_only_after_leader_and_unsigned_watermark ... ok
+test handler_keeps_store_on_last_tied_stake_lookup_failure ... ok
+test prefilter_precedes_admission_and_replacement_is_strict ... ok
+test handler_amplifies_once_before_count_quorum_and_builds_local_tc ... ok
+test timeout_caps_by_local_round_only_after_qc_fails_to_advance ... ok
+test handler_distinguishes_stake_boundaries_and_qc_short_circuit ... ok
+test zero_hash_compares_both_state_rounds ... ok
+test timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vote_batches.rs (src/node115-consensus/target/debug/deps/vote_batches-1f5db257da22c4fd)
+running 9 tests
+test ancestor_hit_stops_vote_before_state_updates ... ok
+test availability_precedes_time_on_the_same_header_only ... ok
+test committed_header_is_compared_but_its_parent_is_ignored ... ok
+test state_batch_hit_blocks_vote_without_an_ancestor_match ... ok
+test every_uncommitted_batch_must_be_local_but_only_candidate_bytes_count ... ok
+test timestamps_must_increase_on_every_uncommitted_edge ... ok
+test later_ancestor_hit_precedes_final_size_check_but_follows_availability ... ok
+test state_lookup_checks_all_bytes_and_preserves_batch_order ... ok
+test committed_boundary_and_each_single_bit_miss_allow_vote ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vote_certificate.rs (src/node115-consensus/target/debug/deps/vote_certificate-c4dfd1dfc763591b)
+running 3 tests
+test timeout_round_is_independent_of_parent_hash_and_stake_source ... ok
+test adjacent_round_comparison_saturates ... ok
+test adjacent_qc_drives_both_membership_and_routing ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vote_drift.rs (src/node115-consensus/target/debug/deps/vote_drift-6846db09f553bae8)
+running 2 tests
+test large_absolute_timestamps_keep_nanosecond_precision ... ok
+test absolute_seconds_boundary_across_midnight ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vote_order.rs (src/node115-consensus/target/debug/deps/vote_order-532d4692fa7a90c4)
+running 3 tests
+test failed_first_match_never_falls_through ... ok
+test invalid_ring_does_not_replace_snapshot ... ok
+test every_split_chooses_first_live_match_and_resolves_parent ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/vote_stakes.rs (src/node115-consensus/target/debug/deps/vote_stakes-941d6673dd3fb8f1)
+running 2 tests
+test missing_snapshot_precedes_timeout ... ok
+test vote_uses_delayed_stakes_and_full_key_even_at_zero_weight ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

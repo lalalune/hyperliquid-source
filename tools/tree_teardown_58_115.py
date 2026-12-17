@@ -21,6 +21,14 @@ post-order either way, so the model is a plain recursion. A null
 head destroys nothing. The binary has no cycle guard; the model
 raises on a revisited node instead of looping, and cyclic
 behavior is not claimed.
+
+Shapes are read exactly: a pointer spelling is None or an exact
+int at qword width (bool and int subclasses are refused, so a
+subclass ``__and__`` cannot spell a dangling pointer as null or
+a null as dangling), every node is an exact Node58 whose slots
+are snapshotted once from a plain dict, and the whole tree is
+validated before any event is appended, so a malformed node
+after a valid prefix is refused with nothing emitted.
 """
 
 _NODE_SIZE = 0x58
@@ -31,16 +39,33 @@ def _is_null_pointer(value, name):
     """True for a null pointer spelling: None or a qword zero.
 
     The next/child/nested fields are qword pointers, so 0 and
-    1 << 64 are the null pointer; a bool is not a pointer
-    spelling and is refused. Node objects are non-null.
+    1 << 64 are the null pointer; a bool or any other int
+    subclass is not a pointer spelling and is refused (its
+    ``__and__`` could report a different qword than it spells).
+    Node objects and nested identities are non-null.
     """
     if value is None:
         return True
-    if isinstance(value, bool):
-        raise ValueError("%s pointer must not be a bool" % name)
     if isinstance(value, int):
+        if type(value) is not int:
+            raise ValueError(
+                "%s pointer must be an exact integer" % name)
         return value & _MASK64 == 0
     return False
+
+
+def _snapshot(node):
+    """Snapshot one node's slots exactly once, or refuse it."""
+    if type(node) is not Node58:
+        raise ValueError("node must be an exact Node58: %r" % (node,))
+    slots = node.__dict__
+    if type(slots) is not dict:
+        raise ValueError("node slots must be a plain dict")
+    try:
+        return (slots["name"], slots["child"], slots["next"],
+                slots["nested"])
+    except KeyError:
+        raise ValueError("node is missing a slot: %r" % (node,))
 
 
 class Node58:
@@ -59,27 +84,34 @@ def destroy(head, events=None):
     Appends (``"nested"``, name) when a node's nested tree is
     torn down and (``"delete"``, name, 0x58) when a node is
     deleted, in the binary's observable order. Returns the
-    event list. Raises ValueError on a revisited node.
+    event list. Raises ValueError on a revisited node or a
+    malformed shape, with nothing appended in either case: the
+    whole tree is validated and its events snapshotted before
+    the first append.
     """
     if events is None:
         events = []
-    seen = set()
+    elif type(events) is not list:
+        raise ValueError("events must be a plain list")
+    collected = []
     if not _is_null_pointer(head, "head"):
-        _destroy_chain(head, events, seen)
+        _destroy_chain(head, collected, set())
+    events.extend(collected)
     return events
 
 
 def _destroy_chain(head, events, seen):
     node = head
     while not _is_null_pointer(node, "next"):
-        if isinstance(node, int):
+        if type(node) is int:
             raise ValueError("dangling node pointer: %r" % (node,))
+        name, child, next_node, nested = _snapshot(node)
         if id(node) in seen:
-            raise ValueError("cycle: node %r revisited" % (node.name,))
+            raise ValueError("cycle: node %r revisited" % (name,))
         seen.add(id(node))
-        if not _is_null_pointer(node.child, "child"):
-            _destroy_chain(node.child, events, seen)
-        if not _is_null_pointer(node.nested, "nested"):
-            events.append(("nested", node.name))
-        events.append(("delete", node.name, _NODE_SIZE))
-        node = node.next
+        if not _is_null_pointer(child, "child"):
+            _destroy_chain(child, events, seen)
+        if not _is_null_pointer(nested, "nested"):
+            events.append(("nested", name))
+        events.append(("delete", name, _NODE_SIZE))
+        node = next_node

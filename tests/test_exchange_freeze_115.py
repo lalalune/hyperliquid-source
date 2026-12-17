@@ -68,5 +68,50 @@ class PreludeTests(unittest.TestCase):
             machine.call(0)
 
 
+class ExactFieldTests(unittest.TestCase):
+    """Model fields are native words: outer/tag dwords, height/target
+    qwords, an exact lane selector, and a positive qword cadence on
+    the secondary lanes. Loose spellings must not spell a field."""
+
+    def test_fields_read_at_native_width(self):
+        u64 = subject.cpu.U64
+        # Outer tag is a dword: 2 + 2**32 is the outer-tag handoff.
+        self.assertEqual(subject.model(0, 2 + (1 << 32), 1, 10001, 10001, 0), 'R')
+        # Freeze tag is a dword: 1 + 2**32 arms the past-target gate.
+        self.assertEqual(subject.model(0, 0, 1 + (1 << 32), 10001, 10000, 0), 'X')
+        # Height/target are qwords: wide spellings wrap.
+        self.assertEqual(subject.model(0, 0, 0, (1 << 64) + 10000, 0, 0), 'P\t1\t0')
+        self.assertEqual(subject.model(0, 0, 1, 10001, (1 << 64) + 10000, 0), 'X')
+        self.assertEqual(subject.model(1, 0, 0, 1000, 0, u64), 'K')
+
+    def test_loose_spellings_refuse(self):
+        class LyingInt(int):
+            def __mod__(self, other):
+                return 0
+
+        bad = [
+            (True, 0, 0, 1000, 0, 1000),       # bool lane
+            (3, 0, 0, 1000, 0, 1000),          # fabricated lane
+            (0, 2.0, 1, 10000, 9999, 0),       # float outer tag
+            (0, 0, True, 10001, 10000, 0),     # bool freeze tag
+            (0, 0, 0, 10000.0, 0, 0),          # float height
+            (0, 0, 0, LyingInt(10001), 0, 0),  # int subclass height
+            (0, 0, 1, 10001, None, 0),         # armed gate, no target
+            (1, 0, 0, 1000, 0, True),          # bool cadence
+            (1, 0, 0, 1000, 0, 1000.0),        # float cadence
+            (1, 0, 0, 1000, 0, (1 << 64) + 1000),  # cadence past qword
+            (1, 0, 0, 1000, 0, 0),             # zero cadence
+        ]
+        for args in bad:
+            with self.assertRaises(ValueError, msg=repr(args)):
+                subject.model(*args)
+
+    def test_unread_fields_stay_unread(self):
+        # Lane 0 has no secondary cadence; a disarmed tag never
+        # reads the freeze target.
+        self.assertEqual(subject.model(0, 0, 0, 1000, 'unread', 'unread'), 'K')
+        self.assertEqual(subject.model(0, 2, None, 10000, None, 1), 'R')
+
+
 if __name__ == '__main__':
     unittest.main()

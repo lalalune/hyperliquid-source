@@ -1,0 +1,78 @@
+set -e
+git rev-parse HEAD
+8d19506b000f3126c0b8c71648832df8c2dd5996
+python3 --version
+Python 3.12.3
+cargo +stable --version
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc +stable --version
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+sha256sum artifacts/node/115/hl-node tests/test_foundation_l1pair_drop_variants_115.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+e8b9d4da54384c3e0d9fc5829c04144ac16ad0e6651ab2c449e87e5d329bc447  tests/test_foundation_l1pair_drop_variants_115.py
+grep '^0x1d9f610[[:space:]]' work/index/node-115-fde.tsv
+0x1d9f610	0x1d9f77a	362	.text	0x10b3438	0x103d604	0x1c906c	12858
+python3 tests/test_foundation_l1pair_drop_variants_115.py -v
+test_complete_fdes_and_local_callees (__main__.L1PairDropVariants.test_complete_fdes_and_local_callees) ... ok
+test_pins (__main__.L1PairDropVariants.test_pins) ... ok
+test_recompare_bindings_and_negative_control (__main__.L1PairDropVariants.test_recompare_bindings_and_negative_control) ... ok
+test_registered_canonicals_reproduced (__main__.L1PairDropVariants.test_registered_canonicals_reproduced) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.306s
+
+OK
+PYTHONPATH=tests python3 - <<'PY'
+from test_foundation_l1pair_drop_variants_115 import L1PairDropVariants as Case
+Case.setUpClass()
+case = Case()
+r = case.doc['records'][3]
+w = case.reg[r['id']]
+prior = w['prior_candidate']
+row = case.wave['records'][87]
+for owner in (prior, w):
+    print(owner['id'], owner['relocations'], owner['source'])
+print('target', r['target_body_sha256'])
+target = case.rd(r['start'], 362)
+for rel in r['relocations']:
+    i = rel['offset']
+    print(i, target[i:i+4].hex(), hex(case.dest(r['start'], rel)), 'masked' if rel in row['relocations'] else 'placed')
+for field, key, wrong in (
+    (prior['relocations']['pointer'], 1, 87),
+    (w['relocations']['pointer'], 1, 3),
+    (w['source'], 'path', prior['source']['path']),
+    (prior['relocations'], 'path', w['evidence']),
+    (row['relocations'][0], 'addend', 0),
+    (r['relocations'][0], 'kind', 4),
+):
+    old = field[key]
+    field[key] = wrong
+    try:
+        case.test_recompare_bindings_and_negative_control()
+    except AssertionError as exc:
+        print('rejected', key, old, '->', wrong, str(exc).splitlines()[0][:95].rstrip())
+    else:
+        raise AssertionError('corruption accepted')
+    finally:
+        field[key] = old
+case.test_recompare_bindings_and_negative_control()
+print('restored inputs passed')
+PY
+node115-l1pair-variant-1d9f610 {'path': 'research/work-items/RE-001-node115-foundation-l1pair-drop-variants/windows.json', 'pointer': ['records', 3, 'relocations']} {'path': 'research/work-items/RE-001-node115-foundation-l1pair-drop-variants/bodies.bin', 'encoding': 'binary', 'offset': 1086, 'length': 362, 'body_sha256': 'da987f6d132c6f10e5a18ee1174129bd5ee9558ec1fa6895fd7bda846ca8799c'}
+node115-l1pair-variant-1d9f610 {'path': 'research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json', 'pointer': ['records', 87, 'relocations']} {'path': 'research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin', 'encoding': 'binary', 'offset': 22269, 'length': 362, 'body_sha256': 'e8c79f11aecf752fc1d3557a886b27a7ee5b889ef28859362c7647c3278efac6'}
+target bcded67213a5afbc7df17ee6aaf2ffd49cf2195daf7378a393720e861729c9ae
+99 29fe7304 0x64df4a0 placed
+151 95c76a00 0x244be40 placed
+274 7afd7304 0x64df4a0 placed
+311 45886a00 0x2447f90 placed
+344 3433ffff 0x1d92aa0 masked
+352 dc126504 0x63f0a50 placed
+358 46fd7304 0x64df4c0 placed
+rejected 1 3 -> 87 {'pat[66 chars]iants/windows.json', 'pointer': ['records', 87, 'relocations']} != {'pat[66 char
+rejected 1 87 -> 3 {'pat[64 chars]e3/comparison.json', 'pointer': ['records', 3, 'relocations']} != {'pat[64 chars
+rejected path research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin -> research/work-items/RE-001-node115-foundation-l1pair-drop-variants/bodies.bin {'pat[27 chars]-001-node115-foundation-l1pair-drop-variants/b[143 chars]ac6'} != {'pat[27 chars
+rejected path research/work-items/RE-001-node115-foundation-l1pair-drop-variants/windows.json -> research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json {'pat[27 chars]-001-i3906-foundation-relocations-wave3/compar[48 chars]ns']} != {'pat[27 chars]
+rejected addend -4 -> 0 Lists differ: [{'offset': 344, 'kind': 4, 'width': 4, 'addend': 0}] != [{'offset': 344, 'kind':
+rejected kind 9 -> 4 Lists differ: [{'of[14 chars]nd': 4, 'width': 4, 'addend': -4}, {'offset': [307 chars] -4}] !=
+restored inputs passed
+exit=0

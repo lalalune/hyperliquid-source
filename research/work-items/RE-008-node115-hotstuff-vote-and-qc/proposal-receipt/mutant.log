@@ -1,0 +1,41 @@
+RE-008 #3926 ignore extra QC
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+eb8066470b8510ccff80b17eb7569183bc92f1db7d0753a22d151ce54d0754ec  work/receipt-mutant/src/voting.rs
+cargo +stable test --locked --offline --manifest-path work/receipt-mutant/Cargo.toml --test vote_certificate proposal_receipt
+
+running 3 tests
+test proposal_receipt_storage_failure_keeps_qc_but_skips_proposer_update ... FAILED
+test proposal_receipt_records_an_older_parent_without_replacing_the_local_qc ... FAILED
+test proposal_receipt_processes_only_the_selected_qc_before_storage ... FAILED
+
+failures:
+
+---- proposal_receipt_storage_failure_keeps_qc_but_skips_proposer_update stdout ----
+
+thread 'proposal_receipt_storage_failure_keeps_qc_but_skips_proposer_update' (135737) panicked at tests/vote_certificate.rs:159:5:
+assertion `left == right` failed
+  left: Some(Certificate { sigs: Ring { rows: [], head: 0, len: 0 }, pair: [8, 9], f30: 2001, f38: 1999, f40: 100, hash: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3] })
+ right: Some(Certificate { sigs: Ring { rows: [], head: 0, len: 0 }, pair: [8, 9], f30: 2011, f38: 2010, f40: 97, hash: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5] })
+
+---- proposal_receipt_records_an_older_parent_without_replacing_the_local_qc stdout ----
+
+thread 'proposal_receipt_records_an_older_parent_without_replacing_the_local_qc' (135736) panicked at tests/vote_certificate.rs:182:38:
+no entry found for key
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- proposal_receipt_processes_only_the_selected_qc_before_storage stdout ----
+
+thread 'proposal_receipt_processes_only_the_selected_qc_before_storage' (135735) panicked at tests/vote_certificate.rs:137:17:
+assertion `left == right` failed
+  left: Some(Certificate { sigs: Ring { rows: [], head: 0, len: 0 }, pair: [8, 9], f30: 2001, f38: 1999, f40: 100, hash: [3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3] })
+ right: Some(Certificate { sigs: Ring { rows: [], head: 0, len: 0 }, pair: [8, 9], f30: 2009, f38: 2008, f40: 98, hash: [4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4] })
+
+
+failures:
+    proposal_receipt_processes_only_the_selected_qc_before_storage
+    proposal_receipt_records_an_older_parent_without_replacing_the_local_qc
+    proposal_receipt_storage_failure_keeps_qc_but_skips_proposer_update
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+exit 101

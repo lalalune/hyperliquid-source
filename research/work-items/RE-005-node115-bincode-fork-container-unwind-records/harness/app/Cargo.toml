@@ -1,0 +1,8 @@
+[package]
+name = "app"
+version = "0.1.0"
+edition = "2021"
+[dependencies]
+bincode_fork = { path = "../bincode_fork" }
+types_crate = { path = "../types_crate" }
+tikv-jemallocator = "=0.6.0"

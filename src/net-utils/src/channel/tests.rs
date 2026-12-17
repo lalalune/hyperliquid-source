@@ -112,3 +112,57 @@ fn failed_send_drops_nonclone_value_when_receiver_is_gone() {
     assert_eq!(Arc::strong_count(&alive), 1);
     assert_eq!(tx.pending.load(Relaxed), 0);
 }
+
+#[test]
+fn replacing_cancelled_waiter_receives_frame_sent_by_old_waker_drop() {
+    // #115 0x5ce91fb releases the registration before 0x5ce920b drops
+    // the old waker. Publish in that gap before the repoll at 0x2ced7d3.
+    struct PublishOnDrop {
+        tx: std::sync::Weak<Sender<Arc<Vec<u8>>>>,
+        wakes: Arc<Signal>,
+    }
+
+    impl Wake for PublishOnDrop {
+        fn wake(self: Arc<Self>) {
+            self.wakes.clone().wake();
+        }
+    }
+
+    impl Drop for PublishOnDrop {
+        fn drop(&mut self) {
+            if let Some(tx) = self.tx.upgrade() {
+                tx.send(Arc::new(vec![42]));
+            }
+        }
+    }
+
+    let (tx, mut rx) = unbounded();
+    let tx = Arc::new(tx);
+    let old_signal = Arc::new(Signal::default());
+    {
+        let old = Waker::from(Arc::new(PublishOnDrop {
+            tx: Arc::downgrade(&tx),
+            wakes: old_signal.clone(),
+        }));
+        let mut cancelled = pin!(rx.recv());
+        assert_eq!(
+            cancelled.as_mut().poll(&mut Context::from_waker(&old)),
+            Poll::Pending
+        );
+    }
+    assert_eq!(rx.pending(), 0);
+
+    let signal = Arc::new(Signal::default());
+    let replacement = Waker::from(signal.clone());
+    let mut cx = Context::from_waker(&replacement);
+    assert_eq!(
+        pin!(rx.recv()).poll(&mut cx),
+        Poll::Ready(Some(Arc::new(vec![42])))
+    );
+    assert_eq!(old_signal.0.load(Relaxed), 0);
+    assert_eq!(signal.0.load(Relaxed), 1);
+    assert_eq!(rx.pending(), 0);
+    drop(tx);
+    assert_eq!(signal.0.load(Relaxed), 1);
+    assert_eq!(pin!(rx.recv()).poll(&mut cx), Poll::Ready(None));
+}

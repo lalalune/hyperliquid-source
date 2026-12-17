@@ -1,0 +1,803 @@
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+ae36a1fcb873b6818cd9b1e5fadcbc403f0730844dfb254e4251739d8110b7be  research/work-items/vaults-base-conversion-115/amount-grid.tsv
+864d0afef05be745be41ca5251773035d98f20d133263732723ab960b91423e2  src/node115-fees/Cargo.lock
+86d35a6749c58d0971b9cb9b9533dab1840882ff98fc9fa17650b4e51aa579fd  src/node115-fees/src/perp_summary.rs
+cce54f250cbba8aad376ed000acc7243cc56b602b4504b0135de18c2d63e81c2  src/node115-fees/src/lifecycle.rs
+e3cdc5347d47afeec1cb2c0e86fb355fe373b23119536a4b84a926d8ef561de1  src/node115-fees/src/vlm/table_fold.rs
+9fe10ea06b1f754aa42cf05cc09849e4fe8c7d4cb58a2797a5acf984aca5f1ce  src/node115-fees/tests/builder_balance.rs
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+001a8090 000000000000004c 001a8094 FDE cie=00000000 pc=0000000003beb980..0000000003bebd62
+002162cc 0000000000000040 002162d0 FDE cie=00000000 pc=000000000448b800..000000000448b967
+0021de78 0000000000000010 0021de7c FDE cie=00000000 pc=00000000044e9f40..00000000044e9f8d
+00252e8c 0000000000000038 00252e90 FDE cie=00000000 pc=0000000004716be0..0000000004716cb6
+0056ce84 0000000000000024 001d675c FDE cie=0039672c pc=00000000037c5ba0..00000000037c5dc4
+0059c73c 0000000000000050 00206014 FDE cie=0039672c pc=0000000003c1a510..0000000003c1ae41
+006b7b30 0000000000000050 00321408 FDE cie=0039672c pc=00000000055f43a0..00000000055f457f
+00000000064e6d20  0000000000000008 R_X86_64_RELATIVE                         3beb980
+00000000064e7e90  0000000000000008 R_X86_64_RELATIVE                         3c1a510
+00000000064e95d8  0000000000000008 R_X86_64_RELATIVE                         448b800
+00000000064fda80  0000000000000008 R_X86_64_RELATIVE                         44e9f40
+ 55f43a0:	55                   	push   rbp
+ 55f43a1:	41 57                	push   r15
+ 55f43a3:	41 56                	push   r14
+ 55f43a5:	41 55                	push   r13
+ 55f43a7:	41 54                	push   r12
+ 55f43a9:	53                   	push   rbx
+ 55f43aa:	48 81 ec a8 00 00 00 	sub    rsp,0xa8
+ 55f43b1:	49 89 ce             	mov    r14,rcx
+ 55f43b4:	48 89 fb             	mov    rbx,rdi
+ 55f43b7:	4d 85 c0             	test   r8,r8
+ 55f43ba:	0f 84 b1 00 00 00    	je     55f4471
+ 55f43c0:	48 83 be d0 07 00 00 00 	cmp    QWORD PTR [rsi+0x7d0],0x0
+ 55f43c8:	0f 84 68 01 00 00    	je     55f4536
+ 55f43ce:	49 89 d4             	mov    r12,rdx
+ 55f43d1:	4d 89 c5             	mov    r13,r8
+ 55f43d4:	48 89 f5             	mov    rbp,rsi
+ 55f43d7:	4c 8b be c8 07 00 00 	mov    r15,QWORD PTR [rsi+0x7c8]
+ 55f43de:	66 c7 44 24 20 56 01 	mov    WORD PTR [rsp+0x20],0x156
+ 55f43e5:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 55f43ea:	e8 21 c4 ee fe       	call   44e0810
+ 55f43ef:	41 8b 46 10          	mov    eax,DWORD PTR [r14+0x10]
+ 55f43f3:	89 84 24 a0 00 00 00 	mov    DWORD PTR [rsp+0xa0],eax
+ 55f43fa:	41 0f 10 06          	movups xmm0,XMMWORD PTR [r14]
+ 55f43fe:	0f 29 84 24 90 00 00 00 	movaps XMMWORD PTR [rsp+0x90],xmm0
+ 55f4406:	49 8d 7f 60          	lea    rdi,[r15+0x60]
+ 55f440a:	48 8d b4 24 90 00 00 00 	lea    rsi,[rsp+0x90]
+ 55f4412:	e8 c9 27 12 ff       	call   4716be0
+ 55f4417:	8b 0d db 96 f0 00    	mov    ecx,DWORD PTR [rip+0xf096db]        # 64fdaf8
+ 55f441d:	85 c9                	test   ecx,ecx
+ 55f441f:	0f 85 c7 00 00 00    	jne    55f44ec
+ 55f4425:	48 85 c0             	test   rax,rax
+ 55f4428:	48 8d 35 51 96 f0 00 	lea    rsi,[rip+0xf09651]        # 64fda80
+ 55f442f:	48 0f 45 f0          	cmovne rsi,rax
+ 55f4433:	4c 89 3c 24          	mov    QWORD PTR [rsp],r15
+ 55f4437:	49 81 c7 48 01 00 00 	add    r15,0x148
+ 55f443e:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 55f4443:	ba 01 00 00 00       	mov    edx,0x1
+ 55f4448:	b9 01 00 00 00       	mov    ecx,0x1
+ 55f444d:	4d 89 f9             	mov    r9,r15
+ 55f4450:	ff 15 ca 28 ef 00    	call   QWORD PTR [rip+0xef28ca]        # 64e6d20
+ 55f4456:	48 81 7c 24 20 ff e0 f5 05 	cmp    QWORD PTR [rsp+0x20],0x5f5e0ff
+ 55f445f:	4d 89 e8             	mov    r8,r13
+ 55f4462:	4c 89 e2             	mov    rdx,r12
+ 55f4465:	48 89 ee             	mov    rsi,rbp
+ 55f4468:	7f 07                	jg     55f4471
+ 55f446a:	66 c7 03 38 01       	mov    WORD PTR [rbx],0x138
+ 55f446f:	eb 66                	jmp    55f44d7
+ 55f4471:	48 81 c6 d8 07 00 00 	add    rsi,0x7d8
+ 55f4478:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 55f447d:	4c 89 f1             	mov    rcx,r14
+ 55f4480:	ff 15 0a 3a ef 00    	call   QWORD PTR [rip+0xef3a0a]        # 64e7e90
+ 55f4486:	66 81 7c 24 20 a2 01 	cmp    WORD PTR [rsp+0x20],0x1a2
+ 55f448d:	75 07                	jne    55f4496
+ 55f448f:	66 c7 03 a2 01       	mov    WORD PTR [rbx],0x1a2
+ 55f4494:	eb 41                	jmp    55f44d7
+ 55f4536:	66 c7 44 24 20 56 01 	mov    WORD PTR [rsp+0x20],0x156
+ 55f453d:	48 8d 3d ce ec 1d fb 	lea    rdi,[rip+0xfffffffffb1decce]        # 7d3212
+ 55f4544:	48 8d 0d ad 80 e9 00 	lea    rcx,[rip+0xe980ad]        # 648c5f8
+ 55f454b:	4c 8d 05 3e 74 e9 00 	lea    r8,[rip+0xe9743e]        # 648b990
+ 55f4552:	48 8d 54 24 20       	lea    rdx,[rsp+0x20]
+ 55f4557:	be 2b 00 00 00       	mov    esi,0x2b
+ 55f455c:	ff 15 3e b1 ee 00    	call   QWORD PTR [rip+0xeeb13e]        # 64df6a0
+ 55f4562:	0f 0b                	ud2
+ 55f4564:	48 89 c3             	mov    rbx,rax
+ 55f4567:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 55f456c:	e8 9f c2 ee fe       	call   44e0810
+ 55f4571:	48 89 df             	mov    rdi,rbx
+ 55f4574:	e8 d7 c4 df 00       	call   63f0a50
+ 55f4579:	ff 15 41 af ee 00    	call   QWORD PTR [rip+0xeeaf41]        # 64df4c0
+ 3c1a5e5:	e8 66 d6 af 00       	call   4717c50
+ 3c1a5ea:	49 89 c6             	mov    r14,rax
+ 3c1a5ed:	4c 8d a8 80 00 00 00 	lea    r13,[rax+0x80]
+ 3c1a5f4:	48 83 7c 24 78 00    	cmp    QWORD PTR [rsp+0x78],0x0
+ 3c1a5fa:	0f 84 90 00 00 00    	je     3c1a690
+ 3c1a600:	49 8b 86 98 00 00 00 	mov    rax,QWORD PTR [r14+0x98]
+ 3c1a607:	66 b9 3c 01          	mov    cx,0x13c
+ 3c1a60b:	48 83 f8 0a          	cmp    rax,0xa
+ 3c1a60f:	0f 87 71 07 00 00    	ja     3c1ad86
+ 44e9f40:	48 89 f8             	mov    rax,rdi
+ 44e9f43:	48 c7 47 48 00 00 00 00 	mov    QWORD PTR [rdi+0x48],0x0
+ 44e9f4b:	48 c7 07 00 00 00 00 	mov    QWORD PTR [rdi],0x0
+ 44e9f52:	48 c7 47 08 08 00 00 00 	mov    QWORD PTR [rdi+0x8],0x8
+ 44e9f5a:	0f 57 c0             	xorps  xmm0,xmm0
+ 44e9f5d:	0f 11 47 10          	movups XMMWORD PTR [rdi+0x10],xmm0
+ 44e9f61:	0f 11 47 20          	movups XMMWORD PTR [rdi+0x20],xmm0
+ 44e9f65:	48 c7 47 30 08 00 00 00 	mov    QWORD PTR [rdi+0x30],0x8
+ 44e9f6d:	0f 11 47 38          	movups XMMWORD PTR [rdi+0x38],xmm0
+ 44e9f71:	48 c7 47 68 1a 40 f6 00 	mov    QWORD PTR [rdi+0x68],0xf6401a
+ 44e9f79:	c7 47 70 00 00 00 00 	mov    DWORD PTR [rdi+0x70],0x0
+ 44e9f80:	0f 11 47 50          	movups XMMWORD PTR [rdi+0x50],xmm0
+ 44e9f84:	48 c7 47 60 00 00 00 00 	mov    QWORD PTR [rdi+0x60],0x0
+ 44e9f8c:	c3                   	ret
+ 3beb99d:	48 89 7c 24 20       	mov    QWORD PTR [rsp+0x20],rdi
+ 3beb9a4:	48 8b 56 08          	mov    rdx,QWORD PTR [rsi+0x8]
+ 3beb9b6:	4c 8b 5e 18          	mov    r11,QWORD PTR [rsi+0x18]
+ 3beb9ba:	4c 8b 56 10          	mov    r10,QWORD PTR [rsi+0x10]
+ 3beb9c8:	4c 8b 56 18          	mov    r10,QWORD PTR [rsi+0x18]
+ 3beb9d1:	48 8b 56 10          	mov    rdx,QWORD PTR [rsi+0x10]
+ 3beba02:	4c 8b 56 08          	mov    r10,QWORD PTR [rsi+0x8]
+ 3beba23:	48 8b 76 48          	mov    rsi,QWORD PTR [rsi+0x48]
+ 3beba58:	49 8b 51 08          	mov    rdx,QWORD PTR [r9+0x8]
+ 3beba61:	49 8b 51 10          	mov    rdx,QWORD PTR [r9+0x10]
+ 3beba70:	89 4c 24 1c          	mov    DWORD PTR [rsp+0x1c],ecx
+ 3beba83:	48 89 34 24          	mov    QWORD PTR [rsp],rsi
+ 3beba87:	44 89 7c 24 14       	mov    DWORD PTR [rsp+0x14],r15d
+ 3bebb05:	e8 96 a0 bd ff       	call   37c5ba0
+ 3bebb2b:	0f 10 52 20          	movups xmm2,XMMWORD PTR [rdx+0x20]
+ 3bebb56:	48 b9 4b 59 86 38 d6 c5 6d 34 	movabs rcx,0x346dc5d63886594b
+ 3bebb67:	48 69 c2 10 27 00 00 	imul   rax,rdx,0x2710
+ 3bebb89:	48 8b 54 01 20       	mov    rdx,QWORD PTR [rcx+rax*1+0x20]
+ 3bebb9e:	8b 4c 24 1c          	mov    ecx,DWORD PTR [rsp+0x1c]
+ 3bebbaf:	ff 15 23 da 8f 02    	call   QWORD PTR [rip+0x28fda23]        # 64e95d8
+ 3bebbd3:	48 8b 34 24          	mov    rsi,QWORD PTR [rsp]
+ 3bebbd7:	48 8b 8c 24 88 00 00 00 	mov    rcx,QWORD PTR [rsp+0x88]
+ 3bebbf5:	70 4c                	jo     3bebc43
+ 3bebbf7:	48 89 04 24          	mov    QWORD PTR [rsp],rax
+ 3bebc1a:	0f 80 b3 00 00 00    	jo     3bebcd3
+ 3bebc25:	44 8b 7c 24 14       	mov    r15d,DWORD PTR [rsp+0x14]
+ 3bebc5b:	48 89 34 24          	mov    QWORD PTR [rsp],rsi
+ 3bebc68:	ff 15 3a 92 8f 02    	call   QWORD PTR [rip+0x28f923a]        # 64e4ea8
+ 3bebc7f:	ff 15 23 92 8f 02    	call   QWORD PTR [rip+0x28f9223]        # 64e4ea8
+ 3bebcab:	ff 15 f7 91 8f 02    	call   QWORD PTR [rip+0x28f91f7]        # 64e4ea8
+ 3bebcf9:	ff 15 a9 91 8f 02    	call   QWORD PTR [rip+0x28f91a9]        # 64e4ea8
+ 3bebd04:	48 8b 44 24 20       	mov    rax,QWORD PTR [rsp+0x20]
+ 3bebd09:	48 8b 0c 24          	mov    rcx,QWORD PTR [rsp]
+ 3bebd33:	48 8b 44 24 20       	mov    rax,QWORD PTR [rsp+0x20]
+ 3bebd38:	48 8b 0c 24          	mov    rcx,QWORD PTR [rsp]
+ 3bebd5c:	ff 15 be 38 8f 02    	call   QWORD PTR [rip+0x28f38be]        # 64df620
+ 448b810:	0f 88 12 01 00 00    	js     448b928
+ 448b81c:	4c 0f af 76 10       	imul   r14,QWORD PTR [rsi+0x10]
+ 448b821:	0f 80 01 01 00 00    	jo     448b928
+ 448b842:	48 01 ca             	add    rdx,rcx
+ 448b847:	41 8b 4c 24 04       	mov    ecx,DWORD PTR [r12+0x4]
+ 448b85a:	f7 f1                	div    ecx
+ 448b85c:	41 83 3c 24 01       	cmp    DWORD PTR [r12],0x1
+ 448b868:	41 8b 4c 24 04       	mov    ecx,DWORD PTR [r12+0x4]
+ 448b871:	39 c8                	cmp    eax,ecx
+ 448b884:	48 f7 f1             	div    rcx
+ 448b887:	41 83 3c 24 01       	cmp    DWORD PTR [r12],0x1
+ 448b890:	41 8b 54 24 38       	mov    edx,DWORD PTR [r12+0x38]
+ 448b8b0:	41 83 3c 24 01       	cmp    DWORD PTR [r12],0x1
+ 448b8b7:	4d 8b 64 24 08       	mov    r12,QWORD PTR [r12+0x8]
+ 448b8bf:	4c 01 e1             	add    rcx,r12
+ 448b8c2:	70 71                	jo     448b935
+ 448b8c7:	4c 89 63 20          	mov    QWORD PTR [rbx+0x20],r12
+ 448b8cb:	48 89 43 28          	mov    QWORD PTR [rbx+0x28],rax
+ 448b8df:	41 8b 54 24 38       	mov    edx,DWORD PTR [r12+0x38]
+ 448b8ff:	41 83 3c 24 01       	cmp    DWORD PTR [r12],0x1
+ 448b908:	4c 89 73 08          	mov    QWORD PTR [rbx+0x8],r14
+ 448b90c:	48 89 43 10          	mov    QWORD PTR [rbx+0x10],rax
+ 448b910:	4c 89 7b 18          	mov    QWORD PTR [rbx+0x18],r15
+ 448b914:	48 89 0b             	mov    QWORD PTR [rbx],rcx
+ 448b91a:	48 83 c4 20          	add    rsp,0x20
+ 448b946:	4d 01 e6             	add    r14,r12
+ 37c5bcb:	0f b7 88 22 03 00 00 	movzx  ecx,WORD PTR [rax+0x322]
+ 37c5c10:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 37c5c30:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 37c5c37:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 37c5c3e:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 37c5c45:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 37c5c4c:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 37c5c53:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 37c5c5a:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 37c5c61:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 37c5c83:	0f b7 88 22 03 00 00 	movzx  ecx,WORD PTR [rax+0x322]
+ 37c5ca0:	48 8b 88 c0 02 00 00 	mov    rcx,QWORD PTR [rax+0x2c0]
+ 37c5cb3:	0f b7 90 20 03 00 00 	movzx  edx,WORD PTR [rax+0x320]
+ 37c5cbd:	66 3b 91 22 03 00 00 	cmp    dx,WORD PTR [rcx+0x322]
+ 37c5cf3:	49 8d 80 28 03 00 00 	lea    rax,[r8+0x328]
+ 37c5d33:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 37c5d3a:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 37c5d41:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 37c5d48:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 37c5d4f:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 37c5d56:	48 8b 80 28 03 00 00 	mov    rax,QWORD PTR [rax+0x328]
+ 37c5d5d:	4c 8b 80 28 03 00 00 	mov    r8,QWORD PTR [rax+0x328]
+ 37c5d64:	49 8d 80 28 03 00 00 	lea    rax,[r8+0x328]
+ 37c5d75:	48 05 c8 02 00 00    	add    rax,0x2c8
+ 37c5d7b:	48 c1 e2 06          	shl    rdx,0x6
+ 37c5da6:	48 8d 3d 2b 8e ca 02 	lea    rdi,[rip+0x2ca8e2b]        # 646ebd8
+ 37c5db5:	48 8d 3d a4 4c ca 02 	lea    rdi,[rip+0x2ca4ca4]        # 646aa60
+B 0 -9223372036854775808 138
+B 0 -1 138
+B 0 0 138
+B 0 99999999 138
+B 0 100000000 1a2
+B 0 9223372036854775807 1a2
+B 10 -9223372036854775808 138
+B 10 -1 138
+B 10 0 138
+B 10 99999999 138
+B 10 100000000 1a2
+B 10 9223372036854775807 1a2
+B 11 -9223372036854775808 138
+B 11 -1 138
+B 11 0 138
+B 11 99999999 138
+B 11 100000000 13c
+B 11 9223372036854775807 13c
+debug
+280 Some(0) Some(0)
+281 Some(-100) Some(-100)
+282 Some(9223372036854775807) Some(9223372036854775807)
+283 Some(0) Some(0)
+284 Some(0) Some(0)
+285 Some(0) Some(0)
+286 Some(-100) Some(-100)
+287 Some(9223372036854775807) Some(9223372036854775807)
+288 Some(0) Some(0)
+289 Some(0) Some(0)
+290 Some(0) Some(0)
+291 Some(-100) Some(-100)
+292 Some(9223372036854775807) Some(9223372036854775807)
+293 Some(0) Some(0)
+294 Some(0) Some(0)
+295 Some(0) Some(0)
+296 Some(-100) Some(-100)
+297 Some(9223372036854775807) Some(9223372036854775807)
+298 Some(0) Some(0)
+299 Some(0) Some(0)
+300 Some(0) Some(0)
+301 Some(-100) Some(-100)
+302 Some(9223372036854775807) Some(9223372036854775807)
+303 Some(0) Some(0)
+304 Some(0) Some(0)
+305 Some(0) Some(0)
+306 Some(-100) Some(-100)
+307 Some(9223372036854775807) Some(9223372036854775807)
+308 Some(0) Some(0)
+309 Some(0) Some(0)
+310 Some(0) Some(0)
+311 Some(-100) Some(-100)
+312 Some(9223372036854775807) Some(9223372036854775807)
+313 Some(0) Some(0)
+314 Some(0) Some(0)
+315 Some(0) Some(0)
+316 Some(-100) Some(-100)
+317 Some(9223372036854775807) Some(9223372036854775807)
+318 Some(0) Some(0)
+319 Some(0) Some(0)
+320 Some(1) Some(1)
+321 Some(-99) Some(-99)
+322 Some(9223372036854775807) Some(9223372036854775807)
+323 Some(1) Some(1)
+324 Some(1) Some(1)
+325 Some(-1) Some(-1)
+326 Some(-101) Some(-101)
+327 Some(9223372036854775806) Some(9223372036854775806)
+328 Some(-1) Some(-1)
+329 Some(-1) Some(-1)
+330 Some(3) Some(3)
+331 Some(-97) Some(-97)
+332 Some(9223372036854775807) Some(9223372036854775807)
+333 Some(3) Some(3)
+334 Some(3) Some(3)
+335 Some(-7) Some(-7)
+336 Some(-107) Some(-107)
+337 Some(9223372036854775800) Some(9223372036854775800)
+338 Some(-7) Some(-7)
+339 Some(-7) Some(-7)
+340 Some(4294967296) Some(4294967296)
+341 Some(4294967196) Some(4294967196)
+342 Some(9223372036854775807) Some(9223372036854775807)
+343 Some(4294967296) Some(4294967296)
+344 Some(4294967296) Some(4294967296)
+345 Some(-9223372036854775808) Some(-9223372036854775808)
+346 Some(-9223372036854775808) Some(-9223372036854775808)
+347 Some(-1) Some(-1)
+348 Some(-9223372036854775808) Some(-9223372036854775808)
+349 Some(-9223372036854775808) Some(-9223372036854775808)
+350 Some(0) Some(0)
+351 Some(-100) Some(-100)
+352 Some(9223372036854775807) Some(9223372036854775807)
+353 Some(0) Some(0)
+354 Some(0) Some(0)
+355 Some(7) Some(7)
+356 Some(-93) Some(-93)
+357 Some(9223372036854775807) Some(9223372036854775807)
+358 Some(7) Some(7)
+359 Some(7) Some(7)
+360 Some(-7) Some(-7)
+361 Some(-107) Some(-107)
+362 Some(9223372036854775800) Some(9223372036854775800)
+363 Some(-7) Some(-7)
+364 Some(-7) Some(-7)
+365 Some(21) Some(21)
+366 Some(-79) Some(-79)
+367 Some(9223372036854775807) Some(9223372036854775807)
+368 Some(21) Some(21)
+369 Some(21) Some(21)
+370 Some(-49) Some(-49)
+371 Some(-149) Some(-149)
+372 Some(9223372036854775758) Some(9223372036854775758)
+373 Some(-49) Some(-49)
+374 Some(-49) Some(-49)
+375 Some(30064771072) Some(30064771072)
+376 Some(30064770972) Some(30064770972)
+377 Some(9223372036854775807) Some(9223372036854775807)
+378 Some(30064771072) Some(30064771072)
+379 Some(30064771072) Some(30064771072)
+380 None None
+381 None None
+382 None None
+383 None None
+384 None None
+385 Some(0) Some(0)
+386 Some(-100) Some(-100)
+387 Some(9223372036854775807) Some(9223372036854775807)
+388 Some(0) Some(0)
+389 Some(0) Some(0)
+390 Some(100) Some(100)
+391 Some(0) Some(0)
+392 Some(9223372036854775807) Some(9223372036854775807)
+393 Some(100) Some(100)
+394 Some(100) Some(100)
+395 Some(-100) Some(-100)
+396 Some(-200) Some(-200)
+397 Some(9223372036854775707) Some(9223372036854775707)
+398 Some(-100) Some(-100)
+399 Some(-100) Some(-100)
+400 Some(300) Some(300)
+401 Some(200) Some(200)
+402 Some(9223372036854775807) Some(9223372036854775807)
+403 Some(300) Some(300)
+404 Some(300) Some(300)
+405 Some(-700) Some(-700)
+406 Some(-800) Some(-800)
+407 Some(9223372036854775107) Some(9223372036854775107)
+408 Some(-700) Some(-700)
+409 Some(-700) Some(-700)
+410 Some(429496729600) Some(429496729600)
+411 Some(429496729500) Some(429496729500)
+412 Some(9223372036854775807) Some(9223372036854775807)
+413 Some(429496729600) Some(429496729600)
+414 Some(429496729600) Some(429496729600)
+415 None None
+416 None None
+417 None None
+418 None None
+419 None None
+420 Some(0) Some(0)
+421 Some(-100) Some(-100)
+422 Some(9223372036854775807) Some(9223372036854775807)
+423 Some(0) Some(0)
+424 Some(0) Some(0)
+425 Some(2147483653) Some(2147483653)
+426 Some(2147483553) Some(2147483553)
+427 Some(9223372036854775807) Some(9223372036854775807)
+428 Some(2147483653) Some(2147483653)
+429 Some(2147483653) Some(2147483653)
+430 Some(-2147483653) Some(-2147483653)
+431 Some(-2147483753) Some(-2147483753)
+432 Some(9223372034707292154) Some(9223372034707292154)
+433 Some(-2147483653) Some(-2147483653)
+434 Some(-2147483653) Some(-2147483653)
+435 Some(6442450959) Some(6442450959)
+436 Some(6442450859) Some(6442450859)
+437 Some(9223372036854775807) Some(9223372036854775807)
+438 Some(6442450959) Some(6442450959)
+439 Some(6442450959) Some(6442450959)
+440 Some(-15032385571) Some(-15032385571)
+441 Some(-15032385671) Some(-15032385671)
+442 Some(9223372021822390236) Some(9223372021822390236)
+443 Some(-15032385571) Some(-15032385571)
+444 Some(-15032385571) Some(-15032385571)
+445 None None
+446 None None
+447 None None
+448 None None
+449 None None
+450 None None
+451 None None
+452 None None
+453 None None
+454 None None
+455 Some(0) Some(0)
+456 Some(-100) Some(-100)
+457 Some(9223372036854775807) Some(9223372036854775807)
+458 Some(0) Some(0)
+459 Some(0) Some(0)
+460 Some(4611686018427387904) Some(4611686018427387904)
+461 Some(4611686018427387804) Some(4611686018427387804)
+462 Some(9223372036854775807) Some(9223372036854775807)
+463 Some(4611686018427387904) Some(4611686018427387904)
+464 Some(4611686018427387904) Some(4611686018427387904)
+465 Some(-4611686018427387904) Some(-4611686018427387904)
+466 Some(-4611686018427388004) Some(-4611686018427388004)
+467 Some(4611686018427387903) Some(4611686018427387903)
+468 Some(-4611686018427387904) Some(-4611686018427387904)
+469 Some(-4611686018427387904) Some(-4611686018427387904)
+470 None None
+471 None None
+472 None None
+473 None None
+474 None None
+475 None None
+476 None None
+477 None None
+478 None None
+479 None None
+480 None None
+481 None None
+482 None None
+483 None None
+484 None None
+485 None None
+486 None None
+487 None None
+488 None None
+489 None None
+490 Some(0) Some(0)
+491 Some(-100) Some(-100)
+492 Some(9223372036854775807) Some(9223372036854775807)
+493 Some(0) Some(0)
+494 Some(0) Some(0)
+495 Some(9223372036854775807) Some(9223372036854775807)
+496 Some(9223372036854775707) Some(9223372036854775707)
+497 Some(9223372036854775807) Some(9223372036854775807)
+498 Some(9223372036854775807) Some(9223372036854775807)
+499 Some(9223372036854775807) Some(9223372036854775807)
+500 Some(-9223372036854775807) Some(-9223372036854775807)
+501 Some(-9223372036854775808) Some(-9223372036854775808)
+502 Some(0) Some(0)
+503 Some(-9223372036854775807) Some(-9223372036854775807)
+504 Some(-9223372036854775807) Some(-9223372036854775807)
+505 None None
+506 None None
+507 None None
+508 None None
+509 None None
+510 None None
+511 None None
+512 None None
+513 None None
+514 None None
+515 None None
+516 None None
+517 None None
+518 None None
+519 None None
+520 None None
+521 None None
+522 None None
+523 None None
+524 None None
+525 None None
+526 None None
+527 None None
+528 None None
+529 None None
+530 None None
+531 None None
+532 None None
+533 None None
+534 None None
+535 None None
+536 None None
+537 None None
+538 None None
+539 None None
+540 None None
+541 None None
+542 None None
+543 None None
+544 None None
+545 None None
+546 None None
+547 None None
+548 None None
+549 None None
+550 None None
+551 None None
+552 None None
+553 None None
+554 None None
+555 None None
+556 None None
+557 None None
+558 None None
+559 None None
+returns 185 traps 95 tag-clear differences 72
+B 0 -9223372036854775808 138
+B 0 -1 138
+B 0 0 138
+B 0 99999999 138
+B 0 100000000 1a2
+B 0 9223372036854775807 1a2
+B 10 -9223372036854775808 138
+B 10 -1 138
+B 10 0 138
+B 10 99999999 138
+B 10 100000000 1a2
+B 10 9223372036854775807 1a2
+B 11 -9223372036854775808 138
+B 11 -1 138
+B 11 0 138
+B 11 99999999 138
+B 11 100000000 13c
+B 11 9223372036854775807 13c
+release
+280 Some(0) Some(0)
+281 Some(-100) Some(-100)
+282 Some(9223372036854775807) Some(9223372036854775807)
+283 Some(0) Some(0)
+284 Some(0) Some(0)
+285 Some(0) Some(0)
+286 Some(-100) Some(-100)
+287 Some(9223372036854775807) Some(9223372036854775807)
+288 Some(0) Some(0)
+289 Some(0) Some(0)
+290 Some(0) Some(0)
+291 Some(-100) Some(-100)
+292 Some(9223372036854775807) Some(9223372036854775807)
+293 Some(0) Some(0)
+294 Some(0) Some(0)
+295 Some(0) Some(0)
+296 Some(-100) Some(-100)
+297 Some(9223372036854775807) Some(9223372036854775807)
+298 Some(0) Some(0)
+299 Some(0) Some(0)
+300 Some(0) Some(0)
+301 Some(-100) Some(-100)
+302 Some(9223372036854775807) Some(9223372036854775807)
+303 Some(0) Some(0)
+304 Some(0) Some(0)
+305 Some(0) Some(0)
+306 Some(-100) Some(-100)
+307 Some(9223372036854775807) Some(9223372036854775807)
+308 Some(0) Some(0)
+309 Some(0) Some(0)
+310 Some(0) Some(0)
+311 Some(-100) Some(-100)
+312 Some(9223372036854775807) Some(9223372036854775807)
+313 Some(0) Some(0)
+314 Some(0) Some(0)
+315 Some(0) Some(0)
+316 Some(-100) Some(-100)
+317 Some(9223372036854775807) Some(9223372036854775807)
+318 Some(0) Some(0)
+319 Some(0) Some(0)
+320 Some(1) Some(1)
+321 Some(-99) Some(-99)
+322 Some(9223372036854775807) Some(9223372036854775807)
+323 Some(1) Some(1)
+324 Some(1) Some(1)
+325 Some(-1) Some(-1)
+326 Some(-101) Some(-101)
+327 Some(9223372036854775806) Some(9223372036854775806)
+328 Some(-1) Some(-1)
+329 Some(-1) Some(-1)
+330 Some(3) Some(3)
+331 Some(-97) Some(-97)
+332 Some(9223372036854775807) Some(9223372036854775807)
+333 Some(3) Some(3)
+334 Some(3) Some(3)
+335 Some(-7) Some(-7)
+336 Some(-107) Some(-107)
+337 Some(9223372036854775800) Some(9223372036854775800)
+338 Some(-7) Some(-7)
+339 Some(-7) Some(-7)
+340 Some(4294967296) Some(4294967296)
+341 Some(4294967196) Some(4294967196)
+342 Some(9223372036854775807) Some(9223372036854775807)
+343 Some(4294967296) Some(4294967296)
+344 Some(4294967296) Some(4294967296)
+345 Some(-9223372036854775808) Some(-9223372036854775808)
+346 Some(-9223372036854775808) Some(-9223372036854775808)
+347 Some(-1) Some(-1)
+348 Some(-9223372036854775808) Some(-9223372036854775808)
+349 Some(-9223372036854775808) Some(-9223372036854775808)
+350 Some(0) Some(0)
+351 Some(-100) Some(-100)
+352 Some(9223372036854775807) Some(9223372036854775807)
+353 Some(0) Some(0)
+354 Some(0) Some(0)
+355 Some(7) Some(7)
+356 Some(-93) Some(-93)
+357 Some(9223372036854775807) Some(9223372036854775807)
+358 Some(7) Some(7)
+359 Some(7) Some(7)
+360 Some(-7) Some(-7)
+361 Some(-107) Some(-107)
+362 Some(9223372036854775800) Some(9223372036854775800)
+363 Some(-7) Some(-7)
+364 Some(-7) Some(-7)
+365 Some(21) Some(21)
+366 Some(-79) Some(-79)
+367 Some(9223372036854775807) Some(9223372036854775807)
+368 Some(21) Some(21)
+369 Some(21) Some(21)
+370 Some(-49) Some(-49)
+371 Some(-149) Some(-149)
+372 Some(9223372036854775758) Some(9223372036854775758)
+373 Some(-49) Some(-49)
+374 Some(-49) Some(-49)
+375 Some(30064771072) Some(30064771072)
+376 Some(30064770972) Some(30064770972)
+377 Some(9223372036854775807) Some(9223372036854775807)
+378 Some(30064771072) Some(30064771072)
+379 Some(30064771072) Some(30064771072)
+380 None None
+381 None None
+382 None None
+383 None None
+384 None None
+385 Some(0) Some(0)
+386 Some(-100) Some(-100)
+387 Some(9223372036854775807) Some(9223372036854775807)
+388 Some(0) Some(0)
+389 Some(0) Some(0)
+390 Some(100) Some(100)
+391 Some(0) Some(0)
+392 Some(9223372036854775807) Some(9223372036854775807)
+393 Some(100) Some(100)
+394 Some(100) Some(100)
+395 Some(-100) Some(-100)
+396 Some(-200) Some(-200)
+397 Some(9223372036854775707) Some(9223372036854775707)
+398 Some(-100) Some(-100)
+399 Some(-100) Some(-100)
+400 Some(300) Some(300)
+401 Some(200) Some(200)
+402 Some(9223372036854775807) Some(9223372036854775807)
+403 Some(300) Some(300)
+404 Some(300) Some(300)
+405 Some(-700) Some(-700)
+406 Some(-800) Some(-800)
+407 Some(9223372036854775107) Some(9223372036854775107)
+408 Some(-700) Some(-700)
+409 Some(-700) Some(-700)
+410 Some(429496729600) Some(429496729600)
+411 Some(429496729500) Some(429496729500)
+412 Some(9223372036854775807) Some(9223372036854775807)
+413 Some(429496729600) Some(429496729600)
+414 Some(429496729600) Some(429496729600)
+415 None None
+416 None None
+417 None None
+418 None None
+419 None None
+420 Some(0) Some(0)
+421 Some(-100) Some(-100)
+422 Some(9223372036854775807) Some(9223372036854775807)
+423 Some(0) Some(0)
+424 Some(0) Some(0)
+425 Some(2147483653) Some(2147483653)
+426 Some(2147483553) Some(2147483553)
+427 Some(9223372036854775807) Some(9223372036854775807)
+428 Some(2147483653) Some(2147483653)
+429 Some(2147483653) Some(2147483653)
+430 Some(-2147483653) Some(-2147483653)
+431 Some(-2147483753) Some(-2147483753)
+432 Some(9223372034707292154) Some(9223372034707292154)
+433 Some(-2147483653) Some(-2147483653)
+434 Some(-2147483653) Some(-2147483653)
+435 Some(6442450959) Some(6442450959)
+436 Some(6442450859) Some(6442450859)
+437 Some(9223372036854775807) Some(9223372036854775807)
+438 Some(6442450959) Some(6442450959)
+439 Some(6442450959) Some(6442450959)
+440 Some(-15032385571) Some(-15032385571)
+441 Some(-15032385671) Some(-15032385671)
+442 Some(9223372021822390236) Some(9223372021822390236)
+443 Some(-15032385571) Some(-15032385571)
+444 Some(-15032385571) Some(-15032385571)
+445 None None
+446 None None
+447 None None
+448 None None
+449 None None
+450 None None
+451 None None
+452 None None
+453 None None
+454 None None
+455 Some(0) Some(0)
+456 Some(-100) Some(-100)
+457 Some(9223372036854775807) Some(9223372036854775807)
+458 Some(0) Some(0)
+459 Some(0) Some(0)
+460 Some(4611686018427387904) Some(4611686018427387904)
+461 Some(4611686018427387804) Some(4611686018427387804)
+462 Some(9223372036854775807) Some(9223372036854775807)
+463 Some(4611686018427387904) Some(4611686018427387904)
+464 Some(4611686018427387904) Some(4611686018427387904)
+465 Some(-4611686018427387904) Some(-4611686018427387904)
+466 Some(-4611686018427388004) Some(-4611686018427388004)
+467 Some(4611686018427387903) Some(4611686018427387903)
+468 Some(-4611686018427387904) Some(-4611686018427387904)
+469 Some(-4611686018427387904) Some(-4611686018427387904)
+470 None None
+471 None None
+472 None None
+473 None None
+474 None None
+475 None None
+476 None None
+477 None None
+478 None None
+479 None None
+480 None None
+481 None None
+482 None None
+483 None None
+484 None None
+485 None None
+486 None None
+487 None None
+488 None None
+489 None None
+490 Some(0) Some(0)
+491 Some(-100) Some(-100)
+492 Some(9223372036854775807) Some(9223372036854775807)
+493 Some(0) Some(0)
+494 Some(0) Some(0)
+495 Some(9223372036854775807) Some(9223372036854775807)
+496 Some(9223372036854775707) Some(9223372036854775707)
+497 Some(9223372036854775807) Some(9223372036854775807)
+498 Some(9223372036854775807) Some(9223372036854775807)
+499 Some(9223372036854775807) Some(9223372036854775807)
+500 Some(-9223372036854775807) Some(-9223372036854775807)
+501 Some(-9223372036854775808) Some(-9223372036854775808)
+502 Some(0) Some(0)
+503 Some(-9223372036854775807) Some(-9223372036854775807)
+504 Some(-9223372036854775807) Some(-9223372036854775807)
+505 None None
+506 None None
+507 None None
+508 None None
+509 None None
+510 None None
+511 None None
+512 None None
+513 None None
+514 None None
+515 None None
+516 None None
+517 None None
+518 None None
+519 None None
+520 None None
+521 None None
+522 None None
+523 None None
+524 None None
+525 None None
+526 None None
+527 None None
+528 None None
+529 None None
+530 None None
+531 None None
+532 None None
+533 None None
+534 None None
+535 None None
+536 None None
+537 None None
+538 None None
+539 None None
+540 None None
+541 None None
+542 None None
+543 None None
+544 None None
+545 None None
+546 None None
+547 None None
+548 None None
+549 None None
+550 None None
+551 None None
+552 None None
+553 None None
+554 None None
+555 None None
+556 None None
+557 None None
+558 None None
+559 None None
+returns 185 traps 95 tag-clear differences 72

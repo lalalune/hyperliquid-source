@@ -1,0 +1,25 @@
+=== verify.py --write --self-test ===
+WROTE_OK: 1 window (0x3bebd70), 898 B, 830 B raw-eq, 830/830 non-reloc, 17 relocs, 2x deterministic
+VERIFY_OK: 0x3bebd70 898 B, 830 B raw-eq, 830/830 non-reloc (0 diffs), 17 relocs
+NEGATIVE_CONTROLS_OK: 3/3 rejected
+=== cargo +1.95.0 test --offline --locked -p margin (empty CARGO_HOME) ===
+   Compiling book v0.1.0 (/Users/nubs/hyperliquid-source/work/local-slots/w-risk/src/node115-risk-initial-shortfall/book)
+   Compiling rows v0.1.0 (/Users/nubs/hyperliquid-source/work/local-slots/w-risk/src/node115-risk-initial-shortfall/rows)
+   Compiling margin v0.1.0 (/Users/nubs/hyperliquid-source/work/local-slots/w-risk/src/node115-risk-initial-shortfall/margin)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.20s
+     Running unittests src/lib.rs (src/node115-risk-initial-shortfall/target/debug/deps/margin-431880b0b138fd6a)
+
+running 4 tests
+test shortfall::tests::i64_min_total_saturates_to_i64_max_shortfall ... ok
+test shortfall::tests::cross_and_underwater_isolated_shortfall_flat_and_tree ... ok
+test shortfall::tests::saturating_overflow_reports_event ... ok
+test shortfall::tests::well_funded_account_has_zero_shortfall ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests margin
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

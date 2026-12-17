@@ -1,0 +1,29 @@
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exchange
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 4.10s
+action-dispatch
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.80s
+held-zero
+RE-010 #3925 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x44a95ad ('ret', 20) -> ('ret', 49913957620100641)
+0x44a95b6 ('ret', 16) -> ('ret', 141063337034249525)
+358 held and amount checks passed
+converted-cell
+RE-010 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+joined cases 324 mismatches 0
+read rsp+0x28 instead of rsp+0x20 9223372036854775807 -> 184467440737095515
+verify_packets: Packet file digest mismatch: src/node115-risk-candidate-scan/lib.rs
+make: *** [Makefile:14: verify] Error 1
+2
+python3 tools/catalogue.py --check
+Stale catalogue: README.md; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+2
+Pinned upstream binary, signature and public key match.
+Verified 39 imported files and all pinned source repositories.
+make: *** [Makefile:14: verify] Error 1

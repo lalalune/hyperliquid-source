@@ -1,0 +1,10 @@
+0de67b9ffdaaf58fddbb1add508a0ad54807029c
+fn batch_pair(record: &[u8; 64]) -> Option<u64> {
+    (record[..2] == 0x1a2u16.to_le_bytes() && record[16] != 2)
+        .then(|| u64::from_le_bytes(record[24..32].try_into().unwrap()))
+}
+python3 tools/verify_packets.py
+Verified 6907 evidence-packet manifests and 49173 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Catalogue and progress tables match pinned inputs.
+0

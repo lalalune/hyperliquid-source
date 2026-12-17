@@ -1,0 +1,45 @@
+   Compiling node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+error[E0425]: cannot find type `TimerDriver` in this scope
+ --> tests/timer_wake.rs:8:24
+  |
+8 |     driver: Weak<Mutex<TimerDriver>>,
+  |                        ^^^^^^^^^^^ not found in this scope
+  |
+help: you might be missing a type parameter
+  |
+6 | struct Probe<TimerDriver> {
+  |             +++++++++++++
+
+error[E0422]: cannot find struct, variant or union type `TimerDriver` in this scope
+  --> tests/timer_wake.rs:27:46
+   |
+27 |             let driver = Arc::new(Mutex::new(TimerDriver {
+   |                                              ^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `TimerDriver` in this scope
+   --> tests/timer_wake.rs:118:24
+    |
+118 |     let d = Mutex::new(TimerDriver {
+    |                        ^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `process_timers` in this scope
+  --> tests/timer_wake.rs:70:13
+   |
+70 |             process_timers(&driver, tick, &mut done).unwrap();
+   |             ^^^^^^^^^^^^^^ not found in this scope
+
+error[E0599]: no method named `fire` found for struct `node115_owned_frame_send::TimerRecord` in the current scope
+   --> tests/timer_wake.rs:104:35
+    |
+104 |                 let taken = entry.fire().is_some();
+    |                                   ^^^^ method not found in `node115_owned_frame_send::TimerRecord`
+
+error[E0425]: cannot find function `process_timers` in this scope
+   --> tests/timer_wake.rs:122:5
+    |
+122 |     process_timers(&d, 1, &mut Vec::new()).unwrap();
+    |     ^^^^^^^^^^^^^^ not found in this scope
+
+Some errors have detailed explanations: E0422, E0425, E0599.
+For more information about an error, try `rustc --explain E0422`.
+error: could not compile `node115-owned-frame-send` (test "timer_wake") due to 6 previous errors

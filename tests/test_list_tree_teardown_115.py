@@ -100,6 +100,15 @@ def main():
     expect_raise("fractional child refused",
                  lambda: destroy_list(0x1000,
                                       {0x1000: {"next": 0, "child": 1.5}}))
+    class D(dict):
+        pass
+
+    expect_raise("dict-subclass nodes refused",
+                 lambda: destroy_list(0x1000, D(
+                     {0x1000: {"next": 0, "child": 0}})))
+    expect_raise("dict-subclass node refused",
+                 lambda: destroy_list(0x1000, {
+                     0x1000: D(next=0, child=0)}))
     print("%d checks passed" % len(CHECKS))
 
 

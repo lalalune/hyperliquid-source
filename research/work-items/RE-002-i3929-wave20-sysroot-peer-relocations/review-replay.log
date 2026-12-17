@@ -1,0 +1,28 @@
+Raw log (review follow-up, issue #3906), Linux x86-64, commands prefixed with +, on the committed tree.
+The unit test replays the placement against a registry snapshot it rebuilds from prior_candidate entries;
+the direct rebuild.py run against the current registry fails, as recorded below.
+
++ python3 -O -B -m unittest tests/test_audit_i3929_wave20_sysroot_peer_relocations_115.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 8.547s
+
+OK
+3074 templates, 13784 outside functions, 123 direct peers, 10327 region keys, 3 local calls
+205 plans frozen before comparison
+{"after_equal": 111233, "attempted": 205, "before_equal": 107916, "cross_region": 21, "full": 39, "full_bytes": 7695, "peer_only_bytes": 7385, "peer_only_full": 36, "registered": 199, "rejected": 166, "remaining_differences": 1472, "remaining_fields": 423, "shifted_changed_bytes": 903, "shifted_fields": 875, "trial_bytes": 112705, "trial_equal": 111746}
+{"2": {"accepted": 261, "accepted_translated": 23, "proposed": 282, "translated": 23}, "4": {"accepted": 79, "accepted_translated": 3, "proposed": 290, "translated": 3}, "9": {"accepted": 535, "accepted_translated": 0, "proposed": 726, "translated": 0}}
+{"RE-002-node115-btree-once-wave2-census": {"attempted": 32, "full": 15, "full_bytes": 2342, "gain": 436, "registered": 30}, "RE-002-node115-revm-alloy-wave18-census": {"attempted": 36, "full": 19, "full_bytes": 2618, "gain": 278, "registered": 32}, "RE-002-node115-wave20-sysroot-mono-census": {"attempted": 131, "full": 2, "full_bytes": 2338, "gain": 2543, "registered": 131}, "RE-008-node115-consensus-writer-depth": {"attempted": 6, "full": 3, "full_bytes": 397, "gain": 60, "registered": 6}}
+
++ python3 -B research/work-items/RE-002-i3929-wave20-sysroot-peer-relocations/rebuild.py
+Traceback (most recent call last):
+  File "$REPO/research/work-items/RE-002-i3929-wave20-sysroot-peer-relocations/rebuild.py", line 372, in <module>
+    main()
+  File "$REPO/research/work-items/RE-002-i3929-wave20-sysroot-peer-relocations/rebuild.py", line 356, in main
+    outputs, delta = rebuild(args.registry)
+                     ^^^^^^^^^^^^^^^^^^^^^^
+  File "$REPO/research/work-items/RE-002-i3929-wave20-sysroot-peer-relocations/rebuild.py", line 240, in rebuild
+    require(current.get("prior_candidate") == dict(path=archive, pointer=[i])
+  File "$REPO/research/work-items/RE-002-node115-sysroot-peer-relocations/rebuild.py", line 31, in require
+    raise ValueError(why)
+ValueError: Serde placement provenance

@@ -7,7 +7,7 @@ use std::sync::{
 };
 
 #[derive(Debug)]
-pub(super) struct Semaphore(AtomicU64);
+pub(crate) struct Semaphore(AtomicU64);
 
 #[derive(Debug)]
 pub(crate) struct OwnedSemaphorePermit(Arc<Semaphore>);

@@ -1,0 +1,70 @@
+   Compiling node115-digest-reference-handoff v0.1.0 (PROJECT/src/node115-digest-reference-handoff)
+error[E0425]: cannot find type `PendingStorage` in this scope
+ --> tests/transition.rs:7:33
+  |
+7 |     let mut pass = |state: &mut PendingStorage, second| {
+  |                                 ^^^^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `PendingStorage` in this scope
+ --> tests/transition.rs:5:23
+  |
+5 |     let mut pending = PendingStorage::Tree((0..33).map(|h| (h, Clock(20, h as u32, 0))).collect());
+  |                       ^^^^^^^^^^^^^^ use of undeclared type `PendingStorage`
+
+error[E0599]: no method named `replay_pending` found for struct `node115_digest_reference_handoff::TrackerProjection` in the current scope
+ --> tests/transition.rs:9:14
+  |
+8 | /         tracker
+9 | |             .replay_pending(
+  | |_____________-^^^^^^^^^^^^^^
+  |
+help: there is a method `replay_pending_ring` with a similar name
+  |
+9 |             .replay_pending_ring(
+  |                            +++++
+
+error[E0433]: cannot find type `PendingStorage` in this scope
+  --> tests/transition.rs:33:23
+   |
+33 |     let mut pending = PendingStorage::Tree([(3, Clock(20, 0, 0)), (9, Clock(0, 1, 0))].into());
+   |                       ^^^^^^^^^^^^^^ use of undeclared type `PendingStorage`
+
+error[E0599]: no method named `replay_pending` found for struct `node115_digest_reference_handoff::TrackerProjection` in the current scope
+  --> tests/transition.rs:36:14
+   |
+35 | /         TrackerProjection::default()
+36 | |             .replay_pending(
+   | |_____________-^^^^^^^^^^^^^^
+   |
+help: there is a method `replay_pending_ring` with a similar name
+   |
+36 |             .replay_pending_ring(
+   |                            +++++
+
+error[E0433]: cannot find type `PendingStorage` in this scope
+  --> tests/transition.rs:46:30
+   |
+46 |     assert!(matches!(pending,PendingStorage::Tree(t) if t.len()==2));
+   |                              ^^^^^^^^^^^^^^ use of undeclared type `PendingStorage`
+
+error[E0433]: cannot find type `PendingStorage` in this scope
+  --> tests/transition.rs:20:31
+   |
+20 |     assert!(matches!(&pending,PendingStorage::Tree(t) if t.len()==32));
+   |                               ^^^^^^^^^^^^^^ use of undeclared type `PendingStorage`
+
+error[E0433]: cannot find type `PendingStorage` in this scope
+  --> tests/transition.rs:22:9
+   |
+22 |     let PendingStorage::Ring { slots, head, len } = &pending else {
+   |         ^^^^^^^^^^^^^^ use of undeclared type `PendingStorage`
+
+error[E0433]: cannot find type `PendingStorage` in this scope
+  --> tests/transition.rs:28:30
+   |
+28 |     assert!(matches!(pending,PendingStorage::Ring{slots,head:0,len:0} if slots.len()==31));
+   |                              ^^^^^^^^^^^^^^ use of undeclared type `PendingStorage`
+
+Some errors have detailed explanations: E0425, E0433, E0599.
+For more information about an error, try `rustc --explain E0425`.
+error: could not compile `node115-digest-reference-handoff` (test "transition") due to 9 previous errors

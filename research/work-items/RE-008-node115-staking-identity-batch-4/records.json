@@ -1,0 +1,225 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=rlib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Crelocation-model=pie"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "request_withdrawal",
+   "start": 63159248,
+   "end": 63160135,
+   "source_offset": 0,
+   "source_body_sha256": "58ae1df6fc49e616be58022212008e460380778ce0ff39edd11e35794be24329",
+   "target_body_sha256": "56c3ac357497264e87062086577f304605b6cddae250f56c845d763f5eb602f9",
+   "relocations": [
+    {
+     "offset": 106,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 276,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 454,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 553,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 745,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 865,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 106,
+     "target": "0x64dfb50",
+     "role": "memcmp, lock lookup"
+    },
+    {
+     "offset": 276,
+     "target": "0x4556850",
+     "role": "ring search, lock lookup (contract)"
+    },
+    {
+     "offset": 454,
+     "target": "0x64e7b50",
+     "role": "free balance, 0x3c3bf50"
+    },
+    {
+     "offset": 553,
+     "target": "0x64dfb50",
+     "role": "memcmp, balance lookup"
+    },
+    {
+     "offset": 745,
+     "target": "0x4556850",
+     "role": "ring search, balance lookup (contract)"
+    },
+    {
+     "offset": 865,
+     "target": "0x36cb770",
+     "role": "queue insert (contract)"
+    }
+   ],
+   "comparison": {
+    "bytes": 887,
+    "raw_equal_bytes": 865,
+    "relocation_bytes": 24,
+    "non_relocation_bytes": 863,
+    "equal_non_relocation_bytes": 863,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     106,
+     107,
+     108,
+     109,
+     276,
+     277,
+     278,
+     454,
+     455,
+     456,
+     457,
+     553,
+     554,
+     555,
+     556,
+     745,
+     746,
+     747,
+     865,
+     866,
+     867,
+     868
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "name": "free_balance",
+   "start": 63160144,
+   "end": 63160914,
+   "source_offset": 887,
+   "source_body_sha256": "0dd387c67e45a7242ac09b2a15dcf21a34fe09880ac7b737755786ed8380a190",
+   "target_body_sha256": "5fdfe9105c8e6e683a5e27d3a44a0c4af6323c15703cf19116af04f05bccb0ab",
+   "relocations": [
+    {
+     "offset": 81,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 379,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 547,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 645,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 81,
+     "target": "0x64dfb50",
+     "role": "memcmp, balance lookup"
+    },
+    {
+     "offset": 267,
+     "target": "0x4556850",
+     "role": "ring search, balances (contract)"
+    },
+    {
+     "offset": 379,
+     "target": "0x64e7980",
+     "role": "delegated total, 0x4221a90"
+    },
+    {
+     "offset": 547,
+     "target": "0x64dfb50",
+     "role": "memcmp, pending lookup"
+    },
+    {
+     "offset": 645,
+     "target": "0x4557ad0",
+     "role": "ring search, pending (contract)"
+    }
+   ],
+   "comparison": {
+    "bytes": 770,
+    "raw_equal_bytes": 752,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 750,
+    "equal_non_relocation_bytes": 750,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     81,
+     82,
+     83,
+     84,
+     267,
+     268,
+     269,
+     379,
+     380,
+     381,
+     382,
+     547,
+     548,
+     549,
+     550,
+     645,
+     646,
+     647
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

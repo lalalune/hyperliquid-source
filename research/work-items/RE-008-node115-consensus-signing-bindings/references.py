@@ -143,16 +143,65 @@ def references(target, registry, selected):
     return bodies, operands
 
 
-def helpers(dests, write):
+def helpers(target, dests, write, selected):
     """Recheck registered complete extents. Freeze the intersection so later work may extend it."""
     pinned = {}
+    hashes = {}
     if not write:
         for line in (HERE / "helpers.tsv").read_text().splitlines()[1:]:
-            start, _, _, _, key, *_ = line.split("\t")
+            start, _, _, _, key, _, digest, _ = line.split("\t")
             pinned[start] = key
+            hashes[start] = digest
     components = json.loads((ROOT / "research/components.json").read_bytes())["components"]
     compared = load_coverage(ROOT, "research/byte-windows.json", components)
-    index = {r["start"]: r for r in compared["windows"]+compared["extent_mismatches"]}
+    index = {r["start"]: r for r in compared["windows"]+compared.get("extent_mismatches", [])}
+    # A later full match replaces the earlier negative in the live registry.
+    # Replay the original lengths and hashes from this build's object excerpts.
+    if not write:
+        saved = json.loads((HERE/"records.json").read_bytes())
+        excerpts = bytes.fromhex((HERE/"rebuilt.hex").read_text())
+        for old in saved["records"] + list(saved["related"].values()):
+            addr = old["start"]
+            if old["comparison"] is not None or index[addr]["id"] == pinned[hex(addr)]:
+                continue
+            active = index[addr]
+            check(active["relocation_qualified"] and active["end"] == old["end"]
+                  and active["target_body_sha256"] == old["target_body_sha256"], "replacement")
+            pos, length = old["source_offset"], old["source_length"]
+            digest = sha(excerpts[pos:pos+length])
+            check(digest == old["source_body_sha256"] and length != old["end"]-addr, "old extent")
+            index[addr] = dict(active, comparison_mode="extent-mismatch",
+                               id=f"node115-fp-consensus-signing-{addr:x}",
+                               source=dict(body_sha256=digest, length=length))
+        # References above already checked these original consensus sections.
+        for row in selected:
+            addr = row["start"]
+            if pinned.get(hex(addr)) == row["id"]:
+                active = index[addr]
+                check(active["id"] == row["id"] and active["relocation_qualified"],
+                      "replacement consensus helper")
+                index[addr] = dict(active, source=row["source"])
+        # Recheck original object sections when main has since placed the RELAs.
+        sources = json.loads((HERE / "helper-sources.json").read_bytes())
+        records = {}
+        for start, path, encoding, offset, evidence, pointer in sources:
+            addr = int(start, 16)
+            active = index[addr]
+            check(active["id"] == pinned[start] and active["relocation_qualified"],
+                  "replacement helper")
+            raw = (HERE.parent / path).read_bytes()
+            if encoding == "hex":
+                raw = bytes.fromhex(raw.decode())
+            body = target.body(addr)
+            raw = raw[offset:offset+len(body)]
+            if evidence not in records:
+                records[evidence] = json.loads((HERE.parent / evidence).read_bytes())
+            mask = records[evidence]
+            for key in pointer:
+                mask = mask[key]
+            check(sha(raw) == hashes[start] and len(raw) == len(body)
+                  and compare(raw, body, mask)["relocation_qualified"], "original helper")
+            index[addr] = dict(active, source=dict(body_sha256=sha(raw)))
     rows = []
     for start, n, digest in sorted({d[5:8] for d in dests.values() if d[5] != "-"},
                                    key=lambda item: int(item[0], 16)):
@@ -184,14 +233,27 @@ def main():
     selected = [r for r in registry["windows"] if r["component"] == "consensus"
                 and "dependency" not in r and r.get("comparison_mode") != "extent-mismatch"]
     if not args.write:
-        pinned = {row.split("\t")[2] for row in (HERE / "windows.tsv").read_text().splitlines()[1:]}
-        selected = [r for r in selected if r["id"] in pinned]
+        pinned = {}
+        for line in (HERE / "windows.tsv").read_text().splitlines()[1:]:
+            _, _, key, _, digest, *_ = line.split("\t")
+            pinned[key] = digest
+        original = []
+        for active in selected:
+            if active["id"] not in pinned:
+                continue
+            row = active
+            while row["source"]["body_sha256"] != pinned[active["id"]]:
+                row = row["prior_candidate"]
+                for key in ("id", "component", "target", "start", "end", "target_body_sha256"):
+                    check(row[key] == active[key], "replacement identity")
+            original.append(row)
+        selected = original
     check(len(selected) == 258 and sum(r["end"]-r["start"] for r in selected) == 92082, "scope")
     bodies, refs = references(target, registry, selected)
     external = imports(target)
     dests = {p: describe(target, external, p) for p in sorted({int(r[-1], 16) for r in refs})}
     check(len(refs) == 2467, "operand count")
-    helper_rows = helpers(dests, args.write)
+    helper_rows = helpers(target, dests, args.write, selected)
     for file, fields, rows in [
         ("helpers.tsv", "start length target_sha256 comparison id component source_sha256 source_length", helper_rows),
         ("windows.tsv", "start end id target_sha256 source_sha256 operands raw_equal comparable", bodies),

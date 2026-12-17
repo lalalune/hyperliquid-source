@@ -1,0 +1,206 @@
+input a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (105896032 bytes); python 3.12.3
+tool x86_115.py 9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f
+tool elf_index.py 3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03
+tool fde_extents.py d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2
+static facts: 123
+  fde fee-history future 0x2a1fd20..0x2a21c6d
+  fde range reader 0x2a0acc0..0x2a0b327
+  fde range scan 0x2698000..0x26985cc
+  fde row projection 0x231bc30..0x231be32
+  fde key builder 0x26990d0..0x26991c1
+  fde key prefix 0x2697f20..0x2698000
+  fde segment concat 0x231fef0..0x2320078
+  fde pair iterator drop 0x28262a0..0x2826362
+  fde range future drop 0x29e7380..0x29e746b
+  fde api error drop 0x29ef330..0x29ef4b4
+  fde receipt copy 0x234ae90..0x234aff2
+  fde log vector clone 0x23217f0..0x2321a27
+  fde receipt drop 0x2310540..0x231062f
+  fde reward-row constructor 0x2355610..0x23558f1
+  fde reserve (reward rows) 0x231e050..0x231e0de
+  fde finish_grow (reward rows) 0x231dc90..0x231dd79
+  fde insertion sort 0x26ce540..0x26ce5ec
+  fde large-slice sort entry 0x57e6000..0x57e619b
+  fde slice sort body 0x57e62d0..0x57e6749
+  fde small-slice sort 0x53e4790..0x53e4d16
+  fde grow_one u128 0x5963490..0x59634f4
+  fde grow_one f64 0x43bbcd0..0x43bbd34
+  fde grow_one reward rows 0x59621c0..0x5962224
+  fde grow_one scan pairs 0x5963570..0x59635d4
+  fde finish_grow (u128, rows, pairs) 0x5963650..0x5963739
+  fde finish_grow (f64) 0x43bd550..0x43bd639
+  fde chain-spec accessor 0x46f3eb0..0x46f3fbe
+  fde next base fee 0x143e6d0..0x143e8fe
+  fde next excess blob gas 0x1426c40..0x1426dba
+  fde blob fee helper 0x14258d0..0x14268dc
+  fde wide division 0x1437400..0x143986f
+  fde u128 division 0x63efec0..0x63eff7e
+  slot 0x64df480 -> 0x6355830 (malloc, hooked)
+  slot 0x64df590 -> 0x63577f0 (mallocx, hooked)
+  slot 0x64df588 -> 0x635a7a0 (realloc, hooked)
+  slot 0x64df580 -> 0x635a790 (rallocx, hooked)
+  slot 0x64df4a0 -> 0x635de30 (sdallocx, hooked)
+  slot 0x64df6e8 -> 0x141e3a0 (format_inner, hooked)
+  slot 0x64e20f0 -> 0x1697b60 (Arc::drop_slow, hooked)
+  slot 0x64e2230 -> 0x1705060 (EthApiError conversion, hooked)
+  slot 0x64df9f0 -> 0x5c87d50 (Once slow path, hooked)
+  slot 0x64e61a0 -> 0x5d34c90 (read options create, hooked)
+  slot 0x64e5bb8 -> 0x5d34520 (iterator create, hooked)
+  slot 0x64e5bb0 -> 0x5d34840 (seek, hooked)
+  slot 0x64e5ba8 -> 0x5d34890 (seek for prev, hooked)
+  slot 0x64e20a8 -> 0x5d34810 (valid, hooked)
+  slot 0x64e20b0 -> 0x5d34900 (key, hooked)
+  slot 0x64e20b8 -> 0x5d34920 (value, hooked)
+  slot 0x64e50e0 -> 0x5d348e0 (next, hooked)
+  slot 0x64e50d0 -> 0x5d348f0 (prev, hooked)
+  slot 0x64e50a8 -> 0x5d347e0 (iterator destroy, hooked)
+  slot 0x64e5b88 -> 0x5d34d20 (read options destroy, hooked)
+  slot 0x64e7008 -> 0x5963490 (target code)
+  slot 0x64e6148 -> 0x43bbcd0 (target code)
+  slot 0x64e7010 -> 0x59621c0 (target code)
+  slot 0x64e61a8 -> 0x5963570 (target code)
+  slot 0x64e7018 -> 0x57e6000 (target code)
+  slot 0x64e2200 -> 0x46f3eb0 (target code)
+  slot 0x64df858 -> 0x1437400 (target code)
+  slot 0x64df860 -> 0x143e6d0 (target code)
+  slot 0x64df868 -> 0x1426c40 (target code)
+  import 0x64df508 GLOB_DAT memcpy
+  import 0x64df568 GLOB_DAT memmove
+  import 0x64df9f8 GLOB_DAT bcmp
+  import 0x64dfb50 GLOB_DAT memcmp
+  import 0x64df750 GLOB_DAT memset
+  cells 0x64fda40,0x64fda50,0x64fda60,0x64fda70 start with Once state 3 in the file; served as complete (0) here
+  bytes 0x2a20053 4883fa64 (cmp rdx, 0x64: at most 100 percentiles)
+  bytes 0x2a20066 40b517 (mov bpl, 0x17: tag 23, invalid reward percentiles)
+  bytes 0x2a20083 f20f10050d94a3fd (movsd xmm0, [0x459498])
+  bytes 0x2a20090 4883fa02 (cmp rdx, 2: fewer than two elements left end the loop)
+  bytes 0x2a20094 0f82f1fdffff (jb 0x2a1fe8b)
+  bytes 0x2a2009a f20f104ff8 (movsd xmm1, [rdi-8]: the left member)
+  bytes 0x2a2009f 660f2ec8 (ucomisd xmm1, xmm0)
+  bytes 0x2a200a3 77b4 (ja 0x2a20059: left member above 100.0)
+  bytes 0x2a200a8 660f2e0f (ucomisd xmm1, [rdi]: left against right)
+  bytes 0x2a200b0 76de (jbe 0x2a20090: ordered pair, next)
+  data 0x459498 f64 100.0 (the bound loaded at 0x2a20083)
+  insn 0x2a1fe8b 4883f805
+  insn 0x2a1fe91 49c7859000000005000000
+  insn 0x2a1fea1 83f905
+  insn 0x2a200da 4d89a5c0000000
+  insn 0x2a200e1 49c785c800000000000000
+  insn 0x2a200ec 49c785d000000010000000
+  insn 0x2a2010c 49c785e800000008000000
+  insn 0x2a20120 49c7850001000010000000
+  insn 0x2a20134 49c7851801000008000000
+  insn 0x2a20148 49c7853001000008000000
+  insn 0x2a20153 49c7853801000000000000
+  insn 0x2a20b55 ff15ad64ac03
+  insn 0x2a20bb4 ff158e55ac03
+  insn 0x2a20c69 ff159963ac03
+  insn 0x2a20ced ff155554ac03
+  insn 0x2a2117e ff158c5eac03
+  insn 0x2a21462 ff15a05bac03
+  insn 0x2a21542 ff15c05aac03
+  insn 0x59634a5 41be04000000
+  insn 0x59634b6 41b810000000
+  insn 0x59634bc 41b910000000
+  insn 0x43bbcf6 41b808000000
+  insn 0x43bbcfc 41b908000000
+  insn 0x59621e6 41b808000000
+  insn 0x59621ec 41b918000000
+  insn 0x2a20d19 493985a8000000
+  insn 0x2a20d20 0f84ecfdffff
+  insn 0x2a20d26 498bb780030000
+  insn 0x2a20d2d 498b8788030000
+  insn 0x2a20d44 e847a192ff
+  insn 0x2a20d6a 498b8f38030000
+  insn 0x2a20d71 498b9740030000
+  insn 0x2a20d90 4869c250010000
+  insn 0x2a20e11 e8fa4793ff
+  insn 0x2a2118f 4c8934c8
+  insn 0x2a211a0 4d89a538010000
+  insn 0x2a212dd 8bb8e8030000
+  insn 0x2a212e3 ff15170fac03
+  insn 0x2a21654 7028
+  insn 0x2a216e0 4889442418
+  insn 0x2a215f8 4c8ba1c0000000
+  insn 0x2a20a4c 4c89a42478020000
+  insn 0x2a20a7c 48894878
+  insn 0x2a20a70 48894870
+  insn 0x2a20af5 888bf0020000
+one-block: ok ; 1 rows from the scan buffer freed; 1 row drops ; stages range read,body,tail
+three-blocks-rewards: ok ; 3 rows from the scan buffer freed; 3 row drops ; stages range read,body,reward rows,tail
+five-blocks-growth: ok ; 5 rows from the scan buffer freed; 5 row drops ; stages range read,body,reward rows,tail
+four-blocks-tail-growth: ok ; 4 rows from the scan buffer freed; 4 row drops ; stages range read,body,reward rows,tail
+capped-seven: ok ; 5 rows from the scan buffer freed; 5 row drops ; stages range read,body,tail
+near-genesis: ok ; 3 rows from the scan buffer freed; 3 row drops ; stages range read,body,tail
+blob-fields: ok ; 2 rows from the scan buffer freed; 2 row drops ; stages range read,body,tail
+blob-saturation: ok ; 2 rows from the scan buffer freed; 2 row drops ; stages range read,body,tail
+blob-over-target-tail: ok ; 1 rows from the scan buffer freed; 1 row drops ; stages range read,body,tail
+zero-limit: ok ; 2 rows from the scan buffer freed; 2 row drops ; stages range read,body,tail
+empty-percentiles: ok ; 2 rows from the scan buffer freed; 2 row drops ; stages range read,body,reward rows,tail
+no-tx-rewards: ok ; 2 rows from the scan buffer freed; 2 row drops ; stages range read,body,reward rows,tail
+sorted-24-and-21: ok ; 2 rows from the scan buffer freed; 2 row drops ; stages range read,body,reward rows,tail
+descending-ties: ok ; 1 rows from the scan buffer freed; 1 row drops ; stages range read,body,reward rows,tail
+tail-increase: ok ; 2 rows from the scan buffer freed; 2 row drops ; stages range read,body,tail
+tail-decrease: ok ; 1 rows from the scan buffer freed; 1 row drops ; stages range read,body,tail
+params-50-6: ok ; 1 rows from the scan buffer freed; 1 row drops ; stages range read,body,tail
+params-250-2-selector-1: ok ; 2 rows from the scan buffer freed; 2 row drops ; stages range read,body,tail
+wide-values: ok ; 2 rows from the scan buffer freed; 2 row drops ; stages range read,body,reward rows,tail
+neighbours-and-foreign: ok ; 3 rows from the scan buffer freed; 3 row drops ; stages range read,body,reward rows,tail
+tail-add-overflow: panic:add-overflow:143e805:z_vendor/alloy-eips/src/eip1559/helpers.rs:125:13 ; stages range read,body,tail
+reward-underflow: panic:sub-overflow:23558a4:z_forks/reth-rpc-eth-types/src/fee_history.rs:34:28 ; stages range read,body,reward rows,underflow panic
+gap: error:0x9 ; stages range read
+reward-order-gap: error:0x9 ; stages range read
+reward-order-restored: panic:sub-overflow:23558a4:z_forks/reth-rpc-eth-types/src/fee_history.rs:34:28 ; stages range read,body,reward rows,underflow panic
+percentile-101: ok ; 1 rows from the scan buffer freed; 1 row drops ; stages range read,body,reward rows,tail
+percentile-50-101: ok ; 1 rows from the scan buffer freed; 1 row drops ; stages range read,body,reward rows,tail
+percentile-pair-above-100: error:0x17 ; stages none
+percentile-descending: error:0x17 ; stages none
+reward order: the gap stores fail with tag 9 after the range read 0x2a0acc0 and before the body 0x2a20b22; with height 10 restored the first row's reward window panics at 0x23558a4 and the tail 0x2a21414 is not reached
+percentile pairs: [101] -> reward [[2]] and [50,101] -> [[1,2]] through the body, reward rows and tail; [50,101,102] and [50,100,99] -> tag 0x17 before the range read
+five-blocks-growth after one pending poll: equal value (state 3, then resumed at the join)
+vectors.tsv 7b6b02009094249c9aa525947ea2ca8d7d0a26d9b392cc8e5fba1257b2547355 (matches)
+local decode 0x1437943:480fa5d6
+distinct target instructions reached: 4185
+  fee-history future 0x2a1fd20..0x2a21c6d: 940
+  range reader 0x2a0acc0..0x2a0b327: 228
+  range scan 0x2698000..0x26985cc: 227
+  row projection 0x231bc30..0x231be32: 92
+  key builder 0x26990d0..0x26991c1: 41
+  key prefix 0x2697f20..0x2698000: 42
+  segment concat 0x231fef0..0x2320078: 71
+  pair iterator drop 0x28262a0..0x2826362: 25
+  range future drop 0x29e7380..0x29e746b: 13
+  api error drop 0x29ef330..0x29ef4b4: 14
+  receipt copy 0x234ae90..0x234aff2: 75
+  log vector clone 0x23217f0..0x2321a27: 28
+  receipt drop 0x2310540..0x231062f: 27
+  reward-row constructor 0x2355610..0x23558f1: 147
+  reserve (reward rows) 0x231e050..0x231e0de: 36
+  finish_grow (reward rows) 0x231dc90..0x231dd79: 44
+  insertion sort 0x26ce540..0x26ce5ec: 42
+  large-slice sort entry 0x57e6000..0x57e619b: 42
+  slice sort body 0x57e62d0..0x57e6749: 23
+  small-slice sort 0x53e4790..0x53e4d16: 315
+  grow_one u128 0x5963490..0x59634f4: 24
+  grow_one f64 0x43bbcd0..0x43bbd34: 24
+  grow_one reward rows 0x59621c0..0x5962224: 24
+  grow_one scan pairs 0x5963570..0x59635d4: 24
+  finish_grow (u128, rows, pairs) 0x5963650..0x5963739: 54
+  finish_grow (f64) 0x43bd550..0x43bd639: 54
+  chain-spec accessor 0x46f3eb0..0x46f3fbe: 35
+  next base fee 0x143e6d0..0x143e8fe: 142
+  next excess blob gas 0x1426c40..0x1426dba: 62
+  blob fee helper 0x14258d0..0x14268dc: 719
+  wide division 0x1437400..0x143986f: 504
+  u128 division 0x63efec0..0x63eff7e: 47
+  outside the listed extents: 0
+reached: every growth call site, the realloc path of both finish_grow functions, the constant-kind exit 0x2a213b5, both sorts, the receipt copy and both blob fee calls
+control pair-loop-bounds-last (the pair loop at 0x2a20090 also runs with one element left (cmp rdx, 1)) on percentile-101: error:0x17 instead of ok
+control count-cap-6 (the block count is capped at 6 instead of 5) on capped-seven: base [41,42,43,44,45,46,46] instead of [42,43,44,45,46,46]; blob [0,0,0,0,0,0,0] instead of [0,0,0,0,0,0]; blobratio [0,0,0,0,0,0] instead of [0,0,0,0,0]; oldest f instead of 10; ratio [3fd8000000000000,3fd999999999999a,3fdb333333333333,3fdccccccccccccd,3fde666666666666,3fe0000000000000] instead of [3fd999999999999a,3fdb333333333333,3fdccccccccccccd,3fde666666666666,3fe0000000000000]
+control cumulative-from-log-count (the receipt copy reads the cumulative gas at +0x10 (the log count)) on three-blocks-rewards: reward [[14,14,14],[0,0,0],[0,0,0]] instead of [[14,32,c8],[0,69,69],[0,0,0]]
+control selector-zero (the chain selector is 0 instead of the dword at +0x3e8) on params-50-6: base [11e1a300,11e1a300] instead of [11e1a300,13ab6680]
+control grow-min-cap-8 (grow_one (u128) starts at capacity 8) on one-block: caps [8,4,8,4] instead of [4,4,4,4]
+control reward-always-dropped (the reward vector is dropped (None) even with percentiles) on three-blocks-rewards: reward None instead of [[14,32,c8],[0,69,69],[0,0,0]]; reward_caps None instead of [4,3,3,3]
+control oldest-from-count (oldestBlock is read from +0x90 (the count)) on three-blocks-rewards: oldest 3 instead of a
+controls: 7/7 change their case
+verify.py exit 0

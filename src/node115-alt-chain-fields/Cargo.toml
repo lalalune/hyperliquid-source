@@ -1,0 +1,13 @@
+[package]
+name = "node115-alt-chain-fields"
+version = "0.1.0"
+license = "MIT"
+publish = false
+edition = "2021"
+description = "Node #115 raw field selection for EVM wire and validator vote records"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+
+[workspace]

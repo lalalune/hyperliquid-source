@@ -1,0 +1,12 @@
+a3430eee736239998307835ce6a064049e66dd95c043b2d4eb0aaf67d417ec80 src/evm-rpc/Cargo.lock
+6ba96fe8d217460d45a8e650d2518b6a52898a39929389cbd3a68bd16313c99f src/evm-rpc/src/handlers.rs
+f9be98adf39db9cd3607f1cc281f5ea71fb2044197cae7042dd59a70ab1fda49 src/evm-rpc/src/forwarder.rs
+4618a64f800382cd95aa170bdfc2d1d69c7162b1eb7e9c46bc4768bcd1096f32 src/node115-raw-response-translation/lib.rs
+7862feaef295ca63ec41a437c29c2f2f4c2dc5d35406cec97634282dc6217eb2 research/work-items/RE-016-node115-raw-response-translation/response-method-envelope/probe.rs
+rustc -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo build --release --offline --locked --target-dir work/rpc-method-envelope --manifest-path src/evm-rpc/Cargo.toml
+
+rustc --edition=2024 -O research/work-items/RE-016-node115-raw-response-translation/response-method-envelope/probe.rs --extern evm_rpc=work/rpc-method-envelope/release/libevm_rpc.rlib --extern global_constants=work/rpc-method-envelope/release/deps/libglobal_constants-51eaba5d41f5ebba.rlib -L dependency=work/rpc-method-envelope/release/deps -o work/rpc-method-envelope/probe
+
+{"cases": 1301, "mismatches": 1301, "input_sha": "8ee760aef7a0317e74dd9d774e6c7d13dd55e238ba73d7c0c3d0566a40a46492", "output_sha": "e242b41d19a9df961d24c97f0274d29d44cd1b6d0291b3a0c7254b1f9b005c7f", "first": [["{\"jsonrpc\":\"2.0\",\"id\":null,\"method\":\"eth_sendRawTransaction\",\"params\":[\"0x01\"]}\n{\"result\":\"00070E151C232A31383F464D545B626970777E858C939AA1A8AFB6BDC4CBD2D9\",\"id\":999}", "{\"jsonrpc\":\"2.0\",\"id\":null,\"result\":\"0x00070e151c232a31383f464d545b626970777e858c939aa1a8afb6bdc4cbd2d9\"}", "{\"jsonrpc\":\"2.0\",\"id\":null,\"result\":\"0x5fe7f977e71dba2ea1a68e21057beebb9be2ac30c6410aa38d4f3fbe41dcffd2\"}"]]}

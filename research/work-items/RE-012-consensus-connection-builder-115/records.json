@@ -1,0 +1,934 @@
+{
+ "task": "RE-012",
+ "issue": 3911,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "capstone": "5.0.7",
+ "numpy": "2.3.5",
+ "functions": {
+  "harness_poll_a": [
+   "0x2b242d0",
+   "0x2b2483b",
+   297
+  ],
+  "harness_poll_b": [
+   "0x2b2c500",
+   "0x2b2ca3f",
+   291
+  ],
+  "task_cell_a": [
+   "0x2cd2340",
+   "0x2cd24cb",
+   83
+  ],
+  "task_cell_b": [
+   "0x2cd1d00",
+   "0x2cd1e8b",
+   83
+  ],
+  "bind_a": [
+   "0x2b3f030",
+   "0x2b3f113",
+   61
+  ],
+  "bind_b": [
+   "0x2b3fb20",
+   "0x2b3fc2d",
+   73
+  ],
+  "spawn": [
+   "0x2b13a30",
+   "0x2b13c33",
+   108
+  ],
+  "builder": [
+   "0x29f7280",
+   "0x29f7780",
+   254
+  ],
+  "external_builder": [
+   "0x29f7780",
+   "0x29f7c0e",
+   234
+  ],
+  "server": [
+   "0x2afa140",
+   "0x2afae1e",
+   558
+  ],
+  "select": [
+   "0x2cde180",
+   "0x2cde425",
+   186
+  ],
+  "acceptor": [
+   "0x2cc02d0",
+   "0x2cc111b",
+   753
+  ],
+  "stream_new": [
+   "0x4784d00",
+   "0x4784e17",
+   73
+  ],
+  "connection_poll": [
+   "0x2af8be0",
+   "0x2af9c09",
+   727
+  ]
+ },
+ "facts": 289,
+ "spawn_location": [
+  "node/src/consensus/server.rs",
+  605,
+  5
+ ],
+ "stores": [
+  {
+   "0x29f73f4": [
+    89,
+    4
+   ],
+   "0x29f73fd": [
+    81,
+    8
+   ],
+   "0x29f7402": [
+    76,
+    1
+   ],
+   "0x29f7407": [
+    77,
+    4
+   ],
+   "0x29f740c": [
+    94,
+    2
+   ]
+  },
+  {
+   "0x29f7536": [
+    1282,
+    1
+   ],
+   "0x29f753d": [
+    1283,
+    1
+   ],
+   "0x29f7545": [
+    1284,
+    4
+   ],
+   "0x29f7552": [
+    1288,
+    8
+   ],
+   "0x29f755e": [
+    1296,
+    4
+   ],
+   "0x29f7565": [
+    1280,
+    2
+   ],
+   "0x29f758b": [
+    520,
+    16
+   ],
+   "0x29f7593": [
+    536,
+    16
+   ],
+   "0x29f759b": [
+    552,
+    16
+   ],
+   "0x29f75a3": [
+    568,
+    16
+   ],
+   "0x29f75bb": [
+    616,
+    16
+   ],
+   "0x29f75c3": [
+    632,
+    16
+   ],
+   "0x29f75d3": [
+    648,
+    8
+   ],
+   "0x29f75e0": [
+    656,
+    8
+   ],
+   "0x29f75ed": [
+    664,
+    8
+   ],
+   "0x29f75fa": [
+    672,
+    8
+   ],
+   "0x29f7602": [
+    584,
+    2
+   ],
+   "0x29f760e": [
+    586,
+    4
+   ],
+   "0x29f761a": [
+    590,
+    2
+   ],
+   "0x29f7627": [
+    592,
+    8
+   ],
+   "0x29f7633": [
+    600,
+    4
+   ],
+   "0x29f763f": [
+    604,
+    8
+   ],
+   "0x29f764b": [
+    612,
+    4
+   ],
+   "0x29f7657": [
+    680,
+    8
+   ],
+   "0x29f765f": [
+    1300,
+    1
+   ]
+  },
+  {
+   "0x2afaa2a": [
+    376,
+    4
+   ],
+   "0x2afaa31": [
+    384,
+    2
+   ],
+   "0x2afaa3b": [
+    386,
+    4
+   ],
+   "0x2afaa43": [
+    456,
+    8
+   ],
+   "0x2afaa4b": [
+    464,
+    8
+   ],
+   "0x2afaa5a": [
+    472,
+    8
+   ],
+   "0x2afaa62": [
+    480,
+    8
+   ],
+   "0x2afaa6e": [
+    488,
+    1
+   ]
+  }
+ ],
+ "future_fields": {
+  "0x29f7536": [
+   "0x392",
+   1
+  ],
+  "0x29f753d": [
+   "0x393",
+   1
+  ],
+  "0x29f7545": [
+   "0x394",
+   4
+  ],
+  "0x29f7552": [
+   "0x398",
+   8
+  ],
+  "0x29f755e": [
+   "0x3a0",
+   4
+  ],
+  "0x29f7565": [
+   "0x390",
+   2
+  ],
+  "0x29f758b": [
+   "0x98",
+   16
+  ],
+  "0x29f7593": [
+   "0xa8",
+   16
+  ],
+  "0x29f759b": [
+   "0xb8",
+   16
+  ],
+  "0x29f75a3": [
+   "0xc8",
+   16
+  ],
+  "0x29f75bb": [
+   "0xf8",
+   16
+  ],
+  "0x29f75c3": [
+   "0x108",
+   16
+  ],
+  "0x29f75d3": [
+   "0x118",
+   8
+  ],
+  "0x29f75e0": [
+   "0x120",
+   8
+  ],
+  "0x29f75ed": [
+   "0x128",
+   8
+  ],
+  "0x29f75fa": [
+   "0x130",
+   8
+  ],
+  "0x29f7602": [
+   "0xd8",
+   2
+  ],
+  "0x29f760e": [
+   "0xda",
+   4
+  ],
+  "0x29f761a": [
+   "0xde",
+   2
+  ],
+  "0x29f7627": [
+   "0xe0",
+   8
+  ],
+  "0x29f7633": [
+   "0xe8",
+   4
+  ],
+  "0x29f763f": [
+   "0xec",
+   8
+  ],
+  "0x29f764b": [
+   "0xf4",
+   4
+  ],
+  "0x29f7657": [
+   "0x138",
+   8
+  ],
+  "0x29f765f": [
+   "0x3a4",
+   1
+  ]
+ },
+ "register_paths": [
+  [
+   "builder",
+   "0x29f73d9",
+   [
+    "r12"
+   ],
+   58,
+   "0x29f73d9",
+   "0x29f76d1"
+  ],
+  [
+   "builder",
+   "0x29f73c4",
+   [
+    "r13",
+    "r15"
+   ],
+   56,
+   "0x29f73c4",
+   "0x29f76d1"
+  ],
+  [
+   "builder",
+   "0x29f734e",
+   [
+    "rbp"
+   ],
+   107,
+   "0x29f734e",
+   "0x29f76d1"
+  ],
+  [
+   "external_builder",
+   "0x29f7794",
+   [
+    "r14"
+   ],
+   19,
+   "0x29f7794",
+   "0x29f7812"
+  ],
+  [
+   "server",
+   "0x2afa953",
+   [
+    "rbp"
+   ],
+   38,
+   "0x2afa953",
+   "0x2afaa4b"
+  ],
+  [
+   "server",
+   "0x2afa37c",
+   [
+    "r15"
+   ],
+   147,
+   "0x2afa37c",
+   "0x2afacef"
+  ],
+  [
+   "stream_new",
+   "0x4784d0c",
+   [
+    "rbp"
+   ],
+   38,
+   "0x4784d0c",
+   "0x4784da7"
+  ],
+  [
+   "stream_new",
+   "0x4784d15",
+   [
+    "r14"
+   ],
+   35,
+   "0x4784d15",
+   "0x4784da7"
+  ]
+ ],
+ "census": {
+  "0x2af8be0": [
+   [
+    "0x2b24469",
+    "call"
+   ],
+   [
+    "0x2b2c699",
+    "call"
+   ]
+  ],
+  "0x64497e0": [
+   [
+    "0x2cd23b4",
+    "rip"
+   ]
+  ],
+  "0x644a320": [
+   [
+    "0x2cd1d74",
+    "rip"
+   ]
+  ],
+  "0x2cd2340": [
+   [
+    "0x2b3f058",
+    "call"
+   ]
+  ],
+  "0x2cd1d00": [
+   [
+    "0x2b3fb4f",
+    "call"
+   ]
+  ],
+  "0x2b3fb20": [
+   [
+    "0x2b13bb4",
+    "call"
+   ]
+  ],
+  "0x29f7280": [
+   [
+    "0x2afaa79",
+    "call"
+   ]
+  ],
+  "0x2b3f030": [
+   [
+    "0x2b13ba2",
+    "call"
+   ]
+  ],
+  "0x2b13a30": [
+   [
+    "0x29f7671",
+    "call"
+   ]
+  ]
+ },
+ "disassembly_sha256": "bcb672305ea048e70c819a14b711843f27eea18c4ec415a2c7d012e3f5c3ccf2",
+ "controls": [
+  [
+   "port word store moved to +0x392",
+   "rejected",
+   "builder 0x29f7565: 'mov word ptr [rsp + 0x502], r12w' != 'mov word ptr [rsp + 0x500], r12w'",
+   [
+    "facts",
+    "stores"
+   ]
+  ],
+  [
+   "port word load from stream+0x92",
+   "rejected",
+   "builder 0x29f73d0: 'movzx r12d, word ptr [rsp + 0x16a]' != 'movzx r12d, word ptr [rsp + 0x168]'",
+   [
+    "facts"
+   ]
+  ],
+  [
+   "future copy length 0x90",
+   "rejected",
+   "builder 0x29f7523: 'mov edx, 0x90' != 'mov edx, 0x98'",
+   [
+    "facts"
+   ]
+  ],
+  [
+   "future state byte 1",
+   "rejected",
+   "builder 0x29f765f: 'mov byte ptr [rsp + 0x514], 1' != 'mov byte ptr [rsp + 0x514], 0'",
+   [
+    "facts"
+   ]
+  ],
+  [
+   "key port moved to +0x5c",
+   "rejected",
+   "builder 0x29f740c: 'mov word ptr [rsp + 0x5c], r12w' != 'mov word ptr [rsp + 0x5e], r12w'",
+   [
+    "facts",
+    "stores"
+   ]
+  ],
+  [
+   "registry read from input+0x120",
+   "rejected",
+   "builder 0x29f7322: 'mov rbx, qword ptr [r14 + 0x120]' != 'mov rbx, qword ptr [r14 + 0x128]'",
+   [
+    "facts"
+   ]
+  ],
+  [
+   "flag constant 0",
+   "rejected",
+   "server 0x2afaa6e: 'mov byte ptr [rsp + 0x1e8], 0' != 'mov byte ptr [rsp + 0x1e8], 1'",
+   [
+    "facts"
+   ]
+  ],
+  [
+   "builder input registry from server+0x100",
+   "rejected",
+   "server 0x2afa94c: 'mov rbp, qword ptr [rbx + 0x100]' != 'mov rbp, qword ptr [rbx + 0x108]'",
+   [
+    "facts"
+   ]
+  ],
+  [
+   "spawn copy length 0x3a0",
+   "rejected",
+   "spawn 0x2b13a7d: 'mov edx, 0x3a0' != 'mov edx, 0x3a8'",
+   [
+    "facts"
+   ]
+  ],
+  [
+   "select arm index 2",
+   "rejected",
+   "select 0x2cde383: 'mov ecx, 2' != 'mov ecx, 1'",
+   [
+    "facts"
+   ]
+  ],
+  [
+   "acceptor port from listener+0x24",
+   "rejected",
+   "acceptor 0x2cc0ca9: 'mov ecx, dword ptr [rax + 0x24]' != 'mov ecx, dword ptr [rax + 0x20]'",
+   [
+    "facts"
+   ]
+  ],
+  [
+   "acceptor listener spill +0xf0",
+   "rejected",
+   "acceptor 0x2cc063f: 'mov qword ptr [rbx + 0xf0], rdx' != 'mov qword ptr [rbx + 0xf8], rdx'",
+   [
+    "facts",
+    "members"
+   ]
+  ],
+  [
+   "constructor stores +0x92",
+   "rejected",
+   "stream_new 0x4784da7: 'mov word ptr [r14 + 0x92], bp' != 'mov word ptr [r14 + 0x90], bp'",
+   [
+    "facts"
+   ]
+  ],
+  [
+   "dispatch entry 1 aliases entry 0",
+   "rejected",
+   "select dispatch table ['0x2afa3ca', '0x2afa3ca', '0x2afa5bc', '0x2afad17']",
+   [
+    "table"
+   ]
+  ],
+  [
+   "server call retargeted to external builder",
+   "rejected",
+   "server 0x2afaa79: 'call 0x29f7780' != 'call 0x29f7280'",
+   [
+    "census.call",
+    "facts"
+   ]
+  ],
+  [
+   "extra caller of the builder",
+   "rejected",
+   "reference census 0x29f7280: [('0x2afaa79', 'call'), ('0x2afad4c', 'call')]",
+   [
+    "census.call"
+   ]
+  ],
+  [
+   "vtable poll slot retargeted",
+   "rejected",
+   "vtable 0x64497e0[0]",
+   [
+    "relative_census",
+    "vtables.slots"
+   ]
+  ],
+  [
+   "RELATIVE pointer to the builder",
+   "rejected",
+   "RELATIVE slot 0x7ffffff0 names 0x29f7280",
+   [
+    "relative_census"
+   ]
+  ],
+  [
+   "teardown key reads +0x392",
+   "rejected",
+   "connection_poll 0x2af9712: 'movzx eax, word ptr [rbx + 0x392]' != 'movzx eax, word ptr [rbx + 0x390]'",
+   [
+    "facts"
+   ]
+  ],
+  [
+   "frame check reads +0xd4",
+   "rejected",
+   "connection_poll 0x2af8e0a: 'mov r12d, dword ptr [rbx + 0xd4]' != 'mov r12d, dword ptr [rbx + 0xd0]'",
+   [
+    "facts"
+   ]
+  ],
+  [
+   "select second arm polls the first state",
+   "rejected",
+   "select 0x2cde248: 'mov rsi, r15' != 'mov rsi, r13'",
+   [
+    "facts"
+   ]
+  ],
+  [
+   "extra store over the future port word",
+   "rejected",
+   "store census builder 0x29f7513: {44004662: [1282, 1], 44004669: [1283, 1], 44004677: [1284, 4], 44004690: [1288, 8], 44004702: [1296, 4], 44004709: [1280, 2], 4",
+   [
+    "stores"
+   ]
+  ],
+  [
+   "store over the port word after hop 3",
+   "rejected",
+   "port word after hop 3: store at 0x2afa8a0",
+   [
+    "untouched"
+   ]
+  ],
+  [
+   "rbp clobbered on the admitted path (xor ebp, ebp at 0x29f7504)",
+   "rejected",
+   "builder: 0x29f7504 writes ['ebp'] on a path 0x29f734e -> ['0x29f738b', '0x29f743e', '0x29f7602']",
+   [
+    "registers"
+   ]
+  ],
+  [
+   "rbp clobbered on the unlock slow path that rejoins 0x29f7513",
+   "rejected",
+   "builder: 0x29f76c6 writes ['rbp'] on a path 0x29f734e -> ['0x29f738b', '0x29f743e', '0x29f7602']",
+   [
+    "registers"
+   ]
+  ],
+  [
+   "prologue branch 0x2afa16a into the IPv4 admission path (start does not dominate)",
+   "rejected",
+   "0x2afa37c does not dominate ['0x2afa760', '0x2afa8b0', '0x2afaa3b']",
+   [
+    "registers"
+   ]
+  ],
+  [
+   "rbp loaded over the peer address in the acceptor (0x2cc0c79)",
+   "rejected",
+   "acceptor: 0x2cc0c79 writes ['rbp']",
+   [
+    "registers.linear"
+   ]
+  ],
+  [
+   "call before the acceptor listener spill clobbers rdx (0x2cc0616)",
+   "rejected",
+   "acceptor: 0x2cc0616 writes ['dh', 'dl', 'dx', 'edx', 'rdx']",
+   [
+    "registers.linear"
+   ]
+  ],
+  [
+   "extra store to the acceptor listener slot +0xf8",
+   "rejected",
+   "member stores acceptor rbx+0xf8: ['0x2cc058b', '0x2cc063f', '0x2cc064d']",
+   [
+    "members"
+   ]
+  ],
+  [
+   "conditional exit inside the future block (jne at 0x29f757b)",
+   "rejected",
+   "branch in builder 0x29f7513",
+   [
+    "straight.branch"
+   ]
+  ],
+  [
+   "extra call inside the future block (0x29f756e)",
+   "rejected",
+   "calls in builder 0x29f7513",
+   [
+    "straight.calls"
+   ]
+  ],
+  [
+   "unlock slow path rejoins inside the future block",
+   "rejected",
+   "branch into builder 0x29f7513..0x29f7676 from ['0x29f76d1']",
+   [
+    "straight.into"
+   ]
+  ],
+  [
+   "select arm 0 result joins the arm 1 copy",
+   "rejected",
+   "branches to select 0x2cde36c from ['0x2cde259', '0x2cde276', '0x2cde2db']",
+   [
+    "branch_sources"
+   ]
+  ],
+  [
+   "tail jump to the builder from the select",
+   "rejected",
+   "reference census 0x29f7280: [('0x2afaa79', 'call'), ('0x2cde276', 'jmp')]",
+   [
+    "census.jmp"
+   ]
+  ],
+  [
+   "listener label first byte 'C'",
+   "rejected",
+   "string 0x606201",
+   [
+    "rip.bytes"
+   ]
+  ],
+  [
+   "poll vtable trailer 0x3e0 -> 0x3e8",
+   "rejected",
+   "vtable 0x64497e0[7] constant",
+   [
+    "vtables.trailer"
+   ]
+  ],
+  [
+   "memcpy GLOB_DAT slot names __libc_start_main",
+   "rejected",
+   "import slot 0x64df508",
+   [
+    "rip.import"
+   ]
+  ],
+  [
+   "poll vtable slot 1 retargeted",
+   "rejected",
+   "vtable 0x64497e0[1]",
+   [
+    "vtables.slots"
+   ]
+  ],
+  [
+   "stream constructor slot retargeted",
+   "rejected",
+   "relative slot 0x64e7540",
+   [
+    "rip.relative"
+   ]
+  ],
+  [
+   "spawn Location path literal 'N'",
+   "rejected",
+   "literal 0x432bae",
+   [
+    "rip.location"
+   ]
+  ],
+  [
+   "spawn Location line 606",
+   "rejected",
+   "builder spawn Location (28, 606, 5)",
+   [
+    "location"
+   ]
+  ],
+  [
+   "RIP reference to the poll vtable (0x2afad1e)",
+   "rejected",
+   "reference census 0x64497e0: [('0x2afad1e', 'rip'), ('0x2cd23b4', 'rip')]",
+   [
+    "census.rip"
+   ]
+  ],
+  [
+   "builder FDE end shortened to 0x29f7770",
+   "rejected",
+   "FDE extent builder",
+   [
+    "fde"
+   ]
+  ],
+  [
+   "rbp clobbered on the count>=2 rejection path (0x29f74a3, no later rbp use)",
+   "ACCEPTED",
+   "",
+   []
+  ]
+ ],
+ "sole_controls": {
+  "fde": [
+   "builder FDE end shortened to 0x29f7770"
+  ],
+  "facts": [
+   "port word load from stream+0x92",
+   "future copy length 0x90",
+   "future state byte 1",
+   "registry read from input+0x120",
+   "flag constant 0",
+   "builder input registry from server+0x100",
+   "spawn copy length 0x3a0",
+   "select arm index 2",
+   "acceptor port from listener+0x24",
+   "constructor stores +0x92",
+   "teardown key reads +0x392",
+   "frame check reads +0xd4",
+   "select second arm polls the first state"
+  ],
+  "rip.import": [
+   "memcpy GLOB_DAT slot names __libc_start_main"
+  ],
+  "rip.relative": [
+   "stream constructor slot retargeted"
+  ],
+  "rip.bytes": [
+   "listener label first byte 'C'"
+  ],
+  "rip.location": [
+   "spawn Location path literal 'N'"
+  ],
+  "location": [
+   "spawn Location line 606"
+  ],
+  "table": [
+   "dispatch entry 1 aliases entry 0"
+  ],
+  "vtables.slots": [
+   "poll vtable slot 1 retargeted"
+  ],
+  "vtables.trailer": [
+   "poll vtable trailer 0x3e0 -> 0x3e8"
+  ],
+  "straight.branch": [
+   "conditional exit inside the future block (jne at 0x29f757b)"
+  ],
+  "straight.calls": [
+   "extra call inside the future block (0x29f756e)"
+  ],
+  "straight.into": [
+   "unlock slow path rejoins inside the future block"
+  ],
+  "branch_sources": [
+   "select arm 0 result joins the arm 1 copy"
+  ],
+  "stores": [
+   "extra store over the future port word"
+  ],
+  "untouched": [
+   "store over the port word after hop 3"
+  ],
+  "members": [
+   "extra store to the acceptor listener slot +0xf8"
+  ],
+  "registers": [
+   "rbp clobbered on the admitted path (xor ebp, ebp at 0x29f7504)",
+   "rbp clobbered on the unlock slow path that rejoins 0x29f7513",
+   "prologue branch 0x2afa16a into the IPv4 admission path (start does not dominate)"
+  ],
+  "registers.linear": [
+   "rbp loaded over the peer address in the acceptor (0x2cc0c79)",
+   "call before the acceptor listener spill clobbers rdx (0x2cc0616)"
+  ],
+  "census.call": [
+   "extra caller of the builder"
+  ],
+  "census.jmp": [
+   "tail jump to the builder from the select"
+  ],
+  "census.rip": [
+   "RIP reference to the poll vtable (0x2afad1e)"
+  ],
+  "relative_census": [
+   "RELATIVE pointer to the builder"
+  ]
+ }
+}

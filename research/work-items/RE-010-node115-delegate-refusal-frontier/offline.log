@@ -1,0 +1,26 @@
+# python3 -B research/work-items/RE-010-node115-delegate-refusal-frontier/verify.py
+logger control: a search stub writing its ring length is logged as 0x1028+8;0x10e8+8;0x12a0+8
+control active_found_inverted      0x3c35129 -> 0x75: 14 rows changed
+control history_null_inverted      0x3c3514e -> 0x85: 13 rows changed
+control no_lockup_skip_inverted    0x3c3518a -> 0x84: 12 rows changed
+control profile_flag_inverted      0x3c3548d -> 0x85: 8 rows changed
+control runtime_missing_inverted   0x3c3558f -> 0x84: 9 rows changed
+control runtime_flag_inverted      0x3c355d0 -> 0x75: 8 rows changed
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+owner 0x3c34fd0..0x3c35a0e 547 instructions
+store census 0x4557ad0..0x4557cbc: 136 instructions, no store outside the frame
+store census 0x3be6f50..0x3be71fc: 200 instructions, no store outside the frame
+store census 0x4554cb0..0x4554e77: 137 instructions, no store outside the frame
+store census 0x4555050..0x455524d: 147 instructions, no store outside the frame
+store census 0x35c1a40..0x35c1c18: 122 instructions, no store outside the frame
+scenarios 15, state writes 0, controls detected 6/6
+vectors.tsv matches
+
+# cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml --test delegate_refusal_frontier
+test front_checks_refuse_with_the_target_tag_before_any_write ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+# cargo test --offline --locked --manifest-path src/node115-staking/Cargo.toml
+node115-staking: 25 test binaries, 100 passed, 0 failed
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3

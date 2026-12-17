@@ -1,0 +1,167 @@
+# offline.log: commands and outputs behind every number in README.md (static reads of #115 only)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-015-node115-info-api-dispatcher-map/map.py --extract --self-test
+inputs.json equals bytes read from artifacts/node/115/hl-node
+state  0  -                      None                     jmp 0x29eed70                                              
+state  1  -                      qword ptr [rip + 0x3b6a76e] ret                                                        
+state  2  -                      qword ptr [rip + 0x3b6a773] ret                                                        
+state  3  arm 0                  qword ptr [rax + 0x18]   call 0x29e1c90 ; clear byte self + 0xc9 ; clear word self + 0xc5 ; ret vt 0x6443030 drop 0x29efee0 size 112 poll 0x297dfe0
+state  4  arm 1                  qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6442f70 drop 0x29ecf10 size 64 poll 0x297dac0
+state  5  arm 2                  qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x64433f0 drop 0x29ef5f0 size 64 poll 0x297ed90
+state  6  arm 3                  qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443270 drop 0x29e1040 size 72 poll 0x297e5d0
+state  7  arm 36                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6442eb0 drop 0x29ecf10 size 48 poll 0x2982340
+state  8  arm 4                  qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6442e10 drop 0x29ecf10 size 48 poll 0x297de10
+state  9  arm 6                  qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443210 drop 0x29e1040 size 72 poll 0x2981220
+state 10  arm 7                  qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443490 drop 0x29f1dc0 size 96 poll 0x2981e20
+state 11  arm 8                  qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6442e90 drop 0x29ecf10 size 64 poll 0x2982930
+state 12  arm 9                  qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443350 drop 0x29f1dc0 size 96 poll 0x297f8c0
+state 13  arm 10                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443070 drop 0x29ecf10 size 48 poll 0x297e1b0
+state 14  arm 11                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x64430b0 drop 0x29f1dc0 size 96 poll 0x2982cc0
+state 15  arm 12                 qword ptr [rax + 0x18]   call 0x29e1c90 ; clear byte self + 0xc8 ; ret              vt 0x6443310 drop 0x29f1dc0 size 96 poll 0x29819f0
+state 16  arm 14                 0x2969340                self+0xd0 ; jmp 0x29e9e00                                  
+state 17  arm 15                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443050 drop 0x29ef5f0 size 64 poll 0x297eff0
+state 18  arm 16                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6442fd0 drop 0x29ef5f0 size 64 poll 0x297d070
+state 19  arm 17                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6442f30 drop 0x29ef5f0 size 64 poll 0x297ea50
+state 20  arm 18                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x64434b0 drop 0x29f1dc0 size 96 poll 0x29800f0
+state 21  arm 19                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443370 drop 0x29ef5f0 size 64 poll 0x297d860
+state 22  arm 20                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443470 drop 0x29ef5f0 size 64 poll 0x2980e20
+state 23  arm 21                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443430 drop 0x29ef5f0 size 64 poll 0x297d690
+state 24  arm 22                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443130 drop 0x29ef5f0 size 64 poll 0x297fed0
+state 25  arm 23                 0x29691a0                self+0xd0 ; jmp 0x29e9c80                                  
+state 26  arm 24                 0x29691a0                self+0xd0 ; jmp 0x29e9c80                                  
+state 27  arm 25                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443150 drop 0x29ef5f0 size 64 poll 0x29824f0
+state 28  arm 26                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443090 drop 0x29ef5f0 size 64 poll 0x2981650
+state 29  arm 27                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6442ef0 drop 0x29ef5f0 size 64 poll 0x2981820
+state 30  arm 28                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6442f50 drop 0x29f0250 size 88 poll 0x2982b10
+state 31  arm 29                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x64432b0 drop 0x29ef5f0 size 64 poll 0x297d240
+state 32  arm 30                 0x2969e50                self+0xd0 ; jmp 0x29e9b80                                  
+state 33  arm 31                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6441a68 drop 0x29edd80 size 72 poll 0x2968e70
+state 34  arm 37                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x64433b0 drop 0x29ef5f0 size 64 poll 0x2983120
+state 35  arm 38                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6441a88 drop 0x29edd80 size 72 poll 0x2968b40
+state 36  arm 32                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6441a48 drop 0x29edd80 size 72 poll 0x2968810
+state 37  arm 33                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443010 drop 0x29ecf10 size 48 poll 0x2980530
+state 38  arm 34                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6441a28 drop 0x29f1e70 size 72 poll 0x2968470
+state 39  arm 35                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443170 drop 0x29ecf10 size 48 poll 0x297f3b0
+state 40  arm 39                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x64433d0 drop 0x29ef5f0 size 64 poll 0x2980a60
+state 41  arm 40                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443110 drop 0x29f1580 size 56 poll 0x297cc60
+state 42  arm 41                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x64430d0 drop 0x29ecf10 size 48 poll 0x297fb50
+state 43  arm 42                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x64431d0 drop 0x29ef5f0 size 64 poll 0x2981c80
+state 44  arm 43                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x64432f0 drop 0x29e1040 size 72 poll 0x297d420
+state 45  arm 44                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6442f10 drop 0x29ecf10 size 48 poll 0x2980380
+state 46  arm 45                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443190 drop 0x29ecf10 size 48 poll 0x29806e0
+state 47  arm 46                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6442e70 drop 0x29f1580 size 56 poll 0x2981000
+state 48  arm 47                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6442ff0 drop 0x29ecf10 size 48 poll 0x297dc60
+state 49  arm 48                 0x29698d0                self+0xd0 ; jmp 0x29ea1e0                                  
+state 50  arm 49                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6442fb0 drop 0x29f21e0 size 64 poll 0x2983570
+state 51  arm 50                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443250 drop 0x29ef5f0 size 64 poll 0x297fd00
+state 52  arm 51                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6443290 drop 0x29ecf10 size 48 poll 0x2980c60
+state 53  arm 52                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x64431f0 drop 0x29ecf10 size 48 poll 0x297f710
+state 54  arm 53                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x64432d0 drop 0x29f1580 size 56 poll 0x2981490
+state 55  arm 54                 qword ptr [rax + 0x18]   jmp 0x29e1c90                                              vt 0x6442f90 drop 0x29ef5f0 size 64 poll 0x2980890
+arms that reach no await state: [5, 13]
+control rejected: destructor table entries of states 4 and 16 swapped
+control rejected: destructor table entries of states 3 and 15 swapped
+control rejected: resume table entries of states 7 and 34 swapped
+control rejected: arm 2 points at arm 1
+control rejected: vtable 0x6443030 size 112 -> 120
+control rejected: arm 1 stores its vtable to +0xe0 instead of +0xd8
+6 negative controls rejected
+PASS: 55 arms, 53 await states each reached by one arm, 56 destructor states
+$ python3 -B research/work-items/RE-015-node115-info-api-dispatcher-map/registry_check.py
+81 Counter({'info-api': 73, 'foundation': 8})
+unowned []
+other [('0x29d2af0', 'foundation'), ('0x29e1c90', 'foundation'), ('0x29e9b80', 'foundation'), ('0x29e9c80', 'foundation'), ('0x29ecf10', 'foundation'), ('0x29ef5f0', 'foundation'), ('0x29f0250', 'foundation'), ('0x29f1580', 'foundation')]
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x29738e0 --stop-address=0x2973998 artifacts/node/115/hl-node   (state 0 prelude)
+ 29738e0:	push   rbp
+ 29738e1:	push   r15
+ 29738e3:	push   r14
+ 29738e5:	push   r13
+ 29738e7:	push   r12
+ 29738e9:	push   rbx
+ 29738ea:	sub    rsp,0x498
+ 29738f1:	mov    rbx,rsi
+ 29738f4:	mov    r14,rdi
+ 29738f7:	movzx  eax,BYTE PTR [rsi+0xb3]
+ 29738fe:	lea    rcx,[rip+0xfffffffffdc8c67b]        # 5fff80
+ 2973905:	movsxd rax,DWORD PTR [rcx+rax*4]
+ 2973909:	add    rax,rcx
+ 297390c:	jmp    rax
+ 297390e:	mov    BYTE PTR [rbx+0xc9],0x0
+ 2973915:	mov    rdi,QWORD PTR [rbx+0x40]
+ 2973919:	mov    QWORD PTR [rbx+0x58],rdi
+ 297391d:	mov    DWORD PTR [rbx+0xc5],0x0
+ 2973927:	movups xmm0,XMMWORD PTR [rbx]
+ 297392a:	movdqu xmm1,XMMWORD PTR [rbx+0x10]
+ 297392f:	movups xmm2,XMMWORD PTR [rbx+0x20]
+ 2973933:	movdqu xmm3,XMMWORD PTR [rbx+0x30]
+ 2973938:	movups XMMWORD PTR [rbx+0x60],xmm0
+ 297393c:	movdqu XMMWORD PTR [rbx+0x70],xmm1
+ 2973941:	movups XMMWORD PTR [rbx+0x80],xmm2
+ 2973948:	movdqu XMMWORD PTR [rbx+0x90],xmm3
+ 2973950:	movdqu xmm0,XMMWORD PTR [rbx+0xa0]
+ 2973958:	movdqu XMMWORD PTR [rbx+0xb4],xmm0
+ 2973960:	movzx  eax,BYTE PTR [rbx+0xb0]
+ 2973967:	mov    BYTE PTR [rbx+0xc4],al
+ 297396d:	mov    rax,QWORD PTR [rbx+0x60]
+ 2973971:	movabs rcx,0x8000000000000000
+ 297397b:	add    rcx,rax
+ 297397e:	inc    rcx
+ 2973981:	sar    rax,0x3f
+ 2973985:	and    rax,rcx
+ 2973988:	lea    rcx,[rip+0xfffffffffdc8c6d1]        # 600060
+ 297398f:	movsxd rax,DWORD PTR [rcx+rax*4]
+ 2973993:	add    rax,rcx
+ 2973996:	jmp    rax
+$ objdump -d -M intel --no-show-raw-insn --start-address=0x29ebca0 --stop-address=0x29ebd83 artifacts/node/115/hl-node   (destructor)
+ 29ebca0:	push   rbx
+ 29ebca1:	movzx  eax,BYTE PTR [rdi+0xb3]
+ 29ebca8:	cmp    rax,0x37
+ 29ebcac:	ja     29ebd1c
+ 29ebcae:	lea    rcx,[rip+0xfffffffffdc14dbb]        # 600a70
+ 29ebcb5:	movsxd rax,DWORD PTR [rcx+rax*4]
+ 29ebcb9:	add    rax,rcx
+ 29ebcbc:	jmp    rax
+ 29ebcbe:	mov    rax,QWORD PTR [rdi+0xd0]
+ 29ebcc5:	mov    rsi,QWORD PTR [rdi+0xd8]
+ 29ebccc:	mov    rdi,rax
+ 29ebccf:	pop    rbx
+ 29ebcd0:	jmp    29e1c90
+ 29ebcd5:	add    rdi,0xd0
+ 29ebcdc:	pop    rbx
+ 29ebcdd:	jmp    29e9c80
+ 29ebce2:	add    rdi,0xd0
+ 29ebce9:	pop    rbx
+ 29ebcea:	jmp    29ea1e0
+ 29ebcef:	add    rdi,0xd0
+ 29ebcf6:	pop    rbx
+ 29ebcf7:	jmp    29e9e00
+ 29ebcfc:	mov    rax,QWORD PTR [rdi+0xd0]
+ 29ebd03:	mov    rbx,rdi
+ 29ebd06:	mov    rsi,QWORD PTR [rdi+0xd8]
+ 29ebd0d:	mov    rdi,rax
+ 29ebd10:	call   29e1c90
+ 29ebd15:	mov    BYTE PTR [rbx+0xc8],0x0
+ 29ebd1c:	pop    rbx
+ 29ebd1d:	ret
+ 29ebd1e:	pop    rbx
+ 29ebd1f:	jmp    29eed70
+ 29ebd24:	mov    rax,QWORD PTR [rdi+0xd0]
+ 29ebd2b:	mov    rbx,rdi
+ 29ebd2e:	mov    rsi,QWORD PTR [rdi+0xd8]
+ 29ebd35:	mov    rdi,rax
+ 29ebd38:	call   29e1c90
+ 29ebd3d:	mov    BYTE PTR [rbx+0xc9],0x0
+ 29ebd44:	mov    WORD PTR [rbx+0xc5],0x0
+ 29ebd4d:	pop    rbx
+ 29ebd4e:	ret
+ 29ebd4f:	add    rdi,0xd0
+ 29ebd56:	pop    rbx
+ 29ebd57:	jmp    29e9b80
+ 29ebd5c:	mov    BYTE PTR [rbx+0xc9],0x0
+ 29ebd63:	mov    WORD PTR [rbx+0xc5],0x0
+ 29ebd6c:	mov    rdi,rax
+ 29ebd6f:	call   63f0a50
+ 29ebd74:	mov    BYTE PTR [rbx+0xc8],0x0
+ 29ebd7b:	mov    rdi,rax
+ 29ebd7e:	call   63f0a50

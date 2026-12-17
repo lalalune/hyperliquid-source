@@ -1,0 +1,56 @@
++ p=research/work-items/RE-002-node115-elf-rmp-struct-readers
++ for d in work/rmp-{a,b}
++ bash research/work-items/RE-002-node115-elf-rmp-struct-readers/build.sh work/rmp-a
++ for d in work/rmp-{a,b}
++ bash research/work-items/RE-002-node115-elf-rmp-struct-readers/build.sh work/rmp-b
++ : the same sources in another directory
++ bash work/alt/research/work-items/RE-002-node115-elf-rmp-struct-readers/build.sh work/rmp-c
++ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-002-node115-elf-rmp-struct-readers/Cargo.toml --target-dir work/rmp-test
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling rmp v0.8.14 (src/node115-db/vendor/rmp-0.8.14)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling small_map v0.0.0 (research/work-items/RE-002-node115-elf-json-small-map/small_map)
+   Compiling chrono v0.4.38 (src/node115-base/vendor/chrono-0.4.38)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling types v0.0.0 (research/work-items/RE-002-node115-elf-rmp-struct-readers/types)
+   Compiling rmp_struct_readers v0.0.0 (research/work-items/RE-002-node115-elf-rmp-struct-readers)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 7.91s
+     Running unittests src/main.rs (work/rmp-test/debug/deps/rmp_struct_readers-c36180206e53e6cb)
+running 4 tests
+test tests::defaults_and_unknown_fields ... ok
+test tests::map_and_list ... ok
+test tests::errors ... ok
+test tests::time_of_both_depths ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ python3 -B research/work-items/RE-002-node115-elf-rmp-struct-readers/replay.py work/rmp-a work/rmp-b
+RE-002-node115-elf-rmp-struct-readers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+records 1761 bytes 910761 outside relocations 837549 raw equal 841322 support 299
+called functions 1811 with one target 1688
++ python3 -B research/work-items/RE-002-node115-elf-rmp-struct-readers/replay.py work/rmp-c
+RE-002-node115-elf-rmp-struct-readers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 1
+records 1761 bytes 910761 outside relocations 837549 raw equal 841322 support 299
+called functions 1811 with one target 1688
++ python3 -B research/work-items/RE-002-node115-elf-rmp-struct-readers/replay.py
+RE-002-node115-elf-rmp-struct-readers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 0
+records 1761 bytes 910761 outside relocations 837549 raw equal 841322 support 299
+called functions 1811 with one target 1688
++ python3 -B -m unittest -v tests/test_elf_rmp_struct_readers_115.py
+test_population (tests.test_elf_rmp_struct_readers_115.RmpStructReaderTests.test_population) ... ok
+test_readers_have_one_place_per_area (tests.test_elf_rmp_struct_readers_115.RmpStructReaderTests.test_readers_have_one_place_per_area) ... ok
+test_reject_changed_bytes (tests.test_elf_rmp_struct_readers_115.RmpStructReaderTests.test_reject_changed_bytes) ... ok
+test_reject_shifted_operands (tests.test_elf_rmp_struct_readers_115.RmpStructReaderTests.test_reject_shifted_operands) ... ok
+test_reject_wrong_constants (tests.test_elf_rmp_struct_readers_115.RmpStructReaderTests.test_reject_wrong_constants) ... ok
+test_titles (tests.test_elf_rmp_struct_readers_115.RmpStructReaderTests.test_titles)
+The name in #115 is the one in the source, for each reader that has one. ... ok
+----------------------------------------------------------------------
+Ran 6 tests in 1.426s
+OK

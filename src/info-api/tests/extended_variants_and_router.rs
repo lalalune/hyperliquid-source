@@ -1,0 +1,767 @@
+//! Integration tests verifying all 32 extended `InfoRequestKind` ABCI state reads
+//! and `#115` `0x2f00c30` JSON serializers, zero placeholder arms across all 55 variants,
+//! `user_ip` header extraction, `handle_request_rate_limiter` weighted per-IP limiting,
+//! and `InfoHttpRouter` HTTP routing.
+
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
+
+use global_constants::ChainName;
+use info_api::handler::{
+    InfoApiServer, InfoStateSnapshot, PerpClearinghouseSummary, SpotBalanceSummary,
+};
+use info_api::request::{InfoRequestKind, ALL_INFO_REQUEST_KINDS};
+use info_api::response::extended::{
+    ActiveAssetDataSnapshot, ActiveLeverage, Aqav2InterestEntry, AssetAnnotationSnapshot,
+    BorrowLendAmount, BorrowLendHealth, BorrowLendReserveStateSnapshot, BorrowLendTokenState,
+    BorrowLendUserStateSnapshot, DailyUserVlmEntry, DelegationEntry, DeployAuctionStatusSnapshot,
+    FeeScheduleSnapshot, GossipPriorityAuctionStatusSnapshot, GovernanceVoteEntry,
+    MarginTableSnapshot, MarginTierEntry, MultiSigSignersSnapshot, OutcomeDeployerEntry,
+    OutcomeDeployerLimitsSnapshot, OutcomeMetaSnapshot, OutcomeQuestionEntry, OutcomeSpecEntry,
+    OutcomeTemplateEntry, PerpDexLimitsSnapshot, PerpDexStatusSnapshot, SettledOutcomeQuestionRef,
+    SettledOutcomeSnapshot, SettledQuestionSnapshot, SpotDeployStateSnapshot, SpotDeployTokenState,
+    StakingLinkStatus, SubAccount2Entry, SubAccountEntry, UserFeesSnapshot, UserRateLimitSnapshot,
+    UserStarDexState, UserStarStateSnapshot, UserVaultEquityEntry, ValidatorL1VoteEntry,
+};
+use info_api::router::{
+    request_weight, InfoHttpRouter, InfoRequestRateLimiter, UserIp, HANDLE_REQUEST_RATE_LIMITER,
+    HTTP_STATUS_METHOD_NOT_ALLOWED, HTTP_STATUS_NOT_FOUND, HTTP_STATUS_OK,
+    HTTP_STATUS_TOO_MANY_REQUESTS, INFO_HTTP_PATH, INFO_REQUEST_WEIGHTS,
+};
+
+fn user_addr(byte: u8) -> [u8; 20] {
+    [byte; 20]
+}
+
+fn hex_addr(byte: u8) -> String {
+    format!("0x{}", format!("{byte:02x}").repeat(20))
+}
+
+fn populated_extended_server() -> InfoApiServer {
+    let mut snap = InfoStateSnapshot::new(ChainName::Mainnet, 900_000, 1_710_000_000_000);
+    let u = user_addr(0x11);
+    let sub = user_addr(0x22);
+    let val = user_addr(0x33);
+    let vault = user_addr(0x44);
+    let signer = user_addr(0x55);
+
+    snap.outcome_meta = OutcomeMetaSnapshot {
+        outcomes: vec![OutcomeSpecEntry {
+            outcome: 10,
+            name: "ETH>5k".into(),
+            description: "ETH above 5000".into(),
+            side_specs: vec!["YES".into(), "NO".into()],
+            quote_token: "USDC".into(),
+            venue: Some("hl".into()),
+            deployer_fee_scale: "0.5".into(),
+        }],
+        questions: vec![OutcomeQuestionEntry {
+            question: 7,
+            name: "Q7".into(),
+            description: "Q7 desc".into(),
+            fallback_outcome: 10,
+            settled_named_outcomes: vec![10],
+        }],
+        deployers: vec![OutcomeDeployerEntry {
+            deployer: signer,
+            venue: "hl".into(),
+            deactivated: false,
+            sub_deployers: vec![sub],
+        }],
+        fee_scale: "1.0".into(),
+    };
+
+    snap.outcome_deployer_limits.insert(
+        "hl".into(),
+        OutcomeDeployerLimitsSnapshot {
+            n_daily_outcomes_remaining: 4,
+            n_active_outcomes_remaining: 12,
+        },
+    );
+
+    snap.active_asset_data.insert(
+        (u, "BTC".into()),
+        ActiveAssetDataSnapshot {
+            leverage: ActiveLeverage::Isolated {
+                value: 20,
+                raw_usd: "500.0".into(),
+            },
+            max_trade_szs: ["1.5".into(), "1.2".into()],
+            available_to_trade: ["2500.0".into(), "2400.0".into()],
+            mark_px: "95000.0".into(),
+        },
+    );
+
+    snap.user_vault_equities.insert(
+        u,
+        vec![UserVaultEquityEntry {
+            vault_address: vault,
+            equity: "4200.5".into(),
+            locked_until_timestamp: 1_710_086_400_000,
+        }],
+    );
+
+    let ch = PerpClearinghouseSummary {
+        account_value: "1000.0".into(),
+        total_ntl_pos: "200.0".into(),
+        total_raw_usd: "1000.0".into(),
+        withdrawable: "800.0".into(),
+        time: 1_710_000_000_000,
+    };
+    let spot_b = vec![SpotBalanceSummary {
+        coin: "USDC".into(),
+        token: 0,
+        total: "250.0".into(),
+        hold: "0.0".into(),
+    }];
+
+    snap.sub_accounts.insert(
+        u,
+        vec![SubAccountEntry {
+            name: "mm-1".into(),
+            sub_account_user: sub,
+            master: u,
+            clearinghouse_state: ch.clone(),
+            spot_balances: spot_b.clone(),
+        }],
+    );
+
+    snap.sub_accounts_2.insert(
+        u,
+        vec![SubAccount2Entry {
+            name: "mm-2".into(),
+            sub_account_user: sub,
+            master: u,
+            dex_to_clearinghouse_state: vec![("".into(), ch)],
+            spot_balances: spot_b,
+            abstraction: "unifiedAccount".into(),
+        }],
+    );
+
+    snap.user_fees.insert(
+        u,
+        UserFeesSnapshot {
+            daily_user_vlm: vec![DailyUserVlmEntry {
+                date: "2026-12-17".into(),
+                user_cross: "10000.0".into(),
+                user_add: "5000.0".into(),
+                exchange: "999999.0".into(),
+            }],
+            fee_schedule: FeeScheduleSnapshot::default(),
+            user_cross_rate: "0.00035".into(),
+            user_add_rate: "0.0001".into(),
+            user_spot_cross_rate: "0.0006".into(),
+            user_spot_add_rate: "0.0003".into(),
+            active_referral_discount: "0.04".into(),
+            trial: Some("active".into()),
+            fee_trial_escrow: "100.0".into(),
+            next_trial_available_timestamp: Some(1_715_000_000_000),
+            staking_link: Some(StakingLinkStatus::TradingUser { staking_user: val }),
+            active_staking_discount: Some("0.1".into()),
+        },
+    );
+
+    snap.user_rate_limits.insert(
+        u,
+        UserRateLimitSnapshot {
+            cum_vlm: "250000.5".into(),
+            n_requests_used: 42,
+            n_requests_cap: 260_000,
+            n_requests_surplus: 100,
+        },
+    );
+
+    let auction = DeployAuctionStatusSnapshot {
+        start_time_seconds: 1_710_000_000,
+        duration_seconds: 111_600,
+        start_gas: "500.0".into(),
+        current_gas: Some("250.0".into()),
+        end_gas: None,
+    };
+
+    snap.spot_deploy_states.insert(
+        u,
+        SpotDeployStateSnapshot {
+            states: vec![SpotDeployTokenState {
+                token: 42,
+                spec_name: "TEST".into(),
+                sz_decimals: 2,
+                wei_decimals: 8,
+                full_name: Some("Test Token".into()),
+                deployer_trading_fee_share: "0.5".into(),
+                max_supply: Some("1000000.0".into()),
+                hyperliquidity_genesis_balance: "10000.0".into(),
+                total_genesis_balance_wei: "100000000000000".into(),
+            }],
+            gas_auction: Some(auction.clone()),
+        },
+    );
+    snap.spot_pair_deploy_auction_status = Some(auction.clone());
+    snap.perp_deploy_auction_status = Some(auction.clone());
+
+    snap.user_votes.insert(
+        u,
+        vec![GovernanceVoteEntry {
+            id: "prop-1".into(),
+            choice: "yes".into(),
+            amount: 500,
+        }],
+    );
+
+    snap.user_delegations.insert(
+        u,
+        vec![DelegationEntry {
+            validator: val,
+            amount: "1250.0".into(),
+            locked_until_timestamp: 1_710_086_400_000,
+        }],
+    );
+
+    snap.user_to_multisig_signers.insert(
+        u,
+        MultiSigSignersSnapshot {
+            authorized_users: vec![signer, sub],
+            threshold: 2,
+        },
+    );
+
+    snap.perp_dex_limits.insert(
+        "hip3".into(),
+        PerpDexLimitsSnapshot {
+            total_oi_cap: "50000000.0".into(),
+            oi_sz_cap_per_perp: "10000000.0".into(),
+            max_transfer_ntl: "5000000.0".into(),
+            coin_to_oi_cap: vec![("hip3:ABC".into(), "2000000.0".into())],
+        },
+    );
+
+    snap.validator_l1_votes.push(ValidatorL1VoteEntry {
+        expire_time: 1_710_500_000_000,
+        action: "registerAsset".into(),
+        votes: vec![(val, 10_000)],
+        quorum_reached: true,
+    });
+
+    snap.margin_tables.insert(
+        ("".into(), 7),
+        MarginTableSnapshot {
+            description: "tier-50x".into(),
+            margin_tiers: vec![
+                MarginTierEntry {
+                    lower_bound: "0.0".into(),
+                    max_leverage: 50,
+                },
+                MarginTierEntry {
+                    lower_bound: "10000000.0".into(),
+                    max_leverage: 25,
+                },
+            ],
+        },
+    );
+
+    snap.perp_dex_statuses.insert(
+        "hip3".into(),
+        PerpDexStatusSnapshot {
+            total_net_deposit: "123456.78".into(),
+        },
+    );
+
+    snap.borrow_lend_user_states.insert(
+        u,
+        BorrowLendUserStateSnapshot {
+            token_to_state: vec![(
+                0,
+                BorrowLendTokenState {
+                    borrow: BorrowLendAmount {
+                        basis: "100.0".into(),
+                        value: "101.2".into(),
+                    },
+                    supply: BorrowLendAmount {
+                        basis: "500.0".into(),
+                        value: "505.5".into(),
+                    },
+                },
+            )],
+            health: Some(BorrowLendHealth::Healthy),
+            health_factor: Some("4.99".into()),
+        },
+    );
+
+    snap.borrow_lend_reserve_states.insert(
+        0,
+        BorrowLendReserveStateSnapshot {
+            borrow_yearly_rate: "0.08".into(),
+            supply_yearly_rate: "0.05".into(),
+            balance: "1000000.0".into(),
+            utilization: Some("0.65".into()),
+            oracle_px: Some("1.0".into()),
+            ltv: "0.8".into(),
+            total_supplied: Some("2000000.0".into()),
+            total_borrowed: Some("1300000.0".into()),
+        },
+    );
+
+    snap.perp_annotations.insert(
+        "BTC".into(),
+        AssetAnnotationSnapshot {
+            category: "crypto".into(),
+            description: "Bitcoin perpetual".into(),
+            display_name: Some("Bitcoin".into()),
+            keywords: vec!["btc".into(), "l1".into()],
+        },
+    );
+    snap.perp_categories.insert("BTC".into(), "crypto".into());
+    snap.perp_categories.insert("ETH".into(), "crypto".into());
+
+    snap.token_annotations.insert(
+        0,
+        AssetAnnotationSnapshot {
+            category: "stablecoin".into(),
+            description: "USD Coin".into(),
+            display_name: None,
+            keywords: Vec::new(),
+        },
+    );
+
+    snap.settled_outcomes.insert(
+        10,
+        SettledOutcomeSnapshot {
+            spec: snap.outcome_meta.outcomes[0].clone(),
+            settle_fraction: "1.0".into(),
+            details: "settled yes".into(),
+            question: Some(SettledOutcomeQuestionRef {
+                question: 7,
+                name: "Q7".into(),
+                description: "Q7 desc".into(),
+            }),
+        },
+    );
+
+    snap.settled_questions.insert(
+        7,
+        SettledQuestionSnapshot {
+            question: Some(7),
+            name: "Q7".into(),
+            description: "Q7 desc".into(),
+            fallback_outcome: 10,
+            named_outcomes: vec![10],
+        },
+    );
+    // Node #115 `0x29738e0` rule: a record with `question: None` reports `null`.
+    snap.settled_questions.insert(
+        8,
+        SettledQuestionSnapshot {
+            question: None,
+            name: "empty".into(),
+            description: "empty".into(),
+            fallback_outcome: 0,
+            named_outcomes: Vec::new(),
+        },
+    );
+
+    snap.gossip_priority_auction_status = GossipPriorityAuctionStatusSnapshot {
+        priority_slots: vec![Some(val), None],
+        auctions: vec![Some(auction)],
+    };
+
+    snap.outcome_templates.push(OutcomeTemplateEntry {
+        id: 1,
+        role: "binary".into(),
+        name: "Price Above".into(),
+        description: "Binary price threshold".into(),
+        keywords: vec!["price".into()],
+    });
+
+    snap.aqav2_interest_history.insert(
+        0,
+        vec![Aqav2InterestEntry {
+            timestamp: 1_710_000_000_000,
+            usdc_supply: "5000000.0".into(),
+            effective_rate: "0.045".into(),
+            interest: "616.43".into(),
+            active: true,
+        }],
+    );
+
+    snap.user_star_states.insert(
+        u,
+        UserStarStateSnapshot {
+            dex_to_state: vec![(
+                "".into(),
+                UserStarDexState {
+                    is_reduce_only: true,
+                    is_backstop_liquidator_deposit_allowed: false,
+                },
+            )],
+        },
+    );
+
+    InfoApiServer::new(snap)
+}
+
+#[test]
+fn zero_placeholder_type_chain_height_responses_across_all_55_variants() {
+    let mut srv = InfoApiServer::new(InfoStateSnapshot::new(
+        ChainName::Mainnet,
+        777_777,
+        1_700_000_000_000,
+    ));
+    let loopback = IpAddr::V4(Ipv4Addr::LOCALHOST);
+    let u = hex_addr(0x11);
+    let b = hex_addr(0x22);
+    for &kind in &ALL_INFO_REQUEST_KINDS {
+        let req = format!(
+            r#"{{"type":"{}","user":"{}","builder":"{}"}}"#,
+            kind.as_wire_name(),
+            u,
+            b
+        );
+        let resp = srv.handle_post(loopback, req.as_bytes(), 0.001);
+        assert_eq!(resp.status, 200, "variant {:?}", kind);
+        assert!(
+            !resp.body.contains(r#""chain":"Mainnet","height":777777"#),
+            "placeholder response detected for {:?}: {}",
+            kind,
+            resp.body
+        );
+    }
+}
+
+#[test]
+fn all_32_extended_variants_emit_node115_wire_schemas() {
+    let mut srv = populated_extended_server();
+    let peer = IpAddr::V4(Ipv4Addr::LOCALHOST);
+    let u = hex_addr(0x11);
+    let sub = hex_addr(0x22);
+    let val = hex_addr(0x33);
+    let vault = hex_addr(0x44);
+    let signer = hex_addr(0x55);
+
+    let mut post = |body: &str| {
+        let r = srv.handle_post(peer, body.as_bytes(), 0.002);
+        assert_eq!(r.status, 200, "req={body} body={}", r.body);
+        r.body
+    };
+
+    // 1. outcomeMeta
+    let om = post(r#"{"type":"outcomeMeta"}"#);
+    assert!(om.starts_with(r#"{"outcomes":[{"outcome":10,"name":"ETH>5k""#));
+    assert!(om.contains(r#""questions":[{"question":7,"name":"Q7""#));
+    assert!(om.contains(&format!(r#""deployer":"{signer}""#)));
+    assert!(om.ends_with(r#","feeScale":"1.0"}"#));
+
+    // 2. outcomeDeployerLimits
+    assert_eq!(
+        post(r#"{"type":"outcomeDeployerLimits","venue":"hl"}"#),
+        r#"{"nDailyOutcomesRemaining":4,"nActiveOutcomesRemaining":12}"#
+    );
+
+    // 3. activeAssetData
+    assert_eq!(
+        post(&format!(
+            r#"{{"type":"activeAssetData","user":"{u}","coin":"BTC"}}"#
+        )),
+        format!(
+            r#"{{"user":"{u}","coin":"BTC","leverage":{{"type":"isolated","value":20,"rawUsd":"500.0"}},"maxTradeSzs":["1.5","1.2"],"availableToTrade":["2500.0","2400.0"],"markPx":"95000.0"}}"#
+        )
+    );
+
+    // 4. userVaultEquities
+    assert_eq!(
+        post(&format!(r#"{{"type":"userVaultEquities","user":"{u}"}}"#)),
+        format!(r#"[{{"vaultAddress":"{vault}","equity":"4200.5","lockedUntilTimestamp":1710086400000}}]"#)
+    );
+
+    // 5. subAccounts (populated + null when absent)
+    let sa = post(&format!(r#"{{"type":"subAccounts","user":"{u}"}}"#));
+    assert!(sa.contains(r#""name":"mm-1""#));
+    assert!(sa.contains(&format!(r#""subAccountUser":"{sub}","master":"{u}""#)));
+    assert!(sa.contains(r#""clearinghouseState":{"#));
+    assert!(sa.contains(r#""spotState":{"balances":["#));
+    assert_eq!(
+        post(&format!(
+            r#"{{"type":"subAccounts","user":"{}"}}"#,
+            hex_addr(0x99)
+        )),
+        "null"
+    );
+
+    // 6. subAccounts2
+    let sa2 = post(&format!(r#"{{"type":"subAccounts2","user":"{u}"}}"#));
+    assert!(sa2.contains(r#""dexToClearinghouseState":[["",{"#));
+    assert!(sa2.contains(r#""abstraction":"unifiedAccount""#));
+    assert_eq!(
+        post(&format!(
+            r#"{{"type":"subAccounts2","user":"{}"}}"#,
+            hex_addr(0x99)
+        )),
+        "null"
+    );
+
+    // 7. userFees
+    let uf = post(&format!(r#"{{"type":"userFees","user":"{u}"}}"#));
+    assert!(uf.starts_with(r#"{"dailyUserVlm":[{"date":"2026-12-17""#));
+    assert!(uf.contains(r#""feeSchedule":{"cross":"0.00045""#));
+    assert!(uf.contains(r#""userCrossRate":"0.00035""#));
+    assert!(uf.contains(r#""trial":"active""#));
+    assert!(uf.contains(&format!(
+        r#""stakingLink":{{"type":"tradingUser","stakingUser":"{val}"}}"#
+    )));
+    assert!(uf.ends_with(r#","activeStakingDiscount":"0.1"}"#));
+
+    // 8. userRateLimit
+    assert_eq!(
+        post(&format!(r#"{{"type":"userRateLimit","user":"{u}"}}"#)),
+        r#"{"cumVlm":"250000.5","nRequestsUsed":42,"nRequestsCap":260000,"nRequestsSurplus":100}"#
+    );
+
+    // 9. spotDeployState
+    let sds = post(&format!(r#"{{"type":"spotDeployState","user":"{u}"}}"#));
+    assert!(sds.starts_with(r#"{"states":[{"token":42,"spec":{"name":"TEST","szDecimals":2,"weiDecimals":8}"#));
+    assert!(sds.contains(r#""gasAuction":{"startTimeSeconds":1710000000"#));
+
+    // 10 & 11. spotPairDeployAuctionStatus & perpDeployAuctionStatus
+    let expected_auction = r#"{"startTimeSeconds":1710000000,"durationSeconds":111600,"startGas":"500.0","currentGas":"250.0","endGas":null}"#;
+    assert_eq!(
+        post(r#"{"type":"spotPairDeployAuctionStatus"}"#),
+        expected_auction
+    );
+    assert_eq!(
+        post(r#"{"type":"perpDeployAuctionStatus"}"#),
+        expected_auction
+    );
+
+    // 12. votes
+    assert_eq!(
+        post(&format!(r#"{{"type":"votes","user":"{u}"}}"#)),
+        r#"[{"id":"prop-1","choice":"yes","amount":500}]"#
+    );
+
+    // 13. delegations
+    assert_eq!(
+        post(&format!(r#"{{"type":"delegations","user":"{u}"}}"#)),
+        format!(r#"[{{"validator":"{val}","amount":"1250.0","lockedUntilTimestamp":1710086400000}}]"#)
+    );
+
+    // 14. userToMultiSigSigners
+    assert_eq!(
+        post(&format!(r#"{{"type":"userToMultiSigSigners","user":"{u}"}}"#)),
+        format!(r#"{{"authorizedUsers":["{signer}","{sub}"],"threshold":2}}"#)
+    );
+    assert_eq!(
+        post(&format!(
+            r#"{{"type":"userToMultiSigSigners","user":"{}"}}"#,
+            hex_addr(0x99)
+        )),
+        "null"
+    );
+
+    // 15. perpDexLimits
+    assert_eq!(
+        post(r#"{"type":"perpDexLimits","dex":"hip3"}"#),
+        r#"{"totalOiCap":"50000000.0","oiSzCapPerPerp":"10000000.0","maxTransferNtl":"5000000.0","coinToOiCap":[["hip3:ABC","2000000.0"]]}"#
+    );
+    assert_eq!(post(r#"{"type":"perpDexLimits","dex":"missing"}"#), "null");
+
+    // 16. validatorL1Votes
+    assert_eq!(
+        post(r#"{"type":"validatorL1Votes"}"#),
+        format!(
+            r#"[{{"expireTime":1710500000000,"action":"registerAsset","votes":[["{val}",10000]],"quorumReached":true}}]"#
+        )
+    );
+
+    // 17. marginTable
+    assert_eq!(
+        post(r#"{"type":"marginTable","dex":"","id":7}"#),
+        r#"{"description":"tier-50x","marginTiers":[{"lowerBound":"0.0","maxLeverage":50},{"lowerBound":"10000000.0","maxLeverage":25}]}"#
+    );
+
+    // 18. perpDexStatus
+    assert_eq!(
+        post(r#"{"type":"perpDexStatus","dex":"hip3"}"#),
+        r#"{"totalNetDeposit":"123456.78"}"#
+    );
+
+    // 19. borrowLendUserState
+    assert_eq!(
+        post(&format!(r#"{{"type":"borrowLendUserState","user":"{u}"}}"#)),
+        r#"{"tokenToState":[[0,{"borrow":{"basis":"100.0","value":"101.2"},"supply":{"basis":"500.0","value":"505.5"}}]],"health":"healthy","healthFactor":"4.99"}"#
+    );
+
+    // 20 & 21. borrowLendReserveState & allBorrowLendReserveStates
+    let expected_reserve = r#"{"borrowYearlyRate":"0.08","supplyYearlyRate":"0.05","balance":"1000000.0","utilization":"0.65","oraclePx":"1.0","ltv":"0.8","totalSupplied":"2000000.0","totalBorrowed":"1300000.0"}"#;
+    assert_eq!(
+        post(r#"{"type":"borrowLendReserveState","token":0}"#),
+        expected_reserve
+    );
+    assert_eq!(
+        post(r#"{"type":"borrowLendReserveState","token":999}"#),
+        "null"
+    );
+    assert_eq!(
+        post(r#"{"type":"allBorrowLendReserveStates"}"#),
+        format!("[[0,{expected_reserve}]]")
+    );
+
+    // 22..26. perpAnnotation, perpCategories, perpConciseAnnotations, tokenAnnotation, tokenConciseAnnotations
+    assert_eq!(
+        post(r#"{"type":"perpAnnotation","coin":"BTC"}"#),
+        r#"{"category":"crypto","description":"Bitcoin perpetual","displayName":"Bitcoin","keywords":["btc","l1"]}"#
+    );
+    assert_eq!(post(r#"{"type":"perpAnnotation","coin":"NOPE"}"#), "null");
+    assert_eq!(
+        post(r#"{"type":"perpCategories"}"#),
+        r#"[["BTC","crypto"],["ETH","crypto"]]"#
+    );
+    assert_eq!(
+        post(r#"{"type":"perpConciseAnnotations"}"#),
+        r#"[["BTC",{"category":"crypto","displayName":"Bitcoin","keywords":["btc","l1"]}]]"#
+    );
+    // Token 0 has displayName=None and keywords=[] -> both omitted per #115 skip_serializing_if!
+    assert_eq!(
+        post(r#"{"type":"tokenAnnotation","token":0}"#),
+        r#"{"category":"stablecoin","description":"USD Coin"}"#
+    );
+    assert_eq!(
+        post(r#"{"type":"tokenConciseAnnotations"}"#),
+        r#"[[0,{"category":"stablecoin"}]]"#
+    );
+
+    // 27 & 28. settledOutcome & settledQuestion (incl. empty-question -> null rule)
+    let so = post(r#"{"type":"settledOutcome","outcome":10}"#);
+    assert!(so.contains(r#""settleFraction":"1.0","details":"settled yes""#));
+    assert!(so.contains(r#""question":{"question":7,"name":"Q7","description":"Q7 desc"}"#));
+    assert_eq!(
+        post(r#"{"type":"settledQuestion","question":7}"#),
+        r#"{"question":7,"name":"Q7","description":"Q7 desc","fallbackOutcome":10,"namedOutcomes":[10]}"#
+    );
+    assert_eq!(post(r#"{"type":"settledQuestion","question":8}"#), "null");
+
+    // 29. gossipPriorityAuctionStatus
+    assert_eq!(
+        post(r#"{"type":"gossipPriorityAuctionStatus"}"#),
+        format!(r#"[["{val}",null],[{expected_auction}]]"#)
+    );
+
+    // 30. outcomeTemplates
+    assert_eq!(
+        post(r#"{"type":"outcomeTemplates"}"#),
+        r#"[{"id":1,"role":"binary","name":"Price Above","description":"Binary price threshold","keywords":["price"]}]"#
+    );
+
+    // 31. aqav2InterestHistory
+    assert_eq!(
+        post(r#"{"type":"aqav2InterestHistory","token":0}"#),
+        r#"[[1710000000000,{"usdcSupply":"5000000.0","effectiveRate":"0.045","interest":"616.43","active":true}]]"#
+    );
+    assert_eq!(
+        post(r#"{"type":"aqav2InterestHistory","token":999}"#),
+        "null"
+    );
+
+    // 32. userStarState
+    assert_eq!(
+        post(&format!(r#"{{"type":"userStarState","user":"{u}"}}"#)),
+        r#"{"dexToState":[["",{"isReduceOnly":true,"isBackstopLiquidatorDepositAllowed":false}]]}"#
+    );
+}
+
+#[test]
+fn user_ip_rate_limiter_and_http_router_enforce_node115_weights_and_isolation() {
+    assert_eq!(INFO_REQUEST_WEIGHTS.len(), 55);
+    assert_eq!(request_weight(InfoRequestKind::ExchangeStatus), 2);
+    assert_eq!(request_weight(InfoRequestKind::ClearinghouseState), 2);
+    assert_eq!(request_weight(InfoRequestKind::Meta), 20);
+    assert_eq!(request_weight(InfoRequestKind::FileSnapshot), 60);
+    assert_eq!(request_weight(InfoRequestKind::PerpDexs), 60);
+    assert_eq!(request_weight(InfoRequestKind::AllBorrowLendReserveStates), 60);
+
+    // UserIp extraction precedence: cf-connecting-ip > first x-forwarded-for > peer_ip
+    let peer = IpAddr::V4(Ipv4Addr::LOCALHOST);
+    assert_eq!(
+        UserIp::from_headers(peer, [("X-Forwarded-For", "198.51.100.10, 10.0.0.1")]).ip(),
+        IpAddr::V4(Ipv4Addr::new(198, 51, 100, 10))
+    );
+    assert_eq!(
+        UserIp::from_headers(
+            peer,
+            [
+                ("X-Forwarded-For", "198.51.100.10"),
+                ("CF-Connecting-IP", "203.0.113.7"),
+            ]
+        )
+        .ip(),
+        IpAddr::V4(Ipv4Addr::new(203, 0, 113, 7))
+    );
+    assert!(UserIp::from_headers(IpAddr::V6(Ipv6Addr::LOCALHOST), []).is_localhost());
+    assert!(!UserIp::from_headers(peer, [("X-Forwarded-For", "127.0.0.2")]).is_localhost());
+
+    // InfoHttpRouter: 404, 405, 429 per-IP isolation, window refill, metric sanitization
+    let mut router = InfoHttpRouter::new(
+        populated_extended_server(),
+        InfoRequestRateLimiter::new(100, 60_000),
+    );
+    assert_eq!(
+        router
+            .route("POST", "/unknown", peer, [], br#"{"type":"meta"}"#, 1_000, 0.01)
+            .status,
+        HTTP_STATUS_NOT_FOUND
+    );
+    assert_eq!(
+        router
+            .route("GET", INFO_HTTP_PATH, peer, [], b"", 1_000, 0.01)
+            .status,
+        HTTP_STATUS_METHOD_NOT_ALLOWED
+    );
+
+    // Weight 60 (`perpDexs`): first succeeds (used=60), second exceeds budget 100 -> 429
+    let r1 = router.route(
+        "POST",
+        INFO_HTTP_PATH,
+        peer,
+        [("X-Forwarded-For", "198.51.100.1")],
+        br#"{"type":"perpDexs"}"#,
+        1_000,
+        f64::NAN,
+    );
+    assert_eq!(r1.status, HTTP_STATUS_OK);
+    let m = router.rate_limiter.last_metric().expect("metric");
+    assert_eq!(m.metric_label, HANDLE_REQUEST_RATE_LIMITER);
+    assert_eq!(m.sanitized_elapsed_secs, 0.0);
+
+    let r2 = router.route(
+        "POST",
+        INFO_HTTP_PATH,
+        peer,
+        [("X-Forwarded-For", "198.51.100.1")],
+        br#"{"type":"perpDexs"}"#,
+        2_000,
+        0.004,
+    );
+    assert_eq!(r2.status, HTTP_STATUS_TOO_MANY_REQUESTS);
+    assert!(r2.body.contains(HANDLE_REQUEST_RATE_LIMITER));
+
+    // Different client IP is unaffected
+    let r_other = router.route(
+        "POST",
+        INFO_HTTP_PATH,
+        peer,
+        [("X-Forwarded-For", "198.51.100.2")],
+        br#"{"type":"perpDexs"}"#,
+        2_000,
+        0.004,
+    );
+    assert_eq!(r_other.status, HTTP_STATUS_OK);
+
+    // After sliding window expires (now_ms >= 61_001), first IP is admitted again
+    let r_refilled = router.route(
+        "POST",
+        INFO_HTTP_PATH,
+        peer,
+        [("X-Forwarded-For", "198.51.100.1")],
+        br#"{"type":"perpDexs"}"#,
+        61_001,
+        0.003,
+    );
+    assert_eq!(r_refilled.status, HTTP_STATUS_OK);
+}

@@ -1,0 +1,85 @@
+{
+ "windows": 869,
+ "bytes": 412128,
+ "raw_equal_bytes": [
+  386859,
+  407430
+ ],
+ "outcome": {
+  "kind-corrected": 85,
+  "partial": 366,
+  "raw-equal": 503,
+  "refuted-open": 27,
+  "refuted-resolved": 84,
+  "stand-in-replaced": 156,
+  "unchanged": 16
+ },
+ "rules": {
+  "constant-pool": {
+   "confirmed": 669
+  },
+  "held-out-callers": {
+   "confirmed": 1453,
+   "refuted": 122
+  },
+  "import": {
+   "confirmed": 1934
+  },
+  "jump-table": {
+   "confirmed": 370
+  },
+  "link-order": {
+   "confirmed": 524,
+   "refuted": 2
+  },
+  "unique-content": {
+   "confirmed": 155
+  },
+  "unpredicted": {
+   "ambiguous": 390,
+   "no-candidate": 868,
+   "short-literal": 177
+  }
+ },
+ "components": {
+  "action-dispatch": {
+   "windows": 34,
+   "bytes": 39367,
+   "raw_equal_windows": 7,
+   "gain": 2217
+  },
+  "action-wire": {
+   "windows": 325,
+   "bytes": 199652,
+   "raw_equal_windows": 167,
+   "gain": 6507
+  },
+  "orderbook": {
+   "windows": 201,
+   "bytes": 72164,
+   "raw_equal_windows": 129,
+   "gain": 4946
+  },
+  "risk": {
+   "windows": 309,
+   "bytes": 100945,
+   "raw_equal_windows": 200,
+   "gain": 6901
+  }
+ },
+ "jump_table_anchors": 370,
+ "jump_table_order_inversions": 0,
+ "shift_controls": 5350
+}
+test_changed_contents_are_not_found (tests.test_alt_serde_visitor_links_115.SerdeVisitorLinks.test_changed_contents_are_not_found) ... ok
+test_predictions_ignore_every_operand_in_scope (tests.test_alt_serde_visitor_links_115.SerdeVisitorLinks.test_predictions_ignore_every_operand_in_scope)
+Overwrite all operands of all windows in the packet, then predict again. ... ok
+test_replay_matches_committed_packet (tests.test_alt_serde_visitor_links_115.SerdeVisitorLinks.test_replay_matches_committed_packet) ... ok
+test_summary_counts (tests.test_alt_serde_visitor_links_115.SerdeVisitorLinks.test_summary_counts) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 11.343s
+
+OK
+not described: {}
+extract.py on freshly built harnesses: identical symbols.json

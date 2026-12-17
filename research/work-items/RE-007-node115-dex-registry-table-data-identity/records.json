@@ -1,0 +1,572 @@
+{
+  "work_item": "RE-007-node115-dex-registry-table-data-identity",
+  "issue": 3920,
+  "component": "dex-registry",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "ours_rodata_sha256": "4d891881d5705ea7c33b064f086fe3902fd6f1c092086355a802f9547eec3790",
+  "ours_rodata_bytes": 44,
+  "ours_relro_sha256": "787d3df50f8810b81ac1e46ded8d2c11890c1c573f05006d3819e7b0f808a5bd",
+  "ours_relro_bytes": 1184,
+  "rodata_tables": [
+    {
+      "name": "MAX_PERPS",
+      "description": "[usize; 4] = [15, 100, 100, 150] HIP-3 perp cap per chain (read by 0x447d760)",
+      "node_va": 4552096,
+      "ours_va": 70400,
+      "ours_reader_symbol": "_ZN25dexreg_table_data_harness13rodata_consts14read_max_perps17h2930b0a87865002dE",
+      "bytes": 32,
+      "ours_offset": 0,
+      "raw_equal_bytes": 32,
+      "sha256": "a2537b2a10e7424a06512c8add2c01c2d6f9de6b25357b7c6524872510e00cd0"
+    },
+    {
+      "name": "DEFAULT_TIME",
+      "description": "Time12([0x1a, 0x40, 0xf6, 0, ...]) default oracle timestamp (read by 0x446bf60)",
+      "node_va": 8115512,
+      "ours_va": 71498,
+      "ours_reader_symbol": "_ZN25dexreg_table_data_harness13rodata_consts17read_default_time17h19ef5f5c969e693dE",
+      "bytes": 12,
+      "ours_offset": 32,
+      "raw_equal_bytes": 12,
+      "sha256": "d6589f34649d706075321803282aaac21f6302e3ee4e1ca79d2267beccce8915"
+    }
+  ],
+  "relro_tables": [
+    {
+      "name": "DexKind",
+      "entries": 2,
+      "bytes_per_copy": 32,
+      "ours_va": 850440,
+      "ours_offset": 0,
+      "ours_raw_sha256": "43e693d085b4ec151dfaec66086d1544ef78689442df813dc5dad36bc2b954ac",
+      "texts": [
+        "Main",
+        "Hip3"
+      ],
+      "node_copies": [
+        {
+          "node_va": 105171888,
+          "bytes": 32,
+          "relative_entries": 2,
+          "non_reloc_equal_bytes": 16,
+          "raw_table_sha256": "43e693d085b4ec151dfaec66086d1544ef78689442df813dc5dad36bc2b954ac"
+        },
+        {
+          "node_va": 105423880,
+          "bytes": 32,
+          "relative_entries": 2,
+          "non_reloc_equal_bytes": 16,
+          "raw_table_sha256": "43e693d085b4ec151dfaec66086d1544ef78689442df813dc5dad36bc2b954ac"
+        },
+        {
+          "node_va": 105552928,
+          "bytes": 32,
+          "relative_entries": 2,
+          "non_reloc_equal_bytes": 16,
+          "raw_table_sha256": "43e693d085b4ec151dfaec66086d1544ef78689442df813dc5dad36bc2b954ac"
+        }
+      ]
+    },
+    {
+      "name": "DisabledState",
+      "entries": 3,
+      "bytes_per_copy": 48,
+      "ours_va": 850584,
+      "ours_offset": 32,
+      "ours_raw_sha256": "8216c0376af16d6c25a798fa51f0fe1996620133c8ae50b4bda43d6bbd8e2901",
+      "texts": [
+        "Na",
+        "UserDisabled",
+        "ValidatorDisabled"
+      ],
+      "node_copies": [
+        {
+          "node_va": 105171944,
+          "bytes": 48,
+          "relative_entries": 3,
+          "non_reloc_equal_bytes": 24,
+          "raw_table_sha256": "8216c0376af16d6c25a798fa51f0fe1996620133c8ae50b4bda43d6bbd8e2901"
+        },
+        {
+          "node_va": 105424312,
+          "bytes": 48,
+          "relative_entries": 3,
+          "non_reloc_equal_bytes": 24,
+          "raw_table_sha256": "8216c0376af16d6c25a798fa51f0fe1996620133c8ae50b4bda43d6bbd8e2901"
+        },
+        {
+          "node_va": 105553008,
+          "bytes": 48,
+          "relative_entries": 3,
+          "non_reloc_equal_bytes": 24,
+          "raw_table_sha256": "8216c0376af16d6c25a798fa51f0fe1996620133c8ae50b4bda43d6bbd8e2901"
+        }
+      ]
+    },
+    {
+      "name": "Hip3Star",
+      "entries": 4,
+      "bytes_per_copy": 64,
+      "ours_va": 850472,
+      "ours_offset": 80,
+      "ours_raw_sha256": "6e9e9e99a79b8c92302024bccac974dae64e58c88a3a5ab4954ed546782c0511",
+      "texts": [
+        "modifyApproval",
+        "modifyBackstopLiquidatorApproval",
+        "setReduceOnly",
+        "cancel"
+      ],
+      "node_copies": [
+        {
+          "node_va": 105173664,
+          "bytes": 64,
+          "relative_entries": 4,
+          "non_reloc_equal_bytes": 32,
+          "raw_table_sha256": "6e9e9e99a79b8c92302024bccac974dae64e58c88a3a5ab4954ed546782c0511"
+        },
+        {
+          "node_va": 105424648,
+          "bytes": 64,
+          "relative_entries": 4,
+          "non_reloc_equal_bytes": 32,
+          "raw_table_sha256": "6e9e9e99a79b8c92302024bccac974dae64e58c88a3a5ab4954ed546782c0511"
+        },
+        {
+          "node_va": 105553552,
+          "bytes": 64,
+          "relative_entries": 4,
+          "non_reloc_equal_bytes": 32,
+          "raw_table_sha256": "6e9e9e99a79b8c92302024bccac974dae64e58c88a3a5ab4954ed546782c0511"
+        }
+      ]
+    },
+    {
+      "name": "PerpDeployAction",
+      "entries": 18,
+      "bytes_per_copy": 288,
+      "ours_va": 850888,
+      "ours_offset": 144,
+      "ours_raw_sha256": "beac053f3868b742fed657bbc6c788a0cbebb4f5c23ec6b028b19ada57152f4c",
+      "texts": [
+        "registerAsset",
+        "registerAsset2",
+        "setOracle",
+        "haltTrading",
+        "insertMarginTable",
+        "setFeeRecipient",
+        "setMarginTableIds",
+        "setOpenInterestCaps",
+        "setFundingMultipliers",
+        "setFundingInterestRates",
+        "setFundingClamps",
+        "setSubDeployers",
+        "setMarginModes",
+        "setDeployerFees",
+        "disableDex",
+        "setPerpAnnotation",
+        "migrateDexQuoteToken",
+        "star"
+      ],
+      "node_copies": [
+        {
+          "node_va": 105115432,
+          "bytes": 288,
+          "relative_entries": 18,
+          "non_reloc_equal_bytes": 144,
+          "raw_table_sha256": "beac053f3868b742fed657bbc6c788a0cbebb4f5c23ec6b028b19ada57152f4c"
+        },
+        {
+          "node_va": 105285576,
+          "bytes": 288,
+          "relative_entries": 18,
+          "non_reloc_equal_bytes": 144,
+          "raw_table_sha256": "beac053f3868b742fed657bbc6c788a0cbebb4f5c23ec6b028b19ada57152f4c"
+        },
+        {
+          "node_va": 105525208,
+          "bytes": 288,
+          "relative_entries": 18,
+          "non_reloc_equal_bytes": 144,
+          "raw_table_sha256": "beac053f3868b742fed657bbc6c788a0cbebb4f5c23ec6b028b19ada57152f4c"
+        }
+      ]
+    },
+    {
+      "name": "RegisterPerpAsset",
+      "entries": 5,
+      "bytes_per_copy": 80,
+      "ours_va": 851176,
+      "ours_offset": 432,
+      "ours_raw_sha256": "0d4bbd161e1a27d2097bc02b113cf9c508ab3dc25806209fe968d96264da9b2b",
+      "texts": [
+        "coin",
+        "szDecimals",
+        "oraclePx",
+        "marginTableId",
+        "onlyIsolated"
+      ],
+      "node_copies": [
+        {
+          "node_va": 105118376,
+          "bytes": 80,
+          "relative_entries": 5,
+          "non_reloc_equal_bytes": 40,
+          "raw_table_sha256": "0d4bbd161e1a27d2097bc02b113cf9c508ab3dc25806209fe968d96264da9b2b"
+        },
+        {
+          "node_va": 105457608,
+          "bytes": 80,
+          "relative_entries": 5,
+          "non_reloc_equal_bytes": 40,
+          "raw_table_sha256": "0d4bbd161e1a27d2097bc02b113cf9c508ab3dc25806209fe968d96264da9b2b"
+        },
+        {
+          "node_va": 105543832,
+          "bytes": 80,
+          "relative_entries": 5,
+          "non_reloc_equal_bytes": 40,
+          "raw_table_sha256": "0d4bbd161e1a27d2097bc02b113cf9c508ab3dc25806209fe968d96264da9b2b"
+        }
+      ]
+    },
+    {
+      "name": "RegisterPerpAsset2",
+      "entries": 5,
+      "bytes_per_copy": 80,
+      "ours_va": 851256,
+      "ours_offset": 512,
+      "ours_raw_sha256": "7fff2b2e82e686eda1d53ab7a1bd1c41de919ee8678bb3f683efa22694921024",
+      "texts": [
+        "coin",
+        "szDecimals",
+        "oraclePx",
+        "marginTableId",
+        "marginMode"
+      ],
+      "node_copies": [
+        {
+          "node_va": 105118520,
+          "bytes": 80,
+          "relative_entries": 5,
+          "non_reloc_equal_bytes": 40,
+          "raw_table_sha256": "7fff2b2e82e686eda1d53ab7a1bd1c41de919ee8678bb3f683efa22694921024"
+        },
+        {
+          "node_va": 105457784,
+          "bytes": 80,
+          "relative_entries": 5,
+          "non_reloc_equal_bytes": 40,
+          "raw_table_sha256": "7fff2b2e82e686eda1d53ab7a1bd1c41de919ee8678bb3f683efa22694921024"
+        },
+        {
+          "node_va": 105543976,
+          "bytes": 80,
+          "relative_entries": 5,
+          "non_reloc_equal_bytes": 40,
+          "raw_table_sha256": "7fff2b2e82e686eda1d53ab7a1bd1c41de919ee8678bb3f683efa22694921024"
+        }
+      ]
+    },
+    {
+      "name": "OutcomeFieldType",
+      "entries": 7,
+      "bytes_per_copy": 112,
+      "ours_va": 850776,
+      "ours_offset": 592,
+      "ours_raw_sha256": "0f3048e830a809e70bcfc4d6e0ab75d7257d82e7f5e015cc05251d441046bce3",
+      "texts": [
+        "dateTime",
+        "date",
+        "string",
+        "shortString",
+        "hlPerp",
+        "uInt",
+        "uDecimal"
+      ],
+      "node_copies": [
+        {
+          "node_va": 105065576,
+          "bytes": 112,
+          "relative_entries": 7,
+          "non_reloc_equal_bytes": 56,
+          "raw_table_sha256": "0f3048e830a809e70bcfc4d6e0ab75d7257d82e7f5e015cc05251d441046bce3"
+        },
+        {
+          "node_va": 105428056,
+          "bytes": 112,
+          "relative_entries": 7,
+          "non_reloc_equal_bytes": 56,
+          "raw_table_sha256": "0f3048e830a809e70bcfc4d6e0ab75d7257d82e7f5e015cc05251d441046bce3"
+        },
+        {
+          "node_va": 105554048,
+          "bytes": 112,
+          "relative_entries": 7,
+          "non_reloc_equal_bytes": 56,
+          "raw_table_sha256": "0f3048e830a809e70bcfc4d6e0ab75d7257d82e7f5e015cc05251d441046bce3"
+        }
+      ]
+    },
+    {
+      "name": "OutcomeTemplateAction",
+      "entries": 5,
+      "bytes_per_copy": 80,
+      "ours_va": 851544,
+      "ours_offset": 704,
+      "ours_raw_sha256": "012df8bcbec4a2d2fbb1f71ee8ddcd3c6700048e1c49e0b022e035a961993612",
+      "texts": [
+        "registerAndAssociateNamedOutcomeFromTemplate",
+        "registerQuestionFromTemplate",
+        "registerStandaloneOutcomeFromTemplate",
+        "settleOutcome",
+        "settleQuestion"
+      ],
+      "node_copies": [
+        {
+          "node_va": 105098896,
+          "bytes": 80,
+          "relative_entries": 5,
+          "non_reloc_equal_bytes": 40,
+          "raw_table_sha256": "012df8bcbec4a2d2fbb1f71ee8ddcd3c6700048e1c49e0b022e035a961993612"
+        },
+        {
+          "node_va": 105341536,
+          "bytes": 80,
+          "relative_entries": 5,
+          "non_reloc_equal_bytes": 40,
+          "raw_table_sha256": "012df8bcbec4a2d2fbb1f71ee8ddcd3c6700048e1c49e0b022e035a961993612"
+        },
+        {
+          "node_va": 105497496,
+          "bytes": 80,
+          "relative_entries": 5,
+          "non_reloc_equal_bytes": 40,
+          "raw_table_sha256": "012df8bcbec4a2d2fbb1f71ee8ddcd3c6700048e1c49e0b022e035a961993612"
+        }
+      ]
+    },
+    {
+      "name": "OutcomeDeployAction",
+      "entries": 13,
+      "bytes_per_copy": 208,
+      "ours_va": 851336,
+      "ours_offset": 784,
+      "ours_raw_sha256": "d06a01e97db0b54889c1efd829fec6b5ca678a061fa545cc863ce79ea347fd8c",
+      "texts": [
+        "registerTokensAndStandaloneOutcome",
+        "registerTokensAndQuestion",
+        "settleOutcome",
+        "settleQuestion2",
+        "changeOutcomeDescription",
+        "registerAndAssociateNamedOutcome",
+        "changeQuestionDescription",
+        "registerTemplate",
+        "registerTemplateGroup",
+        "registerStandaloneOutcomeFromTemplate",
+        "registerQuestionFromTemplate",
+        "registerAndAssociateNamedOutcomeFromTemplate",
+        "setSubDeployers"
+      ],
+      "node_copies": [
+        {
+          "node_va": 105119288,
+          "bytes": 208,
+          "relative_entries": 13,
+          "non_reloc_equal_bytes": 104,
+          "raw_table_sha256": "d06a01e97db0b54889c1efd829fec6b5ca678a061fa545cc863ce79ea347fd8c"
+        },
+        {
+          "node_va": 105427144,
+          "bytes": 208,
+          "relative_entries": 13,
+          "non_reloc_equal_bytes": 104,
+          "raw_table_sha256": "d06a01e97db0b54889c1efd829fec6b5ca678a061fa545cc863ce79ea347fd8c"
+        },
+        {
+          "node_va": 105516992,
+          "bytes": 208,
+          "relative_entries": 13,
+          "non_reloc_equal_bytes": 104,
+          "raw_table_sha256": "d06a01e97db0b54889c1efd829fec6b5ca678a061fa545cc863ce79ea347fd8c"
+        }
+      ]
+    },
+    {
+      "name": "OutcomeEntryKind",
+      "entries": 3,
+      "bytes_per_copy": 48,
+      "ours_va": 850728,
+      "ours_offset": 992,
+      "ours_raw_sha256": "f39785f3deedb6ec86394d126e9abc39ea49f29458d3cf69c637bd7ffe443b08",
+      "texts": [
+        "standaloneOutcome",
+        "question",
+        "questionOutcome"
+      ],
+      "node_copies": [
+        {
+          "node_va": 105119608,
+          "bytes": 48,
+          "relative_entries": 3,
+          "non_reloc_equal_bytes": 24,
+          "raw_table_sha256": "f39785f3deedb6ec86394d126e9abc39ea49f29458d3cf69c637bd7ffe443b08"
+        },
+        {
+          "node_va": 105427384,
+          "bytes": 48,
+          "relative_entries": 3,
+          "non_reloc_equal_bytes": 24,
+          "raw_table_sha256": "f39785f3deedb6ec86394d126e9abc39ea49f29458d3cf69c637bd7ffe443b08"
+        },
+        {
+          "node_va": 105517296,
+          "bytes": 48,
+          "relative_entries": 3,
+          "non_reloc_equal_bytes": 24,
+          "raw_table_sha256": "f39785f3deedb6ec86394d126e9abc39ea49f29458d3cf69c637bd7ffe443b08"
+        }
+      ]
+    },
+    {
+      "name": "OutcomeTokenOp",
+      "entries": 4,
+      "bytes_per_copy": 64,
+      "ours_va": 850664,
+      "ours_offset": 1040,
+      "ours_raw_sha256": "bf84b62e05e5431d9a6c9fae7cc28fda58dbedf66cc948e57c7f7b845043a3d5",
+      "texts": [
+        "splitOutcome",
+        "mergeOutcome",
+        "mergeQuestion",
+        "negateOutcome"
+      ],
+      "node_copies": [
+        {
+          "node_va": 105118264,
+          "bytes": 64,
+          "relative_entries": 4,
+          "non_reloc_equal_bytes": 32,
+          "raw_table_sha256": "bf84b62e05e5431d9a6c9fae7cc28fda58dbedf66cc948e57c7f7b845043a3d5"
+        }
+      ]
+    },
+    {
+      "name": "DexTransfer",
+      "entries": 3,
+      "bytes_per_copy": 48,
+      "ours_va": 850536,
+      "ours_offset": 1104,
+      "ours_raw_sha256": "04e9108dd39b21cfc7851b3557825a5081ae5123187a2d992bc10036a00a68c9",
+      "texts": [
+        "dex",
+        "ntl",
+        "isDeposit"
+      ],
+      "node_copies": [
+        {
+          "node_va": 105120488,
+          "bytes": 48,
+          "relative_entries": 3,
+          "non_reloc_equal_bytes": 24,
+          "raw_table_sha256": "04e9108dd39b21cfc7851b3557825a5081ae5123187a2d992bc10036a00a68c9"
+        },
+        {
+          "node_va": 105459160,
+          "bytes": 48,
+          "relative_entries": 3,
+          "non_reloc_equal_bytes": 24,
+          "raw_table_sha256": "04e9108dd39b21cfc7851b3557825a5081ae5123187a2d992bc10036a00a68c9"
+        },
+        {
+          "node_va": 105545064,
+          "bytes": 48,
+          "relative_entries": 3,
+          "non_reloc_equal_bytes": 24,
+          "raw_table_sha256": "04e9108dd39b21cfc7851b3557825a5081ae5123187a2d992bc10036a00a68c9"
+        }
+      ]
+    },
+    {
+      "name": "VenueActivate",
+      "entries": 2,
+      "bytes_per_copy": 32,
+      "ours_va": 850632,
+      "ours_offset": 1152,
+      "ours_raw_sha256": "f259928356fbb3ece0449c841676e9d6a6da2e67a13a66ebca25eb14fab95af4",
+      "texts": [
+        "activate",
+        "deactivate"
+      ],
+      "node_copies": [
+        {
+          "node_va": 105083952,
+          "bytes": 32,
+          "relative_entries": 2,
+          "non_reloc_equal_bytes": 16,
+          "raw_table_sha256": "f259928356fbb3ece0449c841676e9d6a6da2e67a13a66ebca25eb14fab95af4"
+        },
+        {
+          "node_va": 105610824,
+          "bytes": 32,
+          "relative_entries": 2,
+          "non_reloc_equal_bytes": 16,
+          "raw_table_sha256": "f259928356fbb3ece0449c841676e9d6a6da2e67a13a66ebca25eb14fab95af4"
+        }
+      ]
+    }
+  ],
+  "location_records": [
+    {
+      "node_va": 105397768,
+      "bytes": 24,
+      "file": "l1/src/dex_registry/perp_dex.rs",
+      "line": 29,
+      "col": 29,
+      "relative_target": 4406198,
+      "raw_sha256": "3d753f55d152898f1a85eeff3467f273c62e8597ca251b688728d6f4c3177288"
+    },
+    {
+      "node_va": 105397792,
+      "bytes": 24,
+      "file": "l1/src/dex_registry/perp_dex.rs",
+      "line": 34,
+      "col": 33,
+      "relative_target": 4406198,
+      "raw_sha256": "cfe8bb9d89de71b3137455d63bdaac77546875872470f064d5e718a82c173332"
+    },
+    {
+      "node_va": 105429392,
+      "bytes": 24,
+      "file": "l1/src/dex_registry/clearinghouses.rs",
+      "line": 11,
+      "col": 29,
+      "relative_target": 4410392,
+      "raw_sha256": "336c80b6d3a814d6a9662aef6c4065ed6ebd89568783f2e957388979ddc8b115"
+    },
+    {
+      "node_va": 105429416,
+      "bytes": 24,
+      "file": "l1/src/dex_registry/clearinghouses.rs",
+      "line": 17,
+      "col": 33,
+      "relative_target": 4410392,
+      "raw_sha256": "9f3632f2ae3aabee01ec0eb357bd15ca048150be9440511f5179fbbf2bb161b4"
+    }
+  ],
+  "summary": {
+    "rodata_tables": 2,
+    "rodata_bytes": 44,
+    "relro_types": 13,
+    "relro_unique_bytes": 1184,
+    "relro_node_copies": 36,
+    "relro_node_copy_bytes": 3392,
+    "location_records": 4,
+    "location_bytes": 96,
+    "total_node_data_bytes": 3532
+  }
+}

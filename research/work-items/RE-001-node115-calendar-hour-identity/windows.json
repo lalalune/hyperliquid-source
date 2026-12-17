@@ -1,0 +1,111 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "cargo build --release --offline of probe/ (lto=thin, overflow-checks=true, codegen-units=16), RUSTFLAGS=-C save-temps; post-ThinLTO node115_base object",
+ "records": [
+  {
+   "label": "calendar_hour::calendar_hour",
+   "symbol": "_ZN12node115_base13calendar_hour13calendar_hour",
+   "start": 22444752,
+   "end": 22444948,
+   "source_offset": 0,
+   "source_body_sha256": "5633af48ac4ab84223a43a74f7bb9d2d4ec45f39583746b09732bd590a06bb77",
+   "target_body_sha256": "1c40eb321e4ae81144d7199392e3294281f22a618155a9cba1e5b211f53fca87",
+   "relocations": [
+    {
+     "offset": 52,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 59,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 66,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 82,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 99,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 111,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 121,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 133,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 140,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 147,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 163,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 186,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 192,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    }
+   ],
+   "target_destinations": [
+    "0x46787b",
+    "0x63fe860",
+    "0x63fe660",
+    "0x64df6a0",
+    "0x64e0ac0",
+    "0x436682",
+    "0x150d950",
+    "0x46787b",
+    "0x63fe8e0",
+    "0x63fe678",
+    "0x64df6a0",
+    "0x63f0a50",
+    "0x64df4c0"
+   ]
+  }
+ ]
+}

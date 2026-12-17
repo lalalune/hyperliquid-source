@@ -331,18 +331,23 @@ impl UserSigningError {
     }
 }
 
+mod gov_vote;
+pub use gov_vote::GovVoteProjection;
+
 mod l1;
 pub use l1::{Aqav2Role, BorrowLendOperation, L1Action};
 
 pub mod nested;
 pub mod orders;
+pub mod outcome;
 
 mod signed;
 pub use signed::{SignedAction, SignedActionError};
 
 mod msgpack;
 pub use msgpack::{
-    AgentSendAsset, ContainerMode, DataMode, EnvelopeError, LengthOverflow, MultiSigEnvelope,
+    AgentSendAsset, BorrowedWrite, BroadcasterWrite, ContainerMode, DataMode, DelayedWrite,
+    EnvelopeError, GovernanceBody, GovernanceValue, LengthOverflow, MultiSigEnvelope, WriteFailure,
 };
 
 mod named;

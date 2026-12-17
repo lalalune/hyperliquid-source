@@ -1,0 +1,169 @@
+$ python3 research/work-items/RE-010-i3929-perp-fills/check.py
+21 anchors match, and each rejects a changed byte
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test trades
+running 88 tests
+test agents::tests::named_agents_are_listed_in_the_order_of_their_approval ... ok
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... ok
+test agents::tests::the_stored_form_does_not_depend_on_the_order_of_owners ... ok
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... ok
+test agents::tests::a_replaced_key_waits_for_its_removal_across_a_restart ... ok
+test block_actions::tests::an_expired_action_of_an_agent_is_charged_to_the_owner ... ok
+test block_actions::tests::a_display_name_belongs_to_one_user ... ok
+test block_actions::tests::a_replaced_agent_acts_for_six_more_seconds ... ok
+test block_actions::tests::an_agent_acts_for_its_owner_from_the_next_block ... ok
+test block_actions::tests::a_batch_weighs_as_much_as_its_rows ... ok
+test block_actions::tests::agents_expire_when_the_hour_changes ... ok
+test block_actions::tests::big_blocks_are_switched_for_one_user_and_back ... ok
+test delegation::tests::a_local_chain_has_no_list_of_addresses ... ok
+test block_actions::tests::the_dusting_switch_refuses_to_stay_where_it_is ... ok
+test delegation::tests::a_validator_keeps_its_own_stake_for_a_year ... ok
+test delegation::tests::stake_moves_to_a_validator_and_back_after_the_lock ... ok
+test block_actions::tests::approvals_are_refused_with_the_tags_of_node_115 ... ok
+test delegation::tests::validators_can_be_unknown_or_closed ... ok
+test epochs::tests::a_retired_signer_is_forgotten_in_a_later_epoch ... ok
+test epochs::tests::rows_are_stored_in_order ... ok
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test l4_snapshot::tests::decimals_keep_one_zero_and_lose_the_sign_of_zero ... ok
+test http_server::rpc_params::tests::admitted_transactions_end_in_the_chain_specific_forward_failure ... ok
+test epochs::tests::a_row_is_due_after_each_period ... ok
+test epochs::tests::a_state_without_a_period_stays_as_it_is ... ok
+test leverage::tests::a_stored_leverage_is_not_zero ... ok
+test leverage::tests::an_account_without_a_perpetual_balance_gets_a_row ... ok
+test leverage::tests::an_isolated_order_ignores_the_leverage_of_a_cross_market ... ok
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test epochs::tests::the_epoch_is_200_rounds_behind_after_2000 ... ok
+test http_server::rpc_params::tests::malformed_transactions_stop_before_chain_selection ... ok
+test http_server::tests::gas_price_without_an_evm_header_uses_the_rpc_floor ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test leverage::tests::requests_are_refused_with_the_tags_of_node_115 ... ok
+test perp_ledger::builder::tests::address_width_precedes_hex_decoding ... ok
+test modify::tests::a_client_id_names_the_old_order_and_can_be_used_again ... ok
+test modify::tests::links_and_builder_fees_refuse_the_block ... ok
+test modify::tests::the_old_order_returns_its_margin_before_the_new_one_takes_any ... ok
+test modify::tests::an_order_that_cannot_be_replaced_stays ... ok
+test leverage::tests::the_leverage_sets_the_margin_of_later_orders ... ok
+test leverage::tests::resting_orders_hold_the_margin_of_the_new_leverage ... ok
+test modify::tests::with_a_the_new_order_needs_no_old_one ... ok
+test http_server::spot_meta_tests::spot_meta_without_imported_market_data_returns_the_wire_object ... ok
+test modify::tests::a_new_order_that_fails_still_costs_the_old_one ... ok
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test http_server::rpc_params::tests::each_log_filter_position_has_its_own_thousand_item_limit ... ok
+test perp_ledger::builder::tests::omission_and_null_differ_from_present_empty ... ok
+test perp_ledger::builder::tests::preserves_order_repeated_recipients_and_full_words ... ok
+test perp_ledger::builder::tests::positional_children_still_require_both_share_fields ... ok
+test signers::tests::a_local_chain_has_no_list ... ok
+test perp_ledger::builder::tests::rejects_ambiguous_incomplete_or_out_of_range_input ... ok
+test signers::tests::a_signer_leaves_the_jail_once_in_five_minutes ... ok
+test signers::tests::the_row_of_the_epoch_says_who_is_a_signer ... ok
+test signers::tests::actions_decode_with_one_text_for_each_time ... ok
+test signers::tests::validators_of_the_chain_cannot_be_voted_into_jail ... ok
+test signers::tests::three_validators_of_the_chain_send_a_signer_to_jail ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test trades::tests::a_new_bucket_clears_the_recent_interest_and_stops_at_open_positions ... ok
+test spot_send::tests::a_send_leaves_what_is_on_hold ... ok
+test spot_send::tests::a_token_is_named_with_its_identifier ... ok
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... ok
+test trades::tests::a_stored_position_is_not_empty ... ok
+test usd::tests::each_send_is_later_than_the_last ... ok
+test trades::tests::a_fill_moves_cash_positions_fees_and_volume ... ok
+test trades::tests::orders_with_more_than_a_size_refuse_the_block ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test trades::tests::a_taker_trades_as_much_as_its_margin_allows ... ok
+test trades::tests::a_maker_that_cannot_trade_is_removed ... ok
+test trades::tests::an_isolated_position_holds_no_cash ... ok
+test trades::tests::a_reduction_scales_the_entry_value_and_a_flip_replaces_it ... ok
+test trades::tests::trades_keep_the_cash_of_all_accounts ... ok
+test trades::tests::a_position_holds_margin_against_a_withdrawal ... ok
+test trades::tests::what_is_left_of_an_order_rests_or_not ... ok
+test validators::tests::a_local_chain_has_no_lists ... ok
+test validators::tests::a_registration_makes_a_validator_with_stake_of_its_own ... ok
+test validators::tests::a_changed_profile_reaches_the_delegations_and_retires_the_signer ... ok
+test trades::tests::state_that_no_trade_touches_stays ... ok
+test validators::tests::one_address_of_the_chain_waits_for_the_jail_of_another ... ok
+test usd::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test validators::tests::registrations_are_refused_with_the_tags_of_node_115 ... ok
+test usd::tests::only_new_accounts_have_a_fee ... ok
+test validators::tests::a_registration_stands_when_its_stake_is_refused ... ok
+test validators::tests::only_addresses_of_the_chain_may_have_a_private_ip ... ok
+test trades::tests::closing_a_position_removes_its_reduce_only_orders ... ok
+test trades::tests::an_isolated_position_has_a_balance_of_its_own ... ok
+test modify::tests::rows_run_in_order_after_a_check_of_all ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 88 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.00s
+running 3 tests
+test a_closed_position_with_trigger_orders_refuses_the_block ... ok
+test a_block_that_needs_missing_state_changes_nothing ... ok
+test trades_are_the_same_with_restarts_between_blocks ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+
+Deliberate faults. Each line names a replaced text, and the tests that fail with it.
+FAULT: trades.rs for side in 0..2 { -> for side in 0..1 {
+test trades::tests::a_fill_moves_cash_positions_fees_and_volume ... FAILED
+test trades::tests::a_reduction_scales_the_entry_value_and_a_flip_replaces_it ... FAILED
+test trades::tests::state_that_no_trade_touches_stays ... FAILED
+test trades::tests::what_is_left_of_an_order_rests_or_not ... FAILED
+test trades_are_the_same_with_restarts_between_blocks ... FAILED
+FAULT: trades.rs live.accounts.sub_accounts.default_rates = [taker, maker, 0.0, 0.0]; -> live.accounts.sub_accounts.default_rates = [maker, taker, 0.0, 0.0];
+test trades::tests::a_fill_moves_cash_positions_fees_and_volume ... FAILED
+test trades::tests::a_position_holds_margin_against_a_withdrawal ... FAILED
+test trades::tests::a_reduction_scales_the_entry_value_and_a_flip_replaces_it ... FAILED
+test trades::tests::a_taker_trades_as_much_as_its_margin_allows ... FAILED
+test trades::tests::an_isolated_position_has_a_balance_of_its_own ... FAILED
+FAULT: trades.rs *total = total.saturating_add(size); -> (removed)
+test trades::tests::state_that_no_trade_touches_stays ... FAILED
+FAULT: trades.rs (vaults.aggregate, vaults.fee_value) = (self.aggregate, self.fee_value); -> (removed)
+test trades::tests::state_that_no_trade_touches_stays ... FAILED
+test trades_are_the_same_with_restarts_between_blocks ... FAILED
+FAULT: trades.rs house.fill_fee_counters.zero_fee_volume = self.zero_fee_volume; -> (removed)
+test trades::tests::state_that_no_trade_touches_stays ... FAILED
+FAULT: trades.rs position.funding_accumulators = held.funding; -> (removed)
+test trades::tests::state_that_no_trade_touches_stays ... FAILED
+FAULT: trades.rs position.isolated_balance = held.isolated_balance; -> (removed)
+test trades::tests::an_isolated_position_has_a_balance_of_its_own ... FAILED
+FAULT: trades.rs live.entries.insert((user, asset), held.entry_value); -> (removed)
+test trades::tests::a_position_holds_margin_against_a_withdrawal ... FAILED
+test trades::tests::a_reduction_scales_the_entry_value_and_a_flip_replaces_it ... FAILED
+test trades::tests::state_that_no_trade_touches_stays ... FAILED
+FAULT: trades.rs house.margin.max_cross_leverage = self.terms.max_withdraw_leverage; -> (removed)
+test trades::tests::a_position_holds_margin_against_a_withdrawal ... FAILED
+FAULT: trades.rs house.order_caps.recent_oi = self.recent_oi.iter().map(|(&asset, &n)| (PerpAsset(asset), n)).collect(); -> (removed)
+test trades::tests::state_that_no_trade_touches_stays ... FAILED
+FAULT: trades.rs self.recent_oi.clear(); -> (removed)
+test trades::tests::a_new_bucket_clears_the_recent_interest_and_stops_at_open_positions ... FAILED
+FAULT: trades.rs self.closed.extend(&execution.sweep.progress.users.closed_or_flipped); -> (removed)
+test a_closed_position_with_trigger_orders_refuses_the_block ... FAILED
+FAULT: trades.rs o.parent_oid.is_some() || o.peer_oid.is_some() -> o.parent_oid.is_some()
+test trades::tests::orders_with_more_than_a_size_refuse_the_block ... FAILED
+FAULT: trades.rs o.builder.is_some() -> false
+test trades::tests::orders_with_more_than_a_size_refuse_the_block ... FAILED
+FAULT: trades.rs request.order.lots == 0 && -> false &&
+test trades::tests::closing_a_position_removes_its_reduce_only_orders ... FAILED
+FAULT: trades.rs volume.scaled = volume.scaled.saturating_add(scaled); -> volume.scaled = scaled;
+test trades::tests::state_that_no_trade_touches_stays ... FAILED
+test trades::tests::what_is_left_of_an_order_rests_or_not ... FAILED
+test trades_are_the_same_with_restarts_between_blocks ... FAILED
+FAULT: trades.rs volume.raw = volume.raw.saturating_add(raw); -> (removed)
+test trades::tests::state_that_no_trade_touches_stays ... FAILED
+FAULT: trades.rs Fill { unit_value: fill.price, -> Fill { unit_value: fill.price + 1,
+test trades::tests::a_fill_moves_cash_positions_fees_and_volume ... FAILED
+test trades::tests::a_position_holds_margin_against_a_withdrawal ... FAILED
+test trades::tests::a_reduction_scales_the_entry_value_and_a_flip_replaces_it ... FAILED
+test trades::tests::what_is_left_of_an_order_rests_or_not ... FAILED
+FAULT: trades.rs ex.open_orders.volumes.perpetual = vec![self.volumes.iter().map(volume).collect()]; -> let _ = volume;
+test trades::tests::state_that_no_trade_touches_stays ... FAILED
+test trades::tests::what_is_left_of_an_order_rests_or_not ... FAILED
+test trades_are_the_same_with_restarts_between_blocks ... FAILED
+FAULT: block_actions.rs trading.begin_block(self.time_ms)?; -> (removed)
+test a_block_that_needs_missing_state_changes_nothing ... FAILED
+FAULT: block_actions.rs if account.is_some_and(|account| account.positions.values().any(|p| p.size != 0)) { -> if false {
+test a_block_that_needs_missing_state_changes_nothing ... FAILED
+FAULT: usd.rs oracles: house.oracle_prices.clone(), -> oracles: vec![10_000],
+test trades::tests::a_position_holds_margin_against_a_withdrawal ... FAILED
+FAULT: usd.rs tag: position.margin_mode.into() -> tag: 0
+test trades::tests::an_isolated_position_holds_no_cash ... FAILED
+FAULT: leverage.rs position.funding_accumulators = old.funding_accumulators; -> (removed)
+test trades::tests::state_that_no_trade_touches_stays ... FAILED
+FAULT: leverage.rs if old.size != 0 { -> if false {
+test trades::tests::an_isolated_position_has_a_balance_of_its_own ... FAILED
+25 of 25 faults fail a test

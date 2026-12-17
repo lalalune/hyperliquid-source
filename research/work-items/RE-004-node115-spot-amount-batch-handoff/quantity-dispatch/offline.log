@@ -1,0 +1,444 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+f2ff89a8c78a70cc544a6339e0379dcd14de186b27c93a51b07b02492444d9aa  src/node115-spot-scalar-conversions/src/lib.rs
+377d29331859b4e87f09cef7b9907d2d4c52280f0c83ec27ca27ea785d5bb48d  src/node115-spot-scalar-conversions/src/indexed.rs
+7c928e766fd33bb5e17df3b3489a10e91219f20767c02b9f93f077e72069751b  src/node115-spot-scalar-conversions/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+0006fb68 0000000000000048 0006fb6c FDE cie=00000000 pc=00000000024b96e0..00000000024b989e
+00071b24 0000000000000010 00071b28 FDE cie=00000000 pc=00000000024cd630..00000000024cd74b
+000eb788 0000000000000048 000eb78c FDE cie=00000000 pc=0000000002d30eb0..0000000002d3152e
+004f5428 0000000000000050 0015ed00 FDE cie=0039672c pc=0000000002d301b0..0000000002d3082e
+004f55cc 0000000000000048 0015eea4 FDE cie=0039672c pc=0000000002d32af0..0000000002d32dde
+opt=0
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+decoded 0x2d30eb0 1662 e6a9720b403a942aec004eeab9d89a0165f076b47f5d3782c9e807b8b90a8a75
+0x459718 0x1.e000000000000p+5
+0x459090 0x1.0000000000000p+64
+0x459360 0x1.0000000000000p+63
+0x458d58 0x1.fffffffffffffp+63
+decoded 0x2d301b0 1662 bcefb0ff1bf5675ab968775abc7c4b58da0ac7e8bb48607ec577ef3ac1723396
+decoded 0x24cd630 283 531a199a1b545b7f692c53b26b2cccebeaed0dfd4e557b6a56ff4e455f124e71
+matched 8192 {'route0': 216, 'unsigned_first': 922, 'signed_tail': 1533, 'equal': 598, 'stale_action': 162, 'unchanged_418': 1105, 'route1': 1941, 'route2': 1112, 'route3': 827}
+input and output 664631e451b40db95bfd7c61182db1e2c84f80d221bf9efcbd25edebff281b94 d2f4110d328ff441319367d66772cfd8ba30ed5b1b7a5f8f750c6dfbfa73fa03
+opt=3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+decoded 0x2d30eb0 1662 e6a9720b403a942aec004eeab9d89a0165f076b47f5d3782c9e807b8b90a8a75
+0x459718 0x1.e000000000000p+5
+0x459090 0x1.0000000000000p+64
+0x459360 0x1.0000000000000p+63
+0x458d58 0x1.fffffffffffffp+63
+decoded 0x2d301b0 1662 bcefb0ff1bf5675ab968775abc7c4b58da0ac7e8bb48607ec577ef3ac1723396
+decoded 0x24cd630 283 531a199a1b545b7f692c53b26b2cccebeaed0dfd4e557b6a56ff4e455f124e71
+matched 8192 {'route0': 216, 'unsigned_first': 922, 'signed_tail': 1533, 'equal': 598, 'stale_action': 162, 'unchanged_418': 1105, 'route1': 1941, 'route2': 1112, 'route3': 827}
+input and output 664631e451b40db95bfd7c61182db1e2c84f80d221bf9efcbd25edebff281b94 d2f4110d328ff441319367d66772cfd8ba30ed5b1b7a5f8f750c6dfbfa73fa03
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002d30eb0
+ 2d30eb0:	55                   	push   rbp
+ 2d30eb1:	41 57                	push   r15
+ 2d30eb3:	41 56                	push   r14
+ 2d30eb5:	41 55                	push   r13
+ 2d30eb7:	41 54                	push   r12
+ 2d30eb9:	53                   	push   rbx
+ 2d30eba:	48 81 ec 98 00 00 00 	sub    rsp,0x98
+ 2d30ec1:	4d 89 c5             	mov    r13,r8
+ 2d30ec4:	48 89 4c 24 10       	mov    QWORD PTR [rsp+0x10],rcx
+ 2d30ec9:	48 89 d3             	mov    rbx,rdx
+ 2d30ecc:	49 89 f7             	mov    r15,rsi
+ 2d30ecf:	49 89 fe             	mov    r14,rdi
+ 2d30ed2:	48 89 94 24 90 00 00 00 	mov    QWORD PTR [rsp+0x90],rdx
+ 2d30eda:	48 8d 77 18          	lea    rsi,[rdi+0x18]
+ 2d30ede:	48 8d 6c 24 40       	lea    rbp,[rsp+0x40]
+ 2d30ee3:	48 89 ef             	mov    rdi,rbp
+ 2d30ee6:	4c 89 fa             	mov    rdx,r15
+ 2d30ee9:	e8 12 93 08 00       	call   2dba200
+ 2d30eee:	48 89 ef             	mov    rdi,rbp
+ 2d30ef1:	e8 3a 2e 6f ff       	call   2423d30
+ 2d30ef6:	48 89 c5             	mov    rbp,rax
+ 2d30ef9:	31 c0                	xor    eax,eax
+ 2d30efb:	48 3b 45 00          	cmp    rax,QWORD PTR [rbp+0x0]
+ 2d30eff:	71 76                	jno    2d30f77
+ 2d30f01:	4c 8b 65 08          	mov    r12,QWORD PTR [rbp+0x8]
+ 2d30f05:	4d 85 e4             	test   r12,r12
+ 2d30f08:	0f 84 0e 06 00 00    	je     2d3151c
+ 2d30f0e:	48 8b 45 10          	mov    rax,QWORD PTR [rbp+0x10]
+ 2d30f12:	41 0f b7 94 24 da 04 00 00 	movzx  edx,WORD PTR [r12+0x4da]
+ 2d30f1b:	48 6b fa 68          	imul   rdi,rdx,0x68
+ 2d30f1f:	48 c7 c1 ff ff ff ff 	mov    rcx,0xffffffffffffffff
+ 2d30f26:	31 f6                	xor    esi,esi
+ 2d30f28:	0f 1f 84 00 00 00 00 00 	nop    DWORD PTR [rax+rax*1+0x0]
+ 2d30f30:	49 89 f8             	mov    r8,rdi
+ 2d30f33:	49 01 f0             	add    r8,rsi
+ 2d30f36:	74 28                	je     2d30f60
+ 2d30f38:	49 3b 5c cc 10       	cmp    rbx,QWORD PTR [r12+rcx*8+0x10]
+ 2d30f3d:	41 0f 97 c0          	seta   r8b
+ 2d30f41:	41 80 d8 00          	sbb    r8b,0x0
+ 2d30f45:	48 83 c6 98          	add    rsi,0xffffffffffffff98
+ 2d30f49:	48 ff c1             	inc    rcx
+ 2d30f4c:	41 80 f8 01          	cmp    r8b,0x1
+ 2d30f50:	74 de                	je     2d30f30
+ 2d30f52:	41 0f b6 d0          	movzx  edx,r8b
+ 2d30f56:	85 d2                	test   edx,edx
+ 2d30f58:	74 6f                	je     2d30fc9
+ 2d30f5a:	eb 07                	jmp    2d30f63
+ 2d30f5c:	0f 1f 40 00          	nop    DWORD PTR [rax+0x0]
+ 2d30f60:	48 89 d1             	mov    rcx,rdx
+ 2d30f63:	48 83 e8 01          	sub    rax,0x1
+ 2d30f67:	0f 82 af 05 00 00    	jb     2d3151c
+ 2d30f6d:	4d 8b a4 cc e0 04 00 00 	mov    r12,QWORD PTR [r12+rcx*8+0x4e0]
+ 2d30f75:	eb 9b                	jmp    2d30f12
+ 2d30f77:	48 8d b4 24 90 00 00 00 	lea    rsi,[rsp+0x90]
+ 2d30f7f:	48 89 ef             	mov    rdi,rbp
+ 2d30f82:	e8 a9 c6 79 ff       	call   24cd630
+ 2d30f87:	a8 01                	test   al,0x1
+ 2d30f89:	0f 85 8d 05 00 00    	jne    2d3151c
+ 2d30f8f:	48 3b 55 18          	cmp    rdx,QWORD PTR [rbp+0x18]
+ 2d30f93:	0f 83 83 05 00 00    	jae    2d3151c
+ 2d30f99:	4c 89 6c 24 30       	mov    QWORD PTR [rsp+0x30],r13
+ 2d30f9e:	4c 89 74 24 28       	mov    QWORD PTR [rsp+0x28],r14
+ 2d30fa3:	48 03 55 10          	add    rdx,QWORD PTR [rbp+0x10]
+ 2d30fa7:	48 8b 45 00          	mov    rax,QWORD PTR [rbp+0x0]
+ 2d30fab:	31 c9                	xor    ecx,ecx
+ 2d30fad:	48 39 c2             	cmp    rdx,rax
+ 2d30fb0:	48 0f 43 c8          	cmovae rcx,rax
+ 2d30fb4:	48 8b 45 08          	mov    rax,QWORD PTR [rbp+0x8]
+ 2d30fb8:	48 29 ca             	sub    rdx,rcx
+ 2d30fbb:	48 6b ca 70          	imul   rcx,rdx,0x70
+ 2d30fbf:	4c 8d 24 08          	lea    r12,[rax+rcx*1]
+ 2d30fc3:	49 83 c4 08          	add    r12,0x8
+ 2d30fc7:	eb 11                	jmp    2d30fda
+ 2d30fc9:	4c 89 6c 24 30       	mov    QWORD PTR [rsp+0x30],r13
+ 2d30fce:	4c 89 74 24 28       	mov    QWORD PTR [rsp+0x28],r14
+ 2d30fd3:	49 29 f4             	sub    r12,rsi
+ 2d30fd6:	49 83 c4 f8          	add    r12,0xfffffffffffffff8
+ 2d30fda:	49 bd 11 58 39 b4 c8 76 be ff 	movabs r13,0xffbe76c8b4395811
+ 2d30fe4:	41 8b 44 24 50       	mov    eax,DWORD PTR [r12+0x50]
+ 2d30fe9:	89 44 24 20          	mov    DWORD PTR [rsp+0x20],eax
+ 2d30fed:	49 8b 44 24 48       	mov    rax,QWORD PTR [r12+0x48]
+ 2d30ff2:	48 89 44 24 18       	mov    QWORD PTR [rsp+0x18],rax
+ 2d30ff7:	f2 0f 10 05 d9 7c 72 fd 	movsd  xmm0,QWORD PTR [rip+0xfffffffffd727cd9]        # 458cd8
+ 2d30fff:	ff 15 6b ff 7a 03    	call   QWORD PTR [rip+0x37aff6b]        # 64e0f70
+ 2d31005:	89 d6                	mov    esi,edx
+ 2d31007:	b9 00 ca 9a 3b       	mov    ecx,0x3b9aca00
+ 2d3100c:	48 f7 e1             	mul    rcx
+ 2d3100f:	48 89 c1             	mov    rcx,rax
+ 2d31012:	89 f0                	mov    eax,esi
+ 2d31014:	48 01 c1             	add    rcx,rax
+ 2d31017:	48 83 d2 00          	adc    rdx,0x0
+ 2d3101b:	49 be ff ff ff ff ff ff ff 7f 	movabs r14,0x7fffffffffffffff
+ 2d31025:	4c 39 f1             	cmp    rcx,r14
+ 2d31028:	49 0f 43 ce          	cmovae rcx,r14
+ 2d3102c:	48 85 d2             	test   rdx,rdx
+ 2d3102f:	49 0f 45 ce          	cmovne rcx,r14
+ 2d31033:	48 ba b3 94 d6 26 e8 0b 2e 11 	movabs rdx,0x112e0be826d694b3
+ 2d3103d:	48 89 c8             	mov    rax,rcx
+ 2d31040:	48 f7 e2             	mul    rdx
+ 2d31043:	48 c1 ea 1a          	shr    rdx,0x1a
+ 2d31047:	69 c2 00 ca 9a 3b    	imul   eax,edx,0x3b9aca00
+ 2d3104d:	29 c1                	sub    ecx,eax
+ 2d3104f:	48 8d 74 24 1c       	lea    rsi,[rsp+0x1c]
+ 2d31054:	48 8d 6c 24 40       	lea    rbp,[rsp+0x40]
+ 2d31059:	48 89 ef             	mov    rdi,rbp
+ 2d3105c:	ff 15 16 ff 7a 03    	call   QWORD PTR [rip+0x37aff16]        # 64e0f78
+ 2d31062:	48 8b 44 24 48       	mov    rax,QWORD PTR [rsp+0x48]
+ 2d31067:	48 b9 08 ac 1c 5a 64 3b df ff 	movabs rcx,0xffdf3b645a1cac08
+ 2d31071:	48 01 c1             	add    rcx,rax
+ 2d31074:	4c 39 e9             	cmp    rcx,r13
+ 2d31077:	4c 89 7c 24 38       	mov    QWORD PTR [rsp+0x38],r15
+ 2d3107c:	72 68                	jb     2d310e6
+ 2d3107e:	48 b9 00 00 00 00 40 57 ff ff 	movabs rcx,0xffff574000000000
+ 2d31088:	48 01 c1             	add    rcx,rax
+ 2d3108b:	48 ba 81 ae fe ff 7f ae fe ff 	movabs rdx,0xfffeae7ffffeae81
+ 2d31095:	48 39 d1             	cmp    rcx,rdx
+ 2d31098:	72 4c                	jb     2d310e6
+ 2d3109a:	f2 0f 10 44 24 40    	movsd  xmm0,QWORD PTR [rsp+0x40]
+ 2d310a0:	66 0f 29 84 24 80 00 00 00 	movapd XMMWORD PTR [rsp+0x80],xmm0
+ 2d310a9:	8b 7c 24 18          	mov    edi,DWORD PTR [rsp+0x18]
+ 2d310ad:	48 b9 57 29 51 ce a0 c8 45 18 	movabs rcx,0x1845c8a0ce512957
+ 2d310b7:	48 f7 e9             	imul   rcx
+ 2d310ba:	48 89 d6             	mov    rsi,rdx
+ 2d310bd:	48 c1 ee 3f          	shr    rsi,0x3f
+ 2d310c1:	48 c1 ea 0d          	shr    rdx,0xd
+ 2d310c5:	01 d6                	add    esi,edx
+ 2d310c7:	ff 15 d3 f9 7a 03    	call   QWORD PTR [rip+0x37af9d3]        # 64e0aa0
+ 2d310cd:	85 c0                	test   eax,eax
+ 2d310cf:	74 15                	je     2d310e6
+ 2d310d1:	89 44 24 40          	mov    DWORD PTR [rsp+0x40],eax
+ 2d310d5:	66 0f 28 84 24 80 00 00 00 	movapd xmm0,XMMWORD PTR [rsp+0x80]
+ 2d310de:	66 0f 13 44 24 44    	movlpd QWORD PTR [rsp+0x44],xmm0
+ 2d310e4:	eb 0f                	jmp    2d310f5
+ 2d310e6:	c7 44 24 40 00 00 00 00 	mov    DWORD PTR [rsp+0x40],0x0
+ 2d310ee:	48 8d 2d db 68 73 fd 	lea    rbp,[rip+0xfffffffffd7368db]        # 4679d0
+ 2d310f5:	4c 8b 44 24 10       	mov    r8,QWORD PTR [rsp+0x10]
+ 2d310fa:	49 8d 54 24 48       	lea    rdx,[r12+0x48]
+ 2d310ff:	48 8b 45 00          	mov    rax,QWORD PTR [rbp+0x0]
+ 2d31103:	48 89 04 24          	mov    QWORD PTR [rsp],rax
+ 2d31107:	8b 4d 08             	mov    ecx,DWORD PTR [rbp+0x8]
+ 2d3110a:	89 4c 24 08          	mov    DWORD PTR [rsp+0x8],ecx
+ 2d3110e:	49 bf 00 00 00 00 00 00 f0 ff 	movabs r15,0xfff0000000000000
+ 2d31118:	49 bd ff ff ff ff ff ff 0f 00 	movabs r13,0xfffffffffffff
+ 2d31122:	41 3b 40 60          	cmp    eax,DWORD PTR [r8+0x60]
+ 2d31126:	0f 9c c0             	setl   al
+ 2d31129:	75 1c                	jne    2d31147
+ 2d3112b:	8b 44 24 04          	mov    eax,DWORD PTR [rsp+0x4]
+ 2d3112f:	41 3b 40 64          	cmp    eax,DWORD PTR [r8+0x64]
+ 2d31133:	0f 92 c0             	setb   al
+ 2d31136:	75 0f                	jne    2d31147
+ 2d31138:	41 8b 40 68          	mov    eax,DWORD PTR [r8+0x68]
+ 2d3113c:	39 44 24 08          	cmp    DWORD PTR [rsp+0x8],eax
+ 2d31140:	72 0d                	jb     2d3114f
+ 2d31142:	e9 f1 01 00 00       	jmp    2d31338
+ 2d31147:	84 c0                	test   al,al
+ 2d31149:	0f 84 e9 01 00 00    	je     2d31338
+ 2d3114f:	49 8d 78 60          	lea    rdi,[r8+0x60]
+ 2d31153:	48 89 e6             	mov    rsi,rsp
+ 2d31156:	ff 15 64 fe 7a 03    	call   QWORD PTR [rip+0x37afe64]        # 64e0fc0
+ 2d3115c:	48 85 c0             	test   rax,rax
+ 2d3115f:	0f 98 c1             	sets   cl
+ 2d31162:	85 d2                	test   edx,edx
+ 2d31164:	40 0f 9f c6          	setg   sil
+ 2d31168:	40 20 ce             	and    sil,cl
+ 2d3116b:	40 0f b6 ce          	movzx  ecx,sil
+ 2d3116f:	48 01 c8             	add    rax,rcx
+ 2d31172:	8d b2 00 36 65 c4    	lea    esi,[rdx-0x3b9aca00]
+ 2d31178:	84 c9                	test   cl,cl
+ 2d3117a:	0f 44 f2             	cmove  esi,edx
+ 2d3117d:	0f 57 c0             	xorps  xmm0,xmm0
+ 2d31180:	f2 48 0f 2a c0       	cvtsi2sd xmm0,rax
+ 2d31185:	f2 0f 2a ce          	cvtsi2sd xmm1,esi
+ 2d31189:	f2 0f 5e 0d bf 7b 72 fd 	divsd  xmm1,QWORD PTR [rip+0xfffffffffd727bbf]        # 458d50
+ 2d31191:	f2 0f 58 c8          	addsd  xmm1,xmm0
+ 2d31195:	66 0f 57 c0          	xorpd  xmm0,xmm0
+ 2d31199:	f2 0f 5f c8          	maxsd  xmm1,xmm0
+ 2d3119d:	66 0f 2e 0d 6b 7e 72 fd 	ucomisd xmm1,QWORD PTR [rip+0xfffffffffd727e6b]        # 459010
+ 2d311a5:	74 0c                	je     2d311b3
+ 2d311a7:	f2 0f 5e 0d 29 7b 72 fd 	divsd  xmm1,QWORD PTR [rip+0xfffffffffd727b29]        # 458cd8
+ 2d311af:	66 0f 28 c1          	movapd xmm0,xmm1
+ 2d311b3:	66 48 0f 7e c5       	movq   rbp,xmm0
+ 2d311b8:	48 c1 ed 34          	shr    rbp,0x34
+ 2d311bc:	ff 15 96 66 7b 03    	call   QWORD PTR [rip+0x37b6696]        # 64e7858
+ 2d311c2:	81 fd ff 07 00 00    	cmp    ebp,0x7ff
+ 2d311c8:	72 06                	jb     2d311d0
+ 2d311ca:	66 0f 57 c0          	xorpd  xmm0,xmm0
+ 2d311ce:	eb 08                	jmp    2d311d8
+ 2d311d0:	f2 0f 59 05 00 7b 72 fd 	mulsd  xmm0,QWORD PTR [rip+0xfffffffffd727b00]        # 458cd8
+ 2d311d8:	66 48 0f 7e c1       	movq   rcx,xmm0
+ 2d311dd:	48 89 c8             	mov    rax,rcx
+ 2d311e0:	4c 21 f0             	and    rax,r14
+ 2d311e3:	4a 8d 14 38          	lea    rdx,[rax+r15*1]
+ 2d311e7:	48 c1 ea 35          	shr    rdx,0x35
+ 2d311eb:	66 0f 57 c9          	xorpd  xmm1,xmm1
+ 2d311ef:	48 85 c9             	test   rcx,rcx
+ 2d311f2:	0f 89 67 02 00 00    	jns    2d3145f
+ 2d311f8:	48 ff c9             	dec    rcx
+ 2d311fb:	81 fa ff 03 00 00    	cmp    edx,0x3ff
+ 2d31201:	0f 83 6b 02 00 00    	jae    2d31472
+ 2d31207:	66 0f 28 d0          	movapd xmm2,xmm0
+ 2d3120b:	4c 39 e9             	cmp    rcx,r13
+ 2d3120e:	0f 83 6f 02 00 00    	jae    2d31483
+ 2d31214:	48 85 c0             	test   rax,rax
+ 2d31217:	74 04                	je     2d3121d
+ 2d31219:	66 0f 28 c2          	movapd xmm0,xmm2
+ 2d3121d:	8b 44 24 08          	mov    eax,DWORD PTR [rsp+0x8]
+ 2d31221:	89 44 24 20          	mov    DWORD PTR [rsp+0x20],eax
+ 2d31225:	48 8b 04 24          	mov    rax,QWORD PTR [rsp]
+ 2d31229:	48 89 44 24 18       	mov    QWORD PTR [rsp+0x18],rax
+ 2d3122e:	ff 15 3c fd 7a 03    	call   QWORD PTR [rip+0x37afd3c]        # 64e0f70
+ 2d31234:	89 d6                	mov    esi,edx
+ 2d31236:	b9 00 ca 9a 3b       	mov    ecx,0x3b9aca00
+ 2d3123b:	48 f7 e1             	mul    rcx
+ 2d3123e:	48 89 c1             	mov    rcx,rax
+ 2d31241:	89 f0                	mov    eax,esi
+ 2d31243:	48 01 c1             	add    rcx,rax
+ 2d31246:	48 83 d2 00          	adc    rdx,0x0
+ 2d3124a:	4c 39 f1             	cmp    rcx,r14
+ 2d3124d:	49 0f 43 ce          	cmovae rcx,r14
+ 2d31251:	48 85 d2             	test   rdx,rdx
+ 2d31254:	49 0f 45 ce          	cmovne rcx,r14
+ 2d31258:	48 89 c8             	mov    rax,rcx
+ 2d3125b:	48 ba b3 94 d6 26 e8 0b 2e 11 	movabs rdx,0x112e0be826d694b3
+ 2d31265:	48 f7 e2             	mul    rdx
+ 2d31268:	48 c1 ea 1a          	shr    rdx,0x1a
+ 2d3126c:	69 c2 00 ca 9a 3b    	imul   eax,edx,0x3b9aca00
+ 2d31272:	29 c1                	sub    ecx,eax
+ 2d31274:	48 8d 74 24 1c       	lea    rsi,[rsp+0x1c]
+ 2d31279:	48 8d 6c 24 40       	lea    rbp,[rsp+0x40]
+ 2d3127e:	48 89 ef             	mov    rdi,rbp
+ 2d31281:	ff 15 f1 fc 7a 03    	call   QWORD PTR [rip+0x37afcf1]        # 64e0f78
+ 2d31287:	48 8b 44 24 48       	mov    rax,QWORD PTR [rsp+0x48]
+ 2d3128c:	48 ba 08 ac 1c 5a 64 3b df ff 	movabs rdx,0xffdf3b645a1cac08
+ 2d31296:	48 01 c2             	add    rdx,rax
+ 2d31299:	48 b9 11 58 39 b4 c8 76 be ff 	movabs rcx,0xffbe76c8b4395811
+ 2d312a3:	48 39 ca             	cmp    rdx,rcx
+ 2d312a6:	72 68                	jb     2d31310
+ 2d312a8:	48 b9 00 00 00 00 40 57 ff ff 	movabs rcx,0xffff574000000000
+ 2d312b2:	48 01 c1             	add    rcx,rax
+ 2d312b5:	48 ba 81 ae fe ff 7f ae fe ff 	movabs rdx,0xfffeae7ffffeae81
+ 2d312bf:	48 39 d1             	cmp    rcx,rdx
+ 2d312c2:	72 4c                	jb     2d31310
+ 2d312c4:	f2 0f 10 44 24 40    	movsd  xmm0,QWORD PTR [rsp+0x40]
+ 2d312ca:	66 0f 29 84 24 80 00 00 00 	movapd XMMWORD PTR [rsp+0x80],xmm0
+ 2d312d3:	8b 7c 24 18          	mov    edi,DWORD PTR [rsp+0x18]
+ 2d312d7:	48 b9 57 29 51 ce a0 c8 45 18 	movabs rcx,0x1845c8a0ce512957
+ 2d312e1:	48 f7 e9             	imul   rcx
+ 2d312e4:	48 89 d6             	mov    rsi,rdx
+ 2d312e7:	48 c1 ee 3f          	shr    rsi,0x3f
+ 2d312eb:	48 c1 ea 0d          	shr    rdx,0xd
+ 2d312ef:	01 d6                	add    esi,edx
+ 2d312f1:	ff 15 a9 f7 7a 03    	call   QWORD PTR [rip+0x37af7a9]        # 64e0aa0
+ 2d312f7:	85 c0                	test   eax,eax
+ 2d312f9:	74 15                	je     2d31310
+ 2d312fb:	89 44 24 40          	mov    DWORD PTR [rsp+0x40],eax
+ 2d312ff:	66 0f 28 84 24 80 00 00 00 	movapd xmm0,XMMWORD PTR [rsp+0x80]
+ 2d31308:	66 0f 13 44 24 44    	movlpd QWORD PTR [rsp+0x44],xmm0
+ 2d3130e:	eb 0f                	jmp    2d3131f
+ 2d31310:	c7 44 24 40 00 00 00 00 	mov    DWORD PTR [rsp+0x40],0x0
+ 2d31318:	48 8d 2d b1 66 73 fd 	lea    rbp,[rip+0xfffffffffd7366b1]        # 4679d0
+ 2d3131f:	4c 8b 44 24 10       	mov    r8,QWORD PTR [rsp+0x10]
+ 2d31324:	49 8d 54 24 48       	lea    rdx,[r12+0x48]
+ 2d31329:	48 8b 45 00          	mov    rax,QWORD PTR [rbp+0x0]
+ 2d3132d:	48 89 04 24          	mov    QWORD PTR [rsp],rax
+ 2d31331:	8b 45 08             	mov    eax,DWORD PTR [rbp+0x8]
+ 2d31334:	89 44 24 08          	mov    DWORD PTR [rsp+0x8],eax
+ 2d31338:	8b 44 24 08          	mov    eax,DWORD PTR [rsp+0x8]
+ 2d3133c:	89 42 08             	mov    DWORD PTR [rdx+0x8],eax
+ 2d3133f:	48 8b 04 24          	mov    rax,QWORD PTR [rsp]
+ 2d31343:	48 89 02             	mov    QWORD PTR [rdx],rax
+ 2d31346:	49 8b 4c 24 40       	mov    rcx,QWORD PTR [r12+0x40]
+ 2d3134b:	48 ff c1             	inc    rcx
+ 2d3134e:	48 c7 c0 ff ff ff ff 	mov    rax,0xffffffffffffffff
+ 2d31355:	48 0f 45 c1          	cmovne rax,rcx
+ 2d31359:	49 8b 4c 24 30       	mov    rcx,QWORD PTR [r12+0x30]
+ 2d3135e:	49 89 44 24 40       	mov    QWORD PTR [r12+0x40],rax
+ 2d31363:	49 3b 4c 24 08       	cmp    rcx,QWORD PTR [r12+0x8]
+ 2d31368:	4c 8b 4c 24 30       	mov    r9,QWORD PTR [rsp+0x30]
+ 2d3136d:	0f 83 bd 00 00 00    	jae    2d31430
+ 2d31373:	f2 41 0f 10 4c 24 10 	movsd  xmm1,QWORD PTR [r12+0x10]
+ 2d3137a:	f2 0f 5e 0d 96 83 72 fd 	divsd  xmm1,QWORD PTR [rip+0xfffffffffd728396]        # 459718
+ 2d31382:	66 48 0f 7e c9       	movq   rcx,xmm1
+ 2d31387:	49 21 ce             	and    r14,rcx
+ 2d3138a:	4d 01 f7             	add    r15,r14
+ 2d3138d:	49 c1 ef 35          	shr    r15,0x35
+ 2d31391:	66 0f 57 c0          	xorpd  xmm0,xmm0
+ 2d31395:	66 0f 57 d2          	xorpd  xmm2,xmm2
+ 2d31399:	48 85 c9             	test   rcx,rcx
+ 2d3139c:	0f 89 f3 00 00 00    	jns    2d31495
+ 2d313a2:	48 ff c9             	dec    rcx
+ 2d313a5:	41 81 ff ff 03 00 00 	cmp    r15d,0x3ff
+ 2d313ac:	0f 83 f7 00 00 00    	jae    2d314a9
+ 2d313b2:	66 0f 28 d9          	movapd xmm3,xmm1
+ 2d313b6:	4c 39 e9             	cmp    rcx,r13
+ 2d313b9:	0f 83 fb 00 00 00    	jae    2d314ba
+ 2d313bf:	4d 85 f6             	test   r14,r14
+ 2d313c2:	74 04                	je     2d313c8
+ 2d313c4:	66 0f 28 cb          	movapd xmm1,xmm3
+ 2d313c8:	f2 0f 10 15 c0 7c 72 fd 	movsd  xmm2,QWORD PTR [rip+0xfffffffffd727cc0]        # 459090
+ 2d313d0:	f2 0f 5d d1          	minsd  xmm2,xmm1
+ 2d313d4:	f2 48 0f 2c ca       	cvttsd2si rcx,xmm2
+ 2d313d9:	48 89 ca             	mov    rdx,rcx
+ 2d313dc:	66 0f 28 ca          	movapd xmm1,xmm2
+ 2d313e0:	f2 0f 5c 0d 78 7f 72 fd 	subsd  xmm1,QWORD PTR [rip+0xfffffffffd727f78]        # 459360
+ 2d313e8:	f2 48 0f 2c f1       	cvttsd2si rsi,xmm1
+ 2d313ed:	48 c1 fa 3f          	sar    rdx,0x3f
+ 2d313f1:	48 21 d6             	and    rsi,rdx
+ 2d313f4:	48 09 ce             	or     rsi,rcx
+ 2d313f7:	31 c9                	xor    ecx,ecx
+ 2d313f9:	66 0f 2e d0          	ucomisd xmm2,xmm0
+ 2d313fd:	48 0f 43 ce          	cmovae rcx,rsi
+ 2d31401:	66 0f 2e 15 4f 79 72 fd 	ucomisd xmm2,QWORD PTR [rip+0xfffffffffd72794f]        # 458d58
+ 2d31409:	48 c7 c2 ff ff ff ff 	mov    rdx,0xffffffffffffffff
+ 2d31410:	48 0f 47 ca          	cmova  rcx,rdx
+ 2d31414:	48 85 c9             	test   rcx,rcx
+ 2d31417:	0f 88 af 00 00 00    	js     2d314cc
+ 2d3141d:	48 01 c9             	add    rcx,rcx
+ 2d31420:	48 ff c1             	inc    rcx
+ 2d31423:	48 0f 44 ca          	cmove  rcx,rdx
+ 2d31427:	48 39 c8             	cmp    rax,rcx
+ 2d3142a:	0f 86 b3 00 00 00    	jbe    2d314e3
+ 2d31430:	48 b8 00 00 00 00 00 00 00 80 	movabs rax,0x8000000000000000
+ 2d3143a:	48 83 c0 02          	add    rax,0x2
+ 2d3143e:	48 89 44 24 40       	mov    QWORD PTR [rsp+0x40],rax
+ 2d31443:	48 8d 4c 24 40       	lea    rcx,[rsp+0x40]
+ 2d31448:	48 8b 7c 24 28       	mov    rdi,QWORD PTR [rsp+0x28]
+ 2d3144d:	48 8b 74 24 38       	mov    rsi,QWORD PTR [rsp+0x38]
+ 2d31452:	48 89 da             	mov    rdx,rbx
+ 2d31455:	e8 96 16 00 00       	call   2d32af0
+ 2d3145a:	e9 bd 00 00 00       	jmp    2d3151c
+ 2d3145f:	66 0f 28 c8          	movapd xmm1,xmm0
+ 2d31463:	48 ff c9             	dec    rcx
+ 2d31466:	81 fa ff 03 00 00    	cmp    edx,0x3ff
+ 2d3146c:	0f 82 95 fd ff ff    	jb     2d31207
+ 2d31472:	66 0f 57 c9          	xorpd  xmm1,xmm1
+ 2d31476:	66 0f 28 d0          	movapd xmm2,xmm0
+ 2d3147a:	4c 39 e9             	cmp    rcx,r13
+ 2d3147d:	0f 82 91 fd ff ff    	jb     2d31214
+ 2d31483:	66 0f 28 d1          	movapd xmm2,xmm1
+ 2d31487:	48 85 c0             	test   rax,rax
+ 2d3148a:	0f 85 89 fd ff ff    	jne    2d31219
+ 2d31490:	e9 88 fd ff ff       	jmp    2d3121d
+ 2d31495:	66 0f 28 d1          	movapd xmm2,xmm1
+ 2d31499:	48 ff c9             	dec    rcx
+ 2d3149c:	41 81 ff ff 03 00 00 	cmp    r15d,0x3ff
+ 2d314a3:	0f 82 09 ff ff ff    	jb     2d313b2
+ 2d314a9:	66 0f 57 d2          	xorpd  xmm2,xmm2
+ 2d314ad:	66 0f 28 d9          	movapd xmm3,xmm1
+ 2d314b1:	4c 39 e9             	cmp    rcx,r13
+ 2d314b4:	0f 82 05 ff ff ff    	jb     2d313bf
+ 2d314ba:	66 0f 28 da          	movapd xmm3,xmm2
+ 2d314be:	4d 85 f6             	test   r14,r14
+ 2d314c1:	0f 85 fd fe ff ff    	jne    2d313c4
+ 2d314c7:	e9 fc fe ff ff       	jmp    2d313c8
+ 2d314cc:	48 c7 c1 ff ff ff ff 	mov    rcx,0xffffffffffffffff
+ 2d314d3:	48 ff c1             	inc    rcx
+ 2d314d6:	48 0f 44 ca          	cmove  rcx,rdx
+ 2d314da:	48 39 c8             	cmp    rax,rcx
+ 2d314dd:	0f 87 4d ff ff ff    	ja     2d31430
+ 2d314e3:	8b 44 24 08          	mov    eax,DWORD PTR [rsp+0x8]
+ 2d314e7:	89 44 24 50          	mov    DWORD PTR [rsp+0x50],eax
+ 2d314eb:	48 8b 04 24          	mov    rax,QWORD PTR [rsp]
+ 2d314ef:	48 89 44 24 48       	mov    QWORD PTR [rsp+0x48],rax
+ 2d314f4:	48 8b 44 24 38       	mov    rax,QWORD PTR [rsp+0x38]
+ 2d314f9:	0f 10 00             	movups xmm0,XMMWORD PTR [rax]
+ 2d314fc:	0f 11 44 24 54       	movups XMMWORD PTR [rsp+0x54],xmm0
+ 2d31501:	8b 40 10             	mov    eax,DWORD PTR [rax+0x10]
+ 2d31504:	89 44 24 64          	mov    DWORD PTR [rsp+0x64],eax
+ 2d31508:	48 89 5c 24 40       	mov    QWORD PTR [rsp+0x40],rbx
+ 2d3150d:	48 8d 74 24 40       	lea    rsi,[rsp+0x40]
+ 2d31512:	48 8b 7c 24 28       	mov    rdi,QWORD PTR [rsp+0x28]
+ 2d31517:	e8 c4 81 78 ff       	call   24b96e0
+ 2d3151c:	48 81 c4 98 00 00 00 	add    rsp,0x98
+ 2d31523:	5b                   	pop    rbx
+ 2d31524:	41 5c                	pop    r12
+ 2d31526:	41 5d                	pop    r13
+ 2d31528:	41 5e                	pop    r14
+ 2d3152a:	41 5f                	pop    r15
+ 2d3152c:	5d                   	pop    rbp
+ 2d3152d:	c3                   	ret
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000002d30400
+ 2d30400:	4c 8b 7c 24 08       	mov    r15,QWORD PTR [rsp+0x8]
+ 2d30405:	4c 8b 64 24 50       	mov    r12,QWORD PTR [rsp+0x50]
+ 2d3040a:	0f 82 70 03 00 00    	jb     2d30780
+ 2d30410:	48 89 45 38          	mov    QWORD PTR [rbp+0x38],rax
+ 2d30414:	48 8b 5c 24 30       	mov    rbx,QWORD PTR [rsp+0x30]
+ 2d30419:	48 8b 7c 24 40       	mov    rdi,QWORD PTR [rsp+0x40]
+ 2d3041e:	48 89 de             	mov    rsi,rbx
+ 2d30421:	4c 89 fa             	mov    rdx,r15
+ 2d30424:	48 8b 4c 24 38       	mov    rcx,QWORD PTR [rsp+0x38]
+ 2d30429:	4d 89 e0             	mov    r8,r12
+ 2d3042c:	e8 7f 0a 00 00       	call   2d30eb0

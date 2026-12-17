@@ -1,0 +1,18 @@
+RE-002-node115-elf-init-atexit
+python3 -B "$p/replay.py"
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 524 Counter({'direct_sites': 284, 'wrapper_sites': 240, 'wrappers': 28})
+slots 161 sites 524
+callbacks 119 objects 449
+Counter({'call': 367, 'jmp': 157}) Counter({'address': 294, 'load': 230})
+null 75 data 0
+python3 -B -m unittest -v tests/test_elf_init_atexit_115.py
+test_branch_join (tests.test_elf_init_atexit_115.RegistrationTests.test_branch_join) ... ok
+test_clobbers_and_partial_writes (tests.test_elf_init_atexit_115.RegistrationTests.test_clobbers_and_partial_writes) ... ok
+test_digest (tests.test_elf_init_atexit_115.RegistrationTests.test_digest) ... ok
+test_relative_object_control (tests.test_elf_init_atexit_115.RegistrationTests.test_relative_object_control) ... ok
+test_sites_and_callbacks (tests.test_elf_init_atexit_115.RegistrationTests.test_sites_and_callbacks) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 2.417s
+
+OK

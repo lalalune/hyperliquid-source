@@ -1,4 +1,4 @@
-use node115_db::db_home::{CheckpointCandidate, CheckpointMode, DbHome};
+use node115_db::db_home::{CheckpointCandidate, CheckpointMode, DbHome, Staging};
 use std::{
     fs, io,
     os::unix::fs::MetadataExt,
@@ -133,11 +133,19 @@ fn both_directory_failures_stop_before_publication() {
 
 #[test]
 fn marker_and_height_errors_do_not_abort_the_sequence() -> io::Result<()> {
+    // Directories at the destinations would receive the moved files, so
+    // both publication commands fail here instead.
     let (_tree, row, home) = fixture(37);
     let dir = home.checkpoint_dir_for_height(37);
-    fs::create_dir_all(dir.join("CHECKPOINT_COMPLETE_EVMSTATE"))?;
-    fs::create_dir(home.root().join("cp_checkpoint_height"))?;
-    let result = home.restore_evm_checkpoint(&row, CheckpointMode::Checkpoint, run)?;
+    let mut staging = Staging::new(home.root().to_str().unwrap());
+    let result = home.restore_evm_checkpoint_staged(
+        &row,
+        CheckpointMode::Checkpoint,
+        &mut staging,
+        run,
+        |_| Err(io::ErrorKind::PermissionDenied.into()),
+        |_| unreachable!("the sidecar copy succeeds"),
+    )?;
     assert!(result.marker.unwrap().is_err());
     assert_eq!(fs::read(dir.join("lt_hashes.json"))?, b"[]");
     assert!(result.height.is_err());
@@ -218,4 +226,202 @@ fn sidecar_retries_only_the_file_and_stops_on_success() -> io::Result<()> {
         assert_eq!(fs::read(home.root().join("cp_checkpoint_height"))?, b"42");
     }
     Ok(())
+}
+
+#[test]
+fn exhausted_sidecar_reports_the_schedule_and_only_the_last_error() -> io::Result<()> {
+    let (_tree, row, home) = fixture(73);
+    let source = row.path.join("lt_hashes.json");
+    let destination = home.lt_hashes_path(73);
+    fs::create_dir_all(&destination)?;
+    let mut waits = Vec::new();
+    let error = home
+        .restore_evm_checkpoint_with_sleep(&row, CheckpointMode::Checkpoint, run, |delay| {
+            waits.push(delay.as_secs());
+            if waits.len() == 3 {
+                // Switch from a blocked destination to a missing source on the last attempt.
+                fs::remove_dir(&destination).unwrap();
+                fs::remove_file(&source).unwrap();
+            }
+        })
+        .unwrap_err();
+    assert_eq!(waits, [1, 5, 30]);
+    assert_eq!(error.kind(), io::ErrorKind::NotFound);
+    assert!(!home.root().join("cp_checkpoint_height").exists());
+    let last = fs::metadata(&source).unwrap_err();
+    assert_eq!(
+        error.to_string(),
+        format!(
+            "sleep_retry retried copy_file for sleep times [Duration(1.0), Duration(5.0), Duration(30.0)] last err {last}"
+        )
+    );
+    let original = std::error::Error::source(&error)
+        .and_then(|cause| cause.downcast_ref::<io::Error>())
+        .expect("the final copy error must remain inspectable");
+    assert_eq!(original.raw_os_error(), Some(2));
+    assert_eq!(error.raw_os_error(), None);
+    assert_eq!(original.kind(), error.kind());
+    assert_eq!(original.to_string(), last.to_string());
+    Ok(())
+}
+
+#[test]
+fn checkpoint_publication_hands_off_the_marker_before_hashes_and_height() -> io::Result<()> {
+    for fail_marker in [false, true] {
+        let (tree, row, home) = fixture(u64::MAX);
+        let base = tree.0.join("configured home");
+        let staging = base.join("tmp/fu_write_string_to_file_tmp");
+        let checkpoint = home.checkpoint_dir_for_height(row.height);
+        let marker = checkpoint.join("CHECKPOINT_COMPLETE_EVMSTATE");
+        let hashes = checkpoint.join("lt_hashes.json");
+        let height = home.root().join("cp_checkpoint_height");
+        fs::create_dir_all(home.root())?;
+        fs::write(&height, b"old")?;
+        let mut names = ["12_34_123", "12_34_456"].into_iter();
+        let mut events = Vec::new();
+        let writes = home.restore_evm_checkpoint_with_publication(
+            &row,
+            CheckpointMode::Checkpoint,
+            base.to_str().unwrap(),
+            || names.next().unwrap().to_owned(),
+            |cmd| {
+                if cmd.get_program() == "cp" {
+                    events.push("cp");
+                    return run(cmd);
+                }
+                assert_eq!(cmd.get_program(), "mv");
+                let [src, dst]: [PathBuf; 2] = cmd
+                    .get_args()
+                    .map(PathBuf::from)
+                    .collect::<Vec<_>>()
+                    .try_into()
+                    .unwrap();
+                if dst == marker {
+                    events.push("marker");
+                    assert_eq!(src, staging.join("12_34_123"));
+                    assert!(fs::read(&src)?.is_empty());
+                    assert!(!hashes.exists());
+                    assert!(checkpoint.join("EvmState/data").is_file());
+                    if fail_marker {
+                        return Err(io::ErrorKind::PermissionDenied.into());
+                    }
+                } else {
+                    events.push("height");
+                    assert_eq!(dst, height);
+                    assert_eq!(src, staging.join("12_34_456"));
+                    assert_eq!(fs::read(&src)?, b"18446744073709551615");
+                    assert_eq!(fs::read(&height)?, b"old");
+                    assert_eq!(fs::read(&hashes)?, b"[]");
+                }
+                fs::rename(src, dst)
+            },
+            |_| panic!("unexpected retry"),
+        )?;
+        assert_eq!(events, ["cp", "cp", "marker", "height"]);
+        assert!(names.next().is_none());
+        assert_eq!(writes.marker.unwrap().is_err(), fail_marker);
+        assert_eq!(marker.is_file(), !fail_marker);
+        assert_eq!(staging.join("12_34_123").exists(), fail_marker);
+        writes.height?;
+        assert_eq!(fs::read(height)?, b"18446744073709551615");
+    }
+    Ok(())
+}
+
+#[test]
+fn zero_mode_height_publication_reports_temp_failure_without_a_move() -> io::Result<()> {
+    let (tree, row, home) = fixture(0);
+    let staged = tree.0.join("tmp/fu_write_string_to_file_tmp/12_34_5");
+    fs::create_dir_all(&staged)?;
+    let result = home.restore_evm_checkpoint_with_publication(
+        &row,
+        CheckpointMode::Zero,
+        tree.0.to_str().unwrap(),
+        || "12_34_5".to_owned(),
+        run,
+        |_| panic!("unexpected retry"),
+    )?;
+    assert!(result.marker.is_none());
+    let height = home.root().join("cp_checkpoint_height");
+    assert!(result.height.unwrap_err().to_string().starts_with(&format!(
+        "write_bytes_to_file {}, {}: ",
+        staged.display(),
+        height.display()
+    )));
+    assert!(!height.exists());
+    Ok(())
+}
+
+#[test]
+fn copy_runner_failures_reach_the_parent_before_publication() {
+    use node115_db::db_home::RestoreCopyOutcome::{SpawnError, Status, WaitError};
+    use std::os::unix::process::ExitStatusExt;
+    use std::process::ExitStatus;
+
+    // The runner supplies the final statement, including any output redirection.
+    let statement = "(cp -al src/EvmState home) > out 2>&1 && rm out";
+    let os_error = || io::Error::from_raw_os_error(13);
+    for (mode, fail_at, outcome, expected) in [
+        (
+            CheckpointMode::Zero,
+            1,
+            SpawnError(os_error()),
+            format!("spawn error {statement}: {}", os_error()),
+        ),
+        (
+            CheckpointMode::Checkpoint,
+            1,
+            WaitError(os_error()),
+            format!("wait error {statement}: {}", os_error()),
+        ),
+        (
+            CheckpointMode::Checkpoint,
+            2,
+            Status(ExitStatus::from_raw(1 << 8)),
+            format!("Shell::wait_inner failed, cmd: {statement}"),
+        ),
+    ] {
+        let (_tree, row, home) = fixture(37);
+        let mut staging = Staging::new(home.root().to_str().unwrap());
+        let mut calls = 0;
+        let mut failure = Some(outcome);
+        let error = home
+            .restore_evm_checkpoint_staged(
+                &row,
+                mode,
+                &mut staging,
+                |command| {
+                    assert_eq!(command.get_program(), "cp");
+                    calls += 1;
+                    if calls == fail_at {
+                        failure.take().unwrap().into_result(statement)
+                    } else {
+                        Status(ExitStatus::from_raw(0)).into_result(statement)
+                    }
+                },
+                |_| panic!("unexpected publication"),
+                |_| panic!("unexpected retry"),
+            )
+            .unwrap_err();
+        assert_eq!(error.to_string(), expected);
+        assert_eq!(calls, fail_at);
+        assert!(!home.lt_hashes_path(37).exists());
+        assert!(!home.root().join("cp_checkpoint_height").exists());
+    }
+}
+
+#[test]
+fn copy_status_tests_the_entire_wait_word() {
+    use node115_db::db_home::RestoreCopyOutcome::Status;
+    use std::os::unix::process::ExitStatusExt;
+    use std::process::ExitStatus;
+
+    let result = |raw| Status(ExitStatus::from_raw(raw)).into_result("cp -al a b");
+    result(0).unwrap();
+    for raw in [9, 0x100, 0x10000] {
+        assert_eq!(
+            result(raw).unwrap_err().to_string(),
+            "Shell::wait_inner failed, cmd: cp -al a b"
+        );
+    }
 }

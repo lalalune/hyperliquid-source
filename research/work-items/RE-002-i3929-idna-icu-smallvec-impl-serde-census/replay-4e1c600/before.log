@@ -1,0 +1,29 @@
+test_harness_safety_licenses_and_attribution (__main__.IdnaIcuSmallvecImplSerdeCensus115Tests.test_harness_safety_licenses_and_attribution) ... ok
+test_impl_serde_identity_rejects_other_sources (__main__.IdnaIcuSmallvecImplSerdeCensus115Tests.test_impl_serde_identity_rejects_other_sources) ... ok
+test_negative_controls_rejected (__main__.IdnaIcuSmallvecImplSerdeCensus115Tests.test_negative_controls_rejected) ... ok
+test_only_the_superseded_placement_is_exempt (__main__.IdnaIcuSmallvecImplSerdeCensus115Tests.test_only_the_superseded_placement_is_exempt) ... ok
+test_registry_holds_every_census_window (__main__.IdnaIcuSmallvecImplSerdeCensus115Tests.test_registry_holds_every_census_window) ... ok
+test_staged_byte_progress_load_coverage (__main__.IdnaIcuSmallvecImplSerdeCensus115Tests.test_staged_byte_progress_load_coverage) ... ok
+test_verify_and_manifest (__main__.IdnaIcuSmallvecImplSerdeCensus115Tests.test_verify_and_manifest) ... FAIL
+
+======================================================================
+FAIL: test_verify_and_manifest (__main__.IdnaIcuSmallvecImplSerdeCensus115Tests.test_verify_and_manifest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "./tests/test_audit_i8595_idna_icu_smallvec_impl_serde_census_115.py", line 48, in test_verify_and_manifest
+    self.mod.verify()
+  File "./research/work-items/RE-002-i3929-idna-icu-smallvec-impl-serde-census/census.py", line 553, in verify
+    assert not overlaps_any(occupied, s, e), f"occupied overlap at {hex(s)}"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: occupied overlap at 0x4e1c600
+
+----------------------------------------------------------------------
+Ran 7 tests in 26.009s
+
+FAILED (failures=1)
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "<base>", line 646, in <module>
+  File "<base>", line 642, in main
+  File "<base>", line 553, in verify
+AssertionError: occupied overlap at 0x4e1c600

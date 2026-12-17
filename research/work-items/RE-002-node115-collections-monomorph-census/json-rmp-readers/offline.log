@@ -1,0 +1,27 @@
+RE-002. Collection monomorph census at 0x23a5040 and 0x5ca92d0 on Linux x86-64 node #115.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Previous replay
+SystemExit: Window node115-coll-w12-23a5040 (0x23a5040..0x23a51b7) overlaps occupied windows
+Audit of all colliding reader rows against original compiler model, relocation fields, raw count, and linked ELF owner.
+Overlapping rows and exact matches by packet. The two JSON waves and the two MessagePack packets share 20 unique extents.
+RE-001-node115-foundation-small-map-json-wave2 18 18
+RE-001-node115-foundation-small-map-json-wave3 19 19
+RE-002-node115-elf-rmp-action-readers 1 1
+RE-002-node115-elf-rmp-message-readers 1 1
+python3 -B -m unittest -v tests/test_collections_monomorph_census_115.py
+test_btree_drop_repeat_requires_exact_linked_elf_body (tests.test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_btree_drop_repeat_requires_exact_linked_elf_body) ... ok
+test_disassembly_observations_leave_source_evidence_occupied (tests.test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_disassembly_observations_leave_source_evidence_occupied) ... ok
+test_harness_forbid_unsafe_and_zero_drop_glue (tests.test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_harness_forbid_unsafe_and_zero_drop_glue) ... ok
+test_manifest_and_licenses (tests.test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_manifest_and_licenses) ... ok
+test_negative_controls_rejected (tests.test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_negative_controls_rejected) ... ok
+test_nested_driftsort_placement_requires_matching_extent_and_digest (tests.test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_nested_driftsort_placement_requires_matching_extent_and_digest) ... ok
+test_raw_negative_requires_distinct_lengths_and_both_hashes (tests.test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_raw_negative_requires_distinct_lengths_and_both_hashes) ... ok
+test_reader_replays_require_original_model_and_linked_owner (tests.test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_reader_replays_require_original_model_and_linked_owner) ... ok
+test_reserve_helper_references_cannot_hide_conflicting_claims (tests.test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_reserve_helper_references_cannot_hide_conflicting_claims) ... ok
+test_verify_packet_end_to_end (tests.test_collections_monomorph_census_115.TestCollectionsMonomorphCensus115.test_verify_packet_end_to_end) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 33.081s
+
+OK
+PASS: 3,536/3,536 relocation-qualified & sysroot-Location-verified, 2,625,379 B (2,517,481/2,625,379 = 95.89% raw-equal), 0 overlaps, rebuild=False

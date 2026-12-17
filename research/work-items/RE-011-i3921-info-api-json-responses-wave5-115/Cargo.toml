@@ -1,0 +1,18 @@
+[package]
+name = "info_api_json_responses_wave5_115"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]
+serde = "=1.0.228"
+serde_json = "=1.0.154"
+http = "=0.2.12"
+bytes = "=1.11.1"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 16
+overflow-checks = true

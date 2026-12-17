@@ -1,0 +1,39 @@
+[package]
+name = "node115-alt-trading-action-deserialize"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+
+[dependencies]
+alt_u256 = { path = "u256" }
+chrono = { path = "../node115-base/vendor/chrono-0.4.38", default-features = false, features = ["serde"] }
+const-hex = { path = "../node115-db/vendor/const-hex-1.20.0" }
+serde = { version = "=1.0.229", features = ["derive"] }
+
+[dev-dependencies]
+serde_json = "1.0.140"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[patch.crates-io]
+autocfg = { path = "../node-runtime/vendor/autocfg-1.5.1" }
+cfg-if = { path = "../net-utils/vendor/cfg-if-1.0.5" }
+cpufeatures = { path = "../node115-db/vendor/cpufeatures-0.3.1" }
+itoa = { path = "../node-runtime/vendor/itoa-1.0.19" }
+memchr = { path = "../node-runtime/vendor/memchr-2.8.3" }
+num-traits = { path = "../node-runtime/vendor/num-traits-0.2.19" }
+proc-macro2 = { path = "../node-runtime/vendor/proc-macro2-1.0.107" }
+quote = { path = "../node-runtime/vendor/quote-1.0.47" }
+serde = { path = "../node-runtime/vendor/serde-1.0.229" }
+serde_core = { path = "../node-runtime/vendor/serde_core-1.0.229" }
+serde_derive = { path = "../node-runtime/vendor/serde_derive-1.0.229" }
+serde_json = { path = "../node-runtime/vendor/serde_json-1.0.154" }
+syn = { path = "../node-runtime/vendor/syn-3.0.10" }
+unicode-ident = { path = "../node-runtime/vendor/unicode-ident-1.0.27" }
+zmij = { path = "../node-runtime/vendor/zmij-1.0.23" }

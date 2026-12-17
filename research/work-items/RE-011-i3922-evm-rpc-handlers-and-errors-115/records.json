@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-i3922-evm-rpc-handlers-and-errors-115",
+  "component": "evm-rpc",
+  "issue": 3922,
+  "target": {
+    "release": "node-115",
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "fdes": [
+    {
+      "name": "method_router_http_handler",
+      "start": "0x2e3cb60",
+      "end": "0x2e3ed03",
+      "size": 8611,
+      "role": "HTTP JSON-RPC handler enforcing 1 MiB body limit (0x100000), Content-Type: application/json, and JSON-RPC 2.0 error responses"
+    },
+    {
+      "name": "extra_methods_register",
+      "start": "0x2e375a0",
+      "end": "0x2e3863e",
+      "size": 4254,
+      "role": "Registers net_version and web3_clientVersion"
+    },
+    {
+      "name": "method_router_merge",
+      "start": "0x2e37920",
+      "end": "0x2e37920",
+      "size": 0,
+      "check_fde": false,
+      "role": "In-function merge check inside 0x2e375a0..0x2e3863e"
+    }
+  ],
+  "instruction_anchors": [
+    {
+      "name": "http_body_limit_1mib",
+      "va": "0x2e3da67",
+      "expected_hex": "be00001000",
+      "meaning": "mov $0x100000, %esi (1 MiB HTTP request body cap)"
+    },
+    {
+      "name": "rodata_parse_error",
+      "va": "0x616787",
+      "expected_hex": "5061727365206572726f72",
+      "meaning": "Parse error (-32700)"
+    },
+    {
+      "name": "rodata_invalid_request",
+      "va": "0x616792",
+      "expected_hex": "496e76616c69642072657175657374",
+      "meaning": "Invalid request (-32600)"
+    },
+    {
+      "name": "rodata_invalid_params",
+      "va": "0x6167a1",
+      "expected_hex": "496e76616c696420706172616d73",
+      "meaning": "Invalid params (-32602)"
+    },
+    {
+      "name": "rodata_method_not_found",
+      "va": "0x453cf0",
+      "expected_hex": "4d6574686f64206e6f7420666f756e64",
+      "meaning": "Method not found (-32601)"
+    },
+    {
+      "name": "rodata_application_json",
+      "va": "0x453040",
+      "expected_hex": "6170706c69636174696f6e2f6a736f6e",
+      "meaning": "application/json Content-Type value"
+    },
+    {
+      "name": "rodata_content_type",
+      "va": "0x617e88",
+      "expected_hex": "436f6e74656e742d54797065",
+      "meaning": "Content-Type HTTP header"
+    },
+    {
+      "name": "rodata_net_version",
+      "va": "0x6025cf",
+      "expected_hex": "6e65745f76657273696f6e",
+      "meaning": "net_version method literal"
+    },
+    {
+      "name": "rodata_web3_client_version",
+      "va": "0x6025da",
+      "expected_hex": "776562335f636c69656e7456657273696f6e",
+      "meaning": "web3_clientVersion method literal"
+    }
+  ],
+  "negative_controls": [
+    "NC1_corrupted_body_limit_rejected",
+    "NC2_corrupted_parse_error_literal_rejected",
+    "NC3_corrupted_method_not_found_literal_rejected",
+    "NC4_corrupted_fde_bounds_rejected"
+  ]
+}

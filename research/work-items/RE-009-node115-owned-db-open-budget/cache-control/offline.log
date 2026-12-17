@@ -1,0 +1,117 @@
+RE-009 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+00000000064ed290  000000f800000006 R_X86_64_GLOB_DAT      0000000000000000 __libc_single_threaded@GLIBC_2.32 + 0
+00000000064e2120  0000000000000008 R_X86_64_RELATIVE                         5c414a0
+00000000064eab60  0000000000000008 R_X86_64_RELATIVE                         5d35150
+FDE 0x12acac8 0x4534ac0 0x4534b61 415653504889fb488b47104885c07410f048ff08750a488d7b10ff1548d6fa01488b43184885c07410f048ff08750a488d7b18ff1527d6fa0148833b007423488b43084885c0741af048ff0875144883c3084889df4883c4085b415eff25fed5fa014883c4085b415ec34989c6eb1c4989c6488b43184885c07410f048ff08750a488d7b18ff15d5d5fa014889dfe8ad70ffff4c89f7e8f5beeb01ff155fa9fa01
+xref ['0x4534af3', '0x4534b45'] 0x64e2120
+FDE 0xfdd954 0x5c414a0 0x5c414ce 53488b1f488b7b10ff15b2968a004883fbff7418f048ff4b087511be180000004889df31d25bff25d4df89005bc3
+xref ['0x5c414a8'] 0x64eab60
+FDE 0xfedab4 0x5d35150 0x5d35181 f30f1efa4885ff7427534889fb488b7f084885ff7405e855ffffff4889dfbe100000005be907bc6b000f1f8000000000c3
+FDE 0xfeda9c 0x5d350c0 0x5d35145 f30f1efa48b80100000001000000488b57084839c27439488b05b2817b0080380074158b47088d50ff89570883f801744fc3660f1f440000488d4f08b8fffffffff00fc101ebe5660f1f8400000000004883ec18488b0748c747080000000048897c2408ff5010488b7c2408488b07488b40184883c418ffe00f1f8000000000e92bffffff
+FDE 0xfeda78 0x5d35070 0x5d350bc f30f1efa53488b074889fbff5010488b050b827b0080380074268b430c8d50ff89530c83f80174085bc3660f1f440000488b034889df5b488b4018ffe00f1f00b8fffffffff00fc1430cebd7
+0x5d35070 endbr64
+0x5d35074 push rbx
+0x5d35075 mov rax, qword ptr [rdi]
+0x5d35078 mov rbx, rdi
+0x5d3507b call qword ptr [rax + 0x10]
+0x5d3507e mov rax, qword ptr [rip + 0x7b820b]
+0x5d35085 cmp byte ptr [rax], 0
+0x5d35088 je 0x5d350b0
+0x5d3508a mov eax, dword ptr [rbx + 0xc]
+0x5d3508d lea edx, [rax - 1]
+0x5d35090 mov dword ptr [rbx + 0xc], edx
+0x5d35093 cmp eax, 1
+0x5d35096 je 0x5d350a0
+0x5d35098 pop rbx
+0x5d35099 ret
+0x5d3509a nop word ptr [rax + rax]
+0x5d350a0 mov rax, qword ptr [rbx]
+0x5d350a3 mov rdi, rbx
+0x5d350a6 pop rbx
+0x5d350a7 mov rax, qword ptr [rax + 0x18]
+0x5d350ab jmp rax
+0x5d350ad nop dword ptr [rax]
+0x5d350b0 mov eax, 0xffffffff
+0x5d350b5 lock xadd dword ptr [rbx + 0xc], eax
+0x5d350ba jmp 0x5d35093
+0x5d350c0 endbr64
+0x5d350c4 movabs rax, 0x100000001
+0x5d350ce mov rdx, qword ptr [rdi + 8]
+0x5d350d2 cmp rdx, rax
+0x5d350d5 je 0x5d35110
+0x5d350d7 mov rax, qword ptr [rip + 0x7b81b2]
+0x5d350de cmp byte ptr [rax], 0
+0x5d350e1 je 0x5d350f8
+0x5d350e3 mov eax, dword ptr [rdi + 8]
+0x5d350e6 lea edx, [rax - 1]
+0x5d350e9 mov dword ptr [rdi + 8], edx
+0x5d350ec cmp eax, 1
+0x5d350ef je 0x5d35140
+0x5d350f1 ret
+0x5d350f2 nop word ptr [rax + rax]
+0x5d350f8 lea rcx, [rdi + 8]
+0x5d350fc mov eax, 0xffffffff
+0x5d35101 lock xadd dword ptr [rcx], eax
+0x5d35105 jmp 0x5d350ec
+0x5d35107 nop word ptr [rax + rax]
+0x5d35110 sub rsp, 0x18
+0x5d35114 mov rax, qword ptr [rdi]
+0x5d35117 mov qword ptr [rdi + 8], 0
+0x5d3511f mov qword ptr [rsp + 8], rdi
+0x5d35124 call qword ptr [rax + 0x10]
+0x5d35127 mov rdi, qword ptr [rsp + 8]
+0x5d3512c mov rax, qword ptr [rdi]
+0x5d3512f mov rax, qword ptr [rax + 0x18]
+0x5d35133 add rsp, 0x18
+0x5d35137 jmp rax
+0x5d35139 nop dword ptr [rax]
+0x5d35140 jmp 0x5d35070
+(1, 1, 0, 0, 0) ClearBoth/0/0 Dispose/0/0 Destroy/0/0 reads=0
+(1, 1, 0, 1, 0) ClearBoth/0/0 Dispose/0/0 Destroy/0/0 reads=0
+(1, 1, 1, 0, 0) ClearBoth/0/0 Dispose/0/0 Destroy/0/0 reads=0
+(1, 1, 1, 1, 0) ClearBoth/0/0 Dispose/0/0 Destroy/0/0 reads=0
+(1, 2, 0, 0, 0) Strong(Locked)/0/2 Dispose/0/2 Weak(Locked)/0/1 reads=2
+(1, 2, 0, 1, 0) Strong(Locked)/0/2 Dispose/0/2 Weak(Plain)/0/1 reads=2
+(1, 2, 1, 0, 0) Strong(Plain)/0/2 Dispose/0/2 Weak(Locked)/0/1 reads=2
+(1, 2, 1, 1, 0) Strong(Plain)/0/2 Dispose/0/2 Weak(Plain)/0/1 reads=2
+(1, 4294967295, 0, 0, 0) Strong(Locked)/0/4294967295 Dispose/0/4294967295 Weak(Locked)/0/4294967294 reads=2
+(1, 4294967295, 0, 1, 0) Strong(Locked)/0/4294967295 Dispose/0/4294967295 Weak(Plain)/0/4294967294 reads=2
+(1, 4294967295, 1, 0, 0) Strong(Plain)/0/4294967295 Dispose/0/4294967295 Weak(Locked)/0/4294967294 reads=2
+(1, 4294967295, 1, 1, 0) Strong(Plain)/0/4294967295 Dispose/0/4294967295 Weak(Plain)/0/4294967294 reads=2
+(2, 1, 0, 0, 0) Strong(Locked)/1/1 reads=1
+(2, 1, 0, 1, 0) Strong(Locked)/1/1 reads=1
+(2, 1, 1, 0, 0) Strong(Plain)/1/1 reads=1
+(2, 1, 1, 1, 0) Strong(Plain)/1/1 reads=1
+(2, 2, 0, 0, 0) Strong(Locked)/1/2 reads=1
+(2, 2, 0, 1, 0) Strong(Locked)/1/2 reads=1
+(2, 2, 1, 0, 0) Strong(Plain)/1/2 reads=1
+(2, 2, 1, 1, 0) Strong(Plain)/1/2 reads=1
+(2, 4294967295, 0, 0, 0) Strong(Locked)/1/4294967295 reads=1
+(2, 4294967295, 0, 1, 0) Strong(Locked)/1/4294967295 reads=1
+(2, 4294967295, 1, 0, 0) Strong(Plain)/1/4294967295 reads=1
+(2, 4294967295, 1, 1, 0) Strong(Plain)/1/4294967295 reads=1
+(4294967295, 1, 0, 0, 0) Strong(Locked)/4294967294/1 reads=1
+(4294967295, 1, 0, 1, 0) Strong(Locked)/4294967294/1 reads=1
+(4294967295, 1, 1, 0, 0) Strong(Plain)/4294967294/1 reads=1
+(4294967295, 1, 1, 1, 0) Strong(Plain)/4294967294/1 reads=1
+(4294967295, 2, 0, 0, 0) Strong(Locked)/4294967294/2 reads=1
+(4294967295, 2, 0, 1, 0) Strong(Locked)/4294967294/2 reads=1
+(4294967295, 2, 1, 0, 0) Strong(Plain)/4294967294/2 reads=1
+(4294967295, 2, 1, 1, 0) Strong(Plain)/4294967294/2 reads=1
+(4294967295, 4294967295, 0, 0, 0) Strong(Locked)/4294967294/4294967295 reads=1
+(4294967295, 4294967295, 0, 1, 0) Strong(Locked)/4294967294/4294967295 reads=1
+(4294967295, 4294967295, 1, 0, 0) Strong(Plain)/4294967294/4294967295 reads=1
+(4294967295, 4294967295, 1, 1, 0) Strong(Plain)/4294967294/4294967295 reads=1
+(1, 2, 0, 0, 1) Strong(Locked)/0/2 Dispose/0/2 Weak(Locked)/0/0 Destroy/0/0 reads=2
+(1, 2, 0, 1, 1) Strong(Locked)/0/2 Dispose/0/2 Weak(Plain)/0/0 Destroy/0/0 reads=2
+(1, 2, 1, 0, 1) Strong(Plain)/0/2 Dispose/0/2 Weak(Locked)/0/0 Destroy/0/0 reads=2
+(1, 2, 1, 1, 1) Strong(Plain)/0/2 Dispose/0/2 Weak(Plain)/0/0 Destroy/0/0 reads=2
+rejected 0x5d350ce
+rejected 0x5d350ef
+rejected 0x5d35096
+rejected 0x5d35124
+rejected 0x5d350b5
+opt 0 traces 40 matched
+opt 3 traces 40 matched

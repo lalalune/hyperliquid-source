@@ -25,12 +25,17 @@ State shapes (all plain dicts, no binary layout):
 
 Model-side notes (not binary behavior, stated explicitly): the binary
 has no null checks and would fault on a dangling pointer; a missing
-node, entry object, or field raises KeyError, mirroring a fault. A
+node, entry object, or field raises KeyError, mirroring a fault, and
+so does a null head, next, or entry-object pointer the walk actually
+dereferences (``None``, ``0``, or a wide zero such as 2**64) -- a
+record filed under the null address in ``nodes``/``objects`` is not a
+node or object the binary could read. A
 key or field value is read at unsigned 64-bit width, mirroring
 that the binary fields are exactly that wide: bits above bit 63 are
 not in the object, so a key of 2**64 is the stored key 0 and a
-field10 of -1 is the stored qword 2**64 - 1. A non-integer (float,
-bool, str) key or field still raises ValueError.
+field10 of -1 is the stored qword 2**64 - 1. A key or field that
+is not an exact int (float, bool, str, or an int subclass whose
+arithmetic could spell a different qword) still raises ValueError.
 A chain that never returns to head loops forever in the binary; the
 model raises ValueError instead, as a model-only guard. The local
 set's insert helper 0x5f90bb0 is modelled only as insert-if-absent:
@@ -67,7 +72,11 @@ def _masked_map(mapping, name):
 
 
 def _u64(value):
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
+        # Exact int only: an int subclass could spell a different
+        # qword through __and__ than its face value when masked
+        # below, so the seen-set key / summed field would not be
+        # the value the caller wrote.
         raise ValueError("field value %r is not an integer qword" % (value,))
     # The key at F + 0x0 and the field at F + 0x10 are qwords: read
     # them at 64-bit width instead of rejecting a representation
@@ -89,16 +98,30 @@ def distinct_key_sum(head, nodes, objects):
     nodes = _masked_map(nodes, "node address")
     objects = _masked_map(objects, "object address")
     head = _ptr(head, "head")
+    if head is None:
+        # The walk reads [head + 0x1028] first; there is no null
+        # guard, so a null head faults instead of naming a record
+        # filed under the null address.
+        raise KeyError("null head pointer")
     seen = set()
     total = 0
     node = _ptr(nodes[head]["next"], "next")
     visited = set()
     while node != head:
+        if node is None:
+            # Only returning to head ends the walk; a null next is
+            # dereferenced for its entry range, not a terminator.
+            raise KeyError("null next pointer")
         if node in visited:
             raise ValueError("chain does not return to head")
         visited.add(node)
         for entry in nodes[node]["entries"]:
-            obj = objects[_ptr(entry["obj"], "entry object")]
+            obj_id = _ptr(entry["obj"], "entry object")
+            if obj_id is None:
+                # F = [E] is read before the key test, so a null
+                # entry object faults even if its key would repeat.
+                raise KeyError("null entry object pointer")
+            obj = objects[obj_id]
             key = _u64(obj["key"])
             if key in seen:
                 continue

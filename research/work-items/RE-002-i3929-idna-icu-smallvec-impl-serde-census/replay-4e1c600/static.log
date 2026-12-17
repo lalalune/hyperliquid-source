@@ -1,0 +1,38 @@
+6143ad0801d9b8302fe0c18790eb0a8616a9711e
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0x4e1c600	0x4e1c74a	330	.text	0xf29370	0xca6ed8		95446
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+000000000508a5ed <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xcbde43>:
+ 508a5ed:	be 42 00 00 00       	mov    esi,0x42
+ 508a5f2:	b9 20 00 00 00       	mov    ecx,0x20
+ 508a5f7:	49 89 d8             	mov    r8,rbx
+ 508a5fa:	e8 01 20 d9 ff       	call   4e1c600 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0xf2be30>
+_ZN10impl_serde9serialize14serialize_uint17hdbf5cd1f54bc57ebE 0 da9e5117c7c932daeadfdb7751e3dd0f5ad46f6cc4691ef0fbe908cd25ef9c92
+_ZN10impl_serde9serialize14serialize_uint17hd1ad14e5366cc8ceE 2399 da9e5117c7c932daeadfdb7751e3dd0f5ad46f6cc4691ef0fbe908cd25ef9c92
+_ZN36node115_alt_trading_action_serialize3hex14serialize_uint 128091 da9e5117c7c932daeadfdb7751e3dd0f5ad46f6cc4691ef0fbe908cd25ef9c92
+target bdb38cb5d8c6753e66476486ab3dac146fe2f71b9da6faaa89a6d95a44d2f7cf raw equal 299
+80 2 0x918566 12bfaffb
+93 4 0x50a3510 af6e2800
+146 9 0x64e4d08 72866c01
+184 4 0x50a3510 546e2800
+217 4 0x5963a10 3373b400
+230 2 0x649cfc8 de086801
+248 9 0x64df570 742e6c01
+272 4 0x5963a10 fc72b400
+311 4 0x5963a10 d572b400
+equal after applying recorded bindings: 330
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+error: no matching package named `chrono` found
+location searched: crates.io index
+required by package `hl_i3929_conc_lib v0.1.0 (./research/work-items/RE-002-i3929-idna-icu-smallvec-impl-serde-census/harness/lib_conc)`
+note: offline mode (via `--offline`) can sometimes cause surprising resolution failures
+help: if this error is too confusing you may wish to retry without `--offline`
+Cargo exit 101

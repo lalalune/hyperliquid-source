@@ -1,0 +1,118 @@
+00ac8cea93ad65666081c1530cc6210d0d1b9154
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+RE-009 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+0x5a04e71 488b4318 mov rax, qword ptr [rbx + 0x18]
+0x5a04e75 48898424b8010000 mov qword ptr [rsp + 0x1b8], rax
+0x5a04e7d 488b4838 mov rcx, qword ptr [rax + 0x38]
+0x5a04e81 48898c24f8010000 mov qword ptr [rsp + 0x1f8], rcx
+0x5a04e89 8b4840 mov ecx, dword ptr [rax + 0x40]
+0x5a04e8c 898c2400020000 mov dword ptr [rsp + 0x200], ecx
+0x5a04e93 4c8b6818 mov r13, qword ptr [rax + 0x18]
+0x5a04e97 488b7820 mov rdi, qword ptr [rax + 0x20]
+0x5a04e9b 4889bc2408020000 mov qword ptr [rsp + 0x208], rdi
+0x5a04ea3 488b7028 mov rsi, qword ptr [rax + 0x28]
+0x5a04ea7 488b5030 mov rdx, qword ptr [rax + 0x30]
+0x5a04eab 4889b42438020000 mov qword ptr [rsp + 0x238], rsi
+0x5a04eea 4939fd cmp r13, rdi
+0x5a04eed 0f862a130000 jbe 0x5a0621d
+0x5a04ef3 4c8b4130 mov r8, qword ptr [rcx + 0x30]
+0x5a04ef7 4c89442410 mov qword ptr [rsp + 0x10], r8
+0x5a04efc 4939f8 cmp r8, rdi
+0x5a04eff 0f8545130000 jne 0x5a0624a
+0x5a04f05 4c8b4118 mov r8, qword ptr [rcx + 0x18]
+0x5a04f09 488b7920 mov rdi, qword ptr [rcx + 0x20]
+0x5a04f0d 4c89442410 mov qword ptr [rsp + 0x10], r8
+0x5a04f12 48897c2418 mov qword ptr [rsp + 0x18], rdi
+0x5a04f17 4939f0 cmp r8, rsi
+0x5a04f1a 0f854d130000 jne 0x5a0626d
+0x5a04f20 4839d7 cmp rdi, rdx
+0x5a04f23 0f8544130000 jne 0x5a0626d
+0x5a04f29 4c8b7010 mov r14, qword ptr [rax + 0x10]
+0x5a04f2d 4c89b42410020000 mov qword ptr [rsp + 0x210], r14
+0x5a04f35 488b842418010000 mov rax, qword ptr [rsp + 0x118]
+0x5a04f3d 488b4010 mov rax, qword ptr [rax + 0x10]
+0x5a04f41 4889842418020000 mov qword ptr [rsp + 0x218], rax
+0x5a04f49 4939c6 cmp r14, rax
+0x5a04f4c 0f853e130000 jne 0x5a06290
+0x5a04fd6 488d9424f8010000 lea rdx, [rsp + 0x1f8]
+0x5a04fde 498db42450040000 lea rsi, [r12 + 0x450]
+0x5a04fe6 4c89e9 mov rcx, r13
+0x5a04fe9 e862e8a7ff call 0x5483850
+nested register, offset, size [('rcx', 56, 8), ('ecx', 64, 4), ('r13', 24, 8), ('rdi', 32, 8), ('rsi', 40, 8), ('rdx', 48, 8), ('r14', 16, 8)]
+minimum prefix 68
+rejected one-bit mutation 0x5a04e8b
+rejected one-bit mutation 0x5a04e96
+rejected one-bit mutation 0x5a04ea6
+rejected one-bit mutation 0x5a04eee
+rejected one-bit mutation 0x5a04f2c
+PASS: seven FDEs and two 12-byte nested-block-to-begin handoffs
+PASS: 0x83 matching begin bytes; both state clock copies reach shared drain
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test real_checkpoint_roundtrip_requires_preflight_and_returns_output_only_on_success ... ignored, explicit host LZ4 test on synthetic files: lz4 must be on PATH
+test result: ok. 1 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test nested_prefix_drives_compact_replay_to_periodic_checkpoint ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 30 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test empty_batches_reuse_maxima_and_saturating_successors_keep_max_key ... ok
+test both_publications_evict_on_the_fifty_first_distinct_key ... ok
+test filtered_rows_do_not_advance_the_raw_watermark ... ok
+test both_legacy_paths_stop_before_the_round_check_at_or_past_freeze ... ok
+test compact_state_rotates_clocks_before_actions_and_publishes_updated_state ... ok
+test freeze_overrides_interval_and_selects_the_token_even_at_fixed_height ... ok
+test mismatch_preserves_both_histories_after_observing_the_entire_batch ... ok
+test mode_two_wraps_the_shared_height_after_finalizing_a_saturated_state ... ok
+test missing_clock_input_state_is_an_error_before_begin ... ok
+test raw_hash_line_preserves_nested_empty_arrays_and_unsigned_indices ... ok
+test guards_use_the_materialized_pair_and_actual_rows_before_any_mutation ... ok
+test restored_h_and_successor_compare_before_pruning_and_hash_the_exact_serialization ... ok
+test serialization_failure_leaves_only_the_raw_publication ... ok
+test standalone_replay_preflights_all_tags_and_carries_the_highest_reference ... ok
+test nested_prefix_drives_compact_replay_to_periodic_checkpoint ... ok
+test mode_two_drains_without_sinking_comparing_pruning_or_publishing ... ok
+test validator_recheck_uses_promoted_height_for_seal_and_cutoff ... ok
+test restored_chain_controls_admission_before_begin ... ok
+
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 7837 evidence-packet manifests and 55018 entries (0 grandfathered rows reference no committed file).
+python3 tools/catalogue.py --check
+Stale catalogue: README.md; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1

@@ -1,0 +1,232 @@
+{
+ "schema_version": 1,
+ "packet": "RE-011-node115-evm-rpc-expensive-call-limiter-identity",
+ "task": "RE-011",
+ "component": "evm-rpc",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "size": 105896032
+ },
+ "build": {
+  "toolchain": "+1.95.0",
+  "rustc_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "manifest": "research/work-items/RE-011-node115-evm-rpc-expensive-call-limiter-identity/harness/Cargo.toml",
+  "cargo_args": [
+   "build",
+   "--offline",
+   "--locked",
+   "--release",
+   "--target",
+   "x86_64-unknown-linux-gnu"
+  ],
+  "rustflags": "-C save-temps",
+  "target_triple": "x86_64-unknown-linux-gnu",
+  "profile": {
+   "opt-level": 3,
+   "overflow-checks": true,
+   "lto": "thin"
+  },
+  "object_glob": "cl_evm_rpc_limiter_harness-*.cl_evm_rpc_limiter_harness.*.rcgu.o",
+  "sources": [
+   "src/node115-evm-rpc-expensive-call-limiter/src/lib.rs",
+   "src/node115-evm-rpc-expensive-call-limiter/src/tracker.rs",
+   "src/node115-evm-rpc-expensive-call-limiter/base-log-stub/src/lib.rs",
+   "src/node115-evm-rpc-expensive-call-limiter/base-log-stub/Cargo.toml",
+   "research/work-items/RE-011-node115-evm-rpc-expensive-call-limiter-identity/harness/Cargo.toml",
+   "research/work-items/RE-011-node115-evm-rpc-expensive-call-limiter-identity/harness/Cargo.lock",
+   "research/work-items/RE-011-node115-evm-rpc-expensive-call-limiter-identity/harness/src/main.rs"
+  ],
+  "source_sha256": {
+   "src/node115-evm-rpc-expensive-call-limiter/src/lib.rs": "934a1f09456d3c0549f41dc3231719ef49b0c44763b928ac75a5022e5e05a52b",
+   "src/node115-evm-rpc-expensive-call-limiter/src/tracker.rs": "ffa3d214bf16c5ec1aef8764bc3d3cfd2aefafcbd953e4913f20706c3d9760e5",
+   "src/node115-evm-rpc-expensive-call-limiter/base-log-stub/src/lib.rs": "9e7dafc703b3431d1053188a3ff5a1b975aba0961b9b60b8d0a53be2fa1004a2",
+   "src/node115-evm-rpc-expensive-call-limiter/base-log-stub/Cargo.toml": "e9fcf4c3c81b675846a276649f390eb39de78af47f1fafc4d03463a562bd2cd1",
+   "research/work-items/RE-011-node115-evm-rpc-expensive-call-limiter-identity/harness/Cargo.toml": "d820eb603331db4a60066c7de04b3378ce99597669c1adf8c0c150eb1c137a94",
+   "research/work-items/RE-011-node115-evm-rpc-expensive-call-limiter-identity/harness/Cargo.lock": "09468788e4fcd6bd58c357c9cdd975ddabe91fb95091ac1194ddc2a3d5d2deb2",
+   "research/work-items/RE-011-node115-evm-rpc-expensive-call-limiter-identity/harness/src/main.rs": "d8fc2e9724145e7a90904e4087b22ce3ad6b2c09ab18fa8089c8747e7903d5ad"
+  }
+ },
+ "bodies": {
+  "path": "bodies.bin",
+  "sha256": "d82ebf8d23da45d595abf0cc45756b83881892e1b510e486f8a5388bf6f77d2b",
+  "bytes": 674
+ },
+ "summary": {
+  "windows": 1,
+  "target_bytes": 674,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 578,
+  "relocation_bytes": 96
+ },
+ "records": [
+  {
+   "id": "node115-evm-rpc-expensive-call-limiter-175d250",
+   "component": "evm-rpc",
+   "label": "evm-rpc expensive-call limiter semaphore refresh and selection (expensive_call_limiter.rs:107)",
+   "symbol": "_ZN26cl_evm_rpc_limiter_harness7limiter20ExpensiveCallLimiter24semaphore_and_time_limit17h951618a78a330040E",
+   "start": 24498768,
+   "end": 24499442,
+   "start_va": "0x175d250",
+   "end_va": "0x175d4f2",
+   "target_body_sha256": "9e099495e514b767a5276e51114cee437f230db3f82a29494463ebf665af9979",
+   "source_offset": 0,
+   "source_length": 674,
+   "source_body_sha256": "d82ebf8d23da45d595abf0cc45756b83881892e1b510e486f8a5388bf6f77d2b",
+   "status": "relocation-qualified",
+   "bytes": 674,
+   "raw_equal_bytes": 578,
+   "relocation_bytes": 96,
+   "non_relocation_difference_offsets": [],
+   "relocations": [
+    {
+     "offset": 22,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 27,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 89,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 101,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 133,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 145,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 152,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 168,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 206,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 277,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 316,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 383,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 476,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 488,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 520,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 532,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 539,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 555,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 596,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 617,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 636,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 656,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 664,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 670,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "data_checks": []
+  }
+ ]
+}

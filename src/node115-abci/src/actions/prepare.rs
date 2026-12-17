@@ -54,3 +54,17 @@ pub fn prepare_action_group<A, E>(
         .map(|(index, (action, prior))| CheckedAction::prepare(index, action, prior, &check))
         .collect()
 }
+
+/// Serial model of the mapped group iterator at 0x229b760. Each next call
+/// consumes one owned result vector and returns the original batch borrow.
+/// The check runs only for rows without a prior error. A length failure
+/// consumes the offending group and leaves later groups in the iterator.
+pub fn prepare_action_groups<'a, A: 'a, E>(
+    groups: impl IntoIterator<Item = (&'a Vec<A>, Vec<Option<E>>)>,
+    check: impl Fn(&A) -> Option<E>,
+) -> impl Iterator<Item = (&'a Vec<A>, Vec<CheckedAction<'a, A, E>>)> {
+    groups.into_iter().map(move |(actions, rows)| {
+        let prepared = prepare_action_group(actions, rows, &check);
+        (actions, prepared)
+    })
+}

@@ -1,0 +1,7 @@
+error[E0432]: unresolved import `node115_abci::engine::CompactReplayBlock`
+   --> tests/checkpoint_execution.rs:733:9
+    |
+733 |     use node115_abci::engine::CompactReplayBlock;
+    |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `CompactReplayBlock` in `engine`
+
+For more information about this error, try `rustc --explain E0432`.

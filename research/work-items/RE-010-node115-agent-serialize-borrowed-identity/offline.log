@@ -1,0 +1,17 @@
+RE-010 #3914 Linux x86-64 #115 python3 -B research/work-items/RE-010-node115-agent-serialize-borrowed-identity/verify.py --controls
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+{"MainAgent": {"direct_callers": ["0x414992f"], "got_targets": ["0x2eabb50"]}, "ExtraAgent": {"direct_callers": ["0x415c7d8", "0x415cafe", "0x415cb98"], "got_targets": ["0x2eabb50"]}}
+{"MainAgent": {"probe_instances_of_target_size": 2}, "ExtraAgent": {"probe_instances_of_target_size": 1}}
+{"control": "l1 codegen-units = 16", "serialize_instance_sizes": {"MainAgent": [374, 549, 580], "ExtraAgent": [767, 788]}, "target_sizes": {"MainAgent": 369, "ExtraAgent": 474}}
+[["MainAgent", 369, 329, 329], ["ExtraAgent", 474, 422, 422]]
+second run, read-only (records.json and body.bin must not drift):
+{"MainAgent": {"direct_callers": ["0x414992f"], "got_targets": ["0x2eabb50"]}, "ExtraAgent": {"direct_callers": ["0x415c7d8", "0x415cafe", "0x415cb98"], "got_targets": ["0x2eabb50"]}}
+{"MainAgent": {"probe_instances_of_target_size": 2}, "ExtraAgent": {"probe_instances_of_target_size": 1}}
+[["MainAgent", 369, 329, 329], ["ExtraAgent", 474, 422, 422]]
+registry overlap check (python3 overlaps.py; empty output = no overlapping node115 windows):
+unit test:
+Ran 2 tests in 34.200s
+
+OK

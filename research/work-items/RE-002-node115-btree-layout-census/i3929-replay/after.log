@@ -1,0 +1,24 @@
+test_external_symbols_are_registered_jemalloc (__main__.BTreeLayoutCensus115Tests.test_external_symbols_are_registered_jemalloc) ... ok
+test_generated_harness_is_current (__main__.BTreeLayoutCensus115Tests.test_generated_harness_is_current) ... ok
+test_manifest (__main__.BTreeLayoutCensus115Tests.test_manifest) ... ok
+test_referenced_locations_are_rustc_library (__main__.BTreeLayoutCensus115Tests.test_referenced_locations_are_rustc_library)
+Every panic Location a matched #115 function takes the address of is a rustc 1.95.0 library path. ... ok
+test_residual_classes_cover_scan (__main__.BTreeLayoutCensus115Tests.test_residual_classes_cover_scan) ... ok
+test_windows_do_not_overlap (__main__.BTreeLayoutCensus115Tests.test_windows_do_not_overlap) ... ok
+test_windows_registered_and_qualified (__main__.BTreeLayoutCensus115Tests.test_windows_registered_and_qualified) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 1.666s
+
+OK
+test_independent_reconstruction_and_negative_controls (tests.test_audit_i8597_sysroot_peer_relocations_115.SysrootPeerRelocations115Tests.test_independent_reconstruction_and_negative_controls) ... ok
+test_manifest_and_digests (tests.test_audit_i8597_sysroot_peer_relocations_115.SysrootPeerRelocations115Tests.test_manifest_and_digests) ... ok
+test_manifest_integrity (tests.test_storage_i3910_relocations_wave4_115.StorageRelocationsWave4Test.test_manifest_integrity) ... ok
+test_rebuild_and_negative_controls (tests.test_storage_i3910_relocations_wave4_115.StorageRelocationsWave4Test.test_rebuild_and_negative_controls) ... ok
+test_staged_byte_progress_upgrade_and_post_promotion_safety (tests.test_storage_i3910_relocations_wave4_115.StorageRelocationsWave4Test.test_staged_byte_progress_upgrade_and_post_promotion_safety) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 7.151s
+
+OK
+PASS: 193/193 storage windows upgraded (84503 B, 0 mismatches, 1212/2247 relocs placed zero-peeking, +4681 raw-eq B, 34/193 newly 100% raw-equal (3550 B), witness_overlap=0, negative controls: 193 trunc, 193x6 shift (1158), 193 bitflip, 193 VA+1, 193 reversibility)

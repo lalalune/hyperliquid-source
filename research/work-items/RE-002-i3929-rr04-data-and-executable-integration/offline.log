@@ -1,0 +1,13 @@
+Target #115: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 (105896032 B)
+Initialization closure: .init_array 168/168 (100%, {'rust-std': 1, 'gcc-crt-frame_dummy': 1, 'native-libraries': 166}); .fini_array 1/1 (100%)
+.data.rel.ro closure: 52198/52267 (99.868%) semantically classified; 571/571 .data ptrs paired w/ vtables; 28236/28236 exact .text FDE starts
+Live coverage: 103966 windows, .data.rel.ro unique FDEs 11176/13973 (79.9828%, FP=3346); CIEs=0x0:69511/82631(74.2901%B), 0x39672c:29765/48005(52.7887%B), 0x730230:4677/4677(100.0%B)
+PASS wrong_node115_digest: rejected (Target #115 digest or size mismatch)
+PASS premature_rr04_closed_inflation: rejected (RR-04 must stay honestly open until whole-binary executable integration closes)
+PASS unaccounted_init_array_ctor: rejected (Incomplete .init_array closure: {'init_array_total': 168, 'init_array_accounted': 168, 'init_array_by_owner': {'rust-std': 1, 'gcc-crt-frame_dummy': 1, 'native-libraries': 166}, 'init_array_crt_entries': [{'index': 1, 'va': '0x14193e0', 'role': 'frame_dummy (endbr64; jmp register_tm_clones)'}], 'init_array_unaccounted': ['0x1234567'], 'fini_array_total': 1, 'fini_array_entries': [{'index': 0, 'va': '0x14193a0', 'role': '__do_global_dtors_aux', 'head_hex': 'f30f1efa803d956a0e0500752b554883'}]})
+PASS mid_fde_text_pointer: rejected (Mid-FDE or outside-FDE .text pointer in .data.rel.ro)
+PASS unclassified_relro_spike: rejected (Semantic .data.rel.ro closure dropped below 99.8%: 93.13)
+PASS regressed_cpp_cie_coverage: rejected (C++ CIE 0x730230 regression: {'total_fdes': 4677, 'matched_fdes': 4676, 'total_bytes': 3908670, 'matched_bytes': 3908670, 'matched_fde_pct': 100.0, 'matched_bytes_pct': 100.0})
+PASS missing_toolchain_pin: rejected (Toolchain alignment check failed: rust_toolchain_toml_pinned_1_95_0)
+PASS missing_sibling_rr04_packet: rejected (Missing sibling RR-04 packets: ['research/work-items/RE-002-i3929-release-executable-elf-audit/README.md'])
+ALL CHECKS PASSED (8/8 negative controls rejected; rr04_status=open)

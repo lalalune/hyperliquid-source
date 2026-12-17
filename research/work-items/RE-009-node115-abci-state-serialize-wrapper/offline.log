@@ -1,0 +1,9 @@
+$ export CARGO_NET_OFFLINE=true
+$ python3 -B research/work-items/RE-009-node115-abci-state-serialize-wrapper/serialize.py --out work/abci-ser-fresh
+    Finished `release` profile [optimized] target(s) in 17.78s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+_ZN5probe1_76_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$probe..AbciStateRef$GT$9serialize17hbe0fddd511e1e31bE 228 d0bd05e5cfc3fc4fcd31efb959e3eb9041629a89cf8b6e6769cc491e8c3fd839 {'bytes': 228, 'raw_equal_bytes': 213, 'relocation_bytes': 20, 'non_relocation_bytes': 208, 'equal_non_relocation_bytes': 208, 'raw_equal': False, 'relocation_qualified': True}
+opcode mutation rejected, destination mutation detected
+5 relocation destinations bound; called from ['0x26a28a0']
+bodies.bin d0bd05e5cfc3fc4fcd31efb959e3eb9041629a89cf8b6e6769cc491e8c3fd839
+compiled.json ca8130a76f4a997445f906defab99dec1eeedc36f0352b4984f8e65f1722bdb4

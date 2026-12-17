@@ -1,0 +1,75 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -c target slice 0x37bf640..0x37bf82b (file offset = va - 0x1000) sha256
+4b0737c83b638067b9677c8f268a45050f5e431278165065e4d127d3c8797856
+$ CARGO_TARGET_DIR=/tmp/tmp_tm RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-token-amount-fold/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 28.29s
+$ python3 research/work-items/RE-004-node115-token-amount-fold/compare.py /tmp/tmp_tm/x86_64-unknown-linux-gnu/release/deps
+symbol _ZN102_$LT$core..iter..adapters..map..Map$LT$I$C$F$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4fold17h6f1c67f9e72ef1f8E
+== target 0x37bf640 compiled size 491 target size 491
+relocation_qualified False raw_equal_bytes 453 non_relocation_difference_bytes 12
+non_relocation_difference_offsets [126, 166, 200, 204, 231, 234, 244, 249, 264, 291, 363, 377]
+instructions target 123 compiled 123
+--- target
++++ compiled
+@@ -33,3 +33,3 @@
+ jmp X
+-add rcx,r12
++add rcx,r15
+ movzx ecx,BYTE PTR [rcx+X]
+@@ -41,3 +41,3 @@
+ mov QWORD PTR [r13-X],r14
+-mov QWORD PTR [r13-X],r15
++mov QWORD PTR [r13-X],r12
+ mov QWORD PTR [r13-X],r14
+@@ -49,4 +49,4 @@
+ je X
+-mov r12,QWORD PTR [rbx-X]
+-mov rax,r12
++mov r15,QWORD PTR [rbx-X]
++mov rax,r15
+ mul r8
+@@ -56,8 +56,8 @@
+ imul rax,rdx,X
+-sub r12,rax
+-cmp r12,QWORD PTR [rsi+X]
++sub r15,rax
++cmp r15,QWORD PTR [rsi+X]
+ jae X
+ mov rcx,QWORD PTR [rsi+X]
+-shl r12,X
+-mov r14,QWORD PTR [rcx+r12*1+X]
++shl r15,X
++mov r14,QWORD PTR [rcx+r15*1+X]
+ test r14,r14
+@@ -65,3 +65,3 @@
+ mov QWORD PTR [rsp+X],rcx
+-mov rax,QWORD PTR [rcx+r12*1+X]
++mov rax,QWORD PTR [rcx+r15*1+X]
+ mov QWORD PTR [rsp+X],rax
+@@ -71,3 +71,3 @@
+ je X
+-mov r15,rax
++mov r12,rax
+ mov rdi,rax
+@@ -88,6 +88,6 @@
+ xorpd xmm0,xmm0
+-mov r15d,X
++mov r12d,X
+ xor r14d,r14d
+ jmp X
+-mov r15d,X
++mov r12d,X
+ mov rax,QWORD PTR [rbx]
+$ research/work-items/RE-004-node115-token-amount-fold/variants.sh
+== variant A
+    Finished `release` profile [optimized] target(s) in 27.34s
+== target 0x37bf640 compiled size 501 target size 491
+instructions target 123 compiled 124
+== variant B
+    Finished `release` profile [optimized] target(s) in 3.70s
+== target 0x37bf640 compiled size 491 target size 491
+relocation_qualified False raw_equal_bytes 428 non_relocation_difference_bytes 37
+instructions target 123 compiled 123

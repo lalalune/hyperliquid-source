@@ -1,0 +1,131 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ld (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+6d4b11ca00d2fac6f1d79052c10a33afc7738101b51e1fb4e2f50302824d4e24  src/action-wire/Cargo.lock
+ce0cfd3807b3c45089447046e33c3834d8d824f648cc85ad93e853d174ed64d3  src/action-wire/src/user/msgpack.rs
+0fc70d4926e6c1ade9b70b263dcadee4e9154c1d4aa1b91c90898bcf5189b917  src/action-wire/src/rmp_signable.rs
+1b3e84175af6d7c65aedf89838e34f29b23cccb361a79e93b9d86bafc46acb56  research/work-items/RE-005-node115-delayed-action-wire/broadcaster-call-placement/bridge.rs
+    Finished `release` profile [optimized] target(s) in 0.01s
+8 complete suffixes, 8 key failures and 8 variant failures passed
+8 complete suffixes, 8 key failures and 8 variant failures passed
+
+Relocation section '.rela.text._ZN6bridge3key17hd57169c09d885786E' at offset 0x14d0 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000035  0000000700000009 R_X86_64_GOTPCREL      0000000000000000 _ZN11action_wire4user7msgpack13BorrowedWrite6append17hcaa1e17f14be712aE - 4
+
+Relocation section '.rela.text._ZN6bridge7variant17h806f51eaa9b9da72E' at offset 0x14e8 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000000005a  0000000900000009 R_X86_64_GOTPCREL      0000000000000000 _ZN11action_wire4user7msgpack12DelayedWrite6append17h6aa1df5d784fe7b8E - 4
+
+Relocation section '.rela.text.broadcaster' at offset 0x1500 contains 3 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000014  0000000500000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.884cb44b0dfd48d393645e61dd2c2f79.0 - 4
+0000000000000024  0000000600000004 R_X86_64_PLT32         0000000000000000 _ZN6bridge3key17hd57169c09d885786E - 4
+000000000000003d  0000000800000004 R_X86_64_PLT32         0000000000000000 _ZN6bridge7variant17h806f51eaa9b9da72E - 4
+
+Relocation section '.rela.data.rel.ro._ZN6bridge3KEY17h452eff4775628443E' at offset 0x1548 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000000  0000000600000001 R_X86_64_64            0000000000000000 _ZN6bridge3key17hd57169c09d885786E + 0
+
+Relocation section '.rela.data.rel.ro._ZN6bridge7VARIANT17h61be9cf0b285ac96E' at offset 0x1560 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000000  0000000800000001 R_X86_64_64            0000000000000000 _ZN6bridge7variant17h806f51eaa9b9da72E + 0
+
+Relocation section '.rela.eh_frame' at offset 0x1578 contains 3 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000020  0000000200000002 R_X86_64_PC32          0000000000000000 .text._ZN6bridge3key17hd57169c09d885786E + 0
+0000000000000048  0000000300000002 R_X86_64_PC32          0000000000000000 .text._ZN6bridge7variant17h806f51eaa9b9da72E + 0
+0000000000000060  0000000400000002 R_X86_64_PC32          0000000000000000 .text.broadcaster + 0
+
+Relocation section '.rela.dyn' at offset 0x4d0 contains 4 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000002831eb8  0000000000000008 R_X86_64_RELATIVE                         25e8750
+0000000002831ec0  0000000000000008 R_X86_64_RELATIVE                         22ec540
+0000000002831fd8  0000000100000006 R_X86_64_GLOB_DAT      0000000000000000 _ZN11action_wire4user7msgpack12DelayedWrite6append17h6aa1df5d784fe7b8E + 0
+0000000002831fe0  0000000200000006 R_X86_64_GLOB_DAT      0000000000000000 _ZN11action_wire4user7msgpack13BorrowedWrite6append17hcaa1e17f14be712aE + 0
+
+placed.so:     file format elf64-x86-64
+
+
+Disassembly of section .body:
+
+000000000282f570 <broadcaster>:
+ 282f570:	41 57                	push   %r15
+ 282f572:	41 56                	push   %r14
+ 282f574:	53                   	push   %rbx
+ 282f575:	49 89 d6             	mov    %rdx,%r14
+ 282f578:	48 89 f3             	mov    %rsi,%rbx
+ 282f57b:	80 7e 0b 00          	cmpb   $0x0,0xb(%rsi)
+ 282f57f:	74 20                	je     282f5a1 <broadcaster+0x31>
+ 282f581:	48 8d 35 3d 79 dc fd 	lea    -0x22386c3(%rip),%rsi        # 5f6ec5 <_ZN6bridge7variant17h806f51eaa9b9da72E-0x1cf567b>
+ 282f588:	ba 0b 00 00 00       	mov    $0xb,%edx
+ 282f58d:	49 89 ff             	mov    %rdi,%r15
+ 282f590:	48 89 df             	mov    %rbx,%rdi
+ 282f593:	e8 b8 91 db ff       	call   25e8750 <_ZN6bridge3key17hd57169c09d885786E>
+ 282f598:	4c 89 ff             	mov    %r15,%rdi
+ 282f59b:	48 83 f8 02          	cmp    $0x2,%rax
+ 282f59f:	75 10                	jne    282f5b1 <broadcaster+0x41>
+ 282f5a1:	4c 89 f6             	mov    %r14,%rsi
+ 282f5a4:	48 89 da             	mov    %rbx,%rdx
+ 282f5a7:	5b                   	pop    %rbx
+ 282f5a8:	41 5e                	pop    %r14
+ 282f5aa:	41 5f                	pop    %r15
+ 282f5ac:	e9 8f cf ab ff       	jmp    22ec540 <_ZN6bridge7variant17h806f51eaa9b9da72E>
+ 282f5b1:	48 b9 00 00 00 00 00 	movabs $0x8000000000000000,%rcx
+ 282f5b8:	00 00 80
+ 282f5bb:	48 89 0f             	mov    %rcx,(%rdi)
+ 282f5be:	48 89 47 08          	mov    %rax,0x8(%rdi)
+ 282f5c2:	48 89 57 10          	mov    %rdx,0x10(%rdi)
+ 282f5c6:	5b                   	pop    %rbx
+ 282f5c7:	41 5e                	pop    %r14
+ 282f5c9:	41 5f                	pop    %r15
+ 282f5cb:	c3                   	ret
+{
+  "label": "borrowed delayed broadcaster field",
+  "address": "0x282f570",
+  "size": 92,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_sha256": "1b3e84175af6d7c65aedf89838e34f29b23cccb361a79e93b9d86bafc46acb56",
+  "body_sha256": "28815136a070f13a3cb03e3f33125bbac0e458d9a458eab8545ff90ae7594dfe",
+  "object_hex": "41574156534989d64889f3807e0b007420488d3500000000ba0b0000004989ff4889dfe8000000004c89ff4883f80275104c89f64889da5b415e415fe90000000048b9000000000000008048890f48894708488957105b415e415fc3",
+  "placed_hex": "41574156534989d64889f3807e0b007420488d353d79dcfdba0b0000004989ff4889dfe8b891dbff4c89ff4883f80275104c89f64889da5b415e415fe98fcfabff48b9000000000000008048890f48894708488957105b415e415fc3",
+  "object_equal": false,
+  "raw_equal": true,
+  "masked_bytes": 0,
+  "dependency": false,
+  "relocations": [
+    {
+      "offset": 20,
+      "label": "literal",
+      "address": "0x5f6ec5",
+      "dependency": false,
+      "size": 11,
+      "raw_equal": true
+    },
+    {
+      "offset": 36,
+      "label": "key",
+      "address": "0x25e8750",
+      "dependency": true,
+      "size": 71,
+      "raw_equal": false
+    },
+    {
+      "offset": 61,
+      "label": "variant",
+      "address": "0x22ec540",
+      "dependency": true,
+      "size": 99,
+      "raw_equal": false
+    }
+  ],
+  "corruptions_rejected": 92
+}

@@ -1,0 +1,43 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 25 spans 532 mutations rejected
+two builds f115868cd30f77d6cba6959bc7516c5ba2ba9bf149b2cfb9526824144a171793
+
+running 4 tests
+test no_report_for_partial_or_failed_chunk ... ok
+test original_limit_and_actual_length_are_distinct ... ok
+test plain_flags_and_truncated_blocks ... ok
+test progress_precedes_success_even_on_short_tail ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+rejected > node115_tcp_frame_plan::CHUNK_BYTES by no_report_for_partial_or_failed_chunk
+rejected decode(&payload, self.maximum.min(payload.len() as u64)) by original_limit_and_actual_length_are_distinct
+rejected decoded: payload.len(), by progress_precedes_success_even_on_short_tail
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (src/node115-owned-tcp-receive/target/debug/deps/node115_owned_tcp_receive-7d4fcd471c65e99c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/receive.rs (src/node115-owned-tcp-receive/target/debug/deps/receive-99a47a998d4b63b7)
+
+running 4 tests
+test admission_empty_and_overlong_host_input_are_explicit ... ok
+test eof_error_and_timeout_release_without_partial_payload ... ok
+test partial_and_pending_keep_the_same_chunk_until_complete ... ok
+test partial_first_chunk_survives_pending_and_timeout_requires_pending ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests node115_owned_tcp_receive
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

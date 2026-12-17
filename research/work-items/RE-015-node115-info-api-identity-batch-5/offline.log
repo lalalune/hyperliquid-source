@@ -1,0 +1,22 @@
+# work item: RE-015-node115-info-api-identity-batch-5
+# target sha256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-015-node115-info-api-identity-batch-5/verify.py --rebuild --self-test
+rebuild: identical bodies and records
+rejected: target digest
+rejected: flipped body
+rejected: rehashed instruction change
+rejected: dropped relocation
+rejected: moved relocation
+rejected: shortened extent
+rejected: changed source
+rejected: missing record
+rejected: separate location for one panic
+rejected: separate body destructor
+rejected: shared query vtable
+11 negative controls rejected
+PASS: 2 FDEs, 1538 B compared, 1404 raw-equal, 140 relocation bytes, 0 other differences
+$ cargo +1.95.0 test --offline --locked --manifest-path src/info-api/Cargo.toml follow_up_query
+test follow_up_query::tests::body_without_follow_up_is_returned_alone ... ok
+test follow_up_query::tests::missing_first_reply_or_body_skips_the_second_query ... ok
+test follow_up_query::tests::empty_second_reply_keeps_the_body ... ok
+test follow_up_query::tests::follow_up_replaces_only_the_id ... ok

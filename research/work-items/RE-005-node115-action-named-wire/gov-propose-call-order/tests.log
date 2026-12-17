@@ -1,0 +1,74 @@
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+   Compiling action-wire v0.1.0 (src/action-wire)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.82s
+     Running tests/gov_propose.rs (src/action-wire/target/debug/deps/gov_propose-007487f78bb442c0)
+
+running 1 test
+test proposal_matches_node_115_field_order_and_width_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/signing.rs (src/action-wire/target/debug/deps/signing-5f2def4260632461)
+
+running 13 tests
+test all_type_strings_match_the_sponge_inputs ... ok
+test bounded_named_actions_reject_corrupt_fields_and_pass_context_guards ... ok
+test both_signing_tables_and_the_agent_nonce_exception ... ok
+test complete_multisig_hash_inputs_and_recovery ... ok
+test dispatch_guard_precedence_and_recovery_arguments ... ok
+test send_multi_sig_and_agent_domains ... ok
+test evm_data_length_boundaries ... ok
+test typed_readers_check_scratch_capacity_digits_and_minimal_widths ... ok
+test signed_and_unsigned_representations_are_distinct ... ok
+test all_user_actions_match_wire_and_both_wrapper_outputs ... ok
+test vote_global_primary_and_nested_selectors_match_signing_bodies ... ok
+test named_maps_cover_all_recovery_routes ... ok
+test typed_readers_cover_both_containers_and_data_encodings ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.88s
+
+   Compiling node115-daycount-date v0.1.0 (src/node115-daycount-date)
+   Compiling node115-stake-predicate v0.1.0 (src/node115-stake-predicate)
+   Compiling node115-certificate-long-sort v0.1.0 (src/node115-certificate-long-sort)
+   Compiling node115-agent-erase-state v0.1.0 (src/node115-agent-erase-state)
+   Compiling node115-vault-address-permutation-adapter v0.1.0 (src/node115-vault-address/permutation-adapter)
+   Compiling node115-varint-buffer-writer v0.1.0 (src/node115-varint-buffer-writer)
+   Compiling node115-nested-certificate-decision v0.2.0 (src/node115-nested-certificate-decision)
+   Compiling node115-vault-address v0.1.0 (src/node115-vault-address)
+   Compiling l1-shared v0.1.0 (src/l1-shared)
+   Compiling node115-action-enum-variant-matchers v0.1.0 (src/node115-action-enum-variant-matchers)
+   Compiling node115-action-any-reader v0.1.0 (src/node115-action-any-reader)
+   Compiling node115-date-time-display v0.1.0 (src/node115-date-time-display)
+   Compiling node115-signed-action-four-field v0.1.0 (src/node115-signed-action-four-field)
+   Compiling node115-usd-class-transfer v0.1.0 (src/node115-usd-class-transfer)
+   Compiling node115-action-msgpack-identifier v0.1.0 (src/node115-action-msgpack-identifier)
+   Compiling node115-action-admission-binding v0.1.0 (src/node115-action-admission-binding)
+   Compiling action-wire v0.1.0 (src/action-wire)
+    Finished `release` profile [optimized] target(s) in 6.97s
+     Running tests/gov_propose.rs (src/action-wire/target/release/deps/gov_propose-a66cb7dba531dfc1)
+
+running 1 test
+test proposal_matches_node_115_field_order_and_width_boundaries ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/signing.rs (src/action-wire/target/release/deps/signing-76da156ce716ba6f)
+
+running 13 tests
+test all_type_strings_match_the_sponge_inputs ... ok
+test bounded_named_actions_reject_corrupt_fields_and_pass_context_guards ... ok
+test both_signing_tables_and_the_agent_nonce_exception ... ok
+test complete_multisig_hash_inputs_and_recovery ... ok
+test evm_data_length_boundaries ... ok
+test send_multi_sig_and_agent_domains ... ok
+test signed_and_unsigned_representations_are_distinct ... ok
+test all_user_actions_match_wire_and_both_wrapper_outputs ... ok
+test dispatch_guard_precedence_and_recovery_arguments ... ok
+test typed_readers_check_scratch_capacity_digits_and_minimal_widths ... ok
+test vote_global_primary_and_nested_selectors_match_signing_bodies ... ok
+test named_maps_cover_all_recovery_routes ... ok
+test typed_readers_cover_both_containers_and_data_encodings ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s

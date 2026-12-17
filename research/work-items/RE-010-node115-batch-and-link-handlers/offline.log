@@ -1,0 +1,31 @@
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+batch_fold 0x2702b60..0x2702d19 raw 426/441, 4 operands placed
+batch 0x2cf02c0..0x2cf0432 raw 354/370, 4 operands placed
+batch 0x5132ab0..0x5132c54 raw 401/420, 5 operands placed
+batch 0x5132c60..0x5132e04 raw 401/420, 5 operands placed
+batch_fold 0x5862ce0..0x5862e99 raw 428/441, 4 operands placed
+batch_fold 0x5865410..0x58655c9 raw 428/441, 4 operands placed
+linked 0x58c3680..0x58c3825 raw 395/421, 7 operands placed
+linked 0x58c3830..0x58c39d5 raw 395/421, 7 operands placed
+batch_from_iter 0x5b2fbd0..0x5b2fd12 raw 296/322, 8 operands placed
+batch_from_iter 0x5b30980..0x5b30ac2 raw 296/322, 8 operands placed
+10 FDEs 4019 bytes
+$ python3 -B -m unittest -v tests.test_action_dispatch_batch_and_link_handlers_115
+test_all_functions (tests.test_action_dispatch_batch_and_link_handlers_115.BatchAndLinkHandlers.test_all_functions) ... ok
+test_changed_records (tests.test_action_dispatch_batch_and_link_handlers_115.BatchAndLinkHandlers.test_changed_records) ... ok
+test_copies_are_separate_builds (tests.test_action_dispatch_batch_and_link_handlers_115.BatchAndLinkHandlers.test_copies_are_separate_builds) ... ok
+test_every_body_byte_matters (tests.test_action_dispatch_batch_and_link_handlers_115.BatchAndLinkHandlers.test_every_body_byte_matters) ... ok
+test_registered_windows (tests.test_action_dispatch_batch_and_link_handlers_115.BatchAndLinkHandlers.test_registered_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.267s
+
+OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2

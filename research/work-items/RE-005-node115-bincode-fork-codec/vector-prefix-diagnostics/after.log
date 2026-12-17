@@ -1,0 +1,96 @@
+   Compiling bincode-fork v0.1.0 (./src/bincode-fork)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.57s
+     Running unittests src/lib.rs (src/bincode-fork/target/debug/deps/bincode_fork-7973f63600135e7c)
+
+running 2 tests
+test de::tcp_greeting_slice_state_matches_the_three_read_sites ... ok
+test enc::greeting_encoder_state_matches_both_passes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/codec_boundaries.rs (src/bincode-fork/target/debug/deps/codec_boundaries-a9deac2f4765e16a)
+
+running 13 tests
+test all_18_decode_error_tags_and_13_integer_types_display_match_debug ... ok
+test decode_error_debug_format_matches_node115_tcp_bincode_error ... ok
+test fork_invalid_bytes_length_precedence_and_oom_defense ... ok
+test containers_primitives_strings_and_corruption_controls ... ok
+test io_reader_writer_and_big_endian_varint_slow_paths ... ok
+test nonzero_cstring_systemtime_char_result_and_array_boundaries ... ok
+test signed_i64_streaming_reports_i128_for_marker_254 ... ok
+test signed_i64_zigzag_matches_node115_signed_scalar ... ok
+test bulk_record_wire_layout_matches_node115_bulk_record_decoder ... ok
+test varint_u32_fast_slow_and_errors_match_node115_u32_varint ... ok
+test varint_u64_boundaries_match_node115_writer_and_reader ... ok
+test varint_u64_partial_state_matches_node115_u64_reader_state ... ok
+test vec_decode_preallocation_and_unclaim_limit_accounting ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vector_prefix.rs (src/bincode-fork/target/debug/deps/vector_prefix-4037dbc065fe9be8)
+
+running 3 tests
+test nonminimal_count_and_limit_precedence ... ok
+test blob_length ... ok
+test record_count ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bincode_fork
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-u64-reader-state v0.1.0 (./src/node115-u64-reader-state)
+   Compiling node115-tcp-bincode-error v0.1.0 (./src/node115-tcp-bincode-error)
+   Compiling node115-u32-varint v0.1.0 (./src/node115-u32-varint)
+   Compiling node115-attachment-reader v0.1.0 (./src/node115-attachment-reader)
+   Compiling node115-bulk-record-decoder v0.1.0 (./src/node115-bulk-record-decoder)
+   Compiling node115-gossip-address-vector v0.1.0 (./src/node115-gossip-address-vector)
+   Compiling node115-signed-scalar v0.1.0 (./src/node115-signed-scalar)
+   Compiling node115-varint-buffer-writer v0.1.0 (./src/node115-varint-buffer-writer)
+   Compiling node115-field1-5-varint-reader v0.1.0 (./src/node115-field1-5-varint-reader)
+   Compiling bincode-fork v0.1.0 (./src/bincode-fork)
+    Finished `release` profile [optimized] target(s) in 1.57s
+     Running unittests src/lib.rs (src/bincode-fork/target/release/deps/bincode_fork-e02c8148b57798d3)
+
+running 2 tests
+test de::tcp_greeting_slice_state_matches_the_three_read_sites ... ok
+test enc::greeting_encoder_state_matches_both_passes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/codec_boundaries.rs (src/bincode-fork/target/release/deps/codec_boundaries-3a90778d34f5964f)
+
+running 13 tests
+test all_18_decode_error_tags_and_13_integer_types_display_match_debug ... ok
+test bulk_record_wire_layout_matches_node115_bulk_record_decoder ... ok
+test containers_primitives_strings_and_corruption_controls ... ok
+test decode_error_debug_format_matches_node115_tcp_bincode_error ... ok
+test fork_invalid_bytes_length_precedence_and_oom_defense ... ok
+test io_reader_writer_and_big_endian_varint_slow_paths ... ok
+test nonzero_cstring_systemtime_char_result_and_array_boundaries ... ok
+test signed_i64_streaming_reports_i128_for_marker_254 ... ok
+test signed_i64_zigzag_matches_node115_signed_scalar ... ok
+test varint_u32_fast_slow_and_errors_match_node115_u32_varint ... ok
+test varint_u64_boundaries_match_node115_writer_and_reader ... ok
+test varint_u64_partial_state_matches_node115_u64_reader_state ... ok
+test vec_decode_preallocation_and_unclaim_limit_accounting ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vector_prefix.rs (src/bincode-fork/target/release/deps/vector_prefix-d77db1f758138467)
+
+running 3 tests
+test nonminimal_count_and_limit_precedence ... ok
+test record_count ... ok
+test blob_length ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests bincode_fork
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

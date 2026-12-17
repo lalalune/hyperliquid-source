@@ -1,0 +1,112 @@
+RE-010-node115-proposal-exclusion-iterator
+Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base 1fb20f46d1b4365317b983b7b3f657273a024d3a
+Only governance.rs documentation and a synthetic unit test changed in Rust.
+Unmodified dependencies. No captured execution.
+
+Static extraction and normal / optimized verifier output (identical)
+Darwin arm64, Python 3.12.14, GNU Binutils 2.47.20260726
+p=research/work-items/RE-010-node115-proposal-exclusion-iterator
+python3 -B "$p/verify.py" --dump > "$TMPDIR/observed.tsv"
+cmp "$p/sites.tsv" "$TMPDIR/observed.tsv"
+python3 -B "$p/verify.py"
+python3 -B -O "$p/verify.py"
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+8 FDE extents decoded, 318 selected instructions checked
+2 rodata literals, 4 RELATIVE slots and the memcmp import checked
+18 one-bit instruction mutations rejected
+
+Separate Linux replay of the same site table
+python3 -B "$p/verify.py"
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Linux x86_64
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+8 FDE extents decoded, 318 selected instructions checked
+2 rodata literals, 4 RELATIVE slots and the memcmp import checked
+18 one-bit instruction mutations rejected
+
+Cargo test summaries, including the existing proposal fixture and new projection fixture.
+Only test names of interest and totals are retained. Totals sum Cargo's suite summaries.
+Dependency warnings included unused functions and unexpected cfg(secp256k1_fuzz).
+macOS arm64, Rust 1.95.0 (59807616e), Cargo 1.95.0 (f2d3ce0bd)
+cargo test --offline --locked --manifest-path src/action-dispatch/Cargo.toml
+Unchanged base
+test proposal_gates_supply_identifier_threshold_and_vote_share_one_state ... ok
+26 suites, 254 passed, 0 failed
+With new test
+test governance::supply_projection::checks_each_emitted_amount_even_after_a_repeated_key ... ok
+test proposal_gates_supply_identifier_threshold_and_vote_share_one_state ... ok
+26 suites, 255 passed, 0 failed
+cargo test --offline --locked --release --manifest-path src/action-dispatch/Cargo.toml
+test governance::supply_projection::checks_each_emitted_amount_even_after_a_repeated_key ... ok
+test proposal_gates_supply_identifier_threshold_and_vote_share_one_state ... ok
+26 suites, 255 passed, 0 failed
+
+Linux x86-64 with the new test, isolated revision and copied public Cargo cache
+cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml
+cargo +1.95.0 test --offline --locked --release --manifest-path src/action-dispatch/Cargo.toml
+babce74ebbe693053981bd0e74b95883410d627c5b494bbfb9bf79248714341d  src/action-dispatch/src/governance.rs
+6e05d299145b284bf26fa6b99914a16c2bb02835fc9207c30fdce2f067c6d53d  src/action-dispatch/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+debug
+test governance::supply_projection::checks_each_emitted_amount_even_after_a_repeated_key ... ok
+test proposal_gates_supply_identifier_threshold_and_vote_share_one_state ... ok
+suites 26 passed 255 failed 0
+release
+test governance::supply_projection::checks_each_emitted_amount_even_after_a_repeated_key ... ok
+test proposal_gates_supply_identifier_threshold_and_vote_share_one_state ... ok
+suites 26 passed 255 failed 0
+
+Negative control using the same synthetic Rust fixture on Linux x86-64.
+Use a disposable copy of the above base source and its test inputs.
+The reviewed file alone was substituted before appending the identical fixture.
+p=src/action-dispatch/src/governance.rs
+copy=$(mktemp -d)
+git archive 1fb20f46d1b4365317b983b7b3f657273a024d3a src \
+  research/work-items/RE-021-scaled-precompile-route-115/iterator-cases.json \
+  research/work-items/RE-010-node115-usd-class-transfers/balances.txt | tar -xf - -C "$copy"
+git show 50d3c407316bbb1541a8f7cb84cf9a4bd20c3306:"$p" > "$copy/$p"
+sha256sum "$copy/$p"
+printf '\n' >> "$copy/$p"
+sed -n '/^#\[cfg(test)\]/,$p' "$p" >> "$copy/$p"
+cd "$copy"
+sha256sum "$p"
+cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --lib supply_projection
+371ad29840e3832d4b804a453bc27ad1293e67a76619f9ffaf6bb2bbff973804  src/action-dispatch/src/governance.rs
+1c52a57a0e6a71f45a21e705a1195b1ef5a230adc8b46ee9faba8267f2e6904d  src/action-dispatch/src/governance.rs
+test governance::supply_projection::checks_each_emitted_amount_even_after_a_repeated_key ... FAILED
+
+failures:
+
+---- governance::supply_projection::checks_each_emitted_amount_even_after_a_repeated_key stdout ----
+
+thread 'governance::supply_projection::checks_each_emitted_amount_even_after_a_repeated_key' (id redacted) panicked at src/governance.rs:268:9:
+assertion `left == right` failed
+  left: Ok(910)
+ right: Ok(830)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    governance::supply_projection::checks_each_emitted_amount_even_after_a_repeated_key
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`
+exit 101
+The reviewed change's own unit test on the same comparison source
+cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml --lib duplicate_excluded_address_is_subtracted_once
+running 1 test
+test governance::tests::duplicate_excluded_address_is_subtracted_once ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 22 filtered out; finished in 0.00s

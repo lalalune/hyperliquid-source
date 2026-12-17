@@ -1,0 +1,22 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 -B research/work-items/RE-010-node115-agent-approve-partial/verify.py
+behavior ok 0 9 1970-01-01T00:00:00
+{"identical": 226, "instructions": 230, "other": 4, "rebuild_bytes": 1073, "target_bytes": 1073}
+$ jq -c "[.fde, .comparison, .direct_calls, .distinct_callee_pairs, .target_padding_insns, .rebuild_padding_insns]" research/work-items/RE-010-node115-agent-approve-partial/records.json
+[{"fde":19144884,"cie":17028612,"start":62818704,"end":62819777,"lsda":3107904},{"target_bytes":1073,"rebuild_bytes":1073,"instructions":230,"identical":226,"other":4},15,10,0,0]
+$ jq -c ".residue[]" research/work-items/RE-010-node115-agent-approve-partial/records.json
+{"index":76,"target":"test byte ptr [rsp], 1","rebuild":"cmp dword ptr [rsp], 1","target_bytes":"f6042401","rebuild_bytes":"833c2401"}
+{"index":77,"target":"jne L116","rebuild":"je L116","target_bytes":"0f85a9000000","rebuild_bytes":"0f84a9000000"}
+{"index":114,"target":"test byte ptr [rsp], 1","rebuild":"cmp dword ptr [rsp], 1","target_bytes":"f6042401","rebuild_bytes":"833c2401"}
+{"index":115,"target":"je L214","rebuild":"jne L214","target_bytes":"0f8401020000","rebuild_bytes":"0f8501020000"}
+$ objdump -d --start-address=0x3be8ad9 --stop-address=0x3be8ae3 artifacts/node/115/hl-node
+ 3be8ad9:	f6 04 24 01          	testb  $0x1,(%rsp)
+ 3be8add:	0f 85 a9 00 00 00    	jne    3be8b8c
+$ objdump -d --start-address=0x3be8b82 --stop-address=0x3be8b8c artifacts/node/115/hl-node
+ 3be8b82:	f6 04 24 01          	testb  $0x1,(%rsp)
+ 3be8b86:	0f 84 01 02 00 00    	je     3be8d8d

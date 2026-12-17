@@ -1,0 +1,73 @@
+# RE-012 consensus listener port validation (node #115 a6e2897c...5301)
+# host: Ubuntu 24.04 x86-64, Python 3.12.3, capstone 5.0.7, numpy 2.3.5
+$ python3 research/work-items/RE-012-consensus-listener-port-115/verify.py --controls
+{
+ "facts": 234,
+ "listeners": [
+  {
+   "constructor": "ctor_a",
+   "future_offset": "0x0",
+   "index": 5,
+   "port": 3998,
+   "label_address": "0x6061ec"
+  },
+  {
+   "constructor": "ctor_a",
+   "future_offset": "0x28",
+   "index": 2,
+   "port": 4003,
+   "label_address": "0x606201"
+  },
+  {
+   "constructor": "ctor_a",
+   "future_offset": "0x50",
+   "index": 3,
+   "port": 4004,
+   "label_address": "0x606212"
+  },
+  {
+   "constructor": "ctor_b",
+   "future_offset": "0x0",
+   "index": 5,
+   "port": 3998,
+   "label_address": "0x6061ec"
+  },
+  {
+   "constructor": "ctor_b",
+   "future_offset": "0x28",
+   "index": 2,
+   "port": 4003,
+   "label_address": "0x606201"
+  },
+  {
+   "constructor": "ctor_b",
+   "future_offset": "0x50",
+   "index": 3,
+   "port": 4004,
+   "label_address": "0x606212"
+  }
+ ]
+}
+controls rejected: 20/20
+   port table A entry 2: 4003 -> 4013 -> rejected ['port_tables'] port table 0x607018: [4001, 4002, 4013, 4004, 4005, 3998, 3999]
+   port table B entry 2: 4003 -> 4013 -> rejected ['port_tables'] port table 0x60f8f2: [4001, 4002, 4013, 4004, 4005, 3998, 3999]
+   constructor A network index 2 -> 4 -> rejected ['facts'] ctor_a 0x2af2363: 'mov word ptr [rbx + 0x12bc], 4' != 'mov word ptr [rbx + 0x12bc], 2'
+   bind A retains the port from +0xf8 -> rejected ['facts'] bind_a 0x2a649f1: 'lea rcx, [rbx + 0xf8]' != 'lea rcx, [rbx + 0xf6]'
+   bind A result port at +0x28 -> rejected ['facts'] bind_a 0x2a64aa8: 'mov qword ptr [rcx + 0x28], rax' != 'mov qword ptr [rcx + 0x20], rax'
+   server future size 0x9a8 -> rejected ['vtable'] vtable 0x6447210[1] constant
+   server poll vtable slot retargeted -> rejected ['relative_census', 'vtable'] vtable 0x6447210[3]
+   extra RELATIVE pointer to the server poll -> rejected ['relative_census'] RELATIVE slots naming 0x2afa140: ['0x6447228', '0x7ffffff0']
+   state table A entry 0 -> 0x2a6416f -> rejected ['state_tables'] state table 0x603058 entry 0 -> 0x2a6416f
+   extra store over listener 2 in constructor A (0x2af2234) -> rejected ['members'] member stores ctor_a rbx+0x1088: ['0x2af2234', '0x2af2327', '0x2af232f', '0x2af233e', '0x2af23ab', '0x2af23b3', '0x2af23c2']
+   extra stack store over future+0x28 (0x2af2579) -> rejected ['stores'] store census ctor_a 0x2af244d 0x5f0: {45032694: [1552, 8], 45032716: [1536, 16], 45032724: [1520, 16], 45032739: [1592, 8], 45032761: [1576, 16], 45032769: [156
+   outside jump 0x2af3730 lands inside the future assembly -> rejected ['closed'] branch into ctor_a 0x2af244d..0x2af2679 from ['0x2af3730']
+   extra caller of spawn_box (0x2af07a5) -> rejected ['census.call'] reference census 0x2a90fe0: [('0x2af07a5', 'call'), ('0x2cbdd32', 'call')]
+   RIP reference to the server future vtable (0x2af2273) -> rejected ['census.rip'] reference census 0x6447210: [('0x2a91022', 'rip'), ('0x2a91090', 'rip'), ('0x2af2273', 'rip'), ('0x2af268d', 'rip'), ('0x2af39a1', 'rip')]
+   bind import slot renamed -> rejected ['rip.import'] import slot 0x64e8a20
+   bind helper slot retargeted -> rejected ['rip.relative'] relative slot 0x64e70a8
+   network label first byte 'C' -> rejected ['rip.bytes'] string 0x606201
+   r13 overwritten on the once-init detour (0x2af376e) -> rejected ['registers'] ctor_a: 0x2af376e writes r13
+   store to server+0x48 in the server poll (0x2afab5e) -> rejected ['members'] member stores server rbx+0x0: ['0x2afab5e']
+   constructor A FDE end shortened -> rejected ['fde'] FDE extent ctor_a
+families with a sole control: 15 / 15
+OK

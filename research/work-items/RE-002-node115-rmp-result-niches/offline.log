@@ -1,0 +1,66 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Two isolated locked offline probe builds with Rust 1.95.0, ThinLTO and the vendored runtime
+
+Probe root 1
+running 1 test
+test tests::cleanup_branches ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+3aa8082c1a54b19f2220ad8ebda3ba784f864dbb619e6b2545a5ab406f6d8f84  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.00.rcgu.o
+c3866d1f83187228f6f28e3e2068479fe96df1df77e41aa2fcc6dc0cfc4468cd  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.01.rcgu.o
+31bf7d2205eddf47e9751c814b1200a83a83283065343d9b5dfad3f50c1d0ec8  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.02.rcgu.o
+fc5511b0b7fc4d6990aa656f3809264e24b68f7eb71aceb94e92f320ecb97003  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.03.rcgu.o
+a584484b107a7ea4a4c4412625bda7ffaa2d22638d13e4accae5a2ee86dffdf1  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.04.rcgu.o
+1adb274312b1d32cf5e8c06be9b624ff1f488cc4aae1c26c0d5b51a3e474d1a7  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.05.rcgu.o
+36c3baa62aae90d20e536c1cc03c2a6e0c2d2b0f8751d259645a6fbbe8c2a68f  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.06.rcgu.o
+331bb8edc96da95159c6b57614b15ac4398c7df6e4f485e85943b0d5523cf8ad  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.07.rcgu.o
+9e3b39ab54479f761d43edfde7a6e9b57e6ccfa9ab073ea10ab7bd2d250fa65c  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.08.rcgu.o
+4dea8b85f8912c3deecba5db2616232b4c72cd32e058429ca552c94962266089  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.09.rcgu.o
+A 3aa8082c1a54b19f2220ad8ebda3ba784f864dbb619e6b2545a5ab406f6d8f84 result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.00.rcgu.o
+B 3aa8082c1a54b19f2220ad8ebda3ba784f864dbb619e6b2545a5ab406f6d8f84 result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.00.rcgu.o
+C 3aa8082c1a54b19f2220ad8ebda3ba784f864dbb619e6b2545a5ab406f6d8f84 result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.00.rcgu.o
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+28 qualified FDEs {'before': 1644, 'after': 1728, 'bytes': 2128, 'literal': 1680, 'raw_exact': 0}
+ac5a1eb6e12902491a0f4bcf46be9cbc06e158d13b5079b32a978d4c2b3434f7 bodies.bin
+3ba17460fd1936086e098848cd4a0ff56b05422045e8595b4f12e3c6a5ed97bd comparison.json
+
+Probe root 2
+running 1 test
+test tests::cleanup_branches ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+3aa8082c1a54b19f2220ad8ebda3ba784f864dbb619e6b2545a5ab406f6d8f84  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.00.rcgu.o
+c3866d1f83187228f6f28e3e2068479fe96df1df77e41aa2fcc6dc0cfc4468cd  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.01.rcgu.o
+31bf7d2205eddf47e9751c814b1200a83a83283065343d9b5dfad3f50c1d0ec8  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.02.rcgu.o
+fc5511b0b7fc4d6990aa656f3809264e24b68f7eb71aceb94e92f320ecb97003  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.03.rcgu.o
+a584484b107a7ea4a4c4412625bda7ffaa2d22638d13e4accae5a2ee86dffdf1  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.04.rcgu.o
+1adb274312b1d32cf5e8c06be9b624ff1f488cc4aae1c26c0d5b51a3e474d1a7  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.05.rcgu.o
+36c3baa62aae90d20e536c1cc03c2a6e0c2d2b0f8751d259645a6fbbe8c2a68f  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.06.rcgu.o
+331bb8edc96da95159c6b57614b15ac4398c7df6e4f485e85943b0d5523cf8ad  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.07.rcgu.o
+9e3b39ab54479f761d43edfde7a6e9b57e6ccfa9ab073ea10ab7bd2d250fa65c  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.08.rcgu.o
+4dea8b85f8912c3deecba5db2616232b4c72cd32e058429ca552c94962266089  result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.09.rcgu.o
+A 3aa8082c1a54b19f2220ad8ebda3ba784f864dbb619e6b2545a5ab406f6d8f84 result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.00.rcgu.o
+B 3aa8082c1a54b19f2220ad8ebda3ba784f864dbb619e6b2545a5ab406f6d8f84 result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.00.rcgu.o
+C 3aa8082c1a54b19f2220ad8ebda3ba784f864dbb619e6b2545a5ab406f6d8f84 result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.00.rcgu.o
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+28 qualified FDEs {'before': 1644, 'after': 1728, 'bytes': 2128, 'literal': 1680, 'raw_exact': 0}
+ac5a1eb6e12902491a0f4bcf46be9cbc06e158d13b5079b32a978d4c2b3434f7 bodies.bin
+3ba17460fd1936086e098848cd4a0ff56b05422045e8595b4f12e3c6a5ed97bd comparison.json
+
+Standalone replay with --build-dir on a third empty directory
+A 3aa8082c1a54b19f2220ad8ebda3ba784f864dbb619e6b2545a5ab406f6d8f84 result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.00.rcgu.o
+B 3aa8082c1a54b19f2220ad8ebda3ba784f864dbb619e6b2545a5ab406f6d8f84 result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.00.rcgu.o
+C 3aa8082c1a54b19f2220ad8ebda3ba784f864dbb619e6b2545a5ab406f6d8f84 result_drop_abi-e21795f9cf78288f.result_drop_abi.59d0d04dc116bea0-cgu.00.rcgu.o
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+28 qualified FDEs {'before': 1644, 'after': 1728, 'bytes': 2128, 'literal': 1680, 'raw_exact': 0}
+ac5a1eb6e12902491a0f4bcf46be9cbc06e158d13b5079b32a978d4c2b3434f7 bodies.bin
+3ba17460fd1936086e098848cd4a0ff56b05422045e8595b4f12e3c6a5ed97bd comparison.json

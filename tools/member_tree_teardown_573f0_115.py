@@ -29,7 +29,7 @@ MASK64 = (1 << 64) - 1
 
 def _qword(name, value):
     """Read the string capacity field at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & MASK64
 
@@ -40,6 +40,8 @@ def _idiom(depth):
 
 
 def _dispose_string(node_id, string, depth):
+    if type(string) is not tuple or len(string) != 2:
+        raise ValueError("string is not a pair: %r" % (string,))
     text, heap_cap = string
     if _idiom(depth) == "manual":
         if heap_cap is None:
@@ -55,24 +57,35 @@ def _destroy_node(node_id, node, depth, ops):
     ops.append(("free_node", node_id, NODE_SIZE))
 
 
-def _destroy_chain(head_id, nodes, depth, ops, visiting):
+def _destroy_chain(head_id, nodes, depth, ops, seen):
     """Destroy a +0x10 sibling chain at absolute depth `depth`."""
     cur = head_id
     while cur is not None:
-        if cur in visiting:
-            raise ValueError(f"cyclic graph at node {cur!r}")
+        try:
+            known = cur in nodes
+        except TypeError:
+            raise ValueError("node id is not hashable: %r" % (cur,))
+        if cur in seen:
+            raise ValueError(f"cyclic or shared graph at node {cur!r}")
+        if not known:
+            raise ValueError("missing node %r" % (cur,))
         node = nodes[cur]
-        visiting.add(cur)
+        if type(node) is not dict or set(node) != {"next", "child",
+                                                   "string"} or any(
+                type(key) is not str for key in node):
+            raise ValueError("node is not an exact map: %r" % (node,))
+        seen.add(cur)
         if node["child"] is not None:
-            _destroy_chain(node["child"], nodes, depth + 1, ops, visiting)
+            _destroy_chain(node["child"], nodes, depth + 1, ops, seen)
         _destroy_node(cur, node, depth, ops)
-        visiting.discard(cur)
         cur = node["next"]
 
 
 def teardown(root_id, nodes):
     """Destroy the tree rooted at `root_id`; return the operation list."""
     ops = []
+    if type(nodes) is not dict:
+        raise ValueError("nodes is not a map: %r" % (nodes,))
     if root_id is None:
         return ops
     _destroy_chain(root_id, nodes, 0, ops, set())

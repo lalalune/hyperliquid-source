@@ -1,0 +1,50 @@
+RE-012 #3927 | e038719f5673328ccd3319114959fef824006777 | Linux x86-64
+Before | expecting and peer
+FAIL: test_manifest_and_self_test (tests.test_node_runtime_i3927_expecting_refs_115.TestNodeRuntimeI3927ExpectingRefs115.test_manifest_and_self_test)
+ValueError: Rebuilt placed.bin differs from committed artifact
+FAIL: test_staged_byte_progress_coverage (tests.test_node_runtime_i3927_expecting_refs_115.TestNodeRuntimeI3927ExpectingRefs115.test_staged_byte_progress_coverage)
+AssertionError: 'node115-fp-w3-exp-086-struct-nodemetadata-15b8b30' not found in [dictionary omitted]
+FAIL: test_manifest_and_self_test (tests.test_node_runtime_i3927_peer_relocations_115.TestNodeRuntimeI3927PeerRelocations115.test_manifest_and_self_test)
+ValueError: overlapping partitions
+FAIL: test_staged_byte_progress_coverage (tests.test_node_runtime_i3927_peer_relocations_115.TestNodeRuntimeI3927PeerRelocations115.test_staged_byte_progress_coverage)
+AssertionError: 'node115-fp-w4-29b0290' not found in [dictionary omitted]
+Ran 4 tests in 0.909s
+FAILED (failures=4)
+After | expecting and peer
+test_manifest_and_self_test (tests.test_node_runtime_i3927_expecting_refs_115.TestNodeRuntimeI3927ExpectingRefs115.test_manifest_and_self_test) ... ok
+test_staged_byte_progress_coverage (tests.test_node_runtime_i3927_expecting_refs_115.TestNodeRuntimeI3927ExpectingRefs115.test_staged_byte_progress_coverage) ... ok
+test_manifest_and_self_test (tests.test_node_runtime_i3927_peer_relocations_115.TestNodeRuntimeI3927PeerRelocations115.test_manifest_and_self_test) ... ok
+test_staged_byte_progress_coverage (tests.test_node_runtime_i3927_peer_relocations_115.TestNodeRuntimeI3927PeerRelocations115.test_staged_byte_progress_coverage) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 49.412s
+
+OK
+exit=0
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+81017 materialized windows
+PASS: 32 node-runtime Visitor::expecting windows upgraded to 100% raw-equal (32 unique .rodata PC32 refs placed, +128 raw-equal B -> 800/800 B; 1 ambiguous left open; 32/32 +8B shifts, 1-bit flips & reversibility verified).
+PASS: 25 node-runtime windows upgraded (12 newly 100% raw-equal, 124 relocations placed, +475 raw-equal B -> 4878/5104 B; 124/124 +8B shifts rejected, 25/25 1-bit flips & reversibility verified).
+Bound and CLI staging
+test_deterministic_placement_and_negative_controls (tests.test_node_runtime_i3927_bound_relocations_115.NodeRuntimeI3927BoundRelocations115Tests.test_deterministic_placement_and_negative_controls) ... ok
+test_manifest_integrity (tests.test_node_runtime_i3927_bound_relocations_115.NodeRuntimeI3927BoundRelocations115Tests.test_manifest_integrity) ... ok
+test_staged_byte_progress_load_coverage_zero_overlaps (tests.test_node_runtime_i3927_bound_relocations_115.NodeRuntimeI3927BoundRelocations115Tests.test_staged_byte_progress_load_coverage_zero_overlaps) ... ok
+test_staged_byte_progress_coverage (tests.test_node_runtime_i3927_hl_node_cli_validators_and_opts_115.TestNodeRuntimeI3927HlNodeCliValidatorsAndOpts115.test_staged_byte_progress_coverage) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 28.882s
+
+OK
+exit=0
+Gossip module import (before and after)
+ModuleNotFoundError: No module named 'capstone'
+ModuleNotFoundError: No module named 'capstone'
+Isolated inflate lookup | before
+0x6305940 0x6307c34 8948 e691746ab7c5247518e38ddf05bf567f4a7332530bb29477e5309c90fe820090
+Traceback (most recent call last):
+  File "<stdin>", line 19, in <module>
+  File "<string>", line 2, in test_inflate_candidate_matches_registered_dependency_window
+StopIteration
+Isolated inflate lookup | after
+0x6305940 0x6307c34 8948 e691746ab7c5247518e38ddf05bf567f4a7332530bb29477e5309c90fe820090
+PASS inflate dependency lookup against recorded group and ELF

@@ -1,0 +1,8 @@
+[workspace]
+members = ["app", "abci_paths", "liner_date"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true

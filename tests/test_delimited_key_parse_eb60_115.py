@@ -124,6 +124,29 @@ class DelimitedKeyParseTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             _parse_prefix_number(b"12")
 
+    def test_subclass_inputs_refused(self):
+        class EvilBound(int):
+            def __and__(self, other):
+                return 0  # would mask any bound down to 0
+        with self.assertRaises(TypeError):
+            parse_delimited_key("5#k", EvilBound(100))
+        with self.assertRaises(TypeError):
+            parse_delimited_key("5#k", True)
+
+        class EvilStr(str):
+            def find(self, sub, *args):
+                return -1  # hides the separator that is present
+        with self.assertRaises(TypeError):
+            parse_delimited_key(EvilStr("5#k"), 0)
+        with self.assertRaises(TypeError):
+            _parse_prefix_number(EvilStr("42"))
+        with self.assertRaises(TypeError):
+            _extract_suffix(EvilStr("abcd"), 2)
+        # Plain inputs still parse exactly as before.
+        self.assertEqual(parse_delimited_key("5#k", 5), (5, "k"))
+        self.assertEqual(parse_delimited_key("5#k", 100),
+                         (SENTINEL, ""))
+
 
 if __name__ == "__main__":
     unittest.main()

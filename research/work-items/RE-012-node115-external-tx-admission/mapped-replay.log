@@ -1,0 +1,24 @@
+Python 3.14.10
+Before / python3 -B tests/test_node115_external_tx_admission.py
+AssertionError: 1 != 0 : DIFF vectors.tsv
+vectors 40, teardown 32, facts 103, controls 10, local byte-cmpxchg sites 10
+Frozen and re-derived builder vectors before the change
+@@ -19 +19 @@
+-network	4003	v6	::ffff:7f00:1	2	rejected	2	1	00000000000000000000ffff7f000001	4003	1	4/4/4	drop:29f2ba0,drop:29f2a90,drop:29eeed0	-
++network	4003	v6	::ffff:127.0.0.1	2	rejected	2	1	00000000000000000000ffff7f000001	4003	1	4/4/4	drop:29f2ba0,drop:29f2a90,drop:29eeed0	-
+@@ -39 +39 @@
+-external_tx	3998	v6	::ffff:7f00:1	2	rejected	2	1	00000000000000000000ffff7f000001	3998	1	4/4/5	drop:29f2ba0,drop:29f2580,drop:29eeed0	-
++external_tx	3998	v6	::ffff:127.0.0.1	2	rejected	2	1	00000000000000000000ffff7f000001	3998	1	4/4/5	drop:29f2ba0,drop:29f2580,drop:29eeed0	-
+After / python3 -B tests/test_node115_external_tx_admission.py -v
+test_both_builders_agree_except_the_port (__main__.ExternalTxAdmission.test_both_builders_agree_except_the_port) ... ok
+test_every_control_changes_vectors (__main__.ExternalTxAdmission.test_every_control_changes_vectors) ... ok
+test_local_decoder_refuses_other_forms (__main__.ExternalTxAdmission.test_local_decoder_refuses_other_forms) ... ok
+test_manifest (__main__.ExternalTxAdmission.test_manifest) ... ok
+test_mapped_loopback_keeps_the_full_ipv6_key (__main__.ExternalTxAdmission.test_mapped_loopback_keeps_the_full_ipv6_key) ... ok
+test_teardown_saturates_at_zero (__main__.ExternalTxAdmission.test_teardown_saturates_at_zero) ... ok
+test_verify_reproduces_retained_tables (__main__.ExternalTxAdmission.test_verify_reproduces_retained_tables) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 30.367s
+
+OK

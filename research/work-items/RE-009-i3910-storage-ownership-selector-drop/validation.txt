@@ -1,0 +1,38 @@
+Worker 5, RE-009 #3910. Static-only remote checkout /home/user/jobs/1.
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
+
+make doctor verify > work/worker05-doctor-verify.log 2>&1: EXIT 0.
+Doctor: analysis_ready true; exact_rebuild_ready false (original manifests,
+locks, flags and accepted reconstruction remain missing).
+Artifact hashes/signatures verified. Verified 39 imported files and pinned
+source repositories. Verified 9654 existing packet manifests / 70560 entries.
+One grandfathered row references no committed file; not changed here.
+Log SHA256 13dc01764ad726673fcac376085a184e722bbfae9d08836a9eeae5a1dcc033f4.
+
+make reproduce > work/worker05-reproduce.log 2>&1: EXIT 0.
+Reproduced node115 and captured visor inventories. No target execution.
+Log SHA256 8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af.
+
+python3 -B research/work-items/RE-009-i3910-storage-ownership-selector-drop/verify.py:
+EXIT 0. Actual compact output in offline.log.
+objdump -d -Mintel --start-address=0x2308120 --stop-address=0x23082ff
+  artifacts/node/115/hl-node > work/worker05-selector-gnu.txt:
+EXIT 0; GNU Binutils 2.42. All 135 instruction starts agree with Capstone.
+
+Freshness: initial git pull --ff-only origin main failed with
+"fatal: fetch-pack: invalid index-pack output". A 45-second fetch returned 124.
+Final timeout 60 git fetch origin main succeeded (EXIT 0), updating origin/main
+8409173c6 -> ada01a7998f7d37a75afc1b06bcb7a4d156f4fbf.
+Diff from initially inspected 1adeb7f9141e8f00ffc700769619bc631a1c700f
+through fetched main contains no changed work-item path matching snapshot,
+selector, storage or checkpoint. Existing shared-helper references were checked.
+
+Full suite/catalogue and final shared integration are assigned to coordinator.
+No build, component identity, hosted CI, or runtime success is asserted.
+
+Final git pull --ff-only origin main subsequently succeeded, reaching
+8c8afa0b93dc9747fbf5c51559119e6772b4530f. Additional changed work-item
+paths from the fetched ada01a799 revision contain no snapshot/selector/storage/
+checkpoint overlap. Focused verifier reran successfully on this base.
+Initial staged whitespace check found a trailing space after operand-free RET;
+fixed the evidence renderer, regenerated and reran the focused verifier.

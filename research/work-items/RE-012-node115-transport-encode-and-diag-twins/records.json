@@ -1,0 +1,1641 @@
+{
+  "work_item": "RE-012-node115-transport-encode-and-diag-twins",
+  "component": "transport",
+  "issue": 3911,
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "total_fdes": 21,
+  "total_bytes": 4804,
+  "total_unmasked_bytes": 3900,
+  "total_relocations": 226,
+  "records": [
+    {
+      "id": "node115-i3911-tcp-write-encode-5860f30",
+      "group": "tcp_write_encode_383",
+      "label": "transport net_utils/src/tcp/write.rs outlined encode wrapper (0x5860f30)",
+      "start": "0x5860f30",
+      "end": "0x58610af",
+      "length": 383,
+      "target_body_sha256": "110d18dbafee7999444595e378e2539009784a37ce6b9af13940b71c0953b93f",
+      "source_path": "research/work-items/RE-012-node115-transport-rejection-encode/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "52abf9a201ad6b748c99ce9e5d4358b6c293b0483fc32de5f58b563fe9fd7320",
+      "reloc_path": "research/work-items/RE-012-node115-transport-rejection-encode/records.json",
+      "reloc_pointer": [
+        "object",
+        "relocations"
+      ],
+      "relocation_count": 18,
+      "unmasked_bytes": 311,
+      "equal_unmasked_bytes": 311,
+      "raw_equal_bytes": 326,
+      "resolved_targets": [
+        {
+          "offset": 28,
+          "dest": "0x5c842e0",
+          "section": ".text"
+        },
+        {
+          "offset": 49,
+          "dest": "0x4e454e0",
+          "section": ".text"
+        },
+        {
+          "offset": 62,
+          "dest": "0x5c842e0",
+          "section": ".text"
+        },
+        {
+          "offset": 104,
+          "dest": "0x5c84210",
+          "section": ".text"
+        },
+        {
+          "offset": 115,
+          "dest": "0x64f01d8",
+          "section": ".data"
+        },
+        {
+          "offset": 192,
+          "dest": "0x935ce0",
+          "section": ".rodata"
+        },
+        {
+          "offset": 227,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 237,
+          "dest": "0x57e1970",
+          "section": ".text"
+        },
+        {
+          "offset": 260,
+          "dest": "0x64f01c0",
+          "section": ".data"
+        },
+        {
+          "offset": 277,
+          "dest": "0x64f01d8",
+          "section": ".data"
+        },
+        {
+          "offset": 284,
+          "dest": "0x63fe250",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 291,
+          "dest": "0x63fe278",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 307,
+          "dest": "0x64df9f0",
+          "section": ".got"
+        },
+        {
+          "offset": 344,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 352,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 365,
+          "dest": "0x57e1e70",
+          "section": ".text"
+        },
+        {
+          "offset": 373,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 379,
+          "dest": "0x64df4c0",
+          "section": ".got"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-tcp-write-encode-5861230",
+      "group": "tcp_write_encode_383",
+      "label": "transport net_utils/src/tcp/write.rs outlined encode wrapper (0x5861230)",
+      "start": "0x5861230",
+      "end": "0x58613af",
+      "length": 383,
+      "target_body_sha256": "944cb9e66da5e7722a93a50cf3205419dc656fc71c1d8f4ee639cd995f8f0344",
+      "source_path": "research/work-items/RE-012-node115-transport-rejection-encode/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "52abf9a201ad6b748c99ce9e5d4358b6c293b0483fc32de5f58b563fe9fd7320",
+      "reloc_path": "research/work-items/RE-012-node115-transport-rejection-encode/records.json",
+      "reloc_pointer": [
+        "object",
+        "relocations"
+      ],
+      "relocation_count": 18,
+      "unmasked_bytes": 311,
+      "equal_unmasked_bytes": 311,
+      "raw_equal_bytes": 326,
+      "resolved_targets": [
+        {
+          "offset": 28,
+          "dest": "0x5c842e0",
+          "section": ".text"
+        },
+        {
+          "offset": 49,
+          "dest": "0x4e49da0",
+          "section": ".text"
+        },
+        {
+          "offset": 62,
+          "dest": "0x5c842e0",
+          "section": ".text"
+        },
+        {
+          "offset": 104,
+          "dest": "0x5c84210",
+          "section": ".text"
+        },
+        {
+          "offset": 115,
+          "dest": "0x64f01d8",
+          "section": ".data"
+        },
+        {
+          "offset": 192,
+          "dest": "0x935d20",
+          "section": ".rodata"
+        },
+        {
+          "offset": 227,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 237,
+          "dest": "0x57e1970",
+          "section": ".text"
+        },
+        {
+          "offset": 260,
+          "dest": "0x64f01c0",
+          "section": ".data"
+        },
+        {
+          "offset": 277,
+          "dest": "0x64f01d8",
+          "section": ".data"
+        },
+        {
+          "offset": 284,
+          "dest": "0x63fe250",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 291,
+          "dest": "0x63fe278",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 307,
+          "dest": "0x64df9f0",
+          "section": ".got"
+        },
+        {
+          "offset": 344,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 352,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 365,
+          "dest": "0x57e1e70",
+          "section": ".text"
+        },
+        {
+          "offset": 373,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 379,
+          "dest": "0x64df4c0",
+          "section": ".got"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-tcp-write-encode-58613b0",
+      "group": "tcp_write_encode_383",
+      "label": "transport net_utils/src/tcp/write.rs outlined encode wrapper (0x58613b0)",
+      "start": "0x58613b0",
+      "end": "0x586152f",
+      "length": 383,
+      "target_body_sha256": "c45a0b646bde46508f137162d27d93310019af0889c65192f9ddcdad7cf41504",
+      "source_path": "research/work-items/RE-012-node115-transport-rejection-encode/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "52abf9a201ad6b748c99ce9e5d4358b6c293b0483fc32de5f58b563fe9fd7320",
+      "reloc_path": "research/work-items/RE-012-node115-transport-rejection-encode/records.json",
+      "reloc_pointer": [
+        "object",
+        "relocations"
+      ],
+      "relocation_count": 18,
+      "unmasked_bytes": 311,
+      "equal_unmasked_bytes": 311,
+      "raw_equal_bytes": 325,
+      "resolved_targets": [
+        {
+          "offset": 28,
+          "dest": "0x5c842e0",
+          "section": ".text"
+        },
+        {
+          "offset": 49,
+          "dest": "0x4e49b80",
+          "section": ".text"
+        },
+        {
+          "offset": 62,
+          "dest": "0x5c842e0",
+          "section": ".text"
+        },
+        {
+          "offset": 104,
+          "dest": "0x5c84210",
+          "section": ".text"
+        },
+        {
+          "offset": 115,
+          "dest": "0x64f01d8",
+          "section": ".data"
+        },
+        {
+          "offset": 192,
+          "dest": "0x935d40",
+          "section": ".rodata"
+        },
+        {
+          "offset": 227,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 237,
+          "dest": "0x57e1970",
+          "section": ".text"
+        },
+        {
+          "offset": 260,
+          "dest": "0x64f01c0",
+          "section": ".data"
+        },
+        {
+          "offset": 277,
+          "dest": "0x64f01d8",
+          "section": ".data"
+        },
+        {
+          "offset": 284,
+          "dest": "0x63fe250",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 291,
+          "dest": "0x63fe278",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 307,
+          "dest": "0x64df9f0",
+          "section": ".got"
+        },
+        {
+          "offset": 344,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 352,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 365,
+          "dest": "0x57e1e70",
+          "section": ".text"
+        },
+        {
+          "offset": 373,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 379,
+          "dest": "0x64df4c0",
+          "section": ".got"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-tcp-write-encode-5861530",
+      "group": "tcp_write_encode_383",
+      "label": "transport net_utils/src/tcp/write.rs outlined encode wrapper (0x5861530)",
+      "start": "0x5861530",
+      "end": "0x58616af",
+      "length": 383,
+      "target_body_sha256": "88853868ed49300bcf73cbcb99099a2ff668fc5af203fb9e191b12beac1bc25a",
+      "source_path": "research/work-items/RE-012-node115-transport-rejection-encode/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "52abf9a201ad6b748c99ce9e5d4358b6c293b0483fc32de5f58b563fe9fd7320",
+      "reloc_path": "research/work-items/RE-012-node115-transport-rejection-encode/records.json",
+      "reloc_pointer": [
+        "object",
+        "relocations"
+      ],
+      "relocation_count": 18,
+      "unmasked_bytes": 311,
+      "equal_unmasked_bytes": 311,
+      "raw_equal_bytes": 326,
+      "resolved_targets": [
+        {
+          "offset": 28,
+          "dest": "0x5c842e0",
+          "section": ".text"
+        },
+        {
+          "offset": 49,
+          "dest": "0x4e45c50",
+          "section": ".text"
+        },
+        {
+          "offset": 62,
+          "dest": "0x5c842e0",
+          "section": ".text"
+        },
+        {
+          "offset": 104,
+          "dest": "0x5c84210",
+          "section": ".text"
+        },
+        {
+          "offset": 115,
+          "dest": "0x64f01d8",
+          "section": ".data"
+        },
+        {
+          "offset": 192,
+          "dest": "0x935d60",
+          "section": ".rodata"
+        },
+        {
+          "offset": 227,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 237,
+          "dest": "0x57e1970",
+          "section": ".text"
+        },
+        {
+          "offset": 260,
+          "dest": "0x64f01c0",
+          "section": ".data"
+        },
+        {
+          "offset": 277,
+          "dest": "0x64f01d8",
+          "section": ".data"
+        },
+        {
+          "offset": 284,
+          "dest": "0x63fe250",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 291,
+          "dest": "0x63fe278",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 307,
+          "dest": "0x64df9f0",
+          "section": ".got"
+        },
+        {
+          "offset": 344,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 352,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 365,
+          "dest": "0x57e1e70",
+          "section": ".text"
+        },
+        {
+          "offset": 373,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 379,
+          "dest": "0x64df4c0",
+          "section": ".got"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-tcp-write-encode-58616b0",
+      "group": "tcp_write_encode_383",
+      "label": "transport net_utils/src/tcp/write.rs outlined encode wrapper (0x58616b0)",
+      "start": "0x58616b0",
+      "end": "0x586182f",
+      "length": 383,
+      "target_body_sha256": "d65b823d376f7f31d9bb50edeecd13d5a30a9793cb40a19512cca86f0aa32abc",
+      "source_path": "research/work-items/RE-012-node115-transport-rejection-encode/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "52abf9a201ad6b748c99ce9e5d4358b6c293b0483fc32de5f58b563fe9fd7320",
+      "reloc_path": "research/work-items/RE-012-node115-transport-rejection-encode/records.json",
+      "reloc_pointer": [
+        "object",
+        "relocations"
+      ],
+      "relocation_count": 18,
+      "unmasked_bytes": 311,
+      "equal_unmasked_bytes": 311,
+      "raw_equal_bytes": 325,
+      "resolved_targets": [
+        {
+          "offset": 28,
+          "dest": "0x5c842e0",
+          "section": ".text"
+        },
+        {
+          "offset": 49,
+          "dest": "0x4e47f90",
+          "section": ".text"
+        },
+        {
+          "offset": 62,
+          "dest": "0x5c842e0",
+          "section": ".text"
+        },
+        {
+          "offset": 104,
+          "dest": "0x5c84210",
+          "section": ".text"
+        },
+        {
+          "offset": 115,
+          "dest": "0x64f01d8",
+          "section": ".data"
+        },
+        {
+          "offset": 192,
+          "dest": "0x935d80",
+          "section": ".rodata"
+        },
+        {
+          "offset": 227,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 237,
+          "dest": "0x57e1970",
+          "section": ".text"
+        },
+        {
+          "offset": 260,
+          "dest": "0x64f01c0",
+          "section": ".data"
+        },
+        {
+          "offset": 277,
+          "dest": "0x64f01d8",
+          "section": ".data"
+        },
+        {
+          "offset": 284,
+          "dest": "0x63fe250",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 291,
+          "dest": "0x63fe278",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 307,
+          "dest": "0x64df9f0",
+          "section": ".got"
+        },
+        {
+          "offset": 344,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 352,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 365,
+          "dest": "0x57e1e70",
+          "section": ".text"
+        },
+        {
+          "offset": 373,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 379,
+          "dest": "0x64df4c0",
+          "section": ".got"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-tcp-write-encode-5861830",
+      "group": "tcp_write_encode_383",
+      "label": "transport net_utils/src/tcp/write.rs outlined encode wrapper (0x5861830)",
+      "start": "0x5861830",
+      "end": "0x58619af",
+      "length": 383,
+      "target_body_sha256": "85e3bc226f0a77038c4a21d5c7439ae6b1b752cab2709c9ee6b298915581f8bd",
+      "source_path": "research/work-items/RE-012-node115-transport-rejection-encode/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "52abf9a201ad6b748c99ce9e5d4358b6c293b0483fc32de5f58b563fe9fd7320",
+      "reloc_path": "research/work-items/RE-012-node115-transport-rejection-encode/records.json",
+      "reloc_pointer": [
+        "object",
+        "relocations"
+      ],
+      "relocation_count": 18,
+      "unmasked_bytes": 311,
+      "equal_unmasked_bytes": 311,
+      "raw_equal_bytes": 327,
+      "resolved_targets": [
+        {
+          "offset": 28,
+          "dest": "0x5c842e0",
+          "section": ".text"
+        },
+        {
+          "offset": 49,
+          "dest": "0x4e481b0",
+          "section": ".text"
+        },
+        {
+          "offset": 62,
+          "dest": "0x5c842e0",
+          "section": ".text"
+        },
+        {
+          "offset": 104,
+          "dest": "0x5c84210",
+          "section": ".text"
+        },
+        {
+          "offset": 115,
+          "dest": "0x64f01d8",
+          "section": ".data"
+        },
+        {
+          "offset": 192,
+          "dest": "0x935da0",
+          "section": ".rodata"
+        },
+        {
+          "offset": 227,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 237,
+          "dest": "0x57e1970",
+          "section": ".text"
+        },
+        {
+          "offset": 260,
+          "dest": "0x64f01c0",
+          "section": ".data"
+        },
+        {
+          "offset": 277,
+          "dest": "0x64f01d8",
+          "section": ".data"
+        },
+        {
+          "offset": 284,
+          "dest": "0x63fe250",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 291,
+          "dest": "0x63fe278",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 307,
+          "dest": "0x64df9f0",
+          "section": ".got"
+        },
+        {
+          "offset": 344,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 352,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 365,
+          "dest": "0x57e1e70",
+          "section": ".text"
+        },
+        {
+          "offset": 373,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 379,
+          "dest": "0x64df4c0",
+          "section": ".got"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-tcp-write-encode-5861b30",
+      "group": "tcp_write_encode_383",
+      "label": "transport net_utils/src/tcp/write.rs outlined encode wrapper (0x5861b30)",
+      "start": "0x5861b30",
+      "end": "0x5861caf",
+      "length": 383,
+      "target_body_sha256": "c1684bbf9940bbf7e1c276133122f0ebbf04cb8aaa4cb96a2a9bdf56f524b172",
+      "source_path": "research/work-items/RE-012-node115-transport-rejection-encode/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "52abf9a201ad6b748c99ce9e5d4358b6c293b0483fc32de5f58b563fe9fd7320",
+      "reloc_path": "research/work-items/RE-012-node115-transport-rejection-encode/records.json",
+      "reloc_pointer": [
+        "object",
+        "relocations"
+      ],
+      "relocation_count": 18,
+      "unmasked_bytes": 311,
+      "equal_unmasked_bytes": 311,
+      "raw_equal_bytes": 326,
+      "resolved_targets": [
+        {
+          "offset": 28,
+          "dest": "0x5c842e0",
+          "section": ".text"
+        },
+        {
+          "offset": 49,
+          "dest": "0x4e45e70",
+          "section": ".text"
+        },
+        {
+          "offset": 62,
+          "dest": "0x5c842e0",
+          "section": ".text"
+        },
+        {
+          "offset": 104,
+          "dest": "0x5c84210",
+          "section": ".text"
+        },
+        {
+          "offset": 115,
+          "dest": "0x64f01d8",
+          "section": ".data"
+        },
+        {
+          "offset": 192,
+          "dest": "0x935de0",
+          "section": ".rodata"
+        },
+        {
+          "offset": 227,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 237,
+          "dest": "0x57e1970",
+          "section": ".text"
+        },
+        {
+          "offset": 260,
+          "dest": "0x64f01c0",
+          "section": ".data"
+        },
+        {
+          "offset": 277,
+          "dest": "0x64f01d8",
+          "section": ".data"
+        },
+        {
+          "offset": 284,
+          "dest": "0x63fe250",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 291,
+          "dest": "0x63fe278",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 307,
+          "dest": "0x64df9f0",
+          "section": ".got"
+        },
+        {
+          "offset": 344,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 352,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 365,
+          "dest": "0x57e1e70",
+          "section": ".text"
+        },
+        {
+          "offset": 373,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 379,
+          "dest": "0x64df4c0",
+          "section": ".got"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-tcp-write-encode-5861cb0",
+      "group": "tcp_write_encode_383",
+      "label": "transport net_utils/src/tcp/write.rs outlined encode wrapper (0x5861cb0)",
+      "start": "0x5861cb0",
+      "end": "0x5861e2f",
+      "length": 383,
+      "target_body_sha256": "df61d07b04d0f9931e7d29e8217eb608ba3ad835f54d16d3be023550e600a445",
+      "source_path": "research/work-items/RE-012-node115-transport-rejection-encode/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "52abf9a201ad6b748c99ce9e5d4358b6c293b0483fc32de5f58b563fe9fd7320",
+      "reloc_path": "research/work-items/RE-012-node115-transport-rejection-encode/records.json",
+      "reloc_pointer": [
+        "object",
+        "relocations"
+      ],
+      "relocation_count": 18,
+      "unmasked_bytes": 311,
+      "equal_unmasked_bytes": 311,
+      "raw_equal_bytes": 326,
+      "resolved_targets": [
+        {
+          "offset": 28,
+          "dest": "0x5c842e0",
+          "section": ".text"
+        },
+        {
+          "offset": 49,
+          "dest": "0x4e452c0",
+          "section": ".text"
+        },
+        {
+          "offset": 62,
+          "dest": "0x5c842e0",
+          "section": ".text"
+        },
+        {
+          "offset": 104,
+          "dest": "0x5c84210",
+          "section": ".text"
+        },
+        {
+          "offset": 115,
+          "dest": "0x64f01d8",
+          "section": ".data"
+        },
+        {
+          "offset": 192,
+          "dest": "0x935e00",
+          "section": ".rodata"
+        },
+        {
+          "offset": 227,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 237,
+          "dest": "0x57e1970",
+          "section": ".text"
+        },
+        {
+          "offset": 260,
+          "dest": "0x64f01c0",
+          "section": ".data"
+        },
+        {
+          "offset": 277,
+          "dest": "0x64f01d8",
+          "section": ".data"
+        },
+        {
+          "offset": 284,
+          "dest": "0x63fe250",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 291,
+          "dest": "0x63fe278",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 307,
+          "dest": "0x64df9f0",
+          "section": ".got"
+        },
+        {
+          "offset": 344,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 352,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 365,
+          "dest": "0x57e1e70",
+          "section": ".text"
+        },
+        {
+          "offset": 373,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 379,
+          "dest": "0x64df4c0",
+          "section": ".got"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-frame-diag-5829720",
+      "group": "frame_read_diag_120",
+      "label": "transport LimitedDebug 10,000-byte diagnostic formatter (0x5829720)",
+      "start": "0x5829720",
+      "end": "0x5829798",
+      "length": 120,
+      "target_body_sha256": "f2337b994f3deefb5c302a6e00fa64ab0ef7da6780de0347e443e60ade8f2521",
+      "source_path": "research/work-items/RE-012-node115-frame-read/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89",
+      "reloc_path": "research/work-items/RE-012-node115-frame-read/records.json",
+      "reloc_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "relocation_count": 5,
+      "unmasked_bytes": 100,
+      "equal_unmasked_bytes": 100,
+      "raw_equal_bytes": 103,
+      "resolved_targets": [
+        {
+          "offset": 26,
+          "dest": "0x5a2ead0",
+          "section": ".text"
+        },
+        {
+          "offset": 38,
+          "dest": "0x64b0ec0",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 45,
+          "dest": "0x43b857",
+          "section": ".rodata"
+        },
+        {
+          "offset": 61,
+          "dest": "0x64df6f0",
+          "section": ".got"
+        },
+        {
+          "offset": 103,
+          "dest": "0x9365e2",
+          "section": ".rodata"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-frame-diag-58297a0",
+      "group": "frame_read_diag_120",
+      "label": "transport LimitedDebug 10,000-byte diagnostic formatter (0x58297a0)",
+      "start": "0x58297a0",
+      "end": "0x5829818",
+      "length": 120,
+      "target_body_sha256": "e6c47b9efc1710f8702380b4aa356775af776054c1ffe57c8e9c11e3cf2365d0",
+      "source_path": "research/work-items/RE-012-node115-frame-read/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89",
+      "reloc_path": "research/work-items/RE-012-node115-frame-read/records.json",
+      "reloc_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "relocation_count": 5,
+      "unmasked_bytes": 100,
+      "equal_unmasked_bytes": 100,
+      "raw_equal_bytes": 103,
+      "resolved_targets": [
+        {
+          "offset": 26,
+          "dest": "0x5a2e730",
+          "section": ".text"
+        },
+        {
+          "offset": 38,
+          "dest": "0x64b0ec0",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 45,
+          "dest": "0x43b857",
+          "section": ".rodata"
+        },
+        {
+          "offset": 61,
+          "dest": "0x64df6f0",
+          "section": ".got"
+        },
+        {
+          "offset": 103,
+          "dest": "0x9365e2",
+          "section": ".rodata"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-frame-diag-58298a0",
+      "group": "frame_read_diag_120",
+      "label": "transport LimitedDebug 10,000-byte diagnostic formatter (0x58298a0)",
+      "start": "0x58298a0",
+      "end": "0x5829918",
+      "length": 120,
+      "target_body_sha256": "6387d506ebe2635fc19ab983afe265952931246e14ae9bcaae330ef0929902d1",
+      "source_path": "research/work-items/RE-012-node115-frame-read/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89",
+      "reloc_path": "research/work-items/RE-012-node115-frame-read/records.json",
+      "reloc_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "relocation_count": 5,
+      "unmasked_bytes": 100,
+      "equal_unmasked_bytes": 100,
+      "raw_equal_bytes": 102,
+      "resolved_targets": [
+        {
+          "offset": 26,
+          "dest": "0x57d12a0",
+          "section": ".text"
+        },
+        {
+          "offset": 38,
+          "dest": "0x64b0ec0",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 45,
+          "dest": "0x43b857",
+          "section": ".rodata"
+        },
+        {
+          "offset": 61,
+          "dest": "0x64df6f0",
+          "section": ".got"
+        },
+        {
+          "offset": 103,
+          "dest": "0x9365e2",
+          "section": ".rodata"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-frame-diag-58299a0",
+      "group": "frame_read_diag_120",
+      "label": "transport LimitedDebug 10,000-byte diagnostic formatter (0x58299a0)",
+      "start": "0x58299a0",
+      "end": "0x5829a18",
+      "length": 120,
+      "target_body_sha256": "2570d98766d4cb28bc16e0457398c2fbbfae5c48f3dc259f4246200c593fe007",
+      "source_path": "research/work-items/RE-012-node115-frame-read/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89",
+      "reloc_path": "research/work-items/RE-012-node115-frame-read/records.json",
+      "reloc_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "relocation_count": 5,
+      "unmasked_bytes": 100,
+      "equal_unmasked_bytes": 100,
+      "raw_equal_bytes": 102,
+      "resolved_targets": [
+        {
+          "offset": 26,
+          "dest": "0x57d1030",
+          "section": ".text"
+        },
+        {
+          "offset": 38,
+          "dest": "0x64b0ec0",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 45,
+          "dest": "0x43b857",
+          "section": ".rodata"
+        },
+        {
+          "offset": 61,
+          "dest": "0x64df6f0",
+          "section": ".got"
+        },
+        {
+          "offset": 103,
+          "dest": "0x9365e2",
+          "section": ".rodata"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-frame-diag-5829a20",
+      "group": "frame_read_diag_120",
+      "label": "transport LimitedDebug 10,000-byte diagnostic formatter (0x5829a20)",
+      "start": "0x5829a20",
+      "end": "0x5829a98",
+      "length": 120,
+      "target_body_sha256": "ea9e40fd98ec48270c198b49465393e5e32279eddaa8844461c5c5211e431434",
+      "source_path": "research/work-items/RE-012-node115-frame-read/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89",
+      "reloc_path": "research/work-items/RE-012-node115-frame-read/records.json",
+      "reloc_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "relocation_count": 5,
+      "unmasked_bytes": 100,
+      "equal_unmasked_bytes": 100,
+      "raw_equal_bytes": 103,
+      "resolved_targets": [
+        {
+          "offset": 26,
+          "dest": "0x5b08d00",
+          "section": ".text"
+        },
+        {
+          "offset": 38,
+          "dest": "0x64b0ec0",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 45,
+          "dest": "0x43b857",
+          "section": ".rodata"
+        },
+        {
+          "offset": 61,
+          "dest": "0x64df6f0",
+          "section": ".got"
+        },
+        {
+          "offset": 103,
+          "dest": "0x9365e2",
+          "section": ".rodata"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-frame-diag-5829b20",
+      "group": "frame_read_diag_120",
+      "label": "transport LimitedDebug 10,000-byte diagnostic formatter (0x5829b20)",
+      "start": "0x5829b20",
+      "end": "0x5829b98",
+      "length": 120,
+      "target_body_sha256": "dff373e07f20d72b8e47d0bc5ba2bb9b40347dca9c060ba440880880274db994",
+      "source_path": "research/work-items/RE-012-node115-frame-read/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89",
+      "reloc_path": "research/work-items/RE-012-node115-frame-read/records.json",
+      "reloc_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "relocation_count": 5,
+      "unmasked_bytes": 100,
+      "equal_unmasked_bytes": 100,
+      "raw_equal_bytes": 102,
+      "resolved_targets": [
+        {
+          "offset": 26,
+          "dest": "0x4f0da20",
+          "section": ".text"
+        },
+        {
+          "offset": 38,
+          "dest": "0x64b0ec0",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 45,
+          "dest": "0x43b857",
+          "section": ".rodata"
+        },
+        {
+          "offset": 61,
+          "dest": "0x64df6f0",
+          "section": ".got"
+        },
+        {
+          "offset": 103,
+          "dest": "0x9365e2",
+          "section": ".rodata"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-frame-diag-5829c20",
+      "group": "frame_read_diag_120",
+      "label": "transport LimitedDebug 10,000-byte diagnostic formatter (0x5829c20)",
+      "start": "0x5829c20",
+      "end": "0x5829c98",
+      "length": 120,
+      "target_body_sha256": "229184c1b727bc27e721ed9fc64834f5f41c20e475a42917659a8ac6c731f99c",
+      "source_path": "research/work-items/RE-012-node115-frame-read/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89",
+      "reloc_path": "research/work-items/RE-012-node115-frame-read/records.json",
+      "reloc_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "relocation_count": 5,
+      "unmasked_bytes": 100,
+      "equal_unmasked_bytes": 100,
+      "raw_equal_bytes": 103,
+      "resolved_targets": [
+        {
+          "offset": 26,
+          "dest": "0x5a2d200",
+          "section": ".text"
+        },
+        {
+          "offset": 38,
+          "dest": "0x64b0ec0",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 45,
+          "dest": "0x43b857",
+          "section": ".rodata"
+        },
+        {
+          "offset": 61,
+          "dest": "0x64df6f0",
+          "section": ".got"
+        },
+        {
+          "offset": 103,
+          "dest": "0x9365e2",
+          "section": ".rodata"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-frame-diag-582a020",
+      "group": "frame_read_diag_120",
+      "label": "transport LimitedDebug 10,000-byte diagnostic formatter (0x582a020)",
+      "start": "0x582a020",
+      "end": "0x582a098",
+      "length": 120,
+      "target_body_sha256": "4c789571f0ea24efa8dab35608416cb7d728cef8430c28a7e467b51f2b8ab849",
+      "source_path": "research/work-items/RE-012-node115-frame-read/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89",
+      "reloc_path": "research/work-items/RE-012-node115-frame-read/records.json",
+      "reloc_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "relocation_count": 5,
+      "unmasked_bytes": 100,
+      "equal_unmasked_bytes": 100,
+      "raw_equal_bytes": 103,
+      "resolved_targets": [
+        {
+          "offset": 26,
+          "dest": "0x5941440",
+          "section": ".text"
+        },
+        {
+          "offset": 38,
+          "dest": "0x64b0ec0",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 45,
+          "dest": "0x43b857",
+          "section": ".rodata"
+        },
+        {
+          "offset": 61,
+          "dest": "0x64df6f0",
+          "section": ".got"
+        },
+        {
+          "offset": 103,
+          "dest": "0x9365e2",
+          "section": ".rodata"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-frame-diag-582a0a0",
+      "group": "frame_read_diag_120",
+      "label": "transport LimitedDebug 10,000-byte diagnostic formatter (0x582a0a0)",
+      "start": "0x582a0a0",
+      "end": "0x582a118",
+      "length": 120,
+      "target_body_sha256": "d0f22d49a60aac94c49c8146e94b7485f5d09614d37a2fb51b566e7899f96e35",
+      "source_path": "research/work-items/RE-012-node115-frame-read/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89",
+      "reloc_path": "research/work-items/RE-012-node115-frame-read/records.json",
+      "reloc_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "relocation_count": 5,
+      "unmasked_bytes": 100,
+      "equal_unmasked_bytes": 100,
+      "raw_equal_bytes": 103,
+      "resolved_targets": [
+        {
+          "offset": 26,
+          "dest": "0x5a2e340",
+          "section": ".text"
+        },
+        {
+          "offset": 38,
+          "dest": "0x64b0ec0",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 45,
+          "dest": "0x43b857",
+          "section": ".rodata"
+        },
+        {
+          "offset": 61,
+          "dest": "0x64df6f0",
+          "section": ".got"
+        },
+        {
+          "offset": 103,
+          "dest": "0x9365e2",
+          "section": ".rodata"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-frame-diag-582a2a0",
+      "group": "frame_read_diag_120",
+      "label": "transport LimitedDebug 10,000-byte diagnostic formatter (0x582a2a0)",
+      "start": "0x582a2a0",
+      "end": "0x582a318",
+      "length": 120,
+      "target_body_sha256": "081c8daff9adc0efc4cc179670b049042c3471d28190cf28426c1f6515392e69",
+      "source_path": "research/work-items/RE-012-node115-frame-read/rebuilt.hex",
+      "source_offset": 0,
+      "source_body_sha256": "6b3f8bb3c43e4c6f6f2d38f38eb991aec1b5ee767714723829301f72b2d12a89",
+      "reloc_path": "research/work-items/RE-012-node115-frame-read/records.json",
+      "reloc_pointer": [
+        "records",
+        0,
+        "relocations"
+      ],
+      "relocation_count": 5,
+      "unmasked_bytes": 100,
+      "equal_unmasked_bytes": 100,
+      "raw_equal_bytes": 102,
+      "resolved_targets": [
+        {
+          "offset": 26,
+          "dest": "0x53d56f0",
+          "section": ".text"
+        },
+        {
+          "offset": 38,
+          "dest": "0x64b0ec0",
+          "section": ".data.rel.ro"
+        },
+        {
+          "offset": 45,
+          "dest": "0x43b857",
+          "section": ".rodata"
+        },
+        {
+          "offset": 61,
+          "dest": "0x64df6f0",
+          "section": ".got"
+        },
+        {
+          "offset": 103,
+          "dest": "0x9365e2",
+          "section": ".rodata"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-ip-config-reader-4773ef0",
+      "group": "ip_config_reader_198",
+      "label": "transport ip-config-reader helper twin (0x4773ef0)",
+      "start": "0x4773ef0",
+      "end": "0x4773fb6",
+      "length": 198,
+      "target_body_sha256": "85c66b15c62dc881cb74557e47a72781ec05d85db36fb6ab0a4f86140bf84abb",
+      "source_path": "research/work-items/RE-012-node115-ip-config-reader/rebuilt.hex",
+      "source_offset": 1783,
+      "source_body_sha256": "c87a71461f8a0861aa70458fcd1dba902d436d0a0f851f406b2127eeb94206e6",
+      "reloc_path": "research/work-items/RE-012-node115-ip-config-reader/records.json",
+      "reloc_pointer": [
+        "records",
+        3,
+        "relocations"
+      ],
+      "relocation_count": 12,
+      "unmasked_bytes": 150,
+      "equal_unmasked_bytes": 150,
+      "raw_equal_bytes": 155,
+      "resolved_targets": [
+        {
+          "offset": 19,
+          "dest": "0x47735c0",
+          "section": ".text"
+        },
+        {
+          "offset": 39,
+          "dest": "0x64e01a8",
+          "section": ".got"
+        },
+        {
+          "offset": 51,
+          "dest": "0x44e417",
+          "section": ".rodata"
+        },
+        {
+          "offset": 61,
+          "dest": "0x4775f40",
+          "section": ".text"
+        },
+        {
+          "offset": 103,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 114,
+          "dest": "0x4775060",
+          "section": ".text"
+        },
+        {
+          "offset": 130,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 160,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 168,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 180,
+          "dest": "0x47751d0",
+          "section": ".text"
+        },
+        {
+          "offset": 188,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 194,
+          "dest": "0x64df4c0",
+          "section": ".got"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-rateconfig-50df4c0",
+      "group": "rateconfig_198",
+      "label": "transport rateconfig file helper twin (0x50df4c0)",
+      "start": "0x50df4c0",
+      "end": "0x50df586",
+      "length": 198,
+      "target_body_sha256": "e4c33a2f2840abf75917d47a0d5be9a4e087984baf7dd580307a9ac267eb4d29",
+      "source_path": "research/work-items/RE-012-node115-ip-config-file/rebuilt.hex",
+      "source_offset": 115,
+      "source_body_sha256": "e5746092cf9c7e6907253a47c20b3b02b3cfd815d68506c8f1a1916f66341465",
+      "reloc_path": "research/work-items/RE-012-node115-ip-config-file/records.json",
+      "reloc_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "relocation_count": 12,
+      "unmasked_bytes": 150,
+      "equal_unmasked_bytes": 150,
+      "raw_equal_bytes": 154,
+      "resolved_targets": [
+        {
+          "offset": 19,
+          "dest": "0x5616320",
+          "section": ".text"
+        },
+        {
+          "offset": 39,
+          "dest": "0x64e01a8",
+          "section": ".got"
+        },
+        {
+          "offset": 51,
+          "dest": "0x44e417",
+          "section": ".rodata"
+        },
+        {
+          "offset": 61,
+          "dest": "0x5101070",
+          "section": ".text"
+        },
+        {
+          "offset": 103,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 114,
+          "dest": "0x50f0580",
+          "section": ".text"
+        },
+        {
+          "offset": 130,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 160,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 168,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 180,
+          "dest": "0x50f06e0",
+          "section": ".text"
+        },
+        {
+          "offset": 188,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 194,
+          "dest": "0x64df4c0",
+          "section": ".got"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3911-async-greeting-2ced620",
+      "group": "async_greeting_144",
+      "label": "transport async-greeting/channel helper twin (0x2ced620)",
+      "start": "0x2ced620",
+      "end": "0x2ced6b0",
+      "length": 144,
+      "target_body_sha256": "04c25e5e43023854477ba06c553ee41c503761b997b555d65f6e687520250503",
+      "source_path": "research/work-items/RE-012-node115-async-greeting/rebuilt.hex",
+      "source_offset": 627,
+      "source_body_sha256": "a9fff2d9ef4d18aaa9b1fdb961a05dae02c5e3b059a5ab330675dd906f87002c",
+      "reloc_path": "research/work-items/RE-012-node115-async-greeting/records.json",
+      "reloc_pointer": [
+        "records",
+        1,
+        "relocations"
+      ],
+      "relocation_count": 8,
+      "unmasked_bytes": 112,
+      "equal_unmasked_bytes": 112,
+      "raw_equal_bytes": 112,
+      "resolved_targets": [
+        {
+          "offset": 18,
+          "dest": "0x64e1940",
+          "section": ".got"
+        },
+        {
+          "offset": 30,
+          "dest": "0x444d6d",
+          "section": ".rodata"
+        },
+        {
+          "offset": 40,
+          "dest": "0x2cd4190",
+          "section": ".text"
+        },
+        {
+          "offset": 87,
+          "dest": "0x64df4a0",
+          "section": ".got"
+        },
+        {
+          "offset": 104,
+          "dest": "0x2c96c90",
+          "section": ".text"
+        },
+        {
+          "offset": 126,
+          "dest": "0x2c98e60",
+          "section": ".text"
+        },
+        {
+          "offset": 134,
+          "dest": "0x63f0a50",
+          "section": ".plt"
+        },
+        {
+          "offset": 140,
+          "dest": "0x64df4c0",
+          "section": ".got"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+replayed shared-segment-maps
+replayed control-probes
+replayed middle-batch-lookup
+replayed tag-four-thresholds
+RE-004 #3913 fees #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xe6efbc 0x3ee6c20 0x3ee6d4c 0fa67f07e513961e98c4a85d05b33c5919de3bbf943bf917e6df754713a8add5
+3ee6c20 55 push rbp
+3ee6c21 4156 push r14
+3ee6c23 53 push rbx
+3ee6c24 4889f0 mov rax, rsi
+3ee6c27 48c1e839 shr rax, 0x39
+3ee6c2b 488b0f mov rcx, qword ptr [rdi]
+3ee6c2e 4c8b4708 mov r8, qword ptr [rdi + 8]
+3ee6c32 660f6ec0 movd xmm0, eax
+3ee6c36 660f60c0 punpcklbw xmm0, xmm0
+3ee6c3a f20f70c000 pshuflw xmm0, xmm0, 0
+3ee6c3f 660f70c044 pshufd xmm0, xmm0, 0x44
+3ee6c44 488b4210 mov rax, qword ptr [rdx + 0x10]
+3ee6c48 4c8b0a mov r9, qword ptr [rdx]
+3ee6c4b 488b5208 mov rdx, qword ptr [rdx + 8]
+3ee6c4f 4531d2 xor r10d, r10d
+3ee6c52 660f76c9 pcmpeqd xmm1, xmm1
+3ee6c56 4c21c6 and rsi, r8
+3ee6c59 f30f6f1431 movdqu xmm2, xmmword ptr [rcx + rsi]
+3ee6c5e 660f6fda movdqa xmm3, xmm2
+3ee6c62 660f74d8 pcmpeqb xmm3, xmm0
+3ee6c66 660fd7eb pmovmskb ebp, xmm3
+3ee6c6a 660f1f440000 nop word ptr [rax + rax]
+3ee6c70 4189eb mov r11d, ebp
+3ee6c73 6685ed test bp, bp
+3ee6c76 7468 je 0x3ee6ce0
+3ee6c78 f3410fbcdb tzcnt ebx, r11d
+3ee6c7d 4801f3 add rbx, rsi
+3ee6c80 0f829c000000 jb 0x3ee6d22
+3ee6c86 4c21c3 and rbx, r8
+3ee6c89 488d3cdd00000000 lea rdi, [rbx*8]
+3ee6c91 4989ce mov r14, rcx
+3ee6c94 4929fe sub r14, rdi
+3ee6c97 498b7ef8 mov rdi, qword ptr [r14 - 8]
+3ee6c9b 4839c7 cmp rdi, rax
+3ee6c9e 0f838b000000 jae 0x3ee6d2f
+3ee6ca4 418d6bff lea ebp, [r11 - 1]
+3ee6ca8 4421dd and ebp, r11d
+3ee6cab 486bff38 imul rdi, rdi, 0x38
+3ee6caf f3410f6f19 movdqu xmm3, xmmword ptr [r9]
+3ee6cb4 f30f6f643a20 movdqu xmm4, xmmword ptr [rdx + rdi + 0x20]
+3ee6cba 660f74e3 pcmpeqb xmm4, xmm3
+3ee6cbe 66410f6e5910 movd xmm3, dword ptr [r9 + 0x10]
+3ee6cc4 660f6e6c3a30 movd xmm5, dword ptr [rdx + rdi + 0x30]
+3ee6cca 660f74eb pcmpeqb xmm5, xmm3
+3ee6cce 660fdbec pand xmm5, xmm4
+3ee6cd2 660fd7fd pmovmskb edi, xmm5
+3ee6cd6 81ffffff0000 cmp edi, 0xffff
+3ee6cdc 7592 jne 0x3ee6c70
+3ee6cde eb2c jmp 0x3ee6d0c
+3ee6ce0 660f74d1 pcmpeqb xmm2, xmm1
+3ee6ce4 660fd7fa pmovmskb edi, xmm2
+3ee6ce8 85ff test edi, edi
+3ee6cea 7520 jne 0x3ee6d0c
+3ee6cec 4983faf0 cmp r10, -0x10
+3ee6cf0 744d je 0x3ee6d3f
+3ee6cf2 4983c210 add r10, 0x10
+3ee6cf6 4c01d6 add rsi, r10
+3ee6cf9 0f8357ffffff jae 0x3ee6c56
+3ee6cff 488d3d523c5902 lea rdi, [rip + 0x2593c52]
+3ee6d06 ff1514885f02 call qword ptr [rip + 0x25f8814]
+3ee6d0c 48c1e303 shl rbx, 3
+3ee6d10 4829d9 sub rcx, rbx
+3ee6d13 31c0 xor eax, eax
+3ee6d15 664585db test r11w, r11w
+3ee6d19 480f45c1 cmovne rax, rcx
+3ee6d1d 5b pop rbx
+3ee6d1e 415e pop r14
+3ee6d20 5d pop rbp
+3ee6d21 c3 ret
+3ee6d22 488d3d473c5902 lea rdi, [rip + 0x2593c47]
+3ee6d29 ff15f1875f02 call qword ptr [rip + 0x25f87f1]
+3ee6d2f 488d151a3b5902 lea rdx, [rip + 0x2593b1a]
+3ee6d36 4889c6 mov rsi, rax
+3ee6d39 ff15e1885f02 call qword ptr [rip + 0x25f88e1]
+3ee6d3f 488d3dfa3b5902 lea rdi, [rip + 0x2593bfa]
+3ee6d46 ff15d4875f02 call qword ptr [rip + 0x25f87d4]
+0x560f185 498dbc24583c0000 lea rdi, [r12 + 0x3c58]
+0x560f1a5 e8d67610ff call 0x4716880
+0x560f1d1 4889442478 mov qword ptr [rsp + 0x78], rax
+0x560f1f3 31f6 xor esi, esi
+0x560f1f5 4c89e2 mov rdx, r12
+0x560f1f8 e8638d4a00 call 0x5ab7f60
+0x471688b 488b5f10 mov rbx, qword ptr [rdi + 0x10]
+0x47168d5 488b4738 mov rax, qword ptr [rdi + 0x38]
+0x47168d9 488b4f40 mov rcx, qword ptr [rdi + 0x40]
+0x47168ec e84f0b0000 call 0x4717440
+0x4716903 4983c618 add r14, 0x18
+0x4716910 e80b037dff call 0x3ee6c20
+0x471691a 488b40f8 mov rax, qword ptr [rax - 8]
+0x4716921 7317 jae 0x471693a
+0x4716923 486bc038 imul rax, rax, 0x38
+0x5ab7fb3 e8e85bb6ff call 0x561dba0
+0x5ab8064 e8976098ff call 0x543e100
+0x543e11a 488b4710 mov rax, qword ptr [rdi + 0x10]
+0x543e12f 488b4708 mov rax, qword ptr [rdi + 8]
+duplicate high seed rejected
+bit hash bucket control 0 0x901a02585a27fba3 3 72
+bit hash bucket control 63 0xc541f9a30f0486ea 10 98
+cargo test -q --offline --locked --manifest-path src/node115-fees/Cargo.toml --test mapped_gate -- --nocapture --exact mapped
+mapped 4 0 63 33 5 -7 187 3fd51eb851eb851f beb0c6f7a0b5ed8d v
+mapped 4 0 63 33 5 -6 pass v
+mapped 4 0 63 33 9223372036854775807 1 pass vs
+mapped 4 0 63 34 5 -7 187 3fd5c28f5c28f5c3 beb0c6f7a0b5ed8d v
+mapped 4 0 63 34 5 -6 pass v
+mapped 4 0 63 34 9223372036854775807 1 pass vs
+mapped 4 1 63 33 5 -7 187 3fd51eb851eb851f beb0c6f7a0b5ed8d vrv
+mapped 4 1 63 33 5 -6 pass vrv
+mapped 4 1 63 33 9223372036854775807 1 pass vrvs
+mapped 4 1 63 34 5 -7 187 3fd5c28f5c28f5c3 beb0c6f7a0b5ed8d vrv
+mapped 4 1 63 34 5 -6 pass vrv
+mapped 4 1 63 34 9223372036854775807 1 pass vrvs
+mapped 4 2 63 33 5 -7 187 3fd51eb851eb851f beb0c6f7a0b5ed8d vrv
+mapped 4 2 63 33 5 -6 pass vrv
+mapped 4 2 63 33 9223372036854775807 1 pass vrvs
+mapped 4 2 63 34 5 -7 187 3fd5c28f5c28f5c3 beb0c6f7a0b5ed8d vrv
+mapped 4 2 63 34 5 -6 pass vrv
+mapped 4 2 63 34 9223372036854775807 1 pass vrvs
+mapped 4 3 63 33 5 -7 pass vrvv
+mapped 4 3 63 33 5 -6 pass vrvv
+mapped 4 3 63 33 9223372036854775807 1 pass vrvvs
+mapped 4 3 63 34 5 -7 187 3fd5c28f5c28f5c3 beb0c6f7a0b5ed8d vrvv
+mapped 4 3 63 34 5 -6 pass vrvv
+mapped 4 3 63 34 9223372036854775807 1 pass vrvvs
+840 / 840 matched 208 rejections

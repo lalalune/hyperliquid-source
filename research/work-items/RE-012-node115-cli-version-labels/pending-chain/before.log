@@ -1,0 +1,77 @@
+RE-001 #3906
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+47027dd82b980438a3dd34f384b83ab79cd86b7a1bc20bc526a9df357489ad49  src/hl-node/Cargo.lock
+69f80774b84d233892dddf3a7709564dc081ac3d4fca9e3d4f0eab8801769bc0  src/hl-node/src/cli.rs
+56a7904d0e84c32c16c1fa7275b1aede3f238f3687430327fd2f46899c8fd39e  src/hl-node/tests/root_chain.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test --locked --offline --manifest-path src/hl-node/Cargo.toml --target-dir work/3906/target --test root_chain --test root_chain_scope --test pending_child --test pending_run_values --test writer_switch_suffix --test child_switches -- --test-threads=1
+     Running tests/child_switches.rs (work/3906/target/debug/deps/child_switches-8be63c0fa90402d6)
+
+running 2 tests
+test repeated_child_arguments_are_checked_after_their_values ... ok
+test snapshot_switches_keep_presence_without_binding_suffix_values ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pending_child.rs (work/3906/target/debug/deps/pending_child-4264735a1200691a)
+
+running 2 tests
+test attached_switch_spelling_is_a_path_but_separate_switch_is_not ... ok
+test pending_child_values_preserve_scan_errors_and_command_actions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/pending_run_values.rs (work/3906/target/debug/deps/pending_run_values-52b127afc8ef5316)
+
+running 3 tests
+test omitted_empty_attached_and_separate_values_are_distinct ... ok
+test pending_values_do_not_fall_back_or_consume_the_next_long_switch ... ok
+test run_value_callbacks_precede_the_same_keys_count_check ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/root_chain.rs (work/3906/target/debug/deps/root_chain-7425b60d79293092)
+
+running 6 tests
+test attached_display_text_is_still_a_chain_value ... ok
+test chain_callbacks_precede_occurrence_limit ... ok
+test long_display_flags_use_the_name_before_the_first_equals ... FAILED
+test pending_chain_leaves_display_flags_at_the_root ... FAILED
+test pending_style_leaves_short_display_flags_with_the_child ... FAILED
+test recursive_results_precede_the_parent_callback ... ok
+
+failures:
+
+---- long_display_flags_use_the_name_before_the_first_equals stdout ----
+
+thread 'long_display_flags_use_the_name_before_the_first_equals' (84624) panicked at tests/root_chain.rs:62:5:
+assertion `left == right` failed
+  left: Err(UnknownOption("--version="))
+ right: Ok(Version)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- pending_chain_leaves_display_flags_at_the_root stdout ----
+
+thread 'pending_chain_leaves_display_flags_at_the_root' (84625) panicked at tests/root_chain.rs:55:9:
+assertion `left == right` failed: ["--chain", "-V", "run-validator"]
+  left: Err(InvalidChain("-V"))
+ right: Ok(Version)
+
+---- pending_style_leaves_short_display_flags_with_the_child stdout ----
+
+thread 'pending_style_leaves_short_display_flags_with_the_child' (84626) panicked at tests/root_chain.rs:91:5:
+assertion `left == right` failed
+  left: Err(InvalidReplicaStyle("-V"))
+ right: Ok(CommandVersion(RunValidator))
+
+
+failures:
+    long_display_flags_use_the_name_before_the_first_equals
+    pending_chain_leaves_display_flags_at_the_root
+    pending_style_leaves_short_display_flags_with_the_child
+
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test root_chain`
+exit 101

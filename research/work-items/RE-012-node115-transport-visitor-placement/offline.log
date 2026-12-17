@@ -1,0 +1,39 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+python3 -B research/work-items/RE-012-node115-transport-visitor-placement/rebuild.py --target-dir work/transport3911/build
+RE-012-node115-transport-visitor-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 21 bytes 551 before 463 references 22
+python3 -B research/work-items/RE-012-node115-transport-visitor-placement/rebuild.py --target-dir work/transport3911/independent
+RE-012-node115-transport-visitor-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 21 bytes 551 before 463 references 22
+test greeting_group_and_visitor_literals ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test_ambiguous_description_is_rejected (tests.test_transport_visitor_placement_115.VisitorPlacement.test_ambiguous_description_is_rejected) ... ok
+test_complete_disjoint_fdes (tests.test_transport_visitor_placement_115.VisitorPlacement.test_complete_disjoint_fdes) ... ok
+test_every_body_and_operand_is_checked (tests.test_transport_visitor_placement_115.VisitorPlacement.test_every_body_and_operand_is_checked) ... ok
+OK
+
+Offline rebuild on 61a87d112 after the latency-ema JSON dependency update
+python3 -B research/work-items/RE-012-node115-transport-visitor-placement/rebuild.py --target-dir work/transport3911/build
+RE-012-node115-transport-visitor-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 21 bytes 551 before 463 references 22
+--
+python3 -B research/work-items/RE-012-node115-transport-visitor-placement/rebuild.py --target-dir work/transport3911/independent
+RE-012-node115-transport-visitor-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 21 bytes 551 before 463 references 22
+test greeting_group_and_visitor_literals ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Offline replay on fd5e66ec0 with the moved path dependency
+python3 -B research/work-items/RE-012-node115-transport-visitor-placement/rebuild.py --target-dir work/transport3911/build
+RE-012-node115-transport-visitor-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 21 bytes 551 before 463 references 22
+--
+python3 -B research/work-items/RE-012-node115-transport-visitor-placement/rebuild.py --target-dir work/transport3911/independent
+RE-012-node115-transport-visitor-placement a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+raw equal 21 bytes 551 before 463 references 22
+test greeting_group_and_visitor_literals ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test_ambiguous_description_is_rejected (tests.test_transport_visitor_placement_115.VisitorPlacement.test_ambiguous_description_is_rejected) ... ok
+test_complete_disjoint_fdes (tests.test_transport_visitor_placement_115.VisitorPlacement.test_complete_disjoint_fdes) ... ok
+test_every_body_and_operand_is_checked (tests.test_transport_visitor_placement_115.VisitorPlacement.test_every_body_and_operand_is_checked) ... ok
+test_only_the_terminal_symbol_hash_can_vary (tests.test_transport_visitor_placement_115.VisitorPlacement.test_only_the_terminal_symbol_hash_can_vary) ... ok

@@ -1,0 +1,1109 @@
+{
+ "schema_version": 1,
+ "component": "node-runtime",
+ "issue": 3927,
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "summary": {
+  "candidate_thunks": 46,
+  "placed_raw_equal": 26,
+  "left_masked": 20,
+  "contradicted_predictions": 0,
+  "bytes": 650,
+  "raw_equal_bytes_before": 546,
+  "raw_equal_bytes_after": 650,
+  "other_type_literals_rejected": 312,
+  "partial_literals_rejected": 125
+ },
+ "records": [
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-2420320",
+   "registered_label": "node-runtime Visitor::expecting(struct PriorityKey) (0x2420320)",
+   "start": "0x2420320",
+   "literal_length": 18,
+   "vtables": [
+    "0x64250d0",
+    "0x642e578"
+   ],
+   "vtable_users": 6,
+   "witnesses": [
+    {
+     "site": "0x1ea79a9",
+     "vtable": "0x64250d0",
+     "fde": "0x1ea7390",
+     "names": [
+      "struct PriorityKey"
+     ]
+    }
+   ],
+   "type": "struct PriorityKey",
+   "rejected_literals": 5,
+   "destination": "0x7d0cc9",
+   "size": 25,
+   "offset": 0,
+   "compiler_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+   "linked_body_sha256": "93dbbfac76964fcaecea81d193b1c8ab51f28b8166e0017afc4c7a5a139ae20d",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-2420590",
+   "registered_label": "node-runtime Visitor::expecting(struct PriorityDequeEntry) (0x2420590)",
+   "start": "0x2420590",
+   "literal_length": 25,
+   "vtables": [
+    "0x6424570",
+    "0x642e6f8"
+   ],
+   "vtable_users": 5,
+   "witnesses": [
+    {
+     "site": "0x1e4ad25",
+     "vtable": "0x6424570",
+     "fde": "0x1e4a6d0",
+     "names": [
+      "struct PriorityDequeEntry"
+     ]
+    }
+   ],
+   "type": "struct PriorityDequeEntry",
+   "rejected_literals": 5,
+   "destination": "0x7d0f17",
+   "size": 25,
+   "offset": 25,
+   "compiler_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+   "linked_body_sha256": "95fe55b99d165141a10e6b6f1e6f08692a6d3d61b951c28e4df85ef9e19a179d",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-292c8b0",
+   "registered_label": "node-runtime Visitor::expecting(struct NewPriorityRateDelayParams) (0x292c8b0)",
+   "start": "0x292c8b0",
+   "literal_length": 33,
+   "vtables": [
+    "0x6424c30",
+    "0x6428508",
+    "0x643c258"
+   ],
+   "vtable_users": 6,
+   "witnesses": [
+    {
+     "site": "0x1e8406b",
+     "vtable": "0x6424c30",
+     "fde": "0x1e82f80",
+     "names": [
+      "struct NewPriorityRateDelayParams"
+     ]
+    },
+    {
+     "site": "0x20989db",
+     "vtable": "0x6428508",
+     "fde": "0x2097210",
+     "names": [
+      "struct NewPriorityRateDelayParams"
+     ]
+    },
+    {
+     "site": "0x211639d",
+     "vtable": "0x6428508",
+     "fde": "0x2115190",
+     "names": [
+      "struct NewPriorityRateDelayParams"
+     ]
+    }
+   ],
+   "type": "struct NewPriorityRateDelayParams",
+   "rejected_literals": 8,
+   "destination": "0x7da439",
+   "size": 25,
+   "offset": 50,
+   "compiler_body_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+   "linked_body_sha256": "bede3a3ab3190402aa5571440177acae235e28d3846ac5cf082911ab38c39529",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-w3-exp-158-struct-validatorl1streamaction-292cb50",
+   "registered_label": "serde Visitor::expecting (struct ValidatorL1StreamAction) (0x292cb50)",
+   "start": "0x292cb50",
+   "literal_length": 30,
+   "vtables": [
+    "0x6427a48"
+   ],
+   "vtable_users": 2,
+   "witnesses": [
+    {
+     "site": "0x20143bf",
+     "vtable": "0x6427a48",
+     "fde": "0x2013b50",
+     "names": [
+      "struct ValidatorL1StreamAction"
+     ]
+    },
+    {
+     "site": "0x20e68fa",
+     "vtable": "0x6427a48",
+     "fde": "0x20e62c0",
+     "names": [
+      "struct ValidatorL1StreamAction"
+     ]
+    }
+   ],
+   "type": "struct ValidatorL1StreamAction",
+   "rejected_literals": 3,
+   "destination": "0x79d0a8",
+   "size": 25,
+   "offset": 75,
+   "compiler_body_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+   "linked_body_sha256": "e1cbd16fc24a29a7ff07f45d65bd55bc3b384563df1e5a70354f76ab0968e3a6",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-w3-exp-159-struct-validatorl1streamtracker-292da70",
+   "registered_label": "serde Visitor::expecting (struct ValidatorL1StreamTracker) (0x292da70)",
+   "start": "0x292da70",
+   "literal_length": 31,
+   "vtables": [
+    "0x64246f0",
+    "0x643bd78"
+   ],
+   "vtable_users": 5,
+   "witnesses": [
+    {
+     "site": "0x1e5a0f7",
+     "vtable": "0x64246f0",
+     "fde": "0x1e59890",
+     "names": [
+      "struct ValidatorL1StreamTracker"
+     ]
+    }
+   ],
+   "type": "struct ValidatorL1StreamTracker",
+   "rejected_literals": 5,
+   "destination": "0x7ba83a",
+   "size": 25,
+   "offset": 100,
+   "compiler_body_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+   "linked_body_sha256": "ce31da2e789483020d5f01d3759aba6f9203d155daf0754e50047429d44a24b9",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-w4-29b0290",
+   "registered_label": "node::firewall_ips::FirewallEntry Visitor::expecting (copy 1)",
+   "start": "0x29b0290",
+   "literal_length": 20,
+   "vtables": [
+    "0x6425290",
+    "0x6440fe8"
+   ],
+   "vtable_users": 5,
+   "witnesses": [
+    {
+     "site": "0x1eb4b51",
+     "vtable": "0x6425290",
+     "fde": "0x1eb4400",
+     "names": [
+      "struct FirewallEntry"
+     ]
+    }
+   ],
+   "type": "struct FirewallEntry",
+   "rejected_literals": 4,
+   "destination": "0x46590f",
+   "size": 25,
+   "offset": 125,
+   "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_body_sha256": "108856cc56fdf4683498341ed78f7a301a8d3f3dbea72c7ff62f331e867af4a0",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-2c7d190",
+   "registered_label": "node-runtime Visitor::expecting(struct PriorityTracker) (0x2c7d190)",
+   "start": "0x2c7d190",
+   "literal_length": 22,
+   "vtables": [
+    "0x64253b0",
+    "0x644bcb8"
+   ],
+   "vtable_users": 5,
+   "witnesses": [
+    {
+     "site": "0x1ebb894",
+     "vtable": "0x64253b0",
+     "fde": "0x1eba6d0",
+     "names": [
+      "struct PriorityTracker"
+     ]
+    }
+   ],
+   "type": "struct PriorityTracker",
+   "rejected_literals": 5,
+   "destination": "0x7b9e25",
+   "size": 25,
+   "offset": 150,
+   "compiler_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_body_sha256": "0b980b0c4bab3e8fa5e3276c82f55080adb5ed9c52513123d5601aa4d6fcec64",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-2c7d270",
+   "registered_label": "node-runtime Visitor::expecting(struct PriorityRateDelayParams) (0x2c7d270)",
+   "start": "0x2c7d270",
+   "literal_length": 30,
+   "vtables": [
+    "0x6424ab0",
+    "0x644bb18"
+   ],
+   "vtable_users": 5,
+   "witnesses": [
+    {
+     "site": "0x1e74609",
+     "vtable": "0x6424ab0",
+     "fde": "0x1e73a40",
+     "names": [
+      "struct PriorityRateDelayParams"
+     ]
+    }
+   ],
+   "type": "struct PriorityRateDelayParams",
+   "rejected_literals": 5,
+   "destination": "0x7ba1e8",
+   "size": 25,
+   "offset": 175,
+   "compiler_body_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+   "linked_body_sha256": "c1e8bec031a31a379418744f14793cef0499f80aa8c7e4fe2337cd3ef4e57e01",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-2c7d4d0",
+   "registered_label": "node-runtime Visitor::expecting(struct GossipPriorityParams) (0x2c7d4d0)",
+   "start": "0x2c7d4d0",
+   "literal_length": 27,
+   "vtables": [
+    "0x6425d90",
+    "0x644bb38"
+   ],
+   "vtable_users": 5,
+   "witnesses": [
+    {
+     "site": "0x1f12c95",
+     "vtable": "0x6425d90",
+     "fde": "0x1f12800",
+     "names": [
+      "struct GossipPriorityParams"
+     ]
+    }
+   ],
+   "type": "struct GossipPriorityParams",
+   "rejected_literals": 5,
+   "destination": "0x7b9f97",
+   "size": 25,
+   "offset": 200,
+   "compiler_body_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+   "linked_body_sha256": "556654294b315d17f1bd722450504a5db158ea71de276dd613df871d8bcedef9",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-2c7d530",
+   "registered_label": "node-runtime Visitor::expecting(struct PublisherVisorVersionReport) (0x2c7d530)",
+   "start": "0x2c7d530",
+   "literal_length": 34,
+   "vtables": [
+    "0x6426150",
+    "0x644bab8"
+   ],
+   "vtable_users": 5,
+   "witnesses": [
+    {
+     "site": "0x1f30600",
+     "vtable": "0x6426150",
+     "fde": "0x1f2feb0",
+     "names": [
+      "struct PublisherVisorVersionReport"
+     ]
+    }
+   ],
+   "type": "struct PublisherVisorVersionReport",
+   "rejected_literals": 5,
+   "destination": "0x7ba1c6",
+   "size": 25,
+   "offset": 225,
+   "compiler_body_sha256": "20eca3e59069180940754aa91d87dca57cf71cc59b7d61805796c99b12ad0cc9",
+   "linked_body_sha256": "d2575eb4c5a7debc15164069749b93d424291f3a8709c659b646099f00f92c4d",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-w4-2d4a160",
+   "registered_label": "ErrDurGuard Visitor::expecting (copy 1)",
+   "start": "0x2d4a160",
+   "literal_length": 18,
+   "vtables": [
+    "0x6425570",
+    "0x644fa18"
+   ],
+   "vtable_users": 5,
+   "witnesses": [
+    {
+     "site": "0x1eca33d",
+     "vtable": "0x6425570",
+     "fde": "0x1ec9a20",
+     "names": [
+      "struct ErrDurGuard"
+     ]
+    }
+   ],
+   "type": "struct ErrDurGuard",
+   "rejected_literals": 5,
+   "destination": "0x468871",
+   "size": 25,
+   "offset": 250,
+   "compiler_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+   "linked_body_sha256": "a5974aee1e107459403d4e4c8723b313317f92a1a5d14a7192cb228979a4c8e0",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-w3-exp-158-struct-validatorl1streamaction-366a020",
+   "registered_label": "serde Visitor::expecting (struct ValidatorL1StreamAction) (0x366a020)",
+   "start": "0x366a020",
+   "literal_length": 30,
+   "vtables": [
+    "0x646ff18"
+   ],
+   "vtable_users": 2,
+   "witnesses": [
+    {
+     "site": "0x39a787f",
+     "vtable": "0x646ff18",
+     "fde": "0x39a7010",
+     "names": [
+      "struct ValidatorL1StreamAction"
+     ]
+    },
+    {
+     "site": "0x39c315a",
+     "vtable": "0x646ff18",
+     "fde": "0x39c2b20",
+     "names": [
+      "struct ValidatorL1StreamAction"
+     ]
+    }
+   ],
+   "type": "struct ValidatorL1StreamAction",
+   "rejected_literals": 3,
+   "destination": "0x79d0a8",
+   "size": 25,
+   "offset": 275,
+   "compiler_body_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+   "linked_body_sha256": "a0da74d00f334c7825e1166c4340844d5a81b823189eb1e2f0ea3468786f0c83",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-w4-38dbb20",
+   "registered_label": "ErrDurGuard Visitor::expecting (copy 2)",
+   "start": "0x38dbb20",
+   "literal_length": 18,
+   "vtables": [
+    "0x646c510",
+    "0x6480ea0"
+   ],
+   "vtable_users": 17,
+   "witnesses": [
+    {
+     "site": "0x408a284",
+     "vtable": "0x6480ea0",
+     "fde": "0x40898f0",
+     "names": [
+      "struct ErrDurGuard"
+     ]
+    }
+   ],
+   "type": "struct ErrDurGuard",
+   "rejected_literals": 5,
+   "destination": "0x468871",
+   "size": 25,
+   "offset": 300,
+   "compiler_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+   "linked_body_sha256": "15e4174d32bcc70cdad0982f56e10ed456855400beaeac7cd9221ff130763ca5",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-3c4cff0",
+   "registered_label": "node-runtime Visitor::expecting(struct PublisherVisorVersionReport) (0x3c4cff0)",
+   "start": "0x3c4cff0",
+   "literal_length": 34,
+   "vtables": [
+    "0x6475138",
+    "0x6481280"
+   ],
+   "vtable_users": 17,
+   "witnesses": [
+    {
+     "site": "0x40b1c97",
+     "vtable": "0x6481280",
+     "fde": "0x40b14f0",
+     "names": [
+      "struct PublisherVisorVersionReport"
+     ]
+    }
+   ],
+   "type": "struct PublisherVisorVersionReport",
+   "rejected_literals": 5,
+   "destination": "0x7ba1c6",
+   "size": 25,
+   "offset": 325,
+   "compiler_body_sha256": "20eca3e59069180940754aa91d87dca57cf71cc59b7d61805796c99b12ad0cc9",
+   "linked_body_sha256": "3ef4859a4de59c9769f6a2c663594c4ff0f231190fc15fc04c4891bfeddee48b",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-3c4d1d0",
+   "registered_label": "node-runtime Visitor::expecting(struct PriorityRateDelayParams) (0x3c4d1d0)",
+   "start": "0x3c4d1d0",
+   "literal_length": 30,
+   "vtables": [
+    "0x64746b8",
+    "0x6481a80"
+   ],
+   "vtable_users": 17,
+   "witnesses": [
+    {
+     "site": "0x40fc036",
+     "vtable": "0x6481a80",
+     "fde": "0x40fb430",
+     "names": [
+      "struct PriorityRateDelayParams"
+     ]
+    }
+   ],
+   "type": "struct PriorityRateDelayParams",
+   "rejected_literals": 5,
+   "destination": "0x7ba1e8",
+   "size": 25,
+   "offset": 350,
+   "compiler_body_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+   "linked_body_sha256": "1c96697caeb21ed9bd964072591eeb3ec3eb51283c5937042ca24b7206f718fd",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-3c4d390",
+   "registered_label": "node-runtime Visitor::expecting(struct PriorityTracker) (0x3c4d390)",
+   "start": "0x3c4d390",
+   "literal_length": 22,
+   "vtables": [
+    "0x6474c18",
+    "0x6481960"
+   ],
+   "vtable_users": 17,
+   "witnesses": [
+    {
+     "site": "0x40f1798",
+     "vtable": "0x6481960",
+     "fde": "0x40f0560",
+     "names": [
+      "struct PriorityTracker"
+     ]
+    }
+   ],
+   "type": "struct PriorityTracker",
+   "rejected_literals": 5,
+   "destination": "0x7b9e25",
+   "size": 25,
+   "offset": 375,
+   "compiler_body_sha256": "63e579e683694440701ce2bf57a5926a84fba589c5e8bff5164e08c42cfaa384",
+   "linked_body_sha256": "8044c0f7aa7cc31b1fe1144c49df4ab98c88b474687a2be134922b2f4c243949",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-3c4d470",
+   "registered_label": "node-runtime Visitor::expecting(struct GossipPriorityParams) (0x3c4d470)",
+   "start": "0x3c4d470",
+   "literal_length": 27,
+   "vtables": [
+    "0x6474c78",
+    "0x6481ea0"
+   ],
+   "vtable_users": 16,
+   "witnesses": [
+    {
+     "site": "0x411b156",
+     "vtable": "0x6481ea0",
+     "fde": "0x411ac80",
+     "names": [
+      "struct GossipPriorityParams"
+     ]
+    }
+   ],
+   "type": "struct GossipPriorityParams",
+   "rejected_literals": 5,
+   "destination": "0x7b9f97",
+   "size": 25,
+   "offset": 400,
+   "compiler_body_sha256": "7b4792d819befb87a3c021d353664af8ca06bf852c27fcbf0d4c82cc4da490bb",
+   "linked_body_sha256": "96eb6f25b1afe7e4d6b41cb88d50fcf2f4c96973ba8fde0d90bfab0295074ce5",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-w3-exp-159-struct-validatorl1streamtracker-3c4d7f0",
+   "registered_label": "serde Visitor::expecting (struct ValidatorL1StreamTracker) (0x3c4d7f0)",
+   "start": "0x3c4d7f0",
+   "literal_length": 31,
+   "vtables": [
+    "0x6474e78",
+    "0x64801c0"
+   ],
+   "vtable_users": 17,
+   "witnesses": [
+    {
+     "site": "0x4029a62",
+     "vtable": "0x64801c0",
+     "fde": "0x4029300",
+     "names": [
+      "struct ValidatorL1StreamTracker"
+     ]
+    }
+   ],
+   "type": "struct ValidatorL1StreamTracker",
+   "rejected_literals": 5,
+   "destination": "0x7ba83a",
+   "size": 25,
+   "offset": 425,
+   "compiler_body_sha256": "60fd898c1a763f5a113d1e1b6c233c947ad97f96e68321c97c94cbe713c46d61",
+   "linked_body_sha256": "f55f2e35c781d79a5ebb69a058f668ca00a841e67f7efce5be5d6076ccd1fb9b",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-44dc7b0",
+   "registered_label": "node-runtime Visitor::expecting(struct PriorityDequeEntry) (0x44dc7b0)",
+   "start": "0x44dc7b0",
+   "literal_length": 25,
+   "vtables": [
+    "0x6481b40",
+    "0x64896c0"
+   ],
+   "vtable_users": 17,
+   "witnesses": [
+    {
+     "site": "0x4101923",
+     "vtable": "0x6481b40",
+     "fde": "0x4101270",
+     "names": [
+      "struct PriorityDequeEntry"
+     ]
+    }
+   ],
+   "type": "struct PriorityDequeEntry",
+   "rejected_literals": 5,
+   "destination": "0x7d0f17",
+   "size": 25,
+   "offset": 450,
+   "compiler_body_sha256": "f32b3b5feb16cc49484db8272e5773dd85a34072e35e31d8ec114caca709e882",
+   "linked_body_sha256": "748072671b824e90f30ca6b4d23485d9c4d5b765f1a212da96dea35aae248b2e",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-44dc850",
+   "registered_label": "node-runtime Visitor::expecting(struct PriorityKey) (0x44dc850)",
+   "start": "0x44dc850",
+   "literal_length": 18,
+   "vtables": [
+    "0x6480ba0",
+    "0x6489920"
+   ],
+   "vtable_users": 17,
+   "witnesses": [
+    {
+     "site": "0x40742c1",
+     "vtable": "0x6480ba0",
+     "fde": "0x4073c50",
+     "names": [
+      "struct PriorityKey"
+     ]
+    }
+   ],
+   "type": "struct PriorityKey",
+   "rejected_literals": 5,
+   "destination": "0x7d0cc9",
+   "size": 25,
+   "offset": 475,
+   "compiler_body_sha256": "d03057c99fe9f9fecef35a4822df78844ce82e35e8a6a901774c2661df1db12f",
+   "linked_body_sha256": "e06f29fdf4e252f06d314e48e118b9a0b91b89ba5f531d28abb508b4b3f3b740",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-46de3b0",
+   "registered_label": "node-runtime Visitor::expecting(struct NewPriorityRateDelayParams) (0x46de3b0)",
+   "start": "0x46de3b0",
+   "literal_length": 33,
+   "vtables": [
+    "0x6470898",
+    "0x647f8e0",
+    "0x6490310"
+   ],
+   "vtable_users": 18,
+   "witnesses": [
+    {
+     "site": "0x3a2b5cd",
+     "vtable": "0x6470898",
+     "fde": "0x3a2a3c0",
+     "names": [
+      "struct NewPriorityRateDelayParams"
+     ]
+    },
+    {
+     "site": "0x3a4bd6b",
+     "vtable": "0x6470898",
+     "fde": "0x3a4a5a0",
+     "names": [
+      "struct NewPriorityRateDelayParams"
+     ]
+    },
+    {
+     "site": "0x3fe9f07",
+     "vtable": "0x647f8e0",
+     "fde": "0x3fe8df0",
+     "names": [
+      "struct NewPriorityRateDelayParams"
+     ]
+    }
+   ],
+   "type": "struct NewPriorityRateDelayParams",
+   "rejected_literals": 8,
+   "destination": "0x7da439",
+   "size": 25,
+   "offset": 500,
+   "compiler_body_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+   "linked_body_sha256": "e290e977c86561e209c829d7d34c8b341b381c653f7a05d22447a8900ddb5141",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-w4-4d9c5d0",
+   "registered_label": "node::firewall_ips::FirewallEntry Visitor::expecting (copy 2)",
+   "start": "0x4d9c5d0",
+   "literal_length": 20,
+   "vtables": [
+    "0x649a838",
+    "0x64a4628"
+   ],
+   "vtable_users": 17,
+   "witnesses": [
+    {
+     "site": "0x526b671",
+     "vtable": "0x64a4628",
+     "fde": "0x526af20",
+     "names": [
+      "struct FirewallEntry"
+     ]
+    }
+   ],
+   "type": "struct FirewallEntry",
+   "rejected_literals": 4,
+   "destination": "0x46590f",
+   "size": 25,
+   "offset": 525,
+   "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_body_sha256": "cce631b7574e6d50301babf41d932ea405b8d1726dcea6a777b0ad2ebe95fa1e",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-w4-51ad490",
+   "registered_label": "node::visor_time_lock::VisorTimeLock Visitor::expecting",
+   "start": "0x51ad490",
+   "literal_length": 20,
+   "vtables": [
+    "0x64a2120",
+    "0x64a4648"
+   ],
+   "vtable_users": 16,
+   "witnesses": [
+    {
+     "site": "0x526c336",
+     "vtable": "0x64a4648",
+     "fde": "0x526b810",
+     "names": [
+      "struct VisorTimeLock"
+     ]
+    }
+   ],
+   "type": "struct VisorTimeLock",
+   "rejected_literals": 2,
+   "destination": "0x469b7e",
+   "size": 25,
+   "offset": 550,
+   "compiler_body_sha256": "90354380cbc1e7b70a394e5528827a3b6f60ea49f2b50780e8831d3946615b5f",
+   "linked_body_sha256": "0de697273e25c6005cccf7ad06e214cd808baaf8bf838d6a3c3a61c75dc486b7",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-w3-exp-158-struct-validatorl1streamaction-51ad820",
+   "registered_label": "serde Visitor::expecting (struct ValidatorL1StreamAction) (0x51ad820)",
+   "start": "0x51ad820",
+   "literal_length": 30,
+   "vtables": [
+    "0x64ac770"
+   ],
+   "vtable_users": 1,
+   "witnesses": [
+    {
+     "site": "0x56c1c6f",
+     "vtable": "0x64ac770",
+     "fde": "0x56c1400",
+     "names": [
+      "struct ValidatorL1StreamAction"
+     ]
+    }
+   ],
+   "type": "struct ValidatorL1StreamAction",
+   "rejected_literals": 3,
+   "destination": "0x79d0a8",
+   "size": 25,
+   "offset": 575,
+   "compiler_body_sha256": "396998344f9cb9394c708ff47db8dd03f6907054d39057d0c153fda64b22a0fa",
+   "linked_body_sha256": "9e19ab69c90df9c10c0f1815efae8b4e6d7a72806636e71d5913c0c2d5bb37e1",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-53d6630",
+   "registered_label": "node-runtime Visitor::expecting(struct NewPriorityRateDelayParams) (0x53d6630)",
+   "start": "0x53d6630",
+   "literal_length": 33,
+   "vtables": [
+    "0x64a4d20",
+    "0x64ad050"
+   ],
+   "vtable_users": 4,
+   "witnesses": [
+    {
+     "site": "0x570ff2b",
+     "vtable": "0x64ad050",
+     "fde": "0x570e760",
+     "names": [
+      "struct NewPriorityRateDelayParams"
+     ]
+    }
+   ],
+   "type": "struct NewPriorityRateDelayParams",
+   "rejected_literals": 8,
+   "destination": "0x7da439",
+   "size": 25,
+   "offset": 600,
+   "compiler_body_sha256": "d974973a0804af8d1a5bc36659bc9e1cbba835b9baf57b9e5aaf88183893961c",
+   "linked_body_sha256": "65fb7053e5930106149f6dc5d928b15f25384771eb09c37fe1ad5e919f5d422e",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  },
+  {
+   "id": "node115-fp-w4-5616bf0",
+   "registered_label": "node::gossip_config::GossipConfigInner Visitor::expecting",
+   "start": "0x5616bf0",
+   "literal_length": 24,
+   "vtables": [
+    "0x64a4508",
+    "0x64a8918"
+   ],
+   "vtable_users": 16,
+   "witnesses": [
+    {
+     "site": "0x5262e02",
+     "vtable": "0x64a4508",
+     "fde": "0x5261d90",
+     "names": [
+      "struct GossipConfigInner"
+     ]
+    }
+   ],
+   "type": "struct GossipConfigInner",
+   "rejected_literals": 2,
+   "destination": "0x929290",
+   "size": 25,
+   "offset": 625,
+   "compiler_body_sha256": "15e19e719fe1d4b7b74a6e20939775f3a58f02ad15026de0c822dc2fea8a6d9a",
+   "linked_body_sha256": "dd35ba9edcb24ea7bde969779e4497b1229c977f28dd35a4c9cb59be4b87222e",
+   "raw_equal_bytes_before": 21,
+   "raw_equal_bytes_after": 25
+  }
+ ],
+ "unplaced": [
+  {
+   "id": "node115-fp-w3-exp-086-struct-nodemetadata-15b8b30",
+   "start": "0x15b8b30",
+   "literal_length": 19,
+   "vtables": [
+    "0x63fbf30"
+   ],
+   "vtable_users": 1,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-2420240",
+   "start": "0x2420240",
+   "literal_length": 25,
+   "vtables": [
+    "0x642eb98"
+   ],
+   "vtable_users": 1,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  },
+  {
+   "id": "node115-fp-w4-2773f70",
+   "start": "0x2773f70",
+   "literal_length": 15,
+   "vtables": [
+    "0x64261f0",
+    "0x64395b8"
+   ],
+   "vtable_users": 5,
+   "witnesses": [
+    {
+     "site": "0x1f32db8",
+     "vtable": "0x64261f0",
+     "fde": "0x1f32740",
+     "names": [
+      "struct Hardfork"
+     ]
+    }
+   ],
+   "type": "struct Hardfork",
+   "rejected_literals": [
+    6069994,
+    6108581,
+    7948386,
+    8139030,
+    9501517
+   ],
+   "unplaced": "9 whole literals"
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-2c7d390",
+   "start": "0x2c7d390",
+   "literal_length": 22,
+   "vtables": [
+    "0x6425170",
+    "0x644be18"
+   ],
+   "vtable_users": 5,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-3c4d410",
+   "start": "0x3c4d410",
+   "literal_length": 22,
+   "vtables": [
+    "0x64754d8",
+    "0x647fe40"
+   ],
+   "vtable_users": 17,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  },
+  {
+   "id": "node115-fp-w4-42297f0",
+   "start": "0x42297f0",
+   "literal_length": 15,
+   "vtables": [
+    "0x6481c00",
+    "0x64834d8"
+   ],
+   "vtable_users": 16,
+   "witnesses": [
+    {
+     "site": "0x4104d71",
+     "vtable": "0x6481c00",
+     "fde": "0x41046b0",
+     "names": [
+      "struct Hardfork"
+     ]
+    }
+   ],
+   "type": "struct Hardfork",
+   "rejected_literals": [
+    6069994,
+    6108581,
+    7948386,
+    8139030,
+    9501517
+   ],
+   "unplaced": "9 whole literals"
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-4229850",
+   "start": "0x4229850",
+   "literal_length": 25,
+   "vtables": [
+    "0x64836d8"
+   ],
+   "vtable_users": 1,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  },
+  {
+   "id": "node115-fp-w3-exp-159-struct-validatorl1streamtracker-4d9c190",
+   "start": "0x4d9c190",
+   "literal_length": 31,
+   "vtables": [
+    "0x649acd8"
+   ],
+   "vtable_users": 3,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  },
+  {
+   "id": "node115-fp-w4-4d9c550",
+   "start": "0x4d9c550",
+   "literal_length": 18,
+   "vtables": [
+    "0x649aad8"
+   ],
+   "vtable_users": 6,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  },
+  {
+   "id": "node115-fp-w4-4d9c900",
+   "start": "0x4d9c900",
+   "literal_length": 15,
+   "vtables": [
+    "0x649adf8"
+   ],
+   "vtable_users": 4,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-50d9560",
+   "start": "0x50d9560",
+   "literal_length": 25,
+   "vtables": [
+    "0x64a0aa0"
+   ],
+   "vtable_users": 1,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-51ad4b0",
+   "start": "0x51ad4b0",
+   "literal_length": 18,
+   "vtables": [
+    "0x64a21c0"
+   ],
+   "vtable_users": 4,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-51ad860",
+   "start": "0x51ad860",
+   "literal_length": 25,
+   "vtables": [
+    "0x64a21a0"
+   ],
+   "vtable_users": 4,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-5616530",
+   "start": "0x5616530",
+   "literal_length": 27,
+   "vtables": [
+    "0x64a8a38"
+   ],
+   "vtable_users": 4,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-56166d0",
+   "start": "0x56166d0",
+   "literal_length": 22,
+   "vtables": [
+    "0x64a8c38"
+   ],
+   "vtable_users": 3,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-5616730",
+   "start": "0x5616730",
+   "literal_length": 22,
+   "vtables": [
+    "0x64a8a78"
+   ],
+   "vtable_users": 4,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-5616850",
+   "start": "0x5616850",
+   "literal_length": 30,
+   "vtables": [
+    "0x64a8ed8"
+   ],
+   "vtable_users": 4,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  },
+  {
+   "id": "node115-fp-dbg-w1-node-runtime-5616910",
+   "start": "0x5616910",
+   "literal_length": 34,
+   "vtables": [
+    "0x64a8c18"
+   ],
+   "vtable_users": 4,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  },
+  {
+   "id": "node115-fp-w4-564d6e0",
+   "start": "0x564d6e0",
+   "literal_length": 16,
+   "vtables": [
+    "0x64aade0"
+   ],
+   "vtable_users": 1,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  },
+  {
+   "id": "node115-fp-w3-exp-086-struct-nodemetadata-5a2f3b0",
+   "start": "0x5a2f3b0",
+   "literal_length": 19,
+   "vtables": [
+    "0x649b938"
+   ],
+   "vtable_users": 1,
+   "witnesses": [],
+   "unplaced": "no element-count name"
+  }
+ ]
+}

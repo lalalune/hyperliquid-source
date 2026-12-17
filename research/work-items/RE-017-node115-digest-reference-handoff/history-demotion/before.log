@@ -1,0 +1,52 @@
+   Compiling node115-digest-reference-handoff v0.1.0 (src/node115-digest-reference-handoff)
+error[E0425]: cannot find type `VoteHistory` in this scope
+  --> tests/demotion.rs:24:16
+   |
+24 | fn check(side: VoteHistory, rows: BTreeMap<u64, [u64; 9]>) {
+   |                ^^^^^^^^^^^ not found in this scope
+
+error[E0433]: cannot find type `VoteHistory` in this scope
+  --> tests/demotion.rs:49:32
+   |
+49 |                 let mut left = VoteHistory::Tree(all.clone());
+   |                                ^^^^^^^^^^^ use of undeclared type `VoteHistory`
+
+error[E0433]: cannot find type `VoteHistory` in this scope
+  --> tests/demotion.rs:65:23
+   |
+65 |     let mut history = VoteHistory::Tree(tree(65, 65));
+   |                       ^^^^^^^^^^^ use of undeclared type `VoteHistory`
+
+error[E0599]: no method named `apply_history_rows` found for struct `node115_digest_reference_handoff::timer::PendingProducer` in the current scope
+   --> tests/demotion.rs:86:18
+    |
+ 86 |         producer.apply_history_rows(&mut history, 50034, Clock(20, 1, 0), &batch, || calls
+    |         ---------^^^^^^^^^^^^^^^^^^
+    |
+help: there is a method `apply_rows` with a similar name, but with different arguments
+   --> timer.rs:474:5
+    |
+474 | /     pub fn apply_rows(
+475 | |         &mut self,
+476 | |         tracker: &mut TrackerProjection,
+477 | |         state_key: u64,
+478 | |         now: Clock,
+479 | |         rows: &[[u8; 104]],
+480 | |     ) -> Option<usize> {
+    | |______________________^
+
+error[E0433]: cannot find type `VoteHistory` in this scope
+  --> tests/demotion.rs:26:9
+   |
+26 |         VoteHistory::Tree(t) => {
+   |         ^^^^^^^^^^^ use of undeclared type `VoteHistory`
+
+error[E0433]: cannot find type `VoteHistory` in this scope
+  --> tests/demotion.rs:30:9
+   |
+30 |         VoteHistory::Flat(r) => {
+   |         ^^^^^^^^^^^ use of undeclared type `VoteHistory`
+
+Some errors have detailed explanations: E0425, E0433, E0599.
+For more information about an error, try `rustc --explain E0425`.
+error: could not compile `node115-digest-reference-handoff` (test "demotion") due to 6 previous errors

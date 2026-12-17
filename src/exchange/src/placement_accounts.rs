@@ -2,6 +2,7 @@
 //! See RE-010-node115-exchange-placement-accounts.
 use crate::{
     orchestrator::Exchange,
+    perp_ledgers::{publish_user, TransferBalances},
     placement::{Placement, PlacementRequest},
     placement_gate::PlacementMarket,
     trading::OrderError,
@@ -34,6 +35,17 @@ impl PlacementState for Admission<'_> {
 
 pub trait AccountMarket: PlacementMarket {
     type Rejection;
+    fn preprocess(
+        _: &PlacementRequest<'_, Self>,
+        _: &mut Exchange,
+        _: &mut AccountState,
+        _: &HandlerContext,
+    ) -> Result<(), OrderError> {
+        Ok(())
+    }
+    fn perpetual(self) -> Option<PerpAsset> {
+        None
+    }
     fn location(self, exchange: &Exchange, side: Side) -> Result<OrderLocation, OrderError>;
     fn rejection(self, err: Self::Rejection) -> OrderError;
 }
@@ -49,6 +61,9 @@ pub(crate) fn external_perp(asset: PerpAsset) -> u32 {
 impl AccountMarket for PerpAsset {
     /// Live first word of the market error at 0x2c3cddc.
     type Rejection = u64;
+    fn perpetual(self) -> Option<PerpAsset> {
+        Some(self)
+    }
     fn location(self, _: &Exchange, _: Side) -> Result<OrderLocation, OrderError> {
         Ok(OrderLocation::Perpetual(self.pdi().0 as usize))
     }
@@ -60,6 +75,32 @@ impl AccountMarket for PerpAsset {
 
 impl AccountMarket for SpotAsset {
     type Rejection = OrderError;
+    fn preprocess(
+        request: &PlacementRequest<'_, Self>,
+        exchange: &mut Exchange,
+        accounts: &mut AccountState,
+        context: &HandlerContext,
+    ) -> Result<(), OrderError> {
+        let now = context.now.and_then(|moment| {
+            let (days, seconds, nanos) = moment.parts();
+            crate::clock::ExchangeTime::from_words([
+                l1_shared::daycount_date::node115_date_from_ce_days(days),
+                seconds,
+                nanos,
+            ])
+        });
+        exchange.dispatch_spot_shortfall(
+            request.order,
+            accounts,
+            context,
+            request.user,
+            now,
+            |ex, accounts, row, time| {
+                ex.cancel_spot_order(accounts, row, time, &mut node115_assets::NoopOverflowSink)
+                    .map(|_| ())
+            },
+        )
+    }
     fn location(self, exchange: &Exchange, side: Side) -> Result<OrderLocation, OrderError> {
         let pair = exchange
             .spot_meta
@@ -79,8 +120,8 @@ impl AccountMarket for SpotAsset {
 
 impl Exchange {
     /// Run one inner book operation on a dispatcher-checked order. Spot
-    /// takes the ordinary path into 0x2c3b470. The special preprocessing
-    /// at 0x2bb33a0 and 0x2bb2ec0 is outside this entry point.
+    /// runs the shortfall pass before 0x2c3b470. This entry returns the
+    /// placement reply only. Use place_spot_in_account for the +0x7bc path.
     pub fn place_in_account<A: AccountMarket, B: Book>(
         &mut self,
         request: &PlacementRequest<'_, A>,
@@ -94,6 +135,7 @@ impl Exchange {
             &PlacementRequest<'_, A>,
         ) -> Result<Placement<A>, A::Rejection>,
     ) -> Result<Placement<A>, OrderError> {
+        A::preprocess(request, self, admission.accounts, context)?;
         self.with_placement_account(request, admission, context, book, |ex, gate, book| {
             operation(ex, gate, book, request).map_err(|error| request.order.asset.rejection(error))
         })
@@ -109,6 +151,8 @@ impl Exchange {
     ) -> Result<R, OrderError> {
         let asset = request.order.asset;
         let location = asset.location(self, request.order.side)?;
+        let user = request.user;
+        let mut before = TransferBalances::read(book, admission.accounts, user);
         let result = admission.with_order_account(
             request.user,
             context,
@@ -116,10 +160,19 @@ impl Exchange {
             location,
             self.global_settings.dex_abstraction_enabled,
             |gate, book| {
-                let saved = operation(self, gate, book);
+                let prepared = std::mem::take(&mut before).apply(self, book, gate.accounts, user);
+                let mut saved = prepared.and_then(|()| operation(self, gate, book));
+                if let Some(asset) = asset.perpetual() {
+                    if let Err(error) = publish_user(self, book, gate.accounts, asset, user) {
+                        saved = Err(error);
+                    }
+                }
+                before = TransferBalances::read(book, gate.accounts, user);
                 (saved, self.global_settings.dex_abstraction_enabled)
             },
         );
+        // Restoration also runs when the market rejects the order.
+        before.apply(self, book, admission.accounts, user)?;
         match result {
             Ok(saved) => saved,
             Err(DispatchError::Rejected(tag)) => Err(OrderError::Status(tag)),

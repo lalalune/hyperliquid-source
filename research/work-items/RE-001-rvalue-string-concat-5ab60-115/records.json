@@ -59,9 +59,10 @@
     },
     "steal_into_return": {
       "heap_lhs": "return pointer = lhs data, return size = lhs size, return capacity = lhs capacity; lhs reset to empty SSO (pointer = lhs + 0x10, size 0, byte 0)",
-      "sso_lhs": "return pointer = return + 0x10; lhs bytes plus terminating NUL copied into the return SSO buffer (copy routine at 0x5d5ac58: qword loop with 4-byte, 2-byte and 1-byte tails); return size = lhs size; lhs keeps its appended bytes"
+      "sso_lhs": "return pointer = return + 0x10; lhs bytes plus terminating NUL copied into the return SSO buffer (copy routine at 0x5d5ac58: qword loop with 4-byte, 2-byte and 1-byte tails); return size = lhs size; lhs reset to empty SSO at 0x5d5abed..0x5d5abf8"
     },
-    "result_representation": "SSO exactly when total <= 15, heap otherwise"
+    "result_representation": "0x5d5abd5 compares the data pointer returned in the string object with that object plus 0x10. The heap transfer copies the post-append capacity qword at 0x5d5abdd and 0x5d5abe1.",
+    "external_assumption": "The model assumes in-place capacity retention or libstdc++ growth. The node imports _M_append."
   },
   "insert_path": {
     "entry": "0x5d5ac08",

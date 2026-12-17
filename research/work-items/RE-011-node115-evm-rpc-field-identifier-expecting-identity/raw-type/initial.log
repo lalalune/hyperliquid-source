@@ -1,0 +1,23 @@
+0000000000000000 <_ZN9typed392212invalid_type17h65d75e6d8b747467E>:
+   0:	48 83 ec 48          	sub    $0x48,%rsp
+   4:	48 89 34 24          	mov    %rsi,(%rsp)
+   8:	48 89 54 24 08       	mov    %rdx,0x8(%rsp)
+   d:	48 8b 47 10          	mov    0x10(%rdi),%rax
+  11:	48 89 44 24 40       	mov    %rax,0x40(%rsp)
+  16:	0f 10 07             	movups (%rdi),%xmm0
+  19:	0f 29 44 24 30       	movaps %xmm0,0x30(%rsp)
+  1e:	48 8d 44 24 30       	lea    0x30(%rsp),%rax
+  23:	48 89 44 24 10       	mov    %rax,0x10(%rsp)
+  28:	48 8b 05 00 00 00 00 	mov    0x0(%rip),%rax        # 2f <_ZN9typed392212invalid_type17h65d75e6d8b747467E+0x2f>
+			2b: R_X86_64_GOTPCREL	_ZN60_$LT$unexpected3922..Token$u20$as$u20$core..fmt..Display$GT$3fmt17h1479b7263d8feca4E-0x4
+  2f:	48 89 44 24 18       	mov    %rax,0x18(%rsp)
+  34:	48 89 e0             	mov    %rsp,%rax
+  37:	48 89 44 24 20       	mov    %rax,0x20(%rsp)
+  3c:	48 8d 05 00 00 00 00 	lea    0x0(%rip),%rax        # 43 <_ZN9typed392212invalid_type17h65d75e6d8b747467E+0x43>
+			3f: R_X86_64_PC32	_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17he4287ee7c850e5baE-0x4
+  43:	48 89 44 24 28       	mov    %rax,0x28(%rsp)
+  48:	48 8d 7c 24 10       	lea    0x10(%rsp),%rdi
+  4d:	e8 00 00 00 00       	call   52 <_ZN9typed392212invalid_type17h65d75e6d8b747467E+0x52>
+			4e: R_X86_64_PLT32	.text._ZN9typed39225owned17hae11f4470f7ce639E-0x4
+  52:	48 83 c4 48          	add    $0x48,%rsp
+  56:	c3                   	ret

@@ -1,0 +1,36 @@
+kind	a	b	c	d
+fde	0x2e1b6b0	0x2e1da0e	9054	53102a5861adaaef5b17e6b0846f7a0031bd22a3b8de61a9d0442cc6a80d9cfb
+anchor	0x2e1b6d0	mov rbx, rsi	-	-
+anchor	0x2e1b6db	add rsi, 0x110	-	-
+anchor	0x2e1b6e2	lea rdi, [rsp + 0xa18]	-	-
+anchor	0x2e1b6ea	mov r14, qword ptr [rip + 0x36c3e17]	-	-
+anchor	0x2e1b6f1	mov edx, 0xb8	-	-
+anchor	0x2e1b6f9	lea rsi, [rbx + 0x40]	-	-
+anchor	0x2e1b6fd	lea rdi, [rsp + 0x1a40]	-	-
+anchor	0x2e1b705	mov edx, 0x90	-	-
+anchor	0x2e1b91c	movups xmm0, xmmword ptr [rsp + 0xab8]	-	-
+anchor	0x2e1b924	movaps xmmword ptr [rsp + 0xf0], xmm0	-	-
+anchor	0x2e1b92c	mov eax, dword ptr [rsp + 0xac8]	-	-
+anchor	0x2e1b933	mov dword ptr [rsp + 0x100], eax	-	-
+anchor	0x2e1b98d	mov rax, qword ptr [rsp + 0x1ab0]	-	-
+anchor	0x2e1b9ab	mov r15, qword ptr [rsp + 0x1ab8]	-	-
+anchor	0x2e1b9bb	mov r13, qword ptr [rip + 0x36c418e]	-	-
+anchor	0x2e1b9f9	mov edx, 0x14	-	-
+anchor	0x2e1ba51	mov bl, 1	-	-
+anchor	0x2e1ba62	xor ebx, ebx	-	-
+anchor	0x2e1bdaf	xor ebx, ebx	-	-
+anchor	0x2e1bb76	mov dword ptr [rsp + 0x54], ebx	-	-
+anchor	0x2e1cb32	mov ebp, dword ptr [rsp + 0x54]	-	-
+anchor	0x2e1cb53	mov ebp, dword ptr [rsp + 0x54]	-	-
+anchor	0x2e1ccea	mov eax, dword ptr [rsp + 0x100]	-	-
+anchor	0x2e1ccf1	mov dword ptr [rsp + 0x18f0], eax	-	-
+anchor	0x2e1ccf8	movaps xmm0, xmmword ptr [rsp + 0xf0]	-	-
+anchor	0x2e1cd00	movaps xmmword ptr [rsp + 0x18e0], xmm0	-	-
+anchor	0x2e1cf14	mov byte ptr [rsp + 0x18f4], bpl	-	-
+anchor	0x2e1cf58	lea rsi, [rsp + 0xd20]	-	-
+anchor	0x2e1cf60	mov edx, 0xbd8	-	-
+anchor	0x2e1cf68	call qword ptr [rip + 0x36c259a]	-	-
+import	0x64dfb50	GLOB_DAT	memcmp	-
+import	0x64df508	GLOB_DAT	memcpy	-
+rsp+0x54	store	0x2e1bb76	loads	0x2e1cb32,0x2e1cb53
+rbp-live	0x2e1cb53	0x2e1cf14	126 insns, 8 calls	no rbp write

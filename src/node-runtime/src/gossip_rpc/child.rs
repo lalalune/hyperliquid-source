@@ -112,19 +112,14 @@ impl ChildPeerReport {
     /// comparison and take the writer lock only on the changed path.
     pub fn record_if_changed(&mut self, now: impl FnOnce() -> NaiveDateTime) -> bool {
         let next = self.source.read().unwrap().clone();
-        if self.cached.as_ref() == Some(&next) {
-            return false;
-        }
-        {
+        crate::peer_report::report_if_changed(&mut self.cached, next, |next| {
             let mut log = self.output.lock().unwrap();
             let stamp = now();
             log.write_line(&stamp, |line| {
-                serde_json::to_writer(line, &(stamp, ("child_peers status", &next)))
+                serde_json::to_writer(line, &(stamp, ("child_peers status", next)))
             });
-        }
-        // A normal return commits the cache even if the writer dropped a line.
-        self.cached = Some(next);
-        true
+        })
+        .is_some()
     }
 
     /// Supply the executor's relative sleep and UTC clock. The first wait

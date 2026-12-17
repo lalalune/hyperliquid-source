@@ -1,0 +1,85 @@
+# RE-002 #3906. Linux x86-64 offline transcript excerpts
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10 Capstone 5.0.7
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  work/hl-node-115.bin
+2a7e2214f0fa0035c36401070355920f223af83b2909fc46e40af9cd25f34862  work/3906-scheduler-callbacks/baseline.json
+5389cd47126f0cdf4c07d3b306445f7b2151302abb53b892f7c477520c734d42  research/work-items/RE-001-node115-foundation-blocking-handoff/build.sh
+eb395fbd082cb5bdda19ae2fd8874296e5331624e52ea4254c6f4266510983c3  research/work-items/RE-001-node115-foundation-blocking-handoff/verify.py
+246a0f3c28811888f008313a153e4f21d332e1b147632f68165cbbd208f319a0  research/work-items/RE-001-node115-foundation-blocking-handoff/driver.rs
+0b3db139d0aa69f3068b0316b0e89a379ea2cc1aaeb01b419418faafd49cea36  research/work-items/RE-001-node115-foundation-blocking-handoff/records.json
+cea235651da176605a375f9fe9be7b67fc2bcd323e3e6a765e88e14b82364be9  research/work-items/RE-001-node115-foundation-blocking-handoff/rebuilt.hex
+274a4351186453c98a46bb15e985c93243acad4aa8d90e50de9e4fd5529475d2  research/work-items/RE-001-node115-foundation-blocking/lib.rs
+0d93dc24e13c3e08c68a49538b361d5c0f0cdb4c9bc9ff3e851b78108c03712e  research/work-items/RE-001-node115-foundation-blocking/Cargo.lock
+9785ec41e04d894ef2a66e1fb08866d6b1b62fd414ca012c7f8ec639733530e8  research/work-items/RE-001-node115-foundation-blocking/verify.py
+3ba754cd9df4108d41abbe80b7326e60f1b9b4445e03a8d6f9dcbb14a4391a31  research/work-items/RE-001-node115-foundation-blocking/Cargo.toml
+e662ee5558f722a39d253667a9d448494c99499a127b18f6c62c3b13ab853152  src/node115-base/src/blocking.rs
+dcea9350ff0609be04d3347906ab0bed99b7781e0e5cb05941b9dca6ae313b76  research/work-items/RE-001-node115-foundation-occurrences/Cargo.toml
+46e8c35a44a5a6f4f21e05040bbe175c9dd08c04e574430160c24217d1a26db0  research/work-items/RE-001-node115-foundation-occurrences/Cargo.lock
+# Before the runtime-drop merge, then after removing the overlap.
+c9e6853e1f4d739e53dfd95f1d4776eaed6bfe4439f5e33f3819f5a343469afd  work/3906-scheduler-callbacks/upstream.json
+# Reuse locked dependencies from independent scheduler build c
+   Compiling tokio v1.53.1
+    Finished `release` profile [optimized] target(s) in 27.57s
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 1m 08s
+$ bash research/work-items/RE-001-node115-foundation-blocking-handoff/build.sh work/3906-blocking-schedulers/run-c/tokio/release/deps work/3906-blocking-schedulers/run-c/allocator/release/deps work/3906-scheduler-callbacks/build-c/1 1
+$ bash research/work-items/RE-001-node115-foundation-blocking-handoff/build.sh work/3906-blocking-schedulers/run-c/tokio/release/deps work/3906-blocking-schedulers/run-c/allocator/release/deps work/3906-scheduler-callbacks/build-c/4 4
+$ python3 -B research/work-items/RE-001-node115-foundation-blocking-handoff/verify.py work/3906-scheduler-callbacks/build-c/4 work/3906-scheduler-callbacks/build-c/1
+26 opcode changes, 451 redirects, 98 method addresses checked.
+14 worker handoffs, 7 shared methods, two supplemental only.
+7 new, 17 rechecked, 13160 bytes total.
+ValueError: changed records.json
+$ python3 -B research/work-items/RE-002-node115-blocking-task-callbacks/rebuild.py work/3906-scheduler-callbacks/build-c work/3906-scheduler-callbacks/upstream.json work/3906-scheduler-callbacks/recheck-c
+26 opcode changes, 451 redirects, 98 method addresses checked.
+14 worker handoffs, 7 shared methods, two supplemental only.
+6 new, 18 rechecked, 13160 bytes total.
+Rechecked 26 compiler bodies 13160 d7b6cc1e08121fdd674c94260580b500bc3efc00e1ae050e6b58e42f2c92a74f
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+placements {'windows': 24, 'new': 19, 'size': 10378, 'new_bytes': 9773, 'before': 8685, 'fields': 445, 'kinds': {9: 204, 4: 87, 22: 16, 2: 112, 23: 26}, 'roles': {'cell': 3, 'guard': 3, 'abort': 1, 'join': 3, 'poll': 2, 'dealloc': 1, 'schedule': 4, 'shutdown': 1, 'cancel': 3, 'complete': 3}}
+placed 3dbe1ec1fc40f4dff10f209f6dfff6ab019a1e3d1edac10eb80657cc14c7575d
+63d21b4017b0d08a9e4a2269225b98ec7ad3588124a05e26d3bb2a1f83b37785  work/3906-scheduler-callbacks/recheck-c/comparison.json
+3dbe1ec1fc40f4dff10f209f6dfff6ab019a1e3d1edac10eb80657cc14c7575d  work/3906-scheduler-callbacks/recheck-c/placed.bin
+bd7f392a916939da8e2d1bcc0b959badffa34f11fbe82ef0d50e4dba44eb670f  work/3906-scheduler-callbacks/recheck-c/previous.json
+# Reuse locked dependencies from independent scheduler build d
+   Compiling tokio v1.53.1
+    Finished `release` profile [optimized] target(s) in 20.22s
+   Compiling tikv-jemallocator v0.6.0
+    Finished `release` profile [optimized] target(s) in 1m 23s
+$ bash research/work-items/RE-001-node115-foundation-blocking-handoff/build.sh work/3906-blocking-schedulers/run-d/tokio/release/deps work/3906-blocking-schedulers/run-d/allocator/release/deps work/3906-scheduler-callbacks/build-d/1 1
+$ bash research/work-items/RE-001-node115-foundation-blocking-handoff/build.sh work/3906-blocking-schedulers/run-d/tokio/release/deps work/3906-blocking-schedulers/run-d/allocator/release/deps work/3906-scheduler-callbacks/build-d/4 4
+$ python3 -B research/work-items/RE-001-node115-foundation-blocking-handoff/verify.py work/3906-scheduler-callbacks/build-d/4 work/3906-scheduler-callbacks/build-d/1
+26 opcode changes, 451 redirects, 98 method addresses checked.
+14 worker handoffs, 7 shared methods, two supplemental only.
+7 new, 17 rechecked, 13160 bytes total.
+ValueError: changed records.json
+$ python3 -B research/work-items/RE-002-node115-blocking-task-callbacks/rebuild.py work/3906-scheduler-callbacks/build-d work/3906-scheduler-callbacks/upstream.json work/3906-scheduler-callbacks/recheck-d
+26 opcode changes, 451 redirects, 98 method addresses checked.
+14 worker handoffs, 7 shared methods, two supplemental only.
+6 new, 18 rechecked, 13160 bytes total.
+Rechecked 26 compiler bodies 13160 d7b6cc1e08121fdd674c94260580b500bc3efc00e1ae050e6b58e42f2c92a74f
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+placements {'windows': 24, 'new': 19, 'size': 10378, 'new_bytes': 9773, 'before': 8685, 'fields': 445, 'kinds': {9: 204, 4: 87, 22: 16, 2: 112, 23: 26}, 'roles': {'cell': 3, 'guard': 3, 'abort': 1, 'join': 3, 'poll': 2, 'dealloc': 1, 'schedule': 4, 'shutdown': 1, 'cancel': 3, 'complete': 3}}
+placed 3dbe1ec1fc40f4dff10f209f6dfff6ab019a1e3d1edac10eb80657cc14c7575d
+63d21b4017b0d08a9e4a2269225b98ec7ad3588124a05e26d3bb2a1f83b37785  work/3906-scheduler-callbacks/recheck-d/comparison.json
+3dbe1ec1fc40f4dff10f209f6dfff6ab019a1e3d1edac10eb80657cc14c7575d  work/3906-scheduler-callbacks/recheck-d/placed.bin
+bd7f392a916939da8e2d1bcc0b959badffa34f11fbe82ef0d50e4dba44eb670f  work/3906-scheduler-callbacks/recheck-d/previous.json
+# First test assumed a CALL at the shutdown completion edge.
+    self.assertEqual(self.calls(g["shutdown"])[g[helper]], 1)
+AssertionError: 0 != 1
+$ objdump -d --start-address=0x2b2da00 --stop-address=0x2b2dac8 work/hl-node-115.bin
+ 2b2da5b:	e8 50 3f 00 00       	call   2b319b0
+ 2b2da6a:	e9 21 64 00 00       	jmp    2b33e90
+ 2b2da72:	e8 59 c7 f8 ff       	call   2aba1d0
+$ python3 -B tests/test_blocking_task_callbacks_115.py
+....
+----------------------------------------------------------------------
+Ran 4 tests in 1.404s
+
+OK

@@ -10,7 +10,7 @@ import capstone as cs
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "RE-009-node115-rocksdb-checkpoint-properties"))
-from verify_properties import Object, SHA256, at, caption, compare, import_name, load_image, relative, require, sha, signed
+from verify_properties import Object, SHA256, at, compare, import_name, load_image, relative, require, sha, signed, stable
 
 READ, OUTER, INNER, BYTES = 0x3ef1790, 0x411f770, 0x40833f0, 0x3fd2880
 WRITE, RECORD, ENTRY, ARRAY, NUMBER = 0x38c2230, 0x36c5cf0, 0x46545c0, 0x4670ae0, 0x4648c20
@@ -243,14 +243,14 @@ def verify(im, directory):
                 require(a == -4 and k in (2, 4, 9) and pos == 0, "unexpected mask")
                 dest = start+n+4+signed(target, n)
                 binding(im, slots, funcs, obj, dest, k, label, key)
-                refs.append(dict(offset=n, destination=dest, symbol=caption(label)))
+                refs.append(dict(offset=n, destination=dest, symbol=stable(label)))
             require(len(refs) == len(masks), "edge count")
             changed = bytes([code[0]^1])+code[1:]
             require(not compare(changed, target, masks)["relocation_qualified"], "damaged entry")
         else:
             require(not equal, "reassess changed comparison")
         print(hex(start), len(target), len(code), result["raw_equal_bytes"] if result else "size mismatch")
-        records.append(dict(start=start, end=end, symbol=caption(name), target_body_sha256=sha(target),
+        records.append(dict(start=start, end=end, symbol=stable(name), target_body_sha256=sha(target),
                             target_hex=target.hex(), source_offset=len(raw), source_size=len(code),
                             source_body_sha256=sha(code), relocations=masks, comparison=result, bindings=refs))
         raw.extend(code)

@@ -1,0 +1,43 @@
+== RE-005 0x4e05c10 box-record3 decode, 2026-12-17, rustc 1.95.0 (59807616e 2026-04-14), cargo offline
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-serialization-box-record3-decode/rebuild.py --rebuild
+  reloc +71 kind 4 _RINvXNtCskE4R78MFThr_3app3recNtB3_6RecordNtCskXugAcv34E5_12bincode_fork6Decode6decodeINtBF_11DecoderImplNtBF_11SliceReaderNtBF_13ConfigurationEEB5_ -> node field points at 0x5968840
+  reloc +132 kind 9 memcpy -> node field points at 0x64df508
+  reloc +145 kind 4 _RINvXNtCskE4R78MFThr_3app3recNtB3_6RecordNtCskXugAcv34E5_12bincode_fork6Decode6decodeINtBF_11DecoderImplNtBF_11SliceReaderNtBF_13ConfigurationEEB5_ -> node field points at 0x5968840
+  reloc +201 kind 9 memcpy -> node field points at 0x64df508
+  reloc +214 kind 4 _RINvXNtCskE4R78MFThr_3app3recNtB3_6RecordNtCskXugAcv34E5_12bincode_fork6Decode6decodeINtBF_11DecoderImplNtBF_11SliceReaderNtBF_13ConfigurationEEB5_ -> node field points at 0x5968840
+  reloc +302 kind 9 memcpy -> node field points at 0x64df508
+  reloc +394 kind 9 _rjem_malloc -> node field points at 0x64df480
+  reloc +424 kind 9 memcpy -> node field points at 0x64df508
+  reloc +452 kind 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error -> node field points at 0x64df490
+REBUILD OK: 0x4e05c10..0x4e05dd8 456 B, 423 raw-equal, 420/420 non-relocation bytes equal, 9 relocations (36 B)
+(exit 0)
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-serialization-box-record3-decode/rebuild.py --check
+  reloc +71 kind 4 _RINvXNtCskE4R78MFThr_3app3recNtB3_6RecordNtCskXugAcv34E5_12bincode_fork6Decode6decodeINtBF_11DecoderImplNtBF_11SliceReaderNtBF_13ConfigurationEEB5_ -> node field points at 0x5968840
+  reloc +132 kind 9 memcpy -> node field points at 0x64df508
+  reloc +145 kind 4 _RINvXNtCskE4R78MFThr_3app3recNtB3_6RecordNtCskXugAcv34E5_12bincode_fork6Decode6decodeINtBF_11DecoderImplNtBF_11SliceReaderNtBF_13ConfigurationEEB5_ -> node field points at 0x5968840
+  reloc +201 kind 9 memcpy -> node field points at 0x64df508
+  reloc +214 kind 4 _RINvXNtCskE4R78MFThr_3app3recNtB3_6RecordNtCskXugAcv34E5_12bincode_fork6Decode6decodeINtBF_11DecoderImplNtBF_11SliceReaderNtBF_13ConfigurationEEB5_ -> node field points at 0x5968840
+  reloc +302 kind 9 memcpy -> node field points at 0x64df508
+  reloc +394 kind 9 _rjem_malloc -> node field points at 0x64df480
+  reloc +424 kind 9 memcpy -> node field points at 0x64df508
+  reloc +452 kind 9 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error -> node field points at 0x64df490
+CHECK OK: 0x4e05c10..0x4e05dd8 456 B, 423 raw-equal, 420/420 non-relocation bytes equal, 9 relocations (36 B)
+(exit 0)
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-serialization-box-record3-decode/rebuild.py --negative
+NEGATIVE codegen-units=1: 420 B (target 456 B), non-relocation difference offsets: None
+NEGATIVE array literal inline: 443 B (target 456 B), non-relocation difference offsets: None
+(exit 0)
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-serialization-box-record3-decode/destinations.py
+GOT 0x64df480: type 8 RELATIVE -> 0x6355830
+  covered by node115-native-w3-tls-0315 (tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_malloc), dependency=native-libraries
+GOT 0x64df490: type 8 RELATIVE -> 0x141e251
+  covered by node115-reserve-failure-141e251 (alloc::alloc::handle_alloc_error), dependency=rust-alloc
+GOT 0x64df508: type 6 symbol memcpy
+call 0x5968840:
+  covered by node115-fp-re005-u8x2048-usize-pair-5968840 (serialization decode of an unidentified record {usize, usize, newtype over [u8; 2048]} (SliceReader, 0x5968840)), start=0x5968840
+(exit 0)
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-node115-serialization-box-record3-decode/twins.py
+135313 FDEs scanned; 456-byte FDEs equal outside relocations: ['0x4e05c10']
+(exit 0)
+$ python3 tools/byte_window_overlaps.py   (empty output = no overlapping node115 windows)
+(exit 0)

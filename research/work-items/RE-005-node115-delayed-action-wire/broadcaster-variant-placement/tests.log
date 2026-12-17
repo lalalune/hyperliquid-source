@@ -1,0 +1,340 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+GNU ld (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+6d4b11ca00d2fac6f1d79052c10a33afc7738101b51e1fb4e2f50302824d4e24  src/action-wire/Cargo.lock
+b87675f107076acc65f820db084abfbb40a0742633ac9cc3c52c35cb362b3d59  src/action-wire/src/user/msgpack.rs
+0fc70d4926e6c1ade9b70b263dcadee4e9154c1d4aa1b91c90898bcf5189b917  src/action-wire/src/rmp_signable.rs
+20bc48ef2d077cb0db2a0e1bbeef961a6c13648783bae3e8ed1c06d6db0afcf2  research/work-items/RE-005-node115-delayed-action-wire/broadcaster-variant-placement/variant.rs
+   Compiling node115-agent-erase-state v0.1.0 (/home/user/project/src/node115-agent-erase-state)
+   Compiling node115-signed-action-four-field v0.1.0 (/home/user/project/src/node115-signed-action-four-field)
+   Compiling l1-shared v0.1.0 (/home/user/project/src/l1-shared)
+   Compiling action-wire v0.1.0 (/home/user/project/src/action-wire)
+    Finished `release` profile [optimized] target(s) in 4.59s
+
+variant.o:     file format elf64-x86-64
+
+
+Disassembly of section .text.variant:
+
+0000000000000000 <variant>:
+   0:	41 57                	push   %r15
+   2:	41 56                	push   %r14
+   4:	53                   	push   %rbx
+   5:	48 83 ec 10          	sub    $0x10,%rsp
+   9:	49 89 d6             	mov    %rdx,%r14
+   c:	48 89 fb             	mov    %rdi,%rbx
+   f:	4c 8d 7e 01          	lea    0x1(%rsi),%r15
+  13:	80 3e 01             	cmpb   $0x1,(%rsi)
+  16:	75 50                	jne    68 <variant+0x68>
+  18:	48 89 e7             	mov    %rsp,%rdi
+  1b:	4c 89 f6             	mov    %r14,%rsi
+  1e:	ba 01 00 00 00       	mov    $0x1,%edx
+  23:	e8 00 00 00 00       	call   28 <variant+0x28>
+			24: R_X86_64_PLT32	map-0x4
+  28:	48 8b 04 24          	mov    (%rsp),%rax
+  2c:	48 83 f8 02          	cmp    $0x2,%rax
+  30:	75 7a                	jne    ac <variant+0xac>
+  32:	48 8d 35 00 00 00 00 	lea    0x0(%rip),%rsi        # 39 <variant+0x39>
+			35: R_X86_64_PC32	.rodata..Lanon.7e2b6346a5b7294c546789e6b05c421e.7-0x4
+  39:	ba 0b 00 00 00       	mov    $0xb,%edx
+  3e:	4c 89 f7             	mov    %r14,%rdi
+  41:	e8 00 00 00 00       	call   46 <variant+0x46>
+			42: R_X86_64_PLT32	key-0x4
+  46:	48 83 f8 02          	cmp    $0x2,%rax
+  4a:	75 65                	jne    b1 <variant+0xb1>
+  4c:	48 8d 15 00 00 00 00 	lea    0x0(%rip),%rdx        # 53 <variant+0x53>
+			4f: R_X86_64_PC32	.rodata..Lanon.7e2b6346a5b7294c546789e6b05c421e.2-0x4
+  53:	b9 07 00 00 00       	mov    $0x7,%ecx
+  58:	48 89 df             	mov    %rbx,%rdi
+  5b:	4c 89 f6             	mov    %r14,%rsi
+  5e:	4d 89 f8             	mov    %r15,%r8
+  61:	e8 00 00 00 00       	call   66 <variant+0x66>
+			62: R_X86_64_PLT32	address-0x4
+  66:	eb 5e                	jmp    c6 <variant+0xc6>
+  68:	48 89 e7             	mov    %rsp,%rdi
+  6b:	4c 89 f6             	mov    %r14,%rsi
+  6e:	ba 01 00 00 00       	mov    $0x1,%edx
+  73:	e8 00 00 00 00       	call   78 <variant+0x78>
+			74: R_X86_64_PLT32	map-0x4
+  78:	48 8b 04 24          	mov    (%rsp),%rax
+  7c:	48 83 f8 02          	cmp    $0x2,%rax
+  80:	75 2a                	jne    ac <variant+0xac>
+  82:	48 8d 35 00 00 00 00 	lea    0x0(%rip),%rsi        # 89 <variant+0x89>
+			85: R_X86_64_PC32	.rodata..Lanon.7e2b6346a5b7294c546789e6b05c421e.8-0x4
+  89:	ba 03 00 00 00       	mov    $0x3,%edx
+  8e:	4c 89 f7             	mov    %r14,%rdi
+  91:	e8 00 00 00 00       	call   96 <variant+0x96>
+			92: R_X86_64_PLT32	key-0x4
+  96:	48 83 f8 02          	cmp    $0x2,%rax
+  9a:	75 15                	jne    b1 <variant+0xb1>
+  9c:	48 89 df             	mov    %rbx,%rdi
+  9f:	4c 89 fe             	mov    %r15,%rsi
+  a2:	4c 89 f2             	mov    %r14,%rdx
+  a5:	e8 00 00 00 00       	call   aa <variant+0xaa>
+			a6: R_X86_64_PLT32	evm-0x4
+  aa:	eb 1a                	jmp    c6 <variant+0xc6>
+  ac:	48 8b 54 24 08       	mov    0x8(%rsp),%rdx
+  b1:	48 b9 00 00 00 00 00 	movabs $0x8000000000000000,%rcx
+  b8:	00 00 80
+  bb:	48 89 0b             	mov    %rcx,(%rbx)
+  be:	48 89 43 08          	mov    %rax,0x8(%rbx)
+  c2:	48 89 53 10          	mov    %rdx,0x10(%rbx)
+  c6:	48 89 d8             	mov    %rbx,%rax
+  c9:	48 83 c4 10          	add    $0x10,%rsp
+  cd:	5b                   	pop    %rbx
+  ce:	41 5e                	pop    %r14
+  d0:	41 5f                	pop    %r15
+  d2:	c3                   	ret
+32 successes, 32 outer key errors, 192 variant errors passed
+32 successes, 32 outer key errors, 192 variant errors passed
+
+Relocation section '.rela.text._ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h60f424d3dbe0dbdfE' at offset 0x2d80 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000000000f  0000001500000009 R_X86_64_GOTPCREL      0000000000000000 _RNvXsh_NtCsgEmfK2I1SDS_4core3fmteNtB5_5Debug3fmt - 4
+
+Relocation section '.rela.text.unlikely._ZN4core9panicking13assert_failed17h474068d06cd2a522E' at offset 0x2d98 contains 2 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000020  0000000d00000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.7e2b6346a5b7294c546789e6b05c421e.1 - 4
+000000000000002f  0000001700000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner - 4
+
+Relocation section '.rela.text.address' at offset 0x2dc8 contains 4 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000000007e  0000001900000009 R_X86_64_GOTPCREL      0000000000000000 _ZN11action_wire4user7msgpack16BroadcasterWrite6append17he4593d0004a09c9fE - 4
+000000000000009e  0000000f00000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.7e2b6346a5b7294c546789e6b05c421e.3 - 4
+00000000000000a5  0000001000000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.7e2b6346a5b7294c546789e6b05c421e.4 - 4
+00000000000000b1  0000001600000004 R_X86_64_PLT32         0000000000000000 _ZN4core9panicking13assert_failed17h474068d06cd2a522E - 4
+
+Relocation section '.rela.text.evm' at offset 0x2e28 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000052  0000001900000009 R_X86_64_GOTPCREL      0000000000000000 _ZN11action_wire4user7msgpack16BroadcasterWrite6append17he4593d0004a09c9fE - 4
+
+Relocation section '.rela.text.key' at offset 0x2e40 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000000003a  0000001900000009 R_X86_64_GOTPCREL      0000000000000000 _ZN11action_wire4user7msgpack16BroadcasterWrite6append17he4593d0004a09c9fE - 4
+
+Relocation section '.rela.text.map' at offset 0x2e58 contains 4 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000040  0000001900000009 R_X86_64_GOTPCREL      0000000000000000 _ZN11action_wire4user7msgpack16BroadcasterWrite6append17he4593d0004a09c9fE - 4
+000000000000005b  0000000a00000002 R_X86_64_PC32          0000000000000000 .Lanon.7e2b6346a5b7294c546789e6b05c421e.5 - 4
+0000000000000062  0000001100000002 R_X86_64_PC32          0000000000000000 .data.rel.ro..Lanon.7e2b6346a5b7294c546789e6b05c421e.6 - 4
+0000000000000071  0000001d00000009 R_X86_64_GOTPCREL      0000000000000000 _RINvNtCsgEmfK2I1SDS_4core9panicking13assert_failedmmECsjrHSEGnQ3l9_3std - 4
+
+Relocation section '.rela.text.variant' at offset 0x2eb8 contains 9 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000024  0000001c00000004 R_X86_64_PLT32         0000000000000000 map - 4
+0000000000000035  0000001200000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.7e2b6346a5b7294c546789e6b05c421e.7 - 4
+0000000000000042  0000001b00000004 R_X86_64_PLT32         0000000000000000 key - 4
+000000000000004f  0000000e00000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.7e2b6346a5b7294c546789e6b05c421e.2 - 4
+0000000000000062  0000001800000004 R_X86_64_PLT32         0000000000000000 address - 4
+0000000000000074  0000001c00000004 R_X86_64_PLT32         0000000000000000 map - 4
+0000000000000085  0000001300000002 R_X86_64_PC32          0000000000000000 .rodata..Lanon.7e2b6346a5b7294c546789e6b05c421e.8 - 4
+0000000000000092  0000001b00000004 R_X86_64_PLT32         0000000000000000 key - 4
+00000000000000a6  0000001a00000004 R_X86_64_PLT32         0000000000000000 evm - 4
+
+Relocation section '.rela.data.rel.ro..Lanon.7e2b6346a5b7294c546789e6b05c421e.1' at offset 0x2f90 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000018  0000000300000001 R_X86_64_64            0000000000000000 .text._ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h60f424d3dbe0dbdfE + 0
+
+Relocation section '.rela.data.rel.ro..Lanon.7e2b6346a5b7294c546789e6b05c421e.3' at offset 0x2fa8 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000000  0000000e00000001 R_X86_64_64            0000000000000000 .rodata..Lanon.7e2b6346a5b7294c546789e6b05c421e.2 + 0
+
+Relocation section '.rela.data.rel.ro..Lanon.7e2b6346a5b7294c546789e6b05c421e.4' at offset 0x2fc0 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000000  0000000c00000001 R_X86_64_64            0000000000000000 .rodata.str1.1 + 0
+
+Relocation section '.rela.data.rel.ro..Lanon.7e2b6346a5b7294c546789e6b05c421e.6' at offset 0x2fd8 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000000  0000000c00000001 R_X86_64_64            0000000000000000 .rodata.str1.1 + 0
+
+Relocation section '.rela.eh_frame' at offset 0x2ff0 contains 8 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000020  0000000200000002 R_X86_64_PC32          0000000000000000 .text._ZN101_$LT$variant..Native$u20$as$u20$core..convert..From$LT$action_wire..rmp_signable..Broadcaster$GT$$GT$4from17h9a621e0c60a9e7a5E + 0
+0000000000000034  0000000300000002 R_X86_64_PC32          0000000000000000 .text._ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h60f424d3dbe0dbdfE + 0
+0000000000000048  0000000500000002 R_X86_64_PC32          0000000000000000 .text.unlikely._ZN4core9panicking13assert_failed17h474068d06cd2a522E + 0
+0000000000000064  0000000600000002 R_X86_64_PC32          0000000000000000 .text.address + 0
+0000000000000090  0000000700000002 R_X86_64_PC32          0000000000000000 .text.evm + 0
+00000000000000b8  0000000800000002 R_X86_64_PC32          0000000000000000 .text.key + 0
+00000000000000d8  0000000900000002 R_X86_64_PC32          0000000000000000 .text.map + 0
+00000000000000fc  0000000b00000002 R_X86_64_PC32          0000000000000000 .text.variant + 0
+
+Relocation section '.rela.dyn' at offset 0x660 contains 8 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000298ee70  0000000000000008 R_X86_64_RELATIVE                         298c750
+000000000298ee78  0000000000000008 R_X86_64_RELATIVE                         5ed201
+000000000298ee88  0000000000000008 R_X86_64_RELATIVE                         298d000
+000000000298eea0  0000000000000008 R_X86_64_RELATIVE                         298d000
+000000000298efc8  0000000100000006 R_X86_64_GLOB_DAT      0000000000000000 _RINvNtCsgEmfK2I1SDS_4core9panicking13assert_failedmmECsjrHSEGnQ3l9_3std + 0
+000000000298efd0  0000000200000006 R_X86_64_GLOB_DAT      0000000000000000 _ZN11action_wire4user7msgpack16BroadcasterWrite6append17he4593d0004a09c9fE + 0
+000000000298efd8  0000000300000006 R_X86_64_GLOB_DAT      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core9panicking19assert_failed_inner + 0
+000000000298efe0  0000000400000006 R_X86_64_GLOB_DAT      0000000000000000 _RNvXsh_NtCsgEmfK2I1SDS_4core3fmteNtB5_5Debug3fmt + 0
+
+placed.so:     file format elf64-x86-64
+
+
+Disassembly of section .body:
+
+00000000022ec540 <variant>:
+ 22ec540:	41 57                	push   %r15
+ 22ec542:	41 56                	push   %r14
+ 22ec544:	53                   	push   %rbx
+ 22ec545:	48 83 ec 10          	sub    $0x10,%rsp
+ 22ec549:	49 89 d6             	mov    %rdx,%r14
+ 22ec54c:	48 89 fb             	mov    %rdi,%rbx
+ 22ec54f:	4c 8d 7e 01          	lea    0x1(%rsi),%r15
+ 22ec553:	80 3e 01             	cmpb   $0x1,(%rsi)
+ 22ec556:	75 50                	jne    22ec5a8 <variant+0x68>
+ 22ec558:	48 89 e7             	mov    %rsp,%rdi
+ 22ec55b:	4c 89 f6             	mov    %r14,%rsi
+ 22ec55e:	ba 01 00 00 00       	mov    $0x1,%edx
+ 22ec563:	e8 08 b1 2f 00       	call   25e7670 <map>
+ 22ec568:	48 8b 04 24          	mov    (%rsp),%rax
+ 22ec56c:	48 83 f8 02          	cmp    $0x2,%rax
+ 22ec570:	75 7a                	jne    22ec5ec <variant+0xac>
+ 22ec572:	48 8d 35 94 e6 2f fe 	lea    -0x1d0196c(%rip),%rsi        # 5eac0d <address-0x1c8cf63>
+ 22ec579:	ba 0b 00 00 00       	mov    $0xb,%edx
+ 22ec57e:	4c 89 f7             	mov    %r14,%rdi
+ 22ec581:	e8 ca c1 2f 00       	call   25e8750 <key>
+ 22ec586:	48 83 f8 02          	cmp    $0x2,%rax
+ 22ec58a:	75 7c                	jne    22ec608 <variant+0xc8>
+ 22ec58c:	48 8d 15 6e 0c 30 fe 	lea    -0x1cff392(%rip),%rdx        # 5ed201 <address-0x1c8a96f>
+ 22ec593:	b9 07 00 00 00       	mov    $0x7,%ecx
+ 22ec598:	48 89 df             	mov    %rbx,%rdi
+ 22ec59b:	4c 89 f6             	mov    %r14,%rsi
+ 22ec59e:	4d 89 f8             	mov    %r15,%r8
+ 22ec5a1:	e8 ca b5 f8 ff       	call   2277b70 <address>
+ 22ec5a6:	eb 75                	jmp    22ec61d <variant+0xdd>
+ 22ec5a8:	48 89 e7             	mov    %rsp,%rdi
+ 22ec5ab:	4c 89 f6             	mov    %r14,%rsi
+ 22ec5ae:	ba 01 00 00 00       	mov    $0x1,%edx
+ 22ec5b3:	e8 b8 b0 2f 00       	call   25e7670 <map>
+ 22ec5b8:	48 8b 04 24          	mov    (%rsp),%rax
+ 22ec5bc:	48 83 f8 02          	cmp    $0x2,%rax
+ 22ec5c0:	75 2a                	jne    22ec5ec <variant+0xac>
+ 22ec5c2:	48 8d 35 41 e6 2f fe 	lea    -0x1d019bf(%rip),%rsi        # 5eac0a <address-0x1c8cf66>
+ 22ec5c9:	ba 03 00 00 00       	mov    $0x3,%edx
+ 22ec5ce:	4c 89 f7             	mov    %r14,%rdi
+ 22ec5d1:	e8 7a c1 2f 00       	call   25e8750 <key>
+ 22ec5d6:	48 83 f8 02          	cmp    $0x2,%rax
+ 22ec5da:	75 2c                	jne    22ec608 <variant+0xc8>
+ 22ec5dc:	48 89 df             	mov    %rbx,%rdi
+ 22ec5df:	4c 89 fe             	mov    %r15,%rsi
+ 22ec5e2:	4c 89 f2             	mov    %r14,%rdx
+ 22ec5e5:	e8 56 00 6a 00       	call   298c640 <evm>
+ 22ec5ea:	eb 31                	jmp    22ec61d <variant+0xdd>
+ 22ec5ec:	48 8b 4c 24 08       	mov    0x8(%rsp),%rcx
+ 22ec5f1:	48 ba 00 00 00 00 00 	movabs $0x8000000000000000,%rdx
+ 22ec5f8:	00 00 80
+ 22ec5fb:	48 89 13             	mov    %rdx,(%rbx)
+ 22ec5fe:	48 89 43 08          	mov    %rax,0x8(%rbx)
+ 22ec602:	48 89 4b 10          	mov    %rcx,0x10(%rbx)
+ 22ec606:	eb 15                	jmp    22ec61d <variant+0xdd>
+ 22ec608:	48 b9 00 00 00 00 00 	movabs $0x8000000000000000,%rcx
+ 22ec60f:	00 00 80
+ 22ec612:	48 89 0b             	mov    %rcx,(%rbx)
+ 22ec615:	48 89 43 08          	mov    %rax,0x8(%rbx)
+ 22ec619:	48 89 53 10          	mov    %rdx,0x10(%rbx)
+ 22ec61d:	48 89 d8             	mov    %rbx,%rax
+ 22ec620:	48 83 c4 10          	add    $0x10,%rsp
+ 22ec624:	5b                   	pop    %rbx
+ 22ec625:	41 5e                	pop    %r14
+ 22ec627:	41 5f                	pop    %r15
+ 22ec629:	c3                   	ret
+{
+  "label": "borrowed delayed broadcaster variant",
+  "address": "0x22ec540",
+  "size": 234,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "dependency": false,
+  "source_sha256": "20bc48ef2d077cb0db2a0e1bbeef961a6c13648783bae3e8ed1c06d6db0afcf2",
+  "body_sha256": "aaafe743db0e93b46b0dd373ef728d6b939b64faa2bf956cec33bd1dc2994864",
+  "object_hex": "41574156534883ec104989d64889fb4c8d7e01803e0175504889e74c89f6ba01000000e800000000488b04244883f802757a488d3500000000ba0b0000004c89f7e8000000004883f802757c488d1500000000b9070000004889df4c89f64d89f8e800000000eb754889e74c89f6ba01000000e800000000488b04244883f802752a488d3500000000ba030000004c89f7e8000000004883f802752c4889df4c89fe4c89f2e800000000eb31488b4c240848ba00000000000000804889134889430848894b10eb1548b9000000000000008048890b48894308488953104889d84883c4105b415e415fc3",
+  "placed_hex": "41574156534883ec104989d64889fb4c8d7e01803e0175504889e74c89f6ba01000000e808b12f00488b04244883f802757a488d3594e62ffeba0b0000004c89f7e8cac12f004883f802757c488d156e0c30feb9070000004889df4c89f64d89f8e8cab5f8ffeb754889e74c89f6ba01000000e8b8b02f00488b04244883f802752a488d3541e62ffeba030000004c89f7e87ac12f004883f802752c4889df4c89fe4c89f2e856006a00eb31488b4c240848ba00000000000000804889134889430848894b10eb1548b9000000000000008048890b48894308488953104889d84883c4105b415e415fc3",
+  "object_equal": false,
+  "raw_equal": true,
+  "masked_bytes": 0,
+  "relocations": [
+    {
+      "label": "map",
+      "address": "0x25e7670",
+      "offsets": [
+        36,
+        116
+      ],
+      "kind": "helper",
+      "size": 117,
+      "raw_equal": false
+    },
+    {
+      "label": "key",
+      "address": "0x25e8750",
+      "offsets": [
+        66,
+        146
+      ],
+      "kind": "helper",
+      "size": 74,
+      "raw_equal": false
+    },
+    {
+      "label": "address",
+      "address": "0x2277b70",
+      "offsets": [
+        98
+      ],
+      "kind": "helper",
+      "size": 181,
+      "raw_equal": false
+    },
+    {
+      "label": "evm",
+      "address": "0x298c640",
+      "offsets": [
+        166
+      ],
+      "kind": "helper",
+      "size": 111,
+      "raw_equal": false
+    },
+    {
+      "label": "evm_name",
+      "address": "0x5eac0a",
+      "offsets": [
+        133
+      ],
+      "kind": "literal",
+      "size": 3,
+      "raw_equal": true
+    },
+    {
+      "label": "broadcaster_name",
+      "address": "0x5eac0d",
+      "offsets": [
+        53
+      ],
+      "kind": "literal",
+      "size": 11,
+      "raw_equal": true
+    },
+    {
+      "label": "type_name",
+      "address": "0x5ed201",
+      "offsets": [
+        79
+      ],
+      "kind": "literal",
+      "size": 7,
+      "raw_equal": true
+    }
+  ],
+  "caller": "0x282f5ac",
+  "corruptions_rejected": 234
+}

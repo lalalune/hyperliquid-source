@@ -1,0 +1,21 @@
+Base 1d7cfad9603a480475ce2ff8eee724792da904c1 with c51c7d4519 growth unchanged
+Updated tests on the unmodified model
+FAILED tests/test_rvalue_string_concat_5ab60_115.py::test_short_plus_short_under_15_is_append_sso_copy
+FAILED tests/test_rvalue_string_concat_5ab60_115.py::test_short_heap_append_keeps_reserved_buffer_and_resets_lhs
+FAILED tests/test_rvalue_string_concat_5ab60_115.py::test_sso_copy_tails_all_reset_source
+3 failed, 13 passed in 0.07s
+Updated tests and model
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  work/hl-node-115.bin
+2d796991b3d8299112f17683d8761fd0e3c3f526ca2c3e03ca37864b60547177  tools/rvalue_string_concat_5ab60_115.py
+57199499a8486061f5836054832152e77c01cfb6f224c2e12ea879667fe438c5  tests/test_rvalue_string_concat_5ab60_115.py
+g++ (GCC) 16.2.1 20260810
+$ g++ -std=c++20 -fsyntax-only research/work-items/RE-001-rvalue-string-concat-5ab60-115/growth.cpp
+compile-only fixture passed
+$ python3 -B -m pytest -q -p no:cacheprovider tests/test_rvalue_string_concat_5ab60_115.py
+................                                                         [100%]
+16 passed in 0.03s
+$ python3 -B research/work-items/RE-001-rvalue-string-concat-5ab60-115/verify.py
+excerpt lines verified byte-for-byte: 115
+census for 0x5d5ab60: 15 sites, as recorded
+model tests passed: 16
+ALL CHECKS PASSED

@@ -101,6 +101,7 @@ DEFAULT_BUILDS = [
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
+from peer_comparisons import corroborated_rows, owned_bodies  # noqa: E402
 import byte_progress as bp  # noqa: E402
 
 
@@ -296,6 +297,7 @@ def _parse_int(v):
 
 
 def collect_peer_intervals():
+    corroborated = corroborated_rows(ROOT, owned_bodies(ROOT, WINDOW_PREFIX))
     intervals = []
     for pat in ('*/records.json', '*/census.json'):
         for rec_file in sorted((ROOT / 'research/work-items').glob(pat)):
@@ -320,6 +322,10 @@ def collect_peer_intervals():
                     if e is not None:
                         sz = e - v
                 if sz is not None and sz > 0:
+                    # RE-006 lists this row as the same target body as an owned window.
+                    owner = corroborated.get((rec_file.parent.name, v, v + sz))
+                    if owner and r.get('sha256') == owner['target_body_sha256']:
+                        continue
                     intervals.append((v, v + sz))
     return intervals
 
@@ -453,7 +459,7 @@ def generate(builds=None):
     _, fdes, _ = fde_extents(data)
     starts_cnt = Counter(f['start'] for f in fdes)
 
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    registry = bp.load_registry(ROOT)
     taken = [
         (w['start'], w['end'])
         for w in registry['windows']
@@ -692,7 +698,7 @@ def verify():
         if not is_permissive_license(lic):
             raise AssertionError(f'non-permissive license {pkg_key}: {lic}')
 
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    registry = bp.load_registry(ROOT)
     other_reg = [
         (w['start'], w['end'])
         for w in registry['windows']

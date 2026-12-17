@@ -1,0 +1,109 @@
+name	history	members	result	selected	trace	source_connection_digest
+two valid distinct keys	ring	tree	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+follow-up success	ring	tree	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+zero inputs	ring	tree	0x9d	7	quorum	-
+exactly two thirds	ring	tree	0x9d	7	recover 0,insert 1,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+strict majority	ring	tree	0x1a2	9	recover 0,insert 1,quorum,publish 9,follow 9,discard 9e	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+duplicate key	ring	tree	0x9d	7	recover 0,insert 1,recover 0,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+duplicate after quorum	ring	tree	0x1a2	9	recover 0,insert 1,recover 1,insert 2,recover 0,quorum,publish 9,follow 9,discard 9e	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+recheck duplicate	ring	tree	0x12e	7	recover 0,insert 1,recover 1,insert 2,recover 1	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+recovery before key	ring	tree	0x7e	7	recover 2	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+absent key	ring	tree	0x98	7	recover 0	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+wrong address	ring	tree	0x12e	7	recover 1	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+selected weight overflow	ring	tree	0x9d	7	recover 0,insert 1,recover 1,insert 2,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+total weight overflow	ring	tree	0x9d	7	recover 0,insert 1,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+count first	ring	tree	0x158	7		-
+count allowed	ring	tree	0x154	7		-
+epoch before signatures	ring	tree	0x9c	7		-
+cannot publish	ring	tree	0x9c	7	recover 0,insert 1,recover 1,insert 2,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+missing selected recovery	ring	tree	0x1a2	7	publish 8,follow 8,discard 9e	-
+missing selected publication fails	ring	tree	0x9c	7		-
+bootstrap	ring	tree	0x1a2	18446744073709551615	publish 18446744073709551615,follow 18446744073709551615,discard 9e	-
+no bootstrap in local mode	ring	tree	0x9c	0		-
+high epoch	ring	tree	0x1a2	922337203685477579	recover 0,insert 1,recover 1,insert 2,quorum,publish 922337203685477579,follow 922337203685477579,discard 9e	a,9a01e473913739d8e7363b4c543d3004e95fd753c40bb40a15295f0ecb34457c,3c5aa8346770b7c8ffae30742aeb687da57ab12f8b94abf4b711ad1212a66264
+high active	ring	tree	0x1a2	281474976710658	recover 0,insert 1,recover 1,insert 2,quorum,publish 281474976710658,follow 281474976710658,discard 9e	a,398e2d6f40926999136ae3a7512e4500318d5ff4c8a1582c2eba36ad6a820fb3,6739c17340050876854024828118359135166b46a241ea11e550978b204588da
+mode 0	ring	tree	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	b,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,3b1ba82edab15cdb04d350128256f29188a07b31ae0a97686757cbf449d8b8f4
+mode 1	ring	tree	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	b,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,3b1ba82edab15cdb04d350128256f29188a07b31ae0a97686757cbf449d8b8f4
+mode 2	ring	tree	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	b,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,3b1ba82edab15cdb04d350128256f29188a07b31ae0a97686757cbf449d8b8f4
+mode 3	ring	tree	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+two valid distinct keys	ring	ring	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+follow-up success	ring	ring	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+zero inputs	ring	ring	0x9d	7	quorum	-
+exactly two thirds	ring	ring	0x9d	7	recover 0,insert 1,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+strict majority	ring	ring	0x1a2	9	recover 0,insert 1,quorum,publish 9,follow 9,discard 9e	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+duplicate key	ring	ring	0x9d	7	recover 0,insert 1,recover 0,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+duplicate after quorum	ring	ring	0x1a2	9	recover 0,insert 1,recover 1,insert 2,recover 0,quorum,publish 9,follow 9,discard 9e	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+recheck duplicate	ring	ring	0x12e	7	recover 0,insert 1,recover 1,insert 2,recover 1	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+recovery before key	ring	ring	0x7e	7	recover 2	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+absent key	ring	ring	0x98	7	recover 0	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+wrong address	ring	ring	0x12e	7	recover 1	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+selected weight overflow	ring	ring	0x9d	7	recover 0,insert 1,recover 1,insert 2,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+total weight overflow	ring	ring	0x9d	7	recover 0,insert 1,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+count first	ring	ring	0x158	7		-
+count allowed	ring	ring	0x154	7		-
+epoch before signatures	ring	ring	0x9c	7		-
+cannot publish	ring	ring	0x9c	7	recover 0,insert 1,recover 1,insert 2,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+missing selected recovery	ring	ring	0x1a2	7	publish 8,follow 8,discard 9e	-
+missing selected publication fails	ring	ring	0x9c	7		-
+bootstrap	ring	ring	0x1a2	18446744073709551615	publish 18446744073709551615,follow 18446744073709551615,discard 9e	-
+no bootstrap in local mode	ring	ring	0x9c	0		-
+high epoch	ring	ring	0x1a2	922337203685477579	recover 0,insert 1,recover 1,insert 2,quorum,publish 922337203685477579,follow 922337203685477579,discard 9e	a,9a01e473913739d8e7363b4c543d3004e95fd753c40bb40a15295f0ecb34457c,3c5aa8346770b7c8ffae30742aeb687da57ab12f8b94abf4b711ad1212a66264
+high active	ring	ring	0x1a2	281474976710658	recover 0,insert 1,recover 1,insert 2,quorum,publish 281474976710658,follow 281474976710658,discard 9e	a,398e2d6f40926999136ae3a7512e4500318d5ff4c8a1582c2eba36ad6a820fb3,6739c17340050876854024828118359135166b46a241ea11e550978b204588da
+mode 0	ring	ring	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	b,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,3b1ba82edab15cdb04d350128256f29188a07b31ae0a97686757cbf449d8b8f4
+mode 1	ring	ring	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	b,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,3b1ba82edab15cdb04d350128256f29188a07b31ae0a97686757cbf449d8b8f4
+mode 2	ring	ring	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	b,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,3b1ba82edab15cdb04d350128256f29188a07b31ae0a97686757cbf449d8b8f4
+mode 3	ring	ring	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+two valid distinct keys	tree	tree	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+follow-up success	tree	tree	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+zero inputs	tree	tree	0x9d	7	quorum	-
+exactly two thirds	tree	tree	0x9d	7	recover 0,insert 1,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+strict majority	tree	tree	0x1a2	9	recover 0,insert 1,quorum,publish 9,follow 9,discard 9e	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+duplicate key	tree	tree	0x9d	7	recover 0,insert 1,recover 0,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+duplicate after quorum	tree	tree	0x1a2	9	recover 0,insert 1,recover 1,insert 2,recover 0,quorum,publish 9,follow 9,discard 9e	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+recheck duplicate	tree	tree	0x12e	7	recover 0,insert 1,recover 1,insert 2,recover 1	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+recovery before key	tree	tree	0x7e	7	recover 2	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+absent key	tree	tree	0x98	7	recover 0	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+wrong address	tree	tree	0x12e	7	recover 1	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+selected weight overflow	tree	tree	0x9d	7	recover 0,insert 1,recover 1,insert 2,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+total weight overflow	tree	tree	0x9d	7	recover 0,insert 1,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+count first	tree	tree	0x158	7		-
+count allowed	tree	tree	0x154	7		-
+epoch before signatures	tree	tree	0x9c	7		-
+cannot publish	tree	tree	0x9c	7	recover 0,insert 1,recover 1,insert 2,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+missing selected recovery	tree	tree	0x1a2	7	publish 8,follow 8,discard 9e	-
+missing selected publication fails	tree	tree	0x9c	7		-
+bootstrap	tree	tree	0x1a2	18446744073709551615	publish 18446744073709551615,follow 18446744073709551615,discard 9e	-
+no bootstrap in local mode	tree	tree	0x9c	0		-
+high epoch	tree	tree	0x1a2	922337203685477579	recover 0,insert 1,recover 1,insert 2,quorum,publish 922337203685477579,follow 922337203685477579,discard 9e	a,9a01e473913739d8e7363b4c543d3004e95fd753c40bb40a15295f0ecb34457c,3c5aa8346770b7c8ffae30742aeb687da57ab12f8b94abf4b711ad1212a66264
+high active	tree	tree	0x1a2	281474976710658	recover 0,insert 1,recover 1,insert 2,quorum,publish 281474976710658,follow 281474976710658,discard 9e	a,398e2d6f40926999136ae3a7512e4500318d5ff4c8a1582c2eba36ad6a820fb3,6739c17340050876854024828118359135166b46a241ea11e550978b204588da
+mode 0	tree	tree	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	b,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,3b1ba82edab15cdb04d350128256f29188a07b31ae0a97686757cbf449d8b8f4
+mode 1	tree	tree	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	b,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,3b1ba82edab15cdb04d350128256f29188a07b31ae0a97686757cbf449d8b8f4
+mode 2	tree	tree	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	b,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,3b1ba82edab15cdb04d350128256f29188a07b31ae0a97686757cbf449d8b8f4
+mode 3	tree	tree	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+two valid distinct keys	tree	ring	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+follow-up success	tree	ring	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+zero inputs	tree	ring	0x9d	7	quorum	-
+exactly two thirds	tree	ring	0x9d	7	recover 0,insert 1,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+strict majority	tree	ring	0x1a2	9	recover 0,insert 1,quorum,publish 9,follow 9,discard 9e	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+duplicate key	tree	ring	0x9d	7	recover 0,insert 1,recover 0,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+duplicate after quorum	tree	ring	0x1a2	9	recover 0,insert 1,recover 1,insert 2,recover 0,quorum,publish 9,follow 9,discard 9e	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+recheck duplicate	tree	ring	0x12e	7	recover 0,insert 1,recover 1,insert 2,recover 1	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+recovery before key	tree	ring	0x7e	7	recover 2	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+absent key	tree	ring	0x98	7	recover 0	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+wrong address	tree	ring	0x12e	7	recover 1	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+selected weight overflow	tree	ring	0x9d	7	recover 0,insert 1,recover 1,insert 2,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+total weight overflow	tree	ring	0x9d	7	recover 0,insert 1,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+count first	tree	ring	0x158	7		-
+count allowed	tree	ring	0x154	7		-
+epoch before signatures	tree	ring	0x9c	7		-
+cannot publish	tree	ring	0x9c	7	recover 0,insert 1,recover 1,insert 2,quorum	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56
+missing selected recovery	tree	ring	0x1a2	7	publish 8,follow 8,discard 9e	-
+missing selected publication fails	tree	ring	0x9c	7		-
+bootstrap	tree	ring	0x1a2	18446744073709551615	publish 18446744073709551615,follow 18446744073709551615,discard 9e	-
+no bootstrap in local mode	tree	ring	0x9c	0		-
+high epoch	tree	ring	0x1a2	922337203685477579	recover 0,insert 1,recover 1,insert 2,quorum,publish 922337203685477579,follow 922337203685477579,discard 9e	a,9a01e473913739d8e7363b4c543d3004e95fd753c40bb40a15295f0ecb34457c,3c5aa8346770b7c8ffae30742aeb687da57ab12f8b94abf4b711ad1212a66264
+high active	tree	ring	0x1a2	281474976710658	recover 0,insert 1,recover 1,insert 2,quorum,publish 281474976710658,follow 281474976710658,discard 9e	a,398e2d6f40926999136ae3a7512e4500318d5ff4c8a1582c2eba36ad6a820fb3,6739c17340050876854024828118359135166b46a241ea11e550978b204588da
+mode 0	tree	ring	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	b,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,3b1ba82edab15cdb04d350128256f29188a07b31ae0a97686757cbf449d8b8f4
+mode 1	tree	ring	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	b,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,3b1ba82edab15cdb04d350128256f29188a07b31ae0a97686757cbf449d8b8f4
+mode 2	tree	ring	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	b,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,3b1ba82edab15cdb04d350128256f29188a07b31ae0a97686757cbf449d8b8f4
+mode 3	tree	ring	0x1a2	9	recover 0,insert 1,recover 1,insert 2,quorum,publish 9,follow 9,discard 9e	a,b80be9d6f516e26efb1b13f02d2b36e5d88d52b149103a0b109c00c87c1d9e2a,f74ec2c226c3258930538b33bea80af66fb64ff20144576559333734f8e1ee56

@@ -1,0 +1,123 @@
+RE-005 #3911 Linux x86-64 #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+48e6630d3c88a51f9181277969725b1ea753fcd7000ac0cdce6258042c02f4e8  src/net-utils/Cargo.lock
+f2247c7d83228f0651a1c1c674a553a23c7280eb79864b969f8977808422925c  src/node115-peers-response-set/tests/corpus.tsv
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+
+before exit 101
+running 8 tests
+test both_sort_and_storage_boundaries_preserve_the_last_duplicate ... FAILED
+test complete_reply_at_selected_limit ... FAILED
+test individual_row_reads_raw_octets_without_a_second_charge ... ok
+test invalid_flag_in_either_occurrence_fails_before_replacement ... ok
+test multiplication_overflow_leaves_only_tag_and_count_charged ... ok
+test only_the_response_normalizes_and_the_last_whole_row_wins ... FAILED
+test reserve_before_invalid_boolean_and_refund_one_row_at_a_time ... ok
+test reserved_marker_distinguishes_count_and_scalar ... ok
+
+failures:
+
+---- both_sort_and_storage_boundaries_preserve_the_last_duplicate stdout ----
+
+thread 'both_sort_and_storage_boundaries_preserve_the_last_duplicate' panicked at tests/peers_response_budget.rs:123:9:
+assertion `left == right` failed
+  left: 20
+ right: 19
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- complete_reply_at_selected_limit stdout ----
+
+thread 'complete_reply_at_selected_limit' panicked at tests/peers_response_budget.rs:29:5:
+assertion `left == right` failed
+  left: (Ok(416), 2916, 5420)
+ right: (Ok(1), 2916, 5420)
+
+---- only_the_response_normalizes_and_the_last_whole_row_wins stdout ----
+
+thread 'only_the_response_normalizes_and_the_last_whole_row_wins' panicked at tests/peers_response_budget.rs:107:5:
+assertion `left == right` failed
+  left: Peers([PeerEntry { ip: 192.0.2.1, is_validator: false, value: 20 }, PeerEntry { ip: 10.0.0.9, is_validator: false, value: 90 }, PeerEntry { ip: 10.0.0.9, is_validator: true, value: 91 }, PeerEntry { ip: 192.0.2.1, is_validator: true, value: 21 }, PeerEntry { ip: 10.0.0.9, is_validator: false, value: 7 }])
+ right: Peers([PeerEntry { ip: 10.0.0.9, is_validator: false, value: 7 }, PeerEntry { ip: 192.0.2.1, is_validator: true, value: 21 }])
+
+
+failures:
+    both_sort_and_storage_boundaries_preserve_the_last_duplicate
+    complete_reply_at_selected_limit
+    only_the_response_normalizes_and_the_last_whole_row_wins
+
+test result: FAILED. 5 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+first exit 101
+running 8 tests
+test both_sort_and_storage_boundaries_preserve_the_last_duplicate ... FAILED
+test complete_reply_at_selected_limit ... ok
+test individual_row_reads_raw_octets_without_a_second_charge ... ok
+test invalid_flag_in_either_occurrence_fails_before_replacement ... ok
+test multiplication_overflow_leaves_only_tag_and_count_charged ... ok
+test only_the_response_normalizes_and_the_last_whole_row_wins ... FAILED
+test reserve_before_invalid_boolean_and_refund_one_row_at_a_time ... ok
+test reserved_marker_distinguishes_count_and_scalar ... ok
+
+failures:
+
+---- both_sort_and_storage_boundaries_preserve_the_last_duplicate stdout ----
+
+thread 'both_sort_and_storage_boundaries_preserve_the_last_duplicate' panicked at tests/peers_response_budget.rs:131:13:
+assertion `left == right` failed
+  left: (true, 19)
+ right: (false, 0)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- only_the_response_normalizes_and_the_last_whole_row_wins stdout ----
+
+thread 'only_the_response_normalizes_and_the_last_whole_row_wins' panicked at tests/peers_response_budget.rs:107:5:
+assertion `left == right` failed
+  left: Peers([PeerEntry { ip: 10.0.0.9, is_validator: false, value: 90 }, PeerEntry { ip: 192.0.2.1, is_validator: false, value: 20 }])
+ right: Peers([PeerEntry { ip: 10.0.0.9, is_validator: false, value: 7 }, PeerEntry { ip: 192.0.2.1, is_validator: true, value: 21 }])
+
+
+failures:
+    both_sort_and_storage_boundaries_preserve_the_last_duplicate
+    only_the_response_normalizes_and_the_last_whole_row_wins
+
+test result: FAILED. 6 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+after exit 0
+running 8 tests
+test both_sort_and_storage_boundaries_preserve_the_last_duplicate ... ok
+test complete_reply_at_selected_limit ... ok
+test individual_row_reads_raw_octets_without_a_second_charge ... ok
+test invalid_flag_in_either_occurrence_fails_before_replacement ... ok
+test multiplication_overflow_leaves_only_tag_and_count_charged ... ok
+test only_the_response_normalizes_and_the_last_whole_row_wins ... ok
+test reserve_before_invalid_boolean_and_refund_one_row_at_a_time ... ok
+test reserved_marker_distinguishes_count_and_scalar ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+release exit 0
+running 8 tests
+test both_sort_and_storage_boundaries_preserve_the_last_duplicate ... ok
+test complete_reply_at_selected_limit ... ok
+test individual_row_reads_raw_octets_without_a_second_charge ... ok
+test invalid_flag_in_either_occurrence_fails_before_replacement ... ok
+test multiplication_overflow_leaves_only_tag_and_count_charged ... ok
+test only_the_response_normalizes_and_the_last_whole_row_wins ... ok
+test reserve_before_invalid_boolean_and_refund_one_row_at_a_time ... ok
+test reserved_marker_distinguishes_count_and_scalar ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+wire exit 0
+running 1 test
+test gossip_rpc_response_exact_node115_wire_bytes ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.00s
+
+corpus exit 0
+running 1 test
+plain success cases by retained count (<=64, >64): [144, 34]
+test frozen_plain_replies ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 8 filtered out; finished in 0.01s

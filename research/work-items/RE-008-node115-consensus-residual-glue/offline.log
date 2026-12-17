@@ -1,0 +1,76 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 -B research/work-items/RE-008-node115-consensus-residual-glue/verify.py
+GOT 64df4a0 -> 635de30 registered as tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+GOT 64df700 -> 1689750 registered as core (rustc-1.95.0-sysroot) _RNvXsh_NtCsgEmfK2I1SDS_4core3fmteNtB5_5Debug3fmt
+5967cb0  29 B raw 26/29, non-reloc 25/25, linked equal, 29 mutation controls, callers 0x5b430d2,0x5b451b1
+5967cd0  25 B raw 22/25, non-reloc 21/21, linked equal, 25 mutation controls, callers 0x5b431c1
+5967cf0  28 B raw 25/28, non-reloc 24/24, linked equal, 28 mutation controls, callers 0x5b4cd7c
+5967d10  28 B raw 25/28, non-reloc 24/24, linked equal, 28 mutation controls, callers 0x5b4ebbc
+57d1590  20 B raw 17/20, non-reloc 16/16, linked equal, 20 mutation controls, callers 0x566e632,0x566e72b
+caller 0x5b41380 element loop: lea rbx,[r12+0x120] at 0x5b430b5 (stride 288)
+PASS 5 windows, 130 bytes, two builds, GOT identities, direct callers, per-byte mutation controls
+$ objdump -d -M intel --start-address=0x5967cb0 --stop-address=0x5967ccd artifacts/node/115/hl-node
+ 5967cb0:	48 8b 07             	mov    rax,QWORD PTR [rdi]
+ 5967cb3:	48 85 c0             	test   rax,rax
+ 5967cb6:	74 14                	je     5967ccc 
+ 5967cb8:	48 8b 7f 08          	mov    rdi,QWORD PTR [rdi+0x8]
+ 5967cbc:	48 c1 e0 05          	shl    rax,0x5
+ 5967cc0:	48 8d 34 c0          	lea    rsi,[rax+rax*8]
+ 5967cc4:	31 d2                	xor    edx,edx
+ 5967cc6:	ff 25 d4 77 b7 00    	jmp    QWORD PTR [rip+0xb777d4]        # 64df4a0 
+ 5967ccc:	c3                   	ret
+$ objdump -d -M intel --start-address=0x5967cd0 --stop-address=0x5967ce9 artifacts/node/115/hl-node
+ 5967cd0:	48 8b 37             	mov    rsi,QWORD PTR [rdi]
+ 5967cd3:	48 85 f6             	test   rsi,rsi
+ 5967cd6:	74 10                	je     5967ce8 
+ 5967cd8:	48 8b 7f 08          	mov    rdi,QWORD PTR [rdi+0x8]
+ 5967cdc:	48 c1 e6 09          	shl    rsi,0x9
+ 5967ce0:	31 d2                	xor    edx,edx
+ 5967ce2:	ff 25 b8 77 b7 00    	jmp    QWORD PTR [rip+0xb777b8]        # 64df4a0 
+ 5967ce8:	c3                   	ret
+$ objdump -d -M intel --start-address=0x5967cf0 --stop-address=0x5967d0c artifacts/node/115/hl-node
+ 5967cf0:	48 8b 07             	mov    rax,QWORD PTR [rdi]
+ 5967cf3:	48 85 c0             	test   rax,rax
+ 5967cf6:	74 13                	je     5967d0b 
+ 5967cf8:	48 8b 7f 08          	mov    rdi,QWORD PTR [rdi+0x8]
+ 5967cfc:	48 69 f0 60 01 00 00 	imul   rsi,rax,0x160
+ 5967d03:	31 d2                	xor    edx,edx
+ 5967d05:	ff 25 95 77 b7 00    	jmp    QWORD PTR [rip+0xb77795]        # 64df4a0 
+ 5967d0b:	c3                   	ret
+$ objdump -d -M intel --start-address=0x5967d10 --stop-address=0x5967d2c artifacts/node/115/hl-node
+ 5967d10:	48 8b 07             	mov    rax,QWORD PTR [rdi]
+ 5967d13:	48 85 c0             	test   rax,rax
+ 5967d16:	74 13                	je     5967d2b 
+ 5967d18:	48 8b 7f 08          	mov    rdi,QWORD PTR [rdi+0x8]
+ 5967d1c:	48 69 f0 48 01 00 00 	imul   rsi,rax,0x148
+ 5967d23:	31 d2                	xor    edx,edx
+ 5967d25:	ff 25 75 77 b7 00    	jmp    QWORD PTR [rip+0xb77775]        # 64df4a0 
+ 5967d2b:	c3                   	ret
+$ objdump -d -M intel --start-address=0x57d1590 --stop-address=0x57d15a4 artifacts/node/115/hl-node
+ 57d1590:	48 89 f2             	mov    rdx,rsi
+ 57d1593:	48 8b 07             	mov    rax,QWORD PTR [rdi]
+ 57d1596:	48 8b 78 08          	mov    rdi,QWORD PTR [rax+0x8]
+ 57d159a:	48 8b 70 10          	mov    rsi,QWORD PTR [rax+0x10]
+ 57d159e:	ff 25 5c e1 d0 00    	jmp    QWORD PTR [rip+0xd0e15c]        # 64df700 
+$ objdump -d -M intel --start-address=0x5b430b0 --stop-address=0x5b430d7 artifacts/node/115/hl-node
+ 5b430b0:	49 ff cf             	dec    r15
+ 5b430b3:	74 15                	je     5b430ca 
+ 5b430b5:	49 8d 9c 24 20 01 00 	lea    rbx,[r12+0x120]
+ 5b430bc:	00 
+ 5b430bd:	4c 89 e7             	mov    rdi,r12
+ 5b430c0:	e8 3b 59 fe ff       	call   5b28a00 
+ 5b430c5:	49 89 dc             	mov    r12,rbx
+ 5b430c8:	eb e6                	jmp    5b430b0 
+ 5b430ca:	48 8d bc 24 68 02 00 	lea    rdi,[rsp+0x268]
+ 5b430d1:	00 
+ 5b430d2:	e8 d9 4b e2 ff       	call   5967cb0 
+NEGATIVE (scratch observation, not replayed by verify.py): with Vec<T: Drop> wrappers (fn(v: Vec<T>) { drop(v) }) rustc inlines the RawVec release into the caller; no standalone section is emitted, so the probe drops Vec<[u64; N]> through drop_in_place.

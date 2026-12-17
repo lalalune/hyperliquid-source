@@ -395,3 +395,149 @@ fn class_two_order_compensates_only_a_failed_second_leg() {
         assert_eq!(*book.trace.borrow(), expected);
     }
 }
+
+fn withdraw3_gate(
+    overrides: &BTreeMap<Address, Address>,
+    test: impl FnOnce(&mut Admission<'_>, &mut HandlerContext, ActionView<'_>),
+) {
+    let mut gate = Admission {
+        overrides: Overrides::Tree(overrides),
+        aliases: AliasTable {
+            rows: &[],
+            buckets: &[],
+            controls: &[],
+            seeds: [0; 2],
+        },
+        restricted: &BTreeSet::new(),
+        selector: &SelectorState::default(),
+        state: &mut TradingState::default(),
+        accounts: &mut AccountState::default(),
+    };
+    gate.state.dexes.push(DexState::default());
+    let mut bytes = [0xab; 64];
+    bytes[..8].copy_from_slice(&0xb6u64.to_le_bytes());
+    test(
+        &mut gate,
+        &mut HandlerContext::default(),
+        ActionView::inline(&bytes),
+    );
+}
+
+#[test]
+fn withdraw3_zero_descriptor_bypasses_windows_without_time_or_limits() {
+    withdraw3_gate(&BTreeMap::new(), |gate, ctx, view| {
+        gate.state.users.insert(USER, None);
+        for (class, flag_7b8, flag_7b9) in [
+            (0, false, false),
+            (1, false, false),
+            (2, false, false),
+            (3, false, true),
+            (4, true, false),
+        ] {
+            ctx.transfer_classes.insert(USER, class);
+            ctx.flag_7b8 = flag_7b8;
+            ctx.flag_7b9 = flag_7b9;
+            let result = gate.handle(view, USER, ctx, |_, _| unreachable!(), |c| c.arguments);
+            assert_eq!(
+                result,
+                Ok(HandlerResult::Forwarded(HandlerArgs::Borrowed(
+                    &view.bytes[8..]
+                )))
+            );
+        }
+        assert!(gate.accounts.windows.users.is_empty());
+    });
+}
+
+#[test]
+fn withdraw3_effective_admission_precedes_original_windows_then_dex_lookup() {
+    let owner = [2; 20];
+    withdraw3_gate(&[(USER, owner)].into(), |gate, ctx, view| {
+        gate.state.users.insert(owner, None);
+        gate.state.dexes[0].approvals = Some(BTreeMap::new());
+        let handle = |gate: &mut Admission<'_>, ctx: &HandlerContext| {
+            gate.handle(view, USER, ctx, |_, _| unreachable!(), |c| c)
+        };
+        assert!(matches!(handle(gate, ctx), Err(Rejected(0x19d))));
+        gate.state.dexes[0].approvals = None;
+        ctx.transfer_classes = [(USER, 3), (owner, 0)].into();
+        ctx.now = Moment::new(719_163, 0, 0);
+        ctx.account_limits = Some(Limits {
+            periods_ms: [1000, 2000],
+            maxima: [0, 0],
+        });
+        assert!(matches!(handle(gate, ctx), Err(Rejected(0x186))));
+        assert_eq!(gate.state.users[&owner], Some(true));
+        let row = gate.accounts.windows.users[&USER];
+        assert_eq!((row.windows.map(|w| w.count), row.accepted), ([1, 1], 0));
+        assert!(!gate.accounts.windows.users.contains_key(&owner));
+        ctx.account_limits.as_mut().unwrap().maxima = [0, 2];
+        let HandlerResult::Forwarded(call) = handle(gate, ctx).unwrap() else {
+            panic!()
+        };
+        assert_eq!((call.original, call.effective), (USER, owner));
+        let result = gate.resume_account(
+            call,
+            ctx,
+            &mut Snapshot::default(),
+            |_, _, _| -> Result<(), _> { unreachable!() },
+        );
+        assert_eq!(result, Err(MissingDexRoot));
+        ctx.transfer_classes.remove(&USER);
+        assert!(matches!(handle(gate, ctx), Err(InvalidReference(0x3c))));
+        let row = gate.accounts.windows.users[&USER];
+        assert_eq!((row.windows.map(|w| w.count), row.accepted), ([2, 2], 1));
+        assert_eq!(
+            (gate.accounts.windows.accepted, gate.accounts.windows.moves),
+            (1, 0)
+        );
+    });
+}
+
+#[test]
+fn withdraw3_restores_root_even_after_inner_or_move_rejection() {
+    for (class, expected) in [
+        (3, "r0,r0,inner,r0,t0.1.11"),
+        (4, "b1.2,b1.1,b1.3,inner,r0,t0.1.11,b1.2"),
+    ] {
+        withdraw3_gate(&BTreeMap::new(), |gate, ctx, view| {
+            gate.state.users.insert(USER, None);
+            ctx.transfer_classes.insert(USER, class);
+            ctx.flag_7b8 = class != 4;
+            ctx.flag_7b9 = class == 4;
+            ctx.now = Moment::new(719_163, 0, 0);
+            ctx.account_limits = Some(Limits {
+                periods_ms: [1000, 2000],
+                maxima: [1, 0],
+            });
+            let mut book = Snapshot {
+                dexes: vec![Dex { index: 0, token: 1 }, Dex { index: 1, token: 0 }],
+                tokens: [(1, 0)].into(),
+                reject_leg: Some((0, Direction::ToSpot)),
+                ..Default::default()
+            };
+            let HandlerResult::Forwarded(call) = gate
+                .handle(view, USER, ctx, |_, _| unreachable!(), |c| c)
+                .unwrap()
+            else {
+                panic!()
+            };
+            let inner = if class == 3 {
+                Ok(7)
+            } else {
+                Err(Rejected(0x5d))
+            };
+            let result = gate.resume_account(call, ctx, &mut book, |gate, book, args| {
+                assert_eq!(args, HandlerArgs::Borrowed(&view.bytes[8..]));
+                assert_eq!(gate.accounts.windows.users[&USER].moves, 2);
+                book.log("inner".into());
+                book.halves = Some([9, 0]);
+                book.risks[0].value = 11;
+                inner
+            });
+            assert_eq!(result, inner.map(HandlerResult::Forwarded));
+            assert_eq!(gate.accounts.windows.users[&USER].moves, 3);
+            assert_eq!(book.trace.into_inner().join(","), expected);
+        });
+    }
+}

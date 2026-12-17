@@ -2,6 +2,7 @@
 import hashlib
 import importlib.util
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -43,9 +44,11 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-thinlto-')]
         self.assertEqual(len(rows), 729)
         self.assertEqual(sum(r['bytes'] for r in rows), 536016)
-        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 424)
+        self.assertEqual(sum(int(r['raw_equal']) for r in rows), 448)
         bound = {}
         for name in (
+            'json-content-link',
+            'json-error-path-link',
             'tokio-builder-link',
             'tokio-readiness-link',
             'tokio-driver-link',
@@ -107,6 +110,12 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
             for match in json.loads(link.read_bytes())['records']:
                 self.assertNotIn(match['id'], bound)
                 bound[match['id']] = match['sha256']
+        integer = PACKET.parent / 'RE-002-node115-json-integer-parsers-link/linked-comparison.json'
+        long_integer, = [r for r in json.loads(integer.read_bytes())['records']
+                         if r['id'].startswith('node115-thinlto-')]
+        self.assertEqual((long_integer['id'], long_integer['length']), ('node115-thinlto-2f1abd0', 979))
+        self.assertNotIn(long_integer['id'], bound)
+        bound[long_integer['id']] = long_integer['sha256']
         formatter = PACKET.parent / 'RE-001-node115-violation-link' / 'comparison.json'
         pad, = (r for r in json.loads(formatter.read_bytes())['records'] if r['role'] == 'write_str')
         self.assertEqual(pad['start'], '0x1686bd0')
@@ -131,8 +140,43 @@ class ThinLtoStdVendorCensus115Tests(unittest.TestCase):
             self.assertEqual(match['direct_raw_equal_bytes'], match['length'])
             self.assertNotIn(match['id'], bound)
             bound[match['id']] = match['sha256']
+        slots = PACKET.parent / 'RE-002-node115-thinlto-external-slots-link/linked-comparison.json'
+        for match in json.loads(slots.read_bytes())['records']:
+            if match['wave'] == 'std-vendor' and not match['relocations']:
+                self.assertNotIn(match['id'], bound)
+                self.assertEqual(match['source_body_sha256'], match['target_body_sha256'])
+                bound[match['id']] = match['source_body_sha256']
+        constants = PACKET.parent / 'RE-002-node115-thinlto-constant-references/linked-comparison.json'
+        for match in json.loads(constants.read_bytes())['records']:
+            if match['wave'] == 'std-vendor' and not match['relocations']:
+                self.assertNotIn(match['id'], bound)
+                self.assertEqual(match['source_body_sha256'], match['target_body_sha256'])
+                bound[match['id']] = match['source_body_sha256']
+        waker = PACKET.parent / 'RE-002-node115-tokio-mio-waker-link' / 'linked-comparison.json'
+        wake, = [r for r in json.loads(waker.read_bytes())['records'] if r['id'].startswith('node115-thinlto-')]
+        self.assertEqual((wake['id'], wake['length']), ('node115-thinlto-475aea0', 221))
+        self.assertNotIn(wake['id'], bound)
+        bound[wake['id']] = wake['sha256']
+        # 27ef47270 filled the last relocation fields of two census bodies from
+        # compiler relocation records (754/762 and 413/417 raw before). Its log
+        # names each linked hash; linked.bin holds the bodies back to back.
+        hard = PACKET.parent / 'RE-001-node115-utils-two-word-fastpath' / 'hard-link-relocations'
+        pattern = re.compile(r'^(node115-thinlto-[0-9a-f]+) raw [0-9a-f]{64} prior differences '
+                             r'\[[0-9, ]+\] linked ([0-9a-f]{64}) equal ([0-9]+)$', re.M)
+        upgraded = {m[1]: (m[2], int(m[3])) for m in pattern.finditer((hard / 'offline.log').read_text())}
+        self.assertEqual(upgraded, {
+            'node115-thinlto-5c9cce0': ('ebd0c5f2fab73461d1f7d97a480b638ba399b7f0cad855bb107f43b05fe8d12f', 762),
+            'node115-thinlto-5c81610': ('1bcf6219c80e93af7b8615f87ceac06a47e8742176c7c13270f971ad8e30e4da', 417),
+        })
+        linked, offset = (hard / 'linked.bin').read_bytes(), 0
+        for uid in ('node115-thinlto-5c9cce0', 'node115-thinlto-5c81610'):
+            digest, length = upgraded[uid]
+            self.assertEqual(hashlib.sha256(linked[offset:offset + length]).hexdigest(), digest)
+            self.assertNotIn(uid, bound)
+            bound[uid] = digest
+            offset += length
         placed = [r for r in rows if r['id'] in bound]
-        self.assertEqual(len(placed), 413)
+        self.assertEqual(len(placed), 437)
         for row in placed:
             self.assertTrue(row['raw_equal'])
             self.assertEqual(row['source']['body_sha256'], bound[row['id']])

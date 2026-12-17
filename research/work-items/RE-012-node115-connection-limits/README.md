@@ -140,3 +140,21 @@ installed, both release objects select the same raw 52-byte callback at
 operand 148 of the 220-byte constructor. The caller now has 1,855 bytes
 and still differs from the 2,082-byte FDE. The earlier sizes above refer
 to the two previous implementation states.
+
+## Record correction
+
+On main b120053efb the verifier stopped at `stale records.json`. The
+records pinned three sizes of the reconstruction: constructor operand
+148, constructor 220 bytes and admission check 1,855 bytes. Two builds
+of b120053efb give 238, 330 and 1,775. Two builds of 4c7628a4f0, the
+parent of a54ef8aa04, give 238, 330 and 1,759. In all four builds the
+52-byte callback stays raw-equal to 2a92c20..2a92c54, and
+[rebuilt.hex](rebuilt.hex) is unchanged.
+
+The three sizes describe the Rust source as it changes, not #115. Both
+builds must still agree on them, and the verifier prints them with the
+2,082-byte target FDE. records.json now pins only the hash-free callback
+name and digest, the constructor's `lea rax, [rip+disp32]` field
+(R_X86_64_PC32, addend -4) and the 600,000 ms window. The previous
+verifier rejects both pairs of builds. The new one accepts both pairs
+without rewriting any file. See [validation.txt](validation.txt).

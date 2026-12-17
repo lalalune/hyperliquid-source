@@ -1,0 +1,9 @@
+   Compiling bincode-fork v0.1.0 (/home/user/project/src/bincode-fork)
+error[E0432]: unresolved import `bincode_fork::forward`
+ --> tests/forward.rs:3:5
+  |
+3 |     forward::{Body, ForwardFrame},
+  |     ^^^^^^^ could not find `forward` in `bincode_fork`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `bincode-fork` (test "forward") due to 1 previous error

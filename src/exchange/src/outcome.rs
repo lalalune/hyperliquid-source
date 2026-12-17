@@ -61,7 +61,7 @@ impl OutcomeState {
     }
 
     // The diagnostic observes the flag and the original set of addresses.
-    fn record_failure(
+    pub(crate) fn record_failure(
         &mut self,
         address: Option<Address>,
         diagnostic: impl FnOnce(&Self, u32),

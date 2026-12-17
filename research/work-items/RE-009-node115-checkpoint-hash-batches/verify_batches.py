@@ -10,7 +10,7 @@ import capstone as cs
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "RE-009-node115-rocksdb-checkpoint-properties"))
-from verify_properties import Object, SHA256, at, caption, compare, import_name, load_image, relative, require, sha, signed
+from verify_properties import Object, SHA256, at, compare, import_name, load_image, relative, require, sha, signed, stable
 
 ACCOUNT, CODE, SLOT = 0x3c29090, 0x3c29210, 0x3c29370
 CONCAT, DROP, REVERSE, RESERVE = 0x3d9e820, 0x3d102b0, 0x43bee90, 0x43bd910
@@ -235,7 +235,7 @@ def verify(image, directory):
         for n, k, a, (label, key, pos) in obj.edges(sec):
             require(a == -4 and k in (2, 4, 9) and pos == 0, "unexpected mask")
             dest = va+n+4+signed(target, n)
-            item = dict(offset=n, destination=dest, symbol=caption(label))
+            item = dict(offset=n, destination=dest, symbol=stable(label))
             refs.append(item)
             if k == 9:
                 needle, addr = GOT[dest]
@@ -261,7 +261,7 @@ def verify(image, directory):
         require(not compare(bad, target, masks)["relocation_qualified"], "modified entry")
         if va not in (REVERSE, RESERVE):
             windows.append(dict(start=va, end=end))
-        rows.append(dict(start=va, end=end, symbol=caption(name),
+        rows.append(dict(start=va, end=end, symbol=stable(name),
                          target_hex=target.hex(), target_body_sha256=sha(target),
                          source_offset=len(rebuilt), source_size=len(code), source_body_sha256=sha(code),
                          comparison=result, relocations=masks, bindings=refs))

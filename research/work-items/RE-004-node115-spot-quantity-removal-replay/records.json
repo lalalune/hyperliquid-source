@@ -1,0 +1,461 @@
+{
+ "replay": {
+  "cases": 1536,
+  "controls": {
+   "patch: absent removed value accepted (cmp bpl,2 -> 3)": [
+    123,
+    0
+   ],
+   "patch: account cleanup when the store is not empty (je -> jne)": [
+    1138,
+    0
+   ],
+   "patch: account ring entries skip the store offset (add r13,0x18 -> 0x10)": [
+    149,
+    681
+   ],
+   "patch: account tree demotion below 33 (cmp rax,32 -> 33)": [
+    1,
+    0
+   ],
+   "patch: quantity tree demotion below 33 (cmp rax,32 -> 33)": [
+    98,
+    0
+   ],
+   "spec: cleanup_after_absent": 46,
+   "spec: collect_past_absent": 24,
+   "spec: demote_at_32": 98,
+   "spec: keep_empty_account": 160,
+   "spec: no_account_demotion": 48,
+   "spec: no_tree_demotion": 363
+  },
+  "coverage": {
+   "absent_value_removed": 46,
+   "account_missing": 65,
+   "account_removed": 160,
+   "allocations": 389,
+   "collect_stopped_at_absent": 22,
+   "freed_blocks": 1734,
+   "frees": 646,
+   "outer/ring": 889,
+   "outer/tree": 512,
+   "outer_demoted": 48,
+   "result/err": 263,
+   "result/first": 135,
+   "result/ok": 1138,
+   "route/first": 135,
+   "route/second": 1401,
+   "store/ring": 459,
+   "store/tree": 877,
+   "store_demoted": 361,
+   "tree_height_2": 91
+  },
+  "helpers_interpreted_bytes": {
+   "0x1c578c0": [
+    0,
+    155
+   ],
+   "0x1cba190": [
+    556,
+    939
+   ],
+   "0x1cbbd80": [
+    956,
+    1063
+   ],
+   "0x1cc3d00": [
+    0,
+    1042
+   ],
+   "0x1cc6c80": [
+    962,
+    1150
+   ],
+   "0x1ccdf40": [
+    888,
+    1192
+   ],
+   "0x1d4d120": [
+    2102,
+    2296
+   ],
+   "0x1d4fa10": [
+    1276,
+    3046
+   ],
+   "0x1d60b80": [
+    711,
+    993
+   ],
+   "0x1d64360": [
+    497,
+    783
+   ],
+   "0x23060e0": [
+    0,
+    171
+   ],
+   "0x2307350": [
+    0,
+    86
+   ],
+   "0x23261c0": [
+    0,
+    308
+   ],
+   "0x236de50": [
+    462,
+    610
+   ],
+   "0x237a500": [
+    615,
+    849
+   ],
+   "0x243f3e0": [
+    609,
+    654
+   ],
+   "0x243f9d0": [
+    306,
+    328
+   ],
+   "0x2442b80": [
+    586,
+    938
+   ],
+   "0x244ea80": [
+    582,
+    938
+   ],
+   "0x2470130": [
+    85,
+    1065
+   ],
+   "0x2471630": [
+    0,
+    139
+   ],
+   "0x247f960": [
+    59,
+    985
+   ],
+   "0x24c55a0": [
+    436,
+    455
+   ],
+   "0x24cd630": [
+    283,
+    283
+   ],
+   "0x24cddc0": [
+    227,
+    243
+   ],
+   "0x24da590": [
+    566,
+    566
+   ],
+   "0x24db830": [
+    458,
+    566
+   ],
+   "0x26ad260": [
+    0,
+    155
+   ],
+   "0x26e10e0": [
+    198,
+    267
+   ],
+   "0x2d32af0": [
+    364,
+    750
+   ],
+   "0x2df6730": [
+    52,
+    488
+   ],
+   "0x2df7230": [
+    0,
+    209
+   ],
+   "0x2dfd080": [
+    0,
+    388
+   ]
+  },
+  "interpreted": {
+   "bytes": [
+    2170,
+    2361
+   ],
+   "instructions": [
+    412,
+    450
+   ],
+   "uninterpreted": [
+    [
+     "0x2d2d485",
+     "0x2d2d489"
+    ],
+    [
+     "0x2d2d4d6",
+     "0x2d2d51d"
+    ],
+    [
+     "0x2d2d80c",
+     "0x2d2d81d"
+    ],
+    [
+     "0x2d2d8d2",
+     "0x2d2d8e1"
+    ],
+    [
+     "0x2d2d905",
+     "0x2d2d959"
+    ]
+   ]
+  },
+  "signal_route": {
+   "agree": 1536,
+   "routes": {
+    "err": 263,
+    "first": 135,
+    "ok": 1138
+   }
+  },
+  "vectors": 1401,
+  "vectors_sha256": "f17093288d0ef085637943038d2089c1bd19f5b5ece0bb1fd523516358527f55"
+ },
+ "seed": 3908,
+ "static": {
+  "anchors": 25,
+  "calls": {
+   "0x2d2d049": "0x2d2f510",
+   "0x2d2d195": "0x24c55a0",
+   "0x2d2d1f6": "0x243f3e0",
+   "0x2d2d210": "0x24cd630",
+   "0x2d2d303": "0x24da590",
+   "0x2d2d4b1": "0x237a500",
+   "0x2d2d566": "0x244ea80",
+   "0x2d2d762": "0x243f9d0",
+   "0x2d2d7d6": "0x24c55a0",
+   "0x2d2d7f5": "0x24cddc0",
+   "0x2d2d83c": "0x236de50",
+   "0x2d2d85d": "0x2470130",
+   "0x2d2d8d7": "0x2471630",
+   "0x2d305ab": "0x2d2d020",
+   "0x2d30629": "0x2df6730",
+   "0x2d31455": "0x2d32af0",
+   "0x2d32b38": "0x2d2d020",
+   "0x2d32baa": "0x2df6730",
+   "0x2d32c50": "0x2a81550",
+   "0x2d32c5f": "0x2a80cb0"
+  },
+  "fde": {
+   "0x1c578c0": [
+    "0x1c5795b",
+    155,
+    "15b33b0711680006e73e79d941217b4683aedb1c8fafb6ccef0a5d779e517987"
+   ],
+   "0x1cba190": [
+    "0x1cba53b",
+    939,
+    "b6461f38d93562eb5524adb99048dcb59ef6897d40ba056a7cb7cb483983a58e"
+   ],
+   "0x1cbbd80": [
+    "0x1cbc1a7",
+    1063,
+    "ab0ac026c2932d67ec68118b4fef6bc69f083fcf528a32773724419d2297c320"
+   ],
+   "0x1cc3d00": [
+    "0x1cc4112",
+    1042,
+    "526c9b581e8665c41e225b4d2d3c8eda25b67476b8873b6711598c866abeeb09"
+   ],
+   "0x1cc6c80": [
+    "0x1cc70fe",
+    1150,
+    "ebdd13614bc02ef6dba91226a3f09af2c44d4b436bb7b0ac15d1989583f6daaa"
+   ],
+   "0x1ccdf40": [
+    "0x1cce3e8",
+    1192,
+    "7491c720937134091db0038f18875ca1104b7e5a214e16b44c99786de033a025"
+   ],
+   "0x1d4d120": [
+    "0x1d4da18",
+    2296,
+    "09649a9f72b79fbccf9337ef0e0acd5d8c33bc83ed0adcc6a14417280d2a3ee8"
+   ],
+   "0x1d4fa10": [
+    "0x1d505f6",
+    3046,
+    "cb24ee0ac1ec17d4164990f27d38c518122edca0f91824bed4556a1d16003c7d"
+   ],
+   "0x1d60b80": [
+    "0x1d60f61",
+    993,
+    "5ed8a7d950724c815feff6ad5896dad52f34de88bd339e5e6c955b7be6e73120"
+   ],
+   "0x1d64360": [
+    "0x1d6466f",
+    783,
+    "102ee75b85fb03599cf2ce2595bbde9d8c0f873dab2d9943b46b0a4419ea2d35"
+   ],
+   "0x23060e0": [
+    "0x230618b",
+    171,
+    "729983f346c7360829a965c57895eaaa1b513531ef65aa9bd8bd0760cb7a1aab"
+   ],
+   "0x2307350": [
+    "0x23073a6",
+    86,
+    "07bbb1198870c495f4cb733955ddb3d41b60f168360d4b90bccdeedc7587c8e2"
+   ],
+   "0x231e050": [
+    "0x231e0de",
+    142,
+    "7b5b854d582267ec58848028410466269d55ee53fc950f2551acf0a9dffbb484"
+   ],
+   "0x23261c0": [
+    "0x23262f4",
+    308,
+    "adfbb55a19890d3e9ecf07bc0aed5a0a6c938ae221591cfa7a83d6488026d822"
+   ],
+   "0x236de50": [
+    "0x236e0b2",
+    610,
+    "c5c3e795b3b8f708d364269cd7d33790cefd11b459e59e1b82c2e27cbdca8659"
+   ],
+   "0x237a500": [
+    "0x237a851",
+    849,
+    "f141e4e526f9fe9038cc889f7b1a83a6e6184fd06dc06f612671334df44f74b5"
+   ],
+   "0x243f3e0": [
+    "0x243f66e",
+    654,
+    "cc56ac20cb587e43641d20131bb142b498585f045c00d341d9ce4fa5678485cf"
+   ],
+   "0x243f9d0": [
+    "0x243fb18",
+    328,
+    "9aa25ec2f7d5e78ce99bfa8c477dcb186fa11984d7156a191505cfa0716db083"
+   ],
+   "0x2442b80": [
+    "0x2442f2a",
+    938,
+    "ed5ad796ae99e7ee45e8b3ebc570c8c1f7cf61635828e16c4d39bf944051794a"
+   ],
+   "0x244ea80": [
+    "0x244ee2a",
+    938,
+    "d4cb0c612a9c6d9316397616b8bcd575ff995135d3847e2b805ed1ee76b8118f"
+   ],
+   "0x2470130": [
+    "0x2470559",
+    1065,
+    "be1f0248d6e2ced2f26f26b01fcb54f4ab5c7271c0c53c5115ec355772c5b47e"
+   ],
+   "0x2471630": [
+    "0x24716bb",
+    139,
+    "3fb3b0363a30318b60d1e88fc2b8e8fbf8cafe8231cc90c39f61653641f48d41"
+   ],
+   "0x247f960": [
+    "0x247fd39",
+    985,
+    "63342894707497dfce7af49ac740a874f8bcdc7342444dede926e6093a3f8541"
+   ],
+   "0x24c55a0": [
+    "0x24c5767",
+    455,
+    "c41069cbb73bd242e6f2e57ba50c55539707b0f7eed9a1fab80711a12579af11"
+   ],
+   "0x24cd630": [
+    "0x24cd74b",
+    283,
+    "531a199a1b545b7f692c53b26b2cccebeaed0dfd4e557b6a56ff4e455f124e71"
+   ],
+   "0x24cddc0": [
+    "0x24cdeb3",
+    243,
+    "45538352960109e0d9318f9a7619247ff251878c3bf2633e1b7a2ff6620663e2"
+   ],
+   "0x24da590": [
+    "0x24da7c6",
+    566,
+    "2d5a77049d95ba69d1be452211c9d6207eed546634f2d70477ec0f7cdc6f3a55"
+   ],
+   "0x24db830": [
+    "0x24dba66",
+    566,
+    "525dc76831945a0c4068e21f577f7ba90f7bc6187a8e95c69500bbe3fbbbdfb7"
+   ],
+   "0x26ad260": [
+    "0x26ad2fb",
+    155,
+    "a35898faba2842e40f00abfdb5c4f81d6b5aa3b6af0024da6a0780d3da06636e"
+   ],
+   "0x26e10e0": [
+    "0x26e11eb",
+    267,
+    "1d0fdfab579d49b11be4ab05a70e77ebd5e224dd692eaead3ad32d2c93bb2a36"
+   ],
+   "0x2a80cb0": [
+    "0x2a8113f",
+    1167,
+    "8f8cb37a66180939601c27cda5a3c68b31097f97d53745c8c7e97a18a06db18e"
+   ],
+   "0x2a81550": [
+    "0x2a81a68",
+    1304,
+    "08964ac5d24502675f295c39fa98d821957d2e32abbb2b42928e218105f242c7"
+   ],
+   "0x2d2d020": [
+    "0x2d2d959",
+    2361,
+    "f8dcdb096f083d52ce2056522652ab6fdac46b37efc7998571aae8c88c65845e"
+   ],
+   "0x2d2f510": [
+    "0x2d2fa7b",
+    1387,
+    "06c2c2a6be98ca7895d1a55153e08fb1c172ac81b59a67766acb8c6bf507bb0c"
+   ],
+   "0x2d32af0": [
+    "0x2d32dde",
+    750,
+    "a6e14f44e15ed15f39482abeef2c6a5648eef8206494baecfe6db4b47c4a86b5"
+   ],
+   "0x2df6730": [
+    "0x2df6918",
+    488,
+    "f5caac39275569e90ee083ed66d2d9a000d536d57389cd2e0c89072c73627bae"
+   ],
+   "0x2df7230": [
+    "0x2df7301",
+    209,
+    "f5fef0a23cb4545653bf34530ca869ffbd4d882e96625a21119d168a84785bb0"
+   ],
+   "0x2dfd080": [
+    "0x2dfd204",
+    388,
+    "630bcde0e5488b9ad2bfd3036d68e4cfc97e8d28508aab2871dce1100933224d"
+   ]
+  },
+  "slots": {
+   "0x64df480": "0x6355830",
+   "0x64df498": "0x141e264",
+   "0x64df4a0": "0x635de30",
+   "0x64df4c0": "0x1680cab",
+   "0x64df508": "R_X86_64_GLOB_DAT memcpy",
+   "0x64df568": "R_X86_64_GLOB_DAT memmove",
+   "0x64df6b8": "0x1680e80",
+   "0x64df730": "0x1680e60",
+   "0x64df830": "0x1680c10",
+   "0x64dfb50": "R_X86_64_GLOB_DAT memcmp"
+  }
+ },
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

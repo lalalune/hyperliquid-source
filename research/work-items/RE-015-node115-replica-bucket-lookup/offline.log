@@ -1,0 +1,68 @@
+== RE-015 replica-bucket lookup 0x154aa00, run 10 (2026-12-17), rustc 1.95.0
+$ python3 verify.py --build
+build: fn _ZN7secrets14replica_bucket17h3b345e591ef154c3E 483 B sha256 f264cdb5bd32a82fb0c17f770dfc7eef2327ca36e85a1e36d8139080378ccc62
+fn 0x154aa00..0x154abe3 483 B masked_equal=True operands=18 linked_equals_node=True
+  +11 mov got: GOT 0x64e0918 -> STATIC_CONFIG 0x64f06c0 (anchor shared with RE-015 freeze-abci-height-path)
+  +37 jne internal: internal branch to +441
+  +69 lea data: data .data.rel.ro 0x6411220: 40 B equal with 2 pointer slot(s) matched; vtable listed in RE-015 static-config-force-instances records
+  +76 lea data: data .data.rel.ro 0x6411248: 24 B equal with 1 pointer slot(s) matched
+  +99 call got: GOT 0x64df9f0 -> 0x5c87d50, registered window label contains '4Once4call'
+  +122 mov got: GOT 0x64e0b40 -> api_secrets LazyLock cell 0x64f0210 (anchor: RE-001 foundation-settings, initializer 0x1568b20)
+  +138 jne internal: internal branch to +370
+  +148 jne internal: internal branch to +441
+  +161 je internal: internal branch to +441
+  +279 jb internal: internal branch to +441
+  +313 call got: GOT 0x64df480 -> 0x6355830, registered window label contains '_rjem_malloc'
+  +322 je internal: internal branch to +469
+  +340 call got: GOT 0x64df508 -> dynamic import memcpy
+  +392 lea data: data .data.rel.ro 0x63fdb38: 40 B equal with 2 pointer slot(s) matched; api_secrets LazyLock force vtable, callbacks 0x154d160,0x1543f50 anchored in research/work-items/RE-015-replica-bucket-presence-115/README.md
+  +399 lea data: data .data.rel.ro 0x63fdad0: 24 B equal with 1 pointer slot(s) matched
+  +422 call got: GOT 0x64df9f0 -> 0x5c87d50, registered window label contains '4Once4call'
+  +435 je internal: internal branch to +154
+  +477 call got: GOT 0x64df498 -> 0x141e264, registered window label contains 'raw_vec12handle_error'
+$ python3 verify.py --check
+check: records.json and linked.bin reproduce
+fn 0x154aa00..0x154abe3 483 B masked_equal=True operands=18 linked_equals_node=True
+  +11 mov got: GOT 0x64e0918 -> STATIC_CONFIG 0x64f06c0 (anchor shared with RE-015 freeze-abci-height-path)
+  +37 jne internal: internal branch to +441
+  +69 lea data: data .data.rel.ro 0x6411220: 40 B equal with 2 pointer slot(s) matched; vtable listed in RE-015 static-config-force-instances records
+  +76 lea data: data .data.rel.ro 0x6411248: 24 B equal with 1 pointer slot(s) matched
+  +99 call got: GOT 0x64df9f0 -> 0x5c87d50, registered window label contains '4Once4call'
+  +122 mov got: GOT 0x64e0b40 -> api_secrets LazyLock cell 0x64f0210 (anchor: RE-001 foundation-settings, initializer 0x1568b20)
+  +138 jne internal: internal branch to +370
+  +148 jne internal: internal branch to +441
+  +161 je internal: internal branch to +441
+  +279 jb internal: internal branch to +441
+  +313 call got: GOT 0x64df480 -> 0x6355830, registered window label contains '_rjem_malloc'
+  +322 je internal: internal branch to +469
+  +340 call got: GOT 0x64df508 -> dynamic import memcpy
+  +392 lea data: data .data.rel.ro 0x63fdb38: 40 B equal with 2 pointer slot(s) matched; api_secrets LazyLock force vtable, callbacks 0x154d160,0x1543f50 anchored in research/work-items/RE-015-replica-bucket-presence-115/README.md
+  +399 lea data: data .data.rel.ro 0x63fdad0: 24 B equal with 1 pointer slot(s) matched
+  +422 call got: GOT 0x64df9f0 -> 0x5c87d50, registered window label contains '4Once4call'
+  +435 je internal: internal branch to +154
+  +477 call got: GOT 0x64df498 -> 0x141e264, registered window label contains 'raw_vec12handle_error'
+$ overlaps.py   (prints overlapping node115 windows; empty = none)
+(end overlaps.py)
+
+audit follow-up 2026-12-17 (run 11): relocation-qualified source from an --emit-relocs harness link; node-placed linked.bin removed
+$ python3 research/work-items/RE-015-node115-replica-bucket-lookup/verify.py --build
+build: fn _ZN7secrets14replica_bucket17h3b345e591ef154c3E 483 B sha256 f264cdb5bd32a82fb0c17f770dfc7eef2327ca36e85a1e36d8139080378ccc62
+fn 0x154aa00..0x154abe3 483 B masked_equal=True operands=18 relocation_fields=11 raw_equal_bytes=439 relocation_qualified=True
+[exit 0]
+$ python3 research/work-items/RE-015-node115-replica-bucket-lookup/verify.py --check
+check: records.json reproduces
+fn 0x154aa00..0x154abe3 483 B masked_equal=True operands=18 relocation_fields=11 raw_equal_bytes=439 relocation_qualified=True
+$ python3 -c relocations
+14 9 -4 _ZN16global_constants13static_config13STATIC_CONFIG17ha3f714
+72 2 6444 
+79 2 6484 
+101 9 -4 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4
+125 9 -4 _ZN7secrets11API_SECRETS17hb3d2fef48e75b763E
+315 9 -4 _rjem_malloc
+342 9 -4 memcpy
+395 2 6508 
+402 2 6484 
+424 9 -4 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3sys4sync4once5futexNtB5_4
+479 9 -4 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+$ python3 tools/byte_window_overlaps.py
+[exit 0, output above if any]

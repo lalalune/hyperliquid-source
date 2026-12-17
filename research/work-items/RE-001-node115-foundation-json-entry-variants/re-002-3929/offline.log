@@ -1,0 +1,85 @@
+RE-002 #3929 Linux x86-64 #115 offline
+63efc7e9975c43f81a16594e2db8437f2470d164
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+4f260ce7978eaab6699e5fa9f02bb8346e84e7f51c1a23072d7b6ce0446358d0  research/work-items/RE-001-node115-foundation-json-entry-variants/bodies.bin
+8f9492a05c1f3e101ed72e581d785fe7f9041710ded8662a16acc794a01931c8  research/work-items/RE-001-node115-foundation-json-entry-variants/windows.json
+46f7e50b979b68e7f9c87d9e07ae56905e53215ecae9c329b6fc567eea14c087  research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json
+a752ecc5f7d3388aff64c4f430c27ab57e48f16fd88c67233261b9c365067a6e  research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin
+$ grep 0x2594670 work/index/node-115-fde.tsv
+0x2594670	0x25947ca	346	.text	0xd24ab8	0xca6ed8		23047
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+$ objdump -d --start-address=0x2594670 --stop-address=0x25947ca artifacts/node/115/hl-node | grep -E "call|rip"
+ 259467f:	e8 3c 31 07 00       	call   26077c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3740c70>
+ 2594778:	e8 a3 fb f8 ff       	call   2524320 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3824110>
+ 2594790:	48 8d 3d d0 d9 05 fe 	lea    -0x1fa2630(%rip),%rdi        # 5f2167 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x57562c9>
+ 2594797:	48 8d 15 12 f4 e9 03 	lea    0x3e9f412(%rip),%rdx        # 6433bb0 <__register_atfork@plt+0x42020>
+ 25947a3:	ff 15 87 af f4 03    	call   *0x3f4af87(%rip)        # 64df730 <__register_atfork@plt+0xedba0>
+ 25947bc:	e8 8f 98 d8 ff       	call   231e050 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a2a3e0>
+Before: python3 tests/test_foundation_json_entry_variants_115.py -v
+test_complete_fdes_and_collect_callees (__main__.JsonEntryVariants.test_complete_fdes_and_collect_callees) ... ok
+test_pins (__main__.JsonEntryVariants.test_pins) ... ok
+test_recompare_bindings_and_negative_control (__main__.JsonEntryVariants.test_recompare_bindings_and_negative_control) ... FAIL
+test_registered_canonicals_reproduced (__main__.JsonEntryVariants.test_registered_canonicals_reproduced) ... ok
+
+======================================================================
+FAIL: test_recompare_bindings_and_negative_control (__main__.JsonEntryVariants.test_recompare_bindings_and_negative_control)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_foundation_json_entry_variants_115.py", line 69, in test_recompare_bindings_and_negative_control
+    self.assertEqual(w['relocations']['pointer'], ['records', i, 'relocations'])
+AssertionError: Lists differ: ['records', 205, 'relocations'] != ['records', 6, 'relocations']
+
+First differing element 1:
+205
+6
+
+- ['records', 205, 'relocations']
+?             ^^^
+
++ ['records', 6, 'relocations']
+?             ^
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.370s
+
+FAILED (failures=1)
+After: python3 tests/test_foundation_json_entry_variants_115.py -v
+test_complete_fdes_and_collect_callees (__main__.JsonEntryVariants.test_complete_fdes_and_collect_callees) ... ok
+test_pins (__main__.JsonEntryVariants.test_pins) ... ok
+test_recompare_bindings_and_negative_control (__main__.JsonEntryVariants.test_recompare_bindings_and_negative_control) ... ok
+test_registered_canonicals_reproduced (__main__.JsonEntryVariants.test_registered_canonicals_reproduced) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.381s
+
+OK
+Record 6 in-memory controls
+original pointer rejected: {'pat[66 chars]ants/windows.json', 'pointer': ['records', 205, 'relocations']} != {'pat[66 chars]ant
+active pointer rejected: {'pat[65 chars]3/comparison.json', 'pointer': ['records', 6, 'relocations']} != {'pat[65 chars]3/com
+active source rejected: {'pat[107 chars]et': 2081, 'length': 346, 'body_sha256': '8f7a[57 chars]6e2'} != {'pat[107 chars]et'
+original source rejected: {'pat[27 chars]-001-i3906-foundation-relocations-wave3/placed[137 chars]7c9'} != {'pat[27 chars]-001
+last destination rejected: '0x231e050' != '0x231e051'
+collect destination rejected: '0x2524320' != '0x2524321'
+wrong witness rejected: Items in the first set but not the second:
+restored replay passed
+Offline stable object check (commands in README.md)
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+base
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_json v1.0.154 (src/node-runtime/vendor/serde_json-1.0.154)
+   Compiling itoa v1.0.19 (src/node-runtime/vendor/itoa-1.0.19)
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling json_entry_variants v0.0.0 (research/work-items/RE-001-node115-foundation-json-entry-variants)
+    Finished `release` profile [optimized] target(s) in 6.14s
+optimized
+   Compiling json_entry_variants v0.0.0 (research/work-items/RE-001-node115-foundation-json-entry-variants)
+    Finished `release` profile [optimized] target(s) in 3.00s
+base writers 48 archived bodies identical 0
+same stride vs #115, extent mismatch / other mismatch / relocation-qualified [184, 0, 0]
+optimized writers 48 archived bodies identical 0
+same stride vs #115, extent mismatch / other mismatch / relocation-qualified [184, 0, 0]

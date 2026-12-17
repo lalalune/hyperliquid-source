@@ -1,0 +1,20 @@
+running 1 test
+test profile_changes_gate_new_stake_without_revoking_eligible_owners ... FAILED
+
+failures:
+
+---- profile_changes_gate_new_stake_without_revoking_eligible_owners stdout ----
+
+thread 'profile_changes_gate_new_stake_without_revoking_eligible_owners' (79382) panicked at tests/live_membership.rs:270:5:
+assertion `left == right` failed
+  left: Ok(())
+ right: Err(ValidatorDelegationsDisabled)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    profile_changes_gate_new_stake_without_revoking_eligible_owners
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test live_membership`

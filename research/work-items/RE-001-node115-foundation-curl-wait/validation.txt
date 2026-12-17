@@ -1,0 +1,21 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+build a
+{'bytes': 780, 'raw_equal_bytes': 676, 'relocation_bytes': 112, 'non_relocation_bytes': 668, 'equal_non_relocation_bytes': 668, 'windows': 4, 'raw_equal_windows': 0, 'relocation_qualified_windows': 4}
+8 caller edges, 28 redirects and 23 mutations checked.
+84 unwind bytes.
+build b
+{'bytes': 780, 'raw_equal_bytes': 676, 'relocation_bytes': 112, 'non_relocation_bytes': 668, 'equal_non_relocation_bytes': 668, 'windows': 4, 'raw_equal_windows': 0, 'relocation_qualified_windows': 4}
+8 caller edges, 28 redirects and 23 mutations checked.
+84 unwind bytes.
+test curl::tests::absent_body_and_timeout_are_independent ... ok
+test curl::tests::failed_write_never_installs_cleanup ... ok
+test curl::tests::write_before_output_and_cleanup_after_use ... ok
+test curl::tests::wait_holds_guard_on_success_and_unwind ... ok
+test curl::tests::output_retries_with_a_fresh_copy_and_one_guard ... ok
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 47 filtered out; finished in 1.07s

@@ -1,0 +1,104 @@
+{
+  "bodies_sha256": "2204dc326a380a92716a39c35bc1e4cad46eb31ab33d9b1f1e33f7e3c0f69fdb",
+  "inputs": {
+    "thinlto_sv1": {
+      "Cargo.lock": "96e816e7114a7b693aa570896fdd72edcf5f09924e0a4b8b16064d1b8ceb6557",
+      "Cargo.toml": "da9414d3e40ed6533d009486d6507a9300a5ee1e5b4fea8776a9b83788eb7e27",
+      "src/main.rs": "9c1811750902c333b62b493b59becc341d6d0aea678235867b2c24d684735557"
+    },
+    "thinlto_sv2": {
+      "Cargo.lock": "cc32fa6f79c41c83cb177e2794d2faea7c64c2170b718123bc924089fc34eadc",
+      "Cargo.toml": "2dbe2d279e78085cf25e29d563b09d35fcad73de29025ff0405d95ca81e4cfbb",
+      "src/main.rs": "7ce2b0d31785c14a53242e6f8f28c08fe56ee53e217bc0c241e0cc4855477dd3"
+    },
+    "thinlto_w2b": {
+      "Cargo.lock": "43169298e1e24882dc36e5a5bb11e35e3026334ada8122cd64d75defeba3b3d7",
+      "Cargo.toml": "b4b68e2e594ee88e14e7775ddcabcc2fd83d64fa45f8d6e5d47570de6b944463",
+      "src/main.rs": "0d08822f213a6c1e7043fc16a1088b0b0f5e9921ea8ef3966e1a004aea4c0728"
+    }
+  },
+  "methods": {
+    "thinlto_sv1": {
+      "dispatch": [
+        ".data.rel.ro.anon.155c2348b70714a4bf975b0c719c3a7e.122.llvm.8610447465574363238"
+      ],
+      "member": "thinlto_sv1-eefa8ce319e0a58e.thinlto_sv1.cf3fd98d9b3cfffe-cgu.04.rcgu.o",
+      "symbol": "_ZN41_$LT$T$u20$as$u20$serde..de..Expected$GT$3fmt17h7117799b6c51ce45E.llvm.8610447465574363238"
+    },
+    "thinlto_sv2": {
+      "dispatch": [
+        ".data.rel.ro.anon.f4dea73977f250568a1f86ee9f77de60.75.llvm.11940446710479788154"
+      ],
+      "member": "thinlto_sv2-1f48a23967b8faa4.thinlto_sv2.aba4b4b649778d93-cgu.05.rcgu.o",
+      "symbol": "_ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h503ccf3f4e300b6fE.llvm.11940446710479788154"
+    },
+    "thinlto_w2b": {
+      "dispatch": [
+        ".data.rel.ro.anon.88f0190fa8e5e4dcdd92c27acd145c80.71.llvm.4086799462819578755"
+      ],
+      "member": "thinlto_w2b-0ff057be855b225a.thinlto_w2b.77283dc3a18e1c8e-cgu.07.rcgu.o",
+      "symbol": "_ZN46_$LT$T$u20$as$u20$serde_core..de..Expected$GT$3fmt17h716860edea9c9f64E.llvm.4086799462819578755"
+    }
+  },
+  "previous_rejections_sha256": "b172bb6a5cc0a60cbdf82250669e4d5da4858ae22c7cfe9841db5c904f407393",
+  "records": [
+    {
+      "bytes": 24,
+      "dependency": "vendored-crates",
+      "end": 35479320,
+      "fde": 13562688,
+      "id": "node115-expected-raw-21d5f00",
+      "previous_rejection": [
+        35479296,
+        35479320,
+        "no_tier",
+        3,
+        "_ZN41_$LT$T$u20$as$u20$serde..de..Expected$GT$3fmt17h7117799b6c51ce45E"
+      ],
+      "raw_equal_bytes": 24,
+      "relocation_bytes": 0,
+      "slots": [
+        105033520,
+        105033552,
+        105033584
+      ],
+      "source_body_sha256": "d7d9da6f61c62538adc015b06d41a264c28113085428be6a7df049ba5fe14430",
+      "source_offset": 0,
+      "start": 35479296,
+      "target_body_sha256": "d7d9da6f61c62538adc015b06d41a264c28113085428be6a7df049ba5fe14430"
+    },
+    {
+      "bytes": 24,
+      "dependency": "vendored-crates",
+      "end": 62255160,
+      "fde": 14923500,
+      "id": "node115-expected-raw-3b5f020",
+      "raw_equal_bytes": 24,
+      "relocation_bytes": 0,
+      "slots": [
+        105327456
+      ],
+      "source_body_sha256": "d7d9da6f61c62538adc015b06d41a264c28113085428be6a7df049ba5fe14430",
+      "source_offset": 24,
+      "start": 62255136,
+      "target_body_sha256": "d7d9da6f61c62538adc015b06d41a264c28113085428be6a7df049ba5fe14430"
+    },
+    {
+      "bytes": 24,
+      "dependency": "vendored-crates",
+      "end": 91910264,
+      "fde": 16314372,
+      "id": "node115-expected-raw-57a7060",
+      "raw_equal_bytes": 24,
+      "relocation_bytes": 0,
+      "slots": [
+        105575032
+      ],
+      "source_body_sha256": "d7d9da6f61c62538adc015b06d41a264c28113085428be6a7df049ba5fe14430",
+      "source_offset": 48,
+      "start": 91910240,
+      "target_body_sha256": "d7d9da6f61c62538adc015b06d41a264c28113085428be6a7df049ba5fe14430"
+    }
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

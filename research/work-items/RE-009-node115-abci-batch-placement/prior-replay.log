@@ -1,0 +1,12 @@
+Issue #3923 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+python3 -B -m unittest -v tests/test_abci_i3923_relocations_115.py
+test_deterministic_check_and_negative_controls (tests.test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_deterministic_check_and_negative_controls) ... ok
+test_manifest_sha256 (tests.test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_manifest_sha256) ... ok
+test_staged_coverage_and_post_merge_idempotency (tests.test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_staged_coverage_and_post_merge_idempotency) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 12.372s
+
+OK
+python3 -B research/work-items/RE-009-i3923-abci-relocations/rebuild.py --check
+CHECK PASS: RE-009-i3923-abci-relocations: upgraded=126/139 (33320 B), full_raw_equal=47 (3573 B), accepted=341/344, rejected=3, raw_gain=+1300 B (29134 -> 30434), shifts_rejected=341/341, bitflips_rejected=126/126, reversible=126/126 (replay Python 3.12.3)

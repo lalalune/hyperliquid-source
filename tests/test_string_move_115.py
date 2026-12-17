@@ -185,5 +185,19 @@ check("self move leaves capacity unread", _self.size == 0
       and _self.capacity is True)
 
 
+# Null source pointer: not inline (inline is exactly ptr naming
+# the object's own inline buffer), so the buffer-exchange arm
+# runs: dst takes the null pointer/size/capacity, src is left
+# inline-empty. It must not copy the source's inline buffer.
+_src = StringObj(b"abc", null_pointer=True, capacity=15)
+_dst = inline(b"tiny")
+move_assign(_dst, _src)
+check("null src dst takes null pointer", _dst.ptr is None)
+check("null src dst takes size/capacity",
+      _dst.size == 3 and _dst.capacity == 15)
+check("null src src inline-empty",
+      _src.is_inline and _src.size == 0 and _src.inline_buf[0] == 0)
+
+
 if __name__ == "__main__":
     sys.exit(main())

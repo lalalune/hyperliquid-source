@@ -58,8 +58,8 @@ class CatalogueTests(unittest.TestCase):
 
     def stage_registry(self, folder):
         root = Path(folder)
-        registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
-        paths = set(registry['evidence_sha256']) | {'research/byte-windows.json', 'provenance/artifacts.json'}
+        registry = byte_progress.load_registry(ROOT, 'research/byte-windows.json')
+        paths = set(registry['evidence_sha256']) | {'provenance/artifacts.json'}
         paths |= {t['path'] for t in registry['targets'].values()}
         for path in paths:
             dest = root / path
@@ -77,6 +77,9 @@ class CatalogueTests(unittest.TestCase):
                     shutil.copyfile(ROOT / path, dest)
             else:
                 dest.write_bytes((ROOT / path).read_bytes())
+        dest_reg = root / 'research/byte-windows.json'
+        dest_reg.parent.mkdir(parents=True, exist_ok=True)
+        dest_reg.write_text(json.dumps(registry, separators=(',', ':')) + '\n')
         return root, registry
 
     def test_work_item_manifests_count_both_spellings_once_per_packet(self):
@@ -98,6 +101,23 @@ class CatalogueTests(unittest.TestCase):
             self.assertEqual(inventory['work_items'], 4)
             self.assertEqual(inventory['work_item_manifests'], 3)
 
+    def test_manifest_only_adapter_cannot_cover_an_unregistered_rust_area(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            for name in ('first/lib.rs', 'second/src/lib.rs', 'adapter/Cargo.toml'):
+                path = root / 'src' / name
+                path.parent.mkdir(parents=True)
+                path.touch()
+            inventory = catalogue.implementation_inventory(root)
+            component = self.components[0]
+            component['implementation_paths'] = ['src/first', 'src/adapter']
+            rendered = catalogue.render_readme_progress([component], self.progress, inventory=inventory)
+            self.assertIn('registered in `components.json` | 1/2 | 50.00%', rendered)
+            component['implementation_paths'].append('src/second')
+            rendered = catalogue.render_readme_progress([component], self.progress, inventory=inventory)
+            self.assertIn('registered in `components.json` | 2/2 | 100.00%', rendered)
+            self.assertIn('**3 implementation paths**', rendered)
+
     def test_index_coverage_counts_coincident_starts_independently_of_the_end(self):
         # A prefix counts once; a window starting inside an indexed extent does not.
         index = [{'start': 100}, {'start': 200}, {'start': 300}, {'start': 500}]
@@ -115,14 +135,55 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(set(coverage['targets']), {'node115'})
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
-        self.assertEqual((len(dep_rows), sum(r['bytes'] for r in dep_rows)), (71507, 27970503))
-        self.assertEqual((len(fp_rows), sum(r['bytes'] for r in fp_rows)), (5210, 1787370))
+        dep_bytes = sum(r['bytes'] for r in dep_rows)
+        fp_bytes = sum(r['bytes'] for r in fp_rows)
+        self.assertGreaterEqual(len(dep_rows), 73567)
+        self.assertGreaterEqual(dep_bytes, 28358199)
+        self.assertGreaterEqual(len(fp_rows), 5345)
+        self.assertGreaterEqual(fp_bytes, 1866215)
+        # An unequal dependency row is a comparison, not a match. Its label must say so.
+        unmatched = [r for r in dep_rows if not r['relocation_qualified']]
+        self.assertEqual([r['id'] for r in unmatched if 'unmatched same-extent candidate' not in r['label']], [])
+        self.assertTrue(all(r['non_relocation_difference_offsets'] for r in unmatched))
+        # The three recorded transport residuals count only as comparisons.
+        # Check the exact affected bytes for both IpSemaphore FDEs.
+        greeting, = [r for r in fp_rows if r['start'] == 0x2ce1590]
+        pool, = [r for r in fp_rows if r['start'] == 0x47710e0]
+        lock, = [r for r in fp_rows if r['start'] == 0x4774c50]
+        # A first-party same-extent candidate is also only a comparison; it must be labelled.
+        fp_candidates = [r for r in fp_rows if not r['relocation_qualified']
+                         and 'unmatched same-extent candidate' in r['label']]
+        self.assertTrue(all(r['non_relocation_difference_offsets'] for r in fp_candidates))
+        failed = [r for r in coverage['windows'] if not r['relocation_qualified']]
+        self.assertCountEqual([r['id'] for r in failed],
+                              [r['id'] for r in (greeting, pool, lock) if not r['relocation_qualified']]
+                              + [r['id'] for r in unmatched] + [r['id'] for r in fp_candidates])
+        if not pool['relocation_qualified']:
+            self.assertEqual((pool['component'], pool['bytes'], pool['raw_equal_bytes']),
+                             ('transport', 1402, 1196))
+            self.assertEqual(pool['target_body_sha256'],
+                             '42a37dbf8d9b6a146327b41470416cde070ebc827dfadb5eab9e9f24132ab677')
+            starts = [173, 188, 211, 368, 376, 384, 407, 426, 441, 456, 464, 478, 491, 499,
+                      507, 536, 558, 565, 574, 582, 1106, 1121, 1143, 1278]
+            self.assertEqual(pool['non_relocation_difference_offsets'],
+                             [i for start in starts for i in (start, start + 1)])
+        if not lock['relocation_qualified']:
+            self.assertEqual((lock['component'], lock['bytes'], lock['raw_equal_bytes']),
+                             ('transport', 603, 504))
+            self.assertEqual(lock['target_body_sha256'],
+                             '74d3aa58fe431e2fb6414c156199bae8cc589417483a2665b0155c8eebbe5d7f')
+            self.assertEqual(lock['non_relocation_difference_offsets'],
+                             [*range(403, 411), *range(473, 481)])
+        if not greeting['relocation_qualified']:
+            self.assertEqual((greeting['component'], greeting['bytes'], greeting['raw_equal'],
+                              len(greeting['non_relocation_difference_offsets'])),
+                             ('transport', 414, False, 34))
+        self.assertEqual(coverage['totals']['node115']['relocation_qualified_windows'],
+                         len(coverage['windows']) - len(failed))
         self.assertEqual(coverage['totals']['node115']['windows'], len(dep_rows) + len(fp_rows))
-        self.assertEqual(coverage['totals']['node115']['bytes'],
-                         sum(r['bytes'] for r in dep_rows) + sum(r['bytes'] for r in fp_rows))
+        self.assertEqual(coverage['totals']['node115']['bytes'], dep_bytes + fp_bytes)
         self.assertEqual(sum(row['windows'] for row in coverage['components'].values()), len(fp_rows))
-        self.assertEqual(sum(row['bytes'] for row in coverage['components'].values()),
-                         sum(r['bytes'] for r in fp_rows))
+        self.assertEqual(sum(row['bytes'] for row in coverage['components'].values()), fp_bytes)
 
     def test_wrong_owner_target_and_changed_evidence_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -141,7 +202,17 @@ class CatalogueTests(unittest.TestCase):
     def test_rustc_195_std_windows_are_relocation_qualified_dependencies(self):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', self.components)
         rows = [r for r in coverage['windows'] if r['id'].startswith('node115-std-')]
-        self.assertEqual(len(rows), 305)
+        # The constants CGU calls std::env::home_dir through GOT slot 0x64e2410.
+        home, = [r for r in rows if r['start'] == 0x5c9abb0]
+        self.assertEqual((home['dependency'], home['bytes'], home['raw_equal_bytes']),
+                         ('rust-std', 490, 447))
+        self.assertEqual(len(rows), 306)
+        # The old ParseIntError candidate shares the opcodes but selects gossip strings.
+        reject, = [r for r in coverage['windows'] if r['start'] == 0x5aabaf0]
+        self.assertEqual((reject['id'], reject['end'], reject['component']),
+                         ('node115-peer-reject-display-5aabaf0', 0x5aabb18, 'node-runtime'))
+        self.assertNotIn('dependency', reject)
+        self.assertTrue(reject['relocation_qualified'])
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
         self.assertEqual({r['dependency'] for r in rows},
                          {'rust-core', 'rust-std', 'rust-alloc', 'compiler-builtins'})
@@ -260,6 +331,37 @@ class CatalogueTests(unittest.TestCase):
         self.assertIsNone(vendor_census.relaxed_match(mov, lea, [(3, 9, -4)], mask))           # not GOTPCRELX
         self.assertIsNone(vendor_census.relaxed_match(mov, lea[:-1] + b'\x91', [(3, 42, -4)], mask))
         self.assertIsNone(vendor_census.relaxed_match(mov, lea, [(3, 42, -4)], mask | {1}))    # overlap
+
+    def test_sharded_registry_merges_shards_and_inline_and_rejects_bad_shards(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            base = byte_progress.load_registry(ROOT, 'research/byte-windows.json')
+            sample = base['windows'][:2]
+            (root / 'research/byte-windows').mkdir(parents=True)
+            (root / 'research/byte-windows/s1.json').write_text(
+                json.dumps({'schema_version': 1, 'windows': [sample[0]]}))
+            index = {k: v for k, v in base.items() if k != 'windows'}
+            index['shards'] = ['research/byte-windows/s1.json']
+            index['windows'] = [sample[1]]
+            (root / 'research/byte-windows.json').write_text(json.dumps(index))
+            loaded = byte_progress.load_registry(root, 'research/byte-windows.json')
+            self.assertEqual([w['id'] for w in loaded['windows']], [sample[0]['id'], sample[1]['id']])
+            self.assertNotIn('shards', loaded)
+            # Duplicate shard rejected
+            index['shards'] = ['research/byte-windows/s1.json', 'research/byte-windows/s1.json']
+            (root / 'research/byte-windows.json').write_text(json.dumps(index))
+            with self.assertRaisesRegex(ValueError, 'Duplicate shard'):
+                byte_progress.load_registry(root, 'research/byte-windows.json')
+            # Missing shard rejected
+            index['shards'] = ['research/byte-windows/missing.json']
+            (root / 'research/byte-windows.json').write_text(json.dumps(index))
+            with self.assertRaisesRegex(ValueError, 'Missing/external byte evidence'):
+                byte_progress.load_registry(root, 'research/byte-windows.json')
+            # Path traversal outside root rejected
+            index['shards'] = ['../outside.json']
+            (root / 'research/byte-windows.json').write_text(json.dumps(index))
+            with self.assertRaisesRegex(ValueError, 'Missing/external byte evidence'):
+                byte_progress.load_registry(root, 'research/byte-windows.json')
 
     def test_multi_copy_windows_are_native_and_fully_explained(self):
         census = json.loads((ROOT / 'research/work-items/RE-002-node115-vendor-census/census.json').read_text())

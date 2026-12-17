@@ -161,6 +161,14 @@ def test_bool_and_float_fields_refuse():
         pass
     assert obj == {0x70: 5}
 
+def test_raise70_always_stores():
+    # cmovb only selects a register; the mov after it is unconditional, so
+    # a field that does not change is still written back as a dword.
+    for value in (3, 5):
+        obj = {0x70: (1 << 32) | 5}
+        raise_field70(obj, value)
+        expect_equal(obj[0x70], 5)
+
 def main():
     tests = [
         ("get70 zero", test_get70_zero),
@@ -181,6 +189,7 @@ def main():
         ("shared caller first step", test_shared_caller_first_step),
         ("getter and raiser agree", test_getter_and_raiser_agree),
         ("bool/float fields refuse", test_bool_and_float_fields_refuse),
+        ("raise70 always stores", test_raise70_always_stores),
     ]
     passed = sum(check(name, fn) for name, fn in tests)
     print("%d/%d checks pass" % (passed, len(tests)))

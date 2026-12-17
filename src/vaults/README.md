@@ -16,6 +16,7 @@ sub-account routines from:
 - `research/work-items/vaults-move-core-115` (`0x44ae810`, `0x14ca350`, `0x421a3c0`, `0x421a520`)
 - `research/work-items/vaults-withdraw-gate-115` (`0x44ab4a0`)
 - `research/work-items/vaults-split-body-115` (`0x44af2f0`)
+- `research/work-items/RE-010-node115-vault-ledger-events` (`0x5594f60` sink calls, `0x51fb310`, `0x51ca4e0`) with `src/node115-event-context-id` (`0x421dc00`)
 - `research/work-items/RE-001-node115-subaccount-admission-append` (`0x366a620`, `l1/src/sub_account.rs:75`)
 - `research/work-items/RE-012-subaccount-label-guard-115` (`0x366b350`)
 

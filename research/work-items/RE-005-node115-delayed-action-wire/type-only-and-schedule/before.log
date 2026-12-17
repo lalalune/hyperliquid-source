@@ -1,0 +1,5 @@
+error[E0432]: unresolved import `wire::encode_action_record`
+ --> research/work-items/RE-005-node115-delayed-action-wire/type-only-and-schedule/probe.rs:2:12
+  |
+2 | use wire::{encode_action_record, encode_delayed_record, ContainerMode};
+  |            ^^^^^^^^^^^^^^^^^^^^ no `encode_action_record` in the root

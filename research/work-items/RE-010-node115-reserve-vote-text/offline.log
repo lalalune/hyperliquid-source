@@ -1,0 +1,24 @@
+$ python3 verify.py
+src/exchange/tests/data/reserve_votes.tsv: 325 rows
+src/exchange/tests/data/reserve_vote_bounds.tsv: 632 rows
+0x28cd7a0: 457 instructions interpreted
+0x538cd30: 460 instructions interpreted
+0x5397b50: 460 instructions interpreted
+0x46c7f50: 209/222 instructions interpreted
+0x46c8670: 208/222 instructions interpreted
+0x4215700: 58/58 instructions interpreted
+0x4493270: 288/329 instructions interpreted
+0x42151f0: 93/95 instructions interpreted
+0x43099f0: 112/126 instructions interpreted
+0x421e9d0: 116/193 instructions interpreted
+0x3c48800: 70/71 instructions interpreted
+controls: 15, all effective
+
+$ python3 -m unittest -v tests/test_node115_reserve_vote_text.py
+test_rows_rederive_from_target (tests.test_node115_reserve_vote_text.ReserveVoteText.test_rows_rederive_from_target) ... ok
+test_source_matches_and_wrong_sources_fail (tests.test_node115_reserve_vote_text.ReserveVoteText.test_source_matches_and_wrong_sources_fail) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 113.798s
+
+OK

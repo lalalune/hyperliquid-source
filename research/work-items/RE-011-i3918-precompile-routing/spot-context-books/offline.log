@@ -1,0 +1,127 @@
+RE-011 #115 bash research/work-items/RE-011-i3918-precompile-routing/spot-context-books/replay.sh
+artifacts/node/115/hl-node: OK
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+001ad534 000000000000004c 001ad538 FDE cie=00000000 pc=0000000003c4a9b0..0000000003c4ac15
+001c74a4 0000000000000038 001c74a8 FDE cie=00000000 pc=0000000003ed2180..0000000003ed2274
+001c74e0 0000000000000038 001c74e4 FDE cie=00000000 pc=0000000003ed2280..0000000003ed2374
+0024c814 000000000000004c 0024c818 FDE cie=00000000 pc=000000000469f430..000000000469f80f
+00578ac4 0000000000000050 001e239c FDE cie=0039672c pc=00000000038e35f0..00000000038e3b36
+0059c380 0000000000000050 00205c58 FDE cie=0039672c pc=0000000003c11570..0000000003c118d7
+000000000646e618  0000000000000008 R_X86_64_RELATIVE                         38e35f0
+00000000064e4e90  0000000000000008 R_X86_64_RELATIVE                         3c11570
+00000000064e9558  0000000000000008 R_X86_64_RELATIVE                         38d2790
+00000000064e9620  0000000000000008 R_X86_64_RELATIVE                         3c4a9b0
+ 38e3650:	49 89 f7             	mov    r15,rsi
+ 38e3653:	48 89 e7             	mov    rdi,rsp
+ 38e3656:	48 89 d6             	mov    rsi,rdx
+ 38e3659:	48 89 cd             	mov    rbp,rcx
+ 38e365c:	48 89 ca             	mov    rdx,rcx
+ 38e365f:	e8 5c 38 fb ff       	call   3896ec0
+ 38e372c:	3c 0c                	cmp    al,0xc
+ 38e372e:	75 78                	jne    38e37a8
+ 38e3730:	4d 8b 67 10          	mov    r12,QWORD PTR [r15+0x10]
+ 38e3734:	81 fe 00 e1 f5 05    	cmp    esi,0x5f5e100
+ 38e37f8:	89 f0                	mov    eax,esi
+ 38e37fa:	81 fe 0f 27 00 00    	cmp    esi,0x270f
+ 38e3800:	77 0b                	ja     38e380d
+ 38e3802:	49 39 44 24 20       	cmp    QWORD PTR [r12+0x20],rax
+ 38e3807:	77 67                	ja     38e3870
+ 38e3870:	49 8b 57 28          	mov    rdx,QWORD PTR [r15+0x28]
+ 38e3874:	4c 89 e7             	mov    rdi,r12
+ 38e3877:	48 89 c6             	mov    rsi,rax
+ 38e387a:	ff 15 10 16 c0 02    	call   QWORD PTR [rip+0x2c01610]        # 64e4e90
+ 3c11730:	48 83 c7 10          	add    rdi,0x10
+ 3c11734:	48 8d 44 24 48       	lea    rax,[rsp+0x48]
+ 3c11739:	48 89 f9             	mov    rcx,rdi
+ 3c1173c:	48 89 c7             	mov    rdi,rax
+ 3c1173f:	48 89 f0             	mov    rax,rsi
+ 3c11742:	49 89 cc             	mov    r12,rcx
+ 3c11745:	48 89 ce             	mov    rsi,rcx
+ 3c11748:	49 89 c6             	mov    r14,rax
+ 3c1174b:	48 89 d1             	mov    rcx,rdx
+ 3c1174e:	48 89 c2             	mov    rdx,rax
+ 3c11751:	49 89 cf             	mov    r15,rcx
+ 3c11754:	ff 15 c6 7e 8d 02    	call   QWORD PTR [rip+0x28d7ec6]        # 64e9620
+ 3c11847:	4c 89 f6             	mov    rsi,r14
+ 3c1184a:	4c 89 fa             	mov    rdx,r15
+ 3c1184d:	48 8b 42 10          	mov    rax,QWORD PTR [rdx+0x10]
+ 3c11851:	48 39 c6             	cmp    rsi,rax
+ 3c11854:	73 37                	jae    3c1188d
+ 3c11856:	48 8d 3c f6          	lea    rdi,[rsi+rsi*8]
+ 3c1185a:	48 c1 e7 05          	shl    rdi,0x5
+ 3c1185e:	48 03 7a 08          	add    rdi,QWORD PTR [rdx+0x8]
+ 3c11862:	ff 15 f0 7c 8d 02    	call   QWORD PTR [rip+0x28d7cf0]        # 64e9558
+ 3c4a9ce:	49 89 cf             	mov    r15,rcx
+ 3c4a9d1:	48 89 fb             	mov    rbx,rdi
+ 3c4ab04:	4c 89 64 24 48       	mov    QWORD PTR [rsp+0x48],r12
+ 3c4ab09:	4c 89 7c 24 50       	mov    QWORD PTR [rsp+0x50],r15
+ 3c4ab0e:	48 8d 44 24 38       	lea    rax,[rsp+0x38]
+ 3c4ab13:	48 89 44 24 58       	mov    QWORD PTR [rsp+0x58],rax
+ 3c4ab18:	4c 89 6c 24 60       	mov    QWORD PTR [rsp+0x60],r13
+ 3c4ab1d:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 3c4ab22:	4c 8d 7c 24 48       	lea    r15,[rsp+0x48]
+ 3c4ab27:	4c 89 fe             	mov    rsi,r15
+ 3c4ab2a:	31 d2                	xor    edx,edx
+ 3c4ab2c:	e8 ff 48 a5 00       	call   469f430
+ 3c4ab31:	49 8d 0c 2e          	lea    rcx,[r14+rbp*1]
+ 3c4ab35:	48 83 c1 20          	add    rcx,0x20
+ 3c4ab39:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 3c4ab3e:	4c 89 fe             	mov    rsi,r15
+ 3c4ab41:	ba 01 00 00 00       	mov    edx,0x1
+ 3c4ab46:	e8 e5 48 a5 00       	call   469f430
+ 469f43e:	4c 8b 36             	mov    r14,QWORD PTR [rsi]
+ 469f441:	48 8b 49 18          	mov    rcx,QWORD PTR [rcx+0x18]
+ 469f445:	49 3b 4e 28          	cmp    rcx,QWORD PTR [r14+0x28]
+ 469f449:	0f 83 a6 03 00 00    	jae    469f7f5
+ 469f44f:	48 89 fb             	mov    rbx,rdi
+ 469f452:	49 8b 46 20          	mov    rax,QWORD PTR [r14+0x20]
+ 469f456:	48 69 c9 58 01 00 00 	imul   rcx,rcx,0x158
+ 469f45d:	48 83 7c 08 60 01    	cmp    QWORD PTR [rax+rcx*1+0x60],0x1
+ 469f463:	75 73                	jne    469f4d8
+ 469f465:	49 89 f4             	mov    r12,rsi
+ 469f468:	48 01 c8             	add    rax,rcx
+ 469f46b:	48 8b 40 58          	mov    rax,QWORD PTR [rax+0x58]
+ 469f46f:	48 8b 38             	mov    rdi,QWORD PTR [rax]
+ 469f472:	48 8b 46 08          	mov    rax,QWORD PTR [rsi+0x8]
+ 469f476:	48 8b 70 10          	mov    rsi,QWORD PTR [rax+0x10]
+ 469f47a:	48 39 f7             	cmp    rdi,rsi
+ 469f47d:	0f 83 7f 03 00 00    	jae    469f802
+ 469f483:	48 8b 40 08          	mov    rax,QWORD PTR [rax+0x8]
+ 469f487:	48 8d 0c ff          	lea    rcx,[rdi+rdi*8]
+ 469f48b:	48 c1 e1 05          	shl    rcx,0x5
+ 469f48f:	48 8d 2c 08          	lea    rbp,[rax+rcx*1]
+ 469f493:	48 8b 8c 08 a8 00 00 	mov    rcx,QWORD PTR [rax+rcx*1+0xa8]
+ 469f49a:	00
+5.0.7
+c0731d424c3d120cdb8b1008862e29617d2230a9dc818688fac684754c2b076d  -
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+debug
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+matched 40000 context ring + tree direct and encoded ABI outputs
+release
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+matched 40000 context ring + tree direct and encoded ABI outputs

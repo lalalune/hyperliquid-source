@@ -1,0 +1,28 @@
+$ verify.py
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+apply 0x2c02dd0..0x2c03083 raw 616/691, 19 operands placed
+event_drop 0x2c97170..0x2c972db raw 327/363, 9 operands placed
+record 0x3fbb2a0..0x3fbb420 raw 352/384, 8 operands placed
+event_drop 0x44e1250..0x44e13bb raw 327/363, 9 operands placed
+event_drop 0x51c1890..0x51c19fb raw 327/363, 9 operands placed
+apply 0x54f2b10..0x54f2dc3 raw 627/691, 19 operands placed
+event_drop 0x5631820..0x563198b raw 335/363, 9 operands placed
+event_drop 0x5b1c630..0x5b1c79b raw 335/363, 9 operands placed
+8 FDEs 3581 bytes
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+apply 0x2c02dd0..0x2c03083 raw 616/691, 19 operands placed
+event_drop 0x2c97170..0x2c972db raw 327/363, 9 operands placed
+record 0x3fbb2a0..0x3fbb420 raw 352/384, 8 operands placed
+event_drop 0x44e1250..0x44e13bb raw 327/363, 9 operands placed
+event_drop 0x51c1890..0x51c19fb raw 327/363, 9 operands placed
+apply 0x54f2b10..0x54f2dc3 raw 627/691, 19 operands placed
+event_drop 0x5631820..0x563198b raw 335/363, 9 operands placed
+event_drop 0x5b1c630..0x5b1c79b raw 335/363, 9 operands placed
+8 FDEs 3581 bytes
+$ unittest
+....
+----------------------------------------------------------------------
+Ran 4 tests
+
+OK

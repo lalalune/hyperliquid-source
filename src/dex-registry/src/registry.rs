@@ -5,20 +5,34 @@
 //! - `l1/src/dex_registry/clearinghouses.rs:11,17` (`0x2753a70` — `Vec<Clearinghouse>` bounds check, stride `0x510`)
 //! - `l1/src/dex_registry/dex_registry.rs:37` (`0x2c774c0` — zipped `(perp_dexes, clearinghouses)` scan)
 
+pub mod admission;
+pub mod asset;
+pub mod decimal;
+pub mod oracle;
+pub mod tables;
+
 use std::collections::BTreeMap;
 
 use crate::{
     disabled_state_codec::DisabledState,
-    schema::{DexKind, DexMetadata, Hip3Schema},
-    sub_deployers::Hip3DeployAction,
+    schema::{DexKind, DexMetadata, Hip3Limits, Hip3Schema, Hip3State},
+    sub_deployers::{Hip3DeployAction, SetSubDeployersError, SubDeployerChange, SubDeployers},
     Address,
 };
+use asset::AssetMetadata;
 
 /// Native struct stride observed in `0x420175e` (`shlq $0x9, %rbx` = 512 bytes) for `PerpDex`.
 pub const OBSERVED_PERP_DEX_STRIDE: usize = 0x200;
 
 /// Native struct stride observed in `0x2c775a3` (`addq $0x510, %r15` = 1,296 bytes) for `Clearinghouse`.
 pub const OBSERVED_CLEARINGHOUSE_STRIDE: usize = 0x510;
+
+/// #115 0x446aef0 passes the prefix before the first colon to 0x446af70.
+/// A bare symbol uses the empty name for the main DEX.
+#[inline]
+pub fn dex_name_from_symbol(symbol: &str) -> &str {
+    symbol.split_once(':').map_or("", |(name, _)| name)
+}
 
 /// Perp DEX Index (`0` = Main DEX, `1..` = registered HIP-3 DEXes).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -32,6 +46,255 @@ impl Pdi {
     }
 }
 
+/// First dispatch decision for RegisterAsset (raw tags 0 and 1).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AssetRegistrationRoute {
+    /// An existing HIP-3 row passed the RegisterAsset permission check.
+    Existing(Pdi),
+    /// Continue at 0x2c46270. Further checks can still reject creation.
+    PrepareNew,
+}
+
+/// Address inputs to 0x2c46270. A delegate remains the caller in RDX,
+/// while RCX points to the registered owner's address.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct AssetRegistration {
+    pub route: AssetRegistrationRoute,
+    pub caller: Address,
+    pub deployer: Address,
+}
+
+impl AssetRegistration {
+    /// Check the shared unsigned bound and the new-row branch of 0x2c46270.
+    /// Inputs are raw action words and the discriminant at exchange +0x3a40.
+    /// Success stops before existing-row relookup or new-row owner validation.
+    pub fn check_helper_prefix(
+        &self,
+        word_90: u64,
+        word_98: u64,
+        exchange_tag: u32,
+    ) -> Result<(), RegistryError> {
+        if word_90 & 1 != 0 && word_98 > 0x0ccc_cccc_cccc_cccb {
+            return Err(RegistryError::RegistrationValueTooLarge);
+        }
+        // Existing rows enter a second name lookup at 0x2c46338.
+        // New rows reach 0x2c4e2c0 with the byte at +0x2d set.
+        if self.route == AssetRegistrationRoute::PrepareNew
+            && self.caller != [0; 20]
+            && exchange_tag == 2
+        {
+            return Err(RegistryError::RegistrationContextAbsent);
+        }
+        Ok(())
+    }
+
+    /// After route-specific prerequisites, call the exchange stake gate
+    /// (0x2c59480) for the owner. Selector 0 adds a HIP-3 unit, 4 adds none.
+    /// The callback supplies an initialized representation of the result.
+    /// Preserve rejected records opaquely, including their variant payload.
+    pub fn check_registration_stake(
+        &self,
+        check: impl FnOnce(&Address, u8) -> [u8; 112],
+    ) -> Result<(), [u8; 112]> {
+        if self.deployer == [0; 20] {
+            return Ok(());
+        }
+        let selector = match self.route {
+            AssetRegistrationRoute::PrepareNew => 0,
+            AssetRegistrationRoute::Existing(_) => 4,
+        };
+        let record = check(&self.deployer, selector);
+        if u16::from_le_bytes([record[0], record[1]]) == 0x1a2 {
+            Ok(())
+        } else {
+            Err(record)
+        }
+    }
+
+    /// Registration-only class gate after the helper prefix. The lookup
+    /// supplies the effective byte at +0x3c of the result of 0x2a8a770.
+    /// Existing rows and the zero deployer never consult it.
+    pub fn check_creation_class(
+        &self,
+        flag_7b8: u8,
+        flag_7b9: u8,
+        lookup: impl FnOnce(&Address) -> u8,
+    ) -> Result<(), RegistryError> {
+        if self.route == AssetRegistrationRoute::PrepareNew && self.deployer != [0; 20] {
+            let allowed = match lookup(&self.deployer) {
+                0 | 1 => true,
+                4 => flag_7b8 != 0,
+                _ => flag_7b9 != 0,
+            };
+            if !allowed {
+                return Err(RegistryError::RegistrationClassDenied);
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Inputs to the new-row arm of RegisterAsset after stake validation.
+/// The perp vector and clearinghouse vector are separate in the caller.
+#[derive(Clone, Copy, Debug)]
+pub struct CreationInputs<'a> {
+    pub perp_count: usize,
+    pub full_name: &'a str,
+    pub collateral: u64,
+    pub asset_count: u64,
+    pub flag_4d: u8,
+    pub exchange_b9a: u8,
+    /// Output of the collection helper at 0x3d71740.
+    pub supported_collateral: &'a [u64],
+}
+
+/// Collect the supported indices passed to the new-pair search at 0x446a1f0.
+/// For the two-span variant the caller supplies the resolved allocation
+/// referenced by exchange +0x380. Never dereference a captured pointer.
+/// The alternate iterator (capacity sentinel), malformed headers and
+/// incomplete backing storage are outside this projection.
+pub fn collect_ring_collateral(exchange: &[u8], storage: &[[u8; 16]]) -> Option<Vec<u64>> {
+    let word = |offset| {
+        let bytes = exchange.get(offset..offset + 8)?.try_into().ok()?;
+        usize::try_from(u64::from_le_bytes(bytes)).ok()
+    };
+    let capacity = word(0x378)?;
+    let len = word(0x390)?;
+    if capacity == 1 << 63 || len > capacity {
+        return None;
+    }
+    if len == 0 {
+        return Some(Vec::new());
+    }
+    let head = word(0x388)?;
+    let rows = storage.get(..capacity)?;
+    if head >= capacity {
+        return None;
+    }
+    let (front, back) = rows.split_at(head);
+    let mut supported = Vec::new();
+    for row in back.iter().chain(front).take(len) {
+        if row[8] == 0 {
+            supported.push(u64::from_le_bytes(row[..8].try_into().unwrap()));
+        }
+    }
+    Some(supported)
+}
+
+impl<'a> CreationInputs<'a> {
+    /// Snapshot both vector lengths and the same kind used by asset admission.
+    /// #115 0x4469de0 receives exchange+0x3ac0 through the vector pair and
+    /// exchange+0x90 through the creation argument. Short views return None.
+    pub fn from_exchange(
+        exchange: &[u8],
+        full_name: &'a str,
+        collateral: u64,
+        flag_4d: u8,
+        supported_collateral: &'a [u64],
+    ) -> Option<Self> {
+        Some(Self {
+            perp_count: usize::from_le_bytes(exchange.get(0x3ad0..0x3ad8)?.try_into().ok()?),
+            full_name,
+            collateral,
+            asset_count: u64::from_le_bytes(exchange.get(0xb8..0xc0)?.try_into().ok()?),
+            flag_4d,
+            exchange_b9a: *exchange.get(0xb9a)?,
+            supported_collateral,
+        })
+    }
+}
+
+/// Return byte of the name validator shared with venue registration.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[repr(u8)]
+pub enum DexNameStatus {
+    InvalidLength = 0,
+    Canonical = 1,
+    InvalidCharacters = 2,
+    Accepted = 3,
+}
+
+// Keep substring search out of the validator as at 0x43cd5b0.
+#[inline(never)]
+fn contains_fragment(fragment: &str, name: &str) -> bool {
+    name.contains(fragment)
+}
+
+/// Name checks at 0x446ab10 in target return order. Reserved fragments
+/// take precedence over invalid characters even inside mixed-case names.
+pub fn check_dex_short_name(name: &str) -> DexNameStatus {
+    if name.len() < 2 || name.len() > 4 {
+        return DexNameStatus::InvalidLength;
+    }
+    for fragment in [
+        "nyse", "cme", "hl", "hyp", "hkex", "lse", "krx", "sgx", "cboe", "ice", "usd", "eth",
+        "btc", "sol",
+    ] {
+        if contains_fragment(fragment, name) {
+            return DexNameStatus::Canonical;
+        }
+    }
+    if !name.chars().all(|ch| ch.is_ascii_lowercase()) {
+        return DexNameStatus::InvalidCharacters;
+    }
+    DexNameStatus::Accepted
+}
+
+/// Logical name slices for the two additional collections at offsets
+/// +0x188 and +0x228 from the exchange +0x90 argument.
+pub struct CreationNames<'a> {
+    pub rows_68: &'a [&'a str],
+    pub rows_38: &'a [&'a str],
+}
+
+/// Logical input to the asset step at 0x38b3f90. A new pair is staged,
+/// and its index must still be checked when committing the result.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum PreparedRegistration {
+    Existing(Pdi),
+    New {
+        pdi: Pdi,
+        collateral: u64,
+        schema: Box<Hip3Schema>,
+    },
+}
+
+/// Constructor outputs outside the recovered schema. The clearinghouse
+/// index (+0x50) is represented by PerpDexSlot::pdi.
+pub struct NewPair<C> {
+    pub clearinghouse: C,
+    pub limits: Hip3Limits,
+    pub state: Hip3State,
+    pub backstop_liquidator_state: Option<Vec<u8>>,
+    pub ss: Option<Vec<u8>>,
+    pub df: Option<Vec<u8>>,
+}
+
+/// External operations on the normal RegisterAsset path through 0x38b3f90.
+/// Keep the two fallible calls separate. Only the second result is
+/// forwarded to the perp row. Errors can carry the complete rejection record.
+pub trait RegistrationAssetStep<C> {
+    type Error;
+
+    /// 0x447d760 receives the selected clearinghouse and Main.
+    fn check(&mut self, selected: &C, main: &C) -> Result<[u64; 2], Self::Error>;
+    /// The live or staged slot owns the schema referenced by selected +0x4a0.
+    fn check_slot(&mut self, slot: &PerpDexSlot<C>, main: &C) -> Result<[u64; 2], Self::Error> {
+        self.check(&slot.clearinghouse, main)
+    }
+
+    /// 0x446bf60 receives the two success words from check.
+    fn apply(&mut self, selected: &mut C, checked: [u64; 2]) -> Result<[u64; 2], Self::Error>;
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum RegistrationError<E> {
+    Registry(RegistryError),
+    Asset(E),
+    /// 0x194 at 0x38b465e, before either push.
+    StalePdi,
+}
+
 /// Errors returned by checked DEX registry lookups and registration.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RegistryError {
@@ -41,10 +304,197 @@ pub enum RegistryError {
     DuplicateDexName(String),
     /// Main DEX already registered at PDI 0, or attempted to register HIP-3 before Main.
     InvalidMainDexOrder,
+    /// RegisterAsset name exceeds 100 bytes (0x158).
+    DexNameTooLong,
+    /// Perp vector already contains at least 2000 entries (0xf0).
+    TooManyPerpDexes,
+    /// Collateral index is outside the asset vector (0xfa).
+    UnknownCollateral,
+    /// Flag +0x4d conflicts with exchange byte +0xb9a (0x91).
+    RegistrationModeDenied,
+    /// Flag +0x4d requires collateral zero (0x101).
+    NonzeroCollateralDenied,
+    /// Valid index absent from the collected collateral list (0xf0).
+    UnsupportedCollateral,
+    /// Rejection byte from the short-name validator.
+    InvalidDexName(DexNameStatus),
+    /// Full name outside one through fifty bytes after collateral admission.
+    InvalidDexFullNameLength,
+    /// Unequal PerpDex and clearinghouse lengths (0xf0, "unexpected").
+    RegistryLengthMismatch,
+    /// RegisterAsset lookup and the payload word at +8 disagree (0x156).
+    DexRegistrationMismatch,
+    /// RegisterAsset +0x98 exceeds its conditional bound (0x154).
+    RegistrationValueTooLarge,
+    /// A nonzero caller needs a context pointer at 0x2c4e310 (0x190).
+    RegistrationContextAbsent,
+    /// The effective deployer class failed the creation check (0x180).
+    RegistrationClassDenied,
+    /// RegisterAsset found another non-migrated DEX for this address (0xf0).
+    DeployerAlreadyRegistered,
+    /// Post-stake lookup found Main or a different owner (0xf4).
+    RegistrationOwnerMismatch,
     /// Caller lacks deployer or sub-deployer authority for the action.
     UnauthorizedDeployer,
-    /// DEX is disabled (user or validator disabled).
+    /// DEX is disabled by the user, validators or quote-token migration.
     DexDisabled(DisabledState),
+    /// Raw 16 rejects Main before examining the disabled byte (0x156).
+    MainDexMigration,
+    /// Quote-token migration requires a user-disabled DEX.
+    DexNotDisabled,
+    /// The quote token has already been migrated.
+    DexAlreadyMigrated,
+}
+
+/// `setOpenInterestCaps` rejects `Some(cap)` at or above this bound with
+/// 0x154 (`movabs rax, 0x0ccccccccccccccc` at 0x2c4f267, `cmp rbp, rax; jae`).
+pub const OI_CAP_LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
+
+/// Smallest accepted `Some(cap)` (`cmp rbp, 0xf4240; jb` at 0x2c4f27a).
+pub const OI_CAP_MIN: u64 = 1_000_000;
+
+/// Most DEX-name bytes and most items raw 11 (`setSubDeployers`) accepts:
+/// `cmp rcx, 0x64; jbe` at 0x2c4799d (payload arm) and `cmp r14, 0x65; jb`
+/// at 0x2c489db (raw 11 body).
+pub const SET_SUB_DEPLOYERS_MAX_LEN: usize = 100;
+
+/// Status the #115 deploy adapter `0x29467e0` returns when its account gate
+/// refuses the caller: out +0 = 0xf and this word at out +0x10
+/// (`0x294682b`). It is action-error tag 389, whose Display arm `0x46f1c40`
+/// writes `Action disabled when unified account is active`.
+pub const DEPLOY_ACCOUNT_GATE_STATUS: u16 = 0x185;
+
+/// Account gate of the #115 deploy adapter `0x29467e0`
+/// (RE-010-node115-set-sub-deployers-adapter). The adapter applies it to the
+/// `Hip3DeployAction` value it receives from `0x2c1c680`, before it reads the
+/// value or calls the deploy dispatcher; a refusal is
+/// [`DEPLOY_ACCOUNT_GATE_STATUS`].
+///
+/// `record_byte` is byte +0x3c of the caller's record from `0x2a8a770`;
+/// `flag_7b8` and `flag_7b9` are the state bytes +0x7b8 and +0x7b9, set when
+/// nonzero. Record byte 4 needs +0x7b8 (`0x2946821`). Any other byte passes
+/// below 3 (`cmp al, 3; setb al` at `0x294683c`) or with +0x7b9
+/// (`0x2946841`). The registration gate that
+/// [`AssetRegistration::check_creation_class`] models uses the bound 2.
+pub const fn deploy_account_gate_allows(record_byte: u8, flag_7b8: u8, flag_7b9: u8) -> bool {
+    match record_byte {
+        4 => flag_7b8 != 0,
+        byte => byte < 3 || flag_7b9 != 0,
+    }
+}
+
+/// Rejections of the raw 11 (`setSubDeployers`) action, in the order the
+/// #115 deploy dispatcher `0x2c47660` reaches them
+/// (RE-010-node115-set-sub-deployers-action).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SetSubDeployersActionError {
+    /// The name is longer than [`SET_SUB_DEPLOYERS_MAX_LEN`] bytes (0x158 from
+    /// the payload arm `0x2c47994`, before the row lookup).
+    DexNameTooLong,
+    /// No HIP-3 row has the name (0x156 from `0x446af70`).
+    UnknownDex,
+    /// The name selects Main; only the empty name does (0xf3).
+    MainDex,
+    /// The HIP-3 row is disabled (0x178).
+    DexDisabled(DisabledState),
+    /// The caller is not the deployer (0xf3). Raw 11 is owner-only
+    /// (selector 0x17), so sub-deployer grants do not count.
+    NotDeployer,
+    /// More than [`SET_SUB_DEPLOYERS_MAX_LEN`] items (0x158; the raw 11 body
+    /// leaves the count at result +0x28, which neither the message wrapper
+    /// nor the drop of the error reads).
+    TooManyItems(usize),
+    /// The apply step `0x448cad0` refused the list.
+    Apply(SetSubDeployersError),
+}
+
+impl SetSubDeployersActionError {
+    /// Status word of the dispatcher's error result (+0x10).
+    pub const fn tag(self) -> u16 {
+        match self {
+            Self::DexNameTooLong | Self::TooManyItems(_) => 0x158,
+            Self::UnknownDex => 0x156,
+            Self::MainDex | Self::NotDeployer => 0xf3,
+            Self::DexDisabled(_) => 0x178,
+            Self::Apply(err) => err.tag(),
+        }
+    }
+
+    /// Text #115 shows for this error: the arm of [`Self::tag`] in the
+    /// action-error Display `0x46ef710`, as the message wrapper `0x25f77a0`
+    /// renders it (RE-010-node115-set-sub-deployers-status-text). 0x158,
+    /// 0x156, 0xf3 and 0x178 are static texts that read no payload, so the
+    /// item count of [`Self::TooManyItems`] is not shown; 0xf0 renders
+    /// `Error deploying perp: {}` with the apply step's message.
+    pub fn message(self) -> String {
+        match self {
+            Self::DexNameTooLong | Self::TooManyItems(_) => "Invalid input length".to_owned(),
+            Self::UnknownDex => "Invalid perp DEX".to_owned(),
+            Self::MainDex | Self::NotDeployer => "Invalid perp deployer".to_owned(),
+            Self::DexDisabled(_) => "Perp DEX disabled".to_owned(),
+            Self::Apply(err) => match err.message() {
+                Some(text) => format!("Error deploying perp: {text}"),
+                // `SetSubDeployersError::MainDex` is tag 0xf3.
+                None => "Invalid perp deployer".to_owned(),
+            },
+        }
+    }
+}
+
+/// Rejections of the `setOpenInterestCaps` map guard and coin conversion.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum OiCapError {
+    /// More than 10,000 entries in the action map (0x158).
+    TooManyEntries,
+    /// Coin longer than 100 bytes (0x158).
+    CoinTooLong,
+    /// No row has the name before the first `:` (0x156 from `0x446af70`).
+    UnknownDex,
+    /// The row has no asset of exactly this name (0x68 from `0x421a8b0`,
+    /// which owns a copy of the coin).
+    UnknownCoin(String),
+    /// Checked form of the overflow panics of `0x421a8b0`.
+    AssetIndexOverflow,
+    /// `Some(cap)` at or above [`OI_CAP_LIMIT`] (0x154).
+    CapTooLarge,
+    /// `Some(cap)` below [`OI_CAP_MIN`] (0xf0).
+    CapTooLow,
+    /// No current open interest, or a cap below half of it (0xf0).
+    CapBelowHalfOpenInterest,
+}
+
+impl OiCapError {
+    /// Status word stored at output +0.
+    pub fn tag(&self) -> Option<u16> {
+        Some(match self {
+            Self::TooManyEntries | Self::CoinTooLong => 0x158,
+            Self::UnknownDex => 0x156,
+            Self::UnknownCoin(_) => 0x68,
+            Self::AssetIndexOverflow => return None,
+            Self::CapTooLarge => 0x154,
+            Self::CapTooLow | Self::CapBelowHalfOpenInterest => 0xf0,
+        })
+    }
+
+    /// Owned message of the two 0xf0 rejections (0x60e435 and 0x60e3f1).
+    pub fn message(&self) -> Option<&'static str> {
+        match self {
+            Self::CapTooLow => Some("Open interest cap too low"),
+            Self::CapBelowHalfOpenInterest => {
+                Some("Open interest cap must be at least half of the current open interest")
+            }
+            _ => None,
+        }
+    }
+}
+
+/// Recovered tail of a 0x120-byte element in the leading PerpDex vector.
+/// The first two fields are in storage order, opposite the success tuple.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PerpAssetEntry {
+    pub word_108: u64,
+    pub word_110: u64,
+    pub word_118: u64,
 }
 
 /// One registered perpetual DEX pairing its metadata with its clearinghouse state `C`.
@@ -52,6 +502,9 @@ pub enum RegistryError {
 pub struct PerpDexSlot<C> {
     pub pdi: Pdi,
     pub metadata: DexMetadata,
+    /// Entries projected by registration. Imported metadata alone carries
+    /// no initial vector, so callers must supply any preexisting entries.
+    pub asset_entries: Vec<PerpAssetEntry>,
     pub clearinghouse: C,
 }
 
@@ -61,7 +514,6 @@ pub struct PerpDexSlot<C> {
 #[derive(Clone, Debug)]
 pub struct DexRegistry<C> {
     slots: Vec<PerpDexSlot<C>>,
-    name_to_pdi: BTreeMap<String, Pdi>,
 }
 
 impl<C> Default for DexRegistry<C> {
@@ -72,10 +524,7 @@ impl<C> Default for DexRegistry<C> {
 
 impl<C> DexRegistry<C> {
     pub fn new() -> Self {
-        Self {
-            slots: Vec::new(),
-            name_to_pdi: BTreeMap::new(),
-        }
+        Self { slots: Vec::new() }
     }
 
     pub fn len(&self) -> usize {
@@ -99,6 +548,7 @@ impl<C> DexRegistry<C> {
         self.slots.push(PerpDexSlot {
             pdi,
             metadata,
+            asset_entries: Vec::new(),
             clearinghouse,
         });
         Ok(pdi)
@@ -114,17 +564,20 @@ impl<C> DexRegistry<C> {
             return Err(RegistryError::InvalidMainDexOrder);
         }
         let name = match &metadata {
-            DexMetadata::Hip3 { schema, .. } => schema.name.clone(),
+            DexMetadata::Hip3 { schema, .. } => &schema.name,
             DexMetadata::Main { .. } => return Err(RegistryError::InvalidMainDexOrder),
         };
-        if self.name_to_pdi.contains_key(&name) {
-            return Err(RegistryError::DuplicateDexName(name));
+        // The empty name is the Main DEX's wire name (`pdi_by_name("")`
+        // resolves to `Pdi::MAIN`), so a HIP-3 DEX registered under it
+        // would be silently shadowed by Main on every name lookup.
+        if name.is_empty() || self.pdi_by_name(name).is_some() {
+            return Err(RegistryError::DuplicateDexName(name.clone()));
         }
         let pdi = Pdi(self.slots.len());
-        self.name_to_pdi.insert(name, pdi);
         self.slots.push(PerpDexSlot {
             pdi,
             metadata,
+            asset_entries: Vec::new(),
             clearinghouse,
         });
         Ok(pdi)
@@ -146,16 +599,435 @@ impl<C> DexRegistry<C> {
             .ok_or(RegistryError::UnknownPdi { pdi, len })
     }
 
+    /// Resolve the DEX portion only, without checking that the asset exists.
+    pub fn pdi_by_symbol(&self, symbol: &str) -> Option<Pdi> {
+        self.pdi_by_name(dex_name_from_symbol(symbol))
+    }
+
     /// Lookup a HIP-3 DEX index by its short wire name (`schema.name`).
     pub fn pdi_by_name(&self, name: &str) -> Option<Pdi> {
         if name.is_empty() {
             return (!self.slots.is_empty()).then_some(Pdi::MAIN);
         }
-        self.name_to_pdi.get(name).copied()
+        // 0x446af70 and 0x446b070 scan live rows. get_mut can change
+        // the name or variant, so a registration-time index can go stale.
+        self.slots
+            .iter()
+            .position(|slot| {
+                matches!(&slot.metadata, DexMetadata::Hip3 { schema, .. } if schema.name == name)
+            })
+            .map(Pdi)
     }
 
-    /// Checks whether `caller` is authorized to execute `action` on HIP-3 DEX `pdi`
-    /// and that the DEX is not disabled (unless the action itself is `DisableDex`).
+    /// Existing RegisterAsset continuation at 0x2c46531 after stake
+    /// success or bypass. Re-read by name and compare the captured owner,
+    /// even for delegated requests. Success uses the row's stored PDI.
+    pub fn resolve_registration_owner(
+        &self,
+        name: &str,
+        deployer: &Address,
+    ) -> Result<Pdi, RegistryError> {
+        if name.is_empty() && self.is_empty() {
+            return Err(RegistryError::InvalidMainDexOrder);
+        }
+        let index = self
+            .pdi_by_name(name)
+            .ok_or(RegistryError::DexRegistrationMismatch)?;
+        let slot = self.get(index)?;
+        match &slot.metadata {
+            DexMetadata::Hip3 { schema, .. } if schema.deployer == *deployer => Ok(slot.pdi),
+            _ => Err(RegistryError::RegistrationOwnerMismatch),
+        }
+    }
+
+    /// Resolve a RegisterAsset request before any registration side effects.
+    /// The first payload word (+8) is kept raw pending full schema recovery.
+    /// Models the normal zero-global mismatch path at 0x2c47f5b.
+    pub fn route_asset_registration(
+        &self,
+        name: &str,
+        payload_word: u64,
+        caller: &Address,
+    ) -> Result<AssetRegistration, RegistryError> {
+        if name.len() > 100 {
+            return Err(RegistryError::DexNameTooLong);
+        }
+        // Empty name on an uninitialized registry traps at 0x446b02a.
+        if name.is_empty() && self.slots.is_empty() {
+            return Err(RegistryError::InvalidMainDexOrder);
+        }
+        let (route, deployer) = match (self.pdi_by_name(name), payload_word == 1 << 63) {
+            (Some(pdi), true) => {
+                let schema =
+                    self.authorize_hip3_action(pdi, Hip3DeployAction::RegisterAsset, caller)?;
+                (AssetRegistrationRoute::Existing(pdi), schema.deployer)
+            }
+            (None, false) => (AssetRegistrationRoute::PrepareNew, *caller),
+            _ => return Err(RegistryError::DexRegistrationMismatch),
+        };
+        Ok(AssetRegistration {
+            route,
+            caller: *caller,
+            deployer,
+        })
+    }
+
+    /// After check_helper_prefix, apply the class and single-DEX checks
+    /// for creation. Further validation still follows at 0x2c4697b.
+    pub fn check_creation_deployer(
+        &self,
+        registration: &AssetRegistration,
+        flag_7b8: u8,
+        flag_7b9: u8,
+        lookup: impl FnOnce(&Address) -> u8,
+    ) -> Result<(), RegistryError> {
+        if registration.route != AssetRegistrationRoute::PrepareNew {
+            return Ok(());
+        }
+        registration.check_creation_class(flag_7b8, flag_7b9, lookup)?;
+        self.check_single_dex(&registration.deployer)
+    }
+
+    /// Continue after a successful stake check. Existing rows bypass all
+    /// creation inputs and use the live PDI. New rows stop at 0x446a21c,
+    /// before short-name validation and any insertion.
+    pub fn after_registration_stake<'a>(
+        &self,
+        registration: &AssetRegistration,
+        name: &str,
+        creation: impl FnOnce() -> CreationInputs<'a>,
+    ) -> Result<AssetRegistrationRoute, RegistryError> {
+        if let AssetRegistrationRoute::Existing(_) = registration.route {
+            return self
+                .resolve_registration_owner(name, &registration.deployer)
+                .map(AssetRegistrationRoute::Existing);
+        }
+        let input = creation();
+        if input.perp_count >= 2000 {
+            return Err(RegistryError::TooManyPerpDexes);
+        }
+        // The target repeats the scan even after the pre-stake check.
+        self.check_single_dex(&registration.deployer)?;
+        if input.full_name.len() > 100 {
+            return Err(RegistryError::DexNameTooLong);
+        }
+        if input.collateral >= input.asset_count {
+            return Err(RegistryError::UnknownCollateral);
+        }
+        if input.flag_4d & 1 != 0 {
+            if input.exchange_b9a == 3 {
+                return Err(RegistryError::RegistrationModeDenied);
+            }
+            if input.collateral != 0 {
+                return Err(RegistryError::NonzeroCollateralDenied);
+            }
+        }
+        if !input.supported_collateral.contains(&input.collateral) {
+            return Err(RegistryError::UnsupportedCollateral);
+        }
+        Ok(AssetRegistrationRoute::PrepareNew)
+    }
+
+    /// Join the post-stake checks up to 0x446a3fc. Existing rows never
+    /// require creation metadata. Success still precedes row construction.
+    pub fn check_registration_metadata<'a>(
+        &self,
+        registration: &AssetRegistration,
+        name: &str,
+        creation: impl FnOnce() -> (CreationInputs<'a>, CreationNames<'a>),
+    ) -> Result<AssetRegistrationRoute, RegistryError> {
+        if let AssetRegistrationRoute::Existing(_) = registration.route {
+            return self
+                .resolve_registration_owner(name, &registration.deployer)
+                .map(AssetRegistrationRoute::Existing);
+        }
+        let (input, names) = creation();
+        let route = self.after_registration_stake(registration, name, || input)?;
+        let status = check_dex_short_name(name);
+        if status != DexNameStatus::Accepted {
+            return Err(RegistryError::InvalidDexName(status));
+        }
+        if !(1..=50).contains(&input.full_name.len()) {
+            return Err(RegistryError::InvalidDexFullNameLength);
+        }
+        if name == "spot"
+            || self.pdi_by_name(name).is_some()
+            || names.rows_68.contains(&name)
+            || names.rows_38.contains(&name)
+        {
+            return Err(RegistryError::DuplicateDexName(name.to_owned()));
+        }
+        Ok(route)
+    }
+
+    /// Continue from successful stake validation to schema construction.
+    /// The optional address represents a valid Option at +0x38 of the
+    /// creation argument. The registry models the live clearinghouse count.
+    pub fn prepare_registration<'a>(
+        &self,
+        registration: &AssetRegistration,
+        name: &str,
+        creation: impl FnOnce() -> (CreationInputs<'a>, CreationNames<'a>, Option<Address>),
+    ) -> Result<PreparedRegistration, RegistryError> {
+        if let AssetRegistrationRoute::Existing(_) = registration.route {
+            return self
+                .resolve_registration_owner(name, &registration.deployer)
+                .map(PreparedRegistration::Existing);
+        }
+        let (input, names, oracle_updater) = creation();
+        self.check_registration_metadata(registration, name, || (input, names))?;
+        if input.perp_count != self.len() {
+            return Err(RegistryError::RegistryLengthMismatch);
+        }
+
+        let mut sub_deployers = SubDeployers::default();
+        if let Some(updater) = oracle_updater {
+            sub_deployers.grant(Hip3DeployAction::SetOracle, updater);
+        }
+        Ok(PreparedRegistration::New {
+            pdi: Pdi(input.perp_count),
+            collateral: input.collateral,
+            schema: Box::new(Hip3Schema {
+                name: name.to_owned(),
+                full_name: input.full_name.to_owned(),
+                deployer: registration.deployer,
+                oracle_updater,
+                fee_recipient: None,
+                asset_to_oi_cap: Default::default(),
+                sub_deployers,
+            }),
+        })
+    }
+
+    /// From the successful stake branch through 0x2c46e20. An existing
+    /// pair is accessed in place by stored PDI. New pairs stay private
+    /// until the asset step succeeds and the embedded PDI is rechecked.
+    /// The constructor supplies fields whose initialization is still open.
+    pub fn register_after_stake<'a, A: RegistrationAssetStep<C>>(
+        &mut self,
+        registration: &AssetRegistration,
+        name: &str,
+        creation: impl FnOnce() -> (CreationInputs<'a>, CreationNames<'a>, Option<Address>),
+        construct: impl FnOnce(Pdi, u64, &Hip3Schema) -> (Pdi, NewPair<C>),
+        asset: &mut A,
+    ) -> Result<Pdi, RegistrationError<A::Error>> {
+        use RegistrationError::{Asset, Registry, StalePdi};
+
+        let prepared = self
+            .prepare_registration(registration, name, creation)
+            .map_err(Registry)?;
+        let main = &self.get(Pdi::MAIN).map_err(Registry)?.clearinghouse;
+        let apply = |asset: &mut A, slot: &mut PerpDexSlot<C>, checked| {
+            let applied = asset
+                .apply(&mut slot.clearinghouse, checked)
+                .map_err(Asset)?;
+            // 0x3f10940 forwards RSI and RDX to 0x38cca40.
+            slot.asset_entries.push(PerpAssetEntry {
+                word_108: applied[1],
+                word_110: applied[0],
+                word_118: 0,
+            });
+            Ok(())
+        };
+        let mut staged = match prepared {
+            PreparedRegistration::Existing(pdi) => {
+                let selected = self.get(pdi).map_err(Registry)?;
+                let checked = asset.check_slot(selected, main).map_err(Asset)?;
+                apply(asset, self.get_mut(pdi).map_err(Registry)?, checked)?;
+                return Ok(pdi);
+            }
+            PreparedRegistration::New {
+                pdi,
+                collateral,
+                schema,
+            } => {
+                let (embedded, pair) = construct(pdi, collateral, &schema);
+                PerpDexSlot {
+                    pdi: embedded,
+                    asset_entries: Vec::new(),
+                    clearinghouse: pair.clearinghouse,
+                    metadata: DexMetadata::Hip3 {
+                        limits: pair.limits,
+                        schema,
+                        state: pair.state,
+                        backstop_liquidator_state: pair.backstop_liquidator_state,
+                        ss: pair.ss,
+                        df: pair.df,
+                    },
+                }
+            }
+        };
+        let checked = asset.check_slot(&staged, main).map_err(Asset)?;
+        apply(asset, &mut staged, checked)?;
+        let pdi = staged.pdi;
+        if pdi.0 != self.len() {
+            return Err(StalePdi);
+        }
+        self.slots.push(staged);
+        Ok(pdi)
+    }
+
+    fn check_single_dex(&self, deployer: &Address) -> Result<(), RegistryError> {
+        // 0x446b170 skips Main and tag 3 only. A zero address bypasses
+        // the preceding class lookup but participates in this scan.
+        if self.any_slot(|slot| match &slot.metadata {
+            DexMetadata::Main { .. } => false,
+            DexMetadata::Hip3 { schema, state, .. } => {
+                state.disabled_state != DisabledState::M && schema.deployer == *deployer
+            }
+        }) {
+            return Err(RegistryError::DeployerAlreadyRegistered);
+        }
+        Ok(())
+    }
+
+    fn require_enabled(disabled: DisabledState) -> Result<(), RegistryError> {
+        match disabled {
+            DisabledState::Na => Ok(()),
+            state => Err(RegistryError::DexDisabled(state)),
+        }
+    }
+
+    /// Checks the `setOpenInterestCaps` map length before converting coins
+    /// to asset words (0x2c4efa0). Raw 7 checks the count before grouping
+    /// (0x2c66ff8) and repeats it after authorization (0x24a4e75). Supply
+    /// one entry per key. Grouping and authorization remain caller steps.
+    /// Entries are taken in the order given (#115 walks the action map in
+    /// coin byte order), and the first failure is returned. For each coin:
+    /// - more than 100 bytes is rejected;
+    /// - the bytes before the first `:` select the DEX by name (`0x446af70`);
+    ///   a coin without `:`, or with nothing before it, selects Main;
+    /// - the asset word is `10000 * pdi + index` of the first record with the
+    ///   whole coin as its name (`0x421a8b0`). `assets` gives the selected
+    ///   clearinghouse's [`AssetMetadata`], whose `pdi` stands for the stored
+    ///   clearinghouse word (+0x50), not the row position;
+    /// - only `Some(cap)` is checked: below [`OI_CAP_LIMIT`], at least
+    ///   [`OI_CAP_MIN`], and at least half of the current open interest that
+    ///   `open_interest` returns for the clearinghouse and asset (the result
+    ///   of `0x4485840`; `None` fails).
+    ///
+    /// The result is keyed and ordered by asset, like the container that
+    /// `0x2dbefa0` fills. With no DEX registered #115 panics on the Main
+    /// lookup; this returns `UnknownDex`.
+    pub fn resolve_open_interest_caps<'a>(
+        &self,
+        caps: impl IntoIterator<Item = (&'a str, Option<u64>), IntoIter: ExactSizeIterator>,
+        assets: impl Fn(&C) -> &AssetMetadata,
+        mut open_interest: impl FnMut(&C, u64) -> Option<i64>,
+    ) -> Result<BTreeMap<u64, Option<u64>>, OiCapError> {
+        let caps = caps.into_iter();
+        if caps.len() > 10_000 {
+            return Err(OiCapError::TooManyEntries);
+        }
+        let mut resolved = BTreeMap::new();
+        for (coin, cap) in caps {
+            if coin.len() > 100 {
+                return Err(OiCapError::CoinTooLong);
+            }
+            let pdi = self.pdi_by_symbol(coin).ok_or(OiCapError::UnknownDex)?;
+            let clearinghouse = &self.slots[pdi.0].clearinghouse;
+            let metadata = assets(clearinghouse);
+            let mut asset = None;
+            for (index, record) in metadata.records.iter().enumerate() {
+                let word = (metadata.pdi.0 as u64)
+                    .checked_mul(10_000)
+                    .and_then(|base| base.checked_add(index as u64))
+                    .ok_or(OiCapError::AssetIndexOverflow)?;
+                if record.name == coin.as_bytes() {
+                    asset = Some(word);
+                    break;
+                }
+            }
+            let asset = asset.ok_or_else(|| OiCapError::UnknownCoin(coin.to_owned()))?;
+            if let Some(cap) = cap {
+                if cap >= OI_CAP_LIMIT {
+                    return Err(OiCapError::CapTooLarge);
+                }
+                if cap < OI_CAP_MIN {
+                    return Err(OiCapError::CapTooLow);
+                }
+                let current = open_interest(clearinghouse, asset)
+                    .ok_or(OiCapError::CapBelowHalfOpenInterest)?;
+                // cvtsi2sd, mulsd by 0.5 (0x459490), then a truncating
+                // conversion clamped to the i64 range (0x2c4f2b2..0x2c4f30b)
+                // and a signed compare. Half an i64 is always in range.
+                if (cap as i64) < (current as f64 * 0.5) as i64 {
+                    return Err(OiCapError::CapBelowHalfOpenInterest);
+                }
+            }
+            resolved.insert(asset, cap);
+        }
+        Ok(resolved)
+    }
+
+    /// Applies resolved `setOpenInterestCaps` entries as step `0x2c44900` of the
+    /// raw 7 body does (RE-010-node115-set-oi-caps-apply). Entries apply in
+    /// order. The asset word selects row `asset / 10000`, and Main rows are
+    /// skipped. `Some(cap)` inserts or replaces `asset_to_oi_cap[asset]`;
+    /// `None` removes it. For a row index past the vector, #115 panics
+    /// (`unwrap` of status 0x156). Here that returns `UnknownPdi`, and the
+    /// earlier entries stay applied.
+    pub fn apply_open_interest_caps(
+        &mut self,
+        caps: &[(u64, Option<u64>)],
+    ) -> Result<(), RegistryError> {
+        for &(asset, cap) in caps {
+            let pdi = Pdi(usize::try_from(asset / 10_000).unwrap_or(usize::MAX));
+            if let DexMetadata::Hip3 { schema, .. } = &mut self.get_mut(pdi)?.metadata {
+                match cap {
+                    Some(cap) => {
+                        schema.asset_to_oi_cap.insert(asset, cap);
+                    }
+                    None => {
+                        schema.asset_to_oi_cap.remove(&asset);
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    /// Runs raw 11 (`setSubDeployers`) as the #115 deploy dispatcher does
+    /// from its entry (RE-010-node115-set-sub-deployers-action). The payload
+    /// arm refuses a name over 100 bytes and finds the row by name
+    /// (`0x446af70`). Main, a disabled row and any caller but the deployer are
+    /// refused. The raw 11 body `0x2c489c7` then refuses more than 100 items,
+    /// finds the row again (`0x446b070`) and applies the items with
+    /// `0x448cad0` ([`DexMetadata::set_sub_deployers`]). The body's own name
+    /// bound (0x2c49cf0) repeats the arm's and is not reached.
+    pub fn set_sub_deployers(
+        &mut self,
+        caller: &Address,
+        dex: &str,
+        changes: &[SubDeployerChange],
+    ) -> Result<(), SetSubDeployersActionError> {
+        use SetSubDeployersActionError as E;
+        if dex.len() > SET_SUB_DEPLOYERS_MAX_LEN {
+            return Err(E::DexNameTooLong);
+        }
+        let pdi = self.pdi_by_name(dex).ok_or(E::UnknownDex)?;
+        let slot = &mut self.slots[pdi.0];
+        match &slot.metadata {
+            DexMetadata::Main { .. } => return Err(E::MainDex),
+            DexMetadata::Hip3 { schema, state, .. } => {
+                if state.disabled_state != DisabledState::Na {
+                    return Err(E::DexDisabled(state.disabled_state));
+                }
+                if schema.deployer != *caller {
+                    return Err(E::NotDeployer);
+                }
+            }
+        }
+        if changes.len() > SET_SUB_DEPLOYERS_MAX_LEN {
+            return Err(E::TooManyItems(changes.len()));
+        }
+        slot.metadata.set_sub_deployers(changes).map_err(E::Apply)
+    }
+
+    /// Checks the caller's permission and the HIP-3 DEX state.
+    /// Assumes successful payload checks and row lookup. Migration has
+    /// its own admission table at 0x60a7f0. Ordinary selectors reached with
+    /// AL=1 reject a disabled HIP-3 row before testing permissions.
     pub fn authorize_hip3_action(
         &self,
         pdi: Pdi,
@@ -163,31 +1035,43 @@ impl<C> DexRegistry<C> {
         caller: &Address,
     ) -> Result<&Hip3Schema, RegistryError> {
         let slot = self.get(pdi)?;
+        let migration = action == Hip3DeployAction::MigrateDexQuoteToken;
         match &slot.metadata {
+            DexMetadata::Main { .. } if migration => Err(RegistryError::MainDexMigration),
             DexMetadata::Main { .. } => Err(RegistryError::UnauthorizedDeployer),
             DexMetadata::Hip3 { schema, state, .. } => {
+                if migration {
+                    // Only state 1 jumps straight to the owner check (0x2c481aa).
+                    match state.disabled_state {
+                        DisabledState::Na => return Err(RegistryError::DexNotDisabled),
+                        DisabledState::UserDisabled => {}
+                        DisabledState::ValidatorDisabled => {
+                            return Err(RegistryError::DexDisabled(state.disabled_state))
+                        }
+                        DisabledState::M => return Err(RegistryError::DexAlreadyMigrated),
+                    }
+                } else {
+                    // Existing-row registration (raw 0/1) also sets AL=1
+                    // at 0x2c47b01 before selector 8 joins 0x2c48356.
+                    Self::require_enabled(state.disabled_state)?;
+                }
                 if !schema
                     .sub_deployers
                     .is_authorized(&schema.deployer, action, caller)
                 {
                     return Err(RegistryError::UnauthorizedDeployer);
                 }
-                if state.disabled_state != DisabledState::Na
-                    && action != Hip3DeployAction::DisableDex
-                {
-                    return Err(RegistryError::DexDisabled(state.disabled_state));
-                }
                 Ok(schema)
             }
         }
     }
 
-    /// Transitions a HIP-3 DEX's [`DisabledState`] after verifying deployer or
-    /// `Hip3DeployAction::DisableDex` (selector `0x13`, `0x469e170`) authorization.
+    /// For a non-override request to set `UserDisabled`, apply the registry
+    /// checks for `disableDex` and the 0-to-1 write at 0x2c4b080. The exchange
+    /// checks the halted markets separately. See RE-010-node115-dex-disable-precedence.
     ///
-    /// Mirrors node #115's `disableDex` state write (`RE-007-node115-hip3-disabled-state-writer`,
-    /// `RE-008-node115-hip3-permission-membership`), setting `DisabledState::UserDisabled`
-    /// on deployer/sub-deployer disable or `DisabledState::ValidatorDisabled` on validator override.
+    /// Other requested states and the override flag are separate registry
+    /// operations outside the recovered `disableDex` arm.
     pub fn set_disabled_state(
         &mut self,
         pdi: Pdi,
@@ -199,12 +1083,26 @@ impl<C> DexRegistry<C> {
         match &mut slot.metadata {
             DexMetadata::Main { .. } => Err(RegistryError::UnauthorizedDeployer),
             DexMetadata::Hip3 { schema, state, .. } => {
+                if !is_validator_override && new_state == DisabledState::UserDisabled {
+                    Self::require_enabled(state.disabled_state)?;
+                }
                 if !is_validator_override
                     && !schema.sub_deployers.is_authorized(
                         &schema.deployer,
                         Hip3DeployAction::DisableDex,
                         caller,
                     )
+                {
+                    return Err(RegistryError::UnauthorizedDeployer);
+                }
+                // The validator-disabled state is the validators' to set
+                // and to lift: a deployer/sub-deployer transition may
+                // neither enter it (forging a validator disable) nor
+                // leave it (undoing one by re-enabling or downgrading
+                // to UserDisabled).
+                if !is_validator_override
+                    && (new_state == DisabledState::ValidatorDisabled
+                        || state.disabled_state == DisabledState::ValidatorDisabled)
                 {
                     return Err(RegistryError::UnauthorizedDeployer);
                 }
@@ -227,4 +1125,80 @@ impl<C> DexRegistry<C> {
     pub fn iter(&self) -> impl Iterator<Item = &PerpDexSlot<C>> {
         self.slots.iter()
     }
+}
+
+/// Target slot for clearinghouse mutation (`0x38b4700`).
+///
+/// `New` owns a heap-allocated `(PerpDex, Clearinghouse)` pair that has not
+/// been appended yet; `Existing` borrows parallel slices and indexes by `Pdi`.
+#[derive(Debug)]
+pub enum ClearinghouseSlot<'a, P, C> {
+    New {
+        boxed: Box<(P, C)>,
+    },
+    Existing {
+        pdi: Pdi,
+        perps: &'a mut [P],
+        houses: &'a mut [C],
+    },
+}
+
+/// Failure modes of [`apply_clearinghouse_slot`] (`0x38b4700`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum SlotApplyError<E> {
+    /// `Existing` failed the clearinghouse bounds check first (`clearinghouses.rs:17`).
+    ClearinghouseOutOfBounds { pdi: Pdi, len: usize },
+    /// `Existing` passed clearinghouses but failed the perp dex bounds check (`perp_dex.rs:34`).
+    PerpDexOutOfBounds { pdi: Pdi, len: usize },
+    /// Either the prepare or apply step returned an error.
+    Step(E),
+}
+
+/// Run the two-phase prepare/apply clearinghouse step observed at node #115 `0x38b4700`.
+///
+/// - For `Existing`: checks `houses` bounds before `perps` bounds (matching `0x38b4734`
+///   and `0x38b475d`). On error, the borrowed slices remain intact.
+/// - For `New`: skips registry bounds checks, passes `&mut boxed.1` as the clearinghouse,
+///   and drops the boxed `(P, C)` in field order (`P` then `C`) if either step fails,
+///   returning `Ok(slot)` intact when both succeed.
+pub fn apply_clearinghouse_slot<'a, P, C, A, Prep, E>(
+    mut slot: ClearinghouseSlot<'a, P, C>,
+    arg: &A,
+    house_word_58: impl FnOnce(&C) -> u64,
+    prepare: impl FnOnce(&A, u64) -> Result<Prep, E>,
+    apply: impl FnOnce(&mut C, Prep) -> Result<(), E>,
+) -> Result<ClearinghouseSlot<'a, P, C>, SlotApplyError<E>> {
+    let house: &mut C = match &mut slot {
+        ClearinghouseSlot::New { boxed } => &mut boxed.1,
+        ClearinghouseSlot::Existing { pdi, perps, houses } => {
+            let hlen = houses.len();
+            let house = houses
+                .get_mut(pdi.0)
+                .ok_or(SlotApplyError::ClearinghouseOutOfBounds {
+                    pdi: *pdi,
+                    len: hlen,
+                })?;
+            let plen = perps.len();
+            if pdi.0 >= plen {
+                return Err(SlotApplyError::PerpDexOutOfBounds {
+                    pdi: *pdi,
+                    len: plen,
+                });
+            }
+            house
+        }
+    };
+    let w58 = house_word_58(house);
+    let prepared = match prepare(arg, w58) {
+        Ok(p) => p,
+        Err(e) => {
+            drop(slot);
+            return Err(SlotApplyError::Step(e));
+        }
+    };
+    if let Err(e) = apply(house, prepared) {
+        drop(slot);
+        return Err(SlotApplyError::Step(e));
+    }
+    Ok(slot)
 }

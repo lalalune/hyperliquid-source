@@ -1,0 +1,241 @@
+{
+ "target": {
+  "start": "0x5644c40",
+  "end": "0x5644fc7",
+  "bytes": 903,
+  "body_sha256": "74617304e46b79ca7d1db91802b8e2bb6d763767be3f3af24828ae4bff1c3e57"
+ },
+ "model": {
+  "bytes": 891,
+  "body_sha256": "a09c87b744bd451a6e16ec3c1940b3cd0dc2c8018f7c1c83d8eb3a05c5defe30",
+  "raw_equal": false
+ },
+ "facts": {
+  "0x92a85b": "override_gossip_config.json",
+  "0x929aed": "%Y-%m-%dT%H:%M:%S%.3fZ",
+  "0x44f837": "using default gossip config: ",
+  "0x43460f": " WARN >>> ",
+  "0x64aaef8": "Location len 25 line 113 col 93"
+ },
+ "comparison": {
+  "stack_masked_equal_instructions": 159,
+  "stack_masked_hunks": [
+   {
+    "op": "insert",
+    "model": [],
+    "target": [
+     "lea r14, [rsp + S]"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "lea rdi, [rsp + S]"
+    ],
+    "target": [
+     "mov rdi, r14"
+    ]
+   }
+  ],
+  "target_instructions": 161,
+  "model_instructions": 160,
+  "aligned_equal_instructions": 130,
+  "target_multiset_equal": false,
+  "residual_hunks": [
+   {
+    "op": "replace",
+    "model": [
+     "mov qword ptr [rsp + 0x40], r14"
+    ],
+    "target": [
+     "mov qword ptr [rsp + 0x50], r14"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "lea rbx, [rsp + 0x40]"
+    ],
+    "target": [
+     "lea rbx, [rsp + 0x50]"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "lea rdi, [rsp + 0x24]"
+    ],
+    "target": [
+     "lea rdi, [rsp + 0x198]"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "mov eax, dword ptr [rsp + 0x24]",
+     "mov dword ptr [rsp + 0x8c], eax",
+     "mov dword ptr [rsp + 0x80], 1",
+     "mov rax, qword ptr [rsp + 0x28]",
+     "mov qword ptr [rsp + 0x84], rax",
+     "mov qword ptr [rsp + 0x40], r14"
+    ],
+    "target": [
+     "mov eax, dword ptr [rsp + 0x198]",
+     "mov dword ptr [rsp + 0x9c], eax",
+     "mov dword ptr [rsp + 0x90], 1",
+     "mov rax, qword ptr [rsp + 0x19c]",
+     "mov qword ptr [rsp + 0x94], rax",
+     "mov qword ptr [rsp + 0x50], r14"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "mov qword ptr [rsp + 0x60], rax",
+     "mov qword ptr [rsp + 0x68], 0x16",
+     "mov qword ptr [rsp + 0x70], 8",
+     "mov qword ptr [rsp + 0x78], 0"
+    ],
+    "target": [
+     "mov qword ptr [rsp + 0x70], rax",
+     "mov qword ptr [rsp + 0x78], 0x16",
+     "mov qword ptr [rsp + 0x80], 8",
+     "mov qword ptr [rsp + 0x88], 0"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "movups xmmword ptr [rsp + 0xf0], xmm0"
+    ],
+    "target": [
+     "movups xmmword ptr [rsp + 0x40], xmm0"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "lea rax, [rsp + 0xf0]"
+    ],
+    "target": [
+     "lea rax, [rsp + 0x40]"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "mov rsi, qword ptr [rsp + 0x40]"
+    ],
+    "target": [
+     "mov rsi, qword ptr [rsp + 0x50]"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "mov rdi, qword ptr [rsp + 0x48]"
+    ],
+    "target": [
+     "mov rdi, qword ptr [rsp + 0x58]"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "mov qword ptr [rsp + 0x40], 0x1b",
+     "mov qword ptr [rsp + 0x48], rax",
+     "mov qword ptr [rsp + 0x50], 0x1b",
+     "mov byte ptr [rsp + 0x58], 0"
+    ],
+    "target": [
+     "mov qword ptr [rsp + 0x10], 0x1b",
+     "mov qword ptr [rsp + 0x18], rax",
+     "mov qword ptr [rsp + 0x20], 0x1b",
+     "mov byte ptr [rsp + 0x28], 0"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "lea rsi, [rsp + 0x40]"
+    ],
+    "target": [
+     "lea rsi, [rsp + 0x10]"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "lea rdi, [rsp + 0x60]"
+    ],
+    "target": [
+     "lea rdi, [rsp + 0x70]"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "mov qword ptr [rsp + 0x40], 1",
+     "mov qword ptr [rsp + 0x48], 1"
+    ],
+    "target": [
+     "mov qword ptr [rsp + 0x50], 1",
+     "mov qword ptr [rsp + 0x58], 1"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "movups xmmword ptr [rsp + 0x50], xmm0"
+    ],
+    "target": [
+     "movups xmmword ptr [rsp + 0x60], xmm0"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "lea rsi, [rsp + 0x40]"
+    ],
+    "target": [
+     "lea rsi, [rsp + 0x50]"
+    ]
+   },
+   {
+    "op": "insert",
+    "model": [],
+    "target": [
+     "lea r14, [rsp + 0x60]"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "mov rsi, qword ptr [rsp + 0x40]"
+    ],
+    "target": [
+     "mov rsi, qword ptr [rsp + 0x50]"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "mov rdi, qword ptr [rsp + 0x48]"
+    ],
+    "target": [
+     "mov rdi, qword ptr [rsp + 0x58]"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "lea rdi, [rsp + 0x40]"
+    ],
+    "target": [
+     "mov rdi, r14"
+    ]
+   }
+  ]
+ },
+ "controls_rejected": 4
+}

@@ -1,0 +1,567 @@
+{
+  "schema_version": 1,
+  "packet": "RE-012-i3921-info-api-enum-and-ctx-raw-equal",
+  "issue": 3921,
+  "component": "info-api",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "witnesses": {
+    "fees_serialize_str_field": "node115-fp-ser-fees-2ed6910",
+    "risk_serialize_opt_str_field": "node115-fp-ser2-risk-2f0fd90",
+    "exchange_close_brace": "node115-fp-ser3-exchange-2ed62e0"
+  },
+  "summary": {
+    "windows": 3,
+    "total_bytes": 3642,
+    "raw_equal_windows_before": 0,
+    "raw_equal_windows_after": 3,
+    "raw_equal_bytes_before": 3402,
+    "raw_equal_bytes_after": 3642,
+    "raw_equal_bytes_gain": 240,
+    "relocations_placed": 60,
+    "relocations_remaining": 0,
+    "shift8_controls_failed": 60,
+    "jt_shift4_controls_failed": 1,
+    "bitflip_controls_failed": 3,
+    "reversibility_verified": 3,
+    "placed_bin_sha256": "1b0470ab46fac9211da66f3ef3a9bf29d10e46878ebf8aacac458cbe2fcb8e15"
+  },
+  "records": [
+    {
+      "id": "node115-fp-w3-enum-info-request-json-2744200",
+      "component": "info-api",
+      "start_va": "0x2744200",
+      "end_va": "0x2744bfa",
+      "start": 41173504,
+      "end": 41176058,
+      "size": 2554,
+      "placed_offset": 0,
+      "target_body_sha256": "d901c6fe0ad2458f3c3c5cf51fe9435e544b95958d9d72b7d87155e487f80aaf",
+      "unlinked_body_sha256": "8f4284686b757162fe6c48b2ed3b2b2c79a995fd42b08ff8e1005e572b9b03b4",
+      "placed_body_sha256": "d901c6fe0ad2458f3c3c5cf51fe9435e544b95958d9d72b7d87155e487f80aaf",
+      "raw_equal_before": 2390,
+      "raw_equal_after": 2554,
+      "fields": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6246120,
+          "basis": "blind_rodata_jt:info_request_json_24cell"
+        },
+        {
+          "offset": 67,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4542576,
+          "basis": "unique_cst16:loyAuctionStatus"
+        },
+        {
+          "offset": 75,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4535312,
+          "basis": "unique_cst16:spotPairDeployAu"
+        },
+        {
+          "offset": 112,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4532864,
+          "basis": "unique_cst16:ityAuctionStatus"
+        },
+        {
+          "offset": 120,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4546672,
+          "basis": "unique_cst16:gossipPriorityAu"
+        },
+        {
+          "offset": 166,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4532048,
+          "basis": "unique_cst16:tory\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+        },
+        {
+          "offset": 174,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4537264,
+          "basis": "unique_cst16:aqav2InterestHis"
+        },
+        {
+          "offset": 223,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524208,
+          "basis": "unique_cst16:userVaultEquitie"
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4548240,
+          "basis": "unique_cst16:s\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+        },
+        {
+          "offset": 466,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4547616,
+          "basis": "unique_cst16:rowLendUserState"
+        },
+        {
+          "offset": 474,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4545248,
+          "basis": "unique_cst16:borrowLendUserSt"
+        },
+        {
+          "offset": 659,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4528288,
+          "basis": "unique_cst16:clearinghouseSta"
+        },
+        {
+          "offset": 667,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4544368,
+          "basis": "unique_cst16:te\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+        },
+        {
+          "offset": 707,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4548416,
+          "basis": "unique_cst16:frontendOpenOrde"
+        },
+        {
+          "offset": 715,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4525760,
+          "basis": "unique_cst16:rs\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+        },
+        {
+          "offset": 755,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4549424,
+          "basis": "unique_cst16:maxMarketOrderNt"
+        },
+        {
+          "offset": 763,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4541744,
+          "basis": "unique_cst16:ls\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+        },
+        {
+          "offset": 803,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4535328,
+          "basis": "unique_cst16:userDexAbstracti"
+        },
+        {
+          "offset": 811,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4527552,
+          "basis": "unique_cst16:on\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000"
+        },
+        {
+          "offset": 1450,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4542592,
+          "basis": "unique_cst16:meDeployerLimits"
+        },
+        {
+          "offset": 1458,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4532080,
+          "basis": "unique_cst16:outcomeDeployerL"
+        },
+        {
+          "offset": 1495,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4541760,
+          "basis": "unique_cst16:oMultiSigSigners"
+        },
+        {
+          "offset": 1503,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4524224,
+          "basis": "unique_cst16:userToMultiSigSi"
+        },
+        {
+          "offset": 1549,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4532064,
+          "basis": "unique_cst16:earinghouseState"
+        },
+        {
+          "offset": 1557,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4540016,
+          "basis": "unique_cst16:spotClearinghous"
+        },
+        {
+          "offset": 1594,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4548400,
+          "basis": "unique_cst16:tOpenInterestCap"
+        },
+        {
+          "offset": 1602,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4543488,
+          "basis": "unique_cst16:perpsAtOpenInter"
+        },
+        {
+          "offset": 1639,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4526784,
+          "basis": "unique_cst16:LendReserveState"
+        },
+        {
+          "offset": 1647,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4545280,
+          "basis": "unique_cst16:borrowLendReserv"
+        },
+        {
+          "offset": 1684,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4532848,
+          "basis": "unique_cst16:nciseAnnotations"
+        },
+        {
+          "offset": 1692,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4541728,
+          "basis": "unique_cst16:perpConciseAnnot"
+        },
+        {
+          "offset": 1733,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4526752,
+          "basis": "unique_cst16:delegatorSummary"
+        },
+        {
+          "offset": 1761,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4538416,
+          "basis": "unique_cst16:validatorL1Votes"
+        },
+        {
+          "offset": 1789,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4548384,
+          "basis": "unique_cst16:approvedBuilders"
+        },
+        {
+          "offset": 1817,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4526768,
+          "basis": "unique_cst16:outcomeTemplates"
+        },
+        {
+          "offset": 2052,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4522544,
+          "basis": "unique_cst16:endReserveStates"
+        },
+        {
+          "offset": 2060,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4532832,
+          "basis": "unique_cst16:allBorrowLendRes"
+        },
+        {
+          "offset": 2102,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4542576,
+          "basis": "unique_cst16:loyAuctionStatus"
+        },
+        {
+          "offset": 2110,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4527696,
+          "basis": "unique_cst16:perpDeployAuctio"
+        },
+        {
+          "offset": 2147,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4532848,
+          "basis": "unique_cst16:nciseAnnotations"
+        },
+        {
+          "offset": 2155,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4545264,
+          "basis": "unique_cst16:tokenConciseAnno"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-ser4-info-api-2ed7ce0",
+      "component": "info-api",
+      "start_va": "0x2ed7ce0",
+      "end_va": "0x2ed7f30",
+      "start": 49118432,
+      "end": 49119024,
+      "size": 592,
+      "placed_offset": 2554,
+      "target_body_sha256": "846f3abc36f0e8676a02bbd4044a6bf6ca7f455a5a110bca8ad5f256742035c7",
+      "unlinked_body_sha256": "6c2eae55c54ab76eb6701f8336842ae68f6d29b4e72eff033943b3091264b930",
+      "placed_body_sha256": "846f3abc36f0e8676a02bbd4044a6bf6ca7f455a5a110bca8ad5f256742035c7",
+      "raw_equal_before": 548,
+      "raw_equal_after": 592,
+      "fields": [
+        {
+          "offset": 77,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49020208,
+          "basis": "witness_text:node115-fp-ser-fees-2ed6910:serialize_str_field"
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49020208,
+          "basis": "witness_text:node115-fp-ser-fees-2ed6910:serialize_str_field"
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49020208,
+          "basis": "witness_text:node115-fp-ser-fees-2ed6910:serialize_str_field"
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49020208,
+          "basis": "witness_text:node115-fp-ser-fees-2ed6910:serialize_str_field"
+        },
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49037680,
+          "basis": "witness_text:node115-fp-ser2-risk-2f0fd90:serialize_opt_str_field"
+        },
+        {
+          "offset": 291,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 4561896,
+          "basis": "unique_rodata_band:oraclePx"
+        },
+        {
+          "offset": 306,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49020208,
+          "basis": "witness_text:node115-fp-ser-fees-2ed6910:serialize_str_field"
+        },
+        {
+          "offset": 352,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49037680,
+          "basis": "witness_text:node115-fp-ser2-risk-2f0fd90:serialize_opt_str_field"
+        },
+        {
+          "offset": 398,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49037680,
+          "basis": "witness_text:node115-fp-ser2-risk-2f0fd90:serialize_opt_str_field"
+        },
+        {
+          "offset": 462,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49020208,
+          "basis": "witness_text:node115-fp-ser-fees-2ed6910:serialize_str_field"
+        },
+        {
+          "offset": 498,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6560480,
+          "basis": "witness_rodata:node115-fp-ser3-exchange-2ed62e0:close_brace"
+        }
+      ],
+      "relocations": []
+    },
+    {
+      "id": "node115-fp-ser4-info-api-2ed7f30",
+      "component": "info-api",
+      "start_va": "0x2ed7f30",
+      "end_va": "0x2ed8120",
+      "start": 49119024,
+      "end": 49119520,
+      "size": 496,
+      "placed_offset": 3146,
+      "target_body_sha256": "6a32f415d062cc809a492635c5f086d6117bb6f48ad670e82362903309f597ed",
+      "unlinked_body_sha256": "bc8aed9eaf7f955e3b6c66ef880f0e8397c10598384ecbbaae8c026f4b698dd5",
+      "placed_body_sha256": "6a32f415d062cc809a492635c5f086d6117bb6f48ad670e82362903309f597ed",
+      "raw_equal_before": 464,
+      "raw_equal_after": 496,
+      "fields": [
+        {
+          "offset": 77,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49020208,
+          "basis": "witness_text:node115-fp-ser-fees-2ed6910:serialize_str_field"
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49020208,
+          "basis": "witness_text:node115-fp-ser-fees-2ed6910:serialize_str_field"
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49020208,
+          "basis": "witness_text:node115-fp-ser-fees-2ed6910:serialize_str_field"
+        },
+        {
+          "offset": 214,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49037680,
+          "basis": "witness_text:node115-fp-ser2-risk-2f0fd90:serialize_opt_str_field"
+        },
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49020208,
+          "basis": "witness_text:node115-fp-ser-fees-2ed6910:serialize_str_field"
+        },
+        {
+          "offset": 325,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49020208,
+          "basis": "witness_text:node115-fp-ser-fees-2ed6910:serialize_str_field"
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "destination": 49020208,
+          "basis": "witness_text:node115-fp-ser-fees-2ed6910:serialize_str_field"
+        },
+        {
+          "offset": 402,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "destination": 6560480,
+          "basis": "witness_rodata:node115-fp-ser3-exchange-2ed62e0:close_brace"
+        }
+      ],
+      "relocations": []
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  work/hl-node-115.bin
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+
+Upstream eab23dbdccdd17dfd56e6c80447c571cf26aa565 model with new callback tests
+$ python3 -B tests/test_big_dispose_115.py
+AssertionError: check failed: first disposer sees the compacted array and sorted tail
+exit=1
+
+PR 11202 5e40098044dfd0525bac1558d9e06fc297d9c90b without supplements
+$ python3 -B tests/test_big_dispose_115.py
+all 153 checks passed
+exit=0
+$ python3 -B research/work-items/RE-001-big-dispose-115/verify.py (end of traceback)
+AssertionError: model tests failed:
+all 153 checks passed
+
+
+exit=1
+
+PR model with the callback tests
+$ python3 -B tests/test_big_dispose_115.py
+AssertionError: check failed: each disposer reloads both words of its pair
+exit=1
+
+Model reloading from the compacted array
+$ python3 -B tests/test_big_dispose_115.py
+all 154 checks passed

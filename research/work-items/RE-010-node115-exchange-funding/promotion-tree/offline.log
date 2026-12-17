@@ -1,0 +1,227 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+b5558a0373cbe922cf74b72faea01f75fba8fd633c3c6119ba9e7fc6d85597f4  research/work-items/RE-010-node115-exchange-funding/promotion-tree/tree.rs
+f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e  src/node115-base/src/l1_map.rs
+da5f6a98dc97f57b6d8c89e8acdb23abb1138005f1cbcc46c06e1da3f0c51e36  tools/bole_rate115.py
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+00071028 0000000000000010 0007102c FDE cie=00000000 pc=00000000024c7360..00000000024c7481
+0009e594 0000000000000030 0009e598 FDE cie=00000000 pc=00000000026deb80..00000000026dec85
+00293fc0 0000000000000048 00293fc4 FDE cie=00000000 pc=0000000004fa4e60..0000000004fa5514
+00401708 0000000000000050 0006afe0 FDE cie=0039672c pc=0000000001c8e630..0000000001c8f01b
+00403a20 0000000000000050 0006d2f8 FDE cie=0039672c pc=0000000001cf11a0..0000000001cf19e0
+00456834 000000000000004c 000c010c FDE cie=0039672c pc=000000000236bbf0..000000000236be11
+0045e958 0000000000000040 000c8230 FDE cie=0039672c pc=00000000023b9ba0..00000000023b9d2d
+004fe0b8 0000000000000050 00167990 FDE cie=0039672c pc=0000000002dc13a0..0000000002dc17e2
+005f0290 0000000000000050 00259b68 FDE cie=0039672c pc=0000000004205370..0000000004205dde
+0066895c 0000000000000048 002d2234 FDE cie=0039672c pc=0000000004f39d60..0000000004f39e74
+00000000064df480  0000000000000008 R_X86_64_RELATIVE                         6355830
+00000000064df4a0  0000000000000008 R_X86_64_RELATIVE                         635de30
+00000000064e59b8  0000000000000008 R_X86_64_RELATIVE                         4f39d60
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+00000000064df568  0000000800000006 R_X86_64_GLOB_DAT      0000000000000000 memmove@GLIBC_2.2.5 + 0
+ 1cf17f9:	66 41 c7 84 24 ba 00 	mov    WORD PTR [r12+0xba],0x5
+ 1cf1800:	00 00 05 00
+ 1cf1804:	49 8d 74 24 08       	lea    rsi,[r12+0x8]
+ 1cf1809:	8d 14 dd 00 00 00 00 	lea    edx,[rbx*8+0x0]
+ 1cf1810:	48 89 54 24 08       	mov    QWORD PTR [rsp+0x8],rdx
+ 1cf1815:	49 8d 3c 14          	lea    rdi,[r12+rdx*1]
+ 1cf1819:	48 83 c7 08          	add    rdi,0x8
+ 1cf181d:	c1 e0 03             	shl    eax,0x3
+ 1cf1820:	0f b7 d0             	movzx  edx,ax
+ 1cf1823:	48 89 54 24 20       	mov    QWORD PTR [rsp+0x20],rdx
+ 1cf1828:	48 89 0c 24          	mov    QWORD PTR [rsp],rcx
+ 1cf182c:	ff 15 36 dd 7e 04    	call   QWORD PTR [rip+0x47edd36]        # 64df568
+ 1cf1832:	49 8d 74 24 60       	lea    rsi,[r12+0x60]
+ 1cf1837:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 1cf183c:	49 8d 3c 04          	lea    rdi,[r12+rax*1]
+ 1cf1840:	48 83 c7 60          	add    rdi,0x60
+ 1cf1844:	48 8b 54 24 20       	mov    rdx,QWORD PTR [rsp+0x20]
+ 1cf1849:	ff 15 19 dd 7e 04    	call   QWORD PTR [rip+0x47edd19]        # 64df568
+ 1cf184f:	49 8d 47 01          	lea    rax,[r15+0x1]
+ 1cf1853:	41 29 c6             	sub    r14d,eax
+ 1cf1856:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+ 1cf185b:	8d 0c c5 00 00 00 00 	lea    ecx,[rax*8+0x0]
+ 1cf1862:	48 89 4c 24 18       	mov    QWORD PTR [rsp+0x18],rcx
+ 1cf1867:	48 8b 04 24          	mov    rax,QWORD PTR [rsp]
+ 1cf186b:	48 8d 34 08          	lea    rsi,[rax+rcx*1]
+ 1cf186f:	48 83 c6 08          	add    rsi,0x8
+ 1cf1873:	41 c1 e6 03          	shl    r14d,0x3
+ 1cf1877:	49 8d 7c 24 08       	lea    rdi,[r12+0x8]
+ 1cf187c:	4c 89 f2             	mov    rdx,r14
+ 1cf187f:	ff 15 83 dc 7e 04    	call   QWORD PTR [rip+0x47edc83]        # 64df508
+ 1cf1885:	48 8b 04 24          	mov    rax,QWORD PTR [rsp]
+ 1cf1889:	48 8b 4c 24 18       	mov    rcx,QWORD PTR [rsp+0x18]
+ 1cf188e:	48 8d 34 08          	lea    rsi,[rax+rcx*1]
+ 1cf1892:	48 83 c6 60          	add    rsi,0x60
+ 1cf1896:	49 8d 7c 24 60       	lea    rdi,[r12+0x60]
+ 1cf189b:	4c 89 f2             	mov    rdx,r14
+ 1cf189e:	ff 15 64 dc 7e 04    	call   QWORD PTR [rip+0x47edc64]        # 64df508
+ 1cf18a4:	41 c1 e7 03          	shl    r15d,0x3
+ 1cf18a8:	48 8b 0c 24          	mov    rcx,QWORD PTR [rsp]
+ 1cf18ac:	4a 8b 44 39 08       	mov    rax,QWORD PTR [rcx+r15*1+0x8]
+ 1cf18b1:	f2 42 0f 10 44 39 60 	movsd  xmm0,QWORD PTR [rcx+r15*1+0x60]
+ 1c8e704:	4c 89 34 24          	mov    QWORD PTR [rsp],r14
+ 1c8e708:	41 be 04 00 00 00    	mov    r14d,0x4
+ 1c8e70e:	31 db                	xor    ebx,ebx
+ 1c8e710:	eb 32                	jmp    1c8e744
+ 1c8e712:	74 18                	je     1c8e72c
+ 1c8e714:	49 83 fe 06          	cmp    r14,0x6
+ 1c8e718:	75 1a                	jne    1c8e734
+ 1c8e71a:	41 be 05 00 00 00    	mov    r14d,0x5
+ 1c8e720:	b3 01                	mov    bl,0x1
+ 1c8e722:	48 c7 04 24 00 00 00 	mov    QWORD PTR [rsp],0x0
+ 1c8e729:	00
+ 1c8e72a:	eb 18                	jmp    1c8e744
+ 1c8e72c:	31 db                	xor    ebx,ebx
+ 1c8e72e:	4c 89 34 24          	mov    QWORD PTR [rsp],r14
+ 1c8e732:	eb 10                	jmp    1c8e744
+ 1c8e734:	49 83 c6 f9          	add    r14,0xfffffffffffffff9
+ 1c8e738:	4c 89 34 24          	mov    QWORD PTR [rsp],r14
+ 1c8e73c:	41 be 06 00 00 00    	mov    r14d,0x6
+ 1c8e742:	b3 01                	mov    bl,0x1
+ 1c8e744:	48 8b 46 08          	mov    rax,QWORD PTR [rsi+0x8]
+ 1c8e748:	48 89 44 24 30       	mov    QWORD PTR [rsp+0x30],rax
+ 1c8e74d:	bf c0 00 00 00       	mov    edi,0xc0
+ 1c8e752:	ff 15 28 0d 85 04    	call   QWORD PTR [rip+0x4850d28]        # 64df480
+ 2dc1676:	48 89 2b             	mov    QWORD PTR [rbx],rbp
+ 2dc1679:	48 8b 44 24 70       	mov    rax,QWORD PTR [rsp+0x70]
+ 2dc167e:	49 89 45 10          	mov    QWORD PTR [r13+0x10],rax
+ 2dc1682:	0f 10 44 24 60       	movups xmm0,XMMWORD PTR [rsp+0x60]
+ 2dc1687:	41 0f 11 45 00       	movups XMMWORD PTR [r13+0x0],xmm0
+ 2dc168c:	48 8b 43 08          	mov    rax,QWORD PTR [rbx+0x8]
+ 2dc1690:	48 85 c0             	test   rax,rax
+ 2dc1693:	0f 84 82 00 00 00    	je     2dc171b
+ 420555a:	4c 3b 74 d0 10       	cmp    r14,QWORD PTR [rax+rdx*8+0x10]
+ 420555f:	41 0f 97 c1          	seta   r9b
+ 4205563:	41 80 d9 00          	sbb    r9b,0x0
+ 4205567:	48 83 c6 f8          	add    rsi,0xfffffffffffffff8
+ 420556b:	48 ff c2             	inc    rdx
+ 420556e:	41 80 f9 01          	cmp    r9b,0x1
+ 4205572:	74 dc                	je     4205550
+ 4205574:	41 0f b6 f9          	movzx  edi,r9b
+ 4205578:	85 ff                	test   edi,edi
+ 420557a:	0f 84 80 00 00 00    	je     4205600
+ 4205580:	48 83 e9 01          	sub    rcx,0x1
+ 4205584:	73 17                	jae    420559d
+ 4205586:	e9 65 ff ff ff       	jmp    42054f0
+ 420558b:	0f 1f 44 00 00       	nop    DWORD PTR [rax+rax*1+0x0]
+ 4205590:	48 89 fa             	mov    rdx,rdi
+ 4205593:	48 83 e9 01          	sub    rcx,0x1
+ 4205597:	0f 82 53 ff ff ff    	jb     42054f0
+ 420559d:	48 8b 84 d0 c0 00 00 	mov    rax,QWORD PTR [rax+rdx*8+0xc0]
+ 42055a4:	00
+0 root 9 23 47 71 95 117 leaves 5 6 11 11 11 10 5
+1 root 9 23 47 71 95 117 leaves 5 6 11 11 11 10 5
+2 root 9 23 47 71 95 117 leaves 5 6 11 11 11 10 5
+3 root 9 23 47 71 95 117 leaves 5 6 11 11 11 10 5
+4 root 9 23 47 71 95 117 leaves 5 6 11 11 11 10 5
+5 root 11 23 47 71 95 117 leaves 6 5 11 11 11 10 5
+6 root 11 23 47 71 95 117 leaves 5 6 11 11 11 10 5
+7 root 13 23 47 71 95 117 leaves 6 5 11 11 11 10 5
+8 root 13 23 47 71 95 117 leaves 6 5 11 11 11 10 5
+9 root 13 23 47 71 95 117 leaves 6 5 11 11 11 10 5
+10 root 13 23 47 71 95 117 leaves 6 5 11 11 11 10 5
+11 root 13 23 47 71 95 117 leaves 6 5 11 11 11 10 5
+12 root 23 33 47 71 95 117 leaves 11 5 6 11 11 10 5
+13 root 23 33 47 71 95 117 leaves 11 5 6 11 11 10 5
+14 root 23 33 47 71 95 117 leaves 11 5 6 11 11 10 5
+15 root 23 33 47 71 95 117 leaves 11 5 6 11 11 10 5
+16 root 23 33 47 71 95 117 leaves 11 5 6 11 11 10 5
+17 root 23 35 47 71 95 117 leaves 11 6 5 11 11 10 5
+18 root 23 35 47 71 95 117 leaves 11 5 6 11 11 10 5
+19 root 23 37 47 71 95 117 leaves 11 6 5 11 11 10 5
+20 root 23 37 47 71 95 117 leaves 11 6 5 11 11 10 5
+21 root 23 37 47 71 95 117 leaves 11 6 5 11 11 10 5
+22 root 23 37 47 71 95 117 leaves 11 6 5 11 11 10 5
+23 root 23 37 47 71 95 117 leaves 11 6 5 11 11 10 5
+24 root 23 47 57 71 95 117 leaves 11 11 5 6 11 10 5
+25 root 23 47 57 71 95 117 leaves 11 11 5 6 11 10 5
+26 root 23 47 57 71 95 117 leaves 11 11 5 6 11 10 5
+27 root 23 47 57 71 95 117 leaves 11 11 5 6 11 10 5
+28 root 23 47 57 71 95 117 leaves 11 11 5 6 11 10 5
+29 root 23 47 59 71 95 117 leaves 11 11 6 5 11 10 5
+30 root 23 47 59 71 95 117 leaves 11 11 5 6 11 10 5
+31 root 23 47 61 71 95 117 leaves 11 11 6 5 11 10 5
+32 root 23 47 61 71 95 117 leaves 11 11 6 5 11 10 5
+33 root 23 47 61 71 95 117 leaves 11 11 6 5 11 10 5
+34 root 23 47 61 71 95 117 leaves 11 11 6 5 11 10 5
+35 root 23 47 61 71 95 117 leaves 11 11 6 5 11 10 5
+36 root 23 47 71 81 95 117 leaves 11 11 11 5 6 10 5
+37 root 23 47 71 81 95 117 leaves 11 11 11 5 6 10 5
+38 root 23 47 71 81 95 117 leaves 11 11 11 5 6 10 5
+39 root 23 47 71 81 95 117 leaves 11 11 11 5 6 10 5
+40 root 23 47 71 81 95 117 leaves 11 11 11 5 6 10 5
+41 root 23 47 71 83 95 117 leaves 11 11 11 6 5 10 5
+42 root 23 47 71 83 95 117 leaves 11 11 11 5 6 10 5
+43 root 23 47 71 85 95 117 leaves 11 11 11 6 5 10 5
+44 root 23 47 71 85 95 117 leaves 11 11 11 6 5 10 5
+45 root 23 47 71 85 95 117 leaves 11 11 11 6 5 10 5
+46 root 23 47 71 85 95 117 leaves 11 11 11 6 5 10 5
+47 root 23 47 71 85 95 117 leaves 11 11 11 6 5 10 5
+48 root 23 47 71 95 117 leaves 11 11 11 11 11 5
+49 root 23 47 71 95 117 leaves 11 11 11 11 11 5
+50 root 23 47 71 95 117 leaves 11 11 11 11 11 5
+51 root 23 47 71 95 117 leaves 11 11 11 11 11 5
+52 root 23 47 71 95 117 leaves 11 11 11 11 11 5
+53 root 23 47 71 95 117 leaves 11 11 11 11 11 5
+54 root 23 47 71 95 117 leaves 11 11 11 11 11 5
+55 root 23 47 71 95 117 leaves 11 11 11 11 11 5
+56 root 23 47 71 95 117 leaves 11 11 11 11 11 5
+57 root 23 47 71 95 117 leaves 11 11 11 11 11 5
+58 root 23 47 71 95 117 leaves 11 11 11 11 11 5
+59 root 23 47 71 95 117 leaves 11 11 11 11 10 6
+60 root 23 47 71 95 117 leaves 11 11 11 11 10 6
+61 root 23 47 71 95 117 leaves 11 11 11 11 10 6
+62 root 23 47 71 95 117 leaves 11 11 11 11 10 6
+63 root 23 47 71 95 117 leaves 11 11 11 11 10 6
+64 root 23 47 71 95 117 leaves 11 11 11 11 10 6
+queries 8450 hits 4225 comparisons 75102 splits 48 79159d4506500861ae367031d7a1a4c29546ba0065afab0e21d4e182c9a6003f
+rejected 0x1cf1802 5 4 64 127 [-1, 23, 47, 71, 95, 117, 119, 121, 123, 125, 128]
+rejected 0x1cf18b7 96 8 64 117 [117, 23, 47, 71, 95, 117]
+rejected 0x1c8e70a 4 5 0 0 [9223372036854775808, 11, 0]
+rejected 0x42055a1 192 200 64 1 [-1, 23, 25]
+before insertion ([23, 47, 71, 95, 117], [11, 11, 11, 11, 10, 5])
+FDE 0x24c7360 289 efd8647ce29441653c58a451d7fa514e7242a05e47f8c18e3c8b451d6c96a541
+FDE 0x26deb80 261 1ef447927d322be1eeb851643545ef29c2d98e649ecdd16b83fe59b333be13a1
+FDE 0x4fa4e60 1716 7d26799d1ed60996eaa198e60bfa84c60d1b360e613395de6571225e6298faca
+FDE 0x1c8e630 2539 e0d5b43e90c72344efef111de318095d2b6a763c4f2109d33be917df9b372f66
+FDE 0x1cf11a0 2112 09f6e17df80ee87ebb50a0e6d31c9ea7d639f806454df11b4b350086454ef276
+FDE 0x236bbf0 545 7eff97cde2bab2cd943735d1bb941ebcb866afda9eada71159429b019e2a6eb3
+FDE 0x23b9ba0 397 9b522e01666219892c9570231ccf4997379a921c9e7049751fc454d093f11d65
+FDE 0x2dc13a0 1090 17c5223b4062279dc45a233e1017005b4e3ca638bbb4cc6cc1e0bbc7d915b13d
+FDE 0x4205370 2670 305a5f1768c55c5d9fb0c62178191ff976332d1aa73694867c955a833f01941a
+FDE 0x4f39d60 276 61eb8329ab83a31c7c9200e979f1abaf5f5aa16c6a48f28e804596e7c45db5c2
+0x1c8e697 ff15cb0e8504 calli 0x64df568
+0x1c8e6b6 ff15ac0e8504 calli 0x64df568
+0x1c8e708 41be04000000 mov 0x0
+0x1c8e752 ff15280d8504 calli 0x6355830
+0x1c8e7d4 41ffd4 calli 0x64df508
+0x1c8e7e9 41ffd4 calli 0x64df508
+0x1c8e843 41ffd6 calli 0x64df568
+0x1c8e86b 41ffd6 calli 0x64df568
+0x1c8ed69 ffd0 calli 0x64df568
+0x1c8ed89 ff15d9078504 calli 0x64df568
+0x1c8edc0 ff15a2078504 calli 0x64df568
+0x1cf145d ff151de07e04 calli 0x6355830
+0x1cf14aa ff15d0df7e04 calli 0x6355830
+0x1cf16aa ff15f0dd7e04 calli 0x635de30
+0x1cf17f9 6641c78424ba0000000500 mov 0x0
+0x1cf182c ff1536dd7e04 calli 0x64df568
+0x1cf1849 ff1519dd7e04 calli 0x64df568
+0x1cf187f ff1583dc7e04 calli 0x64df508
+0x1cf189e ff1564dc7e04 calli 0x64df508
+0x1cf18b1 f2420f10443960 movsd 0x0
+0x236bc43 ff1537381704 calli 0x6355830
+0x236bdbe ff15dc361704 calli 0x635de30
+0x23b9bc9 e82220fbff call 0x236bbf0
+0x23b9bff ff157b581204 calli 0x6355830
+0x23b9c68 e8337593ff call 0x1cf11a0
+0x23b9cf6 ff15bcbc1204 calli 0x4f39d60
+0x26debc0 e86bfa5aff call 0x1c8e630
+0x2dc1526 e8355e70ff call 0x24c7360
+0x2dc157b e820865fff call 0x23b9ba0
+0x2dc168c 488b4308 mov 0x0
+0x2dc1751 e82ad491ff call 0x26deb80
+0x4f39e07 e854b00600 call 0x4fa4e60

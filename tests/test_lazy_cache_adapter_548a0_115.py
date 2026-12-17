@@ -233,6 +233,25 @@ def test_short_key_stops_before_allocation():
     raise AssertionError("short key must raise")
 
 
+def test_key_sized_x_short_of_blob_refused_before_mutation():
+    # 25 <= len(X) < 32 fits the 25-byte key but not the builder's
+    # 32-byte blob copy; it must be refused with the slot untouched
+    # and nothing allocated, not after the key copy.
+    slot = CacheSlot()
+    events = []
+    y = [5]
+    try:
+        cache_ensure(Out("o"), slot, 7, b"x" * 28, y, None, events)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("28-byte X must raise")
+    assert events == [("acquire",)]
+    assert slot.key == bytearray(25)
+    assert slot.record is None and slot.present == 0
+    assert y == [5]
+
+
 def test_cache_call_sites_and_exception_tables():
     import hashlib
     import struct

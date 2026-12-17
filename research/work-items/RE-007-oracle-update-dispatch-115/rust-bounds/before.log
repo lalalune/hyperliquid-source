@@ -1,0 +1,8 @@
+error[E0432]: unresolved import `clearinghouse::oracle_update`
+ --> tests/oracle_update.rs:3:20
+  |
+3 | use clearinghouse::oracle_update::check_update_bounds;
+  |                    ^^^^^^^^^^^^^ could not find `oracle_update` in `clearinghouse`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `clearinghouse` (test "oracle_update") due to 1 previous error

@@ -1,0 +1,21 @@
+RE-002-node115-bincode-io-error-link
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+Python 3.14.10
+clean bincode build and paired Wave 5 compiler objects 1
+73ae40c260061cb584214416bc69706fd228bb870f51a56fe5cda7868324a187
+{'committed': {'windows': 1, 'bytes': 209, 'raw_equal_bytes': 189}, 'tables': {'cgu_fdes': 19, 'cgu_bytes': 7575, 'integer_types_verified': 13, 'decode_error_arms_verified': 18}, 'rebuild': True, 'rebuilt_cgu': {'range_start': '0x1607c70', 'range_end': '0x1609aaa', 'total_fdes': 19, 'matched_fdes': 19, 'total_bytes': 7575, 'matched_bytes': 7575, 'matched_raw_equal_bytes': 6779, 'coverage_pct': 100.0, 'data_tables': {'integer_type_ptrs_va': '0x6403308', 'integer_type_lens_va': '0x46aa30', 'decode_error_jump_table_va': '0x46a86c', 'vtable_sdallocx_drop_va': '0x64032c8', 'got_sdallocx_va': '0x64df4a0', 'sdallocx_target_va': '0x635de30'}}, 'negative_controls_rejected': 4}
+d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e source-code.bin
+3cd4cbeb22304dc7097f9f60e4290988f19388d3eee402f0d6625fcf583b38a5 linked-code.bin
+020e9e1ea046f80d9b5a4982e7b4da1714dc81258e6bb78bfc972cb10d864574 linked-comparison.json
+clean bincode build and paired Wave 5 compiler objects 2
+73ae40c260061cb584214416bc69706fd228bb870f51a56fe5cda7868324a187
+{'committed': {'windows': 1, 'bytes': 209, 'raw_equal_bytes': 189}, 'tables': {'cgu_fdes': 19, 'cgu_bytes': 7575, 'integer_types_verified': 13, 'decode_error_arms_verified': 18}, 'rebuild': True, 'rebuilt_cgu': {'range_start': '0x1607c70', 'range_end': '0x1609aaa', 'total_fdes': 19, 'matched_fdes': 19, 'total_bytes': 7575, 'matched_bytes': 7575, 'matched_raw_equal_bytes': 6779, 'coverage_pct': 100.0, 'data_tables': {'integer_type_ptrs_va': '0x6403308', 'integer_type_lens_va': '0x46aa30', 'decode_error_jump_table_va': '0x46a86c', 'vtable_sdallocx_drop_va': '0x64032c8', 'got_sdallocx_va': '0x64df4a0', 'sdallocx_target_va': '0x635de30'}}, 'negative_controls_rejected': 4}
+d500d4a327a1bceb16cc0cf736eb065fcb2ac0e6e4c424391e2f0892b06b228e source-code.bin
+3cd4cbeb22304dc7097f9f60e4290988f19388d3eee402f0d6625fcf583b38a5 linked-code.bin
+020e9e1ea046f80d9b5a4982e7b4da1714dc81258e6bb78bfc972cb10d864574 linked-comparison.json
+Original verifier, check_disjointness against same-ID proposal in memory
+original script sha256 a2b7d6212080143f49a58b1bbfacf184e109779bcd77d2b28e78f631c86792e7
+registry ID node115-fp-w4-1609960 0x1609960 0x1609a31 3cd4cbeb22304dc7097f9f60e4290988f19388d3eee402f0d6625fcf583b38a5
+original classification passed
+same ID and extent, dependency rust-core, linked compiler body: Window bincode-cgu-drop-io-error-sdallocx-1609960 overlaps dependency window node115-fp-w4-1609960

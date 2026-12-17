@@ -1,0 +1,30 @@
+# Offline log. Linux x86-64, rustc 1.95.0 (59807616e 2026-04-14), Python 3.12.3. Base 139edac50634a2f0f9376d79f9d72b4544c02033. Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rebuild.py --target-dir work/t3911/me-a
+RE-012-node115-transport-message-encode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 EvmKvsMsg 0x2701050 0x27013d5
+object raw 705 placed {'bytes': 901, 'raw_equal_bytes': 901, 'relocation_bytes': 0, 'non_relocation_bytes': 901, 'equal_non_relocation_bytes': 901, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+RE-012-node115-transport-message-encode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 TcpGreeting 0x27013e0 0x2701765
+object raw 705 placed {'bytes': 901, 'raw_equal_bytes': 901, 'relocation_bytes': 0, 'non_relocation_bytes': 901, 'equal_non_relocation_bytes': 901, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+RE-012-node115-transport-message-encode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 GossipRpcRequest 0x2701770 0x2701af5
+object raw 705 placed {'bytes': 901, 'raw_equal_bytes': 901, 'relocation_bytes': 0, 'non_relocation_bytes': 901, 'equal_non_relocation_bytes': 901, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+RE-012-node115-transport-message-encode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 outlined 0x58610b0 0x586122f
+object raw None placed {'bytes': 383, 'raw_equal_bytes': 383, 'relocation_bytes': 0, 'non_relocation_bytes': 383, 'equal_non_relocation_bytes': 383, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+$ rebuild.py --target-dir work/t3911/me-b
+RE-012-node115-transport-message-encode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 EvmKvsMsg 0x2701050 0x27013d5
+object raw 705 placed {'bytes': 901, 'raw_equal_bytes': 901, 'relocation_bytes': 0, 'non_relocation_bytes': 901, 'equal_non_relocation_bytes': 901, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+RE-012-node115-transport-message-encode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 TcpGreeting 0x27013e0 0x2701765
+object raw 705 placed {'bytes': 901, 'raw_equal_bytes': 901, 'relocation_bytes': 0, 'non_relocation_bytes': 901, 'equal_non_relocation_bytes': 901, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+RE-012-node115-transport-message-encode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 GossipRpcRequest 0x2701770 0x2701af5
+object raw 705 placed {'bytes': 901, 'raw_equal_bytes': 901, 'relocation_bytes': 0, 'non_relocation_bytes': 901, 'equal_non_relocation_bytes': 901, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+RE-012-node115-transport-message-encode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 outlined 0x58610b0 0x586122f
+object raw None placed {'bytes': 383, 'raw_equal_bytes': 383, 'relocation_bytes': 0, 'non_relocation_bytes': 383, 'equal_non_relocation_bytes': 383, 'raw_equal': True, 'relocation_qualified': True, 'raw_difference_offsets': [], 'non_relocation_difference_offsets': []}
+$ python3 -B -m unittest -v tests.test_transport_message_encode_115
+test_encoders_are_not_interchangeable (tests.test_transport_message_encode_115.MessageEncoders.test_encoders_are_not_interchangeable) ... ok
+test_every_operand_matters (tests.test_transport_message_encode_115.MessageEncoders.test_every_operand_matters) ... ok
+test_outlined_encoder (tests.test_transport_message_encode_115.MessageEncoders.test_outlined_encoder) ... ok
+test_replay_without_reading_the_encoder (tests.test_transport_message_encode_115.MessageEncoders.test_replay_without_reading_the_encoder) ... ok
+test_source_corruption (tests.test_transport_message_encode_115.MessageEncoders.test_source_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 5.640s
+
+OK

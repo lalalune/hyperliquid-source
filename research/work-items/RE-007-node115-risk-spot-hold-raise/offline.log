@@ -1,0 +1,44 @@
+$ sh research/work-items/RE-007-node115-risk-spot-hold-raise/replay.sh work/shr-a
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+8c87576ee37441c01ef3851c21454b961a93f5f7bcfba66050a30b38a3b651aa  research/work-items/RE-007-node115-risk-spot-hold-raise/candidate/Cargo.toml
+6db7c09c4aed2076aa31b8f983fa2d0e26c3d8e6a19202742afad85446b81ca2  research/work-items/RE-007-node115-risk-spot-hold-raise/candidate/Cargo.lock
+3afe400af04f8ca2bc8f1a8b523f8255a8cc0e42619ef950bbe38b78f61f3a97  research/work-items/RE-007-node115-risk-spot-hold-raise/candidate/src/main.rs
+sym _ZN9spot_hold15spot_hold_raise17h9a8e0a001effc271E
+built 280 target 293
+  reloc +0x49 R_X86_64_PLT32 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h52f515e0347e73ceE - 4 -> target dest 0x4717440
+  reloc +0x92 R_X86_64_PLT32 .text._ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h8de781585a7d367cE - 4 -> target dest 0x3ee69c0
+  reloc +0xba R_X86_64_PLT32 .text._ZN9spot_hold13balance_entry17h3acb0cdfc5d63d6aE - 4 -> target dest 0x3ccabb0
+  reloc +0xc2 R_X86_64_PLT32 .text._ZN9spot_hold12BalanceEntry10or_default17h26ba6a57b90d7991E - 4 -> target dest 0x3f16820
+  reloc +0xf1 R_X86_64_PLT32 .text._ZN4core3ptr41drop_in_place$LT$spot_hold..SpotError$GT$17h9cd3cc93a49cf974E - 4 -> target dest -0x35893e7
+  reloc +0x10b R_X86_64_PC32 .data.rel.ro..Lanon.34b1bf6f3c56a735cd6ac27266801699.24 - 4 -> target dest -0x3bbbf3c0
+  reloc +0x114 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check - 4 -> target dest 0x194c94fb
+raw equal 192 of 293 non-reloc diffs 64 first ['0x16', '0x21', '0x9a', '0xa3', '0xd0', '0xd1', '0xd2', '0xd3', '0xd4', '0xd5', '0xd6', '0xd7']
+first non-relocation difference 0x16
+built bytes before it equal modulo relocation fields 22
+target sha e088c2ec0534a89103f8fad07b0cd7bccc062d1b8bd20032a00fa2a5e7a1f8cd
+built sha 3f10a676e814164319b3f77212fefb751f9ddf374ac050ea3e60c7fb9980c23a
+$ sh research/work-items/RE-007-node115-risk-spot-hold-raise/replay.sh work/shr-b
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+8c87576ee37441c01ef3851c21454b961a93f5f7bcfba66050a30b38a3b651aa  research/work-items/RE-007-node115-risk-spot-hold-raise/candidate/Cargo.toml
+6db7c09c4aed2076aa31b8f983fa2d0e26c3d8e6a19202742afad85446b81ca2  research/work-items/RE-007-node115-risk-spot-hold-raise/candidate/Cargo.lock
+3afe400af04f8ca2bc8f1a8b523f8255a8cc0e42619ef950bbe38b78f61f3a97  research/work-items/RE-007-node115-risk-spot-hold-raise/candidate/src/main.rs
+sym _ZN9spot_hold15spot_hold_raise17h9a8e0a001effc271E
+built 280 target 293
+  reloc +0x49 R_X86_64_PLT32 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h52f515e0347e73ceE - 4 -> target dest 0x4717440
+  reloc +0x92 R_X86_64_PLT32 .text._ZN9hashbrown3raw21RawTable$LT$T$C$A$GT$4find17h8de781585a7d367cE - 4 -> target dest 0x3ee69c0
+  reloc +0xba R_X86_64_PLT32 .text._ZN9spot_hold13balance_entry17h3acb0cdfc5d63d6aE - 4 -> target dest 0x3ccabb0
+  reloc +0xc2 R_X86_64_PLT32 .text._ZN9spot_hold12BalanceEntry10or_default17h26ba6a57b90d7991E - 4 -> target dest 0x3f16820
+  reloc +0xf1 R_X86_64_PLT32 .text._ZN4core3ptr41drop_in_place$LT$spot_hold..SpotError$GT$17h9cd3cc93a49cf974E - 4 -> target dest -0x35893e7
+  reloc +0x10b R_X86_64_PC32 .data.rel.ro..Lanon.34b1bf6f3c56a735cd6ac27266801699.24 - 4 -> target dest -0x3bbbf3c0
+  reloc +0x114 R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check - 4 -> target dest 0x194c94fb
+raw equal 192 of 293 non-reloc diffs 64 first ['0x16', '0x21', '0x9a', '0xa3', '0xd0', '0xd1', '0xd2', '0xd3', '0xd4', '0xd5', '0xd6', '0xd7']
+first non-relocation difference 0x16
+built bytes before it equal modulo relocation fields 22
+target sha e088c2ec0534a89103f8fad07b0cd7bccc062d1b8bd20032a00fa2a5e7a1f8cd
+built sha 3f10a676e814164319b3f77212fefb751f9ddf374ac050ea3e60c7fb9980c23a

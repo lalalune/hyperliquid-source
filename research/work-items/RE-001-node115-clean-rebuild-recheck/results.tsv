@@ -1,0 +1,27 @@
+packet	reason	result	detail
+RE-002-i3929-dep-coverage-wave1	unguarded build directory	same code	122 functions verified
+RE-001-node115-foundation-vec-drop-variants	unguarded build directory	same code	stored bodies rewritten without a difference
+RE-001-node115-foundation-tokio-cell-variants	unguarded build directory	same code	only symbol hashes differ
+RE-001-node115-foundation-l1pair-drop-variants	unguarded build directory	same code	stored bodies rewritten without a difference
+RE-001-node115-foundation-dequemap-variants	unguarded build directory	same code	stored bodies rewritten without a difference
+RE-001-node115-first-party-ws-thinlto-wave1-census	unguarded build directory	same code	53 functions verified
+RE-009-node115-abci-maintenance-identity	unguarded build directory	same code	collector replay passes
+RE-007-alt-margin-table-compare	unguarded build directory	same code	only symbol hashes differ
+RE-012-i3911-stream-connect-and-drops	stale lock, repaired	same code	9 functions verified
+RE-001-node115-foundation-bucket-timestamp	stale lock, repaired	same code	one source line number differs, 44 is now 54
+RE-001-node115-foundation-time-errors	stale lock, repaired	same code	only symbol hashes differ
+RE-012-node115-lock-profiles	stale lock, repaired	same code	replay passes
+RE-012-node115-tcp-reports	stale lock, repaired	same code	replay passes
+RE-001-node115-lock-name	stale lock, left	same code	only symbol hashes differ; 13 other packets pin this lock
+RE-012-node115-lz4-timing	stale lock, left	same code	replay passes; other packets pin this lock
+RE-012-node115-rate-buckets	stale lock, left	same code	replay passes; other packets pin this lock
+RE-012-node115-rate-config	stale lock, left	same code	replay passes; other packets pin this lock
+RE-001-node115-foundation-map-helpers	stale lock, left	same code	456 recorded functions match and one more; another packet pins this lock
+RE-012-node115-channels	stale lock, left	same code	matched functions unchanged; one draft differs, 6,239 bytes against 4,775
+RE-012-node115-incoming	stale lock, left	same code	matched functions unchanged; the draft polls differ
+RE-012-node115-ip-config-file	stale lock, left	same code	11 matched functions found by search; replay stops at a draft
+RE-012-node115-tcp-client	stale lock, left	two lost	14 of 16 matched functions found by search; 0x4ee5320 and 0x5a5b2e0 missing
+RE-012-node115-tcp-stream-polls	stale lock, left	same code	35 matched functions found by search; replay stops at a missing helper symbol
+RE-009-node115-native-block-reads	stale lock, left	same code	3 matched functions found by search; replay stops at a draft
+RE-012-node115-registry-keys	stale lock, left	not run	replay needs two other packet builds; another packet pins this lock
+RE-009-node115-stored-archive-errors	stale lock, left	not run	replay needs a static RocksDB library

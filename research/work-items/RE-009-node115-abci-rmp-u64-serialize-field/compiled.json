@@ -1,0 +1,105 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "role": "rmp_u64_serialize_field_56771f0",
+      "symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h2005f457886a9614E",
+      "start": 90665456,
+      "end": 90665594,
+      "target_body_sha256": "4c1b5af153a719fd7eceabdfc5fc61895f5c22550aac214a7cce58ca4c7ae006",
+      "source_offset": 0,
+      "source_length": 138,
+      "source_body_sha256": "618cf5958a8774350ad04e9c0d94d026da3161c06db7a8d95c759855b72fd860",
+      "relocations": [
+        {
+          "offset": 51,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 73,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 138,
+        "raw_equal_bytes": 132,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 130,
+        "equal_non_relocation_bytes": 130,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          51,
+          52,
+          53,
+          73,
+          74,
+          75
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "links": [
+        {
+          "offset": 51,
+          "kind": 4,
+          "instruction": "0x5677222",
+          "source_symbol": "_ZN3rmp6encode3str9write_str17h67a706a7e271362dE",
+          "effective_va": "0x57cf860",
+          "destination": "0x57cf860",
+          "callee": "rmp str writer",
+          "callee_body_bytes": 1201
+        },
+        {
+          "offset": 73,
+          "kind": 4,
+          "instruction": "0x5677238",
+          "source_symbol": "_ZN3rmp6encode4uint10write_uint17h8257336ee0de0168E",
+          "effective_va": "0x57d00b0",
+          "destination": "0x57d00b0",
+          "callee": "rmp uint writer",
+          "callee_body_bytes": 405
+        }
+      ],
+      "call_sites": [
+        "0x5481071",
+        "0x5482021",
+        "0x5679a82"
+      ],
+      "caller_windows": [
+        [
+          "node115-fp-i3923-abci-large-w5-5480950"
+        ],
+        [
+          "node115-fp-i3923-abci-large-w5-5481900"
+        ],
+        []
+      ]
+    }
+  ],
+  "census": {
+    "rmp_u64_serialize_field_56771f0": [
+      "0x3d2ed00",
+      "0x56771f0"
+    ]
+  },
+  "controls": [
+    {
+      "control": "last field of struct Hv0 gets a 21-byte key, mixed key lengths at the out-of-line sites",
+      "body_bytes": [
+        133
+      ],
+      "relocation_qualified": false
+    },
+    {
+      "control": "all u64 fields of the 22-byte-key structs become u32",
+      "body_bytes": [
+        134
+      ],
+      "relocation_qualified": false
+    }
+  ]
+}

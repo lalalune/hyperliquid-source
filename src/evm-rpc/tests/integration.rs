@@ -203,21 +203,14 @@ fn evm_rpc_boundary_and_corruption_behaviors() {
         Ok(Some(FeeHistoryRange { oldest_block: 50, newest_block: 50, count: 1 }))
     );
     assert_eq!(
-        validate_reward_percentiles(&[f64::NAN, 50.0]),
-        Err(FeeHistoryError::InvalidRewardPercentiles)
-    );
-    assert_eq!(
         validate_reward_percentiles(&[100.1, 100.2]),
         Err(FeeHistoryError::InvalidRewardPercentiles)
     );
-    // A lone or trailing percentile above 100.0 (or NaN) must also fail:
-    // the adjacent-pair check alone never bounds the final element.
-    for percentiles in [&[100.1][..], &[50.0, 100.1][..], &[f64::NAN][..]] {
-        assert_eq!(
-            validate_reward_percentiles(percentiles),
-            Err(FeeHistoryError::InvalidRewardPercentiles)
-        );
+    // The pair loop exits before loading a lone or final left operand.
+    for values in [&[100.1][..], &[50.0, 100.1], &[f64::NAN], &[f64::NAN, 50.0], &[50.0, f64::NAN]] {
+        assert_eq!(validate_reward_percentiles(values), Ok(()));
     }
+    assert_eq!(validate_reward_percentiles(&[100.0; 100]), Ok(()));
     assert!(validate_reward_percentiles(&[100.0]).is_ok());
     assert_eq!(
         select_weighted_rewards(&[], 0, &[10.0, 90.0]),

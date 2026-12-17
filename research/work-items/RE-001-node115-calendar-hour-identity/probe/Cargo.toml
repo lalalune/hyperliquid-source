@@ -1,0 +1,17 @@
+[package]
+name = "calendar-hour-probe"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[dependencies]
+node115-base = { path = "../../../../src/node115-base" }
+anyhow = { path = "../../../../src/node115-base/vendor/anyhow-1.0.86" }
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+
+[workspace]

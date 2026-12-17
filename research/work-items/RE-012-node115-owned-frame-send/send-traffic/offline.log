@@ -1,0 +1,55 @@
+f23384c8885e456b1f5c4b253f3173f466f3c4a2
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+48e6630d3c88a51f9181277969725b1ea753fcd7000ac0cdce6258042c02f4e8  src/net-utils/Cargo.lock
+664a8f21982883e47a187ae547d354972802a522650a2971060f019842d467f9  src/net-utils/src/tcp.rs
+ac1e27c41d9eba51b460e5c2774152f59d4ec867a0e1ecf4824bbb315653d8a7  src/net-utils/src/tcp/send_traffic.rs
+CARGO_TARGET_DIR=work/re005/target cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --lib tcp::send_traffic -- --test-threads=1
+     Running unittests src/lib.rs (work/re005/target/debug/deps/net_utils-b2c2334aaf5cc4be)
+
+running 5 tests
+test tcp::send_traffic::compressed_failure_charges_selected_wire_length ... ok
+test tcp::send_traffic::failed_flush_keeps_header_charge ... ok
+test tcp::send_traffic::failed_retry_does_not_charge_unstarted_tail ... ok
+test tcp::send_traffic::interruption_and_short_write_reuse_one_charge ... ok
+test tcp::send_traffic::second_chunk_is_charged_even_on_zero_progress ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.02s
+
+exit=0
+CARGO_TARGET_DIR=work/re005/target cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --features tcp-client,tcp-reports --lib tcp::send_traffic -- --test-threads=1
+     Running unittests src/lib.rs (work/re005/target/debug/deps/net_utils-78941a962a1e5d2f)
+
+running 5 tests
+test tcp::send_traffic::compressed_failure_charges_selected_wire_length ... ok
+test tcp::send_traffic::failed_flush_keeps_header_charge ... ok
+test tcp::send_traffic::failed_retry_does_not_charge_unstarted_tail ... ok
+test tcp::send_traffic::interruption_and_short_write_reuse_one_charge ... ok
+test tcp::send_traffic::second_chunk_is_charged_even_on_zero_progress ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 89 filtered out; finished in 0.02s
+
+exit=0
+CARGO_TARGET_DIR=work/re005/target cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --test tcp_selected_send
+     Running tests/tcp_selected_send.rs (work/re005/target/debug/deps/tcp_selected_send-5839d5139e4a4deb)
+
+running 3 tests
+test blocking_adapter_retries_interrupt_and_preserves_would_block ... ok
+test expanded_lz4_crosses_chunk_boundary_without_raw_fallback ... ok
+test resumed_selection_preserves_prefix_and_charges ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+exit=0
+CARGO_TARGET_DIR=work/re005/target cargo +stable test --locked --offline --manifest-path src/net-utils/Cargo.toml --features tcp-client,tcp-reports --test tcp_polls -- outgoing_chunks_include_the_five_byte_prefix each_wire_chunk_starts_its_own_timer_and_charges_once failed_write_charges_one_chunk_and_only_compressed_bodies_count write_policy_checks_both_endpoint_exceptions_and_size_edges
+     Running tests/tcp_polls.rs (work/re005/target/debug/deps/tcp_polls-225623a8425ede3f)
+
+running 4 tests
+test asynchronous::write_policy_checks_both_endpoint_exceptions_and_size_edges ... ok
+test asynchronous::failed_write_charges_one_chunk_and_only_compressed_bodies_count ... ok
+test asynchronous::each_wire_chunk_starts_its_own_timer_and_charges_once ... ok
+test outgoing_chunks_include_the_five_byte_prefix ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 11 filtered out; finished in 0.04s
+
+exit=0

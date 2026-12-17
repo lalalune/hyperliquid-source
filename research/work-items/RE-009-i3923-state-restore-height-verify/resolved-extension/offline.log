@@ -1,0 +1,88 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 rustc 1.95.0 (59807616e 2026-04-14)
+{22674592: (22674592, 22674913), 69395472: (69395472, 69396268)}
+0x7c95c0 726d70
+
+ 422e4d2:	4c 89 74 24 28       	mov    QWORD PTR [rsp+0x28],r14
+ 422e4d7:	c6 44 24 30 06       	mov    BYTE PTR [rsp+0x30],0x6
+ 422e4dc:	88 44 24 5a          	mov    BYTE PTR [rsp+0x5a],al
+ 422e4e0:	66 c7 44 24 58 01 02 	mov    WORD PTR [rsp+0x58],0x201
+ 422e4e7:	48 8d 7c 24 68       	lea    rdi,[rsp+0x68]
+ 422e4ec:	48 8d 74 24 20       	lea    rsi,[rsp+0x20]
+ 422e4f1:	ff 15 41 24 2b 02    	call   QWORD PTR [rip+0x22b2441]        # 64e0938 <__register_atfork@plt+0xeeda8>
+ 422e4f7:	80 7c 24 68 09       	cmp    BYTE PTR [rsp+0x68],0x9
+ 422e4fc:	0f 85 9d 00 00 00    	jne    422e59f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b19e91>
+ 422e502:	48 8b 44 24 78       	mov    rax,QWORD PTR [rsp+0x78]
+ 422e507:	48 8b 4c 24 70       	mov    rcx,QWORD PTR [rsp+0x70]
+ 422e50c:	48 83 f8 02          	cmp    rax,0x2
+ 422e510:	75 0b                	jne    422e51d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b19f13>
+ 422e512:	66 81 39 2e 2e       	cmp    WORD PTR [rcx],0x2e2e
+ 422e517:	0f 84 82 00 00 00    	je     422e59f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b19e91>
+ 422e51d:	48 01 c1             	add    rcx,rax
+ 422e520:	48 ff c1             	inc    rcx
+ 422e523:	48 89 c6             	mov    rsi,rax
+ 422e526:	66 2e 0f 1f 84 00 00 00 00 00 	cs nop WORD PTR [rax+rax*1+0x0]
+ 422e530:	48 85 f6             	test   rsi,rsi
+ 422e533:	74 6a                	je     422e59f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b19e91>
+ 422e535:	48 ff ce             	dec    rsi
+ 422e538:	48 8d 79 ff          	lea    rdi,[rcx-0x1]
+ 422e53c:	80 79 fe 2e          	cmp    BYTE PTR [rcx-0x2],0x2e
+ 422e540:	48 89 f9             	mov    rcx,rdi
+ 422e543:	75 eb                	jne    422e530 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b19f00>
+ 422e545:	48 85 f6             	test   rsi,rsi
+ 422e548:	74 55                	je     422e59f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b19e91>
+ 422e54a:	48 f7 d6             	not    rsi
+ 422e54d:	48 01 c6             	add    rsi,rax
+ 422e550:	48 8d 15 69 b0 59 fc 	lea    rdx,[rip+0xfffffffffc59b069]        # 7c95c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x557ee70>
+ 422e557:	b9 03 00 00 00       	mov    ecx,0x3
+ 422e55c:	e8 3f 17 37 fd       	call   159fca0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x47a8790>
+ 422e561:	84 c0                	test   al,al
+ 422e563:	74 3a                	je     422e59f <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b19e91>
+ 422e565:	48 8b 74 24 10       	mov    rsi,QWORD PTR [rsp+0x10]
+ 422e56a:	48 8b 54 24 18       	mov    rdx,QWORD PTR [rsp+0x18]
+ 422e56f:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 422e574:	ff 15 3e 24 2b 02    	call   QWORD PTR [rip+0x22b243e]        # 64e09b8 <__register_atfork@plt+0xeee28>
+ 422e57a:	4c 8b 64 24 20       	mov    r12,QWORD PTR [rsp+0x20]
+ 422e57f:	4c 8b 7c 24 28       	mov    r15,QWORD PTR [rsp+0x28]
+ 422e584:	4c 89 e0             	mov    rax,r12
+ 422e587:	48 f7 d8             	neg    rax
+ 422e58a:	0f 81 e4 00 00 00    	jno    422e674 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b19dbc>
+ 422e590:	48 8d 7c 24 08       	lea    rdi,[rsp+0x8]
+ 422e595:	4c 89 fe             	mov    rsi,r15
+ 422e598:	e8 23 07 00 00       	call   422ecc0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b19770>
+ 422e59d:	eb 34                	jmp    422e5d3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b19e5d>
+ 422e59f:	48 8b 74 24 10       	mov    rsi,QWORD PTR [rsp+0x10]
+ 422e5a4:	48 8b 54 24 18       	mov    rdx,QWORD PTR [rsp+0x18]
+ 422e5a9:	48 8d 7c 24 20       	lea    rdi,[rsp+0x20]
+ 422e5ae:	ff 15 0c 24 2b 02    	call   QWORD PTR [rip+0x22b240c]        # 64e09c0 <__register_atfork@plt+0xeee30>
+
+opt 0 matches 538 Rmp 113
+opt 3 matches 538 Rmp 113
+0 9  Other Other
+1 8  Other Other
+2 9 2e Other Other
+3 8 2e Other Other
+4 9 2e2e Other Other
+5 8 2e2e Other Other
+6 9 2e726d70 Other Other
+7 8 2e726d70 Other Other
+8 9 2e2e726d70 Rmp Rmp
+9 8 2e2e726d70 Other Other
+10 9 642f2e726d70 Rmp Rmp
+11 8 642f2e726d70 Other Other
+12 9 782e526d50 Rmp Rmp
+13 8 782e526d50 Other Other
+14 9 782e726d702e Other Other
+15 8 782e726d702e Other Other
+16 9 782e726d7000 Other Other
+17 8 782e726d7000 Other Other
+18 9 782e726d Other Other
+19 8 782e726d Other Other
+20 9 ff2e724d70 Rmp Rmp
+21 8 ff2e724d70 Other Other
+22 9 782e726d702f7a Other Other
+23 8 782e726d702f7a Other Other
+24 9 612e7478742e524d50 Rmp Rmp
+25 8 612e7478742e524d50 Other Other
+0x422e4fb bit flip differences /26 10
+0x422e53f bit flip differences /26 5
+0x422e558 bit flip differences /26 6

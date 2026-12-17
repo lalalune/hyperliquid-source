@@ -1,0 +1,513 @@
+flags	streams	mode	rpc	user	aws	flush_start	flush_end	bucket	samplers
+0	evm_block_and_receipts	-	0	-	5	1	1	1	0
+3	node_trades,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0		5	0	0	1	1
+32	misc_events,evm_block_and_receipts	plain	0	-	5	0	0	1	0
+35	node_trades,misc_events,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0		5	1	1	1	1
+64	hip3_oracle_updates,evm_block_and_receipts	plain	0	-	5	0	0	1	0
+67	node_trades,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0		5	0	0	1	1
+96	misc_events,hip3_oracle_updates,evm_block_and_receipts	plain	0	-	5	0	0	1	0
+99	node_trades,misc_events,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0		5	0	0	1	1
+128	system_and_core_writer_actions,evm_block_and_receipts	plain	0	-	5	0	0	1	0
+131	node_trades,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0		5	0	0	1	1
+160	misc_events,system_and_core_writer_actions,evm_block_and_receipts	plain	0	-	5	1	1	1	0
+163	node_trades,misc_events,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0		5	0	0	1	1
+192	hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts	plain	0	-	5	0	0	1	0
+195	node_trades,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0		5	1	1	1	1
+224	misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts	plain	0	-	5	0	0	1	0
+227	node_trades,misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0		5	0	0	1	1
+260	node_fills,node_twap_statuses,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	6163636f756e74	5	1	1	1	0
+263	node_trades,node_fills,node_twap_statuses,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	66616c7365	5	0	1	1	1
+292	node_fills,node_twap_statuses,misc_events,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	6163636f756e74	5	0	1	1	0
+295	node_trades,node_fills,node_twap_statuses,misc_events,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	66616c7365	5	1	1	1	1
+324	node_fills,node_twap_statuses,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	6163636f756e74	5	0	1	1	0
+327	node_trades,node_fills,node_twap_statuses,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	66616c7365	5	0	1	1	1
+356	node_fills,node_twap_statuses,misc_events,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	6163636f756e74	5	0	1	1	0
+359	node_trades,node_fills,node_twap_statuses,misc_events,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	66616c7365	5	0	1	1	1
+388	node_fills,node_twap_statuses,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	6163636f756e74	5	0	1	1	0
+391	node_trades,node_fills,node_twap_statuses,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	66616c7365	5	0	1	1	1
+420	node_fills,node_twap_statuses,misc_events,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	6163636f756e74	5	1	1	1	0
+423	node_trades,node_fills,node_twap_statuses,misc_events,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	66616c7365	5	0	1	1	1
+452	node_fills,node_twap_statuses,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	6163636f756e74	5	0	1	1	0
+455	node_trades,node_fills,node_twap_statuses,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	66616c7365	5	1	1	1	1
+484	node_fills,node_twap_statuses,misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	6163636f756e74	5	0	1	1	0
+487	node_trades,node_fills,node_twap_statuses,misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	66616c7365	5	0	1	1	1
+512	evm_block_and_receipts	-	0	-	5	0	0	1	0
+515	node_trades_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0		5	1	1	1	1
+544	misc_events_by_block,evm_block_and_receipts	batch	0	-	5	0	0	1	0
+547	node_trades_by_block,misc_events_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0		5	0	0	1	1
+576	hip3_oracle_updates_by_block,evm_block_and_receipts	batch	0	-	5	0	0	1	0
+579	node_trades_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0		5	0	0	1	1
+608	misc_events_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts	batch	0	-	5	0	0	1	0
+611	node_trades_by_block,misc_events_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0		5	0	0	1	1
+640	system_and_core_writer_actions_by_block,evm_block_and_receipts	batch	0	-	5	1	1	1	0
+643	node_trades_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0		5	0	0	1	1
+672	misc_events_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts	batch	0	-	5	0	0	1	0
+675	node_trades_by_block,misc_events_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0		5	1	1	1	1
+704	hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts	batch	0	-	5	0	0	1	0
+707	node_trades_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0		5	0	0	1	1
+736	misc_events_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts	batch	0	-	5	0	0	1	0
+739	node_trades_by_block,misc_events_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0		5	0	0	1	1
+772	node_fills_by_block,node_twap_statuses_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	6163636f756e74	5	0	1	1	0
+775	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	66616c7365	5	1	1	1	1
+804	node_fills_by_block,node_twap_statuses_by_block,misc_events_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	6163636f756e74	5	0	1	1	0
+807	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,misc_events_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	66616c7365	5	0	1	1	1
+836	node_fills_by_block,node_twap_statuses_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	6163636f756e74	5	0	1	1	0
+839	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	66616c7365	5	0	1	1	1
+868	node_fills_by_block,node_twap_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	6163636f756e74	5	0	1	1	0
+871	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	66616c7365	5	0	1	1	1
+900	node_fills_by_block,node_twap_statuses_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	6163636f756e74	5	1	1	1	0
+903	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	66616c7365	5	0	1	1	1
+932	node_fills_by_block,node_twap_statuses_by_block,misc_events_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	6163636f756e74	5	0	1	1	0
+935	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,misc_events_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	66616c7365	5	1	1	1	1
+964	node_fills_by_block,node_twap_statuses_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	6163636f756e74	5	0	1	1	0
+967	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	66616c7365	5	0	1	1	1
+996	node_fills_by_block,node_twap_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	6163636f756e74	5	0	1	1	0
+999	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	66616c7365	5	0	1	1	1
+1024	evm_block_and_receipts	-	0	-	5	0	0	1	0
+1027	node_trades_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0		5	0	0	1	1
+1056	misc_events_streaming,evm_block_and_receipts	stream	0	-	5	0	0	1	0
+1059	node_trades_streaming,misc_events_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0		5	0	0	1	1
+1088	hip3_oracle_updates_streaming,evm_block_and_receipts	stream	0	-	5	0	0	1	0
+1091	node_trades_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0		5	0	0	1	1
+1120	misc_events_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts	stream	0	-	5	1	1	1	0
+1123	node_trades_streaming,misc_events_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0		5	0	0	1	1
+1152	system_and_core_writer_actions_streaming,evm_block_and_receipts	stream	0	-	5	0	0	1	0
+1155	node_trades_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0		5	1	1	1	1
+1184	misc_events_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts	stream	0	-	5	0	0	1	0
+1187	node_trades_streaming,misc_events_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0		5	0	0	1	1
+1216	hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts	stream	0	-	5	0	0	1	0
+1219	node_trades_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0		5	0	0	1	1
+1248	misc_events_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts	stream	0	-	5	0	0	1	0
+1251	node_trades_streaming,misc_events_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0		5	0	0	1	1
+1284	node_fills_streaming,node_twap_statuses_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	6163636f756e74	5	0	1	1	0
+1287	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	66616c7365	5	0	1	1	1
+1316	node_fills_streaming,node_twap_statuses_streaming,misc_events_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	6163636f756e74	5	0	1	1	0
+1319	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,misc_events_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	66616c7365	5	0	1	1	1
+1348	node_fills_streaming,node_twap_statuses_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	6163636f756e74	5	0	1	1	0
+1351	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	66616c7365	5	0	1	1	1
+1380	node_fills_streaming,node_twap_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	6163636f756e74	5	1	1	1	0
+1383	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	66616c7365	5	0	1	1	1
+1412	node_fills_streaming,node_twap_statuses_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	6163636f756e74	5	0	1	1	0
+1415	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	66616c7365	5	1	1	1	1
+1444	node_fills_streaming,node_twap_statuses_streaming,misc_events_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	6163636f756e74	5	0	1	1	0
+1447	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,misc_events_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	66616c7365	5	0	1	1	1
+1476	node_fills_streaming,node_twap_statuses_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	6163636f756e74	5	0	1	1	0
+1479	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	66616c7365	5	0	1	1	1
+1508	node_fills_streaming,node_twap_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	6163636f756e74	5	0	1	1	0
+1511	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	66616c7365	5	0	1	1	1
+1536	-	conflict	-	-	-	0	0	-	-
+1539	-	conflict	-	-	-	0	0	-	-
+1568	-	conflict	-	-	-	0	0	-	-
+1571	-	conflict	-	-	-	0	0	-	-
+1600	-	conflict	-	-	-	1	1	-	-
+1603	-	conflict	-	-	-	0	0	-	-
+1632	-	conflict	-	-	-	0	0	-	-
+1635	-	conflict	-	-	-	1	1	-	-
+1664	-	conflict	-	-	-	0	0	-	-
+1667	-	conflict	-	-	-	0	0	-	-
+1696	-	conflict	-	-	-	0	0	-	-
+1699	-	conflict	-	-	-	0	0	-	-
+1728	-	conflict	-	-	-	0	0	-	-
+1731	-	conflict	-	-	-	0	0	-	-
+1760	-	conflict	-	-	-	1	1	-	-
+1763	-	conflict	-	-	-	0	0	-	-
+1796	-	conflict	-	-	-	0	1	-	-
+1799	-	conflict	-	-	-	0	1	-	-
+1828	-	conflict	-	-	-	0	1	-	-
+1831	-	conflict	-	-	-	0	1	-	-
+1860	-	conflict	-	-	-	1	1	-	-
+1863	-	conflict	-	-	-	0	1	-	-
+1892	-	conflict	-	-	-	0	1	-	-
+1895	-	conflict	-	-	-	1	1	-	-
+1924	-	conflict	-	-	-	0	1	-	-
+1927	-	conflict	-	-	-	0	1	-	-
+1956	-	conflict	-	-	-	0	1	-	-
+1959	-	conflict	-	-	-	0	1	-	-
+1988	-	conflict	-	-	-	0	1	-	-
+1991	-	conflict	-	-	-	0	1	-	-
+2020	-	conflict	-	-	-	1	1	-	-
+2023	-	conflict	-	-	-	0	1	-	-
+2056	node_raw_book_diffs,evm_block_and_receipts	plain	1	-	18	0	0	1	0
+2059	node_trades,node_raw_book_diffs,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1		18	0	0	1	1
+2088	node_raw_book_diffs,misc_events,evm_block_and_receipts	plain	1	-	18	0	0	1	0
+2091	node_trades,node_raw_book_diffs,misc_events,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1		18	0	0	1	1
+2120	node_raw_book_diffs,hip3_oracle_updates,evm_block_and_receipts	plain	1	-	18	1	1	1	0
+2123	node_trades,node_raw_book_diffs,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1		18	0	0	1	1
+2152	node_raw_book_diffs,misc_events,hip3_oracle_updates,evm_block_and_receipts	plain	1	-	18	0	0	1	0
+2155	node_trades,node_raw_book_diffs,misc_events,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1		18	1	1	1	1
+2184	node_raw_book_diffs,system_and_core_writer_actions,evm_block_and_receipts	plain	1	-	18	0	0	1	0
+2187	node_trades,node_raw_book_diffs,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1		18	0	0	1	1
+2216	node_raw_book_diffs,misc_events,system_and_core_writer_actions,evm_block_and_receipts	plain	1	-	18	0	0	1	0
+2219	node_trades,node_raw_book_diffs,misc_events,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1		18	0	0	1	1
+2248	node_raw_book_diffs,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts	plain	1	-	18	0	0	1	0
+2251	node_trades,node_raw_book_diffs,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1		18	0	0	1	1
+2280	node_raw_book_diffs,misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts	plain	1	-	18	1	1	1	0
+2283	node_trades,node_raw_book_diffs,misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1		18	0	0	1	1
+2316	node_fills,node_twap_statuses,node_raw_book_diffs,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	6163636f756e74	18	0	1	1	0
+2319	node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	66616c7365	18	0	1	1	1
+2348	node_fills,node_twap_statuses,node_raw_book_diffs,misc_events,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	6163636f756e74	18	0	1	1	0
+2351	node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,misc_events,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	66616c7365	18	0	1	1	1
+2380	node_fills,node_twap_statuses,node_raw_book_diffs,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	6163636f756e74	18	1	1	1	0
+2383	node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	66616c7365	18	0	1	1	1
+2412	node_fills,node_twap_statuses,node_raw_book_diffs,misc_events,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	6163636f756e74	18	0	1	1	0
+2415	node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,misc_events,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	66616c7365	18	1	1	1	1
+2444	node_fills,node_twap_statuses,node_raw_book_diffs,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	6163636f756e74	18	0	1	1	0
+2447	node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	66616c7365	18	0	1	1	1
+2476	node_fills,node_twap_statuses,node_raw_book_diffs,misc_events,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	6163636f756e74	18	0	1	1	0
+2479	node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,misc_events,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	66616c7365	18	0	1	1	1
+2508	node_fills,node_twap_statuses,node_raw_book_diffs,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	6163636f756e74	18	0	1	1	0
+2511	node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	66616c7365	18	0	1	1	1
+2540	node_fills,node_twap_statuses,node_raw_book_diffs,misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	6163636f756e74	18	1	1	1	0
+2543	node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	66616c7365	18	0	1	1	1
+2568	node_raw_book_diffs_by_block,evm_block_and_receipts	batch	1	-	18	0	0	1	0
+2571	node_trades_by_block,node_raw_book_diffs_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1		18	0	0	1	1
+2600	node_raw_book_diffs_by_block,misc_events_by_block,evm_block_and_receipts	batch	1	-	18	1	1	1	0
+2603	node_trades_by_block,node_raw_book_diffs_by_block,misc_events_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1		18	0	0	1	1
+2632	node_raw_book_diffs_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts	batch	1	-	18	0	0	1	0
+2635	node_trades_by_block,node_raw_book_diffs_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1		18	1	1	1	1
+2664	node_raw_book_diffs_by_block,misc_events_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts	batch	1	-	18	0	0	1	0
+2667	node_trades_by_block,node_raw_book_diffs_by_block,misc_events_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1		18	0	0	1	1
+2696	node_raw_book_diffs_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts	batch	1	-	18	0	0	1	0
+2699	node_trades_by_block,node_raw_book_diffs_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1		18	0	0	1	1
+2728	node_raw_book_diffs_by_block,misc_events_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts	batch	1	-	18	0	0	1	0
+2731	node_trades_by_block,node_raw_book_diffs_by_block,misc_events_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1		18	0	0	1	1
+2760	node_raw_book_diffs_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts	batch	1	-	18	1	1	1	0
+2763	node_trades_by_block,node_raw_book_diffs_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1		18	0	0	1	1
+2792	node_raw_book_diffs_by_block,misc_events_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts	batch	1	-	18	0	0	1	0
+2795	node_trades_by_block,node_raw_book_diffs_by_block,misc_events_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1		18	1	1	1	1
+2828	node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	6163636f756e74	18	0	1	1	0
+2831	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	66616c7365	18	0	1	1	1
+2860	node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,misc_events_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	6163636f756e74	18	1	1	1	0
+2863	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,misc_events_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	66616c7365	18	0	1	1	1
+2892	node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	6163636f756e74	18	0	1	1	0
+2895	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	66616c7365	18	1	1	1	1
+2924	node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,misc_events_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	6163636f756e74	18	0	1	1	0
+2927	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,misc_events_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	66616c7365	18	0	1	1	1
+2956	node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	6163636f756e74	18	0	1	1	0
+2959	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	66616c7365	18	0	1	1	1
+2988	node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,misc_events_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	6163636f756e74	18	0	1	1	0
+2991	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,misc_events_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	66616c7365	18	0	1	1	1
+3020	node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	6163636f756e74	18	1	1	1	0
+3023	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	66616c7365	18	0	1	1	1
+3052	node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,misc_events_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	6163636f756e74	18	0	1	1	0
+3055	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,misc_events_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	66616c7365	18	1	1	1	1
+3080	node_raw_book_diffs_streaming,evm_block_and_receipts	stream	1	-	18	1	1	1	0
+3083	node_trades_streaming,node_raw_book_diffs_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1		18	0	0	1	1
+3112	node_raw_book_diffs_streaming,misc_events_streaming,evm_block_and_receipts	stream	1	-	18	0	0	1	0
+3115	node_trades_streaming,node_raw_book_diffs_streaming,misc_events_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1		18	1	1	1	1
+3144	node_raw_book_diffs_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts	stream	1	-	18	0	0	1	0
+3147	node_trades_streaming,node_raw_book_diffs_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1		18	0	0	1	1
+3176	node_raw_book_diffs_streaming,misc_events_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts	stream	1	-	18	0	0	1	0
+3179	node_trades_streaming,node_raw_book_diffs_streaming,misc_events_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1		18	0	0	1	1
+3208	node_raw_book_diffs_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts	stream	1	-	18	0	0	1	0
+3211	node_trades_streaming,node_raw_book_diffs_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1		18	0	0	1	1
+3240	node_raw_book_diffs_streaming,misc_events_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts	stream	1	-	18	1	1	1	0
+3243	node_trades_streaming,node_raw_book_diffs_streaming,misc_events_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1		18	0	0	1	1
+3272	node_raw_book_diffs_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts	stream	1	-	18	0	0	1	0
+3275	node_trades_streaming,node_raw_book_diffs_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1		18	1	1	1	1
+3304	node_raw_book_diffs_streaming,misc_events_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts	stream	1	-	18	0	0	1	0
+3307	node_trades_streaming,node_raw_book_diffs_streaming,misc_events_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1		18	0	0	1	1
+3340	node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	6163636f756e74	18	1	1	1	0
+3343	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	66616c7365	18	0	1	1	1
+3372	node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,misc_events_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	6163636f756e74	18	0	1	1	0
+3375	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,misc_events_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	66616c7365	18	1	1	1	1
+3404	node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	6163636f756e74	18	0	1	1	0
+3407	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	66616c7365	18	0	1	1	1
+3436	node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,misc_events_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	6163636f756e74	18	0	1	1	0
+3439	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,misc_events_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	66616c7365	18	0	1	1	1
+3468	node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	6163636f756e74	18	0	1	1	0
+3471	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	66616c7365	18	0	1	1	1
+3500	node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,misc_events_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	6163636f756e74	18	1	1	1	0
+3503	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,misc_events_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	66616c7365	18	0	1	1	1
+3532	node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	6163636f756e74	18	0	1	1	0
+3535	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	66616c7365	18	1	1	1	1
+3564	node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,misc_events_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	6163636f756e74	18	0	1	1	0
+3567	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,misc_events_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	66616c7365	18	0	1	1	1
+3592	-	conflict	-	-	-	0	0	-	-
+3595	-	conflict	-	-	-	1	1	-	-
+3624	-	conflict	-	-	-	0	0	-	-
+3627	-	conflict	-	-	-	0	0	-	-
+3656	-	conflict	-	-	-	0	0	-	-
+3659	-	conflict	-	-	-	0	0	-	-
+3688	-	conflict	-	-	-	0	0	-	-
+3691	-	conflict	-	-	-	0	0	-	-
+3720	-	conflict	-	-	-	1	1	-	-
+3723	-	conflict	-	-	-	0	0	-	-
+3752	-	conflict	-	-	-	0	0	-	-
+3755	-	conflict	-	-	-	1	1	-	-
+3784	-	conflict	-	-	-	0	0	-	-
+3787	-	conflict	-	-	-	0	0	-	-
+3816	-	conflict	-	-	-	0	0	-	-
+3819	-	conflict	-	-	-	0	0	-	-
+3852	-	conflict	-	-	-	0	1	-	-
+3855	-	conflict	-	-	-	1	1	-	-
+3884	-	conflict	-	-	-	0	1	-	-
+3887	-	conflict	-	-	-	0	1	-	-
+3916	-	conflict	-	-	-	0	1	-	-
+3919	-	conflict	-	-	-	0	1	-	-
+3948	-	conflict	-	-	-	0	1	-	-
+3951	-	conflict	-	-	-	0	1	-	-
+3980	-	conflict	-	-	-	1	1	-	-
+3983	-	conflict	-	-	-	0	1	-	-
+4012	-	conflict	-	-	-	0	1	-	-
+4015	-	conflict	-	-	-	1	1	-	-
+4044	-	conflict	-	-	-	0	1	-	-
+4047	-	conflict	-	-	-	0	1	-	-
+4076	-	conflict	-	-	-	0	1	-	-
+4079	-	conflict	-	-	-	0	1	-	-
+4112	node_order_statuses,evm_block_and_receipts	plain	0	-	17	0	0	0	0
+4115	node_trades,node_order_statuses,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0		17	1	1	0	1
+4144	node_order_statuses,misc_events,evm_block_and_receipts	plain	0	-	17	0	0	0	0
+4147	node_trades,node_order_statuses,misc_events,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0		17	0	0	0	1
+4176	node_order_statuses,hip3_oracle_updates,evm_block_and_receipts	plain	0	-	17	0	0	0	0
+4179	node_trades,node_order_statuses,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0		17	0	0	0	1
+4208	node_order_statuses,misc_events,hip3_oracle_updates,evm_block_and_receipts	plain	0	-	17	0	0	0	0
+4211	node_trades,node_order_statuses,misc_events,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0		17	0	0	0	1
+4240	node_order_statuses,system_and_core_writer_actions,evm_block_and_receipts	plain	0	-	17	1	1	0	0
+4243	node_trades,node_order_statuses,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0		17	0	0	0	1
+4272	node_order_statuses,misc_events,system_and_core_writer_actions,evm_block_and_receipts	plain	0	-	17	0	0	0	0
+4275	node_trades,node_order_statuses,misc_events,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0		17	1	1	0	1
+4304	node_order_statuses,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts	plain	0	-	17	0	0	0	0
+4307	node_trades,node_order_statuses,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0		17	0	0	0	1
+4336	node_order_statuses,misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts	plain	0	-	17	0	0	0	0
+4339	node_trades,node_order_statuses,misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0		17	0	0	0	1
+4372	node_fills,node_twap_statuses,node_order_statuses,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	6163636f756e74	17	0	1	0	0
+4375	node_trades,node_fills,node_twap_statuses,node_order_statuses,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	66616c7365	17	1	1	0	1
+4404	node_fills,node_twap_statuses,node_order_statuses,misc_events,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	6163636f756e74	17	0	1	0	0
+4407	node_trades,node_fills,node_twap_statuses,node_order_statuses,misc_events,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	66616c7365	17	0	1	0	1
+4436	node_fills,node_twap_statuses,node_order_statuses,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	6163636f756e74	17	0	1	0	0
+4439	node_trades,node_fills,node_twap_statuses,node_order_statuses,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	66616c7365	17	0	1	0	1
+4468	node_fills,node_twap_statuses,node_order_statuses,misc_events,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	6163636f756e74	17	0	1	0	0
+4471	node_trades,node_fills,node_twap_statuses,node_order_statuses,misc_events,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	66616c7365	17	0	1	0	1
+4500	node_fills,node_twap_statuses,node_order_statuses,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	6163636f756e74	17	1	1	0	0
+4503	node_trades,node_fills,node_twap_statuses,node_order_statuses,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	66616c7365	17	0	1	0	1
+4532	node_fills,node_twap_statuses,node_order_statuses,misc_events,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	6163636f756e74	17	0	1	0	0
+4535	node_trades,node_fills,node_twap_statuses,node_order_statuses,misc_events,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	66616c7365	17	1	1	0	1
+4564	node_fills,node_twap_statuses,node_order_statuses,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	6163636f756e74	17	0	1	0	0
+4567	node_trades,node_fills,node_twap_statuses,node_order_statuses,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	66616c7365	17	0	1	0	1
+4596	node_fills,node_twap_statuses,node_order_statuses,misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	6163636f756e74	17	0	1	0	0
+4599	node_trades,node_fills,node_twap_statuses,node_order_statuses,misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	0	66616c7365	17	0	1	0	1
+4624	node_order_statuses_by_block,evm_block_and_receipts	batch	0	-	17	0	0	0	0
+4627	node_trades_by_block,node_order_statuses_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0		17	0	0	0	1
+4656	node_order_statuses_by_block,misc_events_by_block,evm_block_and_receipts	batch	0	-	17	0	0	0	0
+4659	node_trades_by_block,node_order_statuses_by_block,misc_events_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0		17	0	0	0	1
+4688	node_order_statuses_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts	batch	0	-	17	0	0	0	0
+4691	node_trades_by_block,node_order_statuses_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0		17	0	0	0	1
+4720	node_order_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts	batch	0	-	17	1	1	0	0
+4723	node_trades_by_block,node_order_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0		17	0	0	0	1
+4752	node_order_statuses_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts	batch	0	-	17	0	0	0	0
+4755	node_trades_by_block,node_order_statuses_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0		17	1	1	0	1
+4784	node_order_statuses_by_block,misc_events_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts	batch	0	-	17	0	0	0	0
+4787	node_trades_by_block,node_order_statuses_by_block,misc_events_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0		17	0	0	0	1
+4816	node_order_statuses_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts	batch	0	-	17	0	0	0	0
+4819	node_trades_by_block,node_order_statuses_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0		17	0	0	0	1
+4848	node_order_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts	batch	0	-	17	0	0	0	0
+4851	node_trades_by_block,node_order_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0		17	0	0	0	1
+4884	node_fills_by_block,node_twap_statuses_by_block,node_order_statuses_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	6163636f756e74	17	0	1	0	0
+4887	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_order_statuses_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	66616c7365	17	0	1	0	1
+4916	node_fills_by_block,node_twap_statuses_by_block,node_order_statuses_by_block,misc_events_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	6163636f756e74	17	0	1	0	0
+4919	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_order_statuses_by_block,misc_events_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	66616c7365	17	0	1	0	1
+4948	node_fills_by_block,node_twap_statuses_by_block,node_order_statuses_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	6163636f756e74	17	0	1	0	0
+4951	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_order_statuses_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	66616c7365	17	0	1	0	1
+4980	node_fills_by_block,node_twap_statuses_by_block,node_order_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	6163636f756e74	17	1	1	0	0
+4983	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_order_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	66616c7365	17	0	1	0	1
+5012	node_fills_by_block,node_twap_statuses_by_block,node_order_statuses_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	6163636f756e74	17	0	1	0	0
+5015	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_order_statuses_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	66616c7365	17	1	1	0	1
+5044	node_fills_by_block,node_twap_statuses_by_block,node_order_statuses_by_block,misc_events_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	6163636f756e74	17	0	1	0	0
+5047	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_order_statuses_by_block,misc_events_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	66616c7365	17	0	1	0	1
+5076	node_fills_by_block,node_twap_statuses_by_block,node_order_statuses_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	6163636f756e74	17	0	1	0	0
+5079	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_order_statuses_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	66616c7365	17	0	1	0	1
+5108	node_fills_by_block,node_twap_statuses_by_block,node_order_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	6163636f756e74	17	0	1	0	0
+5111	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_order_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	0	66616c7365	17	0	1	0	1
+5136	node_order_statuses_streaming,evm_block_and_receipts	stream	0	-	17	0	0	0	0
+5139	node_trades_streaming,node_order_statuses_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0		17	0	0	0	1
+5168	node_order_statuses_streaming,misc_events_streaming,evm_block_and_receipts	stream	0	-	17	0	0	0	0
+5171	node_trades_streaming,node_order_statuses_streaming,misc_events_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0		17	0	0	0	1
+5200	node_order_statuses_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts	stream	0	-	17	1	1	0	0
+5203	node_trades_streaming,node_order_statuses_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0		17	0	0	0	1
+5232	node_order_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts	stream	0	-	17	0	0	0	0
+5235	node_trades_streaming,node_order_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0		17	1	1	0	1
+5264	node_order_statuses_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts	stream	0	-	17	0	0	0	0
+5267	node_trades_streaming,node_order_statuses_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0		17	0	0	0	1
+5296	node_order_statuses_streaming,misc_events_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts	stream	0	-	17	0	0	0	0
+5299	node_trades_streaming,node_order_statuses_streaming,misc_events_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0		17	0	0	0	1
+5328	node_order_statuses_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts	stream	0	-	17	0	0	0	0
+5331	node_trades_streaming,node_order_statuses_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0		17	0	0	0	1
+5360	node_order_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts	stream	0	-	17	1	1	0	0
+5363	node_trades_streaming,node_order_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0		17	0	0	0	1
+5396	node_fills_streaming,node_twap_statuses_streaming,node_order_statuses_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	6163636f756e74	17	0	1	0	0
+5399	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_order_statuses_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	66616c7365	17	0	1	0	1
+5428	node_fills_streaming,node_twap_statuses_streaming,node_order_statuses_streaming,misc_events_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	6163636f756e74	17	0	1	0	0
+5431	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_order_statuses_streaming,misc_events_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	66616c7365	17	0	1	0	1
+5460	node_fills_streaming,node_twap_statuses_streaming,node_order_statuses_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	6163636f756e74	17	1	1	0	0
+5463	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_order_statuses_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	66616c7365	17	0	1	0	1
+5492	node_fills_streaming,node_twap_statuses_streaming,node_order_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	6163636f756e74	17	0	1	0	0
+5495	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_order_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	66616c7365	17	1	1	0	1
+5524	node_fills_streaming,node_twap_statuses_streaming,node_order_statuses_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	6163636f756e74	17	0	1	0	0
+5527	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_order_statuses_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	66616c7365	17	0	1	0	1
+5556	node_fills_streaming,node_twap_statuses_streaming,node_order_statuses_streaming,misc_events_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	6163636f756e74	17	0	1	0	0
+5559	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_order_statuses_streaming,misc_events_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	66616c7365	17	0	1	0	1
+5588	node_fills_streaming,node_twap_statuses_streaming,node_order_statuses_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	6163636f756e74	17	0	1	0	0
+5591	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_order_statuses_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	66616c7365	17	0	1	0	1
+5620	node_fills_streaming,node_twap_statuses_streaming,node_order_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	6163636f756e74	17	1	1	0	0
+5623	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_order_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	0	66616c7365	17	0	1	0	1
+5648	-	conflict	-	-	-	0	0	-	-
+5651	-	conflict	-	-	-	0	0	-	-
+5680	-	conflict	-	-	-	1	1	-	-
+5683	-	conflict	-	-	-	0	0	-	-
+5712	-	conflict	-	-	-	0	0	-	-
+5715	-	conflict	-	-	-	1	1	-	-
+5744	-	conflict	-	-	-	0	0	-	-
+5747	-	conflict	-	-	-	0	0	-	-
+5776	-	conflict	-	-	-	0	0	-	-
+5779	-	conflict	-	-	-	0	0	-	-
+5808	-	conflict	-	-	-	0	0	-	-
+5811	-	conflict	-	-	-	0	0	-	-
+5840	-	conflict	-	-	-	1	1	-	-
+5843	-	conflict	-	-	-	0	0	-	-
+5872	-	conflict	-	-	-	0	0	-	-
+5875	-	conflict	-	-	-	1	1	-	-
+5908	-	conflict	-	-	-	0	1	-	-
+5911	-	conflict	-	-	-	0	1	-	-
+5940	-	conflict	-	-	-	1	1	-	-
+5943	-	conflict	-	-	-	0	1	-	-
+5972	-	conflict	-	-	-	0	1	-	-
+5975	-	conflict	-	-	-	1	1	-	-
+6004	-	conflict	-	-	-	0	1	-	-
+6007	-	conflict	-	-	-	0	1	-	-
+6036	-	conflict	-	-	-	0	1	-	-
+6039	-	conflict	-	-	-	0	1	-	-
+6068	-	conflict	-	-	-	0	1	-	-
+6071	-	conflict	-	-	-	0	1	-	-
+6100	-	conflict	-	-	-	1	1	-	-
+6103	-	conflict	-	-	-	0	1	-	-
+6132	-	conflict	-	-	-	0	1	-	-
+6135	-	conflict	-	-	-	1	1	-	-
+6168	node_raw_book_diffs,node_order_statuses,evm_block_and_receipts	plain	1	-	33	0	0	0	0
+6171	node_trades,node_raw_book_diffs,node_order_statuses,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1		33	0	0	0	1
+6200	node_raw_book_diffs,node_order_statuses,misc_events,evm_block_and_receipts	plain	1	-	33	1	1	0	0
+6203	node_trades,node_raw_book_diffs,node_order_statuses,misc_events,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1		33	0	0	0	1
+6232	node_raw_book_diffs,node_order_statuses,hip3_oracle_updates,evm_block_and_receipts	plain	1	-	33	0	0	0	0
+6235	node_trades,node_raw_book_diffs,node_order_statuses,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1		33	1	1	0	1
+6264	node_raw_book_diffs,node_order_statuses,misc_events,hip3_oracle_updates,evm_block_and_receipts	plain	1	-	33	0	0	0	0
+6267	node_trades,node_raw_book_diffs,node_order_statuses,misc_events,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1		33	0	0	0	1
+6296	node_raw_book_diffs,node_order_statuses,system_and_core_writer_actions,evm_block_and_receipts	plain	1	-	33	0	0	0	0
+6299	node_trades,node_raw_book_diffs,node_order_statuses,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1		33	0	0	0	1
+6328	node_raw_book_diffs,node_order_statuses,misc_events,system_and_core_writer_actions,evm_block_and_receipts	plain	1	-	33	0	0	0	0
+6331	node_trades,node_raw_book_diffs,node_order_statuses,misc_events,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1		33	0	0	0	1
+6360	node_raw_book_diffs,node_order_statuses,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts	plain	1	-	33	1	1	0	0
+6363	node_trades,node_raw_book_diffs,node_order_statuses,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1		33	0	0	0	1
+6392	node_raw_book_diffs,node_order_statuses,misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts	plain	1	-	33	0	0	0	0
+6395	node_trades,node_raw_book_diffs,node_order_statuses,misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1		33	1	1	0	1
+6428	node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	6163636f756e74	33	0	1	0	0
+6431	node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	66616c7365	33	0	1	0	1
+6460	node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,misc_events,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	6163636f756e74	33	1	1	0	0
+6463	node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,misc_events,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	66616c7365	33	0	1	0	1
+6492	node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	6163636f756e74	33	0	1	0	0
+6495	node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	66616c7365	33	1	1	0	1
+6524	node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,misc_events,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	6163636f756e74	33	0	1	0	0
+6527	node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,misc_events,hip3_oracle_updates,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	66616c7365	33	0	1	0	1
+6556	node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	6163636f756e74	33	0	1	0	0
+6559	node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	66616c7365	33	0	1	0	1
+6588	node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,misc_events,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	6163636f756e74	33	0	1	0	0
+6591	node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,misc_events,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	66616c7365	33	0	1	0	1
+6620	node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	6163636f756e74	33	1	1	0	0
+6623	node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	66616c7365	33	0	1	0	1
+6652	node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	6163636f756e74	33	0	1	0	0
+6655	node_trades,node_fills,node_twap_statuses,node_raw_book_diffs,node_order_statuses,misc_events,hip3_oracle_updates,system_and_core_writer_actions,evm_block_and_receipts,dex_user_clearinghouse_states	plain	1	66616c7365	33	1	1	0	1
+6680	node_raw_book_diffs_by_block,node_order_statuses_by_block,evm_block_and_receipts	batch	1	-	33	1	1	0	0
+6683	node_trades_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1		33	0	0	0	1
+6712	node_raw_book_diffs_by_block,node_order_statuses_by_block,misc_events_by_block,evm_block_and_receipts	batch	1	-	33	0	0	0	0
+6715	node_trades_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,misc_events_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1		33	1	1	0	1
+6744	node_raw_book_diffs_by_block,node_order_statuses_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts	batch	1	-	33	0	0	0	0
+6747	node_trades_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1		33	0	0	0	1
+6776	node_raw_book_diffs_by_block,node_order_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts	batch	1	-	33	0	0	0	0
+6779	node_trades_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1		33	0	0	0	1
+6808	node_raw_book_diffs_by_block,node_order_statuses_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts	batch	1	-	33	0	0	0	0
+6811	node_trades_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1		33	0	0	0	1
+6840	node_raw_book_diffs_by_block,node_order_statuses_by_block,misc_events_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts	batch	1	-	33	1	1	0	0
+6843	node_trades_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,misc_events_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1		33	0	0	0	1
+6872	node_raw_book_diffs_by_block,node_order_statuses_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts	batch	1	-	33	0	0	0	0
+6875	node_trades_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1		33	1	1	0	1
+6904	node_raw_book_diffs_by_block,node_order_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts	batch	1	-	33	0	0	0	0
+6907	node_trades_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1		33	0	0	0	1
+6940	node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	6163636f756e74	33	1	1	0	0
+6943	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	66616c7365	33	0	1	0	1
+6972	node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,misc_events_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	6163636f756e74	33	0	1	0	0
+6975	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,misc_events_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	66616c7365	33	1	1	0	1
+7004	node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	6163636f756e74	33	0	1	0	0
+7007	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	66616c7365	33	0	1	0	1
+7036	node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	6163636f756e74	33	0	1	0	0
+7039	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	66616c7365	33	0	1	0	1
+7068	node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	6163636f756e74	33	0	1	0	0
+7071	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	66616c7365	33	0	1	0	1
+7100	node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,misc_events_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	6163636f756e74	33	1	1	0	0
+7103	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,misc_events_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	66616c7365	33	0	1	0	1
+7132	node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	6163636f756e74	33	0	1	0	0
+7135	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	66616c7365	33	1	1	0	1
+7164	node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	6163636f756e74	33	0	1	0	0
+7167	node_trades_by_block,node_fills_by_block,node_twap_statuses_by_block,node_raw_book_diffs_by_block,node_order_statuses_by_block,misc_events_by_block,hip3_oracle_updates_by_block,system_and_core_writer_actions_by_block,evm_block_and_receipts,dex_user_clearinghouse_states	batch	1	66616c7365	33	0	1	0	1
+7192	node_raw_book_diffs_streaming,node_order_statuses_streaming,evm_block_and_receipts	stream	1	-	33	0	0	0	0
+7195	node_trades_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1		33	1	1	0	1
+7224	node_raw_book_diffs_streaming,node_order_statuses_streaming,misc_events_streaming,evm_block_and_receipts	stream	1	-	33	0	0	0	0
+7227	node_trades_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,misc_events_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1		33	0	0	0	1
+7256	node_raw_book_diffs_streaming,node_order_statuses_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts	stream	1	-	33	0	0	0	0
+7259	node_trades_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1		33	0	0	0	1
+7288	node_raw_book_diffs_streaming,node_order_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts	stream	1	-	33	0	0	0	0
+7291	node_trades_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1		33	0	0	0	1
+7320	node_raw_book_diffs_streaming,node_order_statuses_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts	stream	1	-	33	1	1	0	0
+7323	node_trades_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1		33	0	0	0	1
+7352	node_raw_book_diffs_streaming,node_order_statuses_streaming,misc_events_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts	stream	1	-	33	0	0	0	0
+7355	node_trades_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,misc_events_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1		33	1	1	0	1
+7384	node_raw_book_diffs_streaming,node_order_statuses_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts	stream	1	-	33	0	0	0	0
+7387	node_trades_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1		33	0	0	0	1
+7416	node_raw_book_diffs_streaming,node_order_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts	stream	1	-	33	0	0	0	0
+7419	node_trades_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1		33	0	0	0	1
+7452	node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	6163636f756e74	33	0	1	0	0
+7455	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	66616c7365	33	1	1	0	1
+7484	node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,misc_events_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	6163636f756e74	33	0	1	0	0
+7487	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,misc_events_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	66616c7365	33	0	1	0	1
+7516	node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	6163636f756e74	33	0	1	0	0
+7519	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	66616c7365	33	0	1	0	1
+7548	node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	6163636f756e74	33	0	1	0	0
+7551	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	66616c7365	33	0	1	0	1
+7580	node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	6163636f756e74	33	1	1	0	0
+7583	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	66616c7365	33	0	1	0	1
+7612	node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,misc_events_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	6163636f756e74	33	0	1	0	0
+7615	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,misc_events_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	66616c7365	33	1	1	0	1
+7644	node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	6163636f756e74	33	0	1	0	0
+7647	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	66616c7365	33	0	1	0	1
+7676	node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	6163636f756e74	33	0	1	0	0
+7679	node_trades_streaming,node_fills_streaming,node_twap_statuses_streaming,node_raw_book_diffs_streaming,node_order_statuses_streaming,misc_events_streaming,hip3_oracle_updates_streaming,system_and_core_writer_actions_streaming,evm_block_and_receipts,dex_user_clearinghouse_states	stream	1	66616c7365	33	0	1	0	1
+7704	-	conflict	-	-	-	0	0	-	-
+7707	-	conflict	-	-	-	0	0	-	-
+7736	-	conflict	-	-	-	0	0	-	-
+7739	-	conflict	-	-	-	0	0	-	-
+7768	-	conflict	-	-	-	0	0	-	-
+7771	-	conflict	-	-	-	0	0	-	-
+7800	-	conflict	-	-	-	1	1	-	-
+7803	-	conflict	-	-	-	0	0	-	-
+7832	-	conflict	-	-	-	0	0	-	-
+7835	-	conflict	-	-	-	1	1	-	-
+7864	-	conflict	-	-	-	0	0	-	-
+7867	-	conflict	-	-	-	0	0	-	-
+7896	-	conflict	-	-	-	0	0	-	-
+7899	-	conflict	-	-	-	0	0	-	-
+7928	-	conflict	-	-	-	0	0	-	-
+7931	-	conflict	-	-	-	0	0	-	-
+7964	-	conflict	-	-	-	0	1	-	-
+7967	-	conflict	-	-	-	0	1	-	-
+7996	-	conflict	-	-	-	0	1	-	-
+7999	-	conflict	-	-	-	0	1	-	-
+8028	-	conflict	-	-	-	0	1	-	-
+8031	-	conflict	-	-	-	0	1	-	-
+8060	-	conflict	-	-	-	1	1	-	-
+8063	-	conflict	-	-	-	0	1	-	-
+8092	-	conflict	-	-	-	0	1	-	-
+8095	-	conflict	-	-	-	1	1	-	-
+8124	-	conflict	-	-	-	0	1	-	-
+8127	-	conflict	-	-	-	0	1	-	-
+8156	-	conflict	-	-	-	0	1	-	-
+8159	-	conflict	-	-	-	0	1	-	-
+8188	-	conflict	-	-	-	0	1	-	-
+8191	-	conflict	-	-	-	0	1	-	-

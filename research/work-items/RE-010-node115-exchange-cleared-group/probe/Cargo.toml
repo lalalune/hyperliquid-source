@@ -1,0 +1,15 @@
+[package]
+name = "cleared_group"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+support = { path = "../../RE-010-node115-exchange-three-bodies/probe/support" }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+[workspace]

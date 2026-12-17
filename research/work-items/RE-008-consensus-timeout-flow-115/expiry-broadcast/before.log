@@ -1,0 +1,20 @@
+error[E0599]: no method named `on_primary_timer_expiry` found for struct `node115_consensus::RoundState<Q>` in the current scope
+   --> tests/timeout_ingress.rs:632:15
+    |
+632 |         state.on_primary_timer_expiry(clock);
+    |               ^^^^^^^^^^^^^^^^^^^^^^^ method not found in `node115_consensus::RoundState<node115_consensus::Certificate>`
+
+error[E0599]: no method named `on_primary_timer_expiry` found for struct `node115_consensus::RoundState<Q>` in the current scope
+   --> tests/timeout_ingress.rs:672:11
+    |
+672 |     state.on_primary_timer_expiry(state.clock);
+    |           ^^^^^^^^^^^^^^^^^^^^^^^ method not found in `node115_consensus::RoundState<node115_consensus::Certificate>`
+
+error[E0599]: no method named `on_primary_timer_expiry` found for struct `node115_consensus::RoundState<Q>` in the current scope
+   --> tests/timeout_ingress.rs:674:11
+    |
+674 |     state.on_primary_timer_expiry(state.clock);
+    |           ^^^^^^^^^^^^^^^^^^^^^^^ method not found in `node115_consensus::RoundState<node115_consensus::Certificate>`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-consensus` (test "timeout_ingress") due to 3 previous errors

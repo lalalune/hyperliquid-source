@@ -1,0 +1,24 @@
+RE-010 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+0x44ac3b5 0x459808 000000000000e0c3
+0x44ac3c3 0x459360 000000000000e043
+0x44ac3f2 0x458e50 ffffffffffffdf43
+0x44ac45d 0x459240 29afa1bc86f2aa3f
+finite bound +1 mutant exposes infinity as INT_MAX
+total=-9223372036854775808 fraction=-1e0 leader=false got=0 expected=9223372036854775807
+total=-9223372036854775808 fraction=-1e0 leader=true got=0 expected=9223372036754775807
+total=-9223372036854775808 fraction=-5e-1 leader=false got=0 expected=4611686018427387904
+total=-9223372036854775808 fraction=-5e-1 leader=true got=0 expected=4611686018327387904
+total=-200000001 fraction=-1e0 leader=false got=0 expected=200000001
+total=-200000001 fraction=-1e0 leader=true got=0 expected=100000001
+total=-200000001 fraction=-5e-1 leader=false got=0 expected=100000000
+total=-2 fraction=-1e0 leader=false got=0 expected=2
+total=-2 fraction=-5e-1 leader=false got=0 expected=1
+total=2 fraction=1.7976931348623157e308 leader=false got=9223372036854775807 expected=0
+total=2 fraction=1.7976931348623157e308 leader=true got=9223372036754775807 expected=0
+total=200000001 fraction=1.7976931348623157e308 leader=false got=9223372036854775807 expected=0
+total=200000001 fraction=1.7976931348623157e308 leader=true got=9223372036754775807 expected=0
+total=10000000000 fraction=1.7976931348623157e308 leader=false got=9223372036854775807 expected=0
+total=10000000000 fraction=1.7976931348623157e308 leader=true got=9223372036754775807 expected=0
+total=9223372036854775807 fraction=1.7976931348623157e308 leader=false got=9223372036854775807 expected=0
+total=9223372036854775807 fraction=1.7976931348623157e308 leader=true got=9223372036754775807 expected=0
+cases=198 mismatches=17

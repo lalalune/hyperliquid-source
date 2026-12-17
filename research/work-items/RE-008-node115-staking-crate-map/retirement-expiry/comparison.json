@@ -1,0 +1,70 @@
+{
+  "bodies": [
+    {
+      "label": "ValidatorLifecycleState::expired_signers",
+      "address": "0x3d6c410",
+      "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "file": "first.hex",
+      "offset": 0,
+      "size": 132,
+      "source_sha256": "6127d3ba166dd61f11186f620c136fd96e56bf2cb216ede550de78c9be6e7c75",
+      "dependency": null,
+      "target_size": 893,
+      "target_body_sha256": "26f516bf135960bfc5f2bdd634b8a9d056c57f91fb0427a9eaf8fd4385487ff3",
+      "raw_equal": false,
+      "comparison_mode": "extent-mismatch"
+    },
+    {
+      "label": "expired_signers::SpecFromIterNested::from_iter",
+      "address": "0x3d6c410",
+      "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "file": "first-alloc.hex",
+      "offset": 0,
+      "size": 992,
+      "source_sha256": "91b328dfbbd0645c7b8f124eaf200353adf223d064de613680cabe2a828462de",
+      "dependency": "alloc",
+      "target_size": 893,
+      "target_body_sha256": "26f516bf135960bfc5f2bdd634b8a9d056c57f91fb0427a9eaf8fd4385487ff3",
+      "raw_equal": false,
+      "comparison_mode": "extent-mismatch"
+    },
+    {
+      "label": "ValidatorLifecycleState::expired_signers",
+      "address": "0x3d6c410",
+      "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "file": "repeat.hex",
+      "offset": 0,
+      "size": 132,
+      "source_sha256": "6127d3ba166dd61f11186f620c136fd96e56bf2cb216ede550de78c9be6e7c75",
+      "dependency": null,
+      "target_size": 893,
+      "target_body_sha256": "26f516bf135960bfc5f2bdd634b8a9d056c57f91fb0427a9eaf8fd4385487ff3",
+      "raw_equal": false,
+      "comparison_mode": "extent-mismatch"
+    },
+    {
+      "label": "expired_signers::SpecFromIterNested::from_iter",
+      "address": "0x3d6c410",
+      "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "file": "repeat-alloc.hex",
+      "offset": 0,
+      "size": 992,
+      "source_sha256": "91b328dfbbd0645c7b8f124eaf200353adf223d064de613680cabe2a828462de",
+      "dependency": "alloc",
+      "target_size": 893,
+      "target_body_sha256": "26f516bf135960bfc5f2bdd634b8a9d056c57f91fb0427a9eaf8fd4385487ff3",
+      "raw_equal": false,
+      "comparison_mode": "extent-mismatch"
+    }
+  ],
+  "cases": 5600,
+  "counts": {
+    "127": 1528,
+    "126": 2768,
+    "124": 546,
+    "120": 650,
+    "112": 108
+  },
+  "output_sha256": "6bf30e22cd4f06a6c1320aa460bd763f9d8cef4f3f92ad226093eb40bc8770b0",
+  "controls": 28
+}

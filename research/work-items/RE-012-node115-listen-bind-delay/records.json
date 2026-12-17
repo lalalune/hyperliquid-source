@@ -1,0 +1,1151 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "totals": {
+  "bytes": 2694,
+  "unlinked": 2425,
+  "linked": 2694,
+  "fields": 75,
+  "placed": 75
+ },
+ "records": [
+  {
+   "start": 44632656,
+   "end": 44633611,
+   "offset": 0,
+   "symbol": "_ZN9net_utils3tcp8listener13sleep_seconds28_$u7b$$u7b$closure$u7d$$u7d$",
+   "probe": "listen-bind",
+   "source_sha256": "fbc3fad5aaf9228637f064ddef9f85ef96dab21b4b35d5e4e426343aac99317a",
+   "linked_sha256": "90fee1bcb70f92349f72110532387ae5bb776b8f9008a8571a183ed9cf57a408",
+   "target_sha256": "90fee1bcb70f92349f72110532387ae5bb776b8f9008a8571a183ed9cf57a408",
+   "source_relocations": [
+    {
+     "offset": 33,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata._ZN9net_utils3tcp8listener13sleep_seconds28_$u7b$$u7b$closure$u7d$$u7d$",
+     "role": "table",
+     "skip": 0,
+     "labels": [
+      46,
+      772,
+      759,
+      77
+     ]
+    },
+    {
+     "offset": 98,
+     "kind": 2,
+     "addend": 12,
+     "symbol": ".rodata._ZN9net_utils3tcp8listener13sleep_seconds28_$u7b$$u7b$closure$u7d$$u7d$",
+     "role": "table",
+     "skip": 0,
+     "labels": [
+      111,
+      800,
+      785,
+      647
+     ]
+    },
+    {
+     "offset": 504,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "location",
+     "path": "src/net-utils/src/tcp/listener.rs",
+     "line": 87,
+     "column": 5,
+     "location": "call"
+    },
+    {
+     "offset": 515,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5tokio4time5sleep5sleep",
+     "role": "function"
+    },
+    {
+     "offset": 659,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN74_$LT$tokio..time..sleep..Sleep$u20$as$u20$core..future..future..Future$GT$4poll",
+     "role": "function"
+    },
+    {
+     "offset": 693,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+     "role": "function",
+     "callee_size": 801,
+     "callee": "5541574156415541545350488b1f488b73104889f048f7d8700e730c488b7b1831d2ff15000000004c8bbba00000004d85ff7478488b8398000000488904244c8d60084c8b2d00000000488b2d000000004d89feeb13662e0f1f8400000000004983c41049ffce7430498b4424f8f048ff08740c498b0424f048ff0875e2eb12498d7c24f841ffd5498b0424f048ff0875ce4c89e7ffd5ebc749c1e704488b3c244c89fe31d2ff1500000000488b83b00000004885c07417488bbba800000048c1e003488d344031d2ff1500000000488bb3100100004885f67413488bbb1801000048c1e60331d2ff15000000004c8d7b284c8ba3500100004c8bab5801000031ed66666666662e0f1f8400000000004939ed740e498b3cec48ffc5e800000000ebed488bb3480100004885f6740f48c1e6034c89e731d2ff15000000004c89ffe800000000488bb3e80000004885f67416488bbbe000000048c1e607ba07000000ff1500000000488dbb60010000e800000000488b83f8010000f048ff08750d488dbbf8010000ff1500000000488b83100200004885c07413f048ff08750d488dbb10020000ff1500000000488b83200200004885c07413f048ff08750d488dbb20020000ff15000000004883fbff7425f048ff4b08751ebe300200004889df31d24883c4085b415c415d415e415f5dff25000000004883c4085b415c415d415e415f5dc34989c6e9dc0000004989c6488b83200200004885c00f84c9000000f048ff080f85bf000000488dbb20020000ff1500000000e9ad000000ff15000000004989c6e9930000004989c6eb744989c6eb414989c60f1f8400000000004939ed740e498b3cec48ffc5e800000000ebed488bb3480100004885f6740f48c1e6034c89e731d2ff15000000004c89ffe800000000488bb3e80000004885f67416488bbbe000000048c1e607ba07000000ff1500000000488dbb60010000e800000000488b83f8010000f048ff08750d488dbbf8010000ff1500000000488dbb10020000e8000000004883fbff7417f048ff4b087510be300200004889df31d2ff15000000004c89f7e800000000ff1500000000ff1500000000ff1500000000",
+     "callee_relocations": [
+      36,
+      70,
+      77,
+      168,
+      203,
+      234,
+      285,
+      314,
+      322,
+      356,
+      368,
+      394,
+      425,
+      456,
+      499,
+      564,
+      575,
+      621,
+      650,
+      658,
+      692,
+      704,
+      730,
+      742,
+      771,
+      779,
+      785,
+      791,
+      797
+     ]
+    },
+    {
+     "offset": 712,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+     "role": "function",
+     "callee_size": 389,
+     "callee": "41565350488b1f488bb3d80200004889f048f7d87011730f488bbbe002000031d2ff1500000000488b83780100004885c07417488bbb7001000048c1e003488d344031d2ff1500000000488dbb00010000e800000000488dbb40020000e800000000488b8338020000f048ff08750d488dbb38020000ff1500000000488b83000200004885c07413f048ff08750d488dbb00020000ff1500000000488b83100200004885c07413f048ff08750d488dbb10020000ff15000000004883fbff7421f048ff4b08751abe000300004889dfba070000004883c4085b415eff25000000004883c4085b415ec34989c6eb694989c6488b83100200004885c0745af048ff087554488dbb10020000ff1500000000eb45ff15000000004989c6eb2e4989c6eb0f4989c6488dbb40020000e800000000488b8338020000f048ff08750d488dbb38020000ff1500000000488dbb00020000e8000000004883fbff741af048ff4b087513be000300004889dfba07000000ff15000000004c89f7e800000000ff1500000000",
+     "callee_relocations": [
+      35,
+      70,
+      82,
+      94,
+      120,
+      151,
+      182,
+      221,
+      268,
+      276,
+      301,
+      327,
+      339,
+      371,
+      379,
+      385
+     ]
+    },
+    {
+     "offset": 724,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$",
+     "role": "function",
+     "callee_size": 210
+    },
+    {
+     "offset": 762,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "location",
+     "path": "src/net-utils/src/tcp/listener.rs",
+     "line": 76,
+     "column": 49,
+     "location": "outer"
+    },
+    {
+     "offset": 768,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic",
+     "role": "function"
+    },
+    {
+     "offset": 775,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "location",
+     "path": "src/net-utils/src/tcp/listener.rs",
+     "line": 76,
+     "column": 49,
+     "location": "outer"
+    },
+    {
+     "offset": 781,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed",
+     "role": "function"
+    },
+    {
+     "offset": 788,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "location",
+     "path": "src/net-utils/src/tcp/listener.rs",
+     "line": 86,
+     "column": 41,
+     "location": "wait"
+    },
+    {
+     "offset": 794,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic",
+     "role": "function"
+    },
+    {
+     "offset": 803,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "location",
+     "path": "src/net-utils/src/tcp/listener.rs",
+     "line": 86,
+     "column": 41,
+     "location": "wait"
+    },
+    {
+     "offset": 809,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed",
+     "role": "function"
+    },
+    {
+     "offset": 834,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsb_NtCs_4core4timeNtB5_21TryFromFloatSecsErrorNtNtB7_3fmt7Display3fmt",
+     "role": "function"
+    },
+    {
+     "offset": 846,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".Lanon",
+     "role": "literal",
+     "data": "c000"
+    },
+    {
+     "offset": 853,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "location",
+     "path": "library/core/src/time.rs",
+     "line": 962,
+     "column": 23
+    },
+    {
+     "offset": 864,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking9panic_fmt",
+     "role": "function"
+    },
+    {
+     "offset": 878,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$",
+     "role": "function",
+     "callee_size": 210
+    },
+    {
+     "offset": 886,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup",
+     "role": "function"
+    },
+    {
+     "offset": 911,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr46drop_in_place$LT$tokio..time..sleep..Sleep$GT$",
+     "role": "function",
+     "callee_size": 96
+    },
+    {
+     "offset": 924,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr91drop_in_place$LT$net_utils..tcp..listener..wait$LT$f64$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+     "role": "function",
+     "callee_size": 114
+    },
+    {
+     "offset": 939,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "role": "function"
+    },
+    {
+     "offset": 945,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup",
+     "role": "function"
+    },
+    {
+     "offset": 951,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup",
+     "role": "function"
+    }
+   ],
+   "placements": [
+    [
+     6304616,
+     "unique jump table content"
+    ],
+    [
+     6304632,
+     "unique jump table content"
+    ],
+    [
+     105148864,
+     "Location in the unit neighbourhood"
+    ],
+    [
+     105780128,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105777240,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105774536,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105774520,
+     "unique GOT slot of registered body"
+    ],
+    [
+     44812256,
+     "nearest registered body"
+    ],
+    [
+     105148688,
+     "Location in the unit neighbourhood"
+    ],
+    [
+     105780064,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105148688,
+     "Location in the unit neighbourhood"
+    ],
+    [
+     105780072,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105148888,
+     "Location in the unit neighbourhood"
+    ],
+    [
+     105780064,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105148888,
+     "Location in the unit neighbourhood"
+    ],
+    [
+     105780072,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105780136,
+     "unique GOT slot of registered body"
+    ],
+    [
+     4438103,
+     "literal of registered bodies"
+    ],
+    [
+     105143360,
+     "library Location preceding the unit record"
+    ],
+    [
+     105772728,
+     "unique GOT slot of registered body"
+    ],
+    [
+     44812256,
+     "nearest registered body"
+    ],
+    [
+     105772224,
+     "unique GOT slot of registered body"
+    ],
+    [
+     44689744,
+     "nearest registered body"
+    ],
+    [
+     44830208,
+     "nearest registered body"
+    ],
+    [
+     104794704,
+     "import stub"
+    ],
+    [
+     105772224,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105772224,
+     "unique GOT slot of registered body"
+    ]
+   ],
+   "relocations": []
+  },
+  {
+   "start": 46658400,
+   "end": 46659355,
+   "offset": 955,
+   "symbol": "_ZN9net_utils3tcp8listener13sleep_seconds28_$u7b$$u7b$closure$u7d$$u7d$",
+   "probe": "listen-bind",
+   "source_sha256": "fbc3fad5aaf9228637f064ddef9f85ef96dab21b4b35d5e4e426343aac99317a",
+   "linked_sha256": "ff59e02e9d3e078985ba6e3b58d8f64f3a6ed5171f2120d314cbb5a3c744daed",
+   "target_sha256": "ff59e02e9d3e078985ba6e3b58d8f64f3a6ed5171f2120d314cbb5a3c744daed",
+   "source_relocations": [
+    {
+     "offset": 33,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata._ZN9net_utils3tcp8listener13sleep_seconds28_$u7b$$u7b$closure$u7d$$u7d$",
+     "role": "table",
+     "skip": 0,
+     "labels": [
+      46,
+      772,
+      759,
+      77
+     ]
+    },
+    {
+     "offset": 98,
+     "kind": 2,
+     "addend": 12,
+     "symbol": ".rodata._ZN9net_utils3tcp8listener13sleep_seconds28_$u7b$$u7b$closure$u7d$$u7d$",
+     "role": "table",
+     "skip": 0,
+     "labels": [
+      111,
+      800,
+      785,
+      647
+     ]
+    },
+    {
+     "offset": 504,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "location",
+     "path": "src/net-utils/src/tcp/listener.rs",
+     "line": 87,
+     "column": 5,
+     "location": "call"
+    },
+    {
+     "offset": 515,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5tokio4time5sleep5sleep",
+     "role": "function"
+    },
+    {
+     "offset": 659,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN74_$LT$tokio..time..sleep..Sleep$u20$as$u20$core..future..future..Future$GT$4poll",
+     "role": "function"
+    },
+    {
+     "offset": 693,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+     "role": "function",
+     "callee_size": 801,
+     "callee": "5541574156415541545350488b1f488b73104889f048f7d8700e730c488b7b1831d2ff15000000004c8bbba00000004d85ff7478488b8398000000488904244c8d60084c8b2d00000000488b2d000000004d89feeb13662e0f1f8400000000004983c41049ffce7430498b4424f8f048ff08740c498b0424f048ff0875e2eb12498d7c24f841ffd5498b0424f048ff0875ce4c89e7ffd5ebc749c1e704488b3c244c89fe31d2ff1500000000488b83b00000004885c07417488bbba800000048c1e003488d344031d2ff1500000000488bb3100100004885f67413488bbb1801000048c1e60331d2ff15000000004c8d7b284c8ba3500100004c8bab5801000031ed66666666662e0f1f8400000000004939ed740e498b3cec48ffc5e800000000ebed488bb3480100004885f6740f48c1e6034c89e731d2ff15000000004c89ffe800000000488bb3e80000004885f67416488bbbe000000048c1e607ba07000000ff1500000000488dbb60010000e800000000488b83f8010000f048ff08750d488dbbf8010000ff1500000000488b83100200004885c07413f048ff08750d488dbb10020000ff1500000000488b83200200004885c07413f048ff08750d488dbb20020000ff15000000004883fbff7425f048ff4b08751ebe300200004889df31d24883c4085b415c415d415e415f5dff25000000004883c4085b415c415d415e415f5dc34989c6e9dc0000004989c6488b83200200004885c00f84c9000000f048ff080f85bf000000488dbb20020000ff1500000000e9ad000000ff15000000004989c6e9930000004989c6eb744989c6eb414989c60f1f8400000000004939ed740e498b3cec48ffc5e800000000ebed488bb3480100004885f6740f48c1e6034c89e731d2ff15000000004c89ffe800000000488bb3e80000004885f67416488bbbe000000048c1e607ba07000000ff1500000000488dbb60010000e800000000488b83f8010000f048ff08750d488dbbf8010000ff1500000000488dbb10020000e8000000004883fbff7417f048ff4b087510be300200004889df31d2ff15000000004c89f7e800000000ff1500000000ff1500000000ff1500000000",
+     "callee_relocations": [
+      36,
+      70,
+      77,
+      168,
+      203,
+      234,
+      285,
+      314,
+      322,
+      356,
+      368,
+      394,
+      425,
+      456,
+      499,
+      564,
+      575,
+      621,
+      650,
+      658,
+      692,
+      704,
+      730,
+      742,
+      771,
+      779,
+      785,
+      791,
+      797
+     ]
+    },
+    {
+     "offset": 712,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+     "role": "function",
+     "callee_size": 389,
+     "callee": "41565350488b1f488bb3d80200004889f048f7d87011730f488bbbe002000031d2ff1500000000488b83780100004885c07417488bbb7001000048c1e003488d344031d2ff1500000000488dbb00010000e800000000488dbb40020000e800000000488b8338020000f048ff08750d488dbb38020000ff1500000000488b83000200004885c07413f048ff08750d488dbb00020000ff1500000000488b83100200004885c07413f048ff08750d488dbb10020000ff15000000004883fbff7421f048ff4b08751abe000300004889dfba070000004883c4085b415eff25000000004883c4085b415ec34989c6eb694989c6488b83100200004885c0745af048ff087554488dbb10020000ff1500000000eb45ff15000000004989c6eb2e4989c6eb0f4989c6488dbb40020000e800000000488b8338020000f048ff08750d488dbb38020000ff1500000000488dbb00020000e8000000004883fbff741af048ff4b087513be000300004889dfba07000000ff15000000004c89f7e800000000ff1500000000",
+     "callee_relocations": [
+      35,
+      70,
+      82,
+      94,
+      120,
+      151,
+      182,
+      221,
+      268,
+      276,
+      301,
+      327,
+      339,
+      371,
+      379,
+      385
+     ]
+    },
+    {
+     "offset": 724,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$",
+     "role": "function",
+     "callee_size": 210
+    },
+    {
+     "offset": 762,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "location",
+     "path": "src/net-utils/src/tcp/listener.rs",
+     "line": 76,
+     "column": 49,
+     "location": "outer"
+    },
+    {
+     "offset": 768,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic",
+     "role": "function"
+    },
+    {
+     "offset": 775,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "location",
+     "path": "src/net-utils/src/tcp/listener.rs",
+     "line": 76,
+     "column": 49,
+     "location": "outer"
+    },
+    {
+     "offset": 781,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed",
+     "role": "function"
+    },
+    {
+     "offset": 788,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "location",
+     "path": "src/net-utils/src/tcp/listener.rs",
+     "line": 86,
+     "column": 41,
+     "location": "wait"
+    },
+    {
+     "offset": 794,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic",
+     "role": "function"
+    },
+    {
+     "offset": 803,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "location",
+     "path": "src/net-utils/src/tcp/listener.rs",
+     "line": 86,
+     "column": 41,
+     "location": "wait"
+    },
+    {
+     "offset": 809,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed",
+     "role": "function"
+    },
+    {
+     "offset": 834,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsb_NtCs_4core4timeNtB5_21TryFromFloatSecsErrorNtNtB7_3fmt7Display3fmt",
+     "role": "function"
+    },
+    {
+     "offset": 846,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".Lanon",
+     "role": "literal",
+     "data": "c000"
+    },
+    {
+     "offset": 853,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "location",
+     "path": "library/core/src/time.rs",
+     "line": 962,
+     "column": 23
+    },
+    {
+     "offset": 864,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking9panic_fmt",
+     "role": "function"
+    },
+    {
+     "offset": 878,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$",
+     "role": "function",
+     "callee_size": 210
+    },
+    {
+     "offset": 886,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup",
+     "role": "function"
+    },
+    {
+     "offset": 911,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr46drop_in_place$LT$tokio..time..sleep..Sleep$GT$",
+     "role": "function",
+     "callee_size": 96
+    },
+    {
+     "offset": 924,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr91drop_in_place$LT$net_utils..tcp..listener..wait$LT$f64$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+     "role": "function",
+     "callee_size": 114
+    },
+    {
+     "offset": 939,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "role": "function"
+    },
+    {
+     "offset": 945,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup",
+     "role": "function"
+    },
+    {
+     "offset": 951,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup",
+     "role": "function"
+    }
+   ],
+   "placements": [
+    [
+     6336400,
+     "unique jump table content"
+    ],
+    [
+     6336416,
+     "unique jump table content"
+    ],
+    [
+     105176104,
+     "Location in the unit neighbourhood"
+    ],
+    [
+     105780128,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105777240,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105774536,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105774520,
+     "unique GOT slot of registered body"
+    ],
+    [
+     46794640,
+     "nearest registered body"
+    ],
+    [
+     105175960,
+     "Location in the unit neighbourhood"
+    ],
+    [
+     105780064,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105175960,
+     "Location in the unit neighbourhood"
+    ],
+    [
+     105780072,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105176128,
+     "Location in the unit neighbourhood"
+    ],
+    [
+     105780064,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105176128,
+     "Location in the unit neighbourhood"
+    ],
+    [
+     105780072,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105780136,
+     "unique GOT slot of registered body"
+    ],
+    [
+     4438103,
+     "literal of registered bodies"
+    ],
+    [
+     105165064,
+     "library Location preceding the unit record"
+    ],
+    [
+     105772728,
+     "unique GOT slot of registered body"
+    ],
+    [
+     46794640,
+     "nearest registered body"
+    ],
+    [
+     105772224,
+     "unique GOT slot of registered body"
+    ],
+    [
+     46708528,
+     "nearest registered body"
+    ],
+    [
+     46810880,
+     "nearest registered body"
+    ],
+    [
+     104794704,
+     "import stub"
+    ],
+    [
+     105772224,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105772224,
+     "unique GOT slot of registered body"
+    ]
+   ],
+   "relocations": []
+  },
+  {
+   "start": 94566240,
+   "end": 94567024,
+   "offset": 1910,
+   "symbol": "_ZN5timer8listener4wait28_$u7b$$u7b$closure$u7d$$u7d$",
+   "probe": "timer",
+   "source_sha256": "ff121b8ad7ed37f5e55419e503233cac29c4abc0af3e599dbe3b491e678b98f3",
+   "linked_sha256": "111cea681f8fbe6db8c6b8c197686059746fe73e7d5ff3f8ea6591a3393cf49e",
+   "target_sha256": "111cea681f8fbe6db8c6b8c197686059746fe73e7d5ff3f8ea6591a3393cf49e",
+   "source_relocations": [
+    {
+     "offset": 26,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata._ZN5timer8listener4wait28_$u7b$$u7b$closure$u7d$$u7d$",
+     "role": "table",
+     "skip": 0,
+     "labels": [
+      39,
+      648,
+      635,
+      534
+     ]
+    },
+    {
+     "offset": 391,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "location",
+     "path": "src/net-utils/src/tcp/listener.rs",
+     "line": 87,
+     "column": 5,
+     "location": "call"
+    },
+    {
+     "offset": 402,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5tokio4time5sleep5sleep",
+     "role": "function"
+    },
+    {
+     "offset": 546,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN74_$LT$tokio..time..sleep..Sleep$u20$as$u20$core..future..future..Future$GT$4poll",
+     "role": "function"
+    },
+    {
+     "offset": 580,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+     "role": "function",
+     "callee_size": 801,
+     "callee": "5541574156415541545350488b1f488b73104889f048f7d8700e730c488b7b1831d2ff15000000004c8bbba00000004d85ff7478488b8398000000488904244c8d60084c8b2d00000000488b2d000000004d89feeb13662e0f1f8400000000004983c41049ffce7430498b4424f8f048ff08740c498b0424f048ff0875e2eb12498d7c24f841ffd5498b0424f048ff0875ce4c89e7ffd5ebc749c1e704488b3c244c89fe31d2ff1500000000488b83b00000004885c07417488bbba800000048c1e003488d344031d2ff1500000000488bb3100100004885f67413488bbb1801000048c1e60331d2ff15000000004c8d7b284c8ba3500100004c8bab5801000031ed66666666662e0f1f8400000000004939ed740e498b3cec48ffc5e800000000ebed488bb3480100004885f6740f48c1e6034c89e731d2ff15000000004c89ffe800000000488bb3e80000004885f67416488bbbe000000048c1e607ba07000000ff1500000000488dbb60010000e800000000488b83f8010000f048ff08750d488dbbf8010000ff1500000000488b83100200004885c07413f048ff08750d488dbb10020000ff1500000000488b83200200004885c07413f048ff08750d488dbb20020000ff15000000004883fbff7425f048ff4b08751ebe300200004889df31d24883c4085b415c415d415e415f5dff25000000004883c4085b415c415d415e415f5dc34989c6e9dc0000004989c6488b83200200004885c00f84c9000000f048ff080f85bf000000488dbb20020000ff1500000000e9ad000000ff15000000004989c6e9930000004989c6eb744989c6eb414989c60f1f8400000000004939ed740e498b3cec48ffc5e800000000ebed488bb3480100004885f6740f48c1e6034c89e731d2ff15000000004c89ffe800000000488bb3e80000004885f67416488bbbe000000048c1e607ba07000000ff1500000000488dbb60010000e800000000488b83f8010000f048ff08750d488dbbf8010000ff1500000000488dbb10020000e8000000004883fbff7417f048ff4b087510be300200004889df31d2ff15000000004c89f7e800000000ff1500000000ff1500000000ff1500000000",
+     "callee_relocations": [
+      36,
+      70,
+      77,
+      168,
+      203,
+      234,
+      285,
+      314,
+      322,
+      356,
+      368,
+      394,
+      425,
+      456,
+      499,
+      564,
+      575,
+      621,
+      650,
+      658,
+      692,
+      704,
+      730,
+      742,
+      771,
+      779,
+      785,
+      791,
+      797
+     ]
+    },
+    {
+     "offset": 599,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow",
+     "role": "function",
+     "callee_size": 389,
+     "callee": "41565350488b1f488bb3d80200004889f048f7d87011730f488bbbe002000031d2ff1500000000488b83780100004885c07417488bbb7001000048c1e003488d344031d2ff1500000000488dbb00010000e800000000488dbb40020000e800000000488b8338020000f048ff08750d488dbb38020000ff1500000000488b83000200004885c07413f048ff08750d488dbb00020000ff1500000000488b83100200004885c07413f048ff08750d488dbb10020000ff15000000004883fbff7421f048ff4b08751abe000300004889dfba070000004883c4085b415eff25000000004883c4085b415ec34989c6eb694989c6488b83100200004885c0745af048ff087554488dbb10020000ff1500000000eb45ff15000000004989c6eb2e4989c6eb0f4989c6488dbb40020000e800000000488b8338020000f048ff08750d488dbb38020000ff1500000000488dbb00020000e8000000004883fbff741af048ff4b087513be000300004889dfba07000000ff15000000004c89f7e800000000ff1500000000",
+     "callee_relocations": [
+      35,
+      70,
+      82,
+      94,
+      120,
+      151,
+      182,
+      221,
+      268,
+      276,
+      301,
+      327,
+      339,
+      371,
+      379,
+      385
+     ]
+    },
+    {
+     "offset": 611,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$",
+     "role": "function",
+     "callee_size": 210
+    },
+    {
+     "offset": 638,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "location",
+     "path": "src/net-utils/src/tcp/listener.rs",
+     "line": 86,
+     "column": 41,
+     "location": "wait"
+    },
+    {
+     "offset": 644,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCs_4core9panicking11panic_const34panic_const_async_fn_resumed_panic",
+     "role": "function"
+    },
+    {
+     "offset": 651,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "location",
+     "path": "src/net-utils/src/tcp/listener.rs",
+     "line": 86,
+     "column": 41,
+     "location": "wait"
+    },
+    {
+     "offset": 657,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtNtCs_4core9panicking11panic_const28panic_const_async_fn_resumed",
+     "role": "function"
+    },
+    {
+     "offset": 680,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvXsb_NtCs_4core4timeNtB5_21TryFromFloatSecsErrorNtNtB7_3fmt7Display3fmt",
+     "role": "function"
+    },
+    {
+     "offset": 692,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".Lanon",
+     "role": "literal",
+     "data": "c000"
+    },
+    {
+     "offset": 699,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon",
+     "role": "location",
+     "path": "library/core/src/time.rs",
+     "line": 962,
+     "column": 23
+    },
+    {
+     "offset": 710,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking9panic_fmt",
+     "role": "function"
+    },
+    {
+     "offset": 724,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr70drop_in_place$LT$core..option..Option$LT$tokio..runtime..Timer$GT$$GT$",
+     "role": "function",
+     "callee_size": 210
+    },
+    {
+     "offset": 732,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup",
+     "role": "function"
+    },
+    {
+     "offset": 751,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "role": "function"
+    },
+    {
+     "offset": 762,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN4core3ptr46drop_in_place$LT$tokio..time..sleep..Sleep$GT$",
+     "role": "function",
+     "callee_size": 96
+    },
+    {
+     "offset": 774,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "role": "function"
+    },
+    {
+     "offset": 780,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCs_4core9panicking16panic_in_cleanup",
+     "role": "function"
+    }
+   ],
+   "placements": [
+    [
+     9670500,
+     "unique jump table content"
+    ],
+    [
+     105611688,
+     "Location in the unit neighbourhood"
+    ],
+    [
+     105780128,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105777240,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105774536,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105774520,
+     "unique GOT slot of registered body"
+    ],
+    [
+     94708880,
+     "nearest registered body"
+    ],
+    [
+     105611712,
+     "Location in the unit neighbourhood"
+    ],
+    [
+     105780064,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105611712,
+     "Location in the unit neighbourhood"
+    ],
+    [
+     105780072,
+     "unique GOT slot of registered body"
+    ],
+    [
+     105780136,
+     "unique GOT slot of registered body"
+    ],
+    [
+     4438103,
+     "literal of registered bodies"
+    ],
+    [
+     105607040,
+     "library Location preceding the unit record"
+    ],
+    [
+     105772728,
+     "unique GOT slot of registered body"
+    ],
+    [
+     94708880,
+     "nearest registered body"
+    ],
+    [
+     105772224,
+     "unique GOT slot of registered body"
+    ],
+    [
+     104794704,
+     "import stub"
+    ],
+    [
+     94643104,
+     "nearest registered body"
+    ],
+    [
+     104794704,
+     "import stub"
+    ],
+    [
+     105772224,
+     "unique GOT slot of registered body"
+    ]
+   ],
+   "relocations": []
+  }
+ ]
+}

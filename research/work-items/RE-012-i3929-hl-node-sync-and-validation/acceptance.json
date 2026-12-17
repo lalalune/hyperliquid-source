@@ -1,0 +1,255 @@
+{
+  "packet_id": "RE-012-i3929-hl-node-sync-and-validation",
+  "issue": "#3929",
+  "release_requirement": "RR-09",
+  "area": "Synchronization and validation",
+  "target_artifact": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "offline_empty_cargo_home": true,
+  "remote_sources": 0,
+  "suite_count": 8,
+  "tests_passed": 41,
+  "tests_failed": 0,
+  "tests_ignored": 0,
+  "suites": {
+    "loopback_processes": {
+      "tests": [
+        {
+          "name": "a_signed_cancel_reaches_a_follower_and_survives_its_kill",
+          "status": "ok"
+        },
+        {
+          "name": "peers_with_another_state_are_refused_and_do_not_block_a_good_one",
+          "status": "ok"
+        },
+        {
+          "name": "nodes_relay_blocks_and_recover_from_kills",
+          "status": "ok"
+        },
+        {
+          "name": "hostile_replies_leave_the_state_unchanged",
+          "status": "ok"
+        }
+      ],
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "gossip_checkpoint": {
+      "tests": [
+        {
+          "name": "a_rejected_cache_and_remote_policy_leave_the_bootstrap_empty",
+          "status": "ok"
+        },
+        {
+          "name": "signed_gossip_policy_rejects_unlisted_public_signature",
+          "status": "ok"
+        },
+        {
+          "name": "unlisted_public_signer_does_not_admit_a_checkpoint",
+          "status": "ok"
+        },
+        {
+          "name": "rejected_state_never_replaces_a_published_checkpoint_or_reads_its_pages",
+          "status": "ok"
+        },
+        {
+          "name": "map_quorum_precedes_the_first_checkpoint_page",
+          "status": "ok"
+        },
+        {
+          "name": "same_connection_snapshot_replaces_existing_height_and_is_discoverable",
+          "status": "ok"
+        },
+        {
+          "name": "rejected_second_page_removes_only_its_incomplete_height",
+          "status": "ok"
+        },
+        {
+          "name": "mode_two_keeps_the_selected_connection_through_restore",
+          "status": "ok"
+        },
+        {
+          "name": "restore_checks_decoding_height_chain_and_root_after_marker_creation",
+          "status": "ok"
+        }
+      ],
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "gossip_execution": {
+      "tests": [
+        {
+          "name": "independent_base_rounds_and_wrapped_stakes_drive_the_same_proposer",
+          "status": "ok"
+        },
+        {
+          "name": "missing_jailed_stops_before_the_second_warning",
+          "status": "ok"
+        },
+        {
+          "name": "projected_stakes_feed_the_checkpoint_and_the_next_proposer_lookup",
+          "status": "ok"
+        },
+        {
+          "name": "history_lookups_after_execution_updates_match_both_target_providers",
+          "status": "ok"
+        }
+      ],
+      "passed": 4,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "gossip_batch": {
+      "tests": [
+        {
+          "name": "batch_schedule_counts_live_zero_weight_rows_across_the_ring_seam",
+          "status": "ok"
+        },
+        {
+          "name": "batch_schedule_uses_execution_history_in_lookup_order",
+          "status": "ok"
+        },
+        {
+          "name": "retained_batch_requires_the_local_stake_set_and_authentic_signature",
+          "status": "ok"
+        },
+        {
+          "name": "worker::mempool_recovers_the_broadcaster_before_decoding_actions",
+          "status": "ok"
+        },
+        {
+          "name": "proof_bearing_rpc_batch_fails_before_first_publication",
+          "status": "ok"
+        },
+        {
+          "name": "worker::failed_greeting_then_rejected_signer_then_local_closure",
+          "status": "ok"
+        }
+      ],
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "checkpoint_kill": {
+      "tests": [
+        {
+          "name": "child_writer",
+          "status": "ok"
+        },
+        {
+          "name": "unfinished_first_checkpoint_does_not_block_the_next_start",
+          "status": "ok"
+        },
+        {
+          "name": "live_evm_store_returns_to_the_restored_checkpoint",
+          "status": "ok"
+        },
+        {
+          "name": "replacing_a_checkpoint_keeps_neighbouring_shard_files",
+          "status": "ok"
+        },
+        {
+          "name": "each_step_of_a_replacement_reopens_at_a_verified_state",
+          "status": "ok"
+        },
+        {
+          "name": "killed_writer_always_reopens_and_never_loses_a_height",
+          "status": "ok"
+        }
+      ],
+      "passed": 6,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "checkpoint_commit_watermark": {
+      "tests": [
+        {
+          "name": "checkpoint_roundtrip_keeps_committed_and_applied_rounds_separate",
+          "status": "ok"
+        },
+        {
+          "name": "restart_reads_the_fields_of_formatted_checkpoint_sidecars",
+          "status": "ok"
+        }
+      ],
+      "passed": 2,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "checkpoint_write_bound": {
+      "tests": [
+        {
+          "name": "checkpoint_writer_stays_within_its_restore_byte_limit",
+          "status": "ok"
+        }
+      ],
+      "passed": 1,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    },
+    "root_chain": {
+      "tests": [
+        {
+          "name": "long_display_flags_use_the_name_before_the_first_equals",
+          "status": "ok"
+        },
+        {
+          "name": "attached_display_text_is_still_a_chain_value",
+          "status": "ok"
+        },
+        {
+          "name": "chain_callbacks_precede_occurrence_limit",
+          "status": "ok"
+        },
+        {
+          "name": "pending_chain_counts_the_next_chain_as_an_option",
+          "status": "ok"
+        },
+        {
+          "name": "pending_chain_leaves_display_flags_at_the_root",
+          "status": "ok"
+        },
+        {
+          "name": "pending_style_leaves_short_display_flags_with_the_child",
+          "status": "ok"
+        },
+        {
+          "name": "repeated_pending_chain_defers_to_child_and_display_actions",
+          "status": "ok"
+        },
+        {
+          "name": "recursive_results_precede_the_parent_callback",
+          "status": "ok"
+        },
+        {
+          "name": "repeated_pending_chain_validates_only_supplied_values",
+          "status": "ok"
+        }
+      ],
+      "passed": 9,
+      "failed": 0,
+      "ignored": 0,
+      "result": "ok"
+    }
+  },
+  "required_capabilities": {
+    "genesis_and_checkpoint_bootstrap": true,
+    "block_consensus_signature_and_state_root_verification": true,
+    "corrupt_and_hostile_input_rejection": true,
+    "multi_process_loopback_catchup_and_sigkill_restart": true
+  },
+  "honest_non_claims": {
+    "public_mainnet_testnet_p2p_sync": false,
+    "whole_elf_equivalence": false,
+    "production_public_load_ops": false
+  }
+}

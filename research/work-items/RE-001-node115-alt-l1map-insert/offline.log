@@ -1,0 +1,70 @@
+Raw log (review follow-up, issue #3906): two clean builds of the probe and the stored replay. Host Linux x86-64;
+commands prefixed with +; cargo Compiling lines dropped; $REPO is the repository root.
+Probe object hashes equal across the two builds: True (16 objects per build).
+
++ uname -m
+x86_64
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ for k in 1 2
++ rm -rf work/l1map-insert-1
++ python3 -B research/work-items/RE-001-node115-alt-l1map-insert/rebuild.py --build work/l1map-insert-1
+    Finished `release` profile [optimized] target(s) in 15.11s
+{"layouts": 23, "windows": 43, "bytes": 52234, "relocation_fields": 574}
++ echo rebuild_rc=0
+rebuild_rc=0
++ cd work/l1map-insert-1/x86_64-unknown-linux-gnu/release/deps
++ sha256sum l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.00.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.01.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.02.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.03.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.04.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.05.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.06.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.07.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.08.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.09.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.10.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.11.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.12.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.13.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.14.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.15.rcgu.o
+9288121d72ac0fdafdb8eccaf366da372dd54362fb4fd2a4bf645d16330ef500  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.00.rcgu.o
+1651716b26533d055d40cd7aa3bd5261916e26a91dbf3edd72e1c72837ba0466  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.01.rcgu.o
+dc31e8425388380660f4e5243cecc3c9a9f4005fbc8134a8b2b372378e76e63b  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.02.rcgu.o
+e1df510ee4625af3ed440da0c71c69c8e8b128b9302554eab0b7587750238672  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.03.rcgu.o
+602a79d1ce43510baaec6b0dcca6dd205956dc97582c270f3b468e634e0af9e3  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.04.rcgu.o
+b41c7ac69f76235caddb45b69207cdfd76155313f7a0f0f2ea39b98f0ae6e34f  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.05.rcgu.o
+07d24183e071513cfd6f2e1423642c110899c5b7df17147059102b1a8eeb156c  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.06.rcgu.o
+d5f98cd127644f9b006007d2f308142d3052825fad7ed56e17404f15e5990b15  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.07.rcgu.o
+fa203a2bae9bf64778e832c4435115ed206c1019fe176a4a1efe4ca9dfdb2f3e  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.08.rcgu.o
+4b981cacb7d1f0915ae7976c91374d6053495e84237211a05a40138ac4536dd1  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.09.rcgu.o
+0d3d2f5fd94fa139f36f88acbf332a7fef16b756e5f107bb84792969c8c470b0  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.10.rcgu.o
+2b8a186b118e48e570944138010dcd561b036f8de196636b8bd05cb5920d0a45  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.11.rcgu.o
+d2bbad7890bc89081b4bc232a66983a67c9448586c88824bdd79d36da333ade3  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.12.rcgu.o
+43c1c2b3b9e9b339d789e40707f4a3fc4fef456036a929bf4d35d6cb1f2f3186  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.13.rcgu.o
+b2c1c1e57d6dd0852aa637733811f0ab1ca46f9b704116c72a275836b1d47610  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.14.rcgu.o
+9c57ed7a789bf91d682b21972cf7c63066acb5a16ba513bd703c0ebd79b29d88  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.15.rcgu.o
++ for k in 1 2
++ rm -rf work/l1map-insert-2
++ python3 -B research/work-items/RE-001-node115-alt-l1map-insert/rebuild.py --build work/l1map-insert-2
+    Finished `release` profile [optimized] target(s) in 15.67s
+{"layouts": 23, "windows": 43, "bytes": 52234, "relocation_fields": 574}
++ echo rebuild_rc=0
+rebuild_rc=0
++ cd work/l1map-insert-2/x86_64-unknown-linux-gnu/release/deps
++ sha256sum l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.00.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.01.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.02.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.03.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.04.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.05.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.06.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.07.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.08.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.09.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.10.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.11.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.12.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.13.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.14.rcgu.o l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.15.rcgu.o
+9288121d72ac0fdafdb8eccaf366da372dd54362fb4fd2a4bf645d16330ef500  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.00.rcgu.o
+1651716b26533d055d40cd7aa3bd5261916e26a91dbf3edd72e1c72837ba0466  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.01.rcgu.o
+dc31e8425388380660f4e5243cecc3c9a9f4005fbc8134a8b2b372378e76e63b  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.02.rcgu.o
+e1df510ee4625af3ed440da0c71c69c8e8b128b9302554eab0b7587750238672  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.03.rcgu.o
+602a79d1ce43510baaec6b0dcca6dd205956dc97582c270f3b468e634e0af9e3  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.04.rcgu.o
+b41c7ac69f76235caddb45b69207cdfd76155313f7a0f0f2ea39b98f0ae6e34f  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.05.rcgu.o
+07d24183e071513cfd6f2e1423642c110899c5b7df17147059102b1a8eeb156c  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.06.rcgu.o
+d5f98cd127644f9b006007d2f308142d3052825fad7ed56e17404f15e5990b15  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.07.rcgu.o
+fa203a2bae9bf64778e832c4435115ed206c1019fe176a4a1efe4ca9dfdb2f3e  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.08.rcgu.o
+4b981cacb7d1f0915ae7976c91374d6053495e84237211a05a40138ac4536dd1  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.09.rcgu.o
+0d3d2f5fd94fa139f36f88acbf332a7fef16b756e5f107bb84792969c8c470b0  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.10.rcgu.o
+2b8a186b118e48e570944138010dcd561b036f8de196636b8bd05cb5920d0a45  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.11.rcgu.o
+d2bbad7890bc89081b4bc232a66983a67c9448586c88824bdd79d36da333ade3  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.12.rcgu.o
+43c1c2b3b9e9b339d789e40707f4a3fc4fef456036a929bf4d35d6cb1f2f3186  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.13.rcgu.o
+b2c1c1e57d6dd0852aa637733811f0ab1ca46f9b704116c72a275836b1d47610  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.14.rcgu.o
+9c57ed7a789bf91d682b21972cf7c63066acb5a16ba513bd703c0ebd79b29d88  l1map_insert_probe-04af25ea93e366d0.l1map_insert_probe.7217f9bcc49571b5-cgu.15.rcgu.o
++ python3 -B research/work-items/RE-001-node115-alt-l1map-insert/rebuild.py
+{"layouts": 23, "windows": 43, "bytes": 52234, "relocation_fields": 574}
++ echo replay_rc=0
+replay_rc=0

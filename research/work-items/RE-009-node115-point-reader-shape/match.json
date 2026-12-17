@@ -1,0 +1,108 @@
+{
+ "start": 40472384,
+ "end": 40472778,
+ "bytes": 394,
+ "fde_extent": [
+  40472384,
+  40472778
+ ],
+ "rebuilt_bytes": 394,
+ "raw_equal_bytes": 353,
+ "masked_bytes": 44,
+ "unmasked_equal": true,
+ "placed_equal": true,
+ "target_body_sha256": "72a0f964551575e7e2c97a4172243890588b826158c4b5b5a9c922cabf1aec1e",
+ "rebuilt_sha256": "4b74221d01846a8ee4fae954b599f0e4787be1781ad59d6f17aa6f9bdf0a5803",
+ "placed_sha256": "72a0f964551575e7e2c97a4172243890588b826158c4b5b5a9c922cabf1aec1e",
+ "relocations": [
+  {
+   "offset": 40,
+   "type": 4,
+   "addend": -4,
+   "symbol": "_ZN21node115_archive_block6reader4keys6Prefix3key17hae29ed15a955ac3aE",
+   "destination": "0x26990d0",
+   "resolution": "registered window node115-fp-storage-block-26990d0"
+  },
+  {
+   "offset": 56,
+   "type": 4,
+   "addend": -4,
+   "symbol": "_ZN7rocksdb2db21DBCommon$LT$T$C$D$GT$10get_pinned17h5d31bda22ea87042E",
+   "destination": "0x2a0d810",
+   "resolution": "registered window node115-vendored-crates-storage-pin-2a0d810"
+  },
+  {
+   "offset": 112,
+   "type": 9,
+   "addend": -4,
+   "symbol": "rocksdb_pinnableslice_value",
+   "destination": "0x64e61b0",
+   "resolution": ".rela.dyn RELATIVE to registered window node115-rocksdb-link-5d35050"
+  },
+  {
+   "offset": 133,
+   "type": 4,
+   "addend": -4,
+   "symbol": ".text._ZN21node115_archive_block6reader13decode_stored17h9127cfacd8cb56b9E",
+   "destination": "0x26985d0",
+   "resolution": "registered window node115-fp-storage-errors-26985d0"
+  },
+  {
+   "offset": 180,
+   "type": 9,
+   "addend": -4,
+   "symbol": "rocksdb_pinnableslice_destroy",
+   "destination": "0x64e61b8",
+   "resolution": ".rela.dyn RELATIVE to registered window node115-vendor-5d35010"
+  },
+  {
+   "offset": 240,
+   "type": 9,
+   "addend": -4,
+   "symbol": "_rjem_sdallocx",
+   "destination": "0x64df4a0",
+   "resolution": ".rela.dyn RELATIVE to registered window node115-native-w3-tls-0320"
+  },
+  {
+   "offset": 286,
+   "type": 9,
+   "addend": -4,
+   "symbol": "memcpy",
+   "destination": "0x64df508",
+   "resolution": ".rela.dyn GLOB_DAT memcpy"
+  },
+  {
+   "offset": 295,
+   "type": 9,
+   "addend": -4,
+   "symbol": "rocksdb_pinnableslice_destroy",
+   "destination": "0x64e61b8",
+   "resolution": ".rela.dyn RELATIVE to registered window node115-vendor-5d35010"
+  },
+  {
+   "offset": 339,
+   "type": 9,
+   "addend": -4,
+   "symbol": "memcpy",
+   "destination": "0x64df508",
+   "resolution": ".rela.dyn GLOB_DAT memcpy"
+  },
+  {
+   "offset": 382,
+   "type": 9,
+   "addend": -4,
+   "symbol": "rocksdb_pinnableslice_destroy",
+   "destination": "0x64e61b8",
+   "resolution": ".rela.dyn RELATIVE to registered window node115-vendor-5d35010"
+  },
+  {
+   "offset": 390,
+   "type": 4,
+   "addend": -4,
+   "symbol": "_Unwind_Resume",
+   "destination": "0x63f0a50",
+   "resolution": ".rela.plt JUMP_SLOT 0x64ee178, .plt stub"
+  }
+ ],
+ "section": ".text._ZN21node115_archive_block6reader11BlockReader5point"
+}

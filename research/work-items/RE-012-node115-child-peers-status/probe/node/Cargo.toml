@@ -1,0 +1,16 @@
+[package]
+name = "node"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[dependencies]
+parking_lot = "=0.12.3"
+base = { path = "../base" }
+chrono = { version = "=0.4.38", default-features = false, features = ["now"] }
+tokio = { version = "=1.53.1", features = ["net", "parking_lot", "rt-multi-thread", "sync", "time"] }
+
+[features]
+# The grouping of functions into codegen units that gives the target's map comparison.
+compare = []

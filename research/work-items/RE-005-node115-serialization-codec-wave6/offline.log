@@ -1,0 +1,26 @@
+$ /Users/nubs/.venvs/proximityprize/bin/python3 research/work-items/RE-005-node115-serialization-codec-wave6/rebuild.py --check
+OK 0x5aac7c0..0x5aacc22 1022/1022 non-relocation B, 1024/1122 raw, 25 relocations
+OK 0x4fbb010..0x4fbb2f7 703/703 non-relocation B, 706/743 raw, 10 relocations
+OK 0x4fb7760..0x4fb7b56 958/958 non-relocation B, 963/1014 raw, 14 relocations
+CHECK OK: 3 windows, 2879 B relocation-qualified
+
+$ /Users/nubs/.venvs/proximityprize/bin/python3 research/work-items/RE-005-node115-serialization-codec-wave6/rebuild.py --rebuild
+REBUILT gossip_rpc_response_dec 0x5aac7c0 1122 B (first-party): +22->0x5821150(node115-fp-w6-serialization-5821150), +199->0x5aabd20(node115-re005-gossip-status-cgu2-5aabd20), +322->0x4de6210(node115-re005-map-peers-decode-4de6210), +386->0x5821150(node115-fp-w6-serialization-5821150), +442->0x5824f20(node115-serialization-owned-element-5824f20), +563->0x5821150(node115-fp-w6-serialization-5821150), +803->0x5821250(node115-fp-w6-serialization-5821250), +833->0x5821250(node115-fp-w6-serialization-5821250), +922->0x5821250(node115-fp-w6-serialization-5821250), +948->0x5821250(node115-fp-w6-serialization-5821250), +984->0x5821250(node115-fp-w6-serialization-5821250), +1010->0x5821250(node115-fp-w6-serialization-5821250)
+REBUILT commit_proof_dec 0x4fbb010 743 B (first-party): +45->0x5821020(node115-fp-w9-consensus-5821020), +160->0x59d5ea0(None), +463->0x5968d20(None), +580->0x4f34080(node115-re008-cleanup-4f34080), +725->0x4f35b70(node115-re008-cleanup-4f35b70), +733->0x63f0a50(None)
+REBUILT block_wire_dec 0x4fb7760 1014 B (first-party): +45->0x5821020(node115-fp-w9-consensus-5821020), +160->0x59d5ea0(None), +596->0x4fbb010(None), +959->0x4f34080(node115-re008-cleanup-4f34080), +996->0x4f35b70(node115-re008-cleanup-4f35b70), +1004->0x63f0a50(None)
+REBUILD OK: 3 windows, 2879 B relocation-qualified
+
+$ /Users/nubs/.venvs/proximityprize/bin/python3 research/work-items/RE-005-node115-serialization-codec-wave6/rebuild.py --negatives
+NEGATIVE neg_gossip_rpc_response vs 0x5aac7c0: 1122 B (target 1122 B), 16 bytes differ in common prefix
+NEGATIVE neg_commit_proof vs 0x4fbb010: 735 B (target 743 B), 536 bytes differ in common prefix
+NEGATIVE neg_block_wire vs 0x4fb7760: 997 B (target 1014 B), 796 bytes differ in common prefix
+NEGATIVE gossip_rpc_response_dec vs 0x4fb7760: 1122 B (target 1014 B), 875 bytes differ in common prefix
+NEGATIVE block_wire_dec vs 0x4fbb010: 1014 B (target 743 B), 511 bytes differ in common prefix
+NEGATIVE corrupted body rejected: FAIL: 0x5aac7c0 relocation-qualified
+
+$ /Users/nubs/.venvs/proximityprize/bin/python3 -m unittest tests/test_serialization_codec_wave6_115.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 16.647s
+
+OK

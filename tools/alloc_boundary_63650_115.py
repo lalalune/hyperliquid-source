@@ -65,8 +65,15 @@ PLAIN_REALLOC = "realloc"                # slot 0x64df588 -> 0x635a7a0
 ALIGNED_REALLOC = "realloc_aligned"      # slot 0x64df580 -> 0x635a790
 
 def _word(name, value):
-    """Read an argument word at native qword width."""
-    if not isinstance(value, int) or isinstance(value, bool):
+    """Read an argument word at native qword width.
+
+    Exact integers only: an int subclass is not a qword spelling
+    -- its __and__ could report a different size/alignment (so
+    the guard or the plain/aligned dispatch reads a word the
+    caller never passed) or spell the allocator return null --
+    so refuse it like bool/non-int.
+    """
+    if type(value) is not int:
         raise ValueError("%s is not a qword: %r" % (name, value))
     return value & M64
 

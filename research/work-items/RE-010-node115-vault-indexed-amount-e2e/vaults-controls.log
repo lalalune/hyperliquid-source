@@ -1,0 +1,11 @@
+sign_limit_2_62: 1 site(s); packed_amount pass, vault_amount_with_third fail; expected fail: ok
+tag_low_bit: 1 site(s); packed_amount pass, vault_amount_with_third fail; expected fail: ok
+divisor_low_16: 1 site(s); packed_amount pass, vault_amount_with_third fail; expected fail: ok
+second_unclamped: 1 site(s); packed_amount pass, vault_amount_with_third fail; expected fail: ok
+modulus_1000: 1 site(s); packed_amount pass, vault_amount_with_third fail; expected fail: ok
+tagged_rows_skipped: 1 site(s); packed_amount pass, vault_amount_with_third fail; expected fail: ok
+row_overflow_uncounted: 1 site(s); packed_amount pass, vault_amount_with_third fail; expected fail: ok
+held_ring_word_2: 1 site(s); packed_amount pass, vault_amount_with_third fail; expected fail: ok
+held_tree_word_1: 1 site(s); packed_amount pass, vault_amount_with_third fail; expected fail: ok
+bounds_len_zero: 2 site(s); packed_amount fail, vault_amount_with_third pass; expected fail: ok
+unmodified: 1 site(s); packed_amount pass, vault_amount_with_third pass; expected pass: ok

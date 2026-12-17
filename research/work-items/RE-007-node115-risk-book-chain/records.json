@@ -1,0 +1,152 @@
+{
+ "work_item": "RE-007-node115-risk-book-chain",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-book-chain",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "command": [
+   "cargo",
+   "+1.95.0",
+   "rustc",
+   "--offline",
+   "--locked",
+   "--release",
+   "--bin",
+   "risk_book_chain",
+   "-q",
+   "--",
+   "--emit=obj"
+  ],
+  "profile": [
+   "opt-level=3",
+   "codegen-units=1",
+   "overflow-checks=true",
+   "relocation-model=pie (cargo default)"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 410,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 376,
+  "relocation_bytes": 40,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-book-chain-linked-3c09af0",
+   "function": "linked",
+   "component": "risk",
+   "role": "bool: ids[key] -> a, ids2[a] -> b, assets[b] exists and its u64 at +0x30 equals a",
+   "attribution": "Walks the IndexMap<u64,u64> maps at self+0 and self+0x48 (the 0x3c048f0 shape) and the self+0xd8 map of the registered 0x3c06b50 (core get_index_of 0x3ed2b10, bucket 0x78); placement next to the risk spot functions is the only risk attribution.",
+   "start": 62954224,
+   "end": 62954634,
+   "start_hex": "0x3c09af0",
+   "end_hex": "0x3c09c8a",
+   "target_fde_bytes": 410,
+   "built_bytes": 410,
+   "source_offset": 0,
+   "source_body_sha256": "7bdf505e96e5879d09a0348b602195b8b434c503b731436fe5336bfd6b99a0c5",
+   "target_body_sha256": "de53ecdcf384a7cd4783b55b3808733084e63d8450c249aaff174d65268ebf7e",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 67,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h736bdf7f8952b7a1E",
+     "resolved": "0x47172c0"
+    },
+    {
+     "offset": 83,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h1e390a61dd4bb5daE",
+     "resolved": "0x3ed2180"
+    },
+    {
+     "offset": 188,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h736bdf7f8952b7a1E",
+     "resolved": "0x47172c0"
+    },
+    {
+     "offset": 204,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h1e390a61dd4bb5daE",
+     "resolved": "0x3ed2180"
+    },
+    {
+     "offset": 300,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h736bdf7f8952b7a1E",
+     "resolved": "0x47172c0"
+    },
+    {
+     "offset": 316,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17hff26bb56cbef3c5cE",
+     "resolved": "0x3ed2b10"
+    },
+    {
+     "offset": 372,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.416ff39baeaa75572a088e7e25e6fa33.2",
+     "resolved": "0x6493b30"
+    },
+    {
+     "offset": 384,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "resolved": "0x64df620"
+    },
+    {
+     "offset": 391,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".data.rel.ro..Lanon.416ff39baeaa75572a088e7e25e6fa33.2",
+     "resolved": "0x6493b30"
+    },
+    {
+     "offset": 406,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check",
+     "resolved": "0x64df620"
+    }
+   ],
+   "bytes": 410,
+   "raw_equal_bytes": 376,
+   "relocation_bytes": 40,
+   "non_relocation_bytes": 370,
+   "equal_non_relocation_bytes": 370,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

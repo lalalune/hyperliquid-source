@@ -1,0 +1,11 @@
+Two builds in new directories, each with an empty CARGO_HOME (cargo progress left out).
+$ CARGO_HOME=$(mktemp -d) python3 -B verify.py --build c1 --write
+{"functions": 3, "bytes": 771, "raw_equal": 711, "relocations": 18}
+calls 3 all from 0x28cd7a0, 0x538cd30, 0x5397b50
+exit 0
+$ CARGO_HOME=$(mktemp -d) python3 -B verify.py --build c2
+{"functions": 3, "bytes": 771, "raw_equal": 711, "relocations": 18}
+calls 3 all from 0x28cd7a0, 0x538cd30, 0x5397b50
+exit 0
+$ CARGO_HOME=$(mktemp -d) cargo +1.95.0 test --offline --locked
+test result: ok. 1 passed; 0 failed

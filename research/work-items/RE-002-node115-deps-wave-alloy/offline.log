@@ -1,0 +1,29 @@
+RE-002-node115-deps-wave-alloy · Linux x86-64
+Python 3.12.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo +1.95.0 test --offline --locked --release --manifest-path research/work-items/RE-009-node115-archive-block-payloads/Cargo.toml
+error: no matching package named `alloy-consensus` found
+Replaying existing compiler outputs
+python3 -B research/work-items/RE-002-node115-deps-wave-alloy/replay.py --write
+0x18282d0 0x4ab654 [10] 288 -> 292
+0x2fae150 0x654730 [10] 288 -> 292
+0x4801680 0x7f1514 [10] 288 -> 292
+0x22e0b30 0x5e99dc [17, 16, 16] 2719 -> 2731
+0x433aa60 0x7c9a7c [17, 16, 16] 2719 -> 2731
+0x5ae7c40 0x93cdcc [17, 16, 16] 2719 -> 2731
+0x22e15e0 0x5e9aa0 [17] 980 -> 1004
+0x22e19d0 0x5e9ae4 [17] 980 -> 1004
+0x433b510 0x7c9b40 [17] 981 -> 1004
+0x433b900 0x7c9b84 [17] 980 -> 1004
+0x5ae86f0 0x93ce90 [17] 980 -> 1004
+3e9b2015b052b6e64047a405d80f5abe05d6eb7f3bb8fcaf8633ce2122c2e63f placed.bin
+5525a5643fdb19618bf4a6962af22aa100abc4d58f634db22eb59f3cef940b17 comparison.json
+python3 -B -m unittest discover -s tests -p test_deps_wave_alloy_115.py -v
+test_complete_comparison (test_deps_wave_alloy_115.AlloyVisitors.test_complete_comparison) ... ok
+test_table_addends_and_bounds (test_deps_wave_alloy_115.AlloyVisitors.test_table_addends_and_bounds) ... ok
+test_vectors_and_opcodes (test_deps_wave_alloy_115.AlloyVisitors.test_vectors_and_opcodes) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.761s
+
+OK

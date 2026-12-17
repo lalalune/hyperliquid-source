@@ -1,0 +1,422 @@
+{
+  "task": "RE-006",
+  "issue": 3915,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fdes": 25,
+  "fde_bytes": 133950,
+  "counts": {
+    "calls": 32,
+    "slot_calls": 0,
+    "insns": 249,
+    "census": 9,
+    "paths": 11,
+    "reaching": 119,
+    "import_calls": 2,
+    "frame_slots": 14,
+    "incoming": 2,
+    "dominators": 3,
+    "regions": 9,
+    "guards": 4,
+    "literals": 10,
+    "reciprocals": 1,
+    "str_slots": 2,
+    "unreachable": 21,
+    "scoped_slots": 2
+  },
+  "incoming": [
+    [
+      "prepare [rsp+0x700]",
+      [],
+      [],
+      [],
+      13
+    ],
+    [
+      "insert_order [rsp+0xed0]",
+      [],
+      [],
+      [],
+      37
+    ]
+  ],
+  "regions": [
+    [
+      "unlink tail after the free-list push",
+      25,
+      5,
+      []
+    ],
+    [
+      "removal tail after the unlink call",
+      18,
+      17,
+      []
+    ],
+    [
+      "modify from removal return to placement",
+      5,
+      2,
+      []
+    ],
+    [
+      "placement to the book step",
+      21,
+      11,
+      []
+    ],
+    [
+      "book step to prepare",
+      3,
+      1,
+      []
+    ],
+    [
+      "prepare to insert_order",
+      22,
+      2,
+      []
+    ],
+    [
+      "insert_order to ring append",
+      178,
+      65,
+      [
+        "0x5903a91",
+        "0x5903b04",
+        "0x5903b8c"
+      ]
+    ],
+    [
+      "ring append to shared insert",
+      7,
+      7,
+      []
+    ],
+    [
+      "shared insert to the free-head load",
+      11,
+      4,
+      []
+    ]
+  ],
+  "reach_summary": {
+    "sinks": [
+      "0x23cd2d0",
+      "0x23cd700",
+      "0x23ce3e0",
+      "0x23d0600",
+      "0x58df360",
+      "0x58df790",
+      "0x58dfbc0",
+      "0x58dff20"
+    ],
+    "ancestors": 630,
+    "address_taken": [
+      "0x29781a0",
+      "0x2978c30",
+      "0x2979800",
+      "0x29799d0",
+      "0x2a109f0",
+      "0x2a12500",
+      "0x2a13770",
+      "0x2a92960",
+      "0x2b1df60",
+      "0x2cd8370",
+      "0x2cf0080",
+      "0x565dd80",
+      "0x56696e0",
+      "0x5a34440",
+      "0x5a6e1e0",
+      "0x5a82670"
+    ]
+  },
+  "controls_rejected": [
+    {
+      "label": "prepare stores to its incoming journal slot (0x58fcdab mov rax,[rsp+0x700] -> mov [rsp+0x700],rax)",
+      "rejected_by": [
+        "insns: instruction incoming journal load",
+        "reaching: reaching prepare: journal load to the stack-argument store",
+        "incoming: incoming writes prepare [rsp+0x700]"
+      ]
+    },
+    {
+      "label": "insert_order stores to its incoming journal slot (0x5903fa4 8b -> 89)",
+      "rejected_by": [
+        "insns: instruction journal to ring append rcx",
+        "paths: path definition insert_order: journal to ring append 0x5903fa3",
+        "incoming: incoming writes insert_order [rsp+0xed0]"
+      ]
+    },
+    {
+      "label": "prepare materializes rsp+0x700 (0x58fcdb6 lea rdi, [rsp+0x700])",
+      "rejected_by": [
+        "paths: path frame_pointers prepare: journal stack argument to insert_order",
+        "incoming: incoming high_pointers prepare [rsp+0x700]"
+      ]
+    },
+    {
+      "label": "book step overwrites the journal stack argument (0x559c8e1 mov [rsp], rdi)",
+      "rejected_by": [
+        "paths: path frame_pointers book step: journal Vec unchanged to the prepare call"
+      ]
+    },
+    {
+      "label": "book step overwrites the journal pointer field (0x559c8e1 mov [rsp+0x18], rdi)",
+      "rejected_by": [
+        "paths: path stack write book step: journal Vec unchanged to the prepare call 0x559c8e1"
+      ]
+    },
+    {
+      "label": "shared insert clobbers the journal register (0x58df37a mov r13, rdx)",
+      "rejected_by": [
+        "insns: instruction third argument spilled to [rsp+0x30]",
+        "reaching: reaching shared insert: journal at the length load",
+        "frame_slots: frame slot writes shared insert third-argument spill"
+      ]
+    },
+    {
+      "label": "ring append writes its journal spill again (0x59118cc mov [rsp+0x20], rcx)",
+      "rejected_by": [
+        "insns: instruction spill [book+0x110] to [rsp+0x18]",
+        "reaching: reaching ring append: journal spill at the outgoing-area sub",
+        "frame_slots: frame slot writes ring append journal spill"
+      ]
+    },
+    {
+      "label": "shared insert skips the journal push (0x58df4c3 jmp 0x58df505)",
+      "rejected_by": [
+        "insns: instruction record kind 2",
+        "reaching: reaching shared insert: journal at the length load",
+        "frame_slots: frame slot writes shared insert 0x2b8 record frame [rsp+0x40, rsp+0x2f8)",
+        "dominators: dominator journal length store before the free-head load",
+        "regions: region blocks shared insert to the free-head load"
+      ]
+    },
+    {
+      "label": "modify consumer call retargeted to the removal (0x555dd26 call 0x58e2a80)",
+      "rejected_by": [
+        "regions: region sites modify from removal return to placement"
+      ]
+    },
+    {
+      "label": "list A guard inverted (0x5903a47 je -> jne)",
+      "rejected_by": [
+        "guards: guard shape list A"
+      ]
+    },
+    {
+      "label": "shared insert loads another GOT slot as memcpy (0x58df4ef disp + 8)",
+      "rejected_by": [
+        "insns: instruction memcpy slot load",
+        "import_calls: import call slot shared insert memcpy pointer"
+      ]
+    },
+    {
+      "label": "ring append calls the 0x2c8 shared insert (0x59119d1 call 0x58df790)",
+      "rejected_by": [
+        "calls: call ring append shared insert",
+        "census: census direct callers of 0x58df360",
+        "paths: path calls ring append: journal reload to shared insert"
+      ]
+    },
+    {
+      "label": "unlink writes the freed index to +0x18 instead of the free head +0x20",
+      "rejected_by": [
+        "insns: instruction free head = freed index"
+      ]
+    },
+    {
+      "label": "ring append == 1 arm reloads [rsp+0x18] ([book+0x110]) as the journal (0x5911a2e mov rcx,[rsp+0x18]; review finding 1 overlay)",
+      "rejected_by": [
+        "insns: instruction journal reload rcx, == 1 arm (no outgoing-area sub on this arm)"
+      ]
+    },
+    {
+      "label": "ring append == 1 arm clobbers the journal register before the call (0x5911a33 mov r8,rbp -> mov rcx,rbp)",
+      "rejected_by": [
+        "insns: instruction accumulator r8, == 1 arm",
+        "paths: path register write ring append == 1 arm: journal reload to shared insert 0x5911a33",
+        "reaching: reaching ring append == 1 arm: journal register at the shared-insert call"
+      ]
+    },
+    {
+      "label": "ring append == 1 arm journal spill written again before the reload (0x5911985 mov [rsp+0x28],r15 -> mov [rsp+0x20],r15)",
+      "rejected_by": [
+        "reaching: reaching ring append == 1 arm: journal spill at the reload",
+        "frame_slots: frame slot writes ring append journal spill"
+      ]
+    },
+    {
+      "label": "ring append arm test falls through to the == 1 arm unconditionally (0x5911937 jne -> 2-byte nop)",
+      "rejected_by": [
+        "reaching: reaching ring append: journal spill at the outgoing-area sub",
+        "regions: region target unreachable 0x5911890",
+        "guards: guard shape ring append == 1 arm"
+      ]
+    },
+    {
+      "label": "ring append loads [rdi+0x118] instead of [rdi+0x110] (0x59118c8 10->18)",
+      "rejected_by": [
+        "insns: instruction load [book+0x110]"
+      ]
+    },
+    {
+      "label": "shared insert spills the third argument to [rsp+0x38] (0x58df37e 30->38)",
+      "rejected_by": [
+        "insns: instruction third argument spilled to [rsp+0x30]",
+        "reaching: reaching rsp moves 0x58df36a",
+        "frame_slots: frame slot writes shared insert third-argument spill"
+      ]
+    },
+    {
+      "label": "shared insert stores record +0x20 instead of +0x28 (0x58df4b6 68->60)",
+      "rejected_by": [
+        "insns: instruction record +0x28 = third argument",
+        "reaching: reaching rsp moves 0x58df36a",
+        "frame_slots: frame slot writes shared insert record +0x28"
+      ]
+    },
+    {
+      "label": "ring append overwrites [rsp+0x20] after the sub (0x59119b9 mov [rsp+0x20],rbx; nop)",
+      "rejected_by": [
+        "insns: instruction slab rdi, != 1 arm",
+        "paths: path stack write ring append != 1 arm: [book+0x110] slot across the sub to the rdx reload, then rdx to the call 0x59119b9",
+        "reaching: reaching ring append != 1 arm: slab rdi at the call",
+        "frame_slots: frame slot writes ring append journal spill"
+      ]
+    },
+    {
+      "label": "insert_order writes [rsp+8] again before the ring-append call (0x5903f4b mov [rsp+8],rax)",
+      "rejected_by": [
+        "reaching: reaching insert_order: book slot at the reload",
+        "frame_slots: frame slot writes insert_order book slot"
+      ]
+    },
+    {
+      "label": "book step uses stride 0x90 (0x559c818 shl 5 -> 4)",
+      "rejected_by": [
+        "insns: instruction index * 0x120"
+      ]
+    },
+    {
+      "label": "book step reciprocal constant + 1 (0x559c79e 4b->4c)",
+      "rejected_by": [
+        "insns: instruction reciprocal of 10000",
+        "reciprocals: reciprocal exactness book step dex = asset / 10000"
+      ]
+    },
+    {
+      "label": "Book serialize reads the asset value at self+0x118 (0x5913fbe 10->18)",
+      "rejected_by": [
+        "insns: instruction asset value = u64 self+0x110"
+      ]
+    },
+    {
+      "label": "Book serialize key lea moves one byte (\"sset...\") (0x5913fa0 c2->c3)",
+      "rejected_by": [
+        "literals: literal address Book serialize asset"
+      ]
+    },
+    {
+      "label": "Book visit_seq stores element 4 at +0x108 (0x2fad00a 10->08)",
+      "rejected_by": [
+        "insns: instruction output +0x110 = element 4"
+      ]
+    },
+    {
+      "label": "Book visit_seq expected slot points at the length word (0x2facd43 79->81)",
+      "rejected_by": [
+        "str_slots: str slot address invalid_length(4) expected"
+      ]
+    },
+    {
+      "label": "shared insert reuse-path jmp loops back before the record copy (0x58df60a jmp 0x58df4df)",
+      "rejected_by": [
+        "reaching: reaching shared insert: journal at the buffer load",
+        "regions: region blocks shared insert to the free-head load",
+        "unreachable: unreachable shared insert append copy cannot reach the record copy"
+      ]
+    },
+    {
+      "label": "unlink writes its fourth-argument spill again (0x58dffbb mov [rsp+0x38],rbp)",
+      "rejected_by": [
+        "reaching: reaching unlink: fourth-argument spill at the reload",
+        "frame_slots: frame slot writes unlink fourth-argument spill"
+      ]
+    },
+    {
+      "label": "removal passes [book+0x108] as rcx (0x58e314e 10->08)",
+      "rejected_by": [
+        "insns: instruction removal passes [book+0x110] as rcx"
+      ]
+    },
+    {
+      "label": "Book visit_seq overwrites the element-4 result word (0x2facc8b mov [rsp+0x98],rax)",
+      "rejected_by": [
+        "paths: path stack write Book visit_seq: element-4 result word unchanged from the call to the save 0x2facc8b"
+      ]
+    },
+    {
+      "label": "ring append != 1 arm: SSE store to the [book+0x110] slot after the sub (0x59119b9 movups [rsp+0x20], xmm0; nop)",
+      "rejected_by": [
+        "insns: instruction slab rdi, != 1 arm",
+        "paths: path stack write ring append: journal reload to shared insert 0x59119b9",
+        "reaching: reaching ring append != 1 arm: slab rdi at the call",
+        "frame_slots: frame slot writes ring append journal spill"
+      ]
+    },
+    {
+      "label": "shared insert: SSE store over record +0x20..+0x30 before the copy (0x58df4b7 movups [rsp+0x60], xmm0)",
+      "rejected_by": [
+        "insns: instruction record +0x30 = oid",
+        "reaching: reaching shared insert: record +0x28 at the record copy",
+        "frame_slots: frame slot writes shared insert record +0x28"
+      ]
+    },
+    {
+      "label": "shared insert: an extra record store before the copy (0x58df45e mov [rsp+0x50], rax)",
+      "rejected_by": [
+        "frame_slots: frame slot writes shared insert 0x2b8 record frame [rsp+0x40, rsp+0x2f8)"
+      ]
+    },
+    {
+      "label": "section (d): SSE store over the asset spill inside its region (0x59049a6 movups [rsp+0x6f0], xmm0)",
+      "rejected_by": [
+        "scoped_slots: scoped reaching insert_order: asset spill [rsp+0x6f0] at the reload for [rsp+0x60]"
+      ]
+    },
+    {
+      "label": "section (d): an unreviewed frame pointer below the asset spill inside its region (0x59049c3 lea rax, [rsp+0x6e8])",
+      "rejected_by": [
+        "scoped_slots: scoped region pointers insert_order: asset spill [rsp+0x6f0] at the reload for [rsp+0x60]"
+      ]
+    },
+    {
+      "label": "section (d): RSI clobbered before size modify 0x5904d05 (0x5904cf0 mov rsi, [rsp+0x10])",
+      "rejected_by": [
+        "reaching: reaching insert_order: RSI at size modify 0x5904d05"
+      ]
+    },
+    {
+      "label": "section (d): a second record +0x28 store in size modify 0x5192060 (0x51920e1 mov [rsp+0x38], rcx)",
+      "rejected_by": [
+        "insns: instruction size modify 0x5192060: oid to record +0x30",
+        "reaching: reaching size modify 0x5192060: record +0x28 at the record copy",
+        "frame_slots: frame slot writes size modify 0x5192060 record +0x28"
+      ]
+    },
+    {
+      "label": "section (d): the second fill copy overwritten before the RSI load (0x59031ba mov [rsp+0xe68], r14)",
+      "rejected_by": [
+        "paths: path stack write insert_order: second fill copy +0x248 unchanged to the RSI load (no overflow) 0x59031ba"
+      ]
+    },
+    {
+      "label": "section (d): the CGU-A 0x2c8 copy storing RDX at record +0x28 (0x25da27c mov [rsp+0x38], rdx)",
+      "rejected_by": [
+        "insns: instruction size modify 0x25da200: RSI to record +0x28"
+      ]
+    }
+  ],
+  "scope": "selected static facts, CFG regions and direct/relocated call reachability; not runtime, indirect-dispatch or whole-component equivalence"
+}

@@ -1,0 +1,29 @@
+$ verify.py --rebuild
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+display_name-direct 0x2392200..0x2392308 raw 249/264, 4 operands placed
+liquidator_keys 0x285e480..0x285e5bf raw 299/319, 5 operands placed
+sub_spot_transfer 0x285e5c0..0x285e6d8 raw 271/280, 3 operands placed
+sign_validators-direct 0x296e160..0x296e2a1 raw 305/321, 4 operands placed
+l1_status-direct 0x2b91050..0x2b9119e raw 327/334, 2 operands placed
+display_name-timed 0x532ff90..0x5330098 raw 250/264, 4 operands placed
+l1_status-timed 0x58c1540..0x58c168e raw 327/334, 2 operands placed
+sign_validators-timed 0x58c2cc0..0x58c2e01 raw 308/321, 4 operands placed
+8 FDEs 2437 bytes
+$ python3 -B -m unittest -v tests.test_action_dispatch_request_wrappers_2_115
+test_all_functions (tests.test_action_dispatch_request_wrappers_2_115.RequestWrappers2.test_all_functions) ... ok
+test_changed_records (tests.test_action_dispatch_request_wrappers_2_115.RequestWrappers2.test_changed_records) ... ok
+test_every_body_byte_matters (tests.test_action_dispatch_request_wrappers_2_115.RequestWrappers2.test_every_body_byte_matters) ... ok
+test_l1_status_copies_differ (tests.test_action_dispatch_request_wrappers_2_115.RequestWrappers2.test_l1_status_copies_differ) ... ok
+test_registered_windows (tests.test_action_dispatch_request_wrappers_2_115.RequestWrappers2.test_registered_windows) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.101s
+
+OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2

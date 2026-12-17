@@ -155,6 +155,41 @@ def test_header_count_read_at_qword_width():
     assert free_size((1 << 64) + 3) == 56
     assert free_size((1 << 60) + 1) == 24
 
+def test_hw_exact_integer_refused_before_mutation():
+    import math
+    for bad in (True, 8.0, 8.5, math.nan, math.inf, -1, "8"):
+        try:
+            size_for_hw(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("hw spelling accepted: %r" % (bad,))
+        old = Table(1, [(None, None)])
+        obj = Obj(array=old, log=3)
+        try:
+            replace(obj, bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("replace hw accepted: %r" % (bad,))
+        assert obj.array is old and obj.log == 3  # nothing mutated
+    class HwSubclass(int):
+        pass
+    try:
+        size_for_hw(HwSubclass(8))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("int subclass hw accepted")
+    for bad in (True, 8.0, -1, "8"):
+        try:
+            allocation_bytes(bad)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("allocation n accepted: %r" % (bad,))
+
+
 TESTS = [
     test_sizing_small,
     test_sizing_loop,
@@ -171,6 +206,7 @@ TESTS = [
     test_dispose_helper_weak_paths,
     test_free_sizes,
     test_header_count_read_at_qword_width,
+    test_hw_exact_integer_refused_before_mutation,
 ]
 
 

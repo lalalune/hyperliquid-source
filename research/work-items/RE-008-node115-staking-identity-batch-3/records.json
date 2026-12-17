@@ -1,0 +1,82 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=rlib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Crelocation-model=pie"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "is_active_validator",
+   "start": 57443376,
+   "end": 57444214,
+   "source_offset": 0,
+   "source_body_sha256": "573eac7a6e2fb58f35ee474796aa01ef3a1720070b97baa45bf5e05917811d55",
+   "target_body_sha256": "94c999eea6c18067795cd0a3955b563c9e6f2852a552b4f2befad5fcfb30c9ed",
+   "relocations": [
+    {
+     "offset": 190,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 580,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 679,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 190,
+     "target": "0x4551810",
+     "role": "ring search (contract)"
+    },
+    {
+     "offset": 580,
+     "target": "0x37c5530",
+     "role": "B-tree iterator step (contract)"
+    },
+    {
+     "offset": 679,
+     "target": "0x36dae30",
+     "role": "error drop (contract)"
+    }
+   ],
+   "comparison": {
+    "bytes": 838,
+    "raw_equal_bytes": 829,
+    "relocation_bytes": 12,
+    "non_relocation_bytes": 826,
+    "equal_non_relocation_bytes": 826,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     190,
+     191,
+     192,
+     580,
+     581,
+     582,
+     679,
+     680,
+     681
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

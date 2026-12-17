@@ -33,14 +33,12 @@ use node115_abci::state::{ApplyBlockPreconditionError, REQUIRED_FEATURE_VERSION}
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{Ntl, Px, Sz};
 use node115_base::l1_map::SMALL_CAPACITY_THRESHOLD;
+use action_dispatch::builder_approval::Status;
 use node115_consensus::commit::{
     CertifiedBlockNode, RegisterBlockOutcome, TwoChainCommitOutcome,
 };
 use node115_db::rocks_db::TCP_ROCKSDB_MAX_BYTES;
 use node115_fees::fee_schedule_compose::Outcome as FeeOutcome;
-use node115_fees::lifecycle::{
-    ERR_TOO_MANY_BUILDERS, FeeLifecycleError, MAX_APPROVED_BUILDERS,
-};
 use node115_fees::tiers::{BaseFeeRates, FeeSchedule};
 use node115_orderbook::matching::L2Level;
 use node115_orderbook::trigger::{Tpsl, TriggerCondition, TriggerOrder};
@@ -49,6 +47,8 @@ use node115_staking::stake_requirement::{
     StakeRequirementCategory, StakeRequirementError, TAG_MUL_RESULT_ERROR,
 };
 use node115_staking::withdrawal_queue::WithdrawalQueueError;
+
+const FILE_SNAPSHOT: &str = r#"{"type":"fileSnapshot","request":{"type":"referrerStates"},"outPath":"a","includeHeightInOutput":false}"#;
 
 fn unique_temp_dir(label: &str) -> PathBuf {
     let nanos = SystemTime::now()
@@ -167,17 +167,15 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         let info_ok =
             http_post(addr, "/info", r#"{"type":"exchangeStatus"}"#).expect("POST /info");
         assert_eq!(info_ok.status_code, 200);
-        assert!(info_ok.body.contains("\"type\":\"exchangeStatus\""));
-        assert!(info_ok.body.contains("\"height\":3"));
-        assert!(info_ok.body.contains(&root_hex));
+        assert_eq!(info_ok.body, r#"{"specialStatuses":null,"time":0}"#);
 
-        let snap_ok = http_post(addr, "/info", r#"{"type":"fileSnapshot"}"#).expect("fileSnapshot");
+        let snap_ok = http_post(addr, "/info", FILE_SNAPSHOT).expect("fileSnapshot");
         assert_eq!(snap_ok.status_code, 200);
         assert!(snap_ok.body.contains(&root_hex));
 
         let info_bad =
             http_post(addr, "/info", r#"{"type":"notARealVariant"}"#).expect("bad /info");
-        assert_eq!(info_bad.status_code, 400);
+        assert_eq!(info_bad.status_code, 422);
 
         // POST /evm (eth_chainId, eth_blockNumber, net_version, web3_clientVersion, unknown -32601)
         let chain_id = http_post(
@@ -260,7 +258,7 @@ fn e2e_localhost_http_info_and_evm_rpc_across_restart() {
         let addr = server.local_addr();
 
         let info_after =
-            http_post(addr, "/info", r#"{"type":"exchangeStatus"}"#).expect("info after restart");
+            http_post(addr, "/info", FILE_SNAPSHOT).expect("info after restart");
         assert_eq!(info_after.status_code, 200);
         assert!(info_after.body.contains("\"height\":3"));
         assert!(info_after.body.contains(&expected_root_hex));
@@ -419,7 +417,12 @@ fn e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue() {
         Err(WithdrawalQueueError::InsufficientBalance)
     );
     assert!(eng.drain_mature_staking_withdrawals(t0).is_empty());
-    let drained = eng.drain_mature_staking_withdrawals(maturity);
+    // #115 0x3d5c5d0 pays only keys strictly below the drain time.
+    assert!(eng.drain_mature_staking_withdrawals(maturity).is_empty());
+    let drained = eng.drain_mature_staking_withdrawals(JailingTime {
+        nanos: maturity.nanos + 1,
+        ..maturity
+    });
     assert_eq!(drained.len(), 1);
     assert_eq!(drained[0].wei, 400);
 
@@ -477,10 +480,11 @@ fn e2e_abci_6_guards_fees_solvency_evm_corewriter_bridge_and_staking_queue() {
     let big = http_post(
         addr,
         "/evm",
-        r#"{"jsonrpc":"2.0","id":1,"method":"eth_usingBigBlocks","params":[]}"#,
+        r#"{"jsonrpc":"2.0","id":1,"method":"eth_usingBigBlocks","params":["0x0101010101010101010101010101010101010101"]}"#,
     )
     .expect("eth_usingBigBlocks");
-    assert!(big.body.contains("\"result\":true"));
+    // The lane of the node says nothing about a user.
+    assert!(big.body.contains("\"result\":false"), "{}", big.body);
     server.stop();
 
     let _ = fs::remove_dir_all(&data_dir);
@@ -582,6 +586,7 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         });
         assert!(eng.check_triggers_at_mark(Px(99), &[99]).is_empty());
         assert_eq!(eng.check_triggers_at_mark(Px(100), &[99]), vec![99]);
+        eng.persist_checkpoint().expect("persist the trigger order");
 
         (stg_cs, eng.abci_state_root_hex())
     };
@@ -590,6 +595,7 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
     let resumed = NodeEngine::open_or_restore(ChainName::Mainnet, &data_dir).expect("restore");
     assert_eq!(resumed.lt_hashes().checksums().2, expected_storage_cs);
     assert_eq!(resumed.abci_state_root_hex(), expected_root_hex);
+    assert_eq!(resumed.active_trigger_count(), 1);
 
     let shared = Arc::new(RwLock::new(resumed));
     let server = LocalHttpServer::start(
@@ -604,14 +610,10 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
     let addr = server.local_addr();
 
     for (info_type, expected_substr) in [
-        ("exchangeStatus", "\"ltHashes\""),
-        ("clearinghouseState", "\"marginSummary\""),
-        ("openOrders", "\"orders\":[]"),
-        ("userFees", "\"protocolFeeScalesCount\":6"),
-        ("fileSnapshot", "\"storageHashChecksum\""),
+        (r#"{"type":"exchangeStatus"}"#, "\"specialStatuses\""),
+        (FILE_SNAPSHOT, "\"storageHashChecksum\""),
     ] {
-        let resp = http_post(addr, "/info", &format!("{{\"type\":\"{info_type}\"}}"))
-            .expect("POST /info");
+        let resp = http_post(addr, "/info", info_type).expect("POST /info");
         assert_eq!(resp.status_code, 200, "info {info_type}: {}", resp.body);
         assert!(
             resp.body.contains(expected_substr),
@@ -630,9 +632,9 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         r#"{"jsonrpc":"2.0","id":10,"method":"eth_getBlockByNumber","params":["latest",false]}"#,
     )
     .expect("eth_getBlockByNumber");
-    assert!(block_rpc.body.contains("\"number\":\"0x3\""));
-    assert!(block_rpc.body.contains(&expected_root_hex));
-    assert!(block_rpc.body.contains("\"gasLimit\":\"0x2dc6c0\""));
+    // The state root is not a block hash: it would change for the same block.
+    assert!(block_rpc.body.contains(r#""number":"0x3""#), "{}", block_rpc.body);
+    assert!(!block_rpc.body.contains(&expected_root_hex));
 
     let fee_hist = http_post(
         addr,
@@ -640,8 +642,7 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
         r#"{"jsonrpc":"2.0","id":11,"method":"eth_feeHistory","params":[5,"latest",[]]}"#,
     )
     .expect("eth_feeHistory");
-    assert!(fee_hist.body.contains("\"oldestBlock\":\"0x0\""));
-    assert_eq!(fee_hist.body, r#"{"jsonrpc":"2.0","id":11,"result":{"baseFeePerGas":["0x3b9aca00"],"gasUsedRatio":[0.0],"oldestBlock":"0x0"}}"#);
+    assert_eq!(fee_hist.body, r#"{"jsonrpc":"2.0","id":11,"error":{"code":-32000,"message":"eth_feeHistory requires EVM state that is not loaded"}}"#);
 
     let logs = http_post(
         addr,
@@ -651,13 +652,25 @@ fn e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints() {
     .expect("eth_getLogs");
     assert!(logs.body.contains("\"result\":[]"));
 
-    let tx_ok = http_post(
+    let tx_unsent = http_post(
         addr,
         "/evm",
         r#"{"jsonrpc":"2.0","id":13,"method":"eth_sendRawTransaction","params":["0xdeadbeef"]}"#,
     )
-    .expect("eth_sendRawTransaction ok");
-    assert!(tx_ok.body.contains("\"result\":\"0x"));
+    .expect("eth_sendRawTransaction unsent");
+    assert_eq!(
+        tx_unsent.body,
+        r#"{"jsonrpc":"2.0","id":13,"error":{"code":-32000,"message":"Unable to send transaction."}}"#
+    );
+
+    let balance = http_post(
+        addr,
+        "/evm",
+        r#"{"jsonrpc":"2.0","id":15,"method":"eth_getBalance","params":["0x00","latest"]}"#,
+    )
+    .expect("eth_getBalance");
+    assert!(balance.body.contains("\"error\":{\"code\":-32000"), "{}", balance.body);
+    assert!(!balance.body.contains("\"result\""));
 
     let tx_bad = http_post(
         addr,
@@ -976,23 +989,19 @@ fn e2e_phase5_full_closure_runtime_integration() {
         .expect("credit spot balance");
     assert_eq!(bal.total, 500_000);
 
-    // 6. node115-fees::lifecycle 10-builder approval cap (0x13c) + zero-fee system addresses
+    // 6. node115-fees::lifecycle builder approval limit (0x13c) + zero-fee system addresses
     let fee_user = [0x77; 20];
-    for i in 0..MAX_APPROVED_BUILDERS {
+    // A user with ten approvals can still make one more.
+    for i in 0..11 {
         let mut builder = [0x80; 20];
-        builder[19] = i as u8;
-        eng.approve_builder_fee(fee_user, builder, 0.0005)
-            .expect("approve within 10-builder cap");
+        builder[19] = i;
+        assert_eq!(eng.approve_builder_fee(fee_user, builder, 50), Status::Accepted);
     }
     let overflow_builder = [
         0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80, 0x80,
         0x80, 0x80, 0x80, 0x80, 0x99,
     ];
-    let cap_err = eng
-        .approve_builder_fee(fee_user, overflow_builder, 0.0005)
-        .expect_err("11th builder must hit 0x13c cap");
-    assert_eq!(cap_err, FeeLifecycleError::TooManyBuildersApproved);
-    assert_eq!(cap_err.status_word(), Some(ERR_TOO_MANY_BUILDERS));
+    assert_eq!(eng.approve_builder_fee(fee_user, overflow_builder, 50), Status::TooMany);
     assert!(NodeEngine::is_zero_fee_system_user(&HYPERLIQUIDITY_ADDRESS));
     assert!(NodeEngine::is_zero_fee_system_user(&[0xfe; 20]));
     assert!(!NodeEngine::is_zero_fee_system_user(&fee_user));

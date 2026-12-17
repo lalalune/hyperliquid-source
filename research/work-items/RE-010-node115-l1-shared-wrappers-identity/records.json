@@ -1,0 +1,266 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-010-node115-l1-shared-wrappers-identity",
+  "component": "l1-shared",
+  "issue": 3914,
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "cargo": "cargo +1.95.0 build --offline --locked --release",
+  "profile": {
+    "opt_level": 2,
+    "lto": false,
+    "codegen_units": 16,
+    "overflow_checks": true
+  },
+  "builds": 2,
+  "total_bytes": 1580,
+  "total_non_reloc_bytes": 1476,
+  "bodies_bin_sha256": "49b0ab0843da25de0d0b9e6864cf68298200160e5256b44980efbc425c591823",
+  "windows": [
+    {
+      "id": "node115-i3914-l1-shared-gated-address-set-46e8b90",
+      "name": "init_gated5",
+      "label": "Five-key BTreeSet<[u8; 20]> gated static initialiser (l1/src/chain_ext.rs, 0x46e8b90)",
+      "start": "0x46e8b90",
+      "end": "0x46e90c7",
+      "size": 1335,
+      "fde": {
+        "fde": 19651660,
+        "cie": 17028612,
+        "start": 74353552,
+        "end": 74354887,
+        "lsda": 3444520
+      },
+      "body_offset": 0,
+      "target_body_sha256": "7a5fbee77563344c3da71e76f2c545f2141677c838b5512065acde22bde3b9b7",
+      "source_body_sha256": "2811bd81f2b91f3bdb59ab1e27935795c74e94055e9a13e06c7c5ba8790aeb5f",
+      "non_reloc_bytes": 1271,
+      "relocations": [
+        {
+          "offset": 107,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x370bed0"
+        },
+        {
+          "offset": 138,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x7db80a"
+        },
+        {
+          "offset": 145,
+          "width": 4,
+          "type": 42,
+          "addend": -4,
+          "target_va": "0x64dfb50"
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x7db81e"
+        },
+        {
+          "offset": 344,
+          "width": 4,
+          "type": 42,
+          "addend": -4,
+          "target_va": "0x64dfb50"
+        },
+        {
+          "offset": 529,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x7db832"
+        },
+        {
+          "offset": 536,
+          "width": 4,
+          "type": 42,
+          "addend": -4,
+          "target_va": "0x64dfb50"
+        },
+        {
+          "offset": 721,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x7db846"
+        },
+        {
+          "offset": 728,
+          "width": 4,
+          "type": 42,
+          "addend": -4,
+          "target_va": "0x64dfb50"
+        },
+        {
+          "offset": 967,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x370bed0"
+        },
+        {
+          "offset": 1066,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x370bed0"
+        },
+        {
+          "offset": 1165,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x370bed0"
+        },
+        {
+          "offset": 1264,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x370bed0"
+        },
+        {
+          "offset": 1317,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x392ea10"
+        },
+        {
+          "offset": 1325,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x63f0a50"
+        },
+        {
+          "offset": 1331,
+          "width": 4,
+          "type": 41,
+          "addend": -4,
+          "target_va": "0x64df4c0"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3914-l1-shared-chain-ext-tag3-wrapper-46f40b0",
+      "name": "tag3_wrapper",
+      "label": "l1/src/chain_ext.rs tag-3 wrapper selector (0x46f40b0)",
+      "start": "0x46f40b0",
+      "end": "0x46f411d",
+      "size": 109,
+      "fde": {
+        "fde": 15699656,
+        "cie": 13266648,
+        "start": 74399920,
+        "end": 74400029,
+        "lsda": null
+      },
+      "body_offset": 1335,
+      "target_body_sha256": "1f299dddcbb3e230624018a826b49dffc6a4b4ecedee21ccb97a6885ef26dd49",
+      "source_body_sha256": "f99d9fe71291b3def41c436bea81cf9026bd7b834ecd7cb0ddfb68d236a97993",
+      "non_reloc_bytes": 73,
+      "relocations": [
+        {
+          "offset": 8,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x64fdba8"
+        },
+        {
+          "offset": 19,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x64fdb90"
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "type": 41,
+          "addend": -4,
+          "target_va": "0x64e5be8"
+        },
+        {
+          "offset": 41,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x64fdb90"
+        },
+        {
+          "offset": 63,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x64fdba8"
+        },
+        {
+          "offset": 70,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x6493680"
+        },
+        {
+          "offset": 77,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x64936a8"
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "type": 41,
+          "addend": -4,
+          "target_va": "0x64df9f0"
+        },
+        {
+          "offset": 104,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x64fdb90"
+        }
+      ]
+    },
+    {
+      "id": "node115-i3914-l1-shared-decimal-scaler-w1-46aa250",
+      "name": "decimal_scaler_w1",
+      "label": "l1-shared decimal_scaler w1 USDC 6-digit wrapper (0x46aa250)",
+      "start": "0x46aa250",
+      "end": "0x46aa2d8",
+      "size": 136,
+      "fde": {
+        "fde": 15678340,
+        "cie": 13266648,
+        "start": 74097232,
+        "end": 74097368,
+        "lsda": null
+      },
+      "body_offset": 1444,
+      "target_body_sha256": "3ef09251563cc5f229eaecb93362424cf4f732c7222fdeb513a11d7790254329",
+      "source_body_sha256": "6cc4b59295fd9358b5c4f75efa6c67d2ea2213eef2d001647f9eafbfd0f98cdf",
+      "non_reloc_bytes": 132,
+      "relocations": [
+        {
+          "offset": 23,
+          "width": 4,
+          "type": 41,
+          "addend": -4,
+          "target_va": "0x64e6468"
+        }
+      ]
+    }
+  ]
+}

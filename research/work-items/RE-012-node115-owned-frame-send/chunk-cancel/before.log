@@ -1,0 +1,10 @@
+   Compiling node115-owned-frame-send v0.1.0 (<repo>/src/node115-owned-frame-send)
+error[E0425]: cannot find function `cancel_timer` in this scope
+  --> tests/cancel.rs:45:28
+   |
+45 |                 let done = cancel_timer(&driver, &id).unwrap();
+   |                            ^^^^^^^^^^^^ not found in this scope
+
+error[E0425]: cannot find function `cancel_timer` in this scope
+  --> tests/cancel.rs:58:25
+   |

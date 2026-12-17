@@ -6,6 +6,7 @@
 FROM --platform=linux/amd64 rust:1.95.0-bookworm@sha256:6258907abe69656e41cd992e0b705cdcfabcbbe3db374f92ed2d47121282d4a1 AS builder
 
 WORKDIR /build
+COPY LICENSE ./
 COPY src ./src
 
 ENV CARGO_BUILD_JOBS=4
@@ -16,7 +17,8 @@ RUN cargo build \
     --locked \
     --release \
     --manifest-path src/hl-node/Cargo.toml \
-    --bin hl-node
+    --bin hl-node \
+    && src/hl-node/collect-notices.sh /build/notices
 
 FROM --platform=linux/amd64 ubuntu:24.04@sha256:562111b88caa79c71391c0c4d3c2114a7d5c35915c20561fd893cb1e07929e6b AS runtime
 
@@ -32,15 +34,23 @@ RUN groupadd --gid "${USER_GID}" "${USERNAME}" \
     && chown -R "${USERNAME}:${USERNAME}" "/home/${USERNAME}/hl"
 
 COPY --from=builder /build/target/release/hl-node /usr/local/bin/hl-node
+# Licence notices of the statically linked packages and the Rust standard library.
+COPY --from=builder /build/notices /usr/share/doc/hl-node
 
 USER "${USERNAME}"
 WORKDIR "/home/${USERNAME}"
 VOLUME ["/home/hluser/hl/data"]
 
-EXPOSE 4000-4010
+EXPOSE 3001 4000-4010
 
+# hl-node, like node #115, has no SIGTERM handler, and PID 1 ignores a signal it
+# does not handle. Stored state is valid after a kill, so stop without the wait.
+STOPSIGNAL SIGKILL
+
+# The base image has no HTTP client; bash can open the socket itself.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-    CMD ["/usr/local/bin/hl-node", "--version"]
+    CMD ["/bin/bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/3001 && printf 'GET /health HTTP/1.1\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && grep -q '\"status\":\"ok\"' <&3"]
 
 ENTRYPOINT ["/usr/local/bin/hl-node"]
-CMD ["--chain", "Testnet", "run-non-validator", "--replica-cmds-style", "recent-actions", "--dry-run"]
+# Serves local state only. Peer networking is disabled in this build.
+CMD ["--chain", "Testnet", "run-non-validator", "--replica-cmds-style", "recent-actions", "--serve-info", "--serve-evm-rpc", "--data-dir", "/home/hluser/hl/data", "--http-bind", "0.0.0.0:3001"]

@@ -1,0 +1,60 @@
+RE-010 #3914 Linux x86-64 node #115
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+rustc 1.95.0 (59807616e 2026-04-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  work/hl-node-115.bin
+
+Original verifier and layout diagnostics
+ValueError: drift in records.json
+.windows[0].source_body_sha256 2b962424b6025d3025ddc7f15ed556acf29b3023ce7686fecdbc0721eb60b6f0 7094bc7d256049766425a36dc1ce99db3907c878d286e35a81c564e966579666
+.windows[1].source_body_sha256 7351f588c56dae27f7ff83e2e9aa8b9a095a6bd2bee2233d613847c3db293010 e0ca10a8a402b1f2aba33b03093617de9074262e828692ef5e0d2e7692151a34
+.windows[2].source_body_sha256 618e236e64c4423532a056d402c98f0ac14b533b9e31a2b4cb8707a75c1fbc75 91ea7d86305c09b12815efcc2c2dc16081526bb16ecc1f17ace827a86449f964
+blob changed bytes 25
+set1 changes 9 outside relocations [] rejected mutants 18
+set2 changes 8 outside relocations [] rejected mutants 18
+set3 changes 8 outside relocations [] rejected mutants 18
+fresh SHA 4723ec0848a135cd35cca12b638077f8e8ab3b7ad98aa001be3ff69f6f502b18 issued record d262574b8d9a7f4350153ac7af2a5d1c5a5ea2fb60dcd06a9c61775bf3d3b400
+set1 [('0x6b', 0), ('0x89', -16), ('0xd6', -19), ('0x171', 0), ('0x18f', -16), ('0x1d6', -19), ('0x271', 0), ('0x28f', -19), ('0x296', -16), ('0x381', 0), ('0x3b6', 0), ('0x3be', -16), ('0x3c4', -16)]
+set2 [('0x6b', 0), ('0x89', -16), ('0xd6', -19), ('0x171', 0), ('0x18f', -16), ('0x1d6', -19), ('0x271', 0), ('0x28f', -19), ('0x296', -16), ('0x381', 0), ('0x3b6', 0), ('0x3be', -16), ('0x3c4', -16)]
+set3 [('0x6b', 0), ('0x89', -16), ('0xd6', -19), ('0x171', 0), ('0x18f', -16), ('0x1d6', -19), ('0x271', 0), ('0x28f', -19), ('0x296', -16), ('0x381', 0), ('0x3b6', 0), ('0x3be', -16), ('0x3c4', -16)]
+
+Original registry failures
+test_l1_shared_decimal_fallback_byte_match_115.py
+AssertionError: Lists differ: [] != [70294000]
+FAILED (failures=1)
+test_l1_shared_decimal_scaler_byte_match_115.py
+AssertionError: Lists differ: [] != [69331408]
+FAILED (failures=1)
+test_l1_shared_hard_link_byte_match_115.py
+AssertionError: Lists differ: [] != [59604768]
+FAILED (failures=1)
+test_l1_shared_hash_byte_matches_115.py
+AssertionError: Lists differ: [59582752, 59583712] != [59582752, 59583232, 59583712, 59584240, 59584768, 82012912]
+FAILED (failures=1)
+test_l1_shared_nonce_set_byte_matches_115.py
+AssertionError: Lists differ: [43138096] != [43138096, 95452240]
+FAILED (failures=1)
+
+Updated packet verifier
+verified second linked layout 4723ec0848a135cd35cca12b638077f8e8ab3b7ad98aa001be3ff69f6f502b18
+[["set1", 968, 916, 916], ["set2", 968, 916, 916], ["set3", 968, 916, 916]]
+
+Six focused files, isolated offline run
+test_packet_replays (test_l1_shared_address_sets_115.AddressSetIdentity115Tests.test_packet_replays) ... ok
+test_registry_rows (test_l1_shared_address_sets_115.AddressSetIdentity115Tests.test_registry_rows) ... ok
+test_unrecognized_layouts_rejected (test_l1_shared_address_sets_115.AddressSetIdentity115Tests.test_unrecognized_layouts_rejected) ... ok
+test_registry_points_at_these_records (test_l1_shared_decimal_fallback_byte_match_115.L1SharedDecimalFallbackByteMatch115.test_registry_points_at_these_records) ... ok
+test_stored_bodies_match_target (test_l1_shared_decimal_fallback_byte_match_115.L1SharedDecimalFallbackByteMatch115.test_stored_bodies_match_target) ... ok
+test_registry_points_at_these_records (test_l1_shared_decimal_scaler_byte_match_115.L1SharedDecimalScalerByteMatch115.test_registry_points_at_these_records) ... ok
+test_stored_bodies_match_target (test_l1_shared_decimal_scaler_byte_match_115.L1SharedDecimalScalerByteMatch115.test_stored_bodies_match_target) ... ok
+test_registry_points_at_these_records (test_l1_shared_hard_link_byte_match_115.L1SharedHardLinkByteMatch115.test_registry_points_at_these_records) ... ok
+test_stored_bodies_match_target (test_l1_shared_hard_link_byte_match_115.L1SharedHardLinkByteMatch115.test_stored_bodies_match_target) ... ok
+test_registry_points_at_these_records (test_l1_shared_hash_byte_matches_115.L1SharedHashByteMatches115.test_registry_points_at_these_records) ... ok
+test_reject_retargeted_hash_windows (test_l1_shared_hash_byte_matches_115.L1SharedHashByteMatches115.test_reject_retargeted_hash_windows) ... ok
+test_stored_bodies_match_target (test_l1_shared_hash_byte_matches_115.L1SharedHashByteMatches115.test_stored_bodies_match_target) ... ok
+test_registry_points_at_these_records (test_l1_shared_nonce_set_byte_matches_115.L1SharedNonceSetByteMatches115.test_registry_points_at_these_records) ... ok
+test_stored_bodies_match_target (test_l1_shared_nonce_set_byte_matches_115.L1SharedNonceSetByteMatches115.test_stored_bodies_match_target) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 12.292s
+
+OK

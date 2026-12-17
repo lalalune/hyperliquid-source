@@ -1,0 +1,9 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-010-node115-asset-keys-285c210/verify.py
+{"placed_equal": true, "size": 225, "raw_equal_unplaced": 213, "control": {"size": 225, "sha256": "2bf61828cb6cc4dd7e444c74fcbee81c6488b2f5dd66cf9081bc50087ed30140", "placed_equal": false, "insns": [64, 64], "unmatched": 2}}
+exit=0
+$ python3 -c (records summary)
+{"target": {"start": "0x285c210", "end": "0x285c2f1", "size": 225, "sha256": "8c38908c77c3aca4186c5e7a38442990171f8ecaea7a438563c8d2387e77f7d0"}, "twins": [{"start": "0x285c210", "end": "0x285c2f1", "sha256": "8c38908c77c3aca4186c5e7a38442990171f8ecaea7a438563c8d2387e77f7d0", "placed_equal": true}, {"start": "0x58c08c0", "end": "0x58c09a1", "sha256": "7a61cc9057c45b194b988de5f1abf9d6db9d50c303dd6f7579b411a036734327", "placed_equal": true}], "callees": {"set_from_iter": "0x451e890", "set_evidence": "research/work-items/RE-010-node115-transfer-handlers/records.json", "drop_error": "0x44e0810"}, "bit_flips_rejected": 1800}
+{"symbol": "_ZN2ak10asset_keys17h3badc58bc23d951eE", "size": 225, "sha256": "5c36b1d6ae18b89b2eac9f394e8f6d4a92a489968e0710691e9684dc12042f78", "raw_equal_unplaced": 213, "outside_relocation_equal": 213, "placed_sha256": "8c38908c77c3aca4186c5e7a38442990171f8ecaea7a438563c8d2387e77f7d0", "placed_equal": true}
+[{"offset": 64, "kind": 4, "symbol": ".text._ZN4core3ptr30drop_in_place$LT$ak..Error$GT$17h927fceab09932c0bE", "addend": -4}, {"offset": 124, "kind": 4, "symbol": ".text._ZN4core3ptr30drop_in_place$LT$ak..Error$GT$17h927fceab09932c0bE", "addend": -4}, {"offset": 190, "kind": 4, "symbol": "_ZN120_$LT$alloc..collections..btree..set..BTreeSet$LT$T$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$T$GT$$GT$9from_iter17h68f1f7b916849868E", "addend": -4}]

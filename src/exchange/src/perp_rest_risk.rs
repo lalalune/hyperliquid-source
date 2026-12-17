@@ -11,7 +11,33 @@ use crate::{
 };
 use clearinghouse::leverage_aggregate::{Row, User};
 use dex_registry::registry::Pdi;
-use node115_assets::{PerpAsset, Side};
+use node115_assets::{OverflowSink, PerpAsset, Px, Side, Sz};
+use node115_orderbook::{
+    tif_name_codec::Tif, would_cross, CancelError, FillEvent, InsertError, InsertOrderRequest,
+    OrderRecord, OrderRelations, UnboundedRiskOracle,
+};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RestInsertError {
+    InvalidEntry,
+    Book(InsertError),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum RestCancelError {
+    Book(CancelError),
+    /// The order was unlinked before a missing or invalid risk snapshot
+    /// prevented release. Retrying the book cancellation cannot repair it.
+    AfterUnlink(OrderError),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PerpFillError {
+    InvalidFill,
+    Book(InsertError),
+    /// The trade already changed the book. Do not retry the fill.
+    AfterUnlink(OrderError),
+}
 
 /// Pair returned in RAX and RDX by 0x447fe90.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -87,6 +113,26 @@ fn add_signed(
     }
 }
 
+struct RestDelta {
+    user: crate::Address,
+    asset: PerpAsset,
+    side: Side,
+    price: Px,
+    lots: Sz,
+}
+
+impl RestDelta {
+    fn reservation(asset: PerpAsset, order: &OrderRecord) -> Self {
+        Self {
+            user: order.user,
+            asset,
+            side: order.side,
+            price: order.limit_px,
+            lots: order.orig_sz,
+        }
+    }
+}
+
 impl Exchange {
     /// Reach the first maker, or reserve the non-crossing order's margin.
     /// A late risk rejection consumes the additional rejection ID.
@@ -98,11 +144,11 @@ impl Exchange {
         report: impl FnMut(RestOverflow),
     ) -> Result<PerpInsertion<PerpMatchEntry>, OrderError> {
         self.with_perp_entry(request, inputs, |ex, entry| {
-            if entry.pending.order.crosses {
-                return Ok(());
+            if !entry.pending.order.crosses {
+                let limits = capacity(ex, &entry)?;
+                ex.reserve_perp_rest(&entry, inputs.context, limits, report)?;
             }
-            let limits = capacity(ex, entry)?;
-            ex.reserve_perp_rest(entry, inputs.context, limits, report)
+            Ok(entry)
         })
     }
 
@@ -113,7 +159,7 @@ impl Exchange {
         entry: &PerpMatchEntry,
         context: &OrderContext,
         limits: TradeLimits,
-        mut report: impl FnMut(RestOverflow),
+        report: impl FnMut(RestOverflow),
     ) -> Result<(), OrderError> {
         let order = entry.pending.order;
         let asset = order.asset;
@@ -128,6 +174,247 @@ impl Exchange {
         {
             return Err(OrderError::InvalidLayout);
         }
+        let delta = RestDelta {
+            user,
+            asset,
+            side: order.side,
+            price: entry.price,
+            lots: Sz(entry.requested_lots),
+        };
+        self.update_rest(delta, Some((entry, context, limits)), report)
+    }
+
+    /// Append a non-crossing entry after stage_perp_limit has reserved
+    /// its margin. Errors leave that reservation with the caller.
+    pub fn insert_reserved_perp_rest(
+        &mut self,
+        entry: &PerpMatchEntry,
+        sink: &mut impl OverflowSink,
+    ) -> Result<(), RestInsertError> {
+        let pending = &entry.pending;
+        let order = pending.order;
+        let opposite = self
+            .perp_books
+            .get(&order.asset)
+            .and_then(|book| book.best_px(order.side.opposite()));
+        if order.crosses
+            || order.immediate
+            || order.price != entry.price.0
+            || entry.requested_lots < order.lots
+            || entry.requested_lots > i64::MAX as u64
+            || would_cross(order.side, entry.price, opposite)
+        {
+            return Err(RestInsertError::InvalidEntry);
+        }
+
+        // The price check above excludes the matching loop, so insertion
+        // cannot consult a fill oracle or consume any opposing liquidity.
+        let book = self.perp_books.entry_or_default(order.asset);
+        book.insert_order(
+            pending.as_book_request(),
+            &mut UnboundedRiskOracle::default(),
+            sink,
+        )
+        .map_err(RestInsertError::Book)?;
+        // 0x23ee1e8..0x23ee200 sets +0xe0 and +0xe8 independently.
+        // Only the live size contributes to level and book totals.
+        let record = book
+            .find_order_mut(&order.user, pending.oid)
+            .expect("successful non-crossing insertion must rest");
+        record.orig_sz = Sz(entry.requested_lots);
+
+        // 0x23eebce calls 0x23fcb20 after indexing the slot. Account
+        // +0x20 is shared across markets and read by the next admission.
+        let count = self.open_orders.counts.entry(order.user).or_default();
+        *count = count.saturating_add(1);
+        Ok(())
+    }
+
+    /// Apply one already risk-approved ordinary fill to the book and
+    /// resting ledger. The caller owns taker remainder, position settlement
+    /// and fees. A replayed partial fill is a new fill, not idempotent.
+    pub fn apply_perp_fill(
+        &mut self,
+        asset: PerpAsset,
+        fill: FillEvent,
+        sink: &mut impl OverflowSink,
+        report: impl FnMut(RestOverflow),
+    ) -> Result<(), PerpFillError> {
+        use node115_fees::vlm::is_privileged_open_order_address;
+        let book = self
+            .perp_books
+            .get_mut(&asset)
+            .ok_or(PerpFillError::InvalidFill)?;
+        let maker = book
+            .get_order(fill.maker_oid)
+            .ok_or(PerpFillError::InvalidFill)?;
+        if maker.user != fill.maker
+            || maker.side == fill.taker_side
+            || maker.limit_px != fill.px
+            || maker.prev.is_some()
+            || book.best_px(maker.side) != Some(fill.px)
+            || maker.reduce_only
+            || maker.parent_oid.is_some()
+            || maker.peer_oid.is_some()
+            || !maker.child_oids.is_empty()
+            || fill.sz.0 == 0
+            || fill.sz > maker.sz
+            || fill.taker == maker.user
+            || (is_privileged_open_order_address(&fill.taker)
+                && is_privileged_open_order_address(&maker.user))
+        {
+            return Err(PerpFillError::InvalidFill);
+        }
+
+        // A slice bounded by the FIFO head cannot rest or sweep a second
+        // maker. Keep its original reservation across the book unlink.
+        let removal = (fill.sz == maker.sz).then(|| {
+            (
+                RestDelta::reservation(asset, maker),
+                book.open_order_count(&maker.user),
+            )
+        });
+        // This IOC only applies an approved fill. It never quotes fees or rests.
+        let slice = InsertOrderRequest {
+            oid: fill.taker_oid,
+            user: fill.taker,
+            side: fill.taker_side,
+            limit_px: fill.px,
+            sz: fill.sz,
+            tif: Tif::Ioc,
+            reduce_only: false,
+            timestamp: 0,
+            cloid: None,
+            builder: None,
+        };
+        let outcome = book
+            .insert_order(slice, &mut UnboundedRiskOracle::default(), sink)
+            .map_err(PerpFillError::Book)?;
+        debug_assert_eq!(outcome.fills, [fill]);
+        // 0x23ed5d3 queues only zero remainders for 0x23edc8e.
+        if let Some((delta, before)) = removal {
+            let after = book.open_order_count(&fill.maker);
+            self.finish_perp_removal(delta, before, after, report)
+                .map_err(PerpFillError::AfterUnlink)?;
+        }
+        Ok(())
+    }
+
+    /// Book and ledger effects of an ordinary perpetual cancellation.
+    /// Linked-order traversal, secondary indexes and event delivery
+    /// belong to the enclosing handler.
+    pub fn cancel_perp_rest(
+        &mut self,
+        asset: PerpAsset,
+        user: &crate::Address,
+        oid: u64,
+        sink: &mut impl OverflowSink,
+        report: impl FnMut(RestOverflow),
+    ) -> Result<OrderRecord, RestCancelError> {
+        let book = self
+            .perp_books
+            .get_mut(&asset)
+            .ok_or(RestCancelError::Book(CancelError::NotFound))?;
+        let before = book.open_order_count(user);
+        // 0x2c68b28 forwards the exchange to 0x23cf921 (+0x60, +0xa58).
+        let window = self
+            .priority_window_seconds
+            .map(|seconds| (self.block_time_ms, seconds));
+        let removed = book
+            .cancel_order_at(user, oid, window, sink)
+            .map_err(RestCancelError::Book)?;
+        let after = book.open_order_count(user);
+        let delta = RestDelta::reservation(asset, &removed);
+        self.finish_perp_removal(delta, before, after, report)
+            .map_err(RestCancelError::AfterUnlink)?;
+        Ok(removed)
+    }
+
+    fn finish_perp_removal(
+        &mut self,
+        delta: RestDelta,
+        slots_before: u64,
+        slots_after: u64,
+        report: impl FnMut(RestOverflow),
+    ) -> Result<(), OrderError> {
+        // A cancel or single-head IOC can remove only the selected slot.
+        // Both misses at 0x23d01a0/0x23d01f0 skip 0x23d025e but join release.
+        if slots_after < slots_before {
+            let count = self.open_orders.counts.entry(delta.user).or_default();
+            *count = count.saturating_sub(1);
+        }
+        // 0x23cfea8 saves +0xe8 for R9 at 0x23d029c.
+        self.release_perp_rest(
+            delta.asset,
+            delta.user,
+            delta.side,
+            delta.price,
+            delta.lots,
+            report,
+        )
+    }
+
+    /// Release the original size saved at +0xe8 after an unlink (0x23d029c).
+    /// Only a listed order had a count to remove at 0x23d025e.
+    pub fn release_removed_perp_rest(
+        &mut self,
+        removed: &crate::perp_removal::PerpRemoval,
+        listed: bool,
+        report: impl FnMut(RestOverflow),
+    ) -> Result<(), OrderError> {
+        let order = &removed.order;
+        if order.orig_sz.0 > i64::MAX as u64 || order.limit_px.0 > i64::MAX as u64 {
+            return Err(OrderError::InvalidLayout);
+        }
+        if listed {
+            let count = self.open_orders.counts.entry(order.user).or_default();
+            *count = count.saturating_sub(1);
+        }
+        self.release_perp_rest(
+            removed.asset, order.user, order.side, order.limit_px, order.orig_sz, report,
+        )
+    }
+
+    /// Release the specified resting quantity (0x4487db0). The caller
+    /// supplies the book limit price, independent of the current mark.
+    pub fn release_perp_rest(
+        &mut self,
+        asset: PerpAsset,
+        user: crate::Address,
+        side: Side,
+        price: Px,
+        lots: Sz,
+        report: impl FnMut(RestOverflow),
+    ) -> Result<(), OrderError> {
+        if lots.0 > i64::MAX as u64 {
+            return Err(OrderError::InvalidLayout);
+        }
+        self.update_rest(
+            RestDelta {
+                user,
+                asset,
+                side,
+                price,
+                lots,
+            },
+            None,
+            report,
+        )
+    }
+
+    fn update_rest(
+        &mut self,
+        delta: RestDelta,
+        reservation: Option<(&PerpMatchEntry, &OrderContext, TradeLimits)>,
+        mut report: impl FnMut(RestOverflow),
+    ) -> Result<(), OrderError> {
+        let RestDelta {
+            user,
+            asset,
+            side,
+            price: limit,
+            lots: Sz(lots),
+        } = delta;
         let house = &mut self
             .dex_registry
             .get_mut(Pdi(asset.pdi().0 as usize))
@@ -139,7 +426,9 @@ impl Exchange {
             .copied()
             .and_then(|v| u64::try_from(v).ok())
             .ok_or(OrderError::MissingOracle(asset))?;
-        limits.check(entry, price)?;
+        if let Some((entry, _, limits)) = reservation {
+            limits.check(entry, price)?;
+        }
         let pos = house
             .funding
             .accounts
@@ -153,10 +442,15 @@ impl Exchange {
                 .ok_or(OrderError::InvalidLayout)?;
             (position.size, terms.leverage)
         } else {
-            let risk = context
-                .markets
-                .get(&asset)
-                .ok_or(OrderError::MissingRisk(asset))?;
+            let fallback = if let Some((_, context, _)) = reservation {
+                context
+                    .markets
+                    .get(&asset)
+                    .ok_or(OrderError::MissingRisk(asset))?
+                    .first_tier_leverage
+            } else {
+                None
+            };
             let tier = house
                 .margin
                 .table_ids
@@ -164,20 +458,25 @@ impl Exchange {
                 .and_then(|id| house.margin.trade_tiers.get(id))
                 .and_then(|tiers| tiers.first())
                 .map(|t| t.margin.max_leverage)
-                .or(risk.first_tier_leverage);
+                .or(fallback);
             (0, u32::from(tier.unwrap_or(3).min(20)))
         };
         if leverage == 0 {
             return Err(OrderError::InvalidLayout);
         }
-        let account = house
-            .margin
-            .leverage_index
-            .entry(user)
-            .or_insert_with(|| User {
-                assets: Default::default(),
-                aggregate: 0,
-            });
+        // 0x4487834 appends to the same +0xa8 user consulted for limits.
+        // Keep an existing funding snapshot even on an asset miss.
+        let index = if !house.margin.leverage_index.contains_key(&user)
+            && house.funding.leverage_users.contains_key(&user)
+        {
+            &mut house.funding.leverage_users
+        } else {
+            &mut house.margin.leverage_index
+        };
+        let account = index.entry(user).or_insert_with(|| User {
+            assets: Default::default(),
+            aggregate: 0,
+        });
         let row = account.assets.entry(asset.0).or_insert(Row {
             price,
             side_values: [0; 2],
@@ -187,26 +486,26 @@ impl Exchange {
         });
         let previous = margin(row)?;
         // The index entry already exists when 0x4483f82 tests the product.
-        let Some(value) = order
-            .price
-            .checked_mul(entry.requested_lots)
-            .filter(|&v| v <= i64::MAX as u64)
-        else {
+        let Some(value) = limit.0.checked_mul(lots).filter(|&v| v <= i64::MAX as u64) else {
             return Ok(());
         };
-        let side = usize::from(order.side == Side::Ask);
-        row.side_values[side] = add_signed(
-            row.side_values[side],
-            value,
-            RestOverflow::Value,
-            &mut report,
-        );
-        row.side_quantities[side] = add_signed(
-            row.side_quantities[side],
-            entry.requested_lots,
-            RestOverflow::Quantity,
-            &mut report,
-        );
+        let side = usize::from(side == Side::Ask);
+        let held = row.side_values[side];
+        let quantity = row.side_quantities[side];
+        let (next_value, next_quantity) = if reservation.is_some() {
+            (
+                add_signed(held, value, RestOverflow::Value, &mut report),
+                add_signed(quantity, lots, RestOverflow::Quantity, &mut report),
+            )
+        } else {
+            // 0x4483feb branches before either store if either result is negative.
+            let (Some(v), Some(q)) = (held.checked_sub(value), quantity.checked_sub(lots)) else {
+                return Ok(());
+            };
+            (v, q)
+        };
+        row.side_values[side] = next_value;
+        row.side_quantities[side] = next_quantity;
         row.price = price;
         row.size = size;
         row.leverage = leverage;
@@ -220,6 +519,14 @@ impl Exchange {
             report(RestOverflow::Aggregate);
             0
         });
+        // 0x4484266 tests all four counters. An aggregate for other
+        // exposure keeps the user alive even after the last row is gone.
+        if row.side_quantities == [0; 2] && row.side_values == [0; 2] {
+            account.assets.remove(&asset.0);
+            if account.assets.is_empty() && account.aggregate == 0 {
+                index.remove(&user);
+            }
+        }
         Ok(())
     }
 }

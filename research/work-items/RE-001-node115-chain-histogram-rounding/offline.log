@@ -1,0 +1,44 @@
+9abcf825a68d8c496e7ffd23fd390d5fea3aa0c5
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+0x605feb0	0x6060199	745	.text	0x1401380	0x13d7108	0x41efb3	129757
+0x606b6f0	0x606bc8d	1437	.text	0x14021a8	0x13d7108	0x41f464	129960
+0x606bc90	0x606bcd3	67	.text	0x100fed4	0xca6ed8		129961
+ 606007d:	e8 0e bc 00 00       	call   606bc90 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x323860>
+ 606bca0:	64 48 8b 04 25 28 00 	mov    rax,QWORD PTR fs:0x28
+ 606bca7:	00 00
+ 606bca9:	48 89 44 24 08       	mov    QWORD PTR [rsp+0x8],rax
+ 606bcae:	31 c0                	xor    eax,eax
+ 606bcb0:	e8 3b fa ff ff       	call   606b6f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base+0x3232c0>
+ 606bcb5:	48 8b 44 24 08       	mov    rax,QWORD PTR [rsp+0x8]
+ 606bcba:	64 48 2b 04 25 28 00 	sub    rax,QWORD PTR fs:0x28
+ 606b92b:	f2 0f 10 0d 65 db 3e 	movsd  xmm1,QWORD PTR [rip+0xfffffffffa3edb65]        # 459498 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58eef98>
+ 606b93b:	f2 0f 5e c8          	divsd  xmm1,xmm0
+ 606b980:	66 0f ef c9          	pxor   xmm1,xmm1
+ 606b984:	f2 49 0f 2a cf       	cvtsi2sd xmm1,r15
+ 606b989:	f2 0f 10 6c 24 18    	movsd  xmm5,QWORD PTR [rsp+0x18]
+ 606b98f:	48 8b 15 8a a3 49 00 	mov    rdx,QWORD PTR [rip+0x49a38a]        # 6505d20 <__register_atfork@plt+0x114190>
+ 606b996:	f2 0f 59 c5          	mulsd  xmm0,xmm5
+ 606b99f:	f2 0f 59 cd          	mulsd  xmm1,xmm5
+ 606ba24:	f2 0f 5e 05 a4 d9 3e 	divsd  xmm0,QWORD PTR [rip+0xfffffffffa3ed9a4]        # 4593d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ef060>
+ 606ba2c:	f2 0f 58 05 5c da 3e 	addsd  xmm0,QWORD PTR [rip+0xfffffffffa3eda5c]        # 459490 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58eefa0>
+ 606ba42:	f2 48 0f 2c c8       	cvttsd2si rcx,xmm0
+0x459498 0000000000005940 100.0
+0x4593d0 0000000000001440 5.0
+0x459490 000000000000e03f 0.5
+0x1.f3fffffffffffp+5 62.49999999999999 12.999999999999998 12
+0x1.f400000000000p+5 62.5 13.0 13
+Base with new control
+FAILED: 145 of 232 stays below the 12.5-bar tie
+PASSED 285, FAILED 1
+exit=1
+Base with both controls
+FAILED: 145 of 232 stays below the 12.5-bar tie
+FAILED: 15 of 192 cumulative rounds up
+PASSED 285, FAILED 2
+exit=1
+With target operation order
+PASSED 287, FAILED 0
+checks: 71 passed, 0 failed
+117 checks, 0 failed

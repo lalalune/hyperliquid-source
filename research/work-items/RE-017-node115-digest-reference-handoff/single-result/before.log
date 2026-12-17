@@ -1,0 +1,29 @@
+   Compiling node115-digest-reference-handoff v0.1.0 (src/node115-digest-reference-handoff)
+   Compiling node115-digest-vote-admission v0.1.0 (src/node115-digest-vote-admission)
+error[E0422]: cannot find struct, variant or union type `SingleVoteResult` in this scope
+  --> tests/single.rs:30:21
+   |
+30 |                     SingleVoteResult {
+   |                     ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `SingleVoteResult` in this scope
+   --> tests/single.rs:102:13
+    |
+102 |             SingleVoteResult {
+    |             ^^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0599]: no method named `apply_single` found for struct `node115_digest_reference_handoff::timer::PendingProducer` in the current scope
+  --> tests/single.rs:26:39
+   |
+26 |                 let status = producer.apply_single(
+   |                              ---------^^^^^^^^^^^^ method not found in `node115_digest_reference_handoff::timer::PendingProducer`
+
+error[E0599]: no method named `apply_single` found for struct `node115_digest_reference_handoff::timer::PendingProducer` in the current scope
+  --> tests/single.rs:98:28
+   |
+98 |         let status = state.apply_single(
+   |                      ------^^^^^^^^^^^^ method not found in `node115_digest_reference_handoff::timer::PendingProducer`
+
+Some errors have detailed explanations: E0422, E0599.
+For more information about an error, try `rustc --explain E0422`.
+error: could not compile `node115-digest-vote-admission` (test "single") due to 4 previous errors

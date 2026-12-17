@@ -1,0 +1,33 @@
+--- dispatch.rs
++++ dispatch.rs
+@@ -15,0 +16 @@
++#[repr(C)]
+@@ -19 +20 @@
+-    pub live: Outer<u64>,
++    pub live: Outer<[u64;13]>,
+@@ -23 +24 @@
+-fn lookup<'a, K: Ord, V>(map: &'a Map<K, V>, key: &K) -> Option<&'a V> {
++fn lookup<'a, K: Ord, V>(map: &'a Map<K, V>, key: K) -> Option<&'a V> {
+@@ -25 +26 @@
+-        Map::Tree(tree) => tree.get(key),
++        Map::Tree(tree) => tree.get(&key),
+@@ -27 +28 @@
+-            .binary_search_by(|(k, _)| k.cmp(key))
++            .binary_search_by(|(k, _)| k.cmp(&key))
+@@ -29 +30 @@
+-            .map(|i| &ring[i].1),
++            .and_then(|i| ring.get(i)).map(|x| &x.1),
+@@ -41 +42 @@
+-    mut visit: impl FnMut(&mut State, Row, &mut u64, u64, u64),
++    mut visit: impl FnMut(&mut State, &Row, &mut u64, u64, u64),
+@@ -43 +44 @@
+-    let mut emit = |state: &mut State, row| {
++    let mut emit = |state: &mut State, row: &Row| {
+@@ -49 +50 @@
+-        emit(state, row);
++        emit(state, &row);
+@@ -54,2 +55,2 @@
+-        if lookup(&state.live, &address).and_then(|inner| lookup(inner, &key)) == Some(&wanted) {
+-            emit(state, Row { address, key });
++        if lookup(&state.live, address).and_then(|inner| lookup(inner, key)).map(|v|v[0]) == Some(wanted) {
++            emit(state, &Row { address, key });

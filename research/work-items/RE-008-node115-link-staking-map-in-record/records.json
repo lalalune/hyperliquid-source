@@ -1,0 +1,736 @@
+{
+ "chain_targets": [
+  [
+   "0x54897e0",
+   "0x5489ea6",
+   "0x5605ee0"
+  ],
+  [
+   "0x54897e0",
+   "0x548a3ad",
+   "0x5605ee0"
+  ],
+  [
+   "0x5605ee0",
+   "0x56092d9",
+   "0x54a3a00"
+  ],
+  [
+   "0x54a3a00",
+   "0x54a3dbc",
+   "0x54f56c0"
+  ],
+  [
+   "0x54f56c0",
+   "0x54f5d28",
+   "slot 0x64e7a80 -> 0x469fe90"
+  ],
+  [
+   "0x54f56c0",
+   "0x54f5eff",
+   "0x5611bd0"
+  ],
+  [
+   "0x5611bd0",
+   "0x5611d3c",
+   "slot 0x64e7f20 -> 0x469fa60"
+  ],
+  [
+   "0x469fe90",
+   "0x46a0288",
+   "0x3ce1080"
+  ],
+  [
+   "0x469fe90",
+   "0x46a02b6",
+   "0x3ce1080"
+  ],
+  [
+   "0x469fa60",
+   "0x469fe49",
+   "0x3ce1080"
+  ]
+ ],
+ "controls": {
+  "digest_flip": {
+   "expected": "sha256",
+   "rejected_by": "sha256"
+  },
+  "dispatch_edge_loads_other_spill_0x5489e9f": {
+   "expected": "edge_args",
+   "rejected_by": "edge_args"
+  },
+  "encoder_field_offset_0x40a8_0x54813b9": {
+   "expected": "snapshot_field",
+   "rejected_by": "snapshot_field"
+  },
+  "encoder_gets_height_word_0x4e4b8d3": {
+   "expected": "snapshot_field",
+   "rejected_by": "snapshot_field"
+  },
+  "encoder_key_length_0x13_0x5675048": {
+   "expected": "snapshot_field",
+   "rejected_by": "snapshot_field"
+  },
+  "finalize_map_from_r14_0x54f5d25": {
+   "expected": "edge_args",
+   "rejected_by": "edge_args"
+  },
+  "finalize_slot_relocation_retargeted": {
+   "expected": "chain_targets",
+   "rejected_by": "chain_targets"
+  },
+  "map_offset_0x40a8_0x54f5ceb": {
+   "expected": "map_offset",
+   "rejected_by": "map_offset"
+  },
+  "mode_branch_jne_0x54f5ce5": {
+   "expected": "mode_split",
+   "rejected_by": "mode_split"
+  },
+  "mode_byte_0x3e_0x54f5ce1": {
+   "expected": "mode_split",
+   "rejected_by": "mode_split"
+  },
+  "request_map_offset_0x40a8_0x5611d32": {
+   "expected": "map_offset",
+   "rejected_by": "map_offset"
+  },
+  "router_call_to_other_function_0x54a3dbc": {
+   "expected": "chain_targets",
+   "rejected_by": "chain_targets"
+  },
+  "router_table_first_entry_leaves_fde": {
+   "expected": "jump_tables",
+   "rejected_by": "jump_tables"
+  },
+  "writer_store_below_value_0x3ce10cf": {
+   "expected": "writer_header_stores",
+   "rejected_by": "writer_header_stores"
+  },
+  "writer_store_past_value_0x3ce15a0": {
+   "expected": "writer_header_stores",
+   "rejected_by": "writer_header_stores"
+  }
+ },
+ "edge_record_values": {
+  "0x469fe49": "REC+0x40a0",
+  "0x46a0288": "REC+0x40a0",
+  "0x46a02b6": "REC+0x40a0",
+  "0x5489ea6": "REC+0x0",
+  "0x548a3ad": "REC+0x0",
+  "0x54a3dbc": "REC+0x0",
+  "0x54f5d28": "REC+0x40a0",
+  "0x54f5eff": "REC+0x0",
+  "0x56092d9": "REC+0x0",
+  "0x5611d3c": "REC+0x40a0"
+ },
+ "frames": {
+  "0x3ce1080": {
+   "calls_with_record_args": 2,
+   "entry": {
+    "rsi": "REC+0x40a0"
+   },
+   "fde": [
+    "0x3ce1080",
+    "0x3ce15ad"
+   ],
+   "instructions": 287,
+   "jump_tables": [],
+   "record_store_sites": [
+    "0x3ce10cf",
+    "0x3ce10d8",
+    "0x3ce11d6",
+    "0x3ce11da",
+    "0x3ce11df",
+    "0x3ce11e8",
+    "0x3ce123e",
+    "0x3ce124b",
+    "0x3ce1257",
+    "0x3ce13b3",
+    "0x3ce13bf",
+    "0x3ce13cb",
+    "0x3ce158e",
+    "0x3ce1592",
+    "0x3ce1597",
+    "0x3ce15a0"
+   ],
+   "record_words_stored": [
+    [
+     "0x40a0",
+     8
+    ],
+    [
+     "0x40a8",
+     8
+    ],
+    [
+     "0x40a8",
+     16
+    ],
+    [
+     "0x40b0",
+     8
+    ],
+    [
+     "0x40b0",
+     16
+    ],
+    [
+     "0x40b8",
+     8
+    ]
+   ],
+   "unresolved_base_stores": 8
+  },
+  "0x469fa60": {
+   "calls": [
+    [
+     "0x469fbba",
+     "slot",
+     {
+      "rsi": "REC+0x40a0"
+     }
+    ],
+    [
+     "0x469fc0e",
+     "0x4559130",
+     {
+      "rdi": "REC+0x40a0"
+     }
+    ],
+    [
+     "0x469fd76",
+     "0x4559130",
+     {
+      "rdi": "REC+0x40a0"
+     }
+    ],
+    [
+     "0x469fe49",
+     "0x3ce1080",
+     {
+      "rsi": "REC+0x40a0"
+     }
+    ]
+   ],
+   "calls_with_record_args": 4,
+   "entry": {
+    "rsi": "REC+0x40a0"
+   },
+   "fde": [
+    "0x469fa60",
+    "0x469fe8d"
+   ],
+   "instructions": 252,
+   "jump_tables": [],
+   "record_store_sites": [],
+   "record_words_stored": [],
+   "unresolved_base_stores": 18
+  },
+  "0x469fe90": {
+   "calls": [
+    [
+     "0x469ffb3",
+     "0x4559130",
+     {
+      "rdi": "REC+0x40a0"
+     }
+    ],
+    [
+     "0x46a01a9",
+     "0x4559130",
+     {
+      "rdi": "REC+0x40a0"
+     }
+    ],
+    [
+     "0x46a0288",
+     "0x3ce1080",
+     {
+      "rsi": "REC+0x40a0"
+     }
+    ],
+    [
+     "0x46a02b6",
+     "0x3ce1080",
+     {
+      "rsi": "REC+0x40a0"
+     }
+    ]
+   ],
+   "calls_with_record_args": 4,
+   "entry": {
+    "rsi": "REC+0x40a0"
+   },
+   "fde": [
+    "0x469fe90",
+    "0x46a02ea"
+   ],
+   "instructions": 256,
+   "jump_tables": [],
+   "record_store_sites": [],
+   "record_words_stored": [],
+   "unresolved_base_stores": 15
+  },
+  "0x54897e0": {
+   "calls_with_record_args": 16,
+   "entry": {
+    "rdi": "DOUT+0x0",
+    "rsi": "ENG+0x450"
+   },
+   "fde": [
+    "0x54897e0",
+    "0x548c8e0"
+   ],
+   "instructions": 2400,
+   "jump_tables": [],
+   "record_store_sites": [
+    "0x5489e44",
+    "0x548a354",
+    "0x548a7b2",
+    "0x548a7be",
+    "0x548a7ce",
+    "0x548a7f8",
+    "0x548a804",
+    "0x548a810",
+    "0x548b039",
+    "0x548bed2"
+   ],
+   "record_words_stored": [
+    [
+     "0x0",
+     8
+    ],
+    [
+     "0x0",
+     16
+    ],
+    [
+     "0x610",
+     8
+    ],
+    [
+     "0x618",
+     8
+    ],
+    [
+     "0x620",
+     16
+    ],
+    [
+     "0x9f8",
+     8
+    ],
+    [
+     "0xa00",
+     8
+    ],
+    [
+     "0xa08",
+     16
+    ],
+    [
+     "0x3378",
+     8
+    ],
+    [
+     "0x3728",
+     8
+    ]
+   ],
+   "unresolved_base_stores": 16
+  },
+  "0x54a3a00": {
+   "calls_with_record_args": 93,
+   "entry": {
+    "rsi": "REC+0x0"
+   },
+   "fde": [
+    "0x54a3a00",
+    "0x54a4468"
+   ],
+   "instructions": 714,
+   "jump_tables": [
+    [
+     "0x54a3a8a",
+     "0x92688c",
+     92
+    ]
+   ],
+   "record_store_sites": [],
+   "record_words_stored": [],
+   "unresolved_base_stores": 8
+  },
+  "0x54f56c0": {
+   "calls": [
+    [
+     "0x54f5826",
+     "0x57f8ff0",
+     {
+      "rdi": "REC+0xa18"
+     }
+    ],
+    [
+     "0x54f5b19",
+     "0x3ed25b0",
+     {
+      "rdi": "REC+0x3ca0"
+     }
+    ],
+    [
+     "0x54f5b5f",
+     "0x57f8ff0",
+     {
+      "rdi": "REC+0xa18"
+     }
+    ],
+    [
+     "0x54f5c82",
+     "0x5551140",
+     {
+      "rsi": "REC+0x0"
+     }
+    ],
+    [
+     "0x54f5cc4",
+     "0x5551540",
+     {
+      "rsi": "REC+0x0"
+     }
+    ],
+    [
+     "0x54f5d28",
+     "slot",
+     {
+      "rsi": "REC+0x40a0"
+     }
+    ],
+    [
+     "0x54f5eff",
+     "0x5611bd0",
+     {
+      "rsi": "REC+0x0"
+     }
+    ]
+   ],
+   "calls_with_record_args": 7,
+   "entry": {
+    "rsi": "REC+0x0"
+   },
+   "fde": [
+    "0x54f56c0",
+    "0x54f5f5e"
+   ],
+   "instructions": 445,
+   "jump_tables": [],
+   "record_store_sites": [],
+   "record_words_stored": [],
+   "unresolved_base_stores": 26
+  },
+  "0x5605ee0": {
+   "calls_with_record_args": 30,
+   "entry": {
+    "rsi": "REC+0x0"
+   },
+   "fde": [
+    "0x5605ee0",
+    "0x5609de8"
+   ],
+   "instructions": 2870,
+   "jump_tables": [
+    [
+     "0x56067e6",
+     "0x927e24",
+     5
+    ],
+    [
+     "0x5606f26",
+     "0x927e38",
+     5
+    ],
+    [
+     "0x560744c",
+     "0x927e4c",
+     5
+    ],
+    [
+     "0x560746c",
+     "0x927e4c",
+     5
+    ]
+   ],
+   "record_store_sites": [
+    "0x5608b86",
+    "0x5608b8b",
+    "0x5608d89",
+    "0x5608d90",
+    "0x5608d97",
+    "0x5608d9e",
+    "0x5608dc5",
+    "0x56092b3",
+    "0x56092b8",
+    "0x56092de",
+    "0x5609300",
+    "0x560930d",
+    "0x5609c48",
+    "0x5609c4d"
+   ],
+   "record_words_stored": [
+    [
+     "0x0",
+     8
+    ],
+    [
+     "0x8",
+     8
+    ],
+    [
+     "0x50",
+     8
+    ],
+    [
+     "0x78",
+     1
+    ],
+    [
+     "0x2c28",
+     16
+    ],
+    [
+     "0x2c38",
+     16
+    ],
+    [
+     "0x37b8",
+     8
+    ],
+    [
+     "0x37c0",
+     8
+    ],
+    [
+     "0x37c8",
+     8
+    ],
+    [
+     "0x37d0",
+     8
+    ],
+    [
+     "0x37da",
+     1
+    ]
+   ],
+   "unresolved_base_stores": 29
+  },
+  "0x5611bd0": {
+   "calls": [
+    [
+     "0x5611cd3",
+     "0x4556850",
+     {
+      "rdi": "REC+0xfb0"
+     }
+    ],
+    [
+     "0x5611ce8",
+     "slot",
+     {
+      "rsi": "REC+0x0"
+     }
+    ],
+    [
+     "0x5611d3c",
+     "slot",
+     {
+      "rsi": "REC+0x40a0"
+     }
+    ]
+   ],
+   "calls_with_record_args": 3,
+   "entry": {
+    "rsi": "REC+0x0"
+   },
+   "fde": [
+    "0x5611bd0",
+    "0x5611d79"
+   ],
+   "instructions": 104,
+   "jump_tables": [],
+   "record_accesses": [
+    [
+     "0x5611bf2",
+     "cmp",
+     "0xfb0"
+    ],
+    [
+     "0x5611c0e",
+     "mov",
+     "0xfb8"
+    ],
+    [
+     "0x5611c23",
+     "mov",
+     "0xfc0"
+    ],
+    [
+     "0x5611cc1",
+     "lea",
+     "0xfb0"
+    ]
+   ],
+   "record_store_sites": [],
+   "record_words_stored": [],
+   "unresolved_base_stores": 6
+  }
+ },
+ "mode_split": {
+  "branch": [
+   "0x54f5ce5",
+   "je",
+   "0x54f5ec9"
+  ],
+  "compare": [
+   "0x54f5ce1",
+   "cmp byte ptr [rcx + 0x3d], 0"
+  ],
+  "finalize_call_only_if_nonzero": "0x54f5d28",
+  "request_call_only_if_zero": "0x54f5eff"
+ },
+ "snapshot_field": {
+  "encoder_call": [
+   "0x54813c6",
+   "0x5675030",
+   "rdx = REC+0x40a0"
+  ],
+  "key": [
+   "0x5675053",
+   "0x57cf860",
+   "0x929880",
+   20,
+   "staking_link_tracker"
+  ],
+  "state_pointer_passed": [
+   "0x4e4b8de",
+   "0x5480950",
+   "rsi -> stack word holding REC+0x0"
+  ],
+  "value": [
+   "0x567506c",
+   "0x5363e30",
+   "rsi = REC+0x40a0"
+  ]
+ },
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "writer": {
+  "calls_passing_the_map": [
+   [
+    "0x3ce1208",
+    "0x4559130",
+    {
+     "rdi": "REC+0x40a0"
+    }
+   ],
+   [
+    "0x3ce1317",
+    "0x4546140",
+    {
+     "rdi": "REC+0x40a0"
+    }
+   ]
+  ],
+  "landing_pad_edges_reaching_them": [
+   [
+    "0x3ce11c6",
+    "0x3ce158e"
+   ]
+  ],
+  "map_argument": "rsi = REC+0x40a0",
+  "stores_on_normal_paths": [
+   [
+    "0x3ce10cf",
+    "0x40a8",
+    8
+   ],
+   [
+    "0x3ce10d8",
+    "0x40b8",
+    8
+   ],
+   [
+    "0x3ce11d6",
+    "0x40a0",
+    8
+   ],
+   [
+    "0x3ce11da",
+    "0x40a8",
+    8
+   ],
+   [
+    "0x3ce11df",
+    "0x40b0",
+    8
+   ],
+   [
+    "0x3ce11e8",
+    "0x40b8",
+    8
+   ],
+   [
+    "0x3ce123e",
+    "0x40a0",
+    8
+   ],
+   [
+    "0x3ce124b",
+    "0x40a8",
+    8
+   ],
+   [
+    "0x3ce1257",
+    "0x40b0",
+    16
+   ],
+   [
+    "0x3ce13b3",
+    "0x40a0",
+    8
+   ],
+   [
+    "0x3ce13bf",
+    "0x40b8",
+    8
+   ],
+   [
+    "0x3ce13cb",
+    "0x40a8",
+    16
+   ]
+  ],
+  "stores_only_after_landing_pads": [
+   [
+    "0x3ce158e",
+    "0x40a0",
+    8
+   ],
+   [
+    "0x3ce1592",
+    "0x40a8",
+    8
+   ],
+   [
+    "0x3ce1597",
+    "0x40b0",
+    8
+   ],
+   [
+    "0x3ce15a0",
+    "0x40b8",
+    8
+   ]
+  ],
+  "unresolved_base_stores": 8
+ }
+}
