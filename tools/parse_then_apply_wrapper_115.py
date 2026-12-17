@@ -14,6 +14,8 @@ temporary stack map and then applies the map to an options struct:
 Status codes follow RocksDB: kOk 0, kNotFound 1, kInvalidArgument 4.
 """
 
+from options_string_parser_115 import parse
+
 OK = 0
 NOT_FOUND = 1
 INVALID_ARGUMENT = 4
@@ -51,38 +53,13 @@ class Status:
 
 
 def parse_kv_text(text):
-    """Model of the 0x60c1190 map parser contract (#4320/#4349).
+    """The map parser 0x60c1190. Returns (Status, entries dict).
 
-    Returns (Status, entries dict). The sequential find_first_of scan:
-    a segment with no special char at all -> MISMATCHED; a ';' (or '{'
-    / '}') before the '=' -> UNEXPECTED_CHAR; an empty key ->
-    EMPTY_KEY. Duplicate keys overwrite (operator[] semantics).
+    The wrapper destroys its temporary map after a failed parse, so no
+    entries are reported then.
     """
-    body = text.strip()
-    while len(body) > 2 and body.startswith("{") and body.endswith("}"):
-        body = body[1:-1].strip()
-    entries = {}
-    pos, n = 0, len(body)
-    while pos < n:
-        j = pos
-        while j < n and body[j] not in "={};":
-            j += 1
-        if j >= n:
-            return Status(INVALID_ARGUMENT, MISMATCHED), {}
-        if body[j] != "=":
-            return Status(INVALID_ARGUMENT, UNEXPECTED_CHAR), {}
-        key = body[pos:j].strip()
-        if not key:
-            # A segment that is only whitespace before '=' (only
-            # reachable after a ';', since the whole body is
-            # stripped) is an empty key too, not a "" entry.
-            return Status(INVALID_ARGUMENT, EMPTY_KEY), {}
-        k = j + 1
-        while k < n and body[k] != ";":
-            k += 1
-        entries[key] = body[j + 1:k].strip()
-        pos = k + 1
-    return Status(OK), entries
+    code, message, entries = parse(text)
+    return Status(code, message), {} if code else entries
 
 
 def apply_loop(parsed, type_info, options_base_first_byte, arg5, overflow):
