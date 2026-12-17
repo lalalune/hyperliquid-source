@@ -1,0 +1,30 @@
+68d75f8a9151644584e9a56d74589091c62dda6049063d2f4bbb85eca50aa177  src/exchange/src/perp_rest_risk.rs
+d09c1f4606cdf149eb73f7b5e243a8d0b4bb3619a345535e1ae4475fa58462ba  src/exchange/tests/perp_removal_slot.rs
+running 2 tests
+test cancellation_counts_only_indexed_slots ... indexed=true account=2
+indexed=false account=2
+
+thread 'cancellation_counts_only_indexed_slots' (220239) panicked at tests/perp_removal_slot.rs:86:9:
+assertion `left == right` failed
+  left: 2
+ right: 3
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+FAILED
+test maker_exhaustion_counts_only_indexed_slots ... indexed=true account=2
+indexed=false account=2
+
+thread 'maker_exhaustion_counts_only_indexed_slots' (220240) panicked at tests/perp_removal_slot.rs:86:9:
+assertion `left == right` failed
+  left: 2
+ right: 3
+FAILED
+
+failures:
+
+failures:
+    cancellation_counts_only_indexed_slots
+    maker_exhaustion_counts_only_indexed_slots
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test perp_removal_slot`
