@@ -1,0 +1,18 @@
+#case	entry	pattern	cache	detected	once_word	entropy	fork_global	end	strong	weak	buffer	cursor	pad	key	base	remaining	epoch	tail	state	slot	providers	events
+init-sse	0x5bb9340	11	80000000	80000000	0	ok	0	return(fs-0x4a8)	1	1	zero	64	stack-fill	seed	65536	65536	0	mark	1	OBJ	E32z	init alloc(0x170) register(fs-0x4a8,dtor:5bb9630)
+init-avx	0x5bb9340	11	80004000	80000000	0	ok	0	return(fs-0x4a8)	1	1	zero	64	stack-fill	seed	65536	65536	0	mark	1	OBJ	E32z	init chacha-init(nonce=0x459348) alloc(0x170) register(fs-0x4a8,dtor:5bb9630)
+init-detect-sse	0x5bb9340	11	0	80000000	0	ok	0	return(fs-0x4a8)	1	1	zero	64	stack-fill	seed	65536	65536	0	mark	1	OBJ	E32z,D	init alloc(0x170) register(fs-0x4a8,dtor:5bb9630)
+init-detect-avx	0x5bb9340	11	0	80004000	0	ok	0	return(fs-0x4a8)	1	1	zero	64	stack-fill	seed	65536	65536	0	mark	1	OBJ	E32z,D	init chacha-init(nonce=0x459348) alloc(0x170) register(fs-0x4a8,dtor:5bb9630)
+init-pattern-a7	0x5bb9340	a7	80000000	80000000	0	ok	0	return(fs-0x4a8)	1	1	zero	64	stack-fill	seed	65536	65536	0	mark	1	OBJ	E32z	init alloc(0x170) register(fs-0x4a8,dtor:5bb9630)
+init-once-word-3	0x5bb9340	11	80000000	80000000	3	ok	0	return(fs-0x4a8)	1	1	zero	64	stack-address	seed	65536	65536	0	mark	1	OBJ	E32z	init once(once-word,0,flag=1,vt=0x64bd6a0,loc=0x64bd728) alloc(0x170) register(fs-0x4a8,dtor:5bb9630)
+init-entropy-fail-2	0x5bb9340	11	80000000	80000000	0	fail:0x2	0	unwound	-	-	-	-	-	-	-	-	-	-	0	0x0	E32z,A4	init init-error(BOX=0x2,vt=0x64bd7c0) unwind(none)
+init-entropy-fail-80000002	0x5bb9340	11	80000000	80000000	0	fail:0x80000002	0	unwound	-	-	-	-	-	-	-	-	-	-	0	0x0	E32z,A4	init init-error(BOX=0x80000002,vt=0x64bd7c0) unwind(none)
+init-error-box-oom	0x5bb9340	11	80000000	80000000	0	allocfail:0x2	0	abort:oom	-	-	-	-	-	-	-	-	-	-	0	0x0	E32z,A4,O4/4	init
+init-rcbox-oom	0x5bb9340	11	80000000	80000000	0	ok,rcbox-alloc-fail	0	abort:oom	-	-	-	-	-	-	-	-	-	-	0	0x0	E32z,O16/368	init alloc(0x170)
+first-draw-init-fails	0x1501360	11	80000000	80000000	0	fail:0x2	0	unwound	-	-	-	-	-	-	-	-	-	-	0	0x0	E32z,A4	lazy(fs-0x4a8,0x0) init init-error(BOX=0x2,vt=0x64bd7c0) unwind(1501690->none)
+first-draw-fork-0	0x1501360	11	80000000	80000000	0	ok	0	stop(a5a5a5b4)	2	1	refill	1	stack-fill	refill	65536	65280	0	mark	1	OBJ	E32z,R+120/6/+10	lazy(fs-0x4a8,0x0) init alloc(0x170) register(fs-0x4a8,dtor:5bb9630) window(OBJ,[rsp]=OBJ) stop
+first-draw-fork-1	0x1501360	11	80000000	80000000	0	ok	1	stop(a5a5a5b4)	2	1	refill	1	stack-fill	refill	65536	65280	1	mark	1	OBJ	E32z,E32z,R+120/6/+10	lazy(fs-0x4a8,0x0) init alloc(0x170) register(fs-0x4a8,dtor:5bb9630) window(OBJ,[rsp]=OBJ) stop
+first-draw-fork-2^63	0x1501360	11	80000000	80000000	0	ok	9223372036854775808	stop(a5a5a5b4)	2	1	refill	1	stack-fill	refill	65536	65280	9223372036854775808	mark	1	OBJ	E32z,E32z,R+120/6/+10	lazy(fs-0x4a8,0x0) init alloc(0x170) register(fs-0x4a8,dtor:5bb9630) window(OBJ,[rsp]=OBJ) stop
+first-draw-fork-2^63+1	0x1501360	11	80000000	80000000	0	ok	9223372036854775809	stop(a5a5a5b4)	2	1	refill	1	stack-fill	refill	65536	65280	0	mark	1	OBJ	E32z,R+120/6/+10	lazy(fs-0x4a8,0x0) init alloc(0x170) register(fs-0x4a8,dtor:5bb9630) window(OBJ,[rsp]=OBJ) stop
+first-draw-fork-2^64-1	0x1501360	11	80000000	80000000	0	ok	18446744073709551615	stop(a5a5a5b4)	2	1	refill	1	stack-fill	refill	65536	65280	0	mark	1	OBJ	E32z,R+120/6/+10	lazy(fs-0x4a8,0x0) init alloc(0x170) register(fs-0x4a8,dtor:5bb9630) window(OBJ,[rsp]=OBJ) stop
+first-draw-fork-1-avx	0x1501360	11	80004000	80000000	0	ok	1	stop(a5a5a5b4)	2	1	refill	1	stack-fill	refill	65536	65280	1	mark	1	OBJ	E32z,E32z,R+120/6/+10	lazy(fs-0x4a8,0x0) init chacha-init(nonce=0x459348) alloc(0x170) register(fs-0x4a8,dtor:5bb9630) window(OBJ,[rsp]=OBJ) chacha-init(nonce=0x459348) stop
