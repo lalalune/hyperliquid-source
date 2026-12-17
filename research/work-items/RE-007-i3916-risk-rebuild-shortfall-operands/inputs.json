@@ -1,0 +1,51 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "focused_window": {
+    "id": "node115-risk-available-margin-shortfall-3bebd70",
+    "component": "risk",
+    "target": "node115",
+    "start": 62831984,
+    "end": 62832882,
+    "label": "UserState::initial_shortfall: cross and underwater isolated initial-margin shortfall fold (0x3bebd70)",
+    "source_kind": "rustc 1.95.0 post-ThinLTO object (zero-registry offline)",
+    "target_body_sha256": "a654823ceb449d885560bb7e43b81eb8e7a31aef2adbde144acfb40bda16a24e",
+    "boundary_basis": "Complete #115 .eh_frame FDE (898 B) matched to rustc 1.95.0 post-ThinLTO object from src/node115-risk-initial-shortfall (0 external deps, 0 non-relocation byte diffs).",
+    "evidence": "research/work-items/RE-007-i3916-risk-initial-shortfall/records.json",
+    "source": {
+      "path": "research/work-items/RE-007-i3916-risk-initial-shortfall/bodies.bin",
+      "encoding": "binary",
+      "offset": 0,
+      "length": 898,
+      "body_sha256": "19a92cd3b85e9b801dacdcd224c6e00f258981038c38f7dbd78f87cbb7fdd8ed"
+    },
+    "relocations": {
+      "path": "research/work-items/RE-007-i3916-risk-initial-shortfall/records.json",
+      "pointer": [
+        "records",
+        0,
+        "relocations"
+      ]
+    }
+  },
+  "source_sha256": {
+    "src/node115-risk-initial-shortfall/Cargo.lock": "81801f4081a2226129f0144260e762944ec2c989099bf75abb17d842c03020d8",
+    "src/node115-risk-initial-shortfall/Cargo.toml": "b7d160d2fff88ff12bfe80d0cbdcd8f08a4a4e24db49204b92fd86b5407ee5f4",
+    "src/node115-risk-initial-shortfall/book/Cargo.toml": "1564cd066ea52fdf90d89a116c1274cd49698a9bb78b7d0f682ca99798e788a5",
+    "src/node115-risk-initial-shortfall/book/src/lib.rs": "8197dee9c89ab287407ac8574db7fd02e32526ba12f3c3e2c22f224cadf9cad9",
+    "src/node115-risk-initial-shortfall/margin/Cargo.toml": "eed2e6de49947ab086debe4bb1c794d97dcff5d460c253003e3aade64b8d32c7",
+    "src/node115-risk-initial-shortfall/margin/src/lib.rs": "d9050d724cef823c71218f354fcae3ec6ee53e23d0a6eba3c96d942a49e7f8b3",
+    "src/node115-risk-initial-shortfall/margin/src/oracle.rs": "4f8043a28535de935f4a1f5dfb8c05a6c9d780be985997b7de11b30fa3da15fa",
+    "src/node115-risk-initial-shortfall/margin/src/qty.rs": "31a1ee5b50cf88b1f8afcaa966333fb30871ab5e237ab0e5cec2079d94df9404",
+    "src/node115-risk-initial-shortfall/margin/src/shortfall.rs": "4f6f84d02230436cfd199f5a8ce02e380b455dda0dd8c78f2b3621e6aefd45d9",
+    "src/node115-risk-initial-shortfall/margin/src/state.rs": "bfebbe6a92cc9b6245b6bdb69853ed79a9435b823d0c63970f1dcbab8a245b5f",
+    "src/node115-risk-initial-shortfall/rows/Cargo.toml": "1daa6d459af8e4c00d4e51ba3d8b57888acc6cd91f22a18155dd7f54156f2e49",
+    "src/node115-risk-initial-shortfall/rows/src/lib.rs": "5de102facf2778ebd10c5a750a9108504e1210493b56b6df8e224a212a0ee6d4",
+    "src/node115-risk-initial-shortfall/src/jem_shim.rs": "0f160c17d86a95f5b70bd11598cc853801277f447206eb21ea0ddd5ec891a5f7",
+    "src/node115-risk-initial-shortfall/src/main.rs": "bc4a562dba14d69eba2a0399c001adbdd7c3938a196cdaedfda1618bd3500c5f"
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  }
+}
