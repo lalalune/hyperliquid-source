@@ -25,7 +25,7 @@ impl<'a> Registry<'a> {
         row: &InputRow,
         user: &[u8; 20],
         mut buffers: PriceBuffers,
-        spot: impl FnOnce(u64) -> Option<u64>,
+        spot: impl super::spot::Lookup,
         market: impl FnOnce(u64) -> Market<'a>,
         convert: impl FnOnce(Admission<'a>, PriceBuffers) -> Result<Image, AdmissionError>,
     ) -> Result<Image, AdmissionError> {
@@ -41,10 +41,10 @@ impl<'a> Registry<'a> {
                 };
                 // Resolver errors copy the whole helper image. A successful
                 // spot resolution is rejected locally with just a word.
-                return Ok(if spot(u64::from(key)).is_some() {
-                    status(buffers.destination, 0x67)
-                } else {
-                    status(buffers.slot, 0x195)
+                let resolved = spot.resolve(u64::from(key)).map_err(AdmissionError::Spot)?;
+                return Ok(match resolved {
+                    Some(_) => status(buffers.destination, 0x67),
+                    None => status(buffers.slot, 0x195),
                 });
             }
         };

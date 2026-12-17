@@ -7,6 +7,7 @@ use crate::{
 };
 
 pub mod asset;
+pub mod spot;
 
 pub type InputRow = [u8; 56];
 pub type Image = [u8; 112];
@@ -736,6 +737,7 @@ enum NumericFailure {
 
 #[derive(Debug, PartialEq, Eq)]
 pub enum AdmissionError {
+    Spot(spot::Bounds),
     DexIdentity,
     InvalidDecimals,
     Route(RouteError),
