@@ -12,7 +12,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 44,085 | 151 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 50,599 | 113 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 69,463 | 147 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 208,286 | 622 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 209,126 | 623 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 124,144 | 447 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 632,345 | 1,748 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,592,816 | 2,406 |
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 49,307,215/83,719,936 bytes (58.89543%). Raw-equal positions: 47,669,524/83,719,936 (56.93927%). Whole ELF reproduced: no.
+Compared .text: 49,308,055/83,719,936 bytes (58.89643%). Raw-equal positions: 47,670,279/83,719,936 (56.94018%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 105,237 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 105,238 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -7604,6 +7604,7 @@ Of 135,313 node #115 unwind-index entries, 105,237 start at the address of a com
 | [Consensus peer address filter: filter the peer addresses (0x5b2b150)](../research/work-items/RE-008-node115-consensus-identity-batch-26/records.json) | `0x5b2b150..0x5b2b45b` | first-party clean-room rebuild | 702/779 (90.12%) |
 | [Consensus peer address filter: collect the addresses the firewall lets through (0x5b7bc60)](../research/work-items/RE-008-node115-consensus-identity-batch-26/records.json) | `0x5b7bc60..0x5b7c3de` | first-party clean-room rebuild | 1,830/1,918 (95.41%) |
 | [Consensus latency sampler: record a latency sample (0x57e73d0)](../research/work-items/RE-008-node115-consensus-identity-batch-27/records.json) | `0x57e73d0..0x57e7715` | first-party clean-room rebuild | 745/837 (89.01%) |
+| [Consensus broadcast: send a message to every peer (0x5a7f3a0)](../research/work-items/RE-008-node115-consensus-identity-batch-28/records.json) | `0x5a7f3a0..0x5a7f6e8` | first-party clean-room rebuild | 755/840 (89.88%) |
 | [global_constants ChainName RMP visit_str (0x14be010)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x14be010..0x14be0a6` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
 | [global_constants ChainName RMP visit_str (0x2690cd0)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x2690cd0..0x2690d66` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
 | [global_constants ChainName RMP visit_str (0x4682610)](../research/work-items/RE-015-i3909-cross-cgu-codec-placements/linked-comparison.json) | `0x4682610..0x46826a6` | first-party clean-room rebuild (relocations placed) | 150/150 (100.00%) |
