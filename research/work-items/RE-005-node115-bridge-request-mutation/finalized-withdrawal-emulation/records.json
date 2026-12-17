@@ -19,14 +19,14 @@
    "name": "ok_word_0x1a3",
    "original": "0xa2",
    "patched": "0xa3",
-   "rows_changed": 14
+   "rows_changed": 15
   },
   {
    "address": "0x2c02e63",
    "name": "word_compare_jne_to_je",
    "original": "0x85",
    "patched": "0x84",
-   "rows_changed": 20
+   "rows_changed": 24
   },
   {
    "address": "0x2c02e69",
@@ -68,7 +68,7 @@
    "name": "hash_from_flag",
    "original": "0x53",
    "patched": "0x52",
-   "rows_changed": 14
+   "rows_changed": 18
   },
   {
    "address": "0x2c02f04",
@@ -93,6 +93,7 @@
   }
  ],
  "decisions": 21,
+ "error_words_with_other_flags_forwarded": 12,
  "events": [
   "-",
   "step",
@@ -113,7 +114,7 @@
   "same;dealloc:users:0x14:0",
   "same;none"
  ],
- "rows": 72,
- "scenarios": 24,
+ "rows": 84,
+ "scenarios": 28,
  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 }

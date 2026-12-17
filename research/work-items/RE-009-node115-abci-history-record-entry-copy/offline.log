@@ -1,0 +1,27 @@
+$ python3 research/work-items/RE-009-node115-abci-history-record-entry-copy/entrycopy.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+first packet body 27bf05213ac212ce0cf5d87a8ae454d0508e08edb8e9daaccdef59ccb626f4a3 relocation fields 14
+476-byte FDEs qualifying against the compiled body: ['0x2754c70', '0x420b9c0']
+0x2754c70 {'bytes': 476, 'raw_equal_bytes': 425, 'relocation_bytes': 56, 'non_relocation_bytes': 420, 'equal_non_relocation_bytes': 420, 'raw_equal': False, 'relocation_qualified': True}
+77 0x245d570 0x3920a30 CGU copy, 221 instructions identical outside rip/call displacements ['node115-w4-thinlto-rust-alloc-245d570']
+93 0x24f81b0 0x457f2f0 CGU copy, 219 instructions identical outside rip/call displacements ['node115-rsc-24f81b0']
+211 0x245e760 0x391c6a0 CGU copy, 207 instructions identical outside rip/call displacements ['node115-coll-w12-245e760']
+320 0x2dbe650 0x3cdba10 CGU copy, 297 instructions identical outside rip/call displacements []
+337 0x2782c30 0x4233cd0 NOT identity-bound: callee differs (54 vs 80 instructions) []
+   layout {'displacements': ['0x10', '0x18', '0x30', '0x38', '0x40'], 'stride': ['shl 3 then lea rax+rax*4: 40-byte elements']} original {'displacements': ['0x10', '0x18', '0x20', '0x28', '0x30', '0x38', '0x40'], 'stride': ['shl 3 then lea rax+rax*4: 40-byte elements']}
+385 0x2dd0070 0x3ceb5a0 CGU copy, 165 instructions identical outside rip/call displacements []
+400 0x2782c30 0x4233cd0 NOT identity-bound: callee differs (54 vs 80 instructions) []
+   layout {'displacements': ['0x10', '0x18', '0x30', '0x38', '0x40'], 'stride': ['shl 3 then lea rax+rax*4: 40-byte elements']} original {'displacements': ['0x10', '0x18', '0x20', '0x28', '0x30', '0x38', '0x40'], 'stride': ['shl 3 then lea rax+rax*4: 40-byte elements']}
+424 0x64304c0 0x646f278 panic Location copy: same file pointer 0x4449e9, same length/line/column 
+430 0x64df830 0x64df830 same destination 
+439 0x64304c0 0x646f278 panic Location copy: same file pointer 0x4449e9, same length/line/column 
+445 0x64df830 0x64df830 same destination 
+458 0x2779400 0x4231680 NOT identity-bound: callee differs (13 vs 43 instructions) []
+   layout {'displacements': [], 'stride': ['shl 3 then lea rax+rax*4: 40-byte elements']} original {'displacements': ['0x10', '0x18'], 'stride': ['shl 3 then lea rax+rax*4: 40-byte elements']}
+466 0x63f0a50 0x63f0a50 same destination 
+472 0x64df4c0 0x64df4c0 same destination 
+relocation fields bound by identity: 11 / 14
+callers of 0x2754c70 [{'call': '0x2addbc0', 'function': '0x2adce40'}, {'call': '0x2cc1ca7', 'function': '0x2cc1120'}]
+compiled.json 79de13b7a65118b3cb64177e6d284da129efc3fa07a6e457f9563a8d18cc5416
+$ python3 -m pytest -q tests/test_abci_history_record_entry_copy_115.py
+1 passed in 1.43s

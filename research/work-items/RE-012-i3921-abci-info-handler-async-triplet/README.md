@@ -67,16 +67,48 @@
   saved 16 bytes (`rsp+0x10` vs `rsp+0x80`), and a second 16-byte move of the Ready payload through `rsp+0x80` in the target (frame 0x108 vs 0xf8).
 - Passing `(a, b)` as one tuple to `H::go` is worse (94 lines).
 
+## Outer poll on the RE-015 wave-2 harness (run 3, partial)
+
+Observation from the registry: the inner poll `0x297e360` is **already registered** (wave-2 window, re-placed by
+`RE-012-i3921-info-api-reference-placements`). No new window is claimed here. Its wave-2 source is a hand-expanded `#[async_trait]`
+fn `wa_str_r112t419(arg: String, ctx: ReqCtxPP, this: &AbciStateInfoHandler)`. That gives an independent anchor for the level above.
+
+`w2outer/apply.py` copies the wave-2 harness and adds an outer shell `ob_str(req, this, ctx)` that awaits an **inlinable** copy of that
+inner fn (the `wa_str_ro` instantiation, output `RO`). Every count below is in `offline.log` (instructions are target / reproducer).
+
+| variant (`w2outer/`) | outer ctx type, passed to the inner as | outer bindings | outer `0x2968810` instr | outer diff lines | inner vs `0x297e360` diff lines |
+|---|---|---|---:|---:|---:|
+| earlier best (real async-trait, `reproducer_main.rs`) | - | - | 194 / 172 | 116 | 72 (separate reproducer) |
+| `outer_o16` | no-op-Drop `CtxD`, as `into_pp(ctx)` | `req, __self, ctx` | 194 / 194 | **14** | **0** |
+| `outer_o17` | no-op-Drop `CtxD`, as `into_pp(ctx)` | `req, ctx, __self` | 194 / 194 | 10 | 0 |
+| `outer_o5c` | `CtxD`, passed through unchanged | `req, __self, ctx` | 194 / 194 | 14 | 4 |
+| `outer_o7c` | `CtxD`, passed through unchanged | `req, ctx, __self` | 194 / 194 | 10 | 4 |
+| `outer_o2r` | plain `ReqCtxPP` | `req, __self, ctx` | see log | 29 | 0 |
+| `outer_o1r` | plain `ReqCtxPP`, in-place `if req.len() > 100` | `req, __self, ctx` | see log | 179 | 0 |
+
+What these show (inferences, not proven):
+- The outer and inner futures share the capture layout: Vec `+0`, `this` `+0x18`, 16-byte ctx `+0x20`. The outer builds the inner future
+  inline, so the inner fn is **not** `inline(never)`. The output is a 419-tag enum with a `String` variant, and the early exit writes only tag `0x158`.
+  The length test is the by-value `check(req) -> Result<String, RO>` form (179 lines in place, 29 with the check).
+- Three saved flags (word `+0x41`=0, `+0x43`=1, Vec guard `+0x42`) need a value with an empty `Drop` that the outer consumes when it builds the inner call.
+  If that value is the ctx passed through unchanged, the inner gains a second flag (4 lines). If the outer converts it **by value** into the plain
+  `ReqCtxPP` that the inner takes (`outer_o16`), the inner equals `0x297e360` exactly and the outer keeps 14 lines. This is the consistent model so far.
+- Remaining in `outer_o16` (14 lines): the target loads `this` at state-0 entry and copies `this` (8 B) and ctx (16 B) separately after the
+  `+0x43` clear, where the reproducer copies 16+8 B from `+0x18`. The cleanup also tests the Vec guard as `== 1` (target) vs `!= 0`.
+  `outer_o17` splits the copy but swaps ctx/this in the outer frame, so its lower count is not a more faithful layout.
+- Scratch negatives (builds not kept in `offline.log`, so reported without numbers): an `inline(never)` inner, no `ctx` rebinding,
+  binding order `__self, ctx, req`, and a `&self` method or cross-crate check.
+
 ## Reproduce
 
 ```sh
 bash research/work-items/RE-012-i3921-abci-info-handler-async-triplet/reproduce.sh
 ```
 
-`reproduce.sh` copies the RE-015 wave-3 harness into `work/`, uses harness.Cargo.lock (the harness lock plus async-trait 0.1.89) and `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256`, builds with rustc 1.95.0, runs `cmp.py` against `artifacts/node/115/hl-node` and checks that the regenerated diff is byte-identical to the committed one. `offline.log` is the raw output of that script; every count stated above comes from it.
+`reproduce.sh` copies the RE-015 wave-3 harness into `work/`, uses harness.Cargo.lock (the harness lock plus async-trait 0.1.89) and `CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256`, builds with rustc 1.95.0, runs `cmp.py` against `artifacts/node/115/hl-node` and checks that the regenerated diff is byte-identical to the committed one. It then applies `w2outer/apply.py` to a fresh copy of the RE-015 wave-2 harness for both outer variants. `offline.log` is the raw output of that script; every count stated above comes from it.
 
 ## Results and limitations
 
-- Matched bytes: 0 / 2,430. No window was added and no gate is requested.
+- Matched bytes: 0 / 2,430 (outer triplet). No window was added and no gate is requested. Best outer so far: 14 normalized diff lines (`outer_o16`).
 - Next question: what reorders the dead and vec-guard flags and hoists the capture loads (probably the exact body of the length check). Then the other inner polls `0x29826c0` / `0x29820d0`
   and the sibling `0x2968470`.

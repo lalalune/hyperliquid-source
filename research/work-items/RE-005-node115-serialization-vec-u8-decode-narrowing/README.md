@@ -24,6 +24,12 @@ Observations (offline.log, records.json)
   (branch targets and RIP displacements are not compared). Rebuilt 293 B vs 295 B.
 - Control: the same sources with codegen-units 1 (u64::decode in the same module) give 9 hunks / 85 lines: no
   reload of the remaining length after calloc and no UnexpectedEnd branch.
+- Second copy: #115 has another 249-B decode_vec_with::<u8> copy at 0x5824b60 (also unregistered), in the CGU 2
+  range next to the u64::decode copy 0x5821250. The codegen-units 1 rebuild (249 B) differs from it in 2 hunks /
+  10 lines only: the 5-instruction capacity-overflow block (xor r13d,r13d; mov rdi,r13; mov rsi,r15; call
+  handle_error) is placed inline after test/jns in #115 and at the end (js) in the rebuild. The codegen-units 16
+  rebuild gives 13 hunks / 52 lines against it. So both #115 copies come from one source shape and differ by
+  whether u64::decode was visible to the optimizer; what remains in both is block placement only.
 
 Inferences and unknowns
 -----------------------
@@ -34,7 +40,7 @@ Inferences and unknowns
 - Unknown: why #115 keeps the len == 0 recheck and the separate epilogue. Unlogged scratch tries that did not
   change the residual: pre-check written with less-than, via peek_read, or before the claim; Vec::resize
   instead of vec!; an unty-style type_equal instead of TypeId; a concrete (non-generic) fork with the same body.
-- Next: the caller 0x2e37230 (struct of [u8; 32] + Arc<Vec<u8>>, Arc at +0x20) has frame 0x88 in #115 and
+- Next: find what sets block placement (both residuals). Then the caller 0x2e37230 (struct of [u8; 32] + Arc<Vec<u8>>, Arc at +0x20) has frame 0x88 in #115 and
   0x58..0x78 in scratch rebuilds.
 
 Reproduce

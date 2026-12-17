@@ -56,7 +56,10 @@ def decode_varint(data, limit=5):
         byte = data[i]
         value |= (byte & 0x7F) << (7 * i)
         if byte < 0x80:
-            return value, i + 1
+            # The 0x61bd4f0 result is a dword: bits a fifth byte
+            # contributes above bit 31 wrap out, they do not widen
+            # the length past 2**32 - 1.
+            return value & 0xFFFFFFFF, i + 1
     raise ValueError("varint exceeds the 5-byte bound")
 
 

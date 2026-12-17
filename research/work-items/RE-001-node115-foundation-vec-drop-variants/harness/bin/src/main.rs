@@ -59,6 +59,21 @@ pub fn run() {
     keep::<Vec<E<1, 11>>>(); // drop field offset 0x8, element size 0x68
     keep::<Vec<E<6, 8>>>(); // drop field offset 0x30, element size 0x78
     keep::<Vec<E<7, 1>>>(); // drop field offset 0x38, element size 0x48
+    keep::<std::vec::IntoIter<E<0, 18>>>(); // IntoIter drop, element size 0x98
+    keep::<std::vec::IntoIter<E<0, 20>>>(); // IntoIter drop, element size 0xa8
+    keep::<std::vec::IntoIter<E<0, 21>>>(); // IntoIter drop, element size 0xb0
+    keep::<std::vec::IntoIter<E<0, 25>>>(); // IntoIter drop, element size 0xd0
+    keep::<std::vec::IntoIter<E<0, 29>>>(); // IntoIter drop, element size 0xf0
+    keep::<std::vec::IntoIter<E<0, 33>>>(); // IntoIter drop, element size 0x110
+    keep::<std::vec::IntoIter<E<0, 36>>>(); // IntoIter drop, element size 0x128
+    keep::<std::vec::IntoIter<E<0, 37>>>(); // IntoIter drop, element size 0x130
+    keep::<std::vec::IntoIter<E<0, 41>>>(); // IntoIter drop, element size 0x150
+    keep::<std::vec::IntoIter<E<0, 46>>>(); // IntoIter drop, element size 0x178
+    keep::<std::vec::IntoIter<E<0, 49>>>(); // IntoIter drop, element size 0x190
+    keep::<std::vec::IntoIter<E<0, 53>>>(); // IntoIter drop, element size 0x1b0
+    keep::<std::vec::IntoIter<E<0, 86>>>(); // IntoIter drop, element size 0x2b8
+    keep::<std::vec::IntoIter<E<0, 88>>>(); // IntoIter drop, element size 0x2c8
+    keep::<std::vec::IntoIter<E<0, 123>>>(); // IntoIter drop, element size 0x3e0
 }
 
 #[global_allocator]

@@ -3,26 +3,26 @@ rustc 1.95.0 (59807616e 2026-04-14)
 $ python3 research/work-items/RE-001-node115-foundation-vec-drop-variants/build.py --generate
 $ rm -rf work/vecdrop-target  (clean build)
 $ python3 research/work-items/RE-001-node115-foundation-vec-drop-variants/build.py --build
-    Finished `release` profile [optimized] target(s) in 20.67s
-bodies 37 bytes 7118
+    Finished `release` profile [optimized] target(s) in 19.73s
+bodies 52 bytes 10028
 $ sha256sum research/work-items/RE-001-node115-foundation-vec-drop-variants/bodies.bin
-b2fc738dc2e318e659dfbb855086b92fa00987719b840f9929f461e0c15c1515  research/work-items/RE-001-node115-foundation-vec-drop-variants/bodies.bin
+6f83379bfd001e8556bcc3de00525b12cc47c0abe447b815385d27f4d7bacca8  research/work-items/RE-001-node115-foundation-vec-drop-variants/bodies.bin
 $ python3 research/work-items/RE-001-node115-foundation-vec-drop-variants/build.py --register
 {
- "windows": 297,
- "bytes": 57163,
- "raw_equal_bytes": 50643,
- "layouts": 34,
- "compiled_layouts": 37,
+ "windows": 324,
+ "bytes": 62401,
+ "raw_equal_bytes": 55269,
+ "layouts": 48,
+ "compiled_layouts": 52,
  "rejected_on_destination": 0
 }
 $ destination classes (True: binding equals the canonical 0x171b650 binding for that symbol; None: element drop callee)
-{'None': 594, 'True': 1188}
-distinct element drop callees 74
-windows per (field offset, element size) [(('0x0', '0x90'), 2), (('0x0', '0x98'), 62), (('0x0', '0xa8'), 15), (('0x0', '0xb0'), 5), (('0x0', '0xc8'), 2), (('0x0', '0xd0'), 13), (('0x0', '0xe0'), 1), (('0x0', '0xf8'), 2), (('0x0', '0x110'), 18), (('0x0', '0x120'), 25), (('0x0', '0x128'), 3), (('0x0', '0x130'), 10), (('0x0', '0x150'), 8), (('0x0', '0x158'), 12), (('0x0', '0x178'), 3), (('0x0', '0x180'), 2), (('0x0', '0x210'), 2), (('0x0', '0x250'), 2), (('0x0', '0x278'), 4), (('0x0', '0x288'), 5), (('0x0', '0x2b8'), 7), (('0x0', '0x2c8'), 6), (('0x0', '0x3e0'), 1), (('0x0', '0x510'), 11), (('0x8', '0x38'), 6), (('0x8', '0x68'), 15), (('0x8', '0x268'), 6), (('0x8', '0x3e8'), 1), (('0x10', '0x148'), 14), (('0x10', '0x160'), 16), (('0x10', '0x168'), 10), (('0x18', '0xc8'), 5), (('0x20', '0x198'), 2), (('0x30', '0x78'), 1)]
+{'None': 648, 'True': 1296}
+distinct element drop callees 100
+windows per (field offset, element size) [(('0x0', '0x90'), 2), (('0x0', '0x98'), 63), (('0x0', '0xa8'), 15), (('0x0', '0xb0'), 8), (('0x0', '0xc8'), 2), (('0x0', '0xd0'), 16), (('0x0', '0xe0'), 1), (('0x0', '0xf0'), 2), (('0x0', '0xf8'), 2), (('0x0', '0x110'), 21), (('0x0', '0x120'), 25), (('0x0', '0x128'), 5), (('0x0', '0x130'), 11), (('0x0', '0x150'), 11), (('0x0', '0x158'), 12), (('0x0', '0x178'), 4), (('0x0', '0x180'), 2), (('0x0', '0x190'), 1), (('0x0', '0x1b0'), 2), (('0x0', '0x210'), 2), (('0x0', '0x250'), 2), (('0x0', '0x278'), 4), (('0x0', '0x288'), 5), (('0x0', '0x2b8'), 9), (('0x0', '0x2c8'), 8), (('0x0', '0x3e0'), 2), (('0x0', '0x510'), 11), (('0x8', '0x38'), 6), (('0x8', '0x68'), 15), (('0x8', '0x268'), 6), (('0x8', '0x3e8'), 1), (('0x10', '0x148'), 14), (('0x10', '0x160'), 16), (('0x10', '0x168'), 10), (('0x18', '0xc8'), 5), (('0x20', '0x198'), 2), (('0x30', '0x78'), 1)]
 $ second clean build: rm -rf work/vecdrop-target; build.py --build; sha256sum bodies.bin
-b2fc738dc2e318e659dfbb855086b92fa00987719b840f9929f461e0c15c1515  research/work-items/RE-001-node115-foundation-vec-drop-variants/bodies.bin
+6f83379bfd001e8556bcc3de00525b12cc47c0abe447b815385d27f4d7bacca8  research/work-items/RE-001-node115-foundation-vec-drop-variants/bodies.bin
 $ python3 -m unittest tests/test_foundation_vec_drop_variants_115.py
-Ran 3 tests in 1.390s
+Ran 3 tests in 1.316s
 
 OK

@@ -14,8 +14,8 @@ the packet's census.py):
   maximum of the dword at obj+0x70 and value back at obj+0x70.
   The compare is ``cmp %esi,%eax`` followed by ``cmovb``: the
   move happens exactly when the current value is below the
-  incoming value as unsigned 32-bit quantities, so equality
-  stores nothing and the result is exactly max(current, value).
+  incoming value as unsigned 32-bit quantities, and the dword is
+  written back in every case. The result is exactly max(current, value).
   It makes no calls and returns void.
 * 0x5d8d0e0 (9 bytes: endbr64, mov, ret) takes an object in rdi
   and returns the qword at obj+0x18. It makes no calls and

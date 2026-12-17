@@ -34,6 +34,7 @@ from fde_extents import fde_extents  # noqa: E402
 TARGET = 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 VA = 0x232bd60
+VA2 = 0x5824b60  # second copy (CGU 2, next to the u64::decode copy 0x5821250)
 SYMBOL = '6vecmod15decode_vec_with'
 
 
@@ -55,13 +56,13 @@ def objdump(*args):
                           capture_output=True, text=True, check=True).stdout
 
 
-def target_stream():
+def target_stream(va=VA):
     import hashlib
     data = (ROOT / TARGET).read_bytes()
     assert hashlib.sha256(data).hexdigest() == SHA256, 'target SHA-256'
     _, rows, _ = fde_extents(data)
-    end = next(r['end'] for r in rows if r['start'] == VA)
-    return end - VA, norm(objdump(f'--start-address={VA:#x}', f'--stop-address={end:#x}', ROOT / TARGET))
+    end = next(r['end'] for r in rows if r['start'] == va)
+    return end - va, norm(objdump(f'--start-address={va:#x}', f'--stop-address={end:#x}', ROOT / TARGET))
 
 
 def build(cgus):
@@ -100,13 +101,22 @@ def main():
     g.add_argument('--write', action='store_true')
     a = ap.parse_args()
     tbytes, tgt = target_stream()
+    t2bytes, tgt2 = target_stream(VA2)
+    builds = {n: build(n) for n in (16, 1)}
     rep = dict(target=dict(path=TARGET, sha256=SHA256, va=hex(VA), bytes=tbytes, instructions=len(tgt)),
                rustc='1.95.0 (59807616e 2026-04-14)', profile='release, opt-level 3, lto thin, overflow-checks',
-               runs=[compare(tgt, build(n)) for n in (16, 1)])
+               runs=[compare(tgt, builds[n]) for n in (16, 1)],
+               second_copy=dict(va=hex(VA2), bytes=t2bytes, instructions=len(tgt2),
+                                runs=[compare(tgt2, builds[n]) for n in (16, 1)]))
     for r in rep['runs']:
         print(f"codegen-units={r['codegen_units']}: rebuilt {r['rebuilt_bytes']} B / {r['rebuilt_instructions']} insns "
               f"vs target {tbytes} B / {len(tgt)} insns; {r['hunks']} diff hunks, {r['changed_lines']} changed lines")
         for l in r['diff']:
+            print('   ', l)
+    for r in rep['second_copy']['runs']:
+        print(f"second copy {VA2:#x} ({t2bytes} B / {len(tgt2)} insns) vs codegen-units={r['codegen_units']} rebuild "
+              f"({r['rebuilt_bytes']} B): {r['hunks']} diff hunks, {r['changed_lines']} changed lines")
+        for l in r['diff'] if r['codegen_units'] == 1 else []:
             print('   ', l)
     path = HERE / 'records.json'
     if a.write:
