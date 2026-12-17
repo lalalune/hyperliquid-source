@@ -1,0 +1,265 @@
+start	end	status	owner	claim	anchors	note
+0x1768190	0x1768675	dependency	alloy-consensus	intrinsic	loc:z_vendor/alloy-consensus/src/transaction/rlp.rs	transaction hash closure run by Once::call_once_force
+0x1768aa0	0x1768b5e	dependency	rust-alloc	inferred	sole:0x1768fe0 | callee:0x1768cd0	drops wire transactions after an in-place collect
+0x1768fe0	0x1769253	dependency	rust-alloc	inferred	sole:0x176b890 | gotcallee:0x176a1f0	in-place collect; the conversion is called through a pointer, not inlined
+0x176a1f0	0x176b3f1	evm	evm	inferred	callee:0x1769260 | got:0x64e22c0@0x1768fe0	signed transaction, node form to wire form
+0x176b400	0x176b88e	evm	evm	inferred	callee:0x1769260 | got:0x64e22c8@0x434bda0	unsigned transaction, node form to wire form
+0x176d6c0	0x176ec94	evm	evm	inferred	callee:0x176ed40 | got:0x64e22b8@0x176ef00	signed transaction, wire form to node form
+0x176f0b0	0x176f596	dependency	alloy-consensus	intrinsic	loc:z_vendor/alloy-consensus/src/transaction/rlp.rs	transaction hash closure run by Once::call_once_force
+0x176f5a0	0x176fa86	dependency	alloy-consensus	intrinsic	loc:z_vendor/alloy-consensus/src/transaction/rlp.rs	transaction hash closure run by Once::call_once_force
+0x17fda10	0x17fdc9c	evm	evm	intrinsic	ty:struct ReceiptWire with 4 elements	
+0x17fdfb0	0x17fe3da	evm	evm	intrinsic	ty:struct TxLegacyWire with 7 elements	
+0x17fe3e0	0x17fe836	evm	evm	intrinsic	ty:struct BlockBodyWire with 3 elements	
+0x17fe840	0x17feda6	evm	evm	intrinsic	ty:struct TxEip1559Wire with 9 elements	
+0x17fedb0	0x17ff273	evm	evm	intrinsic	ty:struct TxEip2930Wire with 8 elements	
+0x17ff280	0x17ffb04	evm	evm	intrinsic	ty:struct TxEip4844Wire with 11 elements	
+0x17ffb10	0x1800322	evm	evm	intrinsic	ty:struct TxEip7702Wire with 10 elements	
+0x1802490	0x1802571	evm	evm	intrinsic	ty:struct SealedBlockWire with 2 elements	
+0x18027b0	0x18028f1	evm	evm	intrinsic	ty:struct SealedHeaderWire with 2 elements	
+0x18083c0	0x1808527	evm	evm	intrinsic	ty:struct TransactionSignedWire with 2 elements	
+0x1809610	0x18099d6	evm	evm	intrinsic	ty:struct SignedAuthorizationWire with 6 elements	
+0x1828400	0x1828741	evm	evm	intrinsic	ty:struct BuildBlockContext with 3 elements	
+0x1834fa0	0x18350ee	open	-	unknown		three-field sequence visitor; the calling decoder names no type
+0x18350f0	0x183527b	other	orderbook	intrinsic	ty:struct Trigger with 3 elements	
+0x1835280	0x183540b	other	orderbook	intrinsic	ty:struct Trigger with 3 elements	
+0x1835520	0x1835ae7	other	dex-registry	intrinsic	ty:struct PerpDex with 4 elements	
+0x1835af0	0x1835c59	open	-	unknown	sole:0x1ac8460	called only by a Locus decoder; field type not named
+0x1839130	0x18392e8	evm	evm	intrinsic	ty:struct ReadPrecompileInput with 2 elements	
+0x183ae60	0x183af3e	evm	evm	intrinsic	ty:struct SystemTxWire with 3 elements	
+0x183af40	0x183b08c	evm	evm	intrinsic	ty:struct EvmState with 2 elements	
+0x183b090	0x183c09d	evm	evm	intrinsic	ty:struct HyperEvm with 15 elements	
+0x183e710	0x183eecf	evm	evm	intrinsic	ty:struct EvmArchiveBlock with 5 elements	
+0x1841970	0x1841c50	evm	evm	intrinsic	ty:struct SendToEvmData with 5 elements	
+0x1844c50	0x1845513	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	
+0x184d5c0	0x184db5e	open	-	unknown		sequence visitor; the calling decoder names no type
+0x184df80	0x184e17b	evm	evm	intrinsic	ty:struct L1ToEvmNativeTokenTransfer with 2 elements	
+0x18726e0	0x187280d	evm	evm	intrinsic	ty:struct variant ReadPrecompileResult::Ok with 2 elements	
+0x18d0d90	0x18d4f3b	evm	evm	intrinsic	ty:struct HyperEvm with 15 elements	
+0x1968f20	0x196beff	evm	evm	intrinsic	ty:struct EvmArchiveBlock with 5 elements	
+0x19abd80	0x19ad2b5	evm	evm	intrinsic	ty:struct variant ReadPrecompileResult::Ok with 2 elements	
+0x1a1d3e0	0x1a1e8a9	evm	evm	intrinsic	ty:struct EvmState with 2 elements	
+0x1a24370	0x1a25597	other	foundation	intrinsic	ty:struct UniqueKeyState with 2 elements	UniqueKeyState over a vote action value
+0x1b8c5a0	0x1b8ddaa	evm	evm	intrinsic	ty:struct ReadPrecompileInput with 2 elements	
+0x1be2370	0x1be4853	evm	evm	intrinsic	ty:struct SystemTxWire with 3 elements	
+0x1bf9dc0	0x1bfca6f	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	
+0x1e475f0	0x1e49b11	evm	evm	intrinsic	ty:struct TxEip1559Wire with 9 elements	
+0x1e6cb10	0x1e6e3b2	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	
+0x1e856b0	0x1e87aff	evm	evm	intrinsic	ty:struct TxEip7702Wire with 10 elements	
+0x1e8b2f0	0x1e8c2b4	evm	evm	intrinsic	ty:struct SealedBlockWire with 2 elements	
+0x1e90570	0x1e91e1d	evm	evm	intrinsic	ty:struct BlockBodyWire with 3 elements	
+0x1e95b10	0x1e99421	evm	evm	intrinsic	ty:struct HyperEvm with 15 elements	
+0x1e9d640	0x1e9e209	evm	evm	intrinsic	ty:struct SealedHeaderWire with 2 elements	
+0x1edb120	0x1edd2f0	evm	evm	intrinsic	ty:struct TxEip2930Wire with 8 elements	
+0x1eddfc0	0x1ee08db	evm	evm	intrinsic	ty:struct TxEip4844Wire with 11 elements	
+0x1ee3ee0	0x1ee5185	evm	evm	intrinsic	ty:struct BuildBlockContext with 3 elements	
+0x1efca80	0x1efdb58	evm	evm	intrinsic	ty:struct SignedAuthorizationWire with 6 elements	
+0x1f33910	0x1f34d0b	evm	evm	intrinsic	ty:struct SendToEvmData with 5 elements	
+0x1f576f0	0x1f58e52	evm	evm	intrinsic	ty:struct TxLegacyWire with 7 elements	
+0x1f5d640	0x1f5e409	evm	evm	intrinsic	ty:struct TransactionSignedWire with 2 elements	
+0x1f64de0	0x1f65756	evm	evm	intrinsic	ty:struct L1ToEvmNativeTokenTransfer with 2 elements	
+0x1f8aeb0	0x1f8bb97	evm	evm	intrinsic	ty:struct EvmState with 2 elements	
+0x22a4950	0x22a4b05	evm	evm	intrinsic	str:SendToEvmData	SendToEvmData JSON reader entry
+0x22dc0f0	0x22dc283	evm	evm	intrinsic	ty:Legacy	EVM transaction kind identifier visitor
+0x22dc350	0x22dc41b	evm	evm	intrinsic	ty:Reth115	EVM block variant identifier visitor
+0x22ddef0	0x22de14d	dependency	alloy-primitives	inferred	str:yParity	signature object, pretty JSON
+0x22dee70	0x22def7f	evm	evm	intrinsic	str:EvmTxHash	transaction hash newtype reader
+0x22def80	0x22e040d	open	-	unknown	str:unexpected tx type	signed transaction conversion; crate not established
+0x22eb000	0x22eb0fd	evm	evm	intrinsic	str:Reth115 | gotcallee:0x176b890	MessagePack block variant
+0x22eb590	0x22eb998	evm	evm	intrinsic	str:SealedBlockWireheader	JSON block variant reader
+0x22eb9a0	0x22ebaaa	evm	evm	intrinsic	str:EvmBlockWire | ty:Reth115	block wire writer
+0x22f2810	0x22f2a17	evm	evm	intrinsic	str:destination_recipientdestination_chain_id	SendToEvmData writer
+0x22f2c20	0x22f2f61	evm	evm	intrinsic	str:destination_recipientdestination_chain_id	SendToEvmData writer
+0x232dff0	0x232e7c5	evm	evm	intrinsic	str:system_txs	archive block writer
+0x25adba0	0x25adc87	evm	evm	intrinsic	str:NoEvmDb	database form name
+0x268d460	0x268d69d	evm	evm	intrinsic	str:TransactionSignedWire	signed wire transaction reader
+0x26927c0	0x269284a	dependency	serde_path_to_error	inferred	gotcallee:0x5c5ea20	
+0x2692ad0	0x2692dbc	dependency	serde	inferred	loc:z_vendor/serde/src/private/de.rs	sequence visitor over buffered content; element type not named
+0x275dbc0	0x275ddf4	evm	evm	intrinsic	str:NoEvmDb | str:evm_dbblock_hashes	EvmState writer, MessagePack
+0x29a6b90	0x29a9e57	evm	evm	intrinsic	loc:l1/src/evm/	block builder
+0x2c71eb0	0x2c74a69	evm	evm	intrinsic	loc:l1/src/evm/	block builder
+0x2f82500	0x2f82956	evm	evm	intrinsic	ty:struct BlockBodyWire with 3 elements	
+0x2f83e10	0x2f8468f	evm	evm	intrinsic	ty:struct TxEip7702Wire with 10 elements	
+0x2f86900	0x2f86b56	evm	evm	intrinsic	ty:struct SealedBlockWire with 2 elements	
+0x2f86c30	0x2f86dc8	evm	evm	intrinsic	ty:struct SealedHeaderWire with 2 elements	
+0x2f8cc50	0x2f8ce99	evm	evm	intrinsic	ty:struct TransactionSignedWire with 2 elements	
+0x2f8df80	0x2f8e3ae	evm	evm	intrinsic	ty:struct SignedAuthorizationWire with 6 elements	
+0x2f8e690	0x2f8e915	evm	evm	intrinsic	ty:struct Mempool with 2 elements	
+0x2f92520	0x2f92cdb	open	-	unknown		sequence visitor; the calling decoder names no type
+0x2fae280	0x2fae633	evm	evm	intrinsic	ty:struct BuildBlockContext with 3 elements	
+0x2fbb320	0x2fbb4ab	other	orderbook	intrinsic	ty:struct Trigger with 3 elements	
+0x2fbb4b0	0x2fbb63b	other	orderbook	intrinsic	ty:struct Trigger with 3 elements	
+0x2fbb750	0x2fbbd17	other	dex-registry	intrinsic	ty:struct PerpDex with 4 elements	
+0x2fbbd20	0x2fbbe89	open	-	unknown	sole:0x332c430	called only by a Locus decoder; field type not named
+0x2fc0cd0	0x2fc0e1c	evm	evm	intrinsic	ty:struct EvmState with 2 elements	
+0x2fc0e20	0x2fc1cfc	evm	evm	intrinsic	ty:struct HyperEvm with 15 elements	
+0x2fc83f0	0x2fc86d0	evm	evm	intrinsic	ty:struct SendToEvmData with 5 elements	
+0x2fcb690	0x2fcbf53	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	
+0x2fd3df0	0x2fd438e	open	-	unknown		sequence visitor; the calling decoder names no type
+0x2fd4940	0x2fd4b3b	evm	evm	intrinsic	ty:struct L1ToEvmNativeTokenTransfer with 2 elements	
+0x311c3b0	0x311f05f	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	
+0x3197450	0x3198989	evm	evm	intrinsic	ty:struct EvmState with 2 elements	
+0x335d760	0x335e987	other	foundation	intrinsic	ty:struct UniqueKeyState with 2 elements	UniqueKeyState over a vote action value
+0x33b8530	0x33bc7a7	evm	evm	intrinsic	ty:struct HyperEvm with 15 elements	
+0x366c3a0	0x366c501	other	risk	intrinsic	str:OracleKindMap	
+0x389a4c0	0x389a832	open	-	unknown	loc:z_vendor/serde/src/private/de.rs	buffered content sequence visitor; element type not named
+0x38a1870	0x38a1aad	evm	evm	intrinsic	str:TransactionSignedWire	signed wire transaction reader
+0x38bee80	0x38bf114	evm	evm	inferred	sole:0x38bf120	CoreWriter action head check
+0x38bf120	0x38c044c	evm	evm	intrinsic	str:RawAction(address,bytes)	CoreWriter action parser
+0x38c0510	0x38c1033	evm	evm	inferred	sole:0x434bda0 | loc:z_vendor/alloy-sol-types/src/abi/encoder.rs	system call encoder
+0x38c2a40	0x38c2df9	open	-	unknown	got:0x64e9530@0x38c3240	EVM checkpoint step; evm or storage, see #3910
+0x38c3aa0	0x38c3e6e	evm	evm	intrinsic	str:NoEvmDb	database form name
+0x38d3490	0x38d3877	evm	evm	inferred	sole:0x38bf120	CoreWriter action decoder
+0x38d3880	0x38d3987	evm	evm	inferred	sole:0x38bf120	CoreWriter action decoder
+0x38d3990	0x38d3ea6	evm	evm	inferred	sole:0x38bf120	CoreWriter action decoder
+0x38d3eb0	0x38d47a1	evm	evm	inferred	sole:0x38bf120	CoreWriter action decoder
+0x38d47b0	0x38d4f08	evm	evm	inferred	sole:0x38bf120	CoreWriter action decoder
+0x38d4f10	0x38d548f	evm	evm	inferred	sole:0x38bf120	CoreWriter action decoder
+0x38d5490	0x38d5853	evm	evm	inferred	sole:0x38bf120	CoreWriter action decoder
+0x38d5860	0x38d5f55	evm	evm	inferred	sole:0x38bf120	CoreWriter action decoder
+0x38d5f60	0x38d6541	evm	evm	inferred	sole:0x38bf120	CoreWriter action decoder
+0x38d6550	0x38d6b2b	evm	evm	inferred	sole:0x38bf120	CoreWriter action decoder
+0x38d6b30	0x38d6ed0	evm	evm	inferred	sole:0x38bf120	CoreWriter action decoder
+0x38d6ed0	0x38d7271	evm	evm	inferred	sole:0x38bf120	CoreWriter action decoder
+0x38d7280	0x38d782b	evm	evm	inferred	sole:0x38bf120	CoreWriter action decoder
+0x38d7830	0x38d7b9b	evm	evm	inferred	sole:0x38bf120	CoreWriter action decoder
+0x38d7ba0	0x38d7f11	evm	evm	inferred	sole:0x38bf120	CoreWriter action decoder
+0x38dfb50	0x38e00fa	other	risk	inferred	slot:0x64fb8f0	borrowed margin table; the .data slot is read by 0x3c43150
+0x38e06a0	0x38e1051	evm	evm	intrinsic	slot:0x646e558	read precompile handler
+0x38e1060	0x38e1756	evm	evm	intrinsic	slot:0x646e4f8	read precompile handler
+0x38e1760	0x38e2395	evm	evm	intrinsic	slot:0x646e598	read precompile handler
+0x38e23a0	0x38e2e0a	evm	evm	intrinsic	slot:0x646e678	read precompile handler
+0x38e2e10	0x38e35f0	evm	evm	intrinsic	slot:0x646e6f8	read precompile handler
+0x38e41f0	0x38e487c	evm	evm	intrinsic	slot:0x646e518	read precompile handler
+0x38e5070	0x38e5cf5	evm	evm	intrinsic	slot:0x646e658	read precompile handler
+0x38e5d00	0x38e64ac	evm	evm	intrinsic	slot:0x646e738	read precompile handler
+0x38e64b0	0x38e6d3f	evm	evm	intrinsic	slot:0x646e758	read precompile handler
+0x38e6d40	0x38e76ef	evm	evm	intrinsic	slot:0x646e778	read precompile handler
+0x38e81a0	0x38e8e36	evm	evm	intrinsic	slot:0x646e6b8	read precompile handler
+0x38e93e0	0x38ea5b4	evm	evm	intrinsic	slot:0x646e698	read precompile handler
+0x391ac90	0x391acf3	other	orderbook	inferred	caller:0x39195a0 | caller:0x391a840	field writer below TwapState::serialize
+0x399b640	0x399bf06	other	action-wire	intrinsic	ty:struct EvmRawTxAction with 1 element	
+0x3a14ee0	0x3a15a5d	other	action-wire	intrinsic	ty:struct EvmRawTxAction with 1 element	
+0x3bd2c00	0x3bd2d0f	evm	evm	intrinsic	str:EvmTxHash	transaction hash newtype reader
+0x3d4e900	0x3d4eb5e	other	assets	intrinsic	loc:l1/src/spot_meta.rs	
+0x3fdcc90	0x3fdedd6	evm	evm	intrinsic	ty:struct TxEip2930Wire with 8 elements	
+0x3ff4fb0	0x3ff673f	evm	evm	intrinsic	ty:struct TxLegacyWire with 7 elements	
+0x401bb80	0x401c76f	evm	evm	intrinsic	ty:struct SealedHeaderWire with 2 elements	
+0x401f5f0	0x40206ff	evm	evm	intrinsic	ty:struct SignedAuthorizationWire with 6 elements	
+0x4038740	0x403970e	evm	evm	intrinsic	ty:struct Mempool with 2 elements	
+0x403d680	0x403eaa4	evm	evm	intrinsic	ty:struct SendToEvmData with 5 elements	
+0x4044ce0	0x4048593	evm	evm	intrinsic	ty:struct HyperEvm with 15 elements	
+0x4065df0	0x4066bc3	evm	evm	intrinsic	ty:struct TransactionSignedWire with 2 elements	
+0x4070c00	0x4071bf2	evm	evm	intrinsic	ty:struct SealedBlockWire with 2 elements	
+0x4077e60	0x407a522	evm	evm	intrinsic	ty:struct TxEip7702Wire with 10 elements	
+0x40c7460	0x40c8776	evm	evm	intrinsic	ty:struct BuildBlockContext with 3 elements	
+0x40cbd40	0x40cc6f7	evm	evm	intrinsic	ty:struct L1ToEvmNativeTokenTransfer with 2 elements	
+0x40cd750	0x40cf020	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	
+0x40d0530	0x40d28fc	evm	evm	intrinsic	ty:struct TxEip1559Wire with 9 elements	
+0x40e4060	0x40e594d	evm	evm	intrinsic	ty:struct BlockBodyWire with 3 elements	
+0x40ea0d0	0x40ead8e	evm	evm	intrinsic	ty:struct EvmState with 2 elements	
+0x41219e0	0x4124328	evm	evm	intrinsic	ty:struct TxEip4844Wire with 11 elements	
+0x42106a0	0x42107f9	open	-	unknown	sole:0x3d98660	date arithmetic below the mempool insert 0x4212270
+0x4210800	0x4210a04	evm	evm	intrinsic	str:address_to_txs	Mempool writer
+0x4210ce0	0x4210dfe	evm	evm	inferred	got:0x64e6e30@0x29a6b90 | got:0x64e6e30@0x5601e50 | got:0x64e6e30@0x5605ee0	loaded only by block builders
+0x4210e00	0x4210f91	evm	evm	inferred	sole:0x434daa0	mempool step
+0x4210fa0	0x42114d1	open	-	unknown	caller:0x2a1dd50	called by 0x2a1dd50 and two copies below action dispatch
+0x42114e0	0x42119cd	evm	evm	inferred	got:0x64e6e68@0x29a6b90 | got:0x64e6e68@0x5601e50 | got:0x64e6e68@0x5605ee0	loaded only by block builders
+0x42119d0	0x4212262	evm	evm	inferred	sole:0x434daa0	mempool step
+0x4212270	0x42124bd	evm	evm	inferred	caller:0x42119d0 | caller:0x434daa0 | gotcallee:0x43bd240	mempool insert; grows a Vec of (time, signed transaction)
+0x42124c0	0x4212774	evm	evm	inferred	got:0x64e6e20@0x29a6b90 | got:0x64e6e20@0x5601e50 | got:0x64e6e20@0x5605ee0	loaded only by block builders
+0x4212780	0x4212b48	evm	evm	intrinsic	str:Reth115 | gotcallee:0x176b890	JSON block variant
+0x4212b50	0x4212c4d	evm	evm	intrinsic	str:Reth115 | gotcallee:0x176b890	MessagePack block variant
+0x4212c50	0x4212d5a	evm	evm	intrinsic	str:EvmBlockWire | ty:Reth115	block wire writer
+0x4212d60	0x421315c	evm	evm	intrinsic	str:SealedBlockWireheader	JSON block variant reader
+0x433bcf0	0x433c5c9	open	-	unknown		used by opcode handlers and by first-party state code
+0x433dc40	0x433e79c	evm	evm	inferred	got:0x64e6e10@0x29a6b90 | got:0x64e6e10@0x5601e50	block gas limit, hardfork and base fee
+0x4344cf0	0x4344f8d	evm	evm	intrinsic	str:evm_dbblock_hashes	EvmState writer, JSON
+0x4345010	0x4345473	evm	evm	inferred	callee:0x5bd51a0	builds a chain specification with the reth hardfork table
+0x4345480	0x434ab9a	dependency	revm-interpreter	inferred	caller:0x2c71eb0 | caller:0x434bda0 | caller:0x5486720	execution loop
+0x434af20	0x434b432	evm	evm	intrinsic	str:small_block_contextbig_block_context | str:NoEvmDb	HyperEvm writer, MessagePack
+0x434bda0	0x434cfe6	evm	evm	inferred	got:0x64e6e18@0x29a6b90 | got:0x64e6e18@0x5601e50 | got:0x64e6e18@0x5605ee0	system contract calls
+0x434daa0	0x434dc93	evm	evm	inferred	callee:0x42119d0 | gotcallee:0x433dc40	mempool step; reads the block context
+0x43506c0	0x4350751	other	assets	inferred	str:Wei)	Debug for a wei quantity
+0x4350cb0	0x4350df8	dependency	nybbles	intrinsic	str:Nibbles(0x	
+0x43c89a0	0x43c8b17	open	-	unknown		map helper with two unnamed callers
+0x43c8b20	0x43c8eb8	open	-	unknown		Keccak over a decimal length; used by opcode handlers and others
+0x43cbbf0	0x43cbc50	evm	evm	intrinsic	str:l1_to_evm_	HyperEvm field writer
+0x43cc390	0x43cc3f0	evm	evm	intrinsic	str:l1_to_evm_	HyperEvm field writer
+0x43cc910	0x43cc970	evm	evm	intrinsic	str:disabled_core_writer	HyperEvm field writer
+0x4492f10	0x4493241	other	exchange	inferred	str:unused template keyword	outcome template check
+0x4493270	0x4493913	open	-	unknown	gotcallee:0x43099f0	decimal text helper
+0x44da740	0x44da780	open	-	unknown	got:0x64e7ad0@0x2c22790	packs (u64, u8, f64) for 0x3d97650; its users reference books.rs and spot_meta.rs
+0x44da780	0x44daac1	evm	evm	intrinsic	str:destination_recipientdestination_chain_id	SendToEvmData writer
+0x44daad0	0x44dad77	evm	evm	intrinsic	str:destination_recipientdestination_chain_id	SendToEvmData writer
+0x44daf80	0x44db1c4	open	-	unknown	got:0x64e7b68@0x2c33880	recipient text to 32 bytes (0x-hex or another encoding) for the send_to_evm_with_data handler
+0x451c070	0x451c225	evm	evm	intrinsic	str:SendToEvmData	SendToEvmData JSON reader entry
+0x469fa60	0x469fe8d	other	staking	intrinsic	str:Cannot link a staking user to itself	
+0x469fe90	0x46a02ea	other	staking	intrinsic	str:Staking user already has a link established	
+0x46a02f0	0x46a04a2	other	staking	intrinsic	str:user_to_staking_link	
+0x47d53f0	0x47d5846	evm	evm	intrinsic	ty:struct BlockBodyWire with 3 elements	
+0x47d6d00	0x47d757f	evm	evm	intrinsic	ty:struct TxEip7702Wire with 10 elements	
+0x47d9740	0x47d9996	evm	evm	intrinsic	ty:struct SealedBlockWire with 2 elements	
+0x47d9a70	0x47d9c08	evm	evm	intrinsic	ty:struct SealedHeaderWire with 2 elements	
+0x47daad0	0x47dacaa	other	l1-shared	intrinsic	ty:struct UserAndNonce with 2 elements	
+0x47dad40	0x47db407	other	assets	intrinsic	ty:struct PerpMeta with 5 elements	
+0x47df990	0x47dfbd9	evm	evm	intrinsic	ty:struct TransactionSignedWire with 2 elements	
+0x47e0cc0	0x47e10ee	evm	evm	intrinsic	ty:struct SignedAuthorizationWire with 6 elements	
+0x48017b0	0x4801af1	evm	evm	intrinsic	ty:struct BuildBlockContext with 3 elements	
+0x480d3a0	0x480d4ee	open	-	unknown		three-field sequence visitor; the calling decoder names no type
+0x480d4f0	0x480d67b	other	orderbook	intrinsic	ty:struct Trigger with 3 elements	
+0x480d680	0x480d80b	other	orderbook	intrinsic	ty:struct Trigger with 3 elements	
+0x480d920	0x480dee7	other	dex-registry	intrinsic	ty:struct PerpDex with 4 elements	
+0x480def0	0x480e059	open	-	unknown	sole:0x49abeb0	called only by a Locus decoder; field type not named
+0x4813180	0x48132cc	evm	evm	intrinsic	ty:struct EvmState with 2 elements	
+0x48132d0	0x48142dd	evm	evm	intrinsic	ty:struct HyperEvm with 15 elements	
+0x48195f0	0x4819943	evm	evm	intrinsic	ty:struct SendToEvmData with 5 elements	
+0x481cbd0	0x481d50d	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	
+0x4820aa0	0x4820c0c	open	-	unknown		map visitor reached from the Clearinghouse decoder; no type named
+0x4824bc0	0x4825006	open	-	unknown		sequence visitor; the calling decoder names no type
+0x48255c0	0x48257bb	evm	evm	intrinsic	ty:struct L1ToEvmNativeTokenTransfer with 2 elements	
+0x4a038d0	0x4a04af7	other	foundation	intrinsic	ty:struct UniqueKeyState with 2 elements	UniqueKeyState over a vote action value
+0x4a81810	0x4a844bf	evm	evm	intrinsic	ty:struct L1ToEvmErc20Transfer with 6 elements	
+0x4aeb2f0	0x4aec7b9	evm	evm	intrinsic	ty:struct EvmState with 2 elements	
+0x4aeedc0	0x4aefff4	other	node-runtime	inferred	str:latency_ema_jail_threshold | caller:0x50dce20	watched configuration file reader
+0x4bf7ee0	0x4bfc08b	evm	evm	intrinsic	ty:struct HyperEvm with 15 elements	
+0x4f06950	0x4f06bf0	dependency	revm-interpreter	inferred	slot:0x649f640 | callee:0x4f06750	opcode table entry
+0x4f06bf0	0x4f06e80	dependency	revm-interpreter	inferred	slot:0x649f670 | callee:0x4f06750	opcode table entry
+0x4f06e80	0x4f0716d	dependency	revm-interpreter	inferred	slot:0x649f628 | callee:0x4f06750	opcode table entry
+0x4f07170	0x4f07460	dependency	revm-interpreter	inferred	slot:0x649f630 | callee:0x4f06750	opcode table entry
+0x4f07460	0x4f07ada	dependency	revm-interpreter	intrinsic	slot:0x649f648 | loc:z_vendor/revm-interpreter/src/interpreter/shared_memory.rs	opcode table entry
+0x4f07ae0	0x4f08082	dependency	revm-interpreter	intrinsic	slot:0x649f620 | loc:z_vendor/revm-interpreter/src/interpreter/shared_memory.rs	opcode table entry
+0x4f08150	0x4f082f9	dependency	revm-context-interface	intrinsic	loc:z_vendor/revm-context-interface/src/transaction.rs	
+0x50978d0	0x50979b7	evm	evm	intrinsic	str:NoEvmDb	database form name
+0x518d140	0x518d271	open	-	unknown	sole:0x55ea030 | gotcallee:0x3915d30	EVM height reopen called from node.rs code; storage or node-runtime
+0x518d280	0x518d4e2	evm	evm	intrinsic	str:NoEvmDb | str:evm_dbblock_hashes	EvmState writer, MessagePack
+0x5472380	0x547248f	evm	evm	intrinsic	str:EvmTxHash	transaction hash newtype reader
+0x547e630	0x547f9da	open	-	unknown	loc:z_vendor/revm-context/src/tx.rs	inlines revm-context; the wrapping function is not established
+0x5480200	0x5480641	open	-	unknown	callee:0x547e630	no anchor of its own
+0x5486720	0x54897e0	evm	evm	intrinsic	loc:l1/src/evm/	block builder
+0x54897e0	0x548c8e0	evm	evm	intrinsic	loc:l1/src/evm/	block builder
+0x5601e50	0x5605ed6	evm	evm	intrinsic	loc:l1/src/evm/	block builder
+0x5605ee0	0x5609de8	evm	evm	intrinsic	loc:l1/src/evm/	block builder
+0x5af51a0	0x5af52b6	evm	evm	intrinsic	str:input | str:gas_limit	read precompile input writer
+0x5af52c0	0x5af53d6	evm	evm	intrinsic	str:input | str:gas_limit	read precompile input writer
+0x5af53e0	0x5af556a	evm	evm	inferred	sole:0x5313860	fields of a read precompile call
+0x5af5570	0x5af5af6	evm	evm	inferred	sole:0x5313860	fields of a read precompile call
+0x5af5b00	0x5af5ed6	evm	evm	intrinsic	str:UnexpectedError | str:gas_used	read precompile result writer
+0x5af5ee0	0x5af60cc	evm	evm	intrinsic	str:UnexpectedError | str:gas_used	read precompile result writer
+0x5af60d0	0x5af62e5	evm	evm	intrinsic	str:system_txsread_precompile_calls | str:highest_precompile_address	archive block writer
+0x5af62f0	0x5af6453	evm	evm	intrinsic	str:system_txsread_precompile_calls | str:highest_precompile_address	archive block writer
+0x5af6460	0x5af670c	evm	evm	inferred	str:txreceipt	system transaction writer, sequence form
+0x5af6710	0x5af6856	evm	evm	intrinsic	str:txreceipt | str:receipttoken	system transaction writer
+0x5af6860	0x5af6ba8	evm	evm	intrinsic	str:txreceipt | str:receipttoken	system transaction writer
+0x5af6bb0	0x5af6e97	evm	evm	intrinsic	str:system_address | str:tokensystem	L1ToEvmErc20Transfer writer
+0x5af7500	0x5af76c2	evm	evm	intrinsic	str:weiEvmTxHash	L1ToEvmNativeTokenTransfer writer
+0x5af7a60	0x5af7b5d	evm	evm	intrinsic	str:Reth115 | gotcallee:0x176b890	MessagePack block variant
+0x5af7b60	0x5af7fc9	evm	evm	intrinsic	str:Reth115 | gotcallee:0x176b890	JSON block variant
+0x5af7fd0	0x5af82ba	evm	evm	intrinsic	str:Reth115 | gotcallee:0x176b890	JSON block variant
+0x5af82c0	0x5af83ca	evm	evm	intrinsic	str:EvmBlockWire | ty:Reth115	block wire writer
+0x5b04fe0	0x5b051e4	evm	evm	intrinsic	str:destination_recipientdestination_chain_id	SendToEvmData writer
+0x5b051f0	0x5b05531	evm	evm	intrinsic	str:destination_recipientdestination_chain_id	SendToEvmData writer
+0x5b05740	0x5b05df1	other	exchange	inferred	sole:0x543ef80	
+0x5be29d0	0x5be2a01	dependency	revm-context-interface	inferred	callee:0x5be2560	OnceLock initialiser for GasParams
+0x5be2ce0	0x5be2d11	dependency	revm-context-interface	inferred	callee:0x5be2560	OnceLock initialiser for GasParams
+0x5be3400	0x5be3b49	dependency	revm-context-interface	intrinsic	loc:z_vendor/revm-context-interface/src/journaled_state/entry.rs	journal entry revert
+0x5be3ec0	0x5be3ede	dependency	rust-alloc	inferred	gotcallee:0x635de30	Weak drop: releases a 0x810-byte allocation when the count at +8 reaches zero

@@ -60,6 +60,7 @@ use crate::trades::{Due, Venue};
 use crate::spot_send::{self, TokenIds};
 use crate::schedule_cancel::{self, Tracker};
 use crate::signers;
+use crate::sub_accounts::{self, SubAccounts};
 use crate::usd;
 use crate::withdraw3;
 use crate::withdrawal_votes;
@@ -95,6 +96,8 @@ pub enum ActionResult {
     Noop,
     /// Done, with nothing to report.
     Applied,
+    /// The address of the new sub-account.
+    SubAccountCreated(Address),
     /// One entry per requested order. A failed row does not stop the others.
     Cancelled(Vec<Result<u64, CancelError>>),
     /// One order ID or rejection per order, in the order of the action.
@@ -134,6 +137,7 @@ enum Step {
     Signer(JailingAction),
     DepositVote(l1_validators::Request),
     WithdrawalVote(withdrawal_votes::Request),
+    SubAccount(sub_accounts::Request),
 }
 
 #[derive(Debug)]
@@ -346,6 +350,25 @@ pub(crate) fn plan(
                     _ => return Err(refuse("malformed")),
                 }
             }
+            ("createSubAccount", _) => match body.l1_action() {
+                Some(L1Action::CreateSubAccount { name }) => {
+                    Step::SubAccount(sub_accounts::Request::Create { name: name.to_owned() })
+                }
+                _ => return Err(refuse("malformed")),
+            },
+            ("subAccountModify", _) => match body.l1_action() {
+                Some(L1Action::SubAccountModify { sub_account_user: account, name }) => {
+                    Step::SubAccount(sub_accounts::Request::Modify { account, name: name.map(str::to_owned) })
+                }
+                _ => return Err(refuse("malformed")),
+            },
+            // #115 panics without a DEX.
+            ("subAccountTransfer", _) if !ledgers.perps.markets.is_empty() => match body.l1_action() {
+                Some(L1Action::SubAccountTransfer { sub_account_user: account, is_deposit, usd }) => {
+                    Step::SubAccount(sub_accounts::Request::Transfer { account, is_deposit, usd })
+                }
+                _ => return Err(refuse("malformed")),
+            },
             (_, Some(OrderAction::Cancel { cancels, f: false })) => Step::Cancel(
                 cancels.iter().map(|c| (c.asset, OrderId::Numeric(c.oid))).collect(),
             ),
@@ -451,7 +474,7 @@ impl Plan {
             .map(|action| (action.signer.and_then(|signer| account(ledgers, signer, action.known_user)), action))
             .collect();
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -475,6 +498,7 @@ impl Plan {
                 agents,
                 bridge,
                 l1_validators,
+                sub_accounts,
                 chain: self.chain,
                 staking: Staking {
                     chain: chain_to_staking_chain(self.chain),
@@ -541,6 +565,7 @@ struct State<'a> {
     agents: &'a mut Agents,
     bridge: &'a mut Bridge2State,
     l1_validators: &'a mut L1Validators,
+    sub_accounts: &'a mut SubAccounts,
     chain: ChainName,
     staking: Staking<'a>,
 }
@@ -583,7 +608,7 @@ fn select_fees(ledgers: &mut Ledgers, chain: StakingChain, previous_ms: u64) -> 
         fee_tiers::stake_level(chain, delegation::delegated(&ledgers.delegations, user), supply)
     };
     let users = ledgers.perps.balances.keys().chain(ledgers.spot.user_states.keys()).copied().collect();
-    trading.select_fees(&users, level, now_ms)
+    trading.select_fees(&users, &ledgers.sub_accounts, level, now_ms)
 }
 
 /// `0x5483850` does this work before the actions of the first block in each
@@ -742,6 +767,7 @@ impl Planned {
             | Step::Validator(_)
             | Step::Signer(_)
             | Step::DepositVote(_)
+            | Step::SubAccount(_)
             | Step::WithdrawalVote(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
@@ -803,9 +829,16 @@ impl Planned {
                 withdrawal_votes::run(state.l1_validators, state.bridge, clock, signer, &request)
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
+            Step::SubAccount(request) => {
+                match state.sub_accounts.run(state.venue, state.staking.spot, signer, state.time_ms, &request)? {
+                    Err(tag) => ActionResult::Rejected(tag),
+                    Ok(None) => ActionResult::Applied,
+                    Ok(Some(address)) => ActionResult::SubAccountCreated(address),
+                }
+            }
             Step::ClassTransfer { amount, to_perp } => {
                 let dex = state.venue.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
-                usd::class_transfer(&mut dex.clearinghouse, state.staking.spot, signer, &amount, to_perp)?
+                usd::class_transfer(&mut dex.clearinghouse, state.staking.spot, state.sub_accounts, signer, &amount, to_perp)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::UsdSend(request) => {
@@ -849,9 +882,10 @@ impl Planned {
             }
             Step::ApproveAgent { agent, name } => {
                 let has_account = state.has_account(&agent)?;
-                let agents = &mut *state.agents;
-                agents
-                    .approve(state.chain, state.time_ms, signer, (agent, has_account), name.as_deref())?
+                let volume = state.sub_accounts.lend(&[signer]).scaled_volume(signer, &state.venue.open_orders.volumes);
+                state
+                    .agents
+                    .approve(state.chain, state.time_ms, signer, volume, (agent, has_account), name.as_deref())?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::Leverage(request) => leverage::update(state.venue, signer, request)?
@@ -1005,8 +1039,10 @@ impl ReplayLedger {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::fee_tiers::FeeTiers;
     use crate::funding::Funding;
     use crate::perp_ledger::PerpMarket;
+    use crate::sub_accounts::Request;
     use crate::trades::{TradeTerms, Trading};
     use action_wire::user::orders::{Grouping, Modification, Order, OrderType, Quantity, TimeInForce};
     use clearinghouse::margin_user_state::MarginTier;
@@ -1014,6 +1050,7 @@ mod tests {
     use exchange::perp_trade_limits::TradeTier;
     use node115_assets::{Px, Side, Sz};
     use node115_base::bucket_guard::BucketGuard;
+    use node115_fees::selection::VipRow;
     use node115_orderbook::matching::{InsertOrderRequest, UnboundedRiskOracle};
     use node115_orderbook::relations::link_peers;
     use node115_orderbook::tif_name_codec::Tif;
@@ -1237,6 +1274,26 @@ mod tests {
     }
 
     #[test]
+    fn volume_allows_more_named_agents() {
+        let mut ledgers = traded();
+        let mut allowed = |owner, first: u8| {
+            let names = (first..).map(|byte| ([byte; 20], format!("agent {byte}")));
+            let mut steps = names.map(|(key, name)| approve(key, Some(&name)));
+            let mut nonce = START + 10;
+            loop {
+                nonce += 1;
+                match at(&mut ledgers, START, vec![(owner, nonce, steps.next().unwrap())]).remove(0) {
+                    ActionResult::Applied => {}
+                    refused => break (nonce - START - 11, refused),
+                }
+            }
+        };
+        // `OWNER` has traded for more than 100,000 USD, and `AGENT` for one cent less.
+        assert_eq!(allowed(OWNER, 20), (23, ActionResult::Rejected(0x5a)));
+        assert_eq!(allowed(AGENT, 80), (3, ActionResult::Rejected(0x5a)));
+    }
+
+    #[test]
     fn big_blocks_are_switched_for_one_user_and_back() {
         let mut ledgers = Ledgers::new(ChainName::Testnet);
         let set = |user, on| (user, Step::BigBlocks(on));
@@ -1382,6 +1439,171 @@ mod tests {
         let results = at(&mut ledgers, START, rows);
         assert!(results.iter().all(|r| !matches!(r, ActionResult::Rejected(_))), "{results:?}");
         ledgers
+    }
+
+    const SUB_ACCOUNTS: &str = include_str!("../../../research/work-items/RE-010-i11358-sub-accounts/vectors.tsv");
+
+    /// The address of the next sub-account of `OWNER` after `count` others.
+    fn sub_account(count: usize, time_ms: u64) -> Address {
+        let row = format!("address\t{}\t{count}\t{time_ms}\t", "a0".repeat(20));
+        crate::engine::parse_hex_20(SUB_ACCOUNTS.lines().find_map(|line| line.strip_prefix(&row)).unwrap()).unwrap()
+    }
+
+    fn create(name: &str) -> Step {
+        Step::SubAccount(Request::Create { name: name.into() })
+    }
+
+    fn rename(account: Address, name: Option<&str>) -> Step {
+        Step::SubAccount(Request::Modify { account, name: name.map(str::to_owned) })
+    }
+
+    fn fund(account: Address, is_deposit: bool, usd: u64) -> Step {
+        Step::SubAccount(Request::Transfer { account, is_deposit, usd })
+    }
+
+    /// Runs `steps` of one account after `time`, and takes the state from its
+    /// stored form before each block.
+    fn stored<const N: usize>(ledgers: &mut Ledgers, user: Address, time: u64, steps: [Step; N]) -> Vec<ActionResult> {
+        *ledgers = Ledgers::decode(ChainName::Testnet, &ledgers.encode()).unwrap();
+        let rows = (0..).zip(steps).map(|(index, step)| (user, time + 10 + index, step));
+        at(ledgers, time, rows.collect())
+    }
+
+    #[test]
+    fn the_fields_of_sub_account_actions_reach_their_handlers() {
+        let mut ledgers = traded();
+        let account = [0xc7; 20];
+        let actions = [
+            L1Action::CreateSubAccount { name: "ab" },
+            L1Action::SubAccountModify { sub_account_user: account, name: Some("cd") },
+            L1Action::SubAccountModify { sub_account_user: account, name: None },
+            L1Action::SubAccountTransfer { sub_account_user: account, is_deposit: true, usd: 7 },
+            L1Action::SubAccountTransfer { sub_account_user: account, is_deposit: false, usd: 8 },
+        ];
+        let bodies = actions.map(|action| action.encode(ContainerMode::Map).unwrap());
+        let mut signature = [1; 65];
+        signature[64] = 27;
+        let sign = |action| SignedAction {
+            signature,
+            vault_address: None,
+            action,
+            is_frontend: false,
+            nonce: START,
+            expires_after: None,
+        };
+        let payload = encode_payload(START, &bodies.each_ref().map(|body| sign(&body[..]))).unwrap();
+        let read = plan(&payload, ChainName::Testnet, &ledgers).unwrap().unwrap().actions;
+        let expected = [
+            Request::Create { name: "ab".into() },
+            Request::Modify { account, name: Some("cd".into()) },
+            Request::Modify { account, name: None },
+            Request::Transfer { account, is_deposit: true, usd: 7 },
+            Request::Transfer { account, is_deposit: false, usd: 8 },
+        ];
+        assert_eq!(read.len(), expected.len());
+        for (action, expected) in read.iter().zip(&expected) {
+            assert!(matches!(&action.step, Step::SubAccount(request) if request == expected), "{action:?}");
+        }
+        ledgers.perps.markets.clear();
+        let error = plan(&payload, ChainName::Testnet, &ledgers).unwrap_err();
+        assert_eq!(error, "action 3: subAccountTransfer is not implemented");
+    }
+
+    #[test]
+    fn an_account_with_enough_volume_creates_sub_accounts() {
+        let mut ledgers = traded();
+        let rejected = ActionResult::Rejected;
+        // The volume comes before the name.
+        let long = "a".repeat(101);
+        assert_eq!(stored(&mut ledgers, AGENT, START, [create(&long)]), [rejected(0xec)]);
+        let first = sub_account(0, START);
+        let created = ActionResult::SubAccountCreated;
+        let results = stored(&mut ledgers, OWNER, START, [create("Abc"), create("aBC"), create("b")]);
+        assert_eq!(results, [created(first), rejected(0xe6), created(sub_account(1, START))]);
+        let names = ["", "12345678901234567", &long].map(create);
+        assert_eq!(stored(&mut ledgers, OWNER, START + 5, names), [rejected(0xe8), rejected(0xe8), rejected(0x158)]);
+        assert_eq!(ledgers.spot.user_states[&first].len(), 0);
+        // The address depends on the time, so this one is not the first again.
+        let more: [Step; 9] = std::array::from_fn(|i| create(&format!("more {i}")));
+        let mut expected: Vec<_> = (2..10).map(|n| created(sub_account(n, START + 1_000))).collect();
+        expected.push(rejected(0xe5));
+        assert_eq!(stored(&mut ledgers, OWNER, START + 1_000, more), expected);
+
+        let rows = ledgers.sub_accounts.of(&OWNER);
+        assert_eq!((rows.len(), rows[0].name.as_str(), rows[1].name.as_str()), (10, "Abc", "b"));
+        assert_eq!((rows[1].created_ms, rows[2].created_ms), (START, START + 1_000));
+        assert!(ledgers.sub_accounts.of(&AGENT).is_empty());
+        // A sub-account is an account, so it cannot become an agent.
+        assert_eq!(stored(&mut ledgers, OWNER, START + 2_000, [approve(first, None)]), [rejected(0x55)]);
+        // An account with that address comes before the volume (`0x285c8ae`).
+        let taken = crate::sub_accounts::next_address(AGENT, 0, START + 3_000);
+        ledgers.spot.user_states.insert(taken, Default::default());
+        assert_eq!(stored(&mut ledgers, AGENT, START + 3_000, [create(&long)]), [rejected(0xe7)]);
+    }
+
+    #[test]
+    fn only_the_owner_renames_and_funds_a_sub_account() {
+        let mut ledgers = traded();
+        let (first, second) = (sub_account(0, START), sub_account(1, START));
+        stored(&mut ledgers, OWNER, START, [create("a"), create("b")]);
+        let rejected = ActionResult::Rejected;
+
+        let renames = [rename(first, None), rename(second, Some("A")), rename(second, Some("c")), rename(USER, None)];
+        let results = stored(&mut ledgers, OWNER, START + 10, renames);
+        assert_eq!(results, [APPLIED, rejected(0xe6), APPLIED, rejected(0xeb)]);
+        let others = [rename(first, None), rename(first, Some("d")), fund(first, true, 1), fund(first, false, 1)];
+        let results = stored(&mut ledgers, USER, START + 10, others);
+        assert_eq!(results, [rejected(0xeb), rejected(0xeb), rejected(0xe9), rejected(0xe9)]);
+        assert!(ledgers.sub_accounts.of(&USER).is_empty());
+        let names: Vec<_> = ledgers.sub_accounts.of(&OWNER).iter().map(|row| row.name.as_str()).collect();
+        assert_eq!(names, ["a", "c"]);
+
+        let before = ledgers.perps.balances[&OWNER];
+        let amounts = [(true, 5), (true, 0), (true, 0x0ccc_cccc_cccc_cccc), (true, 0x0ccc_cccc_cccc_cccb), (false, 6), (false, 2)];
+        let results = stored(&mut ledgers, OWNER, START + 20, amounts.map(|(to, usd)| fund(first, to, usd)));
+        let expected = [APPLIED, rejected(0x32), rejected(0x154), rejected(0x34), rejected(0x34), APPLIED];
+        assert_eq!(results, expected);
+        assert_eq!((ledgers.perps.balances[&OWNER], ledgers.perps.balances[&first]), (before - 3, 3));
+        // One without a balance has nothing to give.
+        assert_eq!(stored(&mut ledgers, OWNER, START + 30, [fund(second, false, 1)]), [rejected(0x34)]);
+
+        // The owner also moves what it has between its two balances.
+        let to_spot = |account: &Address| Step::ClassTransfer {
+            amount: format!("0.000002 subaccount:{}", crate::engine::format_hex_20(account)),
+            to_perp: false,
+        };
+        assert_eq!(stored(&mut ledgers, USER, START + 30, [to_spot(&first)]), [rejected(0xeb)]);
+        let results = stored(&mut ledgers, OWNER, START + 40, [to_spot(&first), to_spot(&first), to_spot(&USER)]);
+        assert_eq!(results, [APPLIED, rejected(0x34), rejected(0xeb)]);
+        assert_eq!((ledgers.perps.balances[&OWNER], ledgers.perps.balances[&first]), (before - 3, 1));
+        assert_eq!(ledgers.spot.user_states[&first][&0].total, 200);
+    }
+
+    #[test]
+    fn a_sub_account_has_the_fees_of_its_owner() {
+        let mut ledgers = traded();
+        let vip = VipRow { rates: [0.25, 0.125, 0.0, 0.0], ntl_cutoff: 100_000, staking_keep_frac_for_referrer: 0.5 };
+        let mut tiers = FeeTiers::new([0.0; 2], vec![vip], vec![], vec![]);
+        const DAY: u64 = 86_400_000;
+        tiers.add_volume(OWNER, crate::fee_tiers::day(START), 1, 0, 10);
+        let trading = ledgers.perps.trading.as_mut().unwrap();
+        trading.fee_tiers = Some(tiers);
+        trading.terms.fee_rates = [0.5, 0.25];
+        let rates = |ledgers: &Ledgers, user: &Address| {
+            let tiers = ledgers.perps.trading.as_ref().unwrap().fee_tiers.as_ref().unwrap();
+            tiers.settings().get(user).map(|row| (row.rates[0], row.factor))
+        };
+        // The block selects the rates, and then runs the action.
+        let first = sub_account(0, START + DAY + 60_000);
+        let results = stored(&mut ledgers, OWNER, START + DAY + 60_000, [create("a"), create("")]);
+        assert_eq!(results, [ActionResult::SubAccountCreated(first), ActionResult::Rejected(0xe8)]);
+        assert_eq!((rates(&ledgers, &OWNER), rates(&ledgers, &first)), (Some((0.25, 0.5)), Some((0.25, 0.5))));
+        assert_eq!(rates(&ledgers, &USER), None);
+        // Its own volume would not give it any.
+        stored(&mut ledgers, OWNER, START + 2 * DAY, [Step::Noop]);
+        assert_eq!(rates(&ledgers, &first), Some((0.25, 0.5)));
+        stored(&mut ledgers, OWNER, START + 20 * DAY + 60_000, [Step::Noop]);
+        assert_eq!((rates(&ledgers, &OWNER), rates(&ledgers, &first)), (Some((0.5, 1.0)), Some((0.5, 1.0))));
     }
 
     fn open(ledgers: &Ledgers) -> Vec<(Address, u64)> {

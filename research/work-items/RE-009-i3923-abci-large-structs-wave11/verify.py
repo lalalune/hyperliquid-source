@@ -2,7 +2,7 @@
 """Deterministic clean-room verifier for RE-009-i3923-abci-large-structs-wave11.
 
 Compiles large_structs_wave11.rs (#![forbid(unsafe_code)], zero external Cargo deps)
-with rustc +1.95.0 --edition=2021 --crate-type=lib -C opt-level=3 -C overflow-checks=true
+with rustc +1.95.0 --edition=2021 --target=x86_64-unknown-linux-gnu --crate-type=lib -C opt-level=3 -C overflow-checks=true
 and verifies all 8 unregistered first-party Node #115 abci 3rd-writer struct serializer FDEs (6,813 B)
 at zero non-relocation byte diffs with deterministic double-build & 6 negative controls.
 """
@@ -30,6 +30,7 @@ MANIFEST_PATH = PACKET_DIR / "MANIFEST.sha256"
 
 RUSTC_FLAGS = [
     "--edition=2021",
+    "--target=x86_64-unknown-linux-gnu",
     "--crate-type=lib",
     "--crate-name=abci_large_structs_w11",
     "-C", "opt-level=3",

@@ -1,0 +1,24 @@
+$ python3 verify.py --build
+build: _ZN196_$LT$constants_cross_cgu_codecs.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$constants_cross_cgu_codecs..AwsName$GT$..deserialize..__FieldVisitor$u20$as$u20$serde_core..de..Visitor$GT$9visit_u6417h584d5c51665cf9aaE 637 B, 7 relocations, sha256 7bbf6187b580a28f508d916b08b7653906ee1ed5c2b923004856083ee7cbb6e5
+0x14c1cb0..0x14c1f2d 637 B: raw equal 610, relocation fields 7, relocation-qualified True, twins []
+   {"distinct_targets": 79, "entries": 79, "equal": true, "field": 16, "kind": "jump table", "node_target": "0x4643d0"}
+   {"equal": true, "field": 521, "kind": "data", "node_target": "0x63f8ca8"}
+   {"equal": true, "field": 533, "kind": "data", "node_target": "0x63f8c88"}
+   {"equal": true, "field": 555, "kind": "GOT", "node_target": "0x64dfed0"}
+   {"equal": true, "field": 577, "kind": "function", "node_target": "0x15ebb90"}
+   {"equal": true, "field": 589, "hex": "0f696e76616c69642076616c75653a20c00b2c20657870656374656420c000", "kind": "bytes", "node_target": "0x446a6b"}
+   {"equal": false, "field": 607, "kind": "function", "node": {"instructions": 46, "instructions_sha256": "50f75f306be4dcf7335bed9c2af4bb09cbc44f1c889a635667fdb32ed80eac37", "kind": "function", "masked_sha256": "c659986a4f56ca6c0d4980ac3f158b92a87a144a195471e744eec32d745a2620", "size": 154}, "node_target": "0x14a9620", "ours": {"instructions": 47, "instructions_sha256": "66a32ebeeb28c39eeaa60c1e085b737fd26dea4dd4551a8529fd2102eda1f7a8", "kind": "function", "masked_sha256": "1e88c5722cf0d461888d4a1285cd0de9cf7d24d1d74291761cc7b0d2cfff3b01", "size": 157}}
+
+$ python3 verify.py --check
+check: records.json reproduces
+0x14c1cb0..0x14c1f2d 637 B: raw equal 610, relocation fields 7, relocation-qualified True, twins []
+   {"distinct_targets": 79, "entries": 79, "equal": true, "field": 16, "kind": "jump table", "node_target": "0x4643d0"}
+   {"equal": true, "field": 521, "kind": "data", "node_target": "0x63f8ca8"}
+   {"equal": true, "field": 533, "kind": "data", "node_target": "0x63f8c88"}
+   {"equal": true, "field": 555, "kind": "GOT", "node_target": "0x64dfed0"}
+   {"equal": true, "field": 577, "kind": "function", "node_target": "0x15ebb90"}
+   {"equal": true, "field": 589, "hex": "0f696e76616c69642076616c75653a20c00b2c20657870656374656420c000", "kind": "bytes", "node_target": "0x446a6b"}
+   {"equal": false, "field": 607, "kind": "function", "node": {"instructions": 46, "instructions_sha256": "50f75f306be4dcf7335bed9c2af4bb09cbc44f1c889a635667fdb32ed80eac37", "kind": "function", "masked_sha256": "c659986a4f56ca6c0d4980ac3f158b92a87a144a195471e744eec32d745a2620", "size": 154}, "node_target": "0x14a9620", "ours": {"instructions": 47, "instructions_sha256": "66a32ebeeb28c39eeaa60c1e085b737fd26dea4dd4551a8529fd2102eda1f7a8", "kind": "function", "masked_sha256": "1e88c5722cf0d461888d4a1285cd0de9cf7d24d1d74291761cc7b0d2cfff3b01", "size": 157}}
+
+$ callers of 0x14c1cb0 and the variant order of both name tables
+2:N1	0x14b7dc0	0x14b804d	0x64dff80	0x462f38	79	0x4643d0	variant index 0 <= i < 79	0x14a9620	0x14bc480+115	0x14bc580+111	0x14bc380+114	0x14c1cb0+637	0x14bc7e0+113	0x14bc660+114	0x14bc0e0+110	0x14bc230+105	0x14bc8d0+110	0x14b3122@0x14b3080

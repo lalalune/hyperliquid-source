@@ -33,6 +33,12 @@ BINARY_PATH = ROOT / "artifacts" / "node" / "115" / "hl-node"
 PLACED_PATH = PACKET_DIR / "placed.bin"
 COMPARISON_PATH = PACKET_DIR / "comparison.json"
 PREVIOUS_PATH = PACKET_DIR / "previous.json"
+# FeeTracker serializers, moved to the fees component by RE-004-node115-fee-field-owners.
+REATTRIBUTED_TO_FEES = {
+    "node115-fp-i3923-abci-exloc-w6-28b7cf0",
+    "node115-fp-i3923-abci-struct-prim-w3-293d7c0",
+    "node115-fp-i3923-abci-l1map-w2-293f620",
+}
 SPECS_PATH = PACKET_DIR / "specs.json"
 MANIFEST_PATH = PACKET_DIR / "MANIFEST.sha256"
 
@@ -266,9 +272,11 @@ def discover_prior_entries(
             foundation_by_id[str(w["id"])] = s
 
     for w in windows:
-        if w.get("component") != COMPONENT or w.get("dependency"):
-            continue
         wid = str(w["id"])
+        if w.get("dependency") or (
+            w.get("component") != COMPONENT and wid not in REATTRIBUTED_TO_FEES
+        ):
+            continue
         if wid not in WINDOW_SPECS:
             continue
         if allowed_ids is not None and wid not in allowed_ids:

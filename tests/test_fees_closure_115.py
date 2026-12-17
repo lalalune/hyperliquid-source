@@ -12,6 +12,13 @@ REPO = Path(__file__).resolve().parents[1]
 PACKET = REPO / "research" / "work-items" / "RE-004-node115-fees-closure"
 
 
+def setUpModule():
+    # The FDE index is generated, untracked output; a fresh checkout has none.
+    if not (REPO / 'work/index/node-115-fde.tsv').is_file():
+        subprocess.run([sys.executable, 'tools/fde_extents.py', '--release', '115'],
+                       cwd=REPO, check=True, capture_output=True)
+
+
 class FeesClosure115Test(unittest.TestCase):
     def test_verify_self_test_passes(self) -> None:
         proc = subprocess.run(

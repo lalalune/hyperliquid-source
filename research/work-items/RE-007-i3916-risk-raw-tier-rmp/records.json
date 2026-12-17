@@ -1,0 +1,194 @@
+{
+  "component": "risk",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "callers": [
+    87012396,
+    87012457,
+    87012717
+  ],
+  "start": 87423936,
+  "end": 87424252,
+  "source_sha256": "e9e42713efa1802e6836c2ead5680221529750b0f65cc88294407c7e2cfbeab5",
+  "target_body_sha256": "3fced020b69bddf44ac2810a04376f78821df12bb85a1f9688a05be5dcd39840",
+  "raw_equal": 285,
+  "non_relocation_equal": 280,
+  "differing_offsets": [
+    48,
+    49,
+    50,
+    95,
+    96,
+    97,
+    119,
+    120,
+    121,
+    122,
+    132,
+    133,
+    134,
+    152,
+    153,
+    154,
+    176,
+    177,
+    178,
+    179,
+    189,
+    190,
+    191,
+    206,
+    207,
+    208,
+    209,
+    225,
+    226,
+    227,
+    228
+  ],
+  "relocations": [
+    {
+      "offset": 48,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 95,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 119,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 132,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 152,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 176,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 189,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 206,
+      "width": 4,
+      "kind": 2,
+      "addend": -4
+    },
+    {
+      "offset": 225,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    }
+  ],
+  "bindings": [
+    {
+      "offset": 48,
+      "target": 92070144,
+      "reference": "rmp::encode::write_map_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+      "offset": 95,
+      "target": 92072864,
+      "reference": "rmp::encode::write_array_len::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+      "offset": 119,
+      "target": 9588222,
+      "reference": "lowerBound"
+    },
+    {
+      "offset": 132,
+      "target": 92076128,
+      "reference": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+      "offset": 152,
+      "target": 92078256,
+      "reference": "rmp::encode::uint::write_uint::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+      "offset": 176,
+      "target": 9588232,
+      "reference": "maxLeverage"
+    },
+    {
+      "offset": 189,
+      "target": 92076128,
+      "reference": "rmp::encode::str::write_str::<&mut rmp_serde::encode::FallibleWriter>"
+    },
+    {
+      "offset": 206,
+      "target": 9676241,
+      "reference": "MaxLeverage"
+    },
+    {
+      "offset": 225,
+      "target": 86996400,
+      "reference": "<&mut rmp_serde::encode::Serializer<&mut rmp_serde::encode::FallibleWriter> as serde_core::ser::Serializer>::serialize_newtype_struct::<core::num::nonzero::NonZero<u8>>"
+    }
+  ],
+  "newtype_dependency": {
+    "start": 86996400,
+    "end": 86996541,
+    "source_sha256": "a90aae55ecfce14643d2aed6dd2c30d10987851cf3a6e6c6ae21c7515dac89d3",
+    "target_body_sha256": "8a1236f045d136d383b034fb28882d8702a6daafcb6aaf73affad2da4aa4b3f4",
+    "raw_equal": 134,
+    "non_relocation_equal": 133,
+    "differing_offsets": [
+      65,
+      66,
+      67,
+      123,
+      124,
+      125,
+      126
+    ],
+    "relocations": [
+      {
+        "offset": 65,
+        "width": 4,
+        "kind": 4,
+        "addend": -4
+      },
+      {
+        "offset": 123,
+        "width": 4,
+        "kind": 2,
+        "addend": -4
+      }
+    ],
+    "bindings": [
+      {
+        "offset": 65,
+        "target": 92078256,
+        "reference": "rmp::encode::uint::write_uint::<&mut rmp_serde::encode::FallibleWriter>"
+      },
+      {
+        "offset": 123,
+        "target": 9548491,
+        "reference": "expected tuple"
+      }
+    ]
+  }
+}

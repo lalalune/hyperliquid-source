@@ -1,0 +1,33 @@
+$ verify.py --rebuild --self-test
+rebuild: 37 bodies identical
+control rejected: flipped body byte: bytes or extent differ at 0x2404b10
+control rejected: wrong target digest: record target digest
+control rejected: shifted start: body digest at 0x2404b20
+control rejected: dropped relocation: bytes or extent differ at 0x2404b10
+control rejected: wrong constant: constant at 0x2404c2b
+control rejected: wrong callee: destination at 0x2404b3c
+control rejected: duplicate window: duplicate window
+orderbook: 34 windows, 18970 bytes, 17873 raw-equal, 0 differences outside relocation fields
+vendored-crates: 3 windows, 2736 bytes, 2551 raw-equal, 0 differences outside relocation fields
+calls: 258, of which 208 reach a callee this build also reproduces
+callees not reproduced here: 0x22176c0/847 0x22194c0/1658 0x222b460/847 0x2235eb0/1658 0x25db6d0/1210 0x25dbb90/1821 0x25dc2b0/1881 0x25e8750/1184 0x25e9c70/658 0x25e9f10/901 0x3d51450/901 0x3d517e0/626 0x4132ff0/847 0x4134730/1589 0x414e290/847 0x418b5c0/1589 0x4499740/862 0x4499aa0/1537 0x449a0b0/1111 0x449a510/862 0x5194630/1714 0x5194cf0/887 0x5195070/887 0x5274c90/1831 0x52b9960/1831 0x52ba090/847 0x52c2c10/847 0x57ce100/735 0x57ceba0/735 0x57cf860/1201 0x57cfd20/901
+
+$ rejected variant: variants declared o, v
+Entry::serialize 816 bytes, matches none
+Entry::serialize 310 bytes, matches none
+Entry::serialize 552 bytes, matches 0x24048e0
+Entry::serialize 310 bytes, matches none
+Entry::serialize 887 bytes, matches 0x2404b10
+Entry::serialize 816 bytes, matches none
+Entry::serialize 887 bytes, matches 0x2404b10
+Entry::serialize 552 bytes, matches 0x24048e0
+
+$ rejected variant: default codegen-units
+Entry::serialize 887 bytes, matches 0x2404b10
+Entry::serialize 887 bytes, matches 0x2404b10
+Entry::serialize 318 bytes, matches none
+Entry::serialize 318 bytes, matches none
+Entry::serialize 307 bytes, matches 0x24050c0
+Entry::serialize 816 bytes, matches none
+Entry::serialize 307 bytes, matches 0x24050c0
+Entry::serialize 816 bytes, matches none

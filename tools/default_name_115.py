@@ -77,6 +77,28 @@ TWIN_ENTRIES = (TWIN_A, TWIN_B)
 TWIN_HOLDER_OFFSETS = {TWIN_A: 0x630, TWIN_B: 0x90}
 
 
+def _is_null_qword(value):
+    """A pointer qword is null as None, 0, or any exact int wrapping
+    to 0 at qword width (2**64); opaque tokens stay live."""
+    return value is None or (type(value) is int
+                             and value & 0xFFFFFFFFFFFFFFFF == 0)
+
+
+def _present(value):
+    # Existing boolean presence observations or raw addresses.
+    return value if type(value) is bool else not _is_null_qword(value)
+
+
+def _read_name(data, count):
+    # A reached memcmp requires count readable bytes. Invalid buffers
+    # are outside the input domain, never implicit empty strings.
+    if data is None or isinstance(data, int):
+        raise TypeError("missing name bytes for memcmp")
+    if len(data) < count:
+        raise ValueError("insufficient name bytes for memcmp")
+    return bytes(data[:count])
+
+
 class SsoString:
     """A libstdc++ std::string in short-string form.
 
@@ -96,10 +118,13 @@ class SsoString:
         return self.buf[:self.length]
 
     def __eq__(self, other):
-        return (isinstance(other, SsoString)
-                and self.ptr == other.ptr
-                and self.length == other.length
-                and self.buf == other.buf)
+        if not isinstance(other, SsoString):
+            return False
+        if self.length != other.length or self.buf != other.buf:
+            return False
+        if self.length == 0 and _is_null_qword(self.ptr):
+            return _is_null_qword(other.ptr)
+        return self.ptr == other.ptr
 
     def __repr__(self):
         return "SsoString(ptr=%#x, len=%d, buf=%r)" % (
@@ -135,7 +160,7 @@ def is_default_name(name_bytes, name_len):
     """
     if name_len != GLOBAL_LEN:
         return False
-    return bytes(name_bytes)[:GLOBAL_LEN] == GLOBAL_TEXT
+    return _read_name(name_bytes, GLOBAL_LEN) == GLOBAL_TEXT
 
 
 def string_equal(a, b):
@@ -150,7 +175,7 @@ def string_equal(a, b):
         return False
     if a_len == 0:
         return True
-    return bytes(a_bytes)[:a_len] == bytes(b_bytes)[:b_len]
+    return _read_name(a_bytes, a_len) == _read_name(b_bytes, b_len)
 
 
 def _hash_bytes(data, seed):
@@ -203,15 +228,16 @@ def map_find_name(entries, name, bucket_count):
     chain comparing the stored hash, then length, then memcmp.
     Returns the matched MapEntry, or None.
     """
-    name_bytes, name_len = bytes(name[0]), name[1]
     if len(entries) <= MAP_LINEAR_LIMIT:
+        # 0x5d66e53 skips even the length load on a null head. For a
+        # live node the zero-length walk does not touch the key buffer.
         for e in entries:
-            if len(e.key) != name_len:
-                continue
-            if e.key[:name_len] == name_bytes[:name_len]:
+            if string_equal((e.key, len(e.key)), name):
                 return e
         return None
-    h = _hash_bytes(name_bytes[:name_len], MAP_HASH_SEED)
+    name_ptr, name_len = name
+    name_bytes = _read_name(name_ptr, name_len) if name_len else b""
+    h = _hash_bytes(name_bytes, MAP_HASH_SEED)
     bucket = h % bucket_count
     for e in entries:
         if e.stored_hash % bucket_count != bucket:
@@ -236,7 +262,7 @@ def create_host_decision(name_bytes, name_len):
     if name_len == 0:
         return "fresh"
     if name_len == BASIC_STATISTICS_LEN and \
-            bytes(name_bytes)[:name_len] == BASIC_STATISTICS_TEXT:
+            _read_name(name_bytes, name_len) == BASIC_STATISTICS_TEXT:
         return "fresh"
     if is_default_name(name_bytes, name_len):
         return "release"
@@ -252,7 +278,7 @@ def resolver_host_decision(delegate_present, flag_byte_set,
     when the delegate is null, ("clear", None) when the flag is set,
     otherwise ("assign_resolver", resolver_name).
     """
-    if not delegate_present:
+    if not _present(delegate_present):
         return ("assign_default", None)
     if flag_byte_set:
         return ("clear", None)
@@ -280,13 +306,9 @@ def twin_decision(validator_result, kind_ac, kind_a8,
         return _twin_tail(kind_a8, holder_present, lookup_record,
                           flag_ah, base_entry, candidate_name,
                           arg5_present, False)
-    if not (1 <= kind_ac <= 3):
+    if not (1 <= (kind_ac & 0xffffffff) <= 3):
         return (0, None, False)
-    if not holder_present:
-        return _twin_tail(kind_a8, holder_present, lookup_record,
-                          flag_ah, base_entry, candidate_name,
-                          arg5_present, True)
-    if lookup_record is None:
+    if not _present(holder_present) or _is_null_qword(lookup_record):
         return _twin_tail(kind_a8, holder_present, lookup_record,
                           flag_ah, base_entry, candidate_name,
                           arg5_present, True)
@@ -300,23 +322,16 @@ def twin_decision(validator_result, kind_ac, kind_a8,
 def _twin_tail(kind_a8, holder_present, lookup_record, flag_ah,
                base_entry, candidate_name, arg5_present, cleared):
     """The kind-0x15/0x16 tail shared by both twins (0x6086c1a)."""
-    if not (0x15 <= kind_a8 <= 0x16):
+    if not (0x15 <= (kind_a8 & 0xffffffff) <= 0x16):
         return (1, None, cleared)
-    if not holder_present:
+    if not _present(holder_present):
         return (1, None, cleared)
-    if arg5_present:
-        if flag_ah & 0x08:
-            if base_entry is not None:
-                return (1, None, cleared)
-        elif not (flag_ah & 0x04):
-            if not (flag_ah & 0x02):
-                return (1, None, cleared)
-            if base_entry is not None:
-                return (1, None, cleared)
-        else:
-            if base_entry is not None:
-                return (1, None, cleared)
-    if lookup_record is None:
+    # At 0x6086c57/5c/a8 all three bits dispatch to the same
+    # qword load. A null argument bypasses both flags and load.
+    if _present(arg5_present):
+        if not (flag_ah & 0x0e) or not _is_null_qword(base_entry):
+            return (1, None, cleared)
+    if _is_null_qword(lookup_record):
         return (1, None, cleared)
     rec_ptr, rec_len = lookup_record
     if rec_len == 0:
@@ -333,34 +348,17 @@ def matcher_wrapper_decision(matcher_code, kind, candidate,
     ``matcher_code`` is the Status code the matcher 0x60bb9a0
     returned (nonzero -> False); ``kind`` is the descriptor's +0xac
     word; ``candidate`` and ``matcher_name`` are (bytes, len) pairs.
-    Kind 2 compares the candidate with the default name via
-    string_equal; kind 3 compares lengths with the default name,
-    then memcmp, and falls back to the candidate-vs-matcher-name
-    compare; any other kind compares the candidate with the
-    matcher's output name directly.
+    Only kinds 1..3 enter the matcher. Kinds 2 and 3 first accept
+    the default name. On a miss both compare the supplied output.
+    The descriptor kind is assumed stable across the matcher call.
     """
-    if matcher_code != 0:
+    kind &= 0xffffffff
+    if not 1 <= kind <= 3 or matcher_code & 0xff:
         return False
-    if kind == 2:
-        return string_equal(candidate, (GLOBAL_TEXT, GLOBAL_LEN))
-    if kind == 3:
-        cand_bytes, cand_len = bytes(candidate[0]), candidate[1]
-        if cand_len != GLOBAL_LEN:
-            return _candidate_matches_matcher(candidate, matcher_name)
-        if bytes(cand_bytes)[:cand_len] == GLOBAL_TEXT:
-            return True
-        return _candidate_matches_matcher(candidate, matcher_name)
-    return _candidate_matches_matcher(candidate, matcher_name)
-
-
-def _candidate_matches_matcher(candidate, matcher_name):
-    cand_bytes, cand_len = bytes(candidate[0]), candidate[1]
-    out_bytes, out_len = bytes(matcher_name[0]), matcher_name[1]
-    if cand_len != out_len:
-        return False
-    if cand_len == 0:
+    # Kind 2 uses string_equal. Kind 3 inlines the same length gate.
+    if kind in (2, 3) and string_equal(candidate, (GLOBAL_TEXT, GLOBAL_LEN)):
         return True
-    return bytes(cand_bytes)[:cand_len] == bytes(out_bytes)[:out_len]
+    return string_equal(candidate, matcher_name)
 
 
 def release_host_decision(name_bytes, name_len):
@@ -375,7 +373,7 @@ def release_host_decision(name_bytes, name_len):
     if is_default_name(name_bytes, name_len):
         return "clear"
     if name_len == CANONICAL_LEN and \
-            bytes(name_bytes)[:name_len] == CANONICAL_TEXT:
+            _read_name(name_bytes, name_len) == CANONICAL_TEXT:
         return "install"
     return "find"
 

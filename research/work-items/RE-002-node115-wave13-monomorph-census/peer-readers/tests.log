@@ -1,0 +1,27 @@
+Python 3.12.3
+Baseline dba82df53ca269e66e579898747a55ef5c6aa3d6
+python3 -B -m unittest -v test_wave13_monomorph_census_115 test_unmined_crates_wave19_census_115 test_zforks_wave3_byte_matches_115
+SystemExit: Window node115-w13-mono-233cf90 (0x233cf90..0x233d01e) overlaps occupied windows
+SystemExit: Window node115-unmined-w19-146b3b0 (0x146b3b0..0x146b4aa) overlaps occupied windows
+AssertionError: overlap at 0x26e6060..0x26e6161 against research/work-items/RE-002-node115-elf-rmp-action-readers/records.json (0x26e6060..0x26e6161)
+Ran 11 tests in 47.801s
+FAILED (failures=1, errors=2)
+Same suites after peer report checks
+test_harness_forbid_unsafe_and_zero_drop_glue (test_wave13_monomorph_census_115.TestWave13MonomorphCensus115.test_harness_forbid_unsafe_and_zero_drop_glue) ... ok
+test_manifest_and_licenses (test_wave13_monomorph_census_115.TestWave13MonomorphCensus115.test_manifest_and_licenses) ... ok
+test_negative_controls_rejected (test_wave13_monomorph_census_115.TestWave13MonomorphCensus115.test_negative_controls_rejected) ... ok
+test_verify_packet_end_to_end (test_wave13_monomorph_census_115.TestWave13MonomorphCensus115.test_verify_packet_end_to_end) ... ok
+test_harness_forbid_unsafe_and_zero_drop_glue (test_unmined_crates_wave19_census_115.TestUnminedCratesWave19Census115.test_harness_forbid_unsafe_and_zero_drop_glue) ... ok
+test_manifest_and_licenses (test_unmined_crates_wave19_census_115.TestUnminedCratesWave19Census115.test_manifest_and_licenses) ... ok
+test_negative_controls_rejected (test_unmined_crates_wave19_census_115.TestUnminedCratesWave19Census115.test_negative_controls_rejected) ... ok
+test_verify_packet_end_to_end (test_unmined_crates_wave19_census_115.TestUnminedCratesWave19Census115.test_verify_packet_end_to_end) ... ok
+test_records_summary_and_strict_attribution (test_zforks_wave3_byte_matches_115.TestZforksWave3ByteMatches115.test_records_summary_and_strict_attribution) ... ok
+test_shard_owner_and_failed_rate_config_probe (test_zforks_wave3_byte_matches_115.TestZforksWave3ByteMatches115.test_shard_owner_and_failed_rate_config_probe) ... ok
+test_verify_script_and_negative_controls (test_zforks_wave3_byte_matches_115.TestZforksWave3ByteMatches115.test_verify_script_and_negative_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 78.852s
+
+OK
+PASS: 187/187 relocation-qualified & vendor-Location-verified, 50,249 B (46,601/50,249 = 92.74% raw-equal), 0 overlaps, rebuild=False
+PASS: 31/31 relocation-qualified & Location-audited, 12,000 B (11,378/12,000 = 94.82% raw-equal), 0 first-party leakage, 0 overlaps, rebuild=False

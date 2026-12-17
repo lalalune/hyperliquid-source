@@ -1,0 +1,60 @@
+# RE-004: two #115 quantity scaling functions and the clamp they share
+
+Issue #3908, component `assets`. Target: Linux x86-64 node #115, SHA-256
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+
+## Result
+
+| Function | Size | Raw-equal | Outside relocation fields | Registry |
+|---|---|---|---|---|
+| 0x46dc0b0..0x46dc2c7 | 535 B | 471 B | equal | new window |
+| 0x46a6aa0..0x46a6b4a | 170 B | 138 B | equal | already registered; its source is replaced |
+
+0x46dc0b0 adds 535 compared bytes. 0x46a6aa0 adds none: the earlier source
+(`RE-004-node115-stream-e1-thinlto-logic-and-debug-byte-matches`) used
+`(i64::MAX as f64).next_down()` as the upper bound. #115 loads 2^63 from
+0x459360, both for the test and for the clamp. The bytes were equal outside the
+relocation fields, so the wrong constant went unnoticed.
+
+`build.py` follows each relocated operand in the compiled object and in #115.
+It requires equal constants, strings and source locations, and lists the
+called functions. `offline.log` has the output.
+
+## Observations
+
+- Both functions check the sign of an i64 and panic with `TryFromIntError` at
+  `l1/src/qtys/mod.rs:847:1`. Column 1 fits a macro call at item level.
+- The product with the f64 factor becomes 0 when it is not finite. Otherwise it is
+  limited to [-2^63, 2^63] and cast to i64 with saturation. The checked
+  quantity is then limited to at least 0.
+- 0x46dc0b0 takes a 0x88-byte record by pointer and returns a copy. It scales the
+  words at +0x60 (sign-checked), +0x78 and +0x80. The words at +0x68 and +0x70
+  and all other fields are copied.
+- Its unwind path frees an optional vector of 32-byte elements at +0x28 with
+  `sdallocx`.
+
+## Inferences
+
+- The clamp is in a different crate from `l1`. When it is in the same crate, rustc
+  inlines it before LLVM runs, and LLVM merges the two range tests into one test
+  of the absolute value. #115 has two tests.
+- The five words from +0x60 form one `Copy` struct, which is read before the record
+  is moved. The words at +0x68 and +0x70 are separate fields.
+- All type, field and function names in `harness/` are ours. The meaning of the
+  three scaled totals and the identity of the 0x88-byte record are unknown.
+
+## Reproduce
+
+```sh
+python3 research/work-items/RE-004-i3908-qtys-finite-clamp-scale/build.py --rebuild --negative
+python3 tools/run_tests.py --only tests/test_assets_qtys_finite_clamp_scale_115.py
+```
+
+Toolchain: rustc 1.95.0, `opt-level=3`, overflow checks on, thin LTO, one codegen
+unit per crate. Negative controls: the old upper bound fails on the constant at
+0x459360, and reading the totals after the move changes 8 bytes.
+
+## Limits
+
+The caller of 0x46dc0b0 was not examined. The harness declares the jemalloc
+functions and does not link them. This packet does not change the identity gate.

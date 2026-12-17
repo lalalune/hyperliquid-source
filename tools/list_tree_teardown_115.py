@@ -52,9 +52,23 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
         _active = set()
         _deleted = set()
         _deletes = []
-    head = _qword("head", head)
-    node_addr = head
-    while node_addr != 0:
+    # Explicit stack instead of recursion: the binary inlines eight
+    # child levels and then recurses, so nesting depth is bounded by
+    # the native stack, not by a small constant -- but a recursive
+    # model dies with RecursionError on a child chain a few hundred
+    # levels deep, well inside what the routine itself destroys.
+    # ("list", addr) walks the list at addr; ("finish", addr) runs
+    # after addr's child list, deleting addr before its sibling.
+    stack = [("list", _qword("head", head))]
+    while stack:
+        op, node_addr = stack.pop()
+        if op == "finish":
+            _active.discard(node_addr)
+            _deletes.append((node_addr, 0x30))
+            _deleted.add(node_addr)
+            continue
+        if node_addr == 0:
+            continue
         if node_addr in _active:
             raise ValueError("list-tree cycle through %#x" % node_addr)
         if node_addr in _deleted:
@@ -63,9 +77,7 @@ def destroy_list(head, nodes, _active=None, _deleted=None, _deletes=None):
         nxt = _qword("next", _require(node, "next"))
         child = _qword("child", _require(node, "child"))
         _active.add(node_addr)
-        destroy_list(child, nodes, _active, _deleted, _deletes)
-        _active.discard(node_addr)
-        _deletes.append((node_addr, 0x30))
-        _deleted.add(node_addr)
-        node_addr = nxt
+        stack.append(("list", nxt))
+        stack.append(("finish", node_addr))
+        stack.append(("list", child))
     return _deletes

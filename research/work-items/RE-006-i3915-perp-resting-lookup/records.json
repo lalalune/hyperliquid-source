@@ -1,0 +1,97 @@
+{
+  "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 46325856,
+      "end": 46326320,
+      "source_offset": 0,
+      "source_body_sha256": "b177645f141e9a433475bdf6e2fddb2ac2385ca3802c1fcac8a422b640874529",
+      "target_sha256": "6b270a44df2547f585e9ff7e5c37dbaee0fc504b5b830256e44789b44ff52680",
+      "relocations": [
+        {
+          "offset": 38,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "perp_lookup::perp_book",
+          "destination": "0x276e000"
+        },
+        {
+          "offset": 138,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "<perp_lookup::Core>::find",
+          "destination": "0x26f5c10"
+        },
+        {
+          "offset": 300,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "perp_lookup::act",
+          "destination": "0x2bc0050"
+        },
+        {
+          "offset": 418,
+          "kind": 4,
+          "width": 4,
+          "addend": -4,
+          "symbol": "core::ptr::drop_in_place::<perp_lookup::L1Err>",
+          "destination": "0x2c94f00"
+        },
+        {
+          "offset": 445,
+          "kind": 2,
+          "width": 4,
+          "addend": -4,
+          "symbol": "lib.rs:64:27",
+          "destination": "0x644ac08"
+        },
+        {
+          "offset": 460,
+          "kind": 9,
+          "width": 4,
+          "addend": -4,
+          "symbol": "core::panicking::panic_bounds_check",
+          "destination": "0x64df620"
+        }
+      ],
+      "comparison": {
+        "bytes": 464,
+        "raw_equal_bytes": 441,
+        "relocation_bytes": 24,
+        "non_relocation_bytes": 440,
+        "equal_non_relocation_bytes": 440,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          38,
+          39,
+          40,
+          41,
+          138,
+          139,
+          140,
+          141,
+          300,
+          301,
+          302,
+          303,
+          418,
+          419,
+          420,
+          445,
+          446,
+          447,
+          448,
+          460,
+          461,
+          462,
+          463
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Rejected 12 redirected calls, two vtable swaps and one shortened FDE
+S2 20 lower leads, 3 open at baseline, 1409 bytes
+S3 29 lower leads, 10 open at baseline, 15387 bytes
+Subsequent registrations: []
+12 lower direct call sites and two vtable cycles
+records.json 76dcba1e3f9404980b02c0bca406cf6633ad2b7485bbd1147c442aef710ff241
+rustc 1.95.0 (59807616e 2026-04-14) node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
++0x26 perp_lookup::perp_book -> 0x276e000
++0x8a <perp_lookup::Core>::find -> 0x26f5c10
++0x12c perp_lookup::act -> 0x2bc0050
++0x1a2 core::ptr::drop_in_place::<perp_lookup::L1Err> -> 0x2c94f00
++0x1bd lib.rs:64:27 -> 0x644ac08
++0x1cc core::panicking::panic_bounds_check -> 0x64df620
+0x2c2e060 raw 441/464, outside RELA 440/440, 15 controls rejected
+bodies.bin b177645f141e9a433475bdf6e2fddb2ac2385ca3802c1fcac8a422b640874529
+records.json 8f7ef288b99cc1c889b39034dc4643497eafe121b93e83fc56deaa900c0686e8
+Two clean builds agree on section and RELAs. No placement.
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+0x2e332d0 -> 0x6451398 -> 0x2e332d0 size=0 target=13 built=13
+  raw 9 outside PC32 9
+0x2e33350 -> 0x64513c8 -> 0x2e33350 size=0 target=13 built=13
+  raw 9 outside PC32 9
+0x2e332e0 -> 0x6451368 -> 0x2e332e0 size=32 target=104 built=156
+0x2e33360 -> 0x64513f8 -> 0x2e33360 size=40 target=172 built=186
+two builds agree, 13 controls rejected, zero orderbook bytes
+records.json d0d16acffa0a7bd26531c763479351cc0e403967c9a9d3f48272dae8291906d7
+bodies.bin 61397587b4d2bb90459f116fac4b8f85db13969e0f87b87c526c768795547662

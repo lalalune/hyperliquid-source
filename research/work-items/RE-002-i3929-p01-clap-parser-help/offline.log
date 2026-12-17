@@ -1,0 +1,72 @@
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+
+[sweep] uncompared FDEs of at least 24 bytes against saved objects, relocation fields masked, no reference check
+[sweep] unicode-width 0.1.14, get_matches_from_safe and completions (earlier clap.lock)
+0x15889b0 60 3  _ZN4core3ops8function6FnOnce9call_once17h29e01a896685bd35E.llvm.1379909171932358027
+0x1879450 60 3  _ZN4core3ops8function6FnOnce9call_once17h29e01a896685bd35E.llvm.1379909171932358027
+0x1d92440 60 3  _ZN4core3ops8function6FnOnce9call_once17h29e01a896685bd35E.llvm.1379909171932358027
+0x2a92b80 60 3  _ZN4core3ops8function6FnOnce9call_once17h29e01a896685bd35E.llvm.1379909171932358027
+0x3000c80 60 3  _ZN4core3ops8function6FnOnce9call_once17h29e01a896685bd35E.llvm.1379909171932358027
+0x3f1a8a0 60 3  _ZN4core3ops8function6FnOnce9call_once17h29e01a896685bd35E.llvm.1379909171932358027
+0x484e0a0 60 3  _ZN4core3ops8function6FnOnce9call_once17h29e01a896685bd35E.llvm.1379909171932358027
+0x562fbb0 1096 37  _ZN4core3ptr35drop_in_place$LT$clap..app..App$GT$17h2cd4fe005af13fd8E.llvm.2505964046982101971
+0x5640f90 92 4  _ZN4core3ptr87drop_in_place$LT$alloc..vec..Vec$LT$clap..args..arg_builder..option..OptBuilder$GT$$GT$17hda72a41b3c1ba676E
+0x5b1abe0 1297 39  _ZN4core3ptr46drop_in_place$LT$clap..app..parser..Parser$GT$17h078addf4b8eee5c2E.llvm.4482508464706427384
+0x5b1bab0 180 7  _ZN4core3ptr41drop_in_place$LT$clap..args..arg..Arg$GT$17hd8ab220d3ff1b9efE.llvm.4482508464706427384
+0x5b20ab0 326 12  _ZN4core3ptr60drop_in_place$LT$clap..args..arg_builder..valued..Valued$GT$17h208e8cfbdc2deea3E.llvm.4482508464706427384
+0x5b22180 65 3  _ZN4core3ptr64drop_in_place$LT$clap..args..arg_builder..option..OptBuilder$GT$17hcc0b08b5bca33d1bE.llvm.9962442290968083640
+0x5b4d8f0 97 2  _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h062702dc411e719eE
+14 3573 mine 0 0
+
+[sweep] unicode-width 0.1.13, same program
+0x15889b0 60 3  _ZN4core3ops8function6FnOnce9call_once17hb457f07e7422f32fE.llvm.5449328495988602302
+0x1638840 1923 29 assigned _ZN4clap3app6parser6Parser7add_arg17hd66e2a05d6da8a68E
+0x1643640 2660 34 assigned _ZN4clap3app4help4Help10write_args17h4e79dee2a6c1fbbcE
+0x16440b0 4273 147 assigned _ZN4clap3app4help4Help14write_all_args17h7a2ec7d4732b2828E
+0x1645a00 2256 28 assigned _ZN4clap3app4help4Help17write_subcommands17h900a46ad2ab34dccE
+0x1648200 397 16 assigned _ZN4clap3app4help4Help23write_before_after_help17ha4366c9bb4636476E
+0x1648390 10487 229 assigned _ZN4clap3app4help4Help9write_arg17h916635b9d787db02E
+0x165b6d0 240 9 assigned _ZN4clap3fmt9Colorizer3new17h9c654a7d02884e39E
+0x165bcd0 4057 64 assigned _ZN8textwrap16Wrapper$LT$S$GT$4fill17h75e1a24d2cd31ccdE
+0x165f470 2991 47  _ZN53_$LT$clap..app..App$u20$as$u20$core..clone..Clone$GT$5clone17heee4f2af27280679E
+0x1667780 2679 38 assigned _ZN4clap4args11arg_matcher10ArgMatcher21fill_in_global_values17ha67dc1735680a22dE.llvm.5449328495988602302
+0x16729c0 1870 47 assigned _ZN4clap6errors5Error13invalid_value17h10f209cdd87a327cE
+0x1879450 60 3  _ZN4core3ops8function6FnOnce9call_once17hb457f07e7422f32fE.llvm.5449328495988602302
+0x1d92440 60 3  _ZN4core3ops8function6FnOnce9call_once17hb457f07e7422f32fE.llvm.5449328495988602302
+0x2a92b80 60 3  _ZN4core3ops8function6FnOnce9call_once17hb457f07e7422f32fE.llvm.5449328495988602302
+0x3000c80 60 3  _ZN4core3ops8function6FnOnce9call_once17hb457f07e7422f32fE.llvm.5449328495988602302
+0x3f1a8a0 60 3  _ZN4core3ops8function6FnOnce9call_once17hb457f07e7422f32fE.llvm.5449328495988602302
+0x484e0a0 60 3  _ZN4core3ops8function6FnOnce9call_once17hb457f07e7422f32fE.llvm.5449328495988602302
+0x562fbb0 1096 37  _ZN4core3ptr35drop_in_place$LT$clap..app..App$GT$17hc8abacc2d9de02d6E.llvm.5177122946813101757
+0x5640f90 92 4  _ZN4core3ptr87drop_in_place$LT$alloc..vec..Vec$LT$clap..args..arg_builder..option..OptBuilder$GT$$GT$17hfece0629211076bcE
+0x5b1abe0 1297 39  _ZN4core3ptr46drop_in_place$LT$clap..app..parser..Parser$GT$17he4e2ac3b4a983690E.llvm.4228842494633010174
+0x5b1bab0 180 7  _ZN4core3ptr41drop_in_place$LT$clap..args..arg..Arg$GT$17h5ae4cb36d343f96bE.llvm.4228842494633010174
+0x5b20ab0 326 12  _ZN4core3ptr60drop_in_place$LT$clap..args..arg_builder..valued..Valued$GT$17h789ca48e4b837a24E.llvm.4228842494633010174
+0x5b22180 65 3  _ZN4core3ptr64drop_in_place$LT$clap..args..arg_builder..option..OptBuilder$GT$17ha32195a2597ff5b1E.llvm.6587758368673014986
+0x5b4d8f0 97 2  _ZN70_$LT$alloc..vec..Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb0283aa1c56d49e6E
+25 37406 mine 10 30842
+
+$ match.py --generate <unicode-width 0.1.13, App::get_matches>
+0x1630c90 17970 16814 clap 2.34.0 _ZN4clap3app6parser6Parser16get_matches_with17h94a032582f859fbdE {"callee-equal": 158, "callee-not-in-build": 51, "data-equal": 30, "data-not-in-build": 1, "import-equal": 27, "location-equal": 11, "location-equal-below-crate": 14, "tls": 4}
+0x1636460 5745 5413 clap 2.34.0 _ZN4clap3app6parser6Parser21parse_help_subcommand17h85643bc4f636c28fE {"callee-equal": 46, "callee-not-in-build": 24, "data-equal": 4, "data-not-in-build": 2, "import-equal": 15, "location-equal": 1}
+0x1638840 1923 1822 clap 2.34.0 _ZN4clap3app6parser6Parser7add_arg17hd66e2a05d6da8a68E {"callee-equal": 20, "data-not-in-build": 2, "import-equal": 6, "location-equal-below-crate": 1}
+0x1643640 2660 2532 clap 2.34.0 _ZN4clap3app4help4Help10write_args17h4e79dee2a6c1fbbcE {"callee-equal": 19, "callee-not-in-build": 2, "data-equal": 7, "data-not-in-build": 1, "location-equal": 5}
+0x16440b0 4273 3733 clap 2.34.0 _ZN4clap3app4help4Help14write_all_args17h7a2ec7d4732b2828E {"callee-equal": 85, "callee-not-in-build": 6, "data-equal": 53, "data-not-in-build": 1, "location-equal": 2}
+0x1645a00 2256 2155 clap 2.34.0 _ZN4clap3app4help4Help17write_subcommands17h900a46ad2ab34dccE {"callee-equal": 16, "callee-not-in-build": 2, "data-equal": 4, "data-not-in-build": 1, "import-equal": 1, "location-equal": 4}
+0x1648200 397 337 clap 2.34.0 _ZN4clap3app4help4Help23write_before_after_help17ha4366c9bb4636476E {"callee-equal": 7, "callee-not-in-build": 6, "data-equal": 1, "data-not-in-build": 1, "import-equal": 1}
+0x1648390 10487 9631 clap 2.34.0 _ZN4clap3app4help4Help9write_arg17h916635b9d787db02E {"callee-equal": 98, "callee-not-in-build": 38, "data-equal": 66, "data-not-in-build": 7, "import-equal": 2, "location-equal": 5, "location-equal-below-crate": 13}
+0x165ae70 693 659 alloc 1.95.0 _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_i {"callee-equal": 3, "callee-not-in-build": 3, "data-not-in-build": 3}
+0x165b6d0 240 205 clap 2.34.0 _ZN4clap3fmt9Colorizer3new17h9c654a7d02884e39E {"callee-differs": 1, "callee-equal": 1, "callee-not-in-build": 5, "data-equal": 1, "data-not-in-build": 1}
+0x165bcd0 4057 3807 textwrap 0.11.0 _ZN8textwrap16Wrapper$LT$S$GT$4fill17h75e1a24d2cd31ccdE {"callee-equal": 26, "callee-not-in-build": 7, "data-equal": 7, "data-not-in-build": 1, "import-equal": 1, "location-equal": 1, "location-equal-below-crate": 21}
+0x165ea30 176 144 clap 2.34.0 _ZN4core3ptr56drop_in_place$LT$clap..args..arg_matches..ArgMatches$GT$17h11b673ca5931d5bbE {"callee-equal": 3, "callee-not-in-build": 5, "data-not-in-build": 1}
+0x165f470 2991 2807 clap 2.34.0 _ZN53_$LT$clap..app..App$u20$as$u20$core..clone..Clone$GT$5clone17heee4f2af27280679E {"callee-equal": 23, "callee-not-in-build": 12, "data-not-in-build": 3, "import-equal": 8, "location-equal": 1}
+0x1667780 2679 2532 clap 2.34.0 _ZN4clap4args11arg_matcher10ArgMatcher21fill_in_global_values17ha67dc1735680a22dE {"callee-equal": 18, "callee-not-in-build": 8, "data-equal": 2, "data-not-in-build": 3, "import-equal": 6, "tls": 1}
+0x16729c0 1870 1686 clap 2.34.0 _ZN4clap6errors5Error13invalid_value17h10f209cdd87a327cE {"callee-equal": 17, "callee-not-in-build": 17, "data-equal": 8, "data-not-in-build": 2, "import-equal": 2, "location-equal": 1}
+15 windows, 58417 bytes, 54277 raw-equal bytes, 0 raw-equal windows, 15 distinct bodies, references {"callee-differs": 1, "callee-equal": 540, "callee-not-in-build": 186, "data-equal": 183, "data-not-in-build": 30, "import-equal": 69, "location-equal": 31, "location-equal-below-crate": 49, "tls": 5}
+
+$ match.py
+15 windows, 58417 bytes, 54277 raw-equal bytes, 0 raw-equal windows, 15 distinct bodies, references {"callee-differs": 1, "callee-equal": 540, "callee-not-in-build": 186, "data-equal": 183, "data-not-in-build": 30, "import-equal": 69, "location-equal": 31, "location-equal-below-crate": 49, "tls": 5}

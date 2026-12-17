@@ -1,0 +1,14 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+3623b13dd8ed9bbce15e4391d32ec79ff5595759dc16b4865c043e8a3076e27b  research/work-items/RE-002-node115-hashbrown-bytes-static-raw/rebuild.py
+python3 -B research/work-items/RE-002-node115-hashbrown-bytes-static-raw/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/rwproof1
+108 FDEs, 214/214 raw, 56 self-referencing five-method tables
+1712 bit and 216 extent mutations rejected, 66 prior rejections
+41dfca2fa312442646ef3735777fb05be7e1f3c087ff0e951e9e4bd1b01c0d7b bodies.bin
+3ce9c5eba5f313b785bd47290901e141321333c803dc544ab7e2d14b0fb6bf16 records.json
+python3 -B research/work-items/RE-002-node115-hashbrown-bytes-static-raw/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/rwproof2
+108 FDEs, 214/214 raw, 56 self-referencing five-method tables
+1712 bit and 216 extent mutations rejected, 66 prior rejections
+41dfca2fa312442646ef3735777fb05be7e1f3c087ff0e951e9e4bd1b01c0d7b bodies.bin
+3ce9c5eba5f313b785bd47290901e141321333c803dc544ab7e2d14b0fb6bf16 records.json
+cmp work/map45/rwproof{1,2}/records.json && cmp work/map45/rwproof{1,2}/bodies.bin
+exit 0

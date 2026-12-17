@@ -90,6 +90,13 @@ def _qword(name, value):
     return value & MASK64
 
 
+def _is_null_pointer(value):
+    """A pointer qword is null as None, 0, or 2**64 wrapping to 0;
+    opaque non-integer tokens stay live."""
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 def _members(name, mapping, required):
     """Read the required members of a plain dict under plain-str keys.
 
@@ -201,7 +208,7 @@ def _free_buffer(field, buf, ops):
 
 def _teardown_record(record, index, ops):
     elem, count_strings, strvec, strvec_buf, flag_00, buf_50 = record
-    if elem is not None:
+    if not _is_null_pointer(elem):
         ops.append(("member_call", f"record{index}+0x210", RECORD_CALL))
         ops.append(("free", f"record{index}+0x210", RECORD_ELEM_SIZE))
     for i, sized in enumerate(reversed(count_strings)):
@@ -263,7 +270,7 @@ def teardown(obj):
     buf_08 = _buffer("obj.buf_08", members["buf_08"], False)
 
     ops = []
-    if ptr_1f0 is not None:
+    if not _is_null_pointer(ptr_1f0):
         ops.append(("member_call", "obj+0x1f0", ENTRY_CALL))
         ops.append(("free", "obj+0x1f0", ENTRY_SIZE))
     if flag_148:
@@ -283,7 +290,7 @@ def teardown(obj):
     _free_buffer("obj+0x68", buf_68, ops)
     _free_buffer("obj+0x50", buf_50, ops)
     for i, (member, sized) in enumerate(elems_38):
-        if member is not None:
+        if not _is_null_pointer(member):
             ops.append(("member_call", f"obj+0x38[{i}]+0x38", ELEM_CALL))
         _dispose_string(f"obj+0x38[{i}]", sized, ops)
     _free_buffer("obj+0x38", buf_38, ops)

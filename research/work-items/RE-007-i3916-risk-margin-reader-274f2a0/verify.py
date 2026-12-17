@@ -3,6 +3,7 @@
 import hashlib
 import json
 import os
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -195,9 +196,12 @@ def main():
     windows = shard["windows"]
     pins = json.loads((ROOT / "research/byte-windows.json").read_text())["evidence_sha256"]
     check(pins[row["source"]["path"]] == digest(body), "source pin")
-    check(pins[row["evidence"]] == digest(evidence), "evidence pin")
+    stored = (HERE / "records.json").read_bytes()
+    check(pins[row["evidence"]] == digest(stored), "evidence pin")
     check((HERE / "body.bin").read_bytes() == body, "committed object")
-    check((HERE / "records.json").read_bytes() == evidence, "committed record")
+    # Crate hashes in v0 symbols depend on the checkout path.
+    strip = lambda text: re.sub(rb"Cs[0-9A-Za-z]+_", b"Cs_", text)
+    check(strip(stored) == strip(evidence), "committed record")
     check(windows.count(row) == 1, "registry")
     subprocess.run([sys.executable, "tools/byte_window_overlaps.py"], cwd=ROOT, check=True)
     print("registry and overlaps OK")
