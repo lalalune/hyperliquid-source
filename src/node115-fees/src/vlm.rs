@@ -479,5 +479,5 @@ mod table_hash;
 pub use table_hash::VolumeHash;
 
 mod table_fold;
-pub use table_fold::{VolumeMap, fold_volume_maps, fold_user_maps};
+pub use table_fold::{SpotQuote, VolumeMap, fold_volume_maps, fold_user_maps};
 pub mod defaults;

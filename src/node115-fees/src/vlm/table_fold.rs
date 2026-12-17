@@ -129,3 +129,74 @@ impl VolumeMap<'_, 56> {
         remaining.fold_maps(seed, perps, spot, sink)
     }
 }
+
+/// Outcomes of the two indirect calls at 0x3bf4e3b and 0x3bf4e56.
+/// A missing first result skips even the metadata bounds check.
+#[derive(Clone, Copy)]
+pub enum SpotQuote {
+    Missing,
+    Converted(Option<u64>),
+}
+
+impl VolumeMap<'_, 112> {
+    /// #115 0x3bf4cb0. Resolve the leading user's first collection.
+    /// Ring storage is in physical order. For the sentinel representation
+    /// supply the ordered key/value pairs returned by 0x37c4880 instead.
+    /// The name resolver indexes the metadata table and must bounds-check.
+    pub fn spot_base<'a, 'b, 'c>(
+        &self,
+        user: &UserAddress,
+        ring: impl FnOnce(u64) -> &'a [[u8; 32]],
+        ordered: impl FnOnce(u64, u64) -> &'b [(u64, u64)],
+        mut quote: impl FnMut(u64, u64) -> SpotQuote,
+        mut name: impl FnMut(u64) -> &'c [u8],
+        sink: &mut impl OverflowSink,
+    ) -> u64 {
+        let Some(row) = self.lookup(user) else {
+            // The initialized miss record has an empty first collection.
+            return 0;
+        };
+        let mut total = 0u64;
+        let mut add = |asset: u64, amount: u64| {
+            let value = if asset == 0 {
+                amount / 100
+            } else {
+                let SpotQuote::Converted(result) = quote(asset, amount) else {
+                    return;
+                };
+                let value = result.unwrap_or(0);
+                if asset == 1 || name(asset) == b"HYPE" {
+                    value
+                } else {
+                    value.min(10_000_000_000_000_000)
+                }
+            };
+            total = total.checked_add(value).unwrap_or_else(|| {
+                sink.report(node115_assets::qtys::OverflowKind::UnsignedAdd);
+                u64::MAX
+            });
+        };
+        let capacity = word(row, 0);
+        let pointer = word(row, 8) as u64;
+        let count = word(row, 24);
+        if capacity == 1 << 63 {
+            if pointer != 0 && count != 0 {
+                for &(asset, amount) in &ordered(pointer, word(row, 16) as u64)[..count] {
+                    add(asset, amount);
+                }
+            }
+        } else if count != 0 {
+            assert!(count <= capacity);
+            let mut head = word(row, 16);
+            if head >= capacity {
+                head -= capacity;
+            }
+            assert!(head < capacity);
+            let rows = &ring(pointer)[..capacity];
+            for item in rows[head..].iter().chain(&rows[..head]).take(count) {
+                add(word(item, 0) as u64, word(item, 8) as u64);
+            }
+        }
+        total
+    }
+}
