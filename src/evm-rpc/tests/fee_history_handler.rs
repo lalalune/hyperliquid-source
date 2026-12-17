@@ -300,3 +300,27 @@ fn percentile_order_is_checked_before_the_range_read() {
         "{response}"
     );
 }
+
+#[test]
+fn missing_block_precedes_reward_underflow() {
+    // #115 checks the range at 0x2a0b0ec and 0x2a205d0 before the first reward row.
+    // Combine the gap-newest store with the cumulative gas of underflow-1.
+    let mut backend = stored(&[9]);
+    let hashes = [[1; 32], [2; 32], [3; 32]];
+    backend.insert_block(block(8, (5, 9, 18), None, None, hashes.to_vec()));
+    for (index, (hash, gas)) in hashes.into_iter().zip([4, 3, 9]).enumerate() {
+        let (tx, receipt) = transaction(hash, 8, index as u64, 6, gas);
+        backend.insert_tx_and_receipt(tx, receipt);
+    }
+    let params = r#"[3,"0xa",[50]]"#;
+    assert_eq!(
+        fee_history(backend.clone(), params),
+        r#"{"jsonrpc":"2.0","id":7,"error":{"code":-32602,"message":"invalid block range"}}"#
+    );
+
+    // Restoring height 10 reaches the decrease at index 1. The local handler
+    // maps the panic at 0x23558a4 to an internal error as a modeling choice.
+    backend.insert_block(block(10, (7, 1, 2), None, None, vec![]));
+    let response = fee_history(backend, params);
+    assert!(response.contains(r#""code":-32603"#), "{response}");
+}
