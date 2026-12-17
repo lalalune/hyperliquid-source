@@ -66,7 +66,7 @@ pub fn after_value(input: &[u8], cursor: usize) -> Member<'_> {
     read(input, cursor, false)
 }
 
-fn read(input: &[u8], start: usize, first: bool) -> Member<'_> {
+pub(crate) fn read(input: &[u8], start: usize, first: bool) -> Member<'_> {
     let mut cursor = skip(input, start);
     match input.get(cursor) {
         None => return syntax(input, cursor, 3),
