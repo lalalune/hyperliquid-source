@@ -15,7 +15,7 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from objects import HERE, ROOT, Image, functions_in  # noqa: E402
 from byte_progress import compare, digest, require  # noqa: E402
-from functions import FUNCTIONS, SHA  # noqa: E402
+from functions import DEPENDENCIES, FUNCTIONS, SHA  # noqa: E402
 
 PC32, PLT, GOT = 2, 4, 9
 
@@ -136,7 +136,8 @@ def report(image, bodies, listed):
                 require(rejects(image, start, body, operands[:i] + operands[i + 1:], code, slots, calls),
                         "accepted omission")
                 dropped += 1
-            records.append(dict(start=start, end=start + len(body), component=component, name=name, label=label,
+            tag = {"dependency": DEPENDENCIES[name]} if name in DEPENDENCIES else {}
+            records.append(dict(start=start, end=start + len(body), component=component, **tag, name=name, label=label,
                                 source_offset=item["offset"], source_body_sha256=item["body_sha256"],
                                 target_body_sha256=digest(code), bytes=len(body),
                                 equal_outside_operands=result["equal_non_relocation_bytes"], relocations=rows))
@@ -148,7 +149,8 @@ def rows_for_registry(document):
     here, out = HERE.relative_to(ROOT).as_posix(), []
     for i, r in enumerate(document["records"]):
         out.append(dict(
-            id=f"node115-i3917-bridge-selection-set-{r['start']:x}", component=r["component"], target="node115",
+            id=f"node115-i3917-bridge-selection-set-{r['start']:x}", component=r["component"],
+            **({"dependency": r["dependency"]} if "dependency" in r else {}), target="node115",
             start=r["start"], end=r["end"], label=f"{r['label']} ({r['start']:#x})",
             source_kind="first-party clean-room rebuild", target_body_sha256=r["target_body_sha256"],
             boundary_basis="Complete #115 .eh_frame FDE; std generic compiled for a first-party key layout, "

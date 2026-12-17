@@ -59,6 +59,21 @@ class ActionDispatchOwnerCorrections(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "registered for action-dispatch"):
             corrections.check_setters(found, self.records)
 
+    def test_std_generic_records_match_the_target(self):
+        corrections.check_std(self.found, self.records)
+
+    def test_std_generic_first_party_tag_is_rejected(self):
+        found = copy.deepcopy(self.found)
+        found["std_generics"][0]["registered"] = ["action-dispatch", None]
+        with self.assertRaisesRegex(ValueError, "registered as"):
+            corrections.check_std(found, self.records)
+
+    def test_std_generic_changed_callee_is_rejected(self):
+        records = copy.deepcopy(self.records)
+        records["std_generics"][0]["callees"].pop()
+        with self.assertRaisesRegex(ValueError, "callees differ"):
+            corrections.check_std(self.found, records)
+
 
 if __name__ == "__main__":
     unittest.main()
