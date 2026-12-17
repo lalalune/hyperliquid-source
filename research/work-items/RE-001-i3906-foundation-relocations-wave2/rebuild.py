@@ -338,9 +338,11 @@ def run_placement(root: Path):
                     pred, rule = tlto_exact[(kind, sym)], "tlto_exact"
                 if pred is None and ns and (kind, ns) in tlto_norm:
                     pred, rule = tlto_norm[(kind, ns)], "tlto_norm"
-                if pred is None and (kind, sym) in lsr_exact:
+                # The lsr table was read from this anchor, so it cannot predict it.
+                own = w["start"] == lsr["anchor"]
+                if pred is None and not own and (kind, sym) in lsr_exact:
                     pred, rule = lsr_exact[(kind, sym)], "lsr_exact"
-                if pred is None and ns and (kind, ns) in lsr_norm:
+                if pred is None and not own and ns and (kind, ns) in lsr_norm:
                     pred, rule = lsr_norm[(kind, ns)], "lsr_norm"
                 if pred is None and kind == 2 and isinstance(b.get("constant_hex"), str):
                     cb = bytes.fromhex(b["constant_hex"])
@@ -487,6 +489,7 @@ def run_placement(root: Path):
                 "end": e_va,
                 "bytes": length,
                 "placed_offset": placed_off,
+                "source_offset": placed_off,
                 "source_body_sha256": sha256_bytes(placed_bytes),
                 "prior_source_body_sha256": w["source"]["body_sha256"],
                 "target_body_sha256": w["target_body_sha256"],

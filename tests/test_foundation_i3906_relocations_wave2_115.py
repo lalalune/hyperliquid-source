@@ -45,12 +45,12 @@ class FoundationI3906RelocationsWave2115Tests(unittest.TestCase):
         self.assertEqual(s["candidate_windows"], 156)
         self.assertEqual(s["upgraded_windows"], 130)
         self.assertEqual(s["upgraded_bytes"], 181797)
-        self.assertEqual(s["placed_relocations"], 4089)
-        self.assertEqual(s["surviving_relocations"], 1643)
-        self.assertEqual(s["raw_equal_gain_bytes"], 17167)
+        self.assertEqual(s["placed_relocations"], 4068)
+        self.assertEqual(s["surviving_relocations"], 1664)
+        self.assertEqual(s["raw_equal_gain_bytes"], 17066)
         ctrl = s["controls"]
         self.assertEqual(ctrl["reversibility_ok"], 130)
-        self.assertEqual(ctrl["shift8_rejected"], 4089)
+        self.assertEqual(ctrl["shift8_rejected"], 4068)
         self.assertEqual(ctrl["bitflip_rejected"], 130)
 
     def test_disjoint_from_wave1_and_heldout_anchors_never_self_predicted(self):
@@ -65,6 +65,11 @@ class FoundationI3906RelocationsWave2115Tests(unittest.TestCase):
             if r["id"] in anchor_ids:
                 for p in r["placed"]:
                     self.assertNotEqual(p["rule"], "cgu_band_heldout_anchor")
+
+        # The lsr table was read from this function and must not score it.
+        lsr = json.loads((ROOT / "research/work-items/RE-001-node115-lock-scope-references/comparison.json").read_bytes())
+        source, = [r for r in w2["records"] if r["start"] == lsr["anchor"]]
+        self.assertEqual({p["rule"] for p in source["placed"]}, {"tlto_exact"})
 
         placed = (PACKET_DIR / "placed.bin").read_bytes()
         blob = (ROOT / mod.TARGET_REL).read_bytes()

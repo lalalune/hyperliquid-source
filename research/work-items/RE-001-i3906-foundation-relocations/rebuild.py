@@ -770,6 +770,7 @@ def run_placement(root: Path, registry_path: Path):
                 "end": e_va,
                 "bytes": length,
                 "placed_offset": p_off,
+                "source_offset": p_off,
                 "rejected_offset": r_off,
                 "target_body_sha256": w["target_body_sha256"],
                 "source_body_sha256": sha256_bytes(placed_bytes),
