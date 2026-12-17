@@ -21,6 +21,7 @@ import struct
 import sys
 
 from equiv import DEPTH, HERE, ROOT, SHA, Compare, Image
+from owners import Owners  # noqa: E402
 from byte_progress import compare, load_registry
 
 REL = HERE.relative_to(ROOT).as_posix()
@@ -208,15 +209,16 @@ def describe(im, hits, w, s, c, rows):
 
 
 def label(r, group):
+    own = '' if r['owner_rule'] in ('inherited', 'dependency') else f". Owner from this copy's own {r['owner_rule']}"
     origin = '' if r['origin'] == r['twin'] else f", compiled body from {r['origin']}"
     if group == 'strict':
         return (f"exact copy of {r['twin']} ({r['twin_start']:#x}){origin}; every callee and data referent is "
-                f"equivalent. Source window: {r['twin_label'][:160]}")
+                f"equivalent{own}. Source window: {r['twin_label'][:160]}")
     diff = r['differing_fields']
     named = ', '.join(f'+{o:#x} {x:#x}->{y:#x}' for o, x, y in diff[:8])
     more = f' and {len(diff) - 8} more' if len(diff) > 8 else ''
     return (f"same compiled body as {r['twin']} ({r['twin_start']:#x}){origin}, but {len(diff)} of "
-            f"{len(r['referents'])} callee/data referents differ: {named}{more}. Concrete type not established")
+            f"{len(r['referents'])} callee/data referents differ: {named}{more}{own}. Concrete type not established")
 
 
 def register(group):
@@ -232,6 +234,14 @@ def register(group):
         return i == 0 or taken[i - 1][1] <= r['start']
 
     rows = [r for r in doc[group] if free(r)]
+    windows = [w for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
+               and not w['id'].startswith(tuple(PREFIX.values()))]
+    owners = Owners(Image(), windows, [r['start'] for r in rows])
+    for r in rows:
+        r['twin_owner'] = [r['component'], r.get('dependency')]
+        r['component'], dependency, r['owner_rule'], r['owner_evidence'] = owners.place(r)
+        if dependency:
+            r['dependency'] = dependency
     rejected = doc['rejected'] if group == 'strict' else []
     out = {'schema_version': 1, 'work_item': 'RE-001', 'issue': 11355, 'target_sha256': SHA, 'group': group,
            'depth': DEPTH, 'registry_windows_at_search': doc['registry_windows'],
@@ -296,6 +306,8 @@ def totals(rows):
         by[k][1] += r['bytes']
     return {'windows': len(rows), 'bytes': sum(r['bytes'] for r in rows),
             'raw_equal_bytes': sum(r['raw_equal_bytes'] for r in rows), 'raw_equal_windows': sum(r['raw_equal'] for r in rows),
+            'by_owner_rule': dict(Counter(r['owner_rule'] for r in rows)),
+            'moved_from_twin_owner': sum([r['component'], r.get('dependency')] != r['twin_owner'] for r in rows),
             'by_owner': {k: v for k, v in sorted(by.items(), key=lambda x: -x[1][1])}}
 
 
@@ -315,6 +327,12 @@ def check(group):
         assert (cmp.same(a, s) is None) == (group == 'strict'), at
         if group == 'differing':
             assert r['differing_fields'] == differences(im, cmp, a, s) != [], at
+        if r['owner_rule'] == 'vtable':
+            assert all(r['start'] in (im.rel.get(v), *(im.rel.get(v + 24 + 8 * i) for i in range(64)))
+                       for v, _, _ in r['owner_evidence']), at
+        if r['owner_rule'] == 'callers':
+            for f, _ in (e for e in r['owner_evidence'] if isinstance(e, list)):
+                assert any(s in (x, im.rel.get(x)) for _, _, x, _ in im.refs(f)[1]), at
         body, target = so.body({**r, 'id': at}), im.read(s, n)
         assert sha(target) == r['target_body_sha256'], at
         c = compare(body, target, r['relocations'])

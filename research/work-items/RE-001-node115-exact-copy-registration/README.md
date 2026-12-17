@@ -26,7 +26,7 @@ Distinct objects in `.data` or `.bss` are never equivalent. #11355 asks for two 
 run at two levels accepted 831 pairs; 4 of those pairs (3,457 B) differ at the third level and no more at
 levels four to six, so the search uses six.
 
-A window reuses the source entry of its source window unchanged, with that window's component and dependency.
+A window reuses the source entry of its source window unchanged.
 When the closest source window is itself a reused body, `origin` names an original build of the same body if
 the registry has one. No new code was compiled for this packet, and no byte of a copy was used as source.
 
@@ -34,46 +34,70 @@ Relocation rows are the source window's rows. Many source bodies have operands f
 their rows omit those fields; the missing ones come from decoding the source window and carry
 `filled_in_source`. Such operands are wrong at the copy's address and count as unequal bytes.
 
+## Owners
+
+`owners.py` places each copy by its own evidence and falls back to the source window's owner only when there
+is none. `owner_rule` and `owner_evidence` in each record say which applied.
+
+1. `own-type`, `own-location`, `crate-location`: a proved row of
+   [RE-001-node115-function-owners](../RE-001-node115-function-owners/README.md) that rests on the copy's own
+   type string or panic Locations.
+2. `vtable`: the first-party methods of every vtable that holds the copy belong to one component.
+3. `callers`: every function that references the copy and has a known first-party owner has the same one.
+   Copies of foundation, serialization, l1-shared and constants code skip this rule: their callers show who
+   uses a container or codec, not who owns it.
+4. `inherited`: nothing of the above.
+
+Windows of this packet are not evidence for each other. Copies of dependency code keep the dependency tag
+(`dependency`); their component is only the research allocation. Callers are weak evidence: in that packet's
+hold-out, shared callers named the right component in 1,880 of 2,657 first-party cases. The first registration
+(166a594cb0, e98285d373) inherited every owner; 0x38ee2a0 was wrong there (node-runtime, now abci).
+
 ## Result
 
-`strict.json` holds 778 exact copies, 207,209 bytes, 188,725 raw-equal. The search had 111,959 registered windows as input. It also found 93 functions (22,840 B) whose only registered twins are unmatched themselves (the source body differs outside operand fields). They are listed under `rejected` and not registered. Other packets registered 0 of the functions between the search and this registration; those were dropped.
+`strict.json` holds 795 exact copies, 215,607 bytes, 196,547 raw-equal. The search had 112,214 registered windows as input. It also found 93 functions (22,840 B) whose only registered twins are unmatched themselves (the source body differs outside operand fields). They are listed under `rejected` and not registered. Other packets registered 13 of the functions between the search and this registration; those were dropped.
 
 Shard `research/byte-windows/exact-copies.json`, ids `node115-xcopy-*`.
 
+41 of the windows have another owner than their source window. Rules: inherited 363, dependency 360, crate-location 1, callers 65, vtable 6.
+
 | Owner (component/dependency) | Windows | Bytes |
 |---|---:|---:|
-| node-runtime | 109 | 41,203 |
+| node-runtime | 92 | 33,366 |
 | foundation/vendored-crates | 120 | 24,718 |
-| foundation/rust-core | 97 | 19,432 |
-| action-wire | 75 | 17,667 |
-| consensus | 39 | 11,983 |
-| storage | 21 | 11,385 |
+| foundation/rust-core | 103 | 24,484 |
+| action-wire | 72 | 17,940 |
+| storage | 19 | 11,159 |
 | storage/rust-core | 29 | 9,904 |
+| risk | 22 | 8,163 |
 | fees | 12 | 7,942 |
 | bridge | 12 | 7,512 |
 | foundation | 40 | 7,453 |
-| abci | 22 | 6,518 |
-| risk | 18 | 5,326 |
-| foundation/rust-alloc | 16 | 4,055 |
-| exchange | 14 | 3,743 |
+| exchange | 26 | 7,380 |
+| l1-shared | 20 | 7,229 |
+| abci | 26 | 6,662 |
+| consensus | 31 | 6,130 |
+| foundation/rust-alloc | 17 | 5,419 |
 | dex-registry/vendored-crates | 4 | 3,496 |
+| transport | 15 | 2,944 |
 | evm-rpc/vendored-crates | 16 | 2,853 |
 | orderbook | 8 | 2,718 |
 | foundation/rust-std | 15 | 2,582 |
-| action-dispatch | 7 | 2,205 |
-| transport | 12 | 2,072 |
-| l1-shared | 15 | 1,849 |
+| action-dispatch | 8 | 2,490 |
+| exchange/rust-alloc | 5 | 1,928 |
 | serialization | 17 | 1,815 |
-| exchange/rust-alloc | 4 | 1,752 |
 | bridge/rust-alloc | 3 | 1,460 |
+| staking | 4 | 1,293 |
 | assets | 3 | 994 |
 | node-runtime/vendored-crates | 1 | 796 |
+| dex-registry | 1 | 777 |
 | risk/rust-alloc | 2 | 738 |
 | transport/vendored-crates | 12 | 595 |
 | abci/rust-core | 1 | 541 |
 | evm/vendored-crates | 17 | 510 |
 | info-api | 3 | 384 |
-| staking | 1 | 312 |
+| action-wire/rust-core | 4 | 328 |
+| evm | 2 | 208 |
 | transport/rust-core | 3 | 149 |
 | action-wire/vendored-crates | 2 | 144 |
 | node-runtime/rust-core | 2 | 140 |
@@ -85,7 +109,7 @@ Shard `research/byte-windows/exact-copies.json`, ids `node115-xcopy-*`.
 
 ### Copies whose callees or data differ
 
-`differing.json` holds 1,140 functions, 361,838 bytes, 331,300 raw-equal. They have the same
+`differing.json` holds 1,141 functions, 365,134 bytes, 334,359 raw-equal. They have the same
 instructions as a matched window, but at least one callee or data referent is not equivalent. They are other
 instantiations of the same code, or the same code over other names and tables. The project owner decided on
 2026-12-17 that one compiled body reused for such copies counts as raw-equal (#11355). `differing_fields` lists
@@ -103,49 +127,53 @@ drop glue (0x29ecd50 here). Both windows now count as vendored-crates, rayon-cor
 
 Shard `research/byte-windows/exact-copies-differing-callees.json`, ids `node115-dcopy-*`.
 
+66 of the windows have another owner than their source window. Rules: dependency 460, inherited 568, callers 107, vtable 3, own-type 3.
+
 | Owner (component/dependency) | Windows | Bytes |
 |---|---:|---:|
-| foundation/vendored-crates | 266 | 60,170 |
-| action-wire | 99 | 46,543 |
+| foundation/vendored-crates | 269 | 60,245 |
+| action-wire | 75 | 43,548 |
 | action-wire/vendored-crates | 11 | 38,676 |
-| bridge | 43 | 25,858 |
-| abci | 97 | 22,341 |
-| fees | 29 | 17,513 |
-| assets | 46 | 15,529 |
-| consensus | 66 | 14,974 |
-| dex-registry | 24 | 11,601 |
-| risk | 25 | 10,839 |
-| node-runtime | 29 | 10,077 |
-| exchange | 39 | 9,594 |
+| bridge | 46 | 27,186 |
+| abci | 92 | 22,596 |
+| fees | 34 | 17,941 |
+| assets | 53 | 16,591 |
+| l1-shared | 29 | 14,639 |
+| risk | 30 | 14,134 |
+| node-runtime | 34 | 10,882 |
+| exchange | 38 | 10,022 |
+| dex-registry | 21 | 9,477 |
+| consensus | 49 | 8,342 |
 | foundation/rust-core | 57 | 7,559 |
 | storage/rust-core | 22 | 7,513 |
 | foundation | 77 | 7,186 |
-| l1-shared | 17 | 7,043 |
 | evm-rpc/vendored-crates | 21 | 6,662 |
 | abci/rust-std | 4 | 6,226 |
 | dex-registry/vendored-crates | 11 | 6,075 |
-| storage | 31 | 4,621 |
-| transport | 11 | 4,219 |
+| storage | 29 | 3,654 |
 | abci/rust-core | 7 | 2,978 |
-| staking | 8 | 2,877 |
+| staking | 6 | 2,498 |
+| orderbook | 10 | 2,488 |
 | exchange/vendored-crates | 8 | 2,375 |
-| orderbook | 10 | 2,061 |
+| action-wire/rust-core | 17 | 2,263 |
 | foundation/rust-alloc | 7 | 1,878 |
+| transport | 6 | 1,614 |
 | exchange/rust-alloc | 4 | 1,608 |
 | serialization | 26 | 1,354 |
-| vaults | 2 | 1,146 |
+| vaults | 3 | 1,266 |
 | info-api | 4 | 907 |
 | abci/vendored-crates | 2 | 760 |
 | action-dispatch | 12 | 674 |
 | risk/rust-alloc | 2 | 618 |
 | abci/rust-alloc | 2 | 590 |
+| orderbook/rust-alloc | 1 | 531 |
 | storage/rust-alloc | 1 | 370 |
 | transport/vendored-crates | 11 | 354 |
+| evm | 3 | 331 |
 | exchange/rust-core | 1 | 250 |
+| evm-rpc | 1 | 124 |
 | foundation/rust-std | 1 | 97 |
 | orderbook/vendored-crates | 4 | 52 |
-| evm | 2 | 50 |
-| action-wire/rust-core | 1 | 20 |
 
 ## Limits
 
@@ -154,7 +182,7 @@ Shard `research/byte-windows/exact-copies-differing-callees.json`, ids `node115-
   quote the source window's label as the source window's, not the copy's.
 - A copy is as strong as its source window. If that window is layout-equivalent or has an inferred name, so
   is the copy.
-- Component and dependency are inherited. They are not a separate ownership proof.
+- Component and dependency are placements with the evidence named in each record, not ownership proofs.
 - Absolute and thread-pointer immediates are outside the fields and are compared as plain bytes.
 
 ## Correction to an earlier packet

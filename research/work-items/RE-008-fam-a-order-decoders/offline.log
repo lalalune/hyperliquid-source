@@ -1,0 +1,23 @@
+$ rustc +1.95.0 -V; build.sh state; build.sh wires (aarch64-apple-darwin host, final link not available)
+rustc 1.95.0 (59807616e 2026-04-14)
+$ census.py --write
+action-wire: 9 functions, 39123 bytes
+action-wire ModifyAction: 4 functions, 18566 bytes
+action-wire TwapOrderAction: 5 functions, 20557 bytes
+evm: 4 functions, 12324 bytes
+evm ReadPrecompileInput: 2 functions, 6594 bytes
+evm ReadPrecompileResult: 2 functions, 5730 bytes
+orderbook: 63 functions, 189790 bytes
+orderbook BookOrder: 6 functions, 9894 bytes
+orderbook ModifyWire: 4 functions, 14883 bytes
+orderbook OrderCore: 6 functions, 11754 bytes
+orderbook OrderWireSerde: 5 functions, 42432 bytes
+orderbook PerpData: 6 functions, 20711 bytes
+orderbook Slab: 6 functions, 4194 bytes
+orderbook TrailingStopOrder: 6 functions, 5490 bytes
+orderbook TriggerOrder: 14 functions, 42990 bytes
+orderbook TwapSchedule: 5 functions, 5325 bytes
+orderbook TwapWireSerde: 5 functions, 32117 bytes
+{'target_sha256': 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301', 'windows_total': 76, 'bytes_total': 241237, 'raw_equal_bytes': 225832, 'unique_bodies': 25, 'claimed_functions': 210, 'claimed_bytes': 1188786, 'not_matched': {'Book': 16, 'BookOrder': 10, 'Exchange': 8, 'Locus': 8, 'ModifyAction': 1, 'ModifyWire': 1, 'OrderAction': 5, 'OrderCore': 10, 'PerpData': 2, 'Slab': 10, 'TrailingStopOrder': 10, 'TriggerOrder': 2, 'TwapSchedule': 11, 'TwapState': 16, 'UserStates': 8, 'WaitingTwap': 16}}
+$ census.py --verify --rebuild
+verified 76 windows 241237 bytes 225832 raw-equal
