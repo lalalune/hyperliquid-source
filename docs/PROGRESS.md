@@ -22,8 +22,8 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 133,606 | 582 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 95,551 | 399 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 49,782 | 171 |
-| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 59,486 | 173 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 68,874 | 172 |
+| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 60,986 | 176 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 72,533 | 176 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 67,447 | 205 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 488,917 | 485 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 202,333 | 399 |
@@ -72,9 +72,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,518,384/83,719,936 bytes (43.61970%). Raw-equal positions: 35,762,751/83,719,936 (42.71713%). Whole ELF reproduced: no.
+Compared .text: 36,523,543/83,719,936 bytes (43.62586%). Raw-equal positions: 35,767,680/83,719,936 (42.72301%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 90,802 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 90,809 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -4615,6 +4615,10 @@ Of 135,313 node #115 unwind-index entries, 90,802 start at the address of a comp
 | [bridge node115-i3917-bridge-w5-4de15e0 (0x4de15e0)](../research/work-items/RE-011-i3917-bridge-fde-wave5/comparison.json) | `0x4de15e0..0x4de1989` | first-party clean-room rebuild | 931/937 (99.36%) |
 | [bridge node115-i3917-bridge-w5-4de2a50 (0x4de2a50)](../research/work-items/RE-011-i3917-bridge-fde-wave5/comparison.json) | `0x4de2a50..0x4de2df9` | first-party clean-room rebuild | 931/937 (99.36%) |
 | [bridge node115-i3917-bridge-w5-5b9ccf0 (0x5b9ccf0)](../research/work-items/RE-011-i3917-bridge-fde-wave5/comparison.json) | `0x5b9ccf0..0x5b9cff5` | first-party clean-room rebuild | 765/773 (98.97%) |
+| [Remove signatures (0x3689fd0)](../research/work-items/RE-011-node115-bridge-identity-batch-20/records.json) | `0x3689fd0..0x368a570` | Rust 1.95.0 bridge::hard_quorum, thin LTO, import limit 71, tree map release kept as a call | 1,376/1,440 (95.56%) |
+| [Remove votes (0x36898b0)](../research/work-items/RE-011-node115-bridge-identity-batch-20/records.json) | `0x36898b0..0x3689fc5` | Rust 1.95.0 bridge::hard_quorum, thin LTO, import limit 71, tree map release kept as a call | 1,749/1,813 (96.47%) |
+| [Release signature entry (0x36d5a80)](../research/work-items/RE-011-node115-bridge-identity-batch-20/records.json) | `0x36d5a80..0x36d5b4c` | Rust 1.95.0 bridge::hard_quorum, thin LTO, import limit 71, tree map release kept as a call | 186/204 (91.18%) |
+| [Release vote entry (0x36d42f0)](../research/work-items/RE-011-node115-bridge-identity-batch-20/records.json) | `0x36d42f0..0x36d43ba` | Rust 1.95.0 bridge::hard_quorum, thin LTO, import limit 71, tree map release kept as a call | 184/202 (91.09%) |
 | [l1/governance VoteChoice RMP visit_str (0x23c18b0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x23c18b0..0x23c1926` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x3bd6f00)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x3bd6f00..0x3bd6f76` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x4d69bd0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4d69bd0..0x4d69c46` | first-party clean-room rebuild | 118/118 (100.00%) |
@@ -9958,6 +9962,9 @@ Of 135,313 node #115 unwind-index entries, 90,802 start at the address of a comp
 | [vaults Vault msgpack SerializeStruct::serialize_field clone relationship-vec (1882 B) 0x293c870](../research/work-items/RE-001-i3925-vaults-vault-field-serializers/records.json) | `0x293c870..0x293cfca` | first-party clean-room rebuild | 1,786/1,882 (94.90%) |
 | [vaults Vault msgpack SerializeStruct::serialize_field clone relationship-vec (1882 B) 0x44f5fb0](../research/work-items/RE-001-i3925-vaults-vault-field-serializers/records.json) | `0x44f5fb0..0x44f670a` | first-party clean-room rebuild | 1,786/1,882 (94.90%) |
 | [vaults Vault msgpack SerializeStruct::serialize_field clone relationship-vec (1882 B) 0x4e0e590](../research/work-items/RE-001-i3925-vaults-vault-field-serializers/records.json) | `0x4e0e590..0x4e0ecea` | first-party clean-room rebuild | 1,809/1,882 (96.12%) |
+| [vaults Vault msgpack SerializeStruct::serialize_field clone s-vec-immediate-key (500 B) 0x2940df0](../research/work-items/RE-001-i3925-vaults-vault-field-serializers/records.json) | `0x2940df0..0x2940fe4` | first-party clean-room rebuild | 476/500 (95.20%) |
+| [vaults Vault msgpack SerializeStruct::serialize_field clone s-vec-immediate-key (500 B) 0x44fa3c0](../research/work-items/RE-001-i3925-vaults-vault-field-serializers/records.json) | `0x44fa3c0..0x44fa5b4` | first-party clean-room rebuild | 476/500 (95.20%) |
+| [vaults Vault msgpack SerializeStruct::serialize_field clone s-vec-immediate-key (500 B) 0x4e0e390](../research/work-items/RE-001-i3925-vaults-vault-field-serializers/records.json) | `0x4e0e390..0x4e0e584` | first-party clean-room rebuild | 482/500 (96.40%) |
 | [bzip2-sys 0.1.13+1.0.8: fallbackSort.isra.0](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x63152c0..0x6315ed1` | linked public C source build | 3,089/3,089 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8: mainSort.isra.0](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x6315ee0..0x6317e09` | linked public C source build | 7,977/7,977 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8: BZ2_blockSort](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x6317e10..0x6317f31` | linked public C source build | 289/289 (100.00%) |
