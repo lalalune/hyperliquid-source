@@ -59,6 +59,8 @@ PINS = {
         "02a50dab31c0b84c6cdedf57fca565cf710af27d760903b33b4766fed77c7239",
     "research/work-items/RE-009-node115-vtg-record-root/vtg_reference.py":
         "4f9aceca82c19f29eb40493020e283061ccc8ed315068c5f359be0d8b56e1bf3",
+    "research/work-items/RE-009-node115-tracker-map-traversal/records.json":
+        "febac22803dd98ff0503d65ec3d11ece82e2702a1fd02293fa41ce4a17842ef2",
 }
 TABLE, COUNT = 0x7D972C, 114
 P_DESCRIPTOR = 0x649C858
@@ -92,12 +94,28 @@ FUNCTIONS = {
     0x45070A0: "option create (same body)", 0x450ED50: "option create (same body)",
     0x4512910: "option create (same body)", 0x4512870: "option create (same body)",
     0x46EA240: "option string drop: frees unless the capacity is 0 or 1 << 63",
+    0x41ADC70: "three-list runner: leaf -> 1, child count other than 3 -> 3; list k into child k",
+    0x451D0A0: "map field visit: jmp 0x3c67a00", 0x451D040: "map field create: branch of three absent children",
+    0x3C67A00: "map visitor (ring or tree; traversal packet): keys, values, count to 0x41adc70",
+    0x37C3FE0: "tree iterator of 0x3c67a00", 0x3D09A70: "string drop, third copy of 0x46ec7c0",
+    0x3D106B0: "option string drop, second copy of 0x46ea240",
+    0x451CFE0: "map field create of 0x6494168 and 0x6494190: branch of three absent children",
+    0x451D140: "map field visit: jmp 0x3c56810", 0x451D1A0: "map field visit: jmp 0x3c5f2f0",
+    0x3C56810: "map visitor (traversal packet): keys, option values (0x64772f0), count to 0x41adc70",
+    0x3C5F2F0: "map visitor (traversal packet): keys, option values (0x6475bb0), count to 0x41adc70",
+    0x4513FF0: "option string visit of the map values 0x64772f0: eq64 1 << 63, payload 0x648eb20",
 }
 KIND_BY_VISIT = {0x1419D40: "u8", 0x14199B0: "u64", 0x141B3C0: "raw8", 0x1419C90: "raw4",
                  0x141B9B0: "addr20", 0x15B3FD0: "tagged4", 0x459C980: "string", 0x4507070: "string"}
 WIDTH = {"u8": 1, "u64": 8, "raw8": 8, "raw4": 4, "addr20": 0x14, "tagged4": 4, "string": 0x18}
 STRING_DROP = 0x46EC7C0
-STRING_DROPS = (STRING_DROP, 0x4534020)
+STRING_DROPS = (STRING_DROP, 0x4534020, 0x3D09A70)
+# Map fields: a visit that is a five-byte `jmp` to a map visitor whose
+# hand-over the traversal packet established with runner 0x41adc70; its key,
+# value and count descriptors come from that packet's records (pinned).
+MAP_COUNT_WORDS = (0, 8, 8, 0x14199B0, 0x14196D0)
+# (key kind, value kind) -> map kind; equal to p_reference.MAP_KINDS (checked).
+MAP_KIND_NAMES = {("string", "string"): "map_str_str", ("string", "opt_string"): "map_str_optstr"}
 # Option fields: the visitor hands 0x41ae280 [(payload, descriptor)] or [] as
 # list 0 and one (pointer, 0x648e1f0) pair as list 1, read from SOME_PAIR or
 # NONE_PAIR; their pointers lead to the qwords 1 and 0.
@@ -105,6 +123,7 @@ SOME_PAIR, NONE_PAIR, OPTION_U64 = 0x648E5D8, 0x648E5E8, 0x648E1F0
 PAIR_WORDS = {SOME_PAIR: (0x459280, 1), NONE_PAIR: (0x459348, 0)}
 OPTION_PAYLOADS = {"u8": "opt_u8", "u64": "opt_u64", "raw8": "opt_raw8", "raw4": "opt_raw4", "string": "opt_string"}
 OPTION_STRING_DROP = 0x46EA240
+OPTION_STRING_DROPS = (OPTION_STRING_DROP, 0x3D106B0)   # the second: map values of 0x3c56810, 0x3c5f2f0
 WIDE = {"eax": "rax", "ecx": "rcx", "edx": "rdx"}
 LEAF_CREATES = (0x14193F0, 0x14196D0, 0x141A020, 0x1419A60)
 HELPER_ITEMS = {0x41AF890: 1, 0x41AED60: 2, 0x41AF100: 3, 0x41AEEA0: 4, 0x41B0670: 5, 0x41AF2D0: 9}
@@ -156,6 +175,21 @@ INSTRUCTIONS = [
     (0x45142F7, "cmp byte ptr [rdi], 2"), (0x45142FA, "jne ->0x4514317"),
     (0x45127E4, "movabs rcx, 0x8000000000000001"), (0x45127F5, "mov qword ptr [rbx], 2"),
     (0x46EA246, "neg rax"), (0x46EA249, "jo 0x46ea259"),
+    # three-list runner 0x41adc70 and the map field 0x6493d08
+    (0x41ADC8E, "cmp qword ptr [rdi], rcx"), (0x41ADC97, "mov al, 3"), (0x41ADC99, "cmp qword ptr [rdi + 0x10], 3"),
+    (0x41ADCA8, "mov rbp, qword ptr [rsi]"), (0x41ADCC1, "mov rcx, qword ptr [rsi + 0x20]"),
+    (0x41ADCD8, "lea rbx, [rax + 0x18]"), (0x41ADD34, "call qword ptr [rbx + 0x20]"),
+    (0x41ADCFA, "call qword ptr [rbx + 0x18]"), (0x41ADD54, "add qword ptr [rsp + 8], 0x30"),
+    (0x41ADDFA, "call qword ptr [r12 + 0x18]"), (0x41ADE49, "mov al, 4"),
+    (0x451D0A0, "jmp ->0x3c67a00"), (0x451D044, "mov edi, 0x48"), (0x451D069, "mov qword ptr [rbx], 3"),
+    (0x3C67A11, "mov rdx, qword ptr [rdi + 0x18]"), (0x3C67BAE, "lea r14, ->0x6476d28"),
+    (0x3C67BB5, "lea r15, ->0x6475bf0"), (0x3C67CC4, "lea rax, ->0x6473ff8"), (0x3C67D00, "call ->0x41adc70"),
+    # the map fields 0x6494168 and 0x6494190 (string keys, option string values)
+    (0x451D140, "jmp ->0x3c56810"), (0x451D1A0, "jmp ->0x3c5f2f0"), (0x451CFE4, "mov edi, 0x48"),
+    (0x451D009, "mov qword ptr [rbx], 3"), (0x3C569BE, "lea r14, ->0x6476d28"), (0x3C569C5, "lea r15, ->0x64772f0"),
+    (0x3C56B10, "call ->0x41adc70"), (0x3C5F49E, "lea r14, ->0x6476d28"), (0x3C5F4A5, "lea r15, ->0x6475bb0"),
+    (0x3C5F5F0, "call ->0x41adc70"), (0x4513FF9, "cmp rcx, qword ptr [rdi]"), (0x4513FFC, "jno 0x4514019"),
+    (0x451401E, "lea rcx, ->0x648eb20"), (0x451405A, "call ->0x41ae280"),
 ]
 SLOTS = {0x64DF5E8: 0x141BCF0, 0x64DF5F0: 0x141BD00, 0x64DF560: 0x14196D0, 0x64DF538: 0x14199B0,
          0x64DF530: 0x14199B0, 0x64DF550: 0x14196D0, 0x64DF5D0: 0x141B3C0, 0x64DF4F8: 0x141A020,
@@ -401,15 +435,56 @@ class Static:
             pc = nxt
         raise AssertionError("arm too long: %#x" % start)
 
+    def jump_target(self, va):
+        """Target of a function that is one five-byte `jmp rel32`, else None."""
+        try:
+            lo, hi = self.img.exact_fde(va)
+        except Exception:
+            return None
+        ins = self.insn(va)
+        if hi - lo == 5 and ins.mnemonic == "jmp" and ins.operands[0].type == cx.X86_OP_IMM:
+            return ins.operands[0].imm
+        return None
+
+    def map_shape(self, visit):
+        """Key, value and count descriptors of a map field visit, from the
+        traversal packet's records; None unless it reaches such a visitor."""
+        target = self.jump_target(visit)
+        row = TRAVERSAL_EMULATION.get("%#x" % target) if target else None
+        if not row or int(row["runner"], 16) != P.THREE_LIST_RUNNER:
+            return None
+        return {"visitor": target, "stride": int(row["stride"], 16), "value_offset": int(row["value_offset"], 16),
+                "key_descriptor": int(row["key_descriptor"], 16), "value_descriptor": int(row["value_descriptor"], 16),
+                "count_descriptor": int(row["count_descriptor"], 16), "tree_iterator": int(row["tree_iterator"], 16)}
+
     def kind(self, desc):
         visit, create = self.resolve(desc["visit"]), self.resolve(desc["create"])
         kind = KIND_BY_VISIT.get(visit, "unmapped")
+        if kind == "unmapped" and self.map_shape(visit) is not None:
+            shape = self.map_shape(visit)
+            value_desc = self.descriptor(shape["value_descriptor"])
+            key = self.kind(self.descriptor(shape["key_descriptor"]))
+            value = self.kind(value_desc)
+            count = self.descriptor(shape["count_descriptor"])
+            name = MAP_KIND_NAMES.get((key, value))
+            if name is None:
+                return kind
+            assert tuple(count[k] for k in ("drop", "size", "align", "visit", "create")) == MAP_COUNT_WORDS
+            assert (shape["stride"], shape["value_offset"], desc["size"]) == (0x30, 0x18, 0x20), shape
+            assert create in P.MAP_CODE and shape["visitor"] in P.MAP_CODE, hex(create)
+            assert shape["tree_iterator"] == P.MAP_ITERATOR
+            if value.startswith("opt_"):
+                # The value's option visitor runs on its own bytes; its layout
+                # is checked against the model in build().
+                value_visit = self.resolve(value_desc["visit"])
+                assert value_visit in P.MAP_CODE + P.OPTION_VISITS, hex(value_visit)
+            return name
         if kind == "unmapped":
             shape = self.option(visit)
             if shape is None or shape["payload_kind"] not in OPTION_PAYLOADS:
                 return kind
             kind = OPTION_PAYLOADS[shape["payload_kind"]]
-            assert desc["drop"] == (OPTION_STRING_DROP if kind == "opt_string" else 0), (kind, desc)
+            assert desc["drop"] in (OPTION_STRING_DROPS if kind == "opt_string" else (0,)), (kind, desc)
             assert create in P.OPTION_CREATES, (kind, hex(create))
             return kind
         assert desc["size"] == WIDTH[kind], (kind, desc)
@@ -495,6 +570,23 @@ def static_records(st, rows, descriptors, beyond):
     assert st.normalized(0x4534020) == st.normalized(STRING_DROP)
     creates = {st.normalized(c) for c in P.OPTION_CREATES}
     assert len(creates) == 1
+    assert st.normalized(0x3D09A70) == st.normalized(STRING_DROP)
+    assert st.normalized(0x3D106B0) == st.normalized(OPTION_STRING_DROP)
+    maps = {}
+    for at, d in sorted(descriptors.items()):
+        shape = st.map_shape(st.resolve(d["visit"]))
+        if shape is not None:
+            maps["%#x" % at] = dict({k: "%#x" % v for k, v in shape.items()}, kind=st.kind(d),
+                                    key_kind=st.kind(st.descriptor(shape["key_descriptor"])),
+                                    value_kind=st.kind(st.descriptor(shape["value_descriptor"])))
+    # Each mapped map visitor is the one the traversal packet measured.
+    for row in maps.values():
+        if row["kind"] != "unmapped":
+            other = TRAVERSAL_RECORDS["other_runner_visitors"][row["visitor"]]
+            end, body = st.body(int(row["visitor"], 16))
+            assert ("%#x" % end, sha(body)) == (other["fde_end"], other["sha256"]), row["visitor"]
+    # 0x41adc70 is not a copy of the slot runner 0x4e1bea0.
+    assert st.normalized(P.THREE_LIST_RUNNER) != st.normalized(0x4E1BEA0)
     options = {}
     for at, d in sorted(descriptors.items()):
         shape = st.option(st.resolve(d["visit"]))
@@ -508,6 +600,7 @@ def static_records(st, rows, descriptors, beyond):
     assert mapped_visits == set(P.OPTION_VISITS), sorted(map(hex, mapped_visits))
     assert {int(o["create"], 16) for o in options.values() if o["kind"] != "unmapped"} == set(P.OPTION_CREATES)
     return {
+        "maps": maps,
         "options": options,
         "option_pairs": {"%#x" % pair: {"pointer": "%#x" % ptr, "qword": value, "descriptor": "%#x" % OPTION_U64}
                          for pair, (ptr, value) in PAIR_WORDS.items()},
@@ -630,6 +723,90 @@ def list_runner_runs(col):
     return out
 
 
+def three_list_runner_runs(col):
+    """0x41adc70 with recording descriptors: list k goes to child k."""
+    a = [P.PAYLOADS + 0x10 * i for i in range(2)]
+    b = [P.PAYLOADS + 0x400 + 0x10 * i for i in range(3)]
+    c = [P.PAYLOADS + 0x800]
+
+    def steps(ptrs, child, present=False):
+        return [s for i, ptr in enumerate(ptrs)
+                for s in ((("create", ptr),) if i == 0 and not present else ()) + (("visit", ptr, child),)]
+
+    full = steps(a, 0) + steps(b, 1) + steps(c, 2)
+    cases = [
+        ("two, three and one elements", 3, [a, b, c], {}, {}, (4, full)),
+        ("empty lists 0 and 1 (an empty map)", 3, [[], [], c], {}, {}, (4, steps(c, 2))),
+        ("children present", 3, [a, b, c], {"present": (0, 1, 2)}, {},
+         (4, steps(a, 0, True) + steps(b, 1, True) + steps(c, 2, True))),
+        ("leaf node", 3, [a, b, c], {"node_word": V.LEAF}, {}, (1, [])),
+        ("two children", 2, [a, b, c], {}, {}, (3, [])),
+        ("four children", 4, [a, b, c], {}, {}, (3, [])),
+        ("visit of list 1 element 1 returns 3", 3, [a, b, c], {}, {b[1]: 3}, (3, steps(a, 0) + steps(b[:2], 1))),
+        ("visit of list 2 element 0 returns 0", 3, [a, b, c], {}, {c[0]: 0}, (0, full)),
+    ]
+    out = {}
+    for label, children, lists, extra, results, expected in cases:
+        result, trace, words = col.lists(children, lists, results=results, entry=P.THREE_LIST_RUNNER, **extra)
+        assert (result, trace) == expected, (label, result, trace)
+        if label == "empty lists 0 and 1 (an empty map)":
+            assert words[0][0] == words[1][0] == V.ABSENT
+        out[label] = {"result": result, "creates": sum(t[0] == "create" for t in trace),
+                      "visits": [t[2] for t in trace if t[0] == "visit"]}
+    return out
+
+
+# Map variants run with their map in the tree arm: (variant, map visitor, shapes).
+TREE_CASES = (
+    (0x13, "0x3c67a00", (1, 3, [2, 1], [1, 2, 3])),
+    (0x64, "0x3c56810", (2, [1, 2, 3])),
+    (0x6D, "0x3c5f2f0", ([2, 1],)),
+)
+
+
+def map_tree_runs(col, st, maps):
+    """Map variants with their map in the tree arm: B-tree node images of the
+    traversal packet's layout, entries at its key and value slots; the
+    iterator 0x37c3fe0 runs on its own bytes. Entries go in in-order; option
+    values alternate between None and Some."""
+    runs = []
+    for variant, visitor, shapes in TREE_CASES:
+        (_, offset, kind, _), = R.ARMS[variant]
+        assert offset == 8 and any(m["visitor"] == visitor and m["kind"] == kind for m in maps.values())
+        key_kind, value_kind = R.MAP_KINDS[kind]
+        row = TRAVERSAL_RECORDS["tree"][visitor]
+        layout = {k: int(v, 16) if isinstance(v, str) else v for k, v in row["layout"].items()}
+        assert E.iterator_layout(st.img, P.MAP_ITERATOR) == layout
+        slots = {k: int(v, 16) for k, v in row["slots"].items()}
+        step = 3 if value_kind in R.OPTION_KINDS else 2
+        for shape in shapes:
+            tree = E.Tree(shape, layout)
+            entries = [(R.field_bytes(variant, 2 * i, key_kind, 0, 9),
+                        R.field_bytes(variant, step * i + 1, value_kind, 0, 11)) for i in range(len(tree.order))]
+            spec = (variant, [entries])
+            image, fill = R.p_bytes((variant, [[]]))
+            image = bytearray(image)
+            image[8:0x28] = b"".join(w.to_bytes(8, "little") for w in (E.TREE_TAG, tree.root, tree.height, tree.size))
+            fill = list(fill) + tree.images()
+            at_string = P.STRINGS
+            for (node, index), (key, value) in zip(tree.order, entries):
+                for base, size, data, data_kind in ((slots["key_offset"], slots["key_size"], key, key_kind),
+                                                    (slots["value_offset"], slots["value_size"], value, value_kind)):
+                    if data is None:
+                        fill.append((node + base + size * index, R.none_slot(data_kind)))
+                        continue
+                    fill.append((at_string, data))
+                    triple = (len(data) + 3, at_string, len(data))
+                    fill.append((node + base + size * index, b"".join(w.to_bytes(8, "little") for w in triple)))
+                    at_string += (len(data) + 16) & ~15
+            results, tree_out, kept = col.p_values([(bytes(image), fill)])
+            assert results == [V.OK] and not col.leaks(kept), (hex(variant), shape, results)
+            assert tree_out == R.p_tree([spec]), (hex(variant), shape)
+            runs.append({"variant": "%#x" % variant, "shape": str(shape), "entries": len(entries),
+                         "none_values": sum(v is None for _, v in entries)})
+    return runs
+
+
 def option_words(rule):
     """Sample words for an option rule: (None words, Some words)."""
     op, bits, word = rule[:2], int(rule[2:].split(":")[0]), int(rule.split(":")[1], 16)
@@ -664,22 +841,26 @@ def option_runs(col, options):
 
 
 class Encoder:
-    """P images of specs; string bytes are bump-allocated from P.STRINGS."""
+    """P images of specs; string bytes are bump-allocated from P.STRINGS,
+    map rings from P.MAP_RINGS."""
 
     def __init__(self):
-        self.at = P.STRINGS
+        self.at, self.rings = P.STRINGS, P.MAP_RINGS
 
     def __call__(self, spec, filler=0):
-        image, fill = R.p_bytes(spec, filler, self.at)
-        if fill:
-            self.at = (fill[-1][0] + len(fill[-1][1]) + 16) & ~15
-            assert self.at < P.INNER_RINGS
+        image, fill = R.p_bytes(spec, filler, self.at, self.rings)
+        for at, data in fill:
+            if P.STRINGS <= at < P.INNER_RINGS:
+                self.at = max(self.at, (at + len(data) + 16) & ~15)
+            elif P.MAP_RINGS <= at < E.ARENA:
+                self.rings = max(self.rings, (at & ~0x3FF) + 0x400)
+        assert self.at < P.INNER_RINGS and self.rings <= E.ARENA
         return image, fill
 
 
 def mapped_runs(col):
     runs = 0
-    for variant, seed in [(v, 0) for v in R.mapped_variants()] + [(v, 1) for v in R.option_variants()]:
+    for variant, seed in [(v, 0) for v in R.mapped_variants()] + R.extra_seeds():
         spec = R.p_spec(variant, seed)
         for filler in (0, 5):
             results, tree, kept = col.p_values([Encoder()(spec, filler)])
@@ -787,6 +968,43 @@ def option_mutations(st):
     return out
 
 
+def map_mutation(st):
+    """Patch the value offset of 0x3c67a00's ring loop (`lea rbp, [r13 +
+    0x18]`, byte 0x3c67c25) to 0 under variant 0x13 with three entries: the
+    keys are handed over as values, and only child 0x12 changes."""
+    spec = R.p_spec(0x13, 0)
+    assert len(spec[1][0]) == 3
+    expected = R.p_tree([spec])
+    at, old, new = 0x3C67C25, 0x18, 0x00
+    assert st.img.blob[st.img.offset(at)] == old
+    col = P.PCollector(st.img, {at: new})
+    results, tree, _ = col.p_values([Encoder()(spec)])
+    changed = [i for i in range(P.P_CHILDREN) if tree[i] != expected[i]]
+    assert results == [V.OK] and changed == [0x12], changed
+    assert tree[0x12][0] == expected[0x12][0] and tree[0x12][1] == expected[0x12][0]
+    return {"byte": "%#x" % at, "old": "%#x" % old, "new": "%#x" % new, "changed_children": changed,
+            "values_child_equals_keys_child": True}
+
+
+def option_map_mutation(st):
+    """`0x4513ffc jno` (71 1b) replaced by two `nop`s under variant 0x64 with
+    a Some and a None value: every value takes the None path; only child 0x8d
+    changes, and the tree equals the model with every value None."""
+    spec = R.p_spec(0x64, 2)
+    entries = spec[1][0]
+    assert [v is None for _, v in entries] == [False, True]
+    at = 0x4513FFC
+    assert st.img.blob[st.img.offset(at):st.img.offset(at) + 2] == bytes([0x71, 0x1B])
+    col = P.PCollector(st.img, {at: 0x90, at + 1: 0x90})
+    results, tree, _ = col.p_values([Encoder()(spec)])
+    expected = R.p_tree([spec])
+    changed = [i for i in range(P.P_CHILDREN) if tree[i] != expected[i]]
+    assert results == [V.OK] and changed == [0x8D], changed
+    assert tree == R.p_tree([(0x64, [[(key, None) for key, _ in entries]])])
+    return {"bytes": "%#x" % at, "old": "71 1b", "new": "90 90", "changed_children": changed,
+            "equals_all_none_model": True}
+
+
 def traversal_layout(st):
     rows = json.loads((TRAVERSAL / "records.json").read_text())["tree"]
     row = rows["0x4da1ba0"]
@@ -798,8 +1016,11 @@ def traversal_layout(st):
 
 
 def build():
+    global TRAVERSAL_RECORDS, TRAVERSAL_EMULATION
     for path, pin in PINS.items():
         assert sha((ROOT / path).read_bytes()) == pin, path
+    TRAVERSAL_RECORDS = json.loads((TRAVERSAL / "records.json").read_text())
+    TRAVERSAL_EMULATION = TRAVERSAL_RECORDS["emulation"]
     st = Static()
     assert sha(st.img.blob) == SHA256
     rows, descriptors, beyond = build_table(st)
@@ -812,8 +1033,12 @@ def build():
     global R
     import p_reference as R  # noqa: E402  (reads arms.tsv)
     assert R.BASE.self_test() == 6
+    assert {kinds: name for name, kinds in R.MAP_KINDS.items()} == MAP_KIND_NAMES
     for at, d in descriptors.items():
         kind = st.kind(d)
+        if kind in R.MAP_KINDS and R.MAP_KINDS[kind][1] in R.OPTION_KINDS:
+            # Option values of a map: the walk of the value descriptor's visit.
+            kind, d = R.MAP_KINDS[kind][1], st.descriptor(st.map_shape(st.resolve(d["visit"]))["value_descriptor"])
         if kind in R.OPTION_KINDS:
             shape = st.option(st.resolve(d["visit"]))
             assert (shape["rule"], shape["payload_offset"], d["size"]) == R.OPTION_LAYOUT[kind], (hex(at), shape)
@@ -827,6 +1052,8 @@ def build():
         "dispatch_runs": dispatch_runs(col, rows),
         "helpers": helper_runs(col),
         "list_runner": list_runner_runs(col),
+        "three_list_runner": three_list_runner_runs(col),
+        "map_tree_runs": map_tree_runs(col, st, records["maps"]),
         "option_words": options,
         "option_runs": option_count,
         "p_runs": mapped_runs(col),
@@ -834,6 +1061,8 @@ def build():
         "controls": controls(col),
         "mutations": mutation_controls(st, rows),
         "option_mutations": option_mutations(st),
+        "map_mutation": map_mutation(st),
+        "option_map_mutation": option_map_mutation(st),
         "interpreted_steps": col.m.steps,
     }
     return records, R.oracle_lines()
@@ -858,9 +1087,12 @@ def main():
     print("PASS: two-list runner 0x41ae280: %d recording runs; %d option visitors (%d mapped) in %d runs" % (
         len(emu["list_runner"]), len(records["options"]),
         sum(o["kind"] != "unmapped" for o in records["options"].values()), emu["option_runs"]))
+    print("PASS: three-list runner 0x41adc70: %d recording runs; %d map field descriptors (%d mapped); %d tree-arm runs" % (
+        len(emu["three_list_runner"]), len(records["maps"]),
+        sum(m["kind"] != "unmapped" for m in records["maps"].values()), len(emu["map_tree_runs"])))
     print("PASS: %d mapped variants; %d P runs and %d slot 32 runs equal the model" % (
         len(records["mapped_variants"]), emu["p_runs"], emu["slot32_runs"]))
-    print("PASS: controls %d result codes, unmapped variant %s stops; %d mutations, %d option mutations" % (
+    print("PASS: controls %d result codes, unmapped variant %s stops; %d mutations, %d option mutations, 2 map mutations" % (
         len(emu["controls"]["result_codes"]), emu["controls"]["unmapped_variant_stops"], len(emu["mutations"]),
         len(emu["option_mutations"])))
     print("PASS: %d oracle lines reproduced" % len(oracle))

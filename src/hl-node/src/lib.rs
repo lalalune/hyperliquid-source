@@ -1,25 +1,32 @@
 #![forbid(unsafe_code)]
 //! Unified node #115 workspace library exports and CLI frontend.
 
+pub mod agents;
 pub mod block_actions;
 mod bridge_ledger;
 mod checkpoint_dir;
 pub mod cli;
+mod delegation;
 pub mod engine;
+pub mod epochs;
 pub mod gossip;
 pub mod http_server;
 pub mod info_request;
 pub mod l4_snapshot;
 mod ledgers;
+pub mod leverage;
 pub mod loopback_sync;
+mod modify;
 #[cfg(unix)]
 pub mod offline;
 pub mod open_orders;
 pub mod peer_loopback;
 pub mod perp_ledger;
+mod signers;
 mod spot_send;
 pub mod spot_state;
 mod usd;
+mod validators;
 pub mod wiring;
 
 pub use action_dispatch;

@@ -77,8 +77,10 @@ def load_windows(registry):
     for window in registry['windows']:
         if window['component'] != 'node-runtime':
             continue
+        outer = {key: window[key] for key in ('id', 'start', 'end')}
         while 'prior_candidate' in window:
             window = window['prior_candidate']
+        window = {**outer, **window}  # compacted prior rows inherit the registered extent
         if window['end'] - window['start'] == SIZE and window.get('relocations'):
             rows.append(window)
     return sorted(rows, key=lambda w: w['start'])

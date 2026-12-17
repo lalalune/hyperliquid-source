@@ -1,0 +1,248 @@
+=== rustc ===
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+=== cargo build offline locked ===
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling zerocopy v0.8.66
+   Compiling serde_core v1.0.229
+   Compiling cfg-if v1.0.5
+   Compiling byteorder v1.5.0
+   Compiling find-msvc-tools v0.1.16
+   Compiling autocfg v1.5.1
+   Compiling shlex v2.0.1
+   Compiling serde v1.0.229
+   Compiling crunchy v0.2.4
+   Compiling paste v1.0.15
+   Compiling static_assertions v1.1.0
+   Compiling zmij v1.0.23
+   Compiling equivalent v1.0.3
+   Compiling hex v0.4.3
+   Compiling hashbrown v0.17.2
+   Compiling rustc-hex v2.1.0
+   Compiling cc v1.12.0
+   Compiling serde_json v1.0.154
+   Compiling itoa v1.0.19
+   Compiling foldhash v0.2.0
+   Compiling memchr v2.8.4
+   Compiling uint v0.9.5
+   Compiling num-traits v0.2.19
+   Compiling indexmap v2.15.0
+   Compiling syn v3.0.10
+   Compiling rmp v0.8.14
+   Compiling getrandom v0.2.17
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling rand_core v0.6.4
+   Compiling serde_derive v1.0.229
+   Compiling ppv-lite86 v0.2.21
+   Compiling rand_chacha v0.3.1
+   Compiling rand v0.8.8
+   Compiling impl-serde v0.4.0
+   Compiling rmp-serde v1.3.0
+   Compiling fixed-hash v0.8.0
+   Compiling primitive-types v0.12.2
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl_i3929_spw1_w2 v0.1.0 (/srv/work/s8-match/research/work-items/RE-002-i3929-serde-prim-vendor-wave1/harness/crate_w2)
+   Compiling hl_i3929_spw1_prim v0.1.0 (/srv/work/s8-match/research/work-items/RE-002-i3929-serde-prim-vendor-wave1/harness/crate_prim)
+   Compiling hl_i3929_spw1_rmp v0.1.0 (/srv/work/s8-match/research/work-items/RE-002-i3929-serde-prim-vendor-wave1/harness/crate_rmp)
+   Compiling hl_i3929_spw1_gm v0.1.0 (/srv/work/s8-match/research/work-items/RE-002-i3929-serde-prim-vendor-wave1/harness/crate_gm)
+    Finished `release` profile [optimized] target(s) in 1m 54s
+=== census --generate ===
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling zerocopy v0.8.66
+   Compiling serde_core v1.0.229
+   Compiling cfg-if v1.0.5
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling byteorder v1.5.0
+   Compiling autocfg v1.5.1
+   Compiling serde v1.0.229
+   Compiling paste v1.0.15
+   Compiling crunchy v0.2.4
+   Compiling static_assertions v1.1.0
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling equivalent v1.0.3
+   Compiling hashbrown v0.17.2
+   Compiling hex v0.4.3
+   Compiling cc v1.12.0
+   Compiling rustc-hex v2.1.0
+   Compiling memchr v2.8.4
+   Compiling foldhash v0.2.0
+   Compiling itoa v1.0.19
+   Compiling num-traits v0.2.19
+   Compiling uint v0.9.5
+   Compiling indexmap v2.15.0
+   Compiling syn v3.0.10
+   Compiling rmp v0.8.14
+   Compiling getrandom v0.2.17
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling rand_core v0.6.4
+   Compiling serde_derive v1.0.229
+   Compiling ppv-lite86 v0.2.21
+   Compiling rand_chacha v0.3.1
+   Compiling rand v0.8.8
+   Compiling impl-serde v0.4.0
+   Compiling rmp-serde v1.3.0
+   Compiling fixed-hash v0.8.0
+   Compiling primitive-types v0.12.2
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl_i3929_spw1_prim v0.1.0 (/srv/work/s8-match/research/work-items/RE-002-i3929-serde-prim-vendor-wave1/harness/crate_prim)
+    Finished `release` profile [optimized] target(s) in 19.08s
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling zerocopy v0.8.66
+   Compiling cfg-if v1.0.5
+   Compiling autocfg v1.5.1
+   Compiling serde v1.0.229
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling byteorder v1.5.0
+   Compiling crunchy v0.2.4
+   Compiling paste v1.0.15
+   Compiling static_assertions v1.1.0
+   Compiling zmij v1.0.23
+   Compiling serde_json v1.0.154
+   Compiling equivalent v1.0.3
+   Compiling rustc-hex v2.1.0
+   Compiling hex v0.4.3
+   Compiling cc v1.12.0
+   Compiling hashbrown v0.17.2
+   Compiling itoa v1.0.19
+   Compiling foldhash v0.2.0
+   Compiling memchr v2.8.4
+   Compiling num-traits v0.2.19
+   Compiling uint v0.9.5
+   Compiling indexmap v2.15.0
+   Compiling syn v3.0.10
+   Compiling rmp v0.8.14
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling getrandom v0.2.17
+   Compiling rand_core v0.6.4
+   Compiling serde_derive v1.0.229
+   Compiling ppv-lite86 v0.2.21
+   Compiling rand_chacha v0.3.1
+   Compiling rand v0.8.8
+   Compiling impl-serde v0.4.0
+   Compiling rmp-serde v1.3.0
+   Compiling fixed-hash v0.8.0
+   Compiling primitive-types v0.12.2
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl_i3929_spw1_w2 v0.1.0 (/srv/work/s8-match/research/work-items/RE-002-i3929-serde-prim-vendor-wave1/harness/crate_w2)
+    Finished `release` profile [optimized] target(s) in 23.20s
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling zerocopy v0.8.66
+   Compiling serde_core v1.0.229
+   Compiling cfg-if v1.0.5
+   Compiling byteorder v1.5.0
+   Compiling autocfg v1.5.1
+   Compiling serde v1.0.229
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling crunchy v0.2.4
+   Compiling paste v1.0.15
+   Compiling zmij v1.0.23
+   Compiling static_assertions v1.1.0
+   Compiling rustc-hex v2.1.0
+   Compiling serde_json v1.0.154
+   Compiling hex v0.4.3
+   Compiling cc v1.12.0
+   Compiling equivalent v1.0.3
+   Compiling hashbrown v0.17.2
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling foldhash v0.2.0
+   Compiling num-traits v0.2.19
+   Compiling uint v0.9.5
+   Compiling indexmap v2.15.0
+   Compiling syn v3.0.10
+   Compiling rmp v0.8.14
+   Compiling getrandom v0.2.17
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling rand_core v0.6.4
+   Compiling serde_derive v1.0.229
+   Compiling ppv-lite86 v0.2.21
+   Compiling rand_chacha v0.3.1
+   Compiling rand v0.8.8
+   Compiling impl-serde v0.4.0
+   Compiling rmp-serde v1.3.0
+   Compiling fixed-hash v0.8.0
+   Compiling primitive-types v0.12.2
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl_i3929_spw1_gm v0.1.0 (/srv/work/s8-match/research/work-items/RE-002-i3929-serde-prim-vendor-wave1/harness/crate_gm)
+    Finished `release` profile [optimized] target(s) in 1m 23s
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling zerocopy v0.8.66
+   Compiling cfg-if v1.0.5
+   Compiling autocfg v1.5.1
+   Compiling byteorder v1.5.0
+   Compiling find-msvc-tools v0.1.16
+   Compiling serde v1.0.229
+   Compiling shlex v2.0.1
+   Compiling crunchy v0.2.4
+   Compiling paste v1.0.15
+   Compiling static_assertions v1.1.0
+   Compiling zmij v1.0.23
+   Compiling rustc-hex v2.1.0
+   Compiling hashbrown v0.17.2
+   Compiling equivalent v1.0.3
+   Compiling hex v0.4.3
+   Compiling cc v1.12.0
+   Compiling serde_json v1.0.154
+   Compiling itoa v1.0.19
+   Compiling memchr v2.8.4
+   Compiling foldhash v0.2.0
+   Compiling num-traits v0.2.19
+   Compiling uint v0.9.5
+   Compiling indexmap v2.15.0
+   Compiling syn v3.0.10
+   Compiling rmp v0.8.14
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling getrandom v0.2.17
+   Compiling rand_core v0.6.4
+   Compiling serde_derive v1.0.229
+   Compiling ppv-lite86 v0.2.21
+   Compiling rand_chacha v0.3.1
+   Compiling rand v0.8.8
+   Compiling fixed-hash v0.8.0
+   Compiling impl-serde v0.4.0
+   Compiling rmp-serde v1.3.0
+   Compiling primitive-types v0.12.2
+   Compiling tikv-jemallocator v0.6.0
+   Compiling hl_i3929_spw1_rmp v0.1.0 (/srv/work/s8-match/research/work-items/RE-002-i3929-serde-prim-vendor-wave1/harness/crate_rmp)
+    Finished `release` profile [optimized] target(s) in 1m 05s
+Generated 106 pure-vendor FDEs (34,472 B, 31,813 raw-equal, 0 raw-equal FDEs, 0 TLS-relaxed, 0 TPOFF32, 17 Location-proven, rejected_1p=0)
+  crate hashbrown         :    3 FDEs,      165 B
+  crate impl-serde        :    5 FDEs,      628 B
+  crate primitive-types   :   15 FDEs,    2,613 B
+  crate rmp               :    1 FDEs,    1,744 B
+  crate rmp-serde         :   20 FDEs,    5,198 B
+  crate serde             :   11 FDEs,    4,421 B
+  crate serde_core        :   26 FDEs,    9,920 B
+  crate serde_json        :   25 FDEs,    9,783 B
+  lane  lane_gm           :   13 FDEs,    4,016 B
+  lane  lane_prim         :   55 FDEs,   17,458 B
+  lane  lane_rmp          :    2 FDEs,      788 B
+  lane  lane_w2           :   36 FDEs,   12,210 B
+=== census --verify ===
+VERIFIED: 106 FDEs, 34,472 B (31,813 raw-equal), 0 overlaps, 0 first-party leaks; 0 superseded by same-extent windows.

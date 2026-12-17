@@ -6,6 +6,7 @@
 //! (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`).
 
 pub mod contracts;
+pub mod deposit_votes;
 pub mod eth_event;
 pub mod finalize_set;
 pub mod finalize_vote;
@@ -16,18 +17,21 @@ pub mod machine;
 pub mod request;
 pub mod state;
 pub mod serialize;
+pub mod small_map;
 pub mod tracker_field;
 pub mod vote_decision;
 
 pub use machine::{
     has_bridge_quorum, has_bridge_quorum_for_voters, Bridge2State, BridgeMachineError, BridgeTime,
-    BridgeVoteOutcome, DepositVotePayload, EthEventKey, FinishedDepositRecord, PendingWithdrawal,
+    BridgeVoteOutcome, DepositOutcome, DepositVotePayload, EthEventKey, FinishedDeposit,
+    PendingWithdrawal,
     ValidatorSetSnapshot, ValidatorStake, BRIDGE2_AMOUNT_EXCLUSIVE_MAX,
     BRIDGE2_ERR_AMOUNT_OUT_OF_RANGE, BRIDGE2_ERR_MISSING_OR_FINALIZED_WITHDRAWAL,
     BRIDGE2_ERR_RECOVERY_FAILED, BRIDGE2_ERR_SIGNER_MISMATCH, BRIDGE2_ERR_VALIDATOR_SET_MISMATCH,
     BRIDGE2_FIELD_OFFSETS,
 };
 
+pub use deposit_votes::{DepositElectorate, DepositTracker, DepositVoter};
 pub use contracts::{
     canonical_bridge2_address, canonical_usdc2_address, embedded_contract_by_key,
     BRIDGE2_MAINNET_ADDRESS, BRIDGE2_MAINNET_ADDRESS_HEX, BRIDGE2_MAINNET_KEY,

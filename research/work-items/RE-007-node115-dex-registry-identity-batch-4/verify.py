@@ -141,7 +141,7 @@ def constant(t, o, sx, at, end, dest):
         ours = o.data(fx)[fv + add:][:struct.unpack_from('<Q', raw, 8)[0]] if fx else b''
         # A registry checkout prefix is build-machine state; crate path, line and column are not.
         # The node vendors serde_json under z_vendor; only crate-relative path, line and column are compared.
-        tail = lambda x: re.sub(rb'^(?:.*/)?(?:registry/src/[^/]*|z_vendor|vendor)/([a-z_]+)(?:-[0-9.]+)?/', rb'\1/', x)
+        tail = lambda x: re.sub(rb'^(?:.*/)?(?:registry/src/[^/]*|z_vendor|vendor)/([a-z_]+(?:-[a-z_]+)*)(?:-[0-9.]+)?/', rb'\1/', x)
         mine = struct.unpack('<II', raw[16:])
         where = f'{tail(path).decode()}:{line}:{col}'
         bp.require(tail(ours) == tail(path) and mine == (line, col), f'Location {where} here {tail(ours)}:{mine}')

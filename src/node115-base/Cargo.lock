@@ -11,10 +11,43 @@ name = "autocfg"
 version = "1.5.1"
 
 [[package]]
+name = "cfg-if"
+version = "1.0.5"
+
+[[package]]
 name = "chrono"
 version = "0.4.38"
 dependencies = [
  "num-traits",
+]
+
+[[package]]
+name = "futures-core"
+version = "0.3.34"
+
+[[package]]
+name = "futures-task"
+version = "0.3.34"
+
+[[package]]
+name = "futures-util"
+version = "0.3.31"
+dependencies = [
+ "futures-core",
+ "futures-task",
+ "pin-project-lite",
+ "pin-utils",
+]
+
+[[package]]
+name = "libc"
+version = "0.2.191"
+
+[[package]]
+name = "lock_api"
+version = "0.4.14"
+dependencies = [
+ "scopeguard",
 ]
 
 [[package]]
@@ -23,6 +56,7 @@ version = "0.1.0"
 dependencies = [
  "anyhow",
  "chrono",
+ "futures-util",
  "node115-billion-remainder",
  "node115-bounded-offset",
  "node115-buffer-hash32",
@@ -62,6 +96,10 @@ dependencies = [
  "node115-u128-binary64",
  "node115-utf8-admission",
  "node115-wide-byte-select",
+ "parking_lot",
+ "rustc-hash",
+ "tokio",
+ "tracing",
 ]
 
 [[package]]
@@ -249,5 +287,72 @@ dependencies = [
 ]
 
 [[package]]
+name = "once_cell"
+version = "1.21.4"
+
+[[package]]
+name = "parking_lot"
+version = "0.12.3"
+dependencies = [
+ "lock_api",
+ "parking_lot_core",
+]
+
+[[package]]
+name = "parking_lot_core"
+version = "0.9.12"
+dependencies = [
+ "cfg-if",
+ "libc",
+ "smallvec",
+]
+
+[[package]]
+name = "pin-project-lite"
+version = "0.2.19"
+
+[[package]]
+name = "pin-utils"
+version = "0.1.1"
+
+[[package]]
+name = "rustc-hash"
+version = "2.1.1"
+
+[[package]]
+name = "scopeguard"
+version = "1.2.0"
+
+[[package]]
+name = "smallvec"
+version = "1.16.6"
+
+[[package]]
+name = "tokio"
+version = "1.53.1"
+dependencies = [
+ "pin-project-lite",
+]
+
+[[package]]
+name = "tracing"
+version = "0.1.41"
+dependencies = [
+ "pin-project-lite",
+ "tracing-core",
+]
+
+[[package]]
+name = "tracing-core"
+version = "0.1.36"
+dependencies = [
+ "once_cell",
+]
+
+[[package]]
 name = "zmij"
 version = "1.0.23"
+
+[[patch.unused]]
+name = "bitflags"
+version = "2.13.2"

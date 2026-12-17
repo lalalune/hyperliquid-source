@@ -1,0 +1,865 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fdes": {
+    "0x150d640": {
+      "end": "0x150d941",
+      "size": 769,
+      "file_offset": 22070848,
+      "sha256": "58b12f392e13d76fd1e8ddf128ab5824590ad68ddfc52768a553120f7496d69d",
+      "visited": 179
+    },
+    "0x15b1290": {
+      "end": "0x15b12f8",
+      "size": 104,
+      "file_offset": 22741648,
+      "sha256": "3b7a710dbfcdb28c5d13a48a9068bc214bf5b24854169061065c524d204d5ce8",
+      "visited": 28
+    },
+    "0x167ccb0": {
+      "end": "0x167d082",
+      "size": 978,
+      "file_offset": 23575728,
+      "sha256": "692984e27bf59befad57e6870fd0a84405e2425bec28cdada2ba1c652a3a4285",
+      "visited": 255
+    },
+    "0x4e4c8e0": {
+      "end": "0x4e4ca21",
+      "size": 321,
+      "file_offset": 82098400,
+      "sha256": "94cbd30b91f39c6c9fc8163d182b2d0b3457d8c67f630fcf96df6a749da64dbd",
+      "visited": 0
+    },
+    "0x4e4ca30": {
+      "end": "0x4e4cba7",
+      "size": 375,
+      "file_offset": 82098736,
+      "sha256": "ada0f99b7af4158c85795c1ea74fd28fb09de9837fb6ffad0063d523839de8a0",
+      "visited": 0
+    },
+    "0x564d390": {
+      "end": "0x564d6d8",
+      "size": 840,
+      "file_offset": 90489744,
+      "sha256": "67c2f23fbee5aae4002666e123be679dda3551d15f7a7d2f53c06a4a898d8557",
+      "visited": 181
+    },
+    "0x5654bf0": {
+      "end": "0x5655d5c",
+      "size": 4460,
+      "file_offset": 90520560,
+      "sha256": "5bbea908a8728b798041c362137dd30f5153f8e4310598b835ee5e13a0ed07e3",
+      "visited": 921
+    },
+    "0x5655d60": {
+      "end": "0x5655dd3",
+      "size": 115,
+      "file_offset": 90525024,
+      "sha256": "41618639e7c14627df42a0b915aa8bd2a9f30b22eacd5e9e126494eda939ed23",
+      "visited": 32
+    },
+    "0x5655de0": {
+      "end": "0x5655ee7",
+      "size": 263,
+      "file_offset": 90525152,
+      "sha256": "75de97550d2a03b761934f5b8836881534a33935e43ab5cfb64c4096f0f237ce",
+      "visited": 77
+    },
+    "0x5c4d920": {
+      "end": "0x5c4d9ac",
+      "size": 140,
+      "file_offset": 96782624,
+      "sha256": "5886107cd1d6c98febbed6cfd33b4bdf940a84320ce65ba12be53097cce9b70e",
+      "visited": 23
+    },
+    "0x5c4dab0": {
+      "end": "0x5c4de69",
+      "size": 953,
+      "file_offset": 96783024,
+      "sha256": "0bf601a26b2df3091d3c071fdef8f9b72630dc12ea27862204eae1b7ad881eea",
+      "visited": 153
+    }
+  },
+  "slots": {
+    "0x64e0b88": "0x150d640",
+    "0x64e0b90": "0x5c4dab0",
+    "0x64ebcb8": "0x564d390",
+    "0x64e14f8": "0x15b1290",
+    "0x64df830": "0x1680c10",
+    "0x64df6a0": "0x1680c30",
+    "0x64df6e8": "0x141e3a0",
+    "0x64df480": "0x6355830"
+  },
+  "table": "a5c3d204cdc8d204cdc8d204cdc8d204cdc8d2047fc5d204cdc8d20448c4d2049bc7d2041ec8d204b1c4d204cdc8d204dec5d204cdc8d204cdc8d20404c7d204a1c8d204cdc8d20469c8d204",
+  "cases": {
+    "lookups": {
+      "run-non-validator": [
+        [
+          "presence",
+          "write-trades"
+        ],
+        [
+          "presence",
+          "write-fills"
+        ],
+        [
+          "presence",
+          "write-raw-book-diffs"
+        ],
+        [
+          "presence",
+          "write-order-statuses"
+        ],
+        [
+          "presence",
+          "write-misc-events"
+        ],
+        [
+          "presence",
+          "write-hip3-oracle-updates"
+        ],
+        [
+          "value",
+          "write-user-clearinghouse-states"
+        ],
+        [
+          "presence",
+          "write-system-and-core-writer-actions"
+        ],
+        [
+          "presence",
+          "disable-output-file-buffering"
+        ],
+        [
+          "presence",
+          "batch-by-block"
+        ],
+        [
+          "presence",
+          "stream-with-block-info"
+        ],
+        [
+          "presence",
+          "serve-evm-rpc"
+        ],
+        [
+          "presence",
+          "serve-info"
+        ],
+        [
+          "value",
+          "replica-cmds-style"
+        ]
+      ],
+      "run-validator": [
+        [
+          "presence",
+          "write-trades"
+        ],
+        [
+          "presence",
+          "write-fills"
+        ],
+        [
+          "presence",
+          "write-raw-book-diffs"
+        ],
+        [
+          "presence",
+          "write-order-statuses"
+        ],
+        [
+          "presence",
+          "write-misc-events"
+        ],
+        [
+          "presence",
+          "write-hip3-oracle-updates"
+        ],
+        [
+          "value",
+          "write-user-clearinghouse-states"
+        ],
+        [
+          "presence",
+          "write-system-and-core-writer-actions"
+        ],
+        [
+          "presence",
+          "disable-output-file-buffering"
+        ],
+        [
+          "presence",
+          "batch-by-block"
+        ],
+        [
+          "presence",
+          "stream-with-block-info"
+        ],
+        [
+          "presence",
+          "serve-evm-rpc"
+        ],
+        [
+          "presence",
+          "serve-info"
+        ],
+        [
+          "value",
+          "replica-cmds-style"
+        ]
+      ],
+      "translate-abci-state": [
+        [
+          "value",
+          "in-fln"
+        ],
+        [
+          "value",
+          "out-fln"
+        ]
+      ],
+      "send-signed-action": [
+        [
+          "value",
+          "action"
+        ]
+      ],
+      "delegate": [
+        [
+          "value",
+          "validator"
+        ],
+        [
+          "value",
+          "wei"
+        ],
+        [
+          "presence",
+          "undelegate"
+        ]
+      ],
+      "staking-deposit": [
+        [
+          "value",
+          "wei"
+        ]
+      ],
+      "staking-withdrawal": [
+        [
+          "value",
+          "wei"
+        ]
+      ],
+      "print-address": [],
+      "send-slack-alert": [
+        [
+          "value",
+          "msg"
+        ]
+      ],
+      "check-reachability": [
+        [
+          "value",
+          "abci-state-fln"
+        ]
+      ],
+      "compute-referrer-states": [
+        [
+          "value",
+          "abci-state-fln"
+        ],
+        [
+          "value",
+          "out-fln"
+        ]
+      ],
+      "compute-l4-snapshots": [
+        [
+          "value",
+          "abci-state-fln"
+        ],
+        [
+          "value",
+          "out-fln"
+        ],
+        [
+          "presence",
+          "include-users"
+        ],
+        [
+          "presence",
+          "include-trigger-orders"
+        ]
+      ],
+      "approve-non-expiring-agent": [],
+      "change-validator-profile": [
+        [
+          "value",
+          "abci-state-fln"
+        ],
+        [
+          "value",
+          "node-ip"
+        ],
+        [
+          "value",
+          "name"
+        ],
+        [
+          "value",
+          "description"
+        ],
+        [
+          "presence",
+          "unjailed"
+        ],
+        [
+          "value",
+          "disable-delegations"
+        ],
+        [
+          "value",
+          "commission-bps"
+        ],
+        [
+          "value",
+          "signer"
+        ]
+      ]
+    },
+    "locations": {
+      "0x64ab2e0": [
+        "node/src/hl_node.rs",
+        58,
+        25
+      ],
+      "0x64ab448": [
+        "node/src/hl_node.rs",
+        82,
+        17
+      ],
+      "0x64ab460": [
+        "node/src/hl_node.rs",
+        83,
+        18
+      ],
+      "0x64ab430": [
+        "node/src/hl_node.rs",
+        87,
+        17
+      ],
+      "0x64ab400": [
+        "node/src/hl_node.rs",
+        91,
+        20
+      ],
+      "0x64ab418": [
+        "node/src/hl_node.rs",
+        92,
+        14
+      ],
+      "0x64ab3e8": [
+        "node/src/hl_node.rs",
+        98,
+        14
+      ],
+      "0x64ab3d0": [
+        "node/src/hl_node.rs",
+        102,
+        14
+      ],
+      "0x64ab3b8": [
+        "node/src/hl_node.rs",
+        108,
+        14
+      ],
+      "0x64ab3a0": [
+        "node/src/hl_node.rs",
+        112,
+        25
+      ],
+      "0x64ab370": [
+        "node/src/hl_node.rs",
+        116,
+        25
+      ],
+      "0x64ab388": [
+        "node/src/hl_node.rs",
+        117,
+        18
+      ],
+      "0x64ab340": [
+        "node/src/hl_node.rs",
+        121,
+        25
+      ],
+      "0x64ab358": [
+        "node/src/hl_node.rs",
+        122,
+        18
+      ],
+      "0x64ab328": [
+        "node/src/hl_node.rs",
+        130,
+        25
+      ],
+      "0x64ab4d8": [
+        "node/src/hl_node.rs",
+        139,
+        9
+      ],
+      "0x64ab520": [
+        "node/src/hl_node.rs",
+        131,
+        9
+      ],
+      "0x64ab2f8": [
+        "node/src/hl_node.rs",
+        57,
+        5
+      ],
+      "0x64ab4a8": [
+        "node/src/hl_node.rs",
+        92,
+        9
+      ],
+      "0x64ab490": [
+        "node/src/hl_node.rs",
+        98,
+        9
+      ],
+      "0x64ab4f0": [
+        "node/src/hl_node.rs",
+        102,
+        9
+      ],
+      "0x64ab4c0": [
+        "node/src/hl_node.rs",
+        141,
+        9
+      ],
+      "0x64ab508": [
+        "node/src/hl_node.rs",
+        91,
+        9
+      ],
+      "0x64ab478": [
+        "node/src/hl_node.rs",
+        143,
+        9
+      ]
+    },
+    "rows": 385,
+    "payloads_sha256": "3ccd4100ff60973cd4a578ff608fe44b5519bf34ccede70adb44df33214e59ff",
+    "outcomes": {
+      "2": 16,
+      "3": 16,
+      "4": 3,
+      "missing": 14,
+      "5": 2,
+      "6": 19,
+      "7": 10,
+      "8": 10,
+      "9": 1,
+      "10": 2,
+      "11": 2,
+      "12": 3,
+      "13": 7,
+      "15": 1,
+      "1": 93,
+      "0": 64,
+      "invalid": 122
+    },
+    "ascii_probes": 570
+  },
+  "negative": {
+    "lengths": 64,
+    "bit_flips": 1992,
+    "null_children": 14
+  },
+  "controls": {
+    "0x5654dfa": [
+      11,
+      5,
+      "check-reachability",
+      [
+        11,
+        "state file.\u211d"
+      ],
+      [
+        5,
+        "state file.\u211d"
+      ]
+    ],
+    "0x5654e59": [
+      9,
+      15,
+      "print-address",
+      [
+        9
+      ],
+      [
+        15
+      ]
+    ],
+    "0x5654f78": [
+      13,
+      12,
+      "compute-l4-snapshots",
+      [
+        13,
+        "state file.\u211d",
+        "to",
+        1,
+        1
+      ],
+      [
+        12,
+        "state file.\u211d",
+        "to"
+      ]
+    ],
+    "0x56550e7": [
+      2,
+      3,
+      "run-non-validator",
+      [
+        2,
+        "1,5",
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        3,
+        "1,5",
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ]
+    ],
+    "0x565511f": [
+      15,
+      9,
+      "approve-non-expiring-agent",
+      [
+        15
+      ],
+      [
+        9
+      ]
+    ],
+    "0x56551cf": [
+      5,
+      10,
+      "send-signed-action",
+      [
+        5,
+        "{\"fixture\":7}"
+      ],
+      [
+        10,
+        "{\"fixture\":7}"
+      ]
+    ],
+    "0x56551f2": [
+      3,
+      2,
+      "run-validator",
+      [
+        3,
+        "1,5",
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ],
+      [
+        2,
+        "1,5",
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        0
+      ]
+    ],
+    "0x56552d8": [
+      8,
+      7,
+      "staking-withdrawal",
+      [
+        8,
+        92
+      ],
+      [
+        7,
+        92
+      ]
+    ],
+    "0x56554ac": [
+      7,
+      8,
+      "staking-deposit",
+      [
+        7,
+        92
+      ],
+      [
+        8,
+        92
+      ]
+    ],
+    "0x56555b4": [
+      10,
+      11,
+      "send-slack-alert",
+      [
+        10,
+        "hi=\ud83e\ude90"
+      ],
+      [
+        11,
+        "hi=\ud83e\ude90"
+      ]
+    ],
+    "0x565568c": [
+      6,
+      7,
+      "delegate",
+      [
+        6,
+        "5feda082125feda082125feda082125feda08212",
+        92,
+        1
+      ],
+      [
+        7,
+        92
+      ]
+    ],
+    "0x56556e9": [
+      4,
+      12,
+      "translate-abci-state",
+      [
+        4,
+        "from",
+        "to"
+      ],
+      [
+        12,
+        "from",
+        "to"
+      ]
+    ],
+    "0x5655704": [
+      12,
+      4,
+      "compute-referrer-states",
+      [
+        12,
+        "state file.\u211d",
+        "to"
+      ],
+      [
+        4,
+        "state file.\u211d",
+        "to"
+      ]
+    ],
+    "0x5655813": [
+      116,
+      117,
+      "change-validator-profile",
+      [
+        1,
+        "state file.\u211d",
+        "10.21.32.253",
+        "",
+        "unit test",
+        1,
+        1,
+        9,
+        "5feda082125feda082125feda082125feda08212"
+      ],
+      [
+        "invalid",
+        "disable-delegations",
+        "0x64ab4d8"
+      ]
+    ],
+    "0x56558b0": [
+      1,
+      0,
+      "change-validator-profile",
+      [
+        1,
+        "state file.\u211d",
+        "10.21.32.253",
+        "",
+        "unit test",
+        1,
+        1,
+        9,
+        "5feda082125feda082125feda082125feda08212"
+      ],
+      [
+        0,
+        "state file.\u211d",
+        "10.21.32.253",
+        "",
+        "unit test",
+        1,
+        1,
+        null,
+        "5feda082125feda082125feda082125feda08212"
+      ]
+    ],
+    "0x5655301": [
+      43,
+      45,
+      "staking-deposit",
+      [
+        7,
+        92
+      ],
+      [
+        "invalid",
+        "wei",
+        "0x64ab490",
+        1
+      ]
+    ],
+    "0x56553fa": [
+      43,
+      45,
+      "delegate",
+      [
+        6,
+        "5feda082125feda082125feda082125feda08212",
+        92,
+        1
+      ],
+      [
+        "invalid",
+        "wei",
+        "0x64ab4a8",
+        1
+      ]
+    ],
+    "0x5655895": [
+      43,
+      45,
+      "change-validator-profile",
+      [
+        1,
+        "state file.\u211d",
+        "10.21.32.253",
+        "",
+        "unit test",
+        1,
+        1,
+        9,
+        "5feda082125feda082125feda082125feda08212"
+      ],
+      [
+        "invalid",
+        "commission-bps",
+        "0x64ab4c0",
+        1
+      ]
+    ],
+    "0x5655e0f": [
+      43,
+      45,
+      "staking-withdrawal",
+      [
+        8,
+        92
+      ],
+      [
+        "invalid",
+        "wei",
+        "0x64ab4f0",
+        1
+      ]
+    ],
+    "0x150d669": [
+      48,
+      49,
+      "delegate",
+      [
+        6,
+        "5feda082125feda082125feda082125feda08212",
+        92,
+        1
+      ],
+      [
+        "invalid",
+        "validator",
+        "0x64ab508"
+      ]
+    ],
+    "0x150d6a5": [
+      48,
+      49,
+      "change-validator-profile",
+      [
+        1,
+        "state file.\u211d",
+        "10.21.32.253",
+        "",
+        "unit test",
+        1,
+        1,
+        9,
+        "5feda082125feda082125feda082125feda08212"
+      ],
+      [
+        "invalid",
+        "signer",
+        "0x64ab478"
+      ]
+    ]
+  },
+  "steps": 783896,
+  "visited": 1849
+}

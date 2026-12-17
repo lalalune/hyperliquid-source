@@ -1,0 +1,21 @@
+$ verify.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+linked-unwind.json 46d7b6e60703889d34f7f0ca6267fa17929a95b1c4e11d6c1c8eecaddf5a57cc
+26 FDEs 7187 -> 7681 equal bytes 131 placements
+7 name arrays 120 LSDA bytes
+$ python3 -B -m unittest -v tests.test_constants_codec_unwind_115
+test_prior_candidates_and_unwind (tests.test_constants_codec_unwind_115.CodecUnwind.test_prior_candidates_and_unwind) ... ok
+test_tables_and_corruption (tests.test_constants_codec_unwind_115.CodecUnwind.test_tables_and_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.802s
+
+OK
+$ cargo +1.95.0 test --offline --locked (src/node115-chain-name-codec)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

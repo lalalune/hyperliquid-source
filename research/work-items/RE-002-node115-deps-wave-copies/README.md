@@ -101,6 +101,23 @@ Main refreshed five RE-009 input records after this selection (49acd2431).
 Their pins in selection.json follow that refresh. The mangled symbols and
 labels changed. All compiler bodies, offsets and relocation shapes used here
 are identical, and replay reproduces comparison.json without changes.
+Later lock refreshes rewrote three more pinned inputs: the archive-admission
+rebuilt.hex and records.json (b2809dc3d) and the
+rocksdb-checkpoint-properties records.json (4b57a642b8). Their pins follow
+too. The 557-byte 0x26ce820 body at rebuilt.hex offset 3702 still hashes to
+07da5877..., and admission record 6 and checkpoint-properties record 25 keep
+start, end, source offset, body digest and relocations; only symbol strings
+changed. placed.bin and comparison.json are unchanged.
+89ad137d34 rewrote the checkpoint-properties records.json again
+(a5450d53... to a74b0301...): codegen_units in all 28 records and
+bindings in record 2. Record 25 (0x169a8a0..0x169a921, source offset
+18816, body 3fa75d2d..., GOTPCREL fields at 32 and 115) differs only in
+codegen_units, and its pin follows. Hosted CI checks out a single
+commit, so every pin must match the tree. A commit that rewrites a
+pinned input re-pins selection.json in the same change, as the
+archive-admission README asks, and the test fails on any stale pin.
+replay.py can still read an older pinned version from git history in a
+full clone as a convenience; any other digest is rejected.
 
 ## Offline replay
 

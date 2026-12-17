@@ -1,0 +1,12 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+[static] Grisu exact 0x1682ee0 and Dragon exact 0x1683960: one slot each, called only at 0x167be7a and 0x167bf2e (both in 0x167bc20)
+[static] 0x167bc20 is entered by 11 transfers in 8 functions; edx holds the Formatter precision before each (options qword (Formatter+0x10) >> 48: 3, u16 at Formatter+0x16: 8); each function tests flag 0x10000000 (precision set)
+[static] Debug identification: 0x1688450 compares |v| with 1e16 (0x459298) and 1e-4 (0x459b50); the three 575-byte functions first write 'Duration' (0x458ea8)
+[static] references: 7 RELATIVE slots hold the eight entries; slots read by mov: 0x64e0050 x1 (1 functions), 0x64e0a78 x33 (23 functions); 5 size-8 vtables; 13 direct call/jmp/lea references to the entries
+[static] templates: 49628 candidate addresses (43583 lea targets, 8768 RELATIVE targets in .rodata) parse as 1322 templates; 4 carry a precision
+[static] precision templates: 0x458ca8 {0:.1$} in 0x1506710; 0x459898 {0:.10} in 0x44a61d0; 0x61c5b8 current bandwidth = {0:.1}B/s in 0x2e65fc0; 0x620fd5 current bandwidth = {0:.1}B/s in 0x2e83070
+[helpers] 80 rows (wire 40, qty 40) equal the half-even oracle with each helper's trimming; ties by branch: qty equal-even 11, qty equal-odd 11, wire equal-even 11, wire equal-odd 11; half-up would change 22 rows; allocator calls {'malloc': 89, 'realloc': 76, 'sdallocx': 9}; 647821 instructions
+[control] parity inverted 0x16845ed:85: every row equals its predicted rule; 44 of 80 rows change
+[control] equal as greater 0x16845a4:4d: every row equals its predicted rule; 22 of 80 rows change
+[control] Count 9 0x1506744:09: every row equals its predicted rule; 25 of 80 rows change
+routes.tsv (69 rows) and vectors.tsv (80 rows) reproduced

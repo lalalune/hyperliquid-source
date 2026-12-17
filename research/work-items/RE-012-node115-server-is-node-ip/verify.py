@@ -199,6 +199,18 @@ A, B, C, D = "192.0.2.10", "192.0.2.20", "198.51.100.7", "203.0.113.9"
 
 
 def cases():
+    """Rows 1..94 as retained, then the round-4 rows; a round-4 case equal to an earlier one is skipped."""
+    seen = []
+    for name, case in retained_cases():
+        seen.append(case)
+        yield name, case
+    for name, case in round4_cases():
+        if case not in seen:
+            seen.append(case)
+            yield name, case
+
+
+def retained_cases():
     key_only = bytes(16) + ipaddress.IPv4Address(A).packed
     wrap = [entry(1, A), entry(2, B), entry(3, C), entry(4, D)]  # stored at slots 6, 7, 0, 1
     stale = {2: entry(9, "10.0.0.2"), 5: entry(9, "10.0.0.5")}
@@ -240,6 +252,55 @@ def cases():
         yield "ring_duplicate_value_hit", dict(base, form="ring", cap=4, head=0, live=[entry(1, B), entry(2, B)],
                                                query=B)
         yield "tree_duplicate_value_hit", dict(base, form="tree", live=[entry(1, B), entry(2, B)], query=B)
+    # Round-3 review rows, appended so the first 58 rows stay as retained. Rows 1..58 hit only for
+    # documentation queries, so a predicate refusing loopback, unspecified or private peers passed
+    # them. Here the second live value (ring slot 1 behind a non-matching value, or the tree's
+    # second value) equals a query of another address class: loopback, unspecified, private,
+    # link-local, limited broadcast, multicast and a public address.
+    for path in ("A", "B"):
+        base = dict(path=path, lock=0)
+        for q in CLASS_HITS:
+            yield "ring_class_hit_" + q, dict(base, form="ring", cap=4, head=0, live=[entry(1, A), entry(2, q)],
+                                              query=q)
+            yield "tree_class_hit_" + q, dict(base, form="tree", live=[entry(1, A), entry(2, q)], query=q)
+
+
+CLASS_HITS = ("127.0.0.2", "127.0.0.1", "0.0.0.0", "10.0.0.2", "192.168.1.1", "169.254.1.1", "255.255.255.255",
+              "224.0.0.1", "8.8.8.8")
+# 172.16/12, the third private range, appears in no row before round 4.
+CLASS_MISSES = CLASS_HITS + ("172.16.0.1",)
+NEAR_MISSES = ("10.0.0.10", "10.0.2.10", "192.1.2.10", "192.0.3.10", "192.0.2.11")
+
+
+def round4_cases():
+    # Round-4 review rows (class misses). Rows 59..94 pinned only the hit direction: no miss row
+    # queried a link-local, broadcast, multicast, 192.168/16 or public address against another
+    # value, and no miss row held a loopback, 192.168/16, link-local, broadcast, multicast or public
+    # live value. Here every class address is queried against a table holding only 192.0.2.10 and
+    # held as the only live value queried with 192.0.2.10, in ring and tree form on both timing
+    # paths; 172.16.0.1 also gets the round-3 hit shape. cases() drops the ones rows 41..58 hold.
+    for path in ("A", "B"):
+        base = dict(path=path, lock=0)
+        ring = dict(base, form="ring", cap=4, head=0)
+        tree = dict(base, form="tree")
+        for q in CLASS_MISSES:
+            yield "ring_class_miss_query_" + q, dict(ring, live=[entry(1, A)], query=q)
+            yield "tree_class_miss_query_" + q, dict(tree, live=[entry(1, A)], query=q)
+            yield "ring_class_miss_value_" + q, dict(ring, live=[entry(1, q)], query=A)
+            yield "tree_class_miss_value_" + q, dict(tree, live=[entry(1, q)], query=A)
+        for q in CLASS_MISSES[len(CLASS_HITS):]:
+            yield "ring_class_hit_" + q, dict(ring, live=[entry(1, A), entry(2, q)], query=q)
+            yield "tree_class_hit_" + q, dict(tree, live=[entry(1, A), entry(2, q)], query=q)
+    # Round-4 review rows (partial-width compares), after all class rows. No miss row above holds a
+    # value sharing the query's last octet, last two octets or octets 1..3 (192.0.2.20 differs from
+    # 192.0.2.10 in the last octet only). Each value here equals the query 192.0.2.10 except in
+    # octet 0 (10.0.2.10), octet 1 (192.1.2.10), octet 2 (192.0.3.10), bit 0 of octet 3
+    # (192.0.2.11), or octets 0 and 2 (10.0.0.10).
+    for path in ("A", "B"):
+        base = dict(path=path, lock=0)
+        for value in NEAR_MISSES:
+            yield "ring_near_miss_" + value, dict(base, form="ring", cap=4, head=0, live=[entry(1, value)], query=A)
+            yield "tree_near_miss_" + value, dict(base, form="tree", live=[entry(1, value)], query=A)
 
 
 HEADER = "case\tform\tpath\tlock_in\tobj_118\tobj_6a0\tobj_718\tcap\thead\tlive\tstale\tquery\tal\tlock_out\tevents"

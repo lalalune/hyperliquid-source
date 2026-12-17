@@ -348,6 +348,7 @@ fn a_snapshot_of_a_checkpoint_has_the_json_of_node_115() {
         reduce_only: false,
         timestamp: NOW,
         cloid: None,
+        builder: None,
     };
     engine
         .books_mut()
@@ -482,6 +483,7 @@ fn open_orders_are_answered_in_the_json_of_node_115() {
             reduce_only,
             timestamp: NOW + 5,
             cloid: None,
+            builder: None,
         };
         let mut risk = UnboundedRiskOracle::default();
         engine.books_mut().insert_order(asset, request, &mut risk, &mut NoopOverflowSink).unwrap();

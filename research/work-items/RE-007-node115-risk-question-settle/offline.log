@@ -93,3 +93,12 @@ exit 0
 
 $ sh research/work-items/RE-007-node115-risk-question-settle/cfi.sh | python3 research/work-items/RE-007-node115-risk-question-settle/cfi_compare.py
 exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-settle/callers.py 3c08e50   (2026-12-17 attribution review)
+0x3c08e50 call/jmp rel32 sites 0 []
+0x3c08e50 R_X86_64_RELATIVE pointers 1 ['00000000064e7de8']
+0x3c08e50 indirect call/jmp [rip] via 0x64e7de8 3 [('0x2c5bb76', '0x2c5bac0', 974), ('0x55d4205', '0x55d4150', 706), ('0x55d44d5', '0x55d4420', 706)]
+$ objdump -d over each caller FDE; direct call targets and lea-referenced ASCII literals (scratch summary script, output only)
+summary: 0x2c5bac0 974 calls ['26dc590', '2c20a90', '63f0a50'] tailjmp [] strs [b'invalid settlement pricedetails must be ']
+summary: 0x55d4150 706 calls ['51d3200', '5552cc0', '63f0a50'] tailjmp [] strs [b'invalid settlement pricedetails must be ']
+summary: 0x55d4420 706 calls ['51d3200', '5551d00', '63f0a50'] tailjmp [] strs [b'invalid settlement pricedetails must be ']

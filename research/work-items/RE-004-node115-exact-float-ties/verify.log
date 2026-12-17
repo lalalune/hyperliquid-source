@@ -1,0 +1,53 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE extents: 0x167bc20..0x167c039 (1049 B), 0x167de30..0x167e026 (502 B), 0x167eed0..0x167f12a (602 B), 0x167f130..0x167f3c4 (660 B), 0x1680eb0..0x1681017 (359 B), 0x1682ee0..0x16832e8 (1032 B), 0x1683960..0x16848e3 (3971 B), 0x1685bd0..0x1686057 (1159 B), 0x1686300..0x16864a1 (417 B), 0x1688740..0x1688774 (52 B)
+slots: 0x64e1e70 -> 0x1682ee0, 0x64e1e78 -> 0x1680eb0, 0x64e1e80 -> 0x1683960
+  0x168874a f7c600000010 test esi, 0x10000000 (precision flag)
+  0x1688750 7510 jne 0x1688762
+  0x1688762 c1ee15 shr esi, 0x15 (flag 21: '+')
+  0x1688768 0fb75016 movzx edx, word [rax+0x16] (precision)
+  0x168876f e9ac34ffff jmp 0x167bc20
+  0x167be7a ff15f05fe604 call [0x64e1e70] (Grisu)
+  0x167be80 4883bd40ffffff00 cmp qword [rbp-0xc0], 0
+  0x167be88 0f8488000000 je 0x167bf16 (None)
+  0x167bf2e ff154c5fe604 call [0x64e1e80] (Dragon)
+  0x167becd ff15a55fe604 call [0x64e1e78] (digits)
+  0x167bfe7 e8e42e0000 call 0x167eed0
+  0x167be52 41bd00800000 mov r13d, 0x8000 (i16::MIN limit)
+  0x167be58 440f49e8 cmovns r13d, eax (limit = -precision when it fits i16)
+  0x16845a3 7429 je 0x16845ce (every digit equal)
+  0x16845ac 398c1df4feffff cmp [rbp+rbx-0x10c], ecx (remainder vs 5*scale)
+  0x16845c4 83f901 cmp ecx, 1 (Greater)
+  0x16845c7 7429 je 0x16845f2 (round up)
+  0x16845ce 84c0 test al, al (al = 1 iff len == 0)
+  0x16845d0 7408 je 0x16845da (len > 0)
+  0x16845d2 4531c0 xor r8d, r8d (len 0: return without rounding)
+  0x16845e7 41f6043f01 testb $1, [r15+rdi] (last digit odd)
+  0x16845ec 0f8493000000 je 0x1684685 (even: no round up)
+  0x1683e4a b001 mov al, 1 (before the digit count)
+  0x1684416 31c0 xor eax, eax (after the digit loop)
+  0x16844b9 4c8dad50feffff lea r13, [rbp-0x1b0] (scale)
+  0x16844d8 488d3cbf lea rdi, [rdi+rdi*4] (x5)
+refused by the shared decoder in 0x167de30, decoded locally: 0x167df48 f30f10cb movss_rr, 0x167df4c f30f10c2 movss_rr, 0x167df6b 660fd2e1 psrld_rr, 0x167df6f 660ff2e8 pslld_rr, 0x167df73 660fd2d1 psrld_rr, 0x167df7b 660ff2d8 pslld_rr
+vector gate: dec rsi; cmp rsi, 8; jb 0x167dfa0 at 0x167df11..0x167df18 (nine or more digits)
+patch sites hold the expected bytes: 0x167df18=0f 0x167df19=82 0x167df1a=82 0x167df1b=00 0x167df1c=00 0x167df1d=00 0x16845a4=29 0x16845d0=74 0x16845eb=01 0x16845ed=84
+rows: 166, entry 0x167bc20, 7302846 interpreted instructions (vectors.tsv reproduced)
+all 166 texts equal the round-half-even oracle; the 157 finite rows with precision <= 2000 equal CPython '%.*f'
+Grisu arguments of every finite row: maxlen = 21 + ((exp < 0 ? -12 : 5) * exp >> 4) with exp the decode exponent, limit = -precision below 0x8000 and -32768 from 0x8000
+path/decision: dragon/equal-empty 3, dragon/equal-even 39, dragon/equal-odd 33, dragon/exact 21, dragon/greater 12, dragon/less 17, grisu/- 30, special/- 11
+ties: 75 rows; every one returns None from Grisu and takes the Dragon equal branch: even 39 (no round), odd 33 (round up), empty 3 (len 0, no round)
+round-half-up   would change 42 of the 75 tie rows and no other row
+round-half-odd  would change 72 of the 75 tie rows and no other row
+round-half-down would change 33 of the 75 tie rows and no other row
+vector loop of 0x167de30: 22 rows, 222 rounds: tie-p300-2^-301 (4), tie-p300-(2^53-1)*2^-301 (3), tie-p1021-2^-1022 (15), tie-p1073-2^-1074 (14), tie-p1073-3*2^-1074 (14), tie-p1073-max-subnormal (15), pred-of-2^-301 (4), succ-of-2^-301 (4), 2^-1073-at-p1073 (14), 2^-1072-at-p1073 (14), p0-max (11), p3-2^259+ulp (3), p1074-2^-1074 (14), p1080-max-subnormal (15), p330-2^-1022 (15), p32768-2^-1074 (14), random-00 (11), random-02 (4), random-09 (7), random-13 (7), random-21 (11), random-23 (9)
+entry 0x1688740 (Formatter precision at +0x16, '+' flag bit 21): all 166 rows give the same text, path and rounds
+control 'parity inverted' (0x16845ed=85): 72 of 138 rows change, every row as round-half-odd predicts
+control 'ties toward zero' (0x16845eb=00): 33 of 138 rows change, every row as round-half-down predicts
+control 'ties up when len > 0' (0x16845ed=80): 39 of 138 rows change, every row as round-half-up-nonempty predicts
+control 'len guard dropped' (0x16845d0=eb): 3 of 138 rows change, every row as a bounds-check panic on the len-0 ties predicts
+control 'equal as greater' (0x16845a4=4d): 42 of 138 rows change, every row as round-half-up predicts
+jb 0x167dfa0 at 0x167df18 -> jmp 0x167dfa0; nop: the 22 loop rows keep their texts with 0 rounds
+shared decoder alone: all 22 loop rows stop at 0x167df48 (stopped: movss between registers at 0x167df48)
+local semantics 'movss no-op': 22 of 22 loop rows change
+local semantics 'psrld arithmetic': 20 of 22 loop rows change
+local semantics 'shifts swapped': 22 of 22 loop rows change
+ok

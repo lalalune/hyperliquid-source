@@ -1,0 +1,52 @@
++ cargo +stable -V
+cargo 1.97.1 (c980f4866 2026-06-30)
++ rustc +stable -V
+rustc 1.97.1 (8bab26f4f 2026-07-14)
++ sha256sum artifacts/node/115/hl-node src/net-utils/Cargo.lock src/net-utils/src/stream_protocols.rs src/net-utils/tests/stream_protocols.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+48e6630d3c88a51f9181277969725b1ea753fcd7000ac0cdce6258042c02f4e8  src/net-utils/Cargo.lock
+633f0d19dad66f70dab1ed7d09632837355d6c8b38047dc7c8c2d2d6b69b2def  src/net-utils/src/stream_protocols.rs
+f2e46e6f00bb497062e8ea6c8f880c0f1ce1d4667f487e078370015a0d0fb7e8  src/net-utils/tests/stream_protocols.rs
++ CARGO_TARGET_DIR=work/3911/target
++ cargo +stable test --quiet --locked --offline --manifest-path src/net-utils/Cargo.toml --test stream_protocols -- --test-threads=1 --format pretty
+running 6 tests
+test abci_map_counts_use_the_vector_marker_and_cursor_rules ... FAILED
+test abci_map_frame_keeps_wire_extent_separate_from_row_reservation ... FAILED
+test abci_map_row_charges_each_four_limb_group_before_reading_it ... FAILED
+test abci_stream_greeting_matches_node115_greeting_encoder_byte_for_byte ... ok
+test evm_batch_reserves_32_bytes_per_row_and_refunds_before_decoding_each_pair ... ok
+test evm_kvs_msg_uncompressed_port_3998_stream_roundtrip_and_controls ... ok
+
+failures:
+
+---- abci_map_counts_use_the_vector_marker_and_cursor_rules stdout ----
+
+thread 'abci_map_counts_use_the_vector_marker_and_cursor_rules' (267580) panicked at tests/stream_protocols.rs:278:13:
+assertion `left == right` failed
+  left: Err(InvalidIntegerType { expected: Usize, found: Reserved })
+ right: Err(InvalidIntegerType { expected: U64, found: Reserved })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- abci_map_frame_keeps_wire_extent_separate_from_row_reservation stdout ----
+
+thread 'abci_map_frame_keeps_wire_extent_separate_from_row_reservation' (267581) panicked at tests/stream_protocols.rs:262:5:
+assertion `left == right` failed
+  left: 2048
+ right: 1025
+
+---- abci_map_row_charges_each_four_limb_group_before_reading_it stdout ----
+
+thread 'abci_map_row_charges_each_four_limb_group_before_reading_it' (267582) panicked at tests/stream_protocols.rs:309:9:
+assertion `left == right` failed: 0 limbs
+  left: 92
+ right: 116
+
+
+failures:
+    abci_map_counts_use_the_vector_marker_and_cursor_rules
+    abci_map_frame_keeps_wire_extent_separate_from_row_reservation
+    abci_map_row_charges_each_four_limb_group_before_reading_it
+
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test stream_protocols`

@@ -13,6 +13,8 @@ use hl_node::block_actions::{ActionResult, encode_payload};
 use hl_node::engine::{EngineError, NodeBlock, NodeEngine, format_hex_20};
 use hl_node::http_server::{HttpServerConfig, LocalHttpServer, http_post};
 use node115_consensus::verification_primitives;
+use node115_staking::delegation::{ActiveValidatorStake, UserDelegation, ValidatorDelegationInfo};
+use node115_staking::jailing::JailingTime;
 
 /// 2025-01-01T00:00:00Z
 const NOW: u64 = 1_735_689_600_000;
@@ -20,6 +22,7 @@ const NOW: u64 = 1_735_689_600_000;
 const DELAY: u64 = 300_000;
 const NOOP: &[u8] = b"\x81\xa4type\xa4noop";
 const APPLIED: ActionResult = ActionResult::Applied;
+const VALIDATOR: Address = [9; 20];
 
 struct Dir(PathBuf);
 
@@ -72,6 +75,10 @@ fn deposit(wei: u64, nonce: u64) -> (Vec<u8>, Address) {
     body(UserAction::CDeposit { wei, nonce })
 }
 
+fn delegation(wei: u64, is_undelegate: bool, nonce: u64) -> (Vec<u8>, Address) {
+    body(UserAction::TokenDelegate { validator: VALIDATOR, wei, is_undelegate, nonce })
+}
+
 /// A signed body and its signer.
 fn body(action: UserAction<'_>) -> (Vec<u8>, Address) {
     let mut signature_chain_id_le = [0; 32];
@@ -101,6 +108,10 @@ fn run(engine: &mut NodeEngine, time: u64, body: &[u8], nonce: u64) -> Result<Ac
 
 /// A block that only moves the clock.
 fn tick(engine: &mut NodeEngine, time: u64) {
+    let curve = &verification_primitives().curve;
+    let user = signed(NOOP, time).recover_named_signer(ChainSelector::Testnet, curve).unwrap();
+    // Only an account may sign it. An empty balance makes one.
+    engine.credit_spot_user_balance(user, 0, 0).unwrap();
     assert_eq!(run(engine, time, NOOP, time).unwrap(), ActionResult::Noop);
 }
 
@@ -282,4 +293,100 @@ fn a_deposit_can_be_withdrawn_and_paid_out() {
     assert_eq!(run(&mut engine, later, &back, later).unwrap(), APPLIED);
     assert_eq!((spot(&engine, &user), engine.staking_user_balance(&user)), (vec![(1, 5)], 0));
     assert_eq!((spot(&engine, &saver), engine.staking_user_balance(&saver)), (vec![(1, 0)], 5));
+}
+
+/// One validator, and the epoch that begins with the next block.
+fn open_validator(engine: &mut NodeEngine) {
+    let round = engine.latest_height() + 1;
+    let mut epochs = engine.epochs_mut();
+    (epochs.period, epochs.n_keep, epochs.history.anchor) = (2, 3, round);
+    drop(epochs);
+    let mut state = engine.delegations_mut();
+    let registered_at = JailingTime::new(739_000, 0, 0);
+    let info = ValidatorDelegationInfo { profile_disabled: false, delegations_disabled: false, registered_at };
+    state.validators.insert(VALIDATOR, info);
+    state.active_stakes.insert(VALIDATOR, ActiveValidatorStake { epoch_min_stake: 0, current_stake: 0 });
+    drop(state);
+    let block = NodeBlock { height: round, round, proposer_id: 0, tx_payload: vec![], evm_kvs_writes: vec![] };
+    engine.apply_block(block).unwrap();
+    assert_eq!(engine.epochs().epoch(), Some(round));
+}
+
+#[test]
+fn delegated_stake_survives_a_restart() {
+    const LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
+    let dir = Dir::new("delegate");
+    let mut engine = dir.start(1);
+    let (body, user) = delegation(60, false, NOW);
+    engine.credit_staking_balance(user, 100);
+    let root = engine.abci_state_root();
+    let error = run(&mut engine, NOW, &body, NOW).unwrap_err();
+    assert_eq!(error.to_string(), "block refused: action 0: tokenDelegate is not implemented");
+    assert_eq!(engine.abci_state_root(), root);
+
+    open_validator(&mut engine);
+    let root = engine.abci_state_root();
+    assert_eq!(run(&mut engine, NOW, &body, NOW).unwrap(), APPLIED);
+    assert_eq!((engine.staking_user_balance(&user), engine.delegations().user_total_delegated(&user)), (40, 60));
+    assert_ne!(engine.abci_state_root(), root);
+
+    let (root, state) = (engine.abci_state_root(), engine.delegations().clone());
+    engine.persist_checkpoint().unwrap();
+    drop(engine);
+    let mut engine = dir.open();
+    assert_eq!((engine.abci_state_root(), engine.delegations()), (root, &state));
+
+    // Another account has nothing to take back.
+    let (back, other) = delegation(60, true, NOW + 1);
+    assert_ne!(user, other);
+    let rejected = ActionResult::Rejected;
+    assert_eq!(run(&mut engine, NOW + 1, &back, NOW + 1).unwrap(), rejected(0x10d));
+    for (wei, tag) in [(LIMIT, 0x154), (LIMIT - 1, 0x10b), (0, 0x33)] {
+        let nonce = NOW + 2 + wei % 7;
+        let body = delegation(wei, false, nonce).0;
+        assert_eq!(run(&mut engine, nonce, &body, nonce).unwrap(), rejected(tag));
+    }
+
+    let config =
+        HttpServerConfig { bind_addr: ([127, 0, 0, 1], 0).into(), serve_info: true, serve_evm_rpc: false };
+    let server = LocalHttpServer::start(Arc::new(RwLock::new(engine)), config).unwrap();
+    let ask = format!(r#"{{"type":"delegatorSummary","user":"{}"}}"#, format_hex_20(&user));
+    let reply = http_post(server.local_addr(), "/info", &ask).unwrap().body;
+    server.stop();
+    assert!(reply.contains(r#""delegated":60,"undelegated":40,"#), "{reply}");
+
+    // Without the token, the amount is only compared with the limit.
+    let dir = Dir::new("delegate-no-native");
+    let mut engine = dir.open();
+    open_validator(&mut engine);
+    for (wei, tag) in [(0, 0x10a), (LIMIT, 0x154)] {
+        let nonce = NOW + u64::from(wei == 0);
+        assert_eq!(run(&mut engine, NOW, &delegation(wei, false, nonce).0, nonce).unwrap(), rejected(tag));
+    }
+}
+
+#[test]
+fn a_withdrawal_counts_delegated_stake_before_the_rows() {
+    let dir = Dir::new("delegated-withdrawal");
+    let mut engine = dir.start(1);
+    let mut attempt = |wei: u64, balance: u64, rows: usize, delegated: u64| {
+        let nonce = NOW + engine.latest_height();
+        let (body, user) = withdrawal(wei, nonce);
+        engine.credit_staking_balance(user, balance);
+        let at = JailingTime::new(739_252, 1, 0);
+        for _ in 0..rows {
+            engine.queue_staking_withdrawal(at, user, 1).unwrap();
+        }
+        let row = UserDelegation { amount: delegated, locked_until: at };
+        engine.delegations_mut().user_delegations.insert(user, [(VALIDATOR, row)].into());
+        run(&mut engine, nonce, &body, nonce).unwrap()
+    };
+    let rejected = ActionResult::Rejected;
+    assert_eq!(attempt(2, 6, 5, 0), rejected(0x142));
+    assert_eq!(attempt(2, 6, 5, 1), rejected(0x143));
+    assert_eq!(attempt(3, 6, 5, 1), rejected(0x142));
+    // It is compared, but cannot be withdrawn.
+    assert_eq!(attempt(2, 1, 0, 5), rejected(0x142));
+    assert_eq!(attempt(1, 1, 0, 5), APPLIED);
+    assert_eq!(attempt(1, 1, 0, u64::MAX), rejected(0x142));
 }

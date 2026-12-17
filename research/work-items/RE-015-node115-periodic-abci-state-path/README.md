@@ -1,8 +1,9 @@
 RE-015 (issue 3909): node #115 STATIC_CONFIG consumer 0x38d8100, the periodic ABCI state path
 ==============================================================================================
 
-Status: **partial identity packet** for the constants component. It matches one function (315 B).
-It does not close the gate.
+Status: **partial identity packet**. It relocation-qualifies one function (315 B): 257 B raw-equal, the other
+58 B inside 15 linker-emitted relocation fields. It does not close any gate. The window is attributed to the
+**abci** component (see Credit), not to constants.
 
 Target: `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Static analysis only. The node binary is never executed.
@@ -12,8 +13,8 @@ Result
 
 | node FDE | size | result |
 |---|---|---|
-| 0x38d8100..0x38d823b | 315 B | **matches**: masked-equal to the harness function. All 17 rip/branch operands are identified independently, and the placed bytes (`linked.bin`) equal the node bytes |
-| 0x38d8240..0x38d8416 (caller) | 470 B | **not matched**: the committed best candidate is 501 B, with 221 positionally equal masked bytes. Recorded as a negative result |
+| 0x38d8100..0x38d823b | 315 B | **relocation-qualified**: the harness function (`ours.bin`, linked with `--emit-relocs`) is raw-equal at 257/315 B; all 58 differing bytes lie inside the 15 `.rela.text` fields (GOTPCREL 9, PC32 2, PLT32 4) the linker emitted for it. All 17 rip/branch operands (15 relocated + 2 internal branches) are identified independently against the node |
+| 0x38d8240..0x38d8416 (caller) | 470 B | **not matched**: the committed best candidate is 501 B, with 221 positionally equal masked bytes. Recorded as a negative result (this packet's candidate). Later matched, relocation-qualified 379/470, in `RE-015-node115-periodic-abci-statuses-caller` |
 
 Reconstructed source (`harness/abci_paths/src/lib.rs`):
 
@@ -66,10 +67,24 @@ Reproduce
 `--build` compiles `harness/`, a ThinLTO + tikv-jemallocator workspace. It reuses `global_constants` from
 `RE-015-node115-constants-cgu-order/harness` and chrono from `src/node115-base/vendor`. It then extracts
 `ours.bin`, `ours_caller.bin` and `ours.json` (the operand table, with harness symbol names and data bytes).
-`--check` recomputes `records.json` and `linked.bin` from the node and the committed `ours.*` files.
+`--build` links with `-C link-arg=-Wl,--emit-relocs` and stores the function's `.rela.text` records in `ours.json`.
+`--check` recomputes `records.json` (operand checks, `relocations`, raw-equal count via `tools/byte_progress.compare`)
+from the node and the committed `ours.*` files.
+
+Audit follow-up (2026-12-17)
+----------------------------
+
+An earlier version credited `linked.bin`: `ours.bin` with every operand field overwritten by the node's own
+displacement. Those 58 bytes came from #115, not from a build, so the raw-equal credit was inflated. `linked.bin`
+is removed. The window now uses `ours.bin` as its source with the harness relocation records
+(`records.json` pointer `relocations`), so the catalogue counts 257 raw-equal bytes and the window as relocation-qualified.
 
 Credit
 ------
 
-One newly registered window: `node115-constants-periodic-abci-state-path-38d8100` (315 B) in
-`research/byte-windows/fp-constants.json`. `overlaps.py` printed nothing. Callees and helpers were already registered and are not credited.
+One window: `node115-abci-periodic-abci-state-path-38d8100` (315 B, relocation-qualified, 257 B raw-equal) in
+`research/byte-windows/fp-abci.json`. It was first registered as `node115-constants-...` under constants. The audit
+showed it is not constants code: its `Once::call` force vtable 0x646ea50 is one of the 14 copies outside the
+constants CGU (the constants-CGU copy is 0x6411220). The function builds the periodic ABCI state checkpoint path
+(`RE-017-node115-periodic-capture-layout`), so it is attributed to abci (block execution, checkpoint handoff). That
+attribution is an inference from behavior; crate ownership in the node is still unknown. It is not constants credit. `python3 tools/byte_window_overlaps.py` printed nothing (see offline.log). Callees and helpers were already registered and are not credited.

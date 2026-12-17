@@ -1,0 +1,130 @@
+{
+ "addr": "0x2415580",
+ "variants": [
+  [
+   "committed",
+   []
+  ],
+  [
+   "g_then_indexed_asset_previous_revision",
+   [
+    [
+     "        let asset = order.asset;\n        let g = order.g;\n        let book = &ex.spot_books[asset];\n",
+     "        let g = order.g;\n        let book = &ex.spot_books[order.asset];\n"
+    ]
+   ]
+  ],
+  [
+   "book_then_g",
+   [
+    [
+     "        let asset = order.asset;\n        let g = order.g;\n        let book = &ex.spot_books[asset];\n",
+     "        let book = &ex.spot_books[order.asset];\n        let g = order.g;\n"
+    ]
+   ]
+  ],
+  [
+   "book_before_px",
+   [
+    [
+     "        let px = opt.unwrap_or(c);\n        let asset = order.asset;\n        let g = order.g;\n        let book = &ex.spot_books[asset];\n",
+     "        let book = &ex.spot_books[order.asset];\n        let px = opt.unwrap_or(c);\n        let g = order.g;\n"
+    ]
+   ]
+  ],
+  [
+   "literal_v_w_last",
+   [
+    [
+     "        let r = mk(book, S { o: O2::from(order), v: Vec::new(), w: None, meta: &ex.meta, px, k: ex.k, user });",
+     "        let r = mk(book, S { o: O2::from(order), meta: &ex.meta, px, k: ex.k, user, v: Vec::new(), w: None });"
+    ]
+   ]
+  ],
+  [
+   "literal_user_first",
+   [
+    [
+     "        let r = mk(book, S { o: O2::from(order), v: Vec::new(), w: None, meta: &ex.meta, px, k: ex.k, user });",
+     "        let r = mk(book, S { user, o: O2::from(order), v: Vec::new(), w: None, meta: &ex.meta, px, k: ex.k });"
+    ]
+   ]
+  ],
+  [
+   "literal_k_o_user_meta_px_v_w",
+   [
+    [
+     "        let r = mk(book, S { o: O2::from(order), v: Vec::new(), w: None, meta: &ex.meta, px, k: ex.k, user });",
+     "        let r = mk(book, S { k: ex.k, o: O2::from(order), user, meta: &ex.meta, px, v: Vec::new(), w: None });"
+    ]
+   ]
+  ],
+  [
+   "s_bound_to_local",
+   [
+    [
+     "        let r = mk(book, S { o: O2::from(order), v: Vec::new(), w: None, meta: &ex.meta, px, k: ex.k, user });",
+     "        let s = S { o: O2::from(order), v: Vec::new(), w: None, meta: &ex.meta, px, k: ex.k, user };\n        let r = mk(book, s);"
+    ]
+   ]
+  ],
+  [
+   "o_bound_to_local",
+   [
+    [
+     "        let r = mk(book, S { o: O2::from(order), v: Vec::new(), w: None, meta: &ex.meta, px, k: ex.k, user });",
+     "        let o = O2::from(order);\n        let r = mk(book, S { o, v: Vec::new(), w: None, meta: &ex.meta, px, k: ex.k, user });"
+    ]
+   ]
+  ],
+  [
+   "o_bound_before_px",
+   [
+    [
+     "        let px = opt.unwrap_or(c);",
+     "        let o = O2::from(order);\n        let px = opt.unwrap_or(c);"
+    ],
+    [
+     "        let r = mk(book, S { o: O2::from(order), v: Vec::new(), w: None, meta: &ex.meta, px, k: ex.k, user });",
+     "        let r = mk(book, S { o, v: Vec::new(), w: None, meta: &ex.meta, px, k: ex.k, user });"
+    ]
+   ]
+  ],
+  [
+   "v_w_bound_to_locals",
+   [
+    [
+     "        let r = mk(book, S { o: O2::from(order), v: Vec::new(), w: None, meta: &ex.meta, px, k: ex.k, user });",
+     "        let (v, w) = (Vec::new(), None);\n        let r = mk(book, S { o: O2::from(order), v, w, meta: &ex.meta, px, k: ex.k, user });"
+    ]
+   ]
+  ],
+  [
+   "s_repr_rust_same_order",
+   [
+    [
+     "#[repr(C)]\n    pub struct S<'a> { pub o: O2, pub v: Vec<u64>, pub w: Option<W>, pub meta: &'a Vec<Pair>, pub px: u64, pub k: [u32; 3], pub user: [u8; 20] }",
+     "pub struct S<'a> { pub o: O2, pub v: Vec<u64>, pub w: Option<W>, pub meta: &'a Vec<Pair>, pub px: u64, pub k: [u32; 3], pub user: [u8; 20] }"
+    ]
+   ]
+  ],
+  [
+   "s_repr_rust_k_o_user_meta_px_w_v",
+   [
+    [
+     "#[repr(C)]\n    pub struct S<'a> { pub o: O2, pub v: Vec<u64>, pub w: Option<W>, pub meta: &'a Vec<Pair>, pub px: u64, pub k: [u32; 3], pub user: [u8; 20] }",
+     "pub struct S<'a> { pub k: [u32; 3], pub o: O2, pub user: [u8; 20], pub meta: &'a Vec<Pair>, pub px: u64, pub w: Option<W>, pub v: Vec<u64> }"
+    ]
+   ]
+  ],
+  [
+   "s_repr_c_k_o_user_meta_px_w_v",
+   [
+    [
+     "#[repr(C)]\n    pub struct S<'a> { pub o: O2, pub v: Vec<u64>, pub w: Option<W>, pub meta: &'a Vec<Pair>, pub px: u64, pub k: [u32; 3], pub user: [u8; 20] }",
+     "#[repr(C)]\n    pub struct S<'a> { pub k: [u32; 3], pub o: O2, pub user: [u8; 20], pub meta: &'a Vec<Pair>, pub px: u64, pub w: Option<W>, pub v: Vec<u64> }"
+    ]
+   ]
+  ]
+ ]
+}

@@ -1,8 +1,39 @@
 //! Production startup at node #115 0x1534ed0. Callers supply the client
-//! and system checks. This module only starts and schedules their work.
+//! and system checks. The client age decision uses a supplied sample.
 use crate::scheduled::{Task, wait};
 use std::future::Future;
 use std::time::Duration;
+
+/// Second argument to 0x1565460 on the two client age failure paths.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[repr(u8)]
+pub enum ClientRestart {
+    Stale = 1,
+    AgeError = 2,
+}
+
+/// Evaluate the single run-client entry from 0x1565360 once the outer
+/// monitor has selected it. Supply elapsed seconds since start and the
+/// counter at +0x78. This builder clears +0xa9, enabling threshold scaling.
+/// The age callback (e.g. `file_age::fod_age`) is skipped during grace.
+/// Returning a reason leaves the restart itself to the caller.
+#[must_use]
+pub fn client_age_restart<E>(
+    elapsed_seconds: f64,
+    counter: u64,
+    age: impl FnOnce(&str) -> Result<f64, E>,
+) -> Option<ClientRestart> {
+    let threshold = 1800.0 * counter.saturating_add(1).min(3) as f64;
+    // Equality allows sampling at 0x1566dd1 but leaves the client running at 0x1566e03.
+    if threshold > elapsed_seconds {
+        return None;
+    }
+    match age("/tmp/zip_and_upload_ren") {
+        Err(_) => Some(ClientRestart::AgeError),
+        Ok(seconds) if seconds > threshold => Some(ClientRestart::Stale),
+        Ok(_) => None,
+    }
+}
 
 /// Detach the client thread before submitting the named periodic monitor.
 /// The startup byte reaches the client unchanged. Supply the same named
@@ -47,6 +78,15 @@ pub(crate) fn periodic<W: Future<Output = ()>>(
             wait(600.0, timer).await;
         }
     }
+}
+
+/// On the monitor path through 0x156661c, use the fresh UTC sample
+/// (whole seconds since midnight). At 0x1566866 minute zero skips the
+/// client table entirely, before any elapsed-time or file-age checks
+/// for its entries.
+#[must_use]
+pub fn client_age_window_open(utc_seconds_since_midnight: u32) -> bool {
+    utc_seconds_since_midnight % 3_600 >= 60
 }
 
 #[cfg(test)]

@@ -29,7 +29,10 @@ byte for byte; `--write` regenerates it. It takes about 25 s. The log is in
 ## Evidence
 
 Addresses are virtual. `.text` file offset = VA − 0x1000; `.rodata` VA = file offset. Every
-extent is an exact FDE. Each fact must reject every one-bit change of its bytes.
+extent is an exact FDE. Each fact is checked against every one-bit change of its bytes, all 8
+bits of each byte. Only mutants that the shared checker of
+[restore publication](../RE-009-node115-restore-publication-staging/README.md) proves
+equivalent may pass, and a `slot` fact requires the near call `ff /2`.
 
 ### Observations
 
@@ -77,19 +80,33 @@ publication packet).
 The independent model is `load_or_rebuild` in
 [cache.rs](../../../src/node115-db/checkpoint-hash/cache.rs). Any read or decode error
 rebuilds all three records, a decoded file supplies all three, and the save status is
-diagnostic only. That is the decision recorded here. No byte comparison is claimed. Edge
-case not tested: the native reader tests is_file before reading. The model's caller passes
-the result of reading the path instead. A directory fails either way and is rebuilt, but a
-FIFO would block a plain read, whereas the native reports `missing file`.
+diagnostic only. That is the decision recorded here. No byte comparison is claimed. The
+native reader tests is_file before reading. The model's caller passes the result of reading
+the path instead. A directory fails either way and is rebuilt; the test
+`directory_at_lt_hashes_json_is_rebuilt` in
+[tests/cache.rs](../../../src/node115-db/checkpoint-hash/tests/cache.rs) checks this. Not
+tested: a FIFO would block a plain read, whereas the native reports `missing file`.
 
 ## Results and limitations
 
 - verify.py: 6/6 FDE extents and 45/45 instruction facts. The template, the message and
-  the Location are checked. 233 one-bit mutations were rejected; 3 were equivalent REX.B
-  encodings on RIP-relative operands. The negative inventory found 0 hits in 5 bodies,
-  and the positive control 4 of 4 in the restore.
+  the Location are checked. The 236 fact bytes give 1,888 one-bit mutants: 1,870 rejected
+  and 18 equivalent (REX.B with a RIP-relative operand 3, REX.X without a SIB byte 11, REX.R
+  without a register 2, direction bit with one register 2). The negative inventory found 0
+  hits in 5 bodies, and the positive control 4 of 4 in the restore.
+- Review correction (2026-12-17, from the review of the sidecar packet `41d3a7adec`): the
+  earlier count (233 rejected, 3 REX.B) flipped only bit 0 of each byte. With all 8 bits, the
+  old slot predicate also passed 5 far calls (`ff15` → `ff1d`) at `0x38c272a`, `0x38c29b3`,
+  `0x422e76e`, `0x422e7dd` and `0x434bb73`. They are now rejected. No fact or other record
+  changed.
+- `cargo +1.95.0 test --offline --test cache` in src/node115-db/checkpoint-hash: 7 passed,
+  including the directory case. A control that hands the model valid stale bytes instead
+  of the failed read fails that test (no rebuild).
 - No progress gate is requested. For mode one this settles the admission decision after
   the restore, but not byte identity, the open itself or the table rebuild.
 
 Next question: where does the composer's row (`rdx` of `0x434b9f0`, from `0x3c2e860` at
 `0x3c2ec16`) come from? Which scan selects it, and does that scan require the typed marker?
+Answered in [mode-one row source](../RE-009-node115-restore-mode1-row-source/README.md): an
+exact-height pick from the checkpoint scan, which needs either marker as a regular file. That
+packet also traces the base field `0x64f06c0 + 0x18` to `STATIC_CONFIG.cham_dir`.

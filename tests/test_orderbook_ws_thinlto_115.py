@@ -91,7 +91,7 @@ class OrderbookWsThinLto(unittest.TestCase):
         data, text, ends = self.census.load_target()
         closure = self.census.closure_fdes()
         helpers = {int(k, 16): t for k, t in self.census.TARGETS.items() if 'caller' in t}
-        self.assertEqual(len(helpers), 7)
+        self.assertEqual(len(helpers), 9)
         for s, t in helpers.items():
             fde, site = t['caller']
             self.assertNotIn(s, closure)

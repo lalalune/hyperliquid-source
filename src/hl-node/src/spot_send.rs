@@ -100,7 +100,7 @@ pub(crate) fn send(
     };
     let decimals = spot.tokens.iter().map(|token| token.wei_decimals).enumerate().collect();
     let accounts = &mut AccountState::default();
-    let plan = usd::admitted(accounts, action, user, &selector, decimals, |_, call, _| {
+    let plan = usd::admitted(accounts, action, user, &selector, 0, decimals, |_, call, _| {
         match call.arguments {
             HandlerArgs::Transfer(Transfer::Spot { destination, token, amount, .. }) => {
                 Ok((destination, token, amount))

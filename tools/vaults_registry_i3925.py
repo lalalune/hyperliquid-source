@@ -25,25 +25,53 @@ def _dump(obj):
     return json.dumps(obj, separators=(",", ":")) + "\n"
 
 
+def _by_id(new_windows):
+    """Index replacement windows by id, refusing duplicate input ids.
+
+    A dict comprehension would silently keep only the last record for a
+    repeated id, and upsert would append both copies of a fresh id,
+    leaving duplicate ids that load_coverage rejects. Refuse instead,
+    before anything is written.
+    """
+    todo = {}
+    for w in new_windows:
+        if w["id"] in todo:
+            raise ValueError(f"duplicate window id in input: {w['id']}")
+        todo[w["id"]] = w
+    return todo
+
+
 def replace_windows(new_windows, evidence=None, index=None):
     index_path = Path(index) if index else ROOT / INDEX
     idx = json.loads(index_path.read_text(encoding="utf-8"))
-    todo = {w["id"]: w for w in new_windows}
+    todo = _by_id(new_windows)
+    # Read every shard and confirm every id is registered before writing
+    # any of them, so an unknown id cannot leave earlier shards rewritten
+    # with the index (and its evidence pins) still describing the old set.
+    shards = []
+    found = set()
     for shard in idx.get("shards", []):
         sp = ROOT / shard
         data = json.loads(sp.read_text(encoding="utf-8"))
+        shards.append((sp, data))
+        found.update(w["id"] for w in data["windows"] if w["id"] in todo)
+    found.update(w["id"] for w in idx.get("windows", []) if w["id"] in todo)
+    missing = sorted(set(todo) - found)
+    if missing:
+        raise KeyError(f"windows not in registry: {missing}")
+    for sp, data in shards:
         hit = False
         for i, w in enumerate(data["windows"]):
             if w["id"] in todo:
-                data["windows"][i] = todo.pop(w["id"])
+                # Replace every copy: an id present both inline and in a
+                # shard must not keep a stale second record.
+                data["windows"][i] = todo[w["id"]]
                 hit = True
         if hit:
             sp.write_text(_dump(data), encoding="utf-8")
     for i, w in enumerate(idx.get("windows", [])):
         if w["id"] in todo:
-            idx["windows"][i] = todo.pop(w["id"])
-    if todo:
-        raise KeyError(f"windows not in registry: {sorted(todo)}")
+            idx["windows"][i] = todo[w["id"]]
     if evidence:
         idx.setdefault("evidence_sha256", {}).update(evidence)
     index_path.write_text(_dump(idx), encoding="utf-8")
@@ -51,9 +79,21 @@ def replace_windows(new_windows, evidence=None, index=None):
 
 def upsert_windows(new_windows, shard="research/byte-windows/fp-vaults.json", evidence=None, index=None):
     """Replace windows that already exist anywhere; append the rest to shard (idempotent)."""
+    new_windows = list(new_windows)
+    _by_id(new_windows)
     present = {w["id"] for w in load(index)["windows"]}
     old = [w for w in new_windows if w["id"] in present]
     fresh = [w for w in new_windows if w["id"] not in present]
+    if fresh:
+        # Fresh windows appended to a shard the index does not list are
+        # invisible to load(), so a rerun would append them again. Refuse
+        # before replacing anything, and confirm the shard parses.
+        index_path = Path(index) if index else ROOT / INDEX
+        idx = json.loads(index_path.read_text(encoding="utf-8"))
+        listed = {str(Path(s)) for s in idx.get("shards", [])}
+        if str(Path(shard)) not in listed:
+            raise ValueError(f"fresh windows would go to unlisted shard: {shard}")
+        json.loads((ROOT / shard).read_text(encoding="utf-8"))
     if old:
         replace_windows(old, evidence, index)
     if fresh:
@@ -67,3 +107,23 @@ def upsert_windows(new_windows, shard="research/byte-windows/fp-vaults.json", ev
         idx.setdefault("evidence_sha256", {}).update(evidence)
         index_path.write_text(_dump(idx), encoding="utf-8")
     return len(old), len(fresh)
+
+
+def overlaps(index=None):
+    """Pairs of overlapping node115 windows in the materialized registry (index + shards)."""
+    ws = sorted((w["start"], w["end"], w["id"]) for w in load(index)["windows"] if w.get("target") == "node115")
+    out, reach = [], None
+    for w in ws:
+        if reach and w[0] < reach[1]:
+            out.append((reach, w))
+        if not reach or w[1] > reach[1]:
+            reach = w
+    return out
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["--overlaps"]:
+    pairs = overlaps()
+    for a, b in pairs:
+        print(a[2], hex(a[0]), hex(a[1]), "overlaps", b[2], hex(b[0]), hex(b[1]))
+    print("node115 window overlaps:", len(pairs))
+    sys.exit(1 if pairs else 0)

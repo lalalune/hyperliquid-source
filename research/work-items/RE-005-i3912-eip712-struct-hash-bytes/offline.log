@@ -1,0 +1,37 @@
+$ date -u; uname -m
+Thu Dec 17 09:11:28 AM UTC 2026
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-eip712-struct-hash-bytes/build.sh work/i3912/eip712-struct-hash-bytes-build
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `release` profile [optimized] target(s) in 0.17s
+40
+40
+Both offline builds ran under work/i3912/eip712-struct-hash-bytes-build/{1,2}.
+$ python3 research/work-items/RE-005-i3912-eip712-struct-hash-bytes/verify.py --generate work/i3912/eip712-struct-hash-bytes-build --self-test
+build 1: 40/40 printed struct hashes equal the EIP-712 encodeData hash
+build 2: 40/40 printed struct hashes equal the EIP-712 encodeData hash
+type_hash: 40/40 relocation-qualified (already registered by RE-005-i3912-eip712-type-builders)
+struct_hash: 40/40 relocation-qualified
+struct_hash newly matched (unmatched in RE-005-i3912-eip712-struct-hash-fields): 2/2
+generated 2 records
+PASS: 2/2 struct-hash FDEs relocation-qualified (5710 B total, 5110/5110 non-reloc B, 150 relocations bound)
+all struct hashes matching in this build: 40/40; unmatched: 0
+controls: 2/2 single-byte mutations rejected, 2/2 shifted relocation maps rejected
+$ python3 research/work-items/RE-005-i3912-eip712-struct-hash-bytes/controls.py
+control statement-temporary: type_hash 40/40, struct_hash 38/40 relocation-qualified
+control scoped-let-clone: type_hash 40/40, struct_hash 38/40 relocation-qualified
+control block-in-token: type_hash 40/40, struct_hash 38/40 relocation-qualified
+$ overlaps.py  (swarm overlap checker over the registry after registering the 2 windows; empty output = no overlap)
+
+(exit status 0)
+
+== overlap check with the committed scanner (action-wire audit follow-up, 2026-12-17) ==
+The overlaps.py cited above was a box-local copy of the scanner and was never committed. The committed scanner is
+tools/byte_window_overlaps.py (reads research/byte-windows.json and every shard; empty output = no overlap).
+Windows of this packet in the registry now: 2. Lines below are filtered to them with grep -F -e <id> per id.
+$ python3 tools/byte_window_overlaps.py 330e366c00   (commit that added this packet) | grep -F <packet window ids>
+(no overlapping line for this packet)
+$ python3 tools/byte_window_overlaps.py   (registry at 83751fdaf3) | grep -F <packet window ids>
+(no overlapping line for this packet)

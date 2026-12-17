@@ -1,0 +1,141 @@
+RE-012 static TCP reporter cancellation. Linux x86-64.
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+043140db1f03cf49f10d462436a5f385ad28abb3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.14.10
+GNU objdump (GNU Binutils) 2.47
+Before the change, handle size assertion with the old inline task
+test tcp::asynchronous::logs::tests::report_futures_release_the_writer_before_and_during_the_first_delay ... FAILED
+assertion `left == right` failed
+  left: [472, 472]
+ right: [16, 16]
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.00s
+Boxed reporters, registration release and serialization checks
+running 2 tests
+test tcp::asynchronous::logs::tests::timestamp_endpoint_order_and_float_spelling ... ok
+test tcp::asynchronous::logs::tests::report_futures_release_the_writer_before_and_during_the_first_delay ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 46 filtered out; finished in 0.00s
+
+test tcp::asynchronous::logs::tests::report_futures_release_the_writer_before_and_during_the_first_delay ... ok
+test tcp::asynchronous::logs::tests::timestamp_endpoint_order_and_float_spelling ... ok
+test lazy_hourly_traffic_and_daily_compression_use_separate_delays ... ok
+--features tcp-reports
+100 passed 0 failed
+--all-features
+138 passed 0 failed
+--release --all-features
+138 passed 0 failed
+Build clean
+    Finished `release` profile [optimized] target(s) in 2m 04s
+Build clean2
+    Finished `release` profile [optimized] target(s) in 2m 29s
+Build a
+    Finished `release` profile [optimized] target(s) in 2m 49s
+Build admit-b
+    Finished `release` profile [optimized] target(s) in 2m 35s
+Two release builds with Tokio 1.53.1
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'unmasked': 800, 'redirects': 54} 10 calls
+records 0x4780b20 172 172 (144, 136, [])
+records 0x4780f80 126 126 (103, 102, [])
+records 0x4780ca0 96 96 (76, 72, [])
+records 0x4781000 114 114 (90, 90, [])
+records 0x4783670 172 172 (144, 136, [])
+records 0x4783e20 126 126 (102, 102, [])
+records 0x4783910 96 96 (76, 72, [])
+records 0x4783ea0 114 114 (90, 90, [])
+supporting 0x4781880 1673 486 extent mismatch
+supporting 0x4780ef0 136 210 extent mismatch
+supporting 0x4780d00 360 450 extent mismatch
+supporting 0x4784e90 1828 553 extent mismatch
+supporting 0x4783cf0 136 210 extent mismatch
+supporting 0x4783970 360 450 extent mismatch
+Two earlier-profile builds with Tokio 1.52.3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 3312, 'raw_equal_bytes': 3103, 'relocation_bytes': 248, 'non_relocation_bytes': 3064, 'equal_non_relocation_bytes': 3064, 'windows': 6, 'raw_equal_windows': 0, 'relocation_qualified_windows': 6} {'instructions': 3064, 'operands': 13}
+0x4772bc0 641 641 (601, 597)
+0x4783120 81 81 (73, 73)
+0x4781880 1673 442 extent mismatch
+0x4784e90 1828 509 extent mismatch
+0x4778320 552 552 (520, 512)
+0x1628bc0 527 527 (503, 503)
+0x162a760 566 566 (538, 538)
+0x5d0e4c0 945 945 (868, 841)
+0x4781f10 811 881 extent mismatch
+Two registry replays
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'bytes': 7569, 'raw_equal_bytes': 6942, 'relocation_bytes': 636, 'non_relocation_bytes': 6933, 'equal_non_relocation_bytes': 6933, 'windows': 19, 'raw_equal_windows': 1, 'relocation_qualified_windows': 19} {'instructions': 6933, 'operands': 159}
+0x4781450 tcp-reports 1058 1058 906
+0x4785a10 getters 1021 1021 873
+0x476f130 tcp-reports 297 297 289
+0x476f010 tcp-reports 279 279 271
+0x47675c0 tcp-reports 406 406 386
+0x47654a0 tcp-reports 1666 1666 1598
+0x4763c20 tcp-reports 1707 1707 1639
+0x47634e0 tcp-reports 150 150 122
+0x4763580 tcp-reports 150 150 122
+0x4763750 tcp-reports 81 81 78
+0x4763690 tcp-reports 182 182 182
+0x47808f0 tcp-reports 47 47 35
+0x4780400 tcp-reports 47 47 35
+0x4780840 tcp-reports 96 96 84
+0x47803a0 tcp-reports 96 96 84
+0x4783390 getters 47 47 35
+0x4783080 getters 47 47 35
+0x47831e0 getters 96 96 84
+0x4783020 getters 96 96 84
+0x4785a10 tcp-reports 1021 1024 extent mismatch
+0x4781450 getters 1058 1055 extent mismatch
+0x476f130 getters 297 291 extent mismatch
+0x476f010 getters 279 273 extent mismatch
+0x4784d00 getters 279 279 243
+0x4767140 tcp-reports 471 471 471
+Two LZ4 timing replays
+7 compressed blocks, 7 draws, 5 selected, 7 IP rows, 2 timing keys
+Factors 5115555551111151151515155115555555511115555555555555555555555555555555555555555
+In-memory codec trace and all 79 configuration factors verified
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 {'unmasked': 360, 'redirects': 4} 17 calls
+0x4767440 376 376 360
+0x4767140 471 471 471
+0x47855c0 1098 837 extent mismatch
+0x47649a0 2811 1614 extent mismatch
+0x1562120 469 460 extent mismatch
+0x1547530 5747 1851 extent mismatch
+Transport checks with the updated registry
+dependency False compared 72 20425 bytes equal raw 0 qualified 72
+dependency True compared 142 32468 bytes equal raw 5 qualified 142
+python3 tools/catalogue.py
+Catalogue and progress tables regenerated.
+Initial stale count assertion, then updated count
+AssertionError: 63559 != 63551
+FAILED (failures=1)
+...
+----------------------------------------------------------------------
+Ran 3 tests in 5.409s
+
+OK
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 211.768s
+
+OK
+Earlier transport test errors during concurrent workspace edits. Subprocess stderr was not included in the failures.
+ERROR: test_verify_script_and_negative_controls (test_transport_runtime_logic_byte_matches_115.TestTransportRuntimeLogicByteMatches115.test_verify_script_and_negative_controls)
+ERROR: test_verify_script_and_negative_controls (test_transport_runtime_logic_wave2_byte_matches_115.TestTransportRuntimeLogicWave2ByteMatches115.test_verify_script_and_negative_controls)
+ERROR: test_verify_script_and_negative_controls (test_transport_runtime_logic_wave3_byte_matches_115.TestTransportRuntimeLogicWave3ByteMatches115.test_verify_script_and_negative_controls)
+Ran 223 tests in 93.329s
+FAILED (errors=3)
+Same three self-tests, unchanged, then the full transport rerun
+PASS: 8/8 relocation-qualified, 6117 B (raw_equal_bytes=5372/6117, node-runtime=3 FDEs/3682 B, transport=5 FDEs/2435 B) | 4/4 negative controls rejected
+PASS: 9/9 relocation-qualified, 3222 B (raw_equal_bytes=2779/3222, node-runtime=4 FDEs/1957 B, transport=5 FDEs/1265 B) | 4/4 negative controls rejected
+PASS: 8/8 relocation-qualified, 3893 B (raw_equal_bytes=3438/3893, node-runtime=8 FDEs/3893 B) | 5/5 negative controls rejected
+...............................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 223 tests in 76.319s
+
+OK

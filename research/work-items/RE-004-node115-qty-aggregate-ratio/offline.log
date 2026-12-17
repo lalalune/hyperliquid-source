@@ -1,0 +1,36 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ CARGO_TARGET_DIR=/tmp/qag RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path research/work-items/RE-004-node115-qty-aggregate-ratio/harness/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 26.54s
+$ python3 research/work-items/RE-004-node115-qty-aggregate-ratio/compare.py /tmp/qag/x86_64-unknown-linux-gnu/release/deps
+symbol _ZN8hl_qa_l12qa9aggregate17hfcdc560fbc4ff7a8E
+== target 0x22f0280 compiled size 490 target size 490
+relocation_qualified True raw_equal_bytes 462 non_relocation_difference_bytes 0
+instructions target 124 compiled 124
+== target 0x5afb3b0 compiled size 490 target size 490
+relocation_qualified True raw_equal_bytes 469 non_relocation_difference_bytes 0
+instructions target 124 compiled 124
+$ python3 research/work-items/RE-004-node115-qty-aggregate-ratio/census.py --generate /tmp/qag/x86_64-unknown-linux-gnu/release/deps
+Generated 2 windows (980 B, raw_equal=931 B, unique_bodies=1, bodies.bin=490 B)
+$ TWIN SCAN: committed body vs every 490-byte .text FDE (relocation-masked, tools/byte_progress.compare)
+fdes_of_490_bytes 49 relocation_qualified_hits ['0x22f0280', '0x5afb3b0']
+$ NEGATIVE CONTROL 1: harness copy /tmp/qaneg1 with the final test split into two separate if statements (a > b; a.wrapping_sub(1) >= b)
+$ CARGO_TARGET_DIR=/tmp/qaneg1t RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path /tmp/qaneg1/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 26.91s
+$ python3 research/work-items/RE-004-node115-qty-aggregate-ratio/compare.py /tmp/qaneg1t/x86_64-unknown-linux-gnu/release/deps | grep -E "^(==|relocation)"
+== target 0x22f0280 compiled size 490 target size 490
+relocation_qualified False raw_equal_bytes 418 non_relocation_difference_bytes 44
+== target 0x5afb3b0 compiled size 490 target size 490
+relocation_qualified False raw_equal_bytes 425 non_relocation_difference_bytes 44
+$ NEGATIVE CONTROL 2: harness copy /tmp/qaneg2 with a plain for loop over rest and early return instead of iter().position
+$ CARGO_TARGET_DIR=/tmp/qaneg2t RUSTFLAGS="-C save-temps" cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked --manifest-path /tmp/qaneg2/Cargo.toml 2>&1 | tail -1
+    Finished `release` profile [optimized] target(s) in 28.21s
+$ python3 research/work-items/RE-004-node115-qty-aggregate-ratio/compare.py /tmp/qaneg2t/x86_64-unknown-linux-gnu/release/deps | head -2
+expected one 490-byte aggregate body, found 0
+$ NEGATIVE CONTROL 2 detail: sizes of aggregate bodies in that build
+[463]
+$ python3 research/work-items/RE-004-node115-qty-aggregate-ratio/census.py --verify --rebuild 2>&1 | tail -2
+    Finished `release` profile [optimized] target(s) in 36.74s
+Verified 2 complete first-party assets FDE(s) (980 B, raw_equal=931 B / 95.00%)
+$ python3 overlaps.py (after registering both windows in research/byte-windows.json; prints nothing when no node115 windows overlap)
+exit 0

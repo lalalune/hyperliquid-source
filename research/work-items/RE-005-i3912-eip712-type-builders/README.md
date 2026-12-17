@@ -10,7 +10,7 @@ All 40 previously unregistered callers of the field-name helper 0x41c5490 (other
 already registered SendMultiSig builder 0x3bca050) **match relocation-qualified**: 37,952 B,
 33,280/33,280 non-relocation bytes equal, 1,168 relocations bound. Both independent builds
 produce identical bodies. The 40 windows are newly registered in `research/byte-windows.json`
-(`node115-fp-i3912-eip712-type-builder-*`); `overlaps.py` reports no overlap. LSDAs and unwind
+(`node115-fp-i3912-eip712-type-builder-*`); `python3 tools/byte_window_overlaps.py` reports no overlap (rerun in offline.log). LSDAs and unwind
 tables are not compared.
 
 ## Observations (from the binary)

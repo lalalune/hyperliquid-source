@@ -45,6 +45,7 @@ COMPONENTS_JSON = REPO_ROOT / "research" / "components.json"
 # relocation records); they stay outside this batch of 73 windows.
 LATER_PACKET_PREFIXES = (
     "research/work-items/RE-004-node115-",
+    "research/work-items/RE-004-i3913-",
     "research/work-items/RE-001-i3913-fees-relocations-wave2/",
 )
 
@@ -844,6 +845,9 @@ def derive_and_build(
     target_windows: list[dict] = []
     for w in registry["windows"]:
         if w.get("component") != "fees" or w.get("target") != "node115":
+            continue
+        # Dependency-tagged windows (e.g. alloc FDE twins filed under fees) are not first-party.
+        if w.get("dependency"):
             continue
         if "expecting" in w["label"].lower():
             continue

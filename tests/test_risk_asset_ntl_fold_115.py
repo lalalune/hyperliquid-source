@@ -49,9 +49,11 @@ class AssetNtlFold115Test(unittest.TestCase):
         self.assertEqual((rec["built_bytes"], rec["target_fde_bytes"]), (675, 616))
         self.assertIsNone(rec["relocations"])
         windows = json.loads((ROOT / "research" / "byte-windows.json").read_text())["windows"]
-        ours = [w for w in windows if w["id"] == rec["id"]]
-        if ours:
-            self.assertEqual(ours[0]["comparison_mode"], "extent-mismatch")
+        for window in windows:
+            if window["id"] == rec["id"]:
+                # Superseded by an exact body, which must not be compared as a mismatch.
+                self.assertIn("RE-007-node115-asset-notional-folds/", window["evidence"])
+                self.assertNotIn("comparison_mode", window)
 
     def test_corrupted_body_is_rejected(self):
         bodies = PACKET / "bodies.bin"

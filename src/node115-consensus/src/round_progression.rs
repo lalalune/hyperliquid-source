@@ -274,6 +274,22 @@ pub trait ProposerProvider {
     fn proposer_for_round(&self, round: u64) -> Option<Address>;
 }
 
+/// Bind the schedule to the full QC retained at state+0x720 for one advance.
+/// At 0x2e1999a, 0x2e199c3 and 0x2e19e79 the history query comes from
+/// state+0x760 even as the requested schedule slot changes. Rebind on replacement.
+pub struct RoundProposers<'a> {
+    pub history: &'a crate::proposer::ProposerScheduleHistory,
+    pub highest_qc: &'a Certificate,
+}
+
+impl ProposerProvider for RoundProposers<'_> {
+    fn proposer_for_round(&self, round: u64) -> Option<Address> {
+        self.history
+            .select_for_rounds(round, self.highest_qc.f40)
+            .ok()
+    }
+}
+
 /// Provider boundary for `0x2e112f0`'s stake-set lookup + stake sums + quorum check.
 pub trait TimeoutQuorumChecker {
     type Error: Clone + Eq + core::fmt::Debug;
@@ -438,15 +454,6 @@ fn unix_day_time(nanos: u64) -> (i64, u32, u32) {
     )
 }
 
-/// [`packed_duration_since`] from the packed `clock` to a time held as nanoseconds after
-/// 1970-01-01 00:00:00, as `0x2e07a00` measures a block time against `state+0xb9c`.
-pub fn unix_duration_since(nanos: u64, clock: PackedDateTime) -> i128 {
-    day_time_since(
-        unix_day_time(nanos),
-        (packed_day_number(clock.0), clock.1, clock.2),
-    )
-}
-
 /// The packed form of a time held as nanoseconds after 1970-01-01 00:00:00, for callers that
 /// keep Unix time; it is not a target routine. Year flags follow chrono: bit 3 set in common
 /// years, and in the low three bits the dominical letter of January 1 (A=5, B=4, C=3, D=2,
@@ -538,6 +545,29 @@ pub struct RoundState<Q = u64> {
 }
 
 impl<Q> RoundState<Q> {
+    fn broadcast_local_timeout(&mut self) {
+        self.timed_out_this_round = true;
+        self.outbound
+            .extend(local_timeout_broadcast_plan(self.last_tc.is_some()));
+    }
+
+    /// First timer event through successful scheduler reset (0x2e099fa..0x2e09ad1).
+    /// The caller supplies the event clock and handles actual timer scheduling.
+    pub fn on_primary_timer_expiry(&mut self, clock: PackedDateTime) {
+        self.clock = clock;
+        let tick = crate::timeout_flow::saturating_timeout_tick(self.timeout_counter);
+        self.timeout_counter = tick.new_count;
+
+        // The repeat at 0x2e09a47 is independent of the flag set by 0x2e09a35.
+        if !self.timed_out_this_round {
+            self.broadcast_local_timeout();
+        }
+        if tick.exceeds_initial_threshold {
+            self.broadcast_local_timeout();
+        }
+        self.primary_timer_enabled = true;
+    }
+
     pub fn new(self_address: Address, round: u64) -> Self {
         Self {
             self_address,
@@ -714,9 +744,7 @@ pub fn check_timeout_quorum_and_advance<Q: Clone, C: TimeoutQuorumChecker, P: Pr
     let mut amplified_local_timeout = false;
     if should_amplify_timeout(state.timed_out_this_round, signed_stake, total_stake) {
         amplified_local_timeout = true;
-        state.timed_out_this_round = true;
-        let msgs = local_timeout_broadcast_plan(state.last_tc.is_some());
-        state.outbound.extend(msgs);
+        state.broadcast_local_timeout();
     }
 
     if !quorum_reached {
@@ -817,6 +845,51 @@ mod tests {
         let mut a = [0u8; 20];
         a[19] = b;
         a
+    }
+
+    #[test]
+    fn highest_qc_history_selects_round_leader() {
+        use crate::{
+            HotStuffVoteState, ProposerScheduleHistory, nested_certificate::sigmap::SigMap,
+        };
+
+        let history = ProposerScheduleHistory {
+            jailed_snapshots: vec![(0, vec![])],
+            stake_snapshots: vec![
+                (0, vec![(addr(1), 1), (addr(2), 1)]),
+                (1800, vec![(addr(3), 1)]),
+            ],
+            ..Default::default()
+        };
+        // Below 2000, snapshot 0 alternates 1 and 2. Slot 2002 selects 1,
+        // whereas slot 1999 would select 2. At 2000 the query reaches 1800.
+        for (f40, leader) in [(1999, 1), (2000, 3)] {
+            let qc = Certificate {
+                sigs: SigMap::tree([]),
+                pair: [0; 2],
+                f30: 2001,
+                f38: 2000,
+                f40,
+                hash: [0; 32],
+            };
+            for local in 1..=3 {
+                let mut votes = HotStuffVoteState::default();
+                let mut state = RoundState::<Certificate>::new(addr(local), 2001);
+                let proposers = RoundProposers {
+                    history: &history,
+                    highest_qc: &qc,
+                };
+                let out = votes.process_certificate(&mut state, &proposers, qc.clone());
+                assert!(out.updated_highest_qc && out.advance.advanced);
+                assert_eq!(state.round, 2002);
+                assert_eq!(
+                    out.advance.leader_timer_reset,
+                    local == leader,
+                    "{f40}/{local}"
+                );
+                assert_eq!(state.leader_timer_enabled, local == leader);
+            }
+        }
     }
 
     #[test]

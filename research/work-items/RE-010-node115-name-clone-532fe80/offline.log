@@ -1,0 +1,13 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+exit=0
+$ python3 research/work-items/RE-010-node115-name-clone-532fe80/verify.py
+{"start": "0x532fe80", "raw_equal": 249, "size": 264, "relocation_bytes": 16, "fields": [["malloc", "0x64df480", "RELATIVE 0x6355830"], ["memcpy", "0x64df508", "GLOB_DAT memcpy"], ["set_name", "0x560d4f0", "direct"], ["handle_error", "0x64df498", "RELATIVE 0x141e264"]]}
+exit=0
+$ python3 research/work-items/RE-010-node115-name-clone-532fe80/verify.py --negative
+{"variant": "set_name(ex, user, a.name.as_str().to_owned())?;", "size": 264, "relocation_qualified": false, "non_relocation_differences": 74}
+exit=0
+$ python3 -m pytest -q tests/test_action_dispatch_name_clone_115.py
+...                                                                      [100%]
+3 passed in 1.49s
+exit=0

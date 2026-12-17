@@ -1,0 +1,25 @@
+[package]
+name = "schedule_request"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+[dependencies]
+indexmap = "=2.10.0"
+anyhow = "1"
+chrono = { version = "0.4", default-features = false }
+node115-base = { path = "../../../src/node115-base" }
+[patch.crates-io]
+anyhow = { path = "../../../src/node115-base/vendor/anyhow-1.0.86" }
+chrono = { path = "../../../src/node115-base/vendor/chrono-0.4.38" }
+autocfg = { path = "../../../src/node-runtime/vendor/autocfg-1.5.1" }
+num-traits = { path = "../../../src/node-runtime/vendor/num-traits-0.2.19" }
+equivalent = { path = "../../../src/node115-risk-spot-hold-release/vendor/equivalent-1.0.2" }
+hashbrown = { path = "../../../src/node115-risk-spot-hold-release/vendor/hashbrown-0.15.4" }
+indexmap = { path = "../../../src/node115-risk-spot-hold-release/vendor/indexmap-2.10.0" }
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+[workspace]

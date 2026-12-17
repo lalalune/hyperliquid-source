@@ -252,6 +252,8 @@ def closure_claims():
                 kind = ('named' if any(k in key for k in HELPER_KEYS)
                         else 'listed' if any(k in key for k in LISTED_KEYS) else 'named')
                 for item in value:
+                    if not isinstance(item, dict):  # same_shape_fdes: addresses of equal-code copies
+                        continue
                     start = next((item[k] for k in ('start', 'start_va', 'va', 'fde') if item.get(k)), None)
                     if start is not None:
                         start = int(start, 16) if isinstance(start, str) else start

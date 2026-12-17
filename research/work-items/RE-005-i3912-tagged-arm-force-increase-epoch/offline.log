@@ -1,0 +1,21 @@
+$ date -u
+Thu Dec 17 10:47:37 AM UTC 2026
+$ uname -m
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-tagged-arm-force-increase-epoch/build.sh work/i3912/tagged-arm-force-increase-epoch-build
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 0.21s
+ok
+ok
+Both offline builds and behavioral checks passed under work/i3912/tagged-arm-force-increase-epoch-build/{1,2}.
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-force-increase-epoch/verify.py --generate work/i3912/tagged-arm-force-increase-epoch-build --self-test
+ForceIncreaseEpochAction::serialize 0x421c3c0: rebuilt 485 B vs target 485 B, relocation_qualified=True
+Action::serialize 0x36b1600 calls it at ['0x36b280c']; bound literals ['newActiveEpoch', 'nonce', 'validatorsAndSignatures']
+generated 1 record (485 B)
+PASS: ForceIncreaseEpochAction::serialize 0x421c3c0 relocation-qualified (485 B, 429/429 non-reloc B, 14 relocations, literals ['newActiveEpoch', 'nonce', 'validatorsAndSignatures']); 429/429 non-relocation byte flips rejected
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-force-increase-epoch/controls.py
+control collection-btreemap: ForceIncreaseEpochAction::serialize 0x421c3c0: rebuilt 485 B vs target 485 B, relocation_qualified=False
+control epoch-nonce-bare-u64: ForceIncreaseEpochAction::serialize 0x421c3c0: rebuilt 516 B vs target 485 B, relocation_qualified=False

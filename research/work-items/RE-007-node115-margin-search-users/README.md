@@ -155,6 +155,9 @@ level. Each map is flat. All six sites give the same result:
 | 60, 7, 61 | {60} | `0x16a`, payload 7 |
 | 0, 50 | {50} | passed; both pairs, ID 0 included, go on in order |
 | 0 | {} | passed without a search |
+| 0, 51 | {50} | `0x16a`, payload 0: the accepted ID 0 latched as the previous ID |
+| 50, 0, 51 | {50} | `0x16a`, payload 0 |
+| 1, 0, 52 | {50} | `0x16a`, payload 0 |
 
 With the payload source swapped to the tested ID (`r13d` to `r12d` at
 `0x2c44718`; `[rsp+0x200]` to `[rsp+0x2e0]` at `0x28d58dc`) the payload becomes
@@ -229,9 +232,11 @@ their window is not checked.
 or `Err(None)` when the first pair misses). `verify.py` binds the constants to
 the guard immediates and miss tags it decodes. `margin_resolver.rs` is
 unchanged. `src/clearinghouse/tests/margin_table_ids.rs` replays the ten
-emulated query results through `check_table_id` and `resolve`, and the seven
+emulated query results through `check_table_id` and `resolve`, and the ten
 batch cases on which all six batch sites agree through
-`check_table_ids_in_order`. `verify.py` regenerates the vector block and
+`check_table_ids_in_order` (three of them -- `0,51`; `50,0,51`; `1,0,52` --
+pin `Err(Some(0))`, an accepted ID 0 latched as the previous ID before a later
+miss, which distinguishes it from a first-pair `Err(None)`). `verify.py` regenerates the vector block and
 compares it byte for byte. A further test checks IDs 0..=49, 50, 51, 59, 60, 61
 and `u32::MAX` against flat, tree and empty maps. With the model's first
 custom ID set to 0 the query test fails; with the batch model returning the

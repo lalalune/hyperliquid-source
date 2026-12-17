@@ -1,0 +1,215 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-006-i3915-orderbook-elem232-drops-wave5",
+  "component": "orderbook",
+  "issue": 3915,
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "build": {
+    "toolchain": "rustc 1.95.0",
+    "profiles": [
+      {
+        "key": "cgu16",
+        "profile": "release",
+        "features": ""
+      }
+    ],
+    "forbid_unsafe_code": true
+  },
+  "elf_oracles": {
+    "got": {
+      "_rjem_malloc": "0x64df480",
+      "_rjem_sdallocx": "0x64df4a0",
+      "handle_error": "0x64df498"
+    }
+  },
+  "summary": {
+    "windows": 3,
+    "total_bytes": 494,
+    "raw_equal_windows_after": 3,
+    "raw_equal_bytes_after": 494,
+    "non_relocation_diffs_total": 0,
+    "total_relocations": 6,
+    "relocations_placed": 6,
+    "relocations_remaining": 0,
+    "shift8_controls_failed": 6,
+    "bitflip_controls_failed": 3,
+    "va_shift1_controls_failed": 3,
+    "reversibility_verified": 3
+  },
+  "records": [
+    {
+      "id": "node115-i3915-w5-orderbook-2ddc1d0",
+      "label": "core::ptr::drop_in_place::<Vec<Elem232>> CGU 1 (orderbook #3915, 0x2ddc1d0)",
+      "component": "orderbook",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 48087504,
+      "end": 48087663,
+      "size": 159,
+      "target_body_sha256": "3ee4c20e77c9b755a57344de0680793eb5d2949f1cb1f816a9bc81e52fb89f4c",
+      "unlinked_offset": 0,
+      "unlinked_body_sha256": "2eba38383906042015043e9a35f4ecb1daec1083ba8f14f6833aecd6b6cb107e",
+      "placed_offset": 0,
+      "placed_body_sha256": "3ee4c20e77c9b755a57344de0680793eb5d2949f1cb1f816a9bc81e52fb89f4c",
+      "source_offset": 0,
+      "source_body_sha256": "3ee4c20e77c9b755a57344de0680793eb5d2949f1cb1f816a9bc81e52fb89f4c",
+      "relocations": [],
+      "unlinked_relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 145,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        }
+      ],
+      "fields": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "elf_rela_dyn_rjem_sdallocx_got"
+        },
+        {
+          "offset": 145,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "elf_rela_dyn_rjem_sdallocx_got"
+        }
+      ],
+      "remaining_relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 159,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3915-w5-orderbook-51b2460",
+      "label": "core::ptr::drop_in_place::<Vec<Elem232>> CGU 2 (orderbook #3915, 0x51b2460)",
+      "component": "orderbook",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 85664864,
+      "end": 85665023,
+      "size": 159,
+      "target_body_sha256": "16163485d623194785e14e263d59e998d2e06d4fc4c0c4b3e4052c153243b512",
+      "unlinked_offset": 159,
+      "unlinked_body_sha256": "2eba38383906042015043e9a35f4ecb1daec1083ba8f14f6833aecd6b6cb107e",
+      "placed_offset": 159,
+      "placed_body_sha256": "16163485d623194785e14e263d59e998d2e06d4fc4c0c4b3e4052c153243b512",
+      "source_offset": 159,
+      "source_body_sha256": "16163485d623194785e14e263d59e998d2e06d4fc4c0c4b3e4052c153243b512",
+      "relocations": [],
+      "unlinked_relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 145,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        }
+      ],
+      "fields": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "elf_rela_dyn_rjem_sdallocx_got"
+        },
+        {
+          "offset": 145,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "elf_rela_dyn_rjem_sdallocx_got"
+        }
+      ],
+      "remaining_relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 159,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-i3915-w5-orderbook-28299f0",
+      "label": "core::ptr::drop_in_place::<IntoIter<Elem232>> (orderbook #3915, 0x28299f0)",
+      "component": "orderbook",
+      "target": "node115",
+      "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "start": 42113520,
+      "end": 42113696,
+      "size": 176,
+      "target_body_sha256": "861bb2523d695526b59e137943d0361c01056f44a790eafd0e4489d9a8d334da",
+      "unlinked_offset": 318,
+      "unlinked_body_sha256": "7fd7ac5c9ca0805e2fe4dad239e41b994fbbf1d412cede1ba73f4e07161f39db",
+      "placed_offset": 318,
+      "placed_body_sha256": "861bb2523d695526b59e137943d0361c01056f44a790eafd0e4489d9a8d334da",
+      "source_offset": 318,
+      "source_body_sha256": "861bb2523d695526b59e137943d0361c01056f44a790eafd0e4489d9a8d334da",
+      "relocations": [],
+      "unlinked_relocations": [
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        }
+      ],
+      "fields": [
+        {
+          "offset": 57,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "elf_rela_dyn_rjem_sdallocx_got"
+        },
+        {
+          "offset": 160,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105772192,
+          "oracle": "elf_rela_dyn_rjem_sdallocx_got"
+        }
+      ],
+      "remaining_relocations": [],
+      "raw_equal": true,
+      "raw_equal_bytes": 176,
+      "non_relocation_diffs": 0,
+      "relocation_qualified": true
+    }
+  ]
+}

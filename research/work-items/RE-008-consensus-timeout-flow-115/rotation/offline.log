@@ -1,0 +1,52 @@
+9e7c1d35aaa2625d810055d365f79b1e3e655c1b
+Python 3.12.3
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo 1.97.1 (c980f4866 2026-06-30)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+eb1036e1037e9973a675b25291e02a59c5f24173febf5ce0a764e487f0bbcdc2  tools/node115_consensus_timeout_flow.py
+c39f4149ef poll_timer_arms both ready
+Fired(First, 9223372036854775814) TimerState { enabled: false, done: true } TimerState { enabled: true, done: false }
+PYTHONPATH=tools python3 -B research/work-items/RE-008-consensus-timeout-flow-115/rotation/check.py
+RE-008 #3926 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x2af77f0 0x2af8bd3 0x2af67f0
+0x2cdca20 0x2cddea5 0x2cdba20
+0x5ce2080 0x5ce2148 0x5ce1080
+0x5cf32b0 0x5cf3303 0x5cf22b0
+sum: starts, visited arms, polls, selector, event, mask, enabled, saved TLS
+00000000 ([0], [0, 1, 2, 3, 4, 5], [5], 6, 2, '0x1bf', (0, 1), (1, 4294967295))
+1c71c71c ([0], [0, 1, 2, 3, 4, 5], [5], 6, 2, '0x1bf', (0, 1), (1, 477218587))
+1c71c71d ([1], [1, 2, 3, 4, 5], [5], 6, 2, '0x1bf', (0, 1), (1, 477218588))
+38e38e38 ([1], [1, 2, 3, 4, 5], [5], 6, 2, '0x1bf', (0, 1), (1, 954437175))
+38e38e39 ([2], [2, 3, 4, 5], [5], 6, 2, '0x1bf', (0, 1), (1, 954437176))
+55555555 ([2], [2, 3, 4, 5], [5], 6, 2, '0x1bf', (0, 1), (1, 1431655764))
+55555556 ([3], [3, 4, 5], [5], 6, 2, '0x1bf', (0, 1), (1, 1431655765))
+71c71c71 ([3], [3, 4, 5], [5], 6, 2, '0x1bf', (0, 1), (1, 1908874352))
+71c71c72 ([4], [4, 5], [5], 6, 2, '0x1bf', (0, 1), (1, 1908874353))
+8e38e38e ([4], [4, 5], [5], 6, 2, '0x1bf', (0, 1), (1, 2386092941))
+8e38e38f ([5], [5], [5], 6, 2, '0x20', (0, 1), (1, 2386092942))
+aaaaaaaa ([5], [5], [5], 6, 2, '0x20', (0, 1), (1, 2863311529))
+aaaaaaab ([6], [6], [6], 7, 3, '0x40', (1, 0), (1, 2863311530))
+c71c71c7 ([6], [6], [6], 7, 3, '0x40', (1, 0), (1, 3340530118))
+c71c71c8 ([7], [7, 8, 0, 1, 2, 3, 4, 5], [5], 6, 2, '0x1bf', (0, 1), (1, 3340530119))
+e38e38e3 ([7], [7, 8, 0, 1, 2, 3, 4, 5], [5], 6, 2, '0x1bf', (0, 1), (1, 3817748706))
+e38e38e4 ([8], [8, 0, 1, 2, 3, 4, 5], [5], 6, 2, '0x1bf', (0, 1), (1, 3817748707))
+ffffffff ([8], [8, 0, 1, 2, 3, 4, 5], [5], 6, 2, '0x1bf', (0, 1), (1, 4294967294))
+wrap ([6], [6, 7, 8, 0, 1, 2, 3, 4, 5], [6, 5], 6, 2, '0x1bf', (0, 1), (1, 2863311530))
+pending ([5], [5, 6, 7, 8, 0, 1, 2, 3, 4], [5, 6], 11, None, '0x19f', (1, 1), (305419896, 2469659852))
+resume ([6], [6], [6], 7, 3, '0x1df', (1, 0), (2469659852, 747456812))
+budget exhausted ([], [], [], 11, None, '0x0', (1, 1), (199970827, 1)) wake calls 1
+control ([6], [6], [6], 7, 3, '0x1df', (1, 0), (1, 2863311530))
+mutation 0x2cdcae2 9 8 ([5], [5], [5], 6, 2, '0x1bf', (0, 1), (1, 2863311530))
+mutation 0x5ce2120 32 33 ([3], [3, 4, 5], [5], 6, 2, '0x1bf', (0, 1), (1, 2863311530))
+python3 -B -m unittest tests.test_node115_consensus_timeout_flow
+..........................................................
+----------------------------------------------------------------------
+Ran 58 tests in 0.036s
+
+OK
+cargo +stable test --locked --offline --manifest-path src/node115-consensus/Cargo.toml --target-dir work/re008-3926/target --lib timeout_flow::tests
+running 2 tests
+test timeout_flow::tests::saturating_timeout_counter_thresholds_and_u64_max ... ok
+test timeout_flow::tests::timer_selector_clears_enabled_sets_done_and_reports_pending_or_complete ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 33 filtered out; finished in 0.00s

@@ -36,6 +36,8 @@ Shared facts read from the code:
 
 `gov_vote` and `csigner` have no operand that differs between the copies, so one compiled body
 is compared at both addresses.
+- Builds: each router copy is compiled on its own and is compared only with its own build. In one
+  build a function symbol may stand for one address only, so no callee difference is hidden.
 
 ## Assumptions
 

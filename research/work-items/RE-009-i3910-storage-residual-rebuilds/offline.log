@@ -58,3 +58,65 @@ $ small-tier candidates rejected by the label gate (start, bytes, template symbo
 0x56161a0 9 _ZN6anyhow5error60_$LT$impl$u20$core..fmt..Debug$u20$for$u20$anyhow..Error$GT$3f ['_ZN6anyhow3fmt42_$LT$impl$u20$anyhow..error..ErrorImpl$GT$5debug17hf26aa1bada1f7244E']
 $ python3 research/work-items/RE-009-i3910-storage-residual-fdes/residual.py --check
 CHECKED: 31 residual storage FDEs (28,099 B); 15 of them are covered by windows registered since generation
+
+$ python3 -B research/work-items/RE-009-i3910-storage-residual-rebuilds/controls.py <fresh target dir>   (control builds, linked binary, no save-temps; shape = instruction count/sha256 prefix with call/jump targets and rip-relative displacements masked)
+$ variant baseline (lib edit: False toml edit: False )
+  build exit 0     Finished `release` profile [optimized] target(s) in 15.92s
+  build_map 99 B
+    callee 370 B shape 84-insn/9d9db5646954 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromI
+      from_iter callee 237 B _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$
+      from_iter callee 1733 B _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$allo
+      from_iter callee 118 B _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h8bf69bcfb10504f1E
+      from_iter callee 240 B _ZN4core3ptr123drop_in_place$LT$alloc..vec..Vec$LT$$LP$hl_resid_btmap..db..E3$C$alloc..sync..Arc$LT$
+  tokio 258 B _ZN4core3ptr271drop_in_place$LT$tokio..runtime..task..harness..poll_future..$u7b$$u7b$closure$u7d$$u7d$..Guard$LT$tokio.
+  tokio 237 B _ZN5tokio7runtime4task4core17Core$LT$T$C$S$GT$9set_stage17h86300c3c3313dedeE
+$ variant value-drop-nounwind (lib edit: True toml edit: False )
+  build exit 0     Finished `release` profile [optimized] target(s) in 27.46s
+  build_map 99 B
+    callee 370 B shape 84-insn/9d9db5646954 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromI
+      from_iter callee 237 B _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$
+      from_iter callee 1733 B _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$allo
+      from_iter callee 118 B _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h8bf69bcfb10504f1E
+      from_iter callee 240 B _ZN4core3ptr123drop_in_place$LT$alloc..vec..Vec$LT$$LP$hl_resid_btmap..db..E3$C$alloc..sync..Arc$LT$
+  tokio 258 B _ZN4core3ptr271drop_in_place$LT$tokio..runtime..task..harness..poll_future..$u7b$$u7b$closure$u7d$$u7d$..Guard$LT$tokio.
+  tokio 237 B _ZN5tokio7runtime4task4core17Core$LT$T$C$S$GT$9set_stage17h86300c3c3313dedeE
+$ variant no-drop-impl (lib edit: True toml edit: False )
+  build exit 0     Finished `release` profile [optimized] target(s) in 24.34s
+  build_map 99 B
+    callee 370 B shape 84-insn/9d9db5646954 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromI
+      from_iter callee 237 B _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$
+      from_iter callee 1733 B _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$allo
+      from_iter callee 118 B _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h8bf69bcfb10504f1E
+      from_iter callee 240 B _ZN4core3ptr123drop_in_place$LT$alloc..vec..Vec$LT$$LP$hl_resid_btmap..db..E3$C$alloc..sync..Arc$LT$
+  tokio 258 B _ZN4core3ptr271drop_in_place$LT$tokio..runtime..task..harness..poll_future..$u7b$$u7b$closure$u7d$$u7d$..Guard$LT$tokio.
+  tokio 237 B _ZN5tokio7runtime4task4core17Core$LT$T$C$S$GT$9set_stage17h86300c3c3313dedeE
+$ variant one-module-no-ballast (lib edit: True toml edit: False )
+  build exit 0     Finished `release` profile [optimized] target(s) in 16.29s
+  build_map 99 B
+    callee 370 B shape 84-insn/9d9db5646954 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromI
+      from_iter callee 237 B _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$
+      from_iter callee 1733 B _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$allo
+      from_iter callee 118 B _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h8aee6d6a2afcdc63E
+      from_iter callee 240 B _ZN4core3ptr115drop_in_place$LT$alloc..vec..Vec$LT$$LP$hl_resid_btmap..E3$C$alloc..sync..Arc$LT$hl_r
+  tokio 258 B _ZN4core3ptr271drop_in_place$LT$tokio..runtime..task..harness..poll_future..$u7b$$u7b$closure$u7d$$u7d$..Guard$LT$tokio.
+  tokio 237 B _ZN5tokio7runtime4task4core17Core$LT$T$C$S$GT$9set_stage17h86300c3c3313dedeE
+$ variant modules-no-ballast (lib edit: True toml edit: False )
+  build exit 0     Finished `release` profile [optimized] target(s) in 18.34s
+  build_map 99 B
+    callee 370 B shape 84-insn/9d9db5646954 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromI
+      from_iter callee 237 B _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$
+      from_iter callee 1733 B _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$allo
+      from_iter callee 118 B _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h8bf69bcfb10504f1E
+      from_iter callee 240 B _ZN4core3ptr123drop_in_place$LT$alloc..vec..Vec$LT$$LP$hl_resid_btmap..db..E3$C$alloc..sync..Arc$LT$
+  tokio 258 B _ZN4core3ptr271drop_in_place$LT$tokio..runtime..task..harness..poll_future..$u7b$$u7b$closure$u7d$$u7d$..Guard$LT$tokio.
+  tokio 237 B _ZN5tokio7runtime4task4core17Core$LT$T$C$S$GT$9set_stage17h86300c3c3313dedeE
+$ variant main-crate-cgu16 (lib edit: False toml edit: True )
+  build exit 0     Finished `release` profile [optimized] target(s) in 16.50s
+  build_map 99 B
+    callee 370 B shape 84-insn/9d9db5646954 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromI
+      from_iter callee 237 B _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$
+      from_iter callee 1733 B _ZN5alloc11collections5btree6append178_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$allo
+      from_iter callee 118 B _ZN4core5slice4sort6shared9smallsort25insertion_sort_shift_left17h8bf69bcfb10504f1E
+      from_iter callee 240 B _ZN4core3ptr123drop_in_place$LT$alloc..vec..Vec$LT$$LP$hl_resid_btmap..db..E3$C$alloc..sync..Arc$LT$
+  tokio 247 B _ZN5tokio7runtime4task4core17Core$LT$T$C$S$GT$9set_stage17h12d832a2aaa72a40E
+  tokio 237 B _ZN5tokio7runtime4task4core17Core$LT$T$C$S$GT$9set_stage17h803e75b1d9c4ff34E

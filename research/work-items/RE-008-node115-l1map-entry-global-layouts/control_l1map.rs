@@ -460,3 +460,129 @@ pub fn g_u64_n40_b(m: &mut L1Map<u64, N40>, k: &u64, v: &N40) -> usize {
     m.len()
 }
 
+#[unsafe(no_mangle)]
+pub fn g_p20_l_a(m: &mut L1Map<[u8; 20], L1Map<u64, (String, [u64; 8])>>, k: &[u8; 20], v: &L1Map<u64, (String, [u64; 8])>) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_p20_l_b(m: &mut L1Map<[u8; 20], L1Map<u64, (String, [u64; 8])>>, k: &[u8; 20], v: &L1Map<u64, (String, [u64; 8])>) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn g_i32_q2_a(m: &mut L1Map<std::num::NonZeroI32, [u64; 2]>, k: &std::num::NonZeroI32, v: &[u64; 2]) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_i32_q2_b(m: &mut L1Map<std::num::NonZeroI32, [u64; 2]>, k: &std::num::NonZeroI32, v: &[u64; 2]) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn g_i32_u64_a(m: &mut L1Map<std::num::NonZeroI32, u64>, k: &std::num::NonZeroI32, v: &u64) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_i32_u64_b(m: &mut L1Map<std::num::NonZeroI32, u64>, k: &std::num::NonZeroI32, v: &u64) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+use bridge::{SS16, SS17};
+
+#[unsafe(no_mangle)]
+pub fn g_p20_ss17_a(m: &mut L1Map<[u8; 20], SS17>, k: &[u8; 20], v: &SS17) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_p20_ss17_b(m: &mut L1Map<[u8; 20], SS17>, k: &[u8; 20], v: &SS17) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn g_p20_ss16_a(m: &mut L1Map<[u8; 20], SS16>, k: &[u8; 20], v: &SS16) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_p20_ss16_b(m: &mut L1Map<[u8; 20], SS16>, k: &[u8; 20], v: &SS16) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+use bridge::SSOV2;
+
+#[unsafe(no_mangle)]
+pub fn g_u64_ssov2_a(m: &mut L1Map<u64, SSOV2>, k: &u64, v: &SSOV2) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_u64_ssov2_b(m: &mut L1Map<u64, SSOV2>, k: &u64, v: &SSOV2) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[derive(Clone)]
+pub struct LB(pub L1Map<u64, [u64; 3]>, pub std::collections::BTreeMap<u64, u64>);
+
+#[unsafe(no_mangle)]
+pub fn g_u64_lb_a(m: &mut L1Map<u64, LB>, k: &u64, v: &LB) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_u64_lb_b(m: &mut L1Map<u64, LB>, k: &u64, v: &LB) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[derive(Clone)]
+pub struct MM(pub L1Map<u64, u64>, pub L1Map<u64, [u64; 4]>, pub [u64; 12]);
+
+#[unsafe(no_mangle)]
+pub fn g_u64_mm_a(m: &mut L1Map<u64, MM>, k: &u64, v: &MM) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_u64_mm_b(m: &mut L1Map<u64, MM>, k: &u64, v: &MM) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[derive(Clone)]
+pub struct M1(pub L1Map<u64, [u64; 8]>, pub u64);
+
+#[derive(Clone)]
+pub struct M2(pub M1, pub L1Map<u64, [u64; 2]>, pub [u64; 6]);
+
+#[unsafe(no_mangle)]
+pub fn g_p20_m2_a(m: &mut L1Map<[u8; 20], M2>, k: &[u8; 20], v: &M2) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_p20_m2_b(m: &mut L1Map<[u8; 20], M2>, k: &[u8; 20], v: &M2) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+
+#[unsafe(no_mangle)]
+pub fn g_ipp_u64_a(m: &mut L1Map<(std::net::IpAddr, u16), u64>, k: &(std::net::IpAddr, u16), v: &u64) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_ipp_u64_b(m: &mut L1Map<(std::net::IpAddr, u16), u64>, k: &(std::net::IpAddr, u16), v: &u64) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+

@@ -84,14 +84,43 @@ mod batch;
 mod bootstrap;
 mod candidates;
 mod channel;
+// The dependency-free #115 cursor is also used by the completed-frame decoder.
+#[path = "../../node115-replay-completed-payload/src/conversion.rs"]
+mod conversion;
+mod execution;
+mod inbox;
+mod ips;
+mod mempool;
 mod nv;
+mod publication;
+mod reconnect;
+mod replay;
 mod session;
+mod stake;
+#[cfg(unix)]
+mod worker;
 pub use batch::{ClientBatchError, verify_client_batch};
 pub use bootstrap::{BootstrapReply, NvReplay, ReplayOutcome, ReplaySpanExit};
 pub use candidates::{CandidateFailure, NvStreamCandidates, shuffle_pop_peer};
 pub use channel::{NvReadError, NvReceiver, NvSender};
+pub use execution::{NvExecutionPublisher, NvExecutionSnapshot, NvExecutionUpdate, NvProposers};
+pub use inbox::{ReplayInbox, ReplaySender};
+pub use ips::{ComputedIps, FirewallDecision, PeerIpSource, PeerRules};
+mod refresh;
+pub use refresh::{PeerRefresh, PeerRefreshIo};
+pub(crate) use mempool::Fixed;
+pub use mempool::{MempoolLog, MempoolTx, SignedAction, SignedActionBundle};
 pub use nv::{ExecutionWait, NvExecution, NvStream, NvStreamError, NvStreamIo};
-pub use session::{NvInput, NvInputError, NvSession};
+pub use publication::{ExecutionCandidates, ExecutionProjection, ExecutionPublication, ExecutionValue};
+pub use reconnect::{NvDisconnect, NvForwardIo};
+pub use replay::{
+    AppliedBlock, ArchiveResponses, ConvertedBlock, ReplayBundle, ReplayDriver, ReplayInput,
+    ReplayStep, ReplayWorker, ReplayWorkerError,
+};
+pub use session::{NvInput, NvInputError, NvSession, NvWireMessage};
+pub use stake::NvStakeSnapshot;
+#[cfg(unix)]
+pub use worker::{NvPeerIo, NvWorkerExit};
 
 /// Bounded loopback discovery table. The outbound NV stream search uses
 /// `NvStreamCandidates`, which retains duplicate candidates across replies.
@@ -107,7 +136,7 @@ pub struct PeerTable {
 impl PeerTable {
     pub fn from_config(cfg: &GossipConfigInner) -> Self {
         let mut discovered_peers = BTreeMap::new();
-        for &ip in &cfg.root_node_ips {
+        for ip in cfg.root_ips() {
             discovered_peers.insert(
                 ip,
                 PeerEntry {
@@ -118,10 +147,13 @@ impl PeerTable {
             );
         }
         Self {
-            root_peers: cfg.root_node_ips.iter().copied().collect(),
+            root_peers: cfg.root_ips().collect(),
             reserved_peers: cfg.reserved_peer_ips.iter().copied().collect(),
             discovered_peers,
-            max_gossip_peers: cfg.n_gossip_peers,
+            // Loopback-table policy, not a #115 site: an absent count uses 8.
+            max_gossip_peers: cfg
+                .n_gossip_peers
+                .unwrap_or(GossipConfigInner::DEFAULT_GOSSIP_PEERS),
             try_new_peers: cfg.try_new_peers,
         }
     }

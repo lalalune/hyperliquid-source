@@ -1,0 +1,10 @@
+# Node #115 constants identity harness (independently authored; MIT).
+# Rebuilt by research/work-items/RE-015-node115-constants-chain-debug-identity/verify.py --rebuild.
+[workspace]
+members = ["gc", "app"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true

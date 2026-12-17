@@ -1,0 +1,40 @@
+RE-002 node #115 Tokio TCP deadline cleanups
+GNU readelf (GNU Binutils) 2.47
+First and second pinned input extractions
+1ad1ffb443a3d60fc2f5d0e070807e7b63a18115286d1ebb851542e92b923708 linked-code.bin
+d1105dbbfa3361ac1232057ff1187c538c0927afb247cd8cf6fe9a1cd12bda81 linked-comparison.json
+1ad1ffb443a3d60fc2f5d0e070807e7b63a18115286d1ebb851542e92b923708 linked-code.bin
+d1105dbbfa3361ac1232057ff1187c538c0927afb247cd8cf6fe9a1cd12bda81 linked-comparison.json
+Independent checks
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+node115-frame-read-2aa8ca0 0x2aa8ca0 0x2aa8d2d raw 119 prior 119 exact 141 different 0 506c957da020a3b848acb70573122798594a27c743c42c94cca67817ae1b9948
+node115-frame-read-2aa91e0 0x2aa91e0 0x2aa9264 raw 110 prior 110 exact 132 different 0 bebda54c419108f1aa0229a7e74d90b8505b5a8e2fe505b3a292086960fc557c
+node115-frame-read-2aaa0e0 0x2aaa0e0 0x2aaa16d raw 119 prior 119 exact 141 different 0 16ce178f306e6ee74bf28e0c9b3be490b5815c727817c355ef842af62973f79f
+node115-greeting-write-2aaa460 0x2aaa460 0x2aaa4ed raw 119 prior 119 exact 141 different 0 011371b06b9b2a018ba6e666558092095c511f329616a87e44afe6ee6915eeb3
+node115-frame-read-2aaa730 0x2aaa730 0x2aaa7b4 raw 110 prior 110 exact 132 different 0 bafe8d6b847313ac750c3721374e29d48bc784c801ec876599b0ce9ec6e940cf
+node115-async-greeting-2ac3470 0x2ac3470 0x2ac34e9 raw 101 prior 101 exact 121 different 0 0d52d3324df92defd7af1c34107506045ef73c64b0eef7a44e4d552f69f3d316
+node115-greeting-write-2ac5520 0x2ac5520 0x2ac55c0 raw 132 prior 132 exact 160 different 0 a0fc8ef3a6e9863476c0d20c24ed9e3259073b195b5d791a9e22891c07da4962
+node115-chunk-write-5a3bb10 0x5a3bb10 0x5a3bb6d raw 82 prior 82 exact 93 different 0 5543a8cb1a7e8212fb991c7bf6aa9bfdb0395197667247e309cc9397607bb7a7
+node115-frame-read-5a3fbc0 0x5a3fbc0 0x5a3fcae raw 205 prior 205 exact 238 different 0 3d05cd20f0e5a4eb8b99f9a427f865517667b132e1f7ef3643cb9bc28295eb28
+node115-chunk-write-5a419b0 0x5a419b0 0x5a419e3 raw 48 prior 48 exact 51 different 0 34fb57f2ef532a9ab217162c62dc8add876a26a3c1e7b27fefece6ae16742e3e
+node115-client-deadlines-5a419f0 0x5a419f0 0x5a41a78 raw 111 prior 111 exact 136 different 0 827c795c83128253d4fb6ed29467f499c736edc5e0c4f8bb04c946f0664f4d90
+node115-tcp-client-5a41f10 0x5a41f10 0x5a41fbe raw 153 prior 153 exact 174 different 0 7fd9bfea9fcbffd15c8b68441392dcb12b9998d0becad46a69d9f320e527c3c9
+node115-chunk-write-5a44d30 0x5a44d30 0x5a44dde raw 148 prior 148 exact 174 different 0 f220d44a1a372f335ede31ffa952151b74946a77ab95ae5fbe642260d8284757
+node115-frame-read-5a45960 0x5a45960 0x5a45a8e raw 279 prior 279 exact 302 different 0 afeefc4e87116227e03a81c6d57252f1da67aa968a372919c001abab08e76bb9
+node115-frame-read-5a462f0 0x5a462f0 0x5a4637d raw 125 prior 125 exact 141 different 0 d6e3f03d6fdb44105aa31b77a481ac0861f3f17332e3beb56acb0f0b7a233b4b
+node115-frame-read-5a466a0 0x5a466a0 0x5a46724 raw 116 prior 116 exact 132 different 0 87a5ff9304ae7621529358a6c219476d4094fc66d74c58db6338c7425264496e
+node115-frame-read-5a46730 0x5a46730 0x5a46884 raw 309 prior 309 exact 340 different 0 2935b1ff0016bf8210e76c74a84f688229b1ca4479b6703669888a6ceb3c7d20
+node115-frame-read-5a46b70 0x5a46b70 0x5a46c38 raw 178 prior 178 exact 200 different 0 37e2ffd310f62169ed9d768f90eaef564c30d4bd5d86e67c30b633d3c413588c
+node115-frame-read-5a47120 0x5a47120 0x5a471ad raw 125 prior 125 exact 141 different 0 05986c2c156276e88750f1c286665cd0e33e9cdc2bee153c6bff7465d6981b42
+node115-chunk-write-5a47700 0x5a47700 0x5a4778d raw 125 prior 125 exact 141 different 0 ba08d184441aee99ec3d42abff2ebfb2082d6735d9eda0451432819495318f22
+node115-frame-read-5a47790 0x5a47790 0x5a47814 raw 116 prior 116 exact 132 different 0 31dc81eeea88dc8b03fbfca8166a1baded19e04afaf1e9d61aee0e344572f701
+node115-chunk-write-5a47a00 0x5a47a00 0x5a47a77 raw 103 prior 103 exact 119 different 0 ee524e30839fb94101623bb62d86011ec87b2712c7c5fba61238ba2e09694d77
+node115-client-deadlines-5a47e40 0x5a47e40 0x5a47e89 raw 62 prior 62 exact 73 different 0 2e72265bfe390ccd0e6e01828c25db4772da5a7ca98f2daf136d3e0735d58d8f
+node115-chunk-write-5a47f20 0x5a47f20 0x5a47fea raw 189 prior 189 exact 202 different 0 eac34db7ae867fa6c7061f55cc380a2cbfd79a83f98b350366b78e88e09f2735
+node115-chunk-write-5a483f0 0x5a483f0 0x5a4845d raw 99 prior 99 exact 109 different 0 5126e6e2e6e55ccc69823b31856edd1959dc2e02cb8dfe27b5fe8cac4474f557
+node115-client-deadlines-5a485d0 0x5a485d0 0x5a48643 raw 100 prior 100 exact 115 different 0 797d5abfa52c9fb58b2eaf828777f58381619eef00c0349f628228e9ba803a35
+node115-chunk-write-5a59590 0x5a59590 0x5a59630 raw 138 prior 138 exact 160 different 0 fa2775fe7816ef23315880dd647ade554bd23d64e715ede4ee9bc40467dbc0cb
+node115-client-deadlines-5a5b2e0 0x5a5b2e0 0x5a5b3a6 raw 181 prior 181 exact 198 different 0 42a229ef61f8b57e55dc8a452ddd1cd6fba5aacc5c7dab6f1971002a2ef6da4d
+node115-chunk-write-5a5c270 0x5a5c270 0x5a5c2d6 raw 89 prior 89 exact 102 different 0 ead8b4c3f975043014756cb83ebd1a92a0d2dc91f62ac0149e1cd71b258a88b4
+Fields 176 prior 0 shifted 182 alternatives 496 1284
+Single-bit failures 4441

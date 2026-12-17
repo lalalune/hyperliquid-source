@@ -1,0 +1,34 @@
+RE-008 #115 bincode-fork VecDeque encode instances 0x5828000 (SizeWriter) and 0x58272e0 (VecWriter), raw log
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ cargo +1.95.0 fetch --locked --manifest-path research/work-items/RE-008-node115-vecdeque-entry-size-encode/harness/fetch/Cargo.toml
+$ python3 -B research/work-items/RE-008-node115-vecdeque-entry-size-encode/verify.py   (two builds, each in a fresh temporary CARGO_TARGET_DIR under work/; rustc warnings from the bincode copy filtered)
++40 _ZN7bincode6varint15encode_unsigned17var type 4: call 5822b90 varint_encode_u64 (already registered as node115-fp-w6-serialization-5822b90)
++241 _ZN54_$LT$vdq..wire..Dt$u20$as$u20$binco type 4: call 4eca960 (complete FDE, already registered as node115-fp-i3926-consensus-time-size-4eca960: Consensus packed-time bincode SizeWriter encoder (0x4eca960))
++330 anon.4826755f9586f063f83ff4470c83e8bd.1. type 2: Location 64b0ef0 = z_forks/bincode-fork/src/enc/write.rs:78:9 (equal in build and #115)
++336 _RNvNtNtCsgEmfK2I1SDS_4core9panicking11p type 9: GOT 64df520 RELATIVE -> 1681da0, registered node115-std-1681da0 (label ends _4core3num14overflow_panic3add); the build calls panic_const_add_overflow; which name the #115 helper carries is not established
+5828000 340 B raw 329/340, non-reloc 324/324, 340 mutation controls, caller 0x4e09f0c
++40 _ZN7bincode6varint15encode_unsigned17var type 4: call 5822910 varint_encode_u64 (already registered as node115-fp-w6-serialization-5822910)
++200 _ZN58_$LT$vdq..wire..Item24$u20$as$u20$b type 4: call 5aaa630 (complete FDE, already registered as node115-fp-w9-node-runtime-5aaa630: node-runtime node/src/gossip_rpc.rs <(NodeIp, PeerInfo) as bincode_fork::Encode>::encode ()
+58272e0 280 B raw 274/280, non-reloc 272/272, 280 mutation controls, caller 0x5aaa95f
+PASS 2 windows, 620 B, two builds, mutation controls
+$ python3 -B research/work-items/RE-008-node115-vecdeque-entry-size-encode/verify.py --controls
+control all patches, codegen-units=3       5828000: VecDeque encode instances: 280 B differs; 303 B differs; 340 B relocation-qualified; 334 B differs
+control all patches, codegen-units=3       58272e0: VecDeque encode instances: 280 B relocation-qualified; 303 B differs; 340 B differs; 334 B differs
+control without EncoderImpl prefix field   5828000: VecDeque encode instances: 296 B differs; 303 B differs; 335 B differs; 334 B differs
+control without EncoderImpl prefix field   58272e0: VecDeque encode instances: 296 B differs; 303 B differs; 335 B differs; 334 B differs
+control without inline varint              5828000: VecDeque encode instances: 355 B differs; 357 B differs
+control without inline varint              58272e0: VecDeque encode instances: 355 B differs; 357 B differs
+control all patches, codegen-units=2       5828000: VecDeque encode instances: none out of line
+control all patches, codegen-units=2       58272e0: VecDeque encode instances: none out of line
+control all patches, codegen-units=4       5828000: VecDeque encode instances: 303 B differs; 337 B differs; 339 B differs; 303 B differs
+control all patches, codegen-units=4       58272e0: VecDeque encode instances: 303 B differs; 337 B differs; 339 B differs; 303 B differs
+$ overlaps.py   (registry overlap check after registration; no output = none)

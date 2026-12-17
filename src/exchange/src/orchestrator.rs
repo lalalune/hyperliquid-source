@@ -32,6 +32,11 @@ pub struct PerpDexClearinghouse {
     pub funding: crate::funding_settlement::FundingLedger,
     pub margin: crate::margin_acceptance::MarginState,
     pub match_bands: BTreeMap<PerpAsset, crate::perp_match_entry::MatchBands>,
+    /// Named DEX +0x408 and +0x3c0. None selects the fixed reduced schedule.
+    pub fee_scales: Option<BTreeMap<PerpAsset, (f64, u8)>>,
+    pub fill_fee_counters: crate::perp_fill_fees::FillFeeCounters,
+    /// Named DEX +0x4e0. The main price is AccountState::vaults.price.
+    pub hip3_fee_price: Option<f64>,
     pub order_caps: crate::perp_caps::OrderCapState,
 }
 
@@ -65,6 +70,8 @@ pub struct Exchange {
     pub fee_ledger: FeeLedger,
     /// Address totals at +0x3898 in 0x2c289b0.
     pub priority_totals: BTreeMap<Address, crate::priority_debit::PriorityTotals>,
+    /// Exchange +0xa58. None accepts an already refreshed level snapshot.
+    pub priority_window_seconds: Option<f64>,
     pub nonces: BTreeMap<Address, NonceRing>,
     pub nonce_counters: NonceCounters,
     pub placement_counters: crate::placement_gate::PlacementCounters,
@@ -102,6 +109,7 @@ impl Exchange {
             perp_books: Books::new(),
             fee_ledger: FeeLedger::default(),
             priority_totals: BTreeMap::new(),
+            priority_window_seconds: None,
             nonces: BTreeMap::new(),
             nonce_counters: NonceCounters::default(),
             placement_counters: Default::default(),

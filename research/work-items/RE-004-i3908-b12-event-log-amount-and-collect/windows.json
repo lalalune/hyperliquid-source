@@ -1,0 +1,696 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-i3908-b12-event-log-amount-and-collect",
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_i3908_b12_l1] codegen-units=256; tikv-jemallocator 0.6.0 global allocator from src/node115-risk-spot-keyed-refresh/vendor; RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 5,
+    "unique_bodies": 5,
+    "bytes": 1970,
+    "raw_equal_bytes": 1791,
+    "relocation_bytes": 180,
+    "non_relocation_bytes": 1790,
+    "bodies_bin_sha256": "d5f5ff5ed7662a8bf2f91462904bf528e57fd7fb919add4cd9c6a711b7f905cf"
+  },
+  "windows": [
+    {
+      "id": "node115-fp-i3908-b12-assets-2427190",
+      "label": "spend::collect (RE-004 i3908-b12 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 37908880,
+      "end": 37909325,
+      "target_body_sha256": "c402d86c9eafcedf9857761f04e1dc4934491e5a5f5c87e20503c8ec618f12ba",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "0733163df9ffbc5e43b023b3883264e016e051b7091a111439d33747e2865030"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b12-event-log-amount-and-collect)",
+      "evidence": "research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b12-assets-3c4a730",
+      "label": "parse::parse_amount (RE-004 i3908-b12 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63219504,
+      "end": 63219902,
+      "target_body_sha256": "04623af4b8d963a5535895f4ef6daa22d7223aa7850735477795fa090183f8d6",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/bodies.bin",
+        "encoding": "binary",
+        "offset": 445,
+        "body_sha256": "3cfc21722c3ab3cf21292fbd33518d825d68bd023c51423fba9f98dd2189f46d"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b12-event-log-amount-and-collect)",
+      "evidence": "research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/windows.json",
+        "pointer": [
+          "relocations",
+          1
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b12-assets-51fbe10",
+      "label": "events::log_first (RE-004 i3908-b12 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 85966352,
+      "end": 85966696,
+      "target_body_sha256": "c94b77307ef12fb573faa9b016962b9f9cc484285d7182514a27a2586938f58c",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/bodies.bin",
+        "encoding": "binary",
+        "offset": 843,
+        "body_sha256": "6362ef360c09a054ea3fd23a524426dba81342f06f93b7cee68b9d5667e1956c"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b12-event-log-amount-and-collect)",
+      "evidence": "research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/windows.json",
+        "pointer": [
+          "relocations",
+          2
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b12-assets-51fc5d0",
+      "label": "events::log_second (RE-004 i3908-b12 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 85968336,
+      "end": 85968714,
+      "target_body_sha256": "3b6298bf859489e2bc9aa444efcbc169ef9557b375be1559557d19378287cb6b",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/bodies.bin",
+        "encoding": "binary",
+        "offset": 1187,
+        "body_sha256": "c2bd880d876bbab752e5ccdf2e2872ba4b1b5d32e6da3b5ea1ce43a3a230443e"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b12-event-log-amount-and-collect)",
+      "evidence": "research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/windows.json",
+        "pointer": [
+          "relocations",
+          3
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b12-assets-51fc750",
+      "label": "events::log_third (RE-004 i3908-b12 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 85968720,
+      "end": 85969125,
+      "target_body_sha256": "5a2357ed4dc05a5580b26ab5bbab043020dec1ea65c9e0688e497d77d150ccb5",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/bodies.bin",
+        "encoding": "binary",
+        "offset": 1565,
+        "body_sha256": "654d876e69debac04d235408cb83c475bf4389d491b62a099fc8a4f585693054"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b12-event-log-amount-and-collect)",
+      "evidence": "research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b12-event-log-amount-and-collect/windows.json",
+        "pointer": [
+          "relocations",
+          4
+        ]
+      }
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 92,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 208,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 214,
+        "kind": 2,
+        "addend": 76,
+        "width": 4
+      },
+      {
+        "offset": 241,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 274,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 297,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 335,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 356,
+        "kind": 2,
+        "addend": 76,
+        "width": 4
+      },
+      {
+        "offset": 363,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 370,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 387,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 410,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 419,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 426,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 441,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 36,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 76,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 89,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 144,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 388,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 394,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 52,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 127,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 201,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 209,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 228,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 309,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 334,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 340,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 56,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 135,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 211,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 219,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 238,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 343,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 368,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 374,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 56,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 121,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 226,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 234,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 253,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 370,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 395,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 401,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-fp-i3908-b12-assets-2427190",
+      "start_hex": "0x2427190",
+      "end_hex": "0x242734d",
+      "lead": "l1/src/spot_meta.rs:590:25",
+      "compiled_symbol": "_ZN15hl_i3908_b12_l15spend15collect_242719017h84b8379a0f3bc24fE",
+      "bytes": 445,
+      "raw_equal_bytes": 386,
+      "relocation_bytes": 60,
+      "non_relocation_bytes": 385,
+      "relocation_count": 15,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        92,
+        93,
+        94,
+        208,
+        209,
+        210,
+        211,
+        214,
+        215,
+        216,
+        217,
+        241,
+        242,
+        243,
+        244,
+        274,
+        275,
+        276,
+        277,
+        297,
+        298,
+        299,
+        300,
+        335,
+        336,
+        337,
+        338,
+        356,
+        357,
+        358,
+        359,
+        363,
+        364,
+        365,
+        366,
+        370,
+        371,
+        372,
+        373,
+        387,
+        388,
+        389,
+        390,
+        410,
+        411,
+        412,
+        413,
+        419,
+        420,
+        421,
+        422,
+        426,
+        427,
+        428,
+        429,
+        441,
+        442,
+        443,
+        444
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b12-assets-3c4a730",
+      "start_hex": "0x3c4a730",
+      "end_hex": "0x3c4a8be",
+      "lead": "l1/src/spot_meta.rs:119:33",
+      "compiled_symbol": "_ZN15hl_i3908_b12_l15parse20parse_amount_3c4a73017h95a60268a13fa1f5E",
+      "bytes": 398,
+      "raw_equal_bytes": 374,
+      "relocation_bytes": 24,
+      "non_relocation_bytes": 374,
+      "relocation_count": 6,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        36,
+        37,
+        38,
+        39,
+        76,
+        77,
+        78,
+        79,
+        89,
+        90,
+        91,
+        92,
+        144,
+        145,
+        146,
+        147,
+        388,
+        389,
+        390,
+        391,
+        394,
+        395,
+        396,
+        397
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b12-assets-51fbe10",
+      "start_hex": "0x51fbe10",
+      "end_hex": "0x51fbf68",
+      "lead": "l1/src/spot_meta.rs:119:33",
+      "compiled_symbol": "_ZN15hl_i3908_b12_l16events11log_51fbe1017hf68b782366e1949fE",
+      "bytes": 344,
+      "raw_equal_bytes": 312,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 312,
+      "relocation_count": 8,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        52,
+        53,
+        54,
+        55,
+        127,
+        128,
+        129,
+        130,
+        201,
+        202,
+        203,
+        204,
+        209,
+        210,
+        211,
+        212,
+        228,
+        229,
+        230,
+        231,
+        309,
+        310,
+        311,
+        312,
+        334,
+        335,
+        336,
+        337,
+        340,
+        341,
+        342,
+        343
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b12-assets-51fc5d0",
+      "start_hex": "0x51fc5d0",
+      "end_hex": "0x51fc74a",
+      "lead": "l1/src/spot_meta.rs:119:33",
+      "compiled_symbol": "_ZN15hl_i3908_b12_l16events11log_51fc5d017hbef291076689cb4fE",
+      "bytes": 378,
+      "raw_equal_bytes": 346,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 346,
+      "relocation_count": 8,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        56,
+        57,
+        58,
+        59,
+        135,
+        136,
+        137,
+        138,
+        211,
+        212,
+        213,
+        214,
+        219,
+        220,
+        221,
+        222,
+        238,
+        239,
+        240,
+        241,
+        343,
+        344,
+        345,
+        346,
+        368,
+        369,
+        370,
+        371,
+        374,
+        375,
+        376,
+        377
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b12-assets-51fc750",
+      "start_hex": "0x51fc750",
+      "end_hex": "0x51fc8e5",
+      "lead": "l1/src/spot_meta.rs:119:33",
+      "compiled_symbol": "_ZN15hl_i3908_b12_l16events11log_51fc75017hcc13995aacc13de6E",
+      "bytes": 405,
+      "raw_equal_bytes": 373,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 373,
+      "relocation_count": 8,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        56,
+        57,
+        58,
+        59,
+        121,
+        122,
+        123,
+        124,
+        226,
+        227,
+        228,
+        229,
+        234,
+        235,
+        236,
+        237,
+        253,
+        254,
+        255,
+        256,
+        370,
+        371,
+        372,
+        373,
+        395,
+        396,
+        397,
+        398,
+        401,
+        402,
+        403,
+        404
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

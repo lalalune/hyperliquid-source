@@ -114,3 +114,93 @@ fn polling_retries_a_failed_version_and_keeps_a_usable_value() {
     assert!(source.reload_if_changed(&tick(6006), |_| Ok(12), |_| unreachable!()));
     assert_eq!(*source.value(|_| unreachable!()), 12);
 }
+
+#[test]
+fn missing_before_and_after_the_stamp_have_different_error_effects() {
+    use node115_base::file_read::{Document, read_document};
+
+    let file = Fixture::new();
+    let write = |seconds, data: &[u8]| {
+        fs::write(&file.0, data).unwrap();
+        File::open(&file.0)
+            .unwrap()
+            .set_modified(UNIX_EPOCH + Duration::from_secs(seconds))
+            .unwrap();
+    };
+    let load = |path: &str| -> anyhow::Result<u8> {
+        let Document::Text(text) = read_document(path.to_owned())? else {
+            unreachable!()
+        };
+        text.parse().map_err(|_| anyhow::anyhow!("invalid data"))
+    };
+    let tick = |ms| from_unix_millis(ms).unwrap();
+    let mut source = TrackedFile::new(file.0.clone(), 0, 1.0).unwrap();
+    write(10, b"7");
+    assert!(source.reload_if_changed(&tick(0), load, |_| unreachable!()));
+
+    fs::remove_file(&file.0).unwrap();
+    assert!(!source.reload_if_changed(&tick(1001), |_| unreachable!(), |_| unreachable!()));
+    assert_eq!(*source.value(|_| unreachable!()), 7);
+    assert!(source.last_error().is_none());
+
+    write(11, b"8");
+    let mut update = String::new();
+    assert!(!source.reload_if_changed(
+        &tick(2002),
+        |path| {
+            fs::remove_file(path)?;
+            load(path)
+        },
+        |msg| update = msg.to_string(),
+    ));
+    let missing = format!("missing file: {}", file.0);
+    assert_eq!(
+        update,
+        format!(
+            "Error updating FileModTimeTracker for {}: {missing}",
+            file.0
+        )
+    );
+    assert_eq!(source.last_error().unwrap().to_string(), missing);
+    assert_eq!(*source.value(|_| {}), 7);
+
+    write(11, &[0xff]);
+    assert!(!source.reload_if_changed(&tick(3003), load, |_| {}));
+    let error = source.last_error().unwrap().to_string();
+    assert!(error.starts_with(&format!("read_to_string: {}: ", file.0)));
+    assert_eq!(*source.value(|_| {}), 7);
+
+    write(11, b"8!");
+    assert!(!source.reload_if_changed(&tick(4004), load, |_| {}));
+    let mut cached = String::new();
+    assert_eq!(*source.value(|msg| cached = msg.to_string()), 7);
+    assert_eq!(
+        cached,
+        "Last load of FileModTimeTracker failed: invalid data"
+    );
+    write(11, b"8");
+    assert!(source.reload_if_changed(&tick(5005), load, |_| unreachable!()));
+    assert_eq!(*source.value(|_| unreachable!()), 8);
+    assert!(source.last_error().is_none());
+}
+
+#[test]
+fn failed_reload_limits_the_whole_report_but_keeps_the_error() {
+    let file = Fixture::new();
+    let mut source = TrackedFile::new(file.0.clone(), 0, 1.0).unwrap();
+    file.stamp(UNIX_EPOCH + Duration::from_secs(1));
+    let prefix = format!("Error updating FileModTimeTracker for {}: ", file.0);
+    let body = "x".repeat(9_999 - prefix.len());
+    for (ms, tail, expected) in [(0, "", ""), (1001, "y", "y[...]"), (2002, "é", "[...]")] {
+        let error = format!("{body}{tail}");
+        let mut update = String::new();
+        assert!(!source.reload_if_changed(
+            &from_unix_millis(ms).unwrap(),
+            |_| Err(anyhow::Error::msg(error.clone())),
+            |msg| update = msg.to_string(),
+        ));
+        assert_eq!(source.last_error().unwrap().to_string(), error);
+        assert_eq!(update.len(), 9_999 + expected.len());
+        assert_eq!(update, format!("{prefix}{body}{expected}"));
+    }
+}

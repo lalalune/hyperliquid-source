@@ -1,0 +1,16 @@
+[package]
+name = "node"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "hl"
+path = "src/main.rs"
+
+[dependencies]
+ext = { path = "../ext" }
+chrono = { version = "=0.4.38", default-features = false, features = ["now"] }
+tikv-jemallocator = "=0.6.0"
+parking_lot = "=0.12.3"

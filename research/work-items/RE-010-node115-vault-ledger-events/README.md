@@ -30,7 +30,7 @@ d=research/work-items/RE-010-node115-vault-ledger-events
 python3 $d/verify.py          # ~1 s; recomputes everything and must equal records.json byte for byte
 (cd $d && sha256sum -c MANIFEST.sha256)
 cargo test --offline --locked --manifest-path src/vaults/Cargo.toml --target-dir work/vaults --test ledger_events_115
-python3 $d/rust_mutants.py --outdir work/ledger-mutants   # new directory; 25/25 mutants must be caught
+python3 $d/rust_mutants.py --outdir work/ledger-mutants   # new directory; 27/27 mutants must be caught
 ```
 
 Python 3.12.3 with Capstone 5.0.7 and `tools/x86_115.py` (SHA-256 `9bcfa733…a0f`, unchanged). `--write`
@@ -256,11 +256,13 @@ twelve A runs (sites, users, time, hash and delta of every sink call, at the byt
 the hash against the real `0x421dc00` output (swapping `a` and `b` changes it; the four mode runs and the two
 gate runs pin the mode and the whole-dword gate), the field offsets against the
 serializer rows for indices 4, 5 and 7, and the nine sink runs (row images with the run's key pointer, mode 0's
-`now` and row, mode 2's drop). `rust_mutants.py` copies the crate to a new directory and applies 25 mutants of
+`now` and row, mode 2's drop). `rust_mutants.py` copies the crate to a new directory and applies 27 mutants of
 the module (argument order, gate, low-bit gate, mode ignored, field offsets, tag, option offset, users order,
-emission order, row layout, clock order, timed length, dispatch index, and eight on `vaultCreate` and the create
-emission). All 25 fail at least one test. The two review-finding mutants (`event_context(0, ..)` and
-`state_tag & 1 == 1`) passed the previous 8 tests.
+emission order, row layout, clock order, timed length, dispatch index, and ten on `vaultCreate` and the create
+emission). All 27 fail at least one test. The two review-finding mutants (`event_context(0, ..)` and
+`state_tag & 1 == 1`) passed the previous 8 tests; the two `vaultCreate` flag mutants (`flag & 1 == 0`, a later
+review finding, and `flag & 0x7f == 0`) passed the previous 12 tests and fail the create tests that now cover all
+256 flag values (`RE-010-node115-vault-create-ledger-event`, "Review correction 2").
 
 Not modelled in Rust: the writers `0x4e3c5a0`/`0x4e3be20`, Vec growth policy, allocation failure, and the
 callers that would feed `LedgerSink::record` (A's frame provenance).
@@ -290,7 +292,7 @@ The original byte at each site is asserted before patching.
     two gate runs and four mode runs);
   - sink: 9 runs (vector, full vector, None, mode 0, mode 2 unset);
   - controls: 10/10;
-  - Rust: 9/9 replay tests pass (12/12 with the create tests); 25/25 mutants caught.
+  - Rust: 9/9 replay tests pass (12/12 with the create tests); 27/27 mutants caught.
 - Not established:
   - the meaning of the state dword `+0`, the words `+8` and `+0x28` and the mode byte `+0x170a` that feed
     `0x421dc00` (the 32-byte value follows `RE-005-node115-event-context-id`; its arithmetic and MessagePack

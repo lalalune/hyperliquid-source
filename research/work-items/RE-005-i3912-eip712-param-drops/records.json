@@ -1,0 +1,712 @@
+{
+ "work_item": "RE-005-i3912-eip712-param-drops",
+ "issue": 3912,
+ "component": "foundation",
+ "target_binary": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": "research/work-items/RE-005-i3912-eip712-struct-hash-bytes/build.sh",
+ "rebuilt_sha256": "eebb9edc7e0c0b15e82fcf0d612fdf84ac8c49d3c12ad1a19b0873250b6620d5",
+ "rebuilt_bytes": 1324,
+ "records": [
+  {
+   "id": "node115-i3912-eip712-param-drop-44e1fd0",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "drop_in_place<ParamType> used by the action-wire EIP-712 type builders (0x44e1fd0)",
+   "start": 72228816,
+   "end": 72229084,
+   "length": 268,
+   "lsda": 3393568,
+   "already_registered": null,
+   "source_offset": 0,
+   "source_body_sha256": "04fe65ac7a57aa148bb20672c086b6b06166ba81ab9d12a612db33195659cef4",
+   "target_body_sha256": "d446e99f71d40978102aeb6c31295d368b7c39cc4f63690ccacc30be5617f0c2",
+   "compiled_symbol": "_ZN4core3ptr62drop_in_place$LT$ethabi..param_type..param_type..ParamType$GT$17h760c7a8e3cff7243E",
+   "relocations": [
+    {
+     "offset": 48,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 142,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 185,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 221,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 250,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 258,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 264,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 268,
+    "raw_equal_bytes": 240,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 240,
+    "equal_non_relocation_bytes": 240,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     48,
+     49,
+     50,
+     51,
+     142,
+     143,
+     144,
+     145,
+     185,
+     186,
+     187,
+     188,
+     221,
+     222,
+     223,
+     224,
+     250,
+     251,
+     252,
+     253,
+     258,
+     259,
+     260,
+     261,
+     264,
+     265,
+     266,
+     267
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-i3912-eip712-param-drop-44ddd50",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "drop_in_place<[(String, ParamType); 3]> used by the action-wire EIP-712 type builders (0x44ddd50)",
+   "start": 72211792,
+   "end": 72211924,
+   "length": 132,
+   "lsda": 3392432,
+   "already_registered": "node115-deps-wave-copies-44ddd50",
+   "source_offset": 268,
+   "source_body_sha256": "8b8750a514062b33463cba337f42f19a0427b1e62a85af46140ccec4f54892f3",
+   "target_body_sha256": "41a611301dbadd65bfe89b4e28b5570bc5596e6c7cf3e118d3ace0b1004e60b9",
+   "compiled_symbol": "_ZN4core3ptr115drop_in_place$LT$$u5b$$LP$alloc..string..String$C$ethabi..param_type..param_type..ParamType$RP$$u3b$$u20$3$u5d$$GT$17h5a542ecb4f5019e1E",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 109,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 122,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 132,
+    "raw_equal_bytes": 118,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 112,
+    "equal_non_relocation_bytes": 112,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     20,
+     21,
+     23,
+     44,
+     45,
+     109,
+     110,
+     122,
+     123,
+     124,
+     125,
+     128,
+     129,
+     131
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-i3912-eip712-param-drop-44ddde0",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "drop_in_place<[(String, ParamType); 4]> used by the action-wire EIP-712 type builders (0x44ddde0)",
+   "start": 72211936,
+   "end": 72212068,
+   "length": 132,
+   "lsda": 3392460,
+   "already_registered": null,
+   "source_offset": 400,
+   "source_body_sha256": "4aa1d464e12ae632b4b334b91332975ce804a83db66cd77a67bfe242f8ef16de",
+   "target_body_sha256": "8dfacbe00ab55a5c0ed917988fe9a5181d6cc0ac0393a3c20ff15d114bfae998",
+   "compiled_symbol": "_ZN4core3ptr115drop_in_place$LT$$u5b$$LP$alloc..string..String$C$ethabi..param_type..param_type..ParamType$RP$$u3b$$u20$4$u5d$$GT$17hc0f8e3acbf721913E",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 109,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 122,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 132,
+    "raw_equal_bytes": 118,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 112,
+    "equal_non_relocation_bytes": 112,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     20,
+     21,
+     23,
+     44,
+     45,
+     109,
+     110,
+     122,
+     123,
+     124,
+     125,
+     128,
+     129,
+     131
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-i3912-eip712-param-drop-44dde70",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "drop_in_place<[(String, ParamType); 5]> used by the action-wire EIP-712 type builders (0x44dde70)",
+   "start": 72212080,
+   "end": 72212212,
+   "length": 132,
+   "lsda": 3392488,
+   "already_registered": null,
+   "source_offset": 532,
+   "source_body_sha256": "0d8f3dbe54feaa690a5b6970428ba74fe2c2577dcbf7719303ae5558be006258",
+   "target_body_sha256": "189a14740182e317d47d6f83d8f10c156cd2e65683e79977c0e07aaf468529dc",
+   "compiled_symbol": "_ZN4core3ptr115drop_in_place$LT$$u5b$$LP$alloc..string..String$C$ethabi..param_type..param_type..ParamType$RP$$u3b$$u20$5$u5d$$GT$17hc1f42c04c64ca3dbE",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 109,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 122,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 132,
+    "raw_equal_bytes": 118,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 112,
+    "equal_non_relocation_bytes": 112,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     20,
+     21,
+     23,
+     44,
+     45,
+     109,
+     110,
+     122,
+     123,
+     124,
+     125,
+     128,
+     129,
+     131
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-i3912-eip712-param-drop-44ddf00",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "drop_in_place<[(String, ParamType); 6]> used by the action-wire EIP-712 type builders (0x44ddf00)",
+   "start": 72212224,
+   "end": 72212356,
+   "length": 132,
+   "lsda": 3392516,
+   "already_registered": null,
+   "source_offset": 664,
+   "source_body_sha256": "a0ce5b715c97e9d27ce2c1072a99134680bc776d692aa2a66345865a4c3e4d96",
+   "target_body_sha256": "72c94689990024c0f0bdaf87fd8d30190ab58c540ed8e11339e612918e803fd4",
+   "compiled_symbol": "_ZN4core3ptr115drop_in_place$LT$$u5b$$LP$alloc..string..String$C$ethabi..param_type..param_type..ParamType$RP$$u3b$$u20$6$u5d$$GT$17h2a7354fd2aba8a29E",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 109,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 122,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 132,
+    "raw_equal_bytes": 118,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 112,
+    "equal_non_relocation_bytes": 112,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     20,
+     21,
+     23,
+     44,
+     45,
+     109,
+     110,
+     122,
+     123,
+     124,
+     125,
+     128,
+     129,
+     131
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-i3912-eip712-param-drop-44ddf90",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "drop_in_place<[(String, ParamType); 7]> used by the action-wire EIP-712 type builders (0x44ddf90)",
+   "start": 72212368,
+   "end": 72212500,
+   "length": 132,
+   "lsda": 3392544,
+   "already_registered": null,
+   "source_offset": 796,
+   "source_body_sha256": "119a860a8fac3dbf47ffe2e2b2c369e7a479ea5a99518019c56fcfcd0c583a0e",
+   "target_body_sha256": "ed7887e637b7453562f8d352bb8386c4dabafc517fddcb9cabf56a2c6cc69f63",
+   "compiled_symbol": "_ZN4core3ptr115drop_in_place$LT$$u5b$$LP$alloc..string..String$C$ethabi..param_type..param_type..ParamType$RP$$u3b$$u20$7$u5d$$GT$17h75b47961b912b4dcE",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 109,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 122,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 132,
+    "raw_equal_bytes": 118,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 112,
+    "equal_non_relocation_bytes": 112,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     20,
+     21,
+     23,
+     44,
+     45,
+     109,
+     110,
+     122,
+     123,
+     124,
+     125,
+     128,
+     129,
+     131
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-i3912-eip712-param-drop-44de020",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "drop_in_place<[(String, ParamType); 8]> used by the action-wire EIP-712 type builders (0x44de020)",
+   "start": 72212512,
+   "end": 72212644,
+   "length": 132,
+   "lsda": 3392572,
+   "already_registered": null,
+   "source_offset": 928,
+   "source_body_sha256": "f114c3cd46c2dc05270eca4df78ddfb95236b49001389d4aec3c3e5e7e7e530a",
+   "target_body_sha256": "40c3d3489aafd99bf9684d9e7363eca7a18b974d66426791dde2a9ca9a5dfaa6",
+   "compiled_symbol": "_ZN4core3ptr115drop_in_place$LT$$u5b$$LP$alloc..string..String$C$ethabi..param_type..param_type..ParamType$RP$$u3b$$u20$8$u5d$$GT$17ha6f2f6d3bb755ea8E",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 109,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 122,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 132,
+    "raw_equal_bytes": 118,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 112,
+    "equal_non_relocation_bytes": 112,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     20,
+     21,
+     23,
+     44,
+     45,
+     109,
+     110,
+     122,
+     123,
+     124,
+     125,
+     128,
+     129,
+     131
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-i3912-eip712-param-drop-44de0b0",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "drop_in_place<[(String, ParamType); 10]> used by the action-wire EIP-712 type builders (0x44de0b0)",
+   "start": 72212656,
+   "end": 72212788,
+   "length": 132,
+   "lsda": 3392600,
+   "already_registered": null,
+   "source_offset": 1060,
+   "source_body_sha256": "15e6443864c344d1df51a7799a0fe1a8d89c2d333da01b85e61ef50eb0b27d9f",
+   "target_body_sha256": "860c2c31d8827ab5563feb7a0c8f03d8cb51be6b9cd321f52d7978c758d9c5b1",
+   "compiled_symbol": "_ZN4core3ptr116drop_in_place$LT$$u5b$$LP$alloc..string..String$C$ethabi..param_type..param_type..ParamType$RP$$u3b$$u20$10$u5d$$GT$17hcf33f7753b23b89aE",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 109,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 122,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 132,
+    "raw_equal_bytes": 118,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 112,
+    "equal_non_relocation_bytes": 112,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     20,
+     21,
+     23,
+     44,
+     45,
+     109,
+     110,
+     122,
+     123,
+     124,
+     125,
+     128,
+     129,
+     131
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  },
+  {
+   "id": "node115-i3912-eip712-param-drop-44de140",
+   "component": "foundation",
+   "dependency": "rust-core",
+   "target": "node115",
+   "label": "drop_in_place<[(String, ParamType); 12]> used by the action-wire EIP-712 type builders (0x44de140)",
+   "start": 72212800,
+   "end": 72212932,
+   "length": 132,
+   "lsda": 3392628,
+   "already_registered": null,
+   "source_offset": 1192,
+   "source_body_sha256": "d171e2ffff612b99981972d47ac216413a32f51e077f7d3eae0c1ffa0af34d1f",
+   "target_body_sha256": "27048832d2281475144d8deab7387de4bf40187fbcf2d60f8406ab8c8b52deaa",
+   "compiled_symbol": "_ZN4core3ptr116drop_in_place$LT$$u5b$$LP$alloc..string..String$C$ethabi..param_type..param_type..ParamType$RP$$u3b$$u20$12$u5d$$GT$17hb70dd31352baf518E",
+   "relocations": [
+    {
+     "offset": 20,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 44,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 109,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 122,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 128,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "comparison": {
+    "bytes": 132,
+    "raw_equal_bytes": 118,
+    "relocation_bytes": 20,
+    "non_relocation_bytes": 112,
+    "equal_non_relocation_bytes": 112,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     20,
+     21,
+     23,
+     44,
+     45,
+     109,
+     110,
+     122,
+     123,
+     124,
+     125,
+     128,
+     129,
+     131
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ],
+ "summary": {
+  "fdes": 9,
+  "total_bytes": 1324,
+  "relocation_qualified_fdes": 9,
+  "new_fdes": 8,
+  "new_bytes": 1192
+ }
+}

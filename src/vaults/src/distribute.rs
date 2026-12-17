@@ -150,7 +150,9 @@ pub fn distribute_vault(
         let non_positive_warning = user_ledger_change <= 0;
 
         f.net_deposit = f.net_deposit.saturating_sub(user_ledger_change);
-        f.vault_entry_usd = f.vault_entry_usd.saturating_sub(basis_change.max(0));
+        // 0x44aa3c6..0x44aa3ea checks unsigned borrow. A rounded basis
+        // change can exceed the original even at a distribution fraction of 1.
+        f.vault_entry_usd = f.vault_entry_usd.saturating_sub(basis_change).max(0);
 
         total_ledger_change = total_ledger_change.saturating_add(ledger_change);
         total_commission = total_commission.saturating_add(commission_usd);

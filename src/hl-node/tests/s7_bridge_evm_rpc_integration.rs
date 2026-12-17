@@ -10,7 +10,8 @@ use std::sync::{Arc, RwLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use hl_node::bridge::{
-    BridgeMachineError, BridgeRequestKey, BridgeTime, BridgeVoteOutcome, DepositVotePayload,
+    BridgeMachineError, BridgeRequestKey, BridgeTime, BridgeVoteOutcome, DepositElectorate,
+    DepositOutcome, DepositVotePayload, DepositVoter,
     EthEventId, Node115BridgeEvent, ValidatorSetSnapshot, ValidatorStake,
     BRIDGE2_AMOUNT_EXCLUSIVE_MAX, BRIDGE2_ERR_AMOUNT_OUT_OF_RANGE,
     BRIDGE2_ERR_RECOVERY_FAILED, BRIDGE2_ERR_SIGNER_MISMATCH,
@@ -91,24 +92,21 @@ fn bridge2_quorum_deposit_withdrawal_and_prune_on_node_engine() {
         event_type: Node115BridgeEvent::Deposit,
         log_index: 0,
     };
-    let deposit = DepositVotePayload { user, usd: 1_000_000 };
+    let deposit = DepositVotePayload { user, usd: 5_000_000 };
     let t1 = BridgeTime::new(100, 10, 0);
+    let members = std::collections::BTreeSet::new();
+    let electorate = DepositElectorate { validators: &valset, members: &members };
 
     // 40/100 is below strict 2/3 quorum (3*40=120 <= 2*100=200).
-    let o1 = eng
-        .bridge2_state_mut()
-        .vote_eth_deposit(v1, eth_id.clone(), deposit.clone(), t1, &valset)
-        .unwrap();
-    assert!(matches!(o1, BridgeVoteOutcome::Pending { votes: 1, .. }));
+    let vote = DepositVoter::Validator;
+    let o1 = eng.bridge2_state_mut().vote_eth_deposit(vote(v1), &eth_id, &deposit, t1, electorate);
+    assert_eq!(o1, Ok(DepositOutcome::Recorded));
     assert_eq!(eng.bridge2_state().bal, 0);
 
-    // 75/100 satisfies strict 2/3 quorum (3*75=225 > 200) and credits balance atomically.
-    let o2 = eng
-        .bridge2_state_mut()
-        .vote_eth_deposit(v2, eth_id, deposit, t1, &valset)
-        .unwrap();
-    assert!(matches!(o2, BridgeVoteOutcome::QuorumReached { votes: 2, .. }));
-    assert_eq!(eng.bridge2_state().bal, 1_000_000);
+    // 75/100 satisfies strict 2/3 quorum (3*75=225 > 200) and credits the balance.
+    let o2 = eng.bridge2_state_mut().vote_eth_deposit(vote(v2), &eth_id, &deposit, t1, electorate);
+    assert_eq!(o2, Ok(DepositOutcome::Finished { credited: true }));
+    assert_eq!(eng.bridge2_state().bal, 5_000_000);
 
     // Negative control: withdrawal >= BRIDGE2_AMOUNT_EXCLUSIVE_MAX rejected with 0x154.
     let cap_err = eng
@@ -122,7 +120,7 @@ fn bridge2_quorum_deposit_withdrawal_and_prune_on_node_engine() {
         .bridge2_state_mut()
         .request_withdrawal(user, dest, 400_000, 7)
         .unwrap();
-    assert_eq!(eng.bridge2_state().bal, 600_000);
+    assert_eq!(eng.bridge2_state().bal, 4_600_000);
 
     // Negative controls on sign_withdrawal: recovery fail (0x7e) and signer mismatch (0x12e).
     let rec_err = eng
@@ -172,17 +170,17 @@ fn bridge2_quorum_deposit_withdrawal_and_prune_on_node_engine() {
     assert_eq!(eng.bridge2_state().last_pruned_deposit_block_number, 500);
     assert!(matches!(
         eng.bridge2_state_mut().vote_eth_deposit(
-            v1,
-            EthEventId {
+            vote(v1),
+            &EthEventId {
                 block_number: 500,
                 tx_hash: [0x55u8; 32],
                 t: 2,
                 event_type: Node115BridgeEvent::Deposit,
                 log_index: 1,
             },
-            DepositVotePayload { user, usd: 1 },
+            &DepositVotePayload { user, usd: 1 },
             t2,
-            &valset,
+            electorate,
         ),
         Err(BridgeMachineError::PrunedDepositBlock { block_number: 500, last_pruned: 500 })
     ));
@@ -362,6 +360,7 @@ fn info_api_server_from_live_node_engine_snapshot_and_new_mit_crates() {
                 reduce_only: false,
                 timestamp: 1_700_000_010,
                 cloid: None,
+                builder: None,
             },
             &mut risk,
             &mut sink,

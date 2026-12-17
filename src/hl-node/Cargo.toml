@@ -18,9 +18,11 @@ dex-registry = { path = "../dex-registry" }
 evm = { path = "../evm" }
 evm-rpc = { path = "../evm-rpc" }
 exchange = { path = "../exchange" }
-global-constants = { path = "../global-constants" }
+global-constants = { path = "../global-constants", features = ["node-json"] }
 info-api = { path = "../info-api" }
 l1-shared = { path = "../l1-shared" }
+node115-agent-erase-state = { path = "../node115-agent-erase-state", features = ["tracker"] }
+node115-nonce-key-decode = { path = "../node115-nonce-key-decode" }
 net-utils = { path = "../net-utils" }
 node-runtime = { path = "../node-runtime" }
 node115-abci = { path = "../node115-abci" }
@@ -158,6 +160,7 @@ shlex = { path = "../node115-consensus/vendor/shlex-2.0.1" }
 arrayvec = { path = "vendor/arrayvec-0.7.9" }
 rust_decimal = { path = "vendor/rust_decimal-1.36.0" }
 cfg-if = { path = "../net-utils/vendor/cfg-if-1.0.5" }
+cpufeatures = { path = "../node115-db/vendor/cpufeatures-0.3.1" }
 libc = { path = "../net-utils/vendor/libc-0.2.191" }
 lock_api = { path = "../net-utils/vendor/lock_api-0.4.14" }
 parking_lot = { path = "../net-utils/vendor/parking_lot-0.12.3" }

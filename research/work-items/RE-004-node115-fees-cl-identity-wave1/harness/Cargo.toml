@@ -1,0 +1,13 @@
+[workspace]
+members = ["ext", "l1", "bin"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+
+# One codegen unit per module (explicit count disables small-CGU merging), as in
+# the RE-004 Wave-20 fp-l1 precedent.
+[profile.release.package.hl_cl_fees_l1]
+codegen-units = 256

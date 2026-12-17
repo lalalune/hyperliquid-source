@@ -8,6 +8,7 @@
   "0x28cd7a0": 45860,
   "0x2c43ef0": 456,
   "0x2c440c0": 2111,
+  "0x38b5600": 873,
   "0x4477d00": 2407,
   "0x55a5b70": 456,
   "0x55a5d40": 456
@@ -336,6 +337,42 @@
    "va": "0x44785ec",
    "asm": "test cl, cl",
    "expected": "test cl, cl"
+  },
+  {
+   "claim": "E",
+   "va": "0x4477da8",
+   "asm": "mov rdi, r13",
+   "expected": "mov rdi, r13"
+  },
+  {
+   "claim": "E",
+   "va": "0x4477dab",
+   "asm": "mov rsi, r12",
+   "expected": "mov rsi, r12"
+  },
+  {
+   "claim": "E",
+   "va": "0x38b561b",
+   "asm": "mov rcx, qword ptr [rdi + 0x10]",
+   "expected": "mov rcx, qword ptr [rdi + 0x10]"
+  },
+  {
+   "claim": "E",
+   "va": "0x38b5655",
+   "asm": "mov rcx, qword ptr [rsi + 0x10]",
+   "expected": "mov rcx, qword ptr [rsi + 0x10]"
+  },
+  {
+   "claim": "E",
+   "va": "0x37c1b90",
+   "asm": "cmp bpl, byte ptr [rcx - 8]",
+   "expected": "cmp bpl, byte ptr [rcx - 8]"
+  },
+  {
+   "claim": "E",
+   "va": "0x37c1c08",
+   "asm": "movzx ebp, byte ptr [rdx + 0x18]",
+   "expected": "movzx ebp, byte ptr [rdx + 0x18]"
   },
   {
    "claim": "D",
@@ -903,6 +940,63 @@
      0
     ],
     "changed_bytes": []
+   }
+  ],
+  "compare": [
+   {
+    "new": [
+     [
+      0,
+      5
+     ]
+    ],
+    "old": [
+     [
+      0,
+      5
+     ]
+    ],
+    "result": 0
+   },
+   {
+    "new": [
+     [
+      0,
+      6
+     ]
+    ],
+    "old": [
+     [
+      0,
+      5
+     ]
+    ],
+    "result": 1
+   },
+   {
+    "new": [],
+    "old": [],
+    "result": 0
+   },
+   {
+    "new": [],
+    "old": [
+     [
+      0,
+      5
+     ]
+    ],
+    "result": "panic: Option::unwrap None"
+   },
+   {
+    "new": [
+     [
+      0,
+      5
+     ]
+    ],
+    "old": [],
+    "result": "panic: Option::unwrap None"
    }
   ]
  }

@@ -1,0 +1,29 @@
+Packet RE-001-i3925-vaults-json-i64-entry, offline log. Target artifacts/node/115/hl-node sha256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+overlaps.py is the box helper that lists overlapping node115 windows across research/byte-windows shards.
+
+$ python3 -B research/work-items/RE-001-i3925-vaults-json-i64-entry/verify.py --rebuild --callers
+rebuilt _ZN10serde_core3ser12SerializeMap15serialize_entry17h78f15742bac0cad9E 396 B, relocations 9
+masked occurrences in .text: ['0x159b710', '0x159c8b0', '0x2ebf720']
+unclaimed masked occurrence 0x159b710 callee mismatches: [('0x1599300', 'FDE', 434, 'B vs rebuilt', 474, 'B')]
+unclaimed masked occurrence 0x2ebf720 callee mismatches: [('0x2eac1f0', 'FDE', 434, 'B vs rebuilt', 474, 'B')]
+0x159c8b0 396 B relocs 9 rodata literals equal 1 raw_equal False relocation_bytes 36 negative {'bit_flips_rejected': 360, 'bit_flip_sites': 360, 'reloc_shifts_rejected': 9, 'truncation_rejected': 1}
+  callees masked-equal to rebuilt bodies: [('ts17h991a62ec975d5ce0E.llvm.11702624264792293840', '0x159cbe0', 552), ('6417he049e7b2f60ff0bfE.llvm.11702624264792293840', '0x1599120', 474), ('serve21do_reserve_and_handle17h5ef878f269199600E', '0x14cac50', 142)]
+  rel32 sites into 0x159c8b0 ['0x1545f4e'] vaults caller windows []
+rebuild reproduces committed body, relocations and callee checks
+VERIFIED research/work-items/RE-001-i3925-vaults-json-i64-entry: 1 FDEs relocation-qualified, 396 B, 36 relocation bytes, 0 non-relocation differences
+
+$ python3 -B research/work-items/RE-001-i3925-vaults-json-i64-entry/register.py
+1 unclaimed of 1 records: 0 added, 1 replaced
+
+$ overlaps.py   (empty = none)
+
+$ head of the 474-B value callee 0x1599120 (capstone)
+0x1599120 push r15
+0x1599122 push r14
+0x1599124 push r12
+0x1599126 push rbx
+0x1599127 sub rsp, 0x28
+0x159912b mov rbx, rdi
+0x159912e mov rcx, rsi
+0x1599131 neg rcx
+0x1599134 cmovs rcx, rsi

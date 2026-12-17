@@ -51,6 +51,40 @@ class TestAuditI8595RelroVtableUnwind115(unittest.TestCase):
             xref['registered_node115_windows'], snap['registered_node115_windows']
         )
 
+    def test_cross_reference_counts_sharded_windows(self):
+        import json
+        import tempfile
+
+        # Since the registry was sharded, research/byte-windows.json lists
+        # shards and keeps only a few windows inline.
+        def window(start, target='node115', **extra):
+            return dict(id=f'w-{start:x}', target=target, start=start, end=start + 16, **extra)
+
+        cie = 0x730230
+        fdes = [(a, a + 16, cie, None) for a in (0x1000, 0x2000, 0x3000, 0x4000)]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / 'research/byte-windows').mkdir(parents=True)
+            shard = dict(schema_version=1, windows=[window(0x1000), window(0x2000, dependency='x'),
+                                                    window(0x4000, target='visor')])
+            (root / 'research/byte-windows/a.json').write_text(json.dumps(shard))
+            index = dict(schema_version=1, shards=['research/byte-windows/a.json'], windows=[window(0x3000)],
+                         evidence_sha256={})
+            (root / 'research/byte-windows.json').write_text(json.dumps(index))
+            xref = audit.cross_reference_byte_windows(root, fdes, {0x2000, 0x4000})
+            self.assertEqual(xref['registered_node115_windows'], 3)
+            self.assertEqual(xref['registered_first_party_windows'], 2)
+            self.assertEqual(xref['data_rel_ro_unique_text_fdes_matched'], 1)
+            self.assertEqual(xref['per_cie_coverage']['0x730230']['unmatched_fdes'], 1)
+            # An unsharded registry keeps working; a listed shard must exist.
+            del index['shards']
+            (root / 'research/byte-windows.json').write_text(json.dumps(index))
+            self.assertEqual(audit.cross_reference_byte_windows(root, fdes, set())['registered_node115_windows'], 1)
+            index['shards'] = ['research/byte-windows/missing.json']
+            (root / 'research/byte-windows.json').write_text(json.dumps(index))
+            with self.assertRaises(ValueError):
+                audit.cross_reference_byte_windows(root, fdes, set())
+
     def test_negative_corruption_controls_fail_closed(self):
         committed = audit.load_json(PACKET_DIR / 'records.json')
         controls = audit.run_negative_controls(committed['static_elf_ground_truth'])

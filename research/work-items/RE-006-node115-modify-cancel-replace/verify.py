@@ -256,10 +256,24 @@ def writes_reg(ins, reg_names):
     return bool(written_families(ins, reg_names))
 
 
+# Capstone 5.0.7 marks the memory destination of SSE stores as read only, for
+# example `movups xmmword ptr [rsp + 0x78], xmm0` at 0x58df479. A memory first
+# operand of a multi-operand instruction is therefore also treated as written,
+# unless the instruction only compares it (as in RE-006-node115-modify-replace-slot-reuse).
+COMPARE_FIRST = frozenset({'cmp', 'test', 'bt'})
+
+
+def mem_written(ins, index, op):
+    """Whether memory operand `index` of `ins` is written."""
+    if op.access & capstone.CS_AC_WRITE:
+        return True
+    return index == 0 and len(ins.operands) > 1 and ins.mnemonic not in COMPARE_FIRST
+
+
 def writes_stack(ins, lo, hi):
-    for op in ins.operands:
+    for i, op in enumerate(ins.operands):
         if op.type == X86_OP_MEM and op.mem.base == X86_REG_RSP and op.mem.index == 0:
-            if op.access & capstone.CS_AC_WRITE:
+            if mem_written(ins, i, op):
                 s, e = op.mem.disp, op.mem.disp + op.size
                 if s < hi and lo < e:
                     return True

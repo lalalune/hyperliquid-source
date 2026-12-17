@@ -129,7 +129,7 @@ class Object:
 
 def compile_probe(directory):
     env = {**os.environ, 'CARGO_TARGET_DIR': str(directory), 'RUSTFLAGS': '-Csymbol-mangling-version=v0'}
-    subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', '--locked', '--', '-Ccodegen-units=16', '-Csave-temps'],
+    subprocess.run(['cargo', '+1.95.0', 'rustc', '--release', '--locked', '--target', 'x86_64-unknown-linux-gnu', '--', '-Ccodegen-units=16', '-Csave-temps'],
                    cwd=HERE, env=env, check=True)
 
 
@@ -141,7 +141,7 @@ def portable(symbol):
 def extract(directory):
     """Follow each layout function to the one L1Map::insert symbol it calls and return that function."""
     functions = {}
-    for path in sorted((Path(directory)/'release/deps').glob('l1map_insert_probe-*.o')):
+    for path in sorted((Path(directory)/'x86_64-unknown-linux-gnu/release/deps').glob('l1map_insert_probe-*.o')):
         if path.read_bytes()[:4] != b'\x7fELF':
             continue
         obj = Object(path)

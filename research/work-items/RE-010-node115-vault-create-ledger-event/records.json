@@ -836,6 +836,149 @@
   [
    "inner_a flag je retargeted to the non-zero side (0x559b413 rel32 -> 0)",
    "FAIL: inner_a: flag 0 reaches only the 10000.0 load, a non-zero flag only the xorpd"
+  ],
+  [
+   "arm cmp byte [rsp+0x18],0 -> test byte [rsp+0x18],1 (0x2c3deb3 80 7c -> f6 44, 0x2c3deb7 0 -> 1)",
+   "FAIL: arm: only the byte value 0 reaches the flag-0 side; 1, 2, 0x80 and every other value do not"
+  ],
+  [
+   "inner_a je -> jns after test r12b,r12b (0x559b412 0x84 -> 0x89)",
+   "FAIL: inner_a: only the byte value 0 reaches the flag-0 side; 1, 2, 0x80 and every other value do not"
+  ]
+ ],
+ "flag_domain_controls": [
+  [
+   "inner_a outer stores 1, not 0, at [rsp+7] (0x54a4941 0 -> 1)",
+   "FAIL: inner_a: 0x54a493d stores the constant 0 at [rsp+7]"
+  ],
+  [
+   "inner_b outer stores 1, not 0, at [rsp+7] (0x54a5051 0 -> 1)",
+   "FAIL: inner_b: 0x54a504d stores the constant 0 at [rsp+7]"
+  ],
+  [
+   "arm outer stores 1, not 0, at [rsp+7] (0x2bdd751 0 -> 1)",
+   "FAIL: arm: 0x2bdd74d stores the constant 0 at [rsp+7]"
+  ],
+  [
+   "inner_a outer: mov qword [rsp+0x20],0 -> [rsp+4], a second write over the flag byte (0x54a4abd)",
+   "FAIL: inner_a: the only writes to [rsp+7] and to [rsp+0x108] in the FDE are the store and the pointer"
+  ],
+  [
+   "inner_a wrapper: mov [rsp+0x30],rcx -> [rsp+0x20], overwriting the kept closure (0x559121a)",
+   "FAIL: inner_a: the closure is neither overwritten nor used before 0x5591392"
+  ],
+  [
+   "arm wrapper: mov r13,rcx -> mov r14,rcx, overwriting the kept closure (0x2c3c816)",
+   "FAIL: arm: the closure is neither overwritten nor used before 0x2c3c8f4"
+  ],
+  [
+   "inner_a body: mov [rsp+0x228],r9 -> [rsp+0xb0] between the spill and the reload (0x559aeb5)",
+   "FAIL: inner_a: [rsp+0xb0] is not written and rsp does not move between the spill and the reload"
+  ],
+  [
+   "inner_a body: mov r9,[rsp+8] -> mov r15,[rsp+8] between the read and the spill (0x559ad18)",
+   "FAIL: inner_a: r15 (callee-saved) is not written between the read and the spill"
+  ],
+  [
+   "inner_b body reads closure +0x80, not +0x88 (0x559e948)",
+   "FAIL: inner_b: mov rbp,rsi; mov rdi,[rbp+0x88]; movzx r15d,byte [rdi]"
+  ],
+  [
+   "a RELATIVE relocation naming inner_a 0x559ac10 (address-taken body)",
+   "FAIL: inner_a: the body's only references are the two calls in its wrapper 0x5591200"
+  ]
+ ],
+ "flag_test_runs": {
+  "arm": {
+   "flag": "byte [rsp+0x18]",
+   "from": "0x2c3deb3",
+   "nonzero_side": "0x2c3debe",
+   "nonzero_side_count": 255,
+   "values_run": 256,
+   "zero_side": "0x2c3dfdc",
+   "zero_side_values": [
+    0
+   ]
+  },
+  "inner_a": {
+   "flag": "r12 (zero-extended byte)",
+   "from": "0x559b40e",
+   "nonzero_side": "0x559b417",
+   "nonzero_side_count": 255,
+   "values_run": 256,
+   "zero_side": "0x559b51f",
+   "zero_side_values": [
+    0
+   ]
+  },
+  "inner_b": {
+   "flag": "r12 (zero-extended byte)",
+   "from": "0x559f0fe",
+   "nonzero_side": "0x559f107",
+   "nonzero_side_count": 255,
+   "values_run": 256,
+   "zero_side": "0x559f20f",
+   "zero_side_values": [
+    0
+   ]
+  }
+ },
+ "slot_controls": [
+  [
+   "inner_a: movaps [rsp+0x100],xmm0 (0x559b7e4) -> [rsp+0xb0], a store over the amount slot on its path",
+   "FAIL: inner_a: [rsp+0xb8,0xc0) from 0x559ac84 reaches 0x559b98d unchanged (clobber ['0x559b7e4'], moves ['0x559b1b2', '0x559b1b3', '0x559b1ba'], inside [])"
+  ],
+  [
+   "inner_a: the same store -> [rsp+0x90], over the vault slot",
+   "FAIL: inner_a: [rsp+0x90,0xa0) from 0x559acd1 reaches 0x559b9d1 unchanged (clobber ['0x559b7e4'], moves ['0x559b1b2', '0x559b1b3', '0x559b1ba'], inside [])"
+  ],
+  [
+   "inner_a: the same store -> [rsp+0x210], over the first-user slot",
+   "FAIL: inner_a: [rsp+0x210,0x220) from 0x559acbb reaches 0x559ba32 unchanged (clobber ['0x559b7e4'], moves ['0x559b1b2', '0x559b1b3', '0x559b1ba'], inside [])"
+  ],
+  [
+   "inner_a: lea rsi,[rsp+0x140] (0x559ad86) -> [rsp+0xb8], the amount slot's address leaves on its path",
+   "FAIL: inner_a: [rsp+0xb8,0xc0) from 0x559ac84 reaches 0x559b98d unchanged (clobber [], moves ['0x559b1b2', '0x559b1b3', '0x559b1ba'], inside ['0x559ad86'])"
+  ],
+  [
+   "inner_a: lea rdx,[rsp+0x50] (0x559b7ff) -> [rsp+0x58], not the A copy",
+   "FAIL: inner_a: below the amount slot only the A copy leaves rsp"
+  ],
+  [
+   "inner_b: entry mov rdx,[rsi+0x78] (0x559e93a) reads closure +0x70, the vault pointer",
+   "FAIL: inner_b: entry copies {'0x60': (104, 16, 4), '0x50': (104, 0, 16), '0x70': (112, 0, 16), '0x80': (112, 16, 4), '0xb8': (112, 0, 8), '0x220': (104, 16, 4),"
+  ],
+  [
+   "arm: entry mov [rsp+0x88],rdx (0x2c3d714) -> [rsp+0x80]",
+   "FAIL: arm: entry copies {'0x80': (120, 0, 8), '0x70': (104, 0, 16), '0x40': (112, 0, 16), '0x50': (112, 16, 4), '0x18': (136, 0, 1), '0x1f0': (104, 16, 4), '0x1"
+  ],
+  [
+   "inner_a: add rsp,0x10 after Vault::new (0x559b1ba) -> add rsp,0x18",
+   "FAIL: inner_a: Vault::new is called between push rbx; push rax and add rsp,0x10"
+  ],
+  [
+   "inner_a: mov [rsp+0x228],r9 (0x559aeb1) -> [rsp+0x10], over the closure spill before its reload",
+   "FAIL: inner_a: rbp holds its value until the spill, and [rsp+0x10] holds it until the reload"
+  ],
+  [
+   "arm: mov [rsp+0x30],rbp (0x2c3d94c) -> [rsp+8], over the closure spill before its reload",
+   "FAIL: arm: r13 holds its value until the spill, and [rsp+0x8] holds it until the reload"
+  ],
+  [
+   "Vault::new: xor ebp,ebp (0x44ae4a8) -> xor eax,eax between the deposit load and mov rcx,rax",
+   "FAIL: Vault::new: rax keeps the loaded word to rcx and the move-core call"
+  ],
+  [
+   "Vault::new reads [r9+0x38], not [r9+0x40] (0x44ae347)",
+   "FAIL: Vault::new: straight line to mov rax,[r9+0x40] with r9 as received"
+  ],
+  [
+   "inner_a outer: mov [rsp+0x128],rcx (0x54a47b3) -> [rsp+0x120], over the amount word before the call",
+   "FAIL: inner_a: [rsp+0x120] is not rewritten before the wrapper call, and only the closure's pointer to it leaves ([('0x54a4b3b', '0x120')])"
+  ],
+  [
+   "arm outer: movups xmm0,[rbx+0x40] (0x2bdd8d2) reads [rbx+0x48]",
+   "FAIL: arm: outer word copies [('mov', 'rcx, qword ptr [rbx + 0x40]'), ('mov', 'qword ptr [rsp + 0x120], rcx'), ('movups', 'xmm0, xmmword ptr [rbx + 0x48]'), ('m"
   ]
  ],
  "static": {
@@ -971,6 +1114,10 @@
      "stores_on_path": [],
      "vault_new_r8": "0x2c3dc1b"
     },
+    "jcc_insn": [
+     "je",
+     "0x2c3dfdc"
+    ],
     "nonzero_side": "0x2c3debe",
     "reached": {
      "nonzero_side": 319,
@@ -979,6 +1126,11 @@
     "test": [
      "0x2c3deb3",
      "0x2c3deb8"
+    ],
+    "test_insn": [
+     "cmp",
+     "byte ptr [rsp + 0x18], 0",
+     "807c241800"
     ],
     "xorpd": "0x2c3e305",
     "xorpd_predecessors": [
@@ -1034,6 +1186,10 @@
      ],
      "vault_new_r8": "0x559b18e"
     },
+    "jcc_insn": [
+     "je",
+     "0x559b51f"
+    ],
     "nonzero_side": "0x559b417",
     "reached": {
      "nonzero_side": 436,
@@ -1042,6 +1198,11 @@
     "test": [
      "0x559b40e",
      "0x559b411"
+    ],
+    "test_insn": [
+     "test",
+     "r12b, r12b",
+     "4584e4"
     ],
     "xorpd": "0x559b989",
     "xorpd_predecessors": [
@@ -1098,6 +1259,10 @@
      ],
      "vault_new_r8": "0x559ee7e"
     },
+    "jcc_insn": [
+     "je",
+     "0x559f20f"
+    ],
     "nonzero_side": "0x559f107",
     "reached": {
      "nonzero_side": 443,
@@ -1107,6 +1272,11 @@
      "0x559f0fe",
      "0x559f101"
     ],
+    "test_insn": [
+     "test",
+     "r12b, r12b",
+     "4584e4"
+    ],
     "xorpd": "0x559f679",
     "xorpd_predecessors": [
      "0x559f39b",
@@ -1114,6 +1284,1584 @@
      "0x559f674"
     ],
     "zero_side": "0x559f20f"
+   }
+  },
+  "flag_domain": {
+   "census": {
+    "arm": {
+     "body": "0x2c3d6a0",
+     "callers": [
+      [
+       "0x2c3c8fa",
+       "call"
+      ],
+      [
+       "0x2c3c95b",
+       "call"
+      ]
+     ],
+     "outer": "0x2bdd3b0",
+     "outer_callers": [
+      [
+       "0x283b3ba",
+       "call"
+      ]
+     ],
+     "wrapper": "0x2c3c800",
+     "wrapper_callers": [
+      [
+       "0x2bdd9ac",
+       "call"
+      ]
+     ]
+    },
+    "inner_a": {
+     "body": "0x559ac10",
+     "callers": [
+      [
+       "0x559139a",
+       "call"
+      ],
+      [
+       "0x55913fc",
+       "call"
+      ]
+     ],
+     "outer": "0x54a45a0",
+     "outer_callers": [
+      [
+       "0x532e9fa",
+       "call"
+      ]
+     ],
+     "wrapper": "0x5591200",
+     "wrapper_callers": [
+      [
+       "0x54a4b9c",
+       "call"
+      ]
+     ]
+    },
+    "inner_b": {
+     "body": "0x559e900",
+     "callers": [
+      [
+       "0x558fb7a",
+       "call"
+      ],
+      [
+       "0x558fbdc",
+       "call"
+      ]
+     ],
+     "outer": "0x54a4cb0",
+     "outer_callers": [
+      [
+       "0x532e84a",
+       "call"
+      ]
+     ],
+     "wrapper": "0x558f9e0",
+     "wrapper_callers": [
+      [
+       "0x54a52ac",
+       "call"
+      ]
+     ]
+    },
+    "vault_new": {
+     "references": [
+      [
+       "0x64e7b90",
+       8
+      ]
+     ],
+     "slot_calls": [
+      "0x2c3dc3e",
+      "0x559b1b4",
+      "0x559eea4"
+     ]
+    }
+   },
+   "chains": {
+    "arm": {
+     "body": {
+      "dominated": [
+       "0x2c3dc1b",
+       "0x2c3deb3"
+      ],
+      "entry": [
+       [
+        "0x2c3d6b4",
+        "r13, rsi"
+       ],
+       [
+        "0x2c3d6e5",
+        "rdi, qword ptr [r13 + 0x88]"
+       ],
+       [
+        "0x2c3d71f",
+        "edx, byte ptr [rdi]"
+       ]
+      ],
+      "fde": [
+       "0x2c3d6a0",
+       "0x2c3e8ae"
+      ],
+      "frame": "0x3c8",
+      "frame_byte_reads": [
+       "0x2c3dc1b",
+       "0x2c3deb3"
+      ],
+      "other_rsp_writes": [
+       "0x2c3dc3c",
+       "0x2c3dc3d",
+       "0x2c3dc44"
+      ],
+      "register_uses": [],
+      "spill": [
+       "0x2c3d722",
+       "byte ptr [rsp + 0x18], dl"
+      ],
+      "writes_outside_frame_before_read": [
+       [
+        "0x2c3d6ce",
+        "qword ptr [rdx + 0x58], rcx"
+       ]
+      ]
+     },
+     "outer": {
+      "call": [
+       "0x2bdd9ac",
+       "0x2c3c800"
+      ],
+      "closure": [
+       "0x2bdd99c",
+       "r8, [rsp + 0x80]"
+      ],
+      "dominate_call": [
+       "0x2bdd74d",
+       "0x2bdd970",
+       "0x2bdd99c"
+      ],
+      "fde": [
+       "0x2bdd3b0",
+       "0x2bddab2"
+      ],
+      "frame": "0x168",
+      "pointer": [
+       "0x2bdd96b",
+       "0x2bdd970",
+       "closure +0x88"
+      ],
+      "rsp_addresses_at_or_below_flag": [
+       [
+        "0x2bdd96b",
+        7
+       ]
+      ],
+      "store": [
+       "0x2bdd74d",
+       "byte ptr [rsp + 7], 0",
+       "c644240700"
+      ],
+      "writes_to_closure_slot": [
+       "0x2bdd970"
+      ],
+      "writes_to_flag_byte": [
+       "0x2bdd74d"
+      ]
+     },
+     "wrapper": {
+      "calls": [
+       [
+        "0x2c3c8f4",
+        "0x2c3c8fa",
+        52
+       ],
+       [
+        "0x2c3c955",
+        "0x2c3c95b",
+        26
+       ]
+      ],
+      "fde": [
+       "0x2c3c800",
+       "0x2c3cb7b"
+      ],
+      "frame": "0x188",
+      "highest_rsp_store_end": "0xb4",
+      "keep": [
+       "0x2c3c811",
+       "r14, r8"
+      ]
+     }
+    },
+    "inner_a": {
+     "body": {
+      "dominated": [
+       "0x559b08e",
+       "0x559b18e",
+       "0x559b40e"
+      ],
+      "entry": [
+       [
+        "0x559ac24",
+        "rbp, rsi"
+       ],
+       [
+        "0x559ac55",
+        "rdi, qword ptr [rbp + 0x88]"
+       ],
+       [
+        "0x559ac8f",
+        "r15d, byte ptr [rdi]"
+       ]
+      ],
+      "fde": [
+       "0x559ac10",
+       "0x559c260"
+      ],
+      "frame": "0x3d8",
+      "frame_byte_reads": [
+       "0x559b08e"
+      ],
+      "other_rsp_writes": [
+       "0x559b1b2",
+       "0x559b1b3",
+       "0x559b1ba"
+      ],
+      "register_uses": [
+       "0x559b18e",
+       "0x559b40e"
+      ],
+      "spill": [
+       "0x559ad2d",
+       "byte ptr [rsp + 0xb0], r15b"
+      ],
+      "writes_outside_frame_before_read": [
+       [
+        "0x559ac3e",
+        "qword ptr [rdx + 0x58], rcx"
+       ]
+      ]
+     },
+     "outer": {
+      "call": [
+       "0x54a4b9c",
+       "0x5591200"
+      ],
+      "closure": [
+       "0x54a4b8c",
+       "r8, [rsp + 0x80]"
+      ],
+      "dominate_call": [
+       "0x54a493d",
+       "0x54a4b60",
+       "0x54a4b8c"
+      ],
+      "fde": [
+       "0x54a45a0",
+       "0x54a4ca2"
+      ],
+      "frame": "0x168",
+      "pointer": [
+       "0x54a4b5b",
+       "0x54a4b60",
+       "closure +0x88"
+      ],
+      "rsp_addresses_at_or_below_flag": [
+       [
+        "0x54a4b5b",
+        7
+       ]
+      ],
+      "store": [
+       "0x54a493d",
+       "byte ptr [rsp + 7], 0",
+       "c644240700"
+      ],
+      "writes_to_closure_slot": [
+       "0x54a4b60"
+      ],
+      "writes_to_flag_byte": [
+       "0x54a493d"
+      ]
+     },
+     "wrapper": {
+      "calls": [
+       [
+        "0x5591392",
+        "0x559139a",
+        96
+       ],
+       [
+        "0x55913f4",
+        "0x55913fc",
+        46
+       ]
+      ],
+      "fde": [
+       "0x5591200",
+       "0x5591630"
+      ],
+      "frame": "0x198",
+      "highest_rsp_store_end": "0x128",
+      "keep": [
+       "0x5591211",
+       "qword ptr [rsp + 0x20], r8"
+      ]
+     }
+    },
+    "inner_b": {
+     "body": {
+      "dominated": [
+       "0x559ed7e",
+       "0x559ee7e",
+       "0x559f0fe"
+      ],
+      "entry": [
+       [
+        "0x559e914",
+        "rbp, rsi"
+       ],
+       [
+        "0x559e945",
+        "rdi, qword ptr [rbp + 0x88]"
+       ],
+       [
+        "0x559e97f",
+        "r15d, byte ptr [rdi]"
+       ]
+      ],
+      "fde": [
+       "0x559e900",
+       "0x559ff73"
+      ],
+      "frame": "0x3d8",
+      "frame_byte_reads": [
+       "0x559ed7e"
+      ],
+      "other_rsp_writes": [
+       "0x559eea2",
+       "0x559eea3",
+       "0x559eeaa"
+      ],
+      "register_uses": [
+       "0x559ee7e",
+       "0x559f0fe"
+      ],
+      "spill": [
+       "0x559ea1d",
+       "byte ptr [rsp + 0xb0], r15b"
+      ],
+      "writes_outside_frame_before_read": [
+       [
+        "0x559e92e",
+        "qword ptr [rdx + 0x58], rcx"
+       ]
+      ]
+     },
+     "outer": {
+      "call": [
+       "0x54a52ac",
+       "0x558f9e0"
+      ],
+      "closure": [
+       "0x54a529c",
+       "r8, [rsp + 0x80]"
+      ],
+      "dominate_call": [
+       "0x54a504d",
+       "0x54a5270",
+       "0x54a529c"
+      ],
+      "fde": [
+       "0x54a4cb0",
+       "0x54a53b2"
+      ],
+      "frame": "0x168",
+      "pointer": [
+       "0x54a526b",
+       "0x54a5270",
+       "closure +0x88"
+      ],
+      "rsp_addresses_at_or_below_flag": [
+       [
+        "0x54a526b",
+        7
+       ]
+      ],
+      "store": [
+       "0x54a504d",
+       "byte ptr [rsp + 7], 0",
+       "c644240700"
+      ],
+      "writes_to_closure_slot": [
+       "0x54a5270"
+      ],
+      "writes_to_flag_byte": [
+       "0x54a504d"
+      ]
+     },
+     "wrapper": {
+      "calls": [
+       [
+        "0x558fb72",
+        "0x558fb7a",
+        96
+       ],
+       [
+        "0x558fbd4",
+        "0x558fbdc",
+        46
+       ]
+      ],
+      "fde": [
+       "0x558f9e0",
+       "0x558fe10"
+      ],
+      "frame": "0x198",
+      "highest_rsp_store_end": "0x128",
+      "keep": [
+       "0x558f9f1",
+       "qword ptr [rsp + 0x20], r8"
+      ]
+     }
+    }
+   },
+   "domain": {
+    "arm": [
+     0
+    ],
+    "inner_a": [
+     0
+    ],
+    "inner_b": [
+     0
+    ]
+   },
+   "fee_tail": {
+    "arm": [
+     "0x2c3e27f",
+     10000.0
+    ],
+    "inner_a": [
+     "0x559b907",
+     10000.0
+    ],
+    "inner_b": [
+     "0x559f5f7",
+     10000.0
+    ]
+   },
+   "unreachable_tail": {
+    "arm": "0x2c3e2fb",
+    "inner_a": "0x559b989",
+    "inner_b": "0x559f679"
+   }
+  },
+  "mode_word": {
+   "context_arg": [
+    "0x44ae596",
+    "rsi, [rsp + 0xc8]"
+   ],
+   "move_core_call": "0x44ae5ad",
+   "move_core_compares": [
+    [
+     "0x44ae82d",
+     "cmp",
+     "r15, 1"
+    ],
+    [
+     "0x44ae911",
+     "cmp",
+     "r15d, 2"
+    ]
+   ],
+   "move_core_load": [
+    "0x44ae82a",
+    "r15, qword ptr [rsi]"
+   ],
+   "store": [
+    "0x44ae577",
+    "qword ptr [rsp + 0xc8], rdx"
+   ],
+   "widen": [
+    "0x44ae4ed",
+    "movzx",
+    "edx, r8b"
+   ]
+  },
+  "outer_word": {
+   "arm": {
+    "action": [
+     "0x2bdd3c1",
+     "rbx = rcx"
+    ],
+    "call": "0x2bdd9ac",
+    "closure_base": "rsp+0x80",
+    "loads": [
+     "0x2bdd4c9",
+     "0x2bdd8d2"
+    ],
+    "rbx_reuse": [
+     [
+      "0x2bdd826",
+      "rbx, rbp"
+     ]
+    ],
+    "stores": [
+     {
+      "escapes_below": [
+       [
+        "0x2bdd66e",
+        "0x80"
+       ],
+       [
+        "0x2bdd6eb",
+        "0x80"
+       ],
+       [
+        "0x2bdd81c",
+        "0x60"
+       ],
+       [
+        "0x2bdd82e",
+        "0x20"
+       ],
+       [
+        "0x2bdd857",
+        "0x80"
+       ],
+       [
+        "0x2bdd8a2",
+        "0x80"
+       ],
+       [
+        "0x2bdd96b",
+        "0x7"
+       ],
+       [
+        "0x2bdd997",
+        "0x20"
+       ],
+       [
+        "0x2bdd99c",
+        "0x80"
+       ],
+       [
+        "0x2bdd9c2",
+        "0x20"
+       ],
+       [
+        "0x2bdd9e4",
+        "0x80"
+       ]
+      ],
+      "frame": "0x120",
+      "store": "0x2bdd4d2"
+     },
+     {
+      "escapes_below": [
+       [
+        "0x2bdd96b",
+        "0x7"
+       ],
+       [
+        "0x2bdd997",
+        "0x20"
+       ],
+       [
+        "0x2bdd99c",
+        "0x80"
+       ]
+      ],
+      "frame": "0xc0",
+      "store": "0x2bdd8d6"
+     },
+     {
+      "escapes_below": [
+       [
+        "0x2bdd96b",
+        "0x7"
+       ],
+       [
+        "0x2bdd997",
+        "0x20"
+       ],
+       [
+        "0x2bdd99c",
+        "0x80"
+       ]
+      ],
+      "frame": "0xf8",
+      "store": "0x2bdd953"
+     }
+    ]
+   },
+   "inner_a": {
+    "action": [
+     "0x54a45b1",
+     "rbx = rcx"
+    ],
+    "call": "0x54a4b9c",
+    "closure_base": "rsp+0x80",
+    "loads": [
+     "0x54a46b9",
+     "0x54a4ac2"
+    ],
+    "rbx_reuse": [
+     [
+      "0x54a4a16",
+      "rbx, rbp"
+     ]
+    ],
+    "stores": [
+     {
+      "escapes_below": [
+       [
+        "0x54a485e",
+        "0x80"
+       ],
+       [
+        "0x54a48db",
+        "0x80"
+       ],
+       [
+        "0x54a4a0c",
+        "0x60"
+       ],
+       [
+        "0x54a4a1e",
+        "0x20"
+       ],
+       [
+        "0x54a4a47",
+        "0x80"
+       ],
+       [
+        "0x54a4a92",
+        "0x80"
+       ],
+       [
+        "0x54a4b5b",
+        "0x7"
+       ],
+       [
+        "0x54a4b87",
+        "0x20"
+       ],
+       [
+        "0x54a4b8c",
+        "0x80"
+       ],
+       [
+        "0x54a4bb2",
+        "0x20"
+       ],
+       [
+        "0x54a4bd4",
+        "0x80"
+       ]
+      ],
+      "frame": "0x120",
+      "store": "0x54a46c2"
+     },
+     {
+      "escapes_below": [
+       [
+        "0x54a4b5b",
+        "0x7"
+       ],
+       [
+        "0x54a4b87",
+        "0x20"
+       ],
+       [
+        "0x54a4b8c",
+        "0x80"
+       ]
+      ],
+      "frame": "0xc0",
+      "store": "0x54a4ac6"
+     },
+     {
+      "escapes_below": [
+       [
+        "0x54a4b5b",
+        "0x7"
+       ],
+       [
+        "0x54a4b87",
+        "0x20"
+       ],
+       [
+        "0x54a4b8c",
+        "0x80"
+       ]
+      ],
+      "frame": "0xf8",
+      "store": "0x54a4b43"
+     }
+    ]
+   },
+   "inner_b": {
+    "action": [
+     "0x54a4cc1",
+     "rbx = rcx"
+    ],
+    "call": "0x54a52ac",
+    "closure_base": "rsp+0x80",
+    "loads": [
+     "0x54a4dc9",
+     "0x54a51d2"
+    ],
+    "rbx_reuse": [
+     [
+      "0x54a5126",
+      "rbx, rbp"
+     ]
+    ],
+    "stores": [
+     {
+      "escapes_below": [
+       [
+        "0x54a4f6e",
+        "0x80"
+       ],
+       [
+        "0x54a4feb",
+        "0x80"
+       ],
+       [
+        "0x54a511c",
+        "0x60"
+       ],
+       [
+        "0x54a512e",
+        "0x20"
+       ],
+       [
+        "0x54a5157",
+        "0x80"
+       ],
+       [
+        "0x54a51a2",
+        "0x80"
+       ],
+       [
+        "0x54a526b",
+        "0x7"
+       ],
+       [
+        "0x54a5297",
+        "0x20"
+       ],
+       [
+        "0x54a529c",
+        "0x80"
+       ],
+       [
+        "0x54a52c2",
+        "0x20"
+       ],
+       [
+        "0x54a52e4",
+        "0x80"
+       ]
+      ],
+      "frame": "0x120",
+      "store": "0x54a4dd2"
+     },
+     {
+      "escapes_below": [
+       [
+        "0x54a526b",
+        "0x7"
+       ],
+       [
+        "0x54a5297",
+        "0x20"
+       ],
+       [
+        "0x54a529c",
+        "0x80"
+       ]
+      ],
+      "frame": "0xc0",
+      "store": "0x54a51d6"
+     },
+     {
+      "escapes_below": [
+       [
+        "0x54a526b",
+        "0x7"
+       ],
+       [
+        "0x54a5297",
+        "0x20"
+       ],
+       [
+        "0x54a529c",
+        "0x80"
+       ]
+      ],
+      "frame": "0xf8",
+      "store": "0x54a5253"
+     }
+    ]
+   }
+  },
+  "slot_provenance": {
+   "arm": {
+    "a_copy_escape": {
+     "call": [
+      "0x2c3e27a",
+      "0x2a8a8e0"
+     ],
+     "lea": [
+      "0x2c3e270",
+      "rsi, [rsp + 0x70]"
+     ]
+    },
+    "deposit_arg": {
+     "keep": [
+      "0x2c3d6b4",
+      "r13, rsi"
+     ],
+     "r9": [
+      "0x2c3dc39",
+      "r9, r13"
+     ],
+     "reload": [
+      "0x2c3db1c",
+      "r13, qword ptr [rsp + 8]"
+     ],
+     "reuse": [
+      [
+       "0x2c3d9bb",
+       "r13, [rsp + 0x310]"
+      ]
+     ],
+     "spill": [
+      "0x2c3d7b3",
+      "qword ptr [rsp + 8], r13"
+     ]
+    },
+    "entry_copies": {
+     "0x18": [
+      "closure+0x88",
+      0,
+      1,
+      "0x2c3d722"
+     ],
+     "0x1e0": [
+      "closure+0x68",
+      0,
+      16,
+      "0x2c3d74e"
+     ],
+     "0x1f0": [
+      "closure+0x68",
+      16,
+      4,
+      "0x2c3d744"
+     ],
+     "0x40": [
+      "closure+0x70",
+      0,
+      16,
+      "0x2c3d703"
+     ],
+     "0x50": [
+      "closure+0x70",
+      16,
+      4,
+      "0x2c3d70c"
+     ],
+     "0x70": [
+      "closure+0x68",
+      0,
+      16,
+      "0x2c3d6fb"
+     ],
+     "0x80": [
+      "closure+0x68",
+      16,
+      4,
+      "0x2c3d6f0"
+     ],
+     "0x88": [
+      "closure+0x78",
+      0,
+      8,
+      "0x2c3d714"
+     ],
+     "0x90": [
+      "closure+0x70",
+      0,
+      16,
+      "0x2c3d764"
+     ],
+     "0xa0": [
+      "closure+0x70",
+      16,
+      4,
+      "0x2c3d759"
+     ]
+    },
+    "slots": {
+     "amount": {
+      "closure_field": "0x78",
+      "entry_stores": [
+       "0x2c3d714"
+      ],
+      "escapes_below": [
+       [
+        "0x2c3e270",
+        "0x70"
+       ]
+      ],
+      "frame": [
+       "0x88",
+       "0x90"
+      ],
+      "tail_reads": [
+       "0x2c3e31d"
+      ]
+     },
+     "key0": {
+      "closure_field": "0x68",
+      "entry_stores": [
+       "0x2c3d744",
+       "0x2c3d74e"
+      ],
+      "escapes_below": [
+       [
+        "0x2c3d792",
+        "0xb0"
+       ],
+       [
+        "0x2c3d80c",
+        "0xb0"
+       ],
+       [
+        "0x2c3d9f3",
+        "0xb8"
+       ],
+       [
+        "0x2c3da40",
+        "0xb0"
+       ],
+       [
+        "0x2c3db0c",
+        "0xb0"
+       ],
+       [
+        "0x2c3dc21",
+        "0xb0"
+       ],
+       [
+        "0x2c3dc29",
+        "0x180"
+       ],
+       [
+        "0x2c3dc31",
+        "0x1a0"
+       ],
+       [
+        "0x2c3dd63",
+        "0xb8"
+       ],
+       [
+        "0x2c3ddf1",
+        "0xb0"
+       ],
+       [
+        "0x2c3ddf9",
+        "0x1a0"
+       ],
+       [
+        "0x2c3de5f",
+        "0xc8"
+       ],
+       [
+        "0x2c3de82",
+        "0xb0"
+       ],
+       [
+        "0x2c3df15",
+        "0x1a0"
+       ],
+       [
+        "0x2c3e003",
+        "0xb0"
+       ],
+       [
+        "0x2c3e035",
+        "0xb0"
+       ],
+       [
+        "0x2c3e0d4",
+        "0x1a0"
+       ],
+       [
+        "0x2c3e270",
+        "0x70"
+       ],
+       [
+        "0x2c3e2ee",
+        "0xb0"
+       ]
+      ],
+      "frame": [
+       "0x1e0",
+       "0x1f4"
+      ],
+      "tail_reads": [
+       "0x2c3e3b3",
+       "0x2c3e3bd"
+      ]
+     },
+     "vault": {
+      "closure_field": "0x70",
+      "entry_stores": [
+       "0x2c3d759",
+       "0x2c3d764"
+      ],
+      "escapes_below": [
+       [
+        "0x2c3e270",
+        "0x70"
+       ]
+      ],
+      "frame": [
+       "0x90",
+       "0xa4"
+      ],
+      "tail_reads": [
+       "0x2c3e353",
+       "0x2c3e361",
+       "0x2c3e3c8",
+       "0x2c3e3d6"
+      ]
+     }
+    }
+   },
+   "inner_a": {
+    "a_copy_escape": {
+     "call": [
+      "0x559b804",
+      "0x4ef4560"
+     ],
+     "lea": [
+      "0x559b7ff",
+      "rdx, [rsp + 0x50]"
+     ]
+    },
+    "deposit_arg": {
+     "keep": [
+      "0x559ac24",
+      "rbp, rsi"
+     ],
+     "r9": [
+      "0x559b1af",
+      "r9, rbp"
+     ],
+     "reload": [
+      "0x559b1aa",
+      "rbp, qword ptr [rsp + 0x10]"
+     ],
+     "reuse": [
+      [
+       "0x559af05",
+       "rbp, [rsp + 0x240]"
+      ],
+      [
+       "0x559b084",
+       "rbp, qword ptr [rsp + 0x10]"
+      ],
+      [
+       "0x559b0d8",
+       "ebp, byte ptr [rcx + 0x170a]"
+      ]
+     ],
+     "spill": [
+      "0x559ad28",
+      "qword ptr [rsp + 0x10], rbp"
+     ]
+    },
+    "entry_copies": {
+     "0x210": [
+      "closure+0x68",
+      0,
+      16,
+      "0x559acbb"
+     ],
+     "0x220": [
+      "closure+0x68",
+      16,
+      4,
+      "0x559acb1"
+     ],
+     "0x50": [
+      "closure+0x68",
+      0,
+      16,
+      "0x559ac68"
+     ],
+     "0x60": [
+      "closure+0x68",
+      16,
+      4,
+      "0x559ac60"
+     ],
+     "0x70": [
+      "closure+0x70",
+      0,
+      16,
+      "0x559ac70"
+     ],
+     "0x80": [
+      "closure+0x70",
+      16,
+      4,
+      "0x559ac79"
+     ],
+     "0x90": [
+      "closure+0x70",
+      0,
+      16,
+      "0x559acd1"
+     ],
+     "0xa0": [
+      "closure+0x70",
+      16,
+      4,
+      "0x559acc6"
+     ],
+     "0xb8": [
+      "closure+0x78",
+      0,
+      8,
+      "0x559ac84"
+     ]
+    },
+    "slots": {
+     "amount": {
+      "closure_field": "0x78",
+      "entry_stores": [
+       "0x559ac84"
+      ],
+      "escapes_below": [
+       [
+        "0x559b7ff",
+        "0x50"
+       ]
+      ],
+      "frame": [
+       "0xb8",
+       "0xc0"
+      ],
+      "tail_reads": [
+       "0x559b98d"
+      ]
+     },
+     "key0": {
+      "closure_field": "0x68",
+      "entry_stores": [
+       "0x559acb1",
+       "0x559acbb"
+      ],
+      "escapes_below": [
+       [
+        "0x559ad04",
+        "0x140"
+       ],
+       [
+        "0x559ad86",
+        "0x140"
+       ],
+       [
+        "0x559af53",
+        "0x148"
+       ],
+       [
+        "0x559afa0",
+        "0x140"
+       ],
+       [
+        "0x559b069",
+        "0x100"
+       ],
+       [
+        "0x559b071",
+        "0x140"
+       ],
+       [
+        "0x559b192",
+        "0x140"
+       ],
+       [
+        "0x559b1a2",
+        "0xc0"
+       ],
+       [
+        "0x559b1c6",
+        "0x100"
+       ],
+       [
+        "0x559b2d7",
+        "0x148"
+       ],
+       [
+        "0x559b31b",
+        "0x108"
+       ],
+       [
+        "0x559b360",
+        "0x140"
+       ],
+       [
+        "0x559b368",
+        "0xc0"
+       ],
+       [
+        "0x559b3ce",
+        "0x158"
+       ],
+       [
+        "0x559b3f1",
+        "0x140"
+       ],
+       [
+        "0x559b46d",
+        "0xc0"
+       ],
+       [
+        "0x559b54b",
+        "0x140"
+       ],
+       [
+        "0x559b57a",
+        "0x140"
+       ],
+       [
+        "0x559b632",
+        "0xc0"
+       ],
+       [
+        "0x559b713",
+        "0x100"
+       ],
+       [
+        "0x559b7ff",
+        "0x50"
+       ],
+       [
+        "0x559b875",
+        "0x148"
+       ],
+       [
+        "0x559b8b1",
+        "0x140"
+       ],
+       [
+        "0x559b977",
+        "0x140"
+       ]
+      ],
+      "frame": [
+       "0x210",
+       "0x224"
+      ],
+      "tail_reads": [
+       "0x559ba28",
+       "0x559ba32"
+      ]
+     },
+     "vault": {
+      "closure_field": "0x70",
+      "entry_stores": [
+       "0x559acc6",
+       "0x559acd1"
+      ],
+      "escapes_below": [
+       [
+        "0x559b7ff",
+        "0x50"
+       ]
+      ],
+      "frame": [
+       "0x90",
+       "0xa4"
+      ],
+      "tail_reads": [
+       "0x559b9c3",
+       "0x559b9d1",
+       "0x559ba3d",
+       "0x559ba4b"
+      ]
+     }
+    }
+   },
+   "inner_b": {
+    "a_copy_escape": {
+     "call": [
+      "0x559f4f4",
+      "0x4ef4560"
+     ],
+     "lea": [
+      "0x559f4ef",
+      "rdx, [rsp + 0x50]"
+     ]
+    },
+    "deposit_arg": {
+     "keep": [
+      "0x559e914",
+      "rbp, rsi"
+     ],
+     "r9": [
+      "0x559ee9f",
+      "r9, rbp"
+     ],
+     "reload": [
+      "0x559ee9a",
+      "rbp, qword ptr [rsp + 0x10]"
+     ],
+     "reuse": [
+      [
+       "0x559ebf5",
+       "rbp, [rsp + 0x268]"
+      ],
+      [
+       "0x559ed74",
+       "rbp, qword ptr [rsp + 0x10]"
+      ],
+      [
+       "0x559edc8",
+       "ebp, byte ptr [rcx + 0xb9a]"
+      ]
+     ],
+     "spill": [
+      "0x559ea18",
+      "qword ptr [rsp + 0x10], rbp"
+     ]
+    },
+    "entry_copies": {
+     "0x210": [
+      "closure+0x68",
+      0,
+      16,
+      "0x559e9ab"
+     ],
+     "0x220": [
+      "closure+0x68",
+      16,
+      4,
+      "0x559e9a1"
+     ],
+     "0x50": [
+      "closure+0x68",
+      0,
+      16,
+      "0x559e958"
+     ],
+     "0x60": [
+      "closure+0x68",
+      16,
+      4,
+      "0x559e950"
+     ],
+     "0x70": [
+      "closure+0x70",
+      0,
+      16,
+      "0x559e960"
+     ],
+     "0x80": [
+      "closure+0x70",
+      16,
+      4,
+      "0x559e969"
+     ],
+     "0x90": [
+      "closure+0x70",
+      0,
+      16,
+      "0x559e9c1"
+     ],
+     "0xa0": [
+      "closure+0x70",
+      16,
+      4,
+      "0x559e9b6"
+     ],
+     "0xb8": [
+      "closure+0x78",
+      0,
+      8,
+      "0x559e974"
+     ]
+    },
+    "slots": {
+     "amount": {
+      "closure_field": "0x78",
+      "entry_stores": [
+       "0x559e974"
+      ],
+      "escapes_below": [
+       [
+        "0x559f4ef",
+        "0x50"
+       ]
+      ],
+      "frame": [
+       "0xb8",
+       "0xc0"
+      ],
+      "tail_reads": [
+       "0x559f67d"
+      ]
+     },
+     "key0": {
+      "closure_field": "0x68",
+      "entry_stores": [
+       "0x559e9a1",
+       "0x559e9ab"
+      ],
+      "escapes_below": [
+       [
+        "0x559e9f4",
+        "0x100"
+       ],
+       [
+        "0x559ea76",
+        "0x100"
+       ],
+       [
+        "0x559ec43",
+        "0x108"
+       ],
+       [
+        "0x559ec90",
+        "0x100"
+       ],
+       [
+        "0x559ed59",
+        "0x1d0"
+       ],
+       [
+        "0x559ed61",
+        "0x100"
+       ],
+       [
+        "0x559ee82",
+        "0x100"
+       ],
+       [
+        "0x559ee92",
+        "0xc0"
+       ],
+       [
+        "0x559eeb6",
+        "0x1d0"
+       ],
+       [
+        "0x559efc7",
+        "0x108"
+       ],
+       [
+        "0x559f00b",
+        "0x1d8"
+       ],
+       [
+        "0x559f050",
+        "0x100"
+       ],
+       [
+        "0x559f058",
+        "0xc0"
+       ],
+       [
+        "0x559f0be",
+        "0x118"
+       ],
+       [
+        "0x559f0e1",
+        "0x100"
+       ],
+       [
+        "0x559f15d",
+        "0xc0"
+       ],
+       [
+        "0x559f23b",
+        "0x100"
+       ],
+       [
+        "0x559f26a",
+        "0x100"
+       ],
+       [
+        "0x559f322",
+        "0xc0"
+       ],
+       [
+        "0x559f403",
+        "0x1d0"
+       ],
+       [
+        "0x559f4ef",
+        "0x50"
+       ],
+       [
+        "0x559f565",
+        "0x108"
+       ],
+       [
+        "0x559f5a1",
+        "0x100"
+       ],
+       [
+        "0x559f667",
+        "0x100"
+       ]
+      ],
+      "frame": [
+       "0x210",
+       "0x224"
+      ],
+      "tail_reads": [
+       "0x559f718",
+       "0x559f722"
+      ]
+     },
+     "vault": {
+      "closure_field": "0x70",
+      "entry_stores": [
+       "0x559e9b6",
+       "0x559e9c1"
+      ],
+      "escapes_below": [
+       [
+        "0x559f4ef",
+        "0x50"
+       ]
+      ],
+      "frame": [
+       "0x90",
+       "0xa4"
+      ],
+      "tail_reads": [
+       "0x559f6b3",
+       "0x559f6c1",
+       "0x559f72d",
+       "0x559f73b"
+      ]
+     }
+    }
    }
   },
   "slots": {
@@ -1144,6 +2892,66 @@
    "0x559b1b4",
    "0x559eea4"
   ],
+  "vault_new_deposit": {
+   "bounds": [
+    [
+     "0x44ae34b",
+     "movabs",
+     "r11, 0xccccccccccccccc"
+    ],
+    [
+     "0x44ae355",
+     "cmp",
+     "rax, r11"
+    ],
+    [
+     "0x44ae358",
+     "jae",
+     "0x44ae376"
+    ],
+    [
+     "0x44ae35a",
+     "cmp",
+     "rax, 0x5f5e0ff"
+    ],
+    [
+     "0x44ae360",
+     "ja",
+     "0x44ae3bc"
+    ]
+   ],
+   "call": [
+    "0x44ae5ad",
+    "0x64e7bb0"
+   ],
+   "closure_reads": [
+    "0x10",
+    "0x18",
+    "0x20",
+    "0x28",
+    "0x30",
+    "0x38",
+    "0x40"
+   ],
+   "load": [
+    "0x44ae347",
+    "rax, qword ptr [r9 + 0x40]"
+   ],
+   "move": [
+    "0x44ae5a1",
+    "rcx, rax"
+   ],
+   "rsi_reads": [
+    [
+     "0x44ae516",
+     "xmm2, xmmword ptr [r10]"
+    ],
+    [
+     "0x44ae522",
+     "esi, dword ptr [r10 + 0x10]"
+    ]
+   ]
+  },
   "vault_new_result": {
    "arm": {
     "cmp": [

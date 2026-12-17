@@ -169,12 +169,53 @@ class SourceCache:
             return raw[off : off + length]
         raise RuntimeError(f"unsupported source encoding: {enc}")
 
-    def load_relocs(self, rel: dict) -> list[dict]:
+    def load_relocs(self, rel: dict, start_va: int | None = None, end_va: int | None = None) -> list[dict]:
         p = self.root / rel["path"]
         if p not in self.json_cache:
             self.json_cache[p] = json.loads(p.read_text(encoding="utf-8"))
-        cur = self.json_cache[p]
-        for key in rel["pointer"]:
+        doc = self.json_cache[p]
+        ptr = rel["pointer"]
+
+        def _parse_addr(val: object) -> int | None:
+            if isinstance(val, int):
+                return val
+            if isinstance(val, str):
+                try:
+                    return int(val, 16) if val.startswith("0x") else int(val)
+                except ValueError:
+                    return None
+            return None
+
+        # Resilient lookup: if pointer indexes into a list of records that an upstream commit
+        # reordered, fall back to matching the unique record with matching start/end VA.
+        if start_va is not None and len(ptr) >= 3 and isinstance(ptr[-2], int) and isinstance(ptr[-1], str):
+            container = doc
+            for key in ptr[:-2]:
+                container = container[key]
+            if isinstance(container, list):
+                idx = ptr[-2]
+                field = ptr[-1]
+                if 0 <= idx < len(container) and isinstance(container[idx], dict):
+                    cand = container[idx]
+                    cst = _parse_addr(cand.get("start"))
+                    cend = _parse_addr(cand.get("end"))
+                    if cst == start_va and (end_va is None or cend is None or cend == end_va):
+                        cur = cand[field]
+                        if isinstance(cur, list):
+                            return cur
+                matches = [
+                    it[field]
+                    for it in container
+                    if isinstance(it, dict)
+                    and _parse_addr(it.get("start")) == start_va
+                    and (end_va is None or _parse_addr(it.get("end")) in (None, end_va))
+                    and isinstance(it.get(field), list)
+                ]
+                if len(matches) == 1:
+                    return matches[0]
+
+        cur = doc
+        for key in ptr:
             cur = cur[key]
         if not isinstance(cur, list):
             raise RuntimeError(f"relocations pointer did not yield list: {rel}")
@@ -422,7 +463,7 @@ def main() -> None:
         prior_src = sc.load_source(it["prior_source"], sz)
         if sha256_bytes(prior_src) != it["prior_source"]["body_sha256"]:
             raise RuntimeError(f"prior source SHA-256 drift on {it['id']}")
-        prior_rels = sc.load_relocs(it["prior_relocations"])
+        prior_rels = sc.load_relocs(it["prior_relocations"], start_va=va, end_va=end)
 
         wit_va = it["witness_start"]
         wit_off = va_to_off(secs, wit_va)

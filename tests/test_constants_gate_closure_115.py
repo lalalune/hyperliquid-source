@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import sys
 import os
 import pwd
 import subprocess
@@ -12,6 +13,8 @@ import unittest
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO_ROOT / "tools"))
+from byte_progress import load_registry  # noqa: E402
 PACKET_DIR = (
     REPO_ROOT
     / "research"
@@ -64,20 +67,25 @@ class ConstantsGateClosure115Tests(unittest.TestCase):
         for (s1, e1), (s2, e2) in zip(ours_sorted, ours_sorted[1:]):
             self.assertLessEqual(e1, s2, f"internal overlap: {hex(s1)}..{hex(e1)} vs {hex(s2)}..{hex(e2)}")
 
-        # Disjoint from dependency windows and no partial overlap with first-party windows in byte-windows.json
+        # No partial overlap with byte-windows.json. Upstream bodies of this CGU may only be
+        # tagged as dependencies at exactly the recorded extent.
         if BYTE_WINDOWS_PATH.exists():
-            bw = json.loads(BYTE_WINDOWS_PATH.read_text(encoding="utf-8"))
+            bw = load_registry(REPO_ROOT)
+            tagged = set()
             for w in bw.get("windows", []):
                 ws = int(w["start"], 16) if isinstance(w["start"], str) else int(w["start"])
                 we = int(w["end"], 16) if isinstance(w["end"], str) else int(w["end"])
                 is_dep = "dependency" in w
                 for os_, oe_ in ours:
                     if os_ < we and ws < oe_:
-                        if is_dep or (os_, oe_) != (ws, we):
+                        if is_dep:
+                            tagged.add(ws)
+                        if (os_, oe_) != (ws, we):
                             self.fail(
                                 f"overlap with byte-windows.json ({'dep' if is_dep else 'partial fp'}): "
                                 f"{hex(os_)}..{hex(oe_)} vs {hex(ws)}..{hex(we)}"
                             )
+            self.assertEqual({hex(a) for a in tagged}, {"0x1772f80", "0x1774bf0", "0x1774c60", "0x1774c80", "0x1774e40", "0x1777fb0", "0x1778590", "0x17785b0", "0x1778840"})
 
         # Strictly disjoint from RE-015-node115-stream-f-byte-matches
         if STREAM_F_RECORDS_PATH.exists():

@@ -1,0 +1,71 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+Python 3.12.3
+capstone 4.0.2
+0x5646050	0x56461e8	408	.text	0x1367054	0x103d604	0x3ba7d0	108177
+0x57bb960	0x57bbd82	1058	.text	0x1376434	0x103d604	0x3cd604	109407
+0x5a82670	0x5a89535	28357	.text	0x13aa93c	0x103d604	0x3ea640	117305
+00000000064e0ae8 R_X86_64_RELATIVE  *ABS*+0x0000000005c9b830
+ 5a84f70:	e9 91 03 00 00       	jmp    5a85306 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2c312a>
+ 5a852e0:	48 c7 83 60 02 00 00 00 00 00 00 	mov    QWORD PTR [rbx+0x260],0x0
+ 5a852eb:	48 8b 83 80 02 00 00 	mov    rax,QWORD PTR [rbx+0x280]
+ 5a852f2:	48 8b 70 08          	mov    rsi,QWORD PTR [rax+0x8]
+ 5a852f6:	48 8b 40 10          	mov    rax,QWORD PTR [rax+0x10]
+ 5a852fa:	48 8d 14 86          	lea    rdx,[rsi+rax*4]
+ 5a852fe:	4c 89 e7             	mov    rdi,r12
+ 5a85301:	e8 5a 66 d3 ff       	call   57bb960 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58cad0>
+ 5a85306:	4c 89 e7             	mov    rdi,r12
+ 5a85309:	e8 42 0d bc ff       	call   5646050 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x7023e0>
+ 5a8530e:	49 8b 44 24 18       	mov    rax,QWORD PTR [r12+0x18]
+ 5a85313:	48 85 c0             	test   rax,rax
+ 5a85316:	0f 85 96 01 00 00    	jne    5a854b2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2c2f7e>
+ 5a853ae:	48 8d 05 a3 59 eb fa 	lea    rax,[rip+0xfffffffffaeb59a3]        # 93ad58 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x540d6d8>
+ 5a853b5:	48 89 84 24 d0 00 00 00 	mov    QWORD PTR [rsp+0xd0],rax
+ 5a853bd:	48 c7 84 24 d8 00 00 00 7f 00 00 00 	mov    QWORD PTR [rsp+0xd8],0x7f
+ 5a853fb:	48 8d 84 24 d0 00 00 00 	lea    rax,[rsp+0xd0]
+ 5a85403:	48 89 44 24 60       	mov    QWORD PTR [rsp+0x60],rax
+ 5a85408:	48 8d 05 11 4e da ff 	lea    rax,[rip+0xffffffffffda4e11]        # 582a220 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x51e210>
+ 5a8540f:	48 89 44 24 68       	mov    QWORD PTR [rsp+0x68],rax
+ 5a85414:	48 8d 3d f2 f1 9a fa 	lea    rdi,[rip+0xfffffffffa9af1f2]        # 43460d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x5913e23>
+ 5a8541b:	48 8d 74 24 40       	lea    rsi,[rsp+0x40]
+ 5a85420:	ff 15 c2 b6 a5 00    	call   QWORD PTR [rip+0xa5b6c2]        # 64e0ae8 <__register_atfork@plt+0xeef58>
+ 5a85452:	49 83 7c 24 18 00    	cmp    QWORD PTR [r12+0x18],0x0
+ 5a85458:	0f 84 82 fe ff ff    	je     5a852e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2c3150>
+ 5a8545e:	49 c7 44 24 18 00 00 00 00 	mov    QWORD PTR [r12+0x18],0x0
+ 5a85467:	e9 74 fe ff ff       	jmp    5a852e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2c3150>
+ 5a854e2:	49 89 44 24 18       	mov    QWORD PTR [r12+0x18],rax
+ 5a859aa:	41 c6 46 58 02       	mov    BYTE PTR [r14+0x58],0x2
+ 5a859be:	80 bb a6 02 00 00 01 	cmp    BYTE PTR [rbx+0x2a6],0x1
+ 5a859c5:	0f 85 12 10 00 00    	jne    5a869dd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2c1a53>
+ 5a85a2c:	e8 0f 4c fe ff       	call   5a6a640 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2dddf0>
+ 5a85d2a:	0f 84 64 fc ff ff    	je     5a85994 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2c2a9c>
+ 5a8671f:	e8 3c 52 d3 ff       	call   57bb960 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58cad0>
+ 5a86a00:	f2 0f 10 05 c8 29 9d fa 	movsd  xmm0,QWORD PTR [rip+0xfffffffffa9d29c8]        # 4593d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x58ef060>
+ 5a86a25:	e8 36 8d fa ff       	call   5a2f760 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x318cd0>
+ 5a86a2c:	75 5a                	jne    5a86a88 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2c19a8>
+ 5a86a77:	e9 8a e8 ff ff       	jmp    5a85306 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2c312a>
+ 5a86a8c:	b0 05                	mov    al,0x5
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 43460d c00a20 5741524e 203e3e3e 20c00420 40 .. WARN >>> .. @
+ 43461d 4020c0 020a0a00                      @ .....
+
+artifacts/node/115/hl-node:     file format elf64-x86-64
+
+Contents of section .rodata:
+ 93ad58 6661696c 65642074 6f206669 6e642061  failed to find a
+ 93ad68 20706565 7220746f 20636f6e 6e656374   peer to connect
+ 93ad78 20746f2c 20726574 7279696e 67206672   to, retrying fr
+ 93ad88 6f6d2069 6e697469 616c206c 697374    om initial list
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+None snapshot,draw,attempt,dial,state3,connect2.2.0.f,failed,query,state3,discover2,retry5.0,state3,attempt,dial,state3,connect1.2.0.m,failed,query,state3,discover1,retry5.0,state3,refill,draw,attempt,dial,state3,connect2.2.0.s,live2,tag57,end,disconnect,error,release,cache
+[(6, 0)] snapshot,draw,attempt,dial,state3,connect2.2.0.f,failed,query,state3,discover2,retry5.0,state3,attempt,dial,state3,connect1.2.0.m,failed,query,state3,discover1,retry5.0,state3,refill,draw,attempt,dial,state3,connect2.2.0.s,live2,tag57,end,disconnect,error,release,cache
+[(6, 1)] snapshot,draw,attempt,dial,state3,connect2.2.0.f,failed,query,state3,discover2,retry5.0,state3,draw,attempt,dial,state3,connect6.2.0.m,failed,query,state3,discover6,retry5.0,state3,draw,attempt,dial,state3,connect6.2.0.s,live6,tag57,end,disconnect,error,release,cache
+last 0x5a8541b  [] []
+[([1], 0, 0)] ['ms'] ['snapshot', 'attempt', 'connect1.2.0.m', 'failed', 'retry5.0']
+rejected wrong retry message at 0x93ad59
+last 0x5a852fe  [] []
+[([], 1, 0)] [''] ['snapshot', 'refill', 'refill', 'refill']
+stopped at third empty refill ['snapshot', 'refill', 'refill', 'refill']

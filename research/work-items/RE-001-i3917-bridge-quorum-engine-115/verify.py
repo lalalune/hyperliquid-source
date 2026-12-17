@@ -147,10 +147,11 @@ def verify_or_build(mode: str) -> None:
     next_slow_va = by_id[NEXT_SLOW_WINDOW_ID]["start"]
     votes_next_va = by_id[VOTES_NEXT_WINDOW_ID]["start"]
 
-    # Confirm zero overlap with every registered window in research/byte-windows.json.
+    # Confirm no partial overlap with a registered window; the same extent registered by another packet is allowed.
     for wid, _, va, sz in SPECS:
-        overlaps = [w["id"] for w in bw["windows"] if not (w["end"] <= va or w["start"] >= va + sz)]
-        check(len(overlaps) == 0, f"{wid} overlaps existing byte-windows: {overlaps}")
+        overlaps = [w["id"] for w in bw["windows"] if not (w["end"] <= va or w["start"] >= va + sz)
+                    and (w["start"], w["end"]) != (va, va + sz)]
+        check(len(overlaps) == 0, f"{wid} partially overlaps existing byte-windows: {overlaps}")
 
     # Obtain unlinked compiler bodies + relocations (either by compiling or loading committed unlinked.bin).
     compiled_map: dict[str, tuple[bytes, list[dict]]] = {}

@@ -3,9 +3,28 @@ Python 3.12.3
 $ python3 -c "import capstone; print(capstone.__version__)"
 5.0.7
 $ git rev-parse --short HEAD
-bc704559bc
+fa3c1d496d
 $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
 $ python3 research/work-items/RE-008-node115-apply-block-height-order/verify.py
-ok: apply 0x5a04e40 order staking<layoutA<height<consensus_time (0x5a055b0 < 0x5a05fc9 < 0x5a06028 < 0x5a06064); height/consensus_time stores target the output buffer, not [runner+0xb00]; 6 controls detected
+ok: begin 0x5483850 (call 0x5a04fe9) dominates the dispatch call 0x5a055b0 and writes the live record's height +0x28 and time +0x60/+0x68 in place; 12 interpreted vectors; 24 controls rejected by their own checks
+exit 0
+$ python3 research/work-items/RE-008-node115-apply-block-height-order/mutants.py
+record_slot_args: killed: CheckFailed: [controls] controls not rejected by their own check: {'dispatch_gets_slot_not_record_0x54897fb': {'rejected_by': 'dispatch_reco
+begin_dominates_dispatch: killed: CheckFailed: [controls] controls not rejected by their own check: {'branch_over_begin_call_at_0x5a04fca': {'rejected_by': 'UNDETECTED', 'exp
+begin_record_stores: killed: CheckFailed: [controls] controls not rejected by their own check: {'nop_height_store_0x54838e5': {'rejected_by': 'begin_emulation', 'expecte
+begin_height_every_return: killed: CheckFailed: [controls] controls not rejected by their own check: {'branch_around_height_store_0x54838d3': {'rejected_by': 'begin_emulation'
+apply_record_stores: killed: CheckFailed: [controls] controls not rejected by their own check: {'aliased_record_store_in_apply_0x5a04ed7': {'rejected_by': 'UNDETECTED', 
+slot_callee_0x5486610: killed: CheckFailed: [controls] controls not rejected by their own check: {'slot_store_in_0x5486610_at_0x5486630': {'rejected_by': 'UNDETECTED', 'ex
+dispatch_record_stores: killed: CheckFailed: [controls] controls not rejected by their own check: {'record_store_in_dispatch_callee_0x54897fe': {'rejected_by': 'UNDETECTED'
+dispatch_row_not_catch: killed: CheckFailed: [controls] controls not rejected by their own check: {'catch_row_for_dispatch_call': {'rejected_by': 'UNDETECTED', 'expected': 
+slot_never_stored: killed: CheckFailed: [controls] controls not rejected by their own check: {'slot_store_in_serial_wrapper_0x59ec2b4': {'rejected_by': 'UNDETECTED', '
+begin_emulation: killed: CheckFailed: [controls] controls not rejected by their own check: {'height_wraps_instead_of_saturating_0x54838e1': {'rejected_by': 'UNDETECT
+output_pointer_defs: killed: CheckFailed: [controls] controls not rejected by their own check: {'output_pointer_overwritten_0x5a06009': {'rejected_by': 'output_pointer_f
+output_pointer_flow: killed: CheckFailed: [controls] controls not rejected by their own check: {'output_pointer_from_other_slot_0x5a06001': {'rejected_by': 'witness', 'e
+output_words_empty_form: killed: CheckFailed: [controls] controls not rejected by their own check: {'vec_empty_ptr_8_to_0x10_0x5b786d2': {'rejected_by': 'witness', 'expected
+serial_staging_defs: killed: CheckFailed: [controls] controls not rejected by their own check: {'nop_staging_base_0x59ecc67': {'rejected_by': 'serial_staging_base', 'exp
+serial_staging_base: killed: CheckFailed: [controls] controls not rejected by their own check: {'staging_base_from_r13_0x59ecc67': {'rejected_by': 'witness', 'expected':
+witness: killed: CheckFailed: [controls] controls not rejected by their own check: {'save_thread_height_offset_0x4fc48bd': {'rejected_by': 'UNDETECTED', 'exp
+16/16 mutants killed
 exit 0

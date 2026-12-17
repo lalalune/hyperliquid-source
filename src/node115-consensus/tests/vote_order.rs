@@ -1,3 +1,4 @@
+use node115_consensus::round_progression::packed_from_unix_nanos;
 use node115_consensus::{
     Address, BlockProposerProvider, GENESIS_HASH, HotStuffVoteState, PendingBlockHeader,
     RoundState, TryVoteOutcome,
@@ -18,7 +19,7 @@ fn header(key: u8, round: u64) -> PendingBlockHeader {
         parent_round: round - 1,
         block_round: round,
         validator_set_round: 1,
-        timestamp_nanos: round,
+        time: packed_from_unix_nanos(round),
         tx_hashes: vec![],
     }
 }

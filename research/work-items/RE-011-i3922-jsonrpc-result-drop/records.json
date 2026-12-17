@@ -1,0 +1,188 @@
+{
+ "schema_version": 1,
+ "packet": "RE-011-i3922-jsonrpc-result-drop",
+ "component": "evm-rpc",
+ "target": "node115",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0, release opt-level 3, lto=thin, codegen-units 256, overflow-checks, tikv-jemallocator 0.6.0, serde 1.0.229, serde_json 1.0.154 (preserve_order, raw_value, unbounded_depth), indexmap 2.10.0, hashbrown 0.15.2 (inline-more, allocator-api2), allocator-api2 0.2.18, alloy-primitives 1.6.1; module rpc holds the extra Value and io::Error drop users",
+ "summary": {
+  "windows": 2,
+  "total_bytes": 613,
+  "raw_equal_bytes": 537,
+  "relocation_bytes": 80,
+  "relocation_qualified_windows": 2,
+  "non_relocation_differences": 0
+ },
+ "records": [
+  {
+   "symbol_key": "drop_in_place$LT$core..result..Result$LT$h174d1d0..rpc..JsonRpcResult$C$serde_json..error..Error$GT$$GT$",
+   "type": "drop_in_place::<Result<JsonRpcResult, serde_json::Error>>",
+   "start": 24433104,
+   "end": 24433300,
+   "source_offset": 0,
+   "start_va": "0x174d1d0",
+   "end_va": "0x174d294",
+   "size": 196,
+   "target_body_sha256": "3d4df8aaadf25bb8b14a4bfc2ee42d81fb7a2ad514d64ae08e8ecc8fa45ee951",
+   "source_body_sha256": "3fa5540214ab203040cb67b0f280220958282c50e898f7240ed54c24e612ef97",
+   "raw_equal_bytes": 172,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 65,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 90,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 133,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 142,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 165,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 184,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 192,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x1751429",
+    "0x1751447"
+   ],
+   "caller_note": "untagged JsonRpcResult deserializer FDE 0x1751380..0x17514d6 (drops the first and second failed variant attempts)"
+  },
+  {
+   "symbol_key": "drop_in_place$LT$serde_json..value..Value$GT$",
+   "type": "drop_in_place::<serde_json::Value> (copy in this CGU)",
+   "start": 24437696,
+   "end": 24438113,
+   "source_offset": 196,
+   "start_va": "0x174e3c0",
+   "end_va": "0x174e561",
+   "size": 417,
+   "target_body_sha256": "5d13b5611c248dcd67368f293706057fdf0fe82643dc93e5fb748708b3289c45",
+   "source_body_sha256": "891cbe0ceac823cb7a51dfd468e15597940ce967d3f721d3a63c4a6db3c1f179",
+   "raw_equal_bytes": 365,
+   "relocation_qualified": true,
+   "relocations": [
+    {
+     "offset": 114,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 209,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 217,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 282,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 289,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 298,
+     "type": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 304,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 335,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 343,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 366,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 399,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 407,
+     "type": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 413,
+     "type": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "callers": [
+    "0x174d254",
+    "0x17485b8",
+    "0x17486cc",
+    "0x174897b",
+    "0x1748a76",
+    "0x174af66",
+    "0x174b013",
+    "0x174bcf9",
+    "0x174daf7",
+    "0x174db56"
+   ],
+   "caller_note": "tail jmp from 0x174d1d0; evm-rpc write-forwarder poll body FDE 0x17480e0..0x174bd5e; 0x174da..0x174db"
+  }
+ ]
+}

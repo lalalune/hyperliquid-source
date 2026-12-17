@@ -82,6 +82,12 @@ TARGET_WINDOW_IDS = (
     "node115-node-checkpoint-4d99160",
 )
 
+# Direct witnesses whose window was retired from the registry (rule h, commit fe03a5a501): the
+# call destination is the FDE start the retired window had; it is taken by VA, as RE-011 wave2 does.
+RETIRED_DIRECT_WITNESS_VA = {
+    "node115-upper-twin-582a0a0": 0x582A0A0,
+}
+
 # Registered window IDs inverted through .rela.dyn into unique .got slots.
 GOT_WITNESS_IDS = {
     "got:sdallocx": "node115-native-w3-tls-0320",
@@ -526,6 +532,9 @@ def build_phase1_oracles(repo_root: Path, img: bytes, smap: dict[str, dict], reg
 
     for key, wid in DIRECT_WITNESS_IDS.items():
         w = by_id.get(wid)
+        if w is None and wid in RETIRED_DIRECT_WITNESS_VA:
+            oracle[key] = RETIRED_DIRECT_WITNESS_VA[wid]
+            continue
         _require(w is not None, f"Missing direct witness window {wid}")
         oracle[key] = w["start"]
 

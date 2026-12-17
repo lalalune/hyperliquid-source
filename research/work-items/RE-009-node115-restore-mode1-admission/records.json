@@ -580,8 +580,14 @@
  },
  "capstone": "5.0.7",
  "controls": {
-  "equivalent_rex_b": 3,
-  "rejected": 233
+  "equivalent": {
+   "direction_same_register": 2,
+   "rex_b_rip_relative": 3,
+   "rex_r_without_register": 2,
+   "rex_x_without_sib": 11
+  },
+  "mutants": 1888,
+  "rejected": 1870
  },
  "extents": {
   "compose": [

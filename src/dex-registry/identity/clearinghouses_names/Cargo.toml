@@ -1,0 +1,18 @@
+# Node #115 dex-registry identity harness (independently authored; MIT).
+# Rebuilt by research/work-items/RE-007-node115-dex-registry-clearinghouses-identity/verify.py --rebuild.
+[workspace]
+members = ["ext", "l1", "app"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+
+[patch.crates-io]
+cc = { path = "../../../node115-db/vendor/cc-1.13.0" }
+find-msvc-tools = { path = "../../../node115-db/vendor/find-msvc-tools-0.1.17" }
+libc = { path = "../../../net-utils/vendor/libc-0.2.191" }
+shlex = { path = "../../../node115-consensus/vendor/shlex-2.0.1" }
+tikv-jemalloc-sys = { path = "../../../node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7" }
+tikv-jemallocator = { path = "../../../node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }

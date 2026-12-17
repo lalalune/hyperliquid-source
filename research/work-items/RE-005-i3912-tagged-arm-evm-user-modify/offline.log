@@ -1,0 +1,20 @@
+$ date -u
+Thu Dec 17 11:15:40 AM UTC 2026
+$ uname -m
+x86_64
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ bash research/work-items/RE-005-i3912-tagged-arm-evm-user-modify/build.sh work/i3912/tagged-arm-evm-user-modify-build
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 0.16s
+ok
+ok
+Both offline builds and behavioral checks passed under work/i3912/tagged-arm-evm-user-modify-build/{1,2}.
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-evm-user-modify/verify.py --generate work/i3912/tagged-arm-evm-user-modify-build --self-test
+EvmUserModifyAction::serialize 0x46ca4a0: rebuilt 630 B vs target 630 B, relocation_qualified=True
+Action::serialize 0x36b1600 calls it at ['0x36b2f34']; bound literals ['usingBigBlocks']
+generated 1 record (630 B)
+PASS: EvmUserModifyAction::serialize 0x46ca4a0 relocation-qualified (630 B, 586/586 non-reloc B, 11 relocations, literals ['usingBigBlocks']); 586/586 non-relocation byte flips rejected
+$ python3 -B research/work-items/RE-005-i3912-tagged-arm-evm-user-modify/controls.py
+control skip-if-none: EvmUserModifyAction::serialize 0x46ca4a0: rebuilt 356 B vs target 630 B, relocation_qualified=False

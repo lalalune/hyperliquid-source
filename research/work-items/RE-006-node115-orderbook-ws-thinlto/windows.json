@@ -8,13 +8,13 @@
  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
  "window_prefix": "node115-re006-obws-",
  "summary": {
-  "windows": 23,
-  "bytes": 14358,
-  "raw_equal_bytes": 13538,
-  "first_party_windows": 22,
-  "first_party_bytes": 14043,
-  "unique_bodies": 18,
-  "bodies_bin_sha256": "880351e1159ce3c8471998fe912fc99cc2f50be30d9a85887446143230948c6c"
+  "windows": 25,
+  "bytes": 14988,
+  "raw_equal_bytes": 14136,
+  "first_party_windows": 23,
+  "first_party_bytes": 14569,
+  "unique_bodies": 20,
+  "bodies_bin_sha256": "d2d29d90be58411245a5129513d226c47ee78141a63a2db8ff0318e9dfceb1dc"
  },
  "windows": [
   {
@@ -418,6 +418,57 @@
    }
   },
   {
+   "id": "node115-re006-obws-57cbc20",
+   "label": "Record the user's own orders on one side up to a limit price (RE-006 order-book reconstruction)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 92060704,
+   "end": 92061230,
+   "target_body_sha256": "f7dd486bec436834979eb04be20645078c4201d68e23ddd1737868418b599e11",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
+    "encoding": "binary",
+    "offset": 6657,
+    "body_sha256": "ed6ca6c2ff105cc47fe0abe69d06c9f145a8c0da10c8e2ea789d6c1aadad4f7e"
+   },
+   "source_kind": "first-party rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 workspace-ThinLTO order-book reconstruction (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
+    "pointer": [
+     "relocations",
+     16
+    ]
+   }
+  },
+  {
+   "id": "node115-re006-obws-57e1a40",
+   "label": "Drop glue of both peekable level walks (RE-006 order-book reconstruction)",
+   "component": "orderbook",
+   "target": "node115",
+   "start": 92150336,
+   "end": 92150440,
+   "target_body_sha256": "0aa7846221638158a812bf73e2708c61e9e4e24a336229af61216abdf19c138a",
+   "source": {
+    "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
+    "encoding": "binary",
+    "offset": 7183,
+    "body_sha256": "5fd9ab7e83cfe29f09a9597846c47be56f5fdaa824c303c56cb0e64a289ca18a"
+   },
+   "source_kind": "sysroot-crate rebuild",
+   "boundary_basis": "Complete .eh_frame .text FDE matched to an independently authored rustc 1.95.0 workspace-ThinLTO order-book reconstruction (RE-006)",
+   "evidence": "research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md",
+   "relocations": {
+    "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
+    "pointer": [
+     "relocations",
+     17
+    ]
+   },
+   "dependency": "rust-core"
+  },
+  {
    "id": "node115-re006-obws-58df360",
    "label": "Slab::link: put an order into its level queue, emit the New diff (0x2b8-byte events) (RE-006 order-book reconstruction)",
    "component": "orderbook",
@@ -428,7 +479,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 6657,
+    "offset": 7287,
     "body_sha256": "6041d37a5fd4625c9861435550993a243371ccfc4ddc196868b1e59b859122d7"
    },
    "source_kind": "first-party rebuild",
@@ -438,7 +489,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     16
+     18
     ]
    }
   },
@@ -453,7 +504,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 7724,
+    "offset": 8354,
     "body_sha256": "49d1b88ffd6f5a3a185c8b4c494c0987166a4c78ff2371e213fe9b5ab548fc68"
    },
    "source_kind": "first-party rebuild",
@@ -463,7 +514,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     17
+     19
     ]
    }
   },
@@ -478,7 +529,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 8791,
+    "offset": 9421,
     "body_sha256": "fd9d51d32927ddc5b21cb708b71a49469a4244e6ecaf7b4f62ab0a027a12aed4"
    },
    "source_kind": "first-party rebuild",
@@ -488,7 +539,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     18
+     20
     ]
    }
   },
@@ -503,7 +554,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 9651,
+    "offset": 10281,
     "body_sha256": "e0d088fa895650c786540fd079ae869adafc2ad2314b5cc9c3f99ffb59fc08a9"
    },
    "source_kind": "first-party rebuild",
@@ -513,7 +564,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     19
+     21
     ]
    }
   },
@@ -528,7 +579,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 10511,
+    "offset": 11141,
     "body_sha256": "95231a69187af35bdb8b43325853f5d4b0a12eb04b5c48133a53af1fc4a1e7d8"
    },
    "source_kind": "first-party rebuild",
@@ -538,7 +589,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     20
+     22
     ]
    }
   },
@@ -553,7 +604,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 10511,
+    "offset": 11141,
     "body_sha256": "95231a69187af35bdb8b43325853f5d4b0a12eb04b5c48133a53af1fc4a1e7d8"
    },
    "source_kind": "first-party rebuild",
@@ -563,7 +614,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     21
+     23
     ]
    }
   },
@@ -578,7 +629,7 @@
    "source": {
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/bodies.bin",
     "encoding": "binary",
-    "offset": 11174,
+    "offset": 11804,
     "body_sha256": "b2c74804f5333f9a958a5a3c165437240a4beb5a740f73d83af97f3d9096f0bc"
    },
    "source_kind": "sysroot-crate rebuild",
@@ -588,7 +639,7 @@
     "path": "research/work-items/RE-006-node115-orderbook-ws-thinlto/windows.json",
     "pointer": [
      "relocations",
-     22
+     24
     ]
    },
    "dependency": "rust-alloc"
@@ -1342,6 +1393,70 @@
     "offset": 526,
     "width": 4,
     "kind": 4,
+    "addend": -4
+   }
+  ],
+  [
+   {
+    "offset": 180,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 243,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 345,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 385,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 436,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 486,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 514,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   },
+   {
+    "offset": 522,
+    "width": 4,
+    "kind": 4,
+    "addend": -4
+   }
+  ],
+  [
+   {
+    "offset": 46,
+    "width": 4,
+    "kind": 9,
+    "addend": -4
+   },
+   {
+    "offset": 92,
+    "width": 4,
+    "kind": 9,
     "addend": -4
    }
   ],
@@ -2107,161 +2222,175 @@
  "records": [
   {
    "id": "node115-re006-obws-2c31ae0",
-   "compiled_symbol": "_ZN14hl_re006_ob_l111spot_cancel1m20spot_cancel_t2c31ae017hec3e53d553221c75E",
+   "compiled_symbol": "_ZN14hl_re006_ob_l111spot_cancel1m20spot_cancel_t2c31ae017h800912f0ed153966E",
    "bytes": 392,
    "raw_equal_bytes": 338,
    "relocation_bytes": 56
   },
   {
    "id": "node115-re006-obws-2d55a60",
-   "compiled_symbol": "_ZN16hl_re006_ob_book6l1_map18L1Map$LT$K$C$V$GT$4iter17hb3f4926f43c83ca7E",
+   "compiled_symbol": "_ZN16hl_re006_ob_book6l1_map18L1Map$LT$K$C$V$GT$4iter17hfb0fa25b04224b1aE",
    "bytes": 200,
    "raw_equal_bytes": 200,
    "relocation_bytes": 0
   },
   {
    "id": "node115-re006-obws-4da39a0",
-   "compiled_symbol": "_ZN16hl_re006_ob_book6l1_map18L1Map$LT$K$C$V$GT$4iter17hb3f4926f43c83ca7E",
+   "compiled_symbol": "_ZN16hl_re006_ob_book6l1_map18L1Map$LT$K$C$V$GT$4iter17hfb0fa25b04224b1aE",
    "bytes": 200,
    "raw_equal_bytes": 200,
    "relocation_bytes": 0
   },
   {
    "id": "node115-re006-obws-50bcc80",
-   "compiled_symbol": "_ZN15hl_re006_ob_top14first_opposite17hd1302f565bde8734E",
+   "compiled_symbol": "_ZN15hl_re006_ob_top14first_opposite17h2de65182ee4cbeefE",
    "bytes": 1461,
    "raw_equal_bytes": 1398,
    "relocation_bytes": 64
   },
   {
    "id": "node115-re006-obws-50bd240",
-   "compiled_symbol": "_ZN15hl_re006_ob_top14first_opposite17hd1302f565bde8734E",
+   "compiled_symbol": "_ZN15hl_re006_ob_top14first_opposite17h2de65182ee4cbeefE",
    "bytes": 1461,
    "raw_equal_bytes": 1398,
    "relocation_bytes": 64
   },
   {
    "id": "node115-re006-obws-50ea570",
-   "compiled_symbol": "_ZN16hl_re006_ob_book6market10both_sides17hb18a4bd74cd86c46E",
+   "compiled_symbol": "_ZN16hl_re006_ob_book6market10both_sides17hc1978a0e84e07dffE",
    "bytes": 704,
    "raw_equal_bytes": 696,
    "relocation_bytes": 8
   },
   {
    "id": "node115-re006-obws-50eab10",
-   "compiled_symbol": "_ZN16hl_re006_ob_book6market10both_sides17h4dedfd72c1b1e659E",
+   "compiled_symbol": "_ZN16hl_re006_ob_book6market10both_sides17h89c41407828b0e49E",
    "bytes": 704,
    "raw_equal_bytes": 696,
    "relocation_bytes": 8
   },
   {
    "id": "node115-re006-obws-50eadd0",
-   "compiled_symbol": "_ZN15hl_re006_ob_top10top_orders17h43846e93c6616851E",
+   "compiled_symbol": "_ZN15hl_re006_ob_top10top_orders17h6859bec7aa65e5e3E",
    "bytes": 153,
    "raw_equal_bytes": 135,
    "relocation_bytes": 20
   },
   {
    "id": "node115-re006-obws-50eae70",
-   "compiled_symbol": "_ZN15hl_re006_ob_top10top_orders17h43846e93c6616851E",
+   "compiled_symbol": "_ZN15hl_re006_ob_top10top_orders17h6859bec7aa65e5e3E",
    "bytes": 153,
    "raw_equal_bytes": 135,
    "relocation_bytes": 20
   },
   {
    "id": "node115-re006-obws-50eb8f0",
-   "compiled_symbol": "_ZN16hl_re006_ob_book4pair13Pair$LT$T$GT$7map_mut17hb173a45e0e8f943bE",
+   "compiled_symbol": "_ZN16hl_re006_ob_book4pair13Pair$LT$T$GT$7map_mut17h57458a6d89b0b4d9E",
    "bytes": 808,
    "raw_equal_bytes": 788,
    "relocation_bytes": 24
   },
   {
    "id": "node115-re006-obws-518f040",
-   "compiled_symbol": "_ZN16hl_re006_ob_book5level5Level4view17hef1c6edd23bbef4eE",
+   "compiled_symbol": "_ZN16hl_re006_ob_book5level5Level4view17he497ba11576fa1dcE",
    "bytes": 505,
    "raw_equal_bytes": 477,
    "relocation_bytes": 28
   },
   {
    "id": "node115-re006-obws-556c5e0",
-   "compiled_symbol": "_ZN14hl_re006_ob_l111order_quote20order_quote_t556c5e017h0b05dc0b4dd2ca7aE",
+   "compiled_symbol": "_ZN14hl_re006_ob_l111order_quote20order_quote_t556c5e017h4dd8a2f9a63ebe8aE",
    "bytes": 404,
    "raw_equal_bytes": 382,
    "relocation_bytes": 28
   },
   {
    "id": "node115-re006-obws-556c780",
-   "compiled_symbol": "_ZN14hl_re006_ob_l111order_quote20order_quote_t556c78017h626971ecda75228aE",
+   "compiled_symbol": "_ZN14hl_re006_ob_l111order_quote20order_quote_t556c78017hf3491b3a19c56effE",
    "bytes": 404,
    "raw_equal_bytes": 382,
    "relocation_bytes": 28
   },
   {
    "id": "node115-re006-obws-5573680",
-   "compiled_symbol": "_ZN14hl_re006_ob_l111spot_cancel1l20spot_cancel_t557368017h3cd735c100ca8475E",
+   "compiled_symbol": "_ZN14hl_re006_ob_l111spot_cancel1l20spot_cancel_t557368017h32ef0e73a18216f5E",
    "bytes": 392,
    "raw_equal_bytes": 349,
    "relocation_bytes": 56
   },
   {
    "id": "node115-re006-obws-5573bb0",
-   "compiled_symbol": "_ZN14hl_re006_ob_l111spot_cancel2m220spot_cancel_t5573bb017hacd2dcbd083a656fE",
+   "compiled_symbol": "_ZN14hl_re006_ob_l111spot_cancel2m220spot_cancel_t5573bb017h951d729a0b815eb6E",
    "bytes": 392,
    "raw_equal_bytes": 349,
    "relocation_bytes": 56
   },
   {
    "id": "node115-re006-obws-57cba00",
-   "compiled_symbol": "_ZN16hl_re006_ob_book10own_orders10take_level17h07d58e191bf5c8dbE",
+   "compiled_symbol": "_ZN16hl_re006_ob_book10own_orders10take_level17hd87b27205acdd22fE",
    "bytes": 530,
    "raw_equal_bytes": 513,
    "relocation_bytes": 20
   },
   {
+   "id": "node115-re006-obws-57cbc20",
+   "compiled_symbol": "_ZN16hl_re006_ob_book4pair8take_own17h1c1f4c02b13408aaE",
+   "bytes": 526,
+   "raw_equal_bytes": 499,
+   "relocation_bytes": 32
+  },
+  {
+   "id": "node115-re006-obws-57e1a40",
+   "compiled_symbol": "_ZN4core3ptr139drop_in_place$LT$hl_re006_ob_book..pair..Pair$LT$core..iter..adapters..peekable..Peekable$LT$hl_re006_ob_book..pair..UserLevels$GT$$GT$$GT$17h4737fb91aa90c642E",
+   "bytes": 104,
+   "raw_equal_bytes": 99,
+   "relocation_bytes": 8
+  },
+  {
    "id": "node115-re006-obws-58df360",
-   "compiled_symbol": "_ZN14hl_re006_ob_l14link44_$LT$impl$u20$hl_re006_ob_l1..slab..Slab$GT$4link17hba3c796e15d68e34E",
+   "compiled_symbol": "_ZN14hl_re006_ob_l14link44_$LT$impl$u20$hl_re006_ob_l1..slab..Slab$GT$4link17h2de52f3836a4128bE",
    "bytes": 1067,
    "raw_equal_bytes": 1001,
    "relocation_bytes": 88
   },
   {
    "id": "node115-re006-obws-58df790",
-   "compiled_symbol": "_ZN14hl_re006_ob_l14link44_$LT$impl$u20$hl_re006_ob_l1..slab..Slab$GT$4link17h4f5654f2c6f7afb6E",
+   "compiled_symbol": "_ZN14hl_re006_ob_l14link44_$LT$impl$u20$hl_re006_ob_l1..slab..Slab$GT$4link17h18f72e8b150303dcE",
    "bytes": 1067,
    "raw_equal_bytes": 1000,
    "relocation_bytes": 88
   },
   {
    "id": "node115-re006-obws-58dfbc0",
-   "compiled_symbol": "_ZN14hl_re006_ob_l16unlink44_$LT$impl$u20$hl_re006_ob_l1..slab..Slab$GT$12unlink_order17h2199d2fb9d6ddaefE",
+   "compiled_symbol": "_ZN14hl_re006_ob_l16unlink44_$LT$impl$u20$hl_re006_ob_l1..slab..Slab$GT$12unlink_order17h1ffc9798bb6b69dbE",
    "bytes": 860,
    "raw_equal_bytes": 804,
    "relocation_bytes": 72
   },
   {
    "id": "node115-re006-obws-58dff20",
-   "compiled_symbol": "_ZN14hl_re006_ob_l16unlink44_$LT$impl$u20$hl_re006_ob_l1..slab..Slab$GT$12unlink_order17haea34919bb2264d2E",
+   "compiled_symbol": "_ZN14hl_re006_ob_l16unlink44_$LT$impl$u20$hl_re006_ob_l1..slab..Slab$GT$12unlink_order17ha3997d4d029fad3cE",
    "bytes": 860,
    "raw_equal_bytes": 804,
    "relocation_bytes": 72
   },
   {
    "id": "node115-re006-obws-5911890",
-   "compiled_symbol": "_ZN14hl_re006_ob_l16insert48_$LT$impl$u20$hl_re006_ob_l1..slab..BookCore$GT$4rest17h67f7b9cfc7f86eb7E",
+   "compiled_symbol": "_ZN14hl_re006_ob_l16insert48_$LT$impl$u20$hl_re006_ob_l1..slab..BookCore$GT$4rest17h375072deffb64bbbE",
    "bytes": 663,
    "raw_equal_bytes": 601,
    "relocation_bytes": 72
   },
   {
    "id": "node115-re006-obws-5911b30",
-   "compiled_symbol": "_ZN14hl_re006_ob_l16insert48_$LT$impl$u20$hl_re006_ob_l1..slab..BookCore$GT$4rest17h67f7b9cfc7f86eb7E",
+   "compiled_symbol": "_ZN14hl_re006_ob_l16insert48_$LT$impl$u20$hl_re006_ob_l1..slab..BookCore$GT$4rest17h375072deffb64bbbE",
    "bytes": 663,
    "raw_equal_bytes": 601,
    "relocation_bytes": 72
   },
   {
    "id": "node115-re006-obws-5b840b0",
-   "compiled_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17h60aa3c5ec65943f1E",
+   "compiled_symbol": "_ZN111_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter_nested..SpecFromIterNested$LT$T$C$I$GT$$GT$9from_iter17hc8129dad8764d5efE",
    "bytes": 315,
    "raw_equal_bytes": 291,
    "relocation_bytes": 32

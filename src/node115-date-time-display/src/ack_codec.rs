@@ -1,3 +1,4 @@
+use crate::token_stamp::Timestamp;
 use crate::{ack_document::foundation_ack_document, bug_ack::BugAlertAck};
 use serde::Deserialize;
 use serde_json::de::StrRead;
@@ -23,17 +24,66 @@ pub fn foundation_extension_eq(extension: &[u8], format: &[u8]) -> bool {
 /// Decode already-read tracker bytes using the expanded Linux path.
 /// Binary files contain one MessagePack value, without a JSON end check.
 pub fn decode_ack_file(path: &Path, bytes: &[u8]) -> Result<Vec<BugAlertAck>, DecodeError> {
+    decode_tracker::<BugAlertAcks>(path, bytes, |text| {
+        foundation_ack_document(StrRead::new(text)).map(BugAlertAcks)
+    })
+    .map(|batch| batch.0)
+}
+
+/// Sequence fields follow the two reads at #115 0x14ab2f3 and 0x14ab32b.
+#[derive(Debug, Deserialize, PartialEq, Eq)]
+pub struct Ignore {
+    pub until: Timestamp,
+    pub required_matches: Vec<String>,
+}
+
+#[derive(Debug, Deserialize, PartialEq, Eq)]
+pub struct CritMsgIgnores(Vec<Ignore>);
+
+/// The normal tracker path ends in crit_msg_ignore.json. The specialized
+/// reader at 0x15039e0 also accepts an expanded path ending in .rmp.
+pub fn decode_ignore_file(path: &Path, bytes: &[u8]) -> Result<Vec<Ignore>, DecodeError> {
+    decode_tracker::<CritMsgIgnores>(path, bytes, |text| serde_json::from_str(text))
+        .map(|batch| batch.0)
+}
+
+fn decode_tracker<T: serde::de::DeserializeOwned>(
+    path: &Path,
+    bytes: &[u8],
+    json: impl FnOnce(&str) -> serde_json::Result<T>,
+) -> Result<T, DecodeError> {
     if path
         .extension()
         .is_some_and(|ext| foundation_extension_eq(ext.as_encoded_bytes(), b"rmp"))
     {
         let mut reader = rmp_serde::Deserializer::from_read_ref(bytes);
         reader.set_max_depth(32);
-        BugAlertAcks::deserialize(&mut reader)
-            .map(|batch| batch.0)
-            .map_err(DecodeError::Binary)
+        T::deserialize(&mut reader).map_err(DecodeError::Binary)
     } else {
         let text = std::str::from_utf8(bytes).map_err(DecodeError::Text)?;
-        foundation_ack_document(StrRead::new(text)).map_err(DecodeError::Json)
+        json(text).map_err(DecodeError::Json)
+    }
+}
+
+impl CritMsgIgnores {
+    /// Compare against the entire formatted buffer at 0x1507f10.
+    pub fn matches(&self, now: &Timestamp, text: &str) -> bool {
+        // The packed date is signed. Seconds and subseconds are unsigned.
+        fn key(stamp: &Timestamp) -> (i32, u32, u32) {
+            let &[date, seconds, nanos] = stamp.0.as_chunks::<4>().0 else {
+                unreachable!()
+            };
+            (
+                i32::from_le_bytes(date),
+                u32::from_le_bytes(seconds),
+                u32::from_le_bytes(nanos),
+            )
+        }
+
+        let sample = key(now);
+        self.0.iter().any(|rule| {
+            sample < key(&rule.until)
+                && rule.required_matches.iter().all(|part| text.contains(part))
+        })
     }
 }

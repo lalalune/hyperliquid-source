@@ -33,10 +33,10 @@ fn admission_clips_but_preserves_the_file_value() {
         (101, 100),
         (usize::MAX, 100),
     ] {
-        cfg.n_gossip_peers = raw;
+        cfg.n_gossip_peers = Some(raw);
         let mut reg = registry();
         reg.set_gossip_config(&cfg);
-        assert_eq!(cfg.n_gossip_peers, raw);
+        assert_eq!(cfg.n_gossip_peers, Some(raw));
         assert_eq!(cfg.effective_peer_limit(), limit);
         let now = Instant::now();
         for n in 1..=limit {
@@ -187,6 +187,9 @@ fn rejection_tags_select_exact_diagnostics() {
         ),
     ] {
         assert_eq!(reason as u8, index);
+        assert_eq!(reason.to_string(), text);
+        assert_eq!(format!("{reason:>34}"), format!("{text:>34}"));
+        assert_eq!(format!("{reason:.4}"), &text[..4]);
         assert_eq!(ConnectionRejectReason::PeerLimit(reason).to_string(), text);
     }
 }

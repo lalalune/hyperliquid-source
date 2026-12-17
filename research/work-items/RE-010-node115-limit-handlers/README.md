@@ -6,10 +6,20 @@ Component `action-dispatch` (#3924). Linux x86-64 node #115,
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Addresses are linked VAs. Static analysis only; no captured program ran.
 
-Result: six complete FDEs **match** two rustc 1.95.0 rebuilt functions
-once each single call field is placed at that copy callee. Six new
-windows (3 x 186 + 3 x 180 = 1,098 B) are registered; callees earn no
-credit.
+Result: six complete FDEs match two rustc 1.95.0 rebuilt functions
+**relocation-qualified**: every byte outside the single PLT32 call field
+is equal. The six windows (3 x 186 + 3 x 180 = 1,098 B) are registered
+with the unplaced rebuilt bodies as source and the call field as a
+declared relocation, so raw-equal credit is 3 x 183 + 3 x 177 = 1,080 B;
+the 18 call-field bytes are relocation bytes. Callees earn no credit.
+
+Review follow-up (audit 2026-12-17): earlier the windows pointed at
+placed bodies whose call rel32 was written from the target callee
+address, so 18 B of raw-equal credit were target-derived. The placed
+START.hex files are removed; `rebuilt-token_delegate.hex` and
+`rebuilt-vault_distribute.hex` are the unplaced compiler bytes, and each
+copy record in records.json lists its relocation field with the
+destination resolved from the target (not compared).
 
 | Arm | FDE | Router call | Callee (not compared) |
 | --- | --- | --- | --- |
@@ -53,11 +63,13 @@ Inferences
 Method
 ------
 
-`verify.py` compiles `main.rs` twice with `-Copt-level=3
+`verify.py` compiles `main.rs` twice with `--target
+x86_64-unknown-linux-gnu -Copt-level=3
 -Coverflow-checks=yes --edition 2021 -Ccodegen-units=16 -Clto=thin`,
 requires one call relocation per function to its inner callee, writes
-S+A-P for each copy and compares all bytes. Unplaced, 183/186 and
-177/180 bytes agree (the rest lie in the call fields). Every single-bit
+S+A-P for each copy and compares all bytes, and checks that the unplaced
+body differs from the target only inside the call field. Unplaced, 183/186
+and 177/180 bytes agree (the rest lie in the call fields). Every single-bit
 flip of each placed body fails (1,488 or 1,440 per copy).
 
 Unknowns: callee bodies, unwind/CFI bytes, names and whole-module
@@ -72,7 +84,9 @@ python3 -m unittest -v tests.test_action_dispatch_limit_handlers_115
 (cd research/work-items/RE-010-node115-limit-handlers && sha256sum -c MANIFEST.sha256)
 ```
 
-Passing --write regenerates records.json and the six START.hex files.
+Passing --write regenerates records.json and the two rebuilt-FN.hex files.
+The test skips the rebuild when rustc 1.95.0 for x86_64-unknown-linux-gnu
+is unavailable, and skips entirely without capstone or the node file.
 [offline.log](offline.log) records the commands and outputs.
 
 Change types: non-ui

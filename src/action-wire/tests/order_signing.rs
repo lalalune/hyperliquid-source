@@ -267,3 +267,63 @@ fn orders_require_exact_decimal_fields_enums_and_collection_sizes() {
         assert!(NamedAction::parse(&wire).is_none());
     }
 }
+
+#[test]
+fn nested_limit_px_in_modify_batch_and_placement() {
+    for (index, case, count) in [(12, 4, 1), (2, 2, 2), (14, 2, 2)] {
+        let row = CASES
+            .lines()
+            .find(|line| line.starts_with(&format!("{index}\t{case}\t")))
+            .unwrap();
+        let named = bytes(row.split('\t').nth(3).unwrap());
+        let expected = OrderAction::decode(&named).unwrap();
+        let mut wire = named.clone();
+        let offsets: Vec<_> = named
+            .windows(2)
+            .enumerate()
+            .filter_map(|(i, key)| (key == b"\xa1p").then_some(i))
+            .collect();
+        assert_eq!(offsets.len(), count);
+        for i in offsets.into_iter().rev() {
+            wire.splice(i..i + 2, *b"\xa7limitPx");
+            assert_eq!(
+                OrderAction::decode(&wire).as_ref(),
+                Some(&expected),
+                "index {index}"
+            );
+            assert!(NamedAction::parse(&wire).is_none());
+        }
+    }
+}
+
+#[test]
+fn limit_px_is_only_the_price_key() {
+    // The placement grouping has its own unrelated "p" tag.
+    let row = CASES
+        .lines()
+        .find(|line| line.starts_with("14\t3\t"))
+        .unwrap();
+    let mut placement = bytes(row.split('\t').nth(3).unwrap());
+    let tag = placement.windows(2).rposition(|w| w == b"\xa1p").unwrap();
+    placement.splice(tag..tag + 2, *b"\xa7limitPx");
+    assert!(OrderAction::decode(&placement).is_none());
+
+    let row = CASES
+        .lines()
+        .find(|line| line.starts_with("12\t4\t"))
+        .unwrap();
+    let named = bytes(row.split('\t').nth(3).unwrap());
+    let change = |old: &[u8], new: &[u8]| {
+        let mut wire = named.clone();
+        let i = wire.windows(old.len()).position(|w| w == old).unwrap();
+        wire.splice(i..i + old.len(), new.iter().copied());
+        assert!(OrderAction::decode(&wire).is_none());
+    };
+    change(b"\xa1p", b"\xa2sz");
+    change(b"\xa1s", b"\xa7limitPx");
+    change(b"\xa1p", b"\xa7limitPX");
+    change(b"\xa1p", b"\xa6limitPx");
+    change(b"\xa1p", b"\xa7limitPx\xa1p");
+    change(b"\xa1p\xa70.00123", b"\xa7limitPx\xa80.001230");
+    change(b"\xa1p\xa70.00123\xa1s", b"\xa7limitPx\xa70.00123\xa1p");
+}

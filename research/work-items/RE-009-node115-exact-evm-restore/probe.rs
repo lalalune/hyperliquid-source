@@ -174,7 +174,13 @@ fn main() {
     fs::remove_file(&copied).unwrap();
     fs::write(&stale, b"remove before copy").unwrap();
     fs::rename(row.join("EvmState"), row.join("absent")).unwrap();
-    fail(115, "checkpoint EvmState directory unavailable");
+    // 0x15028f0 tests the source directory before the destination parent;
+    // its error uses the template at 0x438840 (`copy_dir_with_options {}`,
+    // lea at 0x1502b04). restore-copy reports it since ec8efcfac9.
+    fail(
+        115,
+        &format!("copy_dir_with_options {}/EvmState", row.display()),
+    );
     assert!(!stale.exists());
     assert!(marker.is_file());
     fs::rename(row.join("absent"), row.join("EvmState")).unwrap();

@@ -76,7 +76,9 @@ an `Arc` and 960 B of plain data (992 B closure, so the stage gets its own tag a
 is 1000 B) and can panic, so the guard has a landing pad. The harness needs
 `codegen-units = 1`; with the default 16 units `set_stage` stays an outlined 247 B
 function (the target has that form for other types, for example 0x16e2a10) and no
-separate guard drop exists (scratch builds, not logged). The other five windows
+separate guard drop exists (`controls.py`, variant `main-crate-cgu16` in
+`offline.log`: two outlined `set_stage` copies, 247 B and 237 B, and no
+`poll_future` Guard drop symbol; the baseline has the 258 B Guard drop). The other five windows
 are unchanged under `codegen-units = 1`.
 
 Inference and limits: the probe closure type stands in for the target closure.
@@ -103,16 +105,21 @@ and 4 are the `Peekable` None niches), built from
 `[K::A, K::B].into_iter().map(|k| (k, Arc::new(open(ctx, k, s)))).collect()`.
 
 Method: `harness/btmap` is a second crate with the default 16 codegen units.
-Two facts were needed to get the target body (scratch builds, not logged):
-the value drop must be able to unwind (otherwise the two cleanup pads merge and
-the `panic_in_cleanup` calls disappear, 345 B), and from_iter must sit in a
-different codegen unit from the Vec collect and the Map fold. With one module,
-rustc merges the small CGUs (non-incremental minimum CGU size): from_iter is
-internalized, drops the sret return in rax and tail-calls dealloc (376 B); split
-into modules, the collect is inlined into from_iter (847 B). `btmap::ballast`
-instantiates the same std generics for 16 other types so the alloc::vec,
-core::iter::adapters::map and btree::map CGUs stay separate. The 370 B copy in
-`offline.log` is then equal to the target except relocation fields; every
+`btmap::ballast` instantiates the same std generics for 16 other types, and
+the value drop (`Db::drop` calls a function that can panic) can unwind.
+An earlier revision of this README said both were required (no unwinding
+drop: 345 B; one module: 376 B; modules without ballast: 847 B). Those numbers
+came from unlogged scratch builds, and the logged controls do not reproduce
+them: `controls.py` (last section of `offline.log`) rebuilds the harness with
+the value drop made non-panicking, with no `Drop` impl, with one module and no
+ballast, with modules and no ballast, and with 16 codegen units in the main
+crate. In every variant the `from_iter` called by `build_map` in the linked
+binary is 370 B with the same masked instruction stream
+(`84-insn/9d9db5646954`) as the baseline. So the ballast and the unwinding
+value drop are not shown to matter for this body; they stay in the harness
+because the census was generated with them.
+The 370 B copy in
+`offline.log` is equal to the target except relocation fields; every
 binding lands on the target function of the same role (Vec collect, bulk_push,
 insertion sort, driftsort, jemalloc, `handle_alloc_error`, the outlined
 `Vec<(K, Arc<V>)>` drop 0x51b2290, `panic_in_cleanup`).
@@ -158,7 +165,20 @@ attribution by crate rule.
 ```sh
 bash research/work-items/RE-009-i3910-storage-residual-rebuilds/check.sh
 python3 tools/register_census_delta.py research/work-items/RE-009-i3910-storage-residual-rebuilds
+python3 -B research/work-items/RE-009-i3910-storage-residual-rebuilds/controls.py   # control builds (optional, about 2 min)
 ```
+
+## Overlap gate
+
+`census.py` refuses any window that another packet already holds. Work-item
+records that only restate one of this census's own registered extents are
+not counted as held: `RE-009-i3910-storage-relocations-wave4/comparison.json`
+lists 0x1696120 and 0x5165970 under this census's window ids, and
+`RE-009-node115-core-hub-collection/records.json` (on main since the #11149
+merge, after this census registered 0x5165970) compares the same 0x5165970
+extent (370 B, 326 raw-equal) with no registry row of its own. Windows
+registered by other packets still count as held. Registry credit for
+0x5165970 stays with this census, once.
 
 ## Unknowns
 

@@ -90,3 +90,7 @@ test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
 running 0 tests
 
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+2026-12-17 rerun after adding derive(Clone, Copy) to position_summary::Position (#3916); only the recorded source digest changed.
+$ python3 verify.py --write && python3 verify.py
+RE-007-node115-position-summary a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 two builds, 323/323 non-relocation bytes, five corruptions rejected

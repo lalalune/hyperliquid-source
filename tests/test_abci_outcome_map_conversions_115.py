@@ -13,7 +13,8 @@ from dispatch import Target
 
 PREFIX = "node115-fp-abci-outcome-conversions-"
 # Registered first by RE-001-node115-upper-twins-5 and RE-001-node115-alt-l1map-rows.
-ELSEWHERE = {0x5B13CB0, 0x5B759A0, 0x57FB600}
+# 0x5b13cb0 moved here after the upper-twins-5 window was retired under rule (h).
+ELSEWHERE = {0x5B759A0, 0x57FB600}
 STAND_INS = {"0x230f410", "0x2308120", "0x5b1b250", "0x231e050", "0x51e62a0", "0x51ef230"}
 
 

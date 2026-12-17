@@ -1,0 +1,24 @@
+"""Replay the static anchors behind `modify` and `batchModify` in hl-node blocks."""
+import hashlib
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+PACKET = Path(__file__).resolve().parents[1] / "research/work-items/RE-010-i3929-modify"
+
+
+class Modify(unittest.TestCase):
+    def test_anchors_match_and_reject_changed_bytes(self):
+        run = subprocess.run([sys.executable, PACKET / "check.py"], capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("37 anchors match, and each rejects a changed byte", run.stdout)
+
+    def test_manifest(self):
+        for line in (PACKET / "MANIFEST.sha256").read_text().splitlines():
+            digest, name = line.split()
+            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
+
+
+if __name__ == "__main__":
+    unittest.main()

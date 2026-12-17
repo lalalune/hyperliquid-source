@@ -1,0 +1,29 @@
+Python 3.14.10
+Capstone 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+
+Retained Serde compiler root a with --objects
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+162 registered readers, 54337 bytes
+{"combinations": 7913134, "compiler_raw_equal_bytes": 48647, "previous_raw_equal_bytes": 53221, "references": 1502, "retained": 1212, "trial": 290, "wrong_binding_mismatches": 1536}
+4dca311a3026cee8fc72b3302fc13a26cae674890cebc17c26ab444be2a4effc source-code.bin
+f664816898f1b573ef1723830cae392c26131b281d9b09639f36c7fdc3db3be1 linked-code.bin
+592deae3528ee000a4ab24bfe11ee7868d253483597281b0265cf552967ed23f linked-comparison.json
+
+Retained Serde compiler root b with --objects
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+162 registered readers, 54337 bytes
+{"combinations": 7913134, "compiler_raw_equal_bytes": 48647, "previous_raw_equal_bytes": 53221, "references": 1502, "retained": 1212, "trial": 290, "wrong_binding_mismatches": 1536}
+4dca311a3026cee8fc72b3302fc13a26cae674890cebc17c26ab444be2a4effc source-code.bin
+f664816898f1b573ef1723830cae392c26131b281d9b09639f36c7fdc3db3be1 linked-code.bin
+592deae3528ee000a4ab24bfe11ee7868d253483597281b0265cf552967ed23f linked-comparison.json
+
+Independent offline check {"bodies": 162, "combinations": 7913134, "control_bytes": 1536, "new": 54337, "new_fields": 290, "prior": 53221, "raw": 48647, "raw_controls": 54337, "retained_fields": 1212, "shifted": 324}
+Expanded sharded registry 4991798c4fa1c9b71c1406a4beec802ee5e40f9d628d99f8750f3749f83bbab1
+All three outputs agree across two compiler roots and evidence copies.

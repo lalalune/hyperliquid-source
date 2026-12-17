@@ -17,10 +17,14 @@ def is_target_disassembly(record):
 def own_placements(root, registry, prefix):
     """Recognize pinned placements and archived inputs for this census only."""
     from hashlib import sha256
+    from json import loads
 
     result = set()
     checked = {}
-    for w in registry['windows']:
+    windows = list(registry['windows'])
+    for shard in registry.get('shards', ()):
+        windows += loads((root / shard).read_bytes())['windows']
+    for w in windows:
         prior = w.get('prior_candidate')
         if not prior or not w['id'].startswith(prefix):
             continue

@@ -32,3 +32,12 @@
 python3 -O research/work-items/RE-002-i3929-dep-coverage-wave2/census.py --verify --rebuild
 python3 -O -B -m unittest tests/test_audit_i3929_dep_coverage_wave2_115.py
 ```
+
+## Build provenance
+
+[offline.log](offline.log) is the raw output of `census.py --verify --rebuild` on Linux x86-64 with rustc 1.95.0
+(59807616e, LLVM 22.1.2): both lanes build and it prints `VERIFIED: 151 FDEs, 61,394 B (51,342 raw-equal)`. The harness
+takes tokio 1.53.1, memchr 2.8.4 and tikv-jemallocator 0.6.0 from crates.io (`cargo fetch --locked` first; Cargo.lock
+pins their checksums), not from the repository tree. The log also shows that the registry tokio 1.53.1 `src/` is
+identical to `src/net-utils/vendor/tokio-1.53.1/src`; the two Cargo.toml files differ only in Windows-only
+dependency entries, which a Linux build does not use.

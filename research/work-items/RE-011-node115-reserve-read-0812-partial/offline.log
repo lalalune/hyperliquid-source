@@ -33,16 +33,17 @@ rebuild: identical to builds.json
 Inliner replay on the ThinLTO after-import bitcode of the same k=2 build (callback and spot_px of batch 3):
 $ rm -rf /tmp/pk2; CARGO_TARGET_DIR=/tmp/pk2 cargo +1.95.0 rustc --release --offline --locked --quiet --manifest-path research/work-items/RE-011-node115-reserve-read-0812-partial/harness/Cargo.toml --bin evm_reserve_read_0812 -- -Csave-temps -Ccodegen-units=2
 
-$ opt -passes=cgscc(inline) -pass-remarks=inline -pass-remarks-missed=inline <evm_reserve_read_0812-H.evm_reserve_read_0812.H-cgu.0.rcgu.thin-lto-after-import.bc> | grep From<NodeError> into spot_px|reserve
-$ opt -passes=cgscc(inline) -pass-remarks=inline -pass-remarks-missed=inline <evm_reserve_read_0812-H.evm_reserve_read_0812.H-cgu.1.rcgu.thin-lto-after-import.bc> | grep From<NodeError> into spot_px|reserve
-remark: <unknown>:0:0: 'From<NodeError>' inlined into '_ZN21evm_reserve_read_08127reserve' with (cost=130, threshold=225)
-remark: <unknown>:0:0: 'From<NodeError>' inlined into '_ZN21evm_reserve_read_08127reserve' with (cost=130, threshold=225)
-remark: <unknown>:0:0: 'From<NodeError>' not inlined into '_ZN21evm_reserve_read_08127reserve' because too costly to inline (cost=130, threshold=45)
-remark: <unknown>:0:0: 'From<NodeError>' not inlined into '_ZN21evm_reserve_read_08127reserve' because too costly to inline (cost=130, threshold=45)
-remark: <unknown>:0:0: 'From<NodeError>' not inlined into '_ZN21evm_reserve_read_08127reserve' because too costly to inline (cost=130, threshold=45)
-remark: <unknown>:0:0: 'From<NodeError>' inlined into '_ZN21evm_reserve_read_08127spot_px' with (cost=130, threshold=225)
-remark: <unknown>:0:0: 'From<NodeError>' inlined into '_ZN21evm_reserve_read_08127spot_px' with (cost=130, threshold=225)
-remark: <unknown>:0:0: 'From<NodeError>' not inlined into '_ZN21evm_reserve_read_08127spot_px' because too costly to inline (cost=130, threshold=45)
+$ D=$(dirname $(rustup which --toolchain 1.95.0 rustc))/../lib/rustlib/x86_64-unknown-linux-gnu/bin; $D/opt -passes="cgscc(inline)" -pass-remarks=inline -pass-remarks-missed=inline /tmp/pk2/release/deps/evm_reserve_read_0812-*.evm_reserve_read_0812.*-cgu.0.rcgu.thin-lto-after-import.bc -o /dev/null 2>&1 | grep -F "errors..NodeError" | grep -E "into .?_ZN21evm_reserve_read_08127(reserve|spot_px)"
+(no output: grep found no matching remark)
+$ D=$(dirname $(rustup which --toolchain 1.95.0 rustc))/../lib/rustlib/x86_64-unknown-linux-gnu/bin; $D/opt -passes="cgscc(inline)" -pass-remarks=inline -pass-remarks-missed=inline /tmp/pk2/release/deps/evm_reserve_read_0812-*.evm_reserve_read_0812.*-cgu.1.rcgu.thin-lto-after-import.bc -o /dev/null 2>&1 | grep -F "errors..NodeError" | grep -E "into .?_ZN21evm_reserve_read_08127(reserve|spot_px)"
+remark: <unknown>:0:0: '_ZN77_$LT$errors..Halt$u20$as$u20$core..convert..From$LT$errors..NodeError$GT$$GT$4from17h83a094569e780a34E' inlined into '_ZN21evm_reserve_read_08127reserve17h1e954e22f3564fbdE' with (cost=130, threshold=225)
+remark: <unknown>:0:0: '_ZN77_$LT$errors..Halt$u20$as$u20$core..convert..From$LT$errors..NodeError$GT$$GT$4from17h83a094569e780a34E' inlined into '_ZN21evm_reserve_read_08127reserve17h1e954e22f3564fbdE' with (cost=130, threshold=225)
+remark: <unknown>:0:0: '_ZN77_$LT$errors..Halt$u20$as$u20$core..convert..From$LT$errors..NodeError$GT$$GT$4from17h83a094569e780a34E' not inlined into '_ZN21evm_reserve_read_08127reserve17h1e954e22f3564fbdE' because too costly to inline (cost=130, threshold=45)
+remark: <unknown>:0:0: '_ZN77_$LT$errors..Halt$u20$as$u20$core..convert..From$LT$errors..NodeError$GT$$GT$4from17h83a094569e780a34E' not inlined into '_ZN21evm_reserve_read_08127reserve17h1e954e22f3564fbdE' because too costly to inline (cost=130, threshold=45)
+remark: <unknown>:0:0: '_ZN77_$LT$errors..Halt$u20$as$u20$core..convert..From$LT$errors..NodeError$GT$$GT$4from17h83a094569e780a34E' not inlined into '_ZN21evm_reserve_read_08127reserve17h1e954e22f3564fbdE' because too costly to inline (cost=130, threshold=45)
+remark: <unknown>:0:0: '_ZN77_$LT$errors..Halt$u20$as$u20$core..convert..From$LT$errors..NodeError$GT$$GT$4from17h83a094569e780a34E' inlined into '_ZN21evm_reserve_read_08127spot_px17h89e38b241976884eE' with (cost=130, threshold=225)
+remark: <unknown>:0:0: '_ZN77_$LT$errors..Halt$u20$as$u20$core..convert..From$LT$errors..NodeError$GT$$GT$4from17h83a094569e780a34E' inlined into '_ZN21evm_reserve_read_08127spot_px17h89e38b241976884eE' with (cost=130, threshold=225)
+remark: <unknown>:0:0: '_ZN77_$LT$errors..Halt$u20$as$u20$core..convert..From$LT$errors..NodeError$GT$$GT$4from17h83a094569e780a34E' not inlined into '_ZN21evm_reserve_read_08127spot_px17h89e38b241976884eE' because too costly to inline (cost=130, threshold=45)
 
 Target call sites in 0x38e64b0..0x38e6d3f (callee or GOT slot):
 $ objdump -d -Mintel --no-show-raw-insn --start-address=0x38e64b0 --stop-address=0x38e6d3f artifacts/node/115/hl-node | grep -E "call" | sed -E "s/<[^>]*>//" | awk "{print \$1, \$NF}" | tr "\n" ";"
@@ -62,12 +63,13 @@ $ objdump -d -Mintel --no-show-raw-insn --start-address=0x38e6bc3 --stop-address
  38e6be7:	rex.WR
 
 Frame size (target, then build body):
-$ objdump ... --start-address=0x38e64ba --stop-address=0x38e64c1 artifacts/node/115/hl-node
+$ objdump -d -Mintel --no-show-raw-insn --start-address=0x38e64ba --stop-address=0x38e64c1 artifacts/node/115/hl-node | tail -n +8
  38e64ba:	sub    rsp,0x128
-$ python3 -B -c (capstone listing of builds.json k2, instruction 7)
-(10, 7, 'sub', 'rsp, 0x148')
+$ python3 -B -c "import json,capstone;c=bytes.fromhex(json.load(open('research/work-items/RE-011-node115-reserve-read-0812-partial/builds.json'))['k2']['hex']);md=capstone.Cs(capstone.CS_ARCH_X86,capstone.CS_MODE_64);md.syntax=capstone.CS_OPT_SYNTAX_INTEL;print([(i.address,n,i.mnemonic,i.op_str) for n,i in enumerate(md.disasm(c,0)) if i.mnemonic=='sub' and i.op_str.startswith('rsp')][0])"
+(10, 6, 'sub', 'rsp, 0x148')
+(earlier revision of this log called this "instruction 7" counting from 1; it is index 6 counting from 0)
 
-Attributes of the binary_search_by declaration in the callback module (after import, cgu.1 of the k=2 build):
-$ llvm-dis <cgu.1 after-import> | grep declare.*binary_search_by ; grep attributes
-declare hidden fastcc { i64, i64 } @"_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h68bd376bef3dc409E.llvm.1466528597222643543"(...) #29
+Attributes of the binary_search_by declaration in the callback module (after import, cgu.1 of the k=2 build made by the cargo rustc command above with CARGO_TARGET_DIR=/tmp/pk2):
+$ D=$(dirname $(rustup which --toolchain 1.95.0 rustc))/../lib/rustlib/x86_64-unknown-linux-gnu/bin; $D/llvm-dis -o - /tmp/pk2/release/deps/evm_reserve_read_0812-*.evm_reserve_read_0812.*-cgu.1.rcgu.thin-lto-after-import.bc | grep -E "^declare.*binary_search_by|^attributes #29 "
+declare hidden fastcc { i64, i64 } @"_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h68bd376bef3dc409E.llvm.1466528597222643543"(ptr noalias noundef nonnull readonly align 8 captures(none) dereferenceable(32), ptr noalias noundef nonnull readonly align 8 captures(none) dereferenceable(8)) unnamed_addr #29
 attributes #29 = { nofree norecurse nosync nounwind nonlazybind memory(read, inaccessiblemem: readwrite, target_mem0: none, target_mem1: none) uwtable "probe-stack"="inline-asm" "target-cpu"="x86-64" }

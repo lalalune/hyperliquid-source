@@ -20,9 +20,26 @@ run() {
 none() { :; }
 grow() { sed -i "s/E::grow(total, sz);/add_alert(total, sz);/" "$W/h/l1/src/link.rs"; }
 at() { sed -i "s/E::at(i)/Some(i)/" "$W/h/l1/src/link.rs"; }
+l1_o2() { sed -i "s/^codegen-units = 256$/codegen-units = 256\nopt-level = 2/" "$W/h/Cargo.toml"; }
+link_in_insert() {
+  python3 - "$W/h/l1/src" <<'PY'
+import sys, pathlib
+d = pathlib.Path(sys.argv[1])
+link, ins = d / 'link.rs', d / 'insert.rs'
+L, I = link.read_text(), ins.read_text()
+i = L.index('impl Slab {')
+link.write_text('\n'.join(x for x in L[:i].splitlines() if not x.startswith('use ')) + '\n')
+first, rest = I.split('\n', 1)
+ins.write_text(first + '\nuse crate::qty::add_alert;\nuse crate::slab::Slot;\nuse hl_re006_ob_ext::DiffKind;\n' + rest + '\n' + L[i:])
+PY
+}
+bin_o2() { printf "\n[profile.release.package.hl_re006_ob_bin]\nopt-level = 2\n" >> "$W/h/Cargo.toml"; }
 ENVV="X=1" run baseline none
 ENVV="X=1" run grow_direct grow
 ENVV="X=1" run at_direct at
 ENVV="CARGO_PROFILE_RELEASE_LTO=false" run crate_local_thinlto none
 ENVV="CARGO_PROFILE_RELEASE_OPT_LEVEL=2" run opt_level_2 none
+ENVV="X=1" run l1_package_opt_level_2 l1_o2
+ENVV="X=1" run bin_package_opt_level_2 bin_o2
+ENVV="X=1" run link_in_insert_rs link_in_insert
 rm -rf "$W"

@@ -243,7 +243,7 @@ def attribution(symbol, plan, text):
     if re.match(r'(rmp_serde|serde_core|serde|rmp)::', head) or ' as serde_core::de::Visitor>::visit_' in symbol \
             and re.search(r'deserialize::__(Field)?Visitor as serde_core::de::Visitor>::visit_(?!seq|map)', symbol):
         return 'foundation', 'vendored-crates'
-    if re.search(r'^<+' + plan['crate'] + r'::L1Map<', symbol) \
+    if re.search(r'^<+' + plan['crate'] + r'::([a-z_]+::)*L1Map<', symbol) \
             and any(b'duplicate key' in x or x.startswith(b'duplicate') for x in text):
         return 'foundation', None
     return None, None
@@ -311,6 +311,27 @@ def write(objdir):
     print('windows', len(windows), 'bytes', total, dict(rejected))
 
 
+STAND_IN_KIND = 'published-crate generic instantiated over packet stand-in types (first-party owner unconfirmed)'
+
+
+def row_label(w, uses):
+    """Registry label; a body matched at several addresses says that only its layout is shown."""
+    label = f"{w['symbol'][:180]} (0x{w['start']:x})"
+    if uses > 1:
+        label += (f' [body matched at {uses} addresses; layout-equivalent stand-in types, original node type unknown;'
+                  ' relocation destinations checked as FDE starts only]')
+    return label
+
+
+def row_source_kind(w, crate):
+    """First-party, plain sysroot/published-crate, or a published generic that inlines stand-in code."""
+    if not w['dependency']:
+        return 'first-party clean-room rebuild'
+    if w['dependency'] == 'vendored-crates' and re.search(r'\b' + crate + r'::', w['symbol']):
+        return STAND_IN_KIND
+    return 'sysroot and published-crate rebuild'
+
+
 def register():
     """Add the saved windows to the sharded registry (idempotent for this packet's prefix)."""
     plan, doc = json.loads((HERE / 'plan.json').read_text()), json.loads((HERE / 'census.json').read_text())
@@ -320,17 +341,18 @@ def register():
     def dump(path, value):
         path.write_text(json.dumps(value, separators=(',', ':')) + '\n', encoding='utf-8')
     add = collections.defaultdict(list)
+    uses = collections.Counter(w['body_sha256'] for w in doc['windows'])
     for i, w in enumerate(doc['windows']):
         stem = f"dep-{w['dependency']}" if w['dependency'] else f"fp-{w['component']}"
         shard = [s for s in index['shards'] if re.fullmatch(stem + r'(-\d+)?\.json', s.rsplit('/', 1)[1])][-1]
-        row = {'id': f"{plan['prefix']}{w['start']:x}", 'label': f"{w['symbol'][:180]} (0x{w['start']:x})",
+        row = {'id': f"{plan['prefix']}{w['start']:x}", 'label': row_label(w, uses[w['body_sha256']]),
                'component': w['component']}
         if w['dependency']:
             row['dependency'] = w['dependency']
         row.update(target='node115', start=w['start'], end=w['end'], target_body_sha256=w['target_body_sha256'],
                    source={'path': rel + '/bodies.bin', 'encoding': 'binary', 'offset': w['offset'],
                            'length': w['end'] - w['start'], 'body_sha256': w['body_sha256']},
-                   source_kind='first-party clean-room rebuild' if not w['dependency'] else 'sysroot and published-crate rebuild',
+                   source_kind=row_source_kind(w, doc['crate']),
                    boundary_basis='Complete #115 .eh_frame FDE and post-ThinLTO STT_FUNC of equal length',
                    evidence=rel + '/census.json',
                    relocations={'path': rel + '/census.json', 'pointer': ['windows', i, 'relocations']})

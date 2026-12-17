@@ -365,3 +365,682 @@ NEGATIVE RESULTS, scratch, built size / non-relocation differing bytes vs target
   per-arm tuple (c,d,k): 606 B / 419, c/d hoisted; per-arm full O2: 676 B / 494
   per-arm struct-pattern bindings c,d / d,c: 627 B / 457, c/d loaded inside both arms as in the target (kept)
   else-arm tag mapping via if-let / full match / unreachable_unchecked / wildcard: 627-628 B, tag rebuilt with setne, target copies the byte
+
+$ add bbo module, near miss for 0x469f430, to lib_jem.rs; KEEP gains bbo::drive (direct caller of the private body)
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 20 windows / 11903 B (10886 raw-equal), 17 unique bodies, 3 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 20/20 complete-FDE windows relocation-qualified, 11903 B (10886/11903 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x469f430 | head -1
+0x469f430 target 991 B, built _ZN6ob_jem3bbo15ob_bbo_t469f43017h540111c4cd1f8b6aE 975 B, 248 changed lines
+NEGATIVE RESULTS, scratch, built size / non-relocation differing bytes vs target 0x469f430 991 B:
+  pub fn returning the Result, address taken in KEEP: 1090-1149 B; repr(Rust) records reorder fields
+  btree Iter::next left to inline: 1197 B / 923 (target calls it out of line)
+  Iter::next yielding (&K, &V), key read in the caller: 1048 B / 827, dead VecDeque advance and swap stores stay
+  key read inside Iter::next, no adapter: 981 B / 855, iterator split per variant; with .map(|p| p): 999 B / 781
+  conversion returning Result<NonZeroU64, E> or (E, Option<NonZeroU64>): 16 B, returned in registers; target uses a 24-B sret
+  out pointer parameter with direct or per-arm writes: 969-1004 B; labelled-block result: 991 B / 857
+  sret return: mov rax, sret at exit, target has none; private fn called directly: no rax (ArgumentPromotion), but x promoted to a value: 977 B / 831
+  x.asset as AtomicUsize load(Relaxed): pointer kept, 981 B / 786
+  failure merge spellings: match (Ok,Ok)/(Err,_)|(_,Err): 975 B / 771 (kept); Err-first arms, and_then, Ok((na?, nb?)), sequential ?: 967-981 B; transposes in the match: 1062 B; Option<Result> match: 1030 B
+$ ordnew: kind conversion as a full identity match (o.c, o.d, match o.k { A => A, B => B, C(x) => C(x) }); Order/O2 field b: *const u8
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 20 windows / 11903 B (10886 raw-equal), 17 unique bodies, 3 unmatched attempts (after rebase onto the bbo near miss)
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 20/20 complete-FDE windows relocation-qualified, 11903 B (10886/11903 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2415580 | head -1
+0x2415580 target 635 B, built _ZN6ob_jem6ordnew18ob_ordnew_t241558017h1d91e24162986a3aE 623 B, 65 changed lines
+STEPS, scratch, built size / changed normalized lines vs target 0x2415580 (previous revision 627 B / 152):
+  full identity match on kind into K2, b still u64: 606 B / 120 (tag byte forwarded in the non-payload arm as in the target; a/b one 16-byte load)
+  + b: *const u8 (kept): 623 B / 65; b: &u8: 623 B / 65; a or b f64: 626 B / 69; b: Option<NonZeroU64>: 606 B / 120
+NEGATIVE RESULTS on the 623 B / 65 base:
+  c, d bound per arm (A, B, C arms; C arm first with d, c order; or-pattern A|B): 623-637 B / 65-74, three-way switch or c/d hoisted
+  two-arm C / rest with if-let, unreachable!, unreachable_unchecked, matches!, nested identity match: 644-645 B / 107, tag rebuilt
+  nested conversion helper fn conv(&Kind) -> K2: 632 B / 74
+  let book before let g (asset load first): 623 B / 73
+  entry literal orders (user..o reversed, k first): 608-616 B / 137-159 (on the 120 base)
+  niche kind Kind { S(Two), C([u8; 6]) }, Two { A, B }: 590-661 B / 106-163
+REMAINING (65 lines): c/d loaded after the arm join (target loads them inside both arms: c,d then d,c), out pointer spill
+  placement, entry stores user before the Vec/None fields in the target, callee-saved register choice.
+
+$ add vwap module, near miss for 0x46a6370, to lib_jem.rs; KEEP gains vwap::ob_vwap_t46a6370
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 20 windows / 11903 B (10886 raw-equal), 17 unique bodies, 4 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 20/20 complete-FDE windows relocation-qualified, 11903 B (10886/11903 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x46a6370 | head -1
+0x46a6370 target 1260 B, built _ZN6ob_jem4vwap16ob_vwap_t46a637017h2abd40cf0235f66cE 1290 B, 337 changed lines
+NEGATIVE RESULTS, scratch, built size / non-relocation differing bytes / changed normalized lines vs target 0x46a6370 1260 B:
+  plain &Bk / &u64 params, Option<Order> slots: 1251 B / 1109; slab ptr/len and budget hoisted out of the loop (target reloads them)
+  Cell fields in Bk and Req, repr(C, u32) slot enum, overflowing_mul with | : 1229 B / 1010 / 546 lines
+  per-level &book.orders[..] slice: 1278 B / 1092 / 391; slice ptr/len kept across the inner loop as in the target (kept)
+  next index read before the size add, while-let or a Chain iterator: 1291 B / 1063 / 457, next tag/index loaded as qwords as in the target (kept)
+  Iter::next yielding (&K, &V), unsigned_abs in the caller: 1293 B / 1062 / 356, null re-test after the VecDeque path as in the target (kept); key read in next: 457
+  final quotient as checked_div + and_then / if b == 0 / NonZeroU64::new(if ..): 1293 B / 356 each, no a < b test
+  explicit q == 0 / match guard / b == 0 || a < b: 1295 B / 1058 / 338, b-1 >= a test as in the target (kept)
+  mul check as a shared Option helper, let-else, || : 1295 B / 338 each, still split in the loop (IR has the same or i1 in both places)
+  inner fn returning Option<u64> with and_then(NonZeroU64::new) or unwrap_or(0): 338 each
+  empty-level force moved into the level-sum helper returning Option: 1290 B / 963 / 327 (kept)
+  loop + let-else instead of for: 1327 B / 400; alert kind as bool: 327; budget <= sum: 446; ntl/filled declaration order: 327
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2415580 | head -1
+0x2415580 target 635 B, built _ZN6ob_jem6ordnew18ob_ordnew_t241558017h1d91e24162986a3aE 623 B, 63 changed lines
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py ordnew_variants.json
+variant=committed: built 623 B, 63 changed lines
+variant=g_then_indexed_asset_previous_revision: built 623 B, 65 changed lines
+variant=book_then_g: built 623 B, 73 changed lines
+variant=book_before_px: built 623 B, 79 changed lines
+variant=literal_v_w_last: built 623 B, 63 changed lines
+variant=literal_user_first: built 623 B, 63 changed lines
+variant=literal_k_o_user_meta_px_v_w: built 625 B, 80 changed lines
+variant=s_bound_to_local: built 662 B, 149 changed lines
+variant=o_bound_to_local: built 623 B, 63 changed lines
+variant=o_bound_before_px: built 604 B, 173 changed lines
+variant=v_w_bound_to_locals: built 624 B, 96 changed lines
+variant=s_repr_rust_same_order: built 650 B, 79 changed lines
+variant=s_repr_rust_k_o_user_meta_px_w_v: built 650 B, 69 changed lines
+variant=s_repr_c_k_o_user_meta_px_w_v: built 626 B, 127 changed lines
+$ rustc +1.95.0 --edition=2021 -O research/work-items/RE-006-node115-orderbook-fde-rebuild/layout_probe.rs -o /tmp/layout_probe && /tmp/layout_probe
+O2, &'a Vec<u8>, Vec<u64>            o=0x50 v=0x0 w=0x18 meta=0x98 px=0xa0 k=0xa8 user=0xb4 size=0xc8
+O3, &'a Vec<u8>, Vec<u64>            o=0x50 v=0x0 w=0x18 meta=0x98 px=0xa0 k=0xa8 user=0xb4 size=0xc8
+O2, *const Vec<u8>, Vec<u64>         o=0x50 v=0x0 w=0x18 meta=0x98 px=0xa0 k=0xa8 user=0xb4 size=0xc8
+O2, &'a Vec<u8>, Option<Vec<u64>>    o=0x50 v=0x38 w=0x0 meta=0x98 px=0xa0 k=0xa8 user=0xb4 size=0xc8
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py ordnew_variants.json s_repr_rust_k_o_user_meta_px_w_v | grep -v "^variant="
+0x2415580 target 635 B, built _ZN6ob_jem6ordnew18ob_ordnew_t241558017h1d91e24162986a3aE 650 B, 69 changed lines
+--- target
++++ built
+@@ -7,3 +7,3 @@
+ sub rsp, 0x1d8
+-mov r10, rdi
++mov r8, rdi
+ movups xmm0, xmmword ptr [rsi + 0x20]
+@@ -28,3 +28,4 @@
+ cmp rdi, rax
+-jae 0x24d
++jae 0x25c
++mov qword ptr [rsp + 0x18], r8
+ lea rax, [rdi + rdi*8]
+@@ -33,6 +34,3 @@
+ cmp r8b, 2
+-mov qword ptr [rsp + 0x18], r10
+-jne 0xad
+-mov r14, qword ptr [r9 + 0x10]
+-movzx r11d, byte ptr [r9 + 0x18]
++jne 0xa2
+ movzx r10d, word ptr [r9 + 0x1e]
+@@ -41,13 +39,12 @@
+ mov dword ptr [rsp + 0x10], r10d
+-jmp 0xb6
+-movzx r11d, byte ptr [r9 + 0x18]
++add rsi, 0x40
+ mov r14, qword ptr [r9 + 0x10]
+-add rsi, 0x40
+-mov r12, qword ptr [r9 + 0x20]
+-mov r13, qword ptr [r9]
+-mov rbx, qword ptr [r9 + 8]
+-movzx ebp, byte ptr [r9 + 0x31]
++movzx ebp, byte ptr [r9 + 0x18]
++mov r12, qword ptr [r9]
++mov r13, qword ptr [r9 + 8]
++mov r11, qword ptr [r9 + 0x20]
++movzx r10d, byte ptr [r9 + 0x31]
+ add rax, qword ptr [r15 + 0x3ae0]
+ cmp byte ptr [r9 + 0x32], 1
+-jne 0xea
++jne 0xdf
+ movups xmm0, xmmword ptr [r9 + 0x33]
+@@ -55,24 +52,24 @@
+ mov r9b, 1
+-jmp 0xed
++jmp 0xe2
+ xor r9d, r9d
+-mov r10d, dword ptr [r15 + 0x68]
+-mov dword ptr [rsp + 0xf8], r10d
+-mov r10, qword ptr [r15 + 0x60]
+-mov qword ptr [rsp + 0xf0], r10
+-mov qword ptr [rsp + 0x48], r13
+-mov qword ptr [rsp + 0x50], rbx
+-mov qword ptr [rsp + 0x58], r14
+-mov byte ptr [rsp + 0x60], r11b
+-mov byte ptr [rsp + 0x61], r8b
++mov ebx, dword ptr [r15 + 0x68]
++mov dword ptr [rsp + 0xf8], ebx
++mov rbx, qword ptr [r15 + 0x60]
++mov qword ptr [rsp + 0xf0], rbx
++mov qword ptr [rsp + 0x98], r12
++mov qword ptr [rsp + 0xa0], r13
++mov qword ptr [rsp + 0xa8], r14
++mov byte ptr [rsp + 0xb0], bpl
++mov byte ptr [rsp + 0xb1], r8b
+ mov r8d, dword ptr [rsp + 0x10]
+-mov dword ptr [rsp + 0x62], r8d
++mov dword ptr [rsp + 0xb2], r8d
+ movzx r8d, word ptr [rsp + 0x14]
+-mov word ptr [rsp + 0x66], r8w
+-mov qword ptr [rsp + 0x68], r12
+-mov qword ptr [rsp + 0x70], rdi
+-mov byte ptr [rsp + 0x78], dl
+-mov byte ptr [rsp + 0x79], bpl
+-mov byte ptr [rsp + 0x7a], r9b
++mov word ptr [rsp + 0xb6], r8w
++mov qword ptr [rsp + 0xb8], r11
++mov qword ptr [rsp + 0xc0], rdi
++mov byte ptr [rsp + 0xc8], dl
++mov byte ptr [rsp + 0xc9], r10b
++mov byte ptr [rsp + 0xca], r9b
+ movaps xmm0, xmmword ptr [rsp + 0x120]
+-movups xmmword ptr [rsp + 0x7b], xmm0
++movups xmmword ptr [rsp + 0xcb], xmm0
+ mov edx, dword ptr [rsi + 0x10]
+@@ -85,6 +82,6 @@
+ movabs rcx, 0x8000000000000000
+-mov qword ptr [rsp + 0xa8], rcx
+-mov qword ptr [rsp + 0x90], 0
+-mov qword ptr [rsp + 0x98], 8
+-mov qword ptr [rsp + 0xa0], 0
++mov qword ptr [rsp + 0x60], rcx
++mov qword ptr [rsp + 0x48], 0
++mov qword ptr [rsp + 0x50], 8
++mov qword ptr [rsp + 0x58], 0
+ lea r14, [rsp + 0x130]
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 20 windows / 11903 B (10886 raw-equal), 17 unique bodies, 4 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 20/20 complete-FDE windows relocation-qualified, 11903 B (10886/11903 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+
+$ git rev-parse --short HEAD (base)
+b8cd80bb81
+$ add topord module (0x22eea60 / 0x22eef90) to lib_jem.rs, KEEP gains topord::ob_top_orders_a / _b; jem shim externs renamed to _rjem_malloc / _rjem_mallocx / _rjem_sdallocx; census.py gains TWINS = 0x22eef90 -> 0x22eea60 with twin_check
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 22 windows / 14535 B (13403 raw-equal), 18 unique bodies, 4 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 22/22 complete-FDE windows relocation-qualified, 14535 B (13403/14535 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ twin control: census.twin_check on the committed 0x22eea60 body and relocations (the checks of tests/test_orderbook_fde_rebuild_115.py test_twin_check_controls, run inline)
+twin_check(0x22eef90, 0x22eea60): None
+twin_check(0x50bcc80, 0x22eea60): twin target bytes are not relocation-qualified against the canonical body
+relocated fields: 15 kinds: [2, 4, 9]
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py
+register: 22 windows / 14535 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+$ overlaps.py (all node115 windows in research/byte-windows.json and shards)
+(no output)
+NEGATIVE RESULTS while fitting 0x22eea60 (scratch builds of lib_jem.rs variants, census comparator; built size, non-relocation differing bytes / changed normalized lines vs target 1316 B):
+  single module copy, derive(Clone) types, btree next as external declaration, plain malloc shim: 1283 B / 928 bytes / 201 lines (no store of the advanced ring pointer, user bytes copied after malloc)
+  + getter private behind a pair caller (no sret in rax): 1301 B / 831 / 135
+  same with -Z inline-mir=no (RUSTC_BOOTSTRAP scratch only): 1502 B / 1212 / 428
+  iterator kept alive to the end of the function (let mut it), tail-expression form: 1301 B / 831 / 135 (store kept, user copy still late)
+  manual #[inline] / #[inline(always)] BookOrder::clone, User without Copy, Book with a Cell field: 1301 B / 831 / 135 each
+  + prefixed allocator names (_rjem_*): iterator alive to the end 1331 B / 867 / 141; let-statement iterator 1319 B / 850 / 37
+  Linked field orders: (w18, legs, user) 1319 B / 37 lines; (legs, w18, user) 1308 B / 204; (w18, user, legs) and (user, w18, legs) 1317 B / 30 (kept)
+  btree next as local generic inline(never) fn (captures(none) inferred, ring store removed): 1290 B / 918 / 171
+  two copies from a macro_rules! body: Terms clone outlined, 589 B; with Terms::clone #[inline(always)]: 1353 B / 798; generic over a phantom owner from the macro: 1290 B / 50 bytes (three unwrap panics merged, one Location per expansion)
+  generic helper + two named instantiation wrappers: 0x22eea60 1316 B / 0 (kept); the B instance is folded by MergeFunctions -> twin registration
+$ after rebase onto 2d5bec9ad9 (ordnew near miss by another worker): census.py --generate
+GENERATED 22 windows / 14535 B (13403 raw-equal), 18 unique bodies, 4 unmatched attempts
+$ near misses with the prefixed allocator names (unchanged): census.py --diff 0x2360700 / 0x2415580 / 0x469f430 / 0x46a6370 | head -1
+0x2360700 target 307 B, built 315 B, 45 changed lines
+0x2415580 target 635 B, built 623 B, 63 changed lines
+0x469f430 target 991 B, built 975 B, 248 changed lines
+0x46a6370 target 1260 B, built 1290 B, 337 changed lines
+$ census.py --verify --rebuild
+PASS: 22/22 complete-FDE windows relocation-qualified, 14535 B (13403/14535 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py (register.py now leaves unchanged shards alone; research/byte-windows/fp-dex-registry.json does not round-trip)
+register: 22 windows / 14535 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+$ overlaps.py
+(no output)
+$ git show HEAD:research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py > census.py   (occupied_intervals before the fix: index list only)
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 3
+candidates 180 uncovered 141 (723266 B)
+0x22e7590 138 orderbook:l1/src/books.rs:19:47
+0x5af0640 138 orderbook:l1/src/books.rs:19:47
+0x5af06d0 138 orderbook:l1/src/books.rs:19:47
+$ (restore fixed census.py: occupied_intervals reads the index list plus every shard)
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 3
+candidates 180 uncovered 111 (712275 B)
+0x2360700 307 orderbook:l1/src/books.rs:14:16
+0x2415580 635 orderbook:l1/src/books.rs:14:16
+0x5938ac0 635 orderbook:l1/src/books.rs:14:16
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 22/22 complete-FDE windows relocation-qualified, 14535 B (13403/14535 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+
+REVIEW FIX (2026-12-17): the line "$ add sweep module (0x3d987f0) to lib_jem.rs" above is a narrative note (the module was edited by hand), not a command, and the census --diff after it had no captured output. Rerun on current main:
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x3d987f0
+0x3d987f0 target 834 B, built _ZN6ob_jem5sweep17ob_sweep_t3d987f017h4bcd3ca3be1d5254E 834 B, 0 changed lines
+
+$ git rev-parse --short HEAD (base for the act module)
+81b9ef8562
+$ add act module, near miss for 0x2c6ad70, to lib_jem.rs; ExM/ExL fields at +0x7c0/+0xb58/+0x4278/+0x42ac (ExM), Book user map at +0x38, L1Err gains Oid 0xc9 and SpotOff 0x108; KEEP gains act::cancel_drive and act::drop_err
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 22 windows / 14535 B (13403 raw-equal), 18 unique bodies, 5 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2c6ad70
+0x2c6ad70 target 1589 B, built _ZN6ob_jem3act29_$LT$impl$u20$ob_jem..ExM$GT$17ob_timed_t2c6ad7017h0dea3f966978ea31E 1589 B, 2 changed lines
+--- target
++++ built
+@@ -231,3 +231,2 @@
+ je 0x498
+-mov rax, qword ptr [r15 + 0x4280]
+ xor edx, edx
+@@ -235,2 +234,3 @@
+ setne dl
++mov rax, qword ptr [r15 + 0x4280]
+ lea rsi, [rsp + 0x20]
+exit 0
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 22/22 complete-FDE windows relocation-qualified, 14535 B (13403/14535 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+exit 0
+NEGATIVE AND INTERMEDIATE RESULTS, scratch builds of the act module (same toolchain and jem pool flags),
+built size / non-relocation differing bytes / changed lines of a normalized side-by-side
+(changed lines count relocation-only operand spellings too), vs target 0x2c6ad70 1589 B:
+  v1  closure with lets, on_book(b) generic, keys by reference              1658 B / 1360 B / 424
+  v2  keys by value, perp cancel key read-only                               1480 B / 1180 B / 382
+  v3  book fetched inside the generic helper                                 1480 B / 1176 B / 368
+  v4  validate<B> (book, oid, check) nested in on_book<B>, Ok((book, oid))   358 lines
+  v9  validate returns only the oid                                          1375 B / 1132 B / 198
+  v13 mode argument as three-variant enum (test dl,dl)                       197 lines
+  v14 closure copies its captured references to locals first                 1508 B / 1215 B / 81
+  v15 observer and counter inside the generic helper                         1587 B / 1278 B / 377
+  v16 failed = r.is_err() before the observer test                           1479 B / 1205 B / 34
+  v20 validate returns Result<u64, E>, L1Err::Oid built by the caller        34 lines
+  v22 perp cancel reads the key through str::from_utf8 (copy kept post-link) 1562 B / 961 B / 199
+  v23 static mut flag, plain write to the key under it (callee stays read-only pre-link)  34 lines
+  v24 pub static mut flag, escaping write (never folds)                      check read-only: 1589 B / 19 B (keys of check and cancel swapped); check mutable: 1562 B / 961 B / 197
+  v25 private static mut, unreferenced pub writer (folds post-link)          1589 B / 17 B / 18  (committed)
+  v26/w1/w2/w4 observer argument r.is_err() inline, counter on r              1589 B / 488 B / 81
+  v27 observer fat pointer read before failed                                1589 B / 569 B / 112
+  w3  match on the observer instead of if let                                1589 B / 17 B / 18
+  w5  counter as select instead of branch                                    1589 B / 156 B / 26
+  v32/v33 observer and counter in a per-arm finish helper                    1618 B / 1309 B / 376 and 1611 B / 1285 B / 377
+  observer as Option<&'static dyn _> instead of Box                         1589 B / 17 B (no change)
+  rlib with -C codegen-units=16 (v20 source)                                 967 B (different inlining), not pursued
+  bin step -C target-cpu x86-64-v2 / x86-64-v3 / haswell (v25 source)        1589 B / 17 B each (no change)
+  -C llvm-args=-enable-misched=false (diagnostic only)                       vtable load before setne as in the target, 50 B elsewhere
+  Pre-misched machine IR (print-before=machine-scheduler): CodeGenPrepare sinks the shared
+  compare of the result tag to the start of the observer block, so SETCC precedes the vtable
+  load; the target order needs the compare after the vtable load. Not resolved.
+
+== Run 16 (2026-12-17): perp book request closure 0x2c3cf30 (twins 0x5598040/0x559cd60), localization only, no window ==
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/lsda_sites.py 0x2c3cf30
+0x2c3cfa8..0x2c3cfb2 landing_pad=0x2c3d297 action=0
+0x2c3d0a8..0x2c3d0d6 landing_pad=0x2c3d282 action=0
+0x2c3d100..0x2c3d110 landing_pad=0x2c3d270 action=0
+0x2c3d233..0x2c3d240 landing_pad=0x2c3d2b1 action=0
+0x2c3d249..0x2c3d26e landing_pad=0x2c3d29c action=0
+0x2c3d273..0x2c3d28f landing_pad=0x2c3d291 action=1
+0x2c3d29f..0x2c3d2a9 landing_pad=0x2c3d2ab action=1
+0x2c3d2b4..0x2c3d2be landing_pad=0x2c3d2d2 action=1
+0x2c3d2be..0x2c3d2d8 landing_pad=None action=0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/lsda_sites.py 0x5598040
+0x55980b8..0x55980c2 landing_pad=0x55983a7 action=0
+0x55981b8..0x55981e6 landing_pad=0x5598392 action=0
+0x5598210..0x5598220 landing_pad=0x5598380 action=0
+0x5598343..0x5598350 landing_pad=0x55983c1 action=0
+0x5598359..0x559837e landing_pad=0x55983ac action=0
+0x5598383..0x559839f landing_pad=0x55983a1 action=1
+0x55983af..0x55983b9 landing_pad=0x55983bb action=1
+0x55983c4..0x55983ce landing_pad=0x55983e2 action=1
+0x55983ce..0x55983e8 landing_pad=None action=0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/lsda_sites.py 0x559cd60
+0x559cdd8..0x559cde2 landing_pad=0x559d0c7 action=0
+0x559ced8..0x559cf06 landing_pad=0x559d0b2 action=0
+0x559cf30..0x559cf40 landing_pad=0x559d0a0 action=0
+0x559d063..0x559d070 landing_pad=0x559d0e1 action=0
+0x559d079..0x559d09e landing_pad=0x559d0cc action=0
+0x559d0a3..0x559d0bf landing_pad=0x559d0c1 action=1
+0x559d0cf..0x559d0d9 landing_pad=0x559d0db action=1
+0x559d0e4..0x559d0ee landing_pad=0x559d102 action=1
+0x559d0ee..0x559d108 landing_pad=None action=0
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x2c3d270 --stop-address=0x2c3d2ca artifacts/node/115/hl-node | grep -E 'call|lea +rdi'
+ 2c3d273:	lea    rdi,[rsp+0x110]
+ 2c3d27b:	call   2c8ff30 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30b8500>
+ 2c3d285:	lea    rdi,[rsp+0x10]
+ 2c3d28a:	call   2c86c40 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30c17f0>
+ 2c3d291:	call   QWORD PTR [rip+0x38a2229]        # 64df4c0 <__registe
+ 2c3d29f:	lea    rdi,[rsp+0x30]
+ 2c3d2a4:	call   42320d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b16360>
+ 2c3d2ab:	call   QWORD PTR [rip+0x38a220f]        # 64df4c0 <__registe
+ 2c3d2b4:	lea    rdi,[rsp+0x30]
+ 2c3d2b9:	call   242a4e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x391df50>
+ 2c3d2c5:	call   2c83470 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x30c4fc0>
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py perpreq_variants.json
+variant=base: built 830 B, 107 changed lines
+variant=fn_plain_match: built 838 B, 110 changed lines
+variant=fn_plain_moe: built 830 B, 107 changed lines
+variant=fn_ref_asset: built 830 B, 107 changed lines
+variant=from_impl: built 830 B, 107 changed lines
+variant=out_before_flush: built 945 B, 213 changed lines
+variant=guard: built 856 B, 126 changed lines
+variant=deferred_init: built 830 B, 107 changed lines
+variant=arms_return: built 897 B, 132 changed lines
+variant=two_locals: built 897 B, 132 changed lines
+variant=ref_peek: built 830 B, 107 changed lines
+variant=scratch_end: built 1216 B, 315 changed lines
+variant=scratch_scope: built 1101 B, 261 changed lines
+variant=scratch_end_after: built 1206 B, 296 changed lines
+variant=generic_with_depth: built 830 B, 121 changed lines
+variant=generic_hasdepth_two_calls: built 969 B, 151 changed lines
+variant=generic_hasdepth_one_call: built 830 B, 107 changed lines
+variant=generic_guard_tail: built 834 B, 123 changed lines
+$ (lib_pie.rs + perp_req_model.rs inserted per perpreq_variants.json, in a temp dir)
+$ rustc +1.95.0 --edition=2021 --crate-name ob_stubs --crate-type=rlib -C opt-level=3 stubs.rs -o libob_stubs.rlib
+$ RUSTC_BOOTSTRAP=1 rustc +1.95.0 --edition=2021 --crate-name ob_pie --crate-type=lib -C opt-level=3 -C overflow-checks=yes -C codegen-units=256 -C relocation-model=pie  --extern ob_stubs=libob_stubs.rlib -L dependency=. lib_pie.rs --emit=mir -o pie.mir && awk '/^fn ob_perp_req_t2c3cf30\(/,/^}/' pie.mir | grep -E 'debug out|_0 = |map_or_else|Cell::<u64>::(get|set)|cleanup'
+debug out => _0;
+scope 69 (inlined Cell::<u64>::get) {
+scope 70 (inlined UnsafeCell::<u64>::get) {
+scope 72 (inlined Cell::<u64>::set) {
+scope 74 (inlined UnsafeCell::<u64>::get) {
+scope 12 (inlined Cell::<u64>::get) {
+scope 13 (inlined UnsafeCell::<u64>::get) {
+scope 15 (inlined Cell::<u64>::set) {
+scope 17 (inlined UnsafeCell::<u64>::get) {
+_0 = Result::<Pay, Fail>::map_or_else::<Resp, {closure@/tmp/tmp.eQdLIFXxKv/lib_pie.rs:571:33: 571:36}, {closure@/tmp/tmp.eQdLIFXxKv/lib_pie.rs:571:67: 571:70}>(
+bb5 (cleanup): {
+drop(_17) -> [return: bb12, unwind terminate(cleanup)];
+bb6 (cleanup): {
+bb7 (cleanup): {
+drop(_20) -> [return: bb10, unwind terminate(cleanup)];
+bb8 (cleanup): {
+bb9 (cleanup): {
+drop(_6) -> [return: bb14, unwind terminate(cleanup)];
+bb10 (cleanup): {
+bb11 (cleanup): {
+drop(_14) -> [return: bb14, unwind terminate(cleanup)];
+bb12 (cleanup): {
+bb13 (cleanup): {
+drop((_1.2: perp_req::O1)) -> [return: bb6, unwind terminate(cleanup)];
+bb14 (cleanup): {
+$ RUSTC_BOOTSTRAP=1 rustc +1.95.0 --edition=2021 --crate-name ob_pie --crate-type=lib -C opt-level=3 -C overflow-checks=yes -C codegen-units=256 -C relocation-model=pie -Zinline-mir=no --extern ob_stubs=libob_stubs.rlib -L dependency=. lib_pie.rs --emit=mir -o pie.mir && awk '/^fn ob_perp_req_t2c3cf30\(/,/^}/' pie.mir | grep -E 'debug out|_0 = |map_or_else|Cell::<u64>::(get|set)|cleanup'
+debug out => _40;
+_6 = Cell::<u64>::get(copy _3) -> [return: bb1, unwind: bb30];
+_4 = Cell::<u64>::set(copy _3, move _5) -> [return: bb3, unwind: bb30];
+_40 = Result::<Pay, Fail>::map_or_else::<Resp, {closure@/tmp/tmp.eQdLIFXxKv/lib_pie.rs:571:33: 571:36}, {closure@/tmp/tmp.eQdLIFXxKv/lib_pie.rs:571:67: 571:70}>
+_45 = Cell::<u64>::get(copy _3) -> [return: bb17, unwind: bb20];
+_43 = Cell::<u64>::set(move _3, move _44) -> [return: bb19, unwind: bb20];
+_0 = move _40;
+bb20 (cleanup): {
+drop(_40) -> [return: bb24, unwind terminate(cleanup)];
+bb21 (cleanup): {
+drop(_22) -> [return: bb28, unwind terminate(cleanup)];
+bb22 (cleanup): {
+bb23 (cleanup): {
+drop(_26) -> [return: bb26, unwind terminate(cleanup)];
+bb24 (cleanup): {
+bb25 (cleanup): {
+drop(_7) -> [return: bb30, unwind terminate(cleanup)];
+bb26 (cleanup): {
+bb27 (cleanup): {
+drop(_17) -> [return: bb30, unwind terminate(cleanup)];
+bb28 (cleanup): {
+bb29 (cleanup): {
+drop((_1.2: perp_req::O1)) -> [return: bb22, unwind terminate(cleanup)];
+bb30 (cleanup): {
+=== 0x2c6b3b0 timed order placement near miss and 0x2c6ad70 observer-load variants (run m) ===
+Raw output of the commands below (set -x trace), run from the repo root on the base commit shown.
+variants.py rebuilds lib_jem.rs with the [old, new] edits of the named JSON file (plc_variants.json,
+act_variants.json) and prints built size and changed normalized lines vs the target FDE.
++ P=research/work-items/RE-006-node115-orderbook-fde-rebuild
++ export PYTHONDONTWRITEBYTECODE=1
++ PYTHONDONTWRITEBYTECODE=1
++ git rev-parse --short HEAD
+643c58b6d8
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 22 windows / 14535 B (13403 raw-equal), 18 unique bodies, 6 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 22/22 complete-FDE windows relocation-qualified, 14535 B (13403/14535 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2c6b3b0
++ head -1
+0x2c6b3b0 target 1813 B, built _ZN6ob_jem3plc29_$LT$impl$u20$ob_jem..ExM$GT$17ob_timed_t2c6b3b017he3053b60724c1875E 1851 B, 487 changed lines
+(head closed the pipe after the first line; BrokenPipe notice from python omitted)
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py plc_variants.json
+variant=committed: built 1851 B, 487 changed lines
+variant=src_literal_v_x_a_b: built 1848 B, 524 changed lines
+variant=src_one_niche_variant: built 1851 B, 495 changed lines
+variant=mid_nonzero_midpoint: built 1853 B, 515 changed lines
+variant=mid_u64_midpoint_new: built 1853 B, 515 changed lines
+variant=ntl_branch_on_qty: built 1817 B, 549 changed lines
+variant=ntl_filter_lt_max: built 1847 B, 485 changed lines
+variant=captures_read_in_place: built 1900 B, 542 changed lines
+variant=slip_in_call_args: built 1885 B, 535 changed lines
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py act_variants.json
+variant=committed: built 1589 B, 2 changed lines
+variant=obs_as_deref_before_resolve: built 1621 B, 423 changed lines
+variant=obs_as_deref_before_match: built 1657 B, 223 changed lines
+variant=obs_as_deref_after_failed: built 1589 B, 2 changed lines
+variant=obs_as_deref_in_if_let: built 1589 B, 2 changed lines
+variant=obs_match_to_option_dyn: built 1589 B, 2 changed lines
+variant=obs_as_ref_map: built 1589 B, 2 changed lines
++ echo RUN-DONE
+RUN-DONE
+
+== Run 16b: return-wrapper spellings for 0x2c3cf30 (copy-before-decrement order) ==
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py perpreq_variants.json wrap_first_failed_whole
+variant=base: built 830 B, 107 changed lines
+variant=fn_plain_match: built 838 B, 110 changed lines
+variant=fn_plain_moe: built 830 B, 107 changed lines
+variant=fn_ref_asset: built 830 B, 107 changed lines
+variant=from_impl: built 830 B, 107 changed lines
+variant=out_before_flush: built 945 B, 213 changed lines
+variant=guard: built 856 B, 126 changed lines
+variant=deferred_init: built 830 B, 107 changed lines
+variant=arms_return: built 897 B, 132 changed lines
+variant=two_locals: built 897 B, 132 changed lines
+variant=ref_peek: built 830 B, 107 changed lines
+variant=scratch_end: built 1216 B, 315 changed lines
+variant=scratch_scope: built 1101 B, 261 changed lines
+variant=scratch_end_after: built 1206 B, 296 changed lines
+variant=generic_with_depth: built 830 B, 121 changed lines
+variant=generic_hasdepth_two_calls: built 969 B, 151 changed lines
+variant=generic_hasdepth_one_call: built 830 B, 107 changed lines
+variant=generic_guard_tail: built 834 B, 123 changed lines
+variant=wrap_first: built 919 B, 130 changed lines
+variant=wrap_first_failed_whole: built 919 B, 124 changed lines
+0x2c3cf30 target 936 B, built _ZN6ob_pie8perp_req20ob_perp_req_t2c3cf3017h05c2550a83270447E 919 B, 124 changed lines
+--- target
++++ built
+@@ -6,3 +6,3 @@
+ push rbx
+-sub rsp, 0x168
++sub rsp, 0x198
+ mov rbx, rdx
+@@ -23,3 +23,3 @@
+ cmp rbp, qword ptr [rbx + 0x3ad0]
+-jae 0x312
++jae 0x2fb
+ mov r14, rdi
+@@ -37,3 +37,3 @@
+ cmp r12, qword ptr [r13 + 0x10]
+-jae 0x303
++jae 0x2ec
+ lea rsi, [r12 + r12*8]
+@@ -45,3 +45,2 @@
+ mov rax, qword ptr [r15 + 0x40]
+-mov qword ptr [rsp + 0xe0], rax
+ movups xmm0, xmmword ptr [r15]
+@@ -50,11 +49,12 @@
+ movups xmm3, xmmword ptr [r15 + 0x30]
+-movaps xmmword ptr [rsp + 0xd0], xmm3
+-movaps xmmword ptr [rsp + 0xc0], xmm2
+-movaps xmmword ptr [rsp + 0xb0], xmm1
+-movaps xmmword ptr [rsp + 0xa0], xmm0
++movaps xmmword ptr [rsp + 0x180], xmm3
++movaps xmmword ptr [rsp + 0x170], xmm2
++movaps xmmword ptr [rsp + 0x160], xmm1
++movaps xmmword ptr [rsp + 0x150], xmm0
++mov qword ptr [rsp + 0x190], rax
+ mov rax, qword ptr [r15 + 0xb0]
+ mov ecx, dword ptr [rax + 0x10]
+-mov dword ptr [rsp + 0x100], ecx
++mov dword ptr [rsp + 0xb0], ecx
+ movups xmm0, xmmword ptr [rax]
+-movaps xmmword ptr [rsp + 0xf0], xmm0
++movaps xmmword ptr [rsp + 0xa0], xmm0
+ movups xmm0, xmmword ptr [r15 + 0x98]
+@@ -67,3 +67,2 @@
+ movups xmm3, xmmword ptr [r15 + 0x78]
+-movaps xmmword ptr [rsp + 0x60], xmm3
+ movaps xmmword ptr [rsp + 0x50], xmm2
+@@ -71,7 +70,8 @@
+ movaps xmmword ptr [rsp + 0x30], xmm0
++movaps xmmword ptr [rsp + 0x60], xmm3
+ lea rax, [rsp + 0x10]
+ mov qword ptr [rsp], rax
+-lea rdi, [rsp + 0x110]
+-lea rdx, [rsp + 0xa0]
+-lea rcx, [rsp + 0xf0]
++lea rdi, [rsp + 0xf8]
++lea rdx, [rsp + 0x150]
++lea rcx, [rsp + 0xa0]
+ lea r8, [rsp + 0x30]
+@@ -82,2 +82,3 @@
+ mul qword ptr [r15]
++shr rdx, 0xb
+ mov rax, qword ptr [rsp + 0x20]
+@@ -86,3 +87,2 @@
+ movaps xmmword ptr [rsp + 0x30], xmm0
+-shr rdx, 0xb
+ lea rdi, [rsp + 0x30]
+@@ -91,45 +91,31 @@
+ call REL
+-mov rax, qword ptr [rsp + 0x110]
+-mov rcx, rax
+-neg rcx
+-jno 0x1ff
++movups xmm0, xmmword ptr [rsp + 0xf8]
++movups xmm1, xmmword ptr [rsp + 0x108]
++xor eax, eax
++cmp rax, qword ptr [rsp + 0xf8]
++jno 0x221
++movups xmm2, xmmword ptr [rsp + 0x110]
+ mov rax, qword ptr [r15]
+ cmp rax, 0x270f
+-ja 0x24b
+-mov ecx, eax
+-jmp 0x25c
+-lea rcx, [rsp + 0x118]
+-movups xmm0, xmmword ptr [rcx]
+-movups xmm1, xmmword ptr [rcx + 0x10]
+-movaps xmmword ptr [rsp + 0xb0], xmm1
+-movaps xmmword ptr [rsp + 0xa0], xmm0
+-movups xmm0, xmmword ptr [rsp + 0x138]
+-movups xmm1, xmmword ptr [rsp + 0x148]
+-movups xmm2, xmmword ptr [rsp + 0x158]
+-movaps xmmword ptr [rsp + 0x30], xmm0
+-movaps xmmword ptr [rsp + 0x40], xmm1
+-movaps xmmword ptr [rsp + 0x50], xmm2
+-mov dx, 0x1a2
+-jmp 0x288
+-mov ecx, 0xffffffff
+-cmp rax, 0x5f45a5f
+-jbe 0x2f9
+-mov rax, qword ptr [rsp + 0x118]
+-movups xmm0, xmmword ptr [rsp + 0x120]
+-movaps xmmword ptr [rsp + 0xa0], xmm0
+-mov rdx, qword ptr [rsp + 0x130]
+-mov qword ptr [rsp + 0xb0], rdx
+-mov dx, 0xc8
+-mov word ptr [r14], dx
+-mov dword ptr [r14 + 4], ecx
+-mov qword ptr [r14 + 8], rax
+-movaps xmm0, xmmword ptr [rsp + 0xa0]
+-mov rax, qword ptr [rsp + 0xb0]
+-mov rcx, qword ptr [rsp + 0xb8]
+-movaps xmmword ptr [r14 + 0x10], xmm0
+-mov qword ptr [r14 + 0x20], rax
+-mov qword ptr [r14 + 0x28], rcx
+-movaps xmm0, xmmword ptr [rsp + 0x30]
+-movaps xmm1, xmmword ptr [rsp + 0x40]
+-movaps xmm2, xmmword ptr [rsp + 0x50]
++ja 0x2bc
++shufps xmm0, xmm1, 0x4e
++unpckhpd xmm1, xmm2
++mov cx, 0xc8
++jmp 0x25d
++mov rdx, qword ptr [rsp + 0x118]
++movups xmm2, xmmword ptr [rsp + 0x120]
++movaps xmmword ptr [rsp + 0xc0], xmm2
++movups xmm2, xmmword ptr [rsp + 0x130]
++movaps xmmword ptr [rsp + 0xd0], xmm2
++movups xmm2, xmmword ptr [rsp + 0x140]
++movaps xmmword ptr [rsp + 0xe0], xmm2
++mov cx, 0x1a2
++mov word ptr [r14], cx
++mov dword ptr [r14 + 4], eax
++movups xmmword ptr [r14 + 8], xmm0
++movups xmmword ptr [r14 + 0x18], xmm1
++mov qword ptr [r14 + 0x28], rdx
++movaps xmm0, xmmword ptr [rsp + 0xc0]
++movaps xmm1, xmmword ptr [rsp + 0xd0]
++movaps xmm2, xmmword ptr [rsp + 0xe0]
+ movups xmmword ptr [r14 + 0x30], xmm0
+@@ -141,3 +127,3 @@
+ mov qword ptr [rbx + 0x58], rax
+-add rsp, 0x168
++add rsp, 0x198
+ pop rbx
+@@ -149,7 +135,16 @@
+ ret
++mov cx, 0xc8
++cmp rax, 0x5f45a5f
++jbe 0x2d7
++shufps xmm0, xmm1, 0x4e
++unpckhpd xmm1, xmm2
++mov eax, 0xffffffff
++jmp 0x25d
++movups xmm0, xmmword ptr [rsp + 0x100]
+ add eax, 0x186a0
+-jmp 0x1fb
++movaps xmm1, xmm2
++jmp 0x25d
+ lea REL
+ call REL
+-jmp 0x33e
++jmp 0x327
+ mov word ptr [rsp + 0x30], 0x156
+@@ -163,5 +158,6 @@
+ mov rbx, rax
+-lea rdi, [rsp + 0x110]
++lea rdi, [rsp + 0xf8]
+ call REL
+-jmp 0x39a
++mov rdi, rbx
++call REL
+ mov rbx, rax
+@@ -169,6 +165,6 @@
+ call REL
+-jmp 0x39a
++mov rdi, rbx
+ call REL
+ mov rbx, rax
+-jmp 0x38e
++jmp 0x37d
+ mov rbx, rax
+@@ -176,3 +172,3 @@
+ call REL
+-jmp 0x38e
++jmp 0x37d
+ call REL
+
+variant=wrap_first_failed_whole_closure: built 919 B, 124 changed lines
+variant=wrap_first_match: built 984 B, 178 changed lines
+variant=wff_pay_fields: built 919 B, 124 changed lines
+variant=wff_done3: built 919 B, 124 changed lines
+variant=wff_done3_destr: built 919 B, 124 changed lines
+variant=wff_pay_destr: built 919 B, 124 changed lines
+variant=ret_option_wrap_last: built 912 B, 150 changed lines
+variant=ret_result_wrap_last: built 912 B, 150 changed lines
+variant=ret_result_wrap_first: built 919 B, 130 changed lines

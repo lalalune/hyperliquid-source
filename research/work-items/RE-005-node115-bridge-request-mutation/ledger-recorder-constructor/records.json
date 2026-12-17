@@ -1,0 +1,165 @@
+{
+ "controls": {
+  "conflict_jne_to_je": 134,
+  "date_word_1": 460,
+  "flush_je_to_jne": 464,
+  "gather_raw_book_from_twap": 362,
+  "misc_events_name_byte": 136,
+  "misc_events_stream_cmp_1": 132,
+  "option_none_rbp_plus_2": 420,
+  "rbp_fills_off_min_plus_1": 194,
+  "rbp_fills_on_min_plus_1": 266,
+  "shift_setne_to_sete": 460,
+  "stream_mode_add_to_or": 129,
+  "trades_block_word_plus_1": 65,
+  "trades_buffer_pointer_0x10": 65,
+  "trades_template_plus_1": 65
+ },
+ "function": "0x51cf360..0x51d0f70",
+ "modes": {
+  "batch_by_block": "{}_by_block, mode word (0, 8, 0) (buffer)",
+  "both": "panic before any writer, after the flush byte",
+  "neither": "plain name, mode word 0x8000000000000000 (event line)",
+  "stream_with_block_info": "{}_streaming, mode word 0x8000000000000002 (block line)"
+ },
+ "rbp_at_0x51d0a80": [
+  "0x8000000000000000"
+ ],
+ "recorder_slots": [
+  {
+   "base": "node_trades",
+   "drain_writer": "0x4e3cf00",
+   "enabled_by": "argument +0x19 (write_trades)",
+   "gather_copy": "0x51d0758",
+   "offset": "0x3b0"
+  },
+  {
+   "base": "node_fills",
+   "drain_writer": "0x4e3ad40",
+   "enabled_by": "argument +0x1a (write_fills)",
+   "gather_copy": "0x51d0770",
+   "offset": "0x478"
+  },
+  {
+   "base": "node_raw_book_diffs",
+   "drain_writer": "0x4e3a3e0",
+   "enabled_by": "argument +0x1b (write_raw_book_diffs)",
+   "gather_copy": "0x51d0788",
+   "offset": "0x540"
+  },
+  {
+   "base": "node_twap_statuses",
+   "drain_writer": "0x4e3d0e0",
+   "enabled_by": "argument +0x1a (write_fills)",
+   "gather_copy": "0x51d07a0",
+   "offset": "0x608"
+  },
+  {
+   "base": "node_order_statuses",
+   "drain_writer": "0x4e398a0",
+   "enabled_by": "argument +0x1c (write_order_statuses)",
+   "gather_copy": "0x51d07b8",
+   "offset": "0x6d0"
+  },
+  {
+   "base": "misc_events",
+   "drain_writer": "0x4e3d4a0",
+   "enabled_by": "argument +0x1d (write_misc_events)",
+   "gather_copy": "0x51d07d0",
+   "offset": "0x798"
+  },
+  {
+   "base": "hip3_oracle_updates",
+   "drain_writer": "0x4e3c3c0",
+   "enabled_by": "argument +0x1e (write_hip3_oracle_updates)",
+   "gather_copy": "0x51d07e8",
+   "offset": "0x860"
+  },
+  {
+   "base": "system_and_core_writer_actions",
+   "drain_writer": "0x4e39c60",
+   "enabled_by": "argument +0x1f (write_system_and_core_writer_actions)",
+   "gather_copy": "0x51d0800",
+   "offset": "0x928"
+  }
+ ],
+ "rows_reaching_0x51d0a80": 460,
+ "scenarios": 464,
+ "static": {
+  "fdes": {
+   "0x141e3a0": "0x141e538",
+   "0x1546000": "0x1546373",
+   "0x1546700": "0x1546a6a",
+   "0x154aa00": "0x154abe3",
+   "0x51cf360": "0x51d0f70",
+   "0x5616320": "0x5616333",
+   "0x5b57a00": "0x5b57b46"
+  },
+  "panic": {
+   "location": "0x64a3660 node/src/aux.rs:262:13",
+   "text": "0x91fd5f"
+  },
+  "pinned": {
+   "0x51cf3cd": "edx = argument +0x21 (batch-by-block)",
+   "0x51cf3d1": "ecx = argument +0x22 (stream-with-block-info)",
+   "0x51cf3ef": "dl set: bl = 1, and cl set panics at 0x51d0aba",
+   "0x51cf433": "trades: bl == 0 -> 0x51cf57e (event line, plain name)",
+   "0x51cf447": "trades: bl == 1 -> mode word (0, 8, 0), a Vec",
+   "0x51cf48a": "trades: bl == 1 -> template 0x44aec9 ({}_by_block)",
+   "0x51cf4ac": "dl clear: bl = cl + cl (0 or 2)",
+   "0x51cf5dd": "trades: bl == 2 -> mode word i64::MIN + 2",
+   "0x51cf612": "trades: bl == 2 -> template 0x4415a7 ({}_streaming)",
+   "0x51cf728": "fills clear: rbp = i64::MIN",
+   "0x51cfde6": "after twap: rbp = i64::MIN",
+   "0x51d08d5": "cmp rbx, rbp: the clearinghouse Option word against i64::MIN",
+   "0x51d098a": "call [slot 0x64e1058] (0x154aa00) with rdi = rsp+0xf40",
+   "0x51d0998": "rbx = [rsp+0xf40], the lookup's first word",
+   "0x51d0a75": "date word r15+0xb58 = 0; shift byte r15+0xb68 = (rbx != rbp)",
+   "0x5616320": "formatter 0x5616320: rsi = [rdi], rdx = [rdi+8], rdi = the Formatter; jmp [slot 0x64df720]"
+  },
+  "rbp_writers": [
+   "0x51cf38f movzx",
+   "0x51cf728 mov",
+   "0x51cf8bb mov",
+   "0x51cfd44 mov",
+   "0x51cfde6 mov",
+   "0x51d0ab8 pop",
+   "0x51d0c7c lea",
+   "0x51d0e4a lea"
+  ],
+  "slots": {
+   "0x64df480": "0x6355830 alloc",
+   "0x64df498": "0x141e264 alloc_error",
+   "0x64df4a0": "0x635de30 dealloc",
+   "0x64df6b8": "0x1680e80 panic",
+   "0x64df6e8": "0x141e3a0 format",
+   "0x64e0f88": "0x64ffe50 global flush byte",
+   "0x64e0f98": "0x1546700 writer_new",
+   "0x64e0fa0": "0x1546000 writer_open",
+   "0x64e1058": "0x154aa00 replica_bucket",
+   "0x64ebc10": "0x5a8e530 arc_slow"
+  },
+  "templates": {
+   "0x4415a7": "{}_streaming",
+   "0x44aec9": "{}_by_block"
+  }
+ },
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "unwritten_result_bytes": {
+  "all_by_block_uch_b18_replica": [
+   "+0xb50..+0xb58",
+   "+0xb5c..+0xb68",
+   "+0xb69..+0xb70"
+  ],
+  "all_event_evm_rpc": [
+   "+0xb50..+0xb58",
+   "+0xb5c..+0xb68",
+   "+0xb69..+0xb70"
+  ],
+  "none_default": [
+   "+0xb50..+0xb58",
+   "+0xb5c..+0xb68",
+   "+0xb69..+0xb70"
+  ]
+ }
+}

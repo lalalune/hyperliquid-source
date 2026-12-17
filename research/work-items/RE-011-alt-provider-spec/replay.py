@@ -118,7 +118,7 @@ def replay(write=False, deps=None):
             check(sha(target.read(a, r["length"])) == r["target_body_sha256"], "peer image")
     values = bindings(target, functions[CTOR])
     linked, results = bytearray(), []
-    registry = json.loads(M["REGISTRY"].read_bytes())
+    registry = json.loads(M["REGISTRY"].read_bytes()) if write else V["byte_progress"].load_registry(ROOT)
     windows = registry["windows"]
     for a in (CHANGE, ADDRESSES):
         fn = functions[a]

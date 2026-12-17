@@ -544,7 +544,12 @@ LOOP_VEC = {0x28cd7a0: 0x310, 0x538cd30: 0x2f0, 0x5397b50: 0x2f0}
 # (pairs, custom-map IDs); names are one-byte strings, each lookup returns 0x10000 + byte.
 BATCH_CASES = [([('A', 7), ('B', 51)], [50]), ([('B', 51)], [50]), ([('A', 50), ('B', 60)], [50]),
                ([('A', 49), ('C', 50), ('B', 0xffffffff)], [50]), ([('A', 60), ('B', 7), ('C', 61)], [60]),
-               ([('A', 0), ('B', 50)], [50]), ([('A', 0)], [])]
+               ([('A', 0), ('B', 50)], [50]), ([('A', 0)], []),
+               # An accepted ID 0 (below 50, no lookup) latches as the previous ID,
+               # so a later miss reports previous 0, not None -- distinct from a
+               # first-pair miss and from the tested missing ID.
+               ([('A', 0), ('B', 51)], [50]), ([('C', 50), ('A', 0), ('B', 51)], [50]),
+               ([('D', 1), ('E', 0), ('F', 52)], [50])]
 
 
 def batch_harness(h, map_ids, log):

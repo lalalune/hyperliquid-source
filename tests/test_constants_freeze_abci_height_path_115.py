@@ -31,7 +31,7 @@ class FreezeAbciHeightPathTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.rec = json.loads((PACKET / 'records.json').read_text(encoding='utf-8'))
-        cls.linked = (PACKET / 'linked.bin').read_bytes()
+        cls.obj = (PACKET / 'object.bin').read_bytes()
         data = (ROOT / rebuild.TARGET_REL).read_bytes()
         cls.node = rebuild.Node(data)
         cls.sha = hashlib.sha256(data).hexdigest()
@@ -43,13 +43,20 @@ class FreezeAbciHeightPathTests(unittest.TestCase):
             want, rel = line.split('  ', 1)
             self.assertEqual(hashlib.sha256((PACKET / rel).read_bytes()).hexdigest(), want, rel)
 
-    def test_linked_equals_node_fde(self) -> None:
+    def test_object_relocation_qualified(self) -> None:
         self.assertEqual(self.sha, rebuild.TARGET_SHA256)
         self.assertEqual(self.node.fdes[rebuild.FN_VA], rebuild.FN_END)
-        self.assertEqual(self.linked, self.node.read(rebuild.FN_VA, rebuild.FN_END - rebuild.FN_VA))
+        self.assertFalse((PACKET / 'linked.bin').exists())
+        target = self.node.read(rebuild.FN_VA, rebuild.FN_END - rebuild.FN_VA)
+        cmp = rebuild.byte_progress.compare(self.obj, target, self.rec['object_relocations'])
+        self.assertTrue(cmp['relocation_qualified'])
+        self.assertEqual(cmp['raw_equal_bytes'], 100)
         w = self.rec['window']
-        self.assertEqual((w['bytes'], w['raw_equal_bytes'], w['raw_equal']), (123, 123, True))
+        self.assertEqual((w['bytes'], w['raw_equal_bytes'], w['raw_equal'], w['relocation_qualified']), (123, 100, False, True))
+        self.assertEqual(w['source_sha256'], hashlib.sha256(self.obj).hexdigest())
+        self.assertTrue(w['placed_destinations_equal_node'])
         self.assertEqual(len(self.rec['relocations']), 7)
+        self.assertEqual(len(self.rec['object_relocations']), 7)
 
     def test_controls_recorded(self) -> None:
         c = self.rec['controls']
@@ -59,16 +66,19 @@ class FreezeAbciHeightPathTests(unittest.TestCase):
         self.assertTrue(c['bit0_flip_fails'])
 
     def test_registry_entry(self) -> None:
-        shard = json.loads((ROOT / 'research/byte-windows/fp-constants.json').read_text(encoding='utf-8'))
-        hits = [w for w in shard['windows'] if w['id'] == 'node115-constants-freeze-abci-height-path-5620340']
+        shard = json.loads((ROOT / 'research/byte-windows/fp-abci.json').read_text(encoding='utf-8'))
+        hits = [w for w in shard['windows'] if w['id'] == 'node115-abci-freeze-abci-height-path-5620340']
         self.assertEqual(len(hits), 1)
         self.assertEqual((hits[0]['start'], hits[0]['end']), (rebuild.FN_VA, rebuild.FN_END))
-        self.assertEqual(hits[0]['target_body_sha256'], hashlib.sha256(self.linked).hexdigest())
+        self.assertEqual(hits[0]['target_body_sha256'], self.rec['window']['target_body_sha256'])
+        self.assertEqual(hits[0]['component'], 'abci')
+        self.assertEqual(hits[0]['source']['path'], 'research/work-items/RE-015-node115-freeze-abci-height-path/object.bin')
+        self.assertEqual(hits[0]['relocations'], {'path': 'research/work-items/RE-015-node115-freeze-abci-height-path/records.json', 'pointer': ['object_relocations']})
 
     @unittest.skipUnless(have_rustc_195(), 'rustc +1.95.0 not installed')
     def test_live_rebuild_matches_committed(self) -> None:
-        rec, linked = rebuild.compute()
-        self.assertEqual(linked, self.linked)
+        rec, code = rebuild.compute()
+        self.assertEqual(code, self.obj)
         self.assertEqual(rec, self.rec)
 
 

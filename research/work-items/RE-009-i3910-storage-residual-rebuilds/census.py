@@ -190,8 +190,12 @@ def load_occupied_intervals():
     intervals = []
     bw = json.loads((ROOT / "research/byte-windows.json").read_text())
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
+    own = set()
     for w in bw["windows"]:
-        if w.get("target") != "node115" or w.get("id", "").startswith(WINDOW_PREFIX):
+        if w.get("target") != "node115":
+            continue
+        if w.get("id", "").startswith(WINDOW_PREFIX):
+            own.add((w["start"], w["end"]))
             continue
         intervals.append((w["start"], w["end"]))
     wi_root = ROOT / "research/work-items"
@@ -226,6 +230,8 @@ def load_occupied_intervals():
             if isinstance(s, int) and isinstance(e, int) and e > s:
                 digest_val = w.get("source_body_sha256", w.get("sha256", w.get("target_body_sha256")))
                 if (p, w.get("id"), s, e, digest_val) in placements:
+                    continue
+                if (s, e) in own:
                     continue
                 intervals.append((s, e))
     intervals.sort()

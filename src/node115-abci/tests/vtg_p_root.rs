@@ -28,24 +28,37 @@ fn parse_hex(text: &str) -> usize {
     usize::from_str_radix(text.trim_start_matches("0x"), 16).unwrap()
 }
 
-/// `vv:field,field` as in `p_reference.spec_text`: hex, `_` for an empty
-/// byte string, `-` for an option's `None`, `+hex` for its `Some`.
+/// One field as in `p_reference.field_text`: hex, `_` for an empty byte
+/// string, `-` for an option's `None`, `+hex` for its `Some`, and `m`
+/// followed by a map's `key=value` entries (each a field) joined by `.`.
+fn field(text: &str) -> PField {
+    match text {
+        "_" => PField::Value(Vec::new()),
+        "-" => PField::Optional(None),
+        _ => match (text.strip_prefix('+'), text.strip_prefix('m')) {
+            (Some(payload), _) => PField::Optional(Some(unhex(payload))),
+            (_, Some("")) => PField::Map(Vec::new()),
+            (_, Some(entries)) => PField::Map(
+                entries
+                    .split('.')
+                    .map(|entry| {
+                        let (key, value) = entry.split_once('=').unwrap();
+                        (field(key), field(value))
+                    })
+                    .collect(),
+            ),
+            _ => PField::Value(unhex(text)),
+        },
+    }
+}
+
+/// `vv:field,field` as in `p_reference.spec_text`.
 fn spec(text: &str) -> VtgP {
     let (variant, fields) = text.split_once(':').unwrap();
     let fields = if fields.is_empty() {
         Vec::new()
     } else {
-        fields
-            .split(',')
-            .map(|field| match field {
-                "_" => PField::Value(Vec::new()),
-                "-" => PField::Optional(None),
-                _ => match field.strip_prefix('+') {
-                    Some(payload) => PField::Optional(Some(unhex(payload))),
-                    None => PField::Value(unhex(field)),
-                },
-            })
-            .collect()
+        fields.split(',').map(field).collect()
     };
     VtgP::new(parse_hex(variant) as u8, fields).unwrap()
 }
@@ -132,6 +145,8 @@ fn variant_table_matches_the_derived_arms() {
         ("opt_raw8", PFieldKind::OptionRaw8),
         ("opt_raw4", PFieldKind::OptionRaw4),
         ("opt_string", PFieldKind::OptionBytes),
+        ("map_str_str", PFieldKind::MapBytes),
+        ("map_str_optstr", PFieldKind::MapBytesOptionBytes),
         ("unmapped", PFieldKind::Unmapped),
     ];
     let lines: Vec<_> = ARMS.lines().skip(1).collect();
@@ -182,7 +197,7 @@ fn variant_table_matches_the_derived_arms() {
 #[test]
 fn p_subtrees_match_the_emulated_oracle() {
     let rows = rows("p");
-    assert_eq!(rows.len(), 99);
+    assert_eq!(rows.len(), 119);
     for row in rows {
         let values: Vec<_> = row[1].split(';').map(spec).collect();
         check(&reduce_p_values(&values), row[2], row[3], row[1]);
@@ -293,6 +308,64 @@ fn unmapped_and_malformed_values_are_rejected() {
     assert!(VtgP::new(0x5a, fields).is_ok());
     assert!(VtgP::new(0x29, vec![PField::Optional(Some(vec![0; 8]))]).is_ok());
     assert!(VtgP::new(0x36, vec![PField::Optional(Some(Vec::new()))]).is_ok());
+    // Maps take entries only; other kinds reject them.
+    assert_eq!(
+        VtgP::new(0x13, values(vec![vec![0; 0x20]])),
+        Err(VtgPError::FieldShape {
+            variant: 0x13,
+            field: 0
+        })
+    );
+    assert_eq!(
+        VtgP::new(0x13, vec![PField::Optional(None)]),
+        Err(VtgPError::FieldShape {
+            variant: 0x13,
+            field: 0
+        })
+    );
+    assert_eq!(
+        VtgP::new(0x03, vec![PField::Map(Vec::new())]),
+        Err(VtgPError::FieldShape {
+            variant: 0x03,
+            field: 0
+        })
+    );
+    assert!(VtgP::new(0x13, vec![PField::Map(Vec::new())]).is_ok());
+    let entry = |key: PField, value: PField| vec![PField::Map(vec![(key, value)])];
+    let (empty, long) = (PField::Value(Vec::new()), PField::Value(vec![7; 300]));
+    assert!(VtgP::new(0x15, entry(empty.clone(), long.clone())).is_ok());
+    // Map keys and values have their own kinds: string keys, and string or
+    // option string values.
+    assert_eq!(
+        VtgP::new(0x15, entry(PField::Optional(None), long.clone())),
+        Err(VtgPError::FieldShape {
+            variant: 0x15,
+            field: 0
+        })
+    );
+    assert_eq!(
+        VtgP::new(0x15, entry(empty.clone(), PField::Optional(None))),
+        Err(VtgPError::FieldShape {
+            variant: 0x15,
+            field: 0
+        })
+    );
+    assert_eq!(
+        VtgP::new(0x64, entry(empty.clone(), long.clone())),
+        Err(VtgPError::FieldShape {
+            variant: 0x64,
+            field: 0
+        })
+    );
+    assert_eq!(
+        VtgP::new(0x66, entry(empty.clone(), PField::Map(Vec::new()))),
+        Err(VtgPError::FieldShape {
+            variant: 0x66,
+            field: 0
+        })
+    );
+    assert!(VtgP::new(0x64, entry(empty.clone(), PField::Optional(None))).is_ok());
+    assert!(VtgP::new(0x6d, entry(long, PField::Optional(Some(Vec::new())))).is_ok());
 }
 
 #[test]
@@ -339,6 +412,59 @@ fn controls_change_the_root() {
     assert_ne!(none, option(&[None, None]));
     assert_ne!(option(&[Some(a)]), option(&[Some(b)]));
     assert_ne!(option(&[Some(a), None]), option(&[None, Some(a)]));
+    // Maps: keys and values go to separate children, so swapping a key with
+    // its value, moving a byte between them, reordering entries or adding an
+    // empty map (count child only) all change the root.
+    type Entries<'a> = &'a [(&'a [u8], &'a [u8])];
+    let map = |maps: &[Entries]| {
+        let values: Vec<_> = maps
+            .iter()
+            .map(|entries| {
+                let entries = entries
+                    .iter()
+                    .map(|(key, value)| {
+                        (PField::Value(key.to_vec()), PField::Value(value.to_vec()))
+                    })
+                    .collect();
+                VtgP::new(0x13, vec![PField::Map(entries)]).unwrap()
+            })
+            .collect();
+        root(&reduce_p_values(&values))
+    };
+    let (ab, c, bc): (&[u8], &[u8], &[u8]) = (b"ab", b"c", b"bc");
+    let one = map(&[&[(a, b)]]);
+    assert_ne!(one, map(&[&[(b, a)]]));
+    assert_ne!(map(&[&[(ab, c)]]), map(&[&[(a, bc)]]));
+    assert_ne!(map(&[&[(a, b), (c, ab)]]), map(&[&[(c, ab), (a, b)]]));
+    assert_ne!(one, map(&[&[(a, b)], &[]]));
+    assert_ne!(map(&[&[]]), map(&[&[(empty, empty)]]));
+    // Maps of option strings: a None value differs from Some(""), from a
+    // missing entry and from the same entry in a string map (0x13 and 0x64
+    // use other children, so compare the option map with itself).
+    let optional = |entries: &[(&[u8], Option<&[u8]>)]| {
+        let entries = entries
+            .iter()
+            .map(|(key, value)| {
+                (
+                    PField::Value(key.to_vec()),
+                    PField::Optional(value.map(<[u8]>::to_vec)),
+                )
+            })
+            .collect();
+        root(&reduce_p_values(&[VtgP::new(
+            0x64,
+            vec![PField::Map(entries)],
+        )
+        .unwrap()]))
+    };
+    let none = optional(&[(a, None)]);
+    assert_ne!(none, optional(&[(a, Some(empty))]));
+    assert_ne!(none, optional(&[]));
+    assert_ne!(none, optional(&[(b, None)]));
+    assert_ne!(
+        optional(&[(a, Some(b)), (c, None)]),
+        optional(&[(a, None), (c, Some(b))])
+    );
     // Visit order of two values matters (children accumulate in order).
     let other = spec("19:d6e3f0fd0a1724313e4b5865727f8c99a6b3c0cd,e7");
     assert_ne!(

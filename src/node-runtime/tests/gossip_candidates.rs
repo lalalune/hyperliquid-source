@@ -65,7 +65,7 @@ fn rejection_sampling_and_reshuffle_precede_every_pop() {
 #[test]
 fn append_uses_final_flags_and_keeps_duplicates_without_an_admission_cap() {
     let mut cfg = config(vec![A, B]);
-    cfg.n_gossip_peers = 1;
+    cfg.n_gossip_peers = Some(1);
     cfg.reserved_peer_ips = [C].into();
     let mut search = NvStreamCandidates::new(&cfg);
     let first = fail(
@@ -89,6 +89,36 @@ fn append_uses_final_flags_and_keeps_duplicates_without_an_admission_cap() {
     assert_eq!(fail(&mut search, &[TWO_THIRDS, HALF], vec![]).ip, A);
     assert_eq!(fail(&mut search, &[HALF], vec![]).ip, B);
     assert_eq!(fail(&mut search, &[], vec![]).ip, A);
+}
+
+#[test]
+fn reconnect_shuffles_fixed_roots_again_after_a_successful_handshake() {
+    let mut search = NvStreamCandidates::new(&config(vec![A, B]));
+    // A fails. The next attempt must still use [B, C] in this search.
+    let failure = fail(&mut search, &[HALF], vec![row(C, true)]);
+    assert_eq!(failure.ip, A);
+    assert_eq!(failure.discovery.unwrap().unwrap(), 1);
+
+    let mut connect = |word| {
+        let mut draws = 0;
+        let (ip, ()) = search
+            .attempt(
+                || {
+                    draws += 1;
+                    word
+                },
+                |_, _, _| Ok(()),
+                |_| panic!("successful greeting should bypass discovery"),
+            )
+            .unwrap()
+            .unwrap();
+        (ip, draws)
+    };
+    assert_eq!(connect(HALF), (B, 1));
+    // After channel drain, discard discovered C. A fresh [A, B] selects A.
+    assert_eq!(connect(HALF), (A, 1));
+    // Even a leftover root must not bypass the next shuffle.
+    assert_eq!(connect(0), (B, 1));
 }
 
 #[test]
@@ -281,4 +311,68 @@ fn live_stream_bounds_the_reply_and_decodes_before_selecting_a_variant() {
     }
     assert!(exchange(vec![3; 1000]).is_ok());
     assert!(exchange(vec![0xfb, 3, 0]).is_ok());
+}
+
+#[test]
+fn live_greeting_stalled_body_exhausts_connector_budget() {
+    use net_utils::{FramedTcpStream, gossip::TcpGreeting};
+    use std::{io::Write, net::TcpStream};
+
+    let local = Ipv4Addr::LOCALHOST;
+    let listener = std::net::TcpListener::bind((local, 0)).unwrap();
+    let socket = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    // A longer guard also bounds the unpatched blocking read.
+    socket
+        .set_read_timeout(Some(Duration::from_secs(8)))
+        .unwrap();
+    let (mut peer, _) = listener.accept().unwrap();
+    let (frame, _) = net_utils::tcp::encode_frame(&[3], 4001).unwrap();
+    peer.write_all(&frame[..5]).unwrap();
+    let mut search = NvStreamCandidates::new(&config(vec![local]));
+    let failure = search
+        .attempt_live(
+            || panic!(),
+            |_, _| Ok(FramedTcpStream::new(socket, 1_000, 1_000).unwrap()),
+            |_| Ok(vec![]),
+        )
+        .unwrap()
+        .unwrap_err();
+    let greeting: TcpGreeting =
+        net_utils::tcp::read_bincode_frame(&mut peer, 1_000, 1_000, Some(1_000)).unwrap();
+    assert!(!greeting.send_abci);
+    assert_eq!(failure.error, NodeError::PeerTimeout);
+}
+
+#[test]
+fn expired_exchange_writes_nothing_and_success_restores_socket_limits() {
+    use net_utils::{FramedTcpStream, TcpError, gossip::TcpGreeting};
+    use std::{io::ErrorKind, net::TcpStream, time::Instant};
+
+    let listener = std::net::TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).unwrap();
+    let socket = TcpStream::connect(listener.local_addr().unwrap()).unwrap();
+    let (mut peer, _) = listener.accept().unwrap();
+    let probe = socket.try_clone().unwrap();
+    let mut stream = FramedTcpStream::new(socket, 1_000, 1_000).unwrap();
+    let limits = || {
+        (
+            probe.read_timeout().unwrap(),
+            probe.write_timeout().unwrap(),
+        )
+    };
+    let original = limits();
+    let greeting = TcpGreeting {
+        send_abci: false,
+        broadcast_group: BroadcastGroup::Default,
+        id: TcpId::Live,
+    };
+    net_utils::tcp::write_bincode_frame(&mut peer, 3u8, 4001).unwrap();
+    assert!(matches!(
+        stream.exchange_until::<_, u8>(42u8, 1_000, Instant::now()),
+        Err(TcpError::Write(e)) if e.kind() == ErrorKind::TimedOut
+    ));
+    let _connected = NvStreamCandidates::greet_live(stream, greeting).unwrap();
+    let first: TcpGreeting =
+        net_utils::tcp::read_bincode_frame(&mut peer, 1_000, 1_000, Some(1_000)).unwrap();
+    assert_eq!(first, greeting);
+    assert_eq!(limits(), original);
 }
