@@ -1,0 +1,22 @@
+$ python3 research/work-items/RE-002-node115-vendored-p16-bytebuf-visitor/verify.py
+RE-002-node115-vendored-p16-bytebuf-visitor a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked --quiet
+clean cargo +1.95.0 build --release --offline --locked --quiet
+rejected opcode +0 - difference outside relocation fields
+rejected target +20 - difference outside relocation fields
+rejected target +3 - difference outside relocation fields
+rejected short - extent
+rejected swapped bodies - extent
+rejected missing relocations - difference outside relocation fields
+rejected PLT32 kind - relocation kind at +24
+0x3f47580 <serde_bytes::bytebuf::ByteBufVisitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error> 107 B: 95 raw equal, 95/95 outside relocation fields equal
+0x3f47980 <serde_bytes::bytebuf::ByteBufVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error> 112 B: 100 raw equal, 100/100 outside relocation fields equal
+ok 2 windows 219 bytes
+exit 0
+$ python3 tests/test_vendored_p16_bytebuf_visitor_115.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.692s
+
+OK
+exit 0
