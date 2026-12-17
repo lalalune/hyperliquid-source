@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 18);
+        assert_eq!(report.missing_slots().count(), 17);
         assert_eq!(
             report
                 .slots()
@@ -71,11 +71,11 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .collect::<Vec<_>>(),
             [
                 4, 5, 7, 11, 12, 13, 14, 15, 16, 17, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29,
-                30, 32, 33, 34, 37, 38, 40, 42, 43, 44, 45, 46, 47, 49, 50, 51, 54, 55, 56, 57
+                30, 32, 33, 34, 37, 38, 40, 42, 43, 44, 45, 46, 47, 49, 50, 51, 52, 54, 55, 56, 57
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 18/59 slots"));
+        assert!(text.contains("missing 17/59 slots"));
         assert!(!text.contains("[34] user_to_evm_state"));
         assert!(text.contains("[35] multi_sig_tracker"));
         assert!(!text.contains("[38] evm_enabled"));
@@ -698,7 +698,7 @@ fn empty_address_sets_are_count_only_but_missing_nodes_stay_unknown() {
     let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
     assert!(report.slots().nth(7).unwrap().capture.is_none());
     assert!(report.slots().nth(44).unwrap().capture.is_none());
-    assert_eq!(report.missing_slots().count(), 20);
+    assert_eq!(report.missing_slots().count(), 19);
 }
 
 #[test]
@@ -1756,4 +1756,71 @@ fn hyperliquidity_nested_ranges_preserve_both_option_levels_and_real_empty_vecto
         captured(&with_buffers(&image, &[(5, &ring)]), 22),
         &expected
     );
+}
+
+fn times(values: &[(i64, u32)]) -> ReductionNode {
+    let mut bytes = Vec::new();
+    for &(sec, frac) in values {
+        bytes.extend_from_slice(&sec.to_le_bytes());
+        bytes.extend_from_slice(&frac.to_le_bytes());
+    }
+    digest(&bytes)
+}
+
+#[test]
+fn oh_keeps_row_counts_vector_lengths_triples_and_two_quantity_streams_separate() {
+    let mut image = compact_image();
+    let base = 0x3d78;
+    assert_eq!(
+        captured(&with_buffers(&image, &[]), 52),
+        &branch([(1, reference_word(0))])
+    );
+    let mut history = [0xdb; 120];
+    for (physical, time, id, len) in [(2, 12u32, 8, 1), (0, 17, 0, 0), (1, 30, 9, 2)] {
+        put_clock(&mut history, 40 * physical, 1970, 1, time, 1);
+        set_descriptor(&mut history, 40 * physical + 16, len, id, len);
+    }
+    map_descriptor(&mut image, base, 3, 7, 5, 3);
+    let mut payload = [0xbd; 96 * 3];
+    let mut time_words = Vec::new();
+    let mut first = Vec::new();
+    let mut second = Vec::new();
+    for (i, b) in payload.chunks_exact_mut(32).enumerate() {
+        let a = i as u64 + 500;
+        let z = u64::MAX - i as u64;
+        first.push(a);
+        second.push(z);
+        b[..8].copy_from_slice(&a.to_le_bytes());
+        b[8..16].copy_from_slice(&z.to_le_bytes());
+        put_clock(b, 16, 1969, 365, 86_390 + i as u32, 91 - i as u32);
+        time_words.push((i as i64 - 10, 91 - i as u32));
+    }
+    let child = branch([
+        (0, times(&time_words)),
+        (1, quantity_stream(&first)),
+        (2, quantity_stream(&second)),
+    ]);
+    let records = branch([(0, child), (1, word_stream(&[3, 3, 3]))]);
+    let nested = branch([(0, records), (1, word_stream(&[1, 0, 2]))]);
+    let rows = branch([(0, times(&[(12, 1), (17, 1), (30, 1)])), (1, nested)]);
+    let expected = branch([(0, rows), (1, word_stream(&[3]))]);
+    let report = with_buffers(
+        &image,
+        &[(7, &history), (8, &payload[..96]), (9, &payload[96..])],
+    );
+    assert_eq!(captured(&report, 52), &expected);
+    for tail in [&payload[96..287], &payload[96..96]] {
+        let missing = with_buffers(&image, &[(7, &history), (8, &payload[..96]), (9, tail)]);
+        assert!(missing.slots().nth(52).unwrap().capture.is_none());
+    }
+    map_descriptor(&mut image, base, 3, 7, 0, 1);
+    let row = branch([(0, time_leaf(17, 1)), (1, branch([(1, reference_word(0))]))]);
+    let expected = branch([(0, row), (1, reference_word(1))]);
+    assert_eq!(
+        captured(&with_buffers(&image, &[(7, &history)]), 52),
+        &expected
+    );
+    history[32..40].fill(0xff);
+    let bad = with_buffers(&image, &[(7, &history)]);
+    assert!(bad.slots().nth(52).unwrap().capture.is_none());
 }

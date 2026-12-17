@@ -12,6 +12,7 @@ mod funding_error;
 mod hil;
 mod hyperliquidity;
 mod initial_balance;
+mod oh;
 mod pmi;
 mod ring_maps;
 mod risk_settings;
@@ -183,6 +184,7 @@ impl Node115RootReport {
             .chain(signature_trackers::rows(image, allocations))
             .chain(vtg::rows(image, allocations))
             .chain(hyperliquidity::rows(image, allocations))
+            .chain(oh::rows(image, allocations))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.
@@ -299,4 +301,16 @@ fn with_unit(value: Option<ReductionNode>) -> Option<ReductionNode> {
         Some(value?),
         Some(ReductionNode::Leaf(blake3_hash(&[]))),
     ]))
+}
+
+impl Stream {
+    fn time(&mut self, b: &[u8]) {
+        use node115_abci::abci_hash::signature_tracker::PackedDateTime;
+        let time = PackedDateTime {
+            date: i32::from_le_bytes(b[..4].try_into().unwrap()),
+            secs: u32::from_le_bytes(b[4..8].try_into().unwrap()),
+            frac: u32::from_le_bytes(b[8..12].try_into().unwrap()),
+        };
+        self.append(&time.leaf_bytes());
+    }
 }
