@@ -351,27 +351,106 @@ impl TrackerProjection {
             PendingStorage::Tree(tree) => {
                 self.scan_insertions(tree, now, delay_seconds, registry, context)?;
                 if tree.len() < 32 {
-                    // 0x5b86994 stops on a zero date. It cannot occur in
-                    // the canonical clocks validated before this pass.
-                    let slots = tree
-                        .iter()
-                        .map(|(&height, &Clock(date, seconds, nanos))| {
-                            let mut raw = [0; 24];
-                            raw[..8].copy_from_slice(&height.to_le_bytes());
-                            raw[8..12].copy_from_slice(&date.to_le_bytes());
-                            raw[12..16].copy_from_slice(&seconds.to_le_bytes());
-                            raw[16..20].copy_from_slice(&nanos.to_le_bytes());
-                            raw
-                        })
-                        .collect();
-                    *pending = PendingStorage::Ring {
-                        slots,
-                        head: 0,
-                        len: tree.len(),
-                    };
+                    *pending = PendingStorage::from_small_tree(tree);
                 }
                 Some(replay_handoff(&self.drain_ready(), local_history))
             }
         }
+    }
+}
+
+fn packed_slot(height: u64, Clock(date, seconds, nanos): Clock) -> [u8; 24] {
+    let mut raw = [0; 24];
+    raw[..8].copy_from_slice(&height.to_le_bytes());
+    raw[8..12].copy_from_slice(&date.to_le_bytes());
+    raw[12..16].copy_from_slice(&seconds.to_le_bytes());
+    raw[16..20].copy_from_slice(&nanos.to_le_bytes());
+    raw
+}
+
+impl PendingStorage {
+    // 0x5b86994 stops on a zero date, excluded by validation.
+    fn from_small_tree(tree: &BTreeMap<u64, Clock>) -> Self {
+        Self::Ring {
+            slots: tree.iter().map(|(&h, &c)| packed_slot(h, c)).collect(),
+            head: 0,
+            len: tree.len(),
+        }
+    }
+
+    /// Update tracker +0x60. The outer None rejects invalid snapshots.
+    /// The inner option is the prior clock (zero date on native vacancy).
+    pub fn upsert(&mut self, height: u64, clock: Clock) -> Option<Option<Clock>> {
+        clock.validate()?;
+        if let Self::Tree(tree) = self {
+            tree.values().try_for_each(|c| c.validate())?;
+            if tree.len() >= 32 {
+                return Some(tree.insert(height, clock));
+            }
+            *self = Self::from_small_tree(tree);
+        }
+        let Self::Ring { slots, head, len } = self else {
+            unreachable!()
+        };
+        let cap = slots.len();
+        if *len > cap || *head >= cap.max(1) {
+            return None;
+        }
+        let ring = PendingRing {
+            slots,
+            head: *head,
+            len: *len,
+        };
+        let mut previous = None;
+        let mut rank = 0;
+        for i in 0..*len {
+            let (key, old) = ring.entry(i);
+            old.validate()?;
+            if previous.is_some_and(|p| p >= key) {
+                return None;
+            }
+            previous = Some(key);
+            rank += usize::from(key < height);
+        }
+        let raw = packed_slot(height, clock);
+        if rank < *len && ring.entry(rank).0 == height {
+            let old = ring.entry(rank).1;
+            let index = ring.index(rank);
+            slots[index][8..20].copy_from_slice(&raw[8..20]);
+            return Some(Some(old));
+        }
+        if *len >= 64 {
+            let mut tree: BTreeMap<_, _> = (0..*len).map(|i| ring.entry(i)).collect();
+            tree.insert(height, clock);
+            *self = Self::Tree(tree);
+            return Some(None);
+        }
+        if *len == cap {
+            let new_cap = (cap * 2).max(4);
+            slots.resize(new_cap, [0; 24]);
+            // 0x57fe600 moves the shorter segment, breaking ties
+            // in favor of moving the logical prefix to the new end.
+            let prefix = cap - *head;
+            if *head != 0 && prefix <= *head {
+                slots.copy_within(*head..cap, new_cap - prefix);
+                *head = new_cap - prefix;
+            } else {
+                slots.copy_within(..*head, cap);
+            }
+        }
+        let size = slots.len();
+        if *len - rank < rank {
+            for i in (rank..*len).rev() {
+                slots[(*head + i + 1) % size] = slots[(*head + i) % size];
+            }
+        } else {
+            *head = (*head + size - 1) % size;
+            for i in 0..rank {
+                slots[(*head + i) % size] = slots[(*head + i + 1) % size];
+            }
+        }
+        slots[(*head + rank) % size] = raw;
+        *len += 1;
+        Some(None)
     }
 }
