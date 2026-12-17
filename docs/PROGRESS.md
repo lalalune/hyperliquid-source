@@ -29,7 +29,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 216,032 | 411 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 29,866 | 119 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 92,773 | 351 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 68,057 | 226 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 68,474 | 227 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 35,086 | 60 |
 
 Accepted full-scope gates: **69/92**.
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,602,836/83,719,936 bytes (47.30395%). Raw-equal positions: 38,623,998/83,719,936 (46.13477%). Whole ELF reproduced: no.
+Compared .text: 39,603,253/83,719,936 bytes (47.30445%). Raw-equal positions: 38,624,348/83,719,936 (46.13519%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 95,807 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 95,808 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2019,12 +2019,12 @@ Of 135,313 node #115 unwind-index entries, 95,807 start at the address of a comp
 | [Action dispatch arm 66 reserve_request_weight handler at 0x285e2d0 (direct 0x2bdbaa0 router)](../research/work-items/RE-010-node115-reserve-weight-handlers/records.json) | `0x285e2d0..0x285e369` | first-party rebuild | 153/153 (100.00%) |
 | [Action dispatch arm 66 reserve_request_weight handler at 0x58c2300 (timed 0x55f99b0 router)](../research/work-items/RE-010-node115-reserve-weight-handlers/records.json) | `0x58c2300..0x58c2399` | first-party rebuild | 153/153 (100.00%) |
 | [Action dispatch arm 66 reserve_request_weight handler at 0x58c23a0 (timed 0x55faa80 router)](../research/work-items/RE-010-node115-reserve-weight-handlers/records.json) | `0x58c23a0..0x58c2439` | first-party rebuild | 153/153 (100.00%) |
-| [Action dispatch arm 34 token_delegate handler at 0x2385470 (direct 0x2bdbaa0 router)](../research/work-items/RE-010-node115-limit-handlers/records.json) | `0x2385470..0x238552a` | first-party rebuild | 186/186 (100.00%) |
-| [Action dispatch arm 34 token_delegate handler at 0x532f800 (timed 0x55f99b0 router)](../research/work-items/RE-010-node115-limit-handlers/records.json) | `0x532f800..0x532f8ba` | first-party rebuild | 186/186 (100.00%) |
-| [Action dispatch arm 34 token_delegate handler at 0x532f8c0 (timed 0x55faa80 router)](../research/work-items/RE-010-node115-limit-handlers/records.json) | `0x532f8c0..0x532f97a` | first-party rebuild | 186/186 (100.00%) |
-| [Action dispatch arm 42 vault_distribute handler at 0x283cf80 (direct 0x2bdbaa0 router)](../research/work-items/RE-010-node115-limit-handlers/records.json) | `0x283cf80..0x283d034` | first-party rebuild | 180/180 (100.00%) |
-| [Action dispatch arm 42 vault_distribute handler at 0x5330160 (timed 0x55f99b0 router)](../research/work-items/RE-010-node115-limit-handlers/records.json) | `0x5330160..0x5330214` | first-party rebuild | 180/180 (100.00%) |
-| [Action dispatch arm 42 vault_distribute handler at 0x53300a0 (timed 0x55faa80 router)](../research/work-items/RE-010-node115-limit-handlers/records.json) | `0x53300a0..0x5330154` | first-party rebuild | 180/180 (100.00%) |
+| [Action dispatch arm 34 token_delegate handler at 0x2385470 (direct 0x2bdbaa0 router)](../research/work-items/RE-010-node115-limit-handlers/records.json) | `0x2385470..0x238552a` | first-party rebuild | 183/186 (98.39%) |
+| [Action dispatch arm 34 token_delegate handler at 0x532f800 (timed 0x55f99b0 router)](../research/work-items/RE-010-node115-limit-handlers/records.json) | `0x532f800..0x532f8ba` | first-party rebuild | 183/186 (98.39%) |
+| [Action dispatch arm 34 token_delegate handler at 0x532f8c0 (timed 0x55faa80 router)](../research/work-items/RE-010-node115-limit-handlers/records.json) | `0x532f8c0..0x532f97a` | first-party rebuild | 183/186 (98.39%) |
+| [Action dispatch arm 42 vault_distribute handler at 0x283cf80 (direct 0x2bdbaa0 router)](../research/work-items/RE-010-node115-limit-handlers/records.json) | `0x283cf80..0x283d034` | first-party rebuild | 177/180 (98.33%) |
+| [Action dispatch arm 42 vault_distribute handler at 0x5330160 (timed 0x55f99b0 router)](../research/work-items/RE-010-node115-limit-handlers/records.json) | `0x5330160..0x5330214` | first-party rebuild | 177/180 (98.33%) |
+| [Action dispatch arm 42 vault_distribute handler at 0x53300a0 (timed 0x55faa80 router)](../research/work-items/RE-010-node115-limit-handlers/records.json) | `0x53300a0..0x5330154` | first-party rebuild | 177/180 (98.33%) |
 | [Action dispatch vote_global request wrapper (direct copy) at 0x29492f0](../research/work-items/RE-010-node115-router-request-wrappers/records.json) | `0x29492f0..0x2949399` | first-party rebuild | 162/169 (95.86%) |
 | [Action dispatch vote_global request wrapper (timed copy) at 0x543aed0](../research/work-items/RE-010-node115-router-request-wrappers/records.json) | `0x543aed0..0x543af79` | first-party rebuild | 162/169 (95.86%) |
 | [Action dispatch gov_vote request wrapper (direct copy) at 0x2457a50](../research/work-items/RE-010-node115-router-request-wrappers/records.json) | `0x2457a50..0x2457b14` | first-party rebuild | 192/196 (97.96%) |
@@ -6148,6 +6148,7 @@ Of 135,313 node #115 unwind-index entries, 95,807 start at the address of a comp
 | [evm-rpc drop_in_place::<Result<JsonRpcResult, serde_json::Error>> (copy in the outer visitor CGU; 0x174d1d0 is the registered first copy) (0x1703d20)](../research/work-items/RE-011-i3922-jsonrpc-result-deserialize/records.json) | `0x1703d20..0x1703de4` | first-party clean-room rebuild | 172/196 (87.76%) |
 | [evm-rpc drop_in_place::<JsonRpcError> (0x17048c0)](../research/work-items/RE-011-i3922-jsonrpc-result-deserialize/records.json) | `0x17048c0..0x17048f7` | first-party clean-room rebuild | 47/55 (85.45%) |
 | [evm-rpc drop_in_place::<serde_json::Value> (copy in this CGU) (0x174e3c0)](../research/work-items/RE-011-i3922-jsonrpc-result-drop/records.json) | `0x174e3c0..0x174e561` | first-party clean-room rebuild | 365/417 (87.53%) |
+| [evm-rpc drop_in_place::<serde_json::Value> (copy in this CGU) (0x17044a0)](../research/work-items/RE-011-i3922-jsonrpc-result-deserialize/records.json) | `0x17044a0..0x1704641` | first-party clean-room rebuild | 368/417 (88.25%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x23c65f0)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x23c65f0..0x23c6716` | first-party clean-room rebuild | 294/294 (100.00%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x3bdd720)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x3bdd720..0x3bdd846` | first-party clean-room rebuild | 294/294 (100.00%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x4d6b5d0)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x4d6b5d0..0x4d6b6f6` | first-party clean-room rebuild | 294/294 (100.00%) |

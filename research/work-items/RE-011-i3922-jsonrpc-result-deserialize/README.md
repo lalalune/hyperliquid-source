@@ -4,9 +4,9 @@ Refs 3922. Clean-room, MIT. No Hyperliquid binary is executed. The harness is fi
 
 ### Result
 
-Five node 115 .eh_frame FDEs, **2,933 B**, match a rustc 1.95.0 ThinLTO rebuild,
-relocation-qualified: 2,734 raw-equal bytes, 54 relocations (216 B), no non-relocation
-differences. `verify.py --rebuild` reproduces all five bodies byte-identically from `harness/`.
+Six node 115 .eh_frame FDEs, **3,350 B**, match a rustc 1.95.0 ThinLTO rebuild,
+relocation-qualified: 3,102 raw-equal bytes, 67 relocations (268 B), no non-relocation
+differences. `verify.py --rebuild` reproduces all six bodies byte-identically from `harness/`.
 
 | window | size | raw-equal | function | callers |
 | --- | ---: | ---: | --- | --- |
@@ -15,9 +15,13 @@ differences. `verify.py --rebuild` reproduces all five bodies byte-identically f
 | 0x16fdf90..0x16fe4d2 | 1346 | 1276 | `ContentRefDeserializer::deserialize_any` with the visitor of the `Error` variant | 0x1751436 |
 | 0x1703d20..0x1703de4 | 196 | 172 | `drop_in_place::<Result<JsonRpcResult, serde_json::Error>>`, second copy | 0x1707725, 0x170775d |
 | 0x17048c0..0x17048f7 | 55 | 47 | `drop_in_place::<JsonRpcError>` | 0x16fe4bf, 0x16ff30f, 0x16ff321, 0x1700d5f |
+| 0x17044a0..0x1704641 | 417 | 368 | `drop_in_place::<serde_json::Value>`, copy in this CGU | 0x16fe493, 0x1700d4b, 0x1707602, 0x16feedf, 0x16ff377; tail jmps 0x1703a83, 0x1703da4, 0x17048f2 |
 
 The first copy of the Result drop, 0x174d1d0, is already registered by
-`RE-011-i3922-jsonrpc-result-drop`. It is not credited again here.
+`RE-011-i3922-jsonrpc-result-drop`. It is not credited again here. 0x17044a0 was appended as the sixth
+record after the dependency pins moved to indexmap 2.10.0, hashbrown 0.15.2 and allocator-api2 0.2.18.
+That packet shows these pins reproduce the Value drop. The first five bodies and their `bodies.bin`
+offsets are unchanged. All callers of 0x17044a0 lie in this CGU span, 0x16fd260..0x17077b2.
 
 ### Identity evidence, and its limits
 
@@ -33,8 +37,9 @@ The first copy of the Result drop, 0x174d1d0, is already registered by
 * **Not proven.**
   * The outer struct is a placeholder. Its fields `jsonrpc` and `id` are not claims, and the
     `outer_id_value` variant swaps them for `id: serde_json::Value` with all five windows
-    unchanged. The outer visitor 0x1707010 is not matched.
-  * The type of `code` is not proven: the `code_i32` variant also matches all five.
+    unchanged. The outer visitor 0x1707010 and its `serde_json::from_str` caller 0x1700bd0 are
+    not matched.
+  * The type of `code` is not proven: the `code_i32` variant also matches all six.
   * The `result` payload is `B256` in the harness. Its field visitor 0x16fd8b0 also rebuilds
     relocation-qualified, but it is already registered as
     `node115-w4-thinlto-vendored-crates-16fd8b0`, so it is not credited. Its match is consistent
@@ -45,10 +50,10 @@ The first copy of the Result drop, 0x174d1d0, is already registered by
 
 | variant | change | result |
 | --- | --- | --- |
-| `final` | the committed harness | all five qualified |
-| `outer_id_value` | placeholder outer fields replaced | all five qualified |
-| `no_flatten` | no `#[serde(flatten)]` | 0x1751380 306 B != 342 B, other four qualified |
-| `code_i32` | `code: i32` | all five qualified |
+| `final` | the committed harness | all six qualified |
+| `outer_id_value` | placeholder outer fields replaced | all six qualified |
+| `no_flatten` | no `#[serde(flatten)]` | 0x1751380 306 B != 342 B, other five qualified |
+| `code_i32` | `code: i32` | all six qualified |
 
 ### Rebuilt but not claimed
 
@@ -64,7 +69,8 @@ does not register:
 ### Files
 
 * `harness/` holds Cargo.toml, Cargo.lock and src/main.rs, with the same pins as
-  `RE-011-i3922-jsonrpc-result-drop` and package name `h1751380`.
+  `RE-011-i3922-jsonrpc-result-drop` and package name `h1751380`: serde 1.0.229, serde_json 1.0.154,
+  indexmap 2.10.0, hashbrown 0.15.2, allocator-api2 0.2.18 and alloy-primitives 1.6.1.
 * `verify.py` modes:
   * default: a self-test of the binary SHA, body SHAs, relocation qualification, callers, the
     message string, the field compares, a flipped-byte negative and an unmasked negative;
