@@ -1,0 +1,183 @@
+running 5 tests
+test annex_conversion ... ok
+test explicit_branches ... ok
+test full_width_and_wrapping ... ok
+test layout ... ok
+test cartesian_branch_controls ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 5 tests
+test annex_conversion ... ok
+test cartesian_branch_controls ... ok
+test full_width_and_wrapping ... ok
+test explicit_branches ... ok
+test layout ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "source_sha256": "633b9b21dd5fd874a86ac9a5d2d0ff145825b5b84ac23b97154344bb3d737e43",
+  "target_extent": 253,
+  "source_extent": 327,
+  "source_body_sha256": "f5d9739ff1de246103041919b1fd5680d83eebda89cbd0c5f95f8ffe527b9661",
+  "raw_equal": false,
+  "comparison": "unmatched",
+  "masks": [],
+  "two_build_bodies_equal": true,
+  "target_control_transfers": [
+    [
+      "0x6129b22",
+      "je",
+      "0x6129b45"
+    ],
+    [
+      "0x6129b31",
+      "jbe",
+      "0x6129b45"
+    ],
+    [
+      "0x6129b60",
+      "je",
+      "0x6129bc8"
+    ],
+    [
+      "0x6129b65",
+      "jl",
+      "0x6129be8"
+    ],
+    [
+      "0x6129b76",
+      "jbe",
+      "0x6129c00"
+    ],
+    [
+      "0x6129b93",
+      "ja",
+      "0x6129b88"
+    ],
+    [
+      "0x6129b9e",
+      "jne",
+      "0x6129ba5"
+    ],
+    [
+      "0x6129ba3",
+      "jl",
+      "0x6129be0"
+    ],
+    [
+      "0x6129ba9",
+      "jbe",
+      "0x6129c06"
+    ],
+    [
+      "0x6129bbb",
+      "ja",
+      "0x6129bb0"
+    ],
+    [
+      "0x6129bce",
+      "jge",
+      "0x6129b6e"
+    ],
+    [
+      "0x6129bdc",
+      "ja",
+      "0x6129b7c"
+    ],
+    [
+      "0x6129bde",
+      "jmp",
+      "0x6129ba5"
+    ],
+    [
+      "0x6129bf9",
+      "ja",
+      "0x6129b7c"
+    ],
+    [
+      "0x6129c04",
+      "jmp",
+      "0x6129ba5"
+    ],
+    [
+      "0x6129c0b",
+      "jmp",
+      "0x6129bc0"
+    ]
+  ],
+  "source_control_transfers": [
+    [
+      "0xa",
+      "je",
+      "0x6f"
+    ],
+    [
+      "0x19",
+      "jbe",
+      "0x6f"
+    ],
+    [
+      "0xb2",
+      "jb",
+      "0xe6"
+    ],
+    [
+      "0xe1",
+      "ja",
+      "0xd0"
+    ],
+    [
+      "0xf7",
+      "je",
+      "0x110"
+    ],
+    [
+      "0x10e",
+      "jne",
+      "0x146"
+    ],
+    [
+      "0x11c",
+      "jb",
+      "0x143"
+    ],
+    [
+      "0x141",
+      "ja",
+      "0x130"
+    ]
+  ],
+  "source_relocations": [
+    {
+      "offset": 36,
+      "type": 2,
+      "symbol": ".LCPI0_0",
+      "addend": -4,
+      "section": ".rodata.cst8",
+      "symbol_data_hex": "000000000000e0c1"
+    },
+    {
+      "offset": 52,
+      "type": 2,
+      "symbol": ".LCPI0_1",
+      "addend": -4,
+      "section": ".rodata.cst8",
+      "symbol_data_hex": "0000c0ffffffdf41"
+    },
+    {
+      "offset": 86,
+      "type": 2,
+      "symbol": ".LCPI0_2",
+      "addend": -4,
+      "section": ".rodata.cst8",
+      "symbol_data_hex": "000000000000e041"
+    }
+  ],
+  "target_dynamic_relocations_in_body": [],
+  "tests_per_mode": 5,
+  "cartesian_cases_per_mode": 2880,
+  "compiled_mutants_rejected": 6,
+  "target_byte_corruptions_rejected": 253
+}
