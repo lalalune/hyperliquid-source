@@ -1,23 +1,32 @@
 $ git rev-parse --short HEAD (base)
-cf756b43f
+3a592a306
 $ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
-GENERATED 9 windows / 3276 B (2852 raw-equal), 7 unique bodies, 0 unmatched attempts
+GENERATED 9 windows / 3855 B (3398 raw-equal), 7 unique bodies, 0 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
 $ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
-PASS: 9/9 complete-FDE windows relocation-qualified, 3276 B (2852/3276 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
-$ python3 -c (windows.json summary)
+PASS: 9/9 complete-FDE windows relocation-qualified, 3855 B (3398/3855 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ windows.json summary
 0x25da200 471 book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)
 0x25da3e0 471 book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)
-0x2c31ae0 392 spot::m_2c31ae0::spot_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x2c3f390 585 perp_op::m_2c3f390::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
 0x2c68a80 291 cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
 0x46deb90 285 pair::pair_values (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)
-0x5573680 392 spot::l_5573680::spot_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
-0x5573bb0 392 spot::m_5573bb0::spot_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x5593ec0 585 perp_op::m_5593ec0::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
+0x559cb10 585 perp_op::l_559cb10::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
 0x55e9dd0 291 cursor::ExL::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
 0x55e9f00 291 cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)
-
 NEGATIVE RESULTS while fitting the spot op (scratch builds of lib_pie.rs variants, compared with
 the census comparator; "diffs" = non-relocation byte differences against 0x2c31ae0):
 - book callee placeholder returning a plain None (ThinLTO propagates it): built 334 B, 272 diffs
 - scratch vector with the same element type as the pending vector (landing pads merge): built 387 B, 27 diffs
 - book callee placeholder that cannot unwind (no landing pad for its call): built 387 B, 27 diffs
 - op as a public function (sret returned in rax): one extra "mov rax, rbx", built 395 B
+
+NEGATIVE RESULTS while fitting the perp op (scratch builds, census comparator, against 0x2c3f390):
+- op public (sret returned in rax), args read through args.N at the call: built 587 B, 203 diffs
+- op internal, counter as plain u64 behind &mut (target reloads it): built 582 B, 455 diffs
+- counter inc/dec inline in the op body (result copied after the decrement): built 584 B, 204 diffs
+- with_depth helper but args destructured outside the closure: built 589 B, 140 diffs
+- result type holding a stub-crate Drop field (drop reached through the GOT, slot +0xb0): built 589 B, 50 diffs

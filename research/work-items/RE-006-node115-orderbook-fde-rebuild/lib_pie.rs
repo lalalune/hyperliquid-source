@@ -168,7 +168,10 @@ pub mod cursor {
             /// Exchange state with the perp dex vector at the given offset.
             #[repr(C)]
             pub struct $t {
-                _p0: [u8; 0x90],
+                _p0: [u8; 0x58],
+                /// Saturating nesting counter around book operations.
+                pub depth: core::cell::Cell<u64>,
+                _pa: [u8; 0x90 - 0x60],
                 /// Asset metadata handed to the spot-op asset-id callee.
                 pub meta: u64,
                 _p1: [u8; $off - 0x98],
@@ -326,7 +329,126 @@ pub mod spot {
             }
         };
     }
-    spot_op!(m_2c31ae0, ExM, ob_spot_op_t2c31ae0);
-    spot_op!(l_5573680, ExL, ob_spot_op_t5573680);
-    spot_op!(m_5573bb0, ExM, ob_spot_op_t5573bb0);
+    spot_op!(m_2c31ae0, ExM, ob_spot_op_dup_2c31ae0);
+    spot_op!(l_5573680, ExL, ob_spot_op_dup_5573680);
+    spot_op!(m_5573bb0, ExM, ob_spot_op_dup_5573bb0);
+}
+
+/// `l1/src/books.rs:19:47` via the inlined perp cursor: perp book operation closure
+/// (`0x2c3f390` on ExM, `0x5593ec0` second ExM copy, `0x559cb10` on ExL). Called with
+/// `&(&asset, &[u64; 4], &u64, &u64)` and the exchange: a saturating nesting counter at
+/// exchange `+0x58` is incremented; the perp cursor (`perp_dexes.get(asset / 10_000)` or
+/// `UnknownPdi` unwrap, scratch vector, `books.get(asset % 10_000).unwrap()`, empty pending
+/// vector) is inlined; the book callee gets `(book, [u64; 4] by value, x, y, exchange,
+/// &mut pending)` and returns a 0x58-byte value; the pending vector is flushed by value with the
+/// dex index; the result is moved to the return slot before the counter is decremented
+/// (saturating). Internal to its codegen unit, so the `sret` pointer is not returned in `rax`.
+pub mod perp_op {
+    use crate::cursor::{Book, ExL, ExM, PerpDex};
+    use crate::err::L1Err;
+    use ob_stubs::{OuterDiff2b8, OuterDiff2c8};
+
+    /// 0x58-byte book-op result (layout only; it owns droppable data).
+    pub enum OpOut {
+        Words([u64; 10]),
+        Msg(String),
+        List(Vec<String>),
+        Dyn(Box<dyn core::any::Any + Send>),
+    }
+    const _: [(); 0x58] = [(); core::mem::size_of::<OpOut>()];
+
+    /// Saturating nesting counter around a book operation.
+    #[inline]
+    pub fn with_depth<X: HasDepth, R>(ex: &X, f: impl FnOnce(&X) -> R) -> R {
+        let d = ex.depth();
+        d.set(d.get().saturating_add(1));
+        let r = f(ex);
+        d.set(d.get().saturating_sub(1));
+        r
+    }
+
+    pub trait HasDepth {
+        fn depth(&self) -> &core::cell::Cell<u64>;
+    }
+    impl HasDepth for ExM {
+        #[inline]
+        fn depth(&self) -> &core::cell::Cell<u64> {
+            &self.depth
+        }
+    }
+    impl HasDepth for ExL {
+        #[inline]
+        fn depth(&self) -> &core::cell::Cell<u64> {
+            &self.depth
+        }
+    }
+
+    pub struct PCursor<'a, X> {
+        pub pending: Vec<OuterDiff2c8>,
+        pub book: &'a Book,
+        pub ex: &'a X,
+    }
+
+    macro_rules! perp_op {
+        ($m:ident, $ex:ident, $name:ident) => {
+            pub mod $m {
+                use super::*;
+
+                #[inline]
+                fn cursor(ex: &$ex, asset: usize) -> (usize, PCursor<'_, $ex>) {
+                    let di = asset / 10_000;
+                    let dex: &PerpDex = ex.perp_dexes.get(di).ok_or(L1Err::UnknownPdi).unwrap();
+                    let local = asset % 10_000;
+                    let scratch: Vec<OuterDiff2b8> = Vec::new();
+                    let book = dex.books.get(local).unwrap();
+                    let c = PCursor { pending: Vec::new(), book, ex };
+                    drop(scratch);
+                    (di, c)
+                }
+
+                /// Book callee placeholder (target 0x23e0ef0 and twins).
+                #[inline(never)]
+                pub fn book_op(b: &Book, a: [u64; 4], x: u64, y: u64, ex: &$ex, ev: &mut Vec<OuterDiff2c8>) -> OpOut {
+                    if core::hint::black_box(x) == 0xff {
+                        panic!("book op");
+                    }
+                    core::hint::black_box((b, a, y, ex, ev));
+                    core::hint::black_box(OpOut::Words([0; 10]))
+                }
+
+                /// Pending-event flush placeholder (target 0x2419810 and twins).
+                #[inline(never)]
+                pub fn flush(ev: Vec<OuterDiff2c8>, dex: usize, ex: &$ex) {
+                    if core::hint::black_box(dex) == 0xff {
+                        panic!("flush");
+                    }
+                    core::hint::black_box((ev, ex));
+                }
+
+                #[inline(never)]
+                fn $name(args: &(&usize, &[u64; 4], &u64, &u64), ex: &$ex) -> OpOut {
+                    with_depth(ex, |ex| {
+                        let (asset, a, x, y) = *args;
+                        let (di, PCursor { mut pending, book, ex: exr }) = cursor(ex, *asset);
+                        let out = book_op(book, *a, *x, *y, exr, &mut pending);
+                        flush(pending, di, ex);
+                        out
+                    })
+                }
+
+                /// Local caller (keeps the op internal and out of line).
+                #[inline(never)]
+                pub fn drive(args: &[(&usize, &[u64; 4], &u64, &u64)], ex: &$ex, sink: &mut [u64; 10]) {
+                    for a in args {
+                        if let OpOut::Words(w) = $name(a, ex) {
+                            *sink = w;
+                        }
+                    }
+                }
+            }
+        };
+    }
+    perp_op!(m_2c3f390, ExM, ob_perp_op_t2c3f390);
+    perp_op!(l_559cb10, ExL, ob_perp_op_t559cb10);
+    perp_op!(m_5593ec0, ExM, ob_perp_op_t5593ec0);
 }
