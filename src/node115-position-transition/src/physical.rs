@@ -136,3 +136,57 @@ impl Storage {
         Ok(Self::Tree(image))
     }
 }
+
+/// Working source of the two-pass position merge. The caller observes
+/// returned rows and ordered residuals, not the source's allocation history.
+#[derive(Debug)]
+pub enum MergeSource {
+    Ring(PositionRing),
+    Tree(std::collections::BTreeMap<u64, Position>),
+}
+
+impl TryFrom<Storage> for MergeSource {
+    type Error = UpdateError;
+
+    fn try_from(storage: Storage) -> Result<Self, Self::Error> {
+        match storage {
+            Storage::Ring { rows, .. } => Ok(Self::Ring(rows)),
+            Storage::Tree(image) => {
+                let mut rows = std::collections::BTreeMap::new();
+                let mut valid = true;
+                tree::consume_order(&image, |visit| {
+                    if let tree::Visit::Row { key, bytes, .. } = visit {
+                        valid &= rows.last_key_value().is_none_or(|(&last, _)| last < key)
+                            && bytes[..4] != 2u32.to_le_bytes();
+                        rows.insert(key, decode(&bytes));
+                    }
+                })?;
+                valid
+                    .then_some(Self::Tree(rows))
+                    .ok_or(UpdateError::InvalidImage)
+            }
+        }
+    }
+}
+
+impl MergeSource {
+    /// 0x3ce5cf0. A tree miss can also trigger conversion. A source
+    /// collection's active counter is not used by this operation.
+    pub fn remove(&mut self, key: u64) -> Option<Position> {
+        match self {
+            Self::Ring(rows) => rows.remove(key),
+            Self::Tree(rows) => {
+                let result = rows.remove(&key);
+                let len = rows.len();
+                if len < 32 {
+                    let slots = std::mem::take(rows)
+                        .into_iter()
+                        .map(|(key, row)| crate::ring::Entry { key, row })
+                        .collect();
+                    *self = Self::Ring(PositionRing::from_slots(slots, 0, len).unwrap());
+                }
+                result
+            }
+        }
+    }
+}
