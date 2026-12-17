@@ -1,0 +1,43 @@
+$ python3 rebuild.py --write --self-test --write-delta /tmp/reggen-delta.json
+PASS: 2/2 dex-registry FDEs verified (910 B first-party; raw_equal=836/910 B, reloc=80 B, negative_controls=6/6)
+
+$ python3 rebuild.py --verify-only --self-test
+PASS: 2/2 dex-registry FDEs verified (910 B first-party; raw_equal=836/910 B, reloc=80 B, negative_controls=6/6)
+
+$ objdump -d -M intel --start-address=0x2c36770 --stop-address=0x2c36937 artifacts/node/115/hl-node | grep -E 'call|lea .*rip|0x7c[08]|0x13[34][08]|0x65'
+ 2c367a2:	mov    r14,QWORD PTR [rsi+0x7c8]
+ 2c367b5:	call   44e0810 
+ 2c367ba:	cmp    QWORD PTR [rbp+0x10],0x65
+ 2c367e3:	call   QWORD PTR [rip+0x38b138f]        # 64e7b78 
+ 2c36878:	call   2c343b0 
+ 2c368f5:	lea    rdi,[rip+0xfffffffffdb9c916]        # 7d3212 
+ 2c368fc:	lea    rcx,[rip+0x3855cf5]        # 648c5f8 
+ 2c36903:	lea    r8,[rip+0x3855086]        # 648b990 
+ 2c36914:	call   QWORD PTR [rip+0x38a8d86]        # 64df6a0 
+ 2c36924:	call   44e0810 
+ 2c3692c:	call   63f0a50 <_Unwind_Resume@plt>
+ 2c36931:	call   QWORD PTR [rip+0x38a8b89]        # 64df4c0 
+
+$ objdump -d -M intel --start-address=0x557d820 --stop-address=0x557d9e7 artifacts/node/115/hl-node | grep -E 'call|lea .*rip|0x7c[08]|0x13[34][08]|0x65'
+ 557d836:	cmp    rcx,QWORD PTR [rsi+0x1340]
+ 557d852:	mov    r14,QWORD PTR [rsi+0x1338]
+ 557d865:	call   44e0810 
+ 557d86a:	cmp    QWORD PTR [rbp+0x10],0x65
+ 557d893:	call   QWORD PTR [rip+0xf6a2df]        # 64e7b78 
+ 557d928:	call   55788e0 
+ 557d9a5:	lea    rdi,[rip+0xfffffffffb255866]        # 7d3212 
+ 557d9ac:	lea    rcx,[rip+0xf0ec45]        # 648c5f8 
+ 557d9b3:	lea    r8,[rip+0xf0dfd6]        # 648b990 
+ 557d9c4:	call   QWORD PTR [rip+0xf61cd6]        # 64df6a0 
+ 557d9d4:	call   44e0810 
+ 557d9dc:	call   63f0a50 <_Unwind_Resume@plt>
+ 557d9e1:	call   QWORD PTR [rip+0xf61ad9]        # 64df4c0 
+
+Location 0x648b990 (RE-007 closure records.json): l1/src/dex_registry/clearinghouses.rs:11:29
+
+Negative results (work/dexreg/p, same flags, not committed):
+- if name.len() > 100 / >= 101 early return: cmp 0x64; jbe with the error block inline (455 B, DIFF)
+- repr(C) Req or flat field order a,b,x,r,e: rustc moves e (niche) ahead of x,r; Req base 0x88, frame 0x128 (DIFF)
+- flag: bool instead of Option<[u8; 20]>: Req is 0xa0 not 0xb8, frame 0x128 vs 0x138 (DIFF)
+- function called through a fn pointer: C ABI returns sret in rax (extra mov rax,rbx); callee with constant z: r8d argument dropped
+- generic body inlined into two concrete wrappers: allocas merged, frame 0xc8 (427 B)

@@ -1,0 +1,118 @@
+"""RE-015 / #3909: text layout (function order) of the node #115 global_constants CGU.
+
+Model (inferred from rustc mono-item ordering and the node bytes, see README):
+the 40 node FDEs in 0x1772f80..0x1778ad7 form three contiguous segments, one per
+rustc codegen unit, and inside each segment functions are laid out in ascending
+order of their legacy-mangled symbol names (ties broken by the 17h<hash> suffix,
+which is not comparable across builds and is therefore masked).
+
+Offline check (default): re-reads the node binary, re-derives the 40 CGU FDE starts
+and confirms that the committed harness symbols, placed at their node addresses,
+are sorted inside each segment. It also confirms that the committed harness
+addresses keep node relative order for every function except the recorded shared
+instances.
+
+--rebuild: builds harness/ with cargo +1.95.0 (fetching pinned crates first),
+re-derives records.json and compares; --write stores the result.
+
+Static comparison only: the captured node binary is read, never executed.
+"""
+from __future__ import annotations
+
+import argparse, importlib.util, json, os, re, subprocess
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+DATA = ROOT / "research/work-items/RE-015-node115-constants-cgu-data-identity/verify.py"
+_spec = importlib.util.spec_from_file_location("re015_order_data", DATA)
+D = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(D)
+V = D.V
+
+SEGMENTS = [(0x1772F80, 0x1775DD0), (0x1775DD0, 0x1777FB0), (0x1777FB0, 0x1778AD7)]
+SHARED = [0x1774BF0, 0x1774C60, 0x1774C80, 0x17785B0]
+
+
+def key(sym: str) -> str:
+    return re.sub(r"17h[0-9a-f]{16}E(\.llvm\.[0-9]+)?$", "", sym)
+
+
+def inversions(seq):
+    return sum(1 for i in range(len(seq)) for j in range(i + 1, len(seq)) if seq[i] > seq[j])
+
+
+def node_starts():
+    node = V.Img(D.NODE)
+    assert node.sha == V.NODE_SHA, "node #115 digest mismatch"
+    return sorted(s for s in node.fdes if V.CGU[0] <= s < V.CGU[1])
+
+
+def evaluate(rows):
+    starts = node_starts()
+    have = [int(r["node_va"], 16) for r in rows]
+    assert have == sorted(set(have)) and set(have) <= set(starts), "rows are not node CGU FDE starts"
+    seg_ok, seg_detail = 0, []
+    for lo, hi in SEGMENTS:
+        keys = [key(r["our_symbol"]) for r in rows if lo <= int(r["node_va"], 16) < hi]
+        bad = [i for i in range(len(keys) - 1) if keys[i] > keys[i + 1]]
+        seg_ok += not bad
+        seg_detail.append(dict(start=hex(lo), end=hex(hi), functions=len(keys), descents=len(bad)))
+    ours = [int(r["our_va"], 16) for r in rows]
+    own = [int(r["our_va"], 16) for r in rows if int(r["node_va"], 16) not in SHARED]
+    return dict(cgu_fdes=len(starts), cgu_fdes_paired=len(rows), segments=seg_detail, segments_sorted="%d/%d" % (seg_ok, len(SEGMENTS)),
+                inversions_all=inversions(ours), shared_unplaced=len(rows) - len(own),
+                inversions_excluding_shared=inversions(own), own_in_node_order="%d/%d" % (
+                    len(own) if inversions(own) == 0 and len(rows) == len(starts) else 0, len(starts) - len(SHARED)))
+
+
+def check_committed(rec=None):
+    rec = rec or json.loads((HERE / "records.json").read_text())
+    res = evaluate(rec["rows"])
+    assert res == rec["summary"], "summary differs from re-derivation"
+    return res
+
+
+def build(src: Path, out: Path) -> Path:
+    subprocess.run(["cargo", "+1.95.0", "fetch", "--locked", "-q", "--manifest-path", str(src / "Cargo.toml")], check=True)
+    return D.build(src, out)
+
+
+def analyse(app: Path) -> dict:
+    drec, _ = D.analyse(app)
+    s = drec["summary"]
+    rec, _ = V.analyse(app)
+    rows = sorted((dict(node_va=r["node_va"], our_va=r["our_va"], our_symbol=r.get("our_symbol", "?"))
+                   for r in rec["records"] if r.get("our_va") and V.CGU[0] <= int(r["node_va"], 16) < V.CGU[1]),
+                  key=lambda r: int(r["node_va"], 16))
+    return dict(schema_version=1, issue=3909, target_sha256=V.NODE_SHA, app_sha256=V.Img(app).sha,
+                identity=dict(cgu_fdes_relocation_qualified=s["cgu_fdes_relocation_qualified"],
+                              code_one_to_one=s["code_one_to_one"], data_bytes=s["data_bytes"],
+                              data_mismatches=s["data_mismatches"],
+                              location_records_node_path_differs=s["location_records_node_path_differs"]),
+                rows=rows, summary=evaluate(rows))
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rebuild", action="store_true")
+    ap.add_argument("--app", type=Path, help="analyse an already built harness binary")
+    ap.add_argument("--src", type=Path, help="build this harness tree instead of harness/")
+    ap.add_argument("--write", action="store_true")
+    ap.add_argument("--summary-only", action="store_true")
+    a = ap.parse_args()
+    if a.rebuild or a.app:
+        app = a.app or build((a.src or HERE / "harness").resolve(), ROOT / "work/re015-cgu-order")
+        rec = analyse(app)
+        js = json.dumps(rec, indent=1) + "\n"
+        if a.write:
+            (HERE / "records.json").write_text(js)
+        elif not a.summary_only:
+            assert (HERE / "records.json").read_text() == js, "records.json differs from rebuild"
+        print(json.dumps(dict(identity=rec["identity"], **rec["summary"]), indent=1))
+        return
+    print(json.dumps(check_committed(), indent=1))
+
+
+if __name__ == "__main__":
+    main()
