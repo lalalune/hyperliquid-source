@@ -1,38 +1,45 @@
-RE-007 node #115: risk question-book Question pretty-JSON serializer 0x3c03c10
+RE-007 node #115: risk question-book pretty-JSON serializers 0x3c03c10 and 0x3c0c1e0
 
 Lane: risk (#3916). Target: artifacts/node/115/hl-node, SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
 
-Result: 1 complete FDE window newly registered, relocation-qualified: 0x3c03c10..0x3c03d5b (331 B; 285
-raw-equal, 52 relocation-field bytes, 0 non-relocation differences). The extent was not registered before
-(checked against research/byte-windows.json and research/byte-windows/*.json). CFI rows equal (10 rows).
+Result: 2 complete FDE windows newly registered, both relocation-qualified, 705 target bytes (606 raw-equal,
+0 non-relocation differences). Neither extent was registered before (checked against
+research/byte-windows.json and research/byte-windows/*.json). CFI rows equal for both (10 rows each).
+
+| window | FDE | role |
+|---|---|---|
+| 0x3c03c10..0x3c03d5b | 331 B | 4-key struct (rebuilt as QuestionSpec): N, D, u, o |
+| 0x3c0c1e0..0x3c0c356 | 374 B | Question: N, D, u, o, so |
 
 Observations (offline.log):
-- The function increments the PrettyFormatter indent at +0x18 with an overflow check (panic_const_add_overflow),
-  clears has_value at +0x20, pushes the byte 0x7b into the output Vec (reserve 0x43bd910 when full), then
-  calls serialize_entry for keys N (+0x0), D (+0x18), u (+0x30) and o (+0x38), and finishes with
-  SerializeStruct::end 0x3d2dd80. A non-Map Compound state returns serde_json Error::syntax(code 10).
-- Relocation fields select: key literals 0x7bb1cc (N), 0x7bad69 (D), 0x7ba759 (u), 0x7b9b9a (o);
-  serialize_entry 0x4663600 (both String fields, one symbol), 0x4649740 (u64), 0x4644880 (+0x38 field);
-  end 0x3d2dd80; Error::syntax via GOT 0x64e0b08; panic location 0x64787e0; panic_const_add_overflow GOT 0x64df520.
-- The rebuild (src/node115-risk-question-json: serde 1.0.229 derive with renames N/D/u/o and serde(skip) on
-  the +0x50 field, serde_json 1.0.154 features raw_value + unbounded_depth, tikv-jemallocator 0.6.0, rustc
-  1.95.0, ThinLTO, cgu 16, overflow checks, offline, locked) emits the same 331 bytes outside the
-  relocation fields.
-- One rel32 caller: 0x4649ebc inside FDE 0x4649b80 (1753 B, not analysed here).
-- Negative controls (negatives.py): field order u before D, no renames, and serializing the +0x50 field all
-  fail (the first two at equal size with non-relocation differences, the third at 356 B). verify.py adds 3
-  byte-level controls (flipped byte, shifted window, unmasked compare).
+- Both functions are serde-derived Serialize into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>:
+  indent += 1 at +0x18 with an overflow check (panic_const_add_overflow), has_value = false at +0x20, push
+  the byte 0x7b (reserve 0x43bd910 when full), one serialize_entry call per key, SerializeStruct::end
+  0x3d2dd80; a non-Map Compound state returns serde_json Error::syntax(code 10) (GOT 0x64e0b08).
+- Keys and fields: N (+0x0, serialize_entry 0x4663600), D (+0x18, 0x4663600), u (+0x30, 0x4649740),
+  o (+0x38) and, in 0x3c0c1e0 only, so (+0x50, key literal 0x7ba255 with length 2).
+- Callee identity across the two windows: 0x3c03c10 serializes its +0x38 field with 0x4644880, the same
+  serialize_entry that 0x3c0c1e0 uses for its +0x50 field (so); 0x3c0c1e0 serializes its +0x38 field with
+  a different one, 0x4666160. So the 4-key struct's +0x38 field has the type of Question's +0x50 field, not
+  of Question's +0x38 field. verify.py checks that each built symbol selects one address across both windows.
+- The rebuild (src/node115-risk-question-json: serde 1.0.229 derive with renames, serde_json 1.0.154 features
+  raw_value + unbounded_depth, tikv-jemallocator 0.6.0, rustc 1.95.0, ThinLTO, cgu 16, overflow checks,
+  offline, locked) emits both bodies with only relocation fields differing.
+- Callers (rel32): 0x3c03c10 from 0x4649ebc in FDE 0x4649b80 (1753 B); 0x3c0c1e0 from 0x466e4dc in FDE
+  0x466e1a0 (1753 B); not analysed here.
+- Negative controls (negatives.py): u before D, no renames, Question without so, and key s instead of so
+  all fail. verify.py adds 6 byte-level controls (flipped byte, shifted window, unmasked compare per window).
 
-Inferences: the struct is the risk question-book Question already modelled by the question-settle/add
-packets (name String, description String, u64 at +0x30, collection at +0x38, a further field at +0x50) and
-it is written with serde_json pretty printing using one-letter keys.
+Inferences: 0x3c0c1e0 serializes the risk question-book Question (layout +0x0/+0x18/+0x30/+0x38/+0x50 as
+in the registered question clone 0x3d37ae0 and question-settle/add packets, whose +0x50 field is a
+BTreeSet with non-u64 elements and +0x38 a BTreeSet<u64>). The 4-key struct is a different type sharing
+the first fields; the rodata literal struct QuestionSpec makes QuestionSpec a candidate name only.
 
-Unknowns: the +0x50 field is absent from this serializer; serde(skip) is one source form that yields it
-(skip_serializing or a custom impl would too). The element type of the +0x38 collection is not constrained
-by this function (it lives in 0x4644880, whose body this rebuild does not reproduce: built serialize_entry
-monomorphs are 0x1ee/0x6ec/0x263 B vs target 0x142/0xfb/0x521 B). The key letters' meaning (u = fallback
-outcome?) is an inference from the layout.
+Unknowns: element types are stand-ins (u64 for Question.o, (u64, u64) for Question.so and
+QuestionSpec.o); the serialize_entry bodies 0x4644880/0x4666160 are not reproduced (built monomorph sizes
+differ, see the nm listing in offline.log). Key meanings (u = fallback, so = settled outcomes) are
+inferences from the layout.
 
 Reproduce from the repo root: python3 research/work-items/RE-007-node115-risk-question-json/verify.py --rebuild --report,
-then negatives.py and cfi.sh in the same directory; register.py registers the window.
+then negatives.py and cfi.sh in the same directory; register.py registers the windows.
 Nothing executes the captured node.
