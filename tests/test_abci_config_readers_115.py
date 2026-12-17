@@ -14,7 +14,8 @@ import harness
 PACKETS = {"RE-009-node115-abci-config-readers": (10, 5968),
            "RE-009-node115-abci-collection-state-writers": (14, 12446),
            "RE-009-node115-abci-template-instance-clone": (9, 4104),
-           "RE-009-node115-abci-user-chain-iterators": (9, 15306)}
+           "RE-009-node115-abci-user-chain-iterators": (9, 15306),
+           "RE-009-node115-abci-quorum-row-seq-element": (4, 5396)}
 
 
 class AbciObjectPackets115(unittest.TestCase):
