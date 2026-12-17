@@ -9,17 +9,17 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 790,669 | 1,301 |
-| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 19,720 | 99 |
+| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 19,822 | 105 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,568 | 91 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 37,556 | 109 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 123,421 | 350 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 123,438 | 351 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 34,478 | 154 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 424,115 | 1,497 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,036,150 | 2,229 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 206,980 | 244 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 71,499 | 320 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 129,306 | 463 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 126,085 | 565 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 126,467 | 569 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 87,820 | 341 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 45,730 | 165 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 45,132 | 152 |
@@ -74,9 +74,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 34,704,768/83,719,936 bytes (41.45341%). Raw-equal positions: 34,052,214/83,719,936 (40.67396%). Whole ELF reproduced: no.
+Compared .text: 34,705,269/83,719,936 bytes (41.45401%). Raw-equal positions: 34,052,589/83,719,936 (40.67441%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 88,152 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 88,163 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -4787,6 +4787,7 @@ Of 135,313 node #115 unwind-index entries, 88,152 start at the address of a comp
 | [Consensus channels: drop Counted<UnboundedSender<Stored>> (0x2ac3360)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ac3360..0x2ac346e` | first-party clean-room rebuild | 239/270 (88.52%) |
 | [Consensus channels: drop Counted<UnboundedSender<Stored>> (0x2ca6ba0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2ca6ba0..0x2ca6cae` | first-party clean-room rebuild | 239/270 (88.52%) |
 | [Consensus channels: drop Counted<UnboundedSender<Stored>> (0x2e02be0)](../research/work-items/RE-008-node115-consensus-identity-batch-15/records.json) | `0x2e02be0..0x2e02cee` | first-party clean-room rebuild | 238/270 (88.15%) |
+| [<Nonce as serde::Deserialize>::deserialize newtype forwarder to rmp-serde deserialize_newtype_struct (0x4d6dbd0)](../research/work-items/RE-008-node115-newtype-deserialize-forwarders/records.json) | `0x4d6dbd0..0x4d6dbe1` | first-party clean-room rebuild | 9/17 (52.94%) |
 | [global_constants ChainName RMP visit_str (0x14be010)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x14be010..0x14be0a6` | first-party clean-room rebuild | 142/150 (94.67%) |
 | [global_constants ChainName RMP visit_str (0x2690cd0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2690cd0..0x2690d66` | first-party clean-room rebuild | 142/150 (94.67%) |
 | [global_constants ChainName RMP visit_str (0x4682610)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x4682610..0x46826a6` | first-party clean-room rebuild | 142/150 (94.67%) |
@@ -8426,6 +8427,12 @@ Of 135,313 node #115 unwind-index entries, 88,152 start at the address of a comp
 | [serialization bincode_fork decode_vec_with::<(Box<[u8]>, Box<[u8]>)> (CGU 2, 0x5825670)](../research/work-items/RE-005-i3907-serialization-drop-and-vec-decode-wave1/records.json) | `0x5825670..0x58258e9` | first-party clean-room rebuild | 627/633 (99.05%) |
 | [serialization bincode_fork decode_vec_with::<(Box<[u8]>, Box<[u8]>)> (CGU 1, 0x232c140)](../research/work-items/RE-005-i3907-serialization-drop-and-vec-decode-wave1/records.json) | `0x232c140..0x232c3bb` | first-party clean-room rebuild | 627/635 (98.74%) |
 | [serialization Decode of an unidentified repr(C) struct {20-byte address newtype (two layers), u64} (0x29356c0, calls -> 0x2cd7d20, 0x2cd7ac0)](../research/work-items/RE-005-node115-serialization-addr20-u64-decode/records.json) | `0x29356c0..0x29357a4` | first-party clean-room rebuild | 228/228 (100.00%) |
+| [<Round as serde::Deserialize>::deserialize newtype forwarder to rmp-serde deserialize_newtype_struct (0x535ea20)](../research/work-items/RE-008-node115-newtype-deserialize-forwarders/records.json) | `0x535ea20..0x535ea31` | first-party clean-room rebuild | 9/17 (52.94%) |
+| [<BridgeEpoch as serde::Deserialize>::deserialize newtype forwarder to rmp-serde deserialize_newtype_struct (0x535eb60)](../research/work-items/RE-008-node115-newtype-deserialize-forwarders/records.json) | `0x535eb60..0x535eb71` | first-party clean-room rebuild | 9/17 (52.94%) |
+| [<FpDecimal as serde::Deserialize>::deserialize newtype forwarder to rmp-serde deserialize_newtype_struct (0x537f6e0)](../research/work-items/RE-008-node115-newtype-deserialize-forwarders/records.json) | `0x537f6e0..0x537f6f1` | first-party clean-room rebuild | 9/17 (52.94%) |
+| [<Decibps as serde::Deserialize>::deserialize newtype forwarder to rmp-serde deserialize_newtype_struct (0x53d4a10)](../research/work-items/RE-008-node115-newtype-deserialize-forwarders/records.json) | `0x53d4a10..0x53d4a21` | first-party clean-room rebuild | 9/17 (52.94%) |
+| [<Oid as serde::Deserialize>::deserialize newtype forwarder to rmp-serde deserialize_newtype_struct (0x5913df0)](../research/work-items/RE-008-node115-newtype-deserialize-forwarders/records.json) | `0x5913df0..0x5913e01` | first-party clean-room rebuild | 9/17 (52.94%) |
+| [<TwapId as serde::Deserialize>::deserialize newtype forwarder to rmp-serde deserialize_newtype_struct (0x5a0f570)](../research/work-items/RE-008-node115-newtype-deserialize-forwarders/records.json) | `0x5a0f570..0x5a0f581` | first-party clean-room rebuild | 9/17 (52.94%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x25d1ea0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x25d1ea0..0x25d1f39` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x468cd50)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x468cd50..0x468cde9` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x5355580)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5355580..0x5355619` | first-party clean-room rebuild | 153/153 (100.00%) |
@@ -88251,5 +88258,9 @@ Of 135,313 node #115 unwind-index entries, 88,152 start at the address of a comp
 | [band::within_band (RE-004 i3908-b9 reconstruction; lead l1/src/spot_meta.rs)](../research/work-items/RE-004-i3908-b9-price-band-and-average/README.md) | `0x3c0fe80..0x3c0fffb` | first-party clean-room rebuild | 344/379 (90.77%) |
 | [leverage::asset_state (RE-004 i3908-b9 reconstruction; lead l1/src/perp_meta.rs)](../research/work-items/RE-004-i3908-b9-price-band-and-average/README.md) | `0x42051d0..0x420536a` | first-party clean-room rebuild | 397/410 (96.83%) |
 | [average::update (RE-004 i3908-b9 reconstruction; lead l1/src/perp_meta.rs)](../research/work-items/RE-004-i3908-b9-price-band-and-average/README.md) | `0x4525f90..0x4526181` | first-party clean-room rebuild | 441/497 (88.73%) |
+| [serde-derived <Outcome as Deserialize>::deserialize for a rmp-serde Deserializer: tail call deserialize_newtype_struct("Outcome", 7) of the registered rmp-serde monomorph 0x2f48380 (0x3c04a00)](../research/work-items/RE-007-node115-risk-newtype-de/records.json) | `0x3c04a00..0x3c04a11` | first-party clean-room rebuild | 9/17 (52.94%) |
+| [serde-derived <SettledOutcome as Deserialize>::deserialize for a rmp-serde Deserializer: tail call deserialize_newtype_struct("SettledOutcome", 14) of the registered rmp-serde monomorph 0x2f48380 (0x3c05340)](../research/work-items/RE-007-node115-risk-newtype-de/records.json) | `0x3c05340..0x3c05351` | first-party clean-room rebuild | 9/17 (52.94%) |
+| [serde-derived <Question as Deserialize>::deserialize for a rmp-serde Deserializer: tail call deserialize_newtype_struct("Question", 8) of the registered rmp-serde monomorph 0x2f48380 (0x3c0bf40)](../research/work-items/RE-007-node115-risk-newtype-de/records.json) | `0x3c0bf40..0x3c0bf51` | first-party clean-room rebuild | 9/17 (52.94%) |
+| [serde-derived Serialize for the risk question-book Question into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: begin_object, then keys N (name String +0x0), D (description String +0x18), u (u64 +0x30), o (collection +0x38) through the registered serialize_entry monomorphs 0x4663600 (x2), 0x4649740 and the unregistered 0x4644880, then SerializeStruct::end 0x3d2dd80 (0x3c03c10)](../research/work-items/RE-007-node115-risk-question-json/records.json) | `0x3c03c10..0x3c03d5b` | first-party clean-room rebuild | 285/331 (86.10%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
