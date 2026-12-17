@@ -139,12 +139,12 @@ Byte figures include open-source dependency windows; see the generated tables be
 <!-- END SWARM TRACKER -->
 
 <!-- BEGIN SWARM HOURLY AUDIT -->
-### Hourly swarm progress audit (2026-12-17 06:13 UTC)
+### Hourly swarm progress audit (2026-12-17 06:22 UTC)
 
-- **Target:** Linux x86-64 node #115 (`a6e2897cd051213d…`) at [`77a0d0f61`](https://github.com/lalalune/hyperliquid-source/commit/77a0d0f61134a6830bd5640a4344ff83661315a2) · [Evidence packet](research/work-items/RE-001-node115-progress-review-2026-12-17/README.md) · [History](research/work-items/RE-001-node115-progress-review-2026-12-17/history.tsv)
+- **Target:** Linux x86-64 node #115 (`a6e2897cd051213d…`) at [`d3ab9b8fd`](https://github.com/lalalune/hyperliquid-source/commit/d3ab9b8fd1ae83eac20979db82283fcf5ef1f572) · [Evidence packet](research/work-items/RE-001-node115-progress-review-2026-12-17/README.md) · [History](research/work-items/RE-001-node115-progress-review-2026-12-17/history.tsv)
 - **Overall completion:** **16/102 (15.69%, ≈16%)** honest reviewed milestones (15 build + 1 mapping independently verified; 0/9 delivery, 0/1 whole-ELF) · **69/92 (75.00%)** gate registry (`identity` open on all 23/23 components; **0/23 complete**).
-- **Target `.text` coverage:** **32,811,929/83,719,936 B (39.19249%, +2,609,463 B)** compared · **32,215,189 B (38.47971%, +2,478,556 B)** raw-equal · **3,113,071 B (3.71843%, +1,255,462 B)** first-party (2,754/7,935 raw-equal windows; 16 extent mismatches) · **84,401/135,313 (62.37464%)** unwind starts.
-- **Velocity & fleet:** **317** commits on `main` in the last hour (2,297 since baseline `c3d6659cd`) · **23** open issues · **1** open PRs (2 merged in last hour) · **32/32** active CLI workers across 16×32GB Boat xlarge boxes.
+- **Target `.text` coverage:** **32,976,392/83,719,936 B (39.38894%, +2,773,926 B)** compared · **32,399,490 B (38.69985%, +2,662,857 B)** raw-equal · **3,208,627 B (3.83257%, +1,351,018 B)** first-party (2,901/8,072 raw-equal windows; 14 extent mismatches) · **84,811/135,313 (62.67764%)** unwind starts.
+- **Velocity & fleet:** **297** commits on `main` in the last hour (2,329 since baseline `c3d6659cd`) · **23** open issues · **2** open PRs (2 merged in last hour) · **32/32** active CLI workers across 16×32GB Boat xlarge boxes.
 <!-- END SWARM HOURLY AUDIT -->
 
 <!-- BEGIN GENERATED PROGRESS -->
