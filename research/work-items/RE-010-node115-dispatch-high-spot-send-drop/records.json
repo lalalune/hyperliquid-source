@@ -1,0 +1,90 @@
+{
+  "component": "action-dispatch",
+  "issue": 3924,
+  "node_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "command": [
+    "cargo",
+    "+1.95.0",
+    "rustc",
+    "--release",
+    "--offline",
+    "--locked",
+    "--",
+    "-Clink-arg=-Wl,--emit-relocs",
+    "-Clink-arg=-Wl,--no-relax"
+  ],
+  "inputs": {
+    "Cargo.toml": "deb4d42845063ec4070bd64b0633ff8d2846e9f584063f0a9ed12e2e8021cc91",
+    "Cargo.lock": "2d89a5e8eb0e5035951d27b51526487ce10e6f7b60f757c2264fb2b2588091b0",
+    "release.rs": "9f65a5b03ad0570babb51d08f43100731e4ca8087b5099dd302546e0d2108181"
+  },
+  "identical_windows": 2,
+  "start": 93611056,
+  "end": 93611089,
+  "target_sha256": "e01edbbff7e21f4b2bf2bcdc16adac8cd2eb2cb101cb82bc5a245869cb289742",
+  "linked": {
+    "elf_sha256": "ea80b605e624a0dde38f6c9c5f324bbd497460b0505e95c8eed87e6742c75340",
+    "body": "66813fa2010f8525000000488b77084885f6740c488b7f1031d2ff2560230800c3",
+    "va": 216016,
+    "symbol": "_ZN4core3ptr102drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$u8$GT$$C$spot_release..ActionError$GT$$GT$17hfbe048b58a0d0220E",
+    "fields": [
+      {
+        "offset": 7,
+        "kind": 4,
+        "width": 4,
+        "symbol": "",
+        "symbol_value": 154112,
+        "addend": 61948
+      },
+      {
+        "offset": 28,
+        "kind": 9,
+        "width": 4,
+        "symbol": "_rjem_sdallocx",
+        "symbol_value": 451280,
+        "addend": -4
+      }
+    ],
+    "error": 216064,
+    "error_symbol": "_ZN67_$LT$spot_release..ActionError$u20$as$u20$core..ops..drop..Drop$GT$4drop17h8ecf00cd3817d271E",
+    "got": 749392,
+    "free": 451280
+  },
+  "source_body_sha256": "38eda716c2170863f94e724f80795b041127e0a73e84b0b4947f5d3e9f04f022",
+  "differing_offsets": [
+    7,
+    8,
+    28,
+    29,
+    30
+  ],
+  "raw_equal": 28,
+  "non_relocation_equal": 25,
+  "relocations": [
+    {
+      "offset": 7,
+      "kind": 4,
+      "width": 4,
+      "symbol": "",
+      "symbol_value": 154112,
+      "addend": 61948,
+      "destination": "0x5951270"
+    },
+    {
+      "offset": 28,
+      "kind": 9,
+      "width": 4,
+      "symbol": "_rjem_sdallocx",
+      "symbol_value": 451280,
+      "addend": -4,
+      "destination": "0x64df4a0",
+      "pointee": "0x635de30"
+    }
+  ],
+  "controls": {
+    "rejected_target_mutations": 33,
+    "rejected_error_copy": "0x5630000",
+    "rejected_slot": "0x64df4a8"
+  }
+}
