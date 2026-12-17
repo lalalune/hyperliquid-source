@@ -547,6 +547,9 @@ fn handle_info_request(
         InfoRequest::ExtraAgents { user: User(user) } => {
             serde_json::to_string(&eng.named_agents(user)).expect("agents serialize to memory")
         }
+        InfoRequest::LeadingVaults { user: User(user) } => {
+            serde_json::to_string(&eng.leading_vaults(user)).expect("vault rows serialize to memory")
+        }
         InfoRequest::DelegatorSummary { user: User(user) } => {
             let mut out = Vec::new();
             eng.delegator_summary(user).write_json(&mut out).expect("writing to memory");
