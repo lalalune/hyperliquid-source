@@ -1,0 +1,88 @@
+{
+  "collector_registered_at_inspected_base": false,
+  "helper_records": [
+    {
+      "id": "node115-w20-sysroot-mono-2387b20",
+      "label": "rustc 1.95.0 <alloc::collections::btree::map::Iter<K,V> as core::iter::traits::iterator::Iterator>::next",
+      "component": "foundation",
+      "dependency": "rust-alloc",
+      "target": "node115",
+      "start": 37255968,
+      "end": 37256502,
+      "target_body_sha256": "b470ebca756951745fb178b1ecc9a156160d0bc9cca6d70dc8cd0c76d79adaac",
+      "source": {
+        "path": "research/work-items/RE-002-node115-wave20-mono-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 5969,
+        "length": 534,
+        "body_sha256": "b470ebca756951745fb178b1ecc9a156160d0bc9cca6d70dc8cd0c76d79adaac"
+      },
+      "source_kind": "Rust sysroot monomorphizations",
+      "boundary_basis": "Complete source function and authenticated ELF FDE. Named symbols or matching independent witnesses resolve the source locations.",
+      "evidence": "research/work-items/RE-002-node115-wave20-mono-link/linked-comparison.json",
+      "relocations": null,
+      "prior_candidate": {
+        "source": {
+          "path": "research/work-items/RE-002-node115-wave20-sysroot-mono-census/bodies.bin",
+          "encoding": "binary",
+          "offset": 14511,
+          "body_sha256": "742d23a4fe9cca055cb7b92dd572ee04e198717866ae98354b8fb2b29addbfe4"
+        },
+        "relocations": {
+          "path": "research/work-items/RE-002-node115-wave20-sysroot-mono-census/windows.json",
+          "pointer": [
+            "records",
+            23,
+            "relocations"
+          ]
+        },
+        "evidence": "research/work-items/RE-002-node115-wave20-sysroot-mono-census/windows.json",
+        "source_kind": "sysroot-crate rebuild",
+        "boundary_basis": "Complete .eh_frame .text FDE matched to an unmodified rustc 1.95.0 sysroot generic instantiated by the Wave-20 layout-derived harness (workspace ThinLTO, jemalloc) with PIE .data.rel.ro Location gate"
+      }
+    }
+  ],
+  "seed_catalogue": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "component": {
+    "id": "consensus",
+    "name": "Consensus",
+    "patterns": [
+      "node/consensus/*"
+    ],
+    "depends_on": [
+      "transport",
+      "serialization",
+      "abci"
+    ],
+    "scope": "Votes, rounds, quorum certificates, validator sets and timers",
+    "first_task": "Map signed wire types and quorum arithmetic; validate invalid signatures and timeout transitions.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/node115-weighted-fastfold",
+      "src/node115-tree-next",
+      "src/node115-rpc-flat-materializer",
+      "src/node115-stake-predicate",
+      "src/node115-adjacent-last",
+      "src/node115-indirect-triplet-insert",
+      "src/node115-execution-history-selection",
+      "src/node115-certificate-caller",
+      "src/node115-certificate-long-sort",
+      "src/node115-consensus-batch-floor",
+      "src/node115-consensus-timer-conversion",
+      "src/node115-execution-order",
+      "src/node115-execution-projection",
+      "src/node115-execution-publication",
+      "src/node115-nested-certificate-decision",
+      "src/node115-peer-address-admission",
+      "src/node115-validator-snapshot-publication",
+      "src/node115-vote-eligibility",
+      "src/node115-consensus",
+      "src/node115-alt-chain-visitors",
+      "src/node115-stake-count-gate"
+    ]
+  }
+}

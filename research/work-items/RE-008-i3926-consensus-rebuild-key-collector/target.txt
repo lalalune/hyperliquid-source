@@ -1,0 +1,43 @@
+2506ac0: 4157                     push r15
+2506ac2: 4156                     push r14
+2506ac4: 4154                     push r12
+2506ac6: 53                       push rbx
+2506ac7: 4883ec48                 sub rsp, 0x48
+2506acb: 488b4740                 mov rax, qword ptr [rdi + 0x40]
+2506acf: 4889442440               mov qword ptr [rsp + 0x40], rax
+2506ad4: 0f1007                   movups xmm0, xmmword ptr [rdi]
+2506ad7: 0f104f10                 movups xmm1, xmmword ptr [rdi + 0x10]
+2506adb: 0f105720                 movups xmm2, xmmword ptr [rdi + 0x20]
+2506adf: 0f105f30                 movups xmm3, xmmword ptr [rdi + 0x30]
+2506ae3: 0f295c2430               movaps xmmword ptr [rsp + 0x30], xmm3
+2506ae8: 0f29542420               movaps xmmword ptr [rsp + 0x20], xmm2
+2506aed: 0f294c2410               movaps xmmword ptr [rsp + 0x10], xmm1
+2506af2: 0f290424                 movaps xmmword ptr [rsp], xmm0
+2506af6: 4c8b36                   mov r14, qword ptr [rsi]
+2506af9: 4c8b7e08                 mov r15, qword ptr [rsi + 8]
+2506afd: 4f8d24bf                 lea r12, [r15 + r15*4]
+2506b01: 49c1e402                 shl r12, 2
+2506b05: 4c036610                 add r12, qword ptr [rsi + 0x10]
+2506b09: 4889e3                   mov rbx, rsp
+2506b0c: 0f1f4000                 nop dword ptr [rax]
+2506b10: 4889df                   mov rdi, rbx
+2506b13: e80810e8ff               call 0x2387b20
+2506b18: 4885c0                   test rax, rax
+2506b1b: 7419                     je 0x2506b36
+2506b1d: 8b4810                   mov ecx, dword ptr [rax + 0x10]
+2506b20: 41894c2410               mov dword ptr [r12 + 0x10], ecx
+2506b25: 0f1000                   movups xmm0, xmmword ptr [rax]
+2506b28: 410f110424               movups xmmword ptr [r12], xmm0
+2506b2d: 49ffc7                   inc r15
+2506b30: 4983c414                 add r12, 0x14
+2506b34: ebda                     jmp 0x2506b10
+2506b36: 4d893e                   mov qword ptr [r14], r15
+2506b39: 4883c448                 add rsp, 0x48
+2506b3d: 5b                       pop rbx
+2506b3e: 415c                     pop r12
+2506b40: 415e                     pop r14
+2506b42: 415f                     pop r15
+2506b44: c3                       ret
+2506b45: 4d893e                   mov qword ptr [r14], r15
+2506b48: 4889c7                   mov rdi, rax
+2506b4b: e8009fee03               call 0x63f0a50
