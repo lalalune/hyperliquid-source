@@ -1,0 +1,42 @@
+RE-011 #3918 / node #115 / offline verification
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+make doctor verify: exit 0; final output:
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9654 evidence-packet manifests and 70560 entries (1 grandfathered rows reference no committed file).
+make reproduce: exit 0; final output:
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+python3 -m unittest tests.test_evm_call_outcome_codec_115: exit 0
+...........................
+----------------------------------------------------------------------
+Ran 27 tests in 7.682s
+
+OK
+serializer 2112/2112, visitor 3584/3584, negatives caught: True
+Cargo debug and release (--offline --locked, CARGO_BUILD_JOBS=2): exit 0
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo fmt --manifest-path src/node115-read-precompile-result/Cargo.toml -- --check: exit 0
+replay.py: exit 0; see report.json for 2112-case result and four nonzero corruption counts
+static_evidence.py: exit 0; 351 instructions, 56 control-transfer records, one validated direct caller
+Initial evidence script was named inspect.py and shadowed Python inspect imported by Capstone; renamed to static_evidence.py and reran successfully.
+git pull --ff-only origin main: exit 1: fatal: fetch-pack: invalid index-pack output
+git fetch origin main: exit 124 after timeout 60, no output
+GIT_TERMINAL_PROMPT=0 timeout 30 git fetch origin main: exit 124, no output
+Full suite/catalogue checks are coordinator-owned and were not run by this worker.
+Final make verify: exit 0
+Verified 9655 evidence-packet manifests and 70568 entries (1 grandfathered rows reference no committed file).

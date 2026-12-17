@@ -1,0 +1,18 @@
+Remote checkout: /home/user/jobs/6 on bx_a4296k2k
+Base: 1adeb7f9141e8f00ffc700769619bc631a1c700f
+make doctor verify: PASS, exit 0.
+  SHA-256 and signature authentication passed.
+  Verified 39 imported files and pinned source repositories.
+  Verified 9654 evidence-packet manifests and 70560 entries
+  (one grandfathered row references no committed file).
+  Ghidra unavailable; not required by this static compiler/ELF check.
+python3 research/work-items/RE-008-i3928-staking-rebuild-epoch-search-closure/replay.py --out work/worker36-final: PASS.
+cmp retained comparison.json work/worker36-final/comparison.json: PASS.
+  Two release builds per replay; two independent replay runs agree.
+  4794 search and 18900 parent comparisons; two source controls rejected
+  by Rust assertion failures with exit 101; 283 byte and 3 edge controls.
+git diff --check: PASS.
+Full suite and catalogue checks: coordinator responsibility, not claimed.
+make reproduce: not needed; no inventory/literal interpretation changed.
+Latest-main check: timeout 30 git fetch origin main returned 124.
+  No main freshness claim; no rebase/push performed.

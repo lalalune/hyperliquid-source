@@ -1,0 +1,59 @@
+# Contract instructions (ELF VA, raw bytes, Capstone Intel)
+0x446ad6b	4883f904	cmp rcx, 4
+0x446ad6f	7567	jne 0x446add8
+0x446ad71	813a73706f74	cmp dword ptr [rdx], 0x746f7073
+0x446ad77	0f844c010000	je 0x446aec9
+0x446ade8	3da2010000	cmp eax, 0x1a2
+0x446aded	751c	jne 0x446ae0b
+0x446adef	488b442478	mov rax, qword ptr [rsp + 0x78]
+0x446adf4	488b4050	mov rax, qword ptr [rax + 0x50]
+0x446add1	4a8b440150	mov rax, qword ptr [rcx + r8 + 0x50]
+0x446adf8	48c7430801000000	mov qword ptr [rbx + 8], 1
+0x446ae00	48894310	mov qword ptr [rbx + 0x10], rax
+0x446aec9	48c7430800000000	mov qword ptr [rbx + 8], 0
+0x446aed1	66c703a201	mov word ptr [rbx], 0x1a2
+0x446af99	4c8b6608	mov r12, qword ptr [rsi + 8]
+0x446afb0	4981c410050000	add r12, 0x510
+0x446aff5	4c8b6608	mov r12, qword ptr [rsi + 8]
+0x446b007	4c896308	mov qword ptr [rbx + 8], r12
+0x446b00b	66b9a201	mov cx, 0x1a2
+0x446b015	66890b	mov word ptr [rbx], cx
+0x446af53	4c89ff	mov rdi, r15
+0x446aeff	4989ff	mov r15, rdi
+# Error-path byte provenance instructions
+0x446ade3	0fb7442470	movzx eax, word ptr [rsp + 0x70]
+0x446ae0b	0fb74c2476	movzx ecx, word ptr [rsp + 0x76]
+0x446ae10	66894c240c	mov word ptr [rsp + 0xc], cx
+0x446ae15	8b4c2472	mov ecx, dword ptr [rsp + 0x72]
+0x446ae19	894c2408	mov dword ptr [rsp + 8], ecx
+0x446ae1d	488b4c2478	mov rcx, qword ptr [rsp + 0x78]
+0x446ae22	0f28842480000000	movaps xmm0, xmmword ptr [rsp + 0x80]
+0x446ae2a	0f29442410	movaps xmmword ptr [rsp + 0x10], xmm0
+0x446ae2f	0f28842490000000	movaps xmm0, xmmword ptr [rsp + 0x90]
+0x446ae37	0f29442420	movaps xmmword ptr [rsp + 0x20], xmm0
+0x446ae3c	0f288424a0000000	movaps xmm0, xmmword ptr [rsp + 0xa0]
+0x446ae44	0f29442430	movaps xmmword ptr [rsp + 0x30], xmm0
+0x446ae49	0f288424b0000000	movaps xmm0, xmmword ptr [rsp + 0xb0]
+0x446ae51	0f29442440	movaps xmmword ptr [rsp + 0x40], xmm0
+0x446ae56	0f288424c0000000	movaps xmm0, xmmword ptr [rsp + 0xc0]
+0x446ae5e	0f29442450	movaps xmmword ptr [rsp + 0x50], xmm0
+0x446ae63	0f288424d0000000	movaps xmm0, xmmword ptr [rsp + 0xd0]
+0x446ae6b	0f29442460	movaps xmmword ptr [rsp + 0x60], xmm0
+0x446ae70	668903	mov word ptr [rbx], ax
+0x446ae73	8b442408	mov eax, dword ptr [rsp + 8]
+0x446ae77	894302	mov dword ptr [rbx + 2], eax
+0x446ae7a	0fb744240c	movzx eax, word ptr [rsp + 0xc]
+0x446ae7f	66894306	mov word ptr [rbx + 6], ax
+0x446ae83	48894b08	mov qword ptr [rbx + 8], rcx
+0x446ae87	0f28442410	movaps xmm0, xmmword ptr [rsp + 0x10]
+0x446ae8c	0f284c2420	movaps xmm1, xmmword ptr [rsp + 0x20]
+0x446ae91	0f28542430	movaps xmm2, xmmword ptr [rsp + 0x30]
+0x446ae96	0f285c2440	movaps xmm3, xmmword ptr [rsp + 0x40]
+0x446ae9b	0f294310	movaps xmmword ptr [rbx + 0x10], xmm0
+0x446ae9f	0f294b20	movaps xmmword ptr [rbx + 0x20], xmm1
+0x446aea3	0f295330	movaps xmmword ptr [rbx + 0x30], xmm2
+0x446aea7	0f295b40	movaps xmmword ptr [rbx + 0x40], xmm3
+0x446aeab	0f28442450	movaps xmm0, xmmword ptr [rsp + 0x50]
+0x446aeb0	0f294350	movaps xmmword ptr [rbx + 0x50], xmm0
+0x446aeb4	0f28442460	movaps xmm0, xmmword ptr [rsp + 0x60]
+0x446aeb9	0f294360	movaps xmmword ptr [rbx + 0x60], xmm0

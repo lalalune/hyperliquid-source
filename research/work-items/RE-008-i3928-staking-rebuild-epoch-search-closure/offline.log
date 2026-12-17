@@ -1,0 +1,23 @@
+positive Rust checks: 0
+
+running 2 tests
+search comparisons=4794
+test closure_checks::exact_duplicate_position_and_missing_gap ... ok
+caller comparisons=18900
+test closure_checks::real_search_composes_with_parent_in_both_layouts ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+negative Rust checks: 101
+assertion `left == right` failed: keys=[],head=0,query=0
+  left: Ok(0)
+ right: Err(0)
+assertion `left == right` failed
+  left: true
+ right: false
+negative Rust checks: 101
+assertion `left == right` failed: keys=[0, 0],head=0,query=0
+  left: Ok(0)
+ right: Ok(1)
+two builds agree; search 283/283 raw; caller 826/826 outside 12 relocation bytes
+remaining callees: [('_ZN1p9tree_step17ha485bc85e94e37eaE', 5, 553), ('_ZN1p10drop_error17h4eb911a6d24cc8a6E', 11, 842)]

@@ -1,0 +1,248 @@
+{
+  "branch_bypass_control": "pass",
+  "cfg": {
+    "attachment_arc_drop": {
+      "decoded_instructions": 19,
+      "normal_cfg_edges": 20,
+      "normal_reachable_instructions": 19
+    },
+    "attachment_vector": {
+      "decoded_instructions": 195,
+      "normal_cfg_edges": 197,
+      "normal_reachable_instructions": 180
+    },
+    "block": {
+      "decoded_instructions": 194,
+      "normal_cfg_edges": 197,
+      "normal_reachable_instructions": 188
+    },
+    "client_vector": {
+      "decoded_instructions": 159,
+      "normal_cfg_edges": 166,
+      "normal_reachable_instructions": 155
+    },
+    "commit_proof": {
+      "decoded_instructions": 140,
+      "normal_cfg_edges": 137,
+      "normal_reachable_instructions": 134
+    },
+    "hash_vector": {
+      "decoded_instructions": 141,
+      "normal_cfg_edges": 151,
+      "normal_reachable_instructions": 140
+    },
+    "header": {
+      "decoded_instructions": 318,
+      "normal_cfg_edges": 307,
+      "normal_reachable_instructions": 297
+    },
+    "qc_map_context": {
+      "decoded_instructions": 104,
+      "normal_cfg_edges": 90,
+      "normal_reachable_instructions": 87
+    },
+    "qc_vector": {
+      "decoded_instructions": 160,
+      "normal_cfg_edges": 170,
+      "normal_reachable_instructions": 159
+    },
+    "response_context": {
+      "decoded_instructions": 262,
+      "normal_cfg_edges": 223,
+      "normal_reachable_instructions": 207
+    },
+    "tc": {
+      "decoded_instructions": 166,
+      "normal_cfg_edges": 166,
+      "normal_reachable_instructions": 160
+    },
+    "tc_vector": {
+      "decoded_instructions": 158,
+      "normal_cfg_edges": 168,
+      "normal_reachable_instructions": 157
+    },
+    "unverified_client": {
+      "decoded_instructions": 141,
+      "normal_cfg_edges": 127,
+      "normal_reachable_instructions": 123
+    }
+  },
+  "contextual_callback_bindings": {
+    "0x4de6489": {
+      "callback": "0x5820e50",
+      "callback_fde": {
+        "cie": 13266648,
+        "end": 92409887,
+        "fde": 16368512,
+        "lsda": null,
+        "start": 92409424
+      },
+      "vector": "0x5825e60"
+    },
+    "0x4fbaed0": {
+      "callback": "0x4e04e90",
+      "callback_fde": {
+        "cie": 17028612,
+        "end": 81809336,
+        "fde": 19925084,
+        "lsda": 3652632,
+        "start": 81809040
+      },
+      "vector": "0x5824840"
+    },
+    "0x5969038": {
+      "callback": "0x5820c70",
+      "callback_fde": {
+        "cie": 13266648,
+        "end": 92409413,
+        "fde": 16368428,
+        "lsda": null,
+        "start": 92408944
+      },
+      "vector": "0x58258f0"
+    },
+    "0x59d5f13": {
+      "callback": "0x4e182e0",
+      "callback_fde": {
+        "cie": 13266648,
+        "end": 81888083,
+        "fde": 15896036,
+        "lsda": null,
+        "start": 81887968
+      },
+      "vector": "0x5824340"
+    },
+    "0x5aac979": {
+      "callback": "0x5ab7f10",
+      "callback_fde": {
+        "cie": 13266648,
+        "end": 95125338,
+        "fde": 16544496,
+        "lsda": null,
+        "start": 95125264
+      },
+      "vector": "0x5824f20"
+    }
+  },
+  "controls_rejected": [
+    "wrong_memcpy_slot",
+    "callback_wrong_input",
+    "call_wrong_register",
+    "callback_address_shift",
+    "drop_relocation_addend",
+    "truncated_claimed_fde"
+  ],
+  "fde_bytes": 9917,
+  "fde_count": 13,
+  "relocations": {
+    "0x64df4a0": {
+      "addend": 104193584,
+      "symbol": null,
+      "type": 8
+    },
+    "0x64df508": {
+      "addend": 0,
+      "symbol": "memcpy",
+      "type": 6
+    },
+    "0x64e4cb8": {
+      "addend": 94955456,
+      "symbol": null,
+      "type": 8
+    }
+  },
+  "resolved_register_calls": {
+    "0x4fb788b": {
+      "binding": [
+        "slot",
+        105772296
+      ],
+      "role": "block"
+    },
+    "0x4fb78fb": {
+      "binding": [
+        "slot",
+        105772296
+      ],
+      "role": "block"
+    },
+    "0x4fb7a64": {
+      "binding": [
+        "slot",
+        105772296
+      ],
+      "role": "block"
+    },
+    "0x4fb7ac2": {
+      "binding": [
+        "slot",
+        105772296
+      ],
+      "role": "block"
+    },
+    "0x4fbb13d": {
+      "binding": [
+        "slot",
+        105772296
+      ],
+      "role": "commit_proof"
+    },
+    "0x4fbb1a6": {
+      "binding": [
+        "slot",
+        105772296
+      ],
+      "role": "commit_proof"
+    },
+    "0x5824470": {
+      "binding": [
+        "input",
+        "rdx"
+      ],
+      "role": "hash_vector"
+    },
+    "0x5824985": {
+      "binding": [
+        "input",
+        "rdx"
+      ],
+      "role": "attachment_vector"
+    },
+    "0x5824a6b": {
+      "binding": [
+        "slot",
+        105794744
+      ],
+      "role": "attachment_vector"
+    },
+    "0x5825046": {
+      "binding": [
+        "input",
+        "rdx"
+      ],
+      "role": "client_vector"
+    },
+    "0x5825a69": {
+      "binding": [
+        "input",
+        "rdx"
+      ],
+      "role": "tc_vector"
+    },
+    "0x5825fd7": {
+      "binding": [
+        "input",
+        "rdx"
+      ],
+      "role": "qc_vector"
+    }
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "unresolved_exceptional_calls": [
+    {
+      "normal_cfg_reachable": true,
+      "role": "attachment_vector",
+      "site": "0x5824b15"
+    }
+  ]
+}
