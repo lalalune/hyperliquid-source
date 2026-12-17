@@ -313,3 +313,33 @@ fn finite_unit_diagnostics() {
         );
     }
 }
+
+#[test]
+fn limit_exit_keeps_brace_and_spends_last_depth_unit() {
+    use node115_chain_name_codec::{read_next_chain_value, JsonKeyError, JsonValueRead};
+    let data = b"\"Local\" {\"Mainnet\":null}\n {}";
+    let (mut cursor, mut depth) = (0, Some(2));
+    for expected in [ChainName::Local, ChainName::Mainnet] {
+        let Some(JsonValueRead::Chain(key)) = read_next_chain_value(data, &mut cursor, &mut depth)
+        else {
+            panic!()
+        };
+        assert_eq!(key.result, Ok(expected));
+        assert_eq!(depth, Some(2));
+    }
+    depth = Some(1);
+    let Some(JsonValueRead::Chain(key)) = read_next_chain_value(data, &mut cursor, &mut depth)
+    else {
+        panic!()
+    };
+    assert_eq!(
+        key.result,
+        Err(JsonKeyError::Syntax {
+            code: 24,
+            line: 2,
+            column: 2
+        })
+    );
+    assert_eq!((&data[cursor..], depth), (&b"{}"[..], Some(0)));
+    assert!(read_next_chain_value(data, &mut cursor, &mut depth).is_none());
+}

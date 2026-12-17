@@ -252,7 +252,7 @@ pub fn read_chain_value(input: &[u8], offset: usize) -> Option<JsonChainKey> {
 
 /// Project the result and cursor with an optional remaining recursion
 /// budget. A zero budget on object entry would trap in the target.
-/// Changes to the reader's depth field are outside this projection.
+/// Use read_next_chain_value to retain the depth and cursor on errors.
 pub fn read_chain_value_with_depth(
     input: &[u8],
     offset: usize,
@@ -286,16 +286,33 @@ impl JsonValueRead {
 pub fn read_chain_value_detailed(
     input: &[u8],
     offset: usize,
-    remaining: Option<u8>,
+    mut remaining: Option<u8>,
 ) -> Option<JsonValueRead> {
-    read_name(input, offset, NameContext::Value(remaining))
+    read_name(input, offset, NameContext::Value(&mut remaining))
 }
 
-enum NameContext {
+/// Read from a slice reader, committing the cursor on success and on
+/// modeled errors. None as the depth disables the recursion limit.
+/// A limit error consumes the final depth unit but leaves the brace.
+/// An out-of-model return (including a zero-depth trap) commits nothing.
+pub fn read_next_chain_value(
+    input: &[u8],
+    cursor: &mut usize,
+    remaining: &mut Option<u8>,
+) -> Option<JsonValueRead> {
+    let result = read_name(input, *cursor, NameContext::Value(remaining))?;
+    *cursor = match &result {
+        JsonValueRead::Chain(key) => key.cursor,
+        JsonValueRead::InvalidType { cursor, .. } => *cursor,
+    };
+    Some(result)
+}
+
+enum NameContext<'a> {
     Payload,
     PlainKey,
     Key,
-    Value(Option<u8>),
+    Value(&'a mut Option<u8>),
 }
 
 // Reproduce the JSON formatter's fixed/scientific thresholds. Rust's
@@ -457,7 +474,7 @@ fn number_suffix(input: &[u8], mut at: usize, mut magnitude: u64) -> Option<Nume
     ))
 }
 
-fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonValueRead> {
+fn read_name(input: &[u8], offset: usize, mut context: NameContext<'_>) -> Option<JsonValueRead> {
     fn skip(input: &[u8], mut at: usize) -> usize {
         while matches!(input.get(at), Some(b' ' | b'\t' | b'\r' | b'\n')) {
             at += 1;
@@ -493,10 +510,14 @@ fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonVa
     }
     let mut cursor = skip(input, offset);
     let value = matches!(context, NameContext::Value(_));
-    if let (NameContext::Value(remaining), Some(b'{')) = (&context, input.get(cursor)) {
+    if let (NameContext::Value(remaining), Some(b'{')) = (&mut context, input.get(cursor)) {
         match remaining {
             Some(0) => return None,
-            Some(1) => return syntax(cursor, 24, true),
+            // Only the limit exit bypasses restoration on normal returns.
+            Some(depth @ 1) => {
+                *depth = 0;
+                return syntax(cursor, 24, true);
+            }
             _ => {}
         }
         let key = read_chain_key(input, cursor + 1)?;
