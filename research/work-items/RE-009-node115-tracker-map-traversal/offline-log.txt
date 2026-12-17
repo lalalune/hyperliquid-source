@@ -1,8 +1,13 @@
 $ python3 -B research/work-items/RE-009-node115-tracker-map-traversal/verify.py   # Python 3.12.3, Capstone 5.0.7
 PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-PASS: 9 map visitors share one dispatch template (43 tokens) and one loop template (22 tokens); strides, value offsets and iterators match; vector visitor 0x5ab9e60 rejected
-PASS: ring replay agrees on 403 accepted layouts; 302 rejected layouts leave the backing or repeat a slot; 242 oracle lines reproduced
-$ cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml --test tracker_map_traversal --test signature_tracker_root   # rustc 1.95.0
+PASS: 11 tracker and 6 other-runner map visitors share one dispatch template (43 tokens) and one loop template (22 tokens); 1 register variant 0x4da3220 does not; vector visitor 0x5ab9e60 rejected
+PASS: 9 reachability chains re-derived for the visitors added after review
+PASS: 18 visitors emulated on their own bytes: strides, value offsets, descriptors and tree-iterator calls bound; all hand over the replayed slots on 705 layouts each (12690 runs); mutation controls 0x4da1ba0 cmovae->cmovb at 0x4da1c6d: 574 mismatches, 0x4da3220 cmovae->cmovb at 0x4da32f1: 574 mismatches, 0x51362c0 lea rsi, [rcx + 1] -> + 2 at 0x5136422: 56 mismatches
+PASS: tree arm of 18 visitors run with their 12 tree iterators on node images in the iterator's layout: 1422 runs hand over the in-order (node, index) sequence or panic one entry past the end; a null root hands over nothing
+PASS: ring replay agrees with the host model on 403 accepted layouts; 302 rejected layouts leave the backing or repeat a slot; 242 oracle lines reproduced
+# cargo runs below omit --locked: main 35bfd85b5 has src/node115-abci/Cargo.lock without the two
+# node115-digest-vote-admission dependencies added in a140cb27c; the lock was restored afterwards.
+$ cargo test --offline --manifest-path src/node115-abci/Cargo.toml --test tracker_map_traversal --test signature_tracker_root   # rustc 1.95.0
 running 3 tests
 test time_leaves_match_calendar_seconds_including_years_before_one ... ok
 test tracker_subtrees_match_the_independent_reference ... ok
@@ -12,5 +17,5 @@ running 2 tests
 test ring_visit_order_matches_the_native_replay ... ok
 test wrapped_ring_feeds_the_tracker_in_visit_order ... ok
 test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-$ cargo test --offline --locked --manifest-path src/node115-abci/Cargo.toml   # whole crate, summed over test binaries
-passed 125, failed 0, ignored 1
+$ cargo test --offline --manifest-path src/node115-abci/Cargo.toml   # whole crate, summed over test binaries
+passed 154, failed 0, ignored 1

@@ -153,6 +153,41 @@ def fraction(numerator, denominator):
     return f'{numerator:,}/{denominator:,} ({100 * numerator / denominator:.2f}%)' if denominator else 'Unmeasured'
 
 
+def load_registry(root, registry_path='research/byte-windows.json'):
+    """Load byte-windows registry, materializing any referenced shard files."""
+    root = Path(root).resolve()
+
+    def read_checked(path):
+        candidate = (root / path).resolve()
+        require(candidate.is_relative_to(root) and candidate.is_file(), 'Missing/external byte evidence')
+        return candidate.read_bytes()
+
+    registry = json.loads(read_checked(registry_path), object_pairs_hook=unique_object)
+    require(type(registry.get('schema_version')) is int and registry['schema_version'] == 1,
+            'Unknown byte registry schema')
+    shards = registry.get('shards', [])
+    require(isinstance(shards, list) and all(isinstance(s, str) for s in shards),
+            'Invalid byte registry shards list')
+    require(len(set(shards)) == len(shards), 'Duplicate shard in byte registry')
+    inline = registry.get('windows', [])
+    require(isinstance(inline, list), 'Invalid byte registry windows list')
+    if not shards:
+        return registry
+    windows = []
+    for shard_path in shards:
+        shard = json.loads(read_checked(shard_path), object_pairs_hook=unique_object)
+        require(type(shard.get('schema_version')) is int and shard['schema_version'] == 1,
+                'Unknown byte shard schema: ' + shard_path)
+        shard_windows = shard.get('windows')
+        require(isinstance(shard_windows, list), 'Invalid byte shard windows: ' + shard_path)
+        windows.extend(shard_windows)
+    windows.extend(inline)
+    materialized = dict(registry)
+    materialized['windows'] = windows
+    materialized.pop('shards', None)
+    return materialized
+
+
 def load_coverage(root, registry_path, components):
     """Recompare pinned source excerpts with authenticated captures; count each VA once."""
     root = Path(root).resolve()
@@ -160,9 +195,7 @@ def load_coverage(root, registry_path, components):
         candidate = (root / path).resolve()
         require(candidate.is_relative_to(root) and candidate.is_file(), 'Missing/external byte evidence')
         return candidate.read_bytes()
-    registry = json.loads(read(registry_path), object_pairs_hook=unique_object)
-    require(type(registry['schema_version']) is int and registry['schema_version'] == 1,
-            'Unknown byte registry schema')
+    registry = load_registry(root, registry_path)
     pinned = registry['evidence_sha256']
     # One authenticated immutable snapshot per load, not one full-file hash
     # per window. A later invocation starts fresh and rechecks changed files.

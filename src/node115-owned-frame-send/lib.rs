@@ -1272,3 +1272,17 @@ fn arm_locked(
     }
     Some(entry)
 }
+
+/// Clear a linked chunk timer during cleanup (0x5ceafd0). Unlike deadline
+/// expiry, cancellation drops a claimed waker under the lock without waking.
+/// A busy registrar retains its handle in the returned record.
+pub fn cancel_timer(
+    driver: &Mutex<TimerDriver>,
+    id: &TimerHandle,
+) -> Result<TimerRecord, NotQueued> {
+    let mut guard = driver.lock().unwrap();
+    let mut entry = guard.queue.unlink(id)?;
+    drop(entry.fire());
+    drop(guard);
+    Ok(entry)
+}

@@ -71,6 +71,8 @@ SCENARIOS = (
     ("delegate_callee_10b", dict(undelegate=0, delegate=0x10B)),
     ("undelegate_other", dict(self=0)), ("unchecked_2", dict(undelegate=2)), ("unchecked_255", dict(undelegate=255)),
     ("self_regtime_95", dict(regtime=0x95)), ("self_exempt", dict(exempt=1)),
+    # An exempt validator whose lock has expired: a set hit skips the deadline slot, so the floor stays.
+    ("self_exempt_expired", dict(exempt=1, deadline="less_major")),
 ) + tuple(("self_" + name, dict(deadline=name)) for name in DEADLINES)
 COLUMNS = ("scenario", "native", "amount", "undelegate", "self", "regtime", "exempt", "deadline", "delegate",
            "out_tag", "out_written", "out_record", "events")

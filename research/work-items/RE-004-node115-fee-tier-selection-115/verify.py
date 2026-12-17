@@ -6,8 +6,9 @@ windows with Capstone 5.0.7, checks semantic instruction, relocation and data
 facts, proves the 0x54c4510 instantiation differs from 0x54c2af0 only by the
 recorded displacement classes, recomputes every boundary value asserted by the
 Rust tests from constants read out of the binary, and requires each corruption
-control to be rejected by the fact checks. No target code is executed or
-emulated.
+control to be rejected by the fact checks. reader.py and selection_emu.py then
+interpret 0x3c18260 and 0x54c2af0/0x54c4510 with tools/x86_115.py. The binary is
+never executed.
 """
 from __future__ import annotations
 
@@ -400,6 +401,9 @@ def main():
     import reader  # noqa: E402  (interprets 0x3c18260 with tools/x86_115.py)
 
     state_reader = reader.check(args.target)
+    import selection_emu  # noqa: E402  (interprets 0x54c2af0 and 0x54c4510 with tools/x86_115.py)
+
+    selection = selection_emu.check(args.target)
     rejected = []
     for control in packet["controls"]:
         address = int(control["address"], 16)
@@ -424,10 +428,10 @@ def main():
         "issue": packet["issue"], "target_sha256": PIN,
         "windows": len(packet["windows"]), "window_instructions": instructions, "window_bytes": size,
         "facts": len(packet["facts"]), "direct_xrefs": xrefs, "twin": twin, "model": model,
-        "state_reader": state_reader,
+        "state_reader": state_reader, "selection_emulation": selection,
         "controls_rejected": len(rejected), "controls": rejected,
-        "scope": "selected static windows, derived arithmetic and interpreted 0x3c18260 cases; "
-                 "not runtime or whole-component equivalence",
+        "scope": "selected static windows, derived arithmetic and interpreted 0x3c18260, 0x54c2af0 and "
+                 "0x54c4510 cases; not runtime or whole-component equivalence",
     }, indent=2))
 
 

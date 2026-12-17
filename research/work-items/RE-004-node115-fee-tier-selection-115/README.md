@@ -9,7 +9,8 @@
   discount, cross = taker and add = maker; **unresolved** items are listed under Results.
 - Scope included: the daily selection driver `0x54c7b10`, the 14-day window `0x3674670`, the
   per-user selection `0x54c2af0` (and its instantiation `0x54c4510`) on the path without an
-  active trial, the current-state reader `0x3c18260`, the standard perp path of the quote
+  active trial, including its `+0x3ca0` index gate and the lookup `0x3ed25b0`, the
+  current-state reader `0x3c18260`, the standard perp path of the quote
   `0x3c15ba0` (no DEX multiplier, no reduced factor, no trial, no builder), and the debit/rebate
   read by the fill caller at `0x4485d51..0x4485dd4`.
 - Scope excluded: the active-trial branch and its settlement, the staked-amount derivation, the
@@ -36,8 +37,10 @@ starts (1,379 instructions, 6,598 bytes), checks 231 facts, rescans all of `.tex
 operand, recomputes the boundary values used by the Rust tests from constants read out of the
 binary, and requires 33 corruption controls to be rejected. It then runs `reader.py`, which
 interprets all 71 instructions of `0x3c18260` with the shared offline interpreter
-`tools/x86_115.py` on nine cases and requires ten code mutations to change an output. Runtime is
-about two seconds. The binary is never executed. Rust checks used toolchain 1.95.0 from
+`tools/x86_115.py` on nine cases and requires ten code mutations to change an output, and
+`selection_emu.py`, which interprets `0x54c2af0` and `0x54c4510` (with the reader and the index
+lookup `0x3ed25b0` as real code) on fourteen cases and requires twelve code mutations to change
+an output. Runtime is about three seconds. The binary is never executed. Rust checks used toolchain 1.95.0 from
 `rust-toolchain.toml`.
 
 ## Evidence
@@ -72,8 +75,20 @@ returns `(0, 0)`. For `k = 1..=days` it subtracts `k` days from today through sl
 deque of 24-byte rows (date, lane 0, lane 1) is searched with `0x4551c20`. For each day found,
 lane 0 is added first, then lane 1, each saturating to `u64::MAX` with one report per carry.
 
-**Selection `0x54c2af0..0x54c4508`** (6,680 bytes; only caller `0x5b35b43`). The tracker is
-`exchange+0x7d8` (`0x54c2bf0`). The current state comes from slot `0x64e6a50 -> 0x3c18260`.
+**Selection `0x54c2af0..0x54c4508`** (6,680 bytes; only caller `0x5b35b43`). It starts with an
+empty record vector `{0, 8, 0}` at `[rsp+0x70]` (`0x54c2b1d..0x54c2b3b`) and an index gate
+(`0x54c2b5b..0x54c2be6`). The index at `exchange+0x3ca0` has its entry pointer at `+0x3ca8`,
+its length at `+0x3cb0`, control bytes at `+0x3cb8`, the bucket mask at `+0x3cc0` and SipHash
+keys at `+0x3cd8`/`+0x3ce0`. With length 1 the user is compared with the 20 bytes at entry
+`+8` (`movdqu`/`movd`, `pmovmskb == 0xffff`). With a larger length the user is hashed by
+`0x4717440` and looked up by `0x3ed25b0`. That lookup matches the top seven hash bits in the
+control groups, reads the entry index from the slot below the control bytes, checks it against
+the length, compares the key at entry `+8` of 48-byte entries and returns `rax = 1` (index in
+`rdx`) on a hit or `rax = 0`. A one-key match or a hit jumps to `0x54c3396`, which copies the
+still-empty vector to the output and returns. No state read, window, sub-account list or tier
+table is touched. A zero length goes straight to the selection. `0x2beafb0` begins with the same
+gate (`0x2beb01b..0x2beb0a6`, skip target `0x2beb856`). The tracker is `exchange+0x7d8`
+(`0x54c2bf0`). The current state comes from slot `0x64e6a50 -> 0x3c18260`.
 Today for every window is read again from dword `exchange+0x60` (`0x54c2c3c`).
 - Volume: the user, then each sub-account row (64-byte rows from `0x4716880` on
   `exchange+0x3c58`, address at `+0x18`; iterator `0x54c2cc0..0x54c2d3d`). Per account, the
@@ -110,7 +125,54 @@ Today for every window is read again from dword `exchange+0x60` (`0x54c2c3c`).
 - `0x54c4510..0x54c5f28` (only caller `0x5b3cf53`) has the same 1,339 instructions. The only
   differences are 163 branch targets moved by `0x1a20`, 42 field displacements of `+0xb70`, 6
   references to table `0x926a30` instead of `0x926a1c`, and the callee `0x5b9c890` in place of
-  `0x5b7a610`.
+  `0x5b7a610`. The 42 displacements are every argument field from `+0x7c8` upward (index,
+  tracker, DEX array, mode byte, sub-account list, staking fields). Today (`+0x60`) and the
+  volume map (`add rax, 0x3f0`) keep their offsets.
+
+**Interpreted selection (`selection_emu.py`).** The interpreter runs `0x54c2af0` and
+`0x54c4510` from entry to return. `0x3c18260` and `0x3ed25b0` run as real code. The other
+callees are hooks that check their arguments: hash `0x4717440` (fixed value), fee map lookup
+`0x4716f00`, sub-account list `0x4716880`, volume row `0x4716cc0`, window `0x3674670` (the
+case's lanes), report slot `0x64e4ea8` and vector growth slot `0x64e7988`. The twin gets the
+same memory with its argument 0xb70 lower. The shared decoder lacks `cmpunordsd`, the packed
+`cmp` predicates 0, 1, 3 and 4, `shufps`, `movmskps` and `minpd`, so these are decoded locally at
+the 24 recorded sites. Both functions give the same results on all fourteen cases. With one VIP
+row (cutoff 5,000,000,009,999, factor 0.25) and lanes `(3e8, 2e8)`, the index cases are:
+
+| `+0x3ca0` index | records | hooks reached |
+| --- | --- | --- |
+| empty | one: VIP rates, level 0, factor 0.25, tag 2, word 0, date 0 | state, sub-accounts, volume, window |
+| one key = user | none (`{0, 8, 0}`) | none |
+| one near key | one, as above | state, sub-accounts, volume, window |
+| three keys with the user | none | hash only |
+| three keys without it | one, as above | hash, then as above |
+| empty, lanes `(299,999,999, 2e8)` | none: the base state equals the default | state, sub-accounts, volume, window |
+
+The eight scan cases use an empty index, base rates `(0.00045, 0.00015, 0.0007, 0.0004)` and,
+for the stake rows, hooks that supply the staked amount and an empty vector, so that
+`0x54c3a9d..0x54c3b07` computes the level from `staked / 10,000`:
+
+| tables and inputs | record |
+| --- | --- |
+| VIP rows `(4e-4, 1.2e-4, 6e-4, 3e-4; 0; 0.9)`, `(3e-4, 6e-5, 5e-4, 2e-4; 5e12; 0.5)`, lanes `(3e8, 2e8)` | second row: rates `(3e-4, 6e-5, 5e-4, 2e-4)`, factor 0.5 |
+| same rows, lanes `(3e8, 199,999,999)` | first row, factor 0.9 |
+| MM rows `(0.001, -1e-6)`, `(0.005, -1e-5)`, exchange lane `1e9`, lane 0 `6e6` | add `-1e-5` on lanes 1 and 3 |
+| same, lane 0 `2e6` | add `-1e-6` |
+| same, lane 0 `999,999` | none: the default state |
+| stake rows `(10, 0.05)`, `(100, 0.1)`, `(1000, 0.2)`, staked 100 | level 100.0, discount 0.1 (taker rate 0.000405) |
+| stake rows `(10, 0.05)`, `(NaN, 0.07)`, `(100, 0.1)`, `(1000, 0.2)`, staked 100 | level 100.0, discount 0.1 |
+| same NaN rows, staked 10 | level 10.0, discount 0.07 (taker rate 0.0004185) |
+
+So the VIP and MM scans take the last qualifying row: a forward first match would give factor
+0.9 and add `-1e-6`. A threshold equal to the level keeps its row, and a NaN threshold never
+stops the scan. An inclusive stop would give 0.05 at level 100 and 0.0 at level 10.
+
+Every gate instruction is reached. Twelve one-byte mutations are each detected: the four gate
+branches, the one-key key offset, the length offset, the lookup's hit value and its key offset,
+the VIP and MM scan branches (`0x54c327f`, `0x54c3498`) and the stake first-row and scan
+branches (`0x54c3cb0` `ja` made `jae`, `0x54c3cd8` `jbe` made `jb`).
+In a pushed record the trial words `+0x30..+0x70` hold stale frame values when the date at
+`+0x70` is zero. Readers copy them only for a nonzero date.
 
 **Current state `0x3c18260..0x3c18389`** (called through slot `0x64e6a50` from `0x54c2c2b` and
 `0x54c3f94`). Users `[0xff; 20]` and `[0xfe; 20]` (16-byte operands `0x453b70`, `0x4543c0`,
@@ -174,7 +236,9 @@ notional, the user receives a 12,345 rebate (charge `-12,345`) instead of a 185,
 `exchange_volume`, `vip_index`, `mm_threshold`, `mm_index`, `stake_discount`, `stake_level_bps`,
 `native_min`, `select_state` (which refuses an old active trial), `FeeState::differs_from`,
 `current_state` (the one model of `0x3c18260` in the crate), `FeeStateMap::{current, update,
-apply_user, perp_rate}`, `quote_standard_perp` and `PerpQuote::net_charge`. Dates are
+select_user, apply_user, perp_rate}`, `quote_standard_perp` and `PerpQuote::net_charge`.
+`select_user` is the index gate: a key of the `+0x3ca0` index gets no records and its
+selection closure is never called. Dates are
 abstracted as i32 day numbers. The native key is a packed chrono date, and window underflow
 returns `DateOverflow` instead of panicking. Cargo manifests and lockfiles are unchanged.
 
@@ -186,31 +250,42 @@ apply at `0x54c8213..0x54c827f` does. The reader goes through `current_state`. S
 users, absent users and users without a record keep their earlier results. The trial branch
 is unchanged and not re-derived.
 
-`src/node115-fees/tests/tier_selection.rs` has ten tests. They cover the window edges and
+`src/node115-fees/tests/tier_selection.rs` has twelve tests. They cover the window edges and
 carries, spot doubling and DEX/sub-account sums, the exchange lane, the VIP floor boundary
 through the taker/maker debit, the MM truncation and conversion boundaries through rebate and
 charge, stake scan order and NaN rows, positive-only discount, min-blend NaN and signed zero,
 special users, trial refusal, NaN change detection, and quote clamp, sign and panic edges. The
 tenth runs the `reader.py` cases through the corrected lifecycle reader and carries the floored
-VIP state from selection through that reader to the 493,827 taker debit.
+VIP state from selection through that reader to the 493,827 taker debit. The eleventh runs the
+six `selection_emu.py` index cases through `select_user`. An indexed user keeps the base taker
+debit of 555,555, where the same lanes otherwise give 493,827. The twelfth asserts the eight
+interpreted scan cases through `vip_index`, `mm_index`, `stake_level_bps`, `stake_discount` and
+`select_state`. Forward VIP or MM scans, an inclusive stake stop, or `select_user` without the
+gate each fail a test.
 `verify.py` recomputes the 28 boundary values used there (4 VIP, 9 MM, 13 quote, 2 level). It
 uses the 1.0, 0.5, 10000.0, `±2^63`, `2^63-1024`, `2^64-2048`, `2^64` and u64-conversion
 constants and the divisor read from the target. This is not a binary-equivalence claim.
 
 ## Results and limitations
 
-- verify.py: 55 windows, 1,379 instructions, 6,598 bytes; 231 facts; complete direct-call
+- verify.py: 60 windows, 1,580 instructions, 7,528 bytes; 273 facts; complete direct-call
   sets (`0x3674670` 6, `0x3c15ba0` 2, `0x54c2af0` 1, `0x54c4510` 1, `0x54c7b10` 5,
   `0x5b33d50` 1, `0x5b359e0` 5); twin counts 1,127 identical, 163/42/6/1 explained;
-  33/33 controls rejected. `reader.py`: 9 cases, 71 of 71 instructions interpreted, 10/10
-  mutations detected. Rust: 10/10 tests in `tier_selection`; all other crate tests, strict
-  Clippy and rustfmt also pass.
+  38/38 controls rejected. `reader.py`: 9 cases, 71 of 71 instructions interpreted, 10/10
+  mutations detected. `selection_emu.py`: 14 cases on each function with equal results, 41 of
+  41 gate instructions interpreted, 24 local decode sites, 12/12 mutations detected. Rust: 12/12
+  tests in `tier_selection`; all other crate tests and strict Clippy also pass, and rustfmt
+  accepts the changed files.
 - No progress gate is requested. The packet covers the no-trial standard perp path only.
 - Unresolved: the meaning of volume lanes 0 and 1 (maker or taker); the trial branch
   `0x54c3d64..0x54c3ee5` and settlement `0x3cd7aa0`/`0x3f14bc0`; the staked amount
   (`0x54c3535..0x54c3a9d`) and supply source; the sums inside `0x5b012a0`/`0x5b015a0`; mode 2
   semantics and its DEX set (`dex+0x50` in {0, 18, 44, 53, 55, 58, 59, 60} or 108..109); the
-  role of `0x2beafb0`, which also calls the window and `0x3c18260`.
+  role of `0x2beafb0`, which also calls the window and `0x3c18260` and starts with the same
+  index gate; the meaning of the `+0x3ca0` index. Its 20-byte keys and 20-byte values suggest
+  a sub-account to master map: RE-010 packets see it reject StartFeeTrial (`0xea`) and
+  sub-account creation (`0xe7`), and the selection then leaves an indexed account to the record
+  its master's run writes for it as a sub-account. This is an inference, not established here.
 - Contradicted earlier inferences, left unmodified here:
   `src/node115-fees/src/tiers.rs::FeeSchedule::user_fee_rates` (labelled inference in
   RE-004-node115-fee-tiers-discounts) uses forward replacement, `weighted >= ntl_cutoff`, an

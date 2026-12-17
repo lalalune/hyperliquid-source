@@ -113,17 +113,22 @@ pub struct SignatureTrackerRootInput {
 /// Word 0 of a tracker map field whose entries live in the tree arm.
 pub const NATIVE_MAP_TREE_TAG: u64 = 1 << 63;
 
-/// Physical layout of one tracker map field. All nine map visitors under root
-/// slots 32, 56 and 57 read the same four words: the ring capacity (or
-/// [`NATIVE_MAP_TREE_TAG`]), the buffer pointer (or tree root), the head (or
-/// tree height) and the entry count. Evidence:
+/// Physical layout of one tracker map field. The twelve map visitors bound on
+/// the mapped paths of root slots 32, 56 and 57 read the same four words: the
+/// ring capacity (or [`NATIVE_MAP_TREE_TAG`]), the buffer pointer (or tree
+/// root), the head (or tree height) and the entry count. Their ring arms were
+/// emulated on the target bytes. The 0xf0-byte key of the slot 32 record map
+/// is not mapped and may hold more map visitors. Evidence:
 /// `research/work-items/RE-009-node115-tracker-map-traversal`.
 #[derive(Clone, Copy, Debug)]
 pub enum NativeMap<'a, E> {
     /// Ring arm: every backing slot (`slots.len()` is the capacity word),
     /// the head word and the count word.
     Ring { slots: &'a [E], head: u64, len: u64 },
-    /// Tree arm: entries in the order the map's tree iterator yields them.
+    /// Tree arm: entries in the order the map's tree iterator yields them,
+    /// which is in-order node order (edge 0 subtree, entry 0, edge 1 subtree,
+    /// and so on) for all tracker tree iterators. That is ascending key order
+    /// only if the map keeps the search-tree invariant.
     Tree(&'a [E]),
 }
 

@@ -309,3 +309,79 @@ fn steal_after_budget_exhaustion() {
     assert_eq!(curve.calls.get(), 7);
     assert_eq!(out[0], 46);
 }
+
+#[test]
+fn stolen_outer_ring() {
+    use node115_certificate_caller::{TimeoutChild::*, replay_timeout_scheduled_ring};
+    let (provider, ctx, mut tc, mut slots) = fixture();
+    slots.rotate_right(3);
+    tc[120..128].copy_from_slice(&5u64.to_le_bytes());
+    // Two rows at the end and five at the base. The outer stolen job
+    // enters with DL=0. Its last two rows share one leaf on two workers.
+    for (outer, order, leaves, reached) in [
+        (
+            StolenRightFirst,
+            [2, 3, 4, 5, 6, 0, 1],
+            [
+                (4096, 1),
+                (4200, 1),
+                (4304, 1),
+                (4408, 2),
+                (4616, 1),
+                (4720, 1),
+            ],
+            [1, 2, 3, 4, 4, 5, 6, 6],
+        ),
+        (
+            StolenLeftFirst,
+            [0, 1, 2, 3, 4, 5, 6],
+            [
+                (4616, 1),
+                (4720, 1),
+                (4096, 1),
+                (4200, 1),
+                (4304, 1),
+                (4408, 2),
+            ],
+            [1, 2, 3, 4, 5, 6, 6, 6],
+        ),
+    ] {
+        for fail in 0..=7 {
+            let curve = Curve {
+                calls: Cell::new(0),
+                fail,
+                order,
+            };
+            let mut seen = Vec::new();
+            let mut out = [88; 72];
+            replay_timeout_scheduled_ring(
+                &mut out,
+                &tc,
+                0,
+                &ctx,
+                &provider,
+                [0; 72],
+                &slots,
+                |dst, _, _| dst[0] = 46,
+                outer,
+                &curve,
+                2,
+                |_, _| Reclaimed,
+                |a, n| {
+                    seen.push((a, n));
+                    [seen.len() as u8; 72]
+                },
+            )
+            .unwrap();
+            assert_eq!(seen, &leaves[..reached[fail]]);
+            assert_eq!(curve.calls.get(), (fail + 1).min(7));
+            let mut expected = if fail == 7 {
+                [88; 72]
+            } else {
+                [reached[fail] as u8; 72]
+            };
+            expected[0] = if fail == 7 { 46 } else { 9 };
+            assert_eq!(out, expected);
+        }
+    }
+}

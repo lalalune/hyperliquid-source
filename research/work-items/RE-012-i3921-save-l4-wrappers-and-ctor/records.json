@@ -1,0 +1,504 @@
+{
+  "packet": "RE-012-i3921-save-l4-wrappers-and-ctor",
+  "issue": 3921,
+  "component": "info-api",
+  "target": "node115",
+  "target_path": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target_size": 105896032,
+  "rustc_version": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "cargo_version": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
+  "profile": "release (opt-level=3, overflow-checks=true, lto=thin, codegen-units=16)",
+  "bodies_path": "research/work-items/RE-012-i3921-save-l4-wrappers-and-ctor/bodies.bin",
+  "bodies_sha256": "d68bf9576294117bd5bb13c274d2d99a0a400414ff3ebb40bb4c3e847dd5fd49",
+  "totals": {
+    "windows": 6,
+    "bytes": 1266,
+    "raw_equal_bytes": 1092,
+    "relocation_count": 46,
+    "relocation_bytes": 184,
+    "non_relocation_bytes": 1082,
+    "equal_non_relocation_bytes": 1082,
+    "non_relocation_diffs": 0
+  },
+  "records": [
+    {
+      "id": "node115-fp-i3921-save-l4-perp-273bb10",
+      "label": "info_server save_l4_snapshots Perp snapshot dispatcher (0x273bb10)",
+      "component": "info-api",
+      "role": "info_server/src/save_l4_snapshots.rs:51 Perp L4 snapshot dispatcher",
+      "start": 41138960,
+      "end": 41139481,
+      "start_hex": "0x273bb10",
+      "end_hex": "0x273bd19",
+      "file_offset_hex": "0x273ab10",
+      "size": 521,
+      "compiled_symbol": "_ZN21info_api_i3921_l4_lib12save_l4_perp17h212f9521c02e86c9E",
+      "source_offset": 0,
+      "source_body_sha256": "bb6a62df5eac6c33a58f264c1fa7f1c9311f67c8a3793f41891e257a1c564b58",
+      "target_body_sha256": "9bd527546352439ca2f8ce1c75c9881c077464767849a70168e75dc277f33ae7",
+      "raw_equal_bytes": 454,
+      "relocation_count": 18,
+      "relocation_bytes": 72,
+      "non_relocation_bytes": 449,
+      "equal_non_relocation_bytes": 449,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 95,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 217,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 249,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 265,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 334,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 350,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 402,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 433,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 482,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 490,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 503,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 511,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 517,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_symbols": [
+        ".text._ZN21info_api_i3921_l4_lib14clone_order_b017h76c81a24ef67475aE",
+        ".text._ZN21info_api_i3921_l4_lib13save_detailed17hdc05154d27d06351E",
+        ".text._ZN21info_api_i3921_l4_lib15collect_entries17ha19b5eb13b0da08fE",
+        ".text._ZN21info_api_i3921_l4_lib12vec_to_l1map17h82e26a555d50b9e5E",
+        ".data.rel.ro..Lanon.57475ad34100b546d362038f0120e486.10",
+        ".text._ZN21info_api_i3921_l4_lib9save_file17h0ae598d828478e0dE",
+        ".text._ZN21info_api_i3921_l4_lib14clone_order_a817h657db6299cfa51c0E",
+        ".text._ZN21info_api_i3921_l4_lib13save_detailed17h2139bef73158a5abE",
+        ".data.rel.ro..Lanon.57475ad34100b546d362038f0120e486.9",
+        ".text._ZN21info_api_i3921_l4_lib9save_file17ha3272da361854016E",
+        "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h2002cfc97da4fa9aE",
+        "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17haa3fd02ccab4dba3E",
+        "_rjem_sdallocx",
+        "_rjem_sdallocx",
+        "_Unwind_Resume",
+        ".text._ZN4core3ptr128drop_in_place$LT$info_api_i3921_l4_lib..L1Map$LT$info_api_i3921_l4_lib..SnapshotKey$C$info_api_i3921_l4_lib..SnapshotVal$GT$$GT$17h0c54304d30bd6be5E",
+        "_Unwind_Resume",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      ]
+    },
+    {
+      "id": "node115-fp-i3921-save-l4-spot-273bd20",
+      "label": "info_server save_l4_snapshots Spot snapshot dispatcher (0x273bd20)",
+      "component": "info-api",
+      "role": "info_server/src/save_l4_snapshots.rs:51 Spot L4 snapshot dispatcher",
+      "start": 41139488,
+      "end": 41140009,
+      "start_hex": "0x273bd20",
+      "end_hex": "0x273bf29",
+      "file_offset_hex": "0x273ad20",
+      "size": 521,
+      "compiled_symbol": "_ZN21info_api_i3921_l4_lib12save_l4_spot17h7a12ceb078bc1aa5E",
+      "source_offset": 521,
+      "source_body_sha256": "e9cb6fdbf1bae806a4366a950c8fbd8af72f0932605ba6cb2fb59586c628f7e8",
+      "target_body_sha256": "44fddfe155ef47d92d8f26e3774298c1f203dddd053df4a0ed9988cd193243de",
+      "raw_equal_bytes": 453,
+      "relocation_count": 18,
+      "relocation_bytes": 72,
+      "non_relocation_bytes": 449,
+      "equal_non_relocation_bytes": 449,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 95,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 206,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 217,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 249,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 265,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 334,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 350,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 390,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 402,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 433,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 482,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 490,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 503,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 511,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 517,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_symbols": [
+        ".text._ZN21info_api_i3921_l4_lib14clone_order_b017h76c81a24ef67475aE",
+        ".text._ZN21info_api_i3921_l4_lib13save_detailed17hdc05154d27d06351E",
+        ".text._ZN21info_api_i3921_l4_lib15collect_entries17ha19b5eb13b0da08fE",
+        ".text._ZN21info_api_i3921_l4_lib12vec_to_l1map17h82e26a555d50b9e5E",
+        ".data.rel.ro..Lanon.57475ad34100b546d362038f0120e486.10",
+        ".text._ZN21info_api_i3921_l4_lib9save_file17h0ae598d828478e0dE",
+        ".text._ZN21info_api_i3921_l4_lib14clone_order_a817h657db6299cfa51c0E",
+        ".text._ZN21info_api_i3921_l4_lib13save_detailed17h2139bef73158a5abE",
+        ".data.rel.ro..Lanon.57475ad34100b546d362038f0120e486.9",
+        ".text._ZN21info_api_i3921_l4_lib9save_file17ha3272da361854016E",
+        "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h2002cfc97da4fa9aE",
+        "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17haa3fd02ccab4dba3E",
+        "_rjem_sdallocx",
+        "_rjem_sdallocx",
+        "_Unwind_Resume",
+        ".text._ZN4core3ptr128drop_in_place$LT$info_api_i3921_l4_lib..L1Map$LT$info_api_i3921_l4_lib..SnapshotKey$C$info_api_i3921_l4_lib..SnapshotVal$GT$$GT$17h0c54304d30bd6be5E",
+        "_Unwind_Resume",
+        "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+      ]
+    },
+    {
+      "id": "node115-fp-i3921-save-l4-order-b0-2785d10",
+      "label": "info_server save_l4_snapshots Order176 clone helper (0x2785d10)",
+      "component": "info-api",
+      "role": "info_server/src/save_l4_snapshots.rs 0xb0 order clone fn passed by 0x273bb10/0x273bd20",
+      "start": 41442576,
+      "end": 41442596,
+      "start_hex": "0x2785d10",
+      "end_hex": "0x2785d24",
+      "file_offset_hex": "0x2784d10",
+      "size": 20,
+      "compiled_symbol": "_ZN21info_api_i3921_l4_lib14clone_order_b017h76c81a24ef67475aE",
+      "source_offset": 1042,
+      "source_body_sha256": "6364250e81873d611b96d99bf30657757668c2c7313cc031dc1cb6a4febcc18f",
+      "target_body_sha256": "c96a5609f389d36a00ff28c97caac92e53090f335d764e2817912988dd6ed078",
+      "raw_equal_bytes": 16,
+      "relocation_count": 1,
+      "relocation_bytes": 4,
+      "non_relocation_bytes": 16,
+      "equal_non_relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 11,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_symbols": [
+        "memcpy"
+      ]
+    },
+    {
+      "id": "node115-fp-i3921-save-l4-order-a8-2774990",
+      "label": "info_server save_l4_snapshots Order168 clone helper (0x2774990)",
+      "component": "info-api",
+      "role": "info_server/src/save_l4_snapshots.rs 0xa8 order clone fn passed by 0x273bb10/0x273bd20",
+      "start": 41372048,
+      "end": 41372068,
+      "start_hex": "0x2774990",
+      "end_hex": "0x27749a4",
+      "file_offset_hex": "0x2773990",
+      "size": 20,
+      "compiled_symbol": "_ZN21info_api_i3921_l4_lib14clone_order_a817h657db6299cfa51c0E",
+      "source_offset": 1062,
+      "source_body_sha256": "4565040f31531b906e956bd57da03fa08fe8dfa738c04b1549d2f44283747e9c",
+      "target_body_sha256": "1aa804d09dbb30718707b472ae11c8191019da4e628fcf8dfc0f8ea2b69bf542",
+      "raw_equal_bytes": 16,
+      "relocation_count": 1,
+      "relocation_bytes": 4,
+      "non_relocation_bytes": 16,
+      "equal_non_relocation_bytes": 16,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 11,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_symbols": [
+        "memcpy"
+      ]
+    },
+    {
+      "id": "node115-fp-i3921-save-l4-l1map-drop-2776b70",
+      "label": "info_server save_l4_snapshots drop_in_place::<L1Map<Key, Val>> (0x2776b70)",
+      "component": "info-api",
+      "role": "Unwind drop_in_place for 80-byte L1Map snapshot called by 0x273bb10/0x273bd20",
+      "start": 41380720,
+      "end": 41380830,
+      "start_hex": "0x2776b70",
+      "end_hex": "0x2776bde",
+      "file_offset_hex": "0x2775b70",
+      "size": 110,
+      "compiled_symbol": "_ZN4core3ptr128drop_in_place$LT$info_api_i3921_l4_lib..L1Map$LT$info_api_i3921_l4_lib..SnapshotKey$C$info_api_i3921_l4_lib..SnapshotVal$GT$$GT$17h0c54304d30bd6be5E",
+      "source_offset": 1082,
+      "source_body_sha256": "573caf1d724591284ed5ef840f87940f401f467f456d8c510f4d105d315114e0",
+      "target_body_sha256": "e57f836a5b3399646338122324473dd29f7c10db5e8b3158a9a08cd1179f3866",
+      "raw_equal_bytes": 90,
+      "relocation_count": 5,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 90,
+      "equal_non_relocation_bytes": 90,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 26,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 34,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 64,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 98,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_symbols": [
+        "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h2002cfc97da4fa9aE",
+        "_ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17haa3fd02ccab4dba3E",
+        "_rjem_sdallocx",
+        "_rjem_sdallocx",
+        "_Unwind_Resume"
+      ]
+    },
+    {
+      "id": "node115-fp-i3921-abci-bp-ctor-2978090",
+      "label": "info_server abci_state_info_handler Box::pin future ctor for 0x29780e0 (0x2978090)",
+      "component": "info-api",
+      "role": "info_server/src/abci_state_info_handler.rs Box::pin constructor for matched poll 0x29780e0",
+      "start": 43483280,
+      "end": 43483354,
+      "start_hex": "0x2978090",
+      "end_hex": "0x29780da",
+      "file_offset_hex": "0x2977090",
+      "size": 74,
+      "compiled_symbol": "_ZN21info_api_i3921_l4_lib20AbciStateInfoHandler10bp_297809017hc106526e6b64557bE",
+      "source_offset": 1192,
+      "source_body_sha256": "383f0a5fcb7a7efc5a3fdf658dccdba1ac73c63329d8b0a1fc1a563ad53b8b26",
+      "target_body_sha256": "8eb9f03d9d0d1a4d4d18f17f2f9dcddfdfdc47d538b31b329b350698c92c87bf",
+      "raw_equal_bytes": 63,
+      "relocation_count": 3,
+      "relocation_bytes": 12,
+      "non_relocation_bytes": 62,
+      "equal_non_relocation_bytes": 62,
+      "non_relocation_diffs": 0,
+      "relocations": [
+        {
+          "offset": 21,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 48,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 70,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "relocation_symbols": [
+        "_rjem_malloc",
+        ".data.rel.ro..Lanon.57475ad34100b546d362038f0120e486.7",
+        "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error"
+      ]
+    }
+  ]
+}

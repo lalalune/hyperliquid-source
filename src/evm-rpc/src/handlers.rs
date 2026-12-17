@@ -186,7 +186,8 @@ pub struct RpcBlock {
     pub gas_used: u64,
     pub base_fee_per_gas: u64,
     pub tx_hashes: Vec<[u8; 32]>,
-    pub system_tx_hashes: Vec<[u8; 32]>,
+    /// Decoded rows in archive order, separate from ordinary transaction lookup.
+    pub system_transactions: Vec<RpcTransaction>,
 }
 
 /// Stored transaction record.
@@ -756,11 +757,10 @@ impl EvmRpcServer {
                 let Some(blk_param) = params.first() else {
                     return Err(RpcError::invalid_params(MSG_INVALID_PARAMS));
                 };
-                let num = self.backend.resolve_block_param(blk_param)?;
-                let Some(blk) = self.backend.blocks_by_number.get(&num) else {
-                    return Ok("[]".to_string());
+                let Some(blk) = self.backend.archive_block(blk_param)? else {
+                    return Ok("null".to_string());
                 };
-                Ok(format_hash_array(&blk.system_tx_hashes))
+                Ok(format_system_transactions(blk))
             }
             "eth_getSystemTxsByBlockHash" => {
                 let hash = parse_hash32_param(params.first())?;
@@ -770,9 +770,9 @@ impl EvmRpcServer {
                     .get(&hash)
                     .and_then(|n| self.backend.blocks_by_number.get(n))
                 else {
-                    return Ok("[]".to_string());
+                    return Ok("null".to_string());
                 };
-                Ok(format_hash_array(&blk.system_tx_hashes))
+                Ok(format_system_transactions(blk))
             }
             "eth_feeHistory" => self.handle_fee_history(params),
             "eth_call" => self.handle_eth_call(params),
@@ -1112,7 +1112,24 @@ fn error_envelope(id_json: &str, code: i32, message: &str) -> String {
     )
 }
 
+// #115 0x232dff0 stages fresh metadata for each system row before serialization.
+fn format_system_transactions(block: &RpcBlock) -> String {
+    let mut out = String::from("[");
+    for (index, tx) in block.system_transactions.iter().enumerate() {
+        if index != 0 {
+            out.push(',');
+        }
+        out.push_str(&format_tx_at(tx, &block.hash, block.number, index as u64));
+    }
+    out.push(']');
+    out
+}
+
 fn format_tx_json(tx: &RpcTransaction) -> String {
+    format_tx_at(tx, &tx.block_hash, tx.block_number, tx.tx_index)
+}
+
+fn format_tx_at(tx: &RpcTransaction, hash: &[u8; 32], number: u64, index: u64) -> String {
     let to_json = match tx.to {
         Some(addr) => json_quote(&encode_0x_bytes(&addr)),
         None => "null".to_string(),
@@ -1120,9 +1137,9 @@ fn format_tx_json(tx: &RpcTransaction) -> String {
     format!(
         r#"{{"hash":"{}","blockHash":"{}","blockNumber":"{:#x}","transactionIndex":"{:#x}","from":"{}","to":{},"value":"{:#x}","gas":"{:#x}","gasPrice":"{:#x}","nonce":"{:#x}","input":"{}"}}"#,
         encode_0x_bytes(&tx.hash),
-        encode_0x_bytes(&tx.block_hash),
-        tx.block_number,
-        tx.tx_index,
+        encode_0x_bytes(hash),
+        number,
+        index,
         encode_0x_bytes(&tx.from),
         to_json,
         tx.value,

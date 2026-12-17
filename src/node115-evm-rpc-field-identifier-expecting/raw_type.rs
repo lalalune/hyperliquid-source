@@ -61,7 +61,7 @@ pub enum Rendered {
     Other(Diagnostic),
 }
 
-fn convert(diagnostic: Diagnostic) -> Rendered {
+pub(crate) fn convert(diagnostic: Diagnostic) -> Rendered {
     let mut leaf = &diagnostic;
     while let Fault::Inner(next, _) = &leaf.fault {
         leaf = next;

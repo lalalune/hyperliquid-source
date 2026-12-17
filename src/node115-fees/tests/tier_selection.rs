@@ -3,7 +3,7 @@
 //! `research/work-items/RE-004-node115-fee-tier-selection-115`; its `verify.py` recomputes
 //! the boundary numbers with IEEE binary64 arithmetic from the pinned constants.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::num::NonZeroU32;
 
 use node115_assets::qtys::{OverflowKind, RecordingOverflowSink};
@@ -11,8 +11,8 @@ use node115_fees::lifecycle::FeeLifecycleTracker;
 use node115_fees::selection::{
     AccountWindows, FeeState, FeeStateMap, MmRow, SPECIAL_USERS, SelectionRefusal, StakeRow,
     TierTables, VipRow, WINDOW_DAYS, account_volume, aggregate_accounts, current_state,
-    exchange_volume, mm_threshold, native_min, quote_standard_perp, rolling_window, select_state,
-    stake_discount, stake_level_bps, vip_index,
+    exchange_volume, mm_index, mm_threshold, native_min, quote_standard_perp, rolling_window,
+    select_state, stake_discount, stake_level_bps, vip_index,
 };
 use node115_fees::tiers::{BaseFeeRates, FeeSchedule};
 
@@ -424,4 +424,152 @@ fn lifecycle_reader_returns_the_active_record_as_stored() {
     assert_eq!(state.fee_scale, 0.25);
     let taker = quote_standard_perp(state.rates.perp_cross, 0.0, NTL).unwrap();
     assert_eq!((taker.debit, taker.rebate), (493_827, 0));
+}
+
+/// The cases `selection_emu.py` interprets through `0x54c2af0` and `0x54c4510`: a key of the
+/// `+0x3ca0` index (one-key or hashed) gets no records and no selection; a near key, an empty
+/// index or a miss selects the floored VIP row; one unit below the floor emits nothing.
+#[test]
+fn indexed_users_get_no_records_before_selection() {
+    let vip = vip();
+    let t = tables(&vip, &[], &[]);
+    let mut near = USER;
+    near[19] = 0x12;
+    let (a, b) = ([0x44; 20], [0x55; 20]);
+    let floor = (300_000_000, 200_000_000);
+    let cases = [
+        (vec![], floor, 1),
+        (vec![USER], floor, 0),
+        (vec![near], floor, 1),
+        (vec![a, USER, b], floor, 0),
+        (vec![a, near, b], floor, 1),
+        (vec![], (299_999_999, 200_000_000), 0),
+    ];
+    for (keys, lanes, records) in cases {
+        let index: BTreeSet<[u8; 20]> = keys.iter().copied().collect();
+        let mut map = FeeStateMap {
+            base: BASE,
+            ..Default::default()
+        };
+        let mut sink = RecordingOverflowSink::default();
+        let mut selected = false;
+        let emitted = map
+            .select_user(USER, &[], &index, |old| {
+                selected = true;
+                select_state(&t, lanes, 0, 0.0, old, &mut sink)
+            })
+            .unwrap();
+        assert_eq!(emitted.len(), records, "{keys:?}");
+        assert_eq!(selected, !index.contains(&USER), "{keys:?}");
+        let taker = quote_standard_perp(map.perp_rate(&USER, true), 0.0, NTL).unwrap();
+        if records == 1 {
+            let state = map.current(&USER);
+            assert_eq!(
+                (state.rates, state.level, state.factor),
+                (vip[0].rates, 0.0, 0.25)
+            );
+            assert_eq!(taker.debit, 493_827);
+        } else {
+            assert!(map.states.is_empty());
+            assert_eq!(taker.debit, 555_555);
+        }
+    }
+}
+
+/// The scan cases `selection_emu.py` interprets through `0x54c2af0` and `0x54c4510`. VIP and MM
+/// rows are searched from the last row (a forward first match picks factor 0.9 and add -1e-6),
+/// and a stake threshold equal to the level keeps its row (an inclusive stop gives 0.05 at level
+/// 100 and 0.0 at level 10).
+#[test]
+fn scans_follow_the_interpreted_selection() {
+    let default = FeeState::default_for(BASE);
+    let mut sink = RecordingOverflowSink::default();
+
+    let vip = [
+        VipRow {
+            rates: [0.0004, 0.00012, 0.0006, 0.0003],
+            ntl_cutoff: 0,
+            staking_keep_frac_for_referrer: 0.9,
+        },
+        VipRow {
+            rates: [0.0003, 0.00006, 0.0005, 0.0002],
+            ntl_cutoff: 5_000_000_000_000,
+            staking_keep_frac_for_referrer: 0.5,
+        },
+    ];
+    let t = tables(&vip, &[], &[]);
+    assert_eq!(vip_index(&vip, 500_000_000), Some(1));
+    assert_eq!(vip_index(&vip, 499_999_999), Some(0));
+    for (lanes, row) in [
+        ((300_000_000, 200_000_000), 1),
+        ((300_000_000, 199_999_999), 0),
+    ] {
+        let state = select_state(&t, lanes, 0, 0.0, &default, &mut sink).unwrap();
+        assert_eq!(
+            (state.rates, state.factor),
+            (vip[row].rates, vip[row].staking_keep_frac_for_referrer)
+        );
+    }
+
+    let mm = [
+        MmRow {
+            maker_fraction_cutoff: 0.001,
+            add: -1e-6,
+        },
+        MmRow {
+            maker_fraction_cutoff: 0.005,
+            add: -1e-5,
+        },
+    ];
+    let t = tables(&[], &mm, &[]);
+    let exchange = 1_000_000_000;
+    assert_eq!(mm_index(&mm, 6_000_000, exchange), Some(1));
+    assert_eq!(mm_index(&mm, 2_000_000, exchange), Some(0));
+    assert_eq!(mm_index(&mm, 999_999, exchange), None);
+    for (lane0, add) in [(6_000_000, -1e-5), (2_000_000, -1e-6)] {
+        let state = select_state(&t, (lane0, 0), exchange, 0.0, &default, &mut sink).unwrap();
+        assert_eq!(state.rates, [BASE[0], add, BASE[2], add]);
+    }
+    let mut map = FeeStateMap {
+        base: BASE,
+        ..Default::default()
+    };
+    let below = select_state(&t, (999_999, 0), exchange, 0.0, &default, &mut sink).unwrap();
+    assert!(!map.update(USER, below));
+
+    let rows = |pairs: &[(f64, f64)]| -> Vec<StakeRow> {
+        pairs
+            .iter()
+            .map(|&(bps_of_max_supply_staked, discount)| StakeRow {
+                bps_of_max_supply_staked,
+                discount,
+            })
+            .collect()
+    };
+    let stake = rows(&[(10.0, 0.05), (100.0, 0.1), (1_000.0, 0.2)]);
+    let stake_nan = rows(&[(10.0, 0.05), (f64::NAN, 0.07), (100.0, 0.1), (1_000.0, 0.2)]);
+    assert_eq!(stake_level_bps(100, 10_000), 100.0);
+    assert_eq!(stake_level_bps(10, 10_000), 10.0);
+    for (table, staked, discount) in [
+        (&stake, 100, 0.1),
+        (&stake_nan, 100, 0.1),
+        (&stake_nan, 10, 0.07),
+    ] {
+        let level = stake_level_bps(staked, 10_000);
+        assert_eq!(stake_discount(table, level), discount);
+        let state = select_state(
+            &tables(&[], &[], table),
+            (0, 0),
+            0,
+            level,
+            &default,
+            &mut sink,
+        )
+        .unwrap();
+        assert_eq!(state.rates, BASE.map(|rate| rate * (1.0 - discount)));
+        assert_eq!((state.level, state.factor), (level, 1.0));
+    }
+    let taker = quote_standard_perp(BASE[0] * (1.0 - 0.1), 0.0, NTL).unwrap();
+    assert_eq!((taker.debit, taker.rebate), (499_999, 0));
+    assert!(sink.events.is_empty());
 }

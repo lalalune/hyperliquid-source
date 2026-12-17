@@ -1,47 +1,69 @@
 == baseline: exit 0
-test minimum_vote_time_condition_is_retained ... ok
 test advance_round_matches_emulated_target ... ok
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == M1 treat an equal certificate round as stale: exit 101
-test minimum_vote_time_condition_is_retained ... ok
 test advance_round_matches_emulated_target ... FAILED
-thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:108:9:
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:157:9:
   assertion `left == right` failed: A04: returned flag
-test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == M2 report the TC code for a same-round QC: exit 101
 test advance_round_matches_emulated_target ... FAILED
-test minimum_vote_time_condition_is_retained ... ok
-thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:132:9:
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:190:9:
   assertion `left == right` failed: A06: counter code
-test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == M3 ask for the leader of the old round: exit 101
-test minimum_vote_time_condition_is_retained ... ok
 test advance_round_matches_emulated_target ... FAILED
-thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:144:9:
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:202:9:
   assertion `left == right` failed: A04: proposer queries
-test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == M4 keep the timeout counter: exit 101
-test minimum_vote_time_condition_is_retained ... ok
 test advance_round_matches_emulated_target ... FAILED
-thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:119:9:
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:170:9:
   assertion `left == right` failed: A04
-test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == M5 rank the voted test ahead of the skipped-round test: exit 101
-test minimum_vote_time_condition_is_retained ... ok
 test advance_round_matches_emulated_target ... FAILED
-thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:136:27:
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:194:27:
   assertion `left == right` failed: A24
-test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == M6 clear the leader timer flag for another leader: exit 101
-test minimum_vote_time_condition_is_retained ... ok
 test advance_round_matches_emulated_target ... FAILED
-thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:127:9:
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:178:9:
   assertion `left == right` failed: A26
-test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 == M7 toggle the primary timer flag: exit 101
-test minimum_vote_time_condition_is_retained ... ok
 test advance_round_matches_emulated_target ... FAILED
-thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:124:9:
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:175:9:
   assertion `left == right` failed: A26
-test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M8 compare the last voted round with the old round for the vote delay: exit 101
+test advance_round_matches_emulated_target ... FAILED
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:182:9:
+  assertion `left == right` failed: A10: minimum vote time
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M9 apply the vote delay with pacing off: exit 101
+test advance_round_matches_emulated_target ... FAILED
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:182:9:
+  assertion `left == right` failed: A13: minimum vote time
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M10 treat a leap second like any other second: exit 101
+test advance_round_matches_emulated_target ... FAILED
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:182:9:
+  assertion `left == right` failed: A31: minimum vote time
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M11 keep a year's date on its last ordinal: exit 101
+test advance_round_matches_emulated_target ... FAILED
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:182:9:
+  assertion `left == right` failed: A35: minimum vote time
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M12 skip the seed copy into an unset shared mark: exit 101
+test advance_round_matches_emulated_target ... FAILED
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:184:9:
+  assertion `left == right` failed: A20: shared certified mark
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== M13 update the shared mark without a seed: exit 101
+test advance_round_matches_emulated_target ... FAILED
+thread 'advance_round_matches_emulated_target' tests/advance_round_vectors.rs:184:9:
+  assertion `left == right` failed: A04: shared certified mark
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 OK

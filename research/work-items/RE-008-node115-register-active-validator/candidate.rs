@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 //! RE-008 node #115 register_active_validator (0x4225b80..0x4225c74) reconstruction candidates.
-//! Independently authored, MIT. Not a byte match: see README.md for the measured divergence.
+//! Independently authored, MIT. candidate_x_result_map is the byte match; see README.md.
 use std::collections::{btree_map, BTreeMap, VecDeque};
 
 pub type Address = [u8; 20];
@@ -132,6 +132,24 @@ pub fn candidate_g_merged_into_mut(set: &mut ValidatorSet, validator: Address) -
             Ok(())
         }
     }
+}
+
+/// Byte-identical to 0x4225b80..0x4225c74 with relocation fields masked: the occupied arm yields the
+/// error as a value, both vacant arms yield Ok(OccupiedEntry), and one Result::map applies
+/// into_mut to the merged entry.
+#[inline(never)]
+pub fn candidate_x_result_map(set: &mut ValidatorSet, validator: Address) -> Result<(), ExchangeError> {
+    match set.validators.entry(validator) {
+        Entry::Occupied(_) => Err(ExchangeError::ValidatorAlreadyRegistered),
+        Entry::Vacant(VacantEntry::Small { deque, idx, key }) => {
+            deque_insert(deque, idx, (key, Stake::default()));
+            Ok(OccupiedEntry::Small { deque, idx })
+        }
+        Entry::Vacant(VacantEntry::Large(e)) => Ok(OccupiedEntry::Large(btree_insert_entry(e, Stake::default()))),
+    }
+    .map(|o| {
+        o.into_mut();
+    })
 }
 
 #[inline(never)]

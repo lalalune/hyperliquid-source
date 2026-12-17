@@ -29,7 +29,10 @@ pub use timeout_lane::{
 };
 mod timeout_storage;
 mod timeout_verify;
-pub use timeout_verify::{replay_timeout_ring, replay_timeout_ring_join, replay_timeout_tree};
+pub use timeout_verify::{
+    replay_timeout_ring, replay_timeout_ring_join, replay_timeout_scheduled_ring,
+    replay_timeout_tree,
+};
 mod tree_release;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

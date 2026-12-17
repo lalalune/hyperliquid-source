@@ -107,13 +107,15 @@ pub const GATED_TAG3_EXTRA: Address = [
     0x57, 0x95, 0xab, 0x6e, 0x71, 0xec, 0xbe, 0xfa, 0x25, 0x5f, 0xc4, 0x72, 0x8c, 0xc3, 0x48, 0x93, 0xba, 0x99, 0x2d, 0x44,
 ];
 
-/// Exact sorted set in static `0x64fdbb0` ([`GATED_TAG3_EXTRA`] plus the Mainnet set). Its only
-/// readers (`0x2aeb936`, `0x2cb6f56`) run after `cmp byte ptr [rbx + 0x72], 3`.
+/// Exact sorted set in static `0x64fdbb0` ([`GATED_TAG3_EXTRA`] plus the Mainnet set). All twelve
+/// RIP-relative references to it (and its `Once` state `0x64fdbc8`) sit in the fall-through block of
+/// `cmp byte ptr [rbx + 0x72], 3; jne` in `0x2aeaef0` / `0x2cb6500`, or in the cold `Once` block
+/// entered only from there.
 ///
 /// The `+0x72` gate byte is a `Chain` discriminant: in both node-run poll futures
-/// (`0x2aeaef0`, `0x2cb6500`) the init arm copies the future's byte `+0x70 -> +0x72`
+/// (`0x2aeaef0`, `0x2cb6500`) state 0 copies the future's byte `+0x70 -> +0x72`
 /// (`movzx eax, byte [rbx+0x70]; mov byte [rbx+0x72], al`) and the gated set is read only when that
-/// byte equals `3` (`ChainKind::Mainnet`). Evidence:
+/// byte equals `3` (`ChainKind::Mainnet`). Evidence and binary-derived gate records:
 /// `research/work-items/RE-015-node115-locus-chain-field-and-gate`.
 pub const GATED_TAG3_ADDRESSES: [Address; 5] = [
     GATED_TAG3_EXTRA,

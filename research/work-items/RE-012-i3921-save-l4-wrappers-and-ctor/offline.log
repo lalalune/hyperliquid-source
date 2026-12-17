@@ -1,0 +1,26 @@
+=== target sha256 ===
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+=== tool versions ===
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+=== build + write + verify + self-test + stage-check ===
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Finished `release` profile [optimized] target(s) in 2m 21s
+WROTE research/work-items/RE-012-i3921-save-l4-wrappers-and-ctor/bodies.bin (1266 B) and research/work-items/RE-012-i3921-save-l4-wrappers-and-ctor/records.json
+VERIFY PASS: 6 info-api FDEs (1266 B, 1092 raw-equal B, 46 relocs / 184 B, 1082/1082 non-reloc equal)
+SELF-TEST PASS: {"bit_flips_rejected": 6, "reloc_shifts_rejected": 46, "truncations_rejected": 6, "bad_kinds_rejected": 6}
+WROTE DELTA work/i3921/delta-batch2-save-l4-wrappers-and-ctor.json
+STAGED byte_progress info-api: {
+  "bytes": 46859,
+  "raw_equal_bytes": 41330,
+  "relocation_bytes": 5684,
+  "non_relocation_bytes": 41175,
+  "equal_non_relocation_bytes": 41175,
+  "windows": 174,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 174
+}

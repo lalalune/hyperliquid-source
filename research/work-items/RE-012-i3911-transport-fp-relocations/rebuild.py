@@ -522,8 +522,14 @@ def load_relocs(win: dict) -> list[dict]:
 
 
 def get_unlinked_window(win: dict) -> dict:
+    outer = win
     while "prior_candidate" in win and isinstance(win["prior_candidate"], dict) and "source" in win["prior_candidate"]:
         win = win["prior_candidate"]
+    if win is not outer:
+        merged = dict(outer)
+        merged.update(win)
+        merged.pop("prior_candidate", None)
+        return merged
     return win
 
 

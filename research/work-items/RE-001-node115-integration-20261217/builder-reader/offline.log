@@ -1,0 +1,92 @@
+Linux x86-64 #115 offline synthetic comparisons, original source a022237e78499403d26c929f636cf2dfc52e291f
+src, rust-toolchain.toml, research/components.json input Git blob/path digest 976c152d61c4b619d691281286f4cddc80e72ba8239ab797e46d258c08aab520
+Network namespace with loopback only, original UID and dropped capabilities
+CARGO_NET_OFFLINE=true CARGO_INCREMENTAL=0 CARGO_BUILD_JOBS=3 RUST_TEST_THREADS=2
+Python 3.12.3
+python3 -B verify.py > sample.tsv 2> trace.txt
+2ffa89d88a1ccd95af06da2945a1b0d053bc4e295294abacb642b3efcc65a20e sample.tsv
+9b540a26e973e2357f3cf955afa2e5407bfd0ccdcc0a495915098bdb5cd8e143 trace.txt
+hl-node metadata 352 packages 352 nodes 531 edges
+rustc 1.95.0 (59807616e 2026-04-14)
+host: x86_64-unknown-linux-gnu
+LLVM version: 22.1.2
++ cargo -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+2bbd37025312a75fcd5729dd1cf600c4fb1af91fa8cef1a68b62bf461c500bf9  src/info-api/Cargo.lock
+3d4b3b09d73f0a91302828b57d59be29079b6b6100ce2fd367aefc5f9cf05aa6  src/hl-node/Cargo.lock
+af95d89234565502b83427a04559d4e353ae1e7e9d059439962492580d460074  src/hl-node/src/http_server.rs
+0225b021dabea708532f1916ba4ef0dca22be9b36c6662bf571cc637dca9bcc3  src/info-api/src/handler.rs
+a73c58a5f3be36143cdc8ff7852a62046fe8240a580b4d5909001b58201bfec6  src/info-api/src/position.rs
+afea0ee34f5b7ec0900ddd6c4351d3bb292db7bc4400e63853feddc291f20b98  src/info-api/src/position/builder_approvals.rs
+e7a9ae0cd9bf66140dfa017dc4eb37066c72522ca567b480fc4461fc866c7654  src/info-api/tests/builder_approvals.rs
++ rustfmt --edition 2021 --check src/info-api/tests/builder_approvals.rs src/info-api/src/position/builder_approvals.rs ../probe.rs
++ cargo metadata --manifest-path src/hl-node/Cargo.toml --locked --offline --format-version 1
++ cargo test --manifest-path src/info-api/Cargo.toml --locked --offline
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test malformed_reachable_data_never_publishes_partial_results ... ok
+test three_distinct_owners_and_a_miss_use_the_256_byte_probe ... ok
+test tree_keys_and_fee_words_include_every_internal_separator ... ok
+test compact_read_covers_all_heads_and_the_native_eleventh_key ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo test --release --manifest-path src/info-api/Cargo.toml --locked --offline
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test malformed_reachable_data_never_publishes_partial_results ... ok
+test three_distinct_owners_and_a_miss_use_the_256_byte_probe ... ok
+test tree_keys_and_fee_words_include_every_internal_separator ... ok
+test compact_read_covers_all_heads_and_the_native_eleventh_key ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ cargo clippy --release --manifest-path src/info-api/Cargo.toml --locked --offline --test builder_approvals -- -D warnings
++ export APPROVAL_CASES=$OUT/sample.tsv
++ cargo test --manifest-path src/info-api/Cargo.toml --release --offline --locked --test approval_comparison -- --exact decoded_reader_queries --nocapture
+pages=74 approvals=206 approvedBuilders=30 maxBuilderFee=236 byte_matches=266
+test decoded_reader_queries ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
++ python3 -B ../controls.py
+owner_offset exit 101
+  left: 0
+ right: 206
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+skip_wrap exit 101
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+compact_value exit 101
+  left: "11936128519141120809"
+ right: "9"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+tree_value exit 101
+  left: "2097664"
+ right: "9999"
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+restored exit 0
+pages=74 approvals=206 approvedBuilders=30 maxBuilderFee=236 byte_matches=266
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+READER-PASS
+Prior probe assertion at the engine write boundary
+assertion failed: eng.write().unwrap().approve_builder_fee(owner, [0x55; 20], 0.00001).is_err()
+Additional integrated archive checks
+owners=21 entries=100 valid=26 invalid=5 mismatches [valid integrated, model, invalid integrated, model]=[0, 0, 0, 0]
+test approved_builders_probe ... ok
+approval_probe => 0
+approvals.tsv c10adcf60d3f111d7a95801726194dc012a5b0cf262561dda718f36c1d88ef51
++ cargo test --release --manifest-path src/hl-node/Cargo.toml --locked --offline --test info_state
+test requests_without_backing_state_fail_instead_of_reporting_zero ... ok
++ cargo rustc --release --manifest-path src/hl-node/Cargo.toml --bin hl-node --locked --offline -- -Clink-arg=-Wl,-Map=$OUT/current/hl-node.map
+CURRENT-PASS
+Existing dependent builds emitted warnings
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: `chrono` (lib) generated 1 warning
+warning: `hl-node` (lib) generated 1 warning (run `cargo fix --lib -p hl-node` to apply 1 suggestion)
+warning: `node115-outcome-payload` (lib) generated 4 warnings
+warning: `secp256k1-sys` (lib) generated 101 warnings
+warning: `secp256k1` (lib) generated 7 warnings
+warning: secp256k1-sys@0.10.0: /usr/include/x86_64-linux-gnu/bits/stdio2.h:85:1: error: expected identifier or '(' before '{' token
+db119362d7139e62209dc03e317adc91b602c3490d66a4e9220f83e08af0eb1c release/hl-node

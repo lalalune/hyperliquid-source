@@ -60,6 +60,43 @@ line); `codegen-units=1` with thin LTO; chrono 0.4.38 (vendored); a `static` in 
 (still folded under thin LTO); and `DateTime<Utc>` with `MAX_UTC`. None reproduces the pointer-select
 fallback, so no byte credit is claimed.
 
+## Second witness: BTreeMap `extract_if` iterator at 0x239afd0 (negative result)
+
+Observations (static disassembly of the target):
+
+- FDE `0x239afd0..0x239b31b` (843 B, 199 instructions) is one of the 133 FDEs that share the MAX constant.
+  Its only direct caller is `0x2dcf9d6`, inside FDE `0x2dcf770..0x2dcfb59` (1,001 B). That caller is not attributed
+  to any component yet, so this window gives no exchange credit.
+- The body has the shape of `ExtractIf::next` for a `BTreeMap` whose leaf has 20-byte slots at `+0x8`, 12-byte
+  `NaiveDateTime` slots at `+0xe4`, `parent_idx` at `+0x168`, `len` at `+0x16a` and edges at `+0x170`. Its result
+  is a 32-byte `Option<([u8; 20], NaiveDateTime)>` with the `None` niche at `+0x14`. The iterator state holds a single
+  predicate pointer at `+0x0`, and the leaf edge is at `+0x18..+0x30`.
+- The predicate loads `&f64` and `&NaiveDateTime` from one environment pointer. It calls GOT slot `0x64e0f70`
+  (`R_X86_64_RELATIVE` addend `0x15ed960`, a 545-byte `f64 -> Duration` helper that falls back to a millisecond
+  path through a GOT call). The predicate then saturates `as_nanos()` to `i64`, inlines `checked_add_signed`
+  (GOT slots `0x64e0f78` and `0x64e0aa0`, as in the cooldown) and makes the same pointer select into
+  `.rodata 0x4679d0`. The entry is removed when `deadline > now` is false.
+
+Probe (`probe2/`, MIT, same toolchain and profile as `probe/`, symbol mangling v0) compares 13 source shapes. Results are in `probe2/results.txt`:
+
+- Shape `prune_b`/`prune_c` (an outer closure capturing `secs`/`now`, wrapped by `|_, t| expired(t)`) reproduces
+  the iterator-state layout and the instruction count (199/199). This identifies the predicate as a closure that
+  captures another closure by reference (an inference).
+- Making the `f64 -> Duration` call opaque (`extern "Rust"`) and passing `*t` by value (`prune_d`/`prune_e`) moves
+  the key copy ahead of the call, as in the target.
+- No shape reproduces the MAX pointer select. This was tried with `unwrap_or(MAX)`, `as_ref().unwrap_or(&MAX)`, an
+  explicit `match` to `&MAX`, `map_or(&MAX, ..)`, `cmp::max`, `Ord::cmp`, `now < ..`, an in-crate `static` in
+  another module, opt-level 2/s/3, `debug=2` and `-C debug-assertions`. MAX is always folded to immediates (`rip_leas=0`).
+  The diff-line column counts unaligned lines and is only a rough ranking.
+- Remaining residuals are the frame size (`0x78` vs `0x88`), register assignment, the `try_seconds` range-check form
+  (`jb`/`0x...811` with a materialized bool vs `jbe`/`0x...810`) and the MAX fallback. Matched windows: 0.
+
+Inference: the pointer-select form is a property of the original build or source that is shared by all 133 FDEs.
+The likeliest candidate is a phi of field pointers that survives because the `checked_add_signed` failure edges stay
+as branches. Finding that one property is likely to unlock many windows at once. The cause is still unknown.
+
+Reproduce: `bash probe2/run.sh` (needs `rustfilt`, chrono 0.4.41 in the cargo cache).
+
 ## Reproduce
 
 ```bash

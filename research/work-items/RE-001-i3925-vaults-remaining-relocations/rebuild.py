@@ -55,6 +55,7 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 TARGET_SIZE = 105_896_032
 PACKET_REL = "research/work-items/RE-001-i3925-vaults-remaining-relocations"
 LATER_PACKET_EVIDENCE = "research/work-items/RE-001-i3925-sub-account-lookup-relocations/comparison.json"
+DEBUG_LITERALS_EVIDENCE = "research/work-items/RE-001-i3925-vaults-debug-literals/comparison.json"
 
 # Exact 20 remaining pre-Batch-2 masked vaults windows on main (after Batch 1 `3b1c4fc0b`).
 TARGET_WINDOW_IDS = [
@@ -615,7 +616,7 @@ def run_placement(root: Path, reg_path: Path):
     target_ws = []
     for wid in TARGET_WINDOW_IDS:
         w = by_id[wid]
-        while w.get("evidence") in (f"{PACKET_REL}/comparison.json", LATER_PACKET_EVIDENCE) and w.get("prior_candidate"):
+        while w.get("evidence") in (f"{PACKET_REL}/comparison.json", LATER_PACKET_EVIDENCE, DEBUG_LITERALS_EVIDENCE) and w.get("prior_candidate"):
             w = copy.deepcopy(w["prior_candidate"])
         target_ws.append(copy.deepcopy(w))
 
@@ -833,7 +834,7 @@ def main() -> None:
         applied = 0
         for w in delta["windows"]:
             cur = reg["windows"][by_id[w["id"]]]
-            if cur.get("evidence") == LATER_PACKET_EVIDENCE:
+            if cur.get("evidence") in (LATER_PACKET_EVIDENCE, DEBUG_LITERALS_EVIDENCE):
                 continue
             reg["windows"][by_id[w["id"]]] = w
             applied += 1

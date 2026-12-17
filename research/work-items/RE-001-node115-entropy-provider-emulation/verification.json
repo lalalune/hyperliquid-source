@@ -1,0 +1,201 @@
+{
+  "body_sha256": "c39ac07fd19059df50259545dcd8a007489d59283eab2dc1024a04032c34896f",
+  "bytes": 748,
+  "capstone": "5.0.7",
+  "cases": 47,
+  "controls": {
+    "padding-int3": {
+      "byte": "0f->cc",
+      "expected_to_differ": false,
+      "first": null,
+      "rows_changed": 0,
+      "va": "0x1771938"
+    },
+    "poll-eagain-compare-12": {
+      "byte": "0b->0c",
+      "expected_to_differ": true,
+      "first": "i-poll-eagain",
+      "rows_changed": 2,
+      "va": "0x1771bac"
+    },
+    "poll-events-2": {
+      "byte": "01->02",
+      "expected_to_differ": true,
+      "first": "p-enosys",
+      "rows_changed": 13,
+      "va": "0x1771ae5"
+    },
+    "probe-enosys-compare-39": {
+      "byte": "26->27",
+      "expected_to_differ": true,
+      "first": "p-enosys",
+      "rows_changed": 2,
+      "va": "0x17719bd"
+    },
+    "probe-eperm-compare-2": {
+      "byte": "01->02",
+      "expected_to_differ": true,
+      "first": "p-eperm",
+      "rows_changed": 1,
+      "va": "0x17719c3"
+    },
+    "random-open-flags-0x90000": {
+      "byte": "08->09",
+      "expected_to_differ": true,
+      "first": "p-enosys",
+      "rows_changed": 15,
+      "va": "0x1771abf"
+    },
+    "read-eintr-compare-5": {
+      "byte": "04->05",
+      "expected_to_differ": true,
+      "first": "f-eintr",
+      "rows_changed": 2,
+      "va": "0x1771a82"
+    },
+    "syscall-eintr-compare-5": {
+      "byte": "04->05",
+      "expected_to_differ": true,
+      "first": "g-eintr",
+      "rows_changed": 2,
+      "va": "0x1771986"
+    },
+    "syscall-errno-floor-0x80000009": {
+      "byte": "01->09",
+      "expected_to_differ": true,
+      "first": "g-errno0",
+      "rows_changed": 2,
+      "va": "0x1771932"
+    },
+    "unexpected-0x80000003": {
+      "byte": "02->03",
+      "expected_to_differ": true,
+      "first": "g-zero",
+      "rows_changed": 6,
+      "va": "0x1771a8b"
+    },
+    "uninit-sentinel-minus2": {
+      "byte": "ff->fe",
+      "expected_to_differ": true,
+      "first": "p-ok",
+      "rows_changed": 8,
+      "va": "0x177190e"
+    }
+  },
+  "coordinate_system": "ELF virtual addresses",
+  "executed_instructions": 196,
+  "fde": [
+    "0x17718f0",
+    "0x1771bdc"
+  ],
+  "globals": {
+    "device_fd": {
+      "initial": "UNINIT",
+      "section": ".data",
+      "va": "0x64f06b8"
+    },
+    "has_getrandom": {
+      "initial": "UNINIT",
+      "section": ".data",
+      "va": "0x64f06b0"
+    },
+    "mutex": {
+      "section": ".bss",
+      "va": "0x64ffec8"
+    }
+  },
+  "instructions": 202,
+  "limits": "Import bodies are hooks; kernel, libc and device behaviour, concurrency and entropy quality are not established.",
+  "paths": {
+    "0x448da3": "/dev/urandom",
+    "0x44d736": "/dev/random"
+  },
+  "slots": {
+    "0x64dfe78": "R_X86_64_GLOB_DAT close",
+    "0x64dffc8": "R_X86_64_GLOB_DAT __errno_location",
+    "0x64e06b8": "R_X86_64_GLOB_DAT syscall",
+    "0x64e2300": "R_X86_64_GLOB_DAT pthread_mutex_lock",
+    "0x64e2308": "R_X86_64_GLOB_DAT pthread_mutex_unlock",
+    "0x64e2310": "R_X86_64_GLOB_DAT read",
+    "0x64e2318": "R_X86_64_GLOB_DAT open",
+    "0x64e2320": "R_X86_64_GLOB_DAT poll"
+  },
+  "statuses": {
+    "0x0": [
+      "g-full",
+      "g-split",
+      "g-bytewise",
+      "g-eintr",
+      "g-eintr-split",
+      "g-cache-2",
+      "g-len0",
+      "p-ok",
+      "p-enosys",
+      "p-eperm",
+      "p-einval",
+      "p-errno0",
+      "p-positive",
+      "p-len0",
+      "p-len0-enosys",
+      "f-cached",
+      "f-split",
+      "f-eintr",
+      "f-fd-upper-bits",
+      "f-len0",
+      "i-ok",
+      "i-race",
+      "i-open-eintr",
+      "i-poll-eintr",
+      "i-poll-eagain",
+      "i-poll-zero",
+      "i-fd0"
+    ],
+    "0x2": [
+      "i-random-enoent"
+    ],
+    "0x26": [
+      "g-enosys-cached"
+    ],
+    "0x5": [
+      "i-read-eio"
+    ],
+    "0x80000001": [
+      "g-errno0",
+      "g-errno-negative",
+      "f-errno0",
+      "i-random-errno0",
+      "i-poll-errno0",
+      "i-urandom-errno0"
+    ],
+    "0x80000002": [
+      "g-zero",
+      "g-minus2",
+      "g-overcount",
+      "g-split-overcount",
+      "f-eof",
+      "f-overcount"
+    ],
+    "0xb": [
+      "g-eagain",
+      "f-eagain"
+    ],
+    "0xc": [
+      "i-poll-enomem"
+    ],
+    "0xd": [
+      "i-urandom-eacces"
+    ],
+    "0xe": [
+      "g-efault"
+    ]
+  },
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "unexecuted_padding": [
+    "0x1771938",
+    "0x177196e",
+    "0x1771a3d",
+    "0x1771a64",
+    "0x1771aab",
+    "0x1771b15"
+  ]
+}

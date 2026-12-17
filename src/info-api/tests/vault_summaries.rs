@@ -163,10 +163,18 @@ fn cutoff_matches_the_emulated_handler_window() {
 fn builder_matches_the_emulated_cache_builder() {
     assert_eq!(scalar("tvl_divisor").parse::<f64>().unwrap(), TVL_SCALE);
     let rows = vectors("builder_vectors");
-    assert_eq!(rows.len(), 9);
+    assert_eq!(rows.len(), 13);
     let relationship = VaultRelationship::Child;
+    // Equities whose tvl bits differ between `/ 1e6` and `* (1.0 / 1e6)`: the rows must
+    // reject a model that multiplies by the reciprocal.
+    let mut reciprocal_mismatches = 0;
     for row in rows {
         let fields: Vec<&str> = row.split(' ').collect();
+        let equity: i64 = fields[0].parse().unwrap();
+        let tvl_bits = u64::from_str_radix(fields[2], 16).unwrap();
+        if (equity as f64 * (1.0 / TVL_SCALE)).to_bits() != tvl_bits {
+            reciprocal_mismatches += 1;
+        }
         let source = VaultSummarySource {
             name: "v",
             vault_address: [0xa0; 20],
@@ -175,18 +183,15 @@ fn builder_matches_the_emulated_cache_builder() {
             relationship: &relationship,
             create_time_millis: fields[1].parse().unwrap(),
         };
-        let record = VaultSummary::from_source(&source, fields[0].parse().unwrap());
-        assert_eq!(
-            record.tvl.to_bits(),
-            u64::from_str_radix(fields[2], 16).unwrap(),
-            "{row}"
-        );
+        let record = VaultSummary::from_source(&source, equity);
+        assert_eq!(record.tvl.to_bits(), tvl_bits, "{row}");
         assert_eq!(
             record.create_time_millis,
             fields[3].parse::<u64>().unwrap(),
             "{row}"
         );
     }
+    assert_eq!(reciprocal_mismatches, 4);
 }
 
 #[test]

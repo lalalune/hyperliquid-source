@@ -301,11 +301,12 @@ impl WithdrawalTracker {
         // 0x452704b selects the chain, but the source stays 'a'.
         let chain: u64 = if mode == 3 { 42161 } else { 421614 };
         let mut fields = [0; 160];
+        // Preserve the hash call order at 0x169e950, independent of word order.
+        fields[32..64].copy_from_slice(&keccak(b"Exchange"));
+        fields[64..96].copy_from_slice(&keccak(b"1"));
         fields[..32].copy_from_slice(&keccak(
             b"EIP712Domain(string name,string version,uint256 chainId,address verifyingContract)",
         ));
-        fields[32..64].copy_from_slice(&keccak(b"Exchange"));
-        fields[64..96].copy_from_slice(&keccak(b"1"));
         fields[120..128].copy_from_slice(&chain.to_be_bytes());
         // Present zero verifying contract, absent salt.
         let domain = keccak(&fields);
