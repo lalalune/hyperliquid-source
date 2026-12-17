@@ -1,0 +1,173 @@
+{
+  "base": "d448906aa8ddf1433cf75a57e8d4757c278f0a54",
+  "pins": {
+    "research/work-items/RE-002-node115-rmp-encode-link/linked-code.bin": "a42883f07295ea15c559b7c35269bf519b1796472a69b75de126487b7dffe2b3",
+    "research/work-items/RE-002-node115-rmp-encode-link/linked-comparison.json": "3b38eac43e897ec8c3096c84a58072212ca80c09ce98cb1ea32447f920db4897",
+    "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin": "0aa9441f8f222aafc22f157c1570dc6a3065ba7478cdae8ca5ea23a85f4ca3b1",
+    "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json": "858e8a118998083e0b2e954b0fd356eaff3bec57a66ea239e11ae5854ddf54ae",
+    "research/work-items/RE-007-node115-dex-registry-identity-batch-5/bodies.bin": "620834434c46466a5f22dabb1d7c621df62e368182034edc6683994921553738",
+    "research/work-items/RE-001-node115-exact-copy-registration/differing.json": "6d12ddbf262e7911aaee232ca6bb84dbd3aa9df5e88257a632340595bbede90e"
+  },
+  "rows": [
+    {
+      "id": "node115-rmp-encode-41c6110",
+      "label": "rmp (0.8.14) _ZN3rmp6encode3str9write_str17h20278b576b88f0fbE",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 68968720,
+      "end": 68969990,
+      "target_body_sha256": "3f79f254c5b2d59af4407762eb70a62216bc1c0f8e157e54113b67c5591e0109",
+      "source": {
+        "path": "research/work-items/RE-002-node115-rmp-encode-link/linked-code.bin",
+        "encoding": "binary",
+        "offset": 23567,
+        "length": 1270,
+        "body_sha256": "3f79f254c5b2d59af4407762eb70a62216bc1c0f8e157e54113b67c5591e0109"
+      },
+      "evidence": "research/work-items/RE-002-node115-rmp-encode-link/linked-comparison.json",
+      "source_kind": "Rust rmp 0.8.14 encoding",
+      "relocations": null,
+      "boundary_basis": "Complete source function and authenticated ELF FDE. Compiler field roles and separate helper references place the encoder calls.",
+      "resolved_relocations": []
+    },
+    {
+      "id": "node115-deps-wave-alloy-serde-3d3ee70",
+      "label": "alloy_serde 2.6.1 _ZN11alloy_serde8quantity3opt9serialize17he82f6d8f9bba10e9E",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 64220784,
+      "end": 64221028,
+      "target_body_sha256": "687a47ec74465c64d588d13e9adefaaec4297d287263eb4431ccb16960bae91a",
+      "source": {
+        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin",
+        "encoding": "binary",
+        "offset": 101013,
+        "length": 244,
+        "body_sha256": "79c6367f84c249bb0f995ebf5c174b3c726d43acfdde84b574933939019953f8"
+      },
+      "source_kind": "rustc 1.95.0 ThinLTO build of the vendored Alloy and serde crates",
+      "boundary_basis": "Complete .eh_frame .text FDE and complete compiler function",
+      "evidence": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+      "relocations": {
+        "path": "research/work-items/RE-002-node115-deps-wave-alloy-serde/census.json",
+        "pointer": [
+          "records",
+          267,
+          "relocations"
+        ]
+      },
+      "resolved_relocations": [
+        {
+          "offset": 34,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-dcopy-43cbb90",
+      "label": "same compiled body as node115-i3920-hip3-serde5-44f9180 (0x44f9180), but 2 of 3 callee/data referents differ: +0x14 0x7d08a9->0x7ca6be, +0x3d 0x3c6f4e0->0x3d3ee70. Concrete type not established",
+      "component": "dex-registry",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 71089040,
+      "end": 71089132,
+      "target_body_sha256": "b3373cbac68dcd2e719c9e5e4065f499fb341d6e114ba3bee6fa64ce0bab2487",
+      "source": {
+        "path": "research/work-items/RE-007-node115-dex-registry-identity-batch-5/bodies.bin",
+        "encoding": "binary",
+        "offset": 10717,
+        "body_sha256": "de27f6f1df05afecf7a462f2803edb9ff7882ba35ccc6d9bcc2bf854291244cc",
+        "length": 92
+      },
+      "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+      "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "pointer": [
+          "records",
+          712,
+          "relocations"
+        ]
+      },
+      "resolved_relocations": [
+        {
+          "offset": 20,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "type": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-dcopy-43cc450",
+      "label": "same compiled body as node115-i3920-hip3-serde5-44f9180 (0x44f9180), but 2 of 3 callee/data referents differ: +0x14 0x7d08a9->0x7ca697, +0x3d 0x3c6f4e0->0x3d3ee70. Concrete type not established",
+      "component": "dex-registry",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 71091280,
+      "end": 71091372,
+      "target_body_sha256": "ab3cc5b7bb56a79e4fda11cbfee42bc57f3dac186c207efb35da84bc7ce05ce9",
+      "source": {
+        "path": "research/work-items/RE-007-node115-dex-registry-identity-batch-5/bodies.bin",
+        "encoding": "binary",
+        "offset": 10717,
+        "body_sha256": "de27f6f1df05afecf7a462f2803edb9ff7882ba35ccc6d9bcc2bf854291244cc",
+        "length": 92
+      },
+      "source_kind": "compiled body of the source window, reused for a copy whose callees or data differ",
+      "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+      "evidence": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+      "relocations": {
+        "path": "research/work-items/RE-001-node115-exact-copy-registration/differing.json",
+        "pointer": [
+          "records",
+          714,
+          "relocations"
+        ]
+      },
+      "resolved_relocations": [
+        {
+          "offset": 20,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 36,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "type": 4,
+          "addend": -4
+        }
+      ]
+    }
+  ]
+}
