@@ -129,6 +129,16 @@ pub enum TimeoutHandlerError {
     Stake(crate::TimeoutStakeError),
 }
 
+/// Boundaries in 0x2e13ea0. RequestAncestor describes the input to
+/// 0x2e20050, before the helper decides whether to enqueue anything.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub enum ProposalStep<E> {
+    NotScheduled,
+    GuardRejected(crate::TryProposeDecision<E>),
+    RequestAncestor { hash: [u8; 32], argument: u32 },
+    AncestorsReady { excluded: BTreeSet<[u8; 32]> },
+}
+
 /// Result of `0x2e20b00` (`collect_uncommitted_ancestors`).
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub enum AncestorChainOutcome {
@@ -171,6 +181,8 @@ pub enum TryVoteOutcome<PE> {
 #[derive(Clone, Debug, Default)]
 pub struct HotStuffVoteState {
     pub committed_round: u64,
+    /// State+0x388, used for a zero hash at either depth in 0x2e20b00.
+    pub zero_hash_round: u64,
     pub last_voted_round: u64,
     pub min_vote_time_nanos: u64,
     pub vote_pacing_enabled: bool,
@@ -204,6 +216,44 @@ impl VoteMembership for BTreeSet<Address> {
 }
 
 impl HotStuffVoteState {
+    /// Follow the synchronous call at 0x2e11a27 through the two exits
+    /// of the ancestor query. No proposal has been written at this point.
+    pub fn handle_timeout_and_proposal<P: ProposerProvider + BlockProposerProvider>(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        input: crate::SignedTimeoutInput,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+        primitives: &impl crate::AdmissionPrimitives,
+        proposers: &P,
+        last_proposed_round: u64,
+    ) -> Result<(TimeoutHandlerOutcome, ProposalStep<P::Error>), TimeoutHandlerError> {
+        let result =
+            self.handle_signed_timeout(rounds, input, context, stakes, primitives, proposers)?;
+        if !matches!(&result, TimeoutHandlerOutcome::Checked { check, .. } if check.should_try_propose)
+        {
+            return Ok((result, ProposalStep::NotScheduled));
+        }
+        let decision =
+            self.proposal_guards(rounds, last_proposed_round, context, stakes, proposers);
+        if decision != crate::TryProposeDecision::Propose {
+            return Ok((result, ProposalStep::GuardRejected(decision)));
+        }
+        // The guard has resolved the full QC. It can be newer than the TC's QC.
+        let Some(StoredQc::Full(qc)) = &self.highest_qc else {
+            unreachable!("proposal eligibility requires a full QC");
+        };
+        let step = match self.collect_uncommitted_ancestors(qc.hash) {
+            AncestorChainOutcome::MissingBlock(hash) => {
+                ProposalStep::RequestAncestor { hash, argument: 5 }
+            }
+            AncestorChainOutcome::Complete { ancestor_tx_hashes } => ProposalStep::AncestorsReady {
+                excluded: ancestor_tx_hashes.into_iter().collect(),
+            },
+        };
+        Ok((result, step))
+    }
+
     /// Proposal entry through membership (0x2e13ea0..0x2e14355).
     /// A QC refresh may itself advance the round and clear the retained TC.
     pub fn proposal_guards<P: ProposerProvider + BlockProposerProvider>(
@@ -421,7 +471,7 @@ impl HotStuffVoteState {
 
         loop {
             if cur_hash == GENESIS_HASH {
-                if self.committed_round == 0 {
+                if self.committed_round == self.zero_hash_round {
                     return AncestorChainOutcome::Complete { ancestor_tx_hashes };
                 }
                 return AncestorChainOutcome::MissingBlock(cur_hash);

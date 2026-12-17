@@ -317,3 +317,100 @@ fn proposal_uses_stake_keys_only_after_leader_and_unsigned_watermark() {
         }
     );
 }
+
+#[test]
+fn zero_hash_compares_both_state_rounds() {
+    use AncestorChainOutcome::*;
+    for (committed, anchor, ok) in [
+        (0, 0, true),
+        (0, 1, false),
+        (8, 7, false),
+        (8, 8, true),
+        (8, 9, false),
+        (u64::MAX, u64::MAX, true),
+    ] {
+        let votes = HotStuffVoteState {
+            committed_round: committed,
+            zero_hash_round: anchor,
+            ..Default::default()
+        };
+        assert_eq!(
+            votes.collect_uncommitted_ancestors([0; 32]),
+            if ok {
+                Complete {
+                    ancestor_tx_hashes: vec![],
+                }
+            } else {
+                MissingBlock([0; 32])
+            }
+        );
+    }
+}
+
+#[test]
+fn timeout_to_proposal_uses_retained_qc_and_reports_deeper_missing_hash() {
+    use node115_consensus::voting::ProposalStep::*;
+    let f = Fixture::new();
+    let schedule = Schedule(501, 250, Ok(A));
+    let mut rounds = RoundState::new(A, 500);
+    let mut votes = HotStuffVoteState::default();
+    let first = votes
+        .handle_timeout_and_proposal(&mut rounds, input(A, 501), &CTX, &f, &f, &schedule, 0)
+        .unwrap();
+    assert_eq!(first.1, NotScheduled);
+    let mut retained = input(A, 500).high_qc;
+    retained.f30 = 400;
+    retained.hash = [7; 32];
+    votes.process_certificate(&mut rounds, &schedule, retained.clone());
+    let mut missing = [0; 32];
+    missing[31] = 1;
+    votes.pending_blocks.insert(
+        retained.hash,
+        PendingBlockHeader {
+            block_hash: retained.hash,
+            parent_hash: missing,
+            parent_round: 399,
+            block_round: 400,
+            validator_set_round: 250,
+            timestamp_nanos: 1,
+            tx_hashes: vec![[8; 32], [9; 32], [8; 32]],
+        },
+    );
+    for (last, parent, expected) in [
+        (
+            501,
+            missing,
+            GuardRejected(TryProposeDecision::AlreadyProposedForRound {
+                last_proposed_round: 501,
+            }),
+        ),
+        (
+            500,
+            missing,
+            RequestAncestor {
+                hash: missing,
+                argument: 5,
+            },
+        ),
+        (
+            500,
+            [0; 32],
+            AncestorsReady {
+                excluded: [[8; 32], [9; 32]].into(),
+            },
+        ),
+    ] {
+        let mut v = votes.clone();
+        v.pending_blocks
+            .get_mut(&retained.hash)
+            .unwrap()
+            .parent_hash = parent;
+        let mut r = rounds.clone();
+        let (_, step) = v
+            .handle_timeout_and_proposal(&mut r, input(B, 900), &CTX, &f, &f, &schedule, last)
+            .unwrap();
+        assert_eq!(step, expected);
+        assert_eq!(r.round, 501);
+        assert_eq!(r.last_tc.unwrap().high_qc.hash, [0; 32]);
+    }
+}
