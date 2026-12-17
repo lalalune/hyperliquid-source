@@ -9,7 +9,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,939,181 | 4,753 |
-| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 54,584 | 165 |
+| [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 56,539 | 168 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 61,504 | 126 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 77,037 | 176 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 284,244 | 712 |
@@ -75,9 +75,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 54,203,943/83,719,936 bytes (64.74437%). Raw-equal positions: 52,234,470/83,719,936 (62.39191%). Whole ELF reproduced: no.
+Compared .text: 54,205,898/83,719,936 bytes (64.74670%). Raw-equal positions: 52,236,330/83,719,936 (62.39414%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 110,239 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 110,242 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -104845,6 +104845,9 @@ Of 135,313 node #115 unwind-index entries, 110,239 start at the address of a com
 | [node115 serialization clean-room ForwardFrame SizeWriter encoder 0x581ec90..0x581f151 (1,217 B, 33 relocs)](../research/work-items/RE-005-node115-serialization-forward-frame-encoders/records.json) | `0x581ec90..0x581f151` | first-party clean-room rebuild | 1,121/1,217 (92.11%) |
 | [node115 serialization clean-room ForwardFrame VecWriter encoder 0x581f160..0x581f797 (1,591 B, 26 relocs)](../research/work-items/RE-005-node115-serialization-forward-frame-encoders/records.json) | `0x581f160..0x581f797` | first-party clean-room rebuild | 1,514/1,591 (95.16%) |
 | [node115 serialization clean-room 9-variant consensus message SizeWriter encoder 0x581dc30..0x581e350 (1,824 B, 41 relocs)](../research/work-items/RE-005-node115-serialization-forward-frame-encoders/records.json) | `0x581dc30..0x581e350` | first-party clean-room rebuild | 1,704/1,824 (93.42%) |
+| [node115 serialization clean-room <(NodeIp, PeerConnectionStatus) as Decode>::decode CGU-1 twin 0x26e5710..0x26e58d8 (456 B, 4 relocs)](../research/work-items/RE-005-node115-serialization-codec-wave4/records.json) | `0x26e5710..0x26e58d8` | first-party clean-room rebuild | 442/456 (96.93%) |
+| [node115 serialization clean-room <&EnumTwoArcs as Encode>::encode VecWriter 0x4fb5ce0..0x4fb5fa2 (706 B, 13 relocs)](../research/work-items/RE-005-node115-serialization-codec-wave4/records.json) | `0x4fb5ce0..0x4fb5fa2` | first-party clean-room rebuild | 663/706 (93.91%) |
+| [node115 serialization clean-room encode_to_vec_ref::<Arc<MainBox>> 0x5822c50..0x5822f69 (793 B, 12 relocs)](../research/work-items/RE-005-node115-serialization-codec-wave4/records.json) | `0x5822c50..0x5822f69` | first-party clean-room rebuild | 755/793 (95.21%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x25d1ea0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x25d1ea0..0x25d1f39` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x468cd50)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x468cd50..0x468cde9` | first-party clean-room rebuild | 153/153 (100.00%) |
 | [l1/c_staking StakingLink (3-variant) RMP visit_str (0x5355580)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x5355580..0x5355619` | first-party clean-room rebuild | 153/153 (100.00%) |
