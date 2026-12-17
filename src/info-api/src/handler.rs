@@ -22,6 +22,7 @@ use node115_json_error_position::position as json_error_position;
 use node115_json_string_scanner::{scan as scan_json_string, Output as ScanOutput};
 
 use crate::request::{parse_info_request_kind, InfoRequestKind, RequestParseError};
+use crate::response::vault_summaries::{creation_cutoff, write_vault_summaries, VaultSummaryCache};
 use crate::response::DelegatorSummary;
 use crate::router::{
     check_request_access, sanitize_elapsed_secs, RequestAccess, HANDLE_REQUEST_RATE_LIMITER,
@@ -162,6 +163,10 @@ pub struct InfoStateSnapshot {
     pub height: u64,
     pub exchange_time_ms: u64,
     pub perp_universe: Vec<PerpMetaEntry>,
+    /// Cache after the count check in the vaultSummaries future.
+    pub vault_cache: VaultSummaryCache,
+    /// Injected wall clock at the cache read, independent of the exchange timestamp.
+    pub vault_now_ms: u64,
     pub spot_meta_json: String,
     pub clearinghouse_states: BTreeMap<[u8; 20], PerpClearinghouseSummary>,
     pub spot_balances: BTreeMap<[u8; 20], Vec<SpotBalanceSummary>>,
@@ -182,6 +187,8 @@ impl InfoStateSnapshot {
             height,
             exchange_time_ms,
             perp_universe: Vec::new(),
+            vault_cache: VaultSummaryCache::default(),
+            vault_now_ms: exchange_time_ms,
             spot_meta_json: r#"{"tokens":[],"universe":[]}"#.to_string(),
             clearinghouse_states: BTreeMap::new(),
             spot_balances: BTreeMap::new(),
@@ -308,6 +315,24 @@ impl InfoApiServer {
                 status: HTTP_STATUS_OK,
                 body: format!("[{}]", self.format_perp_meta_json()),
             },
+            InfoRequestKind::VaultSummaries => {
+                let leader = match top_level_value(body, "leader") {
+                    None => None,
+                    Some(value) if value.starts_with(b"null") => None,
+                    Some(_) => match extract_required_address_field(body, "leader") {
+                        Ok(address) => Some(address),
+                        Err(response) => return response,
+                    },
+                };
+                let cutoff = creation_cutoff(self.snapshot.vault_now_ms);
+                let rows = self.snapshot.vault_cache.get(leader.as_ref(), cutoff);
+                let mut json = Vec::new();
+                write_vault_summaries(&mut json, &rows).expect("Vec write");
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: String::from_utf8(json).expect("vault JSON is UTF-8"),
+                }
+            }
             InfoRequestKind::SpotMeta => InfoHttpResponse {
                 status: HTTP_STATUS_OK,
                 body: self.snapshot.spot_meta_json.clone(),
@@ -539,7 +564,6 @@ impl InfoApiServer {
             InfoRequestKind::OutcomeMeta
             | InfoRequestKind::OutcomeDeployerLimits
             | InfoRequestKind::ActiveAssetData
-            | InfoRequestKind::VaultSummaries
             | InfoRequestKind::UserVaultEquities
             | InfoRequestKind::LeadingVaults
             | InfoRequestKind::ExtraAgents
@@ -643,6 +667,19 @@ fn extract_required_address_field(body: &[u8], field: &str) -> Result<[u8; 20], 
 
 /// Extract a top-level JSON string field using node #115's strict `node115-json-string-scanner`.
 pub fn extract_top_level_string_field(body: &[u8], target_key: &str) -> Option<String> {
+    let value = top_level_value(body, target_key)?;
+    if value.first() != Some(&b'"') {
+        return None;
+    }
+    let mut scratch = Vec::new();
+    let mut cursor = 1;
+    let bytes = match scan_json_string(value, &mut cursor, &mut scratch).ok()? {
+        ScanOutput::Borrowed(b) | ScanOutput::Scratch(b) => b.to_vec(),
+    };
+    String::from_utf8(bytes).ok()
+}
+
+fn top_level_value<'a>(body: &'a [u8], target_key: &str) -> Option<&'a [u8]> {
     let mut cursor = 0usize;
     while cursor < body.len() && matches!(body[cursor], b' ' | b'\t' | b'\n' | b'\r') {
         cursor += 1;
@@ -676,15 +713,7 @@ pub fn extract_top_level_string_field(body: &[u8], target_key: &str) -> Option<S
                     cursor += 1;
                 }
                 if key == target_key.as_bytes() {
-                    if body.get(cursor) != Some(&b'"') {
-                        return None;
-                    }
-                    cursor += 1;
-                    scratch.clear();
-                    let val = match scan_json_string(body, &mut cursor, &mut scratch).ok()? {
-                        ScanOutput::Borrowed(b) | ScanOutput::Scratch(b) => b.to_vec(),
-                    };
-                    return String::from_utf8(val).ok();
+                    return body.get(cursor..);
                 }
                 // Skip non-matching value
                 match body.get(cursor)? {
