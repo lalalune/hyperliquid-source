@@ -41,3 +41,32 @@ impl WithdrawalInputs {
         }
     }
 }
+
+extern crate alloc;
+
+impl WithdrawalInputs {
+    /// Search the circular form and perform the occupied update only.
+    /// Requires unique sorted keys. A miss stops before conversion or insert.
+    pub fn probe_ring(
+        &self,
+        rows: &mut self::alloc::collections::VecDeque<crate::WithdrawalRow>,
+    ) -> Option<SlotProbe> {
+        if self.tagged[0] != 1 {
+            return None;
+        }
+        let key = self.tagged[1..].try_into().unwrap();
+        match crate::withdrawal_position(rows, key) {
+            Ok(index) => {
+                let words = &mut rows[index].1;
+                let mut previous = [0; 72];
+                for (i, word) in words.iter_mut().enumerate() {
+                    let range = i * 8..i * 8 + 8;
+                    previous[range.clone()].copy_from_slice(&word.to_le_bytes());
+                    *word = u64::from_le_bytes(self.auxiliary[range].try_into().unwrap());
+                }
+                Some(SlotProbe::Replaced { index, previous })
+            }
+            Err(index) => Some(SlotProbe::Vacant(index)),
+        }
+    }
+}

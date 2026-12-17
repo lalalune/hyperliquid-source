@@ -39,3 +39,26 @@ fn tree_snapshot_guards_and_tail() {
     assert_eq!(input.probe_tree_node(&mut node), None);
     assert_eq!(node, original);
 }
+
+#[test]
+fn ring_miss_hit_and_tag_guard() {
+    let mut input = request();
+    let mut rows = std::collections::VecDeque::new();
+    assert_eq!(input.probe_ring(&mut rows), Some(SlotProbe::Vacant(0)));
+    rows.push_front(([0; 32], [0; 9]));
+    rows.push_back((input.tagged[1..].try_into().unwrap(), [u64::MAX; 9]));
+    assert_eq!(
+        input.probe_ring(&mut rows),
+        Some(SlotProbe::Replaced {
+            index: 1,
+            previous: [255; 72]
+        })
+    );
+    assert_eq!(rows[1].1[8].to_le_bytes(), [80, 81, 82, 83, 84, 85, 86, 87]);
+    let old = rows.clone();
+    input.tagged[32] = 127;
+    assert_eq!(input.probe_ring(&mut rows), Some(SlotProbe::Vacant(1)));
+    input.tagged[0] = 0;
+    assert_eq!(input.probe_ring(&mut rows), None);
+    assert_eq!(rows, old);
+}
