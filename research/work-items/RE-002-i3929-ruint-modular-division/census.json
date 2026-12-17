@@ -1,0 +1,515 @@
+{
+ "schema_version": 1,
+ "target": "artifacts/node/115/hl-node",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "window_count": 2,
+ "total_bytes": 15386,
+ "raw_equal_bytes": 15100,
+ "unique_bodies": 2,
+ "bodies_sha256": "af1bf7f2bedd076218a1d0fc5f0906d4e0660d8d60a67b5caed9ca5e1cecb51e",
+ "callee_rows": {
+  "different length": 1
+ },
+ "records": [
+  {
+   "id": "node115-i3929-ruintmod-43bfc80",
+   "start": 71040128,
+   "end": 71049037,
+   "bytes": 8909,
+   "target_body_sha256": "2414052e23f087872bb055b41ef4fadd3b4e52ccb98d933eb400fb247da33726",
+   "harness_crate": "hl_i3929_ruint_mod",
+   "source_symbol": "_ZN5ruint7modular42_$LT$impl$u20$ruint..Uint$LT$_$C$_$GT$$GT$14mul_mod_by_ref17hf33b78c21b32176fE",
+   "source_body_sha256": "f3838c65ee268e01d698144472fa9dd8db79d99b9203a196064d9b283a9004c2",
+   "source_offset": 0,
+   "raw_equal_bytes": 8767,
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/knuth.rs:125",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/knuth.rs:138",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/knuth.rs:141",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/knuth.rs:143",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/knuth.rs:149",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/mod.rs:66",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/reciprocal.rs:95",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/small.rs:177",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/small.rs:188",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/small.rs:229",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/small.rs:318",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/small.rs:83"
+   ],
+   "calls": [
+    {
+     "callee": "_ZN5ruint10algorithms10sub_x86_64",
+     "destination": 71032832,
+     "body": "different length",
+     "sites": [
+      1379
+     ]
+    }
+   ],
+   "relocations": [
+    {
+     "offset": 1379,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1537,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1944,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3543,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3604,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 4648,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 6094,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 6958,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 6975,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 6998,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 8296,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 8302,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 8369,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 8375,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 8382,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 8388,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 8457,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 8463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 8470,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 8476,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 8749,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 8755,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 8804,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 8810,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 8817,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 8823,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 8847,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 8853,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 8860,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 8866,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 8873,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 8879,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 8886,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 8892,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 8899,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 8905,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "id": "node115-i3929-ruintmod-43c1f50",
+   "start": 71049040,
+   "end": 71055517,
+   "bytes": 6477,
+   "target_body_sha256": "9b589ae93f401dbf302337a6315cdad1b25cde8f2a80df75378f1bf4f3d0fe1d",
+   "harness_crate": "hl_i3929_ruint_mod",
+   "source_symbol": "_ZN5ruint7modular42_$LT$impl$u20$ruint..Uint$LT$_$C$_$GT$$GT$21div_rem_bits_plus_one17h607f1f4fa5094668E",
+   "source_body_sha256": "ca118560c16432385e1ef3f7cf3e17c3cad932bdc3c8231cbff0c954d2e23d83",
+   "source_offset": 8909,
+   "raw_equal_bytes": 6333,
+   "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/knuth.rs:125",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/knuth.rs:138",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/knuth.rs:141",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/knuth.rs:143",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/knuth.rs:149",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/mod.rs:66",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/reciprocal.rs:95",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/small.rs:177",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/small.rs:188",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/small.rs:229",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/small.rs:318",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/ruint/src/algorithms/div/small.rs:83"
+   ],
+   "calls": [],
+   "relocations": [
+    {
+     "offset": 459,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 854,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1740,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2189,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3856,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3887,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 3941,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 4622,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5973,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 5984,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 6259,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 6265,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 6294,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 6300,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 6307,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 6313,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 6342,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 6348,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 6355,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 6361,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 6376,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 6382,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 6389,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 6395,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 6402,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 6408,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 6415,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 6421,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 6428,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 6434,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 6441,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 6447,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 6454,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 6460,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 6467,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 6473,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ]
+  }
+ ]
+}
