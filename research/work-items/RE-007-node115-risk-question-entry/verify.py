@@ -155,6 +155,10 @@ def pick(funcs, name, size=None, calls=None):
     if calls is not None:
         # Same-named, same-sized monomorphs: keep the one with a relocation naming this callee.
         hits = [k for k in hits if any(calls in (row.get("symbol") or "") for row in funcs[k][1])]
+    if len(hits) > 1 and len({funcs[k][0] for k in hits}) == 1 and len(
+            {tuple((r["offset"], re.sub(r"17h[0-9a-f]{16}E", "", r.get("symbol") or "")) for r in funcs[k][1])
+             for k in hits}) == 1:
+        hits = sorted(hits)[:1]  # byte- and relocation-identical twins (VecDeque<u64> / VecDeque<Qid>: symbols differ only by hash)
     if len(hits) != 1:
         raise ValueError(f"expected one symbol for {name}, found {hits}")
     return funcs[hits[0]]

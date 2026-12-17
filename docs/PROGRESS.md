@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 212,713 | 261 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 113,314 | 400 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 138,029 | 464 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 150,703 | 586 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 154,508 | 589 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 130,824 | 395 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 54,499 | 177 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,780 | 182 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,795,867/83,719,936 bytes (47.53452%). Raw-equal positions: 38,789,331/83,719,936 (46.33225%). Whole ELF reproduced: no.
+Compared .text: 39,799,672/83,719,936 bytes (47.53906%). Raw-equal positions: 38,792,863/83,719,936 (46.33647%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,463 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,466 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -96564,5 +96564,8 @@ Of 135,313 node #115 unwind-index entries, 96,463 start at the address of a comp
 | [rayon_core unmatched same-extent candidate: _ZN10rayon_core8registry9in_worker17h03d0fc8c207f90b9E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x3b917f0..0x3b91898` | published-crate rebuild | 135/168 (80.36%) |
 | [rayon_core unmatched same-extent candidate: _ZN10rayon_core8registry9in_worker17h03d0fc8c207f90b9E](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x3b91980..0x3b91a28` | published-crate rebuild | 135/168 (80.36%) |
 | [ethabi relocation-qualified match: _ZN195_$LT$ethabi..state_mutability.._..$LT$impl$u20$serde_core..de..Deserialize$u20$for$u20$eth](../research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json) | `0x3bd7330..0x3bd74c6` | published-crate rebuild | 374/406 (92.12%) |
+| [serialize_entry::<str, pair list> for field sotq of SettledOutcomeHistory (0x3c03df0): 24-byte elements written as [u64 at +0x8, u64 at +0x10], both through the itoa u64 writer 0x3d169d0; the qword at +0x0 is not read (0x465e1c0)](../research/work-items/RE-007-node115-risk-question-entry/records.json) | `0x465e1c0..0x465e927` | first-party clean-room rebuild | 1,780/1,895 (93.93%) |
+| [serialize_entry::<str, ring buffer of u64> for field sqp of SettledOutcomeHistory (+0xd8): the contiguous tail from the head, then the wrapped prefix, each u64 through 0x3d169d0 (0x4658ca0)](../research/work-items/RE-007-node115-risk-question-entry/records.json) | `0x4658ca0..0x465905b` | first-party clean-room rebuild | 876/955 (91.73%) |
+| [serialize_entry::<str, ring buffer of u64> for field sqpq of SettledOutcomeHistory (+0xf8): the contiguous tail from the head, then the wrapped prefix, each u64 through 0x3d169d0 (0x465a9e0)](../research/work-items/RE-007-node115-risk-question-entry/records.json) | `0x465a9e0..0x465ad9b` | first-party clean-room rebuild | 876/955 (91.73%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

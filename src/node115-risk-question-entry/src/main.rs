@@ -1,7 +1,8 @@
 #![forbid(unsafe_code)]
-//! Independently authored: pretty JSON serialize_entry of a list of (id, question spec) pairs.
+//! Independently authored: pretty JSON serialization of the risk SettledOutcomeHistory and of
+//! three other (key, record) pair lists of the question book.
 //! Build devices (not claims about the node) are marked as such below.
-use serde::ser::{SerializeMap, SerializeTuple};
+use serde::ser::SerializeMap;
 use serde::{Serialize, Serializer};
 use std::collections::BTreeSet;
 use std::hint::black_box;
@@ -80,32 +81,58 @@ pub struct OutcomeEntry {
     pub description: String,
 }
 
-/// The id newtype: serialized first, stored last in the element.
-#[derive(Serialize, Default)]
-pub struct Qid(pub u64);
-
-/// One list element, written as the JSON pair [id, spec]. The 8-byte word between spec and id
-/// is not read by any of the four serializers; its meaning is unknown.
+/// Same field order as an indexmap 2.x Bucket { hash, key, value }; rustc places value first.
 #[derive(Default)]
-pub struct QEntry<T> {
-    pub spec: T,
-    pub unread: u64,
-    pub id: Qid,
+pub struct Bucket<T> {
+    pub hash: usize,
+    pub key: Qid,
+    pub value: T,
 }
 
-impl<T: Serialize> Serialize for QEntry<T> {
+impl<T: Serialize> Serialize for Bucket<T> {
     #[inline]
     fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        use serde::ser::SerializeTuple;
         let mut t = s.serialize_tuple(2)?;
-        t.serialize_element(&self.id)?;
-        t.serialize_element(&self.spec)?;
+        t.serialize_element(&self.key)?;
+        t.serialize_element(&self.value)?;
         t.end()
     }
 }
 
-/// The compared instances: SerializeMap::serialize_entry::<str, Vec<QEntry<T>>> (node 0x4649b80,
-/// 0x466e1a0, 0x464fb00, 0x465cac0).
-pub fn entry<T: Serialize>(m: &mut PrettyMap<'static>, k: &str, v: &Vec<QEntry<T>>) -> Result<(), serde_json::Error> {
+/// 0x48-byte map: entries Vec at +0x0 (the only part the serializers read), then 0x30 bytes
+/// of index table and hasher state (IndexMap<K, V, RandomState> has this size).
+#[derive(Default)]
+pub struct PairMap<T> {
+    pub entries: Vec<Bucket<T>>,
+    pub table: [usize; 4],
+    pub hasher: std::collections::hash_map::RandomState,
+}
+
+impl<T: Serialize> Serialize for PairMap<T> {
+    #[inline]
+    fn serialize<S: Serializer>(&self, s: S) -> Result<S::Ok, S::Error> {
+        s.collect_seq(&self.entries)
+    }
+}
+
+/// u64 newtype used for map keys and for sotq values (a derived newtype, not a plain u64: see
+/// negative c in the packet).
+#[derive(Serialize, Default)]
+pub struct Qid(pub u64);
+
+/// SettledOutcomeHistory (RE-001-node115-settled-outcome-history-text): five fields, keys sots/sotq/sqts/sqp/sqpq.
+#[derive(Serialize, Default)]
+pub struct SettledOutcomeHistory {
+    pub sots: PairMap<OutcomeEntry>,
+    pub sotq: PairMap<Qid>,
+    pub sqts: PairMap<QuestionSpec>,
+    pub sqp: std::collections::VecDeque<u64>,
+    pub sqpq: std::collections::VecDeque<Qid>,
+}
+
+/// Pair lists of Question and OutcomeSpec records outside SettledOutcomeHistory (node 0x466e1a0, 0x464fb00).
+pub fn entry<T: Serialize>(m: &mut PrettyMap<'static>, k: &str, v: &PairMap<T>) -> Result<(), serde_json::Error> {
     m.serialize_entry(k, v)
 }
 
@@ -114,7 +141,6 @@ pub fn collect(s: &mut Pretty<'static>, v: &std::net::Ipv4Addr) -> Result<(), se
     s.collect_str(v)
 }
 
-
 /// Build device: a CompactFormatter serialize_u64 gives itoa's u64 write a second caller, so the
 /// Qid serializer stays small enough for ThinLTO to import and inline it into the entry.
 pub fn compact_u64(s: &mut serde_json::Serializer<&'static mut Vec<u8>>, v: u64) -> Result<(), serde_json::Error> {
@@ -122,10 +148,9 @@ pub fn compact_u64(s: &mut serde_json::Serializer<&'static mut Vec<u8>>, v: u64)
 }
 
 fn main() {
-    black_box(entry::<QuestionSpec> as fn(&mut PrettyMap<'static>, &str, &Vec<QEntry<QuestionSpec>>) -> _);
-    black_box(entry::<Question> as fn(&mut PrettyMap<'static>, &str, &Vec<QEntry<Question>>) -> _);
-    black_box(entry::<OutcomeSpec> as fn(&mut PrettyMap<'static>, &str, &Vec<QEntry<OutcomeSpec>>) -> _);
-    black_box(entry::<OutcomeEntry> as fn(&mut PrettyMap<'static>, &str, &Vec<QEntry<OutcomeEntry>>) -> _);
+    black_box(<SettledOutcomeHistory as Serialize>::serialize::<&'static mut Pretty<'static>> as fn(&SettledOutcomeHistory, &'static mut Pretty<'static>) -> Result<(), serde_json::Error>);
+    black_box(entry::<Question> as fn(&mut PrettyMap<'static>, &str, &PairMap<Question>) -> _);
+    black_box(entry::<OutcomeSpec> as fn(&mut PrettyMap<'static>, &str, &PairMap<OutcomeSpec>) -> _);
     black_box(collect as fn(&mut Pretty<'static>, &std::net::Ipv4Addr) -> _);
     black_box(compact_u64 as fn(&mut serde_json::Serializer<&'static mut Vec<u8>>, u64) -> _);
 }
