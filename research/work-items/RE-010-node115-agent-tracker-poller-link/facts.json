@@ -1,0 +1,773 @@
+{
+ "engine_sha256": "99663a9db0c4d5b19f72dd5355a60cdf92a420d819c2761d3ffd4cd5f9ed3cff",
+ "facts": {
+  "child_drop": {
+   "head": [
+    [
+     "0x2ca5a0c",
+     "movzx",
+     "eax, byte ptr [rdi + 0x4e]"
+    ],
+    [
+     "0x2ca5a10",
+     "test",
+     "eax, eax"
+    ],
+    [
+     "0x2ca5a12",
+     "je",
+     "0x2ca5aaa"
+    ],
+    [
+     "0x2ca5a18",
+     "cmp",
+     "eax, 3"
+    ],
+    [
+     "0x2ca5a1b",
+     "je",
+     "0x2ca5a9c"
+    ],
+    [
+     "0x2ca5a1d",
+     "cmp",
+     "eax, 4"
+    ],
+    [
+     "0x2ca5a20",
+     "jne",
+     "0x2ca5bb9"
+    ]
+   ],
+   "state_1_arm": [
+    [
+     "0x2ca5bb9",
+     "add",
+     "rsp, 0x60"
+    ],
+    [
+     "0x2ca5bbd",
+     "pop",
+     "rbx"
+    ],
+    [
+     "0x2ca5bbe",
+     "pop",
+     "r14"
+    ],
+    [
+     "0x2ca5bc0",
+     "pop",
+     "r15"
+    ],
+    [
+     "0x2ca5bc2",
+     "ret",
+     ""
+    ]
+   ]
+  },
+  "dispatch": {
+   "instructions": [
+    [
+     "0x2cc1457",
+     "mov"
+    ],
+    [
+     "0x2cc145b",
+     "mov"
+    ],
+    [
+     "0x2cc145f",
+     "mov"
+    ],
+    [
+     "0x2cc1462",
+     "mov"
+    ],
+    [
+     "0x2cc146c",
+     "xor"
+    ],
+    [
+     "0x2cc146f",
+     "test"
+    ],
+    [
+     "0x2cc1472",
+     "mov"
+    ],
+    [
+     "0x2cc1477",
+     "cmov"
+    ],
+    [
+     "0x2cc147b",
+     "lea"
+    ],
+    [
+     "0x2cc147f",
+     "cmp"
+    ],
+    [
+     "0x2cc1483",
+     "jcc",
+     3
+    ],
+    [
+     "0x2cc151a",
+     "test"
+    ],
+    [
+     "0x2cc151d",
+     "jcc",
+     5
+    ]
+   ],
+   "names": [
+    "network upgrade",
+    "fresh",
+    "stale",
+    "missing"
+   ],
+   "outcomes": {
+    "0x10": [
+     2,
+     {
+      "0x2cc1483": false,
+      "0x2cc151d": true
+     }
+    ],
+    "0x8000000000000000": [
+     0,
+     {
+      "0x2cc1483": true,
+      "0x2cc151d": false
+     }
+    ],
+    "0x8000000000000001": [
+     1,
+     {
+      "0x2cc1483": true,
+      "0x2cc151d": true
+     }
+    ],
+    "0x8000000000000003": [
+     3,
+     {
+      "0x2cc1483": false,
+      "0x2cc151d": true
+     }
+    ]
+   }
+  },
+  "hops": {
+   "loader fresh arm": {
+    "branches": 23,
+    "function": "0x2cc1120",
+    "indexed": [
+     [
+      "0x2cc136a",
+      "abs+0x4588a0"
+     ],
+     [
+      "0x2cc1375",
+      "abs+0x60fa04"
+     ],
+     [
+      "0x2cc25c1",
+      "at:*at:rsp+0x0+0x0"
+     ]
+    ],
+    "indexed_stores": [],
+    "into_box": [],
+    "into_calls": [],
+    "materialize": [
+     [
+      "*0x64e73a0",
+      {
+       "rdi": "in:r15",
+       "rdx": "rsp+0x1440",
+       "rsi": "rsp+0x140"
+      }
+     ]
+    ],
+    "result_380": "ret:*0x64e73a0@0x2cc19ea:rax",
+    "result_head": [
+     [
+      "0x2cc293a",
+      "rsp+0x1e60"
+     ]
+    ],
+    "rsp_20": "ret:*0x64e73a0@0x2cc19ea:rax",
+    "self_18": "*imm:0x8000000000000000+0x1",
+    "self_20": "ret:*0x64e73a0@0x2cc19ea:rax",
+    "self_e0": "ret:*0x64e73a0@0x2cc19ea:rax",
+    "start": "0x2cc19d4",
+    "stop": "0x2cc9336",
+    "watch": {
+     "0x2cc1354": "imm:0x8000000000000000",
+     "0x2cc9332": "at:rsp+0x0"
+    }
+   },
+   "parent ready": {
+    "branches": 2,
+    "checked_box": "at:rsp+0xa20",
+    "child": [
+     [
+      "0x2cc1120",
+      {
+       "rdi": "rsp+0x6a0",
+       "rdx": "in:rbp",
+       "rsi": "*in:rbx+0x68"
+      }
+     ]
+    ],
+    "drops": [
+     [
+      "0x2cbc4e1",
+      "0x2ca5a00",
+      "*in:rbx+0x68"
+     ]
+    ],
+    "function": "0x2cbbbe0",
+    "indexed": [],
+    "indexed_stores": [],
+    "into_box": [],
+    "into_calls": [],
+    "result": {
+     "all": true,
+     "word_380": "at:rsp+0xa20"
+    },
+    "start": "0x2cbc4a2",
+    "stop": "0x2cbdb13",
+    "watch": {
+     "0x2cbdb10": "in:rbx"
+    }
+   },
+   "poller": {
+    "branches": 3,
+    "function": "0x2cb6500",
+    "indexed": [],
+    "indexed_stores": [],
+    "into_box": [],
+    "into_calls": [],
+    "parent": [
+     [
+      "0x2cbbbe0",
+      {
+       "rdi": "rsp+0x730",
+       "rsi": "*in:rbx+0x1728"
+      }
+     ]
+    ],
+    "rdi": "at:rsp+0xab0",
+    "rdx": "w4:at:*in:rbx+0x2a1a",
+    "rsi": "rsp+0x730",
+    "setter_copy": [
+     [
+      "0x2cb779e",
+      "rsp+0x1bd0",
+      "rsp+0x730"
+     ],
+     [
+      "0x2cb786d",
+      "rsp+0x2f30",
+      "rsp+0x1bd0"
+     ],
+     [
+      "0x2cb79fa",
+      "rsp+0x730",
+      "*in:rbx+0xb30"
+     ]
+    ],
+    "start": "0x2cb775a",
+    "stop": "0x2cb7a0f",
+    "watch": {}
+   }
+  },
+  "loader": {
+   "0x2cc20c7 reaches the fresh or upgrade reads": false,
+   "[rsp+0x20] at 0x2cc2949": {
+    "defs": [
+     [
+      "0x2cc16ae",
+      "mov",
+      "qword ptr [rsp + 0x20], r15"
+     ]
+    ],
+    "entry": false
+   },
+   "dispatch arms 0 and 1": [
+    [
+     "0x2cc1523",
+     "mov",
+     "rax, qword ptr [rsp]"
+    ],
+    [
+     "0x2cc1527",
+     "mov",
+     "byte ptr [rax + 0x49], 0"
+    ],
+    [
+     "0x2cc152b",
+     "jmp",
+     "0x2cc1651"
+    ],
+    [
+     "0x2cc1649",
+     "mov",
+     "rax, qword ptr [rsp]"
+    ],
+    [
+     "0x2cc164d",
+     "mov",
+     "byte ptr [rax + 0x4a], 0"
+    ],
+    [
+     "0x2cc1651",
+     "mov",
+     "r15, qword ptr [rax + 0x20]"
+    ]
+   ],
+   "dispatch only after the join": true,
+   "join predecessors": [
+    "0x2cc128b",
+    "0x2cc2bdc",
+    "0x2cc39f8"
+   ],
+   "jump tables": 15,
+   "output pointer": {
+    "loads": [
+     [
+      "0x2cc292f",
+      "mov",
+      "r12, qword ptr [rsp + 0x98]"
+     ],
+     [
+      "0x2cc73ed",
+      "mov",
+      "rax, qword ptr [rsp + 0x98]"
+     ],
+     [
+      "0x2cc9321",
+      "mov",
+      "rax, qword ptr [rsp + 0x98]"
+     ]
+    ],
+    "rdi_from_entry": [
+     [
+      "0x2cc1157",
+      "mov",
+      "qword ptr [rsp + 0x98], rdi"
+     ]
+    ],
+    "writers": [
+     [
+      "0x2cc1157",
+      "mov",
+      "qword ptr [rsp + 0x98], rdi"
+     ]
+    ]
+   },
+   "pending stores": [
+    [
+     "0x2cc73f5",
+     "mov",
+     "qword ptr [rax], 2"
+    ],
+    [
+     "0x2cc9329",
+     "mov",
+     "qword ptr [rax], 2"
+    ]
+   ],
+   "r15 at 0x2cc16ae": {
+    "defs": [
+     [
+      "0x2cc1651",
+      "mov",
+      "r15, qword ptr [rax + 0x20]"
+     ],
+     [
+      "0x2cc6f86",
+      "mov",
+      "r15, qword ptr [rsp + 0x760]"
+     ]
+    ],
+    "entry": false
+   },
+   "rbp at 0x2cc129c": {
+    "defs": [
+     [
+      "0x2cc1283",
+      "lea",
+      "rbp, [rax + 3]"
+     ],
+     [
+      "0x2cc2bce",
+      "lea",
+      "rbp, [rax + 1]"
+     ],
+     [
+      "0x2cc376f",
+      "movabs",
+      "rbp, 0x8000000000000000"
+     ],
+     [
+      "0x2cc3958",
+      "mov",
+      "rbp, qword ptr [rax + 0xf8]"
+     ],
+     [
+      "0x2cc3beb",
+      "lea",
+      "rbp, [rax + 1]"
+     ]
+    ],
+    "entry": false
+   },
+   "rbx at 0x2cc12a0": {
+    "defs": [
+     [
+      "0x2cc121c",
+      "mov",
+      "rbx, qword ptr [rsp + 0xec8]"
+     ],
+     [
+      "0x2cc2bbd",
+      "mov",
+      "rbx, qword ptr [r15 + 0xe0]"
+     ],
+     [
+      "0x2cc35d6",
+      "mov",
+      "rbx, qword ptr [rax + 0xe0]"
+     ],
+     [
+      "0x2cc3985",
+      "mov",
+      "rbx, rax"
+     ],
+     [
+      "0x2cc3999",
+      "mov",
+      "ebx, 1"
+     ]
+    ],
+    "entry": false
+   },
+   "ready epilogue": [
+    [
+     "0x2cc2988",
+     "mov",
+     "al, 1"
+    ],
+    [
+     "0x2cc298a",
+     "jmp",
+     "0x2cc9332"
+    ],
+    [
+     "0x2cc9332",
+     "mov",
+     "byte ptr [r15 + 0x4e], al"
+    ]
+   ],
+   "rsp leas below +0x28 after 0x2cc16ae": [],
+   "self address leas below +0x28": [
+    [
+     "0x2cc7e57",
+     "lea",
+     "rdi, [r15 + 0x10]"
+    ],
+    [
+     "0x2cc7e77",
+     "lea",
+     "rdi, [r15 + 8]"
+    ]
+   ],
+   "self+0x18 writers": [
+    [
+     "0x2cc129c",
+     "mov",
+     "qword ptr [r15 + 0x18], rbp",
+     "self"
+    ]
+   ],
+   "self+0x20 writers": [
+    [
+     "0x2cc12a0",
+     "mov",
+     "qword ptr [r15 + 0x20], rbx",
+     "self"
+    ]
+   ],
+   "self+0xe0 writers": [
+    [
+     "0x2cc19f4",
+     "mov",
+     "qword ptr [r14 + 0xe0], rax",
+     "self"
+    ],
+    [
+     "0x2cc20c7",
+     "mov",
+     "qword ptr [r15 + 0xe0], rcx",
+     "mixed"
+    ]
+   ],
+   "those leas reach the dispatch": false
+  },
+  "parent": {
+   "0x2cbee73 reaches": [],
+   "jump tables": 6,
+   "output pointer": {
+    "loads": [
+     [
+      "0x2cbc4c8",
+      "mov",
+      "rax, qword ptr [rsp + 0x98]"
+     ],
+     [
+      "0x2cbc551",
+      "mov",
+      "rdi, qword ptr [rsp + 0x98]"
+     ],
+     [
+      "0x2cbdaff",
+      "mov",
+      "rax, qword ptr [rsp + 0x98]"
+     ]
+    ],
+    "rdi_from_entry": [
+     [
+      "0x2cbbc24",
+      "mov",
+      "qword ptr [rsp + 0x98], rdi"
+     ]
+    ],
+    "writers": [
+     [
+      "0x2cbbc24",
+      "mov",
+      "qword ptr [rsp + 0x98], rdi"
+     ]
+    ]
+   },
+   "pending stores": [
+    [
+     "0x2cbc4d0",
+     "mov",
+     "qword ptr [rax], 2"
+    ],
+    [
+     "0x2cbdb07",
+     "mov",
+     "qword ptr [rax], 2"
+    ]
+   ]
+  },
+  "pollers": {
+   "0x2aeaef0 rbp at 0x2aec3e9": {
+    "defs": [
+     [
+      "0x2aec184",
+      "mov",
+      "rbp, qword ptr [rsp + 0x760]"
+     ]
+    ],
+    "entry": false,
+    "parent_call": [
+     "0x2aec151",
+     "call",
+     "0x2af0660"
+    ],
+    "parent_rdi": {
+     "defs": [
+      [
+       "0x2aec141",
+       "lea",
+       "rdi, [rsp + 0x3e0]"
+      ]
+     ],
+     "entry": false
+    }
+   },
+   "0x2cb6500 rbp at 0x2cb7a09": {
+    "defs": [
+     [
+      "0x2cb77a4",
+      "mov",
+      "rbp, qword ptr [rsp + 0xab0]"
+     ]
+    ],
+    "entry": false,
+    "parent_call": [
+     "0x2cb7771",
+     "call",
+     "0x2cbbbe0"
+    ],
+    "parent_rdi": {
+     "defs": [
+      [
+       "0x2cb7761",
+       "lea",
+       "rdi, [rsp + 0x730]"
+      ]
+     ],
+     "entry": false
+    }
+   }
+  }
+ },
+ "patch_controls": [
+  {
+   "broken": [
+    "loader fresh arm",
+    "loader census"
+   ],
+   "bytes": "e0->e8",
+   "va": "0x2cc19f7",
+   "what": "box store self+0xe0 -> self+0xe8"
+  },
+  {
+   "broken": [
+    "loader fresh arm"
+   ],
+   "bytes": "e0->e8",
+   "va": "0x2cc2bc0",
+   "what": "fresh arm reads self+0xe8 instead of self+0xe0"
+  },
+  {
+   "broken": [
+    "loader fresh arm"
+   ],
+   "bytes": "01->02",
+   "va": "0x2cc2bd1",
+   "what": "fresh tag 0x8000000000000001 -> 0x8000000000000002"
+  },
+  {
+   "broken": [
+    "loader fresh arm",
+    "loader census"
+   ],
+   "bytes": "20->28",
+   "va": "0x2cc12a3",
+   "what": "payload store self+0x20 -> self+0x28"
+  },
+  {
+   "broken": [
+    "loader fresh arm",
+    "loader census"
+   ],
+   "bytes": "20->28",
+   "va": "0x2cc1654",
+   "what": "payload load self+0x20 -> self+0x28"
+  },
+  {
+   "broken": [
+    "loader fresh arm",
+    "loader census"
+   ],
+   "bytes": "20->28",
+   "va": "0x2cc16b2",
+   "what": "result slot store rsp+0x20 -> rsp+0x28"
+  },
+  {
+   "broken": [
+    "loader fresh arm"
+   ],
+   "bytes": "20->28",
+   "va": "0x2cc294d",
+   "what": "result slot load rsp+0x20 -> rsp+0x28"
+  },
+  {
+   "broken": [
+    "loader fresh arm"
+   ],
+   "bytes": "80->88",
+   "va": "0x2cc2952",
+   "what": "result field +0x380 -> +0x388"
+  },
+  {
+   "broken": [
+    "dispatch"
+   ],
+   "bytes": "83->82",
+   "va": "0x2cc1484",
+   "what": "dispatch jae -> jb"
+  },
+  {
+   "broken": [
+    "parent ready"
+   ],
+   "bytes": "b8->b0",
+   "va": "0x2cbc513",
+   "what": "parent copy size 0x3b8 -> 0x3b0"
+  },
+  {
+   "broken": [
+    "parent ready"
+   ],
+   "bytes": "50->58",
+   "va": "0x2cbc548",
+   "what": "parent result source rsp+0x2d50 -> rsp+0x2d58"
+  },
+  {
+   "broken": [
+    "poller",
+    "pollers"
+   ],
+   "bytes": "b0->b8",
+   "va": "0x2cb77a8",
+   "what": "poller box load rsp+0xab0 -> rsp+0xab8"
+  },
+  {
+   "broken": [
+    "poller"
+   ],
+   "bytes": "ef->df",
+   "va": "0x2cb7a0b",
+   "what": "poller passes rbx instead of rbp as rdi"
+  },
+  {
+   "broken": [
+    "poller"
+   ],
+   "bytes": "f6->de",
+   "va": "0x2cb776b",
+   "what": "poller passes rbx instead of r14 as 0x2cbbbe0 rsi"
+  },
+  {
+   "broken": [
+    "pollers"
+   ],
+   "bytes": "e0->e8",
+   "va": "0x2aec145",
+   "what": "twin parent result rsp+0x3e0 -> rsp+0x3e8"
+  },
+  {
+   "broken": [
+    "loader fresh arm"
+   ],
+   "bytes": "36->3e",
+   "va": "0x2cc1366",
+   "what": "name-length table base 0x4588a0 -> 0x4588a8"
+  },
+  {
+   "broken": [
+    "child drop"
+   ],
+   "bytes": "04->01",
+   "va": "0x2ca5a1f",
+   "what": "child drop compares state 1 instead of 4"
+  }
+ ],
+ "slots": {
+  "0x64df508": "memcpy",
+  "0x64e73a0": "0x3c13610",
+  "0x64e7440": "0x5a6bfb0"
+ },
+ "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}
