@@ -359,50 +359,116 @@ impl AgentSendAsset<'_> {
     }
 }
 
-impl rmp_signable::DelayedActionRecord<'_> {
-    /// Emit the six-field envelope. The caller supplies the nested action in
-    /// the intended serializer mode. Check its framing and keep its bytes.
-    pub fn encode(&self, mode: ContainerMode, data_mode: DataMode) -> Option<Vec<u8>> {
+/// Direct fallible calls from the inline #115 delayed serializer.
+/// The broadcaster helper includes the field key in named mode.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DelayedWrite<'a> {
+    User(crate::Address),
+    Action(&'a [u8]),
+    Key(&'static str),
+    Unsigned(u64),
+    Frontend(bool),
+    Nil,
+    Broadcaster(rmp_signable::Broadcaster),
+}
+
+impl DelayedWrite<'_> {
+    /// Perform one call using an already framed action. All other fields
+    /// have fixed or bounded sizes that fit MessagePack lengths.
+    pub fn append(self, bytes: &mut Vec<u8>, mode: ContainerMode, data: DataMode) {
         use rmp_signable::Broadcaster;
-        self.action_variant(mode)?;
-        let (record, id) = match mode {
-            ContainerMode::Map => (0x86, 0x82),
-            ContainerMode::Array => (0x96, 0x92),
-        };
         let mut out = Writer {
-            bytes: vec![record],
+            bytes: std::mem::take(bytes),
             mode,
         };
-        out.key("user").ok()?;
-        out.value(Field::Address(self.user), data_mode).ok()?;
-        out.key("action").ok()?;
-        out.bytes.extend_from_slice(self.action);
-        out.key("id").ok()?;
-        out.bytes.push(id);
-        out.key("height").ok()?;
-        out.uint(self.id.height);
-        out.key("tx_index").ok()?;
-        out.uint(self.id.tx_index);
-        out.key("is_frontend").ok()?;
-        out.value(Field::Bool(self.is_frontend), data_mode).ok()?;
-        out.key("expires_after").ok()?;
-        match self.expires_after {
-            Some(deadline) => out.uint(deadline),
-            None => out.bytes.push(0xc0),
-        }
-        out.key("broadcaster").ok()?;
-        out.bytes.push(0x81);
-        match self.broadcaster {
-            Broadcaster::Evm(bytes) => {
-                out.string("Evm").ok()?;
-                out.value(Field::Bytes(&bytes), data_mode).ok()?;
-            }
-            Broadcaster::Broadcaster(address) => {
-                out.string("Broadcaster").ok()?;
-                out.value(Field::Address(address), data_mode).ok()?;
+        match self {
+            Self::User(a) => out.value(Field::Address(a), data).unwrap(),
+            Self::Action(action) => out.bytes.extend_from_slice(action),
+            Self::Key(s) => out.string(s).expect("fixed delayed key"),
+            Self::Unsigned(n) => out.uint(n),
+            Self::Frontend(b) => out.value(Field::Bool(b), data).unwrap(),
+            Self::Nil => out.bytes.push(0xc0),
+            Self::Broadcaster(value) => {
+                out.key("broadcaster").unwrap();
+                out.bytes.push(0x81);
+                match value {
+                    Broadcaster::Evm(id) => {
+                        out.string("Evm").unwrap();
+                        out.value(Field::Bytes(&id), data).unwrap();
+                    }
+                    Broadcaster::Broadcaster(a) => {
+                        out.string("Broadcaster").unwrap();
+                        out.value(Field::Address(a), data).unwrap();
+                    }
+                }
             }
         }
-        Some(out.bytes)
+        *bytes = out.bytes;
+    }
+}
+
+impl<'a> rmp_signable::DelayedActionRecord<'a> {
+    /// Return None before writing if the nested framing is invalid.
+    /// Otherwise preserve the first helper error and all bytes written.
+    pub fn try_append<E>(
+        &self,
+        out: &mut Vec<u8>,
+        mode: ContainerMode,
+        write: impl FnMut(&mut Vec<u8>, DelayedWrite<'a>) -> Result<(), E>,
+    ) -> Option<Result<(), E>> {
+        self.action_variant(mode)?;
+        Some(self.append_fields(out, mode, write))
+    }
+
+    fn append_fields<E>(
+        &self,
+        out: &mut Vec<u8>,
+        mode: ContainerMode,
+        mut write: impl FnMut(&mut Vec<u8>, DelayedWrite<'a>) -> Result<(), E>,
+    ) -> Result<(), E> {
+        use DelayedWrite::*;
+        let named = mode == ContainerMode::Map;
+        out.push(if named { 0x86 } else { 0x96 });
+        if named {
+            out.extend_from_slice(b"\xa4user");
+        }
+        write(out, User(self.user))?;
+        if named {
+            out.extend_from_slice(b"\xa6action");
+        }
+        write(out, Action(self.action))?;
+        if named {
+            out.extend_from_slice(b"\xa2id");
+        }
+        out.push(if named { 0x82 } else { 0x92 });
+        if named {
+            write(out, Key("height"))?;
+        }
+        write(out, Unsigned(self.id.height))?;
+        if named {
+            write(out, Key("tx_index"))?;
+        }
+        write(out, Unsigned(self.id.tx_index))?;
+        if named {
+            write(out, Key("is_frontend"))?;
+        }
+        write(out, Frontend(self.is_frontend))?;
+        if named {
+            write(out, Key("expires_after"))?;
+        }
+        write(out, self.expires_after.map_or(Nil, Unsigned))?;
+        write(out, Broadcaster(self.broadcaster))
+    }
+
+    /// Emit the six-field envelope with a pre-encoded nested action.
+    pub fn encode(&self, mode: ContainerMode, data_mode: DataMode) -> Option<Vec<u8>> {
+        let mut bytes = Vec::new();
+        self.try_append(&mut bytes, mode, |buf, value| {
+            value.append(buf, mode, data_mode);
+            Ok::<_, std::convert::Infallible>(())
+        })?
+        .unwrap();
+        Some(bytes)
     }
 }
 
