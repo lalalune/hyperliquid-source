@@ -66,10 +66,50 @@ def evaluate(rows):
                     len(own) if inversions(own) == 0 and len(rows) == len(starts) else 0, len(starts) - len(SHARED)))
 
 
+def positional(app: Path, rows) -> dict:
+    """Compare the harness FDEs between the images of the first and last node CGU FDE, in address order."""
+    node, ours = V.Img(D.NODE), V.Img(app)
+    starts = node_starts()
+    by = dict((int(r["node_va"], 16), int(r["our_va"], 16)) for r in rows)
+    if starts[0] not in by or starts[-1] not in by:
+        return dict(our_region=None, harness_fdes_in_region=0, positional_equal="0/%d" % len(starts),
+                    intra_cgu_refs_consistent="0/0", rows=[])
+    lo, hi = by[starts[0]], by[starts[-1]]
+    region = sorted(x for x in ours.fdes if lo <= x <= hi)
+    pmap = dict(zip(region, starts))
+    out, equal, refs, consistent = [], 0, 0, 0
+    for o, n in zip(region, starts):
+        c = V.compare(node.read(n, node.fdes[n] - n), n, ours.read(o, ours.fdes[o] - o), o)
+        equal += c is not None
+        for _, d, nd in (c or dict(pairs=[]))["pairs"]:
+            if d in pmap:
+                refs += 1
+                consistent += pmap[d] == nd
+        out.append(dict(node_va=hex(n), our_va=hex(o), size=node.fdes[n] - n, equal=c is not None))
+    return dict(our_region=[hex(lo), hex(hi)], harness_fdes_in_region=len(region),
+                positional_equal="%d/%d" % (equal, len(starts)),
+                intra_cgu_refs_consistent="%d/%d" % (consistent, refs), rows=out)
+
+
+def check_positional(pos) -> dict:
+    node = V.Img(D.NODE)
+    starts = node_starts()
+    rows = pos["rows"]
+    assert [int(r["node_va"], 16) for r in rows] == starts, "positional rows are not the node CGU FDEs"
+    assert all(r["size"] == node.fdes[int(r["node_va"], 16)] - int(r["node_va"], 16) for r in rows), "size"
+    ova = [int(r["our_va"], 16) for r in rows]
+    assert ova == sorted(set(ova)) and pos["harness_fdes_in_region"] == len(rows), "harness region order"
+    assert [hex(ova[0]), hex(ova[-1])] == pos["our_region"], "region bounds"
+    eq = sum(1 for r in rows if r["equal"])
+    assert pos["positional_equal"] == "%d/%d" % (eq, len(starts)), "positional count"
+    return dict(positional_equal=pos["positional_equal"], intra_cgu_refs_consistent=pos["intra_cgu_refs_consistent"])
+
+
 def check_committed(rec=None):
     rec = rec or json.loads((HERE / "records.json").read_text())
     res = evaluate(rec["rows"])
     assert res == rec["summary"], "summary differs from re-derivation"
+    res = dict(res, **check_positional(rec["positional"]))
     return res
 
 
@@ -90,7 +130,7 @@ def analyse(app: Path) -> dict:
                               code_one_to_one=s["code_one_to_one"], data_bytes=s["data_bytes"],
                               data_mismatches=s["data_mismatches"],
                               location_records_node_path_differs=s["location_records_node_path_differs"]),
-                rows=rows, summary=evaluate(rows))
+                rows=rows, summary=evaluate(rows), positional=positional(app, rows))
 
 
 def main() -> None:
@@ -109,7 +149,8 @@ def main() -> None:
             (HERE / "records.json").write_text(js)
         elif not a.summary_only:
             assert (HERE / "records.json").read_text() == js, "records.json differs from rebuild"
-        print(json.dumps(dict(identity=rec["identity"], **rec["summary"]), indent=1))
+        pos = dict((k, v) for k, v in rec["positional"].items() if k != "rows")
+        print(json.dumps(dict(identity=rec["identity"], **rec["summary"], positional=pos), indent=1))
         return
     print(json.dumps(check_committed(), indent=1))
 
