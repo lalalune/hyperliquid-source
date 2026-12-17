@@ -19,6 +19,8 @@
 //! 0x2ab4880 / 0x2c9a120: drops of Sv<Zt> / Sv<Zt5> = { f: Z (outlined drop), s: String, w: Wv }, Wv an upstream
 //! { Vec<u8>, [u64; 3] } with a Drop impl that may panic.
 //! 0x2aad8a0: drop of Box<Qe>, Qe = enum { A(u32), B(UnsafeCell<Pl>), C(u32) } of 0xe8 bytes (u32 tag, only B drops).
+//! 0x5a56f00: drop of T3 = { Arc<W>, Arc<W2>, Arc<W2> }; W and W2 (upstream, Box<dyn Any> payloads) make every
+//! drop_slow able to unwind, which gives the two landing pads and the panic_in_cleanup call of the target.
 use std::hint::black_box;
 use std::sync::Arc;
 use std::collections::{BTreeMap, HashMap};
@@ -94,7 +96,10 @@ pub struct Sv<Z> { pub f: std::cell::UnsafeCell<Z>, pub s: String, pub w: Wv }
 pub struct Pl { pub g: G, pub e: E, pub e2: E, pub q: [u64; 12] }
 pub enum Qe { A(u32), B(std::cell::UnsafeCell<Pl>), C(u32) }
 static NN: u64 = 5;
+pub struct T3 { pub a: Arc<W>, pub b: Arc<W2>, pub c: Arc<W2> }
+#[inline(never)] pub fn eatt3(t: T3) -> usize { let r = black_box(&t) as *const T3 as usize; if black_box(r) == 7 { panic!("t") } r }
 fn main() {
+    let nq = black_box(3u64); black_box(eatt3(T3 { a: Arc::new(W { f: Box::new(nq) }), b: Arc::new(W2 { f: Box::new(nq), n: 1 }), c: Arc::new(W2 { f: Box::new(nq), n: 2 }) }));
     let nr = black_box(15u64); black_box(eaty(Box::new(if nr > 3 { Qe::B(Pl { g: mg(nr), e: me(nr), e2: me(nr), q: [nr; 12] }.into()) } else if nr == 2 { Qe::C(3) } else { Qe::A(nr as u32) }))); black_box(eaty(Pl { g: mg(nr), e: me(nr), e2: me(nr), q: [nr; 12] }));
     let nv = black_box(14u64); black_box(eaty(Sv { f: Zt { g: mg(nv), g2: mg(nv), g3: mg(nv), e: me(nv), e2: me(nv) }.into(), s: format!("{nv}"), w: Wv { v: vec![1u8; nv as usize], x: [nv; 3] } })); black_box(eaty(Sv { f: Zt5 { g: mg(nv), g2: mg(nv), g3: mg(nv), e: me(nv), e2: me(nv), e3: me(nv) }.into(), s: format!("{nv}"), w: Wv { v: vec![2u8; nv as usize], x: [nv; 3] } })); black_box(kwv(Wv { v: vec![3u8; 3], x: [nv; 3] })); black_box(eaty(Zt5 { g: mg(nv), g2: mg(nv), g3: mg(nv), e: me(nv), e2: me(nv), e3: me(nv) }));
     let ny = black_box(12u64); let mut mz = Mz::default(); mz.insert(ny, [ny; 4]); black_box(eaty(Sy { p: (&NN, ny, ny), m: mz.clone(), u: U { v: [ny; 5] }, z: Zt { g: mg(ny), g2: mg(ny), g3: mg(ny), e: me(ny), e2: me(ny) }.into() })); black_box(eaty(Sy2 { p: (&NN, ny, ny), m: mz, u: U { v: [ny; 5] }, z: Zt2 { g: mg(ny), g2: mg(ny), e: me(ny), e2: me(ny), e3: me(ny) }.into() }));
