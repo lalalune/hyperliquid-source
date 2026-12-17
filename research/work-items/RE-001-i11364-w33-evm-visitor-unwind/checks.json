@@ -1,0 +1,40 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "checks": [
+    {
+      "command": "make doctor > work/w33-doctor.log 2>&1",
+      "exit_code": 0,
+      "log_sha256": "081c2e05caa7b36035a8918da9654d8e13f3f8b7e0e5f8cf7079445412f6115d",
+      "analysis_ready": true,
+      "exact_rebuild_ready": false,
+      "ghidra_available": false
+    },
+    {
+      "command": "make verify > work/w33-verify.log 2>&1",
+      "exit_code": 0,
+      "log_sha256": "f24555bea42b53cb86cd201185d6113e316662943703fc74a14e0de5043607db",
+      "tail": [
+        "python3 tools/verify_imports.py",
+        "Verified 39 imported files and all pinned source repositories.",
+        "python3 tools/verify_packets.py",
+        "Verified 9657 evidence-packet manifests and 70577 entries (1 grandfathered rows reference no committed file)."
+      ]
+    },
+    {
+      "command": "python3 -B research/work-items/RE-001-i11364-w33-evm-visitor-unwind/replay.py --write",
+      "exit_code": 0,
+      "output": "offline.log"
+    },
+    {
+      "command": "python3 -B research/work-items/RE-001-i11364-w33-evm-visitor-unwind/replay.py",
+      "exit_code": 0,
+      "output": "replay-check.log"
+    }
+  ],
+  "coordinator_checks": [
+    "full suite",
+    "catalogue"
+  ],
+  "reproduce": "not required: no inventory or literal interpretation",
+  "transient_failure": "Concurrent git fetch ref update conflict; successful sequential retry retained in fetch.log"
+}

@@ -1,0 +1,38 @@
+{
+  "task": "RE-001",
+  "issues": [
+    11364,
+    3929
+  ],
+  "component": "evm",
+  "checkout": "877aedca7f6ada94ed5eb0b8389fe91325e54613",
+  "fetched_origin_main": "5978c354e7b99cf9945660656bae326472edcff3",
+  "checks": [
+    {
+      "command": "make doctor >work/w34/doctor.log 2>&1",
+      "exit_code": 0,
+      "log_sha256": "081c2e05caa7b36035a8918da9654d8e13f3f8b7e0e5f8cf7079445412f6115d"
+    },
+    {
+      "command": "make verify >work/w34/verify.log 2>&1",
+      "exit_code": 0,
+      "log_sha256": "9095ae3e572d967662ff83a24f5f55c088e9042508bab3673b3217695b55188d"
+    }
+  ],
+  "prior_work_search": {
+    "reference": "origin/main",
+    "path_terms": [
+      "unwind",
+      "lsda",
+      "i11364"
+    ],
+    "extensions": [
+      ".json",
+      ".py",
+      ".md"
+    ],
+    "files_searched": 148,
+    "address_hits": []
+  },
+  "scope": "static; no captured or compiled program execution; no source or registry edits"
+}
