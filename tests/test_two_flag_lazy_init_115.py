@@ -327,6 +327,27 @@ def test_pointer_slots_read_at_qword_width():
              lambda o: seen.append("delegate"))
     assert obj["field10"] == 100 and seen == ["delegate"]
 
+def test_noncallable_delegate_refuses_before_any_effect():
+    # A non-callable delegate was discovered only after the
+    # field10 subtract (or the on_170 call) had already landed.
+    # The delegate runs on every path, so it must refuse up front.
+    obj = {"first": "x", "field20": 0, "field10": 100}
+    try:
+        callback(obj, 30, lambda o: None, None)
+        raise AssertionError("non-callable delegate did not raise")
+    except ValueError:
+        pass
+    assert obj["field10"] == 100
+    calls = []
+    obj = {"first": "x", "field20": 3, "field10": 100}
+    try:
+        callback(obj, 30, lambda o: calls.append("on_170"), None)
+        raise AssertionError("non-callable delegate did not raise")
+    except ValueError:
+        pass
+    assert calls == [] and obj["field10"] == 100
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
