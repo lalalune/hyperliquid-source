@@ -1,0 +1,47 @@
+
+running 4 tests
+cancelled_key_does_not_drain_live_prefix --- FAILED
+cursor_advance_resets_even_fresh_priority_without_unlinking --- FAILED
+deadline_does_not_wrap_and_nonfinite_window_is_zero --- FAILED
+later_bid_cannot_jump_expired_prefix --- FAILED
+
+failures:
+
+---- cancelled_key_does_not_drain_live_prefix stdout ----
+
+thread 'cancelled_key_does_not_drain_live_prefix' (92729) panicked at tests/priority_expiry.rs:84:9:
+assertion `left == right` failed
+  left: Some(0)
+ right: None
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- cursor_advance_resets_even_fresh_priority_without_unlinking stdout ----
+
+thread 'cursor_advance_resets_even_fresh_priority_without_unlinking' (92733) panicked at tests/priority_expiry.rs:101:5:
+assertion `left == right` failed
+  left: Some(0)
+ right: Some(2)
+
+---- deadline_does_not_wrap_and_nonfinite_window_is_zero stdout ----
+
+thread 'deadline_does_not_wrap_and_nonfinite_window_is_zero' (92735) panicked at tests/priority_expiry.rs:119:9:
+assertion failed: book.queue.level.cursor.is_none()
+
+---- later_bid_cannot_jump_expired_prefix stdout ----
+
+thread 'later_bid_cannot_jump_expired_prefix' (92737) panicked at tests/priority_expiry.rs:60:5:
+assertion `left == right` failed
+  left: None
+ right: Some(0)
+
+
+failures:
+    cancelled_key_does_not_drain_live_prefix
+    cursor_advance_resets_even_fresh_priority_without_unlinking
+    deadline_does_not_wrap_and_nonfinite_window_is_zero
+    later_bid_cannot_jump_expired_prefix
+
+test result: FAILED. 0 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+error: test failed, to rerun pass `--test priority_expiry`
+exit=101
