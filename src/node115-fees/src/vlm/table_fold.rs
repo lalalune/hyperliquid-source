@@ -16,14 +16,9 @@ fn word(bytes: &[u8], offset: usize) -> usize {
 }
 
 impl<const N: usize> VolumeMap<'_, N> {
-    fn totals(
-        &self,
-        key: &UserAddress,
-        scaled: usize,
-        fallback: UserVolumeTotals,
-    ) -> UserVolumeTotals {
+    fn totals(&self, key: &UserAddress, scaled: usize) -> Option<UserVolumeTotals> {
         let rows = &self.rows[..word(self.header, 16)];
-        lookup_volume(rows, key, N - 24, scaled, fallback, || {
+        lookup_volume(rows, key, N - 24, scaled, || {
             let count = word(self.header, 32).checked_add(1).unwrap();
             let (slots, controls) = self.index_storage.split_at(count.checked_mul(8).unwrap());
             let hash = VolumeHash::from_table(self.header).address(key);
@@ -45,10 +40,62 @@ pub fn fold_volume_maps(
     (perp_default, spot_default): (UserVolumeTotals, UserVolumeTotals),
     sink: &mut impl OverflowSink,
 ) -> ScaledVlm {
+    fold_maps(
+        initial,
+        key,
+        perps,
+        spot,
+        || perp_default,
+        || spot_default,
+        sink,
+    )
+}
+
+/// Fold a user against resolved #115 tables using the initialized records
+/// selected at 0x561dc38 and 0x561dd4c. Each guard is reached after the
+/// corresponding lookup, including hits. No perp guard runs for zero DEXs.
+pub fn fold_user_maps(
+    initial: ScaledVlm,
+    key: &UserAddress,
+    perps: &[VolumeMap<'_, 152>],
+    spot: &VolumeMap<'_, 112>,
+    sink: &mut impl OverflowSink,
+) -> ScaledVlm {
+    use super::{RawVlm, defaults::*};
+    use std::sync::LazyLock;
+
+    static PERP: LazyLock<PerpDefault> = LazyLock::new(perp_default);
+    static SPOT: LazyLock<SpotDefault> = LazyLock::new(spot_default);
+    fold_maps(
+        initial,
+        key,
+        perps,
+        spot,
+        || UserVolumeTotals {
+            scaled: ScaledVlm(PERP.scaled),
+            raw: RawVlm(PERP.raw),
+        },
+        || UserVolumeTotals {
+            scaled: ScaledVlm(SPOT.scaled),
+            raw: RawVlm(SPOT.raw),
+        },
+        sink,
+    )
+}
+
+fn fold_maps(
+    initial: ScaledVlm,
+    key: &UserAddress,
+    perps: &[VolumeMap<'_, 152>],
+    spot: &VolumeMap<'_, 112>,
+    perp_default: impl Fn() -> UserVolumeTotals,
+    spot_default: impl FnOnce() -> UserVolumeTotals,
+    sink: &mut impl OverflowSink,
+) -> ScaledVlm {
     let mut total = UserVolumeTotals::default();
     for map in perps {
-        total.accumulate(map.totals(key, 80, perp_default), sink);
+        total.accumulate(map.totals(key, 80).unwrap_or(perp_default()), sink);
     }
-    total.accumulate(spot.totals(key, 64, spot_default), sink);
+    total.accumulate(spot.totals(key, 64).unwrap_or(spot_default()), sink);
     initial.sat_add(total.scaled, sink)
 }

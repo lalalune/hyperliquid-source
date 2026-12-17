@@ -307,22 +307,19 @@ fn lookup_volume<const N: usize>(
     key: &UserAddress,
     key_offset: usize,
     scaled_offset: usize,
-    fallback: UserVolumeTotals,
     lookup_index: impl FnOnce() -> Option<usize>,
-) -> UserVolumeTotals {
+) -> Option<UserVolumeTotals> {
     let row = match rows {
         [] => None,
         [only] => (&only[key_offset..key_offset + key.len()] == key).then_some(only),
         _ => lookup_index().map(|index| &rows[index]),
     };
-    let Some(row) = row else {
-        return fallback;
-    };
+    let row = row?;
     let word = |offset| u64::from_le_bytes(row[offset..offset + 8].try_into().unwrap());
-    UserVolumeTotals {
+    Some(UserVolumeTotals {
         scaled: ScaledVlm(word(scaled_offset)),
         raw: RawVlm(word(scaled_offset + 8)),
-    }
+    })
 }
 
 /// #115 0x561dba0 with resolved table storage and initialized miss values.
@@ -342,15 +339,15 @@ pub fn fold_indexed_user_volume(
 ) -> ScaledVlm {
     let mut total = UserVolumeTotals::default();
     for (dex, rows) in perps.iter().enumerate() {
-        let entry = lookup_volume(rows, key, 0x80, 0x50, perp_default, || {
+        let entry = lookup_volume(rows, key, 0x80, 0x50, || {
             lookup_index(VolumeTable::Perp(dex), key)
         });
-        total.accumulate(entry, sink);
+        total.accumulate(entry.unwrap_or(perp_default), sink);
     }
-    let entry = lookup_volume(spot, key, 0x58, 0x40, spot_default, || {
+    let entry = lookup_volume(spot, key, 0x58, 0x40, || {
         lookup_index(VolumeTable::Spot, key)
     });
-    total.accumulate(entry, sink);
+    total.accumulate(entry.unwrap_or(spot_default), sink);
     initial.sat_add(total.scaled, sink)
 }
 
@@ -452,5 +449,5 @@ mod table_hash;
 pub use table_hash::VolumeHash;
 
 mod table_fold;
-pub use table_fold::{VolumeMap, fold_volume_maps};
+pub use table_fold::{VolumeMap, fold_volume_maps, fold_user_maps};
 pub mod defaults;

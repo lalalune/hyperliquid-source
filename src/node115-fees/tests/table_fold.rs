@@ -87,3 +87,35 @@ fn candidate_at_length() {
     a.storage[248 - 3 * 8] = 2;
     run(&a, &a, &Fixture::new(64, 0, 0, 0), 0);
 }
+
+#[test]
+fn initialized_matrix() {
+    use node115_fees::vlm::fold_user_maps;
+    for i in 0..125 {
+        let a = Fixture::new(0, 0x901a02585a27fba3, 10, i % 5);
+        let b = Fixture::new(63, 0xc541f9a30f0486ea, 100, i / 5 % 5);
+        let c = Fixture::new(66, 0x1c4ee3690c3d0e3c, 1000, i / 25);
+        let maps = [a.map(), b.map()];
+        for count in [0, 1, 2] {
+            for seed in [0, u64::MAX - 1112, u64::MAX] {
+                let mut sink = RecordingOverflowSink::default();
+                let v = fold_user_maps(
+                    ScaledVlm(seed),
+                    &[0; 20],
+                    &maps[..count],
+                    &c.map(),
+                    &mut sink,
+                );
+                let n = sink.events.len();
+                if i == 0 {
+                    assert_eq!((v.0, n), (seed, 0));
+                }
+                if i == 124 && count == 2 {
+                    assert_eq!(v.0, seed.saturating_add(1113));
+                    assert_eq!(n, 2 + usize::from(seed != 0));
+                }
+                println!("lazy {i} {count} {seed} {} {n}", v.0);
+            }
+        }
+    }
+}
