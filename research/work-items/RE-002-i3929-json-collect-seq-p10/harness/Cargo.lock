@@ -10,8 +10,16 @@ version = "1.0.11"
 name = "json-collect-seq"
 version = "0.1.0"
 dependencies = [
+ "json-seq-ext",
  "serde",
  "serde_json",
+]
+
+[[package]]
+name = "json-seq-ext"
+version = "0.1.0"
+dependencies = [
+ "serde",
 ]
 
 [[package]]

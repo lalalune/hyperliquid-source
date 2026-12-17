@@ -1,3 +1,4 @@
+use std::sync::Arc;
 use alloy_eips::{BlockId, BlockNumberOrTag};
 use alloy_primitives::{Address, Bytes, B256, U256, U64};
 use alloy_rpc_types_eth::{state::StateOverride, FeeHistory,  BlockOverrides, Filter, Index, TransactionRequest};
@@ -82,8 +83,16 @@ pub enum Chain { A, B, C }
 pub struct ChainConfig { pad: [u64; 113], chain_id: U64 }
 #[inline(never)]
 pub fn chain_config(chain: Chain) -> &'static Box<ChainConfig> { black_box(chain); black_box(None).unwrap() }
-#[repr(C)]
-struct Server { pad: [u64; 122], tail: Vec<u64>, chain: Chain }
+pub struct SA(u64);
+pub struct SB(u64);
+#[derive(Default)]
+struct X { v1: Vec<String>, v2: Vec<String>, v3: Vec<String>, w: [u64; 6] }
+#[derive(Default)]
+struct Y { v: [Vec<String>; 4], w: [[u64; 32]; 3] }
+struct Server { a: Arc<SA>, x: X, b: Arc<SB>, y: Y, chain: Chain }
+const _: () = assert!(std::mem::size_of::<Server>() == 0x3f0 && std::mem::offset_of!(Server, chain) == 0x3e8
+    && std::mem::offset_of!(Server, a) == 0x3d8 && std::mem::offset_of!(Server, b) == 0x3e0
+    && std::mem::offset_of!(Server, x) == 0 && std::mem::offset_of!(Server, y) == 0x78);
 impl Server {
     #[inline(never)]
     fn big_blocks(&self, address: Address) -> bool { black_box((self, address)); if black_box(false) { panic!() } black_box(true) }
@@ -98,10 +107,11 @@ impl NetApiServer for Net { fn net_version(&self) -> RpcResult<String> { Ok(chai
 #[rpc(server)]
 trait Web3Api {
     #[method(name = "web3_clientVersion")]
-    fn client_version(&self) -> RpcResult<String>;
+    fn client_version(&self) -> String;
 }
-struct Web3(String);
-impl Web3ApiServer for Web3 { fn client_version(&self) -> RpcResult<String> { Ok(format!("hyperliquid evm {}", self.0)) } }
+struct Web3(Chain);
+impl std::fmt::Display for Chain { fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result { f.write_str(black_box("chain")) } }
+impl Web3ApiServer for Web3 { fn client_version(&self) -> String { format!("hyperliquid evm {}", self.0) } }
 macro_rules! body {
     ($n:literal, $($a:expr),*) => {{
         let pad = [0u64; $n];
@@ -150,9 +160,10 @@ impl EthApiServer for Server {
     fn using_big_blocks(&self, address: Address) -> RpcResult<bool> { Ok(self.big_blocks(address)) }
 }
 pub fn entry() -> jsonrpsee::Methods {
-    let mut m = Server { pad: black_box([0; 122]), chain: black_box(Chain::A), tail: black_box(Vec::new()) }.into_rpc();
+    let mut m = Server { a: Arc::new(SA(black_box(1))), x: black_box(X::default()), b: Arc::new(SB(black_box(2))), y: black_box(Y::default()), chain: black_box(Chain::A) }.into_rpc();
     m.merge(Net(black_box(Chain::B)).into_rpc()).unwrap();
-    m.merge(Web3(black_box(String::new())).into_rpc()).unwrap();
+    m.merge(Web3(black_box(Chain::C)).into_rpc()).unwrap();
+    black_box(jsonrpsee::RpcModule::new(black_box(String::new())));
     m.into()
 }
 
