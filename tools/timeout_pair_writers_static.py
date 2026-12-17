@@ -111,8 +111,8 @@ def _exact_relocations(data, secs=None):
     # this RELA census would silently miss, so a duplicated
     # slot could hide there. Non-alloc debug relocation
     # sections (.rel.debug_*) bind no runtime slots: ignore.
-    if any(sec['type'] == 9 and sec['flags'] & 0x2 for sec in secs):
-        raise ValueError('unexpected SHT_REL section')
+    if any(sec['type'] in (9, 19) and sec['flags'] & 0x2 for sec in secs):
+        raise ValueError('unexpected SHT_REL/SHT_RELR section')
     sec = _exact_section(data, secs, '.rela.dyn', 4, 0x2)
     if sec['size'] % 24:
         raise ValueError(

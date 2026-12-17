@@ -150,10 +150,6 @@ class TimeoutPairWritersSectionExactTests(unittest.TestCase):
         self.use([sec('.data', 1, 3, 0x400000, 0x3ff0, 0x100)])
         with self.assertRaises(ValueError):
             subject.stored_ptr_refs(DATA, {'x': 0x401000})
-        # Negative size must refuse, not scan as an empty slice.
-        self.use([sec('.data', 1, 3, 0x400000, 0x2000, -8)])
-        with self.assertRaises(ValueError):
-            subject.stored_ptr_refs(DATA, {'x': 0x401000})
     def test_malformed_and_missing_field_rows_refused(self):
         bad = sec('.text', 1, 6, '0x400000', 0x2000, 16)
         self.use([bad])
@@ -170,6 +166,17 @@ class TimeoutPairWritersSectionExactTests(unittest.TestCase):
         self.use([row])
         with self.assertRaises(ValueError):
             subject.relocations(DATA)
+
+    def test_stored_ptr_negative_size_refused(self):
+        self.use([sec('.data', 1, 3, 0x400000, 0x2000, -1)])
+        with self.assertRaises(ValueError):
+            subject.stored_ptr_refs(DATA, {'x': 0x401000})
+    def test_alloc_relr_refused_non_alloc_ignored(self):
+        self.use([sec(), sec('.relr.dyn', 19, 2, 0x402000, 0x2100, 8)])
+        with self.assertRaises(ValueError):
+            subject.relocations(DATA)
+        self.use([sec(), sec('.relr.debug', 19, 0, 0x402000, 0x2100, 8)])
+        self.assertIsInstance(subject.relocations(DATA), dict)
 
 if __name__ == '__main__':
     unittest.main()
