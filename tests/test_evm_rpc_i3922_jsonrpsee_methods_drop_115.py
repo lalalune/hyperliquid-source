@@ -31,7 +31,7 @@ class TestEvmRpcI3922JsonrpseeMethodsDrop115(unittest.TestCase):
         shard = json.loads((REPO_ROOT / "research" / "byte-windows" / "fp-evm-rpc.json").read_text(encoding="utf-8"))
         rec = json.loads((PACKET_DIR / "records.json").read_text(encoding="utf-8"))
         self.assertEqual(rec["summary"]["total_bytes"], 126)
-        self.assertFalse([w for w in shard["windows"] if w["start"] in (0x174EC20, 0x17512C0, 0x16B4720, 0x16B3C40, 0x174D4D0, 0x16BC1A0)])
+        self.assertFalse([w for w in shard["windows"] if PACKET_DIR.name in w["evidence"] + w["source"]["path"]])
         log = (PACKET_DIR / "offline.log").read_text(encoding="utf-8")
         self.assertIn("node115-i3929-hse2-174ec20", log)
 

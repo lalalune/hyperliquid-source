@@ -36,7 +36,10 @@ class TestEvmRpcI3922JsonRpcResultDeserialize115(unittest.TestCase):
             hits = [w for w in shard["windows"] if w["start"] == start]
             self.assertEqual(len(hits), 1, hex(start))
             self.assertEqual(hits[0]["end"], rec["records"][i]["end"])
-            self.assertEqual(hits[0]["relocations"]["pointer"], ["records", i, "relocations"])
+            ref = hits[0]["relocations"]
+            # A later packet may place the operands; its record must still describe this window.
+            owner = json.loads((REPO_ROOT / ref["path"]).read_text(encoding="utf-8"))["records"][ref["pointer"][1]]
+            self.assertEqual((owner["start"], owner["end"]), (start, rec["records"][i]["end"]))
         self.assertEqual(rec["summary"]["total_bytes"], 3350)
         self.assertEqual(rec["records"][5]["source_offset"], 2933)
         self.assertFalse([w for w in shard["windows"] if w["start"] in UNCLAIMED])
