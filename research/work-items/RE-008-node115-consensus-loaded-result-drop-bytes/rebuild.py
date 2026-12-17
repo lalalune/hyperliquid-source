@@ -1,7 +1,7 @@
-"""Rebuild node 115 consensus drop glues 0x5b0ef30 and 0x57d99a0, drops of Result<Option<Vec<Loaded>>, anyhow::Error / E>, and compare them.
+"""Rebuild node 115 consensus drop glues 0x5b0ef30, 0x57d99a0 and 0x5a41b30, drops of Result<Option<Vec<Loaded>>, anyhow::Error / E> and Result<Vec<Committed>, E2>, and compare them.
 
 Loaded and its owned types come unchanged from RE-008-node115-consensus-identity-batch-16/source/messages.rs,
-copied to messages/src/lib.rs here plus users and the Ee stand-in; src/main.rs is that packet node.rs with a bin main.
+copied to messages/src/lib.rs here plus users and the Ee / Eg stand-ins; src/main.rs is that packet node.rs with a bin main.
 Usage from the repository root:
   python3 -B research/work-items/RE-008-node115-consensus-loaded-result-drop-bytes/rebuild.py --build
   python3 -B research/work-items/RE-008-node115-consensus-loaded-result-drop-bytes/rebuild.py
@@ -26,10 +26,12 @@ TARGETS = [
          start=0x5b0ef30, end=0x5b0efab, symbol=[b"drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$anyhow..Error$GT$$GT$"]),
     dict(name="drop_in_place of Result<Option<Vec<Loaded>>, E> with E a u8-tagged error enum owning an io::Error or a String",
          start=0x57d99a0, end=0x57d9a34, symbol=[b"drop_in_place$LT$core..result..Result$LT$core..option..Option$LT$alloc..vec..Vec$LT$messages..Loaded$GT$$GT$$C$messages..Ee$GT$$GT$"]),
+    dict(name="drop_in_place of Result<Vec<Committed>, E2> with E2 a u8-tagged error enum owning Strings",
+         start=0x5a41b30, end=0x5a41bda, symbol=[b"drop_in_place$LT$core..result..Result$LT$alloc..vec..Vec$LT$messages..Committed$GT$$C$messages..Eg$GT$$GT$"]),
 ]
 OUT = ROOT / "work/re008-loaded-result-drop"
 UNWIND_RESUME = 0x63f0a50
-DIRECT = dict([[0x5b50990, "Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"], [0x57e1970, "drop_in_place$LT$std..io..error..Error$GT$"]])
+DIRECT = dict([[0x5b50990, "Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"], [0x57e1970, "drop_in_place$LT$std..io..error..Error$GT$"], [0x5b4db60, "Vec$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop"]])
 KINDS = dict([(2, 'PC32'), (4, 'PLT32'), (9, 'GOTPCREL'), (41, 'GOTPCRELX'), (42, 'REX_GOTPCRELX')])
 
 
