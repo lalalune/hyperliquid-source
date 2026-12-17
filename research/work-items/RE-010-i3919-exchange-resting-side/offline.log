@@ -1,0 +1,10 @@
+RE-010-i3919-exchange-resting-side node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.33
+Two clean release builds agree on the wrapper, symbols and three helper sections
+0x47171f0 dependency control 205 bytes, 189 fixed bytes
+0x47172c0 dependency control 371 bytes, 367 fixed bytes
+0x3ed2d10 dependency control 244 bytes, 212 fixed bytes
+0x2ef3f79 -> 0x447fe90 -> 0x47171f0 and 0x2ef3faa -> 0x4483860 -> 0x47171f0
+0x4483860 {'bytes': 189, 'raw_equal_bytes': 171, 'relocation_bytes': 20, 'non_relocation_bytes': 169, 'equal_non_relocation_bytes': 169, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [18, 19, 20, 84, 85, 86, 101, 102, 103, 104, 176, 177, 178, 179, 185, 186, 187, 188], 'non_relocation_difference_offsets': []}
+Destinations ['0x47171f0', '0x47172c0', '0x3ed2d10', '0x6493b30', '0x64df620'] Location ('/home/ubuntu/hl/code_Mainnet/z_vendor/indexmap/src/map.rs', 762, 26) bounds 0x1680cbf
+Rejected 189 byte changes, 5 symbol substitutions, 6 caller/limit changes, 3 GOT and 2 Location changes

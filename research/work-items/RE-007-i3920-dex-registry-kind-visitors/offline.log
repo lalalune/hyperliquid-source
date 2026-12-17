@@ -1,0 +1,125 @@
++ python3 -u research/work-items/RE-007-i3920-dex-registry-kind-visitors/verify.py --prepare
+RE-007-i3920-dex-registry-kind-visitors a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7
+cargo +1.95.0 rustc --release --offline --locked --quiet -- -Csave-temps
+warning: struct `MarkerWriteError` is never constructed
+   --> ./src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+cargo +1.95.0 rustc --release --offline --locked --quiet -- -Csave-temps
+warning: struct `MarkerWriteError` is never constructed
+   --> ./src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+0x336aa36 -> 0x4440220
+0x4440220 59 / 67 raw equal ['0x648a408', '0x2f7fef0'] 67 mutations rejected
+Rejected swap 0x4440220 0x23 -> 0x64a9c20
+Rejected swap 0x4440220 0x31 -> 0x47d2d80
+0x2f7fef0 109 / 132 raw equal ['0x46dd7f0', '0x43fdff', '0x46dd7f0', '0x64dfee0', '0x4365be', '0x3046740'] 132 mutations rejected
+0x4b04096 -> 0x5469f10
+0x5469f10 59 / 67 raw equal ['0x64a9c20', '0x47d2d80'] 67 mutations rejected
+Rejected swap 0x5469f10 0x23 -> 0x648a408
+Rejected swap 0x5469f10 0x31 -> 0x2f7fef0
+0x47d2d80 111 / 132 raw equal ['0x5616320', '0x43fdff', '0x5616320', '0x64dfee0', '0x4365be', '0x4892290'] 132 mutations rejected
+Both intervals unique before replacement
++ python3 -u research/work-items/RE-007-i3920-dex-registry-kind-visitors/verify.py
+RE-007-i3920-dex-registry-kind-visitors a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7
+cargo +1.95.0 rustc --release --offline --locked --quiet -- -Csave-temps
+warning: struct `MarkerWriteError` is never constructed
+   --> ./src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+cargo +1.95.0 rustc --release --offline --locked --quiet -- -Csave-temps
+warning: struct `MarkerWriteError` is never constructed
+   --> ./src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+0x336aa36 -> 0x4440220
+0x4440220 59 / 67 raw equal ['0x648a408', '0x2f7fef0'] 67 mutations rejected
+Rejected swap 0x4440220 0x23 -> 0x64a9c20
+Rejected swap 0x4440220 0x31 -> 0x47d2d80
+0x2f7fef0 109 / 132 raw equal ['0x46dd7f0', '0x43fdff', '0x46dd7f0', '0x64dfee0', '0x4365be', '0x3046740'] 132 mutations rejected
+0x4b04096 -> 0x5469f10
+0x5469f10 59 / 67 raw equal ['0x64a9c20', '0x47d2d80'] 67 mutations rejected
+Rejected swap 0x5469f10 0x23 -> 0x648a408
+Rejected swap 0x5469f10 0x31 -> 0x2f7fef0
+0x47d2d80 111 / 132 raw equal ['0x5616320', '0x43fdff', '0x5616320', '0x64dfee0', '0x4365be', '0x4892290'] 132 mutations rejected
+Both intervals unique after replacement
++ CARGO_TARGET_DIR=work/kindtest
++ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-007-i3920-dex-registry-kind-visitors/probe/Cargo.toml
+warning: struct `MarkerWriteError` is never constructed
+   --> ./src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/main.rs (work/kindtest/debug/deps/dex_kind-5e2b9e5f02b1d04d)
+
+running 2 tests
+test tests::exact_names ... ok
+test tests::unknown_names_report_both_alternatives ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ python3 research/work-items/RE-007-i3920-dex-registry-approval/verify.py
+RE-007-i3920-dex-registry-approval a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+0x55516e3 -> 0x64e7a90 -> 0x4527670
+0x5551727 -> 0x64e7a90 -> 0x4527670
+0x5551ac3 -> 0x64e7a90 -> 0x4527670
+0x5551b07 -> 0x64e7a90 -> 0x4527670
+13 corruptions rejected
+cargo +1.95.0 rustc --release --offline --locked --quiet -- -Csave-temps
+cargo +1.95.0 rustc --release --offline --locked --quiet -- -Csave-temps
+324 fixture results agree Counter({(413, 2): 148, (418, 1): 108, (418, 0): 52, (288, 2): 16})
+UNMATCHED unlinked 610 8873d190a97f0f6d7898d0546ad9b8eb1589022909c786ef49bdd6f2e7c96adc target 433 f43a04d263a5aaba601f3ab680d3cb940bd3fd9297b30c2596c47e0500178e3f
+0x4201750 excluded placed fields 0x20 0x36 0x3d 0x52 0x5f 0x67 0x6d
+0x42017d0 excluded placed fields 0x20 0x36 0x3d 0x52 0x5f 0x67 0x6d
+0x446af70 excluded placed fields 0x74 0x93 0xc3 0xca 0xdf 0xec 0xf4 0xfa
+0x446b070 excluded placed fields 0x74 0x93 0xc3 0xca 0xdf 0xec 0xf4 0xfa
+0x446b2f0 excluded placed fields 0x20 0x36 0x3d 0x52 0x5f 0x67 0x6d
+0x446b370 excluded placed fields 0x20 0x36 0x3d 0x52 0x5f 0x67 0x6d
+0x446b3f0 excluded placed fields 0x20 0x36 0x3d 0x52 0x5f 0x67 0x6d
+0x469e170 excluded placed fields 0x3f 0x7a 0xc2
+0x55e9310 excluded placed fields 0x3a 0x50 0x57 0x6c 0x79 0x81 0x87
+0x55e93a0 excluded placed fields 0x3a 0x50 0x57 0x6c 0x79 0x81 0x87
+0x5aed090 excluded placed fields 0x50 0x9d 0xa4 0xab 0xb9 0xc2 0xcb 0xd6 0xde 0xe4
+0x5aed180 excluded placed fields 0x50 0x9d 0xa4 0xab 0xb9 0xc2 0xcb 0xd6 0xde 0xe4
+0x5aed6d0 excluded placed fields 0x3a 0x50 0x57 0x5e 0x6c 0x79 0x81 0x87
+0x5aed760 excluded placed fields 0x3a 0x50 0x57 0x5e 0x6c 0x79 0x81 0x87
+0x5aed7f0 excluded placed fields 0x3a 0x50 0x57 0x5e 0x6c 0x79 0x81 0x87
+0x5aed880 excluded placed fields 0x3a 0x50 0x57 0x5e 0x6c 0x79 0x81 0x87
+0x5aedf90 excluded placed fields 0x4b 0x72 0x78 0x85 0x8c 0x93 0xa1 0xae 0xb6 0xbc
+0x5aee050 excluded placed fields 0x4b 0x72 0x78 0x85 0x8c 0x93 0xa1 0xae 0xb6 0xbc
+0x5b00e50 excluded placed fields 0x34 0x4a 0x51 0x66 0x73 0x7b 0x81
+0x5b00ee0 excluded placed fields 0x34 0x4a 0x51 0x66 0x73 0x7b 0x81
+0x5b03a10 excluded placed fields 0x4b 0x7b 0x82 0x89 0x97 0xa0 0xa9 0xb4 0xbc 0xc2
+0x5b03ae0 excluded placed fields 0x4b 0x7b 0x82 0x89 0x97 0xa0 0xa9 0xb4 0xbc 0xc2
+placed DEX fields 174
+DEX placed 22 3771
+action-dispatch 2 1404
+dex-registry 26 13602
+evm 5 6228
+info-api 1 2259
+no window 177 742662
+orderbook 10 8048
+risk 2 978

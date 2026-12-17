@@ -1,0 +1,21 @@
+$ python3 -B research/work-items/RE-007-node115-dex-registry-state-index-ledger/verify.py
+373 functions load a registry panic location; 197 load no other first-party location
+128 of those have no registered window, 288380 bytes
+  St 71 functions 161856 bytes
+  St2 47 functions 111314 bytes
+  neither 10 functions 15210 bytes
+functions that mix both layouts: 0 of 197
+  open question 0x22b40c0 1267 bytes, 1 direct callers
+  open question 0x2bc0050 877 bytes, 2 direct callers
+  open question 0x2c425d0 3934 bytes, 1 direct callers
+  open question 0x2c44900 834 bytes, 1 direct callers
+  open question 0x38e06a0 2481 bytes, 0 direct callers
+  open question 0x38e2e10 2016 bytes, 0 direct callers
+  open question 0x4527670 433 bytes, 3 direct callers
+  open question 0x55a6f90 834 bytes, 2 direct callers
+  open question 0x5ace710 1267 bytes, 1 direct callers
+  open question 0x5acf840 1267 bytes, 1 direct callers
+  0x38e06a0 is HyperEVM read precompile 0x0802
+  0x38e2e10 is HyperEVM read precompile 0x080f
+open functions called only from dex-registry windows: 0
+control: 7 of 3000 functions outside the list read a vector length offset of either state

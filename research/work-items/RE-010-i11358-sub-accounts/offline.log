@@ -1,0 +1,165 @@
+$ python3 research/work-items/RE-010-i11358-sub-accounts/check.py
+13 earlier addresses agree
+15 creations, 14 transfers, 11 addresses
+control: the least volume at 0x366a641 changes 6 of 15 rows
+control: the most that volume adds at 0x366a69f changes 1 of 15 rows
+control: what each owner may have at 0x366a6ac changes 6 of 15 rows
+control: the longest name at 0x366a898 changes 1 of 15 rows
+control: the largest amount at 0x2c00802 changes 2 of 14 rows
+control: the direction at 0x2c00829 changes 5 of 14 rows
+control: the owner at 0x2c00996 changes 8 of 14 rows
+control: all that can leave at 0x2c00abf changes 3 of 14 rows
++0x3c58: 37 functions name it, 9 of them in readers.tsv
++0x3ca0: 212 functions name it, 9 of them in readers.tsv
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml   # aarch64-apple-darwin
+test block_actions::tests::a_sub_account_has_the_fees_of_its_owner ... ok
+test block_actions::tests::only_the_owner_renames_and_funds_a_sub_account ... ok
+test block_actions::tests::an_account_with_enough_volume_creates_sub_accounts ... ok
+test sub_accounts::tests::a_stored_owner_has_sub_accounts_of_its_own ... ok
+test sub_accounts::tests::the_interpreted_target_refuses_the_same_transfers ... ok
+test block_actions::tests::the_fields_of_sub_account_actions_reach_their_handlers ... ok
+test sub_accounts::tests::the_interpreted_target_refuses_the_same_creations ... ok
+test result: ok. 119 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test transfers_are_refused_with_the_tags_of_node_115 ... ok
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/action-dispatch/Cargo.toml
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 114 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+
+# One fault at a time in the source, with `cargo test --lib` of hl-node
+FAULT: self.of(&user).len() as u64, now -> 0, now
+test sub_accounts::tests::the_interpreted_target_refuses_the_same_creations ... FAILED
+test result: FAILED. 118 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+FAULT: const TAG_VOLUME: u16 = 0xec -> const TAG_VOLUME: u16 = 0xed
+test block_actions::tests::an_account_with_enough_volume_creates_sub_accounts ... FAILED
+test sub_accounts::tests::the_interpreted_target_refuses_the_same_creations ... FAILED
+test result: FAILED. 117 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out
+FAULT: const TAG_AMOUNT: u16 = 0x154 -> const TAG_AMOUNT: u16 = 0x155
+test block_actions::tests::only_the_owner_renames_and_funds_a_sub_account ... FAILED
+test sub_accounts::tests::the_interpreted_target_refuses_the_same_transfers ... FAILED
+test result: FAILED. 117 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out
+FAULT: usd::put_back(main_dex(&mut venue.ex)?, accounts.weight_ledger); ->
+test block_actions::tests::only_the_owner_renames_and_funds_a_sub_account ... FAILED
+test sub_accounts::tests::the_interpreted_target_refuses_the_same_transfers ... FAILED
+test result: FAILED. 117 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out
+FAULT: stored.name = row.label -> drop(row.label)
+test block_actions::tests::only_the_owner_renames_and_funds_a_sub_account ... FAILED
+test result: FAILED. 118 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+FAULT: &sub_accounts.addresses_of(user), &index -> &[], &index
+test block_actions::tests::a_sub_account_has_the_fees_of_its_owner ... FAILED
+test result: FAILED. 118 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+FAULT: tiers.set_settings(std::mem::take(&mut live.accounts.sub_accounts.settings)); ->
+test block_actions::tests::a_sub_account_has_the_fees_of_its_owner ... FAILED
+test result: FAILED. 118 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+FAULT: who.extend(sub_accounts.addresses_of(&user)); ->
+test block_actions::tests::only_the_owner_renames_and_funds_a_sub_account ... FAILED
+test result: FAILED. 118 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+FAULT: out.sub_accounts = SubAccounts::decode(input)?; -> SubAccounts::decode(input)?;
+test block_actions::tests::only_the_owner_renames_and_funds_a_sub_account ... FAILED
+test block_actions::tests::an_account_with_enough_volume_creates_sub_accounts ... FAILED
+test block_actions::tests::a_sub_account_has_the_fees_of_its_owner ... FAILED
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... FAILED
+test result: FAILED. 115 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out
+FAULT: ("subAccountTransfer", _) if !ledgers.perps.markets.is_empty() -> ("subAccountTransfer", _) if true
+test block_actions::tests::the_fields_of_sub_account_actions_reach_their_handlers ... FAILED
+test result: FAILED. 118 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out
+FAULT: exists.then_some(account) -> (exists && false).then_some(account)
+test block_actions::tests::an_account_with_enough_volume_creates_sub_accounts ... FAILED
+test result: FAILED. 118 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out

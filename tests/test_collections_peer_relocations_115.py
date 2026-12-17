@@ -135,6 +135,42 @@ class CollectionReferences(unittest.TestCase):
             self.assertEqual(pin, w["target_body_sha256"])
             return body
 
+        # These two later copies use compiler bytes from Wave 20 A witnesses.
+        # Neither FDE was in the census at 725a13736b03. Check their own
+        # placements before reconstructing the original disjoint partition.
+        strict = str(PACKET.parent / "RE-001-node115-exact-copy-registration/strict.json")
+        data = (ROOT / strict).read_bytes()
+        self.assertEqual(digest(data), db["evidence_sha256"][strict])
+        copies = json.loads(data)
+        self.assertEqual(copies["target_sha256"], NODE)
+        witness_refs = {a: refs for a, _, _, refs in report["witnesses"]}
+        for a, fde, index, donor in ((0x5BD0470, 0x13C7F30, 108, 0x143A860),
+                                     (0x4529A30, 0xECCDDC, 385, 0x2A8D4F0)):
+            w, peer = original[a], original[donor]
+            row = copies["records"][index]
+            self.assertEqual((w["id"], w["evidence"]), (f"node115-xcopy-{a:x}", strict))
+            self.assertEqual(w["relocations"], dict(path=strict, pointer=["records", index, "relocations"]))
+            self.assertEqual((row["start"], row["end"], row["twin_start"], row["twin"]),
+                             (a, w["end"], donor, peer["id"]))
+            self.assertEqual((w["component"], w["dependency"]), ("foundation", "rust-core"))
+            self.assertEqual(w["source"], row["source"])
+            self.assertEqual(w["source"]["body_sha256"], row["source_body_sha256"])
+            self.assertEqual(w["source"], dict(peer["source"], length=w["end"] - a))
+            ref = peer["relocations"]
+            key, idx, fields = ref["pointer"]
+            self.assertEqual(row["relocations"], sources[ref["path"]][key][idx][fields])
+            self.assertEqual(row["bytes"], w["end"] - a)
+            body = bytearray(target(a, fde, row["target_body_sha256"]))
+            refs = []
+            for field, old in zip(row["relocations"], witness_refs[donor], strict=True):
+                pos = field["offset"]
+                dest = a + pos - field["addend"] + struct.unpack_from("<i", body, pos)[0]
+                refs.append([pos, "c" if field["kind"] == 4 else "d", old, dest])
+                body[pos:pos+4] = bytes(4)
+            self.assertEqual(refs, row["referents"])
+            self.assertEqual(digest(body), w["source"]["body_sha256"])
+            del original[a]
+
         templates = {}
         groups = defaultdict(set)
         for a, w in original.items():

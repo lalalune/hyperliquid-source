@@ -1,0 +1,16 @@
+[package]
+name = "book-original-size"
+version = "0.1.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[lib]
+path = "lib.rs"
+
+[dependencies]
+indexmap = "=2.10.0"
+
+[profile.release]
+overflow-checks = true
+codegen-units = 1

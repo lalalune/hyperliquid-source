@@ -1,0 +1,158 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0000000000000000 0000000000000028 t <rustc_hex::FromHexError as core::error::Error>::description
+0000000000000000 000000000000000d t <chrono::format::ParseError as core::error::Error>::description
+0000000000000000 0000000000000009 t <rocksdb::Error as core::error::Error>::description
+0000000000000000 000000000000000d t core::error::Error::description
+0000000000000000 0000000000000003 t core::error::Error::cause
+0000000000000000 0000000000000001 t core::error::Error::provide
+0000000000000000 000000000000000e t core::error::Error::type_id
+0000000000000000 0000000000000001 t bytes::bytes::static_drop
+0000000000000000 000000000000001e t bytes::bytes::static_clone
+                 U bytes::bytes::static_to_mut
+                 U bytes::bytes::static_to_vec
+0000000000000000 0000000000000003 t bytes::bytes::static_is_unique
+0000000000000000 000000000000000b T dispatch::as_error
+0000000000000000 000000000000001e T dispatch::as_static
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{
+  "windows": 242,
+  "bytes": 565,
+  "raw_equal_bytes": 553,
+  "raw_windows": 240,
+  "roles": {
+    "static_drop": 55,
+    "static_is_unique": 53,
+    "source": 24,
+    "provide": 49,
+    "cause": 39,
+    "cause/source": 20,
+    "hex::description": 1,
+    "chrono::description": 1
+  },
+  "tables": {
+    "static": 55,
+    "error": 140
+  },
+  "excluded": {
+    "no complete table attribution": 40,
+    "already registered": 3
+  },
+  "rejected_edits": {
+    "wrong_neighbor": 195,
+    "wrong_displacement": 194,
+    "wrong_opcode": 1,
+    "body_flips": 553,
+    "omitted_fields": 3,
+    "shifted_literals": 3
+  }
+}
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{
+  "windows": 242,
+  "bytes": 565,
+  "raw_equal_bytes": 553,
+  "raw_windows": 240,
+  "roles": {
+    "static_drop": 55,
+    "static_is_unique": 53,
+    "source": 24,
+    "provide": 49,
+    "cause": 39,
+    "cause/source": 20,
+    "hex::description": 1,
+    "chrono::description": 1
+  },
+  "tables": {
+    "static": 55,
+    "error": 140
+  },
+  "excluded": {
+    "no complete table attribution": 40,
+    "already registered": 3
+  },
+  "rejected_edits": {
+    "wrong_neighbor": 195,
+    "wrong_displacement": 194,
+    "wrong_opcode": 1,
+    "body_flips": 553,
+    "omitted_fields": 3,
+    "shifted_literals": 3
+  },
+  "already_compared": 169,
+  "new_windows": 73,
+  "new_bytes": 216,
+  "new_raw_equal_bytes": 204
+}
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0000000000000000 0000000000000028 t <rustc_hex::FromHexError as core::error::Error>::description
+0000000000000000 000000000000000d t <chrono::format::ParseError as core::error::Error>::description
+0000000000000000 0000000000000009 t <rocksdb::Error as core::error::Error>::description
+0000000000000000 000000000000000d t core::error::Error::description
+0000000000000000 0000000000000003 t core::error::Error::cause
+0000000000000000 0000000000000001 t core::error::Error::provide
+0000000000000000 000000000000000e t core::error::Error::type_id
+0000000000000000 0000000000000001 t bytes::bytes::static_drop
+0000000000000000 000000000000001e t bytes::bytes::static_clone
+                 U bytes::bytes::static_to_mut
+                 U bytes::bytes::static_to_vec
+0000000000000000 0000000000000003 t bytes::bytes::static_is_unique
+0000000000000000 000000000000000b T dispatch::as_error
+0000000000000000 000000000000001e T dispatch::as_static
+Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+{
+  "windows": 242,
+  "bytes": 565,
+  "raw_equal_bytes": 553,
+  "raw_windows": 240,
+  "roles": {
+    "static_drop": 55,
+    "static_is_unique": 53,
+    "source": 24,
+    "provide": 49,
+    "cause": 39,
+    "cause/source": 20,
+    "hex::description": 1,
+    "chrono::description": 1
+  },
+  "tables": {
+    "static": 55,
+    "error": 140
+  },
+  "excluded": {
+    "no complete table attribution": 40,
+    "already registered": 3
+  },
+  "rejected_edits": {
+    "wrong_neighbor": 195,
+    "wrong_displacement": 194,
+    "wrong_opcode": 1,
+    "body_flips": 553,
+    "omitted_fields": 3,
+    "shifted_literals": 3
+  },
+  "already_compared": 169,
+  "new_windows": 73,
+  "new_bytes": 216,
+  "new_raw_equal_bytes": 204
+}
+All compiler slices, table checks and target comparisons reproduced.
+test_bytes_and_ownership (__main__.ShortDispatch.test_bytes_and_ownership) ... ok
+test_roles_and_wrong_slots (__main__.ShortDispatch.test_roles_and_wrong_slots) ... ok
+test_table_bindings (__main__.ShortDispatch.test_table_bindings) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.933s
+
+OK

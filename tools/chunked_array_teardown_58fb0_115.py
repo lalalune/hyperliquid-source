@@ -23,6 +23,16 @@ CHUNK_SIZE = 0x200
 MASK64 = (1 << 64) - 1
 
 
+def _qword(name, value):
+    """Read a native qword field: exact integers only (bool refused),
+    masked to 64 bits, so wide/negative inputs wrap as the register does.
+    An int subclass can override __and__ to invent the sized-delete
+    length; a qword field holds an exact integer."""
+    if type(value) is not int:
+        raise ValueError("%s must be an exact integer" % name)
+    return value & MASK64
+
+
 def chunked_array_teardown(holder):
     """holder: None (inner null), or {"inner_count": int, "slots": [...]}.
     slots lists the chunk pointers in the order the loop visits them.
@@ -34,8 +44,6 @@ def chunked_array_teardown(holder):
     for _slot in holder["slots"]:
         ops.append(("free_chunk", CHUNK_SIZE))
     # The tail reads +0x08 only after traversing the slot range.
-    count = holder["inner_count"]
-    if not isinstance(count, int) or isinstance(count, bool):
-        raise ValueError("inner_count must be a qword integer")
-    ops.append(("free_inner", ((count & MASK64) * 8) & MASK64))
+    count = _qword("inner_count", holder["inner_count"])
+    ops.append(("free_inner", (count * 8) & MASK64))
     return ops

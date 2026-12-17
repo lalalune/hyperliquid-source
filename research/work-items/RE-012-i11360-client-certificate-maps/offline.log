@@ -1,0 +1,63 @@
+RE-012 #11360 | static node #115 ClientBlocks certificate map comparison
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f  tools/x86_115.py
+3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03  tools/elf_index.py
+d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2  tools/fde_extents.py
+6ff9060ff076e5194343f4081b7c462a28a6772dde448fe7ec0a22ffcc300100  src/node-runtime/Cargo.lock
+f93fc1ab1e62977ab329456c928a4908a8d7a299de5c48d35531a5ec8b9a5159  src/node-runtime/src/gossip_rpc.rs
+5ebfa4db4ed8eba818503e6125b1541e7dc959c4e332420a2e4b96b748881ef5  src/node-runtime/tests/client_certificate_maps.rs
+python3 -B research/work-items/RE-012-i11360-client-certificate-maps/compare.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 reads=34 writes=23 changed=17 {'memcmp': 41, 'resize': 15}
+Initial base failures before expanding the large-vector test to exercise QC and TC together
+cargo +1.95.0 test --offline --locked --manifest-path src/node-runtime/Cargo.toml --test client_certificate_maps
+test last_vote_wins_across_short_sort_and_tree_boundaries ... FAILED
+test parent_errors_preserve_native_fields_and_charge_order ... FAILED
+test interpreted_votes_survive_cache_and_writer ... FAILED
+assertion `left == right` failed
+assertion `left == right` failed: parent-
+assertion `left == right` failed: qc-BA
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Corrected source, both map types
+cargo +1.95.0 test --offline --locked --manifest-path src/node-runtime/Cargo.toml --test client_certificate_maps --test client_reply_115 --test gossip_batch --test verify_peer --test gossip_rpc -- --skip response_caps_and_request_wire_limit --skip loopback_typed_clients_and_errors_use_the_same_frame_reader --skip a_sparse_fixture_cannot_shift_heights_or_partially_update_the_sink
+running 3 tests
+test parent_errors_preserve_native_fields_and_charge_order ... ok
+test interpreted_votes_survive_cache_and_writer ... ok
+test last_vote_wins_across_short_sort_and_tree_boundaries ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test interpreted_client_replies ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 1 test
+test retained_clients_match_native_links_hashes_and_error_order ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.34s
+running 5 tests
+test admission_precedes_span_then_cache_and_bounds ... ok
+test peers_are_keyed_by_octets_before_applying_capacity ... ok
+test timeout_link_and_successor_are_independent ... ok
+test clients_are_typed_and_both_discriminants_are_metered ... ok
+test retention_uses_row_count_and_removes_the_first_round ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 3 filtered out; finished in 0.37s
+running 5 tests
+test failed_dial_outlives_retry_timer_on_cancellation_and_resume ... ok
+test peer_rows_are_charged_before_deduplication_or_element_decode ... ok
+test ready_exchange_wins_on_the_retry_tick_even_when_the_timer_is_due ... ok
+test only_connect_retries_and_the_two_deadlines_have_distinct_errors ... ok
+test verification_discards_all_decoded_replies_before_the_second_dial ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-certificate-long-sort/Cargo.toml
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 8 tests
+test duplicates_across_run_edges_keep_the_last_original_whole_row ... ok
+test normalization_is_idempotent_but_reordering_conflicts_changes_winner ... ok
+test container_threshold_uses_retained_count_not_input_count ... ok
+test every_key_byte_is_significant_and_every_tail_byte_is_preserved ... ok
+test natural_runs_do_not_reverse_equal_key_groups ... ok
+test conflicting_duplicates_cross_sort_small_helper_and_container_boundaries ... ok
+test all_short_three_key_sequences_and_four_key_seed_orders ... ok
+test larger_runs_and_native_scratch_capacity_transition_sizes ... ok
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.72s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

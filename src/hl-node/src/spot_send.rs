@@ -14,6 +14,7 @@ use exchange::action_dispatch::transfers::Transfer;
 use exchange::orchestrator::PerpDexClearinghouse;
 
 use crate::usd::{self, NATIVE_SYSTEM, TAG_SEND_TO_SELF, TAG_SYSTEM_ADDRESS};
+use crate::user_vaults::Vaults;
 
 /// The tag word of router arm 29.
 const SPOT_SEND: u64 = 0x86 + 29;
@@ -80,6 +81,7 @@ pub(crate) fn send(
     house: &PerpDexClearinghouse,
     spot: &mut SpotClearinghouse,
     ids: &TokenIds,
+    vaults: &Vaults,
     native_token: Option<usize>,
     (user, unpaid): (Address, bool),
     request: &Send,
@@ -117,7 +119,8 @@ pub(crate) fn send(
     if to == user {
         return Ok(Err(TAG_SEND_TO_SELF));
     }
-    if to == HYPERLIQUIDITY_ADDRESS {
+    // A vault is looked up at `0x2bfd632`.
+    if to == HYPERLIQUIDITY_ADDRESS || vaults.get(&to).is_some() {
         return Ok(Err(TAG_BLOCKED_DESTINATION));
     }
     // `0x421a740`, only for sends that a user signs.
@@ -169,6 +172,7 @@ mod tests {
         house: PerpDexClearinghouse,
         spot: SpotClearinghouse,
         ids: TokenIds,
+        vaults: Vaults,
     }
 
     impl State {
@@ -180,12 +184,12 @@ mod tests {
             let mut house = PerpDexClearinghouse::default();
             house.funding.accounts.entry(KNOWN).or_default();
             let id = std::array::from_fn(|i| i as u8);
-            Self { house, spot, ids: [([0xff; 16], 0), (id, 1)].into() }
+            Self { house, spot, ids: [([0xff; 16], 0), (id, 1)].into(), vaults: Vaults::default() }
         }
 
         fn text(&mut self, to: &str, token: &str, amount: &str) -> Result<Result<(), u16>, String> {
             let request = Send { destination: to.into(), token: token.into(), amount: amount.into(), time: 0 };
-            send(&self.house, &mut self.spot, &self.ids, Some(1), (USER, false), &request)
+            send(&self.house, &mut self.spot, &self.ids, &self.vaults, Some(1), (USER, false), &request)
         }
 
         fn send(&mut self, to: Address, token: &str, amount: &str) -> Result<Result<(), u16>, String> {
@@ -210,6 +214,10 @@ mod tests {
         assert_eq!(s.send(USER, "USDC", "x"), Ok(Err(0xb0)));
         assert_eq!(s.send(USER, "USDC", "99"), Ok(Err(0xed)));
         assert_eq!(s.send([0xff; 20], "USDC", "99"), Ok(Err(0x1c)));
+        // Nobody can take a token out of a vault.
+        s.vaults.insert([3; 20], KNOWN, "", false);
+        assert_eq!(s.send([3; 20], "USDC", "99"), Ok(Err(0x1c)));
+        s.vaults = Vaults::default();
         for prefix in [0x30, 0x31, 0x32] {
             assert_eq!(s.send(usd::prefixed(prefix, 5), "USDC", "99"), Ok(Err(0x171)));
         }

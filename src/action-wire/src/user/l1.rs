@@ -119,8 +119,8 @@ l1_actions! {
     VaultDistribute(42) { vault_address: Address => "vaultAddress", usd: u64 => "usd", }
     VaultModify(43) {
         vault_address: Address => "vaultAddress",
-        allow_deposits: bool => "allowDeposits",
-        always_close_on_withdraw: bool => "alwaysCloseOnWithdraw",
+        allow_deposits: Option<bool> => "allowDeposits",
+        always_close_on_withdraw: Option<bool> => "alwaysCloseOnWithdraw",
     }
     VaultTransfer(44) {
         vault_address: Address => "vaultAddress",

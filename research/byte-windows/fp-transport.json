@@ -2822,16 +2822,36 @@
       "end": 95120604,
       "target_body_sha256": "ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186",
       "source": {
-        "path": "research/work-items/RE-012-node115-chunk-write/rebuilt.hex",
+        "path": "research/work-items/RE-012-node115-tcp-write-polls/write-body.placed.hex",
         "encoding": "hex",
-        "offset": 4386,
-        "body_sha256": "15b810822f64094a5c2e5e67bd18dd688b154d1cbc980600612166b3cd7548c7",
-        "length": 3819
+        "offset": 0,
+        "length": 4348,
+        "body_sha256": "ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186"
       },
-      "source_kind": "first-party rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with TCP write or cancellation call path",
-      "evidence": "research/work-items/RE-012-node115-chunk-write/records.json",
-      "comparison_mode": "extent-mismatch"
+      "source_kind": "first-party clean-room rebuild (relocations placed)",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO STT_FUNC; 111 relocation fields placed (1 with linker TLS relaxation) with one-to-one referent binding, equal LSDA call-site table (43 rows)",
+      "evidence": "research/work-items/RE-012-node115-tcp-write-polls/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-chunk-write-5ab5be0",
+        "label": "TCP write body poll (0x5ab5be0)",
+        "component": "transport",
+        "target": "node115",
+        "start": 95116256,
+        "end": 95120604,
+        "target_body_sha256": "ddfa8fe39cb056654cfb49807c4c77424dce7be6e0eab7b97e050e74fadc8186",
+        "source": {
+          "path": "research/work-items/RE-012-node115-chunk-write/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 4386,
+          "body_sha256": "15b810822f64094a5c2e5e67bd18dd688b154d1cbc980600612166b3cd7548c7",
+          "length": 3819
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC with TCP write or cancellation call path",
+        "evidence": "research/work-items/RE-012-node115-chunk-write/records.json",
+        "comparison_mode": "extent-mismatch"
+      }
     },
     {
       "id": "node115-fp-frame-read-582a1a0",
@@ -3176,23 +3196,43 @@
     },
     {
       "id": "node115-fp-greeting-write-2b7a290",
-      "label": "TCP listener write with inlined body (0x2b7a290)",
+      "label": "TCP timed write poll with inlined body (0x2b7a290)",
       "component": "transport",
       "target": "node115",
       "start": 45589136,
       "end": 45593891,
       "target_body_sha256": "2bf6ed624f7fb94712c9834aff1dabd860f718c380e11ab5812642eba3ce09cb",
       "source": {
-        "path": "research/work-items/RE-012-node115-greeting-write/rebuilt.hex",
+        "path": "research/work-items/RE-012-node115-tcp-write-polls/write-timed.placed.hex",
         "encoding": "hex",
-        "offset": 1286,
-        "body_sha256": "2eb9a6be5a1dcae62cd0d8dc4a75376069e82ae4a1ca92044f3d1241d66fbbe9",
-        "length": 3027
+        "offset": 0,
+        "length": 4755,
+        "body_sha256": "2bf6ed624f7fb94712c9834aff1dabd860f718c380e11ab5812642eba3ce09cb"
       },
-      "source_kind": "first-party rebuild",
-      "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC on the typed TCP greeting path",
-      "evidence": "research/work-items/RE-012-node115-greeting-write/records.json",
-      "comparison_mode": "extent-mismatch"
+      "source_kind": "first-party clean-room rebuild (relocations placed)",
+      "boundary_basis": "Complete #115 .eh_frame FDE and Rust 1.95.0 ThinLTO STT_FUNC; 118 relocation fields placed (2 with linker TLS relaxation) with one-to-one referent binding, equal LSDA call-site table (47 rows)",
+      "evidence": "research/work-items/RE-012-node115-tcp-write-polls/records.json",
+      "relocations": null,
+      "prior_candidate": {
+        "id": "node115-fp-greeting-write-2b7a290",
+        "label": "TCP listener write with inlined body (0x2b7a290)",
+        "component": "transport",
+        "target": "node115",
+        "start": 45589136,
+        "end": 45593891,
+        "target_body_sha256": "2bf6ed624f7fb94712c9834aff1dabd860f718c380e11ab5812642eba3ce09cb",
+        "source": {
+          "path": "research/work-items/RE-012-node115-greeting-write/rebuilt.hex",
+          "encoding": "hex",
+          "offset": 1286,
+          "body_sha256": "2eb9a6be5a1dcae62cd0d8dc4a75376069e82ae4a1ca92044f3d1241d66fbbe9",
+          "length": 3027
+        },
+        "source_kind": "first-party rebuild",
+        "boundary_basis": "Complete #115 .eh_frame FDE and Rust ThinLTO STT_FUNC on the typed TCP greeting path",
+        "evidence": "research/work-items/RE-012-node115-greeting-write/records.json",
+        "comparison_mode": "extent-mismatch"
+      }
     },
     {
       "id": "node115-fp-greeting-write-2700cc0",

@@ -346,9 +346,15 @@ def main():
     rec = model.build_record(0, 1, 0x2000)
     if (rec["+0x00"] != 0 or rec["+0x18"] != 0x5FCC660
             or rec["+0x20"] != 0x5FD4C30 or rec["+0xa8"] != 22
-            or rec["+0xac"] != 1 or rec["+0xb0"] != 0x2000
+            or rec["+0xac"] != 1 or rec["+0xb0"] != 0x2400
             or "+0x04" in rec):
         fail("model build_record mismatch")
+    # The caller passes 0x2000. At 0x5fd0189 the builder sets bit 10
+    # before 0x5fd0266 passes this flat temporary to the record copy.
+    installed = model.copy_record({}, rec)
+    if (installed["+0xb0"] != 0x2400 or installed["+0x08"]["manager"] != 0x5FCC660
+            or installed["+0x08"]["invoker"] != 0x5FD4C30):
+        fail("model builder-to-copy mismatch")
     if model.builder_temp_cleanup() != (0, []):
         fail("model builder temp cleanup mismatch")
     if model.manager(0) != (0x64CDA00, 0):

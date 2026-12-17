@@ -1,0 +1,59 @@
+research/work-items/RE-010-node115-dispatch-low-group-router
+rustc 1.95.0 (59807616e 2026-04-14)
+python3 -B research/work-items/RE-010-node115-dispatch-low-group-router/verify.py --rebuild
+RE-010-node115-dispatch-low-group-router a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two empty-home offline builds agree on the router, table and linked destinations.
+order 0x2fc80 548 -> 0x25e4260 548
+liquidate 0x300f0 2408 -> 0x262bc00 1659
+cancel_by_cloid 0x2f240 580 -> 0x250f3d0 580
+batch 0x2fa50 548 -> 0x25e4030 548
+vault_distribute 0x30fe0 129 -> 0x283c800 129
+create_vault 0x31070 129 -> 0x283b520 129
+cancel 0x2feb0 564 -> 0x2608f40 564
+vault_modify 0x31110 129 -> 0x283c0b0 129
+vault_transfer 0x311c0 129 -> 0x283c800 129
+asset 0x2f900 323 -> 0x25e3b00 323
+net 0x2f490 947 -> 0x25e3c50 981
+92/92 table destinations, 11/11 calls, rejected 24 redirects and 2 limit changes
+0x2bdb920 raw 335 / 374 outside fields 326 / 326
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-010-node115-dispatch-low-group-router/Cargo.toml (empty CARGO_HOME)
+running 5 tests
+test l1_map::tests::inverted_bounds_are_empty_not_a_panic ... ok
+test tests::layout_and_multi_sig ... ok
+test tests::selection_and_deduplication ... ok
+test l1_map::tests::both_representations_select_the_same_rows ... ok
+test tests::guards_precede_classification ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+python3 -B -m unittest -v tests.test_dispatch_low_group_router_115 tests.test_action_dispatch_check_2bdb920_probe_115
+test_reject_metadata (tests.test_dispatch_low_group_router_115.GroupRouter.test_reject_metadata) ... ok
+test_reject_swapped_vault_destinations_on_either_side (tests.test_dispatch_low_group_router_115.GroupRouter.test_reject_swapped_vault_destinations_on_either_side) ... ok
+test_reject_table_change (tests.test_dispatch_low_group_router_115.GroupRouter.test_reject_table_change) ... ok
+test_reject_wrong_action_niche_and_oversize_tag (tests.test_dispatch_low_group_router_115.GroupRouter.test_reject_wrong_action_niche_and_oversize_tag) ... ok
+test_static_replay (tests.test_dispatch_low_group_router_115.GroupRouter.test_static_replay) ... RE-010-node115-dispatch-low-group-router a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+order 0x2fc80 548 -> 0x25e4260 548
+liquidate 0x300f0 2408 -> 0x262bc00 1659
+cancel_by_cloid 0x2f240 580 -> 0x250f3d0 580
+batch 0x2fa50 548 -> 0x25e4030 548
+vault_distribute 0x30fe0 129 -> 0x283c800 129
+create_vault 0x31070 129 -> 0x283b520 129
+cancel 0x2feb0 564 -> 0x2608f40 564
+vault_modify 0x31110 129 -> 0x283c0b0 129
+vault_transfer 0x311c0 129 -> 0x283c800 129
+asset 0x2f900 323 -> 0x25e3b00 323
+net 0x2f490 947 -> 0x25e3c50 981
+92/92 table destinations, 11/11 calls, rejected 24 redirects and 2 limit changes
+0x2bdb920 raw 335 / 374 outside fields 326 / 326
+ok
+test_committed_results (tests.test_action_dispatch_check_2bdb920_probe_115.ActionCheckProbe.test_committed_results) ... ok
+test_metric_sees_a_change (tests.test_action_dispatch_check_2bdb920_probe_115.ActionCheckProbe.test_metric_sees_a_change) ... ok
+test_partial_not_identical (tests.test_action_dispatch_check_2bdb920_probe_115.ActionCheckProbe.test_partial_not_identical) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 1.402s
+
+OK
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x2bdb920..0x2bdba96 table 0x60a1f0 19 distinct arm blocks
+probe {"byte_identical": false, "bytes": 377, "instructions": 115, "only_rebuilt": {"jae L": 1}, "only_target": {"jb L": 1}, "sequence_unmatched": 54, "source_body_sha256": "103af463ef951e95fb7dd287614dceb217c2bdb2afee35222d162a7c0850ffcf", "target_bytes": 374, "target_instructions": 115}
+partial: same instruction multiset except branch sense, block layout differs
