@@ -1,0 +1,17 @@
+make -j2 doctor verify: PASS
+make -j2 reproduce: PASS
+52990b49a314178cf56a10ab2a2ea6356f0cd07c63cffe6583a8ae2f7b1090b7  work/worker31-unit-final-verify.log
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9659 evidence-packet manifests and 70590 entries (1 grandfathered rows reference no committed file).
+8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af  work/worker31-unit-final-reproduce.log
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+Focused command: python3 research/work-items/RE-010-i3917-bridge-ownership-unit-envelope/check.py
+{"result": "PASS", "functions": 6, "suffix_arms": 18, "caller_edges": 3, "instruction_assertions": 788, "boundary_controls": 6, "digest_controls": 1, "mutation_controls": 18}
+Input ELF unchanged; static inspection only. Full suite/catalogue deferred to coordinator.
