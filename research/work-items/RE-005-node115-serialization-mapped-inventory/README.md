@@ -52,6 +52,10 @@ The three residuals bracketed in `RE-001-node115-identity-readiness` (`0x5821720
 
 ## Limits
 
+- Superseded as a denominator by [the codec closure](../RE-005-node115-serialization-codec-closure/README.md)
+  (2026-12-17), which finds the codecs by dataflow: 194 serialization functions. It also moves 38 of the
+  registered windows counted here to their real owners. The counts above are this packet's original snapshot.
+
 - An FDE in this inventory is not a byte match. The byte claims stay in the work items that registered the windows.
 - The bracket rule finds uncompared FDEs between serialization FDEs. It does not prove that they belong to `serialization`.
 - The 34 boundary rows reference `bincode_fork` panic `Location`s or `bincode_fork` symbols but are registered to, or used by, another component. They are listed so that the split is visible and are not counted as serialization-owned.
