@@ -51,6 +51,59 @@ pub struct EngineBlock {
     pub synthetic_local_root: Option<Digest>,
 }
 
+/// Fields consumed from the nested block by compact apply at 0x5a04e71.
+/// This is an in-memory projection, not a wire decoder.
+#[derive(Clone, Debug)]
+pub struct CompactReplayBlock {
+    block: EngineBlock,
+    header_actions: u64,
+    incoming_clock: ClockWords,
+}
+
+impl CompactReplayBlock {
+    /// Supply the pointee at outer +0x18, never a native pointer. Ignore the
+    /// vector allocation words and any bytes after the clock. Vote routing
+    /// and timer eligibility are separate inputs to the replay fixture.
+    pub fn from_nested_prefix(
+        bytes: &[u8],
+        external_votes: Vec<ExternalDigestVote>,
+        timer_eligible_heights: Vec<u64>,
+    ) -> Option<Self> {
+        let prefix = bytes.first_chunk::<0x44>()?;
+        let word = |offset: usize| u64::from_le_bytes(prefix[offset..][..8].try_into().unwrap());
+        let dword = |offset: usize| u32::from_le_bytes(prefix[offset..][..4].try_into().unwrap());
+        Some(Self {
+            block: EngineBlock {
+                prev_round: word(0x20),
+                new_round: word(0x18),
+                expected_loader_seq: word(0x28),
+                expected_copied_round: word(0x30),
+                external_votes,
+                timer_eligible_heights,
+                synthetic_local_root: None,
+            },
+            header_actions: word(0x10),
+            incoming_clock: ClockWords {
+                date_word: dword(0x38),
+                seconds: dword(0x3c),
+                nanos: dword(0x40),
+            },
+        })
+    }
+
+    /// Bind prepared rows without replacing the independent header count.
+    /// The restored image takes precedence over the synthetic chain fallback.
+    pub fn input<'a, T>(&'a self, rows: &'a [T], chain: ChainName) -> CheckpointBlockInput<'a, T> {
+        CheckpointBlockInput {
+            block: &self.block,
+            rows,
+            header_actions: self.header_actions,
+            chain,
+            incoming_clock: Some(self.incoming_clock),
+        }
+    }
+}
+
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct EngineBlockReport {
     pub height: u64,
