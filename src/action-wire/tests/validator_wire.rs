@@ -173,10 +173,13 @@ fn check_fields(action: &NestedAction<'_>, case: usize) {
             let outcome = VALUES[case];
             let expected = match case % 4 {
                 0 => UserOutcome::SplitOutcome { outcome, amount },
-                1 => UserOutcome::MergeOutcome { outcome, amount },
+                1 => UserOutcome::MergeOutcome {
+                    outcome,
+                    amount: Some(amount),
+                },
                 2 => UserOutcome::MergeQuestion {
                     question: outcome,
-                    amount,
+                    amount: Some(amount),
                 },
                 _ => UserOutcome::NegateOutcome {
                     question: VALUES[(case + 1) % 12],
@@ -217,6 +220,56 @@ fn check_fields(action: &NestedAction<'_>, case: usize) {
 #[test]
 fn nested_validator_and_bridge_records_match_both_signing_paths() {
     compare(CASES, 170, 15, check_fields);
+}
+
+#[test]
+fn merge_amount_distinguishes_nil_empty_and_present_in_both_signing_paths() {
+    let vectors = include_str!(
+        "../../../research/work-items/RE-010-i3912-user-outcome-merge-amount/merge.tsv"
+    );
+    compare(vectors, 32, 1, |action, case| {
+        let id = [0, 127, 128, u64::MAX][case / 8];
+        let amount = [None, Some(""), Some("0"), Some("1.25π")][case % 4];
+        let expected = if case % 8 < 4 {
+            UserOutcome::MergeOutcome {
+                outcome: id,
+                amount,
+            }
+        } else {
+            UserOutcome::MergeQuestion {
+                question: id,
+                amount,
+            }
+        };
+        assert_eq!(action, &NestedAction::UserOutcome(expected));
+    });
+
+    for row in vectors.lines().skip(1).step_by(4) {
+        for field in row.split('\t').skip(2).take(2) {
+            let mut wire = bytes(field);
+            assert_eq!(wire.pop(), Some(0xc0));
+            wire.push(0xc2);
+            assert!(NestedAction::decode(&wire).is_none());
+        }
+    }
+    for required in [
+        UserOutcome::SplitOutcome {
+            outcome: 1,
+            amount: "",
+        },
+        UserOutcome::NegateOutcome {
+            question: 1,
+            outcome: 2,
+            amount: "",
+        },
+    ] {
+        for mode in [ContainerMode::Map, ContainerMode::Array] {
+            let mut wire = NestedAction::UserOutcome(required).encode(mode).unwrap();
+            assert_eq!(wire.pop(), Some(0xa0));
+            wire.push(0xc0);
+            assert!(NestedAction::decode(&wire).is_none());
+        }
+    }
 }
 
 fn compare(cases: &str, records: usize, indices: usize, check: fn(&NestedAction<'_>, usize)) {
