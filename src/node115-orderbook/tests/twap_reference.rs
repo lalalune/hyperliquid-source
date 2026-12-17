@@ -92,6 +92,7 @@ fn either_missing_perp_side_advances_without_consuming_depth() {
                 reduce_only: false,
                 timestamp: 1,
                 cloid: None,
+                builder: None,
             },
             &mut risk,
             &mut NoopOverflowSink,

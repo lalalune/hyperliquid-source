@@ -33,6 +33,7 @@ impl Orders {
             peer_oid: None,
             parent_oid: None,
             child_oids: vec![],
+            builder: None,
         }
     }
 
