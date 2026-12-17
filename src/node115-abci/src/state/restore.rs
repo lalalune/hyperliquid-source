@@ -47,7 +47,52 @@ pub enum CheckpointFormat {
     Rmp,
 }
 
+/// Logical inputs to the two checkpoint decoders. The two slices initially
+/// alias the same full buffer. Offset names leave their later roles open.
+#[derive(Debug, PartialEq, Eq)]
+pub enum DecoderInput<'a> {
+    Rmp {
+        span_00: &'a [u8],
+        span_10: &'a [u8],
+        byte_20: u8,
+        word_22: u16,
+        byte_24: u8,
+        argument: u32,
+    },
+    Other {
+        span_00: &'a [u8],
+        words_10: [u64; 2],
+        span_20: &'a [u8],
+    },
+}
+
 impl CheckpointFormat {
+    /// 0x422e587 and 0x422e5c1 test for the load error niche (i64::MIN).
+    /// Model that niche as Err. Release the buffer before materialization,
+    /// including when decoding fails or unwinds.
+    pub fn decode_loaded<T, E>(
+        self,
+        loaded: Result<Vec<u8>, E>,
+        decode: impl FnOnce(DecoderInput<'_>) -> Result<T, E>,
+    ) -> Result<T, E> {
+        let bytes = loaded?;
+        decode(match self {
+            Self::Rmp => DecoderInput::Rmp {
+                span_00: &bytes,
+                span_10: &bytes,
+                byte_20: 1,
+                word_22: 0x20,
+                byte_24: 0,
+                argument: 0,
+            },
+            Self::Other => DecoderInput::Other {
+                span_00: &bytes,
+                words_10: [0; 2],
+                span_20: &bytes,
+            },
+        })
+    }
+
     /// The resolver supplies a byte span only for tag 9. Scan that entire
     /// span, including any separators, without interpreting it as UTF-8.
     pub fn from_resolution(tag: u8, name: &[u8]) -> Self {
@@ -77,10 +122,8 @@ pub trait RestoreRuntime {
     fn validate_path(path: &str) -> Result<(), Self::Error>;
     /// Resolver at 0x5cab560 with fixed request tag 6 and flags 0x0201.
     fn resolve_name(path: &str, leading_slash: bool) -> (u8, Vec<u8>);
-    fn decode_checkpoint(
-        path: &str,
-        format: CheckpointFormat,
-    ) -> Result<Box<Self::Decoded>, Self::Error>;
+    fn load_bytes(path: &str, format: CheckpointFormat) -> Result<Vec<u8>, Self::Error>;
+    fn decode_checkpoint(input: DecoderInput<'_>) -> Result<Box<Self::Decoded>, Self::Error>;
     /// Materializer at 0x3c2e860. Its result has no second error discriminant.
     fn materialize(
         decoded: Self::Decoded,
@@ -106,7 +149,7 @@ fn load_state<R: RestoreRuntime>(
     let (kind, name) = R::resolve_name(tag, tag.starts_with('/'));
     let format = CheckpointFormat::from_resolution(kind, &name);
     // Resolution selects the loader. Both loaders still receive the original path.
-    let decoded = R::decode_checkpoint(tag, format)?;
+    let decoded = format.decode_loaded(R::load_bytes(tag, format), R::decode_checkpoint)?;
     let state = R::materialize(*decoded, found, ctx);
     Ok(Box::new(state))
 }

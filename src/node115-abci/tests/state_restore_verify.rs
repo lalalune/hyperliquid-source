@@ -3,8 +3,8 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::rc::Rc;
 
 use node115_abci::state::restore::{
-    ABCI_STATE_TAG, CheckpointFormat, POST_RESTORE_MARKER, RestoreFields, RestoreRequest,
-    RestoreRuntime, restore_verified_state,
+    ABCI_STATE_TAG, CheckpointFormat, DecoderInput, POST_RESTORE_MARKER, RestoreFields,
+    RestoreRequest, RestoreRuntime, restore_verified_state,
 };
 
 #[derive(Clone, Debug, Default)]
@@ -125,14 +125,27 @@ impl RestoreRuntime for MockRuntime {
         (9, b"checkpoint.RmP".to_vec())
     }
 
-    fn decode_checkpoint(
-        tag: &str,
-        format: CheckpointFormat,
-    ) -> Result<Box<Self::Decoded>, Self::Error> {
+    fn load_bytes(path: &str, format: CheckpointFormat) -> Result<Vec<u8>, Self::Error> {
+        assert_eq!(path, "resolved/abci_state");
+        assert_eq!(format, CheckpointFormat::Rmp);
+        Ok(vec![0xff, 0, 7])
+    }
+
+    fn decode_checkpoint(input: DecoderInput<'_>) -> Result<Box<Self::Decoded>, Self::Error> {
         TEST_CFG.with(|c| {
             let c = c.borrow();
-            assert_eq!(format, CheckpointFormat::Rmp);
-            c.trace.push(format!("decode:{tag}"));
+            assert_eq!(
+                input,
+                DecoderInput::Rmp {
+                    span_00: &[0xff, 0, 7],
+                    span_10: &[0xff, 0, 7],
+                    byte_20: 1,
+                    word_22: 32,
+                    byte_24: 0,
+                    argument: 0,
+                }
+            );
+            c.trace.push("decode:rmp");
             assert!(!c.panic_in_decode, "decode_panic");
             if c.fail_load {
                 return Err("loader_err");
@@ -239,7 +252,7 @@ fn restore_success_applies_exact_resets_and_saturates_counter() {
             "config:init",
             "find:/data/cp:42",
             &format!("resolve:{ABCI_STATE_TAG}"),
-            "decode:resolved/abci_state",
+            "decode:rmp",
             "materialize:cp-42:42",
             "drop:ctx",
             "drop:found:cp-42",
@@ -443,7 +456,7 @@ fn decode_failure_releases_context_before_checkpoint_without_materializing() {
                 "config:init",
                 "find:cp:7",
                 "resolve:abci_state",
-                "decode:resolved/abci_state",
+                "decode:rmp",
                 "drop:ctx",
                 "drop:found:cp-7"
             ]
@@ -502,4 +515,36 @@ fn invalid_path_drops_both_inputs_before_decode() {
             "drop:found:bad"
         ]
     );
+}
+
+#[test]
+fn load_failure_bypasses_decoder_for_both_formats() {
+    for format in [CheckpointFormat::Other, CheckpointFormat::Rmp] {
+        let result: Result<(), _> =
+            format.decode_loaded(Err("read"), |_| panic!("unexpected decode"));
+        assert_eq!(result, Err("read"));
+    }
+}
+
+#[test]
+fn fallback_decoder_borrows_full_buffer_twice_even_when_empty() {
+    for data in [vec![], vec![1, 0, 255]] {
+        let ptr = data.as_ptr();
+        let len = data.len();
+        let result: Result<(), _> = CheckpointFormat::Other.decode_loaded(Ok(data), |input| {
+            let DecoderInput::Other {
+                span_00,
+                words_10,
+                span_20,
+            } = input
+            else {
+                panic!()
+            };
+            assert!(std::ptr::eq(span_00, span_20));
+            assert_eq!((span_00.as_ptr(), span_00.len()), (ptr, len));
+            assert_eq!(words_10, [0, 0]);
+            Err("decode")
+        });
+        assert_eq!(result, Err("decode"));
+    }
 }
