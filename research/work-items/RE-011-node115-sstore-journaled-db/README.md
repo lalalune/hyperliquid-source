@@ -5,15 +5,19 @@
   105,896,032 bytes, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
   Coordinates are ELF virtual addresses; window ends are exclusive.
 - Source commit / reference commit: verified on origin/main
-  `d0c7f02711601759ed75c3f90ad8613edb18efcb`. No upstream source was used; revm-like
-  names come from the embedded panic path and are labels only.
+  `d0c7f02711601759ed75c3f90ad8613edb18efcb`; the executed-code validation on
+  origin/main `5773ecec3ceb128afa2cc183d01a81c2bc13e678`. No upstream source was
+  used; revm-like names come from the embedded panic path and are labels only.
 - Claim status: **observation** for every address, instruction, relocation,
   table entry, Location record and literal below (re-derived by `verify.py`);
   **reconstruction compared with retained real-code rows** for the loaders,
-  stores and handlers; **observation without a real-code comparison** for the
-  cache database, the folding reads and the undo arms, which are implemented
-  from their instructions and covered by owned unit and mutation tests;
-  **inference** for role names (cache database, account state names, "spec >= 3").
+  stores and handlers; **reconstruction compared with executed #115 code**
+  (interpreted by `tools/x86_115.py` with stubbed callees, see "Executed-code
+  validation") for the cache database `0x5441fe0` with its account
+  constructors, the folding reads `0x43c89a0`/`0x43c8f80` and the undo arms
+  of `0x5be3400` for tags 2, 8 and 9 (the first version of this packet
+  implemented them from their instructions only); **inference** for role
+  names (cache database, account state names, "spec >= 3").
 - Scope included: both native SSTORE families from opcode table to database,
   cold and missing slots, skip, store failure, the database read behind a miss
   and the undo of the three journal tags the path writes. Excluded: SLOAD,
@@ -43,6 +47,7 @@ Linux x86-64, Python 3.12.3, Capstone 5.0.7, Rust 1.95.0, from the repository ro
 
 ```sh
 python3 research/work-items/RE-011-node115-sstore-journaled-db/verify.py
+python3 research/work-items/RE-011-node115-sstore-journaled-db/emulate.py --check
 python3 research/work-items/RE-011-node115-sstore-journaled-db/mutation_controls.py --check
 cargo +1.95.0 test --offline --locked --manifest-path src/node115-sstore-journaled/Cargo.toml
 cargo +1.95.0 test --offline --release --locked --manifest-path src/node115-sstore-journaled/Cargo.toml
@@ -51,15 +56,18 @@ cargo +1.95.0 fmt --manifest-path src/node115-sstore-journaled/Cargo.toml -- --c
 sha256sum -c research/work-items/RE-011-node115-sstore-journaled-db/MANIFEST.sha256
 ```
 
-`verify.py` (about 20 s) authenticates the digest, 11 windows (3,182 bytes, 733
+`verify.py` (about 45 s) authenticates the digest, 11 windows (3,182 bytes, 733
 rows) decoded from their FDE starts, 167 facts and 26 corruption controls, checks
-the Rust `KECCAK_EMPTY` bytes against the binary, regenerates the four vector
-files and rejects 3 retained-row corruptions. `--binary-only` skips the vectors.
-`project_vectors.py` rewrites the vectors (`--check` compares). The node binary
-is never executed and no captured instruction is emulated: the vectors come
-from the pure model functions of `tools/re11_storage_warm115.py`,
-`tools/re11_storage_cache_load115.py` and `tools/re11_sstore_gas115.py`, each
-case bound to its retained row.
+the Rust `KECCAK_EMPTY` bytes against the binary, regenerates the four projected
+vector files and rejects 3 retained-row corruptions, then regenerates the three
+emulated vector files and requires 11 code-byte controls to change them.
+`--binary-only` skips the vectors. `project_vectors.py` rewrites the projected
+vectors (`--check` compares); they come from the pure model functions of
+`tools/re11_storage_warm115.py`, `tools/re11_storage_cache_load115.py` and
+`tools/re11_sstore_gas115.py`, each case bound to its retained row.
+`emulate.py` rewrites the emulated vectors (`--check` compares and runs the
+controls). The node binary is never executed: `emulate.py` interprets #115
+instruction bytes from the authenticated ELF with `tools/x86_115.py`.
 
 ## Evidence
 
@@ -149,23 +157,84 @@ parameters from stream `re11-node115-sstore-journaled-compose` (skip consistent
 with the store case). Vector outcomes: family A loads dl 0/1/2 = 580/534/586,
 stores 637 failed and 1,063 stored (558 cold); family B dl = 1,319/1,611/1,270;
 handler statuses `0x00` 1,703, `0x20` 1,284, `0x25` 704, `0x28` 195, `0x2c` 396,
-`0x36` 711, panics 207; composed 1,157 store runs. All 8 tests pass in debug and
-release. `mutation_controls.py` applies 21 binary-derived rule changes (original
-refresh, created-account zero, skip, tags 2/8/9, skip gate, failure status,
-modern cutoff, cold surcharge, reserve, folding, cache bit 0 and insertion,
-revert flag and order, address exemption); each fails at least one test
-(`mutations.json`).
+`0x36` 711, panics 207; composed 1,157 store runs. These 8 tests and the 3
+emulated replays below pass in debug and release. `mutation_controls.py`
+applies 24 binary-derived rule changes (original refresh, created-account zero,
+skip, tags 2/8/9, skip gate, failure status, modern cutoff, cold surcharge,
+reserve, folding, cache bit 0 and insertion, revert flag and order, address
+exemption, not-existing balance, basic-read nonce, tag-8 target field); each
+fails at least one of the 11 tests (`mutations.json`).
+
+## Executed-code validation
+
+`emulate.py` runs #115 code with `tools/x86_115.py` over synthetic memory
+images and records every effect; `tests/emulated.rs` replays the records
+against the crate.
+
+- Real code: `0x5441fe0` with its map entries `0x4ef7ce0` (accounts) and
+  `0x4ef7a20` (slots) and constructors `0x5be5980`/`0x5be5c20`; `0x43c89a0`,
+  `0x43c8f80`; `0x5be3400` through jump table `0x942248` with lookups
+  `0x5be2230`/`0x5be2350`. The four `fs:[-0x578]` instructions of the
+  constructors (`0x5be5a36`, `0x5be5a4d`, `0x5be5c8b`, `0x5be5ca7`), which the
+  shared decoder does not accept, are bound to their bytes and pre-decoded as
+  accesses to a synthetic TLS word.
+- Stubs, arguments checked: state reads `0x3d48970` (receiver reader `+0x20`)
+  and `0x3d48700` (reader `+0x1230`, argument {key, address}) return scripted
+  results, logged in call order; slot insert `0x4ef8600` (only into the fresh
+  empty map), reserves `0x4efcfc0`/`0x5be4ac0` (only at growth 0), `memcpy`
+  (GLOB_DAT `0x64df508`, lengths 0x88/0x8c), `sdallocx` `0x635de30`, the boxed
+  error drop and panic entry `0x1680c10` (Location decoded). Seed init
+  `0x1770b40`, lazy init `0x5be5ffa` and Arc drop `0x5bde820` must not run.
+- Memory: hashbrown tables built with the binary's folded-multiply hashes
+  (`fold(fold(a1^g, a0^s)^a2, g)`, `fold(fold(k1^g, k0^s)^k2, k3^g)`) over a
+  synthetic `.bss` seed `0x64ffe90`; GOT slots from `.rela.dyn`; small, full,
+  tombstoned and dense 32-bucket tables, the latter ordered so the probed key's
+  first group holds no EMPTY byte; pool addresses and keys that differ in one
+  byte with equal control bytes force full-key compares.
+- Checks inside the generator: decoded tables (mirror bytes, h2, items,
+  growth), error-payload drops (sub-tag 2 calls the boxed drop, sub-tags >= 3
+  free a nonzero capacity), the default-code Arc count (+1 per not-existing
+  account), database bytes outside the account map, and for the undo arms a
+  heap diff that allows only the status byte, present value and cold byte.
+
+| Vector file | Cases | Target result |
+| --- | --- | --- |
+| `emulated-reads.txt` | 234 storage, 13 basic | value or Option, read order, drops |
+| `emulated-cache.txt` | 1,580 caches, 3,475 calls, 3,365 reads | value per call, reads with arguments, final cache |
+| `emulated-undo.txt` | 1,580 entries | status/slots after undo or panic Location |
+
+Cache read paths per call: none 1,217, `A` 1,450, `AS` 386, `AA` 123,
+`AAS` 299. Undo outcomes: tag 2 ok 356 / `326:41` 164; tag 8 ok 198 /
+`408:22` 157 / `411:22` 154; tag 9 ok 207 / `395:22` 173 / `398:22` 171.
+Instructions executed: `0x43c89a0` 96/96, `0x43c8f80` 68/68, `0x4ef7a20` 96/96,
+`0x4ef7ce0` 97/97, `0x5be2230` 70/70, `0x5be2350` 71/71, `0x5441fe0` 208/220
+(not: third-group jumps `0x544233f`/`0x5442376` and the unwind pads
+`0x544238d..0x54423b4`), `0x5be5980` 99/129 and `0x5be5c20` 61/81 (not: lazy
+and seed initialisation, refcount abort, last-reference drop, unwind pads),
+`0x5be3400` 94/416 (dispatch and arms 2, 8, 9 only).
+
+All three replays pass in debug and release: the model needed no change.
+The 11 code-byte controls of `emulate.py` (state-bit test, constructor state
+bytes 3 and 0, occupied-slot branch, storage odd-tag test, basic-read tag,
+account-absent branch, touch mask, precompile literal, cold byte, tag-8
+destination) each change the emulated vectors or fail a generator check;
+`mutation_controls.py` regenerates the vectors from each patched binary and
+the unchanged crate fails on every one (3 are rejected by the generator).
 
 ## Results and limitations
 
-12,800/12,800 projected rows and 1,700/1,700 composed cases match; 167/167 facts;
-26/26 binary and 3/3 row controls rejected; 21/21 mutations caught.
+12,800/12,800 projected rows, 1,700/1,700 composed cases and 247 + 1,580 +
+1,580 emulated cases match; 167/167 facts; 26/26 binary, 3/3 row and 11/11
+code-byte controls rejected; 24/24 mutations caught.
 
-- The cache database, folding reads and undo arms have no real-code row
-  comparison; their tests are owned. `Read` keeps only tags 0, 1 and 2. Family B
-  vectors map raw tags above 2 with the inline predicates (nonzero account tag
-  found, odd storage tag found), as its retained rows confirm, but `0x43c8f80`
-  treats such account tags as absent, so `CacheDb` does not cover them.
+- The cache database, folding reads and undo arms are compared with executed
+  #115 code under stubbed callees: the state backends, slot insert, reserves
+  and allocator are models, and the scripted reads use only tags 0, 1 and 2.
+  `Read` keeps only those tags. Family B vectors map raw tags above 2 with the
+  inline predicates (nonzero account tag found, odd storage tag found), as its
+  retained rows confirm, but `0x43c8f80` treats such account tags as absent,
+  so `CacheDb` does not cover them. Undo arms other than 2, 8 and 9, and the
+  revert loop `0x29710e0` itself, were not executed here.
 - Composed cases join two validated models; the twin and call facts bind the
   boundary, but no single evaluation covers handler and store together.
 - For the 207 panic rows the retained result confirms a panic with the same
