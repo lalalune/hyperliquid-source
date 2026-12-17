@@ -188,3 +188,18 @@ Unresolved:
   each server constructor.
 
 No progress gate is requested; the transport gates stay false.
+
+## Mapped IPv6 replay on Python 3.14
+
+RE-012 / #3911. On `4517c1339b` the offline verification failed at
+`DIFF vectors.tsv`. In both listener rows the local formatter rendered
+`::ffff:127.0.0.1` in place of the captured label `::ffff:7f00:1`.
+All other columns agreed. The verifier now renders the two low words
+of a mapped IPv6 address in hexadecimal using their network byte order.
+This preserves the frozen file and requires no address conversion inside
+the builder or interpreter.
+
+The mapped input keeps IPv6 variant 1, all sixteen bytes, and rejection
+at count 2. Only the actual IPv4 loopback key is exempt. The original
+acceptor limitation above still applies. [Offline log](mapped-replay.log)
+includes both row differences and the verified replay.
