@@ -1,0 +1,25 @@
+     Running tests/restore.rs (work/w6/sidecar/target/debug/deps/restore-53e0310f6bea57de)
+
+running 4 tests
+test exhausted_sidecar_reports_the_schedule_and_only_the_last_error ... FAILED
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+
+failures:
+
+---- exhausted_sidecar_reports_the_schedule_and_only_the_last_error stdout ----
+
+thread 'exhausted_sidecar_reports_the_schedule_and_only_the_last_error' (211956) panicked at tests/restore.rs:252:5:
+assertion `left == right` failed
+  left: "No such file or directory (os error 2)"
+ right: "sleep_retry retried copy_file for sleep times [Duration(1.0), Duration(5.0), Duration(30.0)] last err No such file or directory (os error 2)"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    exhausted_sidecar_reports_the_schedule_and_only_the_last_error
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test restore`
