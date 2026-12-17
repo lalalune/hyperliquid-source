@@ -145,3 +145,34 @@ fn allowlist_names_owners_and_resolves_current_signer_before_manual_errors() {
         Err(SignerError::Action(JailingError::Disabled))
     );
 }
+
+#[test]
+fn captured_minima_and_limit_drive_admission_until_replacement_or_eviction() {
+    let state = profiles();
+    let mut live = DelegationState {
+        active_stakes: [([1; 20], stake(7)), ([2; 20], stake(3))].into(),
+        ..Default::default()
+    };
+    let mut history = StakeHistory {
+        anchor: 5,
+        rows: HistoryRows::Ring(Default::default()),
+    };
+    history.capture(5, Some(1), &live, 1);
+    live.active_stakes.remove(&[1; 20]);
+    let admitted = |history: &StakeHistory<StakeRow>, id| {
+        StakingView {
+            history,
+            clock: 5,
+            delegations: &live,
+            live_limit: None,
+        }
+        .contains_signer(&state, &[id; 20])
+    };
+    assert!(admitted(&history, 11));
+    assert!(!admitted(&history, 12));
+    history.capture(5, Some(0), &live, 1);
+    assert!(!admitted(&history, 11));
+    assert!(!admitted(&history, 12));
+    history.capture(6, Some(0), &live, 1);
+    assert!(admitted(&history, 12));
+}

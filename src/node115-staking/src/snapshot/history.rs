@@ -33,3 +33,70 @@ impl<V> StakeHistory<V> {
         }
     }
 }
+
+impl<V> HistoryRows<V> {
+    fn compact(&mut self) {
+        if let Self::Tree(tree) = self
+            && tree.len() < 32
+        {
+            *self = Self::Ring(std::mem::take(tree).into_iter().collect());
+        }
+    }
+
+    // 0x3cdba10 checks the size before insertion. A hit never promotes.
+    fn upsert(&mut self, round: u64, value: V) {
+        self.compact();
+        if let Self::Ring(rows) = self {
+            match rows.binary_search_by_key(&round, |entry| entry.0) {
+                Ok(i) => {
+                    rows[i].1 = value;
+                    return;
+                }
+                Err(i) if rows.len() < 64 => {
+                    rows.insert(i, (round, value));
+                    return;
+                }
+                Err(_) => *self = Self::Tree(rows.drain(..).collect()),
+            }
+        }
+        if let Self::Tree(tree) = self {
+            tree.insert(round, value);
+        }
+    }
+
+    // 0x3ceb5a0 rechecks the lower threshold after removing the first key.
+    fn retain_latest(&mut self, capacity: usize) {
+        loop {
+            match self {
+                Self::Ring(rows) => {
+                    rows.drain(..rows.len().saturating_sub(capacity));
+                    return;
+                }
+                Self::Tree(tree) if tree.len() > capacity => {
+                    tree.pop_first();
+                    self.compact();
+                }
+                Self::Tree(_) => return,
+            }
+        }
+    }
+}
+
+impl StakeHistory<super::membership::StakeRow> {
+    /// 0x420b9c0, projected onto fields consumed by signer selection.
+    /// The validator limit belongs to the row, retention to the history.
+    pub fn capture(
+        &mut self,
+        round: u64,
+        limit: Option<usize>,
+        live: &crate::DelegationState,
+        capacity: usize,
+    ) {
+        let row = super::membership::StakeRow {
+            limit,
+            active: live.active_stakes.clone(),
+        };
+        self.rows.upsert(round, row);
+        self.rows.retain_latest(capacity);
+    }
+}
