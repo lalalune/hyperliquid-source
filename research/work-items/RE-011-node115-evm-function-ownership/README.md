@@ -21,13 +21,13 @@ decoders named in the issue, every function found by the census below, and the s
 | evm | intrinsic | 159 | 540,616 |
 | evm | inferred | 44 | 88,441 |
 | dependency | intrinsic | 8 | 9,479 |
-| dependency | inferred | 13 | 27,563 |
+| dependency | inferred | 14 | 28,445 |
 | other component | intrinsic | 21 | 31,720 |
-| other component | inferred | 6 | 8,884 |
-| open | | 20 | 16,452 |
+| other component | inferred | 9 | 12,854 |
+| open | | 16 | 11,600 |
 
 - With the 353 registered first-party evm windows (634,259 bytes on 2026-12-17), evm has at least 501 functions:
-  148 listed evm functions are not registered yet. `total_function_windows` stays null: 20 functions are open, and a function without an anchor is not found.
+  148 listed evm functions are not registered yet. `total_function_windows` stays null: 16 functions are open, and a function without an anchor is not found.
 - The largest part is decoders. The node has a first-party wire form for blocks and transactions
   (`SealedBlockWire`, `TxEip7702Wire` and eight more), each with up to eight reader functions.
 - Adjacency is a poor guide here: `Trigger`, `PerpDex`, `UniqueKeyState`, `PerpMeta` and staking-link functions
@@ -70,6 +70,19 @@ wrong type, a wrong table slot, a short extent, a wrong status and a shared call
 - `0x2a1dd50` handles action arm 8 (`evm_raw_tx`), with copies `0x4fb7b60` and `0x4fb8990`. Its callees `0x22def80`
   (`unexpected tx type`, sole caller), the copy `0x5ae6250` and `0x4210fa0` are evm, inferred.
 
+## Third pass (2026-12-17, evm-lead)
+
+- Four open sequence visitors are placed. `0x184d5c0` and `0x2fd3df0` are registered by exchange as `AbstractionCounters`
+  visitors. Their decoders `0x1921060` and `0x333eef0` have a third copy, `0x4b813b0`: all three are 9,195 bytes and their
+  1,900 instructions agree outside rip-relative and branch operands. `0x4824bc0`, whose only direct caller is `0x4b813b0`,
+  is therefore exchange, inferred, although it is 1,094 bytes instead of 1,438. `0x389a4c0` is called only by a serde
+  `ContentDeserializer` instance: dependency, inferred.
+- Rows where this table and the registry disagree, left as they are: the 15 CoreWriter decoders `0x38d3880..0x38d7f11`
+  are registered under l1-shared as `utils::abi_decode` instances (`RE-010-node115-l1-shared-abi-decode`), and the
+  `EvmArchiveBlock` reader `0x1968f20` under storage, whose caller `0x26985d0` is storage too. Both are owner policy
+  for generic or archive code, not a wrong type.
+- Fourteen windows whose owner contradicted this table moved in `RE-001-node115-function-owners/moved-windows.tsv`.
+
 ## Limits
 
 - A type name shows what a decoder builds, not which crate it was compiled in.
@@ -78,4 +91,4 @@ wrong type, a wrong table slot, a short extent, a wrong status and a shared call
 
 ## Next
 
-Place the 20 open functions.
+Place the 16 open functions.
