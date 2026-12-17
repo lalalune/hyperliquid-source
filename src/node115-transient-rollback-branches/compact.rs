@@ -6,12 +6,12 @@ const GROUP: usize = 16;
 const EMPTY: u8 = 255;
 const PENDING: u8 = 128;
 
-fn write_tag(ctrl: &mut [u8], mask: usize, index: usize, tag: u8) {
+pub(super) fn write_tag(ctrl: &mut [u8], mask: usize, index: usize, tag: u8) {
     ctrl[index] = tag;
     ctrl[(index.wrapping_sub(GROUP) & mask) + GROUP] = tag;
 }
 
-fn available(ctrl: &[u8], mask: usize, home: usize) -> usize {
+pub(super) fn available(ctrl: &[u8], mask: usize, home: usize) -> usize {
     let mut start = home;
     let mut stride = 0;
     loop {

@@ -37,7 +37,7 @@ print(row)
 
 
 def compare(d, change=None):
-    for name in ("lib", "rehash", "release", "compact"):
+    for name in ("lib", "rehash", "release", "compact", "reserve"):
         shutil.copyfile(r.S.parent/(name+".rs"), d/(name+".rs"))
     if change:
         old, new = change

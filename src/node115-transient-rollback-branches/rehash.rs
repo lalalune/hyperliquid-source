@@ -4,6 +4,8 @@
 mod compact;
 #[path = "release.rs"]
 pub mod release;
+#[path = "reserve.rs"]
+pub mod reserve;
 
 pub struct Guard<'a> {
     pub controls: &'a mut [u8],
