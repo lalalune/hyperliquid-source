@@ -1113,6 +1113,59 @@ impl<C> DexRegistry<C> {
         }
     }
 
+    /// Apply the already-admitted validator state operation (node #115
+    /// 0x2913979 / 0x2913ad2 / 0x2913ea4). This is not an authorization API.
+    /// The caller must establish the enclosing action's authority separately.
+    ///
+    /// `asset_count` projects the native clearinghouse word at +0x10. On
+    /// disable, store ValidatorDisabled before collecting all asset IDs from
+    /// the row's stored PDI, then invoke the downstream halt operation in order.
+    /// Enable stores Na and does not enumerate or resume individual assets.
+    /// Previous disabled state and the separate `m` flag do not gate this arm.
+    ///
+    /// Arithmetic panic leaves the new state installed and calls no halt
+    /// operation. Native allocation failure and unwind cleanup are not modeled.
+    pub fn apply_validator_disabled(
+        &mut self,
+        name: &str,
+        disabled: bool,
+        asset_count: impl FnOnce(&C) -> u64,
+        mut halt: impl FnMut(&mut Self, u64),
+    ) -> Result<(), RegistryError> {
+        if name.len() > 100 {
+            return Err(RegistryError::DexNameTooLong);
+        }
+        let index = self
+            .pdi_by_name(name)
+            .ok_or(RegistryError::DexRegistrationMismatch)?;
+        let slot = self.get_mut(index)?;
+        let DexMetadata::Hip3 { state, .. } = &mut slot.metadata else {
+            return Err(RegistryError::DexRegistrationMismatch);
+        };
+        state.disabled_state = if disabled {
+            DisabledState::ValidatorDisabled
+        } else {
+            DisabledState::Na
+        };
+        if disabled {
+            let count = asset_count(&slot.clearinghouse);
+            // The native helper materializes the complete vector before the
+            // first halt. Do not fuse this into the callback loop.
+            let assets: Vec<u64> = (0..count)
+                .map(|i| {
+                    (slot.pdi.0 as u64)
+                        .checked_mul(10_000)
+                        .and_then(|base| base.checked_add(i))
+                        .expect("validator disable asset ID overflow")
+                })
+                .collect();
+            for asset in assets {
+                halt(self, asset);
+            }
+        }
+        Ok(())
+    }
+
     /// Scans across all registered DEX slots in PDI order (mirroring `0x2c774c0`
     /// `dex_registry.rs:37`), returning `true` as soon as `predicate` matches.
     pub fn any_slot<F>(&self, predicate: F) -> bool
