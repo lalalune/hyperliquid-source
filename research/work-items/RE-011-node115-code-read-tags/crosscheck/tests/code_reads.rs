@@ -168,8 +168,20 @@ fn code_read_domain_matches_executed_0x3d48830() {
 fn adapter_and_preparations_match_executed_0x43c8ec0_0x433c5d0_0x433c700() {
     let objects: Vec<Arc<Vec<u8>>> = (0..3u8).map(|i| Arc::new(vec![0x60, i])).collect();
     let hashes = hashes();
-    assert_eq!(hashes.len(), 3);
+    assert_eq!(hashes.len(), 4);
     assert!(hashes.iter().all(|h| *h != KECCAK_EMPTY));
+    // keccak256("") with one byte changed in each half: both halves of the
+    // compare (pand at 0x433c60f / 0x433c73f) decide a prep line.
+    assert!(
+        hashes
+            .iter()
+            .any(|h| h[..16] == KECCAK_EMPTY[..16] && h[16..] != KECCAK_EMPTY[16..])
+    );
+    assert!(
+        hashes
+            .iter()
+            .any(|h| h[16..] == KECCAK_EMPTY[16..] && h[..16] != KECCAK_EMPTY[..16])
+    );
     let (mut folds, mut preps) = (0, 0);
     for line in VECTORS.lines() {
         let (left, right) = match line.split_once(" | ") {

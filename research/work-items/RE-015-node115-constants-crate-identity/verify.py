@@ -5,7 +5,8 @@ library crate itself and runs the same comparators: per-function bytes, CGU data
 order, intra-CGU references, unwind tables and the reference census.
 
   verify.py            offline: recheck records.json against the node and the crate sources
-  verify.py --rebuild  build harness/ with cargo +1.95.0 and compare with records.json
+  verify.py --rebuild  build harness/ with cargo +1.95.0 and compare with records.json, apart
+                       from symbol hashes and addresses, which depend on the checkout path
   --write              store the rebuilt result
 
 The captured node binary is read, never executed. The probe is built, never run.
@@ -74,6 +75,25 @@ def analyse(app: Path) -> dict:
     return rec
 
 
+def portable(rec: dict) -> dict:
+    """Drop what depends on the checkout path: symbol hashes, link addresses and the file digest.
+
+    The 36 functions with one candidate keep their order through region-relative offsets. The four
+    shared bodies may pair with any identical copy, so the address-order count over all 40 goes too.
+    """
+    out = json.loads(json.dumps(rec))
+    out.pop("app_sha256")
+    out["summary"].pop("inversions_all")
+    for row in out["rows"]:
+        row["our_symbol"] = O.key(row["our_symbol"])
+        del row["our_va"]
+    base = int(out["positional"]["our_region"][0], 16)
+    out["positional"]["our_region"] = [int(a, 16) - base for a in out["positional"]["our_region"]]
+    for row in out["positional"]["rows"]:
+        row["our_va"] = int(row["our_va"], 16) - base
+    return out
+
+
 def check_committed(rec=None) -> dict:
     rec = rec or json.loads((HERE / "records.json").read_text())
     assert rec["sources"] == source_digests(), "src/global-constants changed: rerun --rebuild --write"
@@ -100,11 +120,11 @@ def main() -> None:
         print(json.dumps(check_committed(), indent=1))
         return
     rec = analyse(a.app or build(ROOT / "work/re015-crate-identity"))
-    js = json.dumps(rec, indent=1) + "\n"
     if a.write:
-        (HERE / "records.json").write_text(js)
+        (HERE / "records.json").write_text(json.dumps(rec, indent=1) + "\n")
     elif not a.summary_only:
-        assert (HERE / "records.json").read_text() == js, "records.json differs from rebuild"
+        old = json.loads((HERE / "records.json").read_text())
+        assert portable(old) == portable(rec), "records.json differs from rebuild"
     pos = {k: v for k, v in rec["positional"].items() if k != "rows"}
     print(json.dumps(dict(identity=rec["identity"], **rec["summary"], positional=pos,
                           siblings=rec["siblings"]), indent=1))

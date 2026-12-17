@@ -63,7 +63,9 @@ NICHE = 1 << 63
 OBJECTS = (0x7E0001000, 0x7E0002000, 0x7E0003000)   # decoded code objects (never dereferenced)
 DEFAULT_COUNT = 1                      # strong count of the static default code before a run
 KECCAK_EMPTY = bytes.fromhex(B.KECCAK_HEX)
-HASHES = (bytes(range(32)), b"\xff" * 32, KECCAK_EMPTY[:31] + b"\x71")
+# keccak256("") with byte 31 changed (bytes 0..16 equal) and with byte 0 changed (bytes 16..32 equal): the
+# preparations compare both halves (pcmpeqb at 0x433c5ff / 0x433c607, pand at 0x433c60f; the twin at +0x130)
+HASHES = (bytes(range(32)), b"\xff" * 32, KECCAK_EMPTY[:31] + b"\x71", b"\xc4" + KECCAK_EMPTY[1:])
 # scripted leaf results
 BACKEND_ERRORS = (0, 0x18, 0x7FFFFFFFFFFFFFFF, NICHE + 1, (1 << 64) - 1)   # first word (string capacity)
 ABSENT = (0, 2, 0xFFFFFFFF, 1 << 32, 2 << 32 | 2)                          # second word, low dword != 1
@@ -389,19 +391,19 @@ def run_all(env):
     rows = outcomes()
     lines, tags = [], {}
     for i, row in enumerate(rows):
-        line, seen = run_read(env, row, HASHES[i % 3])
+        line, seen = run_read(env, row, HASHES[i % len(HASHES)])
         lines.append(line)
         tags[seen] = tags.get(seen, 0) + 1
         env.finish()
     for once in ONCE:
         for i, row in enumerate(rows):
-            lines.append(run_fold(env, row, HASHES[i % 3], once))
+            lines.append(run_fold(env, row, HASHES[i % len(HASHES)], once))
             env.finish()
     found = next(row for row in rows if row[1][0] == "P" and row[1][3][0] == "V" and row[1][3][2] is not None)
     for fn in PREPS:
         for once in ONCE:
             for i, row in enumerate(rows):
-                lines.append(run_prep(env, fn, row, i % 3, once))
+                lines.append(run_prep(env, fn, row, i % len(HASHES), once))
                 env.finish()
             lines.append(run_prep(env, fn, found, None, once))
             env.finish()
@@ -458,6 +460,13 @@ CONTROLS = [
     ("prep 0x433c5d0: null test inverted (0x433c661)", 0x433C661, "75", "74"),
     ("prep 0x433c700: empty-hash test inverted (0x433c74c)", 0x433C74C, "74", "75"),
     ("prep 0x433c700: tag test compares with 4 (0x433c783)", 0x433C786, "05", "04"),
+    # review finding (bytes): the hash halves are combined by pand; each half alone must change the vectors
+    ("prep 0x433c5d0: only hash bytes 16..32 decide (pand -> movdqa xmm0, xmm1 at 0x433c60f)", 0x433C60F,
+     "660fdbc1", "660f6fc1"),
+    ("prep 0x433c700: only hash bytes 16..32 decide (pand -> movdqa xmm0, xmm1 at 0x433c73f)", 0x433C73F,
+     "660fdbc1", "660f6fc1"),
+    ("prep 0x433c5d0: only hash bytes 0..16 decide (pand xmm0, xmm0 at 0x433c60f)", 0x433C60F, "660fdbc1", "660fdbc0"),
+    ("prep 0x433c700: only hash bytes 0..16 decide (pand xmm0, xmm0 at 0x433c73f)", 0x433C73F, "660fdbc1", "660fdbc0"),
 ]
 
 

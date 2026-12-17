@@ -8,7 +8,7 @@ Static evidence from the #115 ELF bytes. Paths use the restore-link engine (Flow
 RE-010-node115-agent-tracker-restore-link/verify.py, pinned by digest) on the shared decoder tools/x86_115.py.
 The census and reaching-definition scans use capstone CFGs with jump tables resolved. Nothing is executed.
 
-1. checks the digest, eleven exact FDE extents, the materializer, selector, memcpy and deallocator slots;
+1. checks the digest, sixteen exact FDE extents, the materializer, selector, memcpy and deallocator slots;
 2. walks three explicit paths (every conditional branch has a stated outcome): the loader from the
    materializer argument setup 0x2cc19d4 through its Ready epilogue store 0x2cc9332 (23 branches); the parent's
    Ready path 0x2cbc4a2 through its epilogue store 0x2cbdb10; the poller 0x2cb775a..0x2cb7a0f (5 branches,
@@ -22,12 +22,16 @@ The census and reaching-definition scans use capstone CFGs with jump tables reso
 4. derives the census: writers of the loader's self+0x18/+0x20/+0xe0 and of [rsp+0x20], the tag/payload
    definitions at the join 0x2cc1295, the output-pointer slots of the loader and the parent, and the
    reaching definitions of the selector rdi and the parent-call rdi in both pollers;
-5. compares everything with the claims below and with facts.json, and checks that each of thirty-four one-byte
-   patches breaks a claim.
+5. checks which calls on the walks receive a tracked value directly (an argument register points into it) or by
+   reference (an argument reaches a stored word that holds it, within WINDOW bytes and DEPTH hops), and scans
+   the callees that receive one by reference (ESCAPES) for writes, stores, returns and calls;
+6. compares everything with the claims below and with facts.json, and checks that each of forty-three one-byte
+   patches breaks a claim (ten of them a named one), and records the by-reference calls at a 0x1000-byte window.
 
     python3 verify.py            derive, compare and run the patch controls
     python3 verify.py --write    rewrite facts.json
 """
+import bisect
 import hashlib
 import importlib.util
 import json
@@ -64,7 +68,8 @@ SUB_DROP, WRAPPER_DROP, BOX_DROP = 0x2C826A0, 0x2CA66B0, 0x2CA6E30
 DEALLOC_SLOT = 0x64DF4A0
 FDES = {LOADER: 0x2CC971B, PARENT: 0x2CBFC3F, POLLER: 0x2CBBBDF, TWIN: 0x2AF0654, TWIN_PARENT: 0x2AF45E1,
         CHILD_DROP: 0x2CA5C9C, 0x3C13610: 0x3C136ED, 0x5A6BFB0: 0x5A6C8EC, SUB_DROP: 0x2C82750,
-        WRAPPER_DROP: 0x2CA6779, BOX_DROP: 0x2CA7BB8}
+        WRAPPER_DROP: 0x2CA6779, BOX_DROP: 0x2CA7BB8, 0x2CBFD10: 0x2CC00BE, 0x5C9B830: 0x5C9B8FD,
+        0x5A6DD30: 0x5A6E1E0, 0x25FFF90: 0x2600008, 0x2600490: 0x2600508}
 # Callee-saved registers live into a walk, and their only reaching definitions (census "seeds"):
 # loader r12 = self+0x50 (lea r12, [r15+0x50] with r15 = the entry rsi); parent r14 = its rbx+0x28.
 SEEDS = {"loader fresh arm": {12: ("*at:rsp+0x0", 0x50)}, "parent ready": {14: ("*in:rbx", 0x28)}}
@@ -100,6 +105,7 @@ PARENT_STATE_STORE = 0x2CBDB10                           # mov byte [rbx+0x21], 
 DISPATCH = (0x2CC1457, 0x2CC1489)
 DISPATCH_TAIL = (0x2CC151A, 0x2CC1523)
 NAME_LENGTHS, NAME_OFFSETS = 0x4588A0, 0x60FA04
+# (va, before, after, what[, expectation that must break]): each must break at least one expectation
 PATCHES = [
     (0x2CC19F4 + 3, 0xE0, 0xE8, "box store self+0xe0 -> self+0xe8"),
     (0x2CC2BBD + 3, 0xE0, 0xE8, "fresh arm reads self+0xe8 instead of self+0xe0"),
@@ -125,7 +131,7 @@ PATCHES = [
     # review of 9fcbf4d04a, the sub-future drop 0x2c826a0(self+0x50) and the parent's wrapper drop
     (0x2CC2BD2 + 9, 0x01, 0x03, "fresh arm leaves the sub-future state self+0xfda at 3"),
     (0x2C826A4 + 6, 0x03, 0x01, "sub-future drop frees in state 1 instead of 3"),
-    (0x2CC12A8 + 2, 0xE7, 0xFF, "the join passes self (r15) instead of r12 to 0x2c826a0"),
+    (0x2CC12A8 + 2, 0xE7, 0xFF, "the join passes self (r15) instead of r12 to 0x2c826a0", "receives directly"),
     (0x2CBC4FB + 6, 0x01, 0x03, "parent sets the wrapper state self+0x112a to 3"),
     (0x2CA66C2 + 2, 0x03, 0x01, "wrapper drop runs its child drop in state 1 instead of 3"),
     (0x2CC11C1 + 3, 0x50, 0x58, "r12 definition self+0x50 -> self+0x58"),
@@ -138,12 +144,37 @@ PATCHES = [
     (0x2CC136A + 3, 0xC1, 0x81, "name-length table scale 8 -> 4"),
     (0x2CC1375 + 3, 0x82, 0xC2, "name-offset table scale 4 -> 8"),
     (0x2CC135A + 1, 0x02, 0x03, "logged default index mov eax, 2 -> 3"),
+    # review of 9fcbf4d04a, finding 4: positive controls; each must break the named expectation
+    (0x2CC18ED + 1, 0x8D, 0x8B, "0x2cbfd10 rsi lea [rsp+0xe70] -> mov (receives the box)", "receives directly"),
+    (0x2CB7968 + 1, 0x8D, 0x8B, "slot 0x64e7438 rdx lea [rsp+0x118] -> mov (receives the box)", "receives directly"),
+    (0x2CC293A + 2, 0xC8, 0xD0, "result copy through slot 0x64df510, not memcpy (receives the result)",
+     "receives directly"),
+    (0x2CB7960 + 5, 0x02, 0x00, "slot 0x64e7438 rdi rsp+0x278 -> rsp+0x78 (reaches the box slot)",
+     "receives by reference"),
+    (0x2CBFD2A + 1, 0x8B, 0x89, "0x2cbfd10 load [r13+0x20] -> store (writes into the box)", "escape writes"),
+    (0x5C9B83B + 2, 0xF3, 0x33, "0x5c9b830 mov rbx, rsi -> mov [rbx], rsi (stores the arguments)", "escape stores"),
+    (0x26004A2 + 3, 0x24, 0x20, "0x2600490 stores rdi at [rax+0x18], not its frame", "escape stores"),
+    (0x25FFFA2 + 3, 0x24, 0x20, "0x25fff90 stores rdi at [rax+0x18], not its frame", "escape stores"),
+    (0x5A6E034 + 1, 0x8B, 0x89, "0x5a6dd30 load [r12] -> store (writes the box slot)", "escape writes"),
 ]
+
+
+# Objects whose receipt by a call the walks check: name -> [(region, lo, hi)]. "Self" is the function's own state.
+LOADER_SELF, OUTER_SELF = ("*at:rsp+0x0", 0, 1 << 20), ("*in:rbx", 0, 1 << 20)
+TRACKED = {
+    "loader fresh arm": [LOADER_SELF, ("rsp", 0x20, 0x28), ("*at:rsp+0x98", 0, 0x3B8),
+                         ("*ret:*0x64e73a0@0x2cc19ea:rax", 0, 0x42C8)],
+    "parent ready": [OUTER_SELF, ("rsp", 0x2D50, 0x2D50 + 0x3B8), ("rsp", 0x6A0, 0x6A0 + 0x3B8),
+                     ("*at:rsp+0xa20", 0, 0x42C8)],
+    "poller": [OUTER_SELF, ("rsp", 0xAB0, 0xAB8), ("*at:rsp+0xab0", 0, 0x42C8)],
+}
+WINDOW, DEPTH = 0x400, 3        # by-reference test: bytes scanned past each followed pointer, pointers followed
+LOG_CALL, LOG_ARGUMENTS = 0x2CC2B8E, 6                  # the log call and its format-argument count
 
 
 def run(code, name, seed=None, effects=None, snap=()):
     function, start, decisions, stop = PATHS[name]
-    flow = Flow(effects, snap)
+    flow = Flow(effects, snap, TRACKED.get(name, ()))
     for reg, value in SEEDS.get(name, {}).items():
         flow.regs[reg] = value
     if seed:
@@ -155,7 +186,8 @@ def run(code, name, seed=None, effects=None, snap=()):
                       watch={"%#x" % va: text(value) for va, value in sorted(flow.seen.items())},
                       derived={"%#x" % va: d for va, d in sorted(flow.derived.items())},
                       contradicted=["%#x" % va for va, d in sorted(flow.derived.items()) if decisions[va] != d],
-                      byte_reads={"%#x" % va: [text(p), v] for va, (p, v) in sorted(flow.byte_reads.items())})
+                      byte_reads={"%#x" % va: [text(p), v] for va, (p, v) in sorted(flow.byte_reads.items())},
+                      by_reference=flow.refs)
 
 
 MASK = {1: 0xFF, 2: 0xFFFF, 4: 0xFFFFFFFF, 8: (1 << 64) - 1}
@@ -185,12 +217,13 @@ class Flow(rl.Flow):
     WATCH = {0x2CC1354: 3, 0x2CC9332: 15, 0x2CBDB10: 3}       # rbx, r15, rbx
     READS = (0x2CB77DE,) + STATE_READS                         # byte reads to record
 
-    def __init__(self, effects=None, snap=()):
+    def __init__(self, effects=None, snap=(), tracked=()):
         super().__init__()
+        self.tracked, self.refs = list(tracked), []
         self.indexed, self.unplaced, self.seen = [], [], {}
         self.bytes, self.known, self.low, self.flags = {}, {}, {}, None
         self.derived, self.byte_reads, self.effects = {}, {}, effects or {}
-        self.snap, self.snaps = set(snap), {}
+        self.snap, self.snaps, self.snap_words = set(snap), {}, {}
 
     def write(self, place, width, values, va):
         region, lo = place
@@ -198,10 +231,46 @@ class Flow(rl.Flow):
             self.bytes.pop((region, k), None)
         super().write(place, width, values, va)
 
+    def holds(self, word):
+        p = rl.Flow.pointer(word)
+        return any(p[0] == region and lo <= p[1] < hi for region, lo, hi in self.tracked)
+
+    def by_reference(self, va, label, arguments):
+        """Tracked values a call can reach through its pointer arguments: words the walk has stored at most
+        WINDOW bytes past an argument pointer, or past a stored pointer followed from there (up to DEPTH hops).
+        Direct hits (an argument register itself pointing into a tracked object) are pointers_into's."""
+        regions = {}
+        for (region, off), word in self.store.items():
+            regions.setdefault(region, []).append((off, word))
+        offsets = {}
+        for region, entries in regions.items():
+            entries.sort(key=lambda e: e[0])
+            offsets[region] = [e[0] for e in entries]
+        for reg, value in arguments.items():
+            frontier, seen = [(rl.Flow.pointer(value), [reg])], set()
+            for _ in range(DEPTH):
+                following = []
+                for (region, base), path in frontier:
+                    if (region, base) in seen:
+                        continue
+                    seen.add((region, base))
+                    keys = offsets.get(region, [])
+                    lo, hi = bisect.bisect_left(keys, base), bisect.bisect_left(keys, base + WINDOW)
+                    for off, word in regions.get(region, [])[lo:hi]:
+                        step = path + ["%s+%#x" % (text((region, base)), off - base)]
+                        if self.holds(word):
+                            self.refs.append(["%#x" % va, label] + step + [text(word)])
+                        else:
+                            following.append((rl.Flow.pointer(word), step))
+                frontier = following
+
     def call(self, r, label):
         arguments = {rl.NAMES[g]: self.reg(g) for g in rl.ARGS}
         if r.va in self.snap:
             self.snaps[r.va] = (arguments, dict(self.bytes))
+            self.snap_words[r.va] = dict(self.store)
+        if self.tracked:
+            self.by_reference(r.va, label, arguments)
         super().call(r, label)
         regions = {rl.Flow.pointer(v)[0] for v in arguments.values()}
         self.bytes = {k: v for k, v in self.bytes.items() if k[0] not in regions}
@@ -342,7 +411,7 @@ def text(value):
 def hops(code):
     out = {}
     flows = {}
-    flow, info = run(code, "loader fresh arm", snap=(0x2CC12AB,))
+    flow, info = run(code, "loader fresh arm", snap=(0x2CC12AB, LOG_CALL))
     flows["loader fresh arm"] = flow
     loader_end = {off: v for (region, off), v in flow.bytes.items() if region == "*" + SELF}
     info["self bytes at the end"] = {"%#x" % off: v for off, v in sorted(loader_end.items())}
@@ -358,6 +427,12 @@ def hops(code):
         into_calls=pointers_into(flow, [("*" + SELF, 0, 1 << 20), ("rsp", 0x20, 0x28), ("*" + OUT, 0, 0x3B8)]),
         into_box=pointers_into(flow, [("*" + BOX, 0, 0x42C8)]),
         tag=as_int(flow.load(("*" + SELF, 0x18))), **{"rbx at 0x2cc1354": as_int(flow.seen.get(0x2CC1354))})
+    words = flow.snap_words[LOG_CALL]
+    log = flow.snaps[LOG_CALL][0]
+    region, base = rl.Flow.pointer(log["rsi"])
+    entry = lambda k: [text(words.get((region, base + 16 * k + 8 * i))) for i in (0, 1)]    # noqa: E731
+    info["log call"] = dict(rdi=text(log["rdi"]), rsi=text(log["rsi"]), rcx=text(log["rcx"]),
+                            arguments=[entry(k) for k in range(LOG_ARGUMENTS)])
     out["loader fresh arm"] = info
 
     def loader_returns(f, arguments):       # the loader's walk leaves these bytes in its self (the parent's rsi)
@@ -638,6 +713,255 @@ def seed_chain(g, va, reg):
     return out
 
 
+# The calls that can read a tracked value through a pointer argument (by_reference), and what their callees do
+# with that pointer: name -> (function, {register: loads needed from the register to reach the tracked value}).
+ESCAPES = {
+    "0x2cc18f5 -> 0x2cbfd10": (0x2CBFD10, {"rsi": 1}),                  # rsi = rsp+0xe70, which holds the box
+    "0x2cc2b8e -> 0x5c9b830": (0x5C9B830, {"rsi": 2, "rcx": 1}),        # rsi = format arguments, rcx = rsp+0x730
+    "log argument 3 formatter 0x2600490": (0x2600490, {"rdi": 1}),      # its rdi is rsp+0x690 (box at +0xa0)
+    "log arguments 4, 5 formatter 0x25fff90": (0x25FFF90, {"rdi": 1}),  # rsp+0xa0 (self+0x50), rsp+0x730 (box)
+    "0x2cb7970 -> 0x5a6dd30": (0x5A6DD30, {"rdx": 1}),                  # rdx = rsp+0x118, which holds the box
+}
+ARG_NAMES = ("rdi", "rsi", "rdx", "rcx", "r8", "r9")
+# The calls inside each scanned callee that may receive a tracked value (over-approximate; not followed)
+ESCAPE_PASSES = {
+    "0x2cc18f5 -> 0x2cbfd10": [["0x2cbfd92", "*0x64e5be8", "rsi"], ["0x2cbfe14", "0x451d490", "rdi"],
+                               ["0x2cbfe14", "0x451d490", "rsi"], ["0x2cbfe14", "0x451d490", "rcx"],
+                               ["0x2cbfe99", "0x22bd170", "rsi"], ["0x2cbff63", "0x2af6580", "rdi"],
+                               ["0x2cbff63", "0x2af6580", "rsi"], ["0x2cbff63", "0x2af6580", "rcx"],
+                               ["0x2cbff8b", "0x5acfd40", "rdi"], ["0x2cbffa5", "0x5ad0110", "rdi"],
+                               ["0x2cbffdf", "0x2ca03a0", "rdi"]],
+    "0x2cc2b8e -> 0x5c9b830": [["0x5c9b854", "0x5c9b5d0", "rsi"], ["0x5c9b854", "0x5c9b5d0", "rcx"],
+                               ["0x5c9b884", "*0x64e7368", "rdx"]],
+    "log argument 3 formatter 0x2600490": [["0x26004cb", "*0x64df6f0", "rdi"], ["0x26004cb", "*0x64df6f0", "rcx"]],
+    "log arguments 4, 5 formatter 0x25fff90": [["0x25fffcb", "*0x64df6f0", "rdi"], ["0x25fffcb", "*0x64df6f0", "rcx"]],
+    "0x2cb7970 -> 0x5a6dd30": [["0x5a6dd5b", "*0x64e0990", "rdx"], ["0x5a6deb8", "0x4e4a740", "rdi"],
+                               ["0x5a6deb8", "0x4e4a740", "rsi"], ["0x5a6dece", "*%#x" % DEALLOC_SLOT, "rsi"]],
+}
+
+VECTOR_MOVES = ("movups", "movaps", "movdqu", "movdqa", "movupd", "movapd")
+
+
+def uses(code, function, sources):
+    """Where a function's pointer arguments go, over its whole CFG (a may-analysis iterated to a fixpoint).
+    A location (a register, or an 8-byte slot of the function's frame keyed by its offset from the entry rsp)
+    holds facts: a level (the number of loads still needed to reach the tracked value; 0 = the tracked pointer
+    or a pointer derived from it by an offset), ("addr", off) for a frame address, or ("imm", v).
+    - A load through a level-L pointer (any displacement) gives level L-1; loads through frame addresses read the
+      exact slot. Loads through a level-0 pointer read the tracked object's contents, which are not followed.
+    - memcpy through the slot 0x64df508 with an immediate size copies the facts of the source slots.
+    - Any other call or tail jump "may receive" a tracked value when an argument register holds a level, or a
+      frame address with a held slot within WINDOW bytes past it; such calls are reported, not followed.
+    Reports writes through a held pointer, stores of a held value outside the frame, the calls that may receive
+    one, returns of a held rax, and any other instruction that reads a held value (unmodelled)."""
+    g = Cfg(code, function, FDES[function])
+    order = {ins.address: n for n, ins in enumerate(g.rows)}
+    state, todo = {function: (0, frozenset(sources.items()))}, [function]
+
+    def transfer(ins, delta, current):
+        held = {}
+        for loc, fact in current:
+            held.setdefault(loc, set()).add(fact)
+        events, ops, m, here = [], ins.operands, ins.mnemonic, "%#x" % ins.address
+        name = lambda r: full(ins.reg_name(r))
+        new = {k: set(v) for k, v in held.items()}
+
+        def levels(facts):
+            return {f for f in facts if isinstance(f, int)}
+
+        def addrs(facts):
+            return {f[1] for f in facts if isinstance(f, tuple) and f[0] == "addr"}
+
+        def slots(lo, hi):
+            return {f for loc, fs in held.items() if isinstance(loc, int) and lo <= loc < hi for f in fs}
+
+        def reaching(facts):            # levels a callee can reach from a value
+            return levels(facts) | {lv + 1 for off in addrs(facts) for lv in levels(slots(off, off + WINDOW))}
+
+        def frame_of(op):               # exact frame offsets an rsp- or frame-address-based operand may denote
+            if op.type != cx.X86_OP_MEM or op.mem.index:
+                return None
+            if op.mem.base == cx.X86_REG_RSP:
+                return {op.mem.disp + delta}
+            got = addrs(held.get(name(op.mem.base), set())) if op.mem.base not in (0, cx.X86_REG_RIP) else set()
+            return {off + op.mem.disp for off in got} or None
+
+        def base_levels(op):
+            if op.type != cx.X86_OP_MEM or op.mem.base in (0, cx.X86_REG_RSP, cx.X86_REG_RIP):
+                return set()
+            return levels(held.get(name(op.mem.base), set()))
+
+        def value(op, width):           # facts of a source operand
+            if op.type == cx.X86_OP_REG:
+                return set(held.get(name(op.reg), set()))
+            if op.type == cx.X86_OP_IMM:
+                return {("imm", op.imm)}
+            facts = set()
+            for off in frame_of(op) or ():
+                facts |= slots(off, off + width)
+            return facts | {lv - 1 for lv in base_levels(op) if lv >= 1}
+
+        def put(offsets, facts, size, strong):
+            for off in offsets:
+                for k in range(off - off % 8, off + max(size, 8), 8):
+                    if strong:
+                        new.pop(k, None)
+                    if facts and size >= 8:
+                        new.setdefault(k, set()).update(facts)
+
+        def clobber_frame(op):
+            for off in frame_of(op) or ():
+                for loc in [l for l in new if isinstance(l, int) and off - 7 <= l < off + max(op.size, 1)]:
+                    new.pop(loc, None)
+
+        value_reads = {name(op.reg) for op in ops if op.type == cx.X86_OP_REG and op.access & capstone.CS_AC_READ}
+        value_reads |= {name(r) for r in ins.regs_read} - {"rsp", "rip", "rflags"}
+        index_held = any(op.type == cx.X86_OP_MEM and op.mem.index and levels(held.get(name(op.mem.index), ()))
+                         for op in ops)
+        for op in ops:
+            if op.type == cx.X86_OP_MEM and op.access & capstone.CS_AC_WRITE and base_levels(op):
+                events.append(["write", here, m + " " + ins.op_str])
+        delta_next = delta
+        if m == "push":
+            delta_next -= 8
+            if ops[0].type == cx.X86_OP_REG and held.get(name(ops[0].reg)):
+                events.append(["unmodelled", here, m + " " + ins.op_str])
+        elif m == "pop":
+            delta_next += 8
+        elif m in ("sub", "add") and ops[0].type == cx.X86_OP_REG and ops[0].reg == cx.X86_REG_RSP:
+            require(ops[1].type == cx.X86_OP_IMM, "rsp adjust at %s" % here)
+            delta_next += -ops[1].imm if m == "sub" else ops[1].imm
+            return delta_next, new, events
+        elif m == "and" and ops[0].type == cx.X86_OP_REG and ops[0].reg == cx.X86_REG_RSP:
+            require(False, "rsp realignment at %s" % here)
+        if m == "call" or (m == "jmp" and ops[0].type != cx.X86_OP_IMM):
+            target = ins.op_str
+            if ops[0].type == cx.X86_OP_MEM and ops[0].mem.base == cx.X86_REG_RIP:
+                target = "*%#x" % (ins.address + ins.size + ops[0].mem.disp)
+            size = {f[1] for f in held.get("rdx", ()) if isinstance(f, tuple) and f[0] == "imm"}
+            if target == "*%#x" % MEMCPY_SLOT and m == "call" and len(size) == 1:
+                size = size.pop()
+                src, dst = held.get("rsi", set()), held.get("rdi", set())
+                copied = {lv - 1 for lv in levels(src) if lv >= 1}
+                for off in addrs(src):
+                    copied |= slots(off, off + size)
+                if levels(dst):
+                    events.append(["write", here, "memcpy"])
+                if addrs(dst):
+                    put(addrs(dst), copied, size, len(addrs(dst)) == 1 and not levels(dst))
+                elif levels(copied):
+                    events.append(["store", here, "memcpy"])
+            else:
+                for r in ARG_NAMES:
+                    if reaching(held.get(r, set())):
+                        events.append(["pass", here, target, r, sorted(reaching(held[r]))])
+            if m == "jmp":
+                return delta_next, new, events
+            for r in VOLATILE + tuple("xmm%d" % k for k in range(16)):
+                new.pop(r, None)
+            return delta_next, new, events
+        if m == "ret":
+            if reaching(held.get("rax", set())):
+                events.append(["return", here, sorted(reaching(held["rax"]))])
+            return delta_next, new, events
+        dest, facts, modelled = None, set(), m in ("cmp", "test", "push", "pop")
+        if m in ("mov", "movsd", "movq") + VECTOR_MOVES or m.startswith("cmov"):
+            dst, src = ops[0], ops[1]
+            width = 16 if m in VECTOR_MOVES else 8
+            if dst.type == cx.X86_OP_REG:
+                modelled = True
+                if dst.size >= 8:
+                    dest, facts = name(dst.reg), value(src, width)
+                    if m.startswith("cmov"):
+                        facts |= held.get(dest, set())
+                elif src.type == cx.X86_OP_IMM and dst.size == 4:
+                    dest, facts = name(dst.reg), {("imm", src.imm)}
+            elif dst.type == cx.X86_OP_MEM:
+                modelled = True
+                stored = value(src, width) if src.type != cx.X86_OP_IMM else set()
+                where = frame_of(dst)
+                if where is not None:
+                    base_facts = held.get(name(dst.mem.base), set()) if dst.mem.base != cx.X86_REG_RSP else set()
+                    put(where, stored, dst.size, len(where) == 1 and not levels(base_facts))
+                elif reaching(stored):
+                    events.append(["store", here, m + " " + ins.op_str])
+        elif m == "lea" and ops[0].size == 8:
+            dest, src, modelled = name(ops[0].reg), ops[1], True
+            where = frame_of(src)
+            if where is not None:
+                facts = {("addr", off) for off in where}
+            elif src.mem.base not in (0, cx.X86_REG_RIP):
+                facts = levels(held.get(name(src.mem.base), set()))
+        elif m in ("add", "sub") and ops[0].type == cx.X86_OP_REG and ops[0].size == 8 \
+                and ops[1].type == cx.X86_OP_IMM:
+            dest, modelled = name(ops[0].reg), True
+            facts = levels(held.get(dest, set())) | {("addr", off + (ops[1].imm if m == "add" else -ops[1].imm))
+                                                     for off in addrs(held.get(dest, set()))}
+        if m in ("xor", "sub") and len(ops) == 2 and ops[0].type == ops[1].type == cx.X86_OP_REG \
+                and ops[0].reg == ops[1].reg:
+            modelled = True                        # zeroing idiom: the register is written below
+        wide_reads = [op for op in ops if op.type == cx.X86_OP_MEM and op.access & capstone.CS_AC_READ
+                      and op.size >= 8 and m != "lea"]
+        if not modelled and (index_held or any(reaching(held.get(r, set())) for r in value_reads)
+                             or any(lv >= 1 for op in wide_reads for lv in base_levels(op))
+                             or any(levels(value(op, op.size)) for op in wide_reads)):
+            events.append(["unmodelled", here, m + " " + ins.op_str])
+        if not modelled:
+            for op in ops:                  # other stores into the frame forget what they overwrite
+                if op.access & capstone.CS_AC_WRITE:
+                    clobber_frame(op)
+        for r in ins.regs_access()[1]:
+            new.pop(name(r), None)
+        if dest is not None:
+            new.pop(dest, None)
+            facts = {f for f in facts if not isinstance(f, int) or f >= 0}
+            if facts:
+                new[dest] = facts
+        return delta_next, new, events
+
+    def freeze(held):
+        return frozenset((loc, f) for loc, fs in held.items() for f in fs)
+
+    while todo:
+        va = todo.pop()
+        delta, current = state[va]
+        delta_out, out, _ = transfer(g.ins(va), delta, current)
+        out = freeze(out)
+        for t in g.succ[va]:
+            if t not in g.index:
+                continue
+            if t in state:
+                require(state[t][0] == delta_out, "rsp delta mismatch at %#x" % t)
+                merged = state[t][1] | out
+                if merged == state[t][1]:
+                    continue
+            else:
+                merged = out
+            state[t] = (delta_out, merged)
+            todo.append(t)
+    events = []
+    for va in sorted(state, key=order.get):
+        events += transfer(g.ins(va), *state[va])[2]
+    kinds = ("write", "store", "pass", "return", "unmodelled")
+    return {k: [e[1:] for e in events if e[0] == k] for k in kinds}
+
+
+def wide_window(code):
+    """The calls with by-reference rows when the scan uses a 0x1000-byte window and four hops."""
+    global WINDOW, DEPTH
+    saved = WINDOW, DEPTH
+    WINDOW, DEPTH = 0x1000, 4
+    try:
+        h = hops(code)
+    finally:
+        WINDOW, DEPTH = saved
+    return {name: sorted({row[0] for row in h[name]["by_reference"]}) for name in PATHS}
+
+
+def escapes(code):
+    return {name: uses(code, function, sources) for name, (function, sources) in ESCAPES.items()}
+
+
 def drop_facts(code):
     """What the freeing arms the walked drops skip would do: 0x2c826a0's state-3 arm passes [rdi+0x90]
     (self+0x50+0x90 = self+0xe0, the box) to 0x2ca6e30, which ends by deallocating 0x42c8 bytes."""
@@ -828,7 +1152,8 @@ def analyse(image, patches=None):
     stored, rbx = f.pop("tag"), f.pop("rbx at 0x2cc1354")
     require(stored is not None and rbx is not None, "the walk's tag and logged-index rbx are immediates")
     return dict(hops=h, dispatch=dispatch(code, stored, rbx), loader=loader_census(code), parent=parent_census(code),
-                child_drop=child_drop(code), pollers=poller_census(code), drops=drop_facts(code))
+                child_drop=child_drop(code), pollers=poller_census(code), drops=drop_facts(code),
+                escapes=escapes(code))
 
 
 def seed_expected(reg, base, leas, entry_copy):
@@ -846,12 +1171,11 @@ def expectations(facts):
     h = facts["hops"]
     f = h["loader fresh arm"]
     fresh = "*imm:0x8000000000000000+0x1"
-    yield "loader fresh arm", (f["branches"] == 23 and not f["indexed_stores"] and not f["into_box"]
+    yield "loader fresh arm", (f["branches"] == 23 and not f["indexed_stores"]
                                and f["indexed"] == [["0x2cc136a", "abs+0x4588a0"], ["0x2cc1375", "abs+0x60fa04"],
                                                     ["0x2cc25c1", "at:*at:rsp+0x0+0x0"]]
                                and f["watch"] == {"0x2cc1354": "imm:0x8000000000000000", "0x2cc9332": SELF} and f["self_e0"] == BOX and f["self_20"] == BOX and f["rsp_20"] == BOX
                                and f["result_380"] == BOX and f["self_18"] == fresh
-                               and f["into_calls"] == [["0x2cc12ab", "%#x" % SUB_DROP, "rdi", "*" + SELF, "0x50"]]
                                and f["materialize"] == [["*%#x" % MATERIALIZE_SLOT,
                                                          {"rdi": "in:r15", "rsi": "rsp+0x140", "rdx": "rsp+0x1440"}]]
                                and f["result_head"] == [["0x2cc293a", "rsp+0x1e60"]])
@@ -871,8 +1195,7 @@ def expectations(facts):
     p = h["parent ready"]
     yield "parent ready", (p["child"] == [["%#x" % LOADER, {"rdi": "rsp+0x6a0", "rsi": "*in:rbx+0x68", "rdx": "in:rbp"}]]
                            and p["result"] == dict(all=True, word_380="at:rsp+0xa20") and p["checked_box"] == "at:rsp+0xa20"
-                           and not p["into_calls"] and p["branches"] == 2 and not p["indexed"]
-                           and p["watch"] == {"0x2cbdb10": "in:rbx"} and not p["into_box"]
+                           and p["branches"] == 2 and not p["indexed"] and p["watch"] == {"0x2cbdb10": "in:rbx"}
                            and p["drops"] == [["0x2cbc4e1", "%#x" % CHILD_DROP, "*in:rbx+0x68"]])
     # each drop that receives a pointer into its caller's self runs a no-op arm, derived from the state byte
     states = {"sub-future drop": ("0x2c826a4", "caller:*at:rsp+0x0+0xfda", "*at:rsp+0x0+0x50"),
@@ -906,9 +1229,32 @@ def expectations(facts):
                          and [r[1] for r in k["state_1_arm"]] == ["add", "pop", "pop", "pop", "ret"])
     q = h["poller"]
     yield "poller", (q["parent"] == [["%#x" % PARENT, {"rdi": "rsp+0x730", "rsi": "*in:rbx+0x1728"}]]
-                     and q["rdi"] == "at:rsp+0xab0" and q["rsi"] == "rsp+0x730" and not q["into_calls"] and q["branches"] == 5
-                     and not q["into_box"]
+                     and q["rdi"] == "at:rsp+0xab0" and q["rsi"] == "rsp+0x730" and q["branches"] == 5
                      and q["setter_copy"][-1] == ["0x2cb79fa", "rsp+0x730", "*in:rbx+0xb30"])
+    # direct receipt (an argument register points into a tracked object) and receipt by reference (an argument
+    # reaches a stored word that holds a tracked pointer); each by-reference call is walked or scanned below
+    box = "ret:*%#x@0x2cc19ea:rax" % MATERIALIZE_SLOT
+    yield "receives directly", (f["into_calls"] == [["0x2cc12ab", "%#x" % SUB_DROP, "rdi", "*" + SELF, "0x50"]]
+                                and not f["into_box"] and not p["into_calls"] and not p["into_box"]
+                                and not q["into_calls"] and not q["into_box"])
+    log = "*%#x" % 0x64E0AE8
+    yield "receives by reference", (
+        not p["by_reference"]
+        and f["by_reference"] == [["0x2cc2b8e", log, "rsi", "rsp+0x140+0x30", "rsp+0x690+0xa0", box],
+                                  ["0x2cc2b8e", log, "rsi", "rsp+0x140+0x40", "rsp+0xa0+0x0", "*" + SELF + "+0x50"],
+                                  ["0x2cc2b8e", log, "rsi", "rsp+0x140+0x50", "rsp+0x730+0x0", box],
+                                  ["0x2cc2b8e", log, "rcx", "rsp+0x730+0x0", box],
+                                  ["0x2cc12ab", "%#x" % SUB_DROP, "rdi", "*" + SELF + "+0x50+0x90", box],
+                                  ["0x2cc18f5", "0x2cbfd10", "rsi", "rsp+0xe70+0x0", box]]
+        and q["by_reference"] == [["0x2cb7970", "*0x64e7438", "rdx", "rsp+0x118+0x0", "at:rsp+0xab0"]]
+        and f["log call"] == dict(rdi="abs+0x43dfbc", rsi="rsp+0x140", rcx="rsp+0x730", arguments=[
+            ["rsp+0x7d0", "abs+0x2e41fb0"], ["rsp+0x16b0", "abs+0x24a7c50"], ["rsp+0xec0", "abs+0x2600610"],
+            ["rsp+0x690", "abs+0x2600490"], ["rsp+0xa0", "abs+0x25fff90"], ["rsp+0x730", "abs+0x25fff90"]]))
+    e = facts["escapes"]
+    yield "escape writes", sorted(e) == sorted(ESCAPES) and not any(e[k]["write"] for k in e)
+    yield "escape stores", not any(e[k]["store"] or e[k]["return"] for k in e)
+    yield "escape uses", (not any(e[k]["unmodelled"] for k in e)
+                          and {k: [r[:3] for r in v["pass"]] for k, v in e.items()} == ESCAPE_PASSES)
     # the poller's state branches follow from the byte the parent's Ready path stores at its rsi+0x21
     yield "poller state", (p["self bytes at the end"].get("0x21") == 1
                            and q["byte_reads"] == {"0x2cb77de": ["*in:rbx+0x1749", 1]}
@@ -974,16 +1320,23 @@ def main():
     facts = analyse(image)
     failed = [name for name, ok in expectations(facts) if not ok]
     require(not failed, "expectations not met: %s" % failed)
+    wide = wide_window(rl.Code(image))
+    require(all({row[0] for row in facts["hops"][name]["by_reference"]} <= set(wide[name]) for name in PATHS),
+            "wide window misses a by-reference call")
     controls = []
-    for va, before, after, what in PATCHES:
+    for va, before, after, what, *must in PATCHES:
         require(image.blob[image.offset(va)] == before, "patch site %#x (%s)" % (va, what))
         try:
             broken = [name for name, ok in expectations(analyse(image, {va: after})) if not ok]
         except (SystemExit, x.EvidenceError, KeyError) as err:
             broken = ["halt: %s" % err]
-        require(broken, "patch control not detected: " + what)
-        controls.append(dict(va="%#x" % va, bytes="%02x->%02x" % (before, after), what=what, broken=broken))
-    result = dict(target=TARGET, engine_sha256=ENGINE_SHA256, slots=names, facts=facts, patch_controls=controls)
+        require(broken and all(name in broken for name in must), "patch control not detected: " + what)
+        control = dict(va="%#x" % va, bytes="%02x->%02x" % (before, after), what=what, broken=broken)
+        if must:
+            control["must_break"] = must
+        controls.append(control)
+    result = dict(target=TARGET, engine_sha256=ENGINE_SHA256, slots=names, facts=facts, patch_controls=controls,
+                  wide_window=wide)
     out = json.dumps(result, indent=1, sort_keys=True) + "\n"
     if "--write" in sys.argv:
         (HERE / "facts.json").write_text(out)

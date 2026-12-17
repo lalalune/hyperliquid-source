@@ -47,7 +47,7 @@ def variant(name, am, flags, emit_ir=False):
             ir.mkdir()
             subprocess.run([*BASE, *flags, "-C", "no-prepopulate-passes", "--emit=llvm-ir", str(src / "lib.rs"),
                             "--out-dir", str(ir)], check=True)
-        sizes, calls, avail = {}, False, False
+        sizes, calls, avail, search = {}, False, False, False
         for obj in sorted(out.glob("*.o")):
             syms = subprocess.check_output(["readelf", "-Ws", str(obj)], text=True)
             for line in syms.splitlines():
@@ -62,11 +62,14 @@ def variant(name, am, flags, emit_ir=False):
             for block in rel.split("Relocation section")[1:]:
                 if verify.FOLD_MARK in block.splitlines()[0] and re.search(r"btree..map..Iter.*4next", block):
                     calls = True
+                if verify.MARK in block.splitlines()[0] and re.search(r"btree.{1,3}search.*11search_tree", block):
+                    search = True
         if emit_ir:
             for ll in ir.glob("*.ll"):
                 text = ll.read_text()
                 if "define" in text and re.search(r"define [^\n]*" + verify.FOLD_MARK, text):
                     avail = bool(re.search(r"define available_externally[^\n]*btree..map..Iter[^\n]*4next", text))
+        print(f"{name}: available_margin btree search_tree call kept: {search}")
         print(f"{name}: cross_summary {sizes.get('cross_summary')} B, available_margin "
               f"{sizes.get('available_margin')} B, margin_deficits {sizes.get('margin_deficits')} B, initial_shortfall {sizes.get('initial_shortfall')} B, fold calls btree Iter::next: {calls}"
               + (f", available_externally Iter::next in fold CGU before optimisation: {avail}" if emit_ir else ""))
@@ -104,6 +107,8 @@ def main():
     fe = am.replace(LOOP, FOREACH).replace("        c.other = add_i(c.other, iso);\n    }\n    c",
                                             "        c.other = add_i(c.other, iso);\n    });\n    c")
     variant("for_each loop", fe, [])
+    for lim in (58, 59):
+        variant(f"import-instr-limit={lim}", am, ["-C", f"llvm-args=-import-instr-limit={lim}"])
     target()
 
 

@@ -29,7 +29,10 @@ byte for byte; `--write` regenerates it. It takes about 25 s. The log is in
 ## Evidence
 
 Addresses are virtual. `.text` file offset = VA − 0x1000; `.rodata` VA = file offset. Every
-extent is an exact FDE. Each fact must reject every one-bit change of its bytes.
+extent is an exact FDE. Each fact is checked against every one-bit change of its bytes, all 8
+bits of each byte. Only mutants that the shared checker of
+[restore publication](../RE-009-node115-restore-publication-staging/README.md) proves
+equivalent may pass, and a `slot` fact requires the near call `ff /2`.
 
 ### Observations
 
@@ -87,9 +90,15 @@ tested: a FIFO would block a plain read, whereas the native reports `missing fil
 ## Results and limitations
 
 - verify.py: 6/6 FDE extents and 45/45 instruction facts. The template, the message and
-  the Location are checked. 233 one-bit mutations were rejected; 3 were equivalent REX.B
-  encodings on RIP-relative operands. The negative inventory found 0 hits in 5 bodies,
-  and the positive control 4 of 4 in the restore.
+  the Location are checked. The 236 fact bytes give 1,888 one-bit mutants: 1,870 rejected
+  and 18 equivalent (REX.B with a RIP-relative operand 3, REX.X without a SIB byte 11, REX.R
+  without a register 2, direction bit with one register 2). The negative inventory found 0
+  hits in 5 bodies, and the positive control 4 of 4 in the restore.
+- Review correction (2026-12-17, from the review of the sidecar packet `41d3a7adec`): the
+  earlier count (233 rejected, 3 REX.B) flipped only bit 0 of each byte. With all 8 bits, the
+  old slot predicate also passed 5 far calls (`ff15` → `ff1d`) at `0x38c272a`, `0x38c29b3`,
+  `0x422e76e`, `0x422e7dd` and `0x434bb73`. They are now rejected. No fact or other record
+  changed.
 - `cargo +1.95.0 test --offline --test cache` in src/node115-db/checkpoint-hash: 7 passed,
   including the directory case. A control that hands the model valid stale bytes instead
   of the failed read fails that test (no rebuild).

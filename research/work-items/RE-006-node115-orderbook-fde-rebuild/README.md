@@ -337,6 +337,26 @@ by its `_t<address>` suffix.
   two conversion failures as flags (or, then cmov of the code) with the result pointer spilled at
   rsp+0x60 (frame 0x68); the model branches (frame 0x58). No window is claimed; tried spellings
   are in `offline.log`.
+- Unmatched, localized only: `0x2c3cf30` (936 B, `l1/src/books.rs:19:47`; twins `0x5598040` /
+  `0x559cd60` have the same LSDA call-site layout at the same offsets, bodies not compared) is the
+  perp book request closure on `ExM`. Observed: depth counter +1 (saturating), perp cursor
+  (`ok_or(L1Err::UnknownPdi)` built and dropped, scratch vec `{0, 8, 0}`, books row 0x200 B,
+  book 0x120 B), book callee `0x23ea310` returning `Result<Pay, Fail>` through a 0x58-byte
+  stack slot, flush `0x2419810`, then `Done` (tag 0xc8, wire asset id at +4) or `Failed`
+  (tag 0x1a2), depth -1. LSDA (`lsda_sites.py 0x2c3cf30`): the flush call site lands on a pad
+  that drops the Result (`0x2c8ff30`), so the response is built after flush; the book-callee pad
+  drops only the pending vector; the books unwrap pad drops the scratch vec and the env's `O1`.
+  The target builds the response in a separate stack local and copies it to the return slot in
+  one common tail (tag, u32 and u64 as phis, then a 32-byte and a 48-byte slice), and only then
+  decrements the depth. `perp_req_model.rs` builds 830 B with 107 changed normalized lines: rustc
+  renames that local to the return place (MIR `debug out => _0`), so each arm stores straight
+  to the return slot. With `-Zinline-mir=no` (diagnostic only, `offline.log`) the local
+  survives because the uninlined `Cell` calls after it have unwind edges that drop it, and the
+  common store tail appears, but after the decrement. A generic out-of-line helper over
+  `X: HasDepth` that calls `ex.depth()` again after `f(ex)` also keeps the local (969 B, 151
+  lines; copy after the decrement, not split into slices). Inference: the original keeps the
+  response local alive across a MIR call or drop that LLVM later removes; which one is unknown.
+  `variants.py perpreq_variants.json` reruns all 18 spellings. No window is claimed.
 - Unmatched, localized only: `0x46a6370` (1260 B, `l1/src/book/book/mod.rs`) computes an
   average fill price of one book side for a notional budget. Observed: it walks the side's
   SmallMap levels in key order (VecDeque of 0x88-B entries or BTreeMap, `Iter::next`
