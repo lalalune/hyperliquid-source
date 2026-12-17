@@ -96,6 +96,15 @@ impl TwapEngine {
         self.meta.remove(&(user, twap_id))
     }
 
+    fn advance_or_finish(&mut self, user: UserAddress, twap_id: u64, now: twap_adv::Moment) -> bool {
+        let outcome = twap_adv::advance(&mut self.tracker, user, twap_id, now);
+        let finished = matches!(outcome, twap_adv::Outcome::Finish);
+        if finished {
+            self.cancel_twap(user, twap_id);
+        }
+        finished
+    }
+
     /// Execute one due TWAP slice at `(now, now_ms)` against `book`, using `#115`
     /// `node115-twap-limit-price`, `node115-twap-quantity`, and `node115-twap-advance`.
     #[allow(clippy::too_many_arguments)]
@@ -123,6 +132,17 @@ impl TwapEngine {
             .or_else(|| book.mid_px())
             .map(Px::raw)
             .unwrap_or(0);
+        // #115 branches to advance before tick lookup for either missing
+        // perp quote or a zero spot midpoint. Invalid ticks remain separate.
+        let missing_reference = match family {
+            MarketFamily::Perp => top_bid.unwrap_or(Px(0)).raw() == 0
+                || top_ask.unwrap_or(Px(0)).raw() == 0,
+            MarketFamily::Spot => spot_mid == 0,
+        };
+        if missing_reference {
+            self.advance_or_finish(user, twap_id, now);
+            return None;
+        }
         let px_raw = limit_price(PriceInputs {
             family,
             side: active.side.as_u8(),
@@ -153,10 +173,7 @@ impl TwapEngine {
             // counter never moves, and every later tick computes the
             // same `None` again, so it never executes or finishes.
             None => {
-                let adv = twap_adv::advance(&mut self.tracker, user, twap_id, now);
-                if matches!(adv, twap_adv::Outcome::Finish) {
-                    self.cancel_twap(user, twap_id);
-                }
+                self.advance_or_finish(user, twap_id, now);
                 return None;
             }
         };
@@ -191,11 +208,7 @@ impl TwapEngine {
             ord.filled = ord.filled.saturating_add(filled_raw);
         }
 
-        let adv = twap_adv::advance(&mut self.tracker, user, twap_id, now);
-        let finished = matches!(adv, twap_adv::Outcome::Finish);
-        if finished {
-            self.cancel_twap(user, twap_id);
-        }
+        let finished = self.advance_or_finish(user, twap_id, now);
 
         Some(TwapSliceExecution {
             twap_id,
