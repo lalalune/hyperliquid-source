@@ -22,7 +22,7 @@ fn check(timestamp: u64, now: u64, accepted: bool) -> TryVoteOutcome<()> {
         parent_round: 0,
         block_round: 1,
         validator_set_round: 0,
-        timestamp_nanos: timestamp,
+        time: packed_from_unix_nanos(timestamp),
         tx_hashes: vec![],
     };
     state.pending_blocks.insert(block.block_hash, block);
@@ -93,7 +93,7 @@ fn leap_second_clock_counts_toward_later_second() {
             parent_round: 0,
             block_round: 1,
             validator_set_round: 0,
-            timestamp_nanos: day + block_secs * 1_000_000_000 + block_nanos,
+            time: packed_from_unix_nanos(day + block_secs * 1_000_000_000 + block_nanos),
             tx_hashes: vec![],
         };
         state.pending_blocks.insert(block.block_hash, block);
