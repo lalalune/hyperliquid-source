@@ -76,8 +76,12 @@ impl<'a> EntropyRequest<'a> {
     /// Resume after entropy acquisition and any normal error-box cleanup.
     /// Successful seed installation and the epoch write precede the checked
     /// budget subtraction; an overflow preserves those earlier state writes.
+    /// A successful seed first stores the base budget as the remaining budget
+    /// (`0x5bb9969..0x5bb9971`), so an overflow after success leaves
+    /// `remaining == base_budget`; after entropy failure it keeps its old value.
     pub fn resume(self, outcome: EntropyOutcome) -> Result<RefillRequest<'a>, BudgetOverflow> {
         if let EntropyOutcome::Seed(seed) = outcome {
+            self.state.remaining = self.state.base_budget;
             self.state.key_state[..32].copy_from_slice(&seed);
             self.state.key_state[32..].fill(0);
         }

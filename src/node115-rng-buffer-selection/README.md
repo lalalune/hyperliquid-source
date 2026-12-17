@@ -12,10 +12,12 @@ provider behavior remain separate boundaries.
 `begin(&mut State, observed_epoch)` consumes a buffered u32 when available;
 otherwise it returns an owned pending entropy or refill request. An entropy
 request accepts a caller-supplied 32-byte seed or normal failure result.
-Success installs seed32 followed by sixteen zero bytes; normal entropy failure
-retains the old key state. Both paths write the observed epoch before the
+Success stores the base budget as the remaining budget, then installs seed32
+followed by sixteen zero bytes; normal entropy failure retains the old key
+state and remaining budget. Both paths write the observed epoch before the
 checked base-budget subtraction. Overflow therefore retains those earlier
-writes, while leaving the previous remaining budget and cursor untouched.
+writes: the remaining budget equals the base budget after success and keeps
+its previous value after failure; the cursor is untouched.
 
 A refill request exposes the exact policy state and native argument six.
 `complete(RefillOutput)` remains available for externally supplied output.
@@ -33,6 +35,10 @@ logical API. The complete evidence, pre-Rust frozen expectations, compiled
 mutant controls and limitations live in
 `research/work-items/RE-012-rng-buffer-selection-115` and
 `research/work-items/RE-001-node115-rng-fallback-compose`.
+`tests/target_emulation.rs` replays 127 rows derived by interpreting the
+target draw window, reseed helper and seed initializer bytes; see
+`research/work-items/RE-001-node115-rng-reseed-emulation`, which also records
+the corrected success-overflow remaining-budget store.
 
 ```sh
 cargo +1.95.0 build --offline --locked --manifest-path src/node115-rng-buffer-selection/Cargo.toml
