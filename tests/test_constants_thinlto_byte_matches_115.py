@@ -79,8 +79,13 @@ class ConstantsThinLtoByteMatches115Tests(unittest.TestCase):
                 self.assertEqual(w["id"], f"node115-fp-w4-{ws:x}")
                 source = archived[ws]
                 self.assertEqual(w["target_body_sha256"], source["target_body_sha256"])
-                prior = w.get("prior_candidate", w)
-                self.assertEqual(prior["source"]["body_sha256"], source["compiled_body_sha256"])
+                # A fully linked reader can follow a partial relocation placement.
+                compiler = w
+                while "prior_candidate" in compiler:
+                    compiler = compiler["prior_candidate"]
+                    for field in ("id", "target", "start", "end", "target_body_sha256"):
+                        self.assertEqual(compiler[field], w[field], (w["id"], field))
+                self.assertEqual(compiler["source"]["body_sha256"], source["compiled_body_sha256"])
                 if source["attribution"] == "first_party_logic":
                     self.assertNotIn("dependency", w)
                 else:
