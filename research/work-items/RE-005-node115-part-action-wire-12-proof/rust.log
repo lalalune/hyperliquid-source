@@ -1,0 +1,21 @@
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running tests/error_scalar_display.rs (src/action-wire/target/debug/deps/error_scalar_display-20e49d379383873e)
+
+running 1 test
+test borrowed_values_match_record_slots_at_exact_width ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/errors.rs (src/action-wire/target/debug/deps/errors-90c369dd8a0fb1f7)
+
+running 8 tests
+test ethereum_invalid_nested_data_is_bounded ... ok
+test scalar_and_unresolved_records ... ok
+test indirect_fields_and_invalid_nested_discriminants_are_bounded ... ok
+test ethereum_reverts_use_bounded_abi_words_and_utf8_fallback ... ok
+test typed_display_argument_sources_follow_the_native_writer ... ok
+test ethereum_message_selectors_match_the_native_writer ... ok
+test all_arms_and_template_bytes ... ok
+test default_display_through_both_writer_callbacks ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s

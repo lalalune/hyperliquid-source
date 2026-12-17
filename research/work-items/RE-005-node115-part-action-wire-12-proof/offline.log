@@ -1,0 +1,61 @@
+RE-005 #3912 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+src/action-wire/tests/error_scalar_display.rs 3862796c954a3f1a5eef4bfdb046580a3b49a31b36e3f96196a454842cef26fd
+capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+rustc +1.95.0 --crate-type lib -Copt-level=2 --emit obj src/action-wire/tests/error_scalar_display.rs -o work/action12.o
+nonce u64 0x44dbf30 FDE 0xec2aac caller LEAs 0x46f073d 0x46f18c2 0x46f27b5
+raw    4883ec18488b074889442408488b05000000004889442410488b3e488b7608488d1500000000488d4c2408ff15000000004883c418c3
+placed 4883ec18488b074889442408488b05554b00024889442410488b3e488b7608488d1501f9f5fb488d4c2408ff158f3700024883c418c3
+target 4883ec18488b074889442408488b05554b00024889442410488b3e488b7608488d1501f9f5fb488d4c2408ff158f3700024883c418c3
+44dbf30 sub rsp, 0x18
+44dbf34 mov rax, qword ptr [rdi]
+44dbf37 mov qword ptr [rsp + 8], rax
+44dbf3c mov rax, qword ptr [rip + 0x2004b55]
+44dbf43 mov qword ptr [rsp + 0x10], rax
+44dbf48 mov rdi, qword ptr [rsi]
+44dbf4b mov rsi, qword ptr [rsi + 8]
+44dbf4f lea rdx, [rip - 0x40a06ff]
+44dbf56 lea rcx, [rsp + 8]
+44dbf5b call qword ptr [rip + 0x200378f]
+44dbf61 add rsp, 0x18
+44dbf65 ret
+GOT 0x64e0a98 -> 0x1689420 raw equal 44
+redirected Display slot rejected incorrect GOT binding
+alternate u64 slot 0x64df6c8 rejected 85370002
+amount f64 0x44dbe80 FDE 0xec2a40 caller LEAs 0x46efad1 0x46eff99 0x46f0154 0x46f020a 0x46f0fb8 0x46f10da 0x46f1d43 0x46f214e 0x46f221b 0x46f2a23
+raw    4883ec18488b074889442408488b05000000004889442410488b3e488b7608488d1500000000488d4c2408ff15000000004883c418c3
+placed 4883ec18488b074889442408488b05e54b00024889442410488b3e488b7608488d15b1f9f5fb488d4c2408ff153f3800024883c418c3
+target 4883ec18488b074889442408488b05e54b00024889442410488b3e488b7608488d15b1f9f5fb488d4c2408ff153f3800024883c418c3
+44dbe80 sub rsp, 0x18
+44dbe84 mov rax, qword ptr [rdi]
+44dbe87 mov qword ptr [rsp + 8], rax
+44dbe8c mov rax, qword ptr [rip + 0x2004be5]
+44dbe93 mov qword ptr [rsp + 0x10], rax
+44dbe98 mov rdi, qword ptr [rsi]
+44dbe9b mov rsi, qword ptr [rsi + 8]
+44dbe9f lea rdx, [rip - 0x40a064f]
+44dbea6 lea rcx, [rsp + 8]
+44dbeab call qword ptr [rip + 0x200383f]
+44dbeb1 add rsp, 0x18
+44dbeb5 ret
+GOT 0x64e0a78 -> 0x1688740 raw equal 44
+redirected Display slot rejected incorrect GOT binding
+index u32 0x46dd5e0 FDE 0xef6a2c caller LEAs 0x46f11c2 0x46f13d8 0x46f2af0
+raw    4883ec18488b074889442408488b05000000004889442410488b3e488b7608488d1500000000488d4c2408ff15000000004883c418c3
+placed 4883ec18488b074889442408488b057d2ce0014889442410488b3e488b7608488d1551e2d5fb488d4c2408ff15df20e0014883c418c3
+target 4883ec18488b074889442408488b057d2ce0014889442410488b3e488b7608488d1551e2d5fb488d4c2408ff15df20e0014883c418c3
+46dd5e0 sub rsp, 0x18
+46dd5e4 mov rax, qword ptr [rdi]
+46dd5e7 mov qword ptr [rsp + 8], rax
+46dd5ec mov rax, qword ptr [rip + 0x1e02c7d]
+46dd5f3 mov qword ptr [rsp + 0x10], rax
+46dd5f8 mov rdi, qword ptr [rsi]
+46dd5fb mov rsi, qword ptr [rsi + 8]
+46dd5ff lea rdx, [rip - 0x42a1daf]
+46dd606 lea rcx, [rsp + 8]
+46dd60b call qword ptr [rip + 0x1e020df]
+46dd611 add rsp, 0x18
+46dd615 ret
+GOT 0x64e0270 -> 0x1688a20 raw equal 42
+redirected Display slot rejected incorrect GOT binding
+placed equal 162 / 162 ; corrupt bodies rejected 6/6

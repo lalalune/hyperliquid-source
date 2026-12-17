@@ -1,0 +1,184 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "extents": [
+    {
+      "start": "0x55aca20",
+      "end": "0x55b271b",
+      "file_offset": "0x55aba20",
+      "fde": "0x135c0c8",
+      "cie": "0x103d604",
+      "sha256": "0eb530d8d2d0e20be4fdf87f8c735607d27a2226544042b307b2903d9429e1c7"
+    },
+    {
+      "start": "0x55b2720",
+      "end": "0x55b841b",
+      "file_offset": "0x55b1720",
+      "fde": "0x135c4d8",
+      "cie": "0x103d604",
+      "sha256": "ca24931f2f5facf183f72e9e7757e8c492f17b2fffbe5cfbd427f5da8234223b"
+    },
+    {
+      "start": "0x42017d0",
+      "end": "0x4201841",
+      "file_offset": "0x42007d0",
+      "fde": "0x1297048",
+      "cie": "0x103d604",
+      "sha256": "9e8fd8393dcefdbbe0e39eaecd6ebe917c6a248d01f88bae8fd291bb552a50c7"
+    },
+    {
+      "start": "0x446aef0",
+      "end": "0x446af68",
+      "file_offset": "0x4469ef0",
+      "fde": "0xebc098",
+      "cie": "0xca6ed8",
+      "sha256": "68ebb5302f9ce7266e5b522088c7ddb46ab3f3638dd40b932a12bf3f07cb9385"
+    },
+    {
+      "start": "0x446af70",
+      "end": "0x446b06e",
+      "file_offset": "0x4469f70",
+      "fde": "0x12a4e04",
+      "cie": "0x103d604",
+      "sha256": "ea932113db77b2c0a07db6a3cb870d3b3a9ddf9c4254d9749b7516fc0dab20cd"
+    },
+    {
+      "start": "0x421a8b0",
+      "end": "0x421a9cc",
+      "file_offset": "0x42198b0",
+      "fde": "0xe8ae34",
+      "cie": "0xca6ed8",
+      "sha256": "6f1a63aad6cfbcc1635d94d4cb57cd28153f4714301d3b23da4711bf1e8cc967"
+    }
+  ],
+  "edges": [
+    {
+      "site": "0x55ae285",
+      "slot": "0x64e7c60",
+      "target": "0x446aef0",
+      "bytes": "ff15d599f300",
+      "relocation_file_offset": "0x14db58"
+    },
+    {
+      "site": "0x55ae2cc",
+      "slot": "0x64e69b8",
+      "target": "0x421a8b0",
+      "bytes": "ff15e686f300",
+      "relocation_file_offset": "0x14a378"
+    },
+    {
+      "site": "0x55b060c",
+      "slot": "0x64e7c70",
+      "target": "0x3be2390",
+      "bytes": "ff155e76f300",
+      "relocation_file_offset": "0x14db88"
+    },
+    {
+      "site": "0x55b0a83",
+      "slot": "0x64e6b10",
+      "target": "0x42017d0",
+      "bytes": "ff158760f300",
+      "relocation_file_offset": "0x14a780"
+    },
+    {
+      "site": "0x55b3f85",
+      "slot": "0x64e7c60",
+      "target": "0x446aef0",
+      "bytes": "ff15d53cf300",
+      "relocation_file_offset": "0x14db58"
+    },
+    {
+      "site": "0x55b3fcc",
+      "slot": "0x64e69b8",
+      "target": "0x421a8b0",
+      "bytes": "ff15e629f300",
+      "relocation_file_offset": "0x14a378"
+    },
+    {
+      "site": "0x55b630c",
+      "slot": "0x64e7c70",
+      "target": "0x3be2390",
+      "bytes": "ff155e19f300",
+      "relocation_file_offset": "0x14db88"
+    },
+    {
+      "site": "0x55b6783",
+      "slot": "0x64e6b10",
+      "target": "0x42017d0",
+      "bytes": "ff158703f300",
+      "relocation_file_offset": "0x14a780"
+    },
+    {
+      "site": "0x446af62",
+      "slot": "0x64e6a68",
+      "target": "0x446af70",
+      "bytes": "ff2500bb0702",
+      "relocation_file_offset": "0x14a588"
+    }
+  ],
+  "division_proof": {
+    "divisor": 10000,
+    "magic": "0x346dc5d63886594b",
+    "product_shift": 75,
+    "residues": 10000,
+    "domain": "all unsigned 64-bit integers",
+    "rounding_excess": 432
+  },
+  "boundary_cases": [
+    {
+      "asset": 0,
+      "row_index": 0
+    },
+    {
+      "asset": 1,
+      "row_index": 0
+    },
+    {
+      "asset": 9999,
+      "row_index": 0
+    },
+    {
+      "asset": 10000,
+      "row_index": 1
+    },
+    {
+      "asset": 10001,
+      "row_index": 1
+    },
+    {
+      "asset": 19999,
+      "row_index": 1
+    },
+    {
+      "asset": 20000,
+      "row_index": 2
+    },
+    {
+      "asset": 18446744073709551615,
+      "row_index": 1844674407370955
+    }
+  ],
+  "index_association_control": {
+    "row_pdi": 3,
+    "local_9999": 3,
+    "local_10000": 4,
+    "meaning": "Association with the original PDI requires local index < 10000; this packet does not prove that invariant."
+  },
+  "negative_controls": [
+    "registry_receiver",
+    "result_tag",
+    "row_metadata_field",
+    "scalar_reload",
+    "parallel_receiver",
+    "division_constant",
+    "map_field",
+    "map_key_register",
+    "second_state_receiver",
+    "helper_stride",
+    "lookup_GOT_edge",
+    "division_346dc5d63886594a_75",
+    "division_346dc5d63886694b_75",
+    "division_346dc5d63886594b_74",
+    "FDE_end",
+    "target_digest"
+  ]
+}

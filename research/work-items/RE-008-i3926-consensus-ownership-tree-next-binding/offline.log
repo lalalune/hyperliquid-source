@@ -1,0 +1,45 @@
+Static-only verification, remote /home/user/jobs/2, worker 9.
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+No captured image execution. No pushes. Full suite/catalogue delegated to coordinator.
+
+PYTHONDONTWRITEBYTECODE=1 python3 <packet>/check.py --record
+PASS std iterator 0x513b200..0x513b41a: 538/538 resolved; 522 raw; 522/522 outside 4 relocations; two builds; 19 direct callers; 545 controls plus 522-byte negative candidate
+
+PYTHONDONTWRITEBYTECODE=1 python3 -O <packet>/check.py
+PASS std iterator 0x513b200..0x513b41a: 538/538 resolved; 522 raw; 522/522 outside 4 relocations; two builds; 19 direct callers; 545 controls plus 522-byte negative candidate
+
+make -j2 reproduce (full log remains in work/worker09-followup/reproduce.log)
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Exploration, no collector equivalence claimed:
+- Unchanged batch 14 collect_signers: 1307 bytes vs target 1328.
+- Borrowed keys: 1480; copied keys: 1205; borrowed entries: 1480.
+- Borrowed key with cloned membership temporary: 1581; cloned_keys(): 1307.
+- By-value contains_key: 1263; borrowed dereference/reborrow: 1480.
+- Initial by-value API trial failed E0308 at the existing use_contains caller;
+  correcting its two arguments allowed compilation, but the body still mismatched.
+- Initial Location checker failed because it compared a relocated source filename
+  pointer to target's on-disk zero field. Corrected to check raw data and RELATIVE
+  addend separately; both full checker runs above pass.
+- Controller heredoc staging once failed with no space left on device. Single
+  quoted ./run commands continued; no checkout filesystem failure was observed.
+
+make -j2 doctor verify: exit 0
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9658 evidence-packet manifests and 70585 entries (1 grandfathered rows reference no committed file).
+
+Staged whitespace check initially found four disassembler operandless lines
+with trailing spaces. Formatter and snapshot corrected; both focused runs replayed:
+PASS std iterator 0x513b200..0x513b41a: 538/538 resolved; 522 raw; 522/522 outside 4 relocations; two builds; 19 direct callers; 545 controls plus 522-byte negative candidate
+PASS std iterator 0x513b200..0x513b41a: 538/538 resolved; 522 raw; 522/522 outside 4 relocations; two builds; 19 direct callers; 545 controls plus 522-byte negative candidate

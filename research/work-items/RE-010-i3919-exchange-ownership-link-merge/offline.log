@@ -1,0 +1,49 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fdes": [
+    {
+      "start": "0x58edb20",
+      "end": "0x58ee311",
+      "fde": "0x1389eb8",
+      "cie": "0x103d604",
+      "sha256": "3260d3a5409c3be743fde84ab4598085dd4e0709f5dbb256a887645e7fb78e26"
+    },
+    {
+      "start": "0x43bbcd0",
+      "end": "0x43bbd34",
+      "fde": "0xea479c",
+      "cie": "0xca6ed8",
+      "sha256": "e0c38927ceaf2bb8520d2629b9e2d67c201b97af6bd304e6c7530a39d8278f72"
+    }
+  ],
+  "selected_bytes": 921,
+  "instructions": 218,
+  "anchors": 84,
+  "corruptions_rejected": 84,
+  "boundary_paths": 11,
+  "direct_xrefs": [
+    [
+      "0x5563242",
+      "0x5561980",
+      "0x55650a3"
+    ],
+    [
+      "0x5566972",
+      "0x55650b0",
+      "0x55687d3"
+    ],
+    [
+      "0x58f8969",
+      "0x58f87f0",
+      "0x58f8d2e"
+    ],
+    [
+      "0x58f8c6e",
+      "0x58f87f0",
+      "0x58f8d2e"
+    ]
+  ],
+  "result": "PASS: static evidence only; no execution, whole-function identity or gate claim"
+}
+a3b36188d87ce1d2586de20425b261b58850664f
+make -j2 doctor verify: PASS

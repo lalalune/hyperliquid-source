@@ -1,0 +1,51 @@
+python3 research/work-items/RE-002-node115-whole-dep-dynamic-proof/verify.py
+RE-002 #3929 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3 elftools 0.32 capstone 5.0.7
+z_forks 8
+z_vendor 131
+LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e) (compatible with GNU linkers)
+GNU assembler (GNU Binutils for Ubuntu) 2.42
+libc6:amd64	2.39-0ubuntu8.8
+libgcc-s1:amd64	14.2.0-4ubuntu2~24.04.1
+libssl3t64:amd64	3.0.13-0ubuntu3.18
+libstdc++6:amd64	14.2.0-4ubuntu2~24.04.1
+1fd75fe70354a416d75aef22bcae68c47bd25d20e2d0568c30b1a9838cf62f11 libstdc++.so.6
+4d1e02ad7927d724df5b3d59d6ec4f5a04e871fb74daf01c18d0714e2fafed2f libssl.so.3
+2785b623b3867b92d9c996b65b475a2e7ea048fd62155b80db5fbc1ead88b05e libcrypto.so.3
+d93224d2b0dab4247598be683adca02f5cf00586f99c187579cd7e92058fb7cb libgcc_s.so.1
+e9c4b28d340e415b8137480ec442662f981e1399386c5931dae0e886e3639e91 libm.so.6
+8db37cf3f2169f59a0f07ef1fea308c35656668c64c8ff294e1860f4121eb161 libc.so.6
+cd4df4f3c7b83673d61189bf2eaebd33ca4f2853ab9772b8a25e025ef99b1e81 ld-linux-x86-64.so.2
+no relocation __tls_get_addr ('ld-linux-x86-64.so.2', 'GLIBC_2.3', 0)
+provider imports weak R64 GLOB_DAT JUMP_SLOT TPOFF64
+libstdc++.so.6 165 1 924 24 119 2
+libssl.so.3 30 0 0 30 0 0
+libcrypto.so.3 28 0 0 28 0 0
+libgcc_s.so.1 14 0 0 13 3 0
+libm.so.6 5 0 0 2 5 0
+libc.so.6 255 8 0 156 145 0
+ld-linux-x86-64.so.2 1 0 0 0 0 0
+unassigned 10 10 0 10 6 0
+unassigned __gmon_start__ _ITM_deregisterTMCloneTable _ITM_registerTMCloneTable posix_spawn_file_actions_addchdir _ZTHN7rocksdb10perf_levelE _ZTHN7rocksdb15ConcurrentArena9tls_cpuidE ZSTD_trace_compress_begin ZSTD_trace_compress_end ZSTD_trace_decompress_end ZSTD_trace_decompress_begin
+pidfd_spawnp STB_WEAK ('libc.so.6', 'GLIBC_2.39', 0) 0x64ec738
+pidfd_getpid STB_WEAK ('libc.so.6', 'GLIBC_2.39', 0) 0x64ec818
+0x5c87589 48833d8752860000 cmp qword ptr [rip + 0x865287], 0
+0x5c87591 7418 je 0x5c875ab
+0x5c87599 ff1579528600 call qword ptr [rip + 0x865279]
+0x5c875ab 48894b08 mov qword ptr [rbx + 8], rcx
+two equal probes c552cd035aba88269045ab8b159476b03b4bf839383cf4d091f78bb65f957a3f
+TLSGD/PLT32 pairs at 459/467 and 476/484, linked resolver relocations 0
+0x150bfd0 match 64488b042500000000488d80c0f9ffffc3 shifted 64488b042500000000488d80c8f9ffffc3
+0x150bff0 match 64488b042500000000488d80c8f9ffffc3 shifted 64488b042500000000488d80d0f9ffffc3
+0x2dd6ac0 match 64488b042500000000488d80c0f9ffffc3 shifted 64488b042500000000488d80c8f9ffffc3
+mismatches .dynsym .gnu.version .gnu.version_r .gnu.hash .dynstr
+ordered 6 0 0 0 0
+last row target/probe 8d13000022000f003084d405000000000700000000000000 8d1300002200070067b80000000000000000000000000000
+.dynsym 0x340 12216 570053318ae37d3874572c48fe972b3da4023c2983170c8571e844c69c0f51b2
+.gnu.version 0x3310 1020 9c826e5c576a11bbd21fe5d85ee9e2c0bbebcd5fcdc83bbdb006b2769f7aadb5
+.gnu.version_r 0x370c 960 dc88232d80442faee86560441e78c842bbb3d88478fd99cece5c01199de847a1
+.gnu.hash 0x3ad0 32 bdbbe59f4ba0d61acb20cb63f447468adb1fd89e16591d00e4eb218229d44be9
+.dynstr 0x3af0 12533 33aa214389a2667568ab85827e0541f8cfe4402a16dd14b5d8b2538d40ae7c93
+late export 254 0 0 0 6517
+libc before libm 6 0 107 0 252
+rejected SSL_CTX_free ('libssl.so.3', 'OPENSSL_3.0.0', 0) -> ('libcrypto.so.3', 'OPENSSL_3.0.0', 0)
