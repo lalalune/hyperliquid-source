@@ -1,0 +1,20 @@
+[workspace]
+
+[package]
+name = "async-block-future-drop"
+edition = "2021"
+version = "0.1.0"
+publish = false
+license = "MIT"
+
+[dependencies]
+future-drop-up = { path = "up" }
+tikv-jemallocator = "=0.6.0"
+tokio = { version = "=1.53.1", features = ["full"] }
+
+[features]
+asyncfn = []
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
