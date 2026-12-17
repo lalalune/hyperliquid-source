@@ -43,13 +43,14 @@ python3 research/work-items/RE-010-node115-agent-tracker-poller-link/verify.py
 ```
 
 `verify.py` first checks the digest, the FDE extents, the slots and the engine digest. It then:
-- walks three paths with 28 stated branch outcomes;
+- walks three paths with 30 stated branch outcomes. Where a branch tests bytes or registers the walk knows
+  concretely, it derives the outcome and requires it to equal the stated one (3 branches, Evidence 6);
 - evaluates the enum dispatch on the stored tag and decodes the variant names;
 - builds five CFGs for the census;
 - compares everything with its claims and with `facts.json`;
-- reruns the analysis under seventeen one-byte patches.
+- reruns the analysis under twenty one-byte patches.
 
-It takes about 15 s.
+It takes about 25 s.
 
 ## Evidence
 
@@ -155,10 +156,16 @@ as a pointer to offset 0 of itself.
    - any other value goes to `0x2ca5bb9`, which is only `add rsp, 0x60`, three pops and `ret`.
 
    The loader stored 1 there on the walk, so the drop runs no callee and releases nothing.
-6. Poller `0x2cb6500`. The walk runs from `0x2cb775a` to `0x2cb7a0f`. Branches `0x2cb777e` and `0x2cb77e8`
-   are taken and `0x2cb7953` falls through. `rbx` below is its value at `0x2cb775a`.
+6. Poller `0x2cb6500`. The walk runs from `0x2cb775a` to `0x2cb7a0f`. Branches `0x2cb777e` and `0x2cb77f1`
+   are taken; `0x2cb77e8`, `0x2cb77ed` and `0x2cb7953` fall through. `rbx` below is its value at `0x2cb775a`.
    - It calls the parent with `rdi = rsp+0x730` (`lea` at `0x2cb7761`, the only reaching definition) and
      `rsi = rbx+0x1728`.
+   - `0x2cb77e8`, `0x2cb77ed` and `0x2cb77f1` test the byte `rbx+0x1749` (`movzx` at `0x2cb77de`) against 4, 3
+     and 0. That byte is the parent's state byte: the parent's `rbx` at `0x2cbc4a2` is only its entry `rsi`
+     (`0x2cbbc21`), and its walked Ready path ends with `mov al, 1` (`0x2cbc563`) and
+     `mov [rbx+0x21], al` (`0x2cbdb10`), so the poller reads 1 at `0x1728 + 0x21`. The walk carries that byte
+     from the parent walk into the poller walk and derives fall, fall, taken from the decoded compares, so the
+     state-4 arm (`0x2ca66b0(rbx+0x1750)` at `0x2cb7824`) and the state-3 arm do not run.
    - It loads `rbp = [rsp+0xab0]`, which is result `+0x380`.
    - It copies 0xb70 bytes from `rbx+0xb30` to `rsp+0x730`.
    - It calls the selector slot with `rdi = rbp` and `rsi = rsp+0x730`.
@@ -167,7 +174,7 @@ as a pointer to offset 0 of itself.
    - In the twin `0x2aeaef0`, the only definition at `0x2aec3e9` is `[rsp+0x760]` (`0x2aec184`). That is word
      `+0x380` of `0x2af0660`'s result, because `rdi = rsp+0x3e0` (`0x2aec141`) at the call `0x2aec151`.
 
-Controls (`facts.json`): seventeen one-byte patches each break a claim. They cover:
+Controls (`facts.json`): twenty one-byte patches each break a claim. They cover:
 - the box store and its fresh-arm read;
 - the fresh tag;
 - the payload store and load;
@@ -175,7 +182,8 @@ Controls (`facts.json`): seventeen one-byte patches each break a claim. They cov
 - the dispatch condition and the name-table base;
 - the parent's copy size and source, and the child drop's state compare;
 - the poller's box load, `rdi` register and parent `rsi`;
-- the twin's parent-result address.
+- the twin's parent-result address;
+- the parent's Ready state value, the poller's state-byte address and its first state compare.
 
 ## Results and limitations
 
@@ -195,7 +203,8 @@ Controls (`facts.json`): seventeen one-byte patches each break a claim. They cov
 - Assumptions:
   - Callees return normally, preserve callee-saved registers, and write only inside the objects their
     arguments point to.
-  - The 21 branch outcomes outside the dispatch are stated, not proven feasible together.
+  - Of the 28 branch outcomes outside the dispatch, the poller's three state branches are derived from the
+    tracked state byte. The other 25 are stated, not proven feasible together.
   - Async state machines are traced within one invocation. Across invocations, the census shows only that
     `self+0xe0` has no other writer that reaches the fresh-arm read.
 - Not shown:
@@ -203,6 +212,14 @@ Controls (`facts.json`): seventeen one-byte patches each break a claim. They cov
   - the `[rsp+0x760]` result source used by the "stale" and "missing" arms;
   - the twin chain beyond its first hop.
 - No component gate is requested. All four `l1-shared` gates stay false.
+
+## Corrections
+
+Review of `9fcbf4d04a` (the first version of this packet):
+- Finding 2. The poller path stated `0x2cb77e8` taken, which runs the state-4 arm and its call `0x2ca66b0` at
+  `0x2cb7824`. The tested byte is the parent's state byte, which the walked Ready path sets to 1, so that path
+  was infeasible. The path now falls through `0x2cb77e8` and `0x2cb77ed` and takes `0x2cb77f1` to `0x2cb7830`,
+  and `verify.py` derives those three outcomes (Evidence 6). The selector arguments are unchanged.
 
 Next question: what does the `[rsp+0x760]` source at `0x2cc6f86` hold? It is filled by the memcpy chain
 `rsp+0x1dd0` → `rsp+0x1d40` → `rsp+0x738` (copied at `0x2cc6f5f`). Is it another restored or fetched layout-A
