@@ -4,6 +4,11 @@ Issue #3916, component `risk`, lane risk-b (denominator growth). Linux x86-64
 `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
+> **Superseded in part.** [RE-007-node115-margin-folds](../RE-007-node115-margin-folds/README.md)
+> matches `0x3beb390`, `0x3beb700` and `0x3beb980` outside relocations and now backs their
+> registered windows. The results below are this packet's own, earlier ones. `0x3bebd70` is still
+> registered from here. Do not rerun `register.py`: it would restore the old windows.
+
 # Result
 
 One newly registered offset-aligned window, `node115-risk-available-margin-3beb700`,

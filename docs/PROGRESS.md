@@ -19,13 +19,13 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 276,766 | 410 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 116,050 | 383 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 166,110 | 498 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 163,016 | 602 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 164,890 | 604 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 108,476 | 364 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 75,311 | 213 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 73,209 | 198 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 139,743 | 258 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 463,791 | 269 |
-| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 629,425 | 530 |
+| [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 632,616 | 531 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 410,078 | 457 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 38,540 | 130 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 157,045 | 416 |
@@ -71,16 +71,14 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: rayon join_context closure of the per-asset mark collection: runs the left half through helper 0x29f9d30, then the right half inline or via the stolen job (extent mismatch: built size differs from 1618 B) (0x2951bf0) | risk | 1,618 | 1,218 | Unmatched; no aligned-byte comparison |
 | node115: rayon StackJob execute (SpinLatch, cross-registry path) that runs join closure 0x2951bf0 of the per-asset mark collection (extent mismatch: built size differs from 554 B) (0x2a15d80) | risk | 554 | 543 | Unmatched; no aligned-byte comparison |
 | node115: rayon StackJob execute (LockLatch, cold path from a non-worker thread) that runs join closure 0x2951bf0 of the per-asset mark collection (extent mismatch: built size differs from 432 B) (0x2a17750) | risk | 432 | 690 | Unmatched; no aligned-byte comparison |
-| node115: UserState cross-margin account fold: walk positions, skip isolated unless all, saturating sums of per-position figures (extent mismatch: built size differs from 994 B) (0x3beb980) | risk | 994 | 1,479 | Unmatched; no aligned-byte comparison |
-| node115: UserState margin deficit list: cross available margin (fold 0x3beb980, subtraction inlined) then available_margin 0x3beb700 per isolated position, pushing 48-byte records for negative values (extent mismatch: built size differs from 880 B) (0x3beb390) | risk | 880 | 1,384 | Unmatched; no aligned-byte comparison |
 | node115: UserState initial-margin shortfall: balance plus notional minus notional/leverage for cross positions and underwater isolated positions, returning max(0, -total) (extent mismatch: built size differs from 898 B) (0x3bebd70) | risk | 898 | 1,447 | Unmatched; no aligned-byte comparison |
 | node115: Per-user position leverage update: look up the user (20-byte key) and the asset position, return when the leverage is unchanged, otherwise store it and move the margin aggregate of the user from old to new margin (saturating, reported) (extent mismatch: built size differs from 851 B) (0x44831a0) | risk | 851 | 1,125 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 49,893,407/83,719,936 bytes (59.59561%). Raw-equal positions: 48,210,328/83,719,936 (57.58524%). Whole ELF reproduced: no.
+Compared .text: 49,898,472/83,719,936 bytes (59.60166%). Raw-equal positions: 48,215,184/83,719,936 (57.59104%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 105,777 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 105,780 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -16096,6 +16094,7 @@ Of 135,313 node #115 unwind-index entries, 105,777 start at the address of a com
 | [staking prune complete function (0x3c33520)](../research/work-items/RE-008-node115-staking-identity-batch-19/records.json) | `0x3c33520..0x3c33f07` | first-party clean-room rebuild | 2,466/2,535 (97.28%) |
 | [staking change_delegation complete function (0x3c34fd0)](../research/work-items/RE-008-node115-staking-identity-batch-20/records.json) | `0x3c34fd0..0x3c35a0e` | first-party clean-room rebuild | 2,553/2,622 (97.37%) |
 | [staking expire complete function (0x3c35fe0)](../research/work-items/RE-008-node115-staking-identity-batch-21/records.json) | `0x3c35fe0..0x3c36b95` | first-party clean-room rebuild | 2,900/2,997 (96.76%) |
+| [staking end_block complete function (0x3c3f780)](../research/work-items/RE-008-node115-staking-identity-batch-22/records.json) | `0x3c3f780..0x3c403f7` | first-party clean-room rebuild | 3,080/3,191 (96.52%) |
 | [db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x1500470)](../research/work-items/RE-009-i3910-storage-relocations-wave2/comparison.json) | `0x1500470..0x1500595` | first-party clean-room rebuild | 293/293 (100.00%) |
 | [db IndexedArtifactContentSerde (5-variant) JSON visit_str (0x57c41a0)](../research/work-items/RE-009-i3910-storage-relocations-wave2/comparison.json) | `0x57c41a0..0x57c42c5` | first-party clean-room rebuild | 293/293 (100.00%) |
 | [serde Visitor::expecting (enum EvmDbSerde) (0x25eb7c0)](../research/work-items/RE-009-i3910-storage-relocations-raw-equal/comparison.json) | `0x25eb7c0..0x25eb7d9` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -105429,7 +105428,7 @@ Of 135,313 node #115 unwind-index entries, 105,777 start at the address of a com
 | [action-wire subAccountTransfer arm serializer (rmp, 0x46d5940)](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x46d5940..0x46d5bea` | first-party clean-room rebuild | 622/682 (91.20%) |
 | [serde-derived Serialize of a one-field struct into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: begin_object, key ntt (0x7d26bd, 3 bytes) with the field at +0x0 through serialize_entry 0x465f2b0, then the object end inline (0x4491020)](../research/work-items/RE-007-node115-risk-question-entry/records.json) | `0x4491020..0x4491226` | first-party clean-room rebuild | 475/518 (91.70%) |
 | [action-wire vaultTransfer arm serializer (rmp, 0x44c3970)](../research/work-items/RE-010-i3912-action-wire-relocations-wave1/comparison.json) | `0x44c3970..0x44c3c1a` | first-party clean-room rebuild | 623/682 (91.35%) |
-| [UserState::available_margin (0x3beb700), unmatched same-extent candidate](../research/work-items/RE-007-node115-risk-available-margin/records.json) | `0x3beb700..0x3beb972` | first-party clean-room rebuild | 569/626 (90.89%) |
+| [Value above the margin requirement, available](../research/work-items/RE-007-node115-margin-folds/records.json) | `0x3beb700..0x3beb972` | first-party clean-room rebuild | 571/626 (91.21%) |
 | [action-wire evmUserModify arm serializer (rmp, 0x46ca4a0)](../research/work-items/RE-005-i3912-tagged-arm-evm-user-modify/records.json) | `0x46ca4a0..0x46ca716` | first-party clean-room rebuild | 586/630 (93.02%) |
 | [core relocation-qualified match: _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hd8b8bde8e8a90419E](../research/work-items/RE-002-i3929-hyper-itoa-census/census.json) | `0x14d3480..0x14d35a8` | published-crate rebuild | 266/296 (89.86%) |
 | [core relocation-qualified match: _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17hd8b8bde8e8a90419E](../research/work-items/RE-002-i3929-hyper-itoa-census/census.json) | `0x1713ad0..0x1713bf8` | published-crate rebuild | 264/296 (89.19%) |
@@ -105446,10 +105445,12 @@ Of 135,313 node #115 unwind-index entries, 105,777 start at the address of a com
 | [Map<Map<Enumerate<slice::Iter<Token 32 B>>, F1>, F2>::fold for Vec<Out 64 B>::extend (F1: (meta.dex * 10000 + i, t); F2: make(id, Token { wei_decimals, name: name.clone(), sz_decimals, flag }, ctx) with make = out-of-line 0x2f18430): Map state {cur, end, count, &meta, &ctx}, checked mul/add (l1/src/asset/pdi.rs:32:14), Enumerate count overflow check (RE-004 reconstruction; names inferred)](../research/work-items/RE-004-node115-token-enumerate-collect/README.md) | `0x2eddfa0..0x2ede1a7` | first-party clean-room rebuild | 476/519 (91.71%) |
 | [action-wire sendAsset arm serializer (rmp, 0x46cac60)](../research/work-items/RE-005-i3912-tagged-arm-send-asset/records.json) | `0x46cac60..0x46caee7` | first-party clean-room rebuild | 565/647 (87.33%) |
 | [consensus drop_in_place of a struct { Vec<32-byte>, u64, enum { BTreeSet<32-byte>, (Vec<32-byte>, u64) } } (0x2e066f0)](../research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes/records.json) | `0x2e066f0..0x2e067bb` | first-party clean-room rebuild | 191/203 (94.09%) |
+| [Margin totals over positions, totals](../research/work-items/RE-007-node115-margin-folds/records.json) | `0x3beb980..0x3bebd62` | first-party clean-room rebuild | 946/994 (95.17%) |
 | [jsonrpsee_types relocation-qualified match: _ZN15jsonrpsee_types6params1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$jsonrpsee_ty](../research/work-items/RE-002-i3929-jsonrpsee-itoa-census/census.json) | `0x2d11010..0x2d110c8` | published-crate rebuild | 157/184 (85.33%) |
 | [consensus Iterator::next of an enum over btree_map::Iter<K, V> and vec_deque::Iter<(K, V)> (0x262da90)](../research/work-items/RE-008-node115-consensus-vecdeque-iter-bytes/records.json) | `0x262da90..0x262dad9` | first-party clean-room rebuild | 69/73 (94.52%) |
 | [action-wire sendAsset fromSubAccount field helper (rmp, 0x471b410)](../research/work-items/RE-005-i3912-send-asset-field-from-sub-account/records.json) | `0x471b410..0x471b48e` | first-party clean-room rebuild | 114/126 (90.48%) |
 | [action-wire sendAsset nonce field helper (rmp, 0x471b370)](../research/work-items/RE-005-i3912-send-asset-field-nonce/records.json) | `0x471b370..0x471b401` | first-party clean-room rebuild | 133/145 (91.72%) |
+| [Margin deficits of the cross account and each isolated position, deficits](../research/work-items/RE-007-node115-margin-folds/records.json) | `0x3beb390..0x3beb700` | first-party clean-room rebuild | 828/880 (94.09%) |
 | [action-wire NetChildVaultPositionsAction arm serializer (rmp, 0x46d80d0)](../research/work-items/RE-005-i3912-tagged-arm-net-child-vault-positions/records.json) | `0x46d80d0..0x46d827a` | first-party clean-room rebuild | 382/426 (89.67%) |
 | [Consensus bincode_fork Vec<(ConsensusTxHash, Tx)> decoder (0x5824840)](../research/work-items/RE-008-i3926-consensus-bincode-vec-decoders-115/records.json) | `0x5824840..0x5824b5b` | first-party clean-room rebuild | 745/795 (93.71%) |
 | [Consensus bincode_fork Vec<Arc<Block>> decoder (0x5824c60)](../research/work-items/RE-008-i3926-consensus-bincode-vec-decoders-115/records.json) | `0x5824c60..0x5824f18` | first-party clean-room rebuild | 646/696 (92.82%) |

@@ -248,6 +248,7 @@ pub struct RpcReceipt {
     pub tx_index: u64,
     pub status: u8,
     pub gas_used: u64,
+    pub blob_gas_price: Option<u128>,
     pub cumulative_gas_used: u64,
     pub logs: Vec<RpcLog>,
 }
@@ -1316,8 +1317,13 @@ fn format_receipt_json(r: &RpcReceipt) -> String {
         logs_json.push_str(&format_log_json(log));
     }
     logs_json.push(']');
+    // #115 0x299de29 skips the key for None. The payload at +0x10 is 128 bits.
+    let blob_price = r
+        .blob_gas_price
+        .map(|price| format!(r#","blobGasPrice":"{price:#x}""#))
+        .unwrap_or_default();
     format!(
-        r#"{{"transactionHash":"{}","transactionIndex":"{:#x}","blockHash":"{}","blockNumber":"{:#x}","status":"{:#x}","gasUsed":"{:#x}","cumulativeGasUsed":"{:#x}","logs":{}}}"#,
+        r#"{{"transactionHash":"{}","transactionIndex":"{:#x}","blockHash":"{}","blockNumber":"{:#x}","status":"{:#x}","gasUsed":"{:#x}","cumulativeGasUsed":"{:#x}","logs":{}{blob_price}}}"#,
         encode_0x_bytes(&r.tx_hash),
         r.tx_index,
         encode_0x_bytes(&r.block_hash),
