@@ -29,7 +29,8 @@ obtained through slot 0x64e6dc0.
 ## Inference and comparison limits
 
 `src/clearinghouse/src/margin_comparison.rs` expresses this as two `all`
-passes over a chain of mapped entries. The names of the enum and its
+passes over a chain of mapped entries. Each fold is core's `Map::try_fold`
+with our row, lookup and comparison closures inlined. The names of the enum and its
 variants are ours. The source parent calls its folds in the same order as
 the target, so the verifier assigns roles by call order, not by content.
 
@@ -56,8 +57,11 @@ Change types: non-ui
 Test results: [Offline log](offline.log) on Linux x86-64 with rustc 1.95.0,
 LLVM 22.1.2. Six comparators, the Python checks and the Rust tests passed.
 
-Proof of change: the registry previously lacked all four bodies. The
-comparator builds the probe twice with 16 codegen units, checks symbol and
+Proof of change: this packet registers the two right-row folds, 962 bytes.
+The [parallel packet](../RE-007-alt-margin-table-compare/) registered the two
+left-row folds first and keeps them. It reached the same roles and result
+values from separate source, and reported the right pair as a register swap,
+which the missing inline attributes resolve here. The comparator builds the probe twice with 16 codegen units, checks symbol and
 FDE lengths, all eight relocations per body, linked destinations and the
 four parent calls. [source.hex](source.hex) contains only compiler output
 in the order above.
