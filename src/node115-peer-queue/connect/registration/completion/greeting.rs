@@ -27,6 +27,7 @@ pub struct Greeting {
     pub address: [u8; 4],
     pub port: u16,
     pub payload: Vec<u8>,
+    /// Supplied word at sender +8. The queue selector overrides it for each chunk.
     pub timeout_seconds: f64,
 }
 
@@ -55,6 +56,31 @@ impl FirstPoll {
             payload: writer.bytes,
             timeout_seconds: 60.0,
         })
+    }
+}
+
+use node115_owned_frame_send::{chunk_deadlines, TimedSender};
+use std::{borrow::Cow, io, task::Poll, time::Duration};
+
+impl Greeting {
+    /// Construct the uncompressed three-byte greeting sender. Its fixed zero
+    /// selector loads 20 seconds at 0x2b7b297. Keep the outer attempt deadline
+    /// separate. The caller retains the connected socket and payload on suspend.
+    pub fn sender<T>(
+        &self,
+        now: impl FnMut() -> Duration,
+        arm: impl FnMut(usize, Duration) -> T,
+    ) -> io::Result<TimedSender<impl FnMut(usize) -> T, T>>
+    where
+        T: FnMut() -> Poll<()>,
+    {
+        if self.payload.len() != 3 {
+            return Err(io::ErrorKind::InvalidInput.into());
+        }
+        TimedSender::from_selected(
+            Cow::Borrowed(&self.payload),
+            chunk_deadlines(Duration::from_secs(20), now, arm),
+        )
     }
 }
 
