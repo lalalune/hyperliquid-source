@@ -1,0 +1,55 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ cargo +1.95.0 --version
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 -B research/work-items/RE-010-node115-agent-named-approve-partial/verify.py
+behavior ok 0 9 1970-01-01T00:00:00
+{"identical": 290, "instructions": 397, "rebuild_bytes": 1898, "rebuild_frame": "sub rsp, 0x108", "stack_masked_identical": 390, "target_bytes": 1942, "target_frame": "sub rsp, 0x128"}
+$ jq -c .comparison research/work-items/RE-010-node115-agent-named-approve-partial/records.json
+{"target_bytes":1942,"rebuild_bytes":1898,"instructions":397,"identical":290,"stack_masked_identical":390,"target_frame":"sub rsp, 0x128","rebuild_frame":"sub rsp, 0x108"}
+$ jq -c [.calls,.distinct_callee_pairs,.target_padding_insns,.rebuild_padding_insns,.fde] research/work-items/RE-010-node115-agent-named-approve-partial/records.json
+[26,18,1,1,{"fde":19144548,"cie":17028612,"start":62812672,"end":62814614,"lsda":3107636}]
+$ jq -c .stack_masked_residue[] research/work-items/RE-010-node115-agent-named-approve-partial/records.json
+{"index":21,"target":"mov qword ptr [rsp + 0x20], r8","rebuild":"lea rdi, [rsi + 0x90]","target_bytes":"4c89442420","rebuild_bytes":"488dbe90000000"}
+{"index":22,"target":"lea rbx, [r8 + 0x24]","rebuild":"mov qword ptr [rsp + 0x40], r8","target_bytes":"498d5824","rebuild_bytes":"4c89442440"}
+{"index":23,"target":"lea rdi, [rsi + 0x90]","rebuild":"lea rbx, [r8 + 0x24]","target_bytes":"488dbe90000000","rebuild_bytes":"498d5824"}
+{"index":316,"target":"lea rdi, [rsp + 0xb0]","rebuild":"mov rdi, rsp","target_bytes":"488dbc24b0000000","rebuild_bytes":"4889e7"}
+{"index":333,"target":"lea rcx, [rsp + 0xb0]","rebuild":"mov rcx, rsp","target_bytes":"488d8c24b0000000","rebuild_bytes":"4889e1"}
+{"index":334,"target":"mov r8, rsp","rebuild":"lea r8, [rsp + 0x20]","target_bytes":"4989e0","rebuild_bytes":"4c8d442420"}
+{"index":380,"target":"lea rdi, [rsp + 0xb0]","rebuild":"mov rdi, rsp","target_bytes":"488dbc24b0000000","rebuild_bytes":"4889e7"}
+$ jq -c [.strict_residue_indexes[]]|length research/work-items/RE-010-node115-agent-named-approve-partial/records.json
+107
+$ objdump -d --start-address=0x3be7212 --stop-address=0x3be7222 artifacts/node/115/hl-node
+0000000003be7212 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x216121e>:
+ 3be7212:	89 ff                	mov    %edi,%edi
+ 3be7214:	49 8b 68 10          	mov    0x10(%r8),%rbp
+ 3be7218:	48 8d 45 ef          	lea    -0x11(%rbp),%rax
+ 3be721c:	48 83 f8 ef          	cmp    $0xffffffffffffffef,%rax
+ 3be7220:	77 13                	ja     3be7235 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x21611fb>
+$ objdump -d --start-address=0x3be761e --stop-address=0x3be7636 artifacts/node/115/hl-node
+0000000003be761e <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2160e12>:
+ 3be761e:	f3 0f 6f 05 47 1d be 	movdqu -0x341e2b9(%rip),%xmm0        # 7c936d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x557f0c3>
+ 3be7625:	fc 
+ 3be7626:	f3 0f 6f 09          	movdqu (%rcx),%xmm1
+ 3be762a:	66 0f 74 c8          	pcmpeqb %xmm0,%xmm1
+ 3be762e:	66 0f 6e 05 47 1d be 	movd   -0x341e2b9(%rip),%xmm0        # 7c937d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x557f0b3>
+ 3be7635:	fc 
+$ objdump -s --start-address=0x7c936d --stop-address=0x7c93a9 artifacts/node/115/hl-node
+ 7c936d 677d83 1aef5328 190852e2 4f13c46c ac g}...S(..R.O..l.
+ 7c937d 05f984 e73c83a5 cae32a05 e88ca6a0 35 ....<....*.....5
+ 7c938d 0edb54 0194851a 764dbf39 4da4b348 b8 ..T....vM.9M..H.
+ 7c939d 8e8090 d22051af 83e4cbae f4          .... Q......    
+$ objdump -d --start-address=0x3be78b3 --stop-address=0x3be78bd artifacts/node/115/hl-node
+0000000003be78b3 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2160b7d>:
+ 3be78b3:	8b 05 1f 89 90 02    	mov    0x290891f(%rip),%eax        # 64f01d8 <__register_atfork@plt+0xfe648>
+ 3be78b9:	85 c0                	test   %eax,%eax
+ 3be78bb:	75 20                	jne    3be78dd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2160b53>
+$ objdump -d --start-address=0x3be76f5 --stop-address=0x3be76fe artifacts/node/115/hl-node
+0000000003be76f5 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2160d3b>:
+ 3be76f5:	48 89 ef             	mov    %rbp,%rdi
+ 3be76f8:	ff 15 b2 e9 8f 02    	call   *0x28fe9b2(%rip)        # 64e60b0 <__register_atfork@plt+0xf4520>
+$ readelf -rW artifacts/node/115/hl-node
+00000000064df9f0  0000000000000008 R_X86_64_RELATIVE                         5c87d50
+00000000064e60b0  0000000000000008 R_X86_64_RELATIVE                         43bbe90
