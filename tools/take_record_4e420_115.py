@@ -119,12 +119,8 @@ def move_assign(dest, src, delete_array):
 def run(out, source, acquire, release, fill, destroy, delete_object,
         report, delete_array):
     """Run the take, returning the out record."""
-    # Out (rdi) and source (rsi) are qword pointers too: a
-    # wide-zero spelling is the null record/source, exactly as
-    # _is_null_pointer already reads the +0x650 slot and the
-    # record +0x08 field. Refuse before acquire, so the guard
-    # is never taken (and left unreleased) for a null out.
-    if _is_null_pointer(out) or _is_null_pointer(source):
+    # None-only model guard: the target has no out/source null test.
+    if out is None or source is None:
         raise ModelError("null out or source")
     guard = source.guard
     acquire(guard)
