@@ -1,0 +1,266 @@
+RE-011 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+keys.rs 92eff0db0124ab2309bb9ae068af7af5532e520c853b4fbe608f1b63a06c1441
+probe.rs 49e4212c265eef31edfc60cbc8a9e07951a53e5297c3ac3172e56005d5adacec
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+00021aa0 000000000000004c 00021aa4 FDE cie=00000000 pc=00000000016fdba0..00000000016fdf82 12a4e82b20981e20545a6f9326cca50c7bd2796cc0edd893c4328e1e76aefa63
+0x47ddf4 33fe27017801280178012801fafd2701780128017801280178012801780128017801280178012801780128018bfe27013cfe27015bfe270149fe2701
+targets 0x16fdc27 0x16fdf6c 0x16fdf6c 0x16fdbee 0x16fdf6c 0x16fdf6c 0x16fdf6c 0x16fdf6c 0x16fdf6c 0x16fdf6c 0x16fdf6c 0x16fdc7f 0x16fdc30 0x16fdc4f 0x16fdc3d
+0x16fdbe0 488d2d0d02d8fe lea rbp, [rip - 0x127fdf3] -
+0x16fdbee 49837e0800 cmp qword ptr [r14 + 8], 0 -
+0x16fdbf3 0f84b0000000 je 0x16fdca9 -
+0x16fdbf9 0f1f8000000000 nop dword ptr [rax] -
+0x16fdc00 4983c640 add r14, 0x40 Ignore
+0x16fdc0e 410fb616 movzx edx, byte ptr [r14] -
+0x16fdc12 ffca dec edx -
+0x16fdc14 83fa0e cmp edx, 0xe -
+0x16fdc17 0f874f030000 ja 0x16fdf6c -
+0x16fdc1d 4863549500 movsxd rdx, dword ptr [rbp + rdx*4] -
+0x16fdc22 4801ea add rdx, rbp -
+0x16fdc25 ffe2 jmp rdx -
+0x16fdc27 41807e0100 cmp byte ptr [r14 + 1], 0 -
+0x16fdc2c 75d2 jne 0x16fdc00 -
+0x16fdc2e eb79 jmp 0x16fdca9 -
+0x16fdc30 49837e1006 cmp qword ptr [r14 + 0x10], 6 -
+0x16fdc35 75c9 jne 0x16fdc00 -
+0x16fdc37 498b5608 mov rdx, qword ptr [r14 + 8] -
+0x16fdc3b eb51 jmp 0x16fdc8e -
+0x16fdc3d 49837e1006 cmp qword ptr [r14 + 0x10], 6 -
+0x16fdc42 75bc jne 0x16fdc00 -
+0x16fdc44 498b5608 mov rdx, qword ptr [r14 + 8] -
+0x16fdc48 803a72 cmp byte ptr [rdx], 0x72 -
+0x16fdc4b 75b3 jne 0x16fdc00 -
+0x16fdc4d eb10 jmp 0x16fdc5f -
+0x16fdc4f 49837e1806 cmp qword ptr [r14 + 0x18], 6 -
+0x16fdc54 75aa jne 0x16fdc00 -
+0x16fdc56 498b5610 mov rdx, qword ptr [r14 + 0x10] -
+0x16fdc5a 803a72 cmp byte ptr [rdx], 0x72 -
+0x16fdc5d 75a1 jne 0x16fdc00 -
+0x16fdc5f 807a0165 cmp byte ptr [rdx + 1], 0x65 -
+0x16fdc63 759b jne 0x16fdc00 -
+0x16fdc65 807a0273 cmp byte ptr [rdx + 2], 0x73 -
+0x16fdc69 7595 jne 0x16fdc00 -
+0x16fdc6b 807a0375 cmp byte ptr [rdx + 3], 0x75 -
+0x16fdc6f 758f jne 0x16fdc00 -
+0x16fdc71 807a046c cmp byte ptr [rdx + 4], 0x6c -
+0x16fdc75 7589 jne 0x16fdc00 -
+0x16fdc77 807a0574 cmp byte ptr [rdx + 5], 0x74 -
+0x16fdc7b 7583 jne 0x16fdc00 -
+0x16fdc7d eb2a jmp 0x16fdca9 -
+0x16fdc7f 49837e1806 cmp qword ptr [r14 + 0x18], 6 -
+0x16fdc84 0f8576ffffff jne 0x16fdc00 -
+0x16fdc8a 498b5610 mov rdx, qword ptr [r14 + 0x10] -
+0x16fdc8e 8b32 mov esi, dword ptr [rdx] -
+0x16fdc90 bf72657375 mov edi, 0x75736572 -
+0x16fdc95 31fe xor esi, edi -
+0x16fdc97 0fb75204 movzx edx, word ptr [rdx + 4] -
+0x16fdc9b 81f26c740000 xor edx, 0x746c -
+0x16fdca1 09f2 or edx, esi -
+0x16fdca3 0f8557ffffff jne 0x16fdc00 -
+0x16fdca9 80f901 cmp cl, 1 Result
+0x16fdf6c 488d157dddd004 lea rdx, [rip + 0x4d0dd7d] InvalidType
+0x16fdf7b e8606e0000 call 0x1704de0 -
+inverted 0x16fdca3 mismatches 42
+003d0a00 0000000000000050 0003a2d8 FDE cie=0039672c pc=00000000016fdf90..00000000016fe4d2 cece69e22b4e9c6c40b7ae8cbc3128beff34e3b354dc262d348f48924c09cf27
+0x47de88 af0128019c0528019c052801780128019c0528019c0528019c0528019c0528019c0528019c0528019c05280108022801b9012801dc012801c8012801
+targets 0x16fe037 0x16fe424 0x16fe424 0x16fe000 0x16fe424 0x16fe424 0x16fe424 0x16fe424 0x16fe424 0x16fe424 0x16fe424 0x16fe090 0x16fe041 0x16fe064 0x16fe050
+0x16fdff4 4c8d3d8dfed7fe lea r15, [rip - 0x1280173] -
+0x16fe000 49837c240800 cmp qword ptr [r12 + 8], 0 -
+0x16fe006 0f84ad000000 je 0x16fe0b9 -
+0x16fe00c 0f1f4000 nop dword ptr [rax] -
+0x16fe010 4983c440 add r12, 0x40 Ignore
+0x16fe01e 410fb60424 movzx eax, byte ptr [r12] -
+0x16fe023 ffc8 dec eax -
+0x16fe025 83f80e cmp eax, 0xe -
+0x16fe028 0f87f6030000 ja 0x16fe424 -
+0x16fe02e 49630487 movsxd rax, dword ptr [r15 + rax*4] -
+0x16fe032 4c01f8 add rax, r15 -
+0x16fe035 ffe0 jmp rax -
+0x16fe037 41807c240100 cmp byte ptr [r12 + 1], 0 -
+0x16fe03d 75d1 jne 0x16fe010 -
+0x16fe03f eb78 jmp 0x16fe0b9 -
+0x16fe041 49837c241005 cmp qword ptr [r12 + 0x10], 5 -
+0x16fe047 75c7 jne 0x16fe010 -
+0x16fe049 498b442408 mov rax, qword ptr [r12 + 8] -
+0x16fe04e eb51 jmp 0x16fe0a1 -
+0x16fe050 49837c241005 cmp qword ptr [r12 + 0x10], 5 -
+0x16fe056 75b8 jne 0x16fe010 -
+0x16fe058 498b442408 mov rax, qword ptr [r12 + 8] -
+0x16fe05d 803865 cmp byte ptr [rax], 0x65 -
+0x16fe060 75ae jne 0x16fe010 -
+0x16fe062 eb12 jmp 0x16fe076 -
+0x16fe064 49837c241805 cmp qword ptr [r12 + 0x18], 5 -
+0x16fe06a 75a4 jne 0x16fe010 -
+0x16fe06c 498b442410 mov rax, qword ptr [r12 + 0x10] -
+0x16fe071 803865 cmp byte ptr [rax], 0x65 -
+0x16fe074 759a jne 0x16fe010 -
+0x16fe076 80780172 cmp byte ptr [rax + 1], 0x72 -
+0x16fe07a 7594 jne 0x16fe010 -
+0x16fe07c 80780272 cmp byte ptr [rax + 2], 0x72 -
+0x16fe080 758e jne 0x16fe010 -
+0x16fe082 8078036f cmp byte ptr [rax + 3], 0x6f -
+0x16fe086 7588 jne 0x16fe010 -
+0x16fe088 80780472 cmp byte ptr [rax + 4], 0x72 -
+0x16fe08c 7582 jne 0x16fe010 -
+0x16fe08e eb29 jmp 0x16fe0b9 -
+0x16fe090 49837c241805 cmp qword ptr [r12 + 0x18], 5 -
+0x16fe096 0f8574ffffff jne 0x16fe010 -
+0x16fe09c 498b442410 mov rax, qword ptr [r12 + 0x10] -
+0x16fe0a1 8b08 mov ecx, dword ptr [rax] -
+0x16fe0a3 bf6572726f mov edi, 0x6f727265 -
+0x16fe0a8 31f9 xor ecx, edi -
+0x16fe0aa 0fb64004 movzx eax, byte ptr [rax + 4] -
+0x16fe0ae 83f072 xor eax, 0x72 -
+0x16fe0b1 09c8 or eax, ecx -
+0x16fe0b3 0f8557ffffff jne 0x16fe010 -
+0x16fe0b9 4939f6 cmp r14, rsi Error
+0x16fe424 4989d5 mov r13, rdx InvalidType
+0x16fe43e e89d690000 call 0x1704de0 -
+inverted 0x16fe0b3 mismatches 38
+003d0a54 0000000000000050 0003a32c FDE cie=0039672c pc=00000000016fe920..00000000016ff3b2 436f3b00087379291b3072b2e69cb8d0c434ad81e9310ab92dcadd3eeeafd2d3
+0x47def4 e40b28018912280189122801e30c280189122801891228018912280189122801891228018912280189122801400d2801070c2801890c28013a0c2801
+targets 0x16fead8 0x16ff17d 0x16ff17d 0x16febd7 0x16ff17d 0x16ff17d 0x16ff17d 0x16ff17d 0x16ff17d 0x16ff17d 0x16ff17d 0x16fec34 0x16feafb 0x16feb7d 0x16feb2e
+0x47df30 cc0c2801330d2801970d2801800b2801
+targets 0x16febfc 0x16fec63 0x16fecc7 0x16feab0
+0x16fe985 488d1d68f5d7fe lea rbx, [rip - 0x1280a98] -
+0x16feab0 4983c440 add r12, 0x40 Ignore
+0x16feabe 410fb64424e0 movzx eax, byte ptr [r12 - 0x20] -
+0x16feac4 ffc8 dec eax -
+0x16feac6 83f80e cmp eax, 0xe -
+0x16feac9 0f87ae060000 ja 0x16ff17d -
+0x16feacf 48630483 movsxd rax, dword ptr [rbx + rax*4] -
+0x16fead3 4801d8 add rax, rbx -
+0x16fead6 ffe0 jmp rax -
+0x16fead8 410fb64424e1 movzx eax, byte ptr [r12 - 0x1f] -
+0x16feade 3c03 cmp al, 3 -
+0x16feae0 b903000000 mov ecx, 3 -
+0x16feae5 0f43c1 cmovae eax, ecx -
+0x16feae8 0fb6c0 movzx eax, al -
+0x16feaeb 488d0d3ef4d7fe lea rcx, [rip - 0x1280bc2] -
+0x16feaf2 48630481 movsxd rax, dword ptr [rcx + rax*4] -
+0x16feaf6 4801c8 add rax, rcx -
+0x16feaf9 ffe0 jmp rax -
+0x16feafb 498b4424e8 mov rax, qword ptr [r12 - 0x18] -
+0x16feb00 498b4c24f0 mov rcx, qword ptr [r12 - 0x10] -
+0x16feb05 4883f907 cmp rcx, 7 -
+0x16feb09 0f8439010000 je 0x16fec48 -
+0x16feb0f 4883f904 cmp rcx, 4 -
+0x16feb13 759b jne 0x16feab0 -
+0x16feb15 8138636f6465 cmp dword ptr [rax], 0x65646f63 -
+0x16feb1b 0f84db000000 je 0x16febfc -
+0x16feb21 813864617461 cmp dword ptr [rax], 0x61746164 -
+0x16feb27 7587 jne 0x16feab0 -
+0x16feb29 e999010000 jmp 0x16fecc7 -
+0x16feb2e 498b4424e8 mov rax, qword ptr [r12 - 0x18] -
+0x16feb33 498b4c24f0 mov rcx, qword ptr [r12 - 0x10] -
+0x16feb38 4883f907 cmp rcx, 7 -
+0x16feb3c 744f je 0x16feb8d -
+0x16feb3e 4883f904 cmp rcx, 4 -
+0x16feb42 0f8568ffffff jne 0x16feab0 -
+0x16feb48 0fb608 movzx ecx, byte ptr [rax] -
+0x16feb4b 83f964 cmp ecx, 0x64 -
+0x16feb4e 0f8455010000 je 0x16feca9 -
+0x16feb54 83f963 cmp ecx, 0x63 -
+0x16feb57 0f8553ffffff jne 0x16feab0 -
+0x16feb5d 8078016f cmp byte ptr [rax + 1], 0x6f -
+0x16feb61 0f8549ffffff jne 0x16feab0 -
+0x16feb67 80780264 cmp byte ptr [rax + 2], 0x64 -
+0x16feb6b 0f853fffffff jne 0x16feab0 -
+0x16feb71 80780365 cmp byte ptr [rax + 3], 0x65 -
+0x16feb75 0f8535ffffff jne 0x16feab0 -
+0x16feb7b eb7f jmp 0x16febfc -
+0x16feb7d 498b4424f0 mov rax, qword ptr [r12 - 0x10] -
+0x16feb82 498b4c24f8 mov rcx, qword ptr [r12 - 8] -
+0x16feb87 4883f907 cmp rcx, 7 -
+0x16feb8b 75b1 jne 0x16feb3e -
+0x16feb8d 80386d cmp byte ptr [rax], 0x6d -
+0x16feb90 0f851affffff jne 0x16feab0 -
+0x16feb96 80780165 cmp byte ptr [rax + 1], 0x65 -
+0x16feb9a 0f8510ffffff jne 0x16feab0 -
+0x16feba0 80780273 cmp byte ptr [rax + 2], 0x73 -
+0x16feba4 0f8506ffffff jne 0x16feab0 -
+0x16febaa 80780373 cmp byte ptr [rax + 3], 0x73 -
+0x16febae 0f85fcfeffff jne 0x16feab0 -
+0x16febb4 80780461 cmp byte ptr [rax + 4], 0x61 -
+0x16febb8 0f85f2feffff jne 0x16feab0 -
+0x16febbe 80780567 cmp byte ptr [rax + 5], 0x67 -
+0x16febc2 0f85e8feffff jne 0x16feab0 -
+0x16febc8 80780665 cmp byte ptr [rax + 6], 0x65 -
+0x16febcc 0f85defeffff jne 0x16feab0 -
+0x16febd2 e98c000000 jmp 0x16fec63 -
+0x16febd7 498b4424e8 mov rax, qword ptr [r12 - 0x18] -
+0x16febdc 4883f803 cmp rax, 3 -
+0x16febe0 b903000000 mov ecx, 3 -
+0x16febe5 480f43c1 cmovae rax, rcx -
+0x16febe9 0fb6c0 movzx eax, al -
+0x16febec 488d0d3df3d7fe lea rcx, [rip - 0x1280cc3] -
+0x16febf3 48630481 movsxd rax, dword ptr [rcx + rax*4] -
+0x16febf7 4801c8 add rax, rcx -
+0x16febfa ffe0 jmp rax -
+0x16febfc 837c242001 cmp dword ptr [rsp + 0x20], 1 Code
+0x16fec34 498b4424f0 mov rax, qword ptr [r12 - 0x10] -
+0x16fec39 498b4c24f8 mov rcx, qword ptr [r12 - 8] -
+0x16fec3e 4883f907 cmp rcx, 7 -
+0x16fec42 0f85c7feffff jne 0x16feb0f -
+0x16fec48 8b08 mov ecx, dword ptr [rax] -
+0x16fec4a ba6d657373 mov edx, 0x7373656d -
+0x16fec4f 31d1 xor ecx, edx -
+0x16fec51 8b4003 mov eax, dword ptr [rax + 3] -
+0x16fec54 ba73616765 mov edx, 0x65676173 -
+0x16fec59 31d0 xor eax, edx -
+0x16fec5b 09c8 or eax, ecx -
+0x16fec5d 0f854dfeffff jne 0x16feab0 -
+0x16fec63 4939ef cmp r15, rbp Message
+0x16feca9 80780161 cmp byte ptr [rax + 1], 0x61 -
+0x16fecad 0f85fdfdffff jne 0x16feab0 -
+0x16fecb3 80780274 cmp byte ptr [rax + 2], 0x74 -
+0x16fecb7 0f85f3fdffff jne 0x16feab0 -
+0x16fecbd 80780361 cmp byte ptr [rax + 3], 0x61 -
+0x16fecc1 0f85e9fdffff jne 0x16feab0 -
+0x16fecc7 488d4506 lea rax, [rbp + 6] Data
+0x16ff17d 488b442418 mov rax, qword ptr [rsp + 0x18] InvalidType
+0x16ff19d e83e5c0000 call 0x1704de0 -
+inverted 0x16fec5d mismatches 46
+cases 896 input e7a597264805464095511cbb4d074ee03df6bfbffcacb00e6295ae136f8fd2a9 expected 5327abcc19f2dbb895d4f3505a9bcf3e1f892995bedc17e8a055731f4c878b1a
+(0, 0, 0, b'') InvalidType InvalidType InvalidType
+(1, 0, 0, b'') Result Error Code
+(2, 0, 0, b'') InvalidType InvalidType InvalidType
+(3, 0, 0, b'') InvalidType InvalidType InvalidType
+(4, 0, 0, b'') Result Error Code
+(5, 0, 0, b'') InvalidType InvalidType InvalidType
+(6, 0, 0, b'') InvalidType InvalidType InvalidType
+(7, 0, 0, b'') InvalidType InvalidType InvalidType
+(8, 0, 0, b'') InvalidType InvalidType InvalidType
+(9, 0, 0, b'') InvalidType InvalidType InvalidType
+(10, 0, 0, b'') InvalidType InvalidType InvalidType
+(11, 0, 0, b'') InvalidType InvalidType InvalidType
+(12, 0, 0, b'') Ignore Ignore Ignore
+(13, 0, 0, b'') Ignore Ignore Ignore
+(14, 0, 0, b'') Ignore Ignore Ignore
+(15, 0, 0, b'') Ignore Ignore Ignore
+(16, 0, 0, b'') InvalidType InvalidType InvalidType
+(1, 0, 1, b'') Result Error Code
+(1, 1, 1, b'') Ignore Ignore Message
+(1, 2, 1, b'') Ignore Ignore Data
+(1, 3, 1, b'') Ignore Ignore Ignore
+(4, 1, 0, b'') Result Error Code
+(4, 1, 1, b'') Ignore Ignore Message
+(4, 1, 2, b'') Ignore Ignore Data
+(4, 1, 3, b'') Ignore Ignore Ignore
+(4, 1, 4, b'') Ignore Ignore Ignore
+(4, 1, 255, b'') Ignore Ignore Ignore
+(4, 1, 256, b'') Ignore Ignore Ignore
+(4, 1, 257, b'') Ignore Ignore Ignore
+(4, 1, 258, b'') Ignore Ignore Ignore
+(4, 1, 4294967296, b'') Ignore Ignore Ignore
+(4, 1, 9223372036854775808, b'') Ignore Ignore Ignore
+(4, 1, 18446744073709551615, b'') Ignore Ignore Ignore
+(12, 0, 0, b'result') Result Ignore Ignore
+(12, 0, 0, b'error') Ignore Error Ignore
+(12, 0, 0, b'code') Ignore Ignore Code
+(12, 0, 0, b'message') Ignore Ignore Message
+(12, 0, 0, b'data') Ignore Ignore Data
+opt 0 matched 2688 decisions 5327abcc19f2dbb895d4f3505a9bcf3e1f892995bedc17e8a055731f4c878b1a
+opt 3 matched 2688 decisions 5327abcc19f2dbb895d4f3505a9bcf3e1f892995bedc17e8a055731f4c878b1a
