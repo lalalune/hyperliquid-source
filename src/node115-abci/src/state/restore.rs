@@ -66,6 +66,33 @@ pub enum DecoderInput<'a> {
     },
 }
 
+/// Initialized offline images of decoder outputs. Words are opaque handles,
+/// never native pointers to dereference or a promise about Rust enum layout.
+#[derive(Debug, PartialEq, Eq)]
+pub enum DecoderReturn {
+    Rmp([u64; 4]),
+    Other { status: u64, payload: u64 },
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum DecoderError {
+    Rmp([u64; 4]),
+    Other(u64),
+}
+
+impl DecoderReturn {
+    /// The Rmp result at rsp+0x68 has a byte discriminator. In contrast
+    /// 0x422e636 tests the entire fallback return register against one.
+    pub fn into_payload(self) -> Result<u64, DecoderError> {
+        match self {
+            Self::Rmp(words) if words[0] as u8 == 9 => Ok(words[1]),
+            Self::Rmp(words) => Err(DecoderError::Rmp(words)),
+            Self::Other { status: 1, payload } => Err(DecoderError::Other(payload)),
+            Self::Other { payload, .. } => Ok(payload),
+        }
+    }
+}
+
 impl CheckpointFormat {
     /// 0x422e587 and 0x422e5c1 test for the load error niche (i64::MIN).
     /// Model that niche as Err. Release the buffer before materialization,
@@ -123,7 +150,10 @@ pub trait RestoreRuntime {
     /// Resolver at 0x5cab560 with fixed request tag 6 and flags 0x0201.
     fn resolve_name(path: &str, leading_slash: bool) -> (u8, Vec<u8>);
     fn load_bytes(path: &str, format: CheckpointFormat) -> Result<Vec<u8>, Self::Error>;
-    fn decode_checkpoint(input: DecoderInput<'_>) -> Result<Box<Self::Decoded>, Self::Error>;
+    /// Return the record for the selected decoder.
+    fn decode_checkpoint(input: DecoderInput<'_>) -> DecoderReturn;
+    fn decode_error(path: &str, error: DecoderError) -> Self::Error;
+    fn take_decoded(handle: u64) -> Box<Self::Decoded>;
     /// Materializer at 0x3c2e860. Its result has no second error discriminant.
     fn materialize(
         decoded: Self::Decoded,
@@ -149,7 +179,12 @@ fn load_state<R: RestoreRuntime>(
     let (kind, name) = R::resolve_name(tag, tag.starts_with('/'));
     let format = CheckpointFormat::from_resolution(kind, &name);
     // Resolution selects the loader. Both loaders still receive the original path.
-    let decoded = format.decode_loaded(R::load_bytes(tag, format), R::decode_checkpoint)?;
+    let handle = format.decode_loaded(R::load_bytes(tag, format), |input| {
+        R::decode_checkpoint(input)
+            .into_payload()
+            .map_err(|error| R::decode_error(tag, error))
+    })?;
+    let decoded = R::take_decoded(handle);
     let state = R::materialize(*decoded, found, ctx);
     Ok(Box::new(state))
 }
