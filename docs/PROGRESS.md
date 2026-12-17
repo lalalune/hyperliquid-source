@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 418,848 | 717 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 419,189 | 719 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 14,164 | 61 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 24,575 | 69 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 21,869 | 74 |
@@ -90,9 +90,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,235,637/83,719,936 bytes (36.11522%). Raw-equal positions: 29,772,303/83,719,936 (35.56178%). Whole ELF reproduced: no.
+Compared .text: 30,235,978/83,719,936 bytes (36.11562%). Raw-equal positions: 29,772,604/83,719,936 (35.56214%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 78,921 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 78,923 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -10142,7 +10142,7 @@ Of 135,313 node #115 unwind-index entries, 78,921 start at the address of a comp
 | [base <&LockOrderingViolation as Debug>::fmt (0x15441c0)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x15441c0..0x1544265` | Linked Rust lock diagnostic formatter | 165/165 (100.00%) |
 | [base <&LogSettings as Debug>::fmt (7 fields, 0x1544270)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1544270..0x154446c` | first-party clean-room rebuild | 441/508 (86.81%) |
 | [base <&PhraseCheckError as Debug>::fmt (0x1544470)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1544470..0x15444a3` | first-party clean-room rebuild | 43/51 (84.31%) |
-| [base/src/short_string.rs:52 short_string_pack_rec (0x15472b0)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x15472b0..0x1547309` | first-party clean-room rebuild | 69/89 (77.53%) |
+| [base/src/short_string.rs:52 short_string_pack_rec (0x15472b0)](../research/work-items/RE-001-node115-foundation-short-string-placement/records.json) | `0x15472b0..0x1547309` | Rust short-string packer with five placed references | 89/89 (100.00%) |
 | [base <LockLocation as Debug>::fmt (0x1552350)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x1552350..0x155242d` | Linked Rust lock diagnostic formatter | 221/221 (100.00%) |
 | [base <CodeLocation as Debug>::fmt (0x1552430)](../research/work-items/RE-001-node115-first-party-wave4-consolidation/census.json) | `0x1552430..0x155250d` | first-party clean-room rebuild | 189/221 (85.52%) |
 | [base <LockOrderWitness as Debug>::fmt (0x15527d0)](../research/work-items/RE-001-node115-violation-link/comparison.json) | `0x15527d0..0x15528ad` | Linked Rust lock diagnostic formatter | 221/221 (100.00%) |
@@ -79036,5 +79036,7 @@ Of 135,313 node #115 unwind-index entries, 78,921 start at the address of a comp
 | [base/lu.rs boxed spawn, 0x9a0-byte future (0x2a90fe0)](../research/work-items/RE-001-node115-lu-boxed-spawn/comparison.json) | `0x2a90fe0..0x2a910c0` | Rust 1.95.0 ThinLTO post-LTO object, independently authored generic spawn probe | 163/224 (72.77%) |
 | [base/lu.rs boxed spawn, 0x1ad0-byte future (0x2a910c0)](../research/work-items/RE-001-node115-lu-boxed-spawn/comparison.json) | `0x2a910c0..0x2a911a0` | Rust 1.95.0 ThinLTO post-LTO object, independently authored generic spawn probe | 163/224 (72.77%) |
 | [Bridge invalidation message array token conversion](../research/work-items/RE-011-node115-bridge-identity-batch-8/records.json) | `0x3da7c40..0x3da7d5b` | Rust 1.95.0 token conversion and ELF-based placement | 283/283 (100.00%) |
+| [foundation TAR_COMPLETE marker attempt (0x4468b70)](../research/work-items/RE-001-node115-foundation-tar-marker/records.json) | `0x4468b70..0x4468c17` | first-party clean-room rebuild | 128/167 (76.65%) |
+| [foundation direct or tracked value selection (0x565c340)](../research/work-items/RE-001-node115-foundation-file-value/records.json) | `0x565c340..0x565c3ee` | first-party clean-room rebuild | 153/174 (87.93%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
