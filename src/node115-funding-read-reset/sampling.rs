@@ -67,4 +67,15 @@ impl Sampling {
         };
         Some((elapsed, elapsed > threshold))
     }
+
+    /// Visit the admitted map without deleting suppressed entries. The
+    /// mode is the byte reached through the caller's stack +0x388 pointer.
+    pub fn auxiliary_entries(
+        auxiliary: &BTreeMap<u64, u64>,
+        mode: u8,
+    ) -> impl Iterator<Item = (&u64, &u64)> {
+        auxiliary
+            .iter()
+            .filter(move |&(&key, _)| mode != 2 || !matches!(key, 125 | 135))
+    }
 }
