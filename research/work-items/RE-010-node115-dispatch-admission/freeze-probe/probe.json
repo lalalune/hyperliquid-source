@@ -4683,6 +4683,575 @@
      ]
     }
    ]
+  },
+  "isspot": {
+   "size": 1017,
+   "body_sha256": "3e4538dd9f431d2f5046840ea2692662d029244c17aff6cb7e759efa7eebf171",
+   "hunks": 14,
+   "tag_tests": [
+    "rax, 1"
+   ],
+   "diff": [
+    {
+     "tag": "delete",
+     "target": [
+      "3e lea rdx, [r14 + 0x90]",
+      "45 mov qword ptr [rsp + 0x20], rdx"
+     ],
+     "rust": []
+    },
+    {
+     "tag": "insert",
+     "target": [],
+     "rust": [
+      "42 lea rcx, [r14 + 0x90]",
+      "49 mov qword ptr [rsp + 0x20], rcx"
+     ]
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "b7 nop word ptr [rax + rax]"
+     ],
+     "rust": [
+      "b3 nop word ptr cs:[rax + rax]"
+     ]
+    },
+    {
+     "tag": "insert",
+     "target": [],
+     "rust": [
+      "d5 cmp r13, 8",
+      "d9 jae 0xf0",
+      "db jmp 0x12e",
+      "dd mov r15, rax",
+      "e0 jmp 0x12e",
+      "e2 mov rax, r13"
+     ]
+    },
+    {
+     "tag": "delete",
+     "target": [
+      "121 jmp 0x129",
+      "123 xor r13d, r13d",
+      "126 mov r15, rax"
+     ],
+     "rust": []
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "13c nop dword ptr [rax]"
+     ],
+     "rust": [
+      "144 nop word ptr cs:[rax + rax]"
+     ]
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "20e lea rdi, [rip - 0x2615d95]"
+     ],
+     "rust": [
+      "21e lea rdi, [rip]"
+     ]
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "252 lea r8, [rip - 0x2615dd9]"
+     ],
+     "rust": [
+      "262 lea r8, [rip]"
+     ]
+    },
+    {
+     "tag": "insert",
+     "target": [],
+     "rust": [
+      "270 mov r13, rsi"
+     ]
+    },
+    {
+     "tag": "delete",
+     "target": [
+      "263 mov r13, rsi"
+     ],
+     "rust": []
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "290 call qword ptr [rip + 0x38c7542]"
+     ],
+     "rust": [
+      "2a0 call qword ptr [rip]"
+     ]
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "353 call qword ptr [rip + 0x38bf547]"
+     ],
+     "rust": [
+      "363 call qword ptr [rip]"
+     ]
+    },
+    {
+     "tag": "delete",
+     "target": [
+      "3ab mov rax, r13",
+      "3ae cmp r13, 8",
+      "3b2 jae 0xe0",
+      "3b8 jmp 0x11e"
+     ],
+     "rust": []
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "3dd lea rdi, [rip + 0x3856244]",
+      "3e4 call qword ptr [rip + 0x38bf196]",
+      "3ea lea rdi, [rip + 0x380f51f]",
+      "3f1 call qword ptr [rip + 0x38bf189]"
+     ],
+     "rust": [
+      "3db lea rdi, [rip]",
+      "3e2 call qword ptr [rip]",
+      "3e8 lea rdi, [rip]",
+      "3ef call qword ptr [rip]"
+     ]
+    }
+   ]
+  },
+  "notperp": {
+   "size": 1017,
+   "body_sha256": "6fe43b5bc33f857f62f0a595f3bfeae98b66f4edfa5047a5e5b2384264bebccd",
+   "hunks": 15,
+   "tag_tests": [],
+   "diff": [
+    {
+     "tag": "delete",
+     "target": [
+      "3e lea rdx, [r14 + 0x90]",
+      "45 mov qword ptr [rsp + 0x20], rdx"
+     ],
+     "rust": []
+    },
+    {
+     "tag": "insert",
+     "target": [],
+     "rust": [
+      "42 lea rcx, [r14 + 0x90]",
+      "49 mov qword ptr [rsp + 0x20], rcx"
+     ]
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "b7 nop word ptr [rax + rax]"
+     ],
+     "rust": [
+      "b3 nop word ptr cs:[rax + rax]"
+     ]
+    },
+    {
+     "tag": "insert",
+     "target": [],
+     "rust": [
+      "d5 cmp r13, 8",
+      "d9 jae 0xf0",
+      "db jmp 0x12e",
+      "dd mov r15, rax",
+      "e0 jmp 0x12e",
+      "e2 mov rax, r13"
+     ]
+    },
+    {
+     "tag": "delete",
+     "target": [
+      "121 jmp 0x129",
+      "123 xor r13d, r13d",
+      "126 mov r15, rax"
+     ],
+     "rust": []
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "13c nop dword ptr [rax]"
+     ],
+     "rust": [
+      "144 nop word ptr cs:[rax + rax]"
+     ]
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "20e lea rdi, [rip - 0x2615d95]"
+     ],
+     "rust": [
+      "21e lea rdi, [rip]"
+     ]
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "252 lea r8, [rip - 0x2615dd9]"
+     ],
+     "rust": [
+      "262 lea r8, [rip]"
+     ]
+    },
+    {
+     "tag": "insert",
+     "target": [],
+     "rust": [
+      "270 mov r13, rsi"
+     ]
+    },
+    {
+     "tag": "delete",
+     "target": [
+      "263 mov r13, rsi"
+     ],
+     "rust": []
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "268 cmp rax, 1",
+      "26c jne 0x70"
+     ],
+     "rust": [
+      "278 test rax, rax",
+      "27b je 0x70"
+     ]
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "290 call qword ptr [rip + 0x38c7542]"
+     ],
+     "rust": [
+      "29f call qword ptr [rip]"
+     ]
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "353 call qword ptr [rip + 0x38bf547]"
+     ],
+     "rust": [
+      "363 call qword ptr [rip]"
+     ]
+    },
+    {
+     "tag": "delete",
+     "target": [
+      "3ab mov rax, r13",
+      "3ae cmp r13, 8",
+      "3b2 jae 0xe0",
+      "3b8 jmp 0x11e"
+     ],
+     "rust": []
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "3dd lea rdi, [rip + 0x3856244]",
+      "3e4 call qword ptr [rip + 0x38bf196]",
+      "3ea lea rdi, [rip + 0x380f51f]",
+      "3f1 call qword ptr [rip + 0x38bf189]"
+     ],
+     "rust": [
+      "3db lea rdi, [rip]",
+      "3e2 call qword ptr [rip]",
+      "3e8 lea rdi, [rip]",
+      "3ef call qword ptr [rip]"
+     ]
+    }
+   ]
+  },
+  "ifspot": {
+   "size": 1017,
+   "body_sha256": "3e4538dd9f431d2f5046840ea2692662d029244c17aff6cb7e759efa7eebf171",
+   "hunks": 14,
+   "tag_tests": [
+    "rax, 1"
+   ],
+   "diff": [
+    {
+     "tag": "delete",
+     "target": [
+      "3e lea rdx, [r14 + 0x90]",
+      "45 mov qword ptr [rsp + 0x20], rdx"
+     ],
+     "rust": []
+    },
+    {
+     "tag": "insert",
+     "target": [],
+     "rust": [
+      "42 lea rcx, [r14 + 0x90]",
+      "49 mov qword ptr [rsp + 0x20], rcx"
+     ]
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "b7 nop word ptr [rax + rax]"
+     ],
+     "rust": [
+      "b3 nop word ptr cs:[rax + rax]"
+     ]
+    },
+    {
+     "tag": "insert",
+     "target": [],
+     "rust": [
+      "d5 cmp r13, 8",
+      "d9 jae 0xf0",
+      "db jmp 0x12e",
+      "dd mov r15, rax",
+      "e0 jmp 0x12e",
+      "e2 mov rax, r13"
+     ]
+    },
+    {
+     "tag": "delete",
+     "target": [
+      "121 jmp 0x129",
+      "123 xor r13d, r13d",
+      "126 mov r15, rax"
+     ],
+     "rust": []
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "13c nop dword ptr [rax]"
+     ],
+     "rust": [
+      "144 nop word ptr cs:[rax + rax]"
+     ]
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "20e lea rdi, [rip - 0x2615d95]"
+     ],
+     "rust": [
+      "21e lea rdi, [rip]"
+     ]
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "252 lea r8, [rip - 0x2615dd9]"
+     ],
+     "rust": [
+      "262 lea r8, [rip]"
+     ]
+    },
+    {
+     "tag": "insert",
+     "target": [],
+     "rust": [
+      "270 mov r13, rsi"
+     ]
+    },
+    {
+     "tag": "delete",
+     "target": [
+      "263 mov r13, rsi"
+     ],
+     "rust": []
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "290 call qword ptr [rip + 0x38c7542]"
+     ],
+     "rust": [
+      "2a0 call qword ptr [rip]"
+     ]
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "353 call qword ptr [rip + 0x38bf547]"
+     ],
+     "rust": [
+      "363 call qword ptr [rip]"
+     ]
+    },
+    {
+     "tag": "delete",
+     "target": [
+      "3ab mov rax, r13",
+      "3ae cmp r13, 8",
+      "3b2 jae 0xe0",
+      "3b8 jmp 0x11e"
+     ],
+     "rust": []
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "3dd lea rdi, [rip + 0x3856244]",
+      "3e4 call qword ptr [rip + 0x38bf196]",
+      "3ea lea rdi, [rip + 0x380f51f]",
+      "3f1 call qword ptr [rip + 0x38bf189]"
+     ],
+     "rust": [
+      "3db lea rdi, [rip]",
+      "3e2 call qword ptr [rip]",
+      "3e8 lea rdi, [rip]",
+      "3ef call qword ptr [rip]"
+     ]
+    }
+   ]
+  },
+  "eqdisc": {
+   "size": 1017,
+   "body_sha256": "3e4538dd9f431d2f5046840ea2692662d029244c17aff6cb7e759efa7eebf171",
+   "hunks": 14,
+   "tag_tests": [
+    "rax, 1"
+   ],
+   "diff": [
+    {
+     "tag": "delete",
+     "target": [
+      "3e lea rdx, [r14 + 0x90]",
+      "45 mov qword ptr [rsp + 0x20], rdx"
+     ],
+     "rust": []
+    },
+    {
+     "tag": "insert",
+     "target": [],
+     "rust": [
+      "42 lea rcx, [r14 + 0x90]",
+      "49 mov qword ptr [rsp + 0x20], rcx"
+     ]
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "b7 nop word ptr [rax + rax]"
+     ],
+     "rust": [
+      "b3 nop word ptr cs:[rax + rax]"
+     ]
+    },
+    {
+     "tag": "insert",
+     "target": [],
+     "rust": [
+      "d5 cmp r13, 8",
+      "d9 jae 0xf0",
+      "db jmp 0x12e",
+      "dd mov r15, rax",
+      "e0 jmp 0x12e",
+      "e2 mov rax, r13"
+     ]
+    },
+    {
+     "tag": "delete",
+     "target": [
+      "121 jmp 0x129",
+      "123 xor r13d, r13d",
+      "126 mov r15, rax"
+     ],
+     "rust": []
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "13c nop dword ptr [rax]"
+     ],
+     "rust": [
+      "144 nop word ptr cs:[rax + rax]"
+     ]
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "20e lea rdi, [rip - 0x2615d95]"
+     ],
+     "rust": [
+      "21e lea rdi, [rip]"
+     ]
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "252 lea r8, [rip - 0x2615dd9]"
+     ],
+     "rust": [
+      "262 lea r8, [rip]"
+     ]
+    },
+    {
+     "tag": "insert",
+     "target": [],
+     "rust": [
+      "270 mov r13, rsi"
+     ]
+    },
+    {
+     "tag": "delete",
+     "target": [
+      "263 mov r13, rsi"
+     ],
+     "rust": []
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "290 call qword ptr [rip + 0x38c7542]"
+     ],
+     "rust": [
+      "2a0 call qword ptr [rip]"
+     ]
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "353 call qword ptr [rip + 0x38bf547]"
+     ],
+     "rust": [
+      "363 call qword ptr [rip]"
+     ]
+    },
+    {
+     "tag": "delete",
+     "target": [
+      "3ab mov rax, r13",
+      "3ae cmp r13, 8",
+      "3b2 jae 0xe0",
+      "3b8 jmp 0x11e"
+     ],
+     "rust": []
+    },
+    {
+     "tag": "replace",
+     "target": [
+      "3dd lea rdi, [rip + 0x3856244]",
+      "3e4 call qword ptr [rip + 0x38bf196]",
+      "3ea lea rdi, [rip + 0x380f51f]",
+      "3f1 call qword ptr [rip + 0x38bf189]"
+     ],
+     "rust": [
+      "3db lea rdi, [rip]",
+      "3e2 call qword ptr [rip]",
+      "3e8 lea rdi, [rip]",
+      "3ef call qword ptr [rip]"
+     ]
+    }
+   ]
   }
  },
  "identical_to_base": [

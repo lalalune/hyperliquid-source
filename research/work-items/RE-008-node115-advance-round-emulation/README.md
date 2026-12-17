@@ -82,7 +82,12 @@ field, or the run fails.
    (A39). `100.95` s carries to second 101 (A34). Year ends roll `2026-12-31` to
    `2027-01-01` with flags `0o13` (A35), `2028-12-30` to ordinal 366 (A36) and `2028-12-31`
    to `2029-01-01` with flags `0o16` (A37). Rolling past `+262142-12-31` stores the fallback
-   (A38). A last voted round above the certificate also triggers the write (A40).
+   (A38). A last voted round above the certificate also triggers the write (A40). The next
+   year's flags follow the Gregorian rules: `2027-12-31` gives `2028-01-01` with flags
+   `0o04` (A45), `2031-12-31` gives `0o02` (A47) and `2399-12-31` gives `0o04` (A49, leap by
+   the 400-year rule), while `2099-12-31` gives the common year `2100` with `0o13` (A48). The
+   low three bits wrap to 7, not 0: `2029-12-31` gives `2030-01-01` with `0o17` (A46).
+   `+262141-12-31` gives `+262142-01-01` with `0o16` (`0x7fffc01e`) and no fallback (A50).
 8. The primary timer `[state+0xa98]` is reset to now (`0x5c842e0` with clock 1) plus
    `+0xa88/+0xa90`, and `+0xaa0` becomes 1. The proposer of the new round is then queried.
    Tag `0x2e` with the address at `+0xbc0` resets `[state+0xab8]` by `+0xaa8/+0xab0` and
@@ -93,7 +98,7 @@ field, or the run fails.
 
 `controls.tsv`: twelve single-instruction mutations (stale bound, saturation `cmov`,
 skipped kind, counter constant, cell tag and bound, pacing guard and flag, flag clear,
-proposer tag, return predicate) each change 1 to 39 vector outcomes.
+proposer tag, return predicate) each change 1 to 45 vector outcomes.
 
 ## Implementation and comparison
 
@@ -103,21 +108,24 @@ proposer tag, return predicate) each change 1 to 39 vector outcomes.
 (`Unset` for tag 2, `Other` for tag 0, `Round(r)` for tag 1). `packed_add_subsecond`
 reconstructs the time arithmetic and `record_certified_mark` the locked update.
 
-`src/node115-consensus/tests/advance_round_vectors.rs` replays all 44 vectors through
+`src/node115-consensus/tests/advance_round_vectors.rs` replays all 50 vectors through
 `advance_round`. It checks the returned flag, an unchanged state and unchanged native bytes
 for stale certificates, the new round, the reset collection, the stored TC, the counter and
 flags, both timer flags against the emulated bytes (an unchanged byte keeps its `timers_in`
 pre-state), both timer resets, the earliest vote time and the first 16 bytes of the shared
 cell by value, `metric_code` against the native counter code, `transition_kind` against
 the event kind, and the exact sequence of proposer queries. Result: 1 passed.
-`rust_controls.py` applies thirteen corruptions to `round_progression.rs`, and each fails
+`rust_controls.py` applies eighteen corruptions to `round_progression.rs`, and each fails
 the test (`rust-controls.log`): treating an equal round as stale, swapping metric codes,
 querying the old round's leader, keeping the timeout counter, testing the last voted round
 before the skipped round (M5, failed by A24), clearing the leader flag when another node
 leads (M6), toggling the primary flag (M7), comparing the last voted round with the old
 round for the delay (M8), ignoring the pacing byte (M9), treating a leap second like any
 other second (M10), keeping the date on a year's last ordinal (M11), skipping the seed copy
-(M12) and updating the mark without a seed (M13).
+(M12), updating the mark without a seed (M13), dropping the 1..7 wrap of the flag bits
+(M14, failed by A46), the Julian leap rule (M15, A48), falling back on reaching year 262142
+(M16, A50), treating every year as common (M17, A45) and forcing flag bits 4 in leap years
+(M18, A47).
 
 ## Review corrections
 
@@ -131,11 +139,21 @@ other second (M10), keeping the date on a year's last ordinal (M11), skipping th
   A26..A30 start with both bytes set: the target keeps them set on every path (the only
   stores write 1), the model keeps them too, and M6 and M7 now fail. The new `timers_in`
   column feeds the Rust pre-state.
+- Round-2 review findings 1 and 2: A31..A44 retained only two year rollovers, both into
+  common years (A35, A37), and the fallback (A38). Model mutations of the leap rule, the
+  century rule, the 1..7 wrap of the flag bits and the year bound still passed. A45..A50
+  add the year ends 2027, 2029, 2031, 2099, 2399 and 262141. Their emulated results equal
+  the reviewers' (`0xfdc01f`, `0x106801b` and `0x7fffc01e` for 2029, 2099 and 262141) and
+  a proleptic Gregorian computation of the chrono flags. The model already matched every
+  row, and M14..M18, the reviewers' mutants, now fail. A01..A44 are unchanged.
 
 ## Results and limitations
 
-- 44/44 vectors agree with the model on every field it represents. All 12 target
-  mutations and 13 model mutations are detected.
+- 50/50 vectors agree with the model on every field it represents. All 12 target
+  mutations and 18 model mutations are detected. The year arithmetic is pinned for valid
+  dates in years 2026..262142; years before 1 and packed dates whose flags contradict their
+  year are not exercised. The model derives the next year's flags from the finished year's
+  flags and length; whether the target agrees for inconsistent inputs is not established.
 - The model omits the round event record (item 4) apart from its kind, and the 32 bytes
   after the round in the seed and the cell, which `0x2e19920` copies but never reads. The
   initial values of the clock and the earliest vote time are not established; `new` uses

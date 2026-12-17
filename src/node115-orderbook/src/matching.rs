@@ -268,6 +268,62 @@ impl Book {
     }
 
     #[inline]
+    pub const fn open_interest_cap(&self) -> Option<Sz> {
+        self.max_open_interest
+    }
+
+    /// Rebuild a book from its settings and the rows of `open_orders`, which are
+    /// in queue order. Nothing is matched: these orders already rest. Slab slots
+    /// may be numbered differently, which no operation on the book reports.
+    pub fn from_open_orders(
+        kind: BookKind,
+        last_trade_px: Option<Px>,
+        orders: impl IntoIterator<Item = OrderRecord>,
+        sink: &mut impl OverflowSink,
+    ) -> Result<Self, InsertError> {
+        let mut book = Self { last_trade_px, ..Self::new_with_kind(kind) };
+        for order in orders {
+            if order.sz.is_zero() {
+                return Err(InsertError::ZeroSize);
+            }
+            if order.limit_px.raw() == 0 {
+                return Err(InsertError::ZeroPrice);
+            }
+            if order.limit_px.raw() > MAX_ORDER_CAP || order.sz.raw() > MAX_ORDER_CAP {
+                return Err(InsertError::ExceedsMaxCap);
+            }
+            if book.oid_to_slot.contains_key(&order.oid) {
+                return Err(InsertError::DuplicateOid(order.oid));
+            }
+            if let Some(cloid) = order.cloid
+                && book.cloid_tracker.contains_key(&(order.user, cloid))
+            {
+                return Err(InsertError::DuplicateCloid(cloid));
+            }
+            book.rest(order, sink).map_err(InsertError::Slab)?;
+        }
+        Ok(book)
+    }
+
+    /// Append `record` to the queue of its price level and index it.
+    fn rest(&mut self, record: OrderRecord, sink: &mut impl OverflowSink) -> Result<(), SlabError> {
+        let (oid, user, cloid) = (record.oid, record.user, record.cloid);
+        let key = record.side.signed_price_key(record.limit_px.raw());
+        let half = match record.side {
+            Side::Bid => &mut self.bids,
+            Side::Ask => &mut self.asks,
+        };
+        let level = half.entry(key).or_default();
+        let slot = self.slab.insert_and_link(record, level, None, &mut self.total_book_sz, sink)?;
+        self.oid_to_slot.insert(oid, slot);
+        if let Some(cloid) = cloid {
+            self.cloid_tracker.insert((user, cloid), oid);
+        }
+        self.user_slots.entry(user).or_default().insert(slot);
+        Ok(())
+    }
+
+    #[inline]
     pub fn total_sz(&self) -> Sz {
         self.total_book_sz
     }
@@ -587,7 +643,6 @@ impl Book {
         }
 
         // Rest remaining size on own side at tail of price level (`RE-006-book-slab-link-115`).
-        let key = req.side.signed_price_key(req.limit_px.raw());
         let record = OrderRecord {
             oid: req.oid,
             user: req.user,
@@ -604,23 +659,7 @@ impl Book {
             parent_oid: None,
             child_oids: Vec::new(),
         };
-        let mut total = self.total_book_sz;
-        let slot = {
-            let half = match req.side {
-                Side::Bid => &mut self.bids,
-                Side::Ask => &mut self.asks,
-            };
-            let level = half.entry(key).or_default();
-            self.slab
-                .insert_and_link(record, level, None, &mut total, sink)
-                .map_err(InsertError::Slab)?
-        };
-        self.total_book_sz = total;
-        self.oid_to_slot.insert(req.oid, slot);
-        if let Some(cloid) = req.cloid {
-            self.cloid_tracker.insert((req.user, cloid), req.oid);
-        }
-        self.user_slots.entry(req.user).or_default().insert(slot);
+        self.rest(record, sink).map_err(InsertError::Slab)?;
 
         Ok(InsertOutcome {
             status: OrderStatus::Resting {

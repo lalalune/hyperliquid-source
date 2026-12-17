@@ -32,7 +32,7 @@ class AdvanceRoundEmulation(unittest.TestCase):
         lines = self.texts["advance.tsv"].splitlines()
         al = lines[0].split("\t").index("al")
         rows = [line.split("\t") for line in lines[1:]]
-        self.assertEqual(len(rows), 44)
+        self.assertEqual(len(rows), 50)
         self.assertEqual(sum(row[al] == "0" for row in rows), 5)
         controls = [line.split("\t") for line in self.texts["controls.tsv"].splitlines()[1:]]
         self.assertEqual(len(controls), 12)

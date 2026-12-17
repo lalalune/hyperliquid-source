@@ -60,23 +60,23 @@ fn first_timestamp_strict_deadline_rollback_and_saturation() {
     let mut cadence = Registry::new(1).cadence;
     let start = NaiveDateTime::default() - TimeDelta::nanoseconds(1);
     let boundary = start + TimeDelta::seconds(60);
-    assert!(cadence.tick(&start));
+    assert!(cadence.tick(Sample(start)));
     for t in [
         start,
         start - TimeDelta::days(1),
         boundary - TimeDelta::nanoseconds(1),
         boundary,
     ] {
-        assert!(!cadence.tick(&t));
-        assert_eq!(cadence.last, Some(start));
+        assert!(!cadence.tick(Sample(t)));
+        assert_eq!(cadence.last, Some(Sample(start)));
     }
     let after = boundary + TimeDelta::nanoseconds(1);
-    assert!(cadence.tick(&after));
-    assert!(!cadence.tick(&(after + TimeDelta::seconds(60))));
+    assert!(cadence.tick(Sample(after)));
+    assert!(!cadence.tick(Sample(after + TimeDelta::seconds(60))));
     let almost_max = NaiveDateTime::MAX - TimeDelta::seconds(1);
-    assert!(cadence.tick(&almost_max));
-    assert!(!cadence.tick(&NaiveDateTime::MAX));
-    assert_eq!(cadence.last, Some(almost_max));
+    assert!(cadence.tick(Sample(almost_max)));
+    assert!(!cadence.tick(Sample(NaiveDateTime::MAX)));
+    assert_eq!(cadence.last, Some(Sample(almost_max)));
 }
 
 #[test]
@@ -144,7 +144,7 @@ fn wrapped_ring_and_tree_prune_only_the_exact_limit() {
     for tree in [false, true] {
         let mut registry = Registry::new(2);
         let t = NaiveDateTime::default();
-        assert!(registry.cadence.tick(&t));
+        assert!(registry.cadence.tick(Sample(t)));
         let mut ring = VecDeque::with_capacity(8);
         // Keep the first real key in the ring while advancing the head.
         for _ in 0..5 {
