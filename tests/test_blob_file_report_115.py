@@ -102,6 +102,18 @@ def test_missing_fields_raise():
         raise AssertionError("missing member should raise KeyError")
 
 
+def test_report_accepts_one_shot_entries():
+    # sums() walks any iterable; report() also needs the entry
+    # count, so it must not exhaust a one-shot iterable first and
+    # then fail (or miscount) on len().
+    entries = iter([{"f10": 38, "e50": 25}, {"f10": 0, "e50": 10}])
+    out = report(entries)
+    assert "Number of blob files: 2\n" in out
+    assert "Total size of blob files: 162\n" in out
+    assert run_reporter(outer(iter([{"f10": 38, "e50": 25}]))) == (
+        1, report([{"f10": 38, "e50": 25}]))
+
+
 def test_packet_records_exist():
     packet = Path(__file__).resolve().parents[1] / "research" / "work-items" / "RE-001-blob-file-report-115"
     for name in ("records.json", "MANIFEST.sha256", "verify.py", "export_excerpts.py", "census.py"):
