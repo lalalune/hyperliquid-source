@@ -1,0 +1,83 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14) GNU objdump (GNU Binutils for Ubuntu) 2.42
+rustc +1.95.0 --edition=2021 -O
+resume_error.rs fbc9a052e86dab1b4b792e6c43ade55f0d8f40a53e7b1f7e41aad8979c723855
+resume_debug.rs 54c707a6651351686573a16652263491223930e816953390455e973f596c5d11
+running 1 test
+test tests::dex_messages ... 0x156 Invalid perp DEX
+0x178 Perp DEX disabled
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out;
+
+coll_lib-debug.o:     file format elf64-x86-64
+
+
+Disassembly of section .text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h61fd38b1497e2065E:
+
+0000000000000000 <_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h61fd38b1497e2065E>:
+   0:	48 8b 3f             	mov    (%rdi),%rdi
+   3:	ff 25 00 00 00 00    	jmp    *0x0(%rip)        # 9 <_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h61fd38b1497e2065E+0x9>
+			5: R_X86_64_GOTPCREL	_ZN64_$LT$resume_error..ResumeError$u20$as$u20$core..fmt..Display$GT$3fmt17ha95c48417dcad6c0E-0x4
+
+Disassembly of section .text._ZN62_$LT$resume_debug..ResumeDebug$u20$as$u20$core..fmt..Debug$GT$3fmt17hb60e201aa9ef05f2E:
+
+0000000000000000 <_ZN62_$LT$resume_debug..ResumeDebug$u20$as$u20$core..fmt..Debug$GT$3fmt17hb60e201aa9ef05f2E>:
+   0:	48 83 ec 18          	sub    $0x18,%rsp
+   4:	48 89 3c 24          	mov    %rdi,(%rsp)
+   8:	48 89 e0             	mov    %rsp,%rax
+   b:	48 89 44 24 08       	mov    %rax,0x8(%rsp)
+  10:	48 8d 05 00 00 00 00 	lea    0x0(%rip),%rax        # 17 <_ZN62_$LT$resume_debug..ResumeDebug$u20$as$u20$core..fmt..Debug$GT$3fmt17hb60e201aa9ef05f2E+0x17>
+			13: R_X86_64_PC32	.text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h61fd38b1497e2065E-0x4
+  17:	48 89 44 24 10       	mov    %rax,0x10(%rsp)
+  1c:	48 8b 3e             	mov    (%rsi),%rdi
+  1f:	48 8b 76 08          	mov    0x8(%rsi),%rsi
+  23:	48 8d 15 00 00 00 00 	lea    0x0(%rip),%rdx        # 2a <_ZN62_$LT$resume_debug..ResumeDebug$u20$as$u20$core..fmt..Debug$GT$3fmt17hb60e201aa9ef05f2E+0x2a>
+			26: R_X86_64_PC32	.Lanon.7a159f940ec2901053d259d14a9d435c.0-0x4
+  2a:	48 8d 4c 24 08       	lea    0x8(%rsp),%rcx
+  2f:	ff 15 00 00 00 00    	call   *0x0(%rip)        # 35 <_ZN62_$LT$resume_debug..ResumeDebug$u20$as$u20$core..fmt..Debug$GT$3fmt17hb60e201aa9ef05f2E+0x35>
+			31: R_X86_64_GOTPCREL	_RNvNtCsgEmfK2I1SDS_4core3fmt5write-0x4
+  35:	48 83 c4 18          	add    $0x18,%rsp
+  39:	c3                   	ret
+
+template c000
+000000000648c610  0000000000000008 R_X86_64_RELATIVE                         46ef6d0
+00000000064df6f0  0000000000000008 R_X86_64_RELATIVE                         1680500
+00000000064e28a0  0000000000000008 R_X86_64_RELATIVE                         46ef710
+FDE 0x46ef6d0 0x46ef70a 610267df7c4840ce384539c1aaf84185bf16e20b474018d7fc4924d9de94d4e1
+_ZN62_$LT$resume_debug..ResumeDebug$u20$as$u20$core..fmt..Debug$GT$3fmt17hb60e201aa9ef05f2E raw ecfb10bdca4b1a83e409a2b85da1b024a5e90a92667948f530a213d02aef91a6 4883ec1848893c244889e04889442408488d05000000004889442410488b3e488b7608488d1500000000488d4c2408ff15000000004883c418c3
+0x46ef6e0 488d0529e1feff lea rax, [rip - 0x11ed7] R_X86_64_PC32 .text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h61fd38b1497e2065E 0x46dd810
+0x46ef6f3 488d155dc1d4fb lea rdx, [rip - 0x42b3ea3] R_X86_64_PC32 .Lanon.7a159f940ec2901053d259d14a9d435c.0 0x43b857
+0x46ef6ff ff15ebffde01 call qword ptr [rip + 0x1deffeb] R_X86_64_GOTPCREL _RNvNtCsgEmfK2I1SDS_4core3fmt5write 0x64df6f0
+before 46 after 58 rejected 3 placed 4883ec1848893c244889e04889442408488d0529e1feff4889442410488b3e488b7608488d155dc1d4fb488d4c2408ff15ebffde014883c418c3
+FDE 0x46dd810 0x46dd819 b4c38f205a3722554538c84b1bbfb63b3b607d681e08a66792354a8e156df0a1
+_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h61fd38b1497e2065E raw 12538037abecfcbb7da84e8557750e6142da2f8206314ca3ce9f3e0ca23eb153 488b3fff2500000000
+0x46dd813 ff258750e001 jmp qword ptr [rip + 0x1e05087] R_X86_64_GOTPCREL _ZN64_$LT$resume_error..ResumeError$u20$as$u20$core..fmt..Display$GT$3fmt17ha95c48417dcad6c0E 0x64e28a0
+before 5 after 9 rejected 1 placed 488b3fff258750e001
+FDE 0x46ef710 0x46f312f b3be984f6f1e3637e42d5a3576aeb39035d0972fff150fc033230a89e076bed4
+0x46ef710 4883ec38 sub rsp, 0x38
+0x46ef714 0fb707 movzx eax, word ptr [rdi]
+0x46ef717 488d0dfe940efc lea rcx, [rip - 0x3f16b02]
+0x46ef71e 48630481 movsxd rax, dword ptr [rcx + rax*4]
+0x46ef722 4801c8 add rax, rcx
+0x46ef725 ffe0 jmp rax
+0x156 0x7d9174 4881f103 0x46f0d64
+0x46f0d64 488b3e mov rdi, qword ptr [rsi]
+0x46f0d67 488b4608 mov rax, qword ptr [rsi + 8]
+0x46f0d6b 488b4018 mov rax, qword ptr [rax + 0x18]
+0x46f0d6f 488d352a4bd6fb lea rsi, [rip - 0x429b4d6]
+0x46f0d76 ba10000000 mov edx, 0x10
+0x46f0d7b 4883c438 add rsp, 0x38
+0x46f0d7f ffe0 jmp rax
+0x4558a0 16 496e76616c6964207065727020444558 b'Invalid perp DEX'
+shifted table target, shifted literal and short length rejected
+0x178 0x7d91fc 2a8af103 0x46f1646
+0x46f1646 488b3e mov rdi, qword ptr [rsi]
+0x46f1649 488b4608 mov rax, qword ptr [rsi + 8]
+0x46f164d 488b4018 mov rax, qword ptr [rax + 0x18]
+0x46f1651 488d35dec90efc lea rsi, [rip - 0x3f13622]
+0x46f1658 ba11000000 mov edx, 0x11
+0x46f165d 4883c438 add rsp, 0x38
+0x46f1661 ffe0 jmp rax
+0x7de036 17 50657270204445582064697361626c6564 b'Perp DEX disabled'
+shifted table target, shifted literal and short length rejected
