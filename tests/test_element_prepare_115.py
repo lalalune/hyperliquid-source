@@ -78,6 +78,31 @@ def test_call_order_and_counter():
     assert holder["counter"] == 3
 
 
+def test_subclass_counter_refuses_before_any_prepare():
+    # An int subclass counter passes an isinstance gate, so the
+    # refusal used to land only after the first element was
+    # zeroed and the prepare callback had run. It must refuse
+    # up front, with no element touched and no guard taken.
+    class Spelling(int):
+        def __and__(self, other):
+            return 0
+
+    holder = {"counter": Spelling(0), "ready": 0}
+    element = make_element("a")
+    seen = []
+    try:
+        element_prepare(holder,
+                        {"field_0x00": 1, "first": [element],
+                         "second": []},
+                        lambda e: seen.append(e["name"]))
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("subclass counter accepted")
+    assert seen == [] and "zeroed_0xa88" not in element
+    assert holder["ready"] == 0
+
+
 def test_counter_wraps_32_bit():
     holder = {"counter": 0xFFFFFFFF, "ready": 0}
     element = make_element("only")
