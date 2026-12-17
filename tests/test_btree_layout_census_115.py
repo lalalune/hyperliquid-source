@@ -28,7 +28,7 @@ class BTreeLayoutCensus115Tests(unittest.TestCase):
         cls.secs = sections(cls.node)
         cls.census = json.loads((PACKET / 'census.json').read_text())
         cls.blob = (PACKET / 'bodies.bin').read_bytes()
-        cls.registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        cls.registry = byte_progress.load_registry(ROOT)
 
     def read(self, va, n):
         for s in self.secs:
