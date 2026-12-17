@@ -604,3 +604,45 @@ impl Admitted<'_> {
             .expect("admission checked the amount sign"))
     }
 }
+
+/// Logical base rows at context+0x60 and address membership at +0x128.
+/// The separate position set at +0x110 is unchanged by these writes.
+#[derive(Default)]
+pub struct BaseLedger {
+    pub rows: BTreeMap<[u8; 20], amount::BaseFallback>,
+    pub members: std::collections::BTreeSet<[u8; 20]>,
+}
+
+impl BaseLedger {
+    /// #115 0x447db40 / 0x4472ea0 on admitted (signed-range) amounts.
+    /// Materialize even a zero movement. Report before replacing row+0x48.
+    pub fn apply(&mut self, movement: Movement, overflow: impl FnOnce()) {
+        let (key, units) = match movement {
+            Movement::Debit(key, units) | Movement::Credit(key, units) => (key, units),
+        };
+        let units = i64::try_from(units).expect("admitted amount");
+        let row = self.rows.entry(key).or_default();
+        self.members.insert(key);
+        let change = match movement {
+            Movement::Debit(..) => -units,
+            Movement::Credit(..) => units,
+        };
+        row.start = row.start.checked_add(change).unwrap_or_else(|| {
+            overflow();
+            row.start.saturating_add(change)
+        });
+    }
+}
+
+#[test]
+fn same_base_row_saturates_before_credit() {
+    let mut ledger = BaseLedger::default();
+    let key = [9; 20];
+    ledger.apply(Movement::Credit(key, 0), || unreachable!());
+    assert!(ledger.members.contains(&key));
+    ledger.rows.get_mut(&key).unwrap().start = i64::MIN;
+    let mut reports = 0;
+    ledger.apply(Movement::Debit(key, 1), || reports += 1);
+    ledger.apply(Movement::Credit(key, 1), || reports += 1);
+    assert_eq!((reports, ledger.rows[&key].start), (1, i64::MIN + 1));
+}
