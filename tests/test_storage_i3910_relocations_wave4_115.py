@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for RE-009-i3910-storage-relocations-wave4 (146 storage windows, 898 zero-peeking relocs, 31 newly raw-equal)."""
+"""Tests for RE-009-i3910-storage-relocations-wave4 (193 storage windows, 1212 zero-peeking relocs, 34 newly raw-equal)."""
 from __future__ import annotations
 
 import hashlib
@@ -62,26 +62,26 @@ class StorageRelocationsWave4Test(unittest.TestCase):
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
         )
-        self.assertIn("PASS: 146/146 storage windows upgraded (64923 B, 0 mismatches", proc.stdout)
-        self.assertIn("898/1645 relocs placed zero-peeking, +3442 raw-eq B", proc.stdout)
-        self.assertIn("31/146 newly 100% raw-equal (2823 B)", proc.stdout)
+        self.assertIn("PASS: 193/193 storage windows upgraded (84503 B, 0 mismatches", proc.stdout)
+        self.assertIn("1212/2247 relocs placed zero-peeking, +4681 raw-eq B", proc.stdout)
+        self.assertIn("34/193 newly 100% raw-equal (3550 B)", proc.stdout)
         self.assertIn("witness_overlap=0", proc.stdout)
-        self.assertIn("146 trunc", proc.stdout)
-        self.assertIn("146x6 shift (876)", proc.stdout)
-        self.assertIn("146 bitflip", proc.stdout)
-        self.assertIn("146 VA+1", proc.stdout)
-        self.assertIn("146 reversibility", proc.stdout)
+        self.assertIn("193 trunc", proc.stdout)
+        self.assertIn("193x6 shift (1158)", proc.stdout)
+        self.assertIn("193 bitflip", proc.stdout)
+        self.assertIn("193 VA+1", proc.stdout)
+        self.assertIn("193 reversibility", proc.stdout)
 
     def test_staged_byte_progress_upgrade_and_post_promotion_safety(self) -> None:
         doc = json.loads((PACKET / "comparison.json").read_text(encoding="utf-8"))
         self.assertEqual(doc["target_sha256"], EXPECTED_TARGET_SHA256)
-        self.assertEqual(doc["summary"]["windows"], 146)
-        self.assertEqual(doc["summary"]["bytes"], 64923)
-        self.assertEqual(doc["summary"]["relocations_placed"], 898)
+        self.assertEqual(doc["summary"]["windows"], 193)
+        self.assertEqual(doc["summary"]["bytes"], 84503)
+        self.assertEqual(doc["summary"]["relocations_placed"], 1212)
         self.assertEqual(doc["summary"]["mismatches"], 0)
-        self.assertEqual(doc["summary"]["raw_equal_bytes_gained"], 3442)
-        self.assertEqual(doc["summary"]["full_raw_equal_windows"], 31)
-        self.assertEqual(doc["summary"]["full_raw_equal_bytes"], 2823)
+        self.assertEqual(doc["summary"]["raw_equal_bytes_gained"], 4681)
+        self.assertEqual(doc["summary"]["full_raw_equal_windows"], 34)
+        self.assertEqual(doc["summary"]["full_raw_equal_bytes"], 3550)
 
         bw = byte_progress.load_registry(ROOT)
         comps = json.loads((ROOT / "research" / "components.json").read_text(encoding="utf-8"))["components"]
@@ -141,7 +141,7 @@ class StorageRelocationsWave4Test(unittest.TestCase):
             if rec["raw_equal"]:
                 self.assertTrue(row["raw_equal"], rec["id"])
                 raw_eq_verified += 1
-        self.assertEqual(raw_eq_verified, 31)
+        self.assertEqual(raw_eq_verified, 34)
 
 
 if __name__ == "__main__":
