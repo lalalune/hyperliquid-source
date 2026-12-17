@@ -11,7 +11,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,958,998 | 2,301 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 38,090 | 171 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 48,714 | 111 |
-| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 50,581 | 124 |
+| [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 52,254 | 125 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 182,043 | 578 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 53,730 | 283 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 661,795 | 1,828 |
@@ -21,14 +21,14 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 138,581 | 493 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 141,558 | 621 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 121,045 | 415 |
-| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 50,761 | 174 |
+| [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 54,101 | 176 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 65,479 | 181 |
-| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 83,675 | 193 |
+| [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 103,224 | 227 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 455,470 | 256 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 609,314 | 523 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 215,825 | 425 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 29,866 | 119 |
-| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 89,789 | 335 |
+| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 90,609 | 336 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 64,707 | 220 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 34,653 | 61 |
 
@@ -61,7 +61,6 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: Listener bind poll (0x2b905a0) | node-runtime | 2,722 | 2,550 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient connect poll (0x5ab2680) | transport | 2,009 | 2,066 | Unmatched; no aligned-byte comparison |
 | node115: TcpClient write poll (0x5ab2e60) | transport | 3,053 | 2,968 | Unmatched; no aligned-byte comparison |
-| node115: TCP traffic reporter poll (0x4781880) | transport | 1,673 | 1,692 | Unmatched; no aligned-byte comparison |
 | node115: TCP write body poll (0x5ab5be0) | transport | 4,348 | 3,819 | Unmatched; no aligned-byte comparison |
 | node115: TCP RPC frame poll (0x5ab4390) | transport | 6,077 | 5,130 | Unmatched; no aligned-byte comparison |
 | node115: TCP listener frame poll (0x2b788e0) | transport | 5,454 | 5,130 | Unmatched; no aligned-byte comparison |
@@ -73,9 +72,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,518,877/83,719,936 bytes (47.20366%). Raw-equal positions: 38,521,700/83,719,936 (46.01258%). Whole ELF reproduced: no.
+Compared .text: 39,544,259/83,719,936 bytes (47.23398%). Raw-equal positions: 38,545,526/83,719,936 (46.04104%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 95,812 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 95,850 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -4715,6 +4714,40 @@ Of 135,313 node #115 unwind-index entries, 95,812 start at the address of a comp
 | [Release signature entry (0x36d5a80)](../research/work-items/RE-011-node115-bridge-identity-batch-20/records.json) | `0x36d5a80..0x36d5b4c` | Rust 1.95.0 bridge::hard_quorum, thin LTO, import limit 71, tree map release kept as a call | 186/204 (91.18%) |
 | [Release vote entry (0x36d42f0)](../research/work-items/RE-011-node115-bridge-identity-batch-20/records.json) | `0x36d42f0..0x36d43ba` | Rust 1.95.0 bridge::hard_quorum, thin LTO, import limit 71, tree map release kept as a call | 184/202 (91.09%) |
 | [Arbitrum Bridge2/Usdc2 contract-address registry with contract_addresses/<chain>.json overlay (0x154d390)](../research/work-items/RE-001-i3917-bridge-arbitrum-contract-registry/records.json) | `0x154d390..0x154e96a` | Rust 1.95.0 probe model of base/src/cid.rs contract_addresses with opaque file_exists, read_json and Display boundaries, thin LTO, unlinked object | 5,242/5,594 (93.71%) |
+| [Find a vote row by key (0x4557cc0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x4557cc0..0x4557fa3` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 719/739 (97.29%) |
+| [Remove a signature row from the tree (0x37127f0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x37127f0..0x371294e` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 310/350 (88.57%) |
+| [Remove a vote row from the tree (0x3712690)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x3712690..0x37127ee` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 310/350 (88.57%) |
+| [Remove a signature row from a leaf (0x35ad220)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x35ad220..0x35adf39` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 3,229/3,353 (96.30%) |
+| [Remove a vote row from a leaf (0x35adf40)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x35adf40..0x35aec59` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 3,229/3,353 (96.30%) |
+| [Collect signature rows (0x3dbbcd0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x3dbbcd0..0x3dbbf5d` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 603/653 (92.34%) |
+| [Collect vote rows (0x3db4bb0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x3db4bb0..0x3db4e3d` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 602/653 (92.19%) |
+| [Release remaining signature rows (0x393b810)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x393b810..0x393b963` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 306/339 (90.27%) |
+| [Release remaining vote rows (0x393ed40)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x393ed40..0x393ee96` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 307/342 (89.77%) |
+| [Unwind guard of 0x393b810 (0x38f61e0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x38f61e0..0x38f6320` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 296/320 (92.50%) |
+| [Unwind guard of 0x393ed40 (0x38f5cc0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x38f5cc0..0x38f5e03` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 299/323 (92.57%) |
+| [Release a signature row (0x36d85a0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x36d85a0..0x36d866c` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 186/204 (91.18%) |
+| [Release a vote row (0x36d6610)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x36d6610..0x36d66dc` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 186/204 (91.18%) |
+| [Release a signature row, second copy (0x34a76d0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x34a76d0..0x34a779c` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 185/204 (90.69%) |
+| [Release a vote row, second copy (0x34a6ad0)](../research/work-items/RE-011-node115-bridge-identity-batch-21/records.json) | `0x34a6ad0..0x34a6b9c` | Rust 1.95.0 standard library code and drop glue reached from bridge::small_map, thin LTO | 185/204 (90.69%) |
+| [Quorum check over signatures (0x3686d90)](../research/work-items/RE-011-node115-bridge-identity-batch-22/records.json) | `0x3686d90..0x3686fba` | Rust 1.95.0 bridge::hard_quorum and the standard library code it reaches, thin LTO, 8 codegen units | 528/554 (95.31%) |
+| [Quorum check over votes (0x36872c0)](../research/work-items/RE-011-node115-bridge-identity-batch-22/records.json) | `0x36872c0..0x36874d1` | Rust 1.95.0 bridge::hard_quorum and the standard library code it reaches, thin LTO, 8 codegen units | 503/529 (95.09%) |
+| [Next hard voter with a signature (0x37c6450)](../research/work-items/RE-011-node115-bridge-identity-batch-22/records.json) | `0x37c6450..0x37c658c` | Rust 1.95.0 bridge::hard_quorum and the standard library code it reaches, thin LTO, 8 codegen units | 292/316 (92.41%) |
+| [Next hard voter without a value (0x37c9b00)](../research/work-items/RE-011-node115-bridge-identity-batch-22/records.json) | `0x37c9b00..0x37c9c14` | Rust 1.95.0 bridge::hard_quorum and the standard library code it reaches, thin LTO, 8 codegen units | 252/276 (91.30%) |
+| [Panic for a hard voter row (0x34affe0)](../research/work-items/RE-011-node115-bridge-identity-batch-22/records.json) | `0x34affe0..0x34afff3` | Rust 1.95.0 bridge::hard_quorum and the standard library code it reaches, thin LTO, 8 codegen units | 11/19 (57.89%) |
+| [Find or place a signature entry (0x3ccc690)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x3ccc690..0x3cccb5d` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 1,178/1,229 (95.85%) |
+| [Find or place a vote entry (0x3cd0480)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x3cd0480..0x3cd094d` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 1,178/1,229 (95.85%) |
+| [Release a slice of signature rows (0x4532de0)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x4532de0..0x4532f14` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 281/308 (91.23%) |
+| [Release a slice of vote rows (0x4531b70)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x4531b70..0x4531c94` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 265/292 (90.75%) |
+| [Release a vector of signature rows (0x3da77d0)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x3da77d0..0x3da78f4` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 265/292 (90.75%) |
+| [Release a vector of vote rows (0x3da3970)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x3da3970..0x3da3aa4` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 282/308 (91.56%) |
+| [Release a signature row, slice copy (0x4532890)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x4532890..0x453295c` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 185/204 (90.69%) |
+| [Release a vote row, slice copy (0x4530f10)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x4530f10..0x4530fdc` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 185/204 (90.69%) |
+| [Release a signature row, vector copy (0x3d8bc80)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x3d8bc80..0x3d8bd4c` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 185/204 (90.69%) |
+| [Release a vote row, vector copy (0x3d8a730)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x3d8a730..0x3d8a7fc` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 185/204 (90.69%) |
+| [Build a tree from signature rows (0x387ee10)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x387ee10..0x387efe5` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 414/469 (88.27%) |
+| [Build a tree from vote rows (0x388d4b0)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x388d4b0..0x388d68b` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 420/475 (88.42%) |
+| [Collect ordinary voters with signatures (0x451e6e0)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x451e6e0..0x451e887` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 387/423 (91.49%) |
+| [Collect ordinary voters (0x451d640)](../research/work-items/RE-011-node115-bridge-identity-batch-23/records.json) | `0x451d640..0x451d7e7` | Rust 1.95.0 bridge::small_map, bridge::hard_quorum and the standard library code they reach, thin LTO | 387/423 (91.49%) |
 | [l1/governance VoteChoice RMP visit_str (0x23c18b0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x23c18b0..0x23c1926` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x3bd6f00)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x3bd6f00..0x3bd6f76` | first-party clean-room rebuild | 118/118 (100.00%) |
 | [l1/governance VoteChoice RMP visit_str (0x4d69bd0)](../research/work-items/RE-008-alt-selector-tables/records.json) | `0x4d69bd0..0x4d69c46` | first-party clean-room rebuild | 118/118 (100.00%) |
@@ -6498,6 +6531,8 @@ Of 135,313 node #115 unwind-index entries, 95,812 start at the address of a comp
 | [Token-volume total over the deque/tree ledger at user +0xa0 (0x3c1ec40)](../research/work-items/RE-004-node115-referral-total/records.json) | `0x3c1ec40..0x3c1eded` | Rust 1.95.0 first-party token-volume total | 417/429 (97.20%) |
 | [Fee tier (maker_fraction_cutoff, add) rmp-serde Serialize, ThinLTO copy at 0x5495d30](../research/work-items/RE-004-node115-maker-fraction-tier-rmp/records.json) | `0x5495d30..0x5495e43` | Rust 1.95.0 ThinLTO first-party fee tier rmp-serde serializer | 247/275 (89.82%) |
 | [Fee tier (maker_fraction_cutoff, add) rmp-serde Serialize, ThinLTO copy at 0x2764510](../research/work-items/RE-004-node115-maker-fraction-tier-rmp/records.json) | `0x2764510..0x2764623` | Rust 1.95.0 ThinLTO first-party fee tier rmp-serde serializer | 243/275 (88.36%) |
+| [Scheduled cancel request, compact state layout](../research/work-items/RE-004-node115-schedule-request/records.json) | `0x5569580..0x5569c06` | Rust 1.95.0 first-party request over indexmap 2.10.0 and chrono 0.4.38 | 1,546/1,670 (92.57%) |
+| [Scheduled cancel request, extended state layout](../research/work-items/RE-004-node115-schedule-request/records.json) | `0x5569c10..0x556a296` | Rust 1.95.0 first-party request over indexmap 2.10.0 and chrono 0.4.38 | 1,546/1,670 (92.57%) |
 | [base VecDeque bounded ring offset search (0x45514d0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x45514d0..0x4551523` | first-party clean-room rebuild | 83/83 (100.00%) |
 | [base VecDeque 80-byte two-span iterator (0x152e360)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x152e360..0x152e3d2` | first-party clean-room rebuild | 114/114 (100.00%) |
 | [base <&CodeLocation as Debug>::fmt (0x1500880)](../research/work-items/RE-001-i3906-foundation-relocations/comparison.json) | `0x1500880..0x150095d` | first-party clean-room rebuild | 201/221 (90.95%) |
@@ -10754,6 +10789,7 @@ Of 135,313 node #115 unwind-index entries, 95,812 start at the address of a comp
 | [Metered unbounded receive poll (0x2ced6b0)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x2ced6b0..0x2ced915` | first-party rebuild | 613/613 (100.00%) |
 | [Profiled lock access formatter (0x4770c30)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x4770c30..0x4770c8e` | first-party rebuild | 94/94 (100.00%) |
 | [Runtime-bound per-minute lock call counter (0x4770c90)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x4770c90..0x4770f33` | first-party rebuild | 675/675 (100.00%) |
+| [TCP traffic reporter poll (0x4781880)](../research/work-items/RE-012-node115-tcp-reports/traffic-poll/records.json) | `0x4781880..0x4781f09` | first-party clean-room rebuild (relocations placed) | 1,673/1,673 (100.00%) |
 | [TCP LZ4 reporter poll (0x4784e90)](../research/work-items/RE-012-node115-tcp-reports/lz4-poll/records.json) | `0x4784e90..0x47855b4` | first-party clean-room rebuild (relocations placed) | 1,828/1,828 (100.00%) |
 | [TCP report endpoint tuple serializer (0x4781f10)](../research/work-items/RE-002-node115-tcp-traffic-order-link/linked-comparison.json) | `0x4781f10..0x478223b` | Rust traffic sort and endpoint | 811/811 (100.00%) |
 | [IP config read failure (0x50dd4f0)](../research/work-items/RE-012-i3911-transport-fp-bound-relocations/comparison.json) | `0x50dd4f0..0x50dd563` | first-party rebuild | 115/115 (100.00%) |
@@ -95910,5 +95946,6 @@ Of 135,313 node #115 unwind-index entries, 95,812 start at the address of a comp
 | [masked twin of FDE 0x14255c0 (0x5bcc3b0)](../research/work-items/RE-001-node115-upper-twins-7/comparison.json) | `0x5bcc3b0..0x5bcc42b` | sibling source-body reuse: byte-identical copy of the registered source excerpt of the window at 0x14255c0 | 113/123 (91.87%) |
 | [action-wire EIP-712 field token: ApproveAgent agentName Option<String> -> Token::String (0x4527580)](../research/work-items/RE-005-i3912-eip712-field-tokens/records.json) | `0x4527580..0x452766b` | first-party clean-room rebuild | 199/235 (84.68%) |
 | [action-wire EIP-712 field token: UserSetAbstraction abstraction enum Display -> Token::String (0x3b83c80)](../research/work-items/RE-005-i3912-eip712-field-tokens/records.json) | `0x3b83c80..0x3b83d68` | first-party clean-room rebuild | 185/232 (79.74%) |
+| [Periodic outcome-metadata task](../research/work-items/RE-015-node115-info-api-identity-batch-8/records.json) | `0x2a6a7e0..0x2a6ab14` | first-party clean-room rebuild | 726/820 (88.54%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

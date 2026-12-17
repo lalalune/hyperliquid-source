@@ -13,6 +13,7 @@
 pub mod follow_up_query;
 pub mod handler;
 pub mod named_request;
+pub mod outcome_refresh;
 pub mod position;
 pub mod request;
 pub mod response;
