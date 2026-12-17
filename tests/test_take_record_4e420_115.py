@@ -3,7 +3,8 @@
 
 Every expectation is grounded in the 0x5d4e420..0x5d4e59c
 disassembly in research/work-items/RE-001-take-record-4e420-115/main.txt
-and the 0x5d49b10..0x5d49b79 helper body in helper.txt.
+and the 0x5d49b10..0x5d49b79 helper body in helper.txt. The protected
+call ranges and cold fragment are checked in slot-reload/replay.py.
 """
 
 import sys
@@ -236,7 +237,7 @@ def test_native_width_exactness():
     # run() take path: a fill-mutated bool/float temp is refused
     # before the copy into out, the slot clear, and destroy/delete.
     # out was already zeroed at entry (the pre-filled pointer drop),
-    # and the raise propagates before release, as a fill raise would.
+    # and this model validation occurs after the protected fill call.
     for bad in (True, 1.0):
         slot = object()
         source = Source(slot=slot, guard="G")
@@ -265,6 +266,145 @@ def test_native_width_exactness():
         assert calls == [("acquire", "G")], calls
 
 
+def test_reloaded_slot_controls_destruction():
+    # The first read passes the fill argument. The second read owns the
+    # clear, null check and both sized destruction calls.
+    live = object()
+    for replacement in (None, 0, 2**64, -2**64, live):
+        original = object()
+        source, calls, hooks = harness(original)
+        out = Record(7, 8, "pre-init")
+        acquired, released, fill, _, delete, report, free = hooks
+
+        def replace(temp, slot):
+            assert slot is original
+            assert (out.value, out.flags, out.pointer) == (0, 0, None)
+            fill(temp, slot)
+            source.slot = replacement
+            source.guard = "changed"
+            out.pointer = 2**64
+
+        def destroy(slot):
+            assert slot is replacement and source.slot is None
+            calls.append(("destroy", slot))
+            # r13 still holds the reloaded pointer at sized delete.
+            source.slot = "later"
+
+        assert run(out, source, acquired, released, replace, destroy,
+                   delete, report, free) is out
+        assert (out.value, out.flags, out.pointer) == (0x12345678, 0xABCD, "data")
+        expected = [("acquire", "G"), ("fill", original)]
+        if replacement is live:
+            expected.extend([("destroy", replacement),
+                             ("delete_object", replacement, 0x38)])
+            assert source.slot == "later"
+        else:
+            assert source.slot is None
+        assert calls == expected + [("release", "G")], calls
+
+
+def test_post_fill_pointer_and_delete_order():
+    # Conditional alias effects exercise 0x5d4e485, 0x5d4e4bf and
+    # 0x5d4e4ce. No ordinary call is assumed to mutate unrelated records.
+    source, calls, hooks = harness("initial")
+    acquire, release, fill, destroy, delete, report, _ = hooks
+    out = Record(7, 8, "pre-init")
+    saved = []
+
+    def alias(temp, slot):
+        fill(temp, slot)
+        saved.append(temp)
+        out.pointer = "post-fill"
+        source.slot = "after-fill"
+
+    def free(pointer):
+        calls.append(("array", pointer))
+        temp, = saved
+        assert (out.value, out.flags, out.pointer) == (0x12345678, 0xABCD, "data")
+        if pointer == "post-fill":
+            assert (temp.value, temp.flags, temp.pointer) == (0, 0, None)
+            temp.pointer = "post-delete"
+        else:
+            assert pointer == "post-delete"
+            source.slot = "after-delete"
+
+    run(out, source, acquire, release, alias, destroy, delete, report, free)
+    assert source.slot is None
+    assert calls == [("acquire", "G"), ("fill", "initial"),
+                     ("array", "post-fill"), ("array", "post-delete"),
+                     ("destroy", "after-delete"),
+                     ("delete_object", "after-delete", 0x38), ("release", "G")]
+
+
+def test_report_skips_reload():
+    # 0x5d4e57b and 0x5d4e586 join release directly.
+    source, calls, hooks = harness(0)
+    out = Record()
+    acquire, release, fill, destroy, delete, report, free = hooks
+
+    def replace(temp, *args):
+        source.slot = "new"
+        report(temp, *args)
+
+    run(out, source, acquire, release, fill, destroy, delete, replace, free)
+    assert source.slot == "new" and out.pointer == "err"
+    assert calls == [("acquire", "G"),
+                     ("report", REPORT_LEVEL, REPORT_MESSAGE, REPORT_PATH),
+                     ("release", "G")]
+
+
+def test_protected_calls_unwind():
+    # Both LSDA entries lead to the same cold fragment. It checks out+8,
+    # never the partially built stack temporary or the source slot.
+    for slot in ("initial", None):
+        for pointer in (None, 0, 2**64, "live"):
+            source, calls, hooks = harness(slot)
+            out = Record(7, 8, "pre-init")
+            failure = RuntimeError("injected unwind")
+
+            def fail(temp, *args):
+                calls.append(("callee", args))
+                temp.pointer = "partial"
+                out.pointer = pointer
+                source.guard = "changed"
+                source.slot = "replacement"
+                raise failure
+
+            acquire, release, _, destroy, delete, _, free = hooks
+            try:
+                run(out, source, acquire, release, fail, destroy, delete, fail, free)
+            except RuntimeError as caught:
+                assert caught is failure
+            else:
+                raise AssertionError("unwind was swallowed")
+            args = (slot,) if slot else (REPORT_LEVEL, REPORT_MESSAGE, REPORT_PATH)
+            expected = [("acquire", "G"), ("callee", args)]
+            if pointer == "live":
+                expected.append(("delete_array", pointer))
+            assert calls == expected + [("release", "G")]
+            assert out.pointer == pointer and source.slot == "replacement"
+
+
+def test_acquire_has_no_cleanup():
+    source, calls, hooks = harness("slot")
+    out = Record(7, 8, "old")
+    failure = RuntimeError("acquire")
+
+    def fail(guard):
+        calls.append(("acquire", guard))
+        raise failure
+
+    try:
+        run(out, source, fail, *hooks[1:])
+    except RuntimeError as caught:
+        assert caught is failure
+    else:
+        raise AssertionError("failed acquire returned")
+    assert calls == [("acquire", "G")]
+    assert source.slot == "slot"
+    assert (out.value, out.flags, out.pointer) == (7, 8, "old")
+
+
 def main():
     test_normal_take()
     test_prefilled_out_pointer_dropped_without_delete()
@@ -276,6 +416,11 @@ def main():
     test_null_qword_slot_and_old_pointer()
     test_null_inputs_raise()
     test_native_width_exactness()
+    test_reloaded_slot_controls_destruction()
+    test_post_fill_pointer_and_delete_order()
+    test_report_skips_reload()
+    test_protected_calls_unwind()
+    test_acquire_has_no_cleanup()
     print("ALL MODEL TESTS PASSED")
 
 
