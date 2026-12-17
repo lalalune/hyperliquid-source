@@ -318,17 +318,9 @@ impl ValidatorLifecycleState {
             JailingAction::VoteToJail { target, jail_until } => {
                 // 0x3c3c401 compares the profile signer, not the map key.
                 if let Some(weights) = weights
-                    && let Some(owner) = self.signer_owner(target)
-                    && !self.protected_validators.contains(owner)
-                    && let Some(median) =
-                        submit_vote(&mut self.jail_votes, signer, target, jail_until, weights)
+                    && self.is_peer_target(target)
                 {
-                    record_jail(
-                        &mut self.jailed_signers,
-                        &mut self.jailed_until,
-                        target,
-                        Some(median),
-                    );
+                    self.apply_peer_vote(signer, target, jail_until, weights);
                 }
             }
         }
@@ -636,6 +628,85 @@ impl ValidatorLifecycleState {
         // 0x3c3e77b; retaining membership prevents immediate signer reuse.
         self.retire_signer(signer, validator);
         Ok(())
+    }
+}
+
+// 0x3d99000 swaps equal adjacent rows before compacting the vector.
+// The last occurrence supplies the entire weight, never a sum.
+#[inline(never)]
+fn keep_last_signer_weight(rows: &mut Vec<(Address, u64)>) {
+    rows.dedup_by(|next, prev| {
+        if next.0 != prev.0 {
+            return false;
+        }
+        std::mem::swap(next, prev);
+        true
+    });
+}
+
+impl ValidatorLifecycleState {
+    /// Final projection in 0x4224b30 via 0x3dbfff0. A missing profile
+    /// preserves the owner address, including newly added protected keys.
+    pub fn signer_weights(
+        &self,
+        selected: &crate::snapshot::SelectedOwners,
+    ) -> BTreeMap<Address, u64> {
+        let mut rows: Vec<_> = selected
+            .voting_weights(&self.protected_validators)
+            .into_iter()
+            .map(|(owner, weight)| {
+                let signer = self
+                    .validators
+                    .get(&owner)
+                    .map_or(owner, |v| v.profile.signer);
+                (signer, weight)
+            })
+            .collect();
+        rows.sort_by_key(|row| row.0);
+        keep_last_signer_weight(&mut rows);
+        rows.into_iter().collect()
+    }
+
+    /// Peer vote at 0x3c3c552 after admission. Supply the selected rows
+    /// of the exact epoch, or None for the missing lookup edge.
+    pub fn vote_to_jail_from_snapshot(
+        &mut self,
+        voter: Address,
+        target: Address,
+        jail_until: JailingTime,
+        selected: Option<&crate::snapshot::SelectedOwners>,
+    ) {
+        let Some(selected) = selected else {
+            return;
+        };
+        if !self.is_peer_target(target) {
+            return;
+        }
+        let weights = self.signer_weights(selected);
+        self.apply_peer_vote(voter, target, jail_until, &weights);
+    }
+
+    fn is_peer_target(&self, target: Address) -> bool {
+        self.signer_owner(target)
+            .is_some_and(|owner| !self.protected_validators.contains(owner))
+    }
+
+    fn apply_peer_vote(
+        &mut self,
+        voter: Address,
+        target: Address,
+        jail_until: JailingTime,
+        weights: &BTreeMap<Address, u64>,
+    ) {
+        if let Some(median) = submit_vote(&mut self.jail_votes, voter, target, jail_until, weights)
+        {
+            record_jail(
+                &mut self.jailed_signers,
+                &mut self.jailed_until,
+                target,
+                Some(median),
+            );
+        }
     }
 }
 
