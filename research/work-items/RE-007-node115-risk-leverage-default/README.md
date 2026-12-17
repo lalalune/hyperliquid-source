@@ -28,6 +28,8 @@ Run `python3 research/work-items/RE-007-node115-risk-leverage-default/verify.py`
 
 ## Result
 
-`offline.log`: the rebuild is 92 B against 93 B, with the same call and the same comparisons. The
-remaining differences are block placement (the target makes the early `false` return the fall-through
-block), load order (tag first) and the tag test (`and`/`cmp 1` instead of `test`).
+`offline.log`: the rebuild is 92 B against 93 B, with the same call, block order and load order. Writing
+the zero test as `(a | b) != 0` (one compare, so LLVM treats the early `false` return as likely, as the target
+does) is an inference from that layout. The remaining difference is the variant test after the leverage
+compare: the target computes `tag & eq` with `and`/`cmp 1` and the fallback with `xor 1` on the tag byte; the
+build uses `test` and `not`. That byte-level form is not explained yet.

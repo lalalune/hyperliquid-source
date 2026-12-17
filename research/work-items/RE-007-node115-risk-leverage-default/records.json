@@ -20,7 +20,7 @@
   "sources": {
     "src/node115-risk-leverage-default/Cargo.toml": "c642c9256674c0c45535431f8e32f28d55cf2682ac2f7a4d7291d69a2aee2201",
     "src/node115-risk-leverage-default/Cargo.lock": "76eb72a441a04e3b2f60c6866a8877579000478cc92a8462968be32e5d8f24c2",
-    "src/node115-risk-leverage-default/src/main.rs": "c816a3c8cf3ccdd35dedba44e10b2fe3898745a3e82113eb42739151803d78cd"
+    "src/node115-risk-leverage-default/src/main.rs": "54845089a1d0e7588d730727fd9ed36ddf8a4317ed8b1035700efa5db939fef7"
   },
   "records": [
     {
@@ -41,7 +41,7 @@
       "source_offset": 0,
       "built_bytes": 92,
       "target_fde_bytes": 93,
-      "source_body_sha256": "a8efa44bbd4abf59af9cbec6ebc0545bd5e17546c2febc287e08cd20fb4259fc",
+      "source_body_sha256": "983c3788efe28f746309a12bf81e1a20f64c0bd698d4716d2c96b43543393d91",
       "target_body_sha256": "89e658052e4661db64dfcbe073d0a8b5fff6b65bf6eaab2125289a20c9fad5c4",
       "status": "unmatched-extent",
       "relocations": null,
@@ -56,7 +56,7 @@
       "build_calls": [
         "leverage_default::default_leverage"
       ],
-      "note": "Rebuild is one byte shorter with the same call and comparisons: the target makes the early false return the fall-through block, loads the tag before the leverage and tests the variant with and/cmp instead of test. Extent mismatch only: no byte comparison or credit."
+      "note": "Rebuild is one byte shorter with the same call, block order and loads: the remaining difference is the variant test after the leverage compare (target: and/cmp 1 and xor 1 on the tag byte; build: test and not). Extent mismatch only: no byte comparison or credit."
     }
   ]
 }
