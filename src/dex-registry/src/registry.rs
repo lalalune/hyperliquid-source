@@ -118,6 +118,20 @@ impl AssetRegistration {
     }
 }
 
+/// Inputs to the new-row arm of RegisterAsset after stake validation.
+/// The perp vector and clearinghouse vector are separate in the caller.
+#[derive(Clone, Copy, Debug)]
+pub struct CreationInputs<'a> {
+    pub perp_count: usize,
+    pub full_name: &'a str,
+    pub collateral: u64,
+    pub asset_count: u64,
+    pub flag_4d: u8,
+    pub exchange_b9a: u8,
+    /// Output of the collection helper at 0x3d71740.
+    pub supported_collateral: &'a [u64],
+}
+
 /// Errors returned by checked DEX registry lookups and registration.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum RegistryError {
@@ -129,6 +143,16 @@ pub enum RegistryError {
     InvalidMainDexOrder,
     /// RegisterAsset name exceeds 100 bytes (0x158).
     DexNameTooLong,
+    /// Perp vector already contains at least 2000 entries (0xf0).
+    TooManyPerpDexes,
+    /// Collateral index is outside the asset vector (0xfa).
+    UnknownCollateral,
+    /// Flag +0x4d conflicts with exchange byte +0xb9a (0x91).
+    RegistrationModeDenied,
+    /// Flag +0x4d requires collateral zero (0x101).
+    NonzeroCollateralDenied,
+    /// Valid index absent from the collected collateral list (0xf0).
+    UnsupportedCollateral,
     /// RegisterAsset lookup and the payload word at +8 disagree (0x156).
     DexRegistrationMismatch,
     /// RegisterAsset +0x98 exceeds its conditional bound (0x154).
@@ -331,12 +355,56 @@ impl<C> DexRegistry<C> {
             return Ok(());
         }
         registration.check_creation_class(flag_7b8, flag_7b9, lookup)?;
+        self.check_single_dex(&registration.deployer)
+    }
+
+    /// Continue after a successful stake check. Existing rows bypass all
+    /// creation inputs and use the live PDI. New rows stop at 0x446a21c,
+    /// before short-name validation and any insertion.
+    pub fn after_registration_stake<'a>(
+        &self,
+        registration: &AssetRegistration,
+        name: &str,
+        creation: impl FnOnce() -> CreationInputs<'a>,
+    ) -> Result<AssetRegistrationRoute, RegistryError> {
+        if let AssetRegistrationRoute::Existing(_) = registration.route {
+            return self
+                .resolve_registration_owner(name, &registration.deployer)
+                .map(AssetRegistrationRoute::Existing);
+        }
+        let input = creation();
+        if input.perp_count >= 2000 {
+            return Err(RegistryError::TooManyPerpDexes);
+        }
+        // The target repeats the scan even after the pre-stake check.
+        self.check_single_dex(&registration.deployer)?;
+        if input.full_name.len() > 100 {
+            return Err(RegistryError::DexNameTooLong);
+        }
+        if input.collateral >= input.asset_count {
+            return Err(RegistryError::UnknownCollateral);
+        }
+        if input.flag_4d & 1 != 0 {
+            if input.exchange_b9a == 3 {
+                return Err(RegistryError::RegistrationModeDenied);
+            }
+            if input.collateral != 0 {
+                return Err(RegistryError::NonzeroCollateralDenied);
+            }
+        }
+        if !input.supported_collateral.contains(&input.collateral) {
+            return Err(RegistryError::UnsupportedCollateral);
+        }
+        Ok(AssetRegistrationRoute::PrepareNew)
+    }
+
+    fn check_single_dex(&self, deployer: &Address) -> Result<(), RegistryError> {
         // 0x446b170 skips Main and tag 3 only. A zero address bypasses
         // the preceding class lookup but participates in this scan.
         if self.any_slot(|slot| match &slot.metadata {
             DexMetadata::Main { .. } => false,
             DexMetadata::Hip3 { schema, state, .. } => {
-                state.disabled_state != DisabledState::M && schema.deployer == registration.deployer
+                state.disabled_state != DisabledState::M && schema.deployer == *deployer
             }
         }) {
             return Err(RegistryError::DeployerAlreadyRegistered);

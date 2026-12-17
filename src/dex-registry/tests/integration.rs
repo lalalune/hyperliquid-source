@@ -193,6 +193,50 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
     let route =
         |name: &str, word, caller: &[u8; 20]| reg.route_asset_registration(name, word, caller);
     let sentinel = 1u64 << 63;
+    use dex_registry::registry::CreationInputs;
+    let existing = route("abc", sentinel, &deployer).unwrap();
+    assert_eq!(
+        reg.after_registration_stake(&existing, "abc", || panic!()),
+        Ok(Existing(pdi1))
+    );
+    let new = route("xyz", 0, &stranger).unwrap();
+    reg.check_creation_deployer(&new, 0, 0, |_| 0).unwrap();
+    new.check_registration_stake(|_, selector| {
+        assert_eq!(selector, 0);
+        let mut ok = [0; 112];
+        ok[..2].copy_from_slice(&0x1a2u16.to_le_bytes());
+        ok
+    })
+    .unwrap();
+    let input = CreationInputs {
+        perp_count: 1999,
+        full_name: "Example",
+        collateral: 1,
+        asset_count: 2,
+        flag_4d: 2,
+        exchange_b9a: 3,
+        supported_collateral: &[0, 1],
+    };
+    assert_eq!(
+        reg.after_registration_stake(&new, "xyz", || input),
+        Ok(PrepareNew)
+    );
+    let mut changed = reg.clone();
+    let DexMetadata::Hip3 { schema, .. } = &mut changed.get_mut(pdi1).unwrap().metadata else {
+        unreachable!()
+    };
+    schema.deployer = stranger;
+    assert_eq!(
+        changed.after_registration_stake(&new, "xyz", || input),
+        Err(RegistryError::DeployerAlreadyRegistered)
+    );
+    assert_eq!(
+        changed.after_registration_stake(&new, "xyz", || CreationInputs {
+            perp_count: 2000,
+            ..input
+        }),
+        Err(RegistryError::TooManyPerpDexes)
+    );
     assert_eq!(
         route("abc", sentinel, &deployer),
         Ok(AssetRegistration {
