@@ -133,14 +133,11 @@ impl PositionContext {
 }
 
 // 0x2a8a600 selects the 64-byte value at +8 of a 96-byte keyed row.
-// Even a hit passes the initialization check for the fallback.
-fn miss_value<'a>(
+pub(crate) fn user_tag<'a>(
     state: &[u8],
-    group: u64,
     user: &[u8; 20],
-    fallback: (u32, u64),
     resolve: &impl Fn(u64) -> Option<&'a [u8]>,
-) -> Result<i64, CallerStop> {
+) -> Result<Option<u8>, CallerStop> {
     let selected = match word(state, 0x14e8)? {
         0 => None,
         1 => {
@@ -153,11 +150,25 @@ fn miss_value<'a>(
         }
         _ => super::account::indexed_user(&state[0x14d8..], user, resolve)?.map(|row| &row[8..]),
     };
+    selected
+        .map(|value| value.get(60).copied().ok_or(ContextSnapshot))
+        .transpose()
+}
+
+// Even a hit passes the initialization check for the fallback.
+fn miss_value<'a>(
+    state: &[u8],
+    group: u64,
+    user: &[u8; 20],
+    fallback: (u32, u64),
+    resolve: &impl Fn(u64) -> Option<&'a [u8]>,
+) -> Result<i64, CallerStop> {
+    let selected = user_tag(state, user, resolve)?;
     let default = resolve(0x64fd9b0).ok_or(ContextSnapshot)?;
     if default.get(64..68).ok_or(ContextSnapshot)? != [0; 4] {
         return Err(UserInitialization);
     }
-    let tag = *selected.unwrap_or(default).get(60).ok_or(ContextSnapshot)?;
+    let tag = selected.unwrap_or(default[60]);
     let flag = if tag == 4 { 0x7b8 } else { 0x7b9 };
     if tag < 2 || state[flag] & 1 != 0 {
         Ok(0)

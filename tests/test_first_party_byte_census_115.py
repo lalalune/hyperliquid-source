@@ -126,7 +126,29 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         map_packet = ROOT / 'research/work-items/RE-012-node115-wave20-fp-base-node-forks-census/windows.json'
         map_ids = {w['id'] for w in json.loads(map_packet.read_text())['windows']}
         self.assertLessEqual(map_ids, {r['id'] for r in fp_rows})
-        self.assertTrue(all(r['relocation_qualified'] for r in fp_rows))
+        # c569c9eb8 aligns the TCP decoder without matching its first error
+        # return. Require its exact negative result and qualify every other row.
+        greeting, = [r for r in fp_rows if r['start'] == 0x2ce1590]
+        self.assertTrue(all(r['relocation_qualified'] for r in fp_rows if r is not greeting))
+        self.assertEqual((greeting['component'], greeting['end']), ('transport', 0x2ce172e))
+        self.assertEqual(greeting['target_body_sha256'],
+                         'a155458d93d8ec171c7d59ac155a452c50d29827c423acaf0233fd5c26c75bfb')
+        if not greeting['relocation_qualified']:
+            self.assertEqual(greeting['id'], 'node115-fp-async-greeting-2ce1590')
+            self.assertEqual(greeting['source']['body_sha256'],
+                             '154241cb2d61a04a1f2cd720d4c1dd90355508f7471361228933354507f0b24c')
+            self.assertEqual((greeting['bytes'], greeting['raw_equal_bytes'],
+                              greeting['relocation_bytes'], greeting['equal_non_relocation_bytes']),
+                             (414, 356, 24, 356))
+            self.assertEqual(greeting['non_relocation_difference_offsets'], [
+                102, 106, 111, 115, 119, 164, 170, 174, 189, 347, 363, 368, 369,
+                370, 371, 372, 373, 374, 375, 376, 377, 378, 379, 381, 382, 383,
+                384, 385, 387, 388, 389, 390, 391, 393,
+            ])
+        lazy = [r for r in fp_rows if r['id'].startswith('node115-fp-foundation-lazy-')]
+        self.assertEqual({r['start']: (r['bytes'], r['raw_equal_bytes'], r['relocation_bytes'])
+                          for r in lazy}, {0x24226c0: (279, 259, 24), 0x4da4790: (279, 259, 24),
+                                          0x2422930: (263, 242, 24), 0x4da5330: (263, 241, 24)})
         visitor_packet = 'research/work-items/RE-001-node115-visitor-diagnostics'
         visitors = [r for r in fp_rows if r['evidence'] == visitor_packet + '/comparison.json']
         self.assertEqual(len(visitors), 80)

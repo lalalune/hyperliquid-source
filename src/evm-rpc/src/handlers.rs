@@ -498,9 +498,12 @@ impl EvmRpcServer {
                         format!("invalid value: string {text:?}, expected a valid hex string"),
                         source.argument_prefix,
                     ),
-                    ForwardBytesError::Integer(index, n) => (
-                        format!("invalid value: integer `{n}`, expected u8"),
-                        source.through_integer(index, n).ok_or_else(invalid)?,
+                    ForwardBytesError::Item(index, detail) => {
+                        (detail, source.through_item(index).ok_or_else(invalid)?)
+                    }
+                    ForwardBytesError::Argument(kind) => (
+                        format!("invalid type: {kind}, expected {EXPECTED_FORWARD_BYTES}"),
+                        source.through_argument().ok_or_else(invalid)?,
                     ),
                     ForwardBytesError::Other => return Err(invalid()),
                 };
@@ -1031,11 +1034,21 @@ impl EvmRpcServer {
     }
 }
 
+// 0x640b638 resolves to 0x16f0fb0, distinct from the item visitor.
+const EXPECTED_FORWARD_BYTES: &str =
+    "a variable number of bytes represented as a hex string, an array of u8, or raw bytes";
+
+// -0, fractional syntax and overflow take different parser paths.
+fn forward_integer(n: &str) -> bool {
+    n.parse::<u64>().is_ok() || n.parse::<i64>().is_ok_and(|v| v < 0)
+}
+
 // The named visitor (0x1707920) skips unrelated keys and rejects a second
 // "bytes". Both forms enter 0x1702c60 and pass even empty buffers to the poll.
 enum ForwardBytesError<'a> {
     Hex(&'a str),
-    Integer(usize, &'a str),
+    Item(usize, String),
+    Argument(String),
     Other,
 }
 
@@ -1049,20 +1062,38 @@ fn forward_bytes(value: &JsonVal) -> Result<Vec<u8>, ForwardBytesError<'_>> {
             .iter()
             .enumerate()
             .map(|(index, item)| {
-                let JsonVal::Number(n) = item else {
-                    return Err(ForwardBytesError::Other);
-                };
-                n.parse::<u8>().map_err(|_| {
-                    // -0, fractional syntax and overflow take different parser paths.
-                    if n.parse::<u64>().is_ok() || n.parse::<i64>().is_ok_and(|v| v < 0) {
-                        ForwardBytesError::Integer(index, n)
-                    } else {
-                        ForwardBytesError::Other
+                let kind = match item {
+                    JsonVal::Number(n) => {
+                        if let Ok(byte) = n.parse::<u8>() {
+                            return Ok(byte);
+                        }
+                        if forward_integer(n) {
+                            return Err(ForwardBytesError::Item(
+                                index,
+                                format!("invalid value: integer `{n}`, expected u8"),
+                            ));
+                        }
+                        return Err(ForwardBytesError::Other);
                     }
-                })
+                    JsonVal::Null => "null".to_owned(),
+                    JsonVal::Bool(b) => format!("boolean `{b}`"),
+                    JsonVal::Str(s) => format!("string {s:?}"),
+                    JsonVal::Array(_) => "sequence".to_owned(),
+                    JsonVal::Object(_) => "map".to_owned(),
+                };
+                Err(ForwardBytesError::Item(
+                    index,
+                    format!("invalid type: {kind}, expected u8"),
+                ))
             })
             .collect(),
-        _ => Err(ForwardBytesError::Other),
+        JsonVal::Number(n) if forward_integer(n) => {
+            Err(ForwardBytesError::Argument(format!("integer `{n}`")))
+        }
+        JsonVal::Number(_) => Err(ForwardBytesError::Other),
+        JsonVal::Null => Err(ForwardBytesError::Argument("null".to_owned())),
+        JsonVal::Bool(b) => Err(ForwardBytesError::Argument(format!("boolean `{b}`"))),
+        JsonVal::Object(_) => Err(ForwardBytesError::Argument("map".to_owned())),
     }
 }
 
@@ -1235,9 +1266,22 @@ struct ParamsSource<'a> {
 }
 
 impl<'a> ParamsSource<'a> {
+    // 0x17030e8 runs map cleanup before fixing the original type error.
+    // It skips whitespace and consumes '}' only for an empty object.
+    fn through_argument(self) -> Option<&'a [u8]> {
+        let argument = self.argument_prefix.get(self.argument_start..)?;
+        if let Some(body) = argument.strip_prefix(b"{") {
+            let next = body.trim_ascii_start();
+            if !next.starts_with(b"}") {
+                return Some(&self.argument_prefix[..self.argument_prefix.len() - next.len()]);
+            }
+        }
+        Some(self.argument_prefix)
+    }
+
     // 0x170586b fixes the position before array cleanup. Only accepted byte
     // integers precede this item, so each earlier comma separates two items.
-    fn through_integer(self, index: usize, number: &str) -> Option<&'a [u8]> {
+    fn through_item(self, index: usize) -> Option<&'a [u8]> {
         let mut rest = self
             .argument_prefix
             .get(self.argument_start..)?
@@ -1245,8 +1289,20 @@ impl<'a> ParamsSource<'a> {
         for _ in 0..index {
             rest = &rest[rest.iter().position(|&b| b == b',')? + 1..];
         }
-        let tail = rest.trim_ascii_start().strip_prefix(number.as_bytes())?;
-        Some(&self.argument_prefix[..self.argument_prefix.len() - tail.len()])
+        // 0x17006b0 consumes scalars including the raw string escapes,
+        // but reports map and sequence types before their opening delimiter.
+        let bytes = rest.trim_ascii_start();
+        let mut cursor = JsonParser {
+            bytes,
+            pos: 0,
+            depth: 0,
+            request_depth: 1,
+            params_source: Vec::new(),
+        };
+        if !matches!(cursor.peek(), Some(b'[' | b'{')) {
+            cursor.parse_val(false).ok()?;
+        }
+        Some(&self.argument_prefix[..self.argument_prefix.len() - bytes.len() + cursor.pos])
     }
 }
 

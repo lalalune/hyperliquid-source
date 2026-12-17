@@ -138,7 +138,18 @@ class CatalogueTests(unittest.TestCase):
         self.assertGreaterEqual(dep_bytes, 28358199)
         self.assertGreaterEqual(len(fp_rows), 5345)
         self.assertGreaterEqual(fp_bytes, 1866215)
-        self.assertTrue(all(r['relocation_qualified'] for r in coverage['windows']))
+        self.assertTrue(all(r['relocation_qualified'] for r in dep_rows))
+        # A complete, unequal comparison is counted as compared but never
+        # as relocation-qualified. Only the recorded TCP failure is known.
+        greeting, = [r for r in fp_rows if r['start'] == 0x2ce1590]
+        failed = [r for r in coverage['windows'] if not r['relocation_qualified']]
+        self.assertEqual(failed, [] if greeting['relocation_qualified'] else [greeting])
+        if failed:
+            self.assertEqual((greeting['component'], greeting['bytes'], greeting['raw_equal'],
+                              len(greeting['non_relocation_difference_offsets'])),
+                             ('transport', 414, False, 34))
+        self.assertEqual(coverage['totals']['node115']['relocation_qualified_windows'],
+                         len(coverage['windows']) - len(failed))
         self.assertEqual(coverage['totals']['node115']['windows'], len(dep_rows) + len(fp_rows))
         self.assertEqual(coverage['totals']['node115']['bytes'], dep_bytes + fp_bytes)
         self.assertEqual(sum(row['windows'] for row in coverage['components'].values()), len(fp_rows))

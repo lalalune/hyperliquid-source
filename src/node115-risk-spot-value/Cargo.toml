@@ -1,0 +1,22 @@
+[package]
+name = "node115-risk-spot-value"
+version = "0.0.0"
+edition = "2021"
+publish = false
+license = "MIT"
+
+[[bin]]
+name = "spot_value"
+path = "src/main.rs"
+
+[dependencies]
+indexmap = "=2.10.0"
+ext = { path = "ext", package = "node115-risk-spot-value-ext" }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+overflow-checks = true
+
+[workspace]
+members = ["ext"]

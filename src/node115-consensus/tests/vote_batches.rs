@@ -518,3 +518,104 @@ fn proposal_and_vote_share_pending_entry_but_accumulate_distinct_reasons() {
     assert_eq!(book[&hash].requested_at, (-1, 0, 4));
     assert_eq!(book[&hash].reasons.len(), 2);
 }
+
+#[test]
+fn completed_proposal_allows_vote_retry_at_next_year_boundary() {
+    use node115_consensus::voting::{
+        ProposalStep,
+        batch_lookup::{BatchMap, BatchStore},
+        request::{
+            state::{RequestBook, complete},
+            timed_requests,
+        },
+    };
+    let mut state = chain();
+    let mut book = RequestBook::new();
+    let mut actions = Vec::new();
+    let hash = [4; 32];
+    let end = (0xfcf6dd, 86399, 1000000007);
+    timed_requests(&mut book, &mut actions, (0xfcf6dd, 86397, 0), 88)
+        .submit_proposal(&ProposalStep::<()>::RequestAncestor { hash, argument: 5 });
+    assert_eq!(complete(&mut book, hash, end), Some(&BTreeSet::from([5])));
+    for (fraction, count) in [(6, 1), (7, 2), (8, 2)] {
+        let result = state.try_vote_with_requests(
+            &RoundState::new([1; 20], 4),
+            4,
+            &BTreeSet::from([[1; 20]]),
+            &Leader,
+            &BatchStore {
+                prefix: [0; 57],
+                primary: BatchMap::Tree(Default::default()),
+                fallback: BatchMap::Ring(Default::default()),
+            },
+            |_| unreachable!(),
+            timed_requests(
+                &mut book,
+                &mut actions,
+                (0xfd0016, 0, fraction),
+                90 + u64::from(fraction),
+            ),
+        );
+        assert_eq!(result, TryVoteOutcome::MissingTxBatch(BATCH));
+        assert_eq!(actions.len(), count);
+        assert_eq!(book[&hash].reasons, BTreeSet::from([3, 5]));
+    }
+    assert_eq!((actions[1].hash, actions[1].word), (hash, 97));
+    assert_eq!(book[&hash].requested_at, (0xfd0016, 0, 7));
+}
+
+#[test]
+fn parent_miss_requests_exact_nonzero_key_at_each_uncommitted_depth() {
+    use node115_consensus::voting::{
+        batch_lookup::{BatchMap, BatchStore, BatchValue},
+        request::{RequestAction, state::RequestBook, timed_requests},
+    };
+    let store = BatchStore {
+        prefix: [0; 57],
+        primary: BatchMap::Ring(Default::default()),
+        fallback: BatchMap::Tree([(BATCH, BatchValue::default())].into()),
+    };
+    for child in 2..=4 {
+        for bit in 0..256 {
+            let mut state = chain();
+            let mut key = [0; 32];
+            key[bit / 8] = 1 << (bit % 8);
+            state
+                .pending_blocks
+                .get_mut(&[child; 32])
+                .unwrap()
+                .parent_hash = key;
+            let mut actions = Vec::new();
+            let mut book = RequestBook::new();
+            for word in [17, 18] {
+                let result = state.try_vote_with_requests(
+                    &RoundState::new([1; 20], 4),
+                    4,
+                    &BTreeSet::from([[1; 20]]),
+                    &Leader,
+                    &store,
+                    |_| unreachable!(),
+                    timed_requests(&mut book, &mut actions, (0xfd0016, 0, 0), word),
+                );
+                assert_eq!(
+                    result,
+                    if child == 4 {
+                        TryVoteOutcome::MissingParentBlock(key)
+                    } else {
+                        TryVoteOutcome::IncompleteAncestorChain(key)
+                    }
+                );
+                assert_eq!(
+                    actions,
+                    [RequestAction {
+                        tag: (1 << 63) + 7,
+                        hash: key,
+                        word: 17
+                    }]
+                );
+                assert_eq!(book[&key].reasons, BTreeSet::from([4]));
+                assert_eq!((state.last_voted_round, state.min_vote_time_nanos), (2, 3));
+            }
+        }
+    }
+}

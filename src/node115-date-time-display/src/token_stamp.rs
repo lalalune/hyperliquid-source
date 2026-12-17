@@ -33,3 +33,10 @@ pub fn foundation_stamp_token<'de>(
 ) -> Result<Timestamp, serde_json::Error> {
     reader.deserialize_str(ReadTimestamp)
 }
+
+/// Allow the same reader to consume a field through Serde map or sequence access.
+impl<'de> serde_core::Deserialize<'de> for Timestamp {
+    fn deserialize<D: Deserializer<'de>>(reader: D) -> Result<Self, D::Error> {
+        reader.deserialize_str(ReadTimestamp)
+    }
+}

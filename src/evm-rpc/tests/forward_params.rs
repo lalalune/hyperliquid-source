@@ -153,3 +153,46 @@ fn integer_position_precedes_array_cleanup_and_duplicate_keys() {
     }
     assert!(rpc.backend.forwarded_raw_txs.is_empty());
 }
+
+#[test]
+fn byte_type_errors_consume_only_scalars() {
+    let mut rpc = server();
+    for (item, kind, column) in [
+        ("null", "null", 6),
+        ("false", "boolean `false`", 7),
+        (r#""\u0061""#, r#"string \"a\""#, 10),
+        ("[1]", "sequence", 2),
+        ("{}", "map", 2),
+    ] {
+        let reply = send(
+            &mut rpc,
+            &format!("{{\"bytes\":[0,\n  {item},256],\"bytes\":[]}}"),
+        );
+        assert!(
+            reply.contains(&format!(
+                "invalid type: {kind}, expected u8 at line 2 column {column}"
+            )),
+            "{reply}"
+        );
+    }
+    assert!(rpc.backend.forwarded_raw_txs.is_empty());
+}
+
+#[test]
+fn argument_type_errors_keep_the_first_value_and_map_cleanup_position() {
+    let mut rpc = server();
+    for (params, kind, position) in [
+        ("[255]", "integer `255`", "1 column 3"),
+        ("[true]", "boolean `true`", "1 column 4"),
+        ("[{\n  }]", "map", "2 column 3"),
+        ("[{\n  \"x\":1}]", "map", "2 column 2"),
+        (r#"{"bytes":null,"bytes":[]}"#, "null", "1 column 13"),
+    ] {
+        let reply = send(&mut rpc, params);
+        let expected = format!(
+            "invalid type: {kind}, expected a variable number of bytes represented as a hex string, an array of u8, or raw bytes at line {position}"
+        );
+        assert!(reply.contains(&expected), "{reply}");
+    }
+    assert!(rpc.backend.forwarded_raw_txs.is_empty());
+}

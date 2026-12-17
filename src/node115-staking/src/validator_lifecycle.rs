@@ -17,6 +17,7 @@ use std::time::Duration;
 
 use crate::delegation::StakingChain;
 use crate::jailing::{Address, JailingAction, JailingError, JailingTime, record_jail, submit_vote};
+use crate::snapshot::{history::StakeHistory, membership::StakeRow};
 
 /// Native tags from `0x2c77640`, `0x3c3d480`, `0x3c3a700`, `0x469b540`, `0x4225b80`.
 pub const TAG_ACTION_DISABLED_ON_CHAIN: u16 = 0x092; // 146
@@ -252,6 +253,8 @@ pub struct ValidatorLifecycleState {
     pub retired_signers: BTreeSet<Address>,
     /// The owner at value +8 for imported full records and every retirement made here.
     pub retired_signer_owners: BTreeMap<Address, Address>,
+    /// First word of +0x1e8 values. Missing for undated legacy inputs.
+    pub retired_signer_rounds: BTreeMap<Address, u64>,
 }
 
 // 0x15ed960 converts representable nonnegative seconds to nearest-even
@@ -373,7 +376,18 @@ impl ValidatorLifecycleState {
         }
     }
 
-    fn retire_signer(&mut self, signer: Address, owner: Address) {
+    fn retire_signer(
+        &mut self,
+        signer: Address,
+        owner: Address,
+        history: Option<&StakeHistory<StakeRow>>,
+    ) {
+        if let Some(history) = history {
+            self.retired_signer_rounds
+                .insert(signer, history.latest_round().unwrap_or(0));
+        } else {
+            self.retired_signer_rounds.remove(&signer);
+        }
         self.jailed_signers.insert(signer);
         self.retired_signers.insert(signer);
         self.retired_signer_owners.insert(signer, owner);
@@ -524,6 +538,19 @@ impl ValidatorLifecycleState {
         patch: ValidatorProfilePatch,
         skip_jail: bool,
     ) -> Result<(), ValidatorLifecycleError> {
+        self.patch_profile_with_history(now, validator, patch, skip_jail, None)
+    }
+
+    /// Supply the live history to date retirement. An empty store stamps
+    /// zero at 0x3c36e72. With no history input the stamp is unknown.
+    pub fn patch_profile_with_history(
+        &mut self,
+        now: JailingTime,
+        validator: Address,
+        patch: ValidatorProfilePatch,
+        skip_jail: bool,
+        history: Option<&StakeHistory<StakeRow>>,
+    ) -> Result<(), ValidatorLifecycleError> {
         if !self.permissionless && !self.allowlist.contains(&validator) {
             return Err(ValidatorLifecycleError::InvalidValidator);
         }
@@ -605,13 +632,26 @@ impl ValidatorLifecycleState {
         // 0x3c3ea31 skips retirement when all 20 signer bytes are unchanged.
         // Only a successful signer change reaches 0x3c36ba0 via 0x3c3ea49.
         if signer_changed {
-            self.retire_signer(old_signer, validator);
+            self.retire_signer(old_signer, validator, history);
         }
         Ok(())
     }
 
     /// Reconstructs `0x3c3dacd..0x3c3dadc` unregister zero-delegation check (`0x144`).
-    pub fn unregister_validator(&mut self, validator: Address) -> Result<(), ValidatorLifecycleError> {
+    pub fn unregister_validator(
+        &mut self,
+        validator: Address,
+    ) -> Result<(), ValidatorLifecycleError> {
+        self.unregister_validator_with_history(validator, None)
+    }
+
+    /// Supply the live history to date retirement. An empty store stamps
+    /// zero at 0x3c36e72. With no history input the stamp is unknown.
+    pub fn unregister_validator_with_history(
+        &mut self,
+        validator: Address,
+        history: Option<&StakeHistory<StakeRow>>,
+    ) -> Result<(), ValidatorLifecycleError> {
         let entry = self
             .validators
             .get(&validator)
@@ -626,7 +666,7 @@ impl ValidatorLifecycleState {
         self.missing_time_rows.remove(&validator);
         // The native unregister arm calls the same retirement writer at
         // 0x3c3e77b; retaining membership prevents immediate signer reuse.
-        self.retire_signer(signer, validator);
+        self.retire_signer(signer, validator, history);
         Ok(())
     }
 }
@@ -842,5 +882,47 @@ mod tests {
         st.validators.get_mut(&addr(1)).unwrap().total_delegated = 0;
         st.unregister_validator(addr(1)).unwrap();
         assert!(!st.validators.contains_key(&addr(1)));
+    }
+}
+
+impl crate::DelegationState {
+    /// Active map removal called at 0x3c3df4e. Absence is tolerated.
+    #[inline(never)]
+    fn remove_active_stake(&mut self, owner: &Address) -> Option<crate::ActiveValidatorStake> {
+        self.active_stakes.remove(owner)
+    }
+}
+
+impl ValidatorLifecycleState {
+    /// Unregister against live TokenDelegate state. The cached registration
+    /// amount can be stale in either direction. The +0x110 row is read only.
+    pub fn unregister_live(
+        &mut self,
+        owner: Address,
+        live: &mut crate::DelegationState,
+        history: &StakeHistory<StakeRow>,
+    ) -> Result<(), ValidatorLifecycleError> {
+        let total = live
+            .validator_total_delegated
+            .get(&owner)
+            .copied()
+            .unwrap_or(0);
+        if total != 0 {
+            return Err(ValidatorLifecycleError::CannotUnregisterWithDelegations {
+                total_delegated: total,
+            });
+        }
+        let signer = self
+            .validators
+            .get(&owner)
+            .ok_or(ValidatorLifecycleError::UnknownValidator)?
+            .profile
+            .signer;
+        live.remove_active_stake(&owner);
+        self.validators.remove(&owner);
+        live.validators.remove(&owner);
+        self.missing_time_rows.remove(&owner);
+        self.retire_signer(signer, owner, Some(history));
+        Ok(())
     }
 }

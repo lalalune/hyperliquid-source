@@ -43,7 +43,8 @@ EMPTY, DELETED = 0xFF, 0x80
 E14 = 10 ** 14
 
 AMOUNT = 0x44A9430
-CONVERTED = 0x44A94A3       # first instruction after the base conversion returns (observation point only)
+CONVERTED = 0x44A94A3       # first instruction after the base conversion returns (observation point only):
+                            # the loop's four words (0x3bebd0d..0x3bebd1d) are at [rsp+0x20]; 0x44a9430 reads word 0
 MAP1, MAP2 = 0x4716BE0, 0x4716CC0
 HASHER, SIPWRITE = 0x4717440, 0x45927A0
 PROBE1, PROBE2 = 0x3EE6740, 0x3EE69C0
@@ -408,7 +409,8 @@ class Harness:
         machine.real = frozenset(BODIES)
         for slot, (_, role) in HOOK_SLOTS.items():
             machine.slots[MARK_BASE + slot] = getattr(self, "on_" + role)
-        machine.watch[CONVERTED] = lambda: self.log.append(("converted",))
+        machine.watch[CONVERTED] = lambda: self.log.append(
+            ("converted",) + tuple(machine.memory.read(machine.regs[RSP] + 0x20 + 8 * i, 8) for i in range(4)))
         self.log = []
         self.used = 0x10000
 
@@ -892,17 +894,19 @@ def fmt_case(case):
 
 
 def classify(outcome, log, after):
-    conv, settle, inits, converted = [], [], [], False
+    conv, settle, inits, converted = [], [], [], None
     for event in log:
         if event[0] == "converted":
-            converted = True
+            converted = event[1:]
         elif event[0] == "event":
-            (settle if converted else conv).append(SITES[event[1]][1])
+            (settle if converted is not None else conv).append(SITES[event[1]][1])
         else:
             inits.append(event[1])
     conv_text, settle_text = "".join(conv) or "-", "".join(settle) or "-"
     if outcome[0] == "ret":
-        return "ret %d %s %s %s" % (signed(outcome[1]), conv_text, settle_text, after), "ret"
+        total, reserve, magnitude, adjusted = converted
+        return ("ret %d %d %d %d %d %s %s %s" % (signed(outcome[1]), signed(total), reserve, magnitude, signed(adjusted),
+                                                 conv_text, settle_text, after), "ret")
     assert not settle
     if outcome[0] == "bounds":
         _, role, index, length, partial, site = outcome
@@ -1052,7 +1056,8 @@ HEADER = """# indexed_amount_vectors.tsv: node #115 0x44a9430 run end to end on 
 # | U form n {userkey store(4)}* | F store(2) | = outcome.
 # store(w) = form(R ring|T tree) n {key w words}*; table = X buckets [controls-hex {row}*buckets] (X 0: none).
 # ready/after: first, second, third lazy default complete (1) or incomplete (0).
-# outcome: ret value conv settle after | map1|map2 index len conv after | bounds index len total reserve
+# outcome: ret value total reserve magnitude adjusted conv settle after (the four words the base loop returned)
+# | map1|map2 index len conv after | bounds index len total reserve
 # magnitude adjusted conv after | product conv after | zero conv after. Letters: O row offset, S signed,
 # U unsigned (conversion); U unsigned sum, T signed total (settlement); '-' none.
 """

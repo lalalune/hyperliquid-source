@@ -1,0 +1,203 @@
+//! Spot event projections at #115 0x51821b0 (filtered) and 0x5182640 (live).
+use super::dispatch::Taken;
+
+pub struct Token {
+    pub size_decimals: u8,
+    pub wei_decimals: u8,
+}
+
+pub struct Pair {
+    pub base: u64,
+    pub quote: u64,
+}
+
+pub struct Tables<'a> {
+    pub pairs: &'a [Pair],
+    pub tokens: &'a [Token],
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Error {
+    Pair,
+    Token,
+    Decimals,
+}
+
+pub enum Side {
+    First(u64),
+    Second(u64),
+}
+
+pub struct Status {
+    pub price: Option<f64>,
+    pub symbol: String,
+    pub trigger: Option<(f64, u8)>,
+    pub sizes: [f64; 2],
+    pub scaled: f64,
+    pub minutes: u64,
+    pub word: u64,
+    pub tail: [u8; 20],
+    pub flags: [u8; 3],
+}
+
+fn symbol(index: u64, side: Option<Side>) -> String {
+    const OFFSET: u64 = 100_000_000;
+    let id = match side {
+        Some(side) => {
+            let (series, digit) = match side {
+                Side::First(n) => (n, 0),
+                Side::Second(n) => (n, 1),
+            };
+            series.saturating_mul(10).saturating_add(OFFSET + digit)
+        }
+        None => index,
+    };
+    match id {
+        0 => "PURR/USDC".into(),
+        OFFSET.. => format!("#{}", id - OFFSET),
+        _ => format!("@{id}"),
+    }
+}
+
+// The complete #115 table uses successive binary64 multiplies, including
+// the rounding difference from the nearest decimal power at exponent 25.
+const POWERS: [f64; 256] = {
+    let mut out = [1.; 256];
+    let mut i = 1;
+    while i < out.len() {
+        out[i] = out[i - 1] * 10.;
+        i += 1;
+    }
+    out
+};
+
+impl Tables<'_> {
+    /// The side lookup receives the base token before either token check.
+    pub fn build(
+        &self,
+        row: &Taken,
+        lookup: impl FnOnce(u64) -> Option<Side>,
+    ) -> Result<Status, Error> {
+        let (index, fields, second, scaled, trigger, tail) = match row {
+            Taken::Live(w) => (w[0], &w[1..], w[6], w[7] as f64 / 1e8, None, &w[10..]),
+            Taken::Filtered(v) => (
+                v.selection,
+                &v.suffix[..],
+                0,
+                0.,
+                Some((v.prefix[0], v.prefix[1] as u8)),
+                &v.suffix[5..],
+            ),
+        };
+        let pair = self.pairs.get(index as usize).ok_or(Error::Pair)?;
+        let symbol = symbol(index, lookup(pair.base));
+        let token = |id: u64| self.tokens.get(id as usize).ok_or(Error::Token);
+        let size = |n: u64| {
+            if n == 0 {
+                return Ok(0.);
+            }
+            Ok(n as f64 / POWERS[token(pair.base)?.size_decimals as usize])
+        };
+        let sizes = [size(fields[0])?, size(second)?];
+        let rounded = (f64::from_bits(fields[1]) * 1000.).round();
+        let minutes = if rounded.is_finite() {
+            rounded as u64 / 60_000
+        } else {
+            0
+        };
+        let raw = fields[2];
+        let (price, trigger) = if raw == 0 && trigger.is_none() {
+            (None, None)
+        } else {
+            let exponent = token(pair.quote)?
+                .wei_decimals
+                .checked_sub(token(pair.base)?.size_decimals)
+                .ok_or(Error::Decimals)?;
+            let divisor = POWERS[exponent as usize];
+            (
+                (raw != 0).then(|| raw as f64 / divisor),
+                trigger.map(|(n, tag)| (n as f64 / divisor, tag)),
+            )
+        };
+        let flags = fields[3].to_le_bytes();
+        let mut block = [0; 24];
+        for (chunk, word) in block.chunks_exact_mut(8).zip(tail) {
+            chunk.copy_from_slice(&word.to_le_bytes());
+        }
+        let offset = if trigger.is_some() { 0 } else { 4 };
+        let bytes = block[offset..offset + 20].try_into().unwrap();
+        Ok(Status {
+            price,
+            symbol,
+            trigger,
+            sizes,
+            scaled,
+            minutes,
+            word: fields[4],
+            tail: bytes,
+            flags: [flags[2], flags[0], flags[1]],
+        })
+    }
+}
+
+use super::dispatch::{Event, State, try_dispatch};
+use std::collections::BTreeMap;
+
+/// Logical unique-key projections of the maps at book +72 and +216.
+/// A series stores the base token for each of its two sides.
+pub struct Series {
+    pub by_token: BTreeMap<u64, u64>,
+    pub sides: BTreeMap<u64, [u64; 2]>,
+}
+
+impl Series {
+    /// #115 0x3c087b0. Both the absent tag and inconsistent back
+    /// references select the ordinary symbol in the two spot builders.
+    pub fn lookup(&self, base: u64) -> Option<Side> {
+        let id = *self.by_token.get(&base)?;
+        let &[first, second] = self.sides.get(&id)?;
+        if first == base {
+            Some(Side::First(id))
+        } else if second == base {
+            Some(Side::Second(id))
+        } else {
+            None
+        }
+    }
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum DispatchError<E> {
+    Missing,
+    Build(Error),
+    Append(E),
+}
+
+impl Tables<'_> {
+    /// Spot visitors only. Build after the take and before vector growth.
+    /// A stop leaves earlier events visible and deferred keys out of the heap.
+    pub fn dispatch<E>(
+        &self,
+        series: &Series,
+        state: &mut State,
+        wanted: u64,
+        moment: [u8; 12],
+        mut append: impl FnMut(Event<Status>) -> Result<(), E>,
+    ) -> Result<(), DispatchError<E>> {
+        try_dispatch(state, wanted, |state, address, key| {
+            let row = state.take(address, key).ok_or(DispatchError::Missing)?;
+            let status = self
+                .build(&row, |base| series.lookup(base))
+                .map_err(DispatchError::Build)?;
+            append(Event {
+                tag: 4,
+                status,
+                reason: (1 << 63) + 1,
+                key,
+                moment,
+                address: *address,
+            })
+            .map_err(DispatchError::Append)
+        })
+    }
+}

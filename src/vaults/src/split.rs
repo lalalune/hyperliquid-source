@@ -2,6 +2,10 @@
 //!
 //! Anchored to node #115 evidence packet `research/work-items/vaults-split-body-115`.
 
+pub mod availability;
+mod live;
+pub use live::{settle_live_split, LiveDiagnostic, LiveStop};
+
 use std::collections::BTreeMap;
 use std::convert::Infallible;
 
@@ -127,8 +131,9 @@ pub fn execute_split_with_ledger(
         state,
         equity_of,
         ledger,
-        |lookup, key| Ok::<_, Infallible>(lookup(key)),
-        |state, key, delta, total, _| {
+        Ok,
+        |lookup, _, key| Ok::<_, Infallible>(lookup(key)),
+        |state, key, delta, total, _, _| {
             apply_reweight(state, key, delta, total);
             Ok(())
         },
@@ -151,8 +156,9 @@ pub fn execute_reweighted_split(
         state,
         equity_of,
         &mut req.fixed_balances(),
-        |lookup, key| Ok::<_, Infallible>(lookup(key)),
-        |state, key, delta, total, equity| {
+        Ok,
+        |lookup, _, key| Ok::<_, Infallible>(lookup(key)),
+        |state, key, delta, total, equity, _| {
             let change =
                 WeightChange::prepare_with_lookups(total, delta, owner(req), equity, report);
             rewrite(state, key, change);
@@ -226,8 +232,8 @@ pub fn execute_packed_split(
 }
 
 /// External calls made by the split around weight writeback.
-pub trait SplitLedger {
-    fn balance(&mut self, vault: Address) -> i64;
+pub trait SplitLedger<B = i64> {
+    fn balance(&mut self, vault: Address) -> B;
     fn apply(&mut self, movement: Movement, counter: &mut i64);
     fn overflow(&mut self, site: CounterOverflow);
     fn arithmetic(&mut self, _site: SplitArithmetic) {}
@@ -331,7 +337,8 @@ pub fn settle_packed_split(
         state,
         report,
         ledger,
-        |report, key| {
+        Ok,
+        |report, _, key| {
             let (amount, _) =
                 packed_amount_reporting(&key, initial.amounts, initial.values, |event| {
                     report(WeightDiagnostic::Conversion(key, event))
@@ -342,7 +349,7 @@ pub fn settle_packed_split(
             }
             Ok(amount.value)
         },
-        |state, key, delta, total, report| {
+        |state, key, delta, total, report, _| {
             let change = prepare_packed_weight(
                 total,
                 delta,
@@ -358,18 +365,19 @@ pub fn settle_packed_split(
     )
 }
 
-fn split_with_equity<C, E>(
+fn split_with_equity<C, E, B, L: SplitLedger<B>>(
     req: &SplitRequest,
     state: &mut SplitState,
     mut context: C,
-    ledger: &mut impl SplitLedger,
-    mut equity_of: impl FnMut(&mut C, Address) -> Result<i64, E>,
-    apply_reweight: impl FnOnce(&mut SplitState, Address, i64, i64, &mut C) -> Result<(), E>,
+    ledger: &mut L,
+    resolve: impl Fn(B) -> Result<i64, E>,
+    mut equity_of: impl FnMut(&mut C, &mut L, Address) -> Result<i64, E>,
+    apply_reweight: impl FnOnce(&mut SplitState, Address, i64, i64, &mut C, &mut L) -> Result<(), E>,
 ) -> Result<SplitOutcome, E> {
-    let mut total = equity_of(&mut context, req.vault)?;
+    let mut total = equity_of(&mut context, ledger, req.vault)?;
     if req.vault_tag as u32 == 2 && !req.child_vaults.is_empty() {
         for &child in &req.child_vaults {
-            let (sum, overflow) = sat_add_i64(total, equity_of(&mut context, child)?);
+            let (sum, overflow) = sat_add_i64(total, equity_of(&mut context, ledger, child)?);
             if overflow {
                 ledger.arithmetic(SplitArithmetic::ChildSum);
             }
@@ -393,7 +401,7 @@ fn split_with_equity<C, E>(
     let v = entry_before.share_fraction;
     let units_before = entry_before.basis_units;
 
-    let balance = ledger.balance(req.vault);
+    let balance = resolve(ledger.balance(req.vault))?;
     let exact = (base as i128) - (balance as i128);
     let (diff, overflow) = sat_sub_i64(base, balance);
     if overflow {
@@ -441,7 +449,7 @@ fn split_with_equity<C, E>(
         return Ok(SplitOutcome::None);
     }
 
-    if held > ledger.balance(req.vault) {
+    if held > resolve(ledger.balance(req.vault))? {
         return Ok(SplitOutcome::InsufficientLiquidBalance);
     }
 
@@ -460,7 +468,14 @@ fn split_with_equity<C, E>(
         -raw_apply
     };
 
-    apply_reweight(state, req.depositor, negative_delta, total, &mut context)?;
+    apply_reweight(
+        state,
+        req.depositor,
+        negative_delta,
+        total,
+        &mut context,
+        ledger,
+    )?;
 
     let Some(entry_now) = state.entries.get_mut(&req.depositor) else {
         return Ok(SplitOutcome::MissingAfterApplyPanic);

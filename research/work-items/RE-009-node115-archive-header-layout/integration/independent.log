@@ -1,0 +1,23 @@
+Static read-only data comparison for Linux x86-64 #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.14 GNU readelf (GNU Binutils) 2.47.20260726 GNU objdump (GNU Binutils) 2.47.20260726
+joins PR manifest verified 19 files (input lock refresh accounted separately)
+header-layout PR manifest verified 14 files (input lock refresh accounted separately)
+task-ownership PR manifest verified 12 files (input lock refresh accounted separately)
+Captured 53 distinct requested FDE extents from ELF .eh_frame via GNU readelf
+Independently decoded 3376 instructions in 32 selected .text FDEs
+Open 0x2b3ddb0 target 747 retained linked excerpt 720
+Open 0x2e4b3d0 target 354 retained linked excerpt 339
+Open 0x29b0880 target 227 retained linked excerpt 246
+Open 0x2b3ddb0 target 747 retained linked excerpt 720
+Open 0x2b3daa0 target 771 retained linked excerpt 744
+Caller checks 32 direct calls, 11 guards, 8 data references, 2 task descriptors, 14 methods
+Authenticated +0x309 hash, +0x330 body, 8 release displacements. Exactly 23 compiler displacements changed across conversion and admission, both still unmatched.
+Checked 3 signed jump tables, 8 encoded format programs, task name, panic literal and 7 source locations.
+point poll {'windows': 1, 'raw': 857, 'extent': 967, 'masked': 112, 'unmasked': 855}
+joins {'windows': 7, 'raw': 721, 'extent': 819, 'masked': 100, 'unmasked': 719}
+display recheck {'windows': 1, 'raw': 243, 'extent': 297, 'masked': 64, 'unmasked': 233}
+header-layout {'windows': 2, 'raw': 247, 'extent': 286, 'masked': 40, 'unmasked': 246}
+task-ownership {'windows': 9, 'raw': 1436, 'extent': 1660, 'masked': 228, 'unmasked': 1432}
+Verified 136 fields {2: 23, 9: 75, 4: 38} 11 GOT slots and 22 direct/FDE references
+Negative controls rejected 4357 {'task table entry': 20, 'redirected call': 32, 'jump table or literal': 276, 'changed instruction': 3485, 'changed operand': 544}
+Only retained complete bodies tested. Rust source and local compiler objects require a separate rebuild. No coverage changed. No captured execution.

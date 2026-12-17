@@ -1,0 +1,13 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14) GNU objdump (GNU Binutils for Ubuntu) 2.42
+research/work-items/RE-001-i3920-hip3-check-and-subdeployers/subdeployers.rs c718e78ed2af9a07c9b9920e8098872e67a583e4dd3f65c3ce2032dab59e21f9 rustc +1.95.0 --edition=2021 -O -Coverflow-checks=yes -Crelocation-model=pie -Ccodegen-units=16 -Csave-temps
+default
+FDE 0x469e170 0x469e2d2 8d486545e01b1d156457fb8cb7a4ae6e9308cfaa13555375e9006ef1bb0d65d4
+subdep_contains 370 354 None False [['000000000000003f', 'R_X86_64_PLT32', '_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h8cca64e96e87d5ffE-0x0000000000000004'], ['000000000000007a', 'R_X86_64_PLT32', '_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h96a32ec8e1fe0f46E-0x0000000000000004'], ['00000000000000c8', 'R_X86_64_GOTPCREL', 'memcmp-0x0000000000000004']]
+FDE 0x35bf6c0 0x35bf830 a472d20675f641fd10fc489c69c9947a53d7409e69ff670dccd3317d4f9e10fa
+search_tree 368 368 368 True []
+FDE 0x4552d70 0x4553089 8bac9fb4cd1ff7e6a5095092e4bc0c4de74364c8ffe240c80869602ae8030abd
+binary_search_by 793 793 793 True []
+compact -Cllvm-args=--tail-dup-placement=false
+FDE 0x469e170 0x469e2d2 8d486545e01b1d156457fb8cb7a4ae6e9308cfaa13555375e9006ef1bb0d65d4
+subdep_contains 354 354 211 False [['000000000000003f', 'R_X86_64_PLT32', '_ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17h8cca64e96e87d5ffE-0x0000000000000004'], ['000000000000006f', 'R_X86_64_PLT32', '_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h96a32ec8e1fe0f46E-0x0000000000000004'], ['00000000000000bd', 'R_X86_64_GOTPCREL', 'memcmp-0x0000000000000004']]

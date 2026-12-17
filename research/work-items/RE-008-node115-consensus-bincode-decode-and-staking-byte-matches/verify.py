@@ -609,6 +609,15 @@ def collect_existing_claimed_intervals() -> list[tuple[int, int, str]]:
             d = json.loads(p.read_text(encoding="utf-8"))
         except Exception:
             continue
+        # RE-012 records Location xrefs over unwind ranges. These observations
+        # include the heartbeat body but make no rebuilt-byte claim. Preserve
+        # all other interval checks, including future comparison fields.
+        if (p.parent.name == "RE-012-node115-node-src-location-fde-census"
+                and p.name == "records.json" and d.get("work_item") == p.parent.name
+                and d.get("target", {}).get("sha256") == TARGET_SHA256
+                and "No byte identity is claimed" in d.get("limits", "")):
+            observation = {"body_sha256", "bytes", "class", "end", "files", "sites", "start"}
+            d["fdes"] = [row for row in d["fdes"] if set(row) != observation]
         sub: list[tuple[int, int]] = []
         _collect_intervals(d, sub)
         rel = str(p.relative_to(REPO))

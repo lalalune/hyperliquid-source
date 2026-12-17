@@ -773,6 +773,16 @@ impl RemovalTree {
     }
 
     pub fn remove(&mut self, key: u64) -> Option<[u8; 64]> {
+        self.remove_with_release(key, |_, _| {})
+    }
+
+    /// Report retired (offset, size) pairs in allocator call order.
+    /// The backing image stays intact. The observer must not unwind.
+    pub fn remove_with_release(
+        &mut self,
+        key: u64,
+        release: impl FnMut(usize, usize),
+    ) -> Option<[u8; 64]> {
         let Entry::Occupied { node, height, slot } = search(&self.0, 8, key)? else {
             return None;
         };
@@ -793,7 +803,7 @@ impl RemovalTree {
         let new = self.count(leaf) - 1;
         self.rows((leaf, index + 1), (leaf, index), new - index);
         set_count(&mut self.0, leaf, new);
-        self.repair(leaf);
+        self.repair(leaf, release);
         let len = self.len() - 1;
         self.0[24..32].copy_from_slice(&len.to_le_bytes());
         Some(old)
@@ -801,7 +811,7 @@ impl RemovalTree {
 
     // 0x359e880 chooses the left sibling whenever available. 0x34af540
     // repeats that decision on internal nodes after a separator disappears.
-    fn repair(&mut self, mut node: usize) {
+    fn repair(&mut self, mut node: usize, mut release: impl FnMut(usize, usize)) {
         let mut internal = false;
         while self.count(node) < CAPACITY / 2 {
             let parent = word(&self.0, node + PARENT).unwrap() as usize;
@@ -812,6 +822,7 @@ impl RemovalTree {
                     self.0[8..16].copy_from_slice(&root.to_le_bytes());
                     self.0[16..24].copy_from_slice(&height.to_le_bytes());
                     self.0[root + PARENT..root + PARENT + 8].fill(0);
+                    release(node, INTERNAL); // 0x3903842
                 }
                 break;
             }
@@ -832,6 +843,8 @@ impl RemovalTree {
                 self.rows((parent, pivot + 1), mid, n - pivot);
                 self.edges((parent, pivot + 2), (parent, pivot + 1), n - pivot);
                 set_count(&mut self.0, parent, n);
+                // 0x3530082 retires the right sibling before ascending.
+                release(right, if internal { INTERNAL } else { CHILDREN });
                 node = parent;
                 internal = true;
             } else if edge != 0 {
@@ -869,7 +882,12 @@ fn removing_separator_can_shrink_the_root() {
     assert_eq!(tree.remove(12), None);
     assert_eq!(tree.image(), image);
     tree.remove(0).unwrap();
-    tree.remove(6).unwrap();
+    let root = word(tree.image(), 8).unwrap() as usize;
+    let right = tree.child(root, 1);
+    let mut retired = Vec::new();
+    tree.remove_with_release(6, |node, size| retired.push((node, size)))
+        .unwrap();
+    assert_eq!(retired, [(right, CHILDREN), (root, INTERNAL)]);
     assert_eq!(word(tree.image(), 16), Some(0));
     assert_eq!(tree.len(), 10);
     assert_eq!(word(tree.image(), 32), Some(7));
@@ -903,6 +921,16 @@ impl Iterator for SourceCursor {
     type Item = (u64, [u8; 64]);
 
     fn next(&mut self) -> Option<Self::Item> {
+        self.next_with_release(|_, _| {})
+    }
+}
+
+impl SourceCursor {
+    /// A final call after the last row releases the remaining right spine.
+    pub fn next_with_release(
+        &mut self,
+        mut release: impl FnMut(usize, usize),
+    ) -> Option<(u64, [u8; 64])> {
         if self.node == 0 {
             return None;
         }
@@ -915,10 +943,13 @@ impl Iterator for SourceCursor {
         while self.slot == self.tree.count(self.node) {
             let child = self.node;
             self.node = word(image, child + PARENT).unwrap() as usize;
+            if self.node != 0 {
+                self.slot = edge_index(image, child);
+            }
+            release(child, if self.height == 0 { CHILDREN } else { INTERNAL });
             if self.node == 0 {
                 return None;
             }
-            self.slot = edge_index(image, child);
             self.height += 1;
         }
         let key = word(image, self.node + KEYS + 8 * self.slot).unwrap();

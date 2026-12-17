@@ -26,18 +26,25 @@ pub type CheckedArchiveRow =
 #[derive(Debug, Deserialize, PartialEq, Eq)]
 #[serde(try_from = "SealedBlockWire")]
 pub struct CheckedBlock {
+    sealed: CheckedHeader,
+    body: BlockBody<SignedTransaction>,
+}
+
+// The cache belongs to the header. 0x176cd4c writes the supplied hash
+// at +0x309 and 0x176cd79 places the body after both at +0x330.
+#[derive(Debug, PartialEq, Eq)]
+struct CheckedHeader {
     header: Header,
     hash: OnceCell<B256>,
-    body: BlockBody<SignedTransaction>,
 }
 
 impl CheckedBlock {
     pub fn header(&self) -> &Header {
-        &self.header
+        &self.sealed.header
     }
 
     pub fn hash(&self) -> B256 {
-        *self.hash.get_or_init(|| self.header.hash_slow())
+        *self.sealed.hash.get_or_init(|| self.header().hash_slow())
     }
 
     pub fn body(&self) -> &BlockBody<SignedTransaction> {
@@ -102,8 +109,10 @@ impl From<TransactionSignedWire> for SignedTransaction {
 #[inline(never)]
 fn assemble(value: SealedBlockWire) -> CheckedBlock {
     CheckedBlock {
-        header: value.header.header,
-        hash: OnceCell::with_value(value.header.hash),
+        sealed: CheckedHeader {
+            header: value.header.header,
+            hash: OnceCell::with_value(value.header.hash),
+        },
         body: BlockBody {
             transactions: value
                 .body
@@ -123,7 +132,7 @@ impl TryFrom<SealedBlockWire> for CheckedBlock {
     #[inline(never)]
     fn try_from(value: SealedBlockWire) -> Result<Self, Self::Error> {
         let block = assemble(value);
-        let header = &block.header;
+        let header = block.header();
         let body = &block.body;
         const INVALID: &str = "invalid archived block";
         if header.hash_slow() != block.hash() {
@@ -151,4 +160,20 @@ impl TryFrom<SealedBlockWire> for CheckedBlock {
         }
         Ok(block)
     }
+}
+
+#[test]
+fn supplied_hash_is_inside_the_checked_header() {
+    // #115 0x176cd45..0x176cd53 writes the 32 bytes at +0x309.
+    let sealed = CheckedHeader {
+        header: Header::default(),
+        hash: OnceCell::with_value(B256::repeat_byte(0x63)),
+    };
+    let cached = sealed.hash.get().expect("initialized from the wire");
+    assert_eq!(std::mem::offset_of!(CheckedHeader, hash), 0x300);
+    assert_eq!(
+        std::ptr::from_ref(cached).addr() - std::ptr::from_ref(&sealed).addr(),
+        0x309
+    );
+    assert_eq!(*cached, B256::repeat_byte(0x63));
 }

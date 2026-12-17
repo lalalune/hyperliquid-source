@@ -476,7 +476,106 @@ impl Admitted<'_> {
     }
 }
 
+/// Vault may enter with negative equity (#115 0x421a3c0).
+#[inline(never)]
+pub fn allows_negative(address: &[u8; 20]) -> bool {
+    address
+        == &[
+            46, 61, 148, 240, 86, 39, 3, 178, 92, 131, 48, 138, 5, 4, 109, 218, 249, 168, 221, 20,
+        ]
+        || address
+            == &[
+                176, 165, 95, 19, 210, 47, 102, 230, 212, 149, 172, 152, 17, 56, 65, 178, 50, 110,
+                149, 64,
+            ]
+        || address
+            == &[
+                94, 23, 126, 94, 57, 192, 244, 228, 33, 245, 134, 90, 109, 139, 238, 216, 217, 33,
+                203, 112,
+            ]
+        || address
+            == &[
+                46, 213, 196, 72, 78, 163, 255, 139, 87, 213, 242, 251, 21, 42, 64, 217, 242, 182,
+                131, 8,
+            ]
+        || address
+            == &[
+                106, 135, 80, 164, 204, 207, 253, 179, 148, 167, 187, 233, 212, 208, 220, 239, 35,
+                251, 20, 23,
+            ]
+        || address
+            == &[
+                208, 118, 28, 40, 25, 69, 236, 8, 77, 50, 68, 21, 187, 6, 6, 190, 44, 141, 243, 130,
+            ]
+        || address
+            == &[
+                203, 244, 223, 186, 140, 223, 149, 88, 232, 21, 83, 176, 143, 13, 124, 145, 11,
+                140, 78, 144,
+            ]
+        || address
+            == &[
+                79, 190, 99, 77, 51, 40, 177, 213, 111, 16, 91, 136, 126, 210, 93, 203, 44, 113,
+                184, 141,
+            ]
+}
+/// Bypass the vault share test or the source reserve lookup (#115 0x421a520).
+#[inline(never)]
+pub fn reserve_exempt(address: &[u8; 20]) -> bool {
+    address
+        == &[
+            1, 4, 97, 193, 78, 20, 106, 195, 95, 228, 34, 113, 189, 193, 19, 78, 227, 28, 112, 58,
+        ]
+        || address
+            == &[
+                49, 202, 131, 149, 207, 131, 125, 224, 139, 36, 218, 63, 102, 14, 119, 118, 29,
+                251, 151, 75,
+            ]
+        || address
+            == &[
+                118, 132, 132, 247, 226, 235, 182, 117, 197, 120, 56, 54, 108, 2, 174, 153, 186,
+                42, 155, 8,
+            ]
+        || address
+            == &[
+                198, 76, 192, 11, 70, 16, 27, 212, 10, 161, 195, 18, 17, 149, 232, 92, 11, 9, 24,
+                216,
+            ]
+        || address
+            == &[
+                7, 190, 213, 192, 131, 6, 224, 38, 121, 126, 94, 169, 60, 41, 58, 188, 86, 115,
+                194, 173,
+            ]
+        || address
+            == &[
+                147, 226, 85, 29, 130, 29, 218, 16, 128, 163, 114, 240, 176, 75, 134, 70, 131, 32,
+                51, 61,
+            ]
+        || address
+            == &[
+                161, 80, 153, 163, 11, 191, 46, 104, 148, 45, 111, 76, 67, 215, 13, 4, 250, 234,
+                176, 160,
+            ]
+        || address
+            == &[
+                223, 194, 75, 7, 123, 193, 66, 90, 209, 222, 167, 91, 203, 111, 129, 88, 225, 13,
+                243, 3,
+            ]
+}
+
 impl<'a> Transfer<'a> {
+    /// Use the vault key for both transfer guards. Source exemptions are
+    /// evaluated separately when the capacity lookup is reached.
+    pub fn admit_by_address<E>(
+        self,
+        map: &BTreeMap<[u8; 20], Value>,
+        lookup: impl FnMut([u8; 20]) -> Result<i64, E>,
+        available: impl FnOnce([u8; 20]) -> Result<u64, E>,
+        report: impl FnMut(AdmissionEvent),
+    ) -> Result<Admitted<'a>, AdmissionStop<E>> {
+        let guards = [allows_negative(&self.vault), reserve_exempt(&self.vault)];
+        self.try_admit(map, guards, lookup, available, report)
+    }
+
     /// The two membership bits are results for this vault from the pure
     /// predicates at 0x421a3c0 and 0x421a520, respectively.
     pub fn admit<E>(

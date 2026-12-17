@@ -176,3 +176,50 @@ fn captured_minima_and_limit_drive_admission_until_replacement_or_eviction() {
     history.capture(6, Some(0), &live, 1);
     assert!(admitted(&history, 12));
 }
+
+#[test]
+fn rotation_and_unregister_use_the_tail_but_release_only_on_a_newer_resolved_key() {
+    use node115_staking::snapshot::membership::HistoryPolicy;
+    let mut state = profiles();
+    let live = DelegationState::default();
+    let mut history = StakeHistory {
+        anchor: 1,
+        rows: HistoryRows::Tree(Default::default()),
+    };
+    state
+        .unregister_validator_with_history([1; 20], Some(&history))
+        .unwrap();
+    assert_eq!(state.retired_signer_rounds[&[11; 20]], 0);
+    history.capture(1, None, &live, 4);
+    history.capture(1801, None, &live, 4);
+    let mut profile = state.validators[&[2; 20]].profile.clone();
+    profile.signer = [22; 20];
+    state
+        .patch_profile_with_history(NOW, [2; 20], profile.clone().into(), true, Some(&history))
+        .unwrap();
+    assert_eq!(state.retired_signer_rounds[&[12; 20]], 1801);
+    state.jailed_until.insert([12; 20], NOW);
+    let tick =
+        |history: &mut StakeHistory<StakeRow>, state: &mut ValidatorLifecycleState, clock| {
+            history.tick_retirements(
+                state,
+                HistoryPolicy {
+                    interval: 1,
+                    capacity: 4,
+                },
+                1802,
+                clock,
+                None,
+                &live,
+            );
+        };
+    tick(&mut history, &mut state, 2001);
+    assert!(!state.jailed_signers.contains(&[11; 20]));
+    assert!(state.jailed_signers.contains(&[12; 20]));
+    profile.signer = [12; 20];
+    assert!(state.change_profile(NOW, [2; 20], profile.clone()).is_err());
+    tick(&mut history, &mut state, 2002);
+    assert!(!state.jailed_signers.contains(&[12; 20]));
+    assert_eq!(state.jailed_until[&[12; 20]], NOW);
+    state.change_profile(NOW, [2; 20], profile).unwrap();
+}

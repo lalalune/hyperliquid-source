@@ -1,4 +1,6 @@
-use node115_certificate_caller::{NestedScratch, replay_rules, replay_timeout_ring};
+use node115_certificate_caller::{
+    NestedScratch, replay_rules, replay_timeout_ring, replay_timeout_tree,
+};
 use node115_nested_certificate_decision::{
     Context, StakeSetProvider,
     sigmap::SigMap,
@@ -33,7 +35,7 @@ fn put(b: &mut [u8], i: usize, x: u64) {
 
 #[test]
 fn timeout_to_rules() {
-    for head in [1usize, 3, 7] {
+    for head in [1usize, 3, 7, 0] {
         for case in 0..=10 {
             let mut block = [0; 376];
             put(&mut block, 168, (1 << 63) + 1);
@@ -69,6 +71,19 @@ fn timeout_to_rules() {
                     },
                 );
                 row[32..97].fill(50 + n as u8);
+            }
+            // Head zero selects a separate two-key tree fixture.
+            let mut leaf = [0u8; 0x458];
+            if head == 0 {
+                put(qc, 104, 1 << 63);
+                put(qc, 112, 1);
+                if case != 2 {
+                    leaf[0x456] = 2;
+                    for (i, row) in slots[..2].iter().enumerate() {
+                        leaf[0x378 + i * 20..][..20].copy_from_slice(&row[..20]);
+                        leaf[i * 80..][..73].copy_from_slice(&row[24..97]);
+                    }
+                }
             }
             let st = Snapshot {
                 case,
@@ -118,16 +133,12 @@ fn timeout_to_rules() {
                 |_| panic!(),
                 &[],
                 |o, t, s| {
-                    replay_timeout_ring(
-                        o,
-                        t,
-                        s,
-                        &ctx,
-                        &st,
-                        [66; 72],
-                        &slots,
-                        nested,
-                        |dst, set, pair, r, rows| {
+                    let reduce =
+                        |dst: &mut [u8; 72],
+                         set: &StakeSet,
+                         pair: [u64; 2],
+                         r: u64,
+                         rows: &[node115_certificate_caller::TimeoutRow]| {
                             st.events.borrow_mut().push('v');
                             assert!(std::ptr::eq(set, &st.set));
                             assert_eq!((pair, r), ([17, 5], 9));
@@ -138,8 +149,12 @@ fn timeout_to_rules() {
                                 vec![([1; 20], 2, [50; 65]), ([2; 20], 5, [51; 65])]
                             );
                             dst[0] = if case == 8 { 9 } else { 46 };
-                        },
-                    )
+                        };
+                    if head == 0 {
+                        replay_timeout_tree(o, t, s, &ctx, &st, [66; 72], &[&leaf], nested, reduce)
+                    } else {
+                        replay_timeout_ring(o, t, s, &ctx, &st, [66; 72], &slots, nested, reduce)
+                    }
                     .unwrap()
                 },
                 |_, _, _| panic!(),
@@ -159,7 +174,9 @@ fn timeout_to_rules() {
                 2 | 5 | 6 => (8, "s"),
                 3 | 4 | 10 => (11, "s"),
                 7 => {
-                    let words = if head == 1 {
+                    let words = if head == 0 {
+                        [5, 1, 0, 2, 1, 0, 1, 0, 0]
+                    } else if head == 1 {
                         [5, 4096, 4096, 4408, 4408, 0, 4408, 4096, 3]
                     } else {
                         [5, 4512, 4512, 4200, 4200, 0, 4512, 4096, 1]

@@ -13,8 +13,11 @@ path = "lib.rs"
 [features]
 native = ["dep:base64", "dep:node115-db", "dep:node115-rocksdb-checkpoint"]
 archive-index = ["native"]
+async-reader = ["native", "dep:anyhow", "dep:tokio"]
 
 [dependencies]
+anyhow = { path = "../../node115-base/vendor/anyhow-1.0.86", optional = true }
+tokio = { version = "=1.52.3", default-features = false, features = ["rt"], optional = true }
 alloy-consensus = { version = "=2.1.1", default-features = false, features = ["serde", "std"] }
 alloy-eips = { version = "=2.1.1", default-features = false, features = ["serde"] }
 alloy-primitives = { version = "=1.7.3", default-features = false, features = ["serde"] }

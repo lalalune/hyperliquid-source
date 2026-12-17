@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 
 // 0x38dfb50 starts with 256 empty maps. Its loop writes indices 1..=255.
 // Only the first 50 entries can be selected by this resolver.
-static BUILTINS: LazyLock<[TierStorage; 256]> = LazyLock::new(|| {
+pub(crate) static BUILTINS: LazyLock<[TierStorage; 256]> = LazyLock::new(|| {
     std::array::from_fn(|i| {
         let mut rows = VecDeque::new();
         if let Some(leverage) = NonZeroU8::new(i as u8) {

@@ -723,14 +723,62 @@ impl<L> NonValidatorGossip<L> {
         ) -> Result<Option<net_utils::GossipStatus>, node_runtime::NodeError>,
         wait: impl FnMut(std::time::Duration) -> Result<(), node_runtime::NodeError>,
     ) -> Result<node_runtime::LocalStateDecision, node_runtime::NodeError> {
-        use node_runtime::gossip_config::GossipStartup;
-        let config = match &self.gossip {
-            GossipStartup::Fixed(config) => config,
-            GossipStartup::Override(file) => file.current(),
-        };
+        let config = self.current_config();
         let plan = checkpoint.prepare(age, Some(&config.root_node_ips), || {
             unreachable!("mode 2 always supplies a gossip configuration")
         });
         plan.resolve(query, wait)
+    }
+}
+
+/// Input to the next mode-2 stage, before any catch-up poll. Stale and
+/// missing both carry a snapshot independent of the status reply map.
+#[cfg(unix)]
+#[derive(Debug, PartialEq, Eq)]
+pub enum CheckpointHandoff {
+    Fresh(node_runtime::LocalAbciCheckpoint),
+    Stale(node_runtime::GossipConfigInner),
+    Missing(node_runtime::GossipConfigInner),
+}
+
+#[cfg(unix)]
+impl<L> NonValidatorGossip<L> {
+    fn current_config(&self) -> &node_runtime::GossipConfigInner {
+        use node_runtime::gossip_config::GossipStartup;
+        match &self.gossip {
+            GossipStartup::Fixed(config) => config,
+            GossipStartup::Override(file) => file.current(),
+        }
+    }
+
+    /// None is the decoded missing outcome (H+3), including lookup misses.
+    /// The caller supplies the chain byte separately from the restored
+    /// checkpoint fields. A failed chain assertion becomes an offline error.
+    pub fn select_checkpoint(
+        &self,
+        restored: Option<(node_runtime::Chain, node_runtime::LocalAbciCheckpoint)>,
+        age: std::time::Duration,
+        query: impl FnMut(
+            std::net::Ipv4Addr,
+            std::time::Duration,
+        ) -> Result<Option<net_utils::GossipStatus>, node_runtime::NodeError>,
+        wait: impl FnMut(std::time::Duration) -> Result<(), node_runtime::NodeError>,
+    ) -> Result<CheckpointHandoff, node_runtime::NodeError> {
+        use node_runtime::LocalStateDecision::*;
+        let Some((chain, mut state)) = restored else {
+            return Ok(CheckpointHandoff::Missing(self.current_config().clone()));
+        };
+        match self.check_checkpoint(&mut state, age, query, wait)? {
+            // 0x2af4a67 bypasses the catch-up child. Only this arm has a
+            // restored state to compare at 0x2af5265 or 0x2af536c.
+            UseLocal if chain != self.current_config().chain => Err(node_runtime::NodeError::Chain),
+            UseLocal => Ok(CheckpointHandoff::Fresh(state)),
+            // 0x2af49c9 reloads the configuration even for a vector result.
+            StaleTooFarBehind | StaleHardfork => {
+                Ok(CheckpointHandoff::Stale(self.current_config().clone()))
+            }
+            InitializeForUpgrade => unreachable!("requires validator addresses"),
+            InsufficientRpcStatuses => unreachable!("resolve retries insufficient rounds"),
+        }
     }
 }

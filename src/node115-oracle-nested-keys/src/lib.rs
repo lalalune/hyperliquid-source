@@ -152,3 +152,4 @@ pub fn filtered_keys<'a>(
 pub mod dispatch;
 pub mod event_vec;
 pub mod native_filter;
+pub mod spot;

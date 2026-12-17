@@ -1,0 +1,68 @@
+{
+  "bodies": [
+    {
+      "label": "DelegationState::remove_active_stake",
+      "address": "0x3ce5780",
+      "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "file": "first.hex",
+      "offset": 0,
+      "size": 9,
+      "source_sha256": "2deadc8fe8cef38809ee162c6398bac075cc70f1c62f5351929e7c15c69fc4ce",
+      "dependency": null,
+      "target_size": 668,
+      "target_body_sha256": "470eb06a87c9399ca0f49398407f3ab677c042dd99d5bca1730a756d089d9d4d",
+      "raw_equal": false,
+      "comparison_mode": "extent-mismatch"
+    },
+    {
+      "label": "BTreeMap::remove",
+      "address": "0x3ce5780",
+      "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "file": "first-alloc.hex",
+      "offset": 0,
+      "size": 447,
+      "source_sha256": "f199bea3341d27f86855a5da697ec59b399d2ccc1a88b8033b244cf31a578159",
+      "dependency": "rust-alloc",
+      "target_size": 668,
+      "target_body_sha256": "470eb06a87c9399ca0f49398407f3ab677c042dd99d5bca1730a756d089d9d4d",
+      "raw_equal": false,
+      "comparison_mode": "extent-mismatch"
+    },
+    {
+      "label": "DelegationState::remove_active_stake",
+      "address": "0x3ce5780",
+      "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "file": "repeat.hex",
+      "offset": 0,
+      "size": 9,
+      "source_sha256": "2deadc8fe8cef38809ee162c6398bac075cc70f1c62f5351929e7c15c69fc4ce",
+      "dependency": null,
+      "target_size": 668,
+      "target_body_sha256": "470eb06a87c9399ca0f49398407f3ab677c042dd99d5bca1730a756d089d9d4d",
+      "raw_equal": false,
+      "comparison_mode": "extent-mismatch"
+    },
+    {
+      "label": "BTreeMap::remove",
+      "address": "0x3ce5780",
+      "artifact_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+      "file": "repeat-alloc.hex",
+      "offset": 0,
+      "size": 447,
+      "source_sha256": "f199bea3341d27f86855a5da697ec59b399d2ccc1a88b8033b244cf31a578159",
+      "dependency": "rust-alloc",
+      "target_size": 668,
+      "target_body_sha256": "470eb06a87c9399ca0f49398407f3ab677c042dd99d5bca1730a756d089d9d4d",
+      "raw_equal": false,
+      "comparison_mode": "extent-mismatch"
+    }
+  ],
+  "cases": 960,
+  "counts": {
+    "149": 192,
+    "324": 576,
+    "418": 192
+  },
+  "output_sha256": "aa2f909742cdef50fdfa8450f87ddead31aa8cefc91166458e521ee0cf9e4977",
+  "controls": 16
+}

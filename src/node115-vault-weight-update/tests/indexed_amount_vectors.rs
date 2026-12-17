@@ -140,6 +140,8 @@ struct Case {
     addresses: ThirdIndex,
     factors: AmountStore<22>,
     expected: Observed,
+    /// The four words `0x3beb980` returned to `0x44a9430` (returning cases only).
+    words: Option<BaseTotals>,
 }
 
 fn parse(line: &str, swap: bool) -> Case {
@@ -216,8 +218,18 @@ fn parse(line: &str, swap: bool) -> Case {
     let factors = t.store::<22>(&[11, 15]);
     t.tag("=");
 
+    let mut words = None;
     let (outcome, conversion, settlement) = match t.word() {
-        "ret" => (Outcome::Value(t.i64()), t.letters(), t.letters()),
+        "ret" => {
+            let value = t.i64();
+            words = Some(BaseTotals {
+                total: t.i64(),
+                reserve: t.u64(),
+                magnitude: t.u64(),
+                adjusted_start: t.i64(),
+            });
+            (Outcome::Value(value), t.letters(), t.letters())
+        }
         "map1" | "map2" => {
             let outcome = Outcome::Table {
                 index: t.usize(),
@@ -262,6 +274,7 @@ fn parse(line: &str, swap: bool) -> Case {
             settlement,
             after,
         },
+        words,
     }
 }
 
@@ -320,8 +333,9 @@ enum Entry {
     WithParameters,
 }
 
-/// Run one entry point on fresh lazy defaults (initialized as the native statics were).
-fn run(case: &Case, entry: Entry) -> Observed {
+/// Run one entry point on fresh lazy defaults (initialized as the native statics were). Also
+/// returns the totals `convert_rows` produced inside `amount` (only nonempty stores convert).
+fn run(case: &Case, entry: Entry) -> (Observed, Option<BaseTotals>) {
     let base_fallback = OnceLock::new();
     let held_fallback = OnceLock::new();
     let third_fallback = OnceLock::new();
@@ -362,11 +376,15 @@ fn run(case: &Case, entry: Entry) -> Observed {
     let mut conversion = String::new();
     let mut settlement = String::new();
     let mut stop = None;
+    let mut converted = None;
     let result = catch_unwind(AssertUnwindSafe(|| match entry {
         Entry::Amount => amounts.amount(
             case.key,
             |cell| match cell.convert_rows(&case.params, |e| conversion.push(conversion_letter(e))) {
-                Ok(totals) => totals.total,
+                Ok(totals) => {
+                    converted = Some(totals);
+                    totals.total
+                }
                 Err(reason) => {
                     // The native conversion does not return here; neither may the caller.
                     stop = Some(reason);
@@ -402,12 +420,13 @@ fn run(case: &Case, entry: Entry) -> Observed {
     ]
     .iter()
     .collect();
-    Observed {
+    let observed = Observed {
         outcome,
         conversion,
         settlement,
         after,
-    }
+    };
+    (observed, converted)
 }
 
 /// Keep the model's expected table panics out of the test output; other panics still print.
@@ -430,8 +449,19 @@ fn check(entry: Entry, swap: bool) -> [usize; 3] {
     let mut counts = [0; 3];
     for line in lines {
         let case = parse(line, swap);
-        let observed = run(&case, entry);
-        assert_eq!(observed, case.expected, "case {} {entry:?} swap {swap}", case.name);
+        let (observed, converted) = run(&case, entry);
+        let context = format!("case {} {entry:?} swap {swap}", case.name);
+        assert_eq!(observed, case.expected, "{context}");
+        if let (Entry::Amount, Some(words)) = (entry, case.words) {
+            match converted {
+                Some(totals) => assert_eq!(totals, words, "{context}: loop words"),
+                // `amount` skips the loop for an empty store; the native loop returns (start, 0, 0, start).
+                None => assert!(
+                    words.reserve == 0 && words.magnitude == 0 && words.total == words.adjusted_start,
+                    "{context}: empty-store loop words {words:?}"
+                ),
+            }
+        }
         counts[match observed.outcome {
             Outcome::Value(_) => 0,
             Outcome::Table { .. } => 1,

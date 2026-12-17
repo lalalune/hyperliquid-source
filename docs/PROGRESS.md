@@ -8,25 +8,25 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 577,222 | 787 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 578,306 | 791 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 14,253 | 62 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 24,575 | 69 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 22,461 | 79 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 101,979 | 278 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 104,923 | 285 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 36,858 | 143 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 241,615 | 672 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 284,077 | 676 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 181,145 | 182 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 111,830 | 421 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 114,281 | 516 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 115,029 | 518 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 53,119 | 249 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 35,138 | 149 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 46,994 | 141 |
-| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 39,122 | 155 |
+| [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 42,979 | 158 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 124,790 | 417 |
-| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 134,732 | 309 |
+| [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 135,086 | 310 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 12,166 | 79 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 45,593 | 168 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 14,404 | 24 |
@@ -48,7 +48,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | rust-core | 4,816,645/4,858,280 (99.14%) | 7,690/10,644 (72.25%) | 10,644/10,644 (100.00%) |
 | node115 | rust-std | 440,253/452,865 (97.22%) | 553/1,021 (54.16%) | 1,021/1,021 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 10,847,598/11,088,209 (97.83%) | 34,656/42,479 (81.58%) | 42,479/42,479 (100.00%) |
+| node115 | vendored-crates | 10,847,935/11,088,422 (97.83%) | 34,668/42,480 (81.61%) | 42,480/42,480 (100.00%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -82,9 +82,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,436,071/83,719,936 bytes (36.35463%). Raw-equal positions: 29,948,745/83,719,936 (35.77254%). Whole ELF reproduced: no.
+Compared .text: 30,487,733/83,719,936 bytes (36.41634%). Raw-equal positions: 29,992,589/83,719,936 (35.82491%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,064 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,086 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79159,17 +79159,39 @@ Of 135,313 node #115 unwind-index entries, 79,064 start at the address of a comp
 | [HIP-3 sub_deployers pair element writer (0x5312380)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x5312380..0x5312545` | Independent Rust HIP-3 tuple projection with dex-registry codecs and tikv-jemallocator | 427/453 (94.26%) |
 | [action-wire error Display (418 tags)](../research/work-items/RE-010-i3912-error-display-match/records.json) | `0x46ef710..0x46f312f` | first-party clean-room rebuild | 12,499/14,879 (84.00%) |
 | [HyperEVM read precompile 0x0809 L1 block number (0x38e3b40)](../research/work-items/RE-011-node115-evm-identity-batch-1/records.json) | `0x38e3b40..0x38e3ced` | first-party clean-room rebuild | 385/429 (89.74%) |
-| [Bridge2 MessagePack withdrawal_signatures field writer (0x293e660)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x293e660..0x293e6bc` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
-| [Bridge2 MessagePack withdrawal_finalized_votes field writer (0x2940ff0)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x2940ff0..0x294104c` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
-| [Bridge2 MessagePack validator_set_signatures field writer (0x293e600)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x293e600..0x293e65c` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
-| [Bridge2 MessagePack validator_set_finalized_votes field writer (0x293d430)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x293d430..0x293d48c` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
-| [Bridge2 MessagePack withdrawal_signatures field writer (0x44fb690)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x44fb690..0x44fb6ec` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
-| [Bridge2 MessagePack withdrawal_finalized_votes field writer (0x44f7b50)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x44f7b50..0x44f7bac` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
-| [Bridge2 MessagePack validator_set_signatures field writer (0x44f78f0)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x44f78f0..0x44f794c` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
-| [Bridge2 MessagePack validator_set_finalized_votes field writer (0x44f85b0)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x44f85b0..0x44f860c` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
-| [Bridge2 MessagePack withdrawal_signatures field writer (0x5b6b190)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x5b6b190..0x5b6b1ec` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
-| [Bridge2 MessagePack withdrawal_finalized_votes field writer (0x5b68d80)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x5b68d80..0x5b68ddc` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
-| [Bridge2 MessagePack validator_set_signatures field writer (0x5b68ec0)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x5b68ec0..0x5b68f1c` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
-| [Bridge2 MessagePack validator_set_finalized_votes field writer (0x5b69340)](../research/work-items/RE-011-node115-bridge-identity-batch-10/records.json) | `0x5b69340..0x5b6939c` | Rust 1.95.0 clean-room MessagePack field writer specialization | 80/92 (86.96%) |
+| [Bridge2 MessagePack withdrawal_signatures field writer (0x293e660)](../research/work-items/RE-011-node115-bridge-identity-batch-11/records.json) | `0x293e660..0x293e6bc` | Rust 1.95.0 MessagePack field writer with independent ELF placement | 92/92 (100.00%) |
+| [Bridge2 MessagePack withdrawal_finalized_votes field writer (0x2940ff0)](../research/work-items/RE-011-node115-bridge-identity-batch-11/records.json) | `0x2940ff0..0x294104c` | Rust 1.95.0 MessagePack field writer with independent ELF placement | 92/92 (100.00%) |
+| [Bridge2 MessagePack validator_set_signatures field writer (0x293e600)](../research/work-items/RE-011-node115-bridge-identity-batch-11/records.json) | `0x293e600..0x293e65c` | Rust 1.95.0 MessagePack field writer with independent ELF placement | 92/92 (100.00%) |
+| [Bridge2 MessagePack validator_set_finalized_votes field writer (0x293d430)](../research/work-items/RE-011-node115-bridge-identity-batch-11/records.json) | `0x293d430..0x293d48c` | Rust 1.95.0 MessagePack field writer with independent ELF placement | 92/92 (100.00%) |
+| [Bridge2 MessagePack withdrawal_signatures field writer (0x44fb690)](../research/work-items/RE-011-node115-bridge-identity-batch-11/records.json) | `0x44fb690..0x44fb6ec` | Rust 1.95.0 MessagePack field writer with independent ELF placement | 92/92 (100.00%) |
+| [Bridge2 MessagePack withdrawal_finalized_votes field writer (0x44f7b50)](../research/work-items/RE-011-node115-bridge-identity-batch-11/records.json) | `0x44f7b50..0x44f7bac` | Rust 1.95.0 MessagePack field writer with independent ELF placement | 92/92 (100.00%) |
+| [Bridge2 MessagePack validator_set_signatures field writer (0x44f78f0)](../research/work-items/RE-011-node115-bridge-identity-batch-11/records.json) | `0x44f78f0..0x44f794c` | Rust 1.95.0 MessagePack field writer with independent ELF placement | 92/92 (100.00%) |
+| [Bridge2 MessagePack validator_set_finalized_votes field writer (0x44f85b0)](../research/work-items/RE-011-node115-bridge-identity-batch-11/records.json) | `0x44f85b0..0x44f860c` | Rust 1.95.0 MessagePack field writer with independent ELF placement | 92/92 (100.00%) |
+| [Bridge2 MessagePack withdrawal_signatures field writer (0x5b6b190)](../research/work-items/RE-011-node115-bridge-identity-batch-11/records.json) | `0x5b6b190..0x5b6b1ec` | Rust 1.95.0 MessagePack field writer with independent ELF placement | 92/92 (100.00%) |
+| [Bridge2 MessagePack withdrawal_finalized_votes field writer (0x5b68d80)](../research/work-items/RE-011-node115-bridge-identity-batch-11/records.json) | `0x5b68d80..0x5b68ddc` | Rust 1.95.0 MessagePack field writer with independent ELF placement | 92/92 (100.00%) |
+| [Bridge2 MessagePack validator_set_signatures field writer (0x5b68ec0)](../research/work-items/RE-011-node115-bridge-identity-batch-11/records.json) | `0x5b68ec0..0x5b68f1c` | Rust 1.95.0 MessagePack field writer with independent ELF placement | 92/92 (100.00%) |
+| [Bridge2 MessagePack validator_set_finalized_votes field writer (0x5b69340)](../research/work-items/RE-011-node115-bridge-identity-batch-11/records.json) | `0x5b69340..0x5b6939c` | Rust 1.95.0 MessagePack field writer with independent ELF placement | 92/92 (100.00%) |
+| [Action serializer dispatch (0x2bce570)](../research/work-items/RE-010-i3912-action-serializer-match/records.json) | `0x2bce570..0x2bd0ee5` | first-party clean-room rebuild | 8,776/10,613 (82.69%) |
+| [Action serializer dispatch (0x36b3f80)](../research/work-items/RE-010-i3912-action-serializer-match/records.json) | `0x36b3f80..0x36b68fd` | first-party clean-room rebuild | 8,838/10,621 (83.21%) |
+| [Action serializer dispatch (0x4d84400)](../research/work-items/RE-010-i3912-action-serializer-match/records.json) | `0x4d84400..0x4d86d76` | first-party clean-room rebuild | 8,861/10,614 (83.48%) |
+| [Action serializer dispatch (0x4d86d80)](../research/work-items/RE-010-i3912-action-serializer-match/records.json) | `0x4d86d80..0x4d896f6` | first-party clean-room rebuild | 8,861/10,614 (83.48%) |
+| [HIP-3 explicit sub-deployer selector and address membership (0x469e170)](../research/work-items/RE-007-node115-dex-registry-identity-batch-2/records.json) | `0x469e170..0x469e2d2` | Independent Rust dex-registry PermissionTable with the recovered nested selector order | 342/354 (96.61%) |
+| [HyperEVM read precompile 0x0803 withdrawable (0x38df640)](../research/work-items/RE-011-node115-evm-identity-batch-2/records.json) | `0x38df640..0x38dfb4b` | first-party clean-room rebuild | 1,160/1,291 (89.85%) |
+| [HyperEVM read precompile 0x0810 core user exists (0x38e3cf0)](../research/work-items/RE-011-node115-evm-identity-batch-2/records.json) | `0x38e3cf0..0x38e41eb` | first-party clean-room rebuild | 1,170/1,275 (91.76%) |
+| [HyperEVM read precompile 0x0805 delegator summary (0x38e7c90)](../research/work-items/RE-011-node115-evm-identity-batch-2/records.json) | `0x38e7c90..0x38e819b` | first-party clean-room rebuild | 1,188/1,291 (92.02%) |
+| [alloy-sol-types Error drop glue (0x38f9750)](../research/work-items/RE-011-node115-evm-identity-batch-2/records.json) | `0x38f9750..0x38f9825` | first-party clean-room rebuild | 193/213 (90.61%) |
+| [Foundation L1Map lazy value (0x24226c0)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x24226c0..0x24227d7` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 259/279 (92.83%) |
+| [Foundation L1Map lazy value (0x2422930)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x2422930..0x2422a37` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 242/263 (92.02%) |
+| [Foundation L1Map lazy value (0x4da4790)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x4da4790..0x4da48a7` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 259/279 (92.83%) |
+| [Foundation L1Map lazy value (0x4da5330)](../research/work-items/RE-001-node115-l1map-lazy-constructors/comparison.json) | `0x4da5330..0x4da5437` | Rust 1.95.0 node115-base Entry::or_insert_with with by-value captures | 241/263 (91.63%) |
+| [Backstop margin from inclusive tier range](../research/work-items/RE-007-node115-margin-consumers/records.json) | `0x38b5300..0x38b54a9` | first-party clean-room rebuild | 382/425 (89.88%) |
+| [Maintenance margin from inclusive tier range](../research/work-items/RE-007-node115-margin-consumers/records.json) | `0x38b54b0..0x38b55f3` | first-party clean-room rebuild | 288/323 (89.16%) |
+| [Consensus TC parallel producer dispatch (0x564b510)](../research/work-items/RE-008-node115-consensus-identity-batch-2/records.json) | `0x564b510..0x564b5e4` | first-party clean-room rebuild | 206/212 (97.17%) |
+| [Consensus liner UTF-8 abbreviation (0x4ec7ff0)](../research/work-items/RE-008-node115-consensus-identity-batch-3/records.json) | `0x4ec7ff0..0x4ec8167` | first-party clean-room rebuild | 340/375 (90.67%) |
+| [Consensus RPC transaction store wrapper (0x4fbbdc0)](../research/work-items/RE-008-node115-consensus-identity-batch-4/records.json) | `0x4fbbdc0..0x4fbbf49` | first-party clean-room rebuild | 335/393 (85.24%) |
+| [Consensus RPC block store wrapper (0x4fbb300)](../research/work-items/RE-008-node115-consensus-identity-batch-5/records.json) | `0x4fbb300..0x4fbb4b5` | first-party clean-room rebuild | 367/437 (83.98%) |
+| [Consensus signed block admission (0x2786870)](../research/work-items/RE-008-node115-consensus-identity-batch-6/records.json) | `0x2786870..0x2786a19` | first-party clean-room rebuild | 389/425 (91.53%) |
+| [Consensus certified hash observation (0x2e1fe30)](../research/work-items/RE-008-node115-consensus-identity-batch-7/records.json) | `0x2e1fe30..0x2e20047` | first-party clean-room rebuild | 487/535 (91.03%) |
+| [Consensus RPC handle prefix (0x5b9cab0)](../research/work-items/RE-008-node115-consensus-identity-batch-8/records.json) | `0x5b9cab0..0x5b9cce7` | first-party clean-room rebuild | 516/567 (91.01%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

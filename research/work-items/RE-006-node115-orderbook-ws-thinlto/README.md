@@ -10,18 +10,19 @@
 
 ## Result
 
-**7 windows / 2,584 B, all complete FDEs, 0 non-relocation differences, 2,352 B raw-equal.**
-Five windows (1,984 B) are first-party functions. Two (600 B) are sysroot generics instantiated
+**9 windows / 4,304 B, all complete FDEs, 0 non-relocation differences, 3,960 B raw-equal.**
+Seven windows (3,704 B) are first-party functions. Two (600 B) are sysroot generics instantiated
 over reconstructed closures; they carry a `dependency` tag and get no first-party credit.
 
 | Target FDE | Size | Reconstruction (`harness/l1/src`) | Kind |
 |---|---:|---|---|
 | `0x2c31ae0`, `0x5573bb0` (spot books at `+0x3ad8`), `0x5573680` (`+0x4648`) | 3 x 392 | `spot_cancel.rs` | first-party |
 | `0x556c5e0` (`+0x3ad8`), `0x556c780` (`+0x4648`) | 2 x 404 | `order_quote.rs` | first-party |
+| `0x58dfbc0` (0x2c8-byte events), `0x58dff20` (0x2b8) | 2 x 860 | `unlink.rs` | first-party |
 | `0x46deb90` | 285 | `refpx.rs` closure in `<[usize; 2]>::map` | `rust-core` |
 | `0x5b840b0` | 315 | `with_books.rs` closure in `Vec::from_iter` | `rust-alloc` |
 
-Closure inventory after this packet: 39 / 180 FDEs have a window; 141 (738,564 B) do not.
+Closure inventory after this packet: 41 / 180 FDEs have a window; 139 (736,844 B) do not.
 
 ## Recovered semantics
 
@@ -35,6 +36,21 @@ Closure inventory after this packet: 39 / 180 FDEs have a window; 141 (738,564 B
   index (`0x4ef4010`), entry `value` (stride 0x18, `+0x10`), and slab slot (stride 0x110, tag 2
   vacant). The slot owner (`+0xf8`, 20 B) must equal the caller's user. The quote callee takes
   `limit_px` (`+0xb0`) and `sz` (`+0xe0`); a missing order, other owner or error gives 0.
+- **Unlink** (`0x58dfbc0`, `0x58dff20`). `Slab::unlink_order(key, asset, &mut events, &mut total,
+  Option<&mut Level>)` returns `Option<(node, level_is_empty)>`. In order, it
+  1. takes the node out of the slab and puts its slot on the free list;
+  2. pushes the `Remove` diff (event discriminant 2, kind 3) with px, asset, oid, user and side;
+  3. subtracts the size from the book total; an underflow is reported through GOT slot
+     `0x64e4ea8` and leaves 0;
+  4. without a level, returns `false`; otherwise it requires `limit_px >= 0`, advances
+     `first_normal` if it named this order, and removes the priority entry when there is one;
+  5. saturating-subtracts the level total (`+0x70`) and count (`+0x78`), with no report;
+  6. relinks the neighbours or the level's head and tail. A missing neighbour panics.
+- **Priority key**. The argument of `0x4de02d0` is `{oid: u64, priority: u32}` in memory, but
+  `priority` is stored first. With rustc 1.95.0 that order follows from declaring `priority`
+  first. A derived `Ord` would then sort by priority before order id (inference).
+- **Slab node**. The landing pad releases `node + 0x20`, so the links wrap a separate 0xf0-byte
+  order type instead of being fields of it.
 - **Reference price pair** (`0x46deb90`). For each of two assets: read the book's `+0x108` price;
   if the asset is the skipped one return it, otherwise call the GOT-indirect adjustment, whose
   zero value at `+8` selects `Err(u8)`.
@@ -70,6 +86,9 @@ binary is executed.
   not compared.
 - The `spot_cancel` bodies are private functions with a direct caller. LLVM's argument promotion
   then drops `sret`, which removes the `mov rax, rbx` return copy, as in the target.
+- `unlink.rs` tests the two queue ends through a trait resolved only at instantiation, and a second
+  function owns an `Order`. The first sets the block order, the second keeps the order's drop glue
+  out of line. Neither is claimed as source structure.
 - `pair_px` and `with_books` use one closure twice so the sysroot generic stays out of line.
 - Source text that reproduces a body is not unique; these devices are not recovered source.
 
@@ -78,5 +97,8 @@ binary is executed.
 - `0x2360700` (307 B) has the semantics of `0x5b840b0`, but this source gives the 315-byte form:
   the target keeps the capacity in `rax` and does not duplicate the empty-list test. Calling the
   index helper from another codegen unit did not change that. It stays unmatched.
+- `Slab::unlink_order` with the size check written as `overflowing_sub`, with the end test written
+  as a tuple match, or with links and order fields in one struct gives 836 to 847 bytes, not 860.
+- `Slab::link` (`0x58df360`, `0x58df790`, 1,067 B) was attempted: 1,031 bytes. It stays unmatched.
 - The tests require failure for a flipped non-relocation byte, a shifted window, a dropped
   relocation record and swapped compiled symbols.

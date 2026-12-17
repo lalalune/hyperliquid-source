@@ -1,0 +1,150 @@
+[
+  {
+    "address": "0x24ad060",
+    "size": 132,
+    "source_sha256": "0ca9fefe2fde68f292e0343241b1c246a0b3def6c5c51bd34d2bb105e7fdefe2",
+    "target_body_sha256": "8bee8cea24f9ed6c18ed121a99960b3dd506b5063fe3dce5d469cf33504ee8b5",
+    "raw_equal": 112,
+    "raw_differences": [
+      20,
+      21,
+      22,
+      23,
+      44,
+      45,
+      46,
+      47,
+      109,
+      110,
+      111,
+      112,
+      122,
+      123,
+      124,
+      125,
+      128,
+      129,
+      130,
+      131
+    ],
+    "relocations": [
+      {
+        "offset": 20,
+        "kind": "R_X86_64_GOTPCREL",
+        "expression": "release-0x0000000000000004",
+        "target": "0x64df4a0"
+      },
+      {
+        "offset": 44,
+        "kind": "R_X86_64_PLT32",
+        "expression": ".text._ZN5probe5field17h75858179be61f967E-0x0000000000000004",
+        "target": "0x24a9b70"
+      },
+      {
+        "offset": 109,
+        "kind": "R_X86_64_PLT32",
+        "expression": ".text._ZN4core3ptr33drop_in_place$LT$probe..Entry$GT$17h2bba047ef3c4d440E-0x0000000000000004",
+        "target": "0x24ac690"
+      },
+      {
+        "offset": 122,
+        "kind": "R_X86_64_PLT32",
+        "expression": "_Unwind_Resume-0x0000000000000004",
+        "target": "0x63f0a50"
+      },
+      {
+        "offset": 128,
+        "kind": "R_X86_64_GOTPCREL",
+        "expression": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x0000000000000004",
+        "target": "0x64df4c0"
+      }
+    ],
+    "unmasked_equal": 112,
+    "normalized_equal": 132,
+    "callers": [
+      "0x22b6490",
+      "0x22b7d50"
+    ],
+    "ring": "0x25006c0",
+    "label": "_ZN4core3ptr149drop_in_place$LT$$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..Dropper$LT$probe..Entry$GT$$GT$17h20906adf936a0f87E",
+    "component": "storage",
+    "dependency": "rust-alloc",
+    "source": "dropper.hex",
+    "source_offset": 0,
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  {
+    "address": "0x24ad150",
+    "size": 132,
+    "source_sha256": "0ca9fefe2fde68f292e0343241b1c246a0b3def6c5c51bd34d2bb105e7fdefe2",
+    "target_body_sha256": "20c21dce8a70dec0c45acb7351285139ef268ff4637f37eb5f9cbe235d76b91a",
+    "raw_equal": 112,
+    "raw_differences": [
+      20,
+      21,
+      22,
+      23,
+      44,
+      45,
+      46,
+      47,
+      109,
+      110,
+      111,
+      112,
+      122,
+      123,
+      124,
+      125,
+      128,
+      129,
+      130,
+      131
+    ],
+    "relocations": [
+      {
+        "offset": 20,
+        "kind": "R_X86_64_GOTPCREL",
+        "expression": "release-0x0000000000000004",
+        "target": "0x64df4a0"
+      },
+      {
+        "offset": 44,
+        "kind": "R_X86_64_PLT32",
+        "expression": ".text._ZN5probe5field17h75858179be61f967E-0x0000000000000004",
+        "target": "0x24aa210"
+      },
+      {
+        "offset": 109,
+        "kind": "R_X86_64_PLT32",
+        "expression": ".text._ZN4core3ptr33drop_in_place$LT$probe..Entry$GT$17h2bba047ef3c4d440E-0x0000000000000004",
+        "target": "0x24ac6c0"
+      },
+      {
+        "offset": 122,
+        "kind": "R_X86_64_PLT32",
+        "expression": "_Unwind_Resume-0x0000000000000004",
+        "target": "0x63f0a50"
+      },
+      {
+        "offset": 128,
+        "kind": "R_X86_64_GOTPCREL",
+        "expression": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup-0x0000000000000004",
+        "target": "0x64df4c0"
+      }
+    ],
+    "unmasked_equal": 112,
+    "normalized_equal": 132,
+    "callers": [
+      "0x22b6cd0",
+      "0x22b7510"
+    ],
+    "ring": "0x24ff0b0",
+    "label": "_ZN4core3ptr149drop_in_place$LT$$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$..drop..Dropper$LT$probe..Entry$GT$$GT$17h20906adf936a0f87E",
+    "component": "storage",
+    "dependency": "rust-alloc",
+    "source": "dropper.hex",
+    "source_offset": 0,
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  }
+]

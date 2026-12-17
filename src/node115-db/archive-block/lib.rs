@@ -4,6 +4,8 @@
 //! codecs for the Reth115 variant are in the wire module.
 
 use serde::Deserialize;
+#[cfg(feature = "async-reader")]
+pub mod async_reader;
 pub mod checked;
 #[cfg(feature = "archive-index")]
 pub mod index;

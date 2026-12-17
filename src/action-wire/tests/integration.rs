@@ -282,3 +282,38 @@ fn user_outcome_rejects_vault_keys_after_feature_checks() {
         Some("Vault may not perform this action.")
     );
 }
+
+#[test]
+fn action_serializer_names_and_unit_handoffs() {
+    let mut count = 0;
+    for row in include_str!(
+        "../../../research/work-items/RE-010-action-serialize-tag-dispatch-115/arms.tsv"
+    )
+    .lines()
+    .skip(1)
+    {
+        let fields: Vec<_> = row.split('\t').collect();
+        if !matches!(
+            fields[0],
+            "0x2bce570" | "0x36b3f80" | "0x4d84400" | "0x4d86d80"
+        ) {
+            continue;
+        }
+        let index = fields[1].parse::<usize>().unwrap();
+        let info = &ACTION_VARIANTS[index];
+        let mut writer = Vec::new();
+        let tagged = info.tagged(&mut writer);
+        assert_eq!(tagged.enum_name, fields[3]);
+        assert_eq!(tagged.variant_name, fields[4]);
+        assert_eq!(tagged.tag_key, fields[5]);
+        assert_eq!(tagged.wire_name, fields[6]);
+        assert_eq!(info.unit_struct().unwrap_or("-"), fields[8]);
+        assert_eq!(info.unit_struct().is_some(), fields[7] == "-");
+        tagged
+            .serializer
+            .extend_from_slice(tagged.wire_name.as_bytes());
+        assert_eq!(writer, fields[6].as_bytes());
+        count += 1;
+    }
+    assert_eq!(count, 4 * 92);
+}

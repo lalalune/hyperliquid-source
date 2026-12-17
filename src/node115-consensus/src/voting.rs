@@ -6,6 +6,7 @@
 //! Backed by `research/work-items/RE-008-node115-hotstuff-vote-and-qc`.
 
 pub mod batch_lookup;
+pub mod certified;
 pub mod proposal_order;
 pub mod proposal_ring;
 mod proposal_time;
@@ -30,6 +31,9 @@ pub const MAX_FUTURE_BLOCK_DRIFT_NANOS: u64 = 3_500_000_000;
 /// Vote pacing delay (`0.05s` = 50 ms) at `.rodata 0x459038` when `[state+0xbd4] != 0`.
 pub const VOTE_PACING_DELAY_SECS_BITS: u64 = 0x3fa9_9999_9999_999a; // 0.05 s
 pub const VOTE_PACING_DELAY_NANOS: u64 = 50_000_000;
+
+/// Block digest carried by a quorum certificate.
+pub type CertifiedHash = [u8; 32];
 
 /// Zero 32-byte genesis parent hash checked at `0x2e07e2b` / `0x2e20bae`.
 pub const GENESIS_HASH: [u8; 32] = [0u8; 32];
@@ -286,7 +290,7 @@ pub struct HotStuffVoteState {
     pub highest_qc: Option<StoredQc>,
     /// Per-address rounds at state+0x988, independent of the timeout collection.
     pub signer_rounds: BTreeMap<Address, u64>,
-    pub certified_blocks: BTreeMap<u64, [u8; 32]>,
+    pub certified_blocks: BTreeMap<u64, CertifiedHash>,
     pub pending_blocks: BTreeMap<[u8; 32], PendingBlockHeader>,
     /// Logical keys of the state collection at +0xd8, supplied by the caller.
     pub excluded_batches: BTreeSet<[u8; 32]>,
@@ -614,7 +618,7 @@ impl HotStuffVoteState {
             proposers,
             |state, key| state.batch_size(key).copied(),
             |size| size,
-            |_| {},
+            |_, _| {},
         )
     }
 
@@ -636,7 +640,7 @@ impl HotStuffVoteState {
             proposers,
             |_, key| store.lookup(key),
             |batch| resolve_size(batch.backing),
-            |_| {},
+            |_, _| {},
         )
     }
 
@@ -648,7 +652,7 @@ impl HotStuffVoteState {
         proposers: &P,
         lookup: impl Fn(&Self, &[u8; 32]) -> Option<T>,
         mut size: impl FnMut(T) -> u64,
-        mut request: impl FnMut([u8; 32]),
+        mut request: impl FnMut([u8; 32], u8),
     ) -> TryVoteOutcome<P::Error> {
         if now_nanos < self.min_vote_time_nanos {
             return TryVoteOutcome::VotePacingNotElapsed;
@@ -674,7 +678,7 @@ impl HotStuffVoteState {
             // The lookup loop at 0x2e07d80 runs before each parent lookup.
             for tx_hash in &child.tx_hashes {
                 if lookup(self, tx_hash).is_none() {
-                    request(child.block_hash);
+                    request(child.block_hash, 3);
                     return TryVoteOutcome::MissingTxBatch(*tx_hash);
                 }
             }
@@ -685,6 +689,8 @@ impl HotStuffVoteState {
                 break;
             }
             let Some(parent) = self.pending_blocks.get(&child.parent_hash) else {
+                // Both map representations route misses to 0x2e08282.
+                request(child.parent_hash, 4);
                 return if child.parent_hash == block.parent_hash {
                     TryVoteOutcome::MissingParentBlock(child.parent_hash)
                 } else {

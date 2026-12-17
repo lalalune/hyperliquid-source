@@ -62,7 +62,7 @@ impl Layout {
     }
 
     // Snapshot validation, including siblings outside the insertion path.
-    fn validate_tree(&self, header: &[u8], view: &Allocations<'_>) -> Result<(), SnapshotError> {
+    pub(super) fn validate_tree(&self, header: &[u8], view: &Allocations<'_>) -> Result<(), SnapshotError> {
         let mut seen = BTreeSet::new();
         let mut pending = vec![(word(header, 8)?, word(header, 16)?, 0, 0u16)];
         let mut count = 0;

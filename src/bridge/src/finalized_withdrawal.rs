@@ -11,6 +11,8 @@
 //! records the update. It builds the same delta. Evidence:
 //! `research/work-items/RE-005-node115-bridge-request-mutation/finalized-withdrawal-ledger-event/`.
 
+mod epoch;
+
 use std::fmt;
 
 use crate::state::{WithdrawalEntryError, BRIDGE2_OK_DISCRIMINANT};
@@ -151,6 +153,16 @@ pub fn vote_eth_finalized_withdrawal(
         return Err(WithdrawalEntryError::AmountOutOfRange(amount));
     }
     let result = state_step(&exchange.time);
+    record_decision(input, amount, exchange, result, sink)
+}
+
+fn record_decision(
+    input: &[u8; 88],
+    amount: u64,
+    exchange: &ExchangeView<'_>,
+    result: [u8; 112],
+    sink: &mut impl LedgerSink,
+) -> Result<(), WithdrawalEntryError> {
     if result[..2] != BRIDGE2_OK_DISCRIMINANT.to_le_bytes() {
         return Err(WithdrawalEntryError::Forwarded(result));
     }
@@ -174,4 +186,46 @@ pub fn vote_eth_finalized_withdrawal(
     let hash: [u8; 32] = result[3..35].try_into().unwrap();
     sink.record(users, &exchange.time, &hash, delta);
     Ok(())
+}
+
+/// Logical owner fields at +0x80, +0xb8 and +0x1a0 for singleton requests.
+/// Only insertions that reached AfterAggregateStore are in scope.
+pub struct FreshWithdrawalState {
+    pub pending: crate::WithdrawalMutationState,
+    pub tracker: crate::raw_signature_tracker::RawSignatureTracker,
+    pub finished: crate::state::FinishedWithdrawals,
+}
+
+impl FreshWithdrawalState {
+    /// Follow the action through the vote, both removals, time store and sink.
+    /// The two identical amount gates collapse into the one in the lookup.
+    /// The lookup callback supplies the 0x36ca5b0 image. Missing requests
+    /// expose only their known error word. A missing DEX on a decision
+    /// panics after the owner mutations. The vote step is diagnostic.
+    pub fn finalize(
+        &mut self,
+        input: &[u8; 88],
+        exchange: &ExchangeView<'_>,
+        lookup: impl FnOnce() -> [u8; 112],
+        authority: &impl crate::raw_signature_tracker::VoteAuthority,
+        sink: &mut impl LedgerSink,
+    ) -> Result<crate::raw_signature_tracker::VoteStep, crate::state::WithdrawalLookupError> {
+        let handoff = crate::state::lookup_fresh_withdrawal(&self.pending, input, lookup)?;
+        let mut result = [0; 112];
+        let step = handoff.vote_and_finish(
+            &mut self.tracker,
+            authority,
+            |key| {
+                self.pending.requests.remove(key);
+            },
+            |key| {
+                let Ok(()) = self.finished.put(key, exchange.time, &mut [0; 12]);
+            },
+            &mut result,
+        );
+        let amount = u64::from_le_bytes(input[40..48].try_into().unwrap());
+        record_decision(input, amount, exchange, result, sink)
+            .map_err(crate::state::WithdrawalLookupError::Entry)?;
+        Ok(step)
+    }
 }

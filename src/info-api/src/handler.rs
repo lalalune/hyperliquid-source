@@ -69,6 +69,92 @@ pub struct PerpClearinghouseSummary {
     pub time: u64,
 }
 
+/// Stored tag at account value +0x3c. Tags 3 and 4 reverse order on the wire.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum UserAbstraction {
+    #[default]
+    Default,
+    Disabled,
+    Dex,
+    Unified,
+    Portfolio,
+}
+
+/// Read-only projection of the two state flags and per-user tags.
+#[derive(Clone, Debug, Default)]
+pub struct AbstractionState {
+    pub disable_portfolio: bool,
+    pub disable_other: bool,
+    pub users: BTreeMap<[u8; 20], UserAbstraction>,
+}
+
+impl AbstractionState {
+    /// Project only the requested users from a stable #115 reader snapshot.
+    /// Resolve absolute addresses including the relocated lazy default. A pristine
+    /// constructor is evaluated only for its tag, without modifying the input.
+    pub fn from_reader<'a>(
+        reader: &[u8],
+        users: impl IntoIterator<Item = [u8; 20]>,
+        resolve: impl Fn(u64) -> Option<&'a [u8]>,
+    ) -> Result<Self, crate::position::CallerStop> {
+        use crate::position::CallerStop::{ContextSnapshot, UserInitialization};
+        let ptr = reader.get(0xb00..0xb08).ok_or(ContextSnapshot)?;
+        let ptr = u64::from_le_bytes(ptr.try_into().unwrap());
+        if ptr == 0 {
+            return Err(ContextSnapshot);
+        }
+        let state = resolve(ptr).ok_or(ContextSnapshot)?;
+        let flags = state.get(0x7b8..0x7ba).ok_or(ContextSnapshot)?;
+        let mut result = Self {
+            disable_portfolio: flags[0] == 1,
+            disable_other: flags[1] != 0,
+            users: BTreeMap::new(),
+        };
+        for user in users {
+            let selected = crate::position::cache::user_tag(state, &user, &resolve)?;
+            let default = resolve(0x64fd9b0).ok_or(ContextSnapshot)?;
+            // 0x2a929f0 copies the result of the relocated constructor at
+            // 0x3d1e770. Its +60 word 0x0200 has a zero low byte.
+            let fallback = match default.get(64..68).ok_or(ContextSnapshot)? {
+                [0, 0, 0, 0] => default[60],
+                [3, 0, 0, 0] if default[..8] == 0x3d1e770u64.to_le_bytes() => 0,
+                _ => return Err(UserInitialization),
+            };
+            let mode = match selected.unwrap_or(fallback) {
+                0 => UserAbstraction::Default,
+                1 => UserAbstraction::Disabled,
+                2 => UserAbstraction::Dex,
+                3 => UserAbstraction::Unified,
+                4 => UserAbstraction::Portfolio,
+                _ => return Err(ContextSnapshot),
+            };
+            result.users.insert(user, mode);
+        }
+        Ok(result)
+    }
+
+    fn response(&self, user: &[u8; 20], dex_only: bool) -> &'static str {
+        use UserAbstraction::*;
+        let stored = self.users.get(user).copied().unwrap_or_default();
+        let disabled = match stored {
+            Portfolio => self.disable_portfolio,
+            _ => self.disable_other,
+        };
+        let effective = if disabled { Disabled } else { stored };
+        // 0x2a43400 and 0x2a50677 select different response tags.
+        match (dex_only, effective) {
+            (true, Default) => "null",
+            (true, Dex) => "true",
+            (true, _) => "false",
+            (false, Default) => r#""default""#,
+            (false, Disabled) => r#""disabled""#,
+            (false, Dex) => r#""dexAbstraction""#,
+            (false, Unified) => r#""unifiedAccount""#,
+            (false, Portfolio) => r#""portfolioMargin""#,
+        }
+    }
+}
+
 /// Read-only ABCI state snapshot consumed by `InfoApiServer` across all 55 `InfoRequestKind` variants.
 #[derive(Clone, Debug)]
 pub struct InfoStateSnapshot {
@@ -82,6 +168,7 @@ pub struct InfoStateSnapshot {
     pub open_orders: BTreeMap<[u8; 20], Vec<OpenOrderSummary>>,
     pub delegator_summaries: BTreeMap<[u8; 20], DelegatorSummary>,
     pub max_builder_fees: BTreeMap<([u8; 20], [u8; 20]), u64>,
+    pub abstraction: AbstractionState,
     pub user_roles: BTreeMap<[u8; 20], String>,
     pub perp_dexs: Vec<String>,
     pub perps_at_oi_cap: Vec<String>,
@@ -101,6 +188,7 @@ impl InfoStateSnapshot {
             open_orders: BTreeMap::new(),
             delegator_summaries: BTreeMap::new(),
             max_builder_fees: BTreeMap::new(),
+            abstraction: AbstractionState::default(),
             user_roles: BTreeMap::new(),
             perp_dexs: vec![String::new()],
             perps_at_oi_cap: Vec::new(),
@@ -354,6 +442,17 @@ impl InfoApiServer {
                     body: fee.to_string(),
                 }
             }
+            InfoRequestKind::UserAbstraction | InfoRequestKind::UserDexAbstraction => {
+                let user = match extract_required_user_address(body) {
+                    Ok(u) => u,
+                    Err(resp) => return resp,
+                };
+                let dex_only = kind == InfoRequestKind::UserDexAbstraction;
+                InfoHttpResponse {
+                    status: HTTP_STATUS_OK,
+                    body: self.snapshot.abstraction.response(&user, dex_only).into(),
+                }
+            }
             InfoRequestKind::UserRole => {
                 let user = match extract_required_user_address(body) {
                     Ok(u) => u,
@@ -457,12 +556,10 @@ impl InfoApiServer {
             | InfoRequestKind::PerpDexLimits
             | InfoRequestKind::ValidatorL1Votes
             | InfoRequestKind::MarginTable
-            | InfoRequestKind::UserDexAbstraction
             | InfoRequestKind::PerpDexStatus
             | InfoRequestKind::BorrowLendUserState
             | InfoRequestKind::BorrowLendReserveState
             | InfoRequestKind::AllBorrowLendReserveStates
-            | InfoRequestKind::UserAbstraction
             | InfoRequestKind::PerpAnnotation
             | InfoRequestKind::PerpCategories
             | InfoRequestKind::PerpConciseAnnotations

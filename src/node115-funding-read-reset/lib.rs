@@ -2,6 +2,8 @@
 //! Rows are a logical projection; native allocation/tree shapes are premises.
 mod distribution;
 pub use distribution::{Distribution, FundingTime};
+mod sampling;
+pub use sampling::Sampling;
 mod producer;
 pub use producer::{CollectedPremium, SampleInterval};
 

@@ -90,3 +90,51 @@ impl StakingView<'_> {
             .map_err(SignerError::Action)
     }
 }
+
+/// History configuration at staking +0x70 and +0x78, independent of
+/// reward scheduling and of the per-row validator limit.
+pub struct HistoryPolicy {
+    pub interval: u64,
+    pub capacity: usize,
+}
+
+impl StakeHistory<StakeRow> {
+    /// History and retired signer effects of 0x3c3f780. The incoming
+    /// round is separate from the stored clock used for the lagged read.
+    pub fn tick_retirements(
+        &mut self,
+        state: &mut ValidatorLifecycleState,
+        policy: HistoryPolicy,
+        round: u64,
+        clock: u64,
+        limit: Option<usize>,
+        live: &DelegationState,
+    ) {
+        if self
+            .latest_round()
+            .is_none_or(|last| round >= last.saturating_add(policy.interval))
+        {
+            self.capture(round, limit, live, policy.capacity);
+        }
+        if let Some((&key, _)) = self.resolve(clock) {
+            for signer in state.expired_signers(key) {
+                state.retired_signer_rounds.remove(&signer);
+                state.retired_signer_owners.remove(&signer);
+                state.retired_signers.remove(&signer);
+                state.jailed_signers.remove(&signer);
+            }
+        }
+    }
+}
+
+impl ValidatorLifecycleState {
+    /// 0x3d6c410 gathers keys before either map is mutated. Undated
+    /// records cannot establish expiry, including legacy key-only imports.
+    #[inline(never)]
+    fn expired_signers(&self, key: u64) -> Vec<Address> {
+        self.retired_signer_rounds
+            .iter()
+            .filter_map(|(&signer, &stamp)| (stamp < key).then_some(signer))
+            .collect()
+    }
+}

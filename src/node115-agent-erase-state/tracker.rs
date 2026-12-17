@@ -98,19 +98,24 @@ pub fn write_primary(tracker: &mut Tracker, owner: Address, next: MainAgent, now
 }
 
 /// Inputs already resolved by the chain lookup or owner/child volume sum.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Allowance {
     ChainMember,
     Volume(u64),
 }
 
 impl Allowance {
-    fn limit(self) -> u64 {
-        let bonus = match self {
+    /// Value passed in R9 to the named writer.
+    pub fn bonus(self) -> u64 {
+        match self {
             Self::ChainMember => 10,
             Self::Volume(v) if v < 10_000_000 => 0,
             Self::Volume(v) => 10 + (v / 10_000_000_000).min(70),
-        };
-        3 + 2 * bonus
+        }
+    }
+
+    fn limit(self) -> u64 {
+        3 + 2 * self.bonus()
     }
 }
 

@@ -1,6 +1,8 @@
 //! Normal returns of the #115 central router callers at 0x27048a0 and
 //! 0x2c69220. append_handled and wrapped_handled connect decoded inputs
 //! to shared admission and local handlers.
+mod pending;
+pub use pending::{PendingQueue, QueuedReply, WrappedReply};
 mod wrapped;
 pub use wrapped::{TimingDecision, WrappedResult};
 

@@ -78,6 +78,15 @@ fn physical_account() {
                         pairs: &pairs,
                         lists: &[&[], &[], &[0], if mode == 2 { &[1, 1] } else { &[1] }],
                     };
+                    let mut leaf = [0u8; 364];
+                    leaf[0x16a] = 2;
+                    put(&mut leaf, 16, 2);
+                    put(&mut leaf, 96, 299);
+                    put(&mut leaf, 120, amount);
+                    let mut physical = [0u8; 64];
+                    put(&mut physical, 0, 2);
+                    put(&mut physical, 8, amount);
+                    put(&mut physical, 40, 299);
                     let reads = RefCell::new(Vec::new());
                     let books = PhysicalBooks {
                         records: &records,
@@ -85,6 +94,8 @@ fn physical_account() {
                             reads.borrow_mut().push(p);
                             match p {
                                 1..=4 => Some(&backing[p as usize - 1]),
+                                7 => Some(&physical),
+                                9 => Some(&leaf),
                                 8 => Some(if hype { b"HYPE!" } else { b"HYPx!" }),
                                 _ => panic!(),
                             }
@@ -136,6 +147,50 @@ fn physical_account() {
                         hype as u8,
                         reads.borrow().len()
                     );
+                    for storage in [7, 9] {
+                        let mut entry = row;
+                        if storage == 9 {
+                            put(&mut entry, 0, 1 << 63);
+                            put(&mut entry, 8, 9);
+                            put(&mut entry, 16, 0);
+                        }
+                        let snapshot = VolumeMap {
+                            rows: &[entry],
+                            ..map
+                        };
+                        reads.borrow_mut().clear();
+                        let actual = pricing.physical_account_base(
+                            &snapshot,
+                            &[0; 20],
+                            &mut RecordingOverflowSink::default(),
+                        );
+                        assert_eq!(actual, total);
+                        let trace = reads.borrow();
+                        assert_eq!(trace[0], storage);
+                        assert_eq!(
+                            trace
+                                .iter()
+                                .copied()
+                                .filter(|&p| p != storage)
+                                .collect::<Vec<_>>(),
+                            want
+                        );
+                        println!(
+                            "P {storage} {mode} {length} {} {amount} {actual}",
+                            hype as u8
+                        );
+                        drop(trace);
+                        reads.borrow_mut().clear();
+                        assert_eq!(
+                            pricing.physical_account_base(
+                                &snapshot,
+                                &[1; 20],
+                                &mut RecordingOverflowSink::default()
+                            ),
+                            0
+                        );
+                        assert!(reads.borrow().is_empty());
+                    }
                 }
             }
         }

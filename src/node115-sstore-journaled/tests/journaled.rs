@@ -173,6 +173,65 @@ fn check_store_effects(c: &FamilyA, host: &Host, calls: &[(Address, Word)], labe
     }
 }
 
+/// SLOAD handler A executed over every family-A load row (emulate.py stubs
+/// the loader with the row's result): the full model must give the handler's
+/// status, gas and stack top and the row's loader effects.
+#[test]
+fn sload_over_family_a_load_rows_matches_executed_0x2993ff0() {
+    let cases = family_a();
+    let mut n = 0;
+    for line in include_str!("emulated-sload-rows.txt")
+        .lines()
+        .filter(|l| !l.starts_with('#'))
+    {
+        let (x, e) = line.split_once(" | ").unwrap();
+        let x: Vec<&str> = x.split(' ').collect();
+        let e: Vec<&str> = e.split(' ').collect();
+        let case: usize = x[0].parse().unwrap();
+        let c = &cases[&case];
+        assert!(c.fn_load, "row {case} is a load");
+        let depth: usize = x[4].parse().unwrap();
+        let mut stack = vec![OTHER_KEY; depth - 1];
+        stack.push(KEY);
+        let mut i = Interpreter {
+            address: ADDRESS,
+            stack,
+            is_static: false,
+            spec: x[1].parse().unwrap(),
+            gas_remaining: x[2].parse().unwrap(),
+            reserve: 0,
+            host_spent: 0,
+            refund: 0,
+        };
+        let p = GasTable {
+            fixed: 0,
+            set: 0,
+            reset: 0,
+            clear_refund: 0,
+            sentry: 0,
+            cold_gate: x[3].parse().unwrap(),
+            cold_surcharge: 0,
+            restore_zero: 0,
+            restore_nonzero: 0,
+            host_reserve: 0,
+        };
+        let mut host = c.host.clone();
+        let mut db = Fixed {
+            value: c.db,
+            calls: vec![],
+        };
+        let label = format!("SLOAD row {case}");
+        let status = sload(&mut i, &mut host, &mut db, &p);
+        assert_eq!(format!("{:02x}", status as u8), e[0], "{label} status");
+        assert_eq!(i.gas_remaining.to_string(), e[1], "{label} gas");
+        assert_eq!(i.stack.len(), depth, "{label} depth");
+        assert_eq!(i.stack[depth - 1], parse_word(e[2]), "{label} top");
+        check_store_effects(c, &host, &db.calls, &label);
+        n += 1;
+    }
+    assert_eq!(n, 1700);
+}
+
 #[test]
 fn family_a_loader_and_store_match_validated_model() {
     let (mut loads, mut stores) = (0, 0);

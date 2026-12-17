@@ -148,6 +148,25 @@ impl VolumeMap<'_, 112> {
         user: &UserAddress,
         ring: impl FnOnce(u64) -> &'a [[u8; 32]],
         ordered: impl FnOnce(u64, u64) -> &'b [(u64, u64)],
+        quote: impl FnMut(u64, u64) -> SpotQuote,
+        name: impl FnMut(u64) -> &'c [u8],
+        sink: &mut impl OverflowSink,
+    ) -> u64 {
+        self.spot_entries(
+            user,
+            ring,
+            |root, height, count| ordered(root, height)[..count].iter().copied(),
+            quote,
+            name,
+            sink,
+        )
+    }
+
+    pub(crate) fn spot_entries<'a, 'c, I: Iterator<Item = (u64, u64)>>(
+        &self,
+        user: &UserAddress,
+        ring: impl FnOnce(u64) -> &'a [[u8; 32]],
+        ordered: impl FnOnce(u64, u64, usize) -> I,
         mut quote: impl FnMut(u64, u64) -> SpotQuote,
         mut name: impl FnMut(u64) -> &'c [u8],
         sink: &mut impl OverflowSink,
@@ -181,7 +200,7 @@ impl VolumeMap<'_, 112> {
         let count = word(row, 24);
         if capacity == 1 << 63 {
             if pointer != 0 && count != 0 {
-                for &(asset, amount) in &ordered(pointer, word(row, 16) as u64)[..count] {
+                for (asset, amount) in ordered(pointer, word(row, 16) as u64, count) {
                     add(asset, amount);
                 }
             }

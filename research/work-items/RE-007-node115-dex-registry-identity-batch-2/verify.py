@@ -1,4 +1,4 @@
-"""Rebuild the five #3920 projections and compare fourteen complete node #115 FDEs."""
+"""Rebuild the HIP-3 projections and compare seventeen complete node #115 FDEs."""
 import hashlib
 import json
 from pathlib import Path
@@ -37,6 +37,36 @@ for header, integer, addresses, variant, finish, reserve, tuple_va, element in [
     SPEC[tuple_va] = ("tuple", 287, [header, integer, 0x64DF4A0, addresses])
     SPEC[element] = ("element", 453, [header, variant, tuple_va, finish, 0x64DF4A0,
                                        reserve, 0x64DF4A0, 0x63F0A50])
+
+
+SPEC.update({
+    0x469E170: ("subdep_contains", 354, [0x35BF6C0, 0x4552D70, 0x64DFB50]),
+    0x35BF6C0: ("search_tree", 368, []),
+    0x4552D70: ("binary_search_by", 793, []),
+})
+
+
+def build_members(cmd, out):
+    # Keep both helper symbols outlined and bind their names to the actual
+    # relocation rows. The set's other search_tree instantiation is 243 bytes.
+    subprocess.run(cmd + ["-C", "llvm-args=-simplifycfg-branch-fold-threshold=1",
+                          "member.rs", "--emit=obj", "--out-dir", out], cwd=HERE, check=True)
+    symbols = {}
+    objects = {}
+    for obj in out.glob("member.*.o"):
+        for symbol, body in elf.extract_compiled_functions(obj.read_bytes()).items():
+            for name in ("subdep_contains", "search_tree", "binary_search_by"):
+                if f"{len(name)}{name}17h" in symbol and (name != "search_tree" or len(body[0]) == 368):
+                    bp.require(name not in symbols, "ambiguous membership symbol")
+                    symbols[name] = (symbol, *body)
+                    objects[name] = obj
+    caller = "subdep_contains"
+    sections = subprocess.check_output(["readelf", "-rW", objects[caller]], text=True)
+    section = sections.split("'.rela.text." + symbols[caller][0] + "'", 1)[1].split("\n\n", 1)[0]
+    names = [line.split()[4] for line in section.splitlines() if "R_X86_64_" in line]
+    bp.require(names == [symbols["search_tree"][0], symbols["binary_search_by"][0], "memcmp"],
+               "wrong membership call targets")
+    return symbols
 
 
 def build_stages(out):
@@ -79,6 +109,7 @@ def build(out):
                     if f"{len(unit)}{unit}{len(name)}{name}17h" in symbol:
                         bp.require(name not in found, "ambiguous symbol")
                         found[name] = (symbol, *body)
+    found.update(build_members(cmd, out))
     found.update(build_stages(out / "stages"))
     return found
 
@@ -87,6 +118,10 @@ def compare(start, end, source, target, rels):
     name, size, refs = SPEC[start]
     bp.require(end == start + size and len(source) == len(target) == size, "extent")
     expected = [(4, -4)] * 3
+    if name == "subdep_contains":
+        expected = [(4, -4), (4, -4), (9, -4)]
+    if name in ("search_tree", "binary_search_by"):
+        expected = []
     if name == "limit":
         expected = [(2, 6), (2, -4)] + expected
     if name == "tuple":
@@ -105,6 +140,9 @@ def compare(start, end, source, target, rels):
 def main():
     image = elf.BINARY_PATH.read_bytes()
     bp.require(digest(image) == SHA, "wrong #115 image")
+    imports = subprocess.check_output(["readelf", "-rW", elf.BINARY_PATH], text=True)
+    slot, = [line.split() for line in imports.splitlines() if line.startswith("00000000064dfb50 ")]
+    bp.require(slot[2] == "R_X86_64_GLOB_DAT" and slot[4] == "memcmp@GLIBC_2.2.5", "memcmp slot")
     fdes = elf.load_fde_map()
     text, = [s for s in bp.sections(image) if s["name"] == ".text"]
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
