@@ -1,4 +1,4 @@
-use super::{Cadence, NaiveDateTime};
+use super::{Cadence, NaiveDateTime, Sample};
 use chrono::{NaiveDate, TimeDelta};
 use std::time::Duration;
 
@@ -11,11 +11,11 @@ fn unrepresentable_delay_uses_the_shared_conversion_before_capping() {
     assert!(Duration::try_from_secs_f64(seconds).is_err());
     let mut cadence = Cadence::new(seconds);
     let first = NaiveDateTime::default();
-    assert!(cadence.tick(&first));
+    assert!(cadence.tick(Sample(first)));
     let at_cap = first + TimeDelta::nanoseconds(i64::MAX);
-    assert!(!cadence.tick(&at_cap));
-    assert_eq!(cadence.last, Some(first));
-    assert!(cadence.tick(&(at_cap + TimeDelta::nanoseconds(1))));
+    assert!(!cadence.tick(Sample(at_cap)));
+    assert_eq!(cadence.last, Some(Sample(first)));
+    assert!(cadence.tick(Sample(at_cap + TimeDelta::nanoseconds(1))));
 }
 
 #[test]
@@ -24,13 +24,13 @@ fn calendar_overflow_compares_against_the_literal_maximum() {
     // 999_999_999. The fallback at 0x4679d0 is an ordinary final second.
     let mut cadence = Cadence::new(60.);
     let start = NaiveDateTime::MAX - TimeDelta::seconds(1);
-    assert!(cadence.tick(&start));
-    assert!(!cadence.tick(&NaiveDateTime::MAX));
+    assert!(cadence.tick(Sample(start)));
+    assert!(!cadence.tick(Sample(NaiveDateTime::MAX)));
     let leap = NaiveDate::MAX
         .and_hms_nano_opt(23, 59, 59, 1_000_000_000)
         .unwrap();
-    assert!(cadence.tick(&leap));
-    assert_eq!(cadence.last, Some(leap));
+    assert!(cadence.tick(Sample(leap)));
+    assert_eq!(cadence.last, Some(Sample(leap)));
 }
 
 #[test]
@@ -39,9 +39,9 @@ fn nanosecond_rounding_preserves_the_strict_boundary_across_midnight() {
     for (seconds, nanos) in [(1. / 1024., 976_562), (3. / 1024., 2_929_688)] {
         let mut cadence = Cadence::new(seconds);
         let equal = first + TimeDelta::nanoseconds(nanos);
-        assert!(cadence.tick(&first));
-        assert!(!cadence.tick(&equal));
-        assert_eq!(cadence.last, Some(first));
-        assert!(cadence.tick(&(equal + TimeDelta::nanoseconds(1))));
+        assert!(cadence.tick(Sample(first)));
+        assert!(!cadence.tick(Sample(equal)));
+        assert_eq!(cadence.last, Some(Sample(first)));
+        assert!(cadence.tick(Sample(equal + TimeDelta::nanoseconds(1))));
     }
 }

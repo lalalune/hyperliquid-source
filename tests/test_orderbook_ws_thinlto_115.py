@@ -31,6 +31,15 @@ class OrderbookWsThinLto(unittest.TestCase):
         sm = self.doc['summary']
         self.assertEqual(self.census.verify(quiet=True), (sm['windows'], sm['bytes'], sm['raw_equal_bytes']))
 
+    def test_registry_agrees_with_packet(self):
+        rows = self.census.registry_rows()
+        for w in self.doc['windows']:
+            with self.subTest(start=hex(w['start'])):
+                hits = [r for r in rows if r['start'] < w['end'] and w['start'] < r['end']]
+                self.assertEqual([(r['start'], r['end']) for r in hits], [(w['start'], w['end'])])
+                if hits[0]['id'].startswith(self.census.PREFIX):
+                    self.assertEqual(hits[0], w)
+
     def test_sysroot_generics_are_not_first_party(self):
         for w, r in zip(self.doc['windows'], self.doc['records']):
             first_party = r['compiled_symbol'].startswith('_ZN14hl_re006_ob_l1')

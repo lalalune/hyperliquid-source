@@ -9,9 +9,12 @@ as data only. Nothing was executed except our own rebuilt Rust.
 
 ## Evidence
 
-Change types: non-ui. Partial result for the poll. One byte window registered:
-request drop glue `0x5a4bab0..0x5a4bb4c` (156 bytes), equal on every
-non-relocation byte. No gate change.
+Change types: non-ui. Partial result for the poll. The request drop glue
+`0x5a4bab0..0x5a4bb4c` (156 bytes) is reproduced on every non-relocation byte.
+That interval is registered once, by the independent packet
+`RE-012-node115-node-disabler-launch` (commit f2247832d), whose rebuilt body
+has the same SHA-256 (`c2b96cc2...`). This packet adds no second candidate. No
+gate change.
 
 Test results: [validation.txt](validation.txt) records the toolchain, the model
 build and the verifier output. `tests/test_node115_node_disabler_poll.py`

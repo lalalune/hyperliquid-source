@@ -148,7 +148,8 @@ def run_placement(
     )
     text_sec = next(s for s in sections(blob) if s["name"] == ".text")
 
-    reg = json.loads(registry_path.read_text(encoding="utf-8"))
+    reg_rel = str(registry_path.resolve().relative_to(repo_root.resolve()))
+    reg = bp.load_registry(repo_root, reg_rel)
     by_id = {w["id"]: w for w in reg["windows"] if w.get("component") == "transport"}
     ev_cache: dict[str, dict] = {}
 
@@ -350,37 +351,62 @@ def run_placement(
     return placed_bytes, comparison, comp_bytes, delta
 
 
+def _mini_registry(repo_root: Path, reg: dict, windows: list[dict], extra_ev: dict[str, str] | None = None) -> dict:
+    needed_paths: set[str] = set()
+    for w in windows:
+        for p in (w.get("evidence"), (w.get("source") or {}).get("path")):
+            if p:
+                needed_paths.add(p)
+        ri = w.get("relocations")
+        if isinstance(ri, dict) and ri.get("path"):
+            needed_paths.add(ri["path"])
+    ev_sha = {}
+    reg_ev = reg.get("evidence_sha256", {})
+    for p in sorted(needed_paths):
+        if extra_ev and p in extra_ev:
+            ev_sha[p] = extra_ev[p]
+        elif p in reg_ev:
+            ev_sha[p] = reg_ev[p]
+        else:
+            ev_sha[p] = bp.digest((repo_root / p).read_bytes())
+    return {
+        "schema_version": reg["schema_version"],
+        "targets": reg["targets"],
+        "evidence_sha256": ev_sha,
+        "windows": windows,
+    }
+
+
 def stage_check(repo_root: Path, delta: dict) -> dict:
     comps = json.loads((repo_root / "research/components.json").read_text(encoding="utf-8"))[
         "components"
     ]
-    reg = json.loads((repo_root / "research/byte-windows.json").read_text(encoding="utf-8"))
-    before = bp.load_coverage(repo_root, "research/byte-windows.json", comps)
-
-    staged = copy.deepcopy(reg)
-    staged.setdefault("evidence_sha256", {}).update(delta["evidence_sha256"])
+    reg = bp.load_registry(repo_root, "research/byte-windows.json")
     by_id = {w["id"]: w for w in delta["windows"]}
-    replaced = 0
-    for i, w in enumerate(staged["windows"]):
-        if w["id"] in by_id:
-            staged["windows"][i] = by_id[w["id"]]
-            replaced += 1
-    _require(replaced == len(delta["windows"]), f"expected {len(delta['windows'])}, got {replaced}")
+    prior_wins = [copy.deepcopy(w) for w in reg["windows"] if w["id"] in by_id]
+    _require(len(prior_wins) == len(delta["windows"]), f"expected {len(delta['windows'])}, got {len(prior_wins)}")
+    after_wins = [by_id[w["id"]] for w in prior_wins]
+
+    before_reg = _mini_registry(repo_root, reg, prior_wins)
+    after_reg = _mini_registry(repo_root, reg, after_wins, delta["evidence_sha256"])
 
     stage_dir = repo_root / "work/i3911"
     stage_dir.mkdir(parents=True, exist_ok=True)
-    with tempfile.NamedTemporaryFile(
-        mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8"
-    ) as tf:
-        json.dump(staged, tf)
-        tf.flush()
-        rel_stage = str(Path(tf.name).relative_to(repo_root))
-        after = bp.load_coverage(repo_root, rel_stage, comps)
+    with (
+        tempfile.NamedTemporaryFile(mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8") as tf_b,
+        tempfile.NamedTemporaryFile(mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8") as tf_a,
+    ):
+        json.dump(before_reg, tf_b)
+        tf_b.flush()
+        json.dump(after_reg, tf_a)
+        tf_a.flush()
+        before = bp.load_coverage(repo_root, str(Path(tf_b.name).relative_to(repo_root)), comps)
+        after = bp.load_coverage(repo_root, str(Path(tf_a.name).relative_to(repo_root)), comps)
 
     tot_b = before["totals"]["node115"]
     tot_a = after["totals"]["node115"]
     return {
-        "replaced_windows": replaced,
+        "replaced_windows": len(after_wins),
         "before_total_raw_equal_windows": tot_b["raw_equal_windows"],
         "after_total_raw_equal_windows": tot_a["raw_equal_windows"],
         "raw_equal_window_gain": tot_a["raw_equal_windows"] - tot_b["raw_equal_windows"],

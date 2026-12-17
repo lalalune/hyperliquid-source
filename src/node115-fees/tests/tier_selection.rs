@@ -7,14 +7,14 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::num::NonZeroU32;
 
 use node115_assets::qtys::{OverflowKind, RecordingOverflowSink};
-use node115_fees::lifecycle::FeeLifecycleTracker;
+use node115_fees::lifecycle::{FeeLifecycleError, FeeLifecycleTracker};
 use node115_fees::selection::{
     AccountWindows, FeeState, FeeStateMap, MmRow, SPECIAL_USERS, SelectionRefusal, StakeRow,
     TierTables, VipRow, WINDOW_DAYS, account_volume, aggregate_accounts, current_state,
     exchange_volume, mm_index, mm_threshold, native_min, quote_standard_perp, rolling_window,
     select_state, stake_discount, stake_level_bps, vip_index,
 };
-use node115_fees::tiers::{BaseFeeRates, FeeSchedule};
+use node115_fees::tiers::{BaseFeeRates, FeeSchedule, StakeDiscountTier, VipFeeTier};
 
 const BASE: [f64; 4] = [0.00045, 0.00015, 0.0007, 0.0004];
 const NTL: u64 = 1_234_567_891;
@@ -572,4 +572,113 @@ fn scans_follow_the_interpreted_selection() {
     let taker = quote_standard_perp(BASE[0] * (1.0 - 0.1), 0.0, NTL).unwrap();
     assert_eq!((taker.debit, taker.rebate), (499_999, 0));
     assert!(sink.events.is_empty());
+}
+
+/// `0x3c18390` reads the caller's record (rates, level, trial date, factor at `0x3c18471`, or
+/// factor 1.0 from `0x4592b0` without one) and writes the trial into the same record for each
+/// linked user and the caller, keeping that factor (`movsd [rax+0x78]` at `0x3c18916` and
+/// `0x3c18a46`). A record written later without a trial date replaces it. The level scan is
+/// the one at `0x3c18708..0x3c1874f`: a NaN threshold does not stop it.
+#[test]
+fn trials_are_stored_in_the_record_with_the_original_factor() {
+    let rates = |[perp_cross, perp_add, spot_cross, spot_add]: [f64; 4]| BaseFeeRates {
+        perp_cross,
+        perp_add,
+        spot_cross,
+        spot_add,
+    };
+    let requested = [0.0004, -0.00001, 0.0006, -0.00001];
+    let schedule = FeeSchedule {
+        rates: rates(BASE),
+        vip_tiers: vec![VipFeeTier {
+            ntl_cutoff: 0,
+            cross: requested[0],
+            add: requested[1],
+            spot_cross: requested[2],
+            spot_add: requested[3],
+            tail: 1.0,
+        }],
+        mm_tiers: Vec::new(),
+        referral_discount: 0.04,
+        referrer_keep: 0.1,
+        destination: [0; 20],
+        extra_destination_fractions: Vec::new(),
+        stake_discount_tiers: [(10.0, 0.05), (f64::NAN, 0.07), (100.0, 0.1)]
+            .map(|(bps_of_max_supply_staked, discount)| StakeDiscountTier {
+                bps_of_max_supply_staked,
+                discount,
+            })
+            .to_vec(),
+        weigh_spot_volume_double: false,
+    };
+    let mut tracker = FeeLifecycleTracker::new(schedule, 3_600_000);
+    let selected = FeeState {
+        rates: BASE,
+        level: 10.0,
+        trial: None,
+        factor: 0.25,
+    };
+    tracker.record_fee_state(USER, selected);
+    tracker.record_fee_state(
+        SUB,
+        FeeState {
+            factor: 0.5,
+            ..selected
+        },
+    );
+
+    let trial = tracker
+        .start_fee_trial(USER, rates(requested), 20_000, &[SUB])
+        .unwrap();
+    // Level 10 passes the NaN row and stops at 100: discount 0.07, not 0.05.
+    let multiplier = 1.0 - 0.07;
+    let active = [
+        requested[0] * multiplier,
+        requested[1],
+        requested[2] * multiplier,
+        requested[3],
+    ];
+    let mut words = [0.0; 8];
+    words[..4].copy_from_slice(&requested);
+    words[4..].copy_from_slice(&BASE);
+    let stored = FeeState {
+        rates: active,
+        level: 10.0,
+        trial: Some((NonZeroU32::new(20_014).unwrap(), words)),
+        factor: 0.25,
+    };
+    for user in [USER, SUB] {
+        assert_eq!(tracker.user_states[&user].fee_state, Some(stored));
+        let state = tracker.user_fee_state(&user);
+        assert_eq!(state.rates, rates(active));
+        assert_eq!(state.fee_scale, 0.25);
+        assert_eq!(state.active_trial, Some(trial));
+    }
+    assert_eq!(trial.requested_rates, rates(requested));
+    assert_eq!(trial.previous_rates, rates(BASE));
+    assert_eq!(trial.end_day, 20_014);
+    assert_eq!(
+        tracker.start_fee_trial(USER, rates(requested), 20_001, &[]),
+        Err(FeeLifecycleError::FeeTrialAlreadyStarted)
+    );
+
+    // A record without a trial date ends the trial.
+    tracker.record_fee_state(
+        USER,
+        FeeState {
+            factor: 0.5,
+            ..selected
+        },
+    );
+    let state = tracker.user_fee_state(&USER);
+    assert_eq!((state.rates, state.fee_scale), (rates(BASE), 0.5));
+    assert_eq!(state.active_trial, None);
+
+    // Without a record: base rates, level 0 (no discount) and factor 1.0.
+    let other = [0x44; 20];
+    tracker
+        .start_fee_trial(other, rates(requested), 20_000, &[])
+        .unwrap();
+    let state = tracker.user_fee_state(&other);
+    assert_eq!((state.rates, state.fee_scale), (rates(requested), 1.0));
 }

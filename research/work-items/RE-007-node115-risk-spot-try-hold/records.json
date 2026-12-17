@@ -1,0 +1,88 @@
+{
+ "work_item": "RE-007-node115-risk-spot-try-hold",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-spot-try-hold",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "command": [
+   "cargo",
+   "+1.95.0",
+   "rustc",
+   "--offline",
+   "--locked",
+   "--release",
+   "--bin",
+   "spot_try_hold",
+   "-q",
+   "--",
+   "--emit=obj"
+  ],
+  "profile": [
+   "opt-level=3",
+   "codegen-units=1",
+   "overflow-checks=true",
+   "relocation-model=pie (cargo default)"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 118,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 110,
+  "relocation_bytes": 8,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-spot-try-hold-3c0de20",
+   "function": "spot_try_hold",
+   "component": "risk",
+   "role": "spot order hold: spot token/wei then hold raise, niche status 0x8000000000000012/0x800000000000001b",
+   "attribution": "Calls 0x3c479c0 through GOT 0x64e4ef8 with the same (meta=self+0x10, spot, !is_buy, sz, px) ABI as the registered spot hold release 0x3c0daf0, then the spot hold raise 0x3bf4b00 through GOT 0x64e5af8 with (self, &order.user, token, wei); reached only through GOT slot 0x64e5b10 from 0x23f0a80, 0x5905cf0 and 0x590da50.",
+   "start": 62971424,
+   "end": 62971542,
+   "start_hex": "0x3c0de20",
+   "end_hex": "0x3c0de96",
+   "target_fde_bytes": 118,
+   "built_bytes": 118,
+   "source_offset": 0,
+   "source_body_sha256": "e00e6146b54f159f00d3a9e2b64242d1545105dab797e1f12abd221e77d78298",
+   "target_body_sha256": "d70f2d0c82eb2bae37d538ea2ac8acbe347aaa5cb2980858d4606fa970af555e",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 53,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN3ext14spot_token_wei17h0aa5ef428bb067d5E",
+     "resolved": "0x64e4ef8"
+    },
+    {
+     "offset": 85,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_ZN3ext15spot_hold_raise17he258049bf7871ed7E",
+     "resolved": "0x64e5af8"
+    }
+   ],
+   "bytes": 118,
+   "raw_equal_bytes": 110,
+   "relocation_bytes": 8,
+   "non_relocation_bytes": 110,
+   "equal_non_relocation_bytes": 110,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

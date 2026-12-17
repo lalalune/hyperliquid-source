@@ -9,9 +9,12 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import runpy
+import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / "tools"))
+from byte_progress import load_registry  # noqa: E402
 PEER = HERE.parent / "RE-002-node115-sysroot-peer-relocations/rebuild.py"
 ALGORITHM = "6bd0b733e96cab7c61f00d928e45947ab4f77e208642e4620ed752bd432e291d"
 if sha256(PEER.read_bytes()).hexdigest() != ALGORITHM:
@@ -68,11 +71,25 @@ def load_excluded_vendor_peer_starts():
     return excluded
 
 
+def unwrap_prior(w, binary):
+    """Return the pre-promotion candidate dict matching `binary`, if present."""
+    cur = w
+    while isinstance(cur, dict):
+        if cur.get("source", {}).get("path") == binary:
+            return cur
+        if cur.get("source", {}).get("path") == f"{PACKET_REL}/placed.bin":
+            cur = cur.get("prior_candidate")
+            continue
+        break
+    return None
+
+
 def inputs(registry, pins, frames):
     excluded = load_excluded_vendor_peer_starts()
     groups, rows, raw = defaultdict(list), {}, {}
     sources = {VENDOR_PEER_REL: VENDOR_PEER_SHA256}
     eligible = set()
+    prior_sources = {}
     all_specs = [(d, f, k, True) for d, f, k in ELIGIBLE_INPUTS] + [
         (d, f, k, False) for d, f, k in WITNESS_ONLY_INPUTS
     ]
@@ -118,27 +135,29 @@ def inputs(registry, pins, frames):
                 shape.append((pos, k, f["addend"]))
             if not ok or not shape or a in rows:
                 continue
+            orig = unwrap_prior(w, binary) if allow_eligible else None
             is_unlinked_active = (
                 allow_eligible
                 and a not in excluded
-                and w["source"]["path"] == binary
-                and w["source"].get("encoding", "binary") == "binary"
-                and w["source"].get("offset", 0) == off
-                and w["relocations"] == dict(path=path, pointer=[key, i, "relocations"])
+                and orig is not None
+                and orig["source"].get("encoding", "binary") == "binary"
+                and orig["source"].get("offset", 0) == off
+                and orig["relocations"] == dict(path=path, pointer=[key, i, "relocations"])
             )
             if is_unlinked_active:
                 require(
-                    digest(src) == w["source"]["body_sha256"] == r["source_body_sha256"]
+                    digest(src) == orig["source"]["body_sha256"] == r["source_body_sha256"]
                     and w["target_body_sha256"] == r.get("target_body_sha256", w["target_body_sha256"]),
                     f"original evidence mismatch at {a:#x}",
                 )
                 eligible.add(a)
+                prior_sources[a] = orig
             groups[src, tuple(shape)].append(a)
             raw[a] = src
             rows[a] = dict(end=r["end"], target_body_sha256=w["target_body_sha256"], relocations=fields)
     starts = sorted(rows)
     require(all(rows[a]["end"] <= b for a, b in zip(starts, starts[1:])), "overlap")
-    return groups, rows, raw, sources, eligible
+    return groups, rows, raw, sources, eligible, prior_sources
 
 
 def near_calls(plans, rows, peers, witnesses, frames):
@@ -207,14 +226,26 @@ def build_delta(registered, previous, placed_sha, comparison_sha):
 
 
 def rebuild(registry_file):
-    base_raw = registry_file.read_bytes()
-    doc = json.loads(base_raw)
+    rel_reg = str(registry_file.resolve().relative_to(ROOT.resolve()))
+    doc = load_registry(ROOT, rel_reg)
     registry = {w["start"]: w for w in doc["windows"] if w["target"] == "node115"}
     node = pinned(ROOT / "artifacts/node/115/hl-node", NODE)
     secs = peer["sections"](node)
     frames = {f["start"]: f for f in peer["fde_extents"](node)[1] if f["section"] == ".text"}
-    groups, rows, raw, sources, eligible = inputs(registry, doc["evidence_sha256"], frames)
+    groups, rows, raw, sources, eligible, prior_sources = inputs(registry, doc["evidence_sha256"], frames)
     peers = peer["partition"](groups, eligible)
+    # Build unwrapped registry view so compare()/totals stay identical pre- and post-promotion.
+    effective_registry = {}
+    for a, w in registry.items():
+        if a in prior_sources and prior_sources[a] is not w:
+            merged = dict(w)
+            merged["source"] = prior_sources[a]["source"]
+            merged["relocations"] = prior_sources[a]["relocations"]
+            if "evidence" in prior_sources[a]:
+                merged["evidence"] = prior_sources[a]["evidence"]
+            effective_registry[a] = merged
+        else:
+            effective_registry[a] = w
 
     def captured(a):
         body = peer["read_va"](node, secs, a, rows[a]["end"] - a, True)
@@ -237,11 +268,11 @@ def rebuild(registry_file):
     )
     print(len(plans), "plans frozen before comparison")
     stats, counts, records, previous, placed, rejected = peer["compare"](
-        rows, raw, peers, witnesses, plans, captured, registry, frames
+        rows, raw, peers, witnesses, plans, captured, effective_registry, frames
     )
     totals = defaultdict(Counter)
     for r in records:
-        w = registry[r["start"]]
+        w = effective_registry[r["start"]]
         t = totals[w["source"]["path"].split("/")[-2]]
         t["attempted"] += 1
         t["registered"] += r["prior_index"] is not None

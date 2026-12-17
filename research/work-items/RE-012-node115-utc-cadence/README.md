@@ -121,6 +121,12 @@ CARGO_TARGET_DIR="$w/clean" RUSTFLAGS=-Csave-temps cargo +1.95.0 rustc \
 python3 -B research/work-items/RE-012-node115-utc-cadence/check.py "$w/clean" --earlier
 ```
 
+## Later source change
+
+The gate now matches in full. See the [evaluation order packet](../RE-012-node115-utc-cadence-order/README.md).
+The comparison above was made with `ip_semaphore.rs` as of `e122cba20` and is
+kept as the earlier result.
+
 ## Evidence
 
 - Change types: non-ui

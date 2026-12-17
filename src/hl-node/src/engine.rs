@@ -78,7 +78,7 @@ use node115_orderbook::Books;
 use node115_orderbook::impact_walk::{aggregate_l2_levels, impact_walk_levels};
 use node115_orderbook::matching::L2Level;
 use node115_orderbook::slab::OrderRecord;
-use node115_orderbook::trigger::{Tpsl, TriggerBook, TriggerCondition, TriggerOrder};
+use node115_orderbook::trigger::{TriggerBook, TriggerOrder};
 use node115_orderbook::twap::TwapEngine;
 use node115_staking::delegation::StakingChain;
 use node115_staking::jailing::{Address as StakingAddress, JailingTime};
@@ -524,38 +524,38 @@ pub struct NodeEngine {
     evm_kvs: BTreeMap<Vec<u8>, Vec<u8>>,
     lt_hashes: LtHashes,
     applied_blocks: Vec<NodeBlock>,
-    books: Books<u32>,
-    twap_engine: TwapEngine,
     commit_store: TwoChainCommitStore,
     bucket_guard: BucketGuard,
     last_begin_block_phases: Vec<&'static str>,
-    next_bole_oid: u64,
     ledgers: Ledgers,
-    bridge2_state: Bridge2State,
-    evm_state: EvmStateAdapter,
     abci_state_root: [u8; 32],
     restored_from_checkpoint: Option<u64>,
 }
 
-/// Access to the trigger orders, which are part of the state root.
-pub struct TriggerBookMut<'a>(&'a mut NodeEngine);
+/// Write access to one ledger. The state root, which covers it, follows when
+/// this is dropped.
+pub struct LedgerMut<'a, T> {
+    engine: &'a mut NodeEngine,
+    get: fn(&Ledgers) -> &T,
+    get_mut: fn(&mut Ledgers) -> &mut T,
+}
 
-impl std::ops::Deref for TriggerBookMut<'_> {
-    type Target = TriggerBook;
-    fn deref(&self) -> &TriggerBook {
-        &self.0.ledgers.triggers
+impl<T> std::ops::Deref for LedgerMut<'_, T> {
+    type Target = T;
+    fn deref(&self) -> &T {
+        (self.get)(&self.engine.ledgers)
     }
 }
 
-impl std::ops::DerefMut for TriggerBookMut<'_> {
-    fn deref_mut(&mut self) -> &mut TriggerBook {
-        &mut self.0.ledgers.triggers
+impl<T> std::ops::DerefMut for LedgerMut<'_, T> {
+    fn deref_mut(&mut self) -> &mut T {
+        (self.get_mut)(&mut self.engine.ledgers)
     }
 }
 
-impl Drop for TriggerBookMut<'_> {
+impl<T> Drop for LedgerMut<'_, T> {
     fn drop(&mut self) {
-        self.0.refresh_state_root();
+        self.engine.refresh_state_root();
     }
 }
 
@@ -588,8 +588,6 @@ impl NodeEngine {
     }
 
     /// Continue from a detached engine whose checkpoint is already stored.
-    /// State outside checkpoints (books, TWAPs, bridge and EVM adapter) starts
-    /// empty, as it does after a restart.
     /// After an error this engine has no live store and must not be used.
     pub(crate) fn adopt(&mut self, mut next: Self) -> Result<(), EngineError> {
         if let Some(store) = self.evm_kv_store.take() {
@@ -619,22 +617,10 @@ impl NodeEngine {
                     evm_kvs: BTreeMap::new(),
                     lt_hashes: LtHashes::new(),
                     applied_blocks: Vec::new(),
-                    books: Books::new(),
-                    twap_engine: TwapEngine::new(),
                     commit_store: TwoChainCommitStore::new(0, 0),
                     bucket_guard: BucketGuard::new(60_000),
                     last_begin_block_phases: Vec::new(),
-                    next_bole_oid: 1,
-                    ledgers: Ledgers::default(),
-                    bridge2_state: Bridge2State::new(
-                        chain,
-                        canonical_bridge2_address(chain).unwrap_or([0u8; 20]),
-                    ),
-                    evm_state: {
-                        let mut adapter = EvmStateAdapter::new();
-                        adapter.install_system_contract_markers();
-                        adapter
-                    },
+                    ledgers: Ledgers::new(chain),
                     abci_state_root: [0u8; 32],
                     restored_from_checkpoint: None,
                 };
@@ -714,7 +700,7 @@ impl NodeEngine {
         // The root below covers these bytes, including their absence.
         let ledger_path = cp_dir.join(LEDGERS_FILE);
         let ledgers = match fs::read(&ledger_path) {
-            Ok(bytes) => Ledgers::decode(&bytes).map_err(|e| {
+            Ok(bytes) => Ledgers::decode(chain, &bytes).map_err(|e| {
                 EngineError::CheckpointLoad(format!("{}: {e}", ledger_path.display()))
             })?,
             // An earlier format kept these ledgers outside the state root.
@@ -724,7 +710,7 @@ impl NodeEngine {
                     cp_dir.display()
                 )));
             }
-            Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ledgers::default(),
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ledgers::new(chain),
             Err(err) => return Err(err.into()),
         };
 
@@ -741,22 +727,10 @@ impl NodeEngine {
             evm_kvs,
             lt_hashes,
             applied_blocks: rec.applied_blocks,
-            books: Books::new(),
-            twap_engine: TwapEngine::new(),
             commit_store: TwoChainCommitStore::new(committed_round.unwrap_or(rec.round), rec.round),
             bucket_guard: BucketGuard::new(60_000),
             last_begin_block_phases: Vec::new(),
-            next_bole_oid: 1,
             ledgers,
-            bridge2_state: Bridge2State::new(
-                chain,
-                canonical_bridge2_address(chain).unwrap_or([0u8; 20]),
-            ),
-            evm_state: {
-                let mut adapter = EvmStateAdapter::new();
-                adapter.install_system_contract_markers();
-                adapter
-            },
             abci_state_root: [0u8; 32],
             restored_from_checkpoint: Some(rec.height),
         };
@@ -927,24 +901,23 @@ impl NodeEngine {
     }
 
     pub fn book_count(&self) -> usize {
-        self.books.len()
+        self.ledgers.books.len()
     }
 
     pub fn lt_hashes(&self) -> &LtHashes {
         &self.lt_hashes
     }
 
-    pub fn twap_engine_mut(&mut self) -> &mut TwapEngine {
-        &mut self.twap_engine
+    pub fn twap_engine_mut(&mut self) -> LedgerMut<'_, TwapEngine> {
+        LedgerMut { engine: self, get: |l| &l.twaps, get_mut: |l| &mut l.twaps }
     }
 
-    /// The state root follows when the returned guard is dropped.
-    pub fn trigger_book_mut(&mut self) -> TriggerBookMut<'_> {
-        TriggerBookMut(self)
+    pub fn trigger_book_mut(&mut self) -> LedgerMut<'_, TriggerBook> {
+        LedgerMut { engine: self, get: |l| &l.triggers, get_mut: |l| &mut l.triggers }
     }
 
     pub fn active_twap_count(&self) -> usize {
-        self.twap_engine.meta.len()
+        self.ledgers.twaps.meta.len()
     }
 
     pub fn active_trigger_count(&self) -> usize {
@@ -999,15 +972,19 @@ impl NodeEngine {
         token_spots: &[SpotPairMeta],
         spot_px: Option<u64>,
     ) -> Option<BoleLiquidationCrossOrder> {
-        build_bole_liquidation_spot_order(
+        let mut next_oid = self.ledgers.bole_orders.saturating_add(1);
+        let order = build_bole_liquidation_spot_order(
             token,
             size_sz,
             price_multiplier,
             liquidated_user,
             token_spots,
             spot_px,
-            &mut self.next_bole_oid,
-        )
+            &mut next_oid,
+        );
+        self.ledgers.bole_orders = next_oid - 1;
+        self.refresh_state_root();
+        order
     }
 
     /// Identify resting trigger orders whose `TriggerCondition` activates at `mark_px`.
@@ -1306,15 +1283,15 @@ impl NodeEngine {
     }
 
     pub fn books(&self) -> &Books<u32> {
-        &self.books
+        &self.ledgers.books
     }
 
-    pub fn books_mut(&mut self) -> &mut Books<u32> {
-        &mut self.books
+    pub fn books_mut(&mut self) -> LedgerMut<'_, Books<u32>> {
+        LedgerMut { engine: self, get: |l| &l.books, get_mut: |l| &mut l.books }
     }
 
     pub fn open_orders_for_user(&self, user: &[u8; 20]) -> Vec<(u32, &OrderRecord)> {
-        self.books
+        self.ledgers.books
             .open_orders_for_user(user)
             .into_iter()
             .map(|(&asset, rec)| (asset, rec))
@@ -1326,11 +1303,11 @@ impl NodeEngine {
     }
 
     pub fn book_bbo(&self, asset: u32) -> (Option<Px>, Option<Px>) {
-        self.books.bbo(&asset)
+        self.ledgers.books.bbo(&asset)
     }
 
     pub fn all_book_mids(&self) -> Vec<(u32, Px)> {
-        self.books
+        self.ledgers.books
             .iter()
             .filter_map(|(&asset, book)| book.mid_px().map(|mid| (asset, mid)))
             .collect()
@@ -1343,7 +1320,7 @@ impl NodeEngine {
         mantissa: Option<u64>,
         max_levels: usize,
     ) -> (Vec<L2Level>, Vec<L2Level>) {
-        self.books
+        self.ledgers.books
             .get(&asset)
             .map(|book| book.l2_snapshot_aggregated(n_sig_figs, mantissa, max_levels))
             .unwrap_or_default()
@@ -1432,7 +1409,7 @@ impl NodeEngine {
             }
             return None;
         }
-        let adapted = self.evm_state.storage_peek(&addr, &slot);
+        let adapted = self.ledgers.evm.storage_peek(&addr, &slot);
         if adapted != [0u8; 32] {
             Some(adapted)
         } else {
@@ -1457,27 +1434,27 @@ impl NodeEngine {
         self.evm_kvs
             .get(&key)
             .map(Vec::as_slice)
-            .or_else(|| self.evm_state.code_at(&addr))
+            .or_else(|| self.ledgers.evm.code_at(&addr))
     }
 
     /// Borrow the integrated node #115 `Bridge2State` validator quorum/deposit/withdrawal engine.
     pub fn bridge2_state(&self) -> &Bridge2State {
-        &self.bridge2_state
+        &self.ledgers.bridge
     }
 
     /// Mutably borrow the integrated node #115 `Bridge2State` engine.
-    pub fn bridge2_state_mut(&mut self) -> &mut Bridge2State {
-        &mut self.bridge2_state
+    pub fn bridge2_state_mut(&mut self) -> LedgerMut<'_, Bridge2State> {
+        LedgerMut { engine: self, get: |l| &l.bridge, get_mut: |l| &mut l.bridge }
     }
 
     /// Borrow the integrated 3-keyspace (`Ea`/`Ec`/`Es`) HyperEVM state adapter.
     pub fn evm_state(&self) -> &EvmStateAdapter {
-        &self.evm_state
+        &self.ledgers.evm
     }
 
     /// Mutably borrow the integrated HyperEVM state adapter.
-    pub fn evm_state_mut(&mut self) -> &mut EvmStateAdapter {
-        &mut self.evm_state
+    pub fn evm_state_mut(&mut self) -> LedgerMut<'_, EvmStateAdapter> {
+        LedgerMut { engine: self, get: |l| &l.evm, get_mut: |l| &mut l.evm }
     }
 
     /// Construct a validated node #115 `HyperEvmBlockEnv` (`0x433dc40..0x433e79c`)
@@ -1583,7 +1560,7 @@ impl NodeEngine {
             snap.spot_balances.insert(user, entries);
         }
 
-        for (&asset, book) in self.books.iter() {
+        for (&asset, book) in self.ledgers.books.iter() {
             let coin = format!("@{asset}");
             for rec in book.open_orders() {
                 snap.open_orders
@@ -1783,7 +1760,8 @@ impl NodeEngine {
             .flatten()
             .unwrap_or(0);
         let mut ob_buf = Vec::new();
-        // Books are not stored, so a root over their number could not be restored.
+        // Always zero. Books are in the ledger leaf, and a count here would move
+        // the root of every earlier checkpoint.
         ob_buf.extend_from_slice(&0u64.to_le_bytes());
         ob_buf.extend_from_slice(&scale.to_le_bytes());
         ob_buf.extend_from_slice(&scaled_sample.to_le_bytes());

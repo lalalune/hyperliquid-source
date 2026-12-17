@@ -602,6 +602,7 @@ fn protocol_fee_solvency_floor_rate_bounds_and_volume_gates_match_node115() {
 
 #[test]
 fn fee_trial_referral_claim_and_builder_cap_match_node115() {
+    use node115_fees::selection::FeeState;
     use node115_fees::{
         BaseFeeRates, BuilderFeeRegistry, CLAIM_REWARD_MIN_USDC_WEI, DEFAULT_REFERRALS_PER_BUCKET,
         ERR_NO_MORE_REFERRALS, ERR_REFERRAL_CODE_NOT_REGISTERED, ERR_REWARD_TOO_SMALL,
@@ -756,7 +757,8 @@ fn fee_trial_referral_claim_and_builder_cap_match_node115() {
         CLAIM_REWARD_MIN_USDC_WEI
     );
 
-    // 4. Fee trial lifecycle (`0x3c18390`: disabled/nonexistent/already-met/start/90d cooldown/14d duration)
+    // 4. Fee trial lifecycle (`0x3c18390`: disabled/nonexistent/already-met/start/90d cooldown/14d duration).
+    // The current rates and the stake level come from the stored record.
     let cur_base = BaseFeeRates {
         perp_cross: 0.00045,
         perp_add: 0.00015,
@@ -769,15 +771,26 @@ fn fee_trial_referral_claim_and_builder_cap_match_node115() {
         spot_cross: 0.00060,
         spot_add: -0.00001,
     };
+    let record = |rates: BaseFeeRates, level: f64| FeeState {
+        rates: [
+            rates.perp_cross,
+            rates.perp_add,
+            rates.spot_cross,
+            rates.spot_add,
+        ],
+        level,
+        trial: None,
+        factor: 1.0,
+    };
     tracker.trials_disabled = true;
     assert_eq!(
-        tracker.start_fee_trial(alice, vip1_mm, cur_base, 0.0, 20_000, &[]),
+        tracker.start_fee_trial(alice, vip1_mm, 20_000, &[]),
         Err(FeeLifecycleError::FeeTrialsDisabled)
     );
     tracker.trials_disabled = false;
 
     assert_eq!(
-        tracker.start_fee_trial(alice, cur_base, cur_base, 0.0, 20_000, &[]),
+        tracker.start_fee_trial(alice, cur_base, 20_000, &[]),
         Err(FeeLifecycleError::FeeTrialRateNotFound)
     );
     // Already met when current rates beat requested VIP tier
@@ -787,34 +800,36 @@ fn fee_trial_referral_claim_and_builder_cap_match_node115() {
         spot_cross: 0.00020,
         spot_add: -0.00005,
     };
+    tracker.record_fee_state(alice, record(better_cur, 1.0));
     assert_eq!(
-        tracker.start_fee_trial(alice, vip1_mm, better_cur, 1.0, 20_000, &[]),
+        tracker.start_fee_trial(alice, vip1_mm, 20_000, &[]),
         Err(FeeLifecycleError::FeeTrialRatesAlreadyMet)
     );
 
     // Valid VIP+MM trial with 20% staking discount on positive rates only (negative maker rebate untouched)
+    tracker.record_fee_state(alice, record(cur_base, 1.0));
     let trial = tracker
-        .start_fee_trial(alice, vip1_mm, cur_base, 1.0, 20_000, &[linked])
+        .start_fee_trial(alice, vip1_mm, 20_000, &[linked])
         .unwrap();
     assert_eq!(trial.end_day, 20_000 + FEE_TRIAL_DURATION_DAYS);
     assert!((trial.effective_rates.perp_cross - 0.00032).abs() < 1e-12);
     assert_eq!(trial.effective_rates.perp_add, -0.00001);
-    assert_eq!(tracker.user_states[&linked].active_trial, Some(trial));
+    assert_eq!(tracker.user_fee_state(&linked).active_trial, Some(trial));
 
     // Active trial rejects duplicate start (`0x149`)
     assert_eq!(
-        tracker.start_fee_trial(alice, vip1_mm, cur_base, 1.0, 20_001, &[]),
+        tracker.start_fee_trial(alice, vip1_mm, 20_001, &[]),
         Err(FeeLifecycleError::FeeTrialAlreadyStarted)
     );
     // Expire at day 20_014, then test 90-day cooldown (`0x14c`)
     assert!(tracker.expire_trial_if_due(&alice, 20_014));
     assert_eq!(
-        tracker.start_fee_trial(alice, vip1_mm, cur_base, 0.0, 20_014 + 89, &[]),
+        tracker.start_fee_trial(alice, vip1_mm, 20_014 + 89, &[]),
         Err(FeeLifecycleError::FeeTrialEndedTooRecently)
     );
     assert!(
         tracker
-            .start_fee_trial(alice, vip1_mm, cur_base, 0.0, 20_014 + 90, &[])
+            .start_fee_trial(alice, vip1_mm, 20_014 + 90, &[])
             .is_ok()
     );
 

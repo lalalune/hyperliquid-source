@@ -18,7 +18,7 @@
 //! The base-fee parameters of the tail come from the chain-spec lookup `0x2a212d6..0x2a21414`,
 //! which is not modeled here; callers pass them.
 
-use crate::fee_history::BLOB_GAS_DIVISOR;
+use crate::fee_history::{select_weighted_rewards, RewardRow, BLOB_GAS_DIVISOR};
 
 /// Update fraction of the per-block and next-block blob fee calls (`mov $0x32f0ed, %r8d`).
 pub const CANCUN_BLOB_UPDATE_FRACTION: u128 = 3_338_477;
@@ -95,9 +95,10 @@ pub fn fake_exponential(factor: u128, numerator: u64, denominator: u128) -> Opti
             return Some(u128::MAX);
         };
         output = sum;
-        let (Some(product), Some(divisor)) =
-            (accum.checked_mul(&numerator), denominator.checked_mul(&index))
-        else {
+        let (Some(product), Some(divisor)) = (
+            accum.checked_mul(&numerator),
+            denominator.checked_mul(&index),
+        ) else {
             return Some(u128::MAX);
         };
         accum = product.div(&divisor);
@@ -204,7 +205,9 @@ pub fn next_block_fees(
     params: BaseFeeParams,
 ) -> Result<NextBlockFees, TailPanic> {
     let base_fee_per_gas = match last.base_fee_per_gas {
-        Some(base_fee) => calc_next_block_base_fee(last.gas_used, last.gas_limit, base_fee, params)?,
+        Some(base_fee) => {
+            calc_next_block_base_fee(last.gas_used, last.gas_limit, base_fee, params)?
+        }
         None => 0,
     };
     let base_fee_per_blob_gas = next_block_excess_blob_gas(last)?.map_or(0, blob_base_fee);
@@ -212,6 +215,69 @@ pub fn next_block_fees(
         base_fee_per_gas: u128::from(base_fee_per_gas),
         base_fee_per_blob_gas,
     })
+}
+
+/// Fee fields of one transaction row read by the reward-row constructor `0x2355610`
+/// (raw offsets `0x00`, `0x40`, `0x50`, `0x60`). Variant names for `prefix` values are not
+/// established; see `RE-011-node115-fee-history-reward-source`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct RewardTxFields {
+    pub prefix: u128,
+    pub zero_cap: u128,
+    pub other_cap: u128,
+    pub priority_cap: u128,
+}
+
+/// Native panic of the reward window: the checked cumulative-gas subtraction at
+/// `z_forks/reth-rpc-eth-types/src/fee_history.rs:34:28` for zipped row `index`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CumulativeGasUnderflow {
+    pub index: usize,
+}
+
+/// Reward percentiles of one block as composed in `0x2a20d80..0x2a210d0`
+/// (`RE-011-node115-fee-history-reward-emulation`).
+///
+/// Rows come from the zipped prefix of transactions and receipts. Each cap is the zero-prefix
+/// cap when `prefix == 0`, otherwise the other cap; the reward is the cap minus the base fee,
+/// saturating at zero, limited by the priority cap from prefix 2. Rows are ordered by reward
+/// and selected against the last receipt's cumulative gas (0 without receipts). Ties may be
+/// ordered differently from the target's sorts; the selected rewards do not depend on that.
+pub fn block_reward_percentiles(
+    tx: &[RewardTxFields],
+    cumulative: &[u64],
+    base_fee: u64,
+    percentiles: &[f64],
+) -> Result<Vec<u128>, CumulativeGasUnderflow> {
+    let mut rows = Vec::with_capacity(tx.len().min(cumulative.len()));
+    let mut previous = 0u64;
+    for (index, (item, &current)) in tx.iter().zip(cumulative).enumerate() {
+        let cap = if item.prefix == 0 {
+            item.zero_cap
+        } else {
+            item.other_cap
+        };
+        let tip = cap.saturating_sub(u128::from(base_fee));
+        let effective_priority_fee = if item.prefix < 2 {
+            tip
+        } else {
+            tip.min(item.priority_cap)
+        };
+        let gas_used = current
+            .checked_sub(previous)
+            .ok_or(CumulativeGasUnderflow { index })?;
+        rows.push(RewardRow {
+            effective_priority_fee,
+            gas_used,
+        });
+        previous = current;
+    }
+    rows.sort_by_key(|row| row.effective_priority_fee);
+    let total = cumulative.last().copied().unwrap_or(0);
+    // The row weights telescope to the last zipped cumulative value, so their partial sums
+    // cannot overflow u64 (the target's `0x2a21087` add check is never reached).
+    Ok(select_weighted_rewards(&rows, total, percentiles)
+        .expect("row weights telescope to a u64 cumulative value"))
 }
 
 /// Little-endian 512-bit unsigned integer for the helper's series.
@@ -270,7 +336,9 @@ impl Wide {
         (0..8)
             .rev()
             .find(|&index| self.0[index] != 0)
-            .map_or(0, |index| 64 * index + 64 - self.0[index].leading_zeros() as usize)
+            .map_or(0, |index| {
+                64 * index + 64 - self.0[index].leading_zeros() as usize
+            })
     }
 
     fn not_less(&self, other: &Self) -> bool {

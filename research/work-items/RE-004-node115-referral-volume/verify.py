@@ -1,4 +1,4 @@
-"""Reproduce the two-representation referral selector. Deliberately unmatched."""
+"""Reproduce the two-representation referral selector. Keep the earlier short candidate as a negative control."""
 import hashlib
 import json
 from pathlib import Path
@@ -10,7 +10,7 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
-from byte_progress import require
+from byte_progress import compare, require
 from elf_index import sections
 from fde_extents import fde_extents
 
@@ -48,7 +48,7 @@ def build():
         sym = syms[info >> 32][0]
         require(addend == -4 and body[off:off+4] == bytes(4), 'RELA encoding')
         fields.append((off, info & 0xffffffff, sym, addend))
-    return body, fields
+    return body, fields, name, sha(obj)
 
 
 def check_loop(target, source):
@@ -66,6 +66,8 @@ def check_loop(target, source):
 
 
 def main():
+    version = subprocess.check_output(['rustc', '+1.95.0', '-Vv'], text=True)
+    require('release: 1.95.0' in version and 'LLVM version: 22.1.2' in version, 'compiler')
     image = (ROOT / 'artifacts/node/115/hl-node').read_bytes()
     require(sha(image) == SHA, 'expected #115')
     secs = sections(image)
@@ -93,41 +95,56 @@ def main():
     for caller in CALLERS:
         require(destination(caller, b'\xff\x15') == 0x64e6da8, 'calculator xref')
     target = read(START, END - START)
-    source, fields = build()
-    require((source, fields) == build(), 'build drift')
-    # Identify corresponding operands for diagnosis only. No bytes are masked.
+    old = json.loads((HERE / 'records.json').read_text())
+    short = bytes.fromhex(old['source_hex'])
+    require(old['target_sha256'] == SHA and old['target_hex'] == target.hex()
+            and sha(short) == old['source_body_sha256'] and not old['extent_match'],
+            'historical comparison')
+    check_loop(target, short)
+    source, fields, symbol, obj_hash = build()
+    require((source, fields, symbol, obj_hash) == build(), 'build drift')
+    require(len(source) == len(target) == 512, "unexpected extent")
     bindings = [(0x19, 4, 'lookup17', 0x18, b'\xe8', 0x4716f00),
-                (0x174, 4, 'btree..map..Iter', 0x183, b'\xe8', 0x37c6220),
-                (0x1aa, 2, '.data.rel.ro.', 0x1b7, b'\x48\x8d\x35', 0x646e990),
-                (0x1b0, 9, 'report_overflow17', 0x1be, b'\xff\x15', 0x64e4ea8)]
-    for (off, kind, sym, _), (pos, k, label, site, opcode, va) in zip(fields, bindings, strict=True):
+                (0x184, 4, 'btree..map..Iter', 0x183, b'\xe8', 0x37c6220),
+                (0x1ba, 2, '.data.rel.ro.', 0x1b7, b'\x48\x8d\x35', 0x646e990),
+                (0x1c0, 9, 'report_overflow17', 0x1be, b'\xff\x15', 0x64e4ea8)]
+    rels = []
+    for (off, kind, sym, add), (pos, k, label, site, opcode, va) in zip(fields, bindings, strict=True):
         require((off, kind) == (pos, k) and label in sym, 'object operand')
-        require(destination(START + site, opcode) == va, 'target operand')
+        require(source[site:off] == opcode and destination(START + site, opcode) == va,
+                'operand instruction')
+        rels.append(dict(offset=off, width=4, kind=kind, symbol=sym, addend=add, target_va=hex(va)))
+
+    def validate(blob):
+        result = compare(source, blob, rels)
+        require(result['relocation_qualified'], 'non-relocation difference')
+        for off, _, _, _, _, va in bindings:
+            require(START + off + 4 + struct.unpack_from('<i', blob, off)[0] == va,
+                    'linked operand')
+        return result
     print('RE-004 #115', SHA, 'target', len(target), 'Rust', len(source))
-    require(len(source) == 496 and len(target) == 512, 'reassess extent mismatch')
-    check_loop(target, source)
-    for i in range(0x130, 0x200):
+    result = validate(target)
+    for i in range(len(target)):
         changed = bytearray(target)
         changed[i] ^= 1
         try:
-            check_loop(changed, source)
+            validate(changed)
         except ValueError:
             continue
         raise ValueError(f'undetected change at +{i:#x}')
-    print('Rejected 208 individual byte changes from loop entry to return')
     record = dict(target_sha256=SHA, start=START, end=END, fde=frame['fde'], callers=CALLERS,
                   source_sha256=sha((ROOT / 'src/node115-fees/src/referral_volume.rs').read_bytes()),
                   target_body_sha256=sha(target), source_body_sha256=sha(source),
-                  target_hex=target.hex(), source_hex=source.hex(), object_relocations=fields,
-                  raw_difference_offsets=[i for i in range(len(target))
-                                          if target[i:i+1] != source[i:i+1]],
-                  extent_match=False, relocation_qualified=False)
-    text = json.dumps(record, indent=2) + '\n'
-    path = HERE / 'records.json'
-    if sys.argv[1:] == ['--write']:
-        path.write_text(text)
-    require(path.read_text() == text, 'comparison drift')
-    print('Five calculator calls checked. Extent mismatch, no registry credit.')
+                  target_hex=target.hex(), symbol=symbol, relocations=rels, comparison=result,
+                  rejected_bit_flips=len(target))
+    for filename, text in [('matched.json', json.dumps(record, indent=2)+'\n'),
+                           ('rebuilt.hex', source.hex()+'\n')]:
+        path = HERE / filename
+        if sys.argv[1:] == ['--write']:
+            path.write_text(text)
+        require(path.read_text() == text, filename + ' drift')
+    print(result)
+    print('Five calculator calls checked. Two identical objects, 512 mutations rejected.')
 
 
 if __name__ == '__main__':

@@ -197,9 +197,20 @@ def generate():
     cands = candidates()
     with tempfile.TemporaryDirectory(prefix='re006-obfde-') as tmp:
         fns = build(tmp)
-    matched, unmatched = {}, []
+    matched, unmatched, confirms = {}, [], []
     for pool, sym, body, rels in fns:
         ok, dep = classify(sym, pool)
+        d = re.search(r"_dup_([0-9a-f]{7})", sym)
+        if ok and d:
+            # Independent confirmation of an FDE already registered by another packet: compared and
+            # reported, never emitted as a window of this packet.
+            s = int(d.group(1), 16)
+            tgt = tbytes(data, text, s, fde_end[s])
+            res = compare(body, tgt, rels) if len(body) == len(tgt) else None
+            nd = len(res["non_relocation_difference_offsets"]) if res else None
+            confirms.append("CONFIRM %#x (%d B, already registered elsewhere): built %d B, "
+                            "non-relocation differences %s" % (s, len(tgt), len(body), nd))
+            continue
         s = target_of(sym)
         if not ok or s is None:
             continue
@@ -276,6 +287,8 @@ def generate():
     (HERE / 'windows.json').write_text(json.dumps(doc, indent=1) + '\n')
     print(f'GENERATED {len(windows)} windows / {total} B ({raw} raw-equal), {len(index)} unique bodies, '
           f'{len(unmatched)} unmatched attempts')
+    for c in confirms:
+        print(c)
 
 
 def rebuild():

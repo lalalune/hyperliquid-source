@@ -22,6 +22,12 @@ def _load_rebuild():
     return mod
 
 
+def _load_registry(root):
+    sys.path.insert(0, str(root / "tools"))
+    import byte_progress as _bp
+    return _bp.load_registry(root)
+
+
 class DexRegistryI3920Hip3CheckAndSubdeployers115Tests(unittest.TestCase):
     def setUp(self):
         self.mod = _load_rebuild()
@@ -58,7 +64,7 @@ class DexRegistryI3920Hip3CheckAndSubdeployers115Tests(unittest.TestCase):
         self.assertEqual(rejected, 6)
 
     def test_staged_byte_progress_load_coverage(self):
-        reg = json.loads((ROOT / "research" / "byte-windows.json").read_text(encoding="utf-8"))
+        reg = _load_registry(ROOT)
         delta = self.mod.build_delta(self.doc)
         merged = {
             **reg,

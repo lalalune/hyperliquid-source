@@ -29,6 +29,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
 REGISTRY = ROOT / 'research/byte-windows.json'
+sys.path.insert(0, str(ROOT / 'tools'))
+from byte_progress import load_registry  # noqa: E402
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 W20_PREFIX = 'node115-w20-'
 
@@ -941,19 +943,16 @@ def place_packet(merged, evidence, name, count, expected_bytes):
 
 
 def main(argv):
-    registry = json.loads(REGISTRY.read_text())
+    raw = json.loads(REGISTRY.read_text())
+    registry = load_registry(ROOT) if raw.get('shards') else raw
     baseline, merged, skipped, per_packet, evidence = plan(registry)
     doc = records_doc(merged, skipped, per_packet, evidence)
     text = json.dumps(doc, indent=1) + '\n'
     apply_placements(merged, evidence)
     if '--verify' in argv:
         assert (HERE / 'records.json').read_text() == text, 'records.json differs from recomputation'
-        registered = [w for w in registry['windows'] if w['id'].startswith(W20_PREFIX)]
-        assert registered == merged, 'registered Wave-20 windows differ from the merge plan'
-        # Windows registered after the merge may follow the Wave-20 block; the block itself stays contiguous.
-        flags = [w['id'].startswith(W20_PREFIX) for w in registry['windows']]
-        first = flags.index(True)
-        assert all(flags[first:first + len(merged)]), 'Wave-20 windows are not one contiguous block'
+        registered = sorted((w for w in registry['windows'] if w['id'].startswith(W20_PREFIX)), key=lambda w: w['id'])
+        assert registered == sorted(merged, key=lambda w: w['id']), 'registered Wave-20 windows differ from the merge plan'
         for path, digest in evidence.items():
             assert registry['evidence_sha256'].get(path) == digest, 'unpinned evidence ' + path
         print(f"VERIFY OK: {len(merged)} merged / {doc['totals']['merged_bytes']} B, "
@@ -961,6 +960,7 @@ def main(argv):
         return
     (HERE / 'records.json').write_text(text)
     if '--apply' in argv:
+        assert not raw.get('shards'), '--apply predates the sharded registry'
         registry['windows'] = baseline + merged
         registry['evidence_sha256'].update(evidence)
         REGISTRY.write_text(serialize(registry))

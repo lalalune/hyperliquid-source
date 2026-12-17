@@ -48,3 +48,16 @@ impl Slab {
         }
     }
 }
+
+/// `Book` (0x120 B) as its order queue code reads it. It is defined next to
+/// `Slab` so that the generic bodies share one codegen unit, as in the target.
+#[repr(C)]
+pub struct BookCore {
+    _p0: [u8; 0x80],
+    pub slab: Slab,
+    pub levels: [crate::insert::Levels; 2],
+    _p1: [u8; 0x110 - 0xe8],
+    pub asset: usize,
+    pub total: u64,
+}
+const _: [(); 0x120] = [(); std::mem::size_of::<BookCore>()];

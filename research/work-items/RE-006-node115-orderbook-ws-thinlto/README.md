@@ -10,9 +10,9 @@
 
 ## Result
 
-**11 windows / 6,438 B, all complete FDEs, 0 non-relocation differences, 5,961 B raw-equal.**
-Nine windows (5,838 B) are first-party functions. Two (600 B) are sysroot generics instantiated
-over reconstructed closures; they carry a `dependency` tag and get no first-party credit.
+**12 windows / 7,479 B, all complete FDEs, 0 non-relocation differences, 6,902 B raw-equal.**
+Eleven windows (7,164 B) are first-party functions. One (315 B) is a sysroot generic instantiated
+over a reconstructed closure; it carries a `dependency` tag and gets no first-party credit.
 
 | Target FDE | Size | Reconstruction (`harness/l1/src`) | Kind |
 |---|---:|---|---|
@@ -20,10 +20,12 @@ over reconstructed closures; they carry a `dependency` tag and get no first-part
 | `0x556c5e0` (`+0x3ad8`), `0x556c780` (`+0x4648`) | 2 x 404 | `order_quote.rs` | first-party |
 | `0x58dfbc0` (0x2c8-byte events), `0x58dff20` (0x2b8) | 2 x 860 | `unlink.rs` | first-party |
 | `0x58df360` (0x2b8-byte events), `0x58df790` (0x2c8) | 2 x 1,067 | `link.rs` | first-party |
-| `0x46deb90` | 285 | `refpx.rs` closure in `<[usize; 2]>::map` | `rust-core` |
+| `0x5911890` (0x2b8-byte events), `0x5911b30` (0x2c8) | 2 x 663 | `insert.rs` | first-party |
 | `0x5b840b0` | 315 | `with_books.rs` closure in `Vec::from_iter` | `rust-alloc` |
 
-Closure inventory after this packet: 43 / 180 FDEs have a window; 137 (734,710 B) do not.
+`0x46deb90` was matched here too; `RE-006-node115-orderbook-fde-rebuild` registers it.
+
+Closure inventory after this packet: 49 / 180 FDEs have a window; 131 (730,202 B) do not.
 
 ## Recovered semantics
 
@@ -59,14 +61,23 @@ Closure inventory after this packet: 43 / 180 FDEs have a window; 137 (734,710 B
   6. adds to the level total (reported, unlike in unlink) and saturating-adds 1 to the count.
 
   It does not touch `first_normal` or the priority map.
+- **Rest an order** (`0x5911890`, `0x5911b30`, `impl_insert_order.rs`). `Book` method with
+  `(order, now: 12 bytes, f64, &mut events)`; it returns the new slot. In order, it
+  1. requires `limit_px >= 0` (`level.rs:32:54`) and negates the price for side 0, so each side's level map
+     (`+0xa8`, stride 0x20) is keyed in one direction;
+  2. gets or creates the level (`0x4dc42f0`, `0x4da5f90`) and calls `0x518e690` on it with the
+     time, the `f64` and the slab;
+  3. with a priority: links ahead of the first entry above `(priority, order id)`, or ahead of
+     `first_normal` if there is none; then adds the priority entry (`537:45`) and appends
+     `(priority key, time)` to the ring at level `+0x30`;
+  4. without one: links at the tail and sets `first_normal` if it was empty.
+
+  So orders with a priority stay ahead of all others. The event order is that of `Slab::link`.
 - **Priority key**. The argument of `0x4de02d0` is `{oid: u64, priority: u32}` in memory, but
   `priority` is stored first. With rustc 1.95.0 that order follows from declaring `priority`
   first. A derived `Ord` would then sort by priority before order id (inference).
 - **Slab node**. The landing pad releases `node + 0x20`, so the links wrap a separate 0xf0-byte
   order type instead of being fields of it.
-- **Reference price pair** (`0x46deb90`). For each of two assets: read the book's `+0x108` price;
-  if the asset is the skipped one return it, otherwise call the GOT-indirect adjustment, whose
-  zero value at `+8` selects `Err(u8)`.
 - **Book list** (`0x5b840b0`). Collects `(asset, &books[asset])` pairs.
 
 The two `spot` offsets match the perp dex vectors already recorded at `+0x3ac0` / `+0x4630`
@@ -99,13 +110,15 @@ binary is executed.
   not compared.
 - The `spot_cancel` bodies are private functions with a direct caller. LLVM's argument promotion
   then drops `sret`, which removes the `mov rax, rbx` return copy, as in the target.
+- `BookCore` is defined next to `Slab`: rustc places generic methods by the module of their self
+  type, and the target bodies share one `Order` drop glue (`0x5957f70`), hence one codegen unit.
 - `link.rs` runs the book-total add and one `Some(key)` through a trait resolved only at
   instantiation, and tests `prev` with `is_none` before `if let`. These set the block order and are
   not claimed as source structure.
 - `unlink.rs` tests the two queue ends through a trait resolved only at instantiation, and a second
   function owns an `Order`. The first sets the block order, the second keeps the order's drop glue
   out of line. Neither is claimed as source structure.
-- `pair_px` and `with_books` use one closure twice so the sysroot generic stays out of line.
+- `with_books` uses one closure twice so the sysroot generic stays out of line.
 - Source text that reproduces a body is not unique; these devices are not recovered source.
 
 ## Negative results and controls

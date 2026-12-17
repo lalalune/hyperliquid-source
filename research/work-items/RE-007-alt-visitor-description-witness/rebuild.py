@@ -25,7 +25,7 @@ import sys
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
-from byte_progress import compare, digest, require  # noqa: E402
+from byte_progress import compare, digest, load_registry, require  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import eh_frame_records  # noqa: E402
 
@@ -230,21 +230,25 @@ def linked_window(base, record):
             'evidence': f'{REL}/comparison.json', 'relocations': None, 'prior_candidate': base}
 
 
-def update_registry(registry, rel, pairs):
+def update_registry(rel, pairs):
     """Replace original or own entries; leave entries another packet has changed since."""
+    index = ROOT / 'research/byte-windows.json'
     updates, skipped = dict(pairs), []
-    for i, window in enumerate(registry['windows']):
-        new = updates.get(window['id'])
-        if new is None:
-            continue
-        if window == new['prior_candidate'] or window['source']['path'].startswith(rel + '/'):
-            registry['windows'][i] = new
-        else:
-            skipped.append(window['id'])
-    for name in ('comparison.json', 'placed.bin'):
-        registry['evidence_sha256'][f'{rel}/{name}'] = digest((ROOT / rel / name).read_bytes())
-    (ROOT / 'research/byte-windows.json').write_text(
-        json.dumps(registry, separators=(',', ':'), ensure_ascii=False) + '\n')
+    for path in (index, *(ROOT / s for s in json.loads(index.read_text()).get('shards', ()))):
+        document, changed = json.loads(path.read_text()), path == index
+        for i, window in enumerate(document['windows']):
+            new = updates.get(window['id'])
+            if new is None or window == new:
+                continue
+            if window == new['prior_candidate'] or window['source']['path'].startswith(rel + '/'):
+                document['windows'][i], changed = new, True
+            else:
+                skipped.append(window['id'])
+        if path == index:
+            for name in ('comparison.json', 'placed.bin'):
+                document['evidence_sha256'][f'{rel}/{name}'] = digest((ROOT / rel / name).read_bytes())
+        if changed:
+            path.write_text(json.dumps(document, separators=(',', ':'), ensure_ascii=False) + '\n')
     print('registry entries changed elsewhere and left alone:', skipped, file=sys.stderr)
 
 
@@ -254,16 +258,15 @@ def main():
     parser.add_argument('--write', action='store_true', help='write packet files and update the byte-window registry')
     args = parser.parse_args()
     if args.collect:
-        registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        registry = load_registry(ROOT)
         (HERE / 'inputs.json').write_text(json.dumps(collect(registry), separators=(',', ':'), ensure_ascii=False) + '\n')
     document, placed, previous = build(json.loads((HERE / 'inputs.json').read_text()))
     text = json.dumps(document, indent=1) + '\n'
     if args.write:
         (HERE / 'comparison.json').write_text(text)
         (HERE / 'placed.bin').write_bytes(placed)
-        registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
-        update_registry(registry, REL, [(r['id'], linked_window(b, r))
-                                        for b, r in zip(previous, document['records'], strict=True)])
+        update_registry(REL, [(r['id'], linked_window(b, r))
+                              for b, r in zip(previous, document['records'], strict=True)])
     else:
         require((HERE / 'placed.bin').read_bytes() == placed, 'placed.bin differs from the replay')
         require((HERE / 'comparison.json').read_text() == text, 'comparison.json differs from the replay')

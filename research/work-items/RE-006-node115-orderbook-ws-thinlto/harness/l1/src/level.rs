@@ -8,7 +8,7 @@ pub struct Level {
     pub tail: Option<usize>,
     /// First order without a priority.
     pub first_normal: Option<usize>,
-    _ring: VecDeque<[u64; 4]>,
+    pub ring: VecDeque<hl_re006_ob_ext::RingEntry>,
     pub priorities: PriorityMap,
     _p: u64,
     pub total_sz: u64,

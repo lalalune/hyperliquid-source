@@ -1,6 +1,6 @@
 {
  "cargo": "cargo 1.95.0 (f2d3ce0bd 2026-03-21)",
- "unmutated_tests_passed": 13,
+ "unmutated_tests_passed": 14,
  "mutations": [
   {
    "mutation": "loader: no original refresh on a slow-path hit (0x4e33680/0x433bcf0)",
@@ -45,6 +45,7 @@
     "family_a_loader_and_store_match_validated_model",
     "family_b_loader_with_inline_state_read_matches_validated_model",
     "journal_undo_from_0x5be3400_after_a_cold_store",
+    "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0",
     "sload_over_family_a_load_rows_matches_executed_0x2993ff0"
    ]
   },
@@ -187,13 +188,15 @@
   {
    "mutation": "sload: failure is 0x20 before spec 7 (0x299436f)",
    "failing_tests": [
-    "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0"
+    "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0",
+    "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0"
    ]
   },
   {
    "mutation": "sload: spec 6 is modern (0x2994025)",
    "failing_tests": [
     "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0",
+    "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0",
     "sload_over_family_a_load_rows_matches_executed_0x2993ff0"
    ]
   },
@@ -201,6 +204,7 @@
    "mutation": "sload: skip gate inclusive (0x29942ac)",
    "failing_tests": [
     "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0",
+    "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0",
     "sload_over_family_a_load_rows_matches_executed_0x2993ff0"
    ]
   },
@@ -208,6 +212,7 @@
    "mutation": "sload: cold load charged before spec 7 (0x29943b3)",
    "failing_tests": [
     "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0",
+    "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0",
     "sload_over_family_a_load_rows_matches_executed_0x2993ff0"
    ]
   },
@@ -215,6 +220,7 @@
    "mutation": "sload: warm load charged (0x2994389)",
    "failing_tests": [
     "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0",
+    "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0",
     "sload_over_family_a_load_rows_matches_executed_0x2993ff0"
    ]
   },
@@ -222,13 +228,21 @@
    "mutation": "sload: skipped load pushes the slot (0x2994304)",
    "failing_tests": [
     "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0",
+    "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0",
     "sload_over_family_a_load_rows_matches_executed_0x2993ff0"
    ]
   },
   {
    "mutation": "sload: pushes the original value (rax + 0x20)",
    "failing_tests": [
+    "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0",
     "sload_over_family_a_load_rows_matches_executed_0x2993ff0"
+   ]
+  },
+  {
+   "mutation": "sload: absent account inserted and loaded (0x299419f/0x299428b -> 0x299436f, 0x2994072/0x299415e -> 0x2994309)",
+   "failing_tests": [
+    "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0"
    ]
   }
  ],
@@ -337,6 +351,7 @@
    ],
    "failing_tests": [
     "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0",
+    "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0",
     "sload_over_family_a_load_rows_matches_executed_0x2993ff0"
    ]
   },
@@ -346,7 +361,8 @@
     "emulated-sload.txt"
    ],
    "failing_tests": [
-    "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0"
+    "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0",
+    "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0"
    ]
   },
   {
@@ -357,6 +373,7 @@
    ],
    "failing_tests": [
     "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0",
+    "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0",
     "sload_over_family_a_load_rows_matches_executed_0x2993ff0"
    ]
   },
@@ -366,7 +383,8 @@
     "emulated-sload.txt"
    ],
    "failing_tests": [
-    "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0"
+    "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0",
+    "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0"
    ]
   },
   {
@@ -375,7 +393,8 @@
     "emulated-sload.txt"
    ],
    "failing_tests": [
-    "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0"
+    "sload_handlers_match_executed_0x2993ff0_and_0x2993bd0",
+    "sload_over_executed_host_maps_matches_0x2993ff0_and_0x2993bd0"
    ]
   }
  ]
