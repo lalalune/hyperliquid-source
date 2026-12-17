@@ -28,3 +28,9 @@ case	neighbours-and-foreign	3	a2	4049000000000000	[50.0]	3:8:2	9e,b2,9e,190,-,-,
 case	tail-add-overflow	1	aa	-	-	3:8:2	aa,ffffffffffffffff,ffffffffffffffff,fffffffffffffffe,-,-,6553f1aa,	panic:add-overflow:143e805:z_vendor/alloy-eips/src/eip1559/helpers.rs:125:13	-	-	-	-	-	-	-
 case	reward-underflow	2	b5	4049000000000000	[50.0]	3:8:2	b4,1,a,64,-,-,6553f1b4,5@a;b5,1,a,64,-,-,6553f1b5,5@1388|6@bb8	panic:sub-overflow:23558a4:z_forks/reth-rpc-eth-types/src/fee_history.rs:34:28	-	-	-	-	-	-	-
 case	gap	3	c0	4049000000000000	[50.0]	3:8:2	be,1,1,2,-,-,6553f1be,;c0,1,1,2,-,-,6553f1c0,	error:0x9	-	-	-	-	-	-	-
+case	reward-order-gap	3	a	4049000000000000	[50.0]	3:8:2	8,5,9,12,-,-,6553f108,6@4|6@3|6@9;9,7,1,2,-,-,6553f109,	error:0x9	-	-	-	-	-	-	-
+case	reward-order-restored	3	a	4049000000000000	[50.0]	3:8:2	8,5,9,12,-,-,6553f108,6@4|6@3|6@9;9,7,1,2,-,-,6553f109,;a,7,1,2,-,-,6553f10a,	panic:sub-overflow:23558a4:z_forks/reth-rpc-eth-types/src/fee_history.rs:34:28	-	-	-	-	-	-	-
+case	percentile-101	1	1	4059400000000000	[101.0]	3:8:2	1,0,64,c8,-,-,6553f101,1@32|2@64	ok	0,0	3fe0000000000000	0,0	0	[2]	1	4,4,4,4/4,1
+case	percentile-50-101	1	1	4049000000000000,4059400000000000	[50.0,101.0]	3:8:2	1,0,64,c8,-,-,6553f101,1@32|2@64	ok	0,0	3fe0000000000000	0,0	0	[1,2]	1	4,4,4,4/4,2
+case	percentile-pair-above-100	1	1	4049000000000000,4059400000000000,4059800000000000	[50.0,101.0,102.0]	3:8:2	1,0,64,c8,-,-,6553f101,1@32|2@64	error:0x17	-	-	-	-	-	-	-
+case	percentile-descending	1	1	4049000000000000,4059000000000000,4058c00000000000	[50.0,100.0,99.0]	3:8:2	1,0,64,c8,-,-,6553f101,1@32|2@64	error:0x17	-	-	-	-	-	-	-
