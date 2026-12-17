@@ -1,0 +1,19 @@
+target .text block-shape hits: 2148
+  map 0x51ff790: offsets [658]
+  set 0x542d2c0: offsets [606]
+raw-equal windows containing the shape: 689
+   367 Rust sysroot monomorphizations
+   166 Rust 1.95.0 sysroot peer placement
+    63 Rust unwrap location placement
+    25 Rust BTree bulk building and rebalancing
+    22 Rust bulk insertion and cleanup
+    18 peer-relocation Rust sysroot placement
+     8 Rust 1.95.0 core and alloc references
+     7 Rust 1.95.0 BTreeMap dying_next
+non-LTO rustc object (layout.py flags): block-shape offsets [[], []]
+lto=thin cg1 map: 734 B / 781 B; ratio 0.9174; block-shape offsets [624]
+lto=thin cg1 set: 659 B / 721 B; ratio 0.7273; block-shape offsets []
+lto=thin cg16 map: 813 B / 781 B; ratio 0.5193; block-shape offsets []
+lto=thin cg16 set: 703 B / 721 B; ratio 0.7692; block-shape offsets []
+lto=fat cg1 map: 732 B / 781 B; ratio 0.6610; block-shape offsets [624]
+lto=fat cg1 set: 671 B / 721 B; ratio 0.9057; block-shape offsets []

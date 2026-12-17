@@ -83,3 +83,33 @@ Do already matched first-party windows that contain runtime-unrolled loops also 
 placement? If they do, the weights are local to these functions (for example a cold_path or likely hint in a caller-visible
 generic) and not global PGO. If they do not, a layout-normalized comparison mode (block-permutation-aware with
 recorded masks) is needed to qualify these windows honestly.
+
+## Addendum: matched windows and LTO pipelines (answers the next question in part)
+
+[lto_probe.py](lto_probe.py) writes [lto-results.txt](lto-results.txt). It is static and reads only the hashed target.
+
+    python3 -B research/work-items/RE-008-node115-btree-encoder-unroll-layout/lto_probe.py /tmp/ltop > /tmp/l.txt
+    diff /tmp/l.txt research/work-items/RE-008-node115-btree-encoder-unroll-layout/lto-results.txt
+
+Observations:
+
+1. The target out-of-line block shape `mov r,r2; cmp r2,8; jae rel32; jmp rel32` occurs 2,148 times in the
+   target .text. 689 already raw-equal windows contain it. Most are Rust sysroot monomorphizations rebuilt by the
+   Wave 20 harness (367), including `btree::map::Iter::next` at 0x23856c0 and 0x23858f0. That harness uses no
+   profile: release, opt-level 3, overflow-checks, lto = "thin", codegen-units 1, 2 or 16
+   ([build.sh](../RE-002-node115-wave20-sysroot-mono-census/harness/build.sh)).
+2. The non-LTO rustc object built by layout.py never contains the shape in either encoder.
+3. The same encoder source built as a cargo lib + bin with lto = "thin" codegen-units=1, or lto = "fat", does
+   contain it in the map encoder (offset 624; target 658). Those builds also change other code: the map encoder
+   shrinks to 734 or 732 B (target 781 B). The lazy-front flag (`mov cl,1` / `test cl,1`) and one panic call
+   (`lea rdi,[rip+R]; call`) are folded away. ThinLTO with codegen-units=16 gives 813 B and no shape.
+
+Inference (replaces the PGO inference above as the leading explanation, still unproven): the tail duplication
+comes from the LTO post-link pipeline, not from profile data. Matched windows built without profile data show
+the shape. Correction to negative result 3: the fat and ThinLTO builds do change this layout. They also
+change the other code, so they were not counted as closer by the earlier ratio test.
+
+Unknown: which build arrangement keeps the lazy-front check and panic path while getting the post-link layout.
+Candidates are the crate split (the encoder generic instantiated in a downstream crate, with the writer in a
+third crate), codegen-unit partitioning of the first-party crate, and `#[inline]` attributes on the bincode
+writer methods. No match yet, no byte credit, no gate change.
