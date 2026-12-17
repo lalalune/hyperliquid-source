@@ -7,6 +7,7 @@
 //! `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 
 use crate::{finite_clamp_i64, sat_add_i64, sat_sub_i64, sat_trunc_i64, Address};
+use std::collections::BTreeSet;
 
 /// Maximum accepted initial USD value (`0x44ae34b`: `0x0ccc_cccc_cccc_cccc`).
 pub const MAX_INITIAL_USD: u64 = 0x0ccc_cccc_cccc_cccc;
@@ -147,7 +148,11 @@ where
     let mut total = equity_of(vault);
     let mut overflows = 0usize;
     if vault_tag == 2 {
-        for &child in child_vaults {
+        // A child vault is one vault however many times it is listed, and
+        // the parent is not its own child: count each distinct child once,
+        // as the deposit and withdrawal equity totals already do.
+        let mut seen = BTreeSet::from([vault]);
+        for &child in child_vaults.iter().filter(|child| seen.insert(**child)) {
             let (next, ovf) = sat_add_i64(total, equity_of(child));
             if ovf {
                 overflows += 1;
