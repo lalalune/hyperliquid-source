@@ -1,0 +1,42 @@
+# RE-004-node115-referral-rewards-scale-emulation-115: node #115 0x3c17390, 0x3c17fc0, 0x46a6860
+# ref	label	present	has_ref	form	rows(tok:vlm;)	discount_hex	out_bits_hex	overflows
+# claim	label	present	rows(tok:unc:clm;)	thresholds(tok:val;)	status_hex	claimed(tok:amt;)	after(tok:unc:clm;)	overflows
+# scale	label	primary	secondary	gross	rebate	protocol	status	out_primary	out_secondary	out_gross	out_rebate	out_protocol
+ref	absent user returns 0.0	0	0	deque	none	3fa47ae147ae147b	0000000000000000	0
+ref	present user without referrer returns 0.0	1	0	deque	0:100	3fa47ae147ae147b	0000000000000000	0
+ref	invalid referrer tag 2 returns 0.0	1	2	deque	0:100	3fa47ae147ae147b	0000000000000000	0
+ref	referred user with empty map gets discount	1	1	deque	none	3fa47ae147ae147b	3fa47ae147ae147b	0
+ref	referred user at 0 volume gets discount	1	1	deque	0:0	3fa47ae147ae147b	3fa47ae147ae147b	0
+ref	referred user at 2499999999 (cap - 1) gets discount	1	1	deque	0:2499999999	3fa47ae147ae147b	3fa47ae147ae147b	0
+ref	referred user at 2500000000 (exact $25M cap) gets 0.0	1	1	deque	0:2500000000	3fa47ae147ae147b	0000000000000000	0
+ref	referred user split across 3 tokens sums to 2499999999: gets discount	1	1	deque	0:1000000000;1:1000000000;2:499999999	3fa47ae147ae147b	3fa47ae147ae147b	0
+ref	referred user split across 3 tokens sums to 2500000000: gets 0.0	1	1	deque	0:1000000000;1:1000000000;2:500000000	3fa47ae147ae147b	0000000000000000	0
+ref	wrapped deque below cap gets custom discount 0.125	1	1	deque	0:900000000;1:900000000;2:699999999	3fc0000000000000	3fc0000000000000	0
+ref	wrapped deque at exact cap gets 0.0	1	1	deque	0:900000000;1:900000000;2:700000000	3fc0000000000000	0000000000000000	0
+ref	overflow saturates to u64::MAX, reports, and returns 0.0	1	1	deque	0:18446744073709551610;1:10	3fa47ae147ae147b	0000000000000000	1
+ref	tree-form map below cap gets discount	1	1	tree	0:1200000000;5:1299999999	3fa47ae147ae147b	3fa47ae147ae147b	0
+ref	tree-form map at exact cap gets 0.0	1	1	tree	0:1200000000;5:1300000000	3fa47ae147ae147b	0000000000000000	0
+claim	absent user returns 0xaa	0	none	none	aa	none	none	0
+claim	empty token map returns 0xaa	1	none	none	aa	none	none	0
+claim	all-zero unclaimed rows return 0xaa	1	0:0:50;1:0:0	0:100;1:100	aa	none	0:0:50;1:0:0	0
+claim	positive dust one below threshold returns 0xab	1	0:99:10	0:100	ab	none	0:99:10	0
+claim	positive reward with None threshold conversion returns 0xab	1	0:500:10	0:-	ab	none	0:500:10	0
+claim	exact threshold equality claims and returns 0x1a2	1	0:100:10	0:100	1a2	0:100	0:0:110	0
+claim	above threshold claims and updates claimed	1	0:250:750	0:100	1a2	0:250	0:0:1000	0
+claim	mixed zero, dust, None, and claimable rows: claims only eligible tokens	1	0:0:5;1:99:20;2:500:30;3:1000:40;4:100:50	0:100;1:100;2:-;3:1000;4:50	1a2	3:1000;4:100	0:0:5;1:99:20;2:500:30;3:0:1040;4:0:150	0
+claim	wrapped ring claims multiple tokens across wrap boundary	1	10:500:0;11:20:1;12:300:5;13:400:6	10:500;11:100;12:200;13:400	1a2	10:500;12:300;13:400	10:0:500;11:20:1;12:0:305;13:0:406	0
+claim	claimed_rewards saturates on u64::MAX carry and reports overflow	1	7:500:18446744073709551515	7:100	1a2	7:500	7:0:18446744073709551615	1
+claim	two dust tokens both below threshold return 0xab without mutating	1	1:1:0;2:999:5	1:2;2:1000	ab	none	1:1:0;2:999:5	0
+scale	none optional fields, small values	-	-	100	30	20	ok	-	-	10000	3000	2000
+scale	primary only, small values	40	-	100	30	20	ok	4000	-	10000	3000	2000
+scale	secondary only, small values	-	1000	100	30	20	ok	-	100000	10000	3000	2000
+scale	both primary and secondary, small values	40	1000	100	30	20	ok	4000	100000	10000	3000	2000
+scale	all zeros with both optionals	0	0	0	0	0	ok	0	0	0	0	0
+scale	all fields at exact PRE_X100_CAP pass	184467440737095516	184467440737095516	184467440737095516	184467440737095516	184467440737095516	ok	18446744073709551600	18446744073709551600	18446744073709551600	18446744073709551600	18446744073709551600
+scale	gross at PRE_X100_CAP + 1 overflows	1	1	184467440737095517	1	1	overflow	-	-	-	-	-
+scale	rebate at PRE_X100_CAP + 1 overflows	1	1	1	184467440737095517	1	overflow	-	-	-	-	-
+scale	primary at PRE_X100_CAP + 1 overflows	184467440737095517	1	1	1	1	overflow	-	-	-	-	-
+scale	secondary_total at PRE_X100_CAP + 1 overflows	1	184467440737095517	1	1	1	overflow	-	-	-	-	-
+scale	protocol at PRE_X100_CAP + 1 overflows	1	1	1	1	184467440737095517	overflow	-	-	-	-	-
+scale	protocol overflow without optionals	-	-	1	1	184467440737095517	overflow	-	-	-	-	-
+scale	secondary_total overflow without primary	-	184467440737095517	1	1	1	overflow	-	-	-	-	-
