@@ -197,3 +197,64 @@ impl<'a> Image<'a> {
         Ok(Entry::Reserved { hash, address })
     }
 }
+
+/// Synthetic process values for the initialized shared-seed path.
+/// All addresses are opaque. No host TLS or stack pointer is accessed.
+pub struct RestoreState {
+    pub seeds: AddressSeeds,
+    pub table_address: u64,
+    pub stack_address: u64,
+    pub tls_word: u64,
+    pub load_bias: u64,
+}
+
+/// The three input arguments to the inner insert at 0x5be3a2c.
+pub struct SlotWrite<'image, 'journal> {
+    pub header: &'image mut [u8; 40],
+    pub key: &'journal [u8; 32],
+    pub value: &'journal [u8; 32],
+}
+
+impl<'a> Image<'a> {
+    /// From the decoded tag-10 journal to the inner insert. Zero values
+    /// belong to the separate erase branch and return None without lookup.
+    pub fn prepare_restore<'image, 'journal>(
+        &'image mut self,
+        state: &mut RestoreState,
+        record: &'journal crate::Journal,
+        allocate: impl FnOnce(usize, usize) -> Option<Image<'a>>,
+        release: impl FnMut(SizedRelease),
+    ) -> Result<Option<SlotWrite<'image, 'journal>>, Failure<core::convert::Infallible>> {
+        if record.old == [0; 32] {
+            return Ok(None);
+        }
+        let index = match self.address_entry(state.seeds, record.address, allocate, release)? {
+            Entry::Present { index } => index,
+            Entry::Reserved { hash, address } => {
+                state.tls_word = fold(state.tls_word ^ 0x13198a2e03707344, state.stack_address);
+                let inner_seed = fold(state.tls_word, 0xa4093822299f31d0);
+                let mask = self.rows.len() - 1;
+                let index = available(self.guard.controls, mask, hash as usize & mask);
+                let previous = self.guard.controls[index];
+                write_tag(self.guard.controls, mask, index, (hash >> 57) as u8);
+                self.guard.growth_left -= usize::from(previous & 1);
+                let row = &mut self.rows[index];
+                row[..20].copy_from_slice(&address);
+                // The two vector loads at 0x5be38e8 start four bytes before
+                // the empty header, retaining the low word of the result pointer.
+                row[20..24].copy_from_slice(&state.table_address.to_le_bytes()[..4]);
+                let sentinel = state.load_bias.wrapping_add(0x450150);
+                row[24..32].copy_from_slice(&sentinel.to_le_bytes());
+                row[32..56].fill(0);
+                row[56..].copy_from_slice(&inner_seed.to_le_bytes());
+                self.guard.items += 1;
+                index
+            }
+        };
+        Ok(Some(SlotWrite {
+            header: (&mut self.rows[index][24..]).try_into().unwrap(),
+            key: &record.key,
+            value: &record.old,
+        }))
+    }
+}
