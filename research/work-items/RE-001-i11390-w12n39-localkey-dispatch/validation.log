@@ -1,0 +1,120 @@
+make doctor: PASS (exit 0).
+make verify: PASS (exit 0), including new packet manifest before final log updates.
+make reproduce: PASS; raw output in reproduce.log.
+Packet replay: PASS; six Rust tests, five record corruption controls and a source mutation control.
+Two isolated absolute-path replays: PASS; same candidate body hash.
+make test: INCOMPLETE, explicitly interrupted during file 162/3221; make exit 2, runner Error 130.
+The full captured output through interruption is in broad-tests.log.gz.base64.txt (base64-encoded gzip, no omitted output).
+Observed failures before interruption: absent work/index/node-115-fde.tsv in two closure tests;
+ABCI relocation test rejects changed component for node115-fp-ser5-consensus-275ef30.
+No shared files were changed to address these unrelated prerequisites/registry drift.
+make catalogue-check: FAIL, exit 2:
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+Catalogue remains unchanged under packet-only authorization.
+
+Raw failing test blocks follow:
+
+[15/3221] test_abci_closure_115.py
+test_manifest_sha256 (test_abci_closure_115.TestAbciClosure115.test_manifest_sha256) ... ok
+test_verify_self_test (test_abci_closure_115.TestAbciClosure115.test_verify_self_test) ... FAIL
+
+======================================================================
+FAIL: test_verify_self_test (test_abci_closure_115.TestAbciClosure115.test_verify_self_test)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jobs/7/tests/test_abci_closure_115.py", line 24, in test_verify_self_test
+    self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/home/user/jobs/7/research/work-items/RE-009-node115-abci-closure/verify.py", line 191, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/user/jobs/7/research/work-items/RE-009-node115-abci-closure/verify.py", line 173, in main
+    fdes = load_fde_map()
+           ^^^^^^^^^^^^^^
+  File "/home/user/jobs/7/research/work-items/RE-009-node115-abci-closure/verify.py", line 37, in load_fde_map
+    with FDE_TSV_PATH.open("r", encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/user/jobs/7/work/index/node-115-fde.tsv'
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.128s
+
+FAILED (failures=1)
+Unittest child exited with status 1
+
+[53/3221] test_abci_i3923_relocations_115.py
+test_deterministic_check_and_negative_controls (test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_deterministic_check_and_negative_controls) ... FAIL
+test_manifest_sha256 (test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_manifest_sha256) ... ok
+test_staged_coverage_and_post_merge_idempotency (test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_staged_coverage_and_post_merge_idempotency) ... ERROR
+
+======================================================================
+ERROR: test_staged_coverage_and_post_merge_idempotency (test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_staged_coverage_and_post_merge_idempotency)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jobs/7/tests/test_abci_i3923_relocations_115.py", line 63, in test_staged_coverage_and_post_merge_idempotency
+    placed_raw, rejected_raw, comp, delta = rebuild.run_placement(REPO, reg_path)
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/7/research/work-items/RE-009-i3923-abci-relocations/rebuild.py", line 561, in run_placement
+    raise ValueError(f"prior candidate changes {key} for {w['id']}")
+ValueError: prior candidate changes component for node115-fp-ser5-consensus-275ef30
+
+======================================================================
+FAIL: test_deterministic_check_and_negative_controls (test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_deterministic_check_and_negative_controls)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jobs/7/tests/test_abci_i3923_relocations_115.py", line 36, in test_deterministic_check_and_negative_controls
+    self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/home/user/jobs/7/research/work-items/RE-009-i3923-abci-relocations/rebuild.py", line 1118, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "/home/user/jobs/7/research/work-items/RE-009-i3923-abci-relocations/rebuild.py", line 1065, in main
+    placed_raw, rejected_raw, comparison, delta = run_placement(REPO_ROOT, registry_path)
+                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/7/research/work-items/RE-009-i3923-abci-relocations/rebuild.py", line 561, in run_placement
+    raise ValueError(f"prior candidate changes {key} for {w['id']}")
+ValueError: prior candidate changes component for node115-fp-ser5-consensus-275ef30
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 3.611s
+
+FAILED (failures=1, errors=1)
+Unittest child exited with status 1
+
+[152/3221] test_action_dispatch_closure_115.py
+test_manifest_sha256_and_no_pycache (test_action_dispatch_closure_115.TestActionDispatchClosure115.test_manifest_sha256_and_no_pycache) ... ok
+test_verify_self_test_and_summary_counts (test_action_dispatch_closure_115.TestActionDispatchClosure115.test_verify_self_test_and_summary_counts) ... FAIL
+
+======================================================================
+FAIL: test_verify_self_test_and_summary_counts (test_action_dispatch_closure_115.TestActionDispatchClosure115.test_verify_self_test_and_summary_counts)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jobs/7/tests/test_action_dispatch_closure_115.py", line 38, in test_verify_self_test_and_summary_counts
+    self.assertEqual(res.returncode, 0, msg=res.stdout + res.stderr)
+AssertionError: 1 != 0 : Traceback (most recent call last):
+  File "/home/user/jobs/7/research/work-items/RE-010-node115-action-dispatch-closure/verify.py", line 421, in <module>
+    sys.exit(main())
+             ^^^^^^
+  File "/home/user/jobs/7/research/work-items/RE-010-node115-action-dispatch-closure/verify.py", line 391, in main
+    fdes = load_fde_index()
+           ^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/7/research/work-items/RE-010-node115-action-dispatch-closure/verify.py", line 97, in load_fde_index
+    with FDE_TSV_PATH.open("r", encoding="utf-8") as fh:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/home/user/jobs/7/work/index/node-115-fde.tsv'
+
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.135s
+
+FAILED (failures=1)
+Unittest child exited with status 1
