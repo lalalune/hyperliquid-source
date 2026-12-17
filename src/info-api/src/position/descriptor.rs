@@ -19,12 +19,20 @@ pub fn scan_selected_tiers<'a>(
     group: u64,
     assets: &[[u8; 32]],
 ) -> Result<Option<f64>, TierScanStop> {
+    let rows = selected_rows(selected, resolve)?;
+    scan_position(&rows, inputs, asset, group, assets).map_err(TierScanStop::Scan)
+}
+
+pub(super) fn selected_rows<'a>(
+    selected: [u64; 4],
+    resolve: impl Fn(u64) -> Option<&'a [u8]>,
+) -> Result<Vec<node115_risk_candidate_scan::Row>, TierScanStop> {
     let raw = resolve(selected[2])
         .and_then(|b| b.get(..32))
         .ok_or(TierScanStop::Snapshot)?;
     let [kind, address, offset, count] =
         std::array::from_fn(|i| u64::from_le_bytes(raw[8 * i..8 * i + 8].try_into().unwrap()));
-    let rows = if kind == 1 << 63 {
+    if kind == 1 << 63 {
         tree_rows(address, offset as usize, count as usize, resolve)
     } else if count == 0 {
         Some(Vec::new())
@@ -34,8 +42,7 @@ pub fn scan_selected_tiers<'a>(
             .ok_or(TierScanStop::Snapshot)?;
         ring_rows(slots, offset as usize, count as usize)
     }
-    .ok_or(TierScanStop::Snapshot)?;
-    scan_position(&rows, inputs, asset, group, assets).map_err(TierScanStop::Scan)
+    .ok_or(TierScanStop::Snapshot)
 }
 
 #[cfg(test)]
