@@ -1,0 +1,80 @@
+RE-001 #3906 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7 pyelftools 0.33
+research/work-items/RE-001-node115-l1map-sampler/sampler.rs 395b5b48a1b59948f799be741369a063c14fc45cc3576114deddffd1b2c13365
+research/work-items/RE-001-node115-l1map-sampler/observer.rs d3d02b877d121ccd96ead2274079081c13dbf77345258fa509f8750c1dc2797f
+research/work-items/RE-001-node115-l1map-sampler/jem.rs 6fb976a2ad2daf0c8ae5d74f4ee4c9d7c6da5dff2d17f674e2d26ce7757d772b
+src/node115-base/src/l1_map.rs f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e
+rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RELATIVE 0x64e1020 0x1548bb0
+RELATIVE 0x64df770 0x1680bd0
+RELATIVE 0x64df4a0 0x635de30
+RELATIVE 0x64efa28 0x5cad7b0
+RELATIVE 0x649cc08 0x4402cd
+0x64df508 memcpy
+0x64ee178 _Unwind_Resume
+factor 1.0, bounds message, entry.rs 64:17 and unwind PLT verified
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-type=rlib research/work-items/RE-001-node115-l1map-sampler/observer.rs -o work/tmpcegpd6oz/flat/libobserver.rlib
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --extern observer=work/tmpcegpd6oz/flat/libobserver.rlib research/work-items/RE-001-node115-l1map-sampler/sampler.rs --cfg lookup --crate-type=cdylib -Clto=thin -Ccodegen-units=16 -Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all --out-dir work/tmpcegpd6oz/flat --cfg flat
+negative flat key search_tree 341 vs 599
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-type=rlib research/work-items/RE-001-node115-l1map-sampler/observer.rs -o work/tmpcegpd6oz/first/libobserver.rlib
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --extern observer=work/tmpcegpd6oz/first/libobserver.rlib research/work-items/RE-001-node115-l1map-sampler/sampler.rs --crate-type=lib --emit=obj -Crelocation-model=pie -Clto=off -Ccodegen-units=1 -o work/tmpcegpd6oz/first/lazy.o
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --extern observer=work/tmpcegpd6oz/first/libobserver.rlib research/work-items/RE-001-node115-l1map-sampler/sampler.rs --cfg lookup --crate-type=cdylib -Clto=thin -Ccodegen-units=16 -Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all --out-dir work/tmpcegpd6oz/first
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --extern observer=work/tmpcegpd6oz/first/libobserver.rlib research/work-items/RE-001-node115-l1map-sampler/sampler.rs --test -o work/tmpcegpd6oz/first/tests
+work/tmpcegpd6oz/first/tests --test-threads=1
+
+running 6 tests
+test base::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test base::tests::small_and_large_entry_operations_match ... ok
+test tests::boundaries ... ok
+test tests::end_is_excluded - should panic ... ok
+test tests::flags_and_reuse ... ok
+test tests::layout ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --crate-type=rlib research/work-items/RE-001-node115-l1map-sampler/observer.rs -o work/tmpcegpd6oz/second/libobserver.rlib
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --extern observer=work/tmpcegpd6oz/second/libobserver.rlib research/work-items/RE-001-node115-l1map-sampler/sampler.rs --crate-type=lib --emit=obj -Crelocation-model=pie -Clto=off -Ccodegen-units=1 -o work/tmpcegpd6oz/second/lazy.o
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on --extern observer=work/tmpcegpd6oz/second/libobserver.rlib research/work-items/RE-001-node115-l1map-sampler/sampler.rs --cfg lookup --crate-type=cdylib -Clto=thin -Ccodegen-units=16 -Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all --out-dir work/tmpcegpd6oz/second
+caller 0x57e73d0 0x57e7624 e8b7ee5bff -> 0x4da64e0 0x4da66d9 FDE 0xf21aac
+CFI equal, FDE lengths 80 80 LSDA absent
+CFI equal, FDE lengths 80 80 LSDA absent
+insertion helper 0x57e9ce0 object size 288
+insertion helper 0x51f16c0 object size 3885
+0x60 .LCPI9_0 -> 0x4592b0 slot/data/PLT
+0x6b _ZN8observer8Observer3new17hb05f3e43fa98e738E -> 0x64e1020 slot/data/PLT
+0xa2 memcpy -> 0x64df508 slot/data/PLT
+0xb2 .text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17hb867a31e2f537f65E -> 0x57e9ce0 target size 286
+0x14a .text._ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h7511f34110d63957E -> 0x51f16c0 target size 395
+0x1e3 .rodata..Lanon.908b8f9f912e064f91bb26205af32788.17 -> 0x9171a2 slot/data/PLT
+0x1ea .data.rel.ro..Lanon.908b8f9f912e064f91bb26205af32788.19 -> 0x649cc08 slot/data/PLT
+0x1f5 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 slot/data/PLT
+two builds agree 16903fca42885b00245a0f901b6d3f431b77c69b1f6c9d8729e7d575b0253914 raw 475 / 505 outside fields equal 473 rejected short, long and 505 bit flips
+caller 0x57e73d0 0x57e75f4 e827545eff -> 0x4dcca20 0x4dccbb2 FDE 0x12f94e4
+CFI equal, FDE lengths 76 72 LSDA ffff01170082010000820108f20200a50108d30200ad01e501000000
+CFI equal, FDE lengths 76 72 LSDA ffff01170082010000820108f20200a50108d30200ad01e501000000
+lookup helper 0x57f7350 object size 933 target size 933
+lookup helper 0x5154930 object size 426 target size 452
+lookup helper 0x5245be0 object size 260 target size 201
+lookup helper 0x585d9b0 object size 320 target size 313
+lookup helper 0x4d38c10 object size 599 target size 599
+0x37 _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by17h9fb780584147d3d9E -> 0x57f7350 target size 933
+0x79 _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..collect..FromIterator$LT$$LP$K$C$V$RP$$GT$$GT$9from_iter17hec3808bb28c4c2f3E -> 0x5154930 target size 452
+0x86 _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd8dfc37971647b53E -> 0x5245be0 target size 201
+0xa9 _ZN94_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h2ea3f987e3188814E -> 0x585d9b0 target size 313
+0xc3 _rjem_sdallocx -> 0x64df4a0 slot/data/PLT
+0xfd _ZN5alloc11collections5btree6search142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$11search_tree17hc5dc5c4f09f04a11E -> 0x4d38c10 target size 599
+0x16c _rjem_sdallocx -> 0x64df4a0 slot/data/PLT
+0x18e _Unwind_Resume -> 0x63f0a50 slot/data/PLT
+two builds agree 22ad2de3df8bf2728581209b0f471deb592a16df405ef04b2c0292dcbafc8620 raw 374 / 402 outside fields equal 370 rejected short, long and 402 bit flips
+caller 0x4dcca20 0x4dccb1c e8efc0f6ff -> 0x4d38c10 0x4d38e67 FDE 0xf16f60
+CFI equal, FDE lengths 56 56 LSDA absent
+CFI equal, FDE lengths 56 56 LSDA absent
+two builds agree f3975f03056f7c4a7022aa75ac016b588e1545a70ffc5d4667c91d6fec23b5ab raw 599 / 599 outside fields equal 599 rejected short, long and 599 bit flips
+census.json 5189761005f7c2340af1741a543f96f8bd4d4e4c25af5027a0e9636a984c2c6d
+bodies.bin 39ff4343b312f8cd532e1e821878f16b6e3557e69bf15435908a28bd33a9a813
