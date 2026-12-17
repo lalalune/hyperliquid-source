@@ -409,6 +409,9 @@ impl<'a> JsonParser<'a> {
         }
         let s = std::str::from_utf8(&self.bytes[self.pos..self.pos + 4])
             .map_err(|_| StaticConfigParseError::InvalidJsonValue)?;
+        if !s.bytes().all(|b| b.is_ascii_hexdigit()) {
+            return Err(StaticConfigParseError::InvalidJsonValue);
+        }
         self.pos += 4;
         u16::from_str_radix(s, 16).map_err(|_| StaticConfigParseError::InvalidJsonValue)
     }
@@ -422,16 +425,36 @@ impl<'a> JsonParser<'a> {
         }
     }
 
+    // At 0x1777649 and 0x177783b ignored values and nested keys use
+    // 0x5c56dd0. It validates each escape without decoding surrogate pairs.
+    fn skip_string(&mut self) -> Result<(), StaticConfigParseError> {
+        if self.bump() != Some(b'"') {
+            return Err(StaticConfigParseError::ExpectedString);
+        }
+        while let Some(byte) = self.bump() {
+            match byte {
+                b'"' => return Ok(()),
+                b'\\' => match self.bump().ok_or(StaticConfigParseError::Eof)? {
+                    b'"' | b'\\' | b'/' | b'b' | b'f' | b'n' | b'r' | b't' => {}
+                    b'u' => {
+                        self.parse_hex4()?;
+                    }
+                    _ => return Err(StaticConfigParseError::InvalidJsonValue),
+                },
+                0..=0x1f => return Err(StaticConfigParseError::InvalidJsonValue),
+                _ => {}
+            }
+        }
+        Err(StaticConfigParseError::Eof)
+    }
+
     fn skip_value(&mut self) -> Result<(), StaticConfigParseError> {
         self.skip_ws();
         let Some(b) = self.peek() else {
             return Err(StaticConfigParseError::Eof);
         };
         match b {
-            b'"' => {
-                self.parse_string()?;
-                Ok(())
-            }
+            b'"' => self.skip_string(),
             b'{' => {
                 self.pos += 1;
                 self.skip_ws();
@@ -441,7 +464,7 @@ impl<'a> JsonParser<'a> {
                 }
                 loop {
                     self.skip_ws();
-                    self.parse_string()?;
+                    self.skip_string()?;
                     self.skip_ws();
                     if self.bump() != Some(b':') {
                         return Err(StaticConfigParseError::ExpectedColon);
