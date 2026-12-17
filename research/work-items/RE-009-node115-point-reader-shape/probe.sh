@@ -14,6 +14,9 @@ export ROCKSDB_LIB_DIR="$out/lib" SNAPPY_LIB_DIR="$out/lib" ROCKSDB_STATIC=1 SNA
 export RUSTFLAGS="-C save-temps -C link-arg=-Wl,--unresolved-symbols=ignore-all"
 cp "$a/Cargo.lock" "$out/Cargo.lock.orig"
 restore() {
+    for x in keys-type keys-impl-module; do
+        git apply -R --check "$p/$x.patch" 2>/dev/null && git apply -R "$p/$x.patch"
+    done
     git apply -R --check "$p/point-shape.patch" 2>/dev/null && git apply -R "$p/point-shape.patch"
     cp "$out/Cargo.lock.orig" "$a/Cargo.lock"
 }
@@ -26,3 +29,8 @@ rustc +1.95.0 --version
 build baseline
 git apply "$p/point-shape.patch"
 build patched
+for x in keys-type keys-impl-module; do
+    git apply "$p/$x.patch"
+    build "$x"
+    git apply -R "$p/$x.patch"
+done

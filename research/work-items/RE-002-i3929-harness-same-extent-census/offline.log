@@ -1,0 +1,110 @@
++ P=research/work-items
++ cd research/work-items/RE-002-i3929-harness-same-extent-census
++ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
++ sha256sum ../../../artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  ../../../artifacts/node/115/hl-node
++ python3 census.py --build h2t /tmp/h2t/release/deps research/work-items/RE-002-i3929-h2-tracing-log-census/harness --build hft /tmp/hft/release/deps research/work-items/RE-002-i3929-hyper-fork-tracing-log-census/harness --build hft2 /tmp/hft2/release/deps research/work-items/RE-002-i3929-hyper-fork-tls-tracing-log-census/harness --build rus /tmp/rus/release/deps research/work-items/RE-002-i3929-ruint-serde-census/harness --build al /tmp/hb-alloy-rlp-vendor-census/x86_64-unknown-linux-gnu/release/deps research/work-items/RE-002-i3929-alloy-rlp-vendor-census/harness --build hi /tmp/hb-hashbrown-indexmap-tls-census/x86_64-unknown-linux-gnu/release/deps research/work-items/RE-002-i3929-hashbrown-indexmap-tls-census/harness --build hh /tmp/hb-http-h2-hyper-tls-census/x86_64-unknown-linux-gnu/release/deps research/work-items/RE-002-i3929-http-h2-hyper-tls-census/harness --build is /tmp/hb-idna-icu-smallvec-impl-serde-census/x86_64-unknown-linux-gnu/release/deps research/work-items/RE-002-i3929-idna-icu-smallvec-impl-serde-census/harness --build ra /tmp/hb-revm-alloy-ruint-tls-census/x86_64-unknown-linux-gnu/release/deps research/work-items/RE-002-i3929-revm-alloy-ruint-tls-census/harness --build vs /tmp/hb-serde-vec-seq-deserializer-census/x86_64-unknown-linux-gnu/release/deps research/work-items/RE-002-i3929-serde-vec-seq-deserializer-census/harness --build tr2 /tmp/hb-tokio-rayon-crossbeam-wave2-census/x86_64-unknown-linux-gnu/release/deps research/work-items/RE-002-i3929-tokio-rayon-crossbeam-wave2-census/harness
+{"schema_version": 1, "target": "artifacts/node/115/hl-node", "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)", "window_prefix": "node115-i3929-hse-", "window_count": 1502, "relocation_qualified_windows": 1025, "raw_equal_windows": 1, "total_bytes": 373113, "raw_equal_bytes": 323413, "relocation_qualified_bytes": 236668, "stats": {"lower_unregistered": 20887, "same_length": 18304, "rejected_weak_similarity": 16802}, "bodies_sha256": "01766d1b81aa41e9eef0f90ca444834740834f6f6b18c74a5d14c208c6b86ae3"}
+  vendored-crates  hyper                    qualified=True     52683 B
+  vendored-crates  tokio                    qualified=True     38963 B
+  vendored-crates  h2                       qualified=True     37916 B
+  vendored-crates  futures_util             qualified=True     32582 B
+  vendored-crates  hyper                    qualified=False    27161 B
+  rust-core        core                     qualified=True     19325 B
+  rust-alloc       alloc                    qualified=True     17412 B
+  vendored-crates  serde_core               qualified=False    15419 B
+  rust-alloc       alloc                    qualified=False    13341 B
+  rust-core        core                     qualified=False    11675 B
+  vendored-crates  h2                       qualified=False     9621 B
+  vendored-crates  tokio                    qualified=False     9130 B
+  vendored-crates  http                     qualified=True      8279 B
+  vendored-crates  futures_channel          qualified=False     7800 B
+  vendored-crates  rayon_core               qualified=False     6805 B
+  vendored-crates  rmp_serde                qualified=False     6604 B
+  vendored-crates  alloy_consensus          qualified=False     5306 B
+  vendored-crates  alloy_rlp                qualified=True      4277 B
+  vendored-crates  futures_channel          qualified=True      4140 B
+  vendored-crates  http                     qualified=False     4097 B
+  vendored-crates  hashbrown                qualified=True      3891 B
+  vendored-crates  axum                     qualified=False     3070 B
+  vendored-crates  want                     qualified=True      3015 B
+  vendored-crates  tracing                  qualified=True      2706 B
+  vendored-crates  rayon                    qualified=False     2580 B
+  rust-std         std                      qualified=True      2425 B
+  vendored-crates  hyper_tls                qualified=False     2065 B
+  vendored-crates  openssl                  qualified=True      2033 B
+  vendored-crates  rayon_core               qualified=True      2022 B
+  vendored-crates  indexmap                 qualified=False     1984 B
+  vendored-crates  hyper_tls                qualified=True      1955 B
+  vendored-crates  revm_handler             qualified=False     1826 B
+  vendored-crates  serde                    qualified=False     1548 B
+  vendored-crates  revm_interpreter         qualified=False     1506 B
+  vendored-crates  clap                     qualified=False     1472 B
+  vendored-crates  alloy_eip2930            qualified=False     1024 B
+  vendored-crates  tokio_util               qualified=True       693 B
+  rust-std         std                      qualified=False      526 B
+  vendored-crates  revm_context_interface   qualified=False      479 B
+  vendored-crates  slab                     qualified=True       453 B
+  vendored-crates  futures_util             qualified=False      408 B
+  vendored-crates  rayon                    qualified=True       404 B
+  vendored-crates  serde_json               qualified=False      362 B
+  vendored-crates  native_tls               qualified=False      308 B
+  vendored-crates  revm_context_interface   qualified=True       257 B
+  vendored-crates  tokio_native_tls         qualified=True       250 B
+  vendored-crates  serde_core               qualified=True       190 B
+  vendored-crates  clap                     qualified=True       172 B
+  vendored-crates  pin_project_lite         qualified=False      168 B
+  vendored-crates  ruint                    qualified=False      160 B
+  vendored-crates  revm_handler             qualified=True       152 B
+  vendored-crates  rmp_serde                qualified=True       140 B
+  vendored-crates  alloy_eip2930            qualified=True       128 B
+  vendored-crates  alloy_consensus          qualified=True       113 B
+  vendored-crates  vec_map                  qualified=True        92 B
++ sha256sum census.json bodies.bin
+7f9a171ff5c5bf26d5c2efb165b6e60edd0f0e2fd3a27ee4c83d6b085456734a  census.json
+01766d1b81aa41e9eef0f90ca444834740834f6f6b18c74a5d14c208c6b86ae3  bodies.bin
++ python3 census.py --verify
+VERIFIED: 1502 same-extent windows, 373,113 B, 1025 relocation-qualified, 323,413 raw-equal B
++ cd ../../..
++ python3 tools/register_census_delta.py research/work-items/RE-002-i3929-harness-same-extent-census
+registered 1502 windows from research/work-items/RE-002-i3929-harness-same-extent-census
++ overlaps.py
++ echo overlaps_rc=0
+overlaps_rc=0
++ python3 /tmp/hse_prune.py (drop records registered by other packets after generation; main 96a63ff7ef)
+pruned 20 records (2622 B) now covered by windows registered after generation; kept 1482 (370491 B)
++ python3 census.py --verify
+VERIFIED: 1482 same-extent windows, 370,491 B, 1014 relocation-qualified, 321,020 raw-equal B
++ python3 tools/register_census_delta.py research/work-items/RE-002-i3929-harness-same-extent-census
+registered 1482 windows from research/work-items/RE-002-i3929-harness-same-extent-census
++ overlaps.py
+overlaps_rc=0
++ summary of census.json records
+relocation_qualified=False mnemonic_sequence_equal=False windows=218 bytes=62197
+relocation_qualified=False mnemonic_sequence_equal=True windows=250 bytes=72668
+relocation_qualified=True mnemonic_sequence_equal=True windows=1014 bytes=235626
+by source_build {'h2t': 782, 'al': 86, 'hh': 77, 'hft': 160, 'hft2': 100, 'vs': 91, 'hi': 55, 'ra': 31, 'tr2': 51, 'is': 22, 'rus': 27}
+by size {'<128': 550, '<2048': 111, '>=2048': 11, '<512': 810}
+largest 12 (eq_nonreloc = equal_non_relocation_bytes):
+0x2e7a850 5470 qualified=False eq_nonreloc=4866 _ZN85_$LT$hyper..proto..h1..role..Client$u20$as$u20$hyper..proto..h1..Http1Transaction$GT$6encode17h
+0x1429e20 2700 qualified=True eq_nonreloc=2636 _ZN73_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloy_rlp..decode..Decodable$GT$6decode17h4eee45ec102c
+0x142e900 2649 qualified=True eq_nonreloc=2585 _ZN73_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloy_rlp..decode..Decodable$GT$6decode17h4eee45ec102c
+0x1430990 2649 qualified=True eq_nonreloc=2585 _ZN73_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloy_rlp..decode..Decodable$GT$6decode17h4eee45ec102c
+0x2498810 2480 qualified=True eq_nonreloc=2196 _ZN2h25proto7streams7streams19DynStreams$LT$B$GT$17recv_push_promise17h2e7fbdb6fadf821dE
+0x24991c0 2480 qualified=True eq_nonreloc=2196 _ZN2h25proto7streams7streams19DynStreams$LT$B$GT$17recv_push_promise17h2e7fbdb6fadf821dE
+0x146d420 2407 qualified=True eq_nonreloc=2091 _ZN4core3ptr2022drop_in_place$LT$futures_util..future..future..Map$LT$futures_util..future..try_futu
+0x15f0470 2407 qualified=True eq_nonreloc=2091 _ZN4core3ptr2022drop_in_place$LT$futures_util..future..future..Map$LT$futures_util..future..try_futu
+0x16a4af0 2407 qualified=True eq_nonreloc=2091 _ZN4core3ptr2022drop_in_place$LT$futures_util..future..future..Map$LT$futures_util..future..try_futu
+0x14664c0 2200 qualified=False eq_nonreloc=1896 _ZN4axum7extract12matched_path28set_matched_path_for_request17h223ae108c2ce3014E
+0x16d82c0 2065 qualified=False eq_nonreloc=1848 _ZN107_$LT$hyper_tls..client..HttpsConnector$LT$T$GT$$u20$as$u20$tower_service..Service$LT$http..uri
+0x172aad0 2009 qualified=False eq_nonreloc=1776 _ZN5hyper5proto2h14conn21Conn$LT$I$C$B$C$T$GT$14poll_read_body17haec343e09cb3ddc0E
+unmatched examples (lowest selection ratio):
+0x15768d0 362 ratio=0.6758 mn_equal=True _ZN10serde_json2de8from_str17h67b9667297c2852cE
+0x29e2930 302 ratio=0.8252 mn_equal=True _ZN4core3ptr723drop_in_place$LT$rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$rayon_co
+0x2845760 165 ratio=0.882 mn_equal=True _ZN10serde_core2de7Visitor14visit_byte_buf17h6e7d4cbd9f8164a9E
+0x36da130 128 ratio=0.8833 mn_equal=True _ZN4core3ptr628drop_in_place$LT$alloc..vec..Vec$LT$$LP$ark_ec..models..bn..g1..G1Prepared$LT$ark_bn2
+0x38f4f10 128 ratio=0.8833 mn_equal=True _ZN4core3ptr628drop_in_place$LT$alloc..vec..Vec$LT$$LP$ark_ec..models..bn..g1..G1Prepared$LT$ark_bn2
+0x27148a0 165 ratio=0.8882 mn_equal=True _ZN10serde_core2de7Visitor14visit_byte_buf17h6e7d4cbd9f8164a9E
+0x2844a40 165 ratio=0.8882 mn_equal=True _ZN10serde_core2de7Visitor14visit_byte_buf17h6e7d4cbd9f8164a9E
+0x1d9f7c0 240 ratio=0.8894 mn_equal=True _ZN4core3ptr152drop_in_place$LT$core..result..Result$LT$indexmap..map..IndexMap$LT$hl_i3929_hi_lib..

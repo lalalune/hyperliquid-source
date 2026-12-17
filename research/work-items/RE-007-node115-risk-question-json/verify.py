@@ -149,7 +149,7 @@ def functions(obj: bytes):
 def pick(funcs, name):
     # A plain name must be a whole path segment; a name with '$' (a mangled impl path) is a suffix.
     prefix = "" if "$" in name else r"\d+"
-    hits = [k for k in funcs if re.search(prefix + re.escape(name) + r"17h[0-9a-f]{16}E$", k)]
+    hits = [k for k in funcs if re.search(prefix + re.escape(name) + r"17h[0-9a-f]{16}E(\.llvm\.\d+)?$", k)]
     if len(hits) != 1:
         raise ValueError(f"expected one symbol for {name}, found {hits}")
     return funcs[hits[0]]

@@ -183,6 +183,10 @@
      2970
     ]
    }
+  },
+  "no_alias_assumption_sites": {
+   "calls_with_unknown_argument_registers": 20,
+   "stores_through_unknown_bases": 0
   }
  },
  "census": {
@@ -389,6 +393,18 @@
   [
    "M6 missing chn accepted",
    "caught"
+  ],
+  [
+   "K1 chn byte overwritten by a store",
+   "caught"
+  ],
+  [
+   "K2 chn byte rewritten in place",
+   "caught"
+  ],
+  [
+   "K3 callee clobbers the chn byte",
+   "caught"
   ]
  ],
  "emulation": {
@@ -561,6 +577,18 @@
   "rows": 128,
   "rows_differing_from_0x2f35c20": 0
  },
+ "engine_mutants": {
+  "call": [
+   "K1",
+   "K3"
+  ],
+  "store": [
+   "K1"
+  ],
+  "write": [
+   "K2"
+  ]
+ },
  "err_writers": [
   {
    "err_stores": [
@@ -623,6 +651,10 @@
     "0x49dad20"
    ],
    "from": "map visitor result",
+   "no_alias_assumption_sites": {
+    "calls_with_unknown_argument_registers": 3,
+    "stores_through_unknown_bases": 0
+   },
    "sink_paths": {
     "0x49dad20": {
      "chn": {
@@ -660,6 +692,10 @@
     "0x49dc052"
    ],
    "from": "seq element 0 (Locus)",
+   "no_alias_assumption_sites": {
+    "calls_with_unknown_argument_registers": 137,
+    "stores_through_unknown_bases": 4
+   },
    "sink_paths": {
     "0x49dc052": {
      "chn": {
@@ -722,6 +758,16 @@
   "entry5": "0x49ad0e1",
   "field_table": "0x854178",
   "key_slot": "0x33de700",
+  "no_alias_assumption_sites": {
+   "0x49ad0f7": {
+    "calls_with_unknown_argument_registers": 84,
+    "stores_through_unknown_bases": 0
+   },
+   "0x49aee0a": {
+    "calls_with_unknown_argument_registers": 33,
+    "stores_through_unknown_bases": 0
+   }
+  },
   "rows": [
    [
     "0x49ac745",

@@ -1,0 +1,309 @@
+{
+ "work_item": "RE-015-node115-info-api-identity-batch-7",
+ "component": "info-api",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": [
+  "cargo",
+  "+1.95.0",
+  "rustc",
+  "-p",
+  "mybin",
+  "--bin",
+  "mybin",
+  "--release",
+  "--offline",
+  "--locked",
+  "--",
+  "-C",
+  "save-temps"
+ ],
+ "bodies_sha256": "545be0c561cf3f1366145f62cd183ba5a43def4e422051351524ab3539a6e464",
+ "sources": {
+  "harness/Cargo.lock": "d021ce11acd18f40c2c7c0ee4ff2840d173ee324707405a21999b2cf3e8048bf",
+  "harness/Cargo.toml": "8d627896c850b78d05f308846da1621d21caf5d2ae011216b45572d8fa25d726",
+  "harness/mybin/Cargo.toml": "d8841e1a4ef70163d2339748f7763e2d31073f78046d4cbf0a974ebf5f2d8ee5",
+  "harness/mybin/src/main.rs": "793550e510ee6b9438c95ab506b0ae1b6543e4c3dbad0a67cc1d3a0377d786f4",
+  "harness/myinner/Cargo.toml": "3daeee0b38746627c855528c9208668f3fadb28829532803ab4d0f531574b335",
+  "harness/myinner/src/lib.rs": "9df2a0ef25e161bb2016f5f3185fe7e8ef7556f646e316e28fa6e0cbd089bc31",
+  "harness/mylib/Cargo.toml": "ed63cfe1527d08bf5b05a7b482e3c85c1033818ce82e1a4f4719f290e054d027",
+  "harness/mylib/src/lib.rs": "bc12d08aac54d8bdf648ce7b60b72d99048497b926778c0a40254784b017ed46"
+ },
+ "records": [
+  {
+   "id": "node115-info-api-i3921-2969e50",
+   "start": 43425360,
+   "end": 43426701,
+   "symbol": "user_role",
+   "source_offset": 0,
+   "target_sha256": "7fc945dd58707d66c88b4f301d77949b7b959ae8fefcfec6bc2ec7ee2aa3d838",
+   "source_body_sha256": "545be0c561cf3f1366145f62cd183ba5a43def4e422051351524ab3539a6e464",
+   "relocations": [
+    {
+     "offset": 30,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 86,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 109,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 178,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 198,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 270,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 328,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 478,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 509,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 601,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 621,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 770,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 890,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 953,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 960,
+     "kind": 2,
+     "addend": 4,
+     "width": 4
+    },
+    {
+     "offset": 967,
+     "kind": 2,
+     "addend": 0,
+     "width": 4
+    },
+    {
+     "offset": 1052,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1069,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1101,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1110,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1116,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1123,
+     "kind": 2,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1129,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1144,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1159,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1210,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1222,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1237,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1252,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1267,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1282,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1298,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1306,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1319,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1331,
+     "kind": 4,
+     "addend": -4,
+     "width": 4
+    },
+    {
+     "offset": 1337,
+     "kind": 9,
+     "addend": -4,
+     "width": 4
+    }
+   ],
+   "relocation_symbols": [
+    ".rodata._ZN5mylib9user_role28_$u7b$$u7b$closure$u7d$$u7d$",
+    "_ZN6chrono6offset3utc3Utc3now",
+    ".rodata..Lanon.6",
+    ".data.rel.ro..Lanon.7",
+    "_ZN7myinner5track",
+    "_rjem_malloc",
+    ".data.rel.ro..Lanon.12",
+    "_rjem_sdallocx",
+    ".rodata..Lanon.9",
+    ".data.rel.ro..Lanon.10",
+    "_ZN7myinner5track#2",
+    "_ZN6chrono5naive4time9NaiveTime22overflowing_add_signed",
+    "_ZN6chrono5naive4date9NaiveDate8add_days",
+    "anon.5.llvm.7362099530124984210",
+    "anon.5.llvm.7362099530124984210",
+    "anon.5.llvm.7362099530124984210",
+    "_ZN7myinner4hour",
+    "_ZN7myinner4hour",
+    "_RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error",
+    ".data.rel.ro..Lanon.8",
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const34panic_const_async_fn_resumed_panic",
+    ".data.rel.ro..Lanon.8",
+    "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const28panic_const_async_fn_resumed",
+    "_Unwind_Resume",
+    "_Unwind_Resume",
+    "_rjem_sdallocx",
+    "_Unwind_Resume",
+    "_Unwind_Resume",
+    "_Unwind_Resume",
+    "_Unwind_Resume",
+    "_Unwind_Resume",
+    ".text._ZN4core3ptr166drop_in_place$LT$core..pin..Pin$LT$alloc..boxed..Box$LT$dyn$u20$core..future..future..Future$u2b$Output$u20$$u3d$$u20$myinner..Role$u2b$core..marker..Send$GT$$GT$$GT$",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+    ".text._ZN4core3ptr77drop_in_place$LT$myinner..Handler..user_role..$u7b$$u7b$closure$u7d$$u7d$$GT$",
+    "_Unwind_Resume",
+    "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup"
+   ],
+   "comparison": {
+    "bytes": 1341,
+    "raw_equal_bytes": 1201,
+    "relocation_bytes": 144,
+    "raw_equal": false,
+    "relocation_qualified": true
+   }
+  }
+ ]
+}

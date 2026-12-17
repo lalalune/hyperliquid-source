@@ -34,7 +34,11 @@ OPTION_LAYOUT = {
     "opt_string": ("eq64:0x8000000000000000", 0, 0x18),   # capacity niche
 }
 SOME, NONE = 1, 0            # LE64 into child 1 of an option branch
-MAPPED = set(LEAF_KINDS) | {"tagged4", "string"} | set(OPTION_KINDS)
+# Map kind (0x451d0a0 -> 0x3c67a00 -> 0x41adc70): a ring (capacity, pointer,
+# head, length) of 0x30-byte (key string, value string) entries, or a tree.
+MAP_KINDS = {"map_str_str": ("string", "string")}
+MAP_SIZE, MAP_ENTRY, MAP_VALUE = 0x20, 0x30, 0x18
+MAPPED = set(LEAF_KINDS) | {"tagged4", "string"} | set(OPTION_KINDS) | set(MAP_KINDS)
 
 
 def _load_vtg():
@@ -98,7 +102,19 @@ def put_p(node, spec):
     fields = ARMS[variant]
     assert len(fields) == len(values)
     for (child, _, kind, width), value in zip(fields, values):
-        if kind in OPTION_KINDS:
+        if kind in MAP_KINDS:
+            # 0x3c67a00 -> 0x41adc70: every key into child 0, every value into
+            # child 1 (both created by the first entry), LE64(count) into 2.
+            assert width == MAP_SIZE
+            sub = node[child] if node[child] is not None else [None, None, None]
+            key_kind, value_kind = MAP_KINDS[kind]
+            for key, _ in value:
+                sub[0] = (sub[0] or bytearray()) + payload(key_kind, key)
+            for _, item in value:
+                sub[1] = (sub[1] or bytearray()) + payload(value_kind, item)
+            sub[2] = (sub[2] or bytearray()) + q(len(value))
+            node[child] = sub
+        elif kind in OPTION_KINDS:
             # Option visitor -> 0x41ae280: a branch of two; Some appends the
             # payload to child 0, then LE64(1) or LE64(0) goes to child 1.
             assert width == OPTION_LAYOUT[kind][2]
@@ -178,6 +194,11 @@ def slot32_tree(name, records):
 def field_bytes(variant, index, kind, width, seed=0):
     """Fixture value of one field. An option field is None when
     variant + 3 * index + seed is odd, so seeds 0 and 1 flip every option."""
+    if kind in MAP_KINDS:
+        # 0 to 3 entries; key and value lengths vary, the empty string included.
+        count = (variant + index + seed) % 4
+        return [(field_bytes(variant, index + 2 * e, "string", 0, seed + 3),
+                 field_bytes(variant, index + 2 * e + 1, "string", 0, seed + 5)) for e in range(count)]
     if kind in OPTION_KINDS:
         if (variant + 3 * index + seed) % 2:
             return None
@@ -197,9 +218,10 @@ def p_spec(variant, seed=0):
     return variant, [field_bytes(variant, i, kind, w, seed) for i, (_, _, kind, w) in enumerate(ARMS[variant])]
 
 
-def p_bytes(spec, filler=0, strings=None):
+def p_bytes(spec, filler=0, strings=None, rings=None):
     """P image of a spec, and the fill of its string bytes placed from the
-    heap address `strings` on. The filler pattern is never read."""
+    heap address `strings` on and of its map rings (0x400 bytes each) from
+    `rings` on. The filler pattern is never read."""
     variant, fields = spec
     data = bytearray((filler * 41 + i * 7 + 3) & 0xFF for i in range(0xF0))
     data[0:8] = (TAG_BASE + variant).to_bytes(8, "little")
@@ -214,6 +236,19 @@ def p_bytes(spec, filler=0, strings=None):
         return b"".join(w.to_bytes(8, "little") for w in words)
 
     for (_, offset, kind, width), value in zip(ARMS[variant], fields):
+        if kind in MAP_KINDS:
+            # Ring of capacity n + 1 with head n: entry i at slot (n + i) % (n + 1).
+            n = len(value)
+            if n:
+                assert rings is not None and n * MAP_ENTRY < 0x400
+                words = (n + 1, rings, n, n)
+                for i, (key, item) in enumerate(value):
+                    fill.append((rings + MAP_ENTRY * ((n + i) % (n + 1)), string(key) + string(item)))
+                rings += 0x400
+            else:
+                words = (0, 8, 0, 0)
+            data[offset:offset + MAP_SIZE] = b"".join(w.to_bytes(8, "little") for w in words)
+            continue
         if kind in OPTION_KINDS:
             # The bytes a rule does not read keep the filler pattern.
             rule, at, size = OPTION_LAYOUT[kind]
@@ -248,6 +283,9 @@ def entry_keys(record, entry, n32, n20):
 
 
 def field_text(value, kind):
+    if kind in MAP_KINDS:
+        # `m` and the entries `key=value`, joined by `.`; `_` for an empty string.
+        return "m" + ".".join("%s=%s" % (k.hex() or "_", v.hex() or "_") for k, v in value)
     if kind in OPTION_KINDS:
         return "-" if value is None else "+" + value.hex()
     return value.hex() or "_"
@@ -265,8 +303,18 @@ def mapped_variants():
 
 
 def option_variants():
-    """Mapped variants with an option field: their oracle rows use seeds 0 and 1."""
-    return [v for v in mapped_variants() if any(k in OPTION_KINDS for _, _, k, _ in ARMS[v])]
+    """Mapped variants with an option or map field: their oracle rows use
+    seeds 0 and 1 (and 2 for a map, so 0 to 3 entries all occur)."""
+    return [v for v in mapped_variants() if any(k in OPTION_KINDS or k in MAP_KINDS for _, _, k, _ in ARMS[v])]
+
+
+def map_variants():
+    return [v for v in mapped_variants() if any(k in MAP_KINDS for _, _, k, _ in ARMS[v])]
+
+
+def extra_seeds():
+    """(variant, seed) of the single-value rows after seed 0."""
+    return [(v, 1) for v in option_variants()] + [(v, 2) for v in map_variants()]
 
 
 # Accumulations: several values (variant, seed) into one P node, in visit order.
@@ -283,6 +331,8 @@ ACCUMULATIONS = (
     ((0x5A, 0), (0x5A, 1), (0x5A, 3)),
     ((0x40, 0), (0x40, 1), (0x36, 0), (0x60, 1), (0x36, 1)),
     ((0x26, 0), (0x1A, 1), (0x26, 1), (0x6B, 0), (0x1A, 0), (0x00, 0)),
+    # Maps: entries of several values accumulate; an empty map adds only its count.
+    ((0x13, 0), (0x14, 1), (0x13, 3), (0x15, 2), (0x13, 1)),
 )
 # Slot 32 cases: records as (option, [(key, n32, n20)]) where option is None
 # or (variant, seed) and key is (variant, seed).
@@ -329,8 +379,8 @@ def oracle_lines():
     for variant in mapped_variants():
         spec = p_spec(variant)
         lines.append("\t".join(("p", spec_text(spec)) + digest_lines(p_tree([spec]))))
-    for variant in option_variants():
-        spec = p_spec(variant, 1)
+    for variant, seed in extra_seeds():
+        spec = p_spec(variant, seed)
         lines.append("\t".join(("p", spec_text(spec)) + digest_lines(p_tree([spec]))))
     for case in ACCUMULATIONS:
         specs = [p_spec(v, s) for v, s in case]
