@@ -10,7 +10,8 @@
 | --- | --- | ---: | --- | ---: | --- |
 | `vault::checked_ratio` | `0x14ca350..0x14ca3e4` | 3,121 | 38/38 (100%) | 9/9 | `src/vaults/tests/checked_ratio_115.rs` |
 | `Vault::new` | `0x44ae320..0x44ae805` | 189 | 233/233 (100%; 4 unwind pad insns excluded) | 10/10 | `src/vaults/tests/vault_new_115.rs` |
-| `Vault::share_split_settlement` | `0x44af2f0..0x44b04b6` | 226 | 905/954 (94.9%; 49 unrolled B-tree depth>=8 / malformed-tree insns unexecuted) | 12/12 | `src/vaults/tests/share_split_115.rs` |
+| `Vault::share_split_settlement` | `0x44af2f0..0x44b04b6` | 226 | 905/954 (94.9%) | 12/12 | `src/vaults/tests/share_split_115.rs` |
+| `Vault::distribute` | `0x44a97b0..0x44aad40` | 61 | 535/1,130 (47.3%; child-vault B-tree walk tested in `RE-010-node115-vault-equity-walk` and B-tree delta-map path unexercised) | 10/10 | `src/vaults/tests/distribute_115.rs` |
 
 ### `checked_ratio` (`0x14ca350`)
 
@@ -24,8 +25,13 @@
 
 ### `Vault::share_split_settlement` (`0x44af2f0`)
 
-- **Observation:** interprets the real `#115` bytes of `0x44af2f0..0x44b04b6` and `0x45578e0` (`VecDeque::binary_search`) across 226 named and generated cases spanning `Settled` (`93`), `None` (`116`), `InsufficientLiquidBalance` (`7`), `NegativeUnitsPanic` (`5`), and `MissingAfterApplyPanic` (`5`), covering child-vault B-tree walks, both follower map layouts, non-finite cast-to-zero behavior, post-reweight re-lookup/rewrite/drop, saturating basis/counter updates, and leader commission credit.
+- **Observation:** interprets the real `#115` bytes of `0x44af2f0..0x44b04b6` and `0x45578e0` (`VecDeque::binary_search`) across 226 named and generated cases spanning `Settled` (`93`), `None` (`116`), `InsufficientLiquidBalance` (`7`), `NegativeUnitsPanic` (`5`), and `MissingAfterApplyPanic` (`5`).
 - **Rust:** `vaults::split::execute_vault_split` reproduces all 226 rows bit-for-bit in outcome, final counter, mutated follower entries, receipt floats/integers, debit spend, and negative apply delta.
+
+### `Vault::distribute` (`0x44a97b0`)
+
+- **Observation:** interprets the real `#115` bytes of `0x44a97b0..0x44aad40` across 61 cases covering all four rejection gates (`0x13` below `$10` min, `0x12` exceeding `max_distributable` / non-positive equity / zero close-all, `0x14` close-all balance mismatch, `0x34` insufficient withdrawable balance), per-follower profit-share commission and unsigned-borrow basis saturation, non-positive user ledger warning (`0x64df6e8`), positive/zero/negative residual settlement between vault and leader, and negative `vault_entry_usd` panic with partial prior-follower retention.
+- **Rust:** `vaults::distribute::distribute_vault` reproduces all 61 rows bit-for-bit (`ok`, `rejected`, and `panic` with earlier-follower state preservation).
 
 ## Reproduce
 

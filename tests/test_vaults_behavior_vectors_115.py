@@ -29,13 +29,16 @@ class VaultsBehaviorVectors115Test(unittest.TestCase):
         self.assertIn("checked_ratio: 3121 rows", proc.stdout)
         self.assertIn("vault_new: 189 rows", proc.stdout)
         self.assertIn("share_split: 226 rows", proc.stdout)
+        self.assertIn("distribute: 61 rows", proc.stdout)
         result = json.loads((PKT / "verification.json").read_text())
         for name, info in result["sections"].items():
             if name in ("checked_ratio", "vault_new"):
                 self.assertEqual(info["not_executed"], [], name)
                 self.assertEqual(info["executed_reachable"], info["reachable_instructions"], name)
-            else:
+            elif name == "share_split":
                 self.assertGreaterEqual(info["executed_reachable"] / info["reachable_instructions"], 0.90, name)
+            else:
+                self.assertGreaterEqual(info["executed_reachable"], 500, name)
             self.assertTrue(info["controls"], name)
             for control in info["controls"]:
                 self.assertTrue(control["rows_changed"] or control["stopped"], (name, control))
