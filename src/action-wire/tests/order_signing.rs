@@ -450,3 +450,57 @@ fn order_aliases_require_exact_keys_and_values() {
         }
     }
 }
+
+#[test]
+fn nested_order_tail_aliases() {
+    // Modify, batchModify and order all feed the same #115 reader at 0x205bdd0.
+    let aliases: [(&[u8], &[u8]); 3] = [
+        (b"\xa1r", b"\xaareduceOnly"),
+        (b"\xa1t", b"\xa9orderType"),
+        (b"\xa1c", b"\xa5cloid"),
+    ];
+    for (index, case) in [(12, 1), (12, 4), (12, 5), (2, 2), (2, 6), (14, 2)] {
+        let named = order_map(index, case);
+        for mask in 1..8 {
+            let mut wire = named.clone();
+            for (bit, &(short, long)) in aliases.iter().enumerate() {
+                if mask & (1 << bit) != 0 {
+                    while wire.windows(2).any(|key| key == short) {
+                        replace_first(&mut wire, short, long);
+                    }
+                }
+            }
+            if wire == named {
+                continue; // Optional client ID absent.
+            }
+            let decoded = OrderAction::decode(&wire)
+                .unwrap_or_else(|| panic!("index {index} case {case} mask {mask}"));
+            check_native(&decoded, case);
+            assert_eq!(decoded.encode(ContainerMode::Map).unwrap(), named);
+            assert!(NamedAction::parse(&wire).is_none());
+        }
+    }
+}
+
+#[test]
+fn nested_order_tail_aliases_are_exact_and_local() {
+    let reject = |index, case, old: &[u8], new: &[u8]| {
+        let mut wire = order_map(index, case);
+        replace_first(&mut wire, old, new);
+        assert!(OrderAction::decode(&wire).is_none(), "{new:?}");
+    };
+    reject(12, 5, b"\xa1r", b"\xaareduceonly");
+    reject(12, 5, b"\xa1t", b"\xa9orderTypE");
+    reject(12, 5, b"\xa1c", b"\xa5cloiD");
+    reject(12, 5, b"\xa1r\xc3", b"\xaareduceOnly\x01");
+    reject(12, 5, b"\xa1t\x81", b"\xa9orderType\x82");
+    reject(12, 5, b"\xa1c\xd9\x22", b"\xa5cloid\xd9\x21");
+    reject(12, 5, b"\xa1c", b"\xd9\x05cloid");
+    reject(12, 5, b"\xa1t", b"\xaareduceOnly");
+    reject(12, 5, b"\xa1r", b"\xaareduceOnly\xc3\xa1r");
+    reject(12, 5, b"\xa1r", b"\xa1r\xc3\xaareduceOnly");
+    // These are other records with superficially similar field names.
+    reject(36, 4, b"\xa1r", b"\xaareduceOnly");
+    reject(36, 4, b"\xa1t", b"\xa9orderType");
+    reject(4, 1, b"\xa5cloid", b"\xa1c");
+}

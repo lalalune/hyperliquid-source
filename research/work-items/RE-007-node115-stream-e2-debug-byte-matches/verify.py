@@ -16,6 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[2]
 sys.path.insert(0, str(REPO / "tools"))
+from byte_progress import load_registry
 from node115_thinlto import RUSTC, build_objects
 
 SRC_PATH = HERE / "main.rs"
@@ -168,15 +169,50 @@ def peer_windows(packet):
         return packet
     windows = packet.get("windows", packet.get("records", []))
     if isinstance(windows, int):
-        # RE-012 summaries store the count here and the ranges in records.
-        records = packet["records"]
+        # The serialization and DEX unwind packets use rows. RE-012
+        # summaries use records. A declared count must agree in either case.
+        records = packet.get("records", packet.get("rows"))
         if not isinstance(records, list) or len(records) != windows:
             raise ValueError("peer window count disagrees with records")
         return records
     return windows.values() if isinstance(windows, dict) else windows
 
 
-def check_disjointness(windows: list[dict], fdes: dict[int, int]) -> None:
+def same_rate_body(window, built, peer, index, report, raw, owner, registry):
+    """The later PriorityRate/Decibps probe recompiled four existing bodies."""
+    if peer.parent.name != "RE-001-node115-l1shared-high-rates" or not owner:
+        return False
+    path = str(peer.relative_to(REPO))
+    pins = registry["evidence_sha256"]
+    key = "node115-fp-w5-l1-shared-" + format(owner["start"], "x")
+    if (owner["id"] != key or owner.get("component") != "l1-shared"
+            or owner.get("relocations") != {"path": path, "pointer": ["records", index, "relocations"]}
+            or hashlib.sha256(raw).hexdigest() != pins.get(path)
+            or report["target_sha256"] != TARGET_SHA256):
+        return False
+    source = owner["source"]
+    body_path = peer.with_name("bodies.bin")
+    if source["path"] != str(body_path.relative_to(REPO)) or source["encoding"] != "binary":
+        return False
+    blob = body_path.read_bytes()
+    record = report["records"][index]
+    size = owner["end"] - owner["start"]
+    offset = source["offset"]
+    body, fields = built[window["compiled_section"]]
+    offsets = sorted(i for r in record["relocations"]
+                     for i in range(r["offset"], r["offset"] + r["width"]))
+    return (hashlib.sha256(blob).hexdigest() == pins.get(source["path"])
+            and record["start"] == owner["start"] == int(window["start_va"], 16)
+            and record["end"] == owner["end"] == int(window["end_va"], 16)
+            and record["target_body_sha256"] == owner["target_body_sha256"] == window["target_sha256"]
+            and record["source_body_sha256"] == source["body_sha256"] == hashlib.sha256(body).hexdigest()
+            and record["source_offset"] == offset >= 0
+            and len(body) == source.get("length", size) == size
+            and blob[offset:offset + size] == body
+            and offsets == fields == window["relocation_offsets"])
+
+
+def check_disjointness(windows: list[dict], fdes: dict[int, int], built=None) -> None:
     own: list[tuple[int, int, str]] = []
     for w in windows:
         s = int(w["start_va"], 16)
@@ -188,25 +224,37 @@ def check_disjointness(windows: list[dict], fdes: dict[int, int]) -> None:
         assert own[i][1] <= own[i + 1][0], f"internal overlap: {own[i]} vs {own[i + 1]}"
 
     other: list[tuple[int, int, str, bool]] = []
+    owners = {}
+    rows = {int(w["start_va"], 16): w for w in windows}
     if BYTE_WINDOWS_PATH.exists():
-        bw = json.loads(BYTE_WINDOWS_PATH.read_text(encoding="utf-8"))
+        bw = load_registry(REPO)
         for w in bw.get("windows", []):
+            if w.get("target") != "node115":
+                continue
             iv = extract_interval(w, fdes)
             if iv:
+                if iv[0] in rows:
+                    if iv[0] in owners:
+                        raise AssertionError("overlapping registry entries")
+                    owners[iv[0]] = w
                 other.append((iv[0], iv[1], "research/byte-windows.json", "dependency" not in w))
 
     for p in sorted((REPO / "research" / "work-items").glob("*/records.json")):
         if p.resolve() == RECORDS_PATH.resolve():
             continue
         try:
-            d = json.loads(p.read_text(encoding="utf-8"))
+            raw = p.read_bytes()
+            d = json.loads(raw)
         except Exception:
             continue
-        for w in peer_windows(d):
+        for index, w in enumerate(peer_windows(d)):
             if not isinstance(w, dict):
                 continue
             iv = extract_interval(w, fdes)
             if iv:
+                if (built and iv[0] in rows and iv[0] in owners
+                        and same_rate_body(rows[iv[0]], built, p, index, d, raw, owners[iv[0]], bw)):
+                    continue
                 other.append((iv[0], iv[1], p.parent.name, False))
 
     for s, e, lbl in own:
@@ -291,7 +339,7 @@ def generate_records() -> dict:
             }
         )
 
-    check_disjointness(windows, fdes)
+    check_disjointness(windows, fdes, by_name)
     return {
         "schema_version": 1,
         "work_item": "RE-007-node115-stream-e2-debug-byte-matches",
@@ -325,7 +373,7 @@ def verify_records(rec: dict, *, run_self_test: bool = False) -> None:
 
     windows = rec["windows"]
     assert len(windows) == rec["summary"]["window_count"] == 36
-    check_disjointness(windows, fdes)
+    check_disjointness(windows, fdes, by_name)
 
     tot_b = 0
     tot_raw = 0

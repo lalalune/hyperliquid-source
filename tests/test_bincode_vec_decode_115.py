@@ -1,5 +1,6 @@
 """Target-grounded checks for RE-005-node115-bincode-vec-decode (no compiler needed)."""
 import hashlib
+import importlib.util
 import json
 from pathlib import Path
 import struct
@@ -8,10 +9,13 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / 'research/work-items/RE-005-node115-bincode-vec-decode'
-sys.path.insert(0, str(PACKET))
 sys.path.insert(0, str(ROOT / 'tools'))
-import verify  # noqa: E402
 from byte_progress import compare, load_registry  # noqa: E402
+
+# Other packets also have a verify.py, so do not import this one under that shared name.
+_SPEC = importlib.util.spec_from_file_location('bincode_vec_decode_verify', PACKET / 'verify.py')
+verify = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(verify)
 
 
 class BincodeVecDecode115(unittest.TestCase):

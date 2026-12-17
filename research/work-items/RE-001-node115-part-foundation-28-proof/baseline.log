@@ -1,0 +1,28 @@
+
+running 7 tests
+test tests::empty_payload_still_creates_and_truncates ... ok
+test tests::interior_nul_is_rejected_before_open ... ok
+test tests::open_failure_is_returned ... ok
+test tests::overreport_after_progress_fails_at_the_remaining_slice - should panic ... FAILED
+test tests::overwrites_existing_file_before_return ... ok
+test tests::partial_writes_and_interrupts_advance_only_on_progress ... ok
+test tests::zero_write_with_remaining_data_returns_write_zero ... FAILED
+
+failures:
+
+---- tests::overreport_after_progress_fails_at_the_remaining_slice stdout ----
+note: test did not panic as expected at work/base28.rs:199:8
+---- tests::zero_write_with_remaining_data_returns_write_zero stdout ----
+
+thread 'tests::zero_write_with_remaining_data_returns_write_zero' (208016) panicked at work/base28.rs:194:9:
+assertion `left == right` failed
+  left: "write returned zero with bytes remaining"
+ right: "failed to write whole buffer"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    tests::overreport_after_progress_fails_at_the_remaining_slice
+    tests::zero_write_with_remaining_data_returns_write_zero
+
+test result: FAILED. 5 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s

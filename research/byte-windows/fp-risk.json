@@ -24280,6 +24280,407 @@
         ]
       },
       "boundary_basis": "Complete #115 .eh_frame FDE called at 0x3061ec0. Rust 1.95.0 read_table, visitor 0x3349dc0 and conversion GOT 0x64e4ce8 separately verified."
+    },
+    {
+      "id": "node115-risk-margin-reader-274f2a0",
+      "component": "risk",
+      "target": "node115",
+      "label": "MarginTable MessagePack snapshot reader (0x274f2a0)",
+      "start": 41218720,
+      "end": 41218805,
+      "target_body_sha256": "96b62cafdfe6b8e89b7e647d2166ec2baeec877e3b3d51bd81bac07c1925fd45",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE, rustc 1.95.0 unlinked reader, both calls verified",
+      "evidence": "research/work-items/RE-007-i3916-risk-margin-reader-274f2a0/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-risk-margin-reader-274f2a0/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 85,
+        "body_sha256": "e9b13d86580f641a37396d883fef13af6318344915a22b351c1625b919d7d5cc"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-risk-margin-reader-274f2a0/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-risk-raw-tier-2897b00",
+      "component": "risk",
+      "target": "node115",
+      "label": "RawMarginTier MessagePack Vec writer (0x2897b00)",
+      "start": 42564352,
+      "end": 42564889,
+      "target_body_sha256": "10a109bc0f21438884dfb5e970af5c30e4445b3a8a65f6959b9e1e4e7c2c9fd7",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE, rustc 1.95.0 unlinked writer, seven calls and newtype name verified",
+      "evidence": "research/work-items/RE-007-i3916-risk-raw-tier-2897b00/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-risk-raw-tier-2897b00/body.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 537,
+        "body_sha256": "eda8a097d33c3cbfe3236ebe92209e3a3d9eeb764b4f6ca53685d0f54f1242c0"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-risk-raw-tier-2897b00/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-risk-tier-content-2897830",
+      "component": "risk",
+      "target": "node115",
+      "label": "RawMarginTier Content serializer with serde_json error (0x2897830)",
+      "start": 42563632,
+      "end": 42564018,
+      "target_body_sha256": "ab17565c1ea9b8741bfdb6784c5dd2c744833b0a4b1bd83e3d456b2737e8bf16",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE, two rustc 1.95.0 builds, 15 verified operands",
+      "evidence": "research/work-items/RE-007-i3916-risk-tier-content/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-risk-tier-content/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 386,
+        "body_sha256": "95b70bc0183dfed0504c5d236e1a68df3279f14ae81c1946d7ba2c3776cefce6"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-risk-tier-content/records.json",
+        "pointer": [
+          "windows",
+          "0x2897830",
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-risk-tier-content-2897d20",
+      "component": "risk",
+      "target": "node115",
+      "label": "RawMarginTier Content serializer with rmp-serde error (0x2897d20)",
+      "start": 42564896,
+      "end": 42565315,
+      "target_body_sha256": "dec32b924391ae293b582a45dea3f85a3447f5b536e8730ec1efe31c3cfb0d82",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 .eh_frame FDE, two rustc 1.95.0 builds, 15 verified operands",
+      "evidence": "research/work-items/RE-007-i3916-risk-tier-content/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-risk-tier-content/bodies.bin",
+        "encoding": "binary",
+        "offset": 386,
+        "length": 419,
+        "body_sha256": "3a0a1df01779901eeb5e2b3349201a77720f2a1884eafc0adf7440be1ed27ef1"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-risk-tier-content/records.json",
+        "pointer": [
+          "windows",
+          "0x2897d20",
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w2-282e080",
+      "label": "Clearinghouse::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU1, Vec writer, 289 B)",
+      "component": "risk",
+      "target": "node115",
+      "start": 42131584,
+      "end": 42131873,
+      "size": 289,
+      "family": "fees_l1map_daily_exchange_vlms",
+      "symbol": "ser_fees_daily_vlms_289",
+      "target_body_sha256": "94ea7cd312886b77b57a3b0ae6f08622060bd228b315b2b83ca98324744e0234",
+      "source_offset": 0,
+      "source_body_sha256": "e9b0e27650d85b48a3e3a177c0fea30ae71bd6542e36e8eae14b43d90bbf6488",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 289,
+        "body_sha256": "e9b0e27650d85b48a3e3a177c0fea30ae71bd6542e36e8eae14b43d90bbf6488"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      },
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w2-44f5e80",
+      "label": "Clearinghouse::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU2, Vec writer, 289 B)",
+      "component": "risk",
+      "target": "node115",
+      "start": 72310400,
+      "end": 72310689,
+      "size": 289,
+      "family": "fees_l1map_daily_exchange_vlms",
+      "symbol": "ser_fees_daily_vlms_289",
+      "target_body_sha256": "83e5739cbb20cdc680f128ca09653502bd423e067db4a501e8364c1818af4ee1",
+      "source_offset": 0,
+      "source_body_sha256": "e9b0e27650d85b48a3e3a177c0fea30ae71bd6542e36e8eae14b43d90bbf6488",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 289,
+        "body_sha256": "e9b0e27650d85b48a3e3a177c0fea30ae71bd6542e36e8eae14b43d90bbf6488"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      },
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w2-5b6ad90",
+      "label": "Clearinghouse::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU3, Vec writer, 289 B)",
+      "component": "risk",
+      "target": "node115",
+      "start": 95858064,
+      "end": 95858353,
+      "size": 289,
+      "family": "fees_l1map_daily_exchange_vlms",
+      "symbol": "ser_fees_daily_vlms_289",
+      "target_body_sha256": "e85459925f6c76c4bfcf315f3b1233229c709f594071819b0c13e3a45ae9ae4c",
+      "source_offset": 0,
+      "source_body_sha256": "e9b0e27650d85b48a3e3a177c0fea30ae71bd6542e36e8eae14b43d90bbf6488",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 289,
+        "body_sha256": "e9b0e27650d85b48a3e3a177c0fea30ae71bd6542e36e8eae14b43d90bbf6488"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      },
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w2-282ec90",
+      "label": "Clearinghouse::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU1, BufWriter, 289 B)",
+      "component": "risk",
+      "target": "node115",
+      "start": 42134672,
+      "end": 42134961,
+      "size": 289,
+      "family": "fees_l1map_daily_exchange_vlms_buf",
+      "symbol": "ser_fees_daily_vlms_1b_289",
+      "target_body_sha256": "ac067ff8304f0c576e3cbe1866f22d01004dd42f6c6b3fd4619c216fc71a27f0",
+      "source_offset": 289,
+      "source_body_sha256": "3d88139cc3e7408834cd4246c160ef99967ac27bcbdc42354fef4f2db1202cff",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 289,
+        "length": 289,
+        "body_sha256": "3d88139cc3e7408834cd4246c160ef99967ac27bcbdc42354fef4f2db1202cff"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      },
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w2-44f8850",
+      "label": "Clearinghouse::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU2, BufWriter, 289 B)",
+      "component": "risk",
+      "target": "node115",
+      "start": 72321104,
+      "end": 72321393,
+      "size": 289,
+      "family": "fees_l1map_daily_exchange_vlms_buf",
+      "symbol": "ser_fees_daily_vlms_1b_289",
+      "target_body_sha256": "aab7ebef9adb58e57f3e66ed98415e6fa7062ac49bb0161d907e60cf173a8b3d",
+      "source_offset": 289,
+      "source_body_sha256": "3d88139cc3e7408834cd4246c160ef99967ac27bcbdc42354fef4f2db1202cff",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 289,
+        "length": 289,
+        "body_sha256": "3d88139cc3e7408834cd4246c160ef99967ac27bcbdc42354fef4f2db1202cff"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      },
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-fp-i3913-fees-rmp-w2-5b68f20",
+      "label": "Clearinghouse::daily_exchange_scaled_and_raw_vlms L1Map serializer (CGU3, BufWriter, 289 B)",
+      "component": "risk",
+      "target": "node115",
+      "start": 95850272,
+      "end": 95850561,
+      "size": 289,
+      "family": "fees_l1map_daily_exchange_vlms_buf",
+      "symbol": "ser_fees_daily_vlms_1b_289",
+      "target_body_sha256": "7da6efb21182a528426a757afa2f48f40ad88345ffa45b3bfb54ea28e73888ab",
+      "source_offset": 289,
+      "source_body_sha256": "3d88139cc3e7408834cd4246c160ef99967ac27bcbdc42354fef4f2db1202cff",
+      "source": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/bodies.bin",
+        "encoding": "binary",
+        "offset": 289,
+        "length": 289,
+        "body_sha256": "3d88139cc3e7408834cd4246c160ef99967ac27bcbdc42354fef4f2db1202cff"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Exact node #115 .text FDE matched by rustc 1.95.0 -C opt-level=3 -C overflow-checks=true clean-room rebuild (#![forbid(unsafe_code)], zero external deps)",
+      "evidence": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3913-fees-rmp-serializers-wave2/records.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      },
+      "relocation_count": 3,
+      "masked_bytes": 12,
+      "raw_equal_bytes": 277,
+      "non_reloc_diffs": 0,
+      "relocation_qualified": true
+    },
+    {
+      "id": "node115-risk-spot-user-snapshot-3bf5fc0",
+      "target": "node115",
+      "component": "risk",
+      "label": "Spot user lookup and nested map clone, empty on miss (0x3bf5fc0)",
+      "start": 62873536,
+      "end": 62874058,
+      "target_body_sha256": "fe636430a1ed6036fdc8f8fa8d055471591b1417810961f3155802d8c9ee091f",
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-007-i3916-risk-spot-user-snapshot/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-risk-spot-user-snapshot/snapshot.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 522,
+        "body_sha256": "4680058722554c7bf9e53a6b1e446c59d89c290435c4d30794983185f1d2d9b2"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-risk-spot-user-snapshot/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      },
+      "boundary_basis": "Complete #115 .eh_frame FDE called through GOT 0x64e6d18. Rust 1.95.0 ThinLTO snapshot with all six destinations verified."
+    },
+    {
+      "id": "node115-risk-raw-tier-rmp-535fbc0",
+      "target": "node115",
+      "component": "risk",
+      "label": "RawMarginTier MessagePack row with lowerBound and MaxLeverage newtype (0x535fbc0)",
+      "start": 87423936,
+      "end": 87424252,
+      "target_body_sha256": "3fced020b69bddf44ac2810a04376f78821df12bb85a1f9688a05be5dcd39840",
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-007-i3916-risk-raw-tier-rmp/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-risk-raw-tier-rmp/tier.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 316,
+        "body_sha256": "e9e42713efa1802e6836c2ead5680221529750b0f65cc88294407c7e2cfbeab5"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-risk-raw-tier-rmp/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      },
+      "boundary_basis": "Complete #115 .eh_frame FDE called at 0x52fb42c, 0x52fb469 and 0x52fb56d. Rust 1.95.0 ThinLTO, six calls and three literals bound, newtype dependency checked separately."
+    },
+    {
+      "id": "node115-risk-raw-tier-content-535fa30",
+      "target": "node115",
+      "component": "risk",
+      "label": "RawMarginTier serde Content projection of two Unvalidated fields (0x535fa30)",
+      "start": 87423536,
+      "end": 87423922,
+      "target_body_sha256": "65821c5555ae3d20a234af192a37bb57abedfcdd2b1182932e83c0292e4024da",
+      "source_kind": "first-party clean-room rebuild",
+      "evidence": "research/work-items/RE-007-i3916-risk-raw-tier-content/records.json",
+      "source": {
+        "path": "research/work-items/RE-007-i3916-risk-raw-tier-content/tier.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 386,
+        "body_sha256": "95b70bc0183dfed0504c5d236e1a68df3279f14ae81c1946d7ba2c3776cefce6"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-007-i3916-risk-raw-tier-content/records.json",
+        "pointer": [
+          "relocations"
+        ]
+      },
+      "boundary_basis": "Complete #115 .eh_frame FDE called at 0x4fe9981. Rust 1.95.0 ThinLTO with all 15 RELA destinations bound, including the two distinct field wrappers."
     }
   ]
 }

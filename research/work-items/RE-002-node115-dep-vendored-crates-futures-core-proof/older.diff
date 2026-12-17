@@ -1,0 +1,6 @@
+--- atomic_waker.rs
++++ atomic_waker.rs
+@@ -388,2 +388 @@
+-                let old_state = self.state.swap(WAITING, Release);
+-                debug_assert!(old_state == WAKING);
++                self.state.fetch_and(!WAKING, Release);

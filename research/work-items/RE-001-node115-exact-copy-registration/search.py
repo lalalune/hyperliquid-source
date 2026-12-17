@@ -223,7 +223,7 @@ def register(group):
     doc = json.loads(CANDIDATES.read_text())
     # Other packets register windows all the time: drop what they took since the search.
     taken = [(w['start'], w['end']) for w in load_registry(ROOT)['windows'] if w['target'] == 'node115'
-             and not w['id'].startswith(PREFIX[group]) and w.get('comparison_mode') != 'extent-mismatch']
+             and not w['id'].startswith(tuple(PREFIX.values())) and w.get('comparison_mode') != 'extent-mismatch']
     taken.sort()
     starts = [a for a, _ in taken]
 

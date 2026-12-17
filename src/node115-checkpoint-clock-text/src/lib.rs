@@ -4,7 +4,7 @@
 use node115_date_time_display::{Date, Time, render_date, render_time};
 
 mod replay;
-pub use replay::{CheckpointClocks, ClockWords};
+pub use replay::{CheckpointClocks, ClockWords, ExpandedClockStep, advance_expanded_checkpoint};
 
 pub struct CheckpointClockText {
     bytes: [u8; 32],

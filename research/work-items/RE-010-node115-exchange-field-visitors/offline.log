@@ -1,0 +1,14 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-010-node115-exchange-field-visitors/match.py --write $CARGO_TARGET_DIR/release/deps
+0x2ba84b0 10724 raw-equal 10708 {'jump-table': 4} <<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error>
+0x2baaea0 2919 raw-equal 2627 {'constant': 69, 'got-external': 3, 'jump-table': 1} <<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error>
+0x2baba10 2919 raw-equal 2627 {'constant': 69, 'got-external': 3, 'jump-table': 1} <<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<serde_json::error::Error>
+0x3bd7d50 10724 raw-equal 10708 {'jump-table': 4} <<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error>
+0x3bda740 2919 raw-equal 2627 {'constant': 69, 'got-external': 3, 'jump-table': 1} <<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<serde_json::error::Error>
+0x3bdb2b0 2919 raw-equal 2627 {'constant': 69, 'got-external': 3, 'jump-table': 1} <<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error>
+0x5474e00 10724 raw-equal 10708 {'jump-table': 4} <<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_bytes::<rmp_serde::decode::Error>
+0x54777f0 2919 raw-equal 2627 {'constant': 69, 'got-external': 3, 'jump-table': 1} <<exchange_fields::Exchange as serde_core::de::Deserialize>::deserialize::__FieldVisitor as serde_core::de::Visitor>::visit_str::<rmp_serde::decode::Error>
+windows 8 bytes 46767 not selected {'no selected symbol': 17514}
+$ python3 research/work-items/RE-010-node115-exchange-field-visitors/match.py --verify --rebuild $CARGO_TARGET_DIR/release/deps
+verified 8 windows 46767 bytes 45259 raw-equal

@@ -1,0 +1,313 @@
+{
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "windows": [
+  {
+   "start": "0x28b7cf0",
+   "bytes": 679,
+   "owner": "fees",
+   "previous_component": "abci",
+   "direct_callers": [
+    "0x2a8b860"
+   ],
+   "address_taken_by_relocation": false,
+   "own_keys": [
+    "code_to_referrer",
+    "fee_schedule",
+    "referral_bucket_millis",
+    "referrer_states",
+    "total_spot_fees_collected",
+    "trials_disabled",
+    "unrewarded_users",
+    "user_states"
+   ],
+   "parent_keys": {}
+  },
+  {
+   "start": "0x293d7c0",
+   "bytes": 145,
+   "owner": "fees",
+   "previous_component": "abci",
+   "direct_callers": [
+    "0x28b7cf0"
+   ],
+   "address_taken_by_relocation": false,
+   "own_keys": [
+    "total_fees_collected"
+   ],
+   "parent_keys": {
+    "0x28b7cf0": [
+     "code_to_referrer",
+     "fee_schedule",
+     "referral_bucket_millis",
+     "referrer_states",
+     "total_spot_fees_collected",
+     "trials_disabled",
+     "unrewarded_users",
+     "user_states"
+    ]
+   }
+  },
+  {
+   "start": "0x293f620",
+   "bytes": 286,
+   "owner": "fees",
+   "previous_component": "abci",
+   "direct_callers": [
+    "0x28b7cf0"
+   ],
+   "address_taken_by_relocation": false,
+   "own_keys": [
+    "collected_builder_fees"
+   ],
+   "parent_keys": {
+    "0x28b7cf0": [
+     "code_to_referrer",
+     "fee_schedule",
+     "referral_bucket_millis",
+     "referrer_states",
+     "total_spot_fees_collected",
+     "trials_disabled",
+     "unrewarded_users",
+     "user_states"
+    ]
+   }
+  },
+  {
+   "start": "0x3d33bc0",
+   "bytes": 145,
+   "owner": "fees",
+   "previous_component": "abci",
+   "direct_callers": [
+    "0x3c13960"
+   ],
+   "address_taken_by_relocation": false,
+   "own_keys": [
+    "total_fees_collected"
+   ],
+   "parent_keys": {
+    "0x3c13960": [
+     "code_to_referrer",
+     "fee_schedule",
+     "referral_bucket_millis",
+     "referrer_states",
+     "trials_disabled",
+     "unrewarded_users",
+     "user_states"
+    ]
+   }
+  },
+  {
+   "start": "0x3d34830",
+   "bytes": 145,
+   "owner": "fees",
+   "previous_component": "abci",
+   "direct_callers": [
+    "0x3c13960"
+   ],
+   "address_taken_by_relocation": false,
+   "own_keys": [
+    "total_spot_fees_collected"
+   ],
+   "parent_keys": {
+    "0x3c13960": [
+     "code_to_referrer",
+     "fee_schedule",
+     "referral_bucket_millis",
+     "referrer_states",
+     "trials_disabled",
+     "unrewarded_users",
+     "user_states"
+    ]
+   }
+  },
+  {
+   "start": "0x282e080",
+   "bytes": 289,
+   "owner": "risk",
+   "previous_component": "fees",
+   "direct_callers": [
+    "0x27502f0"
+   ],
+   "address_taken_by_relocation": false,
+   "own_keys": [
+    "daily_exchange_scaled_and_raw_vlms"
+   ],
+   "parent_keys": {
+    "0x27502f0": [
+     "adl_shortfall_remaining",
+     "asset_to_oi_szi",
+     "bridge2_withdraw_fee",
+     "last_set_global_time",
+     "open_order_tracker",
+     "override_max_signed_distances_from_oracle",
+     "perform_auto_deleveraging",
+     "total_net_deposit",
+     "user_to_state",
+     "users_with_positions"
+    ]
+   }
+  },
+  {
+   "start": "0x282ec90",
+   "bytes": 289,
+   "owner": "risk",
+   "previous_component": "fees",
+   "direct_callers": [
+    "0x274fba0"
+   ],
+   "address_taken_by_relocation": false,
+   "own_keys": [
+    "daily_exchange_scaled_and_raw_vlms"
+   ],
+   "parent_keys": {
+    "0x274fba0": [
+     "adl_shortfall_remaining",
+     "asset_to_oi_szi",
+     "last_set_global_time",
+     "open_order_tracker",
+     "override_max_signed_distances_from_oracle",
+     "perform_auto_deleveraging",
+     "total_net_deposit",
+     "users_with_positions"
+    ]
+   }
+  },
+  {
+   "start": "0x44f5e80",
+   "bytes": 289,
+   "owner": "risk",
+   "previous_component": "fees",
+   "direct_callers": [
+    "0x4481b40"
+   ],
+   "address_taken_by_relocation": false,
+   "own_keys": [
+    "daily_exchange_scaled_and_raw_vlms"
+   ],
+   "parent_keys": {
+    "0x4481b40": [
+     "adl_shortfall_remaining",
+     "asset_to_oi_szi",
+     "bridge2_withdraw_fee",
+     "last_set_global_time",
+     "open_order_tracker",
+     "override_max_signed_distances_from_oracle",
+     "perform_auto_deleveraging",
+     "total_net_deposit",
+     "user_to_state",
+     "users_with_positions"
+    ]
+   }
+  },
+  {
+   "start": "0x44f8850",
+   "bytes": 289,
+   "owner": "risk",
+   "previous_component": "fees",
+   "direct_callers": [
+    "0x4481380"
+   ],
+   "address_taken_by_relocation": false,
+   "own_keys": [
+    "daily_exchange_scaled_and_raw_vlms"
+   ],
+   "parent_keys": {
+    "0x4481380": [
+     "adl_shortfall_remaining",
+     "asset_to_oi_szi",
+     "last_set_global_time",
+     "open_order_tracker",
+     "override_max_signed_distances_from_oracle",
+     "perform_auto_deleveraging",
+     "total_net_deposit",
+     "users_with_positions"
+    ]
+   }
+  },
+  {
+   "start": "0x5b68f20",
+   "bytes": 289,
+   "owner": "risk",
+   "previous_component": "fees",
+   "direct_callers": [
+    "0x5aec1f0"
+   ],
+   "address_taken_by_relocation": false,
+   "own_keys": [
+    "daily_exchange_scaled_and_raw_vlms"
+   ],
+   "parent_keys": {
+    "0x5aec1f0": [
+     "adl_shortfall_remaining",
+     "asset_to_oi_szi",
+     "last_set_global_time",
+     "open_order_tracker",
+     "override_max_signed_distances_from_oracle",
+     "perform_auto_deleveraging",
+     "total_net_deposit",
+     "users_with_positions"
+    ]
+   }
+  },
+  {
+   "start": "0x5b6ad90",
+   "bytes": 289,
+   "owner": "risk",
+   "previous_component": "fees",
+   "direct_callers": [
+    "0x5aec940"
+   ],
+   "address_taken_by_relocation": false,
+   "own_keys": [
+    "daily_exchange_scaled_and_raw_vlms"
+   ],
+   "parent_keys": {
+    "0x5aec940": [
+     "adl_shortfall_remaining",
+     "asset_to_oi_szi",
+     "bridge2_withdraw_fee",
+     "last_set_global_time",
+     "open_order_tracker",
+     "override_max_signed_distances_from_oracle",
+     "perform_auto_deleveraging",
+     "total_net_deposit",
+     "user_to_state",
+     "users_with_positions"
+    ]
+   }
+  }
+ ],
+ "decoders": {
+  "fees": {
+   "start": "0x1c0f1a0",
+   "struct_text": "struct FeeTracker with 10 elements",
+   "struct_text_slot": "0x641d2d0",
+   "keys": [
+    "code_to_referrer",
+    "collected_builder_fees",
+    "fee_schedule",
+    "referral_bucket_millis",
+    "referrer_states",
+    "total_fees_collected",
+    "total_spot_fees_collected",
+    "trials_disabled",
+    "unrewarded_users",
+    "user_states"
+   ]
+  },
+  "risk": {
+   "start": "0x1beb080",
+   "struct_text": "struct Clearinghouse with 19 elements",
+   "struct_text_slot": "0x641f0e0",
+   "keys": [
+    "adl_shortfall_remaining",
+    "bridge2_withdraw_fee",
+    "daily_exchange_scaled_and_raw_vlms",
+    "last_set_global_time",
+    "override_max_signed_distances_from_oracle",
+    "perform_auto_deleveraging",
+    "total_net_deposit"
+   ]
+  }
+ }
+}

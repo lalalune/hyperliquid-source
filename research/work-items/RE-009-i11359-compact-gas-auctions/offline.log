@@ -1,0 +1,36 @@
+Linux x86_64
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Source parent 0e499ee4675aec38b7c697f4a062bc0330d74621
+72987dcefe51d0f7a2d8c67fa8d5a616787ba617856cddd21d9e98d7d5a9d71f  src/hl-node/src/checkpoint_root.rs
+ac0a18975ef598b254353e01716de46868b53a9d73faa0a58c5f6e6adebcce7f  src/hl-node/src/checkpoint_root/auctions.rs
+24ef88a91de45b84e9f774f22cf1eedf359da1f084f8ab52be67180ceb25ec65  src/hl-node/tests/checkpoint_root.rs
+PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: named end-gas nil/u64, raw Option tags and no-write phantom visitor
+PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: three named slot bindings, six scalar writer/preimage joins and named nil gate
+cf793e0ceea56c94443e0b08a10c4b22a2ccb8c8359957cdd18720357788b7f7  src/hl-node/src/checkpoint_root/initial_balance.rs
+b687a13e0931042f05f5b511e14e6cf7c6afde1f9c6ae612cd4fdcea351ecb31  src/hl-node/src/checkpoint_root/bucket_guards.rs
+PASS: node #115 SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+PASS: 229 authenticated spans; compact root slots [28, 29, 30]
+PASS: 3 named fields, 6 encoded edges and 9 relocations
+PASS: qword discriminants 0 and 1; selected child placement, widths and guards
+test malformed_or_wrong_height_image_does_not_yield_a_report ... ok
+test compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves ... ok
+test adjacent_clocks_hash_their_own_signed_epoch_and_raw_fraction ... ok
+test guards_use_two_distinct_raw_qwords_in_native_child_order ... ok
+test one_materialized_flag_only_changes_its_own_capture ... ok
+test funding_error_clocks_keep_independent_niches_and_duration_bits ... ok
+test every_position_agrees_with_the_pinned_writer_join ... ok
+test initial_usdc_amount_has_a_real_empty_leaf_and_excludes_its_neighbors ... ok
+test partial_cooldown_uses_the_low_dword_and_preserves_signed_zero ... ok
+test local_roots_and_restart_never_supply_native_captures ... ok
+test all_three_gas_auctions_share_the_nested_option_and_six_group_layout ... ok
+test funding_error_presence_checks_the_whole_date_word_before_clock_conversion ... ok
+test both_clocks_agree_with_the_independent_slot_15_projection_on_packed_boundaries ... ok
+test pmi_distinguishes_absence_and_a_zero_address_and_ignores_storage_padding ... ok
+test default_hip3_limits_order_is_not_memory_order ... ok
+test each_guard_input_bit_changes_only_its_native_child ... ok
+test hil_modes_keep_a_single_nested_child_before_the_optional_half_life ... ok
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s

@@ -528,7 +528,9 @@ def verify():
     assert sha(bodies) == doc["bodies_sha256"]
     text, loc_by_va, _, fde_by_start = load_node115_elf(data)
     t_va, t_off = text["address"], text["offset"]
-    occupied = load_occupied_intervals()
+    # The registry is the only place where coverage is claimed. Later packets list or re-place some of
+    # these functions in their own JSON, so verification looks at registered windows only.
+    registered = [w for w in load_registry(ROOT)["windows"] if w["target"] == "node115"]
 
     recs = doc["records"]
     assert len(recs) == doc["window_count"]
@@ -542,7 +544,9 @@ def verify():
         assert s >= prev_end, f"overlap at {hex(s)}"
         prev_end = e
         assert fde_by_start.get(s) == e, f"not exact FDE at {hex(s)}"
-        assert not overlaps_any(occupied, s, e), f"occupied overlap at {hex(s)}"
+        held = [w for w in registered if w["start"] < e and s < w["end"]]
+        assert len(held) == 1 and (held[0]["start"], held[0]["end"]) == (s, e), f"not held by one window: {hex(s)}"
+        assert held[0]["component"] == "foundation" and "dependency" in held[0], f"not a dependency window: {hex(s)}"
         assert r["dependency"] == "vendored-crates" and r["component"] == "foundation"
         assert classify_symbol(r["source_symbol"]) is not None
         body = bodies[r["source_offset"]:r["source_offset"] + r["source_body_len"]]

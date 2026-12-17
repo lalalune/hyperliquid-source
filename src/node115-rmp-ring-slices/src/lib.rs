@@ -69,6 +69,41 @@ pub enum SequenceInput {
     Ring([u64; 5]),
 }
 
+/// Element widths of the three observed sequence collector specializations.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ElementStride {
+    Bytes32,
+    Bytes48,
+    Bytes104,
+}
+
+impl ElementStride {
+    fn elements(self, bytes: u64) -> u64 {
+        // The collectors assume exact pointer differences. Preserve the
+        // shift and modular inverse even for synthetic non-integral spans.
+        match self {
+            Self::Bytes32 => bytes >> 5,
+            Self::Bytes48 => (bytes >> 4).wrapping_mul(0xaaaa_aaaa_aaaa_aaab),
+            Self::Bytes104 => (bytes >> 3).wrapping_mul(0x4ec4_ec4e_c4ec_4ec5),
+        }
+    }
+}
+
+impl SequenceInput {
+    /// Count passed to the immediate array header writer, or None when
+    /// collection must first use the buffered path. Use the same stride
+    /// as the forwarder. Assumes a well-tagged record from sequence_input.
+    pub fn direct_header_len(&self, stride: ElementStride) -> Option<u32> {
+        let count = match *self {
+            Self::Tree(words) => words[8],
+            Self::Ring([_, a, b, c, d]) => stride
+                .elements(b.wrapping_sub(a))
+                .wrapping_add(stride.elements(d.wrapping_sub(c))),
+        };
+        u32::try_from(count).ok()
+    }
+}
+
 /// Produce the collector input for a sequence newtype. Element size is the
 /// recovered stride of the selected forwarder, in bytes.
 pub fn sequence_input(
@@ -122,6 +157,23 @@ mod tests {
     const BODIES: &str = include_str!(
         "../../../research/work-items/serialization-rmp-newtype-forward-115/bodies.tsv"
     );
+
+    #[test]
+    fn header_limit_applies_after_joining_slices() {
+        use super::ElementStride::*;
+        let max = u64::from(u32::MAX);
+        for (bytes, stride) in [(32, Bytes32), (48, Bytes48), (104, Bytes104)] {
+            for (len, expected) in [(max, Some(u32::MAX)), (max + 1, None)] {
+                // One element before the split, with the remainder at the base.
+                let ring = sequence_input(b"", [max + 1, 8, max, len], bytes).unwrap();
+                assert_eq!(ring.direct_header_len(stride), expected);
+                let tree = sequence_input(b"", [1 << 63, 8, 0, len], bytes).unwrap();
+                assert_eq!(tree.direct_header_len(stride), expected);
+                let empty = sequence_input(b"", [1 << 63, 0, 0, len], bytes).unwrap();
+                assert_eq!(empty.direct_header_len(stride), Some(0));
+            }
+        }
+    }
 
     fn hex(value: &str) -> u64 {
         u64::from_str_radix(value.trim_start_matches("0x"), 16).unwrap()

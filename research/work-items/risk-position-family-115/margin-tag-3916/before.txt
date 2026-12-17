@@ -1,0 +1,29 @@
+running 2 tests
+test odd_tag_checks_the_floor_but_only_one_adds_second ... FAILED
+test all_byte_tags_at_both_margin_floors ... FAILED
+
+failures:
+
+---- odd_tag_checks_the_floor_but_only_one_adds_second stdout ----
+
+thread 'odd_tag_checks_the_floor_but_only_one_adds_second' (1835998) panicked at tests/margin_tag_115.rs:24:5:
+assertion `left == right` failed
+  left: Pass
+ right: Fail
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- all_byte_tags_at_both_margin_floors stdout ----
+
+thread 'all_byte_tags_at_both_margin_floors' (1835997) panicked at tests/margin_tag_115.rs:53:5:
+assertion `left == right` failed
+  left: 254
+ right: 0
+
+
+failures:
+    all_byte_tags_at_both_margin_floors
+    odd_tag_checks_the_floor_but_only_one_adds_second
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test margin_tag_115`

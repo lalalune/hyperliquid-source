@@ -1,5 +1,6 @@
 """RE-009: offline replay of the six matched #115 db_hub.rs:51 routers."""
 import hashlib
+import json
 from pathlib import Path
 import shutil
 import subprocess
@@ -29,15 +30,69 @@ class StorageShardRouterTest(unittest.TestCase):
 
     def test_registered_windows_use_packet_evidence(self):
         registry = load_registry(ROOT)
-        rows = [w for w in registry["windows"] if w["target"] == "node115" and w["start"] in STARTS]
+        rows = [w for w in registry["windows"] if w["target"] == "node115"
+                and any(w["start"] < va + 1056 and va < w["end"] for va in STARTS)]
         self.assertEqual(sorted(w["start"] for w in rows), STARTS)
-        for row in rows:
-            self.assertEqual((row["end"]-row["start"], row["component"]), (1056, "storage"))
-            self.assertIn(PACKET.name, row["source"]["path"])
-        for name in ("records.json", "rebuilt.hex"):
-            path = PACKET / name
+        wave = ITEMS / "RE-009-i3910-storage-relocations-wave4"
+        for path in (PACKET / "records.json", PACKET / "rebuilt.hex",
+                     wave / "comparison.json", wave / "placed.bin"):
             self.assertEqual(registry["evidence_sha256"][str(path.relative_to(ROOT))],
                              hashlib.sha256(path.read_bytes()).hexdigest())
+
+        # Wave 4 placed fourteen operands in each body. Reconstruct those
+        # bytes from the original Rust object and its verified destinations.
+        records = json.loads((PACKET / "records.json").read_bytes())
+        placed = json.loads((wave / "comparison.json").read_bytes())
+        self.assertEqual(records["target_sha256"], placed["target_sha256"])
+        code = bytes.fromhex((PACKET / "rebuilt.hex").read_text())
+        blob = (wave / "placed.bin").read_bytes()
+        self.assertEqual(hashlib.sha256(blob).hexdigest(), placed["placed_sha256"])
+        for row in rows:
+            with self.subTest(window=row["id"]):
+                prior = row["prior_candidate"]
+                for key in ("id", "target", "start", "end", "component", "target_body_sha256"):
+                    self.assertEqual(prior[key], row[key])
+                self.assertEqual((row["end"] - row["start"], row["component"]), (1056, "storage"))
+                original = self.bound_record(prior, PACKET / "records.json", records)
+                current = self.bound_record(row, wave / "comparison.json", placed)
+                self.assertEqual(current["id"], row["id"])
+                self.assertEqual(ROOT / prior["source"]["path"], PACKET / "rebuilt.hex")
+                self.assertEqual(ROOT / row["source"]["path"], wave / "placed.bin")
+                for field in ("path", "offset", "body_sha256"):
+                    self.assertEqual(current["prior_source_" + field], prior["source"][field])
+
+                lo = original["source_offset"]
+                body = bytearray(code[lo:lo + 1056])
+                self.assertEqual(hashlib.sha256(body).hexdigest(), original["source_body_sha256"])
+                destinations = {b["offset"]: int(b["destination"], 16) for b in original["bindings"]}
+                fields = {r["offset"]: r for r in original["relocations"]}
+                self.assertEqual((len(fields), len(current["placed"])), (37, 14))
+                for fix in current["placed"]:
+                    off = fix["offset"]
+                    operand = fields.pop(off)
+                    self.assertEqual((fix["kind"], fix["addend"]), (operand["kind"], operand["addend"]))
+                    self.assertEqual(int(fix["predicted_va"], 16), destinations[off])
+                    disp = destinations[off] - (row["start"] + off) + operand["addend"]
+                    self.assertEqual(fix["displacement"], disp)
+                    body[off:off + 4] = disp.to_bytes(4, "little", signed=True)
+                self.assertEqual(current["relocations"], list(fields.values()))
+                lo = current["source_offset"]
+                self.assertEqual(body, blob[lo:lo + 1056])
+                self.assertEqual(hashlib.sha256(body).hexdigest(), current["source_body_sha256"])
+
+    def bound_record(self, row, path, doc):
+        ref = row["relocations"]
+        self.assertEqual(ROOT / ref["path"], path)
+        self.assertEqual(ROOT / row["evidence"], path)
+        index = ref["pointer"][1]
+        self.assertEqual(ref["pointer"], ["records", index, "relocations"])
+        self.assertIn(index, range(len(doc["records"])))
+        record = doc["records"][index]
+        for key in ("start", "end", "target_body_sha256"):
+            self.assertEqual(record[key], row[key])
+        for field in ("offset", "body_sha256"):
+            self.assertEqual(row["source"][field], record["source_" + field])
+        return record
 
     def test_corrupt_stored_body_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

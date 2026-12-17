@@ -1,0 +1,10 @@
+Initial shared write helper (discarded)
+  source 351 target 369 relocation fields 26 non-relocation bytes equal 6 / 247
+Initial cross-kind assertion after adding mask sweep (test fixture corrected)
+thread 'tracker_edges_replace_only_their_own_site' (345566) panicked at tests/tracker.rs:59:5:
+assertion `left == right` failed
+  left: Some(Site { file: "l1/src/abci/hash_signature_tracker.rs", line: 107 })
+ right: Some(Site { file: "l1/src/abci/hash_signature_tracker.rs", line: 123 })
+Restored recorder replay
+bodies.bin 86a04ab4b669dad0496eb263dd8592728f78a45e1c0e73d7c0ec0871f51d11ad windows.json 57c61ab570d48408ee1e84b90519c63d6099cd42b8e23089748c4ec780dcd2da
+4 FDEs, 2004 target bytes; 0x4524e40 265/265, 0x4524c20 383/383, 0x3dd6300 649/649 and 0x3888780 363/363 non-relocation bytes equal; 86 relocation fields resolved

@@ -1,0 +1,34 @@
+RE-009 #3910 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+64e61a0 -> 5d34c90..5d34d14 virtual=None
+64e5bb8 -> 5d34520..5d3461b virtual=None
+64e5bb0 -> 5d34840..5d34887 virtual=40
+64e50e0 -> 5d348e0..5d348ed virtual=56
+64e20a8 -> 5d34810..5d3481d virtual=16
+64e20b0 -> 5d34900..5d34916 virtual=72
+64e20b8 -> 5d34920..5d34936 virtual=80
+64e50a8 -> 5d347e0..5d34804 virtual=8
+64e5b88 -> 5d34d20..5d34d59 virtual=None
+ 3d4a7bc ff15e6787902 slot=64e20a8 3d4a7c4 0f8430030000 zero->0x3d4aafa
+ 3d4a7cd ff15d5787902 slot=64e20a8 3d4a7d5 0f841f030000 zero->0x3d4aafa
+ 3d4a7f2 ff15b8787902 slot=64e20b0 3d4a7fb 0f84f9020000 zero->0x3d4aafa
+ 3d4a86c ff1536787902 slot=64e20a8 3d4a874 0f8436ffffff zero->0x3d4a7b0
+ 3d4a891 ff1521787902 slot=64e20b8 3d4a89a 0f8410ffffff zero->0x3d4a7b0
+Es ctor=3c28210@3c282bf scan=3d4a640..3d4ace4 tail=3d4aafa calls=3d4ab1f 3d4ab40 3d4ab57 3d4ac26 3d4ac3c 3d4ac45 3d4ac50
+ refs 3d4a702->64e61a0 3d4a712->64e5bb8 3d4a774->64e5bb0 3d4a7b3->64e50e0 3d4a7bc->64e20a8 3d4a7cd->64e20a8 3d4a7f2->64e20b0 3d4a86c->64e20a8 3d4a891->64e20b8 3d4ac45->64e50a8 3d4ac50->64e5b88
+ 3d4ae51 ff1551727902 slot=64e20a8 3d4ae59 0f84bb030000 zero->0x3d4b21a
+ 3d4ae7c 41ffd6 slot=64e20a8 3d4ae81 0f8493030000 zero->0x3d4b21a
+ 3d4ae8a 41ffd6 slot=64e20a8 3d4ae8f 0f8485030000 zero->0x3d4b21a
+ 3d4aeac ff15fe717902 slot=64e20b0 3d4aeb5 0f845f030000 zero->0x3d4b21a
+ 3d4af13 41ffd6 slot=64e20a8 3d4af18 0f8452ffffff zero->0x3d4ae70
+ 3d4af35 ff157d717902 slot=64e20b8 3d4af3e 0f842cffffff zero->0x3d4ae70
+Ea ctor=3c27f30@3c27fdf scan=3d4acf0..3d4b40c tail=3d4b21a calls=3d4b23f 3d4b260 3d4b277 3d4b346 3d4b35c 3d4b365 3d4b370
+ refs 3d4adba->64e61a0 3d4adca->64e5bb8 3d4ae2a->64e5bb0 3d4ae51->64e20a8 3d4ae5f->64e20a8 3d4ae73->64e50e0 3d4aeac->64e20b0 3d4af35->64e20b8 3d4b365->64e50a8 3d4b370->64e5b88
+ 3d4b56c ff15366b7902 slot=64e20a8 3d4b574 0f8448030000 zero->0x3d4b8c2
+ 3d4b59c 41ffd6 slot=64e20a8 3d4b5a1 0f841b030000 zero->0x3d4b8c2
+ 3d4b5aa 41ffd6 slot=64e20a8 3d4b5af 0f840d030000 zero->0x3d4b8c2
+ 3d4b5cc ff15de6a7902 slot=64e20b0 3d4b5d5 0f84e7020000 zero->0x3d4b8c2
+ 3d4b631 41ffd6 slot=64e20a8 3d4b636 0f8454ffffff zero->0x3d4b590
+ 3d4b653 ff155f6a7902 slot=64e20b8 3d4b65c 0f842effffff zero->0x3d4b590
+Ec ctor=3c284f0@3c2859f scan=3d4b410..3d4bb8e tail=3d4b8c2 calls=3d4b8e7 3d4b908 3d4b91f 3d4b9e6 3d4b9fc 3d4ba05 3d4ba10
+ refs 3d4b4db->64e61a0 3d4b4eb->64e5bb8 3d4b545->64e5bb0 3d4b56c->64e20a8 3d4b57a->64e20a8 3d4b593->64e50e0 3d4b5cc->64e20b0 3d4b653->64e20b8 3d4ba05->64e50a8 3d4ba10->64e5b88
+PASS rejected Es 3d4a89a -> 3d4aafa: wrong cursor zero edge

@@ -1,0 +1,80 @@
+python3 -B research/work-items/RE-007-i3916-risk-margin-reader-274f2a0/verify.py
+RE-007-i3916-risk-margin-reader-274f2a0 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33 Capstone 5.0.7
+0x18ca3e0 site 0x18cab40 e85b47e800 -> 0x274f2a0
+0x274f2a0 site 0x274f2b2 e8795d2bff -> 0x1a05030
+0x274f2a0 site 0x274f2e4 ff15fe59d903 -> 0x64e4ce8
+0x1a05030 site 0x1a059a7 488d155297a104 -> 0x641f100
+0x1a05030 site 0x1a06387 488d15728da104 -> 0x641f100
+0x3896d80 site 0x3896dfb e890a95100 -> 0x3db1790
+0x3896d80 site 0x3896e0a e8c1ed4200 -> 0x3cc5bd0
+two fresh builds: cargo +1.95.0 rustc --offline --locked --release --lib -- -Csave-temps -Csymbol-mangling-version=v0
+rejected opcode - non-relocation difference
+rejected truncated - extent
+rejected placed operand - placed operand
+rejected visitor displacement - wrong destination at +19
+rejected GOT displacement - wrong destination at +70
+rejected GOT pointee - conversion FDE
+rejected missing RELA - unexpected RELA
+rejected wrong visitor - visitor symbol
+rejected wrong converter - conversion symbol
+unlinked 4156534883ec384889fb4889e74531f631d2e8000000004c3b3424712148b800000000000000800f104424080f104c24180f114b180f114308488903eb0c4889e64889dfff15000000004889d84883c4385b415ec3
+target   4156534883ec384889fb4889e74531f631d2e8795d2bff4c3b3424712148b800000000000000800f104424080f104c24180f114b180f114308488903eb0c4889e64889dfff15fe59d9034889d84883c4385b415ec3
+raw 77/85, non-relocation 77/77, destinations 2/2
+registry and overlaps OK
+cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-007-i3916-risk-margin-reader-274f2a0/Cargo.toml
+warning: struct `MarkerWriteError` is never constructed
+   --> ./src/node115-db/vendor/rmp-0.8.14/src/decode/mod.rs:173:8
+    |
+173 | struct MarkerWriteError<E: RmpReadErr>(E);
+    |        ^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `rmp` (lib) generated 1 warning
+warning: enum `TextOutput` is never used
+  --> ./src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:15:10
+   |
+15 | pub enum TextOutput<'a> {
+   |          ^^^^^^^^^^
+   |
+   = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `scan_utf8` is never used
+  --> ./src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:22:8
+   |
+22 | pub fn scan_utf8<'a>(
+   |        ^^^^^^^^^
+
+warning: variant `Bytes` is never constructed
+  --> ./src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:59:5
+   |
+57 | enum Mode {
+   |      ---- variant in this enum
+58 |     Text,
+59 |     Bytes,
+   |     ^^^^^
+   |
+   = note: `Mode` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+
+warning: function `scan_bytes` is never used
+   --> ./src/node115-outcome-payload/../node115-json-string-scanner/lib.rs:143:8
+    |
+143 | pub fn scan_bytes<'a>(
+    |        ^^^^^^^^^^
+
+warning: `node115-outcome-payload` (lib) generated 4 warnings
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (work/try2/debug/deps/risk_margin_reader-8cb7d1c203a38719)
+
+running 3 tests
+test tests::successor_is_chosen_before_sort ... ok
+test tests::errors_preserve_the_visitor_diagnostic ... ok
+test tests::duplicate_last_wins_and_metadata_defaults ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests risk_margin_reader
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

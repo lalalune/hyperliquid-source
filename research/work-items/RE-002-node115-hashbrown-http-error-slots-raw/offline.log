@@ -1,0 +1,26 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+2cf8a560dd15121df3aeff1e26504ce6dcab563365d8bdd42c85df827cf0e6cc  research/work-items/RE-002-node115-hashbrown-http-error-slots-raw/rebuild.py
+python3 -B research/work-items/RE-002-node115-hashbrown-http-error-slots-raw/rebuild.py thinlto-surge --prior work/map45/research/work-items --output-dir work/map45/rzproof1
+InvalidStatusCode ['0x6453838'] rejected 24 constants [24, 32, 56, 64]
+InvalidMethod ['0x64538b0'] rejected 24 constants [24, 32, 56, 64]
+InvalidUri ['0x6453928'] rejected 1 constants [24, 56, 64]
+InvalidUriParts ['0x64539a0'] rejected 1 constants [24, 56, 64]
+InvalidHeaderName ['0x6453a18'] rejected 24 constants [24, 32, 56, 64]
+InvalidHeaderValue ['0x6453a90'] rejected 24 constants [24, 32, 56, 64]
+MaxSizeReached ['0x6453b08'] rejected 24 constants [24, 32, 56, 64]
+FDEs 8 raw bytes 20 prior controls 8
+1b27bb3cfd8a6d57f87c1fff1d41999ec55ec47b4a8dd8d5e2115704f3db7ae5 bodies.bin
+09589ac8240847a3ff711debde28679d4f39fac068dfe0ac9ceeba9ec593ac9b records.json
+python3 -B research/work-items/RE-002-node115-hashbrown-http-error-slots-raw/rebuild.py clean59 --prior work/map45/research/work-items --output-dir work/map45/rzproof2
+InvalidStatusCode ['0x6453838'] rejected 24 constants [24, 32, 56, 64]
+InvalidMethod ['0x64538b0'] rejected 24 constants [24, 32, 56, 64]
+InvalidUri ['0x6453928'] rejected 1 constants [24, 56, 64]
+InvalidUriParts ['0x64539a0'] rejected 1 constants [24, 56, 64]
+InvalidHeaderName ['0x6453a18'] rejected 24 constants [24, 32, 56, 64]
+InvalidHeaderValue ['0x6453a90'] rejected 24 constants [24, 32, 56, 64]
+MaxSizeReached ['0x6453b08'] rejected 24 constants [24, 32, 56, 64]
+FDEs 8 raw bytes 20 prior controls 8
+1b27bb3cfd8a6d57f87c1fff1d41999ec55ec47b4a8dd8d5e2115704f3db7ae5 bodies.bin
+09589ac8240847a3ff711debde28679d4f39fac068dfe0ac9ceeba9ec593ac9b records.json
+cmp work/map45/rzproof{1,2}/records.json && cmp work/map45/rzproof{1,2}/bodies.bin
+exit 0

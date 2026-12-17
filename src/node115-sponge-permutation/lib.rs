@@ -1,6 +1,6 @@
 #![no_std]
 #![forbid(unsafe_code)]
-//! Complete owned25lane numeric permutation; no sponge/padding/hash or native ABI.
+//! Complete owned25lane numeric permutation; plus rate-136 absorption. No padding, digest or native ABI.
 // Mathematical construction: NIST FIPS202 sections3.2/3.3. Target data and
 // original-instruction expectations were sealed before this Rust source.
 const ROUND_CONSTANTS: [u64; 24] = [
@@ -59,5 +59,42 @@ pub fn permute(state: &mut [u64; 25]) {
             }
         }
         state[0] ^= constant;
+    }
+}
+
+/// Entry state for the rate-136 update path. Squeezing discards the read cursor.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum Cursor {
+    Absorbing(usize),
+    Squeezing,
+}
+
+/// XOR input into the little-endian state and return the next absorbing offset.
+/// A full block is permuted immediately. Resuming after squeezing first
+/// permutes once even for empty input. Offsets above the rate are rejected
+/// without changing the state. This replaces the native checked-sub failure.
+pub fn absorb136(state: &mut [u64; 25], cursor: Cursor, mut input: &[u8]) -> Option<usize> {
+    const RATE: usize = 136;
+    let mut offset = match cursor {
+        Cursor::Squeezing => {
+            permute(state);
+            0
+        }
+        Cursor::Absorbing(n) if n <= RATE => n,
+        Cursor::Absorbing(_) => return None,
+    };
+    loop {
+        let count = input.len().min(RATE - offset);
+        let (block, rest) = input.split_at(count);
+        for (index, &byte) in (offset..).zip(block) {
+            state[index / 8] ^= u64::from(byte) << (8 * (index % 8));
+        }
+        offset += count;
+        if offset < RATE {
+            return Some(offset);
+        }
+        permute(state);
+        offset = 0;
+        input = rest;
     }
 }

@@ -1,0 +1,26 @@
+$ python3 -B research/work-items/RE-001-node115-foundation-l1map-iter-cmp/rebuild.py --check
+rebuilt bodies and records are identical to the committed ones
+59 functions, 106083 bytes: 104007 raw-equal, the other 2076 are inside 520 relocation fields
+fields: 236 GOT to a complete function, 236 data equal, 48 same import
+negative controls rejected: 59 bit flips, 59 one-byte shifts
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-l1map-iter-cmp/rebuild.py --recorded
+59 functions, 106083 bytes: 104007 raw-equal, the other 2076 are inside 520 relocation fields
+fields: 236 GOT to a complete function, 236 data equal, 48 same import
+negative controls rejected: 59 bit flips, 59 one-byte shifts
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-l1map-iter-cmp/try_types.py
+u64_bool with u8 1531 bytes, target 1515
+switch_options with a three-way key 2115 bytes, target 2099
+hash20_bool with u8 1780 bytes, target 1795
+string_bool with u8 1812 bytes, target 1795
+hash32_bool with u8 1779 bytes, target 1828
+exit 0
+$ python3 -B research/work-items/RE-001-node115-foundation-l1map-iter-cmp/try_units.py
+1 units: inlined inlined inlined inlined inlined inlined inlined inlined 358 inlined inlined inlined inlined 572 inlined inlined 331 269 591 inlined
+2 units: inlined inlined inlined 296 inlined inlined inlined inlined 358 inlined inlined inlined inlined 572 inlined inlined 331 269 591 inlined
+3 units: 1699 1731 1763 1795 1795 1483 1763 1812 1875 1812 1780 1812 1515 2099 1795 1812 1843 1795 2131 1828
+4 units: 1699 1731 1763 1795 1795 1483 1763 1812 1875 1812 1780 1812 1515 2099 1795 1812 1843 1795 2131 1828
+5 units: 1619 1635 1683 1715 1699 1435 1683 1731 1827 1731 1699 1747 1435 2035 1732 1731 1780 1716 2083 1763
+16 units: 1619 1635 1683 1715 1699 1435 1683 1731 1827 1731 1699 1747 1435 2035 1732 1731 1780 1716 2083 1763
+exit 0
