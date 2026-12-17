@@ -11,11 +11,17 @@
   "writer bit", "reader count", "poisoning" and "tokio task" are inferred labels. The binary was not executed.
 - Reused code: `Image`, `refs_many`, `row_class` and `location` are imported from
   [RE-008-node115-link-staking-second-write-exits/verify.py](../RE-008-node115-link-staking-second-write-exits/verify.py).
+- Prior mapping: [RE-017-state-snapshot-handoff-115](../RE-017-state-snapshot-handoff-115/README.md) mapped the
+  second gossip read's route (`0x5648a30` → `0x4e47ca0` → `0x4f279d0` → `0x4fc2330` → `0x59ebeb0` → builder) before
+  this packet. `verify.py` re-derives the part used here (`snapshot_read`).
+- Correction: the first version of this packet (commit `fd9feafea`) called the `0x59ebeb0` closure unmapped and said
+  the window readers take only fixed fields. A review pointed to RE-017. The second gossip read serializes the whole
+  state, as section 3 now says.
 
 ## Answer
 
-Yes. One other thread writes engine state to disk during the window. Two other read paths can also run during it. The
-writer's lock does not stay held and is not poisoned.
+Yes. One other thread writes engine state to disk during the window. Two other read paths can also run during it, and
+one of them serializes the whole state. The writer's lock does not stay held and is not poisoned.
 
 1. **The writer's lock is released by unwinding.** The write wrapper `0x4fcac10` takes the runner lock word at `+0x6a8`
    exclusively. It swaps 0 for 8 with `lock cmpxchg` at `0x4fcac88` or `0x4fcad3c`, and both paths store the lock address
@@ -59,13 +65,34 @@ loaded at `0x2cd113e` and `0x2cd1a3e`. The pollers are `0x2aeaef0` and `0x2cb650
      vtable `0x64b8b18` = {`0x5a5a230`, 8, 8, `0x5a39630`} is loaded only in the two pollers. Those functions also hold the
      only references to the 26-byte thread name at `0x93b0b6`, and each spawns through slot `0x64e1750` (`0x15d63c0`).
    - Gossip read `0x4fc0160` loads the same record pointer (`0x4fc02b3`) and copies 24 bytes from `+0x10..+0x28`.
-   - Gossip read `0x4fc2330` passes `&engine` (`runner+0x6b0`, `0x4fc2439`) to `0x59ebeb0` (`0x4fc2450`). The closure it
-     runs is not mapped here.
+   - Gossip read `0x4fc2330` builds a snapshot of the whole state. Both of its dispatch sites, `0x4fc2450` and
+     `0x4fc2577`, pass `rdx = runner+0x6b0` to `0x59ebeb0`. That function loads a thread-local pointer from
+     `fs:[-0x488]`, adds 0x80 to the word at its `+0x110` and compares the sum with its second argument (`0x59ebef8`),
+     which `0x4fc2330` sets to `[r14+0xb48]+0x80` (`r14` is the second word of its input tuple; the runner is the
+     first). When they are equal it builds the snapshot inline.
+     Otherwise it calls `0x59ea8a0` (`0x59ec10a`), which stores the context in a stack job (`0x59ea8e7`) and passes the
+     callback `0x5669160` to `0x5bbfe20` (`0x59ea8ff`..`0x59ea90e`). The callback takes the context back out of the job
+     (`0x566916e`) and calls the builder `0x5444fa0` (`0x56691a9`). The inline path and the builder run the same steps on
+     `state = [ctx+0x450]`, which is `[runner+0xb00]`, the record the save thread reads:
+     - they call `0x4e48ee0` → `0x4e36140` → `0x4e4b860` → `0x5480950`. Both the direct and the TLS-instrumented calls in
+       `0x4e48ee0` and `0x4e36140` pass the state pointer on. The encoder `0x5480950` writes the key `exchange` with a
+       59-entry map header (`mov edx, 0x3b` at `0x54809f6`), then `locus` with 17 entries (`0x5480a58`) and `ctx`. It
+       passes the state, or addresses inside it, to the field encoders, for example `0x4d93030` (`0x5480ac7`, state)
+       and `0x52f8530` (`0x5480b17`, state `+0x7c0`);
+     - `0x4e36140` reads `+0x28`, and the builder reads it again for record `+0xa8`;
+     - `memcpy` (GLOB_DAT slot `0x64df508`) copies `0x810` bytes from each of `+0x1200`, `+0x1b08` and `+0x2410` into
+       a `0x1830`-byte allocation, and the result is a `0xb0`-byte record.
+
+     Inference: the thread-local pointer is the current rayon worker and `[r14+0xb48]` a thread pool, so the scheduled
+     form runs the builder on a worker of that pool and waits for it.
 
 Consequence: while the writer ran, every reader was blocked by the exclusive lock. After the panic, the first save tick
 reads the record as the panic left it. Each later tick in the window does the same, and each rewrites
-`visor_abci_state.json` and appends one line to the hourly log. The mapped readers take only fixed fields: the five record
-fields above and 24 bytes at `+0x10..+0x28`. The `0x59ebeb0` closure is the one unmapped read.
+`visor_abci_state.json` and appends one line to the hourly log. The save thread and gossip read `0x4fc0160` take fixed
+fields only: the five record fields above and 24 bytes at `+0x10..+0x28`. Gossip read `0x4fc2330` takes much more. If
+the handler reaches it during the window, it serializes the whole state the panic left: the encoder output, the three
+copied `0x810`-byte ranges and height `+0x28`. This packet does not trace what the handler then does with the snapshot,
+or whether the scheduled form finds a rayon worker after the panic.
 
 ## Reproduce
 
@@ -75,7 +102,7 @@ From the repository root (Python 3.12.3, Capstone 5.0.7):
 python3 research/work-items/RE-008-node115-panic-window-readers/verify.py
 ```
 
-It recomputes every fact, compares the result with [records.json](records.json) and runs the controls. Run time is about 30 s.
+It recomputes every fact, compares the result with [records.json](records.json) and runs the controls. Run time is about 40 s; peak RSS is about 7 GB.
 `--write` regenerates `records.json`. [offline.log](offline.log) is the recorded run.
 
 ## Controls
@@ -89,6 +116,9 @@ Each mutated image goes through the full analysis. A control must raise or chang
 | plant `call 0x5648400` at `0x4fcb10d` | reference sets change |
 | move one `+0xb20` flag read at `0x4fcb5b0` to `+0xb40` | census changes |
 | sleep 5 → 6 at `0x5a39720` | rejected by the loop witness |
+| snapshot copy length `0x810` → `0x800` at `0x5445058` | rejected by the snapshot witness |
+| `exchange` key byte changed at `0x458fcf` | rejected: the encoder's key literal no longer matches |
+| builder state load `+0x450` → `+0x458` at `0x544503a` | rejected by the snapshot witness |
 | plant the panic-hook setter message in `.comment` | `panic_hook_setter_message_present` changes |
 | flip one byte of the ELF | rejected by the SHA-256 check |
 
@@ -98,6 +128,9 @@ Each mutated image goes through the full analysis. A control must raise or chang
   that reaches the lock through a pre-offset `&RwLock`, or skips the profiled wrapper, would be missed.
 - Not established: whether the pollers run `0x5a6cbc0` or `0x5a6d760` again after the driver thread is spawned, and when
   the gossip tasks run. The tokio task identity of words `0x6449600` and `0x6449790` is inferred, not traced.
+- The snapshot route's register-flow checks are linear: no instruction inside the listed segments writes the register
+  carrying the context or state. They rely on the witnessed branches, not on a full CFG. The encoder's 59 field
+  encoders are not followed here.
 - Not established: whether the panicking block had already changed `height` (`+0x28`) or `consensus_time` (`+0x60`) in
   the engine record before the staking action panicked. That also depends on whether the apply step writes the record in
   place. If it does, the persisted file reports a block that never completed.

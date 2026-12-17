@@ -3,7 +3,9 @@
 
 Static only. The ELF is read and authenticated; every fact below is re-derived from its bytes, relocations, FDEs and
 LSDA call-site tables. The binary is never executed. The Image, reference census, LSDA classifier and Location reader
-come from the landed packet RE-008-node115-link-staking-second-write-exits/verify.py (imported, not copied).
+come from the landed packet RE-008-node115-link-staking-second-write-exits/verify.py (imported, not copied). The
+second gossip read's snapshot route was first mapped by RE-017-state-snapshot-handoff-115; snapshot_read() re-derives
+the part of it this packet relies on.
 
     python3 research/work-items/RE-008-node115-panic-window-readers/verify.py            # check against records.json
     python3 research/work-items/RE-008-node115-panic-window-readers/verify.py --write    # rewrite records.json
@@ -101,7 +103,120 @@ SLOTS = {  # slot -> expected relocation
     0x64e11e8: ("GLOB_DAT", "clock_nanosleep"),
     0x64e1750: ("RELATIVE", 0x15d63c0),
     0x64ee178: ("JUMP_SLOT", "_Unwind_Resume"),
+    0x64df508: ("GLOB_DAT", "memcpy"),
 }
+# Second gossip read 0x4fc2330 -> 0x59ebeb0 (route first mapped by RE-017-state-snapshot-handoff-115, re-derived here).
+# 0x59ebeb0 either builds the snapshot inline or schedules a job whose callback 0x5669160 runs builder 0x5444fa0. Both
+# forms read state = [ctx + 0x450] with ctx = runner + 0x6b0, i.e. the record pointer at runner + 0xb00, run the state
+# encoder through 0x4e48ee0 -> 0x4e36140 -> 0x4e4b860 -> 0x5480950, read state +0x28 and copy three 0x810-byte ranges.
+SNAPSHOT_WITNESS = [
+    (0x4fc255d, "lea", "rdx, [rbx + 0x6b0]"),
+    (0x4fc2577, "call", "0x59ebeb0"),
+    (0x59ebed0, "mov", "r14, rdx"),
+    (0x59ebee0, "mov", "rdx, qword ptr fs:[rax]"),
+    (0x59ebef8, "cmp", "rax, rcx"),
+    (0x59ebefb, "jne", "0x59ec101"),
+    (0x59ebf01, "lea", "rbx, [r14 + 0x450]"),
+    (0x59ebf2e, "mov", "rsi, rbx"),
+    (0x59ebf36, "call", "0x4e48ee0"),
+    (0x59ebf75, "mov", "r14, qword ptr [r14 + 0x450]"),
+    (0x59ebf7c, "mov", "rbp, qword ptr [r14 + 0x28]"),
+    (0x59ebf80, "lea", "rsi, [r14 + 0x1200]"),
+    (0x59ebf93, "mov", "edx, 0x810"),
+    (0x59ebf98, "call", "r13"),
+    (0x59ebf9b, "lea", "rsi, [r14 + 0x1b08]"),
+    (0x59ebfaa, "mov", "edx, 0x810"),
+    (0x59ebfaf, "call", "r13"),
+    (0x59ebfb2, "add", "r14, 0x2410"),
+    (0x59ebfc1, "mov", "edx, 0x810"),
+    (0x59ebfc9, "call", "r13"),
+    (0x59ebfcc, "mov", "edi, 0x1830"),
+    (0x59ec03c, "mov", "qword ptr [rsp + 0x110], rbp"),
+    (0x59ec044, "mov", "edi, 0xb0"),
+    (0x59ec107, "mov", "rcx, r14"),
+    (0x59ec10a, "call", "0x59ea8a0"),
+    (0x59ea8e7, "mov", "qword ptr [rsp + 8], rcx"),
+    (0x59ea906, "lea", "rdx, [rsp + 8]"),
+    (0x59ea90e, "call", "0x5bbfe20"),
+    (0x566916e, "mov", "rsi, qword ptr [rdi]"),
+    (0x56691a9, "call", "0x5444fa0"),
+    (0x5444fc0, "mov", "r14, rsi"),
+    (0x5444fc6, "lea", "rbx, [rsi + 0x450]"),
+    (0x5444ff3, "mov", "rsi, rbx"),
+    (0x5444ffb, "call", "0x4e48ee0"),
+    (0x544503a, "mov", "r14, qword ptr [r14 + 0x450]"),
+    (0x5445041, "mov", "rbp, qword ptr [r14 + 0x28]"),
+    (0x5445045, "lea", "rsi, [r14 + 0x1200]"),
+    (0x5445058, "mov", "edx, 0x810"),
+    (0x544505d, "call", "r13"),
+    (0x5445060, "lea", "rsi, [r14 + 0x1b08]"),
+    (0x544506f, "mov", "edx, 0x810"),
+    (0x5445074, "call", "r13"),
+    (0x5445077, "add", "r14, 0x2410"),
+    (0x5445086, "mov", "edx, 0x810"),
+    (0x544508e, "call", "r13"),
+    (0x5445091, "mov", "edi, 0x1830"),
+    (0x5445101, "mov", "qword ptr [rsp + 0x110], rbp"),
+    (0x5445109, "mov", "edi, 0xb0"),
+    (0x4e48ef1, "mov", "r13, qword ptr [rsi]"),
+    (0x4e48efd, "je", "0x4e48f72"),
+    (0x4e48f29, "je", "0x4e48f72"),
+    (0x4e48f4b, "je", "0x4e48fea"),
+    (0x4e48f54, "jne", "0x4e48fce"),
+    (0x4e48f6d, "jmp", "0x4e490cc"),
+    (0x4e48f75, "mov", "rsi, r13"),
+    (0x4e48f7e, "call", "0x4e36140"),
+    (0x4e4901a, "mov", "rsi, r13"),
+    (0x4e49023, "call", "0x4e36140"),
+    (0x4e36152, "mov", "r15, rsi"),
+    (0x4e36158, "mov", "r14, qword ptr [rsi + 0x28]"),
+    (0x4e361a4, "je", "0x4e361f3"),
+    (0x4e361c8, "je", "0x4e36285"),
+    (0x4e361d1, "jne", "0x4e3626e"),
+    (0x4e361ee, "jmp", "0x4e36363"),
+    (0x4e361f8, "mov", "rsi, r15"),
+    (0x4e361fb, "call", "0x4e4b860"),
+    (0x4e362bf, "mov", "rsi, r15"),
+    (0x4e362c2, "call", "0x4e4b860"),
+    (0x4e4b871, "mov", "r14, rsi"),
+    (0x4e4b892, "mov", "qword ptr [rsp + 0xc8], r14"),
+    (0x4e4b8d3, "lea", "rsi, [rsp + 0xc8]"),
+    (0x4e4b8de, "call", "0x5480950"),
+    (0x548095e, "mov", "r15, rsi"),
+    (0x54809c1, "mov", "r15, qword ptr [r15]"),
+    (0x54809d2, "mov", "edx, 8"),
+    (0x54809f6, "mov", "edx, 0x3b"),
+    (0x5480a34, "mov", "edx, 5"),
+    (0x5480a58, "mov", "edx, 0x11"),
+    (0x5480aa7, "mov", "edx, 3"),
+    (0x5480ac1, "mov", "rsi, r15"),
+    (0x5480ac7, "call", "0x4d93030"),
+    (0x5480afe, "lea", "r8, [r15 + 0x7c0]"),
+    (0x5480b17, "call", "0x52f8530"),
+]
+# (function, register, segments): no instruction strictly inside any (lo, hi) segment, in linear order, writes the
+# register. Each list of segments covers every path from the defining instruction to the use, given the branches in
+# SNAPSHOT_WITNESS (0x4e48ee0 and 0x4e36140 choose a direct or a TLS-instrumented call; both forms are listed). Calls in
+# these ranges preserve rbx/rbp/r12-r15 under the SysV ABI.
+SNAPSHOT_FLOWS = [
+    (0x4fc2330, 'rdx', [(0x4fc2439, 0x4fc2450)]), (0x4fc2330, 'rdx', [(0x4fc255d, 0x4fc2577)]),
+    (0x59ebeb0, 'r14', [(0x59ebed0, 0x59ebf75)]), (0x59ebeb0, 'rbx', [(0x59ebf01, 0x59ebf2e)]),
+    (0x59ebeb0, 'rcx', [(0x59ec107, 0x59ec10a)]), (0x59ea8a0, 'rcx', [(0x59ea8a0, 0x59ea8e7)]),
+    (0x5669160, 'rsi', [(0x566916e, 0x56691a9)]), (0x5444fa0, 'r14', [(0x5444fc0, 0x544503a)]),
+    (0x5444fa0, 'rbx', [(0x5444fc6, 0x5444ff3)]),
+    (0x4e48ee0, 'r13', [(0x4e48ef1, 0x4e48f75)]),
+    (0x4e48ee0, 'r13', [(0x4e48ef1, 0x4e48f72), (0x4e48fcd, 0x4e4901a)]),
+    (0x4e36140, 'r15', [(0x4e36152, 0x4e361f8)]),
+    (0x4e36140, 'r15', [(0x4e36152, 0x4e361f3), (0x4e3626d, 0x4e362bf)]),
+    (0x4e4b860, 'r14', [(0x4e4b871, 0x4e4b892)]), (0x5480950, 'r15', [(0x548095e, 0x54809c1)]),
+]
+SNAPSHOT_LEAS = {0x59ea8ff: ('rsi', None), 0x54809cb: ('rsi', b"exchange"), 0x5480a2d: ('rsi', b"locus"),
+                 0x5480aa0: ('rsi', b"ctx")}
+SNAPSHOT_MEMCPY_LOADS = (0x59ebf8c, 0x5445051)
+SUBREGS = {'rdx': {'rdx', 'edx', 'dx', 'dl', 'dh'}, 'rcx': {'rcx', 'ecx', 'cx', 'cl', 'ch'},
+           'rbx': {'rbx', 'ebx', 'bx', 'bl', 'bh'}, 'rsi': {'rsi', 'esi', 'si', 'sil'},
+           'r13': {'r13', 'r13d', 'r13w', 'r13b'}, 'r14': {'r14', 'r14d', 'r14w', 'r14b'},
+           'r15': {'r15', 'r15d', 'r15w', 'r15b'}}
 # Every function on the reader and writer chains, followed to the first relocation-only root.
 CHAIN = [0x4fc0160, 0x4f24a80, 0x4e44fd0, 0x5649060, 0x4fc2330, 0x4f279d0, 0x4e47ca0, 0x5648a30, 0x2accee0, 0x2b1d9a0,
          0x2b26920, 0x4fc4770, 0x4f253f0, 0x4e47060, 0x5648400, 0x5a39630, 0x64b8b18, 0x4fc3490, 0x4f21a90, 0x4e46b50,
@@ -263,6 +378,46 @@ def gossip_strings(img):
     return sorted(got)
 
 
+def snapshot_read(img):
+    n = witness(img, SNAPSHOT_WITNESS)
+    for fn, reg, segments in SNAPSHOT_FLOWS:
+        for i in img.insns(fn):
+            for lo, hi in segments:
+                if lo < i.address < hi:
+                    hit = {i.reg_name(r) for r in i.regs_access()[1]} & SUBREGS[reg]
+                    require(not hit, f"{reg} written at {i.address:#x} between {lo:#x} and {hi:#x}")
+    leas = {}
+    for va, (reg, text) in SNAPSHOT_LEAS.items():
+        i = ins_at(img, va)
+        require(i.mnemonic == 'lea' and i.op_str.startswith(reg + ', [rip'), f"{va:#x}: {i.mnemonic} {i.op_str}")
+        t = img.rip_target(i, i.operands[1])
+        if text is not None:
+            require(img.read(t, len(text)) == text, f"{va:#x} -> {t:#x} is not {text!r}")
+        leas[h(va)] = [h(t), text.decode() if text else None]
+    require(leas[h(0x59ea8ff)][0] == h(0x5669160), f"scheduled callback {leas[h(0x59ea8ff)]}")
+    for va in SNAPSHOT_MEMCPY_LOADS:
+        i = ins_at(img, va)
+        require(i.mnemonic == 'mov' and i.op_str.startswith('r13, qword ptr [rip'), f"{va:#x}: {i.op_str}")
+        require(img.rip_target(i, i.operands[1]) == 0x64df508, f"{va:#x} does not load the memcpy slot")
+    ranges = []
+    for va, mn, ops in SNAPSHOT_WITNESS:
+        if 0x5444fa0 <= va < 0x5445292:
+            m = re.match(r"(?:lea rsi, \[r14 \+ |add r14, )(0x[0-9a-f]+)", f"{mn} {ops}")
+            if m:
+                lo = int(m.group(1), 16)
+                ranges.append([h(lo), h(lo + 0x810)])
+    require(ranges == [['0x1200', '0x1a10'], ['0x1b08', '0x2318'], ['0x2410', '0x2c20']], f"copy ranges {ranges}")
+    return {"witness_instructions": n, "register_flows": len(SNAPSHOT_FLOWS), "dispatch_sites": ["0x4fc2450", "0x4fc2577"],
+            "context": "runner+0x6b0; state = [ctx+0x450] = [runner+0xb00]", "inline_builder": "0x59ebeb0",
+            "scheduler": "0x59ea8a0", "scheduled_callback": leas[h(0x59ea8ff)][0], "builder": "0x5444fa0",
+            "encoder_chain": ["0x4e48ee0", "0x4e36140", "0x4e4b860", "0x5480950"],
+            "encoder_keys": {"exchange": "map header 0x3b at 0x54809f6", "locus": "map header 0x11 at 0x5480a58",
+                             "ctx": "key at 0x5480aa0"},
+            "literal_leas": leas, "height_reads": ["0x4e36158", "0x59ebf7c", "0x5445041"],
+            "copied_state_ranges": ranges, "copy_allocation": "0x1830", "record_allocation": "0xb0",
+            "record_height_offset": "0xa8"}
+
+
 def analyse(img):
     slots = {}
     for s, want in SLOTS.items():
@@ -271,6 +426,7 @@ def analyse(img):
         slots[h(s)] = [want[0], h(want[1]) if isinstance(want[1], int) else want[1]]
     res = {"slots": slots, "writer_guard": writer_guard(img), "readers": reader_paths(img), "census": census(img),
            "references": chains(img), "save_thread": save_thread(img), "gossip_handler_strings": gossip_strings(img),
+           "snapshot_read": snapshot_read(img),
            "panic_hook_setter_message_present": img.data.find(NO_HOOK) >= 0}
     return res
 
@@ -327,6 +483,9 @@ def controls(img, base):
         "extra_save_reader_call_at_0x4fcb10d": patched([(0x4fcb10d, b"\xe8" + rel.to_bytes(4, 'little') + b"\x90")]),
         f"flag_offset_0xb20_to_0xb40_at_{movzx.address:#x}": patched([(movzx.address + k, b"\x40\x0b\x00\x00")]),
         "save_sleep_5_to_6_at_0x5a39720": patched([(0x5a39720 + ins_at(img, 0x5a39720).size - 4, (6).to_bytes(4, 'little'))]),
+        "snapshot_copy_length_0x810_to_0x800_at_0x5445058": patched([(0x5445059, (0x800).to_bytes(4, 'little'))]),
+        "exchange_key_byte_changed_at_0x458fcf": patched([(0x458fcf, b"f")]),
+        "callback_state_load_0x450_to_0x458_at_0x544503a": patched([(0x544503d, (0x458).to_bytes(4, 'little'))]),
     }
     cm = img.sec.get('.comment')
     if cm and cm['size'] >= len(NO_HOOK):
@@ -366,8 +525,11 @@ def main():
     want = json.loads(RECORDS.read_text())
     require(want == res, "records.json differs from the recomputed result")
     c = res["census"]["runner_layout_fdes"]
+    sn = res["snapshot_read"]
     print(f"ok: writer guard released by cleanup pad 0x4fcb086; {len(c)} slow-runner layout functions; "
-          f"{len(res['references'])} reference sets; {len(res['controls'])} controls detected")
+          f"{len(res['references'])} reference sets; snapshot read of [runner+0xb00] via {sn['builder']} "
+          f"({sn['witness_instructions']} witness instructions, {len(sn['copied_state_ranges'])} copied ranges); "
+          f"{len(res['controls'])} controls detected")
     return 0
 
 
