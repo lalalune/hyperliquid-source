@@ -1,0 +1,11 @@
+[package]
+name='app'
+version='0.0.0'
+edition='2021'
+publish=false
+[dependencies]
+anyhow='=1.0.86'
+fu={path='../fu'}
+l1={path="../l1"}
+serde='=1.0.228'
+tikv-jemallocator='=0.6.0'
