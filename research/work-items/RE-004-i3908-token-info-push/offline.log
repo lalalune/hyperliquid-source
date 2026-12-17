@@ -1,0 +1,117 @@
+$ python3 research/work-items/RE-004-i3908-token-info-push/verify.py
+RE-004-i3908-token-info-push a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Python 3.12.3 pyelftools 0.33
+clean cargo +1.95.0 build --release --offline --locked
+   Compiling node115-token-info-push v0.1.0 (research/work-items/RE-004-i3908-token-info-push)
+    Finished `release` profile [optimized] target(s) in 0.30s
+clean cargo +1.95.0 build --release --offline --locked
+   Compiling node115-token-info-push v0.1.0 (research/work-items/RE-004-i3908-token-info-push)
+    Finished `release` profile [optimized] target(s) in 0.25s
+rejected opcode +0 - difference outside relocation fields
+rejected target +40 - difference outside relocation fields
+rejected short - extent
+rejected placed - unplaced field
+rejected missing relocation - relocation layout
+rejected other callee - source callee at +74: core::ptr::drop_in_place::<u8>
+object 41574156534889f34989fe4c8b7f104c3b3f75094c89f7ff15000000004969ff5801000049037e08ba580100004889deff150000000049ffc74d897e105b415e415fc34989c64889dfe8000000004c89f7e800000000ff1500000000
+target 41574156534889f34989fe4c8b7f104c3b3f75094c89f7ff15f3f47c024969ff5801000049037e08ba580100004889deff1542897c0249ffc74d897e105b415e415fc34989c64889dfe8623cffff4c89f7e86a9e6d02ff15d4887c02
+{
+  "component": "assets",
+  "dependency": "rust-alloc",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 64056208,
+  "end": 64056300,
+  "source_sha256": "f951fc1f3b4e266639211951b594eba623a090562d00fc19f62ced705f3bb5df",
+  "target_body_sha256": "7ba437494b25413974c19b39e5b00b276a0c54c161e1660493cc786f96f719ae",
+  "raw_equal": 72,
+  "non_relocation_equal": 72,
+  "differing_offsets": [
+    25,
+    26,
+    27,
+    28,
+    50,
+    51,
+    52,
+    53,
+    74,
+    75,
+    76,
+    77,
+    82,
+    83,
+    84,
+    85,
+    88,
+    89,
+    90,
+    91
+  ],
+  "caller": 63214010,
+  "relocations": [
+    {
+      "offset": 25,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 50,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    },
+    {
+      "offset": 74,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 82,
+      "width": 4,
+      "kind": 4,
+      "addend": -4
+    },
+    {
+      "offset": 88,
+      "width": 4,
+      "kind": 9,
+      "addend": -4
+    }
+  ],
+  "bindings": [
+    {
+      "offset": 25,
+      "source": "<alloc::raw_vec::RawVec<node115_token_info_push::TokenInfo>>::grow_one",
+      "target": "GOT 0x64e60a0 -> RELATIVE 0x43bc830 (FDE start)"
+    },
+    {
+      "offset": 50,
+      "source": "memcpy",
+      "target": "GOT 0x64df508 -> GLOB_DAT memcpy"
+    },
+    {
+      "offset": 74,
+      "source": "core::ptr::drop_in_place::<node115_token_info_push::TokenInfo>",
+      "target": "direct call to FDE 0x3d0a840..0x3d0aa0a"
+    },
+    {
+      "offset": 82,
+      "source": "_Unwind_Resume",
+      "target": "PLT 0x63f0a50 -> slot 0x64ee178 JUMP_SLOT _Unwind_Resume"
+    },
+    {
+      "offset": 88,
+      "source": "core::panicking::panic_in_cleanup",
+      "target": "GOT 0x64df4c0 -> RELATIVE 0x1680cab (FDE start)"
+    }
+  ]
+}
+72/92 raw equal, 72/72 outside relocation fields
+exit 0
+
+$ cargo +1.95.0 test --release --offline --locked (in research/work-items/RE-004-i3908-token-info-push)
+test tests::record_size_and_order ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+exit 0
