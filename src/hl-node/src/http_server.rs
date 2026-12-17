@@ -472,6 +472,16 @@ fn handle_info_request(
     }
 
     let eng = engine.read().expect("engine read lock");
+    // This engine has no role cache. The fresh lookup at 0x2b7cdb0
+    // checks the reverse agent map first. A miss still needs the other
+    // role checks, so it stays on the unsupported path.
+    if let InfoRequest::UserRole { user: User(user) } = request
+        && let Some(owner) = eng.agent_owner(user)
+    {
+        let owner = format_hex_20(&owner);
+        return (200, "OK", format!(r#"{{"role":"agent","data":{{"user":"{owner}"}}}}"#));
+    }
+
     let wire_name = kind.as_wire_name();
     let payload = match request {
         // `0x2b7c760`. A status needs a post-only deadline, which this engine does not have.

@@ -1,0 +1,109 @@
+va	bytes	mnemonic	operands
+0x2951c05	4989d6	mov	r14, rdx
+0x2951c41	4889842400010000	mov	qword ptr [rsp + 0x100], rax
+0x2951c49	48c784240801000000000000	mov	qword ptr [rsp + 0x108], 0
+0x2951da8	e8837f0a00	call	0x29f9d30
+0x2951db7	0f29442420	movaps	xmmword ptr [rsp + 0x20], xmm0
+0x2951dbc	4889442430	mov	qword ptr [rsp + 0x30], rax
+0x2951f82	e8a97d0a00	call	0x29f9d30
+0x295211b	eb7f	jmp	0x295219c
+0x295211d	4889c3	mov	rbx, rax
+0x2952120	498b7708	mov	rsi, qword ptr [r15 + 8]
+0x2952124	31ed	xor	ebp, ebp
+0x2952126	4885f6	test	rsi, rsi
+0x2952129	0f8484000000	je	0x29521b3
+0x295212f	498b4710	mov	rax, qword ptr [r15 + 0x10]
+0x2952133	f3480fbcc8	tzcnt	rcx, rax
+0x2952138	4839f0	cmp	rax, rsi
+0x295213b	89ca	mov	edx, ecx
+0x295213d	0f46d5	cmovbe	edx, ebp
+0x2952140	4883f811	cmp	rax, 0x11
+0x2952144	0f43d1	cmovae	edx, ecx
+0x2952147	4c89f7	mov	rdi, r14
+0x295214a	ff1550d3b803	call	qword ptr [rip + 0x3b8d350]
+0x2952150	eb61	jmp	0x29521b3
+0x2952152	eb50	jmp	0x29521a4
+0x2952154	eb4e	jmp	0x29521a4
+0x2952156	4889c7	mov	rdi, rax
+0x2952159	ff1529ddb803	call	qword ptr [rip + 0x3b8dd29]
+0x295215f	4889d1	mov	rcx, rdx
+0x2952162	488b1527ddb803	mov	rdx, qword ptr [rip + 0x3b8dd27]
+0x2952169	f048ff0a	lock dec	qword ptr [rdx]
+0x295216d	6448ff0c25a0fbffff	dec	qword ptr fs:[0xfffffffffffffba0]
+0x2952176	64c60425a8fbffff00	mov	byte ptr fs:[0xfffffffffffffba8], 0
+0x295217f	4c89f7	mov	rdi, r14
+0x2952182	488db42400010000	lea	rsi, [rsp + 0x100]
+0x295218a	4889c2	mov	rdx, rax
+0x295218d	ff15254bb903	call	qword ptr [rip + 0x3b94b25]
+0x2952193	0f0b	ud2
+0x2952195	4889c3	mov	rbx, rax
+0x2952198	eb28	jmp	0x29521c2
+0x295219a	eb00	jmp	0x295219c
+0x295219c	4889c3	mov	rbx, rax
+0x295219f	40b501	mov	bpl, 1
+0x29521a2	eb0f	jmp	0x29521b3
+0x29521a4	4889c3	mov	rbx, rax
+0x29521a7	488d7c2440	lea	rdi, [rsp + 0x40]
+0x29521ac	e87f830900	call	0x29ea530
+0x29521b1	31ed	xor	ebp, ebp
+0x29521b3	488d7c2420	lea	rdi, [rsp + 0x20]
+0x29521b8	e8a39a4f00	call	0x2e4bc60
+0x29521bd	4084ed	test	bpl, bpl
+0x29521c0	7423	je	0x29521e5
+0x29521c2	488dbc24b0000000	lea	rdi, [rsp + 0xb0]
+0x29521ca	e8c1eb0800	call	0x29e0d90
+0x29521cf	eb14	jmp	0x29521e5
+0x29521d1	ff15e9d2b803	call	qword ptr [rip + 0x3b8d2e9]
+0x29521d7	ff15e3d2b803	call	qword ptr [rip + 0x3b8d2e3]
+0x29521dd	4889c3	mov	rbx, rax
+0x29521e0	4d85f6	test	r14, r14
+0x29521e3	7508	jne	0x29521ed
+0x29521e5	4889df	mov	rdi, rbx
+0x29521e8	e863e8a903	call	0x63f0a50
+0x5bc0aa0	4157	push	r15
+0x5bc0aa2	4156	push	r14
+0x5bc0aa4	53	push	rbx
+0x5bc0aa5	4989ce	mov	r14, rcx
+0x5bc0aa8	4889d3	mov	rbx, rdx
+0x5bc0aab	488b4608	mov	rax, qword ptr [rsi + 8]
+0x5bc0aaf	4883f803	cmp	rax, 3
+0x5bc0ab3	750c	jne	0x5bc0ac1
+0x5bc0ab5	4889df	mov	rdi, rbx
+0x5bc0ab8	4c89f6	mov	rsi, r14
+0x5bc0abb	ff15df619200	call	qword ptr [rip + 0x9261df]
+0x5bc0ac1	4883c608	add	rsi, 8
+0x5bc0ac5	ff15e5619200	call	qword ptr [rip + 0x9261e5]
+0x5bc0acb	ebe8	jmp	0x5bc0ab5
+0x5bc0acd	4989c7	mov	r15, rax
+0x5bc0ad0	498b06	mov	rax, qword ptr [r14]
+0x5bc0ad3	4885c0	test	rax, rax
+0x5bc0ad6	7405	je	0x5bc0add
+0x5bc0ad8	4889df	mov	rdi, rbx
+0x5bc0adb	ffd0	call	rax
+0x5bc0add	498b7608	mov	rsi, qword ptr [r14 + 8]
+0x5bc0ae1	4885f6	test	rsi, rsi
+0x5bc0ae4	7421	je	0x5bc0b07
+0x5bc0ae6	498b4610	mov	rax, qword ptr [r14 + 0x10]
+0x5bc0aea	f3480fbcc8	tzcnt	rcx, rax
+0x5bc0aef	31d2	xor	edx, edx
+0x5bc0af1	4839f0	cmp	rax, rsi
+0x5bc0af4	0f47d1	cmova	edx, ecx
+0x5bc0af7	4883f811	cmp	rax, 0x11
+0x5bc0afb	0f43d1	cmovae	edx, ecx
+0x5bc0afe	4889df	mov	rdi, rbx
+0x5bc0b01	ff1599e99100	call	qword ptr [rip + 0x91e999]
+0x5bc0b07	4c89ff	mov	rdi, r15
+0x5bc0b0a	e841ff8200	call	0x63f0a50
+0x5bc0b0f	498b7608	mov	rsi, qword ptr [r14 + 8]
+0x5bc0b13	4885f6	test	rsi, rsi
+0x5bc0b16	7421	je	0x5bc0b39
+0x5bc0b18	498b4610	mov	rax, qword ptr [r14 + 0x10]
+0x5bc0b1c	f3480fbcc8	tzcnt	rcx, rax
+0x5bc0b21	31d2	xor	edx, edx
+0x5bc0b23	4839f0	cmp	rax, rsi
+0x5bc0b26	0f47d1	cmova	edx, ecx
+0x5bc0b29	4883f811	cmp	rax, 0x11
+0x5bc0b2d	0f43d1	cmovae	edx, ecx
+0x5bc0b30	4889df	mov	rdi, rbx
+0x5bc0b33	ff1567e99100	call	qword ptr [rip + 0x91e967]
+0x5bc0b39	ff1581e99100	call	qword ptr [rip + 0x91e981]

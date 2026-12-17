@@ -1,0 +1,27 @@
+RE-009 #3910, Linux x86-64 node #115 only
+Target SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base b2ebe0cd1d76501f989f9c9251794657670d54b6
+Fetched main reviewed before commit b0289aa4203c6d31c6bdcafc8976f37577df1459
+
+Python 3.12.3; Capstone 5.0.7; pyelftools 0.33; GNU objdump 2.42
+rustc 1.95.0 (59807616e 2026-04-14), LLVM 22.1.2
+Linux x86-64 Boat checkout; serial rustc builds, no target execution.
+
+PASS make doctor (work/worker5/doctor-final.log)
+SHA256 081c2e05caa7b36035a8918da9654d8e13f3f8b7e0e5f8cf7079445412f6115d
+PASS make verify (work/worker5/verify-final.log)
+SHA256 76aa7dd6030224f99a0de13c997f798ec1f4f3e6740e3ecefe97da73a5e2e810
+PASS python3 -B research/work-items/RE-009-i3910-storage-ownership-nested22-rust/replay.py
+Original output: offline.log. Two identical objects; 4 runs of 6 tests;
+6336 dynamic fixtures per run; 5 actual compiled mutation failures (exit 101).
+PASS (cd work && python3 -B ../research/work-items/RE-009-i3910-storage-ownership-nested22-rust/replay.py)
+Log SHA256 0980c9b99018831ca2ce5430636c451e1b6fc88828b87afdb6957996881cab5d
+PASS git diff --check; final staged diff checked before commit.
+
+Fetch retries initially failed due to active .git/shallow.lock. No lock removal,
+reset, clean, merge or rebase. Original fetch completed; subsequent fetch
+completed successfully and its tip was inspected before commit.
+No focused test failures; expected mutant failures are required controls.
+Comparison is NOT equal: target 224 bytes, candidate entry 199 plus helper 48.
+No inventory/literal interpretation or edits: make reproduce not applicable.
+Coordinator owns full suite/catalogue. No gate/registry changes or pushes.
