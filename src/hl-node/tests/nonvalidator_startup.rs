@@ -179,3 +179,64 @@ mod ready {
         fs::remove_dir(&dir).unwrap();
     }
 }
+
+#[cfg(unix)]
+#[test]
+fn mode_two_checks_both_directories_only_after_explicit_enable() {
+    use std::task::{Context, Poll, Waker};
+    let dir = std::env::temp_dir().join(format!("mode2-no-roots-{}", std::process::id()));
+    assert!(!dir.exists());
+    for chain in [Chain::Sandbox, Chain::Testnet, Chain::Mainnet] {
+        for (flag, expected) in [
+            (Err(()), &[][..]),
+            (Ok(None), &[][..]),
+            (Ok(Some(false)), &[][..]),
+            (
+                Ok(Some(true)),
+                &["visor_time_lock", "publisher_visor_time_lock"][..],
+            ),
+        ] {
+            let startup = command(chain.as_str(), "run-non-validator")
+                .prepare_non_validator(|_| Ok(GossipArtifact::default()))
+                .unwrap()
+                .unwrap();
+            let reads = std::cell::Cell::new(0);
+            let mut seen = Vec::new();
+            {
+                let mut pending = true;
+                let f = startup.bind_with_time_locks(
+                    &dir,
+                    |_| {
+                        std::future::poll_fn(move |_| {
+                            if std::mem::take(&mut pending) {
+                                Poll::Pending
+                            } else {
+                                Poll::Ready(())
+                            }
+                        })
+                    },
+                    |path| {
+                        assert_eq!(path, dir.join("spawn_visor_time_lock_alerter"));
+                        reads.set(reads.get() + 1);
+                        flag
+                    },
+                    |name| seen.push(name),
+                );
+                let mut f = std::pin::pin!(f);
+                let mut cx = Context::from_waker(Waker::noop());
+                assert!(f.as_mut().poll(&mut cx).is_pending());
+                assert_eq!(reads.get(), 0);
+                let Poll::Ready(result) = f.poll(&mut cx) else {
+                    panic!("still pending")
+                };
+                if chain == Chain::Mainnet {
+                    assert!(matches!(result, Err(NodeError::MissingConfigFln(_))));
+                } else {
+                    result.unwrap();
+                }
+            }
+            assert_eq!(reads.get(), 1);
+            assert_eq!(seen, expected);
+        }
+    }
+}

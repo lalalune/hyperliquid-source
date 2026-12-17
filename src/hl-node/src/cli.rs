@@ -624,7 +624,7 @@ pub struct NonValidatorGossip<L> {
 impl NonValidatorStartup {
     /// Project the successful bind route through gossip config selection.
     /// The caller owns retries and supplies the completed listener. This
-    /// projection assumes intervening time-lock and setup checks succeed.
+    /// convenience path assumes an absent alerter override.
     pub async fn bind_and_resolve<L, F>(
         self,
         directory: &std::path::Path,
@@ -633,8 +633,31 @@ impl NonValidatorStartup {
     where
         F: Future<Output = L>,
     {
+        self.bind_with_time_locks(directory, bind, |_| Ok::<_, ()>(None), |_| {})
+            .await
+    }
+
+    /// Mode 2 at 0x2aebe8a. Supply the decoded optional setting under
+    /// hyperliquid_data and a synchronous visitor for each selected directory.
+    /// Neither the listener nor these callbacks require live system access.
+    pub async fn bind_with_time_locks<L, F, E>(
+        self,
+        directory: &std::path::Path,
+        bind: impl FnOnce(std::net::SocketAddr) -> F,
+        setting: impl FnOnce(&std::path::Path) -> Result<Option<bool>, E>,
+        mut visit: impl FnMut(&'static str),
+    ) -> Result<NonValidatorGossip<L>, node_runtime::NodeError>
+    where
+        F: Future<Output = L>,
+    {
         // 0x2aebe02 suspends on tag 2. Do not consult the override yet.
         let listener = bind(self.listen_address()).await;
+        // Both absent and failed reads reach the mode check on Mainnet.
+        // Tag 2 suppresses the default there as well (0x5a69f02).
+        if let Ok(Some(true)) = setting(&directory.join("spawn_visor_time_lock_alerter")) {
+            visit(node_runtime::VISOR_TIME_LOCK_DIR);
+            visit(node_runtime::PUBLISHER_VISOR_TIME_LOCK_DIR);
+        }
         // The mode-2 arm writes an absent vector at 0x2af06fd. An empty
         // supplied vector would take a different path at 0x5644ffc.
         let gossip =
