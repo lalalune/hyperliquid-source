@@ -1,0 +1,49 @@
+RE-002 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+0ea22880d78093b0cbe17c89f64a7d457941e65759157ec6cb31a31d652b05e5
+plain owned 502 encoded_len external
+0x4303530 465 5d890837e276d8745c8cd0d93634e79e0066212bc3a5493e4ef10987bc4c60d1 132 instructions 19 internal jumps
+0x0 497 2e4b16e4feefe9e55d0730e522f05a41c1dab1756dd8ba0bf21cba719610b814 133 instructions 19 internal jumps
+0x26e2a80 430 c03eb6e3411fdf7797283da8d6229aa11213d6866e303f5e5867fbc4377080bd 116 instructions 15 internal jumps
+shared slot 0x26e2b19 ff1519eedf03 0x64e1938
+shared slot 0x26e2b69 ff1539d1df03 0x64dfca8
+shared slot 0x26e2ba0 ff15cac9df03 0x64df570
+shared slot 0x26e2bb2 ff1568cadf03 0x64df620
+shared slot 0x26e2bf2 ff15a8cadf03 0x64df6a0
+FastPortable 0xbc 0x43035e4 ff154ee31d02 0x64e1938 0x1607710
+from_utf8 0x119 0x4303639 ff1569c61d02 0x64dfca8 0x16815e0
+slice_index_fail 0x153 0x4303673 ff15f7be1d02 0x64df570 0x16817e0
+panic_bounds_check 0x165 0x4303685 ff1595bf1d02 0x64df620 0x1680cbf
+unwrap_failed 0x1bc 0x43036c5 ff15d5bf1d02 0x64df6a0 0x1680c30
+LSDA ffff0122b00112d803008e0211d60300c30228d80300eb023200009d0325c40300c2032f00000000 pads 0x1d8 0x1d6 0x1d8 0x1d8 0x1c4
+LSDA ffff01220089010000890116900300de01118e0300900228900300d30225fa0200f802360000 pads 0x26e2c10 0x26e2c0e 0x26e2c10 0x26e2c10 0x26e2bfa
+LSDA ffff012200a8010000a80112b30300fe0111b10300b30228b30300f602259d03009b03360000 pads 0x43036e3 0x43036e1 0x43036e3 0x43036e3 0x43036cd
+rejected redirected unwrap landing 0x43036cd -> 0x43036e3
+prefix 0x438a13 2 paths, 15 records, 12 distinct
+0x1607710 1376 2c6120d2dad5e69f3aef67a227691b4db02cf70b70a5c5547e7653e6c879e80f 327 instructions 17 internal jumps
+0x1607c11 0x6403070 src/engine/fast_portable/mod.rs 146 13
+0x1607c37 0x6403088 src/engine/fast_portable/mod.rs 147 13
+0x1607c5d 0x64030a0 src/engine/fast_portable/mod.rs 150 13
+0x1607c24 0x64030b8 src/engine/fast_portable/mod.rs 154 13
+0x1607c4a 0x64030d0 src/engine/fast_portable/mod.rs 155 13
+0x1607bfe 0x64030e8 src/engine/fast_portable/mod.rs 132 43
+0x1607be7 0x6403100 src/engine/fast_portable/mod.rs 131 37
+0x1607bd0 0x6403118 src/engine/fast_portable/mod.rs 62 32
+0x1607bb6 0x6403130 src/engine/fast_portable/mod.rs 60 27
+0x26e2ba8 0x6437778 src/encode.rs 216 9
+0x26e2be1 0x6437790 src/encode.rs 55 28
+0x26e2b90 0x64377a8 src/encode.rs 168 45
+0x430367b 0x64846d8 src/encode.rs 216 9
+0x43036b4 0x64846f0 src/encode.rs 55 28
+0x4303663 0x6484708 src/encode.rs 168 45
+compiled 0x143 base64-0.20.0/src/encode.rs 168 45 => 0x4303663 0x26e2b90
+compiled 0x15b base64-0.20.0/src/encode.rs 216 9 => 0x430367b 0x26e2ba8
+compiled 0x1ab base64-0.20.0/src/encode.rs 55 28 => 0x43036b4 0x26e2be1
+0x41d5020 221 695470b03ad3e56827685648142ed947c73d119f1528e464575ad1c6aa8bef9d 58 instructions 4 internal jumps
+FromUtf8Error size=40 align=8 0x6484100 0x4232ff0 0x41d5020 shared release 0x635de30

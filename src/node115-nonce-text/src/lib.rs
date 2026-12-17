@@ -69,7 +69,6 @@ fn integer(input: &[u8], cursor: &mut usize) -> Result<u64, Failure> {
     match input.get(*cursor) {
         Some(b'0') => {
             *cursor += 1;
-            // A following digit cannot be a comma or closing delimiter.
             Ok(0)
         }
         Some(b'1'..=b'9') => {
@@ -105,50 +104,118 @@ fn ordered(values: &[u64]) -> bool {
 ///
 /// `input` begins at the selected native entry cursor; mode and depth are raw
 /// bytes. Mode zero checks depth only after recognizing an opening bracket.
-/// Nonzero mode bypasses depth. Only success exposes consumption and values.
+/// Nonzero mode bypasses depth. Only success exposes consumption and values through this entry point.
 /// Correspondence requires the provider proof's native preservation/ordinary-
 /// flow premises and successful own-host capacity admission and reservation.
 pub fn decode_nonce_text(input: &[u8], mode: u8, depth: u8) -> Result<Parsed, Failure> {
+    decode_nonce_text_detailed(input, mode, depth).map_err(|e| e.failure)
+}
+
+/// Sequence error operands from #115, relative to the supplied input.
+/// Codes are the first words passed to the error helper, before decoration.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct SequenceError {
+    pub code: u8,
+    /// Cursor when the sequence reader reports the error.
+    pub cursor: usize,
+    /// Exclusive prefix end supplied to position_of_index.
+    pub peek_end: usize,
+    /// Cursor after the provider's closing check.
+    pub after_close: usize,
+    /// Secondary error discarded by the provider, if the close also failed.
+    pub discarded_code: Option<u8>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct DecodeError {
+    pub failure: Failure,
+    pub sequence: Option<SequenceError>,
+}
+
+impl From<Failure> for DecodeError {
+    fn from(failure: Failure) -> Self {
+        Self {
+            failure,
+            sequence: None,
+        }
+    }
+}
+
+fn sequence_error(input: &[u8], cursor: usize, code: u8) -> DecodeError {
+    // has_next has already skipped whitespace. On its error paths the
+    // closing check can see only EOF, a non-comma mismatch, or a trailing ']'.
+    let (after_close, discarded_code) = match input.get(cursor) {
+        None => (cursor, Some(2)),
+        Some(b']') => (cursor + 1, None),
+        Some(_) => (cursor, Some(0x16)),
+    };
+    DecodeError {
+        failure: Failure::NotAdmitted,
+        sequence: Some(SequenceError {
+            code,
+            cursor,
+            peek_end: (cursor + 1).min(input.len()),
+            after_close,
+            discarded_code,
+        }),
+    }
+}
+
+/// As [`decode_nonce_text`], with diagnostics for failures from the sequence
+/// helper at 0x1dbe700. Assumes ordinary, cursor-preserving error construction.
+/// Opening, element (including numeric suffix), ordering and host failures
+/// have no sequence diagnostic. Positions are byte offsets, not line numbers.
+pub fn decode_nonce_text_detailed(
+    input: &[u8],
+    mode: u8,
+    depth: u8,
+) -> Result<Parsed, DecodeError> {
     let mut cursor = 0;
     skip_whitespace(input, &mut cursor);
     if input.get(cursor) != Some(&b'[') {
-        return Err(Failure::NotAdmitted);
+        return Err(Failure::NotAdmitted.into());
     }
     cursor += 1;
     if mode == 0 {
         match depth {
-            0 => return Err(Failure::DepthZero),
-            1 => return Err(Failure::DepthOne),
+            0 => return Err(Failure::DepthZero.into()),
+            1 => return Err(Failure::DepthOne.into()),
             _ => {}
         }
     }
 
     let mut values = Vec::new();
-    skip_whitespace(input, &mut cursor);
-    if input.get(cursor) == Some(&b']') {
-        cursor += 1;
-    } else {
-        loop {
-            let value = integer(input, &mut cursor)?;
-            append(&mut values, value)?;
-            skip_whitespace(input, &mut cursor);
-            match input.get(cursor) {
-                Some(b']') => {
-                    cursor += 1;
-                    break;
-                }
-                Some(b',') => {
-                    cursor += 1;
-                    skip_whitespace(input, &mut cursor);
-                }
-                _ => return Err(Failure::NotAdmitted),
+    loop {
+        skip_whitespace(input, &mut cursor);
+        match input.get(cursor) {
+            None => return Err(sequence_error(input, cursor, 2)),
+            Some(b']') => {
+                cursor += 1;
+                break;
             }
+            _ if values.is_empty() => {}
+            Some(b',') => {
+                cursor += 1;
+                skip_whitespace(input, &mut cursor);
+                match input.get(cursor) {
+                    None => return Err(sequence_error(input, cursor, 5)),
+                    Some(b']') => return Err(sequence_error(input, cursor, 0x15)),
+                    _ => {}
+                }
+            }
+            _ => return Err(sequence_error(input, cursor, 7)),
+        }
+        let value = integer(input, &mut cursor)?;
+        append(&mut values, value)?;
+        // These bytes belong to the number reader, before has_next runs.
+        if matches!(input.get(cursor), Some(b'.' | b'e' | b'E' | b'0'..=b'9')) {
+            return Err(Failure::NotAdmitted.into());
         }
     }
 
     // In particular, malformed [2,1,] must not become OrderingInvariant.
     if !ordered(&values) {
-        return Err(Failure::OrderingInvariant);
+        return Err(Failure::OrderingInvariant.into());
     }
     Ok(Parsed {
         values,

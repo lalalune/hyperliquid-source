@@ -1,0 +1,83 @@
+RE-002 #3929 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 python3 research/work-items/RE-002-node115-dep-vendored-crates-const-hex-proof/verify.py
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2 capstone 5.0.7
+src/net-utils/vendor/cfg-if-1.0.5 7ae0fbe7e82786a31a1a13850f850e1b6cb7cf33550db1725e40cadfa34debf4
+src/node115-db/vendor/cpufeatures-0.3.1 76581a03b701fe35b274c4fd83a47f5da876231d479831e57dba81e7bbabe6cd
+src/node115-db/vendor/const-hex-1.20.0 4bb87702155e2aabf6f1693244a9bb9336b4cab2fa541a0dcb583a59f0801d4c
+GOTPCREL +24 -4 _ZN9const_hex21decode_to_slice_inner17h259e739314e601d4E
+unversioned .rodata 0x4499e8 z_vendor/const-hex/src/lib.rs
+FDE 0xd79800 [0x2a31740,0x2a3178d) 77 5c71912a093ca1856719c73d5eda8fb2cc60c9fa7e01d73ce04ca6e002c95066
+FDE 0xcc27d8 [0x167a9c0,0x167abfb) 571 3154d2ed5168d9e3ffc358e817ef9342c6e2cc5e3974104eebdbe225d0207e7d
+FDE 0x11319d8 [0x26e32c0,0x26e41b9) 3833 cb894d9f913796a3190c726ccdfcbd5a93923a8092cfeab14a5c0179bded92e3
+raw 534883ec304889fb4889e7488d4c241041b820000000ff1500000000833c240375160f104424100f104c24200f114b110f11430131c0eb0a0f1004240f114308b00188034889d84883c4305bc3 2338fe1cfd48bed6bba8ab41f212c42026e1e583134c1c5d8a234f757ade8743 equal 73
+slot 0x64e1e48 linked 534883ec304889fb4889e7488d4c241041b820000000ff15ec06ab03833c240375160f104424100f104c24200f114b110f11430131c0eb0a0f1004240f114308b00188034889d84883c4305bc3 equal 77/77
+corrupt GOT destination +8 rejected: linked body mismatch
+26e38c2 488b9424c8000000 mov rdx, qword ptr [rsp + 0xc8]
+26e38ca 488d7c2408 lea rdi, [rsp + 8]
+26e38cf 4883fa42 cmp rdx, 0x42
+26e38d3 757c jne 0x26e3951
+26e38d5 ba42000000 mov edx, 0x42
+26e38da e861de3400 call 0x2a31740
+26e38df 807c240800 cmp byte ptr [rsp + 8], 0
+26e38e4 0f8539060000 jne 0x26e3f23
+2a31740 53 push rbx
+2a31741 4883ec30 sub rsp, 0x30
+2a31745 4889fb mov rbx, rdi
+2a31748 4889e7 mov rdi, rsp
+2a3174b 488d4c2410 lea rcx, [rsp + 0x10]
+2a31750 41b820000000 mov r8d, 0x20
+2a31756 ff15ec06ab03 call qword ptr [rip + 0x3ab06ec]
+2a3175c 833c2403 cmp dword ptr [rsp], 3
+2a31760 7516 jne 0x2a31778
+2a31762 0f10442410 movups xmm0, xmmword ptr [rsp + 0x10]
+2a31767 0f104c2420 movups xmm1, xmmword ptr [rsp + 0x20]
+2a3176c 0f114b11 movups xmmword ptr [rbx + 0x11], xmm1
+2a31770 0f114301 movups xmmword ptr [rbx + 1], xmm0
+2a31774 31c0 xor eax, eax
+2a31776 eb0a jmp 0x2a31782
+2a31778 0f100424 movups xmm0, xmmword ptr [rsp]
+2a3177c 0f114308 movups xmmword ptr [rbx + 8], xmm0
+2a31780 b001 mov al, 1
+2a31782 8803 mov byte ptr [rbx], al
+2a31784 4889d8 mov rax, rbx
+2a31787 4883c430 add rsp, 0x30
+2a3178b 5b pop rbx
+2a3178c c3 ret
+167a9cb f6c201 test dl, 1
+167a9ce 0f85c1000000 jne 0x167aa95
+167a9d4 4883fa01 cmp rdx, 1
+167a9d8 7613 jbe 0x167a9ed
+167a9da 803e30 cmp byte ptr [rsi], 0x30
+167a9dd 750e jne 0x167a9ed
+167a9df 807e0178 cmp byte ptr [rsi + 1], 0x78
+167a9e3 7508 jne 0x167a9ed
+167a9e5 4883c602 add rsi, 2
+167a9e9 4883c2fe add rdx, -2
+167a9ed 4889d0 mov rax, rdx
+167a9f0 48d1e8 shr rax, 1
+167a9f3 4939c0 cmp r8, rax
+167a9f6 0f85a4000000 jne 0x167aaa0
+167aaa0 c70702000000 mov dword ptr [rdi], 2
+167aaa6 e93e010000 jmp 0x167abe9
+rebuilt 1.20.0 helper 200 b203a1019e45f4d33809f48c885fcc8eab1c9577d269e211b8c595e798f658ec
+9 f6c201 test dl, 1
+c 755a jne 0x68
+e 4883fa01 cmp rdx, 1
+12 7619 jbe 0x2d
+14 803e30 cmp byte ptr [rsi], 0x30
+17 7514 jne 0x2d
+19 0fb64601 movzx eax, byte ptr [rsi + 1]
+1d 83c820 or eax, 0x20
+20 83f878 cmp eax, 0x78
+23 7508 jne 0x2d
+25 4883c602 add rsi, 2
+29 4883c2fe add rdx, -2
+2d 4889d0 mov rax, rdx
+30 48d1e8 shr rax, 1
+33 4939c0 cmp r8, rax
+36 7538 jne 0x70

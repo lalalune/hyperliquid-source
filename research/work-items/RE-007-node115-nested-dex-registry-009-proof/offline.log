@@ -1,0 +1,38 @@
+3.12.3 capstone 5.0.7 pyelftools 0.32
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x1186184 0x2b7ca30..0x2b7cdad 893 B
+FDE 0xea6fe8 0x43cd290..0x43cd582 754 B
+FDE 0x12a4e04 0x446af70..0x446b06e 254 B
+FDE 0xe8ae34 0x421a8b0..0x421a9cc 284 B
+FDE 0x11bb79c 0x2ed5b30..0x2ed62d8 1960 B
+FDE 0xcc3024 0x1680c30..0x1680c82 82 B
+rustc 1.95.0 (59807616e 2026-04-14)
+probe Vec row error align lookup parse; empty named miss skipped parse
+24 1296 112 16 112 112
+0 0
+1 0
+9999 0
+10000 1
+10001 1
+19999 1
+20000 2
+18446744073709551615 1844674407370955
+0x2b7cad3 ff158f9f9603 -> 0x64e6a68 RELATIVE -> 0x446af70
+0x2b7caff ff15b39e9603 -> 0x64e69b8 RELATIVE -> 0x421a8b0
+0x2b7ccf3 ff15bfaa9603 -> 0x64e77b8 RELATIVE -> 0x2ed5b30
+0x2b7cd87 ff1513299603 -> 0x64df6a0 RELATIVE -> 0x1680c30
+170 instructions; two independent 112/112 error origins
+mul 0x346dc5d63886594b shift 75 excess 432 8/8 indices
+0x2b7caa7 e8e4078501 call 0x43cd290
+0x2b7cae6 0f85fe000000 jne 0x2b7cbea
+0x2b7cb14 0f8541010000 jne 0x2b7cc5b
+0x2b7cb39 0f831c020000 jae 0x2b7cd5b
+0x2b7cb3f 4969ed10050000 imul rbp, r13, 0x510
+0x2b7cb46 4903ac2438130000 add rbp, qword ptr [r12 + 0x1338]
+0x2b7cca8 4c897b08 mov qword ptr [rbx + 8], r15
+0x2b7ccfd 668903 mov word ptr [rbx], ax
+0x2b7cd5b 66c78424900000005601 mov word ptr [rsp + 0x90], 0x156
+rejected bit flip 0x2b7cad5: call relocation
+rejected bit flip 0x2b7cb42: flow 0x2b7cb05
+rejected bit flip 0x2b7cc4f: error byte origins
+rejected bit flip 0x2b7cca7: error byte origins

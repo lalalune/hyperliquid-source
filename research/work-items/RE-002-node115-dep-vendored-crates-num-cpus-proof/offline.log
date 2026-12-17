@@ -1,0 +1,29 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0x10646c8 0x161a010 226
+FDE 0x1064728 0x161a2e0 226
+FDE 0x13c5760 0x5ba8150 6466
+FDE 0xfd6474 0x5ba9aa0 18
+FDE 0xfd6578 0x5ba9dc0 312
+FDE 0x13d1020 0x5cd6190 711
+rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7 pyelftools 0.32
+libc-0.2.189 3eaf3ede3fee6db1a4c2ee091bf8a8b4dccdc6d17f656fb07896ee72867612f2
+num_cpus-1.17.0 91df4bbde75afed763b708b7eee1e8e7651e02d97f6d5dd763e89367e957b23b
+linux.rs 378ea174d00d560e16fda4b09fb523dda5f4c6f420e46af7d317393a39d88dd1
+field 10 0x64fdfb0 Once
+field 21 0x64fff08 cache
+field 57 0x64fdfb0 Once
+field 64 0x64bccc8 vtable +24 shim +32 initializer
+field 71 0x64bcd20 (59, 114, 10)
+field 84 0x64df9f0 Once4call candidate 0x5c87d50
+field 91 0x64fff08 cache
+field 162 0x64ebfe8 sched_getaffinity
+field 177 0x64ebff0 sysconf
+field 302 0x64bcd08 (59, 45, 17)
+field 308 0x64df520 panic_const_add_overflow candidate 0x1681da0
+0x5ba9dc0 object a1df841dc8279966f3f92e815311e0705883bd97d3664a6952c29a2627752e30 target b3003bed1f9219847b3e5a01145691ce8772966d5a4d7173897be1ea58024ea8 raw differences 33 linked differences 0
+0x5ba9aa0 object 295a0b8609d50fa396182d550c938b9e49dacc3d101e93910fd63967a3ec1d13 target bc2395e15c31b9263eb33e7e963124562e3642aed0347cfe7402eddec57be203 raw differences 4 linked differences 0
+initializer object/target 5892 6466
+rejected flipped adapter rel32 bit at +12
+0x161a023 zero -> 0x161a0ac num_threads assertion, nonzero -> [rsp+0x30]
+0x161a2f3 zero -> 0x161a37c num_threads assertion, nonzero -> [rsp+0x30]
+0x5cd628d builder tag != 1 selects getter -> r12 -> [rsp+0xf0]

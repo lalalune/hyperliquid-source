@@ -1,0 +1,61 @@
+RE-012 #3911 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0xd9c3d0 0x2e7a850+5470 sha256=56ea89cfb3ded46c76571b3070278f2cb722bd9b02678d6d9d5d1b1cfeb9b2b5
+FDE 0xd9c2e8 0x2e77070+2238 sha256=0c097e71ffa7decf04240c24e5542f352c3a98a1fb36acc6ba2642da8aa46ad7
+2e77070 55 push rbp
+2e77071 4157 push r15
+2e77073 4156 push r14
+2e77075 4155 push r13
+2e77077 4154 push r12
+2e77079 53 push rbx
+2e7707a 4881ecd8000000 sub rsp, 0xd8
+2e77081 894c2464 mov dword ptr [rsp + 0x64], ecx
+2e77085 4889b424b8000000 mov qword ptr [rsp + 0xb8], rsi
+2e7708d 48897c2468 mov qword ptr [rsp + 0x68], rdi
+2e77092 488b4728 mov rax, qword ptr [rdi + 0x28]
+2e77096 4885c0 test rax, rax
+2e77099 0f84d5070000 je 0x2e77874
+2e77874 4881c4d8000000 add rsp, 0xd8
+2e7787b 5b pop rbx
+2e7787c 415c pop r12
+2e7787e 415d pop r13
+2e77880 415e pop r14
+2e77882 415f pop r15
+2e77884 5d pop rbp
+2e77885 c3 ret
+2e7b132 488b3c24 mov rdi, qword ptr [rsp]
+2e7b136 4c337c2418 xor r15, qword ptr [rsp + 0x18]
+2e7b13b 4c336c2410 xor r13, qword ptr [rsp + 0x10]
+2e7b140 4d09fd or r13, r15
+2e7b143 0f8472080000 je 0x2e7b9bb
+2e7b9bb 410fb64c2421 movzx ecx, byte ptr [r12 + 0x21]
+2e7b9c1 4889fa mov rdx, rdi
+2e7b9c4 4c89f7 mov rdi, r14
+2e7b9c7 4889de mov rsi, rbx
+2e7b9ca e8a1b6ffff call 0x2e77070
+2e7b9cf 488b3c24 mov rdi, qword ptr [rsp]
+2e7b9d3 488b07 mov rax, qword ptr [rdi]
+2e7b9d6 488b7710 mov rsi, qword ptr [rdi + 0x10]
+2e7b9da 4829f0 sub rax, rsi
+2e7b9dd 4883f801 cmp rax, 1
+2e7b9e1 0f8602020000 jbe 0x2e7bbe9
+2e7b9e7 488b4708 mov rax, qword ptr [rdi + 8]
+2e7b9eb 66c704300d0a mov word ptr [rax + rsi], 0xa0d
+2e7b9f1 4883471002 add qword ptr [rdi + 0x10], 2
+2e7b9f6 4c89f7 mov rdi, r14
+2e7b9f9 e8c2570000 call 0x2e811c0
+2e7bbe9 ba02000000 mov edx, 2
+2e7bbee b901000000 mov ecx, 1
+2e7bbf3 41b801000000 mov r8d, 1
+2e7bbf9 e8e21f0100 call 0x2e8dbe0
+2e7bbfe 488b3c24 mov rdi, qword ptr [rsp]
+2e7bc02 488b7710 mov rsi, qword ptr [rdi + 0x10]
+2e7bc06 e9dcfdffff jmp 0x2e7b9e7
+groups=0 title=0 lines=21 block=210d0a
+groups=0 title=1 lines=21 block=210d0a
+groups=1 title=0 lines=21684f53543a0d0a686f73743a20760d0a block=21684f53543a0d0a686f73743a20760d0a0d0a
+groups=1 title=1 lines=21684f53543a0d0a486f73743a20760d0a block=21684f53543a0d0a486f73743a20760d0a0d0a
+rejected xor 1 at 0x2e7b9f0: terminator
+rejected xor 1 at 0x2e7b9e0: reserve threshold
+rejected xor 1 at 0x2e7b9cb: edge 2e7b9ca
+PASS
