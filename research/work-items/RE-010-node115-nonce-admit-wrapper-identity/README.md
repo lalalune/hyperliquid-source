@@ -48,3 +48,20 @@ python3 research/work-items/RE-010-node115-nonce-admit-wrapper-identity/verify.p
 ```
 
 `--write` regenerates `records.json` and `body.bin`; without it the run fails on drift. `offline.log` is one run.
+
+## Second linked probe layout
+
+On an offline +1.95.0 rebuild the old replay failed on `records.json`.
+[layout.log](layout.log) gives the signed little-endian i32s from both
+probe bodies and node #115. For six literal loads and two GOT calls, the new
+probe displacement is exactly 16 less than the archived value. Both direct
+calls keep their displacements. All 576 bytes outside these ten fields agree.
+The archived body has 579 raw-equal bytes and the second has 580. The source of the layout shift remains open.
+
+Run `python3 -B research/work-items/RE-010-node115-nonce-admit-wrapper-identity/verify.py` from the root.
+Both builds must agree before the comparison. Normal replay checks the
+probe destinations, accepts only the two measured body hashes and requires
+the exact field deltas and report digest for the second layout. It repeats
+the comparison and all 15 original controls on the archived candidate.
+The registered `body.bin`, `records.json`, target and masks are unchanged.
+No captured execution or new coverage.
