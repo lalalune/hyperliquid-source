@@ -1,0 +1,21 @@
+Root replay:
+PASS 1120 owned-drop fixtures: all allocations released exactly once; code first; opaque fields unchanged
+PASS 1120 owned-drop fixtures: all allocations released exactly once; code first; opaque fields unchanged
+PASS 32 static corruptions; 3 Rust mutations; deterministic builds; original 187 / candidate 219 bytes UNMATCHED; helper 922 / 938 bytes UNMATCHED
+
+Isolated path replay (packet + artifact only):
+PASS 1120 owned-drop fixtures: all allocations released exactly once; code first; opaque fields unchanged
+PASS 1120 owned-drop fixtures: all allocations released exactly once; code first; opaque fields unchanged
+PASS 32 static corruptions; 3 Rust mutations; deterministic builds; original 187 / candidate 219 bytes UNMATCHED; helper 922 / 938 bytes UNMATCHED
+
+make doctor verify:
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10842 evidence-packet manifests and 79520 entries (1 grandfathered rows reference no committed file).
+
+sha256sum -c MANIFEST.sha256: all packet files OK
+git diff --check: passed
+Full suite/catalogue delegated to coordinator by user. No target execution.
