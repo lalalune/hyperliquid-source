@@ -127,6 +127,27 @@ impl DailyLiner {
         self.last_time
     }
 
+    /// Consume projected rows with one supplied realtime sample (0x4e3dfb0).
+    /// The same reading drives rotation, JSON, the flush gate and the return.
+    /// Clock errors stand in for failure before the target enters rotation.
+    pub fn write_collector(
+        &mut self,
+        rows: crate::latency_ema_projection::line::Rows,
+        seconds: i64,
+        nanos: u64,
+    ) -> Result<crate::latency_ema_projection::line::Stamp, crate::time_producer::Error> {
+        let stamp = time::collector_stamp(seconds, nanos)?;
+        let time = chrono::DateTime::from_timestamp(seconds, stamp[2])
+            .ok_or(crate::time_producer::Error::DateRange)?
+            .naive_utc();
+        self.write_with(&time, |stream| {
+            if let Some(line) = rows.json_line(stamp) {
+                stream.write_record(&time, &line);
+            }
+        });
+        Ok(stamp)
+    }
+
     /// Write preframed bytes after selecting the bucket.
     pub fn write_record(&mut self, time: &NaiveDateTime, record: &[u8]) {
         self.write_with(time, |stream| stream.write_record(time, record));
