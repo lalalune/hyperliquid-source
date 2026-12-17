@@ -1,12 +1,12 @@
-$ census.py --verify OBJDIR   (final objects of one rmp:16 build with the settings of build.sh, copied out of its target directory)
-verified 65 windows 302798 bytes 284186 raw-equal against fresh objects
+$ census.py --verify OBJDIR,...   (final objects of the builds rmp:16 json:16 second:16 with the settings of build.sh, copied out of their target directories)
+verified 75 windows 341184 bytes 319491 raw-equal against fresh objects
 $ report.py
 abci ActionDelayer: 3 of 8 functions, 32142 bytes; open: 1813140:1899 1f42c60:9548 2f98060:1963 4030810:9823 47ea830:1899
 abci DelayedAction: 0 of 8 functions, 0 bytes; open: 18138b0:1113 18edd30:9824 1f5ab90:6064 2f98810:1209 31ed0f0:9824 3fd7b40:6104 47eafa0:1407 4acfff0:9824
 action-wire CreateVaultAction: 0 of 5 functions, 0 bytes; open: 2080ee0:6834 20f9610:5293 3a08700:6834 3a88d40:5293 56aa8a0:6834
-action-wire GasAuctionChangeParams: 6 of 13 functions, 18630 bytes; open: 1ef6530:2398 20affa0:3782 20f4fe0:2997 39aef60:3782 3a200c0:2997 3fd9320:2551 56df2e0:3782
-action-wire NewPriorityRateDelayParams: 6 of 13 functions, 36189 bytes; open: 1e82f80:6457 2097210:9919 2115190:6712 3a2a3c0:6712 3a4a5a0:9919 3fe8df0:6501 570e760:9919
-action-wire ReferenceOracleConfigChange: 6 of 8 functions, 19668 bytes; open: 1ea7ad0:2613 40c6990:2764
+action-wire GasAuctionChangeParams: 8 of 13 functions, 23579 bytes; open: 20affa0:3782 20f4fe0:2997 39aef60:3782 3a200c0:2997 56df2e0:3782
+action-wire NewPriorityRateDelayParams: 8 of 13 functions, 49147 bytes; open: 2097210:9919 2115190:6712 3a2a3c0:6712 3a4a5a0:9919 570e760:9919
+action-wire ReferenceOracleConfigChange: 8 of 8 functions, 25045 bytes; open: none
 action-wire SetGlobalAction: 0 of 5 functions, 0 bytes; open: 2076110:6293 2095900:6409 3a30950:6412 3a651e0:6515 56cfd70:6412
 assets SpotClearinghouse: 0 of 8 functions, 0 bytes; open: 18689f0:4459 197a6c0:17315 1eeeca0:17243 2ff0360:4587 31b5450:17384 406a900:17755 483d220:4459 4915f50:17315
 assets SpotMeta: 1 of 8 functions, 20058 bytes; open: 18040a0:4444 1c14a50:20869 1e54850:18247 2f88890:4604 40a9490:30958 47db550:4444 48b9160:20869
@@ -21,8 +21,8 @@ fees FeeTracker: 3 of 8 functions, 20260 bytes; open: 1c0f1a0:14259 1ed4320:1735
 fees FeeTrial: 3 of 8 functions, 1860 bytes; open: 19f23f0:5212 1e72a10:2285 31d8560:5212 4011720:2347 48c18d0:5212
 fees NewFeeSchedule: 0 of 2 functions, 0 bytes; open: 1e41c80:8213 5268f00:8213
 risk Clearinghouse: 0 of 8 functions, 0 bytes; open: 184b270:4409 1beb080:21355 1f5e410:19132 2fd1aa0:4409 3274e70:21730 407a530:18835 4822800:4409 4b04cf0:21355
-risk Hip3BackstopLiquidatorParams: 6 of 8 functions, 19293 bytes; open: 1f2a190:2428 404d1a0:2525
+risk Hip3BackstopLiquidatorParams: 8 of 8 functions, 24246 bytes; open: none
 risk MaxLeverage: 3 of 3 functions, 2457 bytes; open: none
-risk Reserve: 3 of 8 functions, 4020 bytes; open: 1c3f8c0:6824 1e806a0:5047 326d210:6824 40ca950:5102 4b7c150:6824
+risk Reserve: 5 of 8 functions, 14169 bytes; open: 1c3f8c0:6824 326d210:6824 4b7c150:6824
 risk Reserves: 6 of 8 functions, 22755 bytes; open: 1f79e50:4023 40fc190:4021
 vaults Vault: 4 of 8 functions, 22891 bytes; open: 1aec430:15730 1ec1710:11587 3feb630:13315 498ca00:15730
