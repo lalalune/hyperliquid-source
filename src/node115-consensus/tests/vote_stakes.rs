@@ -5,6 +5,7 @@ use node115_consensus::{
         history::{Rounds, StakeHistory},
         stake::{StakeMap, StakeSet},
     },
+    round_progression::PACKED_UNIX_EPOCH,
     stake_predicate::Row,
 };
 
@@ -71,9 +72,12 @@ fn attempt(history: &StakeHistory, lookup: u64, timeout: bool) -> TryVoteOutcome
             tx_hashes: vec![],
         },
     );
-    let result = state.try_vote(&round, 5, history, &Leader);
+    let result = state.try_vote(&mut round, history, &Leader);
     if !matches!(result, TryVoteOutcome::VoteEmitted { .. }) {
-        assert_eq!((state.last_voted_round, state.min_vote_time_nanos), (0, 0));
+        assert_eq!(
+            (round.last_voted_round, round.min_vote_time),
+            (0, PACKED_UNIX_EPOCH)
+        );
     }
     result
 }

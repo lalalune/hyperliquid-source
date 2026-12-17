@@ -385,6 +385,92 @@ pub fn packed_add_subsecond(clock: PackedDateTime, nanos: u32) -> PackedDateTime
     (next, seconds - 86_400, frac)
 }
 
+/// Leap days before `year mod 400 = y` in the 400-year cycle, year 0 being a leap year: the
+/// 401-byte table at .rodata `0x46bcaa` that `0x162a290` indexes.
+const fn leap_days_before(y: i64) -> i64 {
+    (y + 3) / 4 - (y + 99) / 100 + (y + 399) / 400
+}
+
+/// Day number of a packed date, 0000-01-01 being day 1, as `0x162a290` derives it: 146,097
+/// days per 400-year cycle, 365 per remaining year, the leap days before it and the ordinal.
+/// The flag bits are not read.
+pub const fn packed_day_number(date: i32) -> i64 {
+    let year = (date >> 13) as i64;
+    let y = year.rem_euclid(400);
+    year.div_euclid(400) * 146_097 + y * 365 + leap_days_before(y) + ((date >> 4) & 0x1ff) as i64
+}
+
+/// Day number of [`PACKED_UNIX_EPOCH`].
+const UNIX_EPOCH_DAY: i64 = packed_day_number(PACKED_UNIX_EPOCH.0);
+
+/// chrono's `NaiveDateTime::signed_duration_since` on (day number, second, nanosecond): whole
+/// days, then the seconds of the day, which gain one when `later` has the larger second while
+/// `earlier` is inside a leap second (nanoseconds of at least 1e9) and lose one in the mirrored
+/// case, then the nanoseconds (`0x162a352..0x162a410`).
+fn day_time_since(later: (i64, u32, u32), earlier: (i64, u32, u32)) -> i128 {
+    let (day_a, secs_a, frac_a) = later;
+    let (day_b, secs_b, frac_b) = earlier;
+    let mut secs = i128::from(day_a - day_b) * 86_400 + i128::from(secs_a) - i128::from(secs_b);
+    if secs_a > secs_b && frac_b >= 1_000_000_000 {
+        secs += 1;
+    } else if secs_a < secs_b && frac_a >= 1_000_000_000 {
+        secs -= 1;
+    }
+    secs * 1_000_000_000 + i128::from(frac_a) - i128::from(frac_b)
+}
+
+/// Reconstructs `0x162a290` (slot `0x64e0fc0`): the signed nanoseconds from `earlier` to `later`.
+pub fn packed_duration_since(later: PackedDateTime, earlier: PackedDateTime) -> i128 {
+    day_time_since(
+        (packed_day_number(later.0), later.1, later.2),
+        (packed_day_number(earlier.0), earlier.1, earlier.2),
+    )
+}
+
+/// Day number, second of the day and nanosecond of a time held as nanoseconds after
+/// 1970-01-01 00:00:00. Such a time is never inside a leap second.
+fn unix_day_time(nanos: u64) -> (i64, u32, u32) {
+    let secs = nanos / 1_000_000_000;
+    (
+        (secs / 86_400) as i64 + UNIX_EPOCH_DAY,
+        (secs % 86_400) as u32,
+        (nanos % 1_000_000_000) as u32,
+    )
+}
+
+/// [`packed_duration_since`] from the packed `clock` to a time held as nanoseconds after
+/// 1970-01-01 00:00:00, as `0x2e07a00` measures a block time against `state+0xb9c`.
+pub fn unix_duration_since(nanos: u64, clock: PackedDateTime) -> i128 {
+    day_time_since(
+        unix_day_time(nanos),
+        (packed_day_number(clock.0), clock.1, clock.2),
+    )
+}
+
+/// The packed form of a time held as nanoseconds after 1970-01-01 00:00:00, for callers that
+/// keep Unix time; it is not a target routine. Year flags follow chrono: bit 3 set in common
+/// years, and in the low three bits the dominical letter of January 1 (A=5, B=4, C=3, D=2,
+/// E=1, F=7, G=6), the flags [`packed_add_subsecond`] carries across each year end.
+pub fn packed_from_unix_nanos(nanos: u64) -> PackedDateTime {
+    let (day, secs, frac) = unix_day_time(nanos);
+    let cycle = (day - 1).rem_euclid(146_097);
+    let mut y = cycle / 365;
+    let mut ordinal0 = cycle % 365;
+    if ordinal0 < leap_days_before(y) {
+        y -= 1;
+        ordinal0 += 365 - leap_days_before(y);
+    } else {
+        ordinal0 -= leap_days_before(y);
+    }
+    let year = (day - 1).div_euclid(146_097) * 400 + y;
+    let leap = y % 4 == 0 && (y % 100 != 0 || y == 0);
+    // 0000-01-01 (day 1) is a Saturday, the January 1 of letter B (4).
+    let january_first = day - ordinal0;
+    let letter = ((january_first - 1).rem_euclid(7) + 3) % 7 + 1;
+    let flags = if leap { 0 } else { 8 } | letter;
+    (((year << 13) | ((ordinal0 + 1) << 4) | flags) as i32, secs, frac)
+}
+
 /// The tagged 48-byte value at `state+0x78` (the seed) and in the mutex cell at
 /// `[state+0xa8]+0x18` as `0x2e19920` reads it. The meaning of tag 0 and of the words after
 /// the round is not established; `0x2e19920` copies them with the seed but never reads them.

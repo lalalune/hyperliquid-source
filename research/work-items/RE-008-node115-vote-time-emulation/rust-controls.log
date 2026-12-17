@@ -1,0 +1,99 @@
+== baseline: exit 0
+test seconds_comparison_equals_nanosecond_comparison ... ok
+test try_vote_matches_emulated_target ... ok
+test unix_conversion_matches_target_dates ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== R1 an equal clock fails the pacing gate: exit 101
+test try_vote_matches_emulated_target ... FAILED
+test seconds_comparison_equals_nanosecond_comparison ... ok
+test unix_conversion_matches_target_dates ... ok
+thread 'try_vote_matches_emulated_target' tests/vote_time_vectors.rs:234:9:
+  V01: VotePacingNotElapsed vs vote
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== R2 the pacing gate compares dates unsigned: exit 101
+test seconds_comparison_equals_nanosecond_comparison ... ok
+test try_vote_matches_emulated_target ... FAILED
+test unix_conversion_matches_target_dates ... ok
+thread 'try_vote_matches_emulated_target' tests/vote_time_vectors.rs:234:9:
+  V08: VotePacingNotElapsed vs vote
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== R3 the pacing gate compares seconds signed: exit 101
+test try_vote_matches_emulated_target ... FAILED
+test seconds_comparison_equals_nanosecond_comparison ... ok
+test unix_conversion_matches_target_dates ... ok
+thread 'try_vote_matches_emulated_target' tests/vote_time_vectors.rs:234:9:
+  V10: VoteEmitted { block_round: 10, block_hash: [176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176], next_leader_round: 11, recipient: [97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116], new_min_vote_time: (16602602, 100, 50000000) } vs pacing
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== R4 the current round may equal the last voted round: exit 101
+test unix_conversion_matches_target_dates ... ok
+test try_vote_matches_emulated_target ... FAILED
+test seconds_comparison_equals_nanosecond_comparison ... ok
+thread 'try_vote_matches_emulated_target' tests/vote_time_vectors.rs:234:9:
+  V11: VoteEmitted { block_round: 10, block_hash: [176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176], next_leader_round: 11, recipient: [97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116], new_min_vote_time: (16602602, 100, 50000000) } vs voted
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== R5 a block at 1970-01-01 00:00:00 passes: exit 101
+test try_vote_matches_emulated_target ... FAILED
+test seconds_comparison_equals_nanosecond_comparison ... ok
+test unix_conversion_matches_target_dates ... ok
+thread 'try_vote_matches_emulated_target' tests/vote_time_vectors.rs:234:9:
+  V15: VoteEmitted { block_round: 10, block_hash: [176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176, 176], next_leader_round: 11, recipient: [97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116], new_min_vote_time: (16138266, 0, 50000000) } vs time_order
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== R6 a drift of exactly 3.5 s is rejected: exit 101
+test seconds_comparison_equals_nanosecond_comparison ... ok
+test try_vote_matches_emulated_target ... FAILED
+test unix_conversion_matches_target_dates ... ok
+thread 'try_vote_matches_emulated_target' tests/vote_time_vectors.rs:234:9:
+  V21: BlockTooFarInFuture { drift_nanos: 3500000000 } vs vote
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== R7 the clock's leap second never counts: exit 101
+test try_vote_matches_emulated_target ... FAILED
+test seconds_comparison_equals_nanosecond_comparison ... ok
+test unix_conversion_matches_target_dates ... ok
+thread 'try_vote_matches_emulated_target' tests/vote_time_vectors.rs:174:13:
+  assertion `left == right` failed: V30: drift
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== R8 day numbers without leap days: exit 101
+test try_vote_matches_emulated_target ... FAILED
+test unix_conversion_matches_target_dates ... FAILED
+test seconds_comparison_equals_nanosecond_comparison ... ok
+thread 'try_vote_matches_emulated_target' tests/vote_time_vectors.rs:202:9:
+  assertion `left == right` failed: V01: block time round trip
+thread 'unix_conversion_matches_target_dates' tests/vote_time_vectors.rs:348:9:
+  assertion `left == right` failed: A45
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== R9 the set round is always f40: exit 101
+test seconds_comparison_equals_nanosecond_comparison ... ok
+test unix_conversion_matches_target_dates ... ok
+test try_vote_matches_emulated_target ... FAILED
+thread 'try_vote_matches_emulated_target' tests/vote_time_vectors.rs:265:9:
+  assertion `left == right` failed: V01: calls
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== R10 the next leader round is the QC round plus 1: exit 101
+test try_vote_matches_emulated_target ... FAILED
+test unix_conversion_matches_target_dates ... ok
+test seconds_comparison_equals_nanosecond_comparison ... ok
+thread 'try_vote_matches_emulated_target' tests/vote_time_vectors.rs:265:9:
+  assertion `left == right` failed: V01: calls
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== R11 the last voted round is not written: exit 101
+test try_vote_matches_emulated_target ... FAILED
+test seconds_comparison_equals_nanosecond_comparison ... ok
+test unix_conversion_matches_target_dates ... ok
+thread 'try_vote_matches_emulated_target' tests/vote_time_vectors.rs:259:9:
+  assertion `left == right` failed: V01: round state
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+== R12 pacing applies without the pacing byte: exit 101
+test seconds_comparison_equals_nanosecond_comparison ... ok
+test try_vote_matches_emulated_target ... FAILED
+test unix_conversion_matches_target_dates ... ok
+thread 'try_vote_matches_emulated_target' tests/vote_time_vectors.rs:259:9:
+  assertion `left == right` failed: V02: round state
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+== R13 the earliest vote time grows from its old value: exit 101
+test seconds_comparison_equals_nanosecond_comparison ... ok
+test try_vote_matches_emulated_target ... FAILED
+test unix_conversion_matches_target_dates ... ok
+thread 'try_vote_matches_emulated_target' tests/vote_time_vectors.rs:259:9:
+  assertion `left == right` failed: V07: round state
+test result: FAILED. 2 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+OK
