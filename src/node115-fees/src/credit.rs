@@ -45,7 +45,10 @@ pub fn scale_fill_fee_component(notional: u64, scale: f64, fee_rate: f64) -> u64
     } else {
         scaled_f as i64
     };
-    let scaled_u = scaled_i.max(0) as u64;
+    apply_fill_rate(scaled_i.max(0) as u64, fee_rate)
+}
+
+fn apply_fill_rate(scaled_u: u64, fee_rate: f64) -> u64 {
     let pre_div = if scaled_u > FILL_FEE_INPUT_CAP {
         scaled_u
     } else {
@@ -86,7 +89,13 @@ pub fn compute_fill_fee_triple(
         (HIP3_NON_GROWTH_FACTOR, s)
     };
     let extra = scale_fill_fee_component(notional, scale_a, fee_rate);
-    let base = scale_fill_fee_component(notional, 1.0, fee_rate);
+    // 0x4489924 compares the original r12, unlike the scaled lanes. On
+    // bypass 0x44899df divides that same integer, preserving its low bits.
+    let base = if notional <= i64::MAX as u64 {
+        apply_fill_rate(notional, fee_rate)
+    } else {
+        0
+    };
     let deployer = scale_fill_fee_component(notional, scale_b, fee_rate);
     (extra, base, deployer)
 }

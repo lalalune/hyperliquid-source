@@ -1,0 +1,442 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "target": {
+    "start": 85176832,
+    "end": 85177370,
+    "offset": 85172736,
+    "sha256": "4b7c5867f1521a68d8a6bc858a87c7d703e84aa5c4e37045bf28379caf83f051",
+    "normalized_sha256": "9ec580dec86529cb9cf73546c0ba8796ff8314535dac9f76444690d27ffc6b3d",
+    "instructions": 127,
+    "masks": [
+      [
+        511,
+        4,
+        "rip-disp32"
+      ],
+      [
+        517,
+        4,
+        "rip-disp32"
+      ],
+      [
+        526,
+        4,
+        "rip-disp32"
+      ],
+      [
+        532,
+        4,
+        "rip-disp32"
+      ]
+    ],
+    "bindings": [
+      [
+        508,
+        "RIP",
+        105527064,
+        4434262
+      ],
+      [
+        515,
+        "RIP",
+        105773104,
+        23596048
+      ],
+      [
+        523,
+        "RIP",
+        105521256,
+        4434262
+      ],
+      [
+        530,
+        "RIP",
+        105773104,
+        23596048
+      ]
+    ],
+    "cfg": [
+      [
+        8,
+        "je",
+        67
+      ],
+      [
+        20,
+        "jne",
+        523
+      ],
+      [
+        33,
+        "je",
+        71
+      ],
+      [
+        53,
+        "jae",
+        256
+      ],
+      [
+        62,
+        "jmp",
+        290
+      ],
+      [
+        86,
+        "je",
+        206
+      ],
+      [
+        95,
+        "je",
+        490
+      ],
+      [
+        125,
+        "jne",
+        112
+      ],
+      [
+        137,
+        "jb",
+        206
+      ],
+      [
+        204,
+        "jne",
+        144
+      ],
+      [
+        237,
+        "jb",
+        59
+      ],
+      [
+        262,
+        "je",
+        508
+      ],
+      [
+        288,
+        "jae",
+        256
+      ],
+      [
+        293,
+        "je",
+        354
+      ],
+      [
+        312,
+        "je",
+        363
+      ],
+      [
+        336,
+        "jne",
+        320
+      ],
+      [
+        348,
+        "jae",
+        372
+      ],
+      [
+        352,
+        "jmp",
+        449
+      ],
+      [
+        361,
+        "jmp",
+        449
+      ],
+      [
+        370,
+        "jb",
+        350
+      ],
+      [
+        447,
+        "jne",
+        384
+      ],
+      [
+        497,
+        "jae",
+        144
+      ],
+      [
+        503,
+        "jmp",
+        206
+      ]
+    ]
+  },
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "python": "3.12.3",
+  "capstone": "5.0.7",
+  "build": [
+    [
+      "rustc",
+      "+1.95.0",
+      "--target=x86_64-unknown-linux-gnu",
+      "--edition=2021",
+      "-Copt-level=3",
+      "-Coverflow-checks=yes",
+      "-Clto=thin",
+      "-Ccodegen-units=4",
+      "--crate-type=rlib",
+      "--crate-name=hardfork",
+      "-o",
+      "libhardfork.rlib",
+      "hardfork.rs"
+    ],
+    [
+      "rustc",
+      "+1.95.0",
+      "--target=x86_64-unknown-linux-gnu",
+      "--edition=2021",
+      "-Copt-level=3",
+      "-Coverflow-checks=yes",
+      "-Clto=thin",
+      "-Ccodegen-units=4",
+      "--crate-type=cdylib",
+      "--crate-name=consensus_types",
+      "-Csave-temps",
+      "--extern",
+      "hardfork=libhardfork.rlib",
+      "-Clink-arg=-Wl,--unresolved-symbols=ignore-all",
+      "--out-dir=thin",
+      "consensus_types.rs"
+    ]
+  ],
+  "reused_source_sha256": {
+    "consensus_types.rs": "4f5176a6fb5e92fe2de4b5fdf33c67e059edc9fd42c47c0e46f08c38b67be81b",
+    "hardfork.rs": "007e0e377ddecf9f272bf7e5f6564876bb3f5dba7f4a936a5b5598879ee808d6"
+  },
+  "object_sha256": [
+    "326c6fe7d816770ad6531e5b75b00795d3a942e4224776417d16dbeb334a51f7",
+    "ea40eaf31c4fbc32789feea9738641a080c5ec1ce70d0183ea539f1c85edf43a",
+    "6cdbf1c0dbce1b1f043f2fb94c905032f003514e1d54609098bebe4b15a5e2b0",
+    "13035822cdb0ff3acf9675e8bd14f6ee47d8b325d58be4e14002d07751d9ad20"
+  ],
+  "source_symbol": "_ZN108_$LT$alloc..collections..btree..map..Iter$LT$K$C$V$GT$$u20$as$u20$core..iter..traits..iterator..Iterator$GT$4next17h5ea48d2e9d1f7f76E",
+  "source_body_sha256": "9ec580dec86529cb9cf73546c0ba8796ff8314535dac9f76444690d27ffc6b3d",
+  "raw_equal": 522,
+  "equal_outside_relocations": 522,
+  "outside_relocations": 522,
+  "predicted_sha256": "4b7c5867f1521a68d8a6bc858a87c7d703e84aa5c4e37045bf28379caf83f051",
+  "relocations": [
+    {
+      "offset": 511,
+      "type": 2,
+      "addend": -4,
+      "symbol": "anon.45a02ac06e6234dfb2b8439551afbb72.3.llvm.13570498912195722677",
+      "destination": "0x64a3718"
+    },
+    {
+      "offset": 517,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+      "destination": "0x64df830"
+    },
+    {
+      "offset": 526,
+      "type": 2,
+      "addend": -4,
+      "symbol": "anon.45a02ac06e6234dfb2b8439551afbb72.1.llvm.13570498912195722677",
+      "destination": "0x64a2068"
+    },
+    {
+      "offset": 532,
+      "type": 9,
+      "addend": -4,
+      "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+      "destination": "0x64df830"
+    }
+  ],
+  "locations": [
+    {
+      "address": "0x64a3718",
+      "filename_address": "0x43a956",
+      "filename": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      "length": 95,
+      "line": 534,
+      "column": 47,
+      "bytes": "00000000000000005f00000000000000160200002f000000",
+      "source_sha256": "42880854208933f26ec75a00048b4838d1f6b6ee06bc78a506ed7de060c4a4d5"
+    },
+    {
+      "address": "0x64a2068",
+      "filename_address": "0x43a956",
+      "filename": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/navigate.rs",
+      "length": 95,
+      "line": 161,
+      "column": 36,
+      "bytes": "00000000000000005f00000000000000a100000024000000",
+      "source_sha256": "6daebd8d299e149b99a3b33c623d3ba2f1d395768fd7d63143fa97dd71a05cda"
+    }
+  ],
+  "panic_callee": {
+    "start": "0x1680c10",
+    "end": "0x1680c29"
+  },
+  "direct_callers": [
+    [
+      81396064,
+      81397015,
+      81396629,
+      85176832,
+      "2837556aa972d192f57f44f650316aa4432c37a45ef43482c38b859689426164"
+    ],
+    [
+      81409504,
+      81410455,
+      81410069,
+      85176832,
+      "0e72f45379bf4167b677923ae5673f617f9dc870434687ab5c0841d6d1ae7e97"
+    ],
+    [
+      81789280,
+      81790608,
+      81789701,
+      85176832,
+      "bff0bbeb27d15df3ba1008e78413ff7ecd7fd947dbbb07c1d08ed084ae11b351"
+    ],
+    [
+      81789280,
+      81790608,
+      81790163,
+      85176832,
+      "bff0bbeb27d15df3ba1008e78413ff7ecd7fd947dbbb07c1d08ed084ae11b351"
+    ],
+    [
+      81789280,
+      81790608,
+      81790286,
+      85176832,
+      "bff0bbeb27d15df3ba1008e78413ff7ecd7fd947dbbb07c1d08ed084ae11b351"
+    ],
+    [
+      83879936,
+      83881822,
+      83880277,
+      85176832,
+      "0b582732a18a287d008baa64c229fc7445f7980eb124bfa496431e948bd42eb9"
+    ],
+    [
+      84045216,
+      84047102,
+      84045557,
+      85176832,
+      "ae2ec2c8b8800b584c73f9e6afee3a6f202746d8a706cca3bc941631c6304c83"
+    ],
+    [
+      84857920,
+      84858394,
+      84858115,
+      85176832,
+      "df9bf659126e63216709b729c0a561d32e92db10d3805a830c5d295b33cc3a16"
+    ],
+    [
+      84858400,
+      84858874,
+      84858595,
+      85176832,
+      "2f1ff552948d1b1f7e19963d67a5c181ca9c17dffdb25d5e15fc14a3d3afb3c5"
+    ],
+    [
+      84858880,
+      84859354,
+      84859075,
+      85176832,
+      "f6a15934c83cf19ec6bb305815e6777dfec7c9be19dd8d047ad575ae5acbaecc"
+    ],
+    [
+      86465056,
+      86466393,
+      86465576,
+      85176832,
+      "24c4721a4fe950a4c58dc1f1b1923b0b3ce6747c07efda98736297130d9a515b"
+    ],
+    [
+      86734864,
+      86735695,
+      86735363,
+      85176832,
+      "2ba838b3d9b438c869b0472e34fab7a6d6e2b687f7748480aacfdde478cec57c"
+    ],
+    [
+      86825552,
+      86826889,
+      86826072,
+      85176832,
+      "908e9fe204c90df339f83a4c3d170a0368c56990bb2ac553c701b00b335ce6de"
+    ],
+    [
+      86863120,
+      86863951,
+      86863619,
+      85176832,
+      "f6dddb4042d1ca38578ac30f77628314bc9aa30ca46db4ccc4a7671980a622ea"
+    ],
+    [
+      93714560,
+      93715735,
+      93715304,
+      85176832,
+      "addaeb1b8d2a0f3f98ab78d9ad7d14f4d31e45a4a68578d7293133d5b7c8f44c"
+    ],
+    [
+      95208304,
+      95209160,
+      95208399,
+      85176832,
+      "d42fbe5559f4922bea62753f7cd24f00184d20c6efd1cd408f412983ec36cd79"
+    ],
+    [
+      95208304,
+      95209160,
+      95208851,
+      85176832,
+      "d42fbe5559f4922bea62753f7cd24f00184d20c6efd1cd408f412983ec36cd79"
+    ],
+    [
+      95926528,
+      95927384,
+      95926623,
+      85176832,
+      "48788114df0df6a8beba638ad45cf85582c0fe6fa026332880293aa4bbfd8f1f"
+    ],
+    [
+      95926528,
+      95927384,
+      95927075,
+      85176832,
+      "48788114df0df6a8beba638ad45cf85582c0fe6fa026332880293aa4bbfd8f1f"
+    ]
+  ],
+  "rejected_e8_candidates": [],
+  "relative_entry_pointers": [],
+  "standalone_negative": {
+    "length": 522,
+    "sha256": "642d640a20a54ad2bfe28ffb73501b2289902408b4e92c02d98e248e758a363a"
+  },
+  "controls": {
+    "target_byte_flips": 538,
+    "relocation_flips": 4,
+    "location_flips": 2,
+    "truncation": 1
+  },
+  "original_fdes": [
+    {
+      "fde": 20059632,
+      "cie": 17028612,
+      "start": 85176832,
+      "end": 85177370,
+      "lsda": 3733012
+    }
+  ]
+}

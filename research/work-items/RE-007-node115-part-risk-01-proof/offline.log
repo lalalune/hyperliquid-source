@@ -1,0 +1,54 @@
+RE-007 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0x12427cc [0x3bfb650,0x3bfbeee) 73ffc6bdbd2cd57e2d0d87022f839a5f380a0575a368835a2c6ab007883a2192
+FDE 0x12428c8 [0x3bfd3c0,0x3bfdb3c) 144dd992ad4535fa08c26f6602c2ea5004d57a58ee485975f1ed820cd636e94d
+FDE 0x125d6bc [0x3d5e540,0x3d5e817) 6b53388acb0349d3a2e5f83c7e61cdcb7a53ff1fc42f970bc8df7a5a519a67a4
+fraction 0.01 upper 1.01 format b'\x1fcould not distribute remainder=\xc0\x11 to match exactly\x00'
+rejected mutated branch 0x3bfd54d jae 0x3bfd85b
+rejected mutated branch 0x3bfd55f jae 0x3bfd85b
+3bfbc83 f20f1005bdd185fc movsd xmm0, qword ptr [rip - 0x37a2e43]
+3bfbc96 e825170000 call 0x3bfd3c0
+3bfd3d1 f20f11442428 movsd qword ptr [rsp + 0x28], xmm0
+3bfd4d6 e865101600 call 0x3d5e540
+3bfd512 488b4c2420 mov rcx, qword ptr [rsp + 0x20]
+3bfd517 4c8b6c2438 mov r13, qword ptr [rsp + 0x38]
+3bfd51c 4889c8 mov rax, rcx
+3bfd51f 4c29e8 sub rax, r13
+3bfd522 48898c24b0000000 mov qword ptr [rsp + 0xb0], rcx
+3bfd52a 0f8318030000 jae 0x3bfd848
+3bfd530 4929cd sub r13, rcx
+3bfd533 4c89ac2438010000 mov qword ptr [rsp + 0x138], r13
+3bfd53b 660f57c0 xorpd xmm0, xmm0
+3bfd53f f20f104c2428 movsd xmm1, qword ptr [rsp + 0x28]
+3bfd545 660f2ec8 ucomisd xmm1, xmm0
+3bfd549 4c893c24 mov qword ptr [rsp], r15
+3bfd54d 0f8208030000 jb 0x3bfd85b
+3bfd553 f20f10055dbb85fc movsd xmm0, qword ptr [rip - 0x37a44a3]
+3bfd55b 660f2ec1 ucomisd xmm0, xmm1
+3bfd55f 0f82f6020000 jb 0x3bfd85b
+3bfd675 4939ed cmp r13, rbp
+3bfd678 0f866a020000 jbe 0x3bfd8e8
+3bfd693 e9c6010000 jmp 0x3bfd85e
+3bfd85b 4c89e8 mov rax, r13
+3bfd85e 4885c0 test rax, rax
+3bfd861 0f8481000000 je 0x3bfd8e8
+3bfd867 488d842438010000 lea rax, [rsp + 0x138]
+3bfd86f 48898424e0000000 mov qword ptr [rsp + 0xe0], rax
+3bfd877 488b056aa08e02 mov rax, qword ptr [rip + 0x28ea06a]
+3bfd87e 48898424e8000000 mov qword ptr [rsp + 0xe8], rax
+3bfd886 488d352a4c84fc lea rsi, [rip - 0x37bb3d6]
+3bfd8a1 ff15411e8e02 call qword ptr [rip + 0x28e1e41]
+3bfd8c4 6641c7060901 mov word ptr [r14], 0x109
+3d5e63b f2450f5ecb divsd xmm9, xmm11
+3d5e66e f2450f58da addsd xmm11, xmm10
+3d5e673 f2450f59cb mulsd xmm9, xmm11
+3d5e695 f24d0f2cd9 cvttsd2si r11, xmm9
+3d5e6e1 4d01fa add r10, r15
+single holder target 18014398509481983 excess 1
+single holder target 1152921504606846939 excess 37
+cargo +1.95.0 test -j 2 --offline --locked --target-dir work/risk01-target --manifest-path src/clearinghouse/Cargo.toml --test spot_clawback_115
+
+running 2 tests
+test fraction_is_unused_without_an_excess ... ok
+test skipped_clawback_reports_the_untrimmed_remainder ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

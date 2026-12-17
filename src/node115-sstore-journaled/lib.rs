@@ -341,6 +341,8 @@ pub enum Entry {
     CodeChange {
         address: Address,
     },
+    /// Tag 12 stops checkpoint traversal before the dispatcher is called.
+    ReplayStop,
 }
 
 impl Entry {
@@ -357,6 +359,7 @@ impl Entry {
             Entry::StorageChanged { .. } => 8,
             Entry::StorageWarmed { .. } => 9,
             Entry::CodeChange { .. } => 11,
+            Entry::ReplayStop => 12,
         }
     }
 }
@@ -1055,6 +1058,8 @@ pub fn revert_entry(
         accounts.get_mut(address).ok_or(RevertFault::MissingAccount)
     }
     match entry {
+        // A traversal marker has no standalone account effect.
+        Entry::ReplayStop => return Ok(()),
         Entry::AccountWarmed { address } => first(accounts, address)?.status |= 0x10,
         Entry::AccountDestroyed {
             mode,
@@ -1143,7 +1148,7 @@ pub fn revert_entry(
 /// The journal part of checkpoint revert `0x29710e0`: the journal length is
 /// set to the checkpoint before the loop (`0x2971159`), then the removed
 /// entries are undone newest first with flag `spec >= 3` (`0x29711ab`).
-/// Depth, logs and the watermark are outside this module. Where the native
+/// See [revert_checkpoint] for depth, logs and the watermark. Where the native
 /// arm panics, this returns the fault after the cut, the newer undos and any
 /// first-account write of a failing tag 1 or 4 arm.
 pub fn revert_to(host: &mut Host, checkpoint: usize, spec: u8) -> Result<(), RevertFault> {
@@ -1152,7 +1157,40 @@ pub fn revert_to(host: &mut Host, checkpoint: usize, spec: u8) -> Result<(), Rev
     }
     let removed = host.journal.split_off(checkpoint);
     for entry in removed.iter().rev() {
+        if matches!(entry, Entry::ReplayStop) {
+            break;
+        }
         revert_entry(&mut host.accounts, entry, spec >= 3)?;
     }
     Ok(())
+}
+
+/// Three words at +0, +8 and +0x10 of argument two to 0x29710e0.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Checkpoint {
+    pub logs: usize,
+    pub journal: usize,
+    pub watermark: u64,
+}
+
+/// Non-journal state of the frame. Log contents and native drop glue are opaque.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct FrameState<L> {
+    pub logs: Vec<L>,
+    pub depth: u64,
+    pub watermark: u64,
+}
+
+/// Revert the frame even when the journal needs no undo. The three updates
+/// precede the first call through 0x64e6d68 and survive a modeled undo fault.
+pub fn revert_checkpoint<L>(
+    host: &mut Host,
+    frame: &mut FrameState<L>,
+    checkpoint: Checkpoint,
+    spec: u8,
+) -> Result<(), RevertFault> {
+    frame.depth = frame.depth.saturating_sub(1);
+    frame.logs.truncate(checkpoint.logs);
+    frame.watermark = frame.watermark.min(checkpoint.watermark);
+    revert_to(host, checkpoint.journal, spec)
 }

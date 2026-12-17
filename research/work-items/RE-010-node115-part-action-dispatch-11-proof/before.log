@@ -1,0 +1,20 @@
+running 1 test
+test rounded_negative_zero_returns_a_compact_replacement ... FAILED
+
+failures:
+
+---- rounded_negative_zero_returns_a_compact_replacement stdout ----
+
+thread 'rounded_negative_zero_returns_a_compact_replacement' (38006) panicked at tests/quantity_zero.rs:11:9:
+assertion `left == right` failed: -0.0
+  left: 16
+ right: 3
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    rounded_negative_zero_returns_a_compact_replacement
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test quantity_zero`

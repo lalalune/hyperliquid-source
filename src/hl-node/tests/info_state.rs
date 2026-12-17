@@ -47,7 +47,11 @@ fn requests_without_backing_state_fail_instead_of_reporting_zero() {
         "spotClearinghouseState",
         "webData2",
     ];
-    assert!(ask("delegatorSummary").body.contains(r#""undelegated":1000,"#));
+    // No native token at +0x80, even though the local staking ledger has a balance.
+    assert_eq!(
+        ask("delegatorSummary").body,
+        r#"{"delegated":"0.0","undelegated":"0.0","totalPendingWithdrawal":"0.0","nPendingWithdrawals":0}"#
+    );
     for name in of_user {
         assert_eq!(ask(name).status_code, 200, "{name}");
         // Only `webData2` can be asked without a user, and no state answers that.
@@ -129,5 +133,60 @@ fn spot_balances_are_answered_in_the_json_of_node_115() {
             r#"{"coin":"PURR","token":2,"total":"3.0","hold":"1.0","entryNtl":"12.5"}]}"#
         )
     );
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn delegator_summary_uses_the_native_unit_and_the_requested_users_pending_rows() {
+    use node115_staking::delegation::UserDelegation;
+    use node115_staking::jailing::JailingTime;
+
+    let dir = std::env::temp_dir().join(format!("hl-delegator-info-{}", std::process::id()));
+    let mut state = NodeEngine::open_or_restore(ChainName::Testnet, &dir).unwrap();
+    for (name, wei_decimals) in [("USDC", 8), ("HYPE", 3)] {
+        state.register_spot_token(SpotTokenSpec { name: name.into(), sz_decimals: 1, wei_decimals });
+    }
+    let user = [7; 20];
+    let other = [8; 20];
+    let now = JailingTime::EPOCH;
+    state.credit_staking_balance(user, 4_321);
+    state.credit_staking_balance(other, 100);
+    for (owner, amount) in [(user, 400), (user, 31), (other, 100)] {
+        state.queue_staking_withdrawal(now, owner, amount).unwrap();
+    }
+    let stake = |amount| UserDelegation { amount, locked_until: now };
+    state.delegations_mut().user_delegations.insert(user, [([1; 20], stake(123)), ([2; 20], stake(500))].into());
+    let only_stake = [9; 20];
+    state.delegations_mut().user_delegations.insert(only_stake, [([2; 20], stake(27))].into());
+    let overflow = [10; 20];
+    state.delegations_mut().user_delegations.insert(overflow, [([1; 20], stake(u64::MAX)), ([2; 20], stake(1))].into());
+
+    let snap = state.info_state_snapshot(0);
+    let engine = Arc::new(RwLock::new(state));
+    let server = LocalHttpServer::start(
+        Arc::clone(&engine),
+        HttpServerConfig {
+            bind_addr: SocketAddr::from((Ipv4Addr::LOCALHOST, 0)),
+            serve_info: true,
+            serve_evm_rpc: false,
+        },
+    )
+    .unwrap();
+    for (owner, expected) in [
+        (user, r#"{"delegated":"0.623","undelegated":"3.89","totalPendingWithdrawal":"0.431","nPendingWithdrawals":2}"#),
+        (other, r#"{"delegated":"0.0","undelegated":"0.0","totalPendingWithdrawal":"0.1","nPendingWithdrawals":1}"#),
+        (only_stake, r#"{"delegated":"0.027","undelegated":"0.0","totalPendingWithdrawal":"0.0","nPendingWithdrawals":0}"#),
+        (overflow, r#"{"delegated":"0.0","undelegated":"0.0","totalPendingWithdrawal":"0.0","nPendingWithdrawals":0}"#),
+    ] {
+        let address = hl_node::engine::format_hex_20(&owner);
+        let body = format!(r#"{{"type":"delegatorSummary","user":"{address}"}}"#);
+        let reply = http_post(server.local_addr(), "/info", &body).unwrap();
+        assert_eq!(reply.status_code, 200);
+        assert_eq!(reply.body, expected);
+        let mut bytes = Vec::new();
+        snap.delegator_summaries[&owner].write_json(&mut bytes).unwrap();
+        assert_eq!(bytes, expected.as_bytes());
+    }
+    server.stop();
     let _ = std::fs::remove_dir_all(&dir);
 }

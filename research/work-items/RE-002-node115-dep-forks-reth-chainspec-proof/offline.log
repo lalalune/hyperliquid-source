@@ -1,0 +1,49 @@
+RE-002 #3929 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x64be3f8 z_forks/reth-chainspec/src/spec.rs 1220 36
+0x64be410 z_forks/reth-chainspec/src/spec.rs 1222 31
+call 0x4345366 via 0x64ea6f8 -> 0x5bcc8d0
+call 0x43453d0 via 0x64ea700 -> 0x5bccf90
+FDE 0x4345010..0x4345473 instructions=159
+FDE 0x5bcc6c0..0x5bcc7b0 instructions=54
+call 0x5bcceb7 via 0x64ec1f8 -> 0x5bcc6c0
+FDE 0x5bcce70..0x5bccf82 instructions=65
+call 0x5bcca37 via 0x64ec220 -> 0x5bcce70
+FDE 0x5bcc9f0..0x5bccb02 instructions=65
+call 0x5bccb57 via 0x64ec218 -> 0x5bcc9f0
+FDE 0x5bccb10..0x5bccc22 instructions=65
+call 0x5bccd97 via 0x64ec228 -> 0x5bccb10
+FDE 0x5bccd50..0x5bcce62 instructions=65
+call 0x5bcc7f7 via 0x64ec208 -> 0x5bccd50
+FDE 0x5bcc7b0..0x5bcc8c2 instructions=65
+call 0x5bccc77 via 0x64ec200 -> 0x5bcc7b0
+FDE 0x5bccc30..0x5bccd42 instructions=65
+call 0x5bcc917 via 0x64ec210 -> 0x5bccc30
+FDE 0x5bcc8d0..0x5bcc9ef instructions=68
+FDE 0x5bccf90..0x5bcd9e5 instructions=387
+FDE 0x5bd51a0..0x5bd5668 instructions=297
+fill=0x55 propagated=17 prefix=896
+fill=0xaa propagated=17 prefix=896
+0x5bcc70c  0 Frontier 2 0
+0x5bcc75c  2 Dao 2 0
+0x5bccede  1 Homestead 2 0
+0x5bccf27  3 Tangerine 2 0
+0x5bcca5e  4 SpuriousDragon 2 0
+0x5bccaa7  5 Byzantium 2 0
+0x5bccb7e  6 Constantinople 2 0
+0x5bccbc7  7 Petersburg 2 0
+0x5bccdbe  8 Istanbul 2 0
+0x5bcce07  9 MuirGlacier 2 0
+0x5bcc81e 10 Berlin 2 0
+0x5bcc867 11 London 2 0
+0x5bccc9e 12 ArrowGlacier 2 0
+0x5bccce7 13 GrayGlacier 2 0
+0x5bcc94b 14 Paris 0 0 0 0 0 0
+0x5bcc994 15 Shanghai 4 0
+0x43453a2 16 Cancun 4 0
+rustc 1.95.0 (59807616e 2026-04-14)
+pair object relocations 10
+pair MISMATCH first=+0x1 rust=204 4156534881ecf803 target=274 4157415641554154
+Rust matches 17/17 requests under both fills
+REJECT fork 0x5bcc758 2->1 row=1 Homestead 2 0
+REJECT timestamp 0x4345382 0->1 row=16 Cancun 4 1
+REJECT slot 0x64ec210 -> 0x5bcc7b0 lost ArrowGlacier, GrayGlacier

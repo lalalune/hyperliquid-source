@@ -1,0 +1,112 @@
+RE-009 #3923 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+3.12.3 capstone 5.0.7 pyelftools 0.32
+RELATIVE 0x64b6818 0x9383c5
+RELATIVE 0x64dfc28 0x1457050
+RELATIVE 0x64e0a98 0x1689420
+RELATIVE 0x64e7468 0x595aff0
+FDE 0xcc3c50 0x1689420 266 68 272b78e5965e5eae42ee422df452c5eb1c93bf219b05bde97fa72aea3604edc4
+FDE 0x117c600 0x2af0660 16257 2688 8e90b7b9af8aba89a03905047677e56f0729ecda03fc1a48615c35d2636d6ab6
+FDE 0x1196944 0x2cbbbe0 16479 2722 cc89ac6ccf53deef7112e7f1d98580da53b137c02f40d69b126fef7392d61d40
+FDE 0x1390c8c 0x595aff0 432 91 82412ede0b4b4a1b9cf14b4874f78f1a9377028311023435f153105eef403aba
+2af07aa 4c8bb424d8240000 mov r14, qword ptr [rsp + 0x24d8]
+2af07b2 498b7618 mov rsi, qword ptr [r14 + 0x18]
+2af07b6 0fb67b22 movzx edi, byte ptr [rbx + 0x22]
+2af07ba ff15a86c9f03 call qword ptr [rip + 0x39f6ca8]
+2af07c0 4885c0 test rax, rax
+2af07c3 488b3c24 mov rdi, qword ptr [rsp]
+2af07c7 0f8548300000 jne 0x2af3815
+2af07cd 488db42458210000 lea rsi, [rsp + 0x2158]
+2af07d5 bab8030000 mov edx, 0x3b8
+2af3815 4889842490000000 mov qword ptr [rsp + 0x90], rax
+2af381d 488d842490000000 lea rax, [rsp + 0x90]
+2af3825 4889842450010000 mov qword ptr [rsp + 0x150], rax
+2af382d 488b05f4c39e03 mov rax, qword ptr [rip + 0x39ec3f4]
+2af3834 4889842458010000 mov qword ptr [rsp + 0x158], rax
+2af383c 488d05798494fd lea rax, [rip - 0x26b7b87]
+2cbc525 4c8bb424d0300000 mov r14, qword ptr [rsp + 0x30d0]
+2cbc52d 498b7618 mov rsi, qword ptr [r14 + 0x18]
+2cbc531 0fb67b22 movzx edi, byte ptr [rbx + 0x22]
+2cbc535 ff152daf8203 call qword ptr [rip + 0x382af2d]
+2cbc53b 4885c0 test rax, rax
+2cbc53e 0f852f290000 jne 0x2cbee73
+2cbc544 488db424502d0000 lea rsi, [rsp + 0x2d50]
+2cbc54c bab8030000 mov edx, 0x3b8
+2cbee73 48898424a0000000 mov qword ptr [rsp + 0xa0], rax
+2cbee7b 488d8424a0000000 lea rax, [rsp + 0xa0]
+2cbee83 4889842440010000 mov qword ptr [rsp + 0x140], rax
+2cbee8b 488b05960d8203 mov rax, qword ptr [rip + 0x3820d96]
+2cbee92 4889842448010000 mov qword ptr [rsp + 0x148], rax
+2cbee9a 488d051bce77fd lea rax, [rip - 0x28831e5]
+595affb 4889f3 mov rbx, rsi
+595affe 89fd mov ebp, edi
+595b000 488d3511b8b500 lea rsi, [rip + 0xb5b811]
+595b007 488dbc2488000000 lea rdi, [rsp + 0x88]
+595b00f e8cc79feff call 0x59429e0
+595b014 4c8bb42490000000 mov r14, qword ptr [rsp + 0x90]
+595b01c 488b942498000000 mov rdx, qword ptr [rsp + 0x98]
+595b024 488d0d4db7b500 lea rcx, [rip + 0xb5b74d]
+595b02b 488d7c2410 lea rdi, [rsp + 0x10]
+595b030 4c89f6 mov rsi, r14
+595b033 e8f80478ff call 0x50db530
+595b038 488bb42488000000 mov rsi, qword ptr [rsp + 0x88]
+595b040 4885f6 test rsi, rsi
+595b043 740b je 0x595b050
+595b045 4c89f7 mov rdi, r14
+595b048 31d2 xor edx, edx
+595b04a ff155044b800 call qword ptr [rip + 0xb84450]
+595b050 488b442410 mov rax, qword ptr [rsp + 0x10]
+595b055 4c8b742418 mov r14, qword ptr [rsp + 0x18]
+595b05a 4889c1 mov rcx, rax
+595b05d 48f7d9 neg rcx
+595b060 0f80f0000000 jo 0x595b156
+595b0d4 400fb6d5 movzx edx, bpl
+595b0d8 488d7c2410 lea rdi, [rsp + 0x10]
+595b0dd 488db42488000000 lea rsi, [rsp + 0x88]
+595b0e5 31c9 xor ecx, ecx
+595b0e7 e864eb77ff call 0x50d9c50
+595b0ec 837c241001 cmp dword ptr [rsp + 0x10], 1
+595b0f1 7507 jne 0x595b0fa
+595b0f3 4c8b742418 mov r14, qword ptr [rsp + 0x18]
+595b0f8 eb4f jmp 0x595b149
+595b0fa 488b442440 mov rax, qword ptr [rsp + 0x40]
+595b0ff 48891c24 mov qword ptr [rsp], rbx
+595b103 4889442408 mov qword ptr [rsp + 8], rax
+595b108 4839c3 cmp rbx, rax
+595b10b 7505 jne 0x595b112
+595b10d 4531f6 xor r14d, r14d
+595b110 eb37 jmp 0x595b149
+595b112 4889e0 mov rax, rsp
+595b115 4889442410 mov qword ptr [rsp + 0x10], rax
+595b11a 488b057759b800 mov rax, qword ptr [rip + 0xb85977]
+595b121 4889442418 mov qword ptr [rsp + 0x18], rax
+595b126 488d4c2408 lea rcx, [rsp + 8]
+595b12b 48894c2420 mov qword ptr [rsp + 0x20], rcx
+595b130 4889442428 mov qword ptr [rsp + 0x28], rax
+595b135 488d3d3d6cadfa lea rdi, [rip - 0x55293c3]
+595b13c 488d742410 lea rsi, [rsp + 0x10]
+595b141 e8babc0000 call 0x5966e00
+595b146 4989c6 mov r14, rax
+595b149 488dbc2488000000 lea rdi, [rsp + 0x88]
+595b151 e8daadffff call 0x5955f30
+595b156 4c89f0 mov rax, r14
+595b159 4881c400010000 add rsp, 0x100
+595b160 5b pop rbx
+595b161 415e pop r14
+595b163 5d pop rbp
+595b164 c3 ret
+rejected 0x595b10b at 0x595b10b
+rejected 0x595b12a at 0x595b126
+1689429 4c8b07 mov r8, qword ptr [rdi]
+168942c b814000000 mov eax, 0x14
+1689431 488d3dda55defe lea rdi, [rip - 0x121aa26]
+1689438 4c89c2 mov rdx, r8
+168943b 4981f8e8030000 cmp r8, 0x3e8
+1689442 726f jb 0x16894b3
+cargo +1.95.0 test --offline --locked -j2 --manifest-path src/node115-abci/Cargo.toml --test startup_hardfork -- --nocapture
+read-error failed to validate hardfork version: read
+resolve-error failed to validate hardfork version: resolve
+version 0 0 ok
+version 18446744073709551615 18446744073709551615 ok
+version 0 18446744073709551615 failed to validate hardfork version: unexpected state hardfork version: 0, expected hardfork version: 18446744073709551615
+version 9223372036854775808 0 failed to validate hardfork version: unexpected state hardfork version: 9223372036854775808, expected hardfork version: 0
+PASS 6/6 cases, 2/2 corruptions rejected
