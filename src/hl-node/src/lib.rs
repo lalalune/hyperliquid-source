@@ -24,6 +24,7 @@ pub mod perp_ledger;
 mod spot_send;
 pub mod spot_state;
 mod usd;
+mod validators;
 pub mod wiring;
 
 pub use action_dispatch;

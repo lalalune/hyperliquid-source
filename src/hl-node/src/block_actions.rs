@@ -40,6 +40,7 @@ use node115_orderbook::Books;
 use node115_staking::{STATUS_UNKNOWN_USER, SignerClass, StakingChain, action_class};
 use node115_staking::delegation::DelegationState;
 use node115_staking::jailing::JailingTime;
+use node115_staking::validator_lifecycle::ValidatorLifecycleState;
 use node115_staking::withdrawal_queue::{
     TAG_INSUFFICIENT_WITHDRAW_BALANCE, TAG_LONG_TERM_STAKING_LOCKED, WithdrawalQueueState,
 };
@@ -53,6 +54,7 @@ use crate::modify;
 use crate::perp_ledger::{self, PerpLedger};
 use crate::spot_send::{self, TokenIds};
 use crate::usd;
+use crate::validators;
 
 /// Blocks without this prefix carry opaque bytes, which are only hashed.
 const MAGIC: [u8; 8] = *b"HLNACT01";
@@ -115,6 +117,7 @@ enum Step {
     Leverage(leverage::Request),
     Modify(modify::Request),
     Delegate(delegation::Request),
+    Validator(validators::Request),
 }
 
 #[derive(Debug)]
@@ -212,6 +215,10 @@ pub(crate) fn plan(
                     }
                     _ => return Err(refuse("malformed")),
                 }
+            }
+            // As for `tokenDelegate`.
+            ("CValidatorAction", _) if ledgers.delegations.current_epoch.is_some() => {
+                Step::Validator(validators::Request::decode(record.action).ok_or_else(|| refuse("malformed"))?)
             }
             // #115 panics without a DEX.
             ("usdClassTransfer", _) if !ledgers.perps.markets.is_empty() => {
@@ -368,7 +375,7 @@ impl Plan {
             .map(|action| (action.signer.and_then(|signer| account(ledgers, signer, action.known_user)), action))
             .collect();
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, .. } = ledgers;
         perps.with_exchange(books, |ex, perps, books| {
             let time_ms = replay.time_ms;
             let mut state = State {
@@ -389,6 +396,7 @@ impl Plan {
                     native_token,
                     withdrawals,
                     delegations,
+                    validators,
                     spot,
                 },
             };
@@ -448,6 +456,7 @@ struct Staking<'a> {
     native_token: Option<usize>,
     withdrawals: &'a mut WithdrawalQueueState,
     delegations: &'a mut DelegationState,
+    validators: &'a mut ValidatorLifecycleState,
     spot: &'a mut SpotClearinghouse,
 }
 
@@ -533,6 +542,18 @@ impl Staking<'_> {
         delegation::run(self.delegations, self.withdrawals, self.chain, self.now, user, request)
     }
 
+    /// `0x2c0f350` and `0x2c77640`
+    fn validator(&mut self, user: Address, request: validators::Request) -> Result<Result<(), u16>, String> {
+        let context = validators::Context {
+            stakes: self.delegations,
+            queue: self.withdrawals,
+            chain: self.chain,
+            now: self.now,
+            native_token: self.native_token.is_some(),
+        };
+        validators::run(self.validators, context, user, request)
+    }
+
     /// `0x2c17820` and `0x2c3d2e0`. Accounts have no class here, so nothing is
     /// prepared before it.
     fn deposit(&mut self, user: Address, wei: u64) -> Result<(), u16> {
@@ -587,7 +608,8 @@ impl Planned {
             | Step::DustingOptOut(_)
             | Step::ApproveAgent { .. }
             | Step::Leverage(_)
-            | Step::Delegate(_) => ActionWeight::ONE,
+            | Step::Delegate(_)
+            | Step::Validator(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
             // 1 for a `modify`.
@@ -627,6 +649,10 @@ impl Planned {
             Step::Delegate(request) => state
                 .staking
                 .delegate(signer, request)?
+                .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied),
+            Step::Validator(request) => state
+                .staking
+                .validator(signer, request)?
                 .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied),
             Step::ClassTransfer { amount, to_perp } => {
                 let dex = state.ex.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
@@ -1086,6 +1112,7 @@ mod tests {
             native_token: Some(1),
             withdrawals: &mut withdrawals,
             delegations: &mut DelegationState::default(),
+            validators: &mut ValidatorLifecycleState::default(),
             spot: &mut spot,
         });
         let left = spot.user_balance(&USER, 1);

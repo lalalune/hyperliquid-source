@@ -1018,6 +1018,17 @@
   }
  },
  "control": {
+  "outer_collect": {
+   "start": "0x1533700",
+   "end": "0x15339f8",
+   "object": "cgu.02.rcgu.o",
+   "bytes": 478,
+   "relocation_fields": 15,
+   "relocation_bytes": 60,
+   "non_relocation_differences": 642,
+   "first_difference": "0x153370a",
+   "unlinked_sha256": "4cee348f7ecd54cc6a9ff6a7f9043a7d28a87c96015a4bd26c52c639c61e759f"
+  },
   "from_iter": {
    "start": "0x1533a00",
    "end": "0x1533d31",
@@ -1042,6 +1053,200 @@
   }
  },
  "lto": {
+  "outer_collect": {
+   "start": "0x1533700",
+   "end": "0x15339f8",
+   "object": "lto.32fcdf59bd5ff253-cgu.3.rcgu.o.rcgu.o",
+   "bytes": 760,
+   "relocation_fields": 20,
+   "relocation_bytes": 80,
+   "non_relocation_differences": 0,
+   "first_difference": null,
+   "unlinked_sha256": "920e7777d115d3f3b59897c016e2df535764970e4db9b825de7dc970b48e33d3",
+   "distinct_call_targets": 7,
+   "relocations": [
+    {
+     "offset": 117,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "alloc::raw_vec::handle_error",
+     "destination": "0x64df498",
+     "check": "got-relative-fde:0x141e264"
+    },
+    {
+     "offset": 142,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "destination": "0x64df480",
+     "check": "got-relative-fde:0x6355830"
+    },
+    {
+     "offset": 279,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<core::iter::adapters::map::Map<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>>, arb_probe::contract_addresses::{closure#0}> as core::iter::traits::iterator::Iterator>::fold::<(), core::iter::traits::iterator::Iterator::for_each::call<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>), <alloc::vec::Vec<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>)>>::extend_trusted<core::iter::adapters::map::Map<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>>, arb_probe::contract_addresses::{closure#0}>>::{closure#0}>::{closure#0}>",
+     "destination": "0x155c8d0",
+     "check": "fde-start"
+    },
+    {
+     "offset": 359,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "destination": "0x64df480",
+     "check": "got-relative-fde:0x6355830"
+    },
+    {
+     "offset": 468,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::node::NodeRef<alloc::collections::btree::node::marker::Owned, ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>, alloc::collections::btree::node::marker::LeafOrInternal>>::bulk_push::<alloc::collections::btree::dedup_sorted_iter::DedupSortedIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>, alloc::vec::into_iter::IntoIter<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>)>>, alloc::alloc::Global>",
+     "destination": "0x149c130",
+     "check": "fde-start"
+    },
+    {
+     "offset": 532,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "destination": "0x64df4a0",
+     "check": "got-relative-fde:0x635de30"
+    },
+    {
+     "offset": 573,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::raw_vec::RawVecInner<_>>::reserve::do_reserve_and_handle::<alloc::alloc::Global>",
+     "destination": "0x14cac50",
+     "check": "fde-start"
+    },
+    {
+     "offset": 609,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::slice::sort::shared::smallsort::insertion_sort_shift_left::<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>), <[(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>)]>::sort_by<<alloc::collections::btree::map::BTreeMap<ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>> as core::iter::traits::collect::FromIterator<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>)>>::from_iter<core::iter::adapters::map::Map<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>>, arb_probe::contract_addresses::{closure#0}>>::{closure#0}>::{closure#0}>",
+     "destination": "0x14c6e60",
+     "check": "fde-start"
+    },
+    {
+     "offset": 630,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "alloc::alloc::handle_alloc_error",
+     "destination": "0x64df490",
+     "check": "got-relative-fde:0x141e251"
+    },
+    {
+     "offset": 643,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::slice::sort::stable::driftsort_main::<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>), <[(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>)]>::sort_by<<alloc::collections::btree::map::BTreeMap<ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>> as core::iter::traits::collect::FromIterator<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>)>>::from_iter<core::iter::adapters::map::Map<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>>, arb_probe::contract_addresses::{closure#0}>>::{closure#0}>::{closure#0}, alloc::vec::Vec<(ext::EvmChain, alloc::collections::btree::map::BTreeMap<arb_probe::Cid, arb_probe::H160>)>>",
+     "destination": "0x64e0e90",
+     "check": "got-relative-fde:0x152dd30"
+    },
+    {
+     "offset": 661,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".text._RINvNtCs_4core3ptr13drop_in_placeINtNtCs_5alloc3vec3VecTNtCs_3ext8EvmChainINtNtNtNtBL_11collections5btree3map8BTreeMapNtCs_9arb_probe3CidNtB2r_4H160EEEEB2r_",
+     "destination": "0x1537c10",
+     "check": "fde-start"
+    },
+    {
+     "offset": 669,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "check": "got-relative-fde:0x1680cab"
+    },
+    {
+     "offset": 682,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>> as core::ops::drop::Drop>::drop",
+     "destination": "0x15429c0",
+     "check": "fde-start"
+    },
+    {
+     "offset": 690,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "check": "got-relative-fde:0x1680cab"
+    },
+    {
+     "offset": 703,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".text._RINvNtCs_4core3ptr13drop_in_placeINtNtCs_5alloc3vec3VecTNtCs_3ext8EvmChainINtNtNtNtBL_11collections5btree3map8BTreeMapNtCs_9arb_probe3CidNtB2r_4H160EEEEB2r_",
+     "destination": "0x1537c10",
+     "check": "fde-start"
+    },
+    {
+     "offset": 718,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": ".text._RINvNtCs_4core3ptr13drop_in_placeINtNtCs_5alloc3vec3VecTNtCs_3ext8EvmChainINtNtNtNtBL_11collections5btree3map8BTreeMapNtCs_9arb_probe3CidNtB2r_4H160EEEEB2r_",
+     "destination": "0x1537c10",
+     "check": "fde-start"
+    },
+    {
+     "offset": 726,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "check": "got-relative-fde:0x1680cab"
+    },
+    {
+     "offset": 742,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "<alloc::collections::btree::map::IntoIter<ext::EvmChain, alloc::collections::btree::map::BTreeMap<&str, &str>> as core::ops::drop::Drop>::drop",
+     "destination": "0x15429c0",
+     "check": "fde-start"
+    },
+    {
+     "offset": 750,
+     "type": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "destination": "0x63f0a50",
+     "check": "plt:_Unwind_Resume"
+    },
+    {
+     "offset": 756,
+     "type": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "core::panicking::panic_in_cleanup",
+     "destination": "0x64df4c0",
+     "check": "got-relative-fde:0x1680cab"
+    }
+   ]
+  },
   "from_iter": {
    "start": "0x1533a00",
    "end": "0x1533d31",

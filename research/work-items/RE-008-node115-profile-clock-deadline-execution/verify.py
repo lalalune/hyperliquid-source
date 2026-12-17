@@ -15,7 +15,8 @@ The script re-derives every claim in README.md and records.json:
   * byte witnesses for 0x55f4020's deadline path, its +0xb70 field shift and its event call;
   * the converter's (secs, nanos) and the deadline for every case, decoded from chrono's packed date;
   * instruction coverage, seven target controls that must each change a result, and a digest control;
-  * that src/node115-staking/tests/profile_clock_deadline_115.rs holds exactly these results.
+  * that src/node115-staking/tests/profile_clock_deadline_115.rs is exactly the rendering of these results,
+    test code included, so an edit anywhere in it fails the check.
 
     python3 research/work-items/RE-008-node115-profile-clock-deadline-execution/verify.py          # check (~5 s)
     python3 research/work-items/RE-008-node115-profile-clock-deadline-execution/verify.py --write  # regenerate
@@ -670,17 +671,25 @@ fn profile_clocks_unlock_exactly_at_node115_deadline() {
                 .get_mut(&owner)
                 .unwrap()
                 .last_signer_or_ip_change = start;
-            state.last_global_signer_or_ip_change = Some(start);
+            state.last_global_signer_or_ip_change = start;
             if local {
                 state.set_profile_cooldowns(seconds, 0.0);
             } else {
                 state.set_profile_cooldowns(0.0, seconds);
             }
             // With the local cooldown at zero, the local clock rejects only times before `start`.
-            let tag = if local || deadline == start { 0x135 } else { 0x136 };
+            let tag = if local || deadline == start {
+                0x135
+            } else {
+                0x136
+            };
             let before = state.clone();
             let early = state.change_profile(predecessor(deadline), owner, profile());
-            assert_eq!(early.map_err(|e| e.native_tag()), Err(tag), "{name} local={local}");
+            assert_eq!(
+                early.map_err(|e| e.native_tag()),
+                Err(tag),
+                "{name} local={local}"
+            );
             assert_eq!(state, before, "{name} local={local}");
             let on_time = state.change_profile(deadline, owner, profile());
             assert!(on_time.is_ok(), "{name} local={local}: {on_time:?}");
@@ -814,6 +823,8 @@ def main():
                      for row in rows]
     require(parsed == expected_rows, "the Rust table differs from the interpreted results")
     require("assert_eq!(CASES.len(), %d);" % len(rows) in RUST_TEST.read_text(), "Rust test count")
+    require(RUST_TEST.read_text() == render_rust(rows),
+            "the Rust test differs from verify.py's rendering outside the table (hand edit or rustfmt drift)")
     require(json.loads(RECORDS.read_text()) == records, "records.json differs from the re-derived records")
 
     print(json.dumps({key: records[key] for key in ("cases", "coverage", "summary", "results_sha256")}, indent=1))

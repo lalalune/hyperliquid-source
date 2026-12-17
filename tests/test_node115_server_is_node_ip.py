@@ -33,7 +33,7 @@ class ServerIsNodeIp(unittest.TestCase):
 
     def test_answer_is_any_value_equal_to_the_peer(self):
         rows = table("vectors.tsv")
-        self.assertEqual(len(rows), 94)
+        self.assertEqual(len(rows), 164)
         for r in rows:
             values = [] if r["live"] == "-" else [item.split(":")[1] for item in r["live"].split(",")]
             self.assertEqual(r["al"] == "1", ipaddress.IPv4Address(r["query"]) in map(ipaddress.IPv4Address, values), r)
@@ -61,7 +61,7 @@ class ServerIsNodeIp(unittest.TestCase):
             self.assertIn("\tchanged ", line)
         log = (PACKET / "rust-controls.log").read_text(encoding="utf-8").splitlines()
         self.assertTrue(log[0].startswith("baseline\tpass\t"))
-        self.assertEqual([line.split("\t")[1] for line in log[1:]], ["killed"] * 17)
+        self.assertEqual([line.split("\t")[1] for line in log[1:]], ["killed"] * 31)
 
     def test_xadd_site_refuses_other_bytes(self):
         module = load_verifier()

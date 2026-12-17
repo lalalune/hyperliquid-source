@@ -517,3 +517,16 @@ pub fn g_p20_ss16_b(m: &mut L1Map<[u8; 20], SS16>, k: &[u8; 20], v: &SS16) -> us
     m.len()
 }
 
+use bridge::SSOV2;
+
+#[unsafe(no_mangle)]
+pub fn g_u64_ssov2_a(m: &mut L1Map<u64, SSOV2>, k: &u64, v: &SSOV2) {
+    *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
+}
+
+#[unsafe(no_mangle)]
+pub fn g_u64_ssov2_b(m: &mut L1Map<u64, SSOV2>, k: &u64, v: &SSOV2) -> usize {
+    let _ = m.entry(k.clone()).or_insert(v.clone());
+    m.len()
+}
+

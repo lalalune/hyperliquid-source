@@ -1,0 +1,91 @@
+RE-012 #3927 Linux x86-64 #115
+7e74bd62a50e7e813180240add32e1d73adeffb5
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+6ff9060ff076e5194343f4081b7c462a28a6772dde448fe7ec0a22ffcc300100  src/node-runtime/Cargo.lock
+c95995719e04f16f307fdc20400ddf01373aadb31cf4040333025b734d9e30b1  src/node-runtime/src/peer_sync/worker.rs
+49173b1d7b777bf81a2e582c4b2ef169a4bcccfb799c06c7d5eb7d13ebbb6b60  src/node-runtime/src/peer_sync/candidates.rs
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+run_test ()
+{
+    TMPDIR="$PWD/$w" cargo +stable test --locked --offline --manifest-path src/node-runtime/Cargo.toml --target-dir work/w7/build --test gossip_retry_deadline --quiet -- --nocapture --test-threads=1
+}
+first_failure_origin
+f03f5ff745f97519711f2bd92246239f7f454e66314aed0e5721b1c866b49f07  src/node-runtime/tests/gossip_retry_deadline.rs
+
+running 1 test
+discovery_does_not_spend_the_retry_delay --- FAILED
+
+failures:
+
+failures:
+    discovery_does_not_spend_the_retry_delay
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+thread 'discovery_does_not_spend_the_retry_delay' (221963) panicked at tests/gossip_retry_deadline.rs:156:13:
+assertion `left == right` failed: time 7999000001
+  left: 2
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+exit 101
+failure_origin
+23a043ec8c99d571e8d8d48c88928433d9299e65ecac1b7cc5d4e870899a2dce  src/node-runtime/tests/gossip_retry_deadline.rs
+
+running 1 test
+discovery_does_not_spend_the_retry_delay --- FAILED
+
+failures:
+
+failures:
+    discovery_does_not_spend_the_retry_delay
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+thread 'discovery_does_not_spend_the_retry_delay' (220829) panicked at tests/gossip_retry_deadline.rs:83:9:
+assertion failed: self.attempts.fetch_add(1, Relaxed) < 3
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+error: test failed, to rerun pass `--test gossip_retry_deadline`
+exit 101
+floor_tick
+653c40acc223c9cff1db74410f67f3773d0c2730ef9f203e809314e8744c46e4  src/node-runtime/tests/gossip_retry_deadline.rs
+
+running 1 test
+discovery_does_not_spend_the_retry_delay --- FAILED
+
+failures:
+
+failures:
+    discovery_does_not_spend_the_retry_delay
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+thread 'discovery_does_not_spend_the_retry_delay' (221027) panicked at tests/gossip_retry_deadline.rs:156:13:
+assertion `left == right` failed: time 12999999999
+  left: 2
+ right: 1
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+exit 101
+normal
+24bfea5315b43f5723f17ba1676f1d2325c8c97acbfa6dfbe0e5aa9cd6baa641  src/node-runtime/tests/gossip_retry_deadline.rs
+
+running 1 test
+discover=true reply=true deadlines_ns=[12999000001, 18000000000, 23000000000]
+discover=true reply=false deadlines_ns=[12999000001, 18000000000, 23000000000]
+discover=false reply=false deadlines_ns=[5000000000, 10000000000, 15000000000]
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+Refreshed main with test applied
+c3eaab2e8a7289616510d68bb90ba4dff3e9214f
+24bfea5315b43f5723f17ba1676f1d2325c8c97acbfa6dfbe0e5aa9cd6baa641  src/node-runtime/tests/gossip_retry_deadline.rs
+
+running 1 test
+discover=true reply=true deadlines_ns=[12999000001, 18000000000, 23000000000]
+discover=true reply=false deadlines_ns=[12999000001, 18000000000, 23000000000]
+discover=false reply=false deadlines_ns=[5000000000, 10000000000, 15000000000]
+.
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0

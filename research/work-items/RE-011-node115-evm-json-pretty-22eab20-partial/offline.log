@@ -1,0 +1,131 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+[exit 0]
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-json-pretty-22eab20-partial/verify.py --rebuild
+native rebuilt body equals committed: True
+erc20 rebuilt body equals committed: True
+{
+ "native": {
+  "target": {
+   "start": "0x22eab20",
+   "size": 453,
+   "sha256": "59c964de634f7f420ccb6fdeb15aa369b9aeed5e35c630bf791bb3a3f4cd649c"
+  },
+  "built_size": 439,
+  "byte_match": false,
+  "instructions": {
+   "target": 110,
+   "built": 106
+  },
+  "direct_calls": {
+   "target": 8,
+   "built": 8
+  },
+  "target_call_destinations": [
+   "0x26077c0",
+   "0x29fed00",
+   "0x26077c0",
+   "0x298b150",
+   "0x232b070",
+   "0x231e050",
+   "0x231e050",
+   "0x231e050"
+  ],
+  "callers": [
+   "0x25aadef"
+  ],
+  "shape_diff_lines": 6,
+  "target_only": [
+   "cmp byte ptr [rsp + 1], 0",
+   "je L",
+   "mov rsi, qword ptr [r14]",
+   "add r14, 8",
+   "mov rdi, r14"
+  ],
+  "built_only": [
+   "mov rdi, rsp"
+  ]
+ },
+ "erc20": {
+  "target": {
+   "start": "0x22ea830",
+   "size": 746,
+   "sha256": "93a696e6055dd990a5198a0ec464dfc9261851fea8ead77212f858ab539bc54d"
+  },
+  "built_size": 722,
+  "byte_match": false,
+  "instructions": {
+   "target": 176,
+   "built": 169
+  },
+  "direct_calls": {
+   "target": 14,
+   "built": 14
+  },
+  "target_call_destinations": [
+   "0x259bc50",
+   "0x26077c0",
+   "0x298b150",
+   "0x26077c0",
+   "0x298b150",
+   "0x26077c0",
+   "0x29fed00",
+   "0x259fdc0",
+   "0x2339440",
+   "0x232b070",
+   "0x231e050",
+   "0x231e050",
+   "0x231e050",
+   "0x231e050"
+  ],
+  "callers": [
+   "0x25a5d0f",
+   "0x25a7a84",
+   "0x25a7c23"
+  ],
+  "shape_diff_lines": 9,
+  "target_only": [
+   "xor eax, eax",
+   "test byte ptr [rsp], 1",
+   "jne L",
+   "cmp byte ptr [rsp + 1], 0",
+   "je L",
+   "mov rdi, qword ptr [rsp + 8]",
+   "mov rsi, qword ptr [rdi]",
+   "add rdi, 8"
+  ],
+  "built_only": [
+   "mov rdi, rsp"
+  ]
+ }
+}
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-json-pretty-22eab20-partial/verify.py --remarks
+missed SerializeStruct$GT$3end -> L1ToEvmErc20 cost=400 threshold=45
+missed SerializeStruct$GT$3end -> L1ToEvmNative cost=400 threshold=325
+success PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object -> 13serialize_map cost=200 threshold=325
+success PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object -> SerializeMap$GT$3end cost=-14605 threshold=325
+success PrettyFormatter$u20$as$u20$serde_json..ser..Formatter$GT$10end_object -> SerializeMap$GT$3end cost=-14800 threshold=325
+success SerializeMap$GT$3end -> SerializeStruct$GT$3end cost=-14540 threshold=325
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-json-pretty-22eab20-partial/verify.py --cgu 1
+cgu=1 native not emitted as a separate function (inlined into its caller)
+cgu=1 erc20 not emitted as a separate function (inlined into its caller)
+[exit 0]
+$ python3 -B research/work-items/RE-011-node115-evm-json-pretty-22eab20-partial/verify.py --cgu 16
+cgu=16 native built_size=748 shape_diff_lines=115
+cgu=16 erc20 built_size=722 shape_diff_lines=9
+[exit 0]
+$ python3 -B -m unittest tests.test_evm_json_pretty_22eab20_115
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 1.243s
+
+OK
+[exit 0]

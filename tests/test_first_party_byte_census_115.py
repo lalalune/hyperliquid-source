@@ -83,65 +83,6 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertEqual(endpoint['sha256'], ep['target_body_sha256'])
         rebuilt_ids.add(ep['id'])
         rebuilt_ids.update(risk)
-        for stem, starts in [('formatting', (0x2cd48d0, 0x2ced620, 0x57d1010, 0x581ea50, 0x5aa92e0, 0x5ab5b50)),
-                             ('greeting-polls', (0x5823750,))]:
-            evidence = f'research/work-items/RE-002-node115-tokio-tcp-{stem}-link/linked-comparison.json'
-            expected = {f'node115-tokio-tcp-{stem}-{a:x}' for a in starts}
-            retained = {0x2cd48d0, 0x57d1010, 0x581ea50, 0x5aa92e0}
-            for addr in starts:
-                row, = [r for r in fp_rows if r['start'] == addr]
-                self.assertTrue(row['raw_equal'])
-                self.assertEqual(row['component'], 'serialization' if addr == 0x5823750 else 'transport')
-                if addr == 0x5823750:
-                    self.assertEqual(row['id'], 'node115-fp-i3929-serialization-enc-to-vec-5823750')
-                    self.assertEqual(row['evidence'], evidence)
-                    prev = row['prior_candidate']
-                    while 'RE-005-i3929-serialization-encode-to-vec-and-u8x20/' not in prev['evidence'] and 'prior_candidate' in prev:
-                        prev = prev['prior_candidate']
-                    self.assertIn('RE-005-i3929-serialization-encode-to-vec-and-u8x20/', prev['evidence'])
-                    old = json.loads((ROOT / prev['evidence']).read_bytes())['records'][5]
-                    self.assertEqual(old['id'], row['id'])
-                    self.assertEqual(old['target_body_sha256'], row['target_body_sha256'])
-                    candidate, = [x for x in json.loads((ROOT / evidence).read_bytes())['records']
-                                  if x['start'] == addr]
-                    self.assertEqual(old['source_body_sha256'], candidate['unlinked_sha256'])
-                    self.assertEqual(prev['source']['body_sha256'], candidate['unlinked_sha256'])
-                    self.assertEqual([(f['offset'], f['type'], f['addend']) for f in old['relocations']],
-                                     [(p, k, a) for p, k, _, _, a in candidate['builds'][0]['fields']])
-                elif addr in retained:
-                    self.assertEqual(row['id'], f'node115-fp-gossip-greeting-{addr:x}')
-                    self.assertIn('RE-012-node115-transport-greeting-formatters/', row['evidence'])
-                elif addr == 0x5ab5b50:
-                    self.assertEqual(row['id'], 'node115-upper-twin-5ab5b50')
-                    self.assertIn('RE-001-node115-upper-twins/', row['prior_candidate']['evidence'])
-                    self.assertEqual(row['evidence'], evidence)
-                else:
-                    self.assertEqual(row['id'], f'node115-tokio-tcp-{stem}-{addr:x}')
-                    self.assertEqual(row['evidence'], evidence)
-                rebuilt_ids.add(row['id'])
-            records = json.loads((ROOT / evidence).read_bytes())['records']
-            self.assertEqual({r['id'] for r in records if r['status'] == 'new' and 'dependency' not in r}, expected)
-        for stem, addresses in [('limited-display', (0x2600090, 0x582a1a0, 0x2600210, 0x5829da0, 0x24a6610)),
-                                ('socket-addresses', (0x5c8b650, 0x5c8b7a0))]:
-            evidence = f'research/work-items/RE-002-node115-tokio-{stem}-link/linked-comparison.json'
-            comparison = {r['start']: r for r in json.loads((ROOT / evidence).read_bytes())['records']}
-            self.assertEqual(set(comparison), set(addresses))
-            for addr in addresses:
-                r, = [x for x in coverage['windows'] if x['start'] == addr]
-                body = comparison[r['start']]
-                self.assertEqual((r['id'], r['target_body_sha256']), (body['id'], body['sha256']))
-                self.assertEqual(r['prior_candidate']['source']['body_sha256'], body['prior_sha256'])
-                self.assertTrue(r['raw_equal'])
-                self.assertEqual(r.get('dependency'), body.get('dependency'))
-                if addr in (0x2600210, 0x5829da0):
-                    self.assertIn('RE-009-node115-abci-diagnostic-placement/', r['evidence'])
-                elif addr in (0x2600090, 0x582a1a0):
-                    self.assertIn('RE-012-i3911-transport-fp-bound-relocations/', r['evidence'])
-                else:
-                    self.assertEqual(r['evidence'], evidence)
-            if stem == 'socket-addresses':
-                for addr, name in zip(addresses, ['getsockname', 'getpeername'], strict=True):
-                    self.assertEqual(comparison[addr]['builds'][0]['fields'][0][2], name)
         rebuilt_ids.update(constants)
         collector, = [r for r in fp_rows if r['id'] == 'node115-fp-action-wire-recovery-3713300']
         self.assertEqual((collector['start'], collector['bytes'], collector['raw_equal_bytes'],

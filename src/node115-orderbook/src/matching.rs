@@ -1001,7 +1001,9 @@ impl Book {
                     reduce_only: req.new_reduce_only,
                     timestamp: req.timestamp,
                     cloid: req.new_cloid,
-                    builder: None,
+                    // #115 0x2c27635..0x2c276ec copies the old builder.
+                    // The replacement priority is separately zeroed at 0x2c277b1.
+                    builder: cancelled.builder.clone(),
                 },
                 risk,
                 sink,

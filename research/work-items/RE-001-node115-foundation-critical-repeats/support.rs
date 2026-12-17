@@ -2,7 +2,7 @@
 #![allow(dead_code)]
 
 mod cadence;
-use node115_base::{lock_id, time};
+use node115_base::{crit_msg, lock_id, time};
 
 mod repeat_throttle {
     include!("body.rs");

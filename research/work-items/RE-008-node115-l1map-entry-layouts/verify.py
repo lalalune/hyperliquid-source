@@ -39,6 +39,7 @@ LAYOUTS = {
     "k64_vq6": {"key": "u64", "value": "[u64; 6]", "targets": [0x3CD7AA0]},
     "ka32_vs3": {"key": "[u8; 32]", "value": "(String, String, String)", "targets": [0x2DB2090]},
     "ka20_m80": {"key": "[u8; 20]", "value": "M80", "targets": [0x3CCB770]},
+    "k64_vs3q2": {"key": "u64", "value": "(std::collections::BTreeSet<u64>, [u64; 8])", "targets": [0x3CCCB60]},
 }
 IMPORTS = {"_Unwind_Resume": 0x63F0A50, "_rjem_sdallocx": 0x64DF4A0, "memcmp": 0x64DFB50, "_rjem_malloc": 0x64DF480,
            "handle_error": 0x64DF498, "panic_in_cleanup": 0x64DF4C0, "handle_alloc_error": 0x64DF490}
@@ -46,7 +47,8 @@ GOT_RELATIVE = {0x64DF4A0: (0x635DE30, "node115-native-w3-tls-0320"), 0x64DF480:
                 0x64DF498: (0x141E264, "node115-std-141e264"), 0x64DF4C0: (0x1680CAB, "node115-std-1680cab"),
                 0x64DF490: (0x141E251, "node115-reserve-failure-141e251")}
 CALLEES = [("ks_va20", r"vec\.\.spec_from_iter", 0x3DD33C0), ("ks_va20", r"binary_search_by", 0x4556EA0),
-           ("ks_va20", r"BTreeMap.*FromIterator.*from_iter", 0x38825B0)]
+           ("ks_va20", r"BTreeMap.*FromIterator.*from_iter", 0x38825B0),
+           ("k64_vs3q2", r"BTreeMap.*Drop.*4drop", 0x392FCF0)]
 BRIDGE = ["--edition=2021", "-C", "opt-level=3", "-C", "overflow-checks=yes", "--crate-type=rlib", "--crate-name=bridge"]
 RELATIVE = {}
 
