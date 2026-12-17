@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 393,060 | 478 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 299,723 | 417 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 253,263 | 553 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 203,437 | 631 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 204,288 | 632 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 224,632 | 435 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 169,901 | 239 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 90,131 | 200 |
@@ -72,13 +72,12 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: rayon StackJob execute (SpinLatch, cross-registry path) that runs join closure 0x2951bf0 of the per-asset mark collection (extent mismatch: built size differs from 554 B) (0x2a15d80) | risk | 554 | 543 | Unmatched; no aligned-byte comparison |
 | node115: rayon StackJob execute (LockLatch, cold path from a non-worker thread) that runs join closure 0x2951bf0 of the per-asset mark collection (extent mismatch: built size differs from 432 B) (0x2a17750) | risk | 432 | 690 | Unmatched; no aligned-byte comparison |
 | node115: UserState initial-margin shortfall: balance plus notional minus notional/leverage for cross positions and underwater isolated positions, returning max(0, -total) (extent mismatch: built size differs from 898 B) (0x3bebd70) | risk | 898 | 1,447 | Unmatched; no aligned-byte comparison |
-| node115: Per-user position leverage update: look up the user (20-byte key) and the asset position, return when the leverage is unchanged, otherwise store it and move the margin aggregate of the user from old to new margin (saturating, reported) (extent mismatch: built size differs from 851 B) (0x44831a0) | risk | 851 | 1,125 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 52,631,410/83,719,936 bytes (62.86604%). Raw-equal positions: 50,785,217/83,719,936 (60.66084%). Whole ELF reproduced: no.
+Compared .text: 52,632,261/83,719,936 bytes (62.86706%). Raw-equal positions: 50,786,022/83,719,936 (60.66180%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 108,355 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 108,356 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -108456,5 +108455,6 @@ Of 135,313 node #115 unwind-index entries, 108,355 start at the address of a com
 | [core::slice::sort::shared::smallsort::insertion_sort_shift_left 0x53eeac0](../research/work-items/RE-002-node115-hashbrown-sort-keys-raw/records.json) | `0x53eeac0..0x53eed3e` | Rust 1.95.0 release compiler object, exact unmodified function section | 638/638 (100.00%) |
 | [core::slice::sort::shared::smallsort::insertion_sort_shift_left 0x53f0bb0](../research/work-items/RE-002-node115-hashbrown-sort-keys-raw/records.json) | `0x53f0bb0..0x53f0c2b` | Rust 1.95.0 release compiler object, exact unmodified function section | 123/123 (100.00%) |
 | [core::slice::sort::shared::smallsort::insertion_sort_shift_left 0x53f0d90](../research/work-items/RE-002-node115-hashbrown-sort-keys-raw/records.json) | `0x53f0d90..0x53f0e01` | Rust 1.95.0 release compiler object, exact unmodified function section | 113/113 (100.00%) |
+| [Per-user position leverage update: look up the user (20-byte key) and the asset position, return when the leverage is unchanged, otherwise store it and move the margin aggregate of the user from old to new margin (saturating, reported) (0x44831a0)](../research/work-items/RE-007-node115-risk-leverage-update/records.json) | `0x44831a0..0x44834f3` | first-party clean-room rebuild | 805/851 (94.59%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
