@@ -24,9 +24,20 @@ def make_holder(flag10=0, inner=None, cb_arg=30):
 
 
 def test_null_inner_skips_flag_and_argument_reads():
-    holder = {"inner": None}
-    lazy_init(holder)
-    assert holder == {"inner": None}
+    for null in (None, 0, 1 << 64, -(1 << 64)):
+        holder = {"inner": null}
+        lazy_init(holder)
+        assert holder == {"inner": null}
+
+
+def test_live_inner_still_reads_flag_before_callback():
+    # A non-null holder with an unset flag must reach the flag access.
+    try:
+        lazy_init({"inner": {"first": None}})
+    except KeyError as exc:
+        assert exc.args == ("flag10",)
+    else:
+        raise AssertionError("live inner skipped the flag read")
 
 
 def test_inner_none_returns_flag_untouched():
@@ -34,6 +45,21 @@ def test_inner_none_returns_flag_untouched():
     holder["inner"] = None
     lazy_init(holder)
     assert holder["flag10"] == 0, holder
+
+
+def test_inner_null_qword_spelling():
+    # [holder] is a qword pointer: a plain 0 (or 2**64 wrapping
+    # to it) is the null inner that returns at once, not only
+    # None -- the same arm test_null_inner_skips_flag_and_
+    # argument_reads pins for None, flag byte unread.
+    for null_inner in (0, 2**64):
+        holder = {"inner": null_inner}
+        lazy_init(holder)
+        assert holder == {"inner": null_inner}
+        holder = make_holder(flag10=0)
+        holder["inner"] = null_inner
+        lazy_init(holder)
+        assert holder["flag10"] == 0, holder
 
 
 def test_flag_nonzero_returns_flag_untouched():

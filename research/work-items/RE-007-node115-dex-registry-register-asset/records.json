@@ -1,0 +1,457 @@
+{
+  "work_item": "RE-007-node115-dex-registry-register-asset",
+  "issue": 3920,
+  "component": "dex-registry",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "target_binary": {
+    "path": "artifacts/node/115/hl-node",
+    "size": 105896032,
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "bodies_sha256": "b07f0b4f719de184fad7bc6cf006a81b976205ac411e8545c2ceb73b3b054778",
+  "bodies_bytes": 2320,
+  "records": [
+    {
+      "id": "node115-fp-dexreg-register-asset-446bf60",
+      "label": "l1/dex_registry Clearinghouse::register_asset: inner register call, HIP-3 assets_at_oi_cap BTreeSet::insert, Oracles::push_checked (asset % 10000 with DEFAULT_TIME), optional HIP-3 star asset_map insert (0x446bf60)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 71745376,
+      "end": 71746042,
+      "start_hex": "0x446bf60",
+      "end_hex": "0x446c1fa",
+      "bytes": 666,
+      "unit": "main",
+      "instance": "Clearinghouse",
+      "compiled_symbol": "_ZN21dexreg_register_asset21dexreg_register_asset",
+      "source_offset": 0,
+      "source_body_sha256": "883a1f236def34d550e0508d5d10c32197e5843648c93df692bf3f0e91650ac9",
+      "target_body_sha256": "e83e3c8746fab981c774479891b55d95bcbc17ccdbf56e2e58119294199fe133",
+      "raw_equal": false,
+      "raw_equal_bytes": 635,
+      "relocation_bytes": 32,
+      "non_relocation_bytes": 634,
+      "equal_non_relocation_bytes": 634,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 41,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 344,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 429,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 512,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 523,
+          "width": 4,
+          "type": 2,
+          "addend": 4
+        },
+        {
+          "offset": 598,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 639,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 662,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dexreg-validate-register-asset-447d760",
+      "label": "l1/dex_registry Clearinghouse::validate_register_asset: Main <= 9999 cap (Err 0x155), HIP-3 MAX_PERPS[chain] ([15,100,100,150]), cross-margin policy gate, prefix format + UnvalidatedString::validate_ref (<=100, Err 0x158), strip_prefix (Err 0x156), 1..=9 suffix length + ASCII uppercase/digit check, optional HIP-3 star lookup (0x447d760)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 71817056,
+      "end": 71818039,
+      "start_hex": "0x447d760",
+      "end_hex": "0x447db37",
+      "bytes": 983,
+      "unit": "main",
+      "instance": "Clearinghouse",
+      "compiled_symbol": "_ZN21dexreg_register_asset30dexreg_validate_register_asset",
+      "source_offset": 666,
+      "source_body_sha256": "201002a1e9a9d101c1dac2267d04fd4af56a9a1abd009c4a5286c9bd0e8a6ebc",
+      "target_body_sha256": "cf4de2dcb1267fa4aaf714a66e8b7e1b0b8f0e8c5bbbb3f814fb4de50a7ee774",
+      "raw_equal": false,
+      "raw_equal_bytes": 877,
+      "relocation_bytes": 108,
+      "non_relocation_bytes": 875,
+      "equal_non_relocation_bytes": 875,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 60,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 96,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 112,
+          "width": 4,
+          "type": 2,
+          "addend": 6
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 188,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "width": 4,
+          "type": 2,
+          "addend": 7
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 287,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 309,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 368,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 472,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 484,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 500,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 583,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 598,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 614,
+          "width": 4,
+          "type": 2,
+          "addend": 28
+        },
+        {
+          "offset": 625,
+          "width": 4,
+          "type": 2,
+          "addend": 12
+        },
+        {
+          "offset": 636,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 737,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 785,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 911,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 927,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 943,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 971,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 979,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dexreg-clone-item-38b4cb0",
+      "label": "l1/dex_registry CloneSrc -> CloneOut: String::from(&str) + L1Map<usize, u64>::clone + tail copy (0x38b4cb0)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 59460784,
+      "end": 59461137,
+      "start_hex": "0x38b4cb0",
+      "end_hex": "0x38b4e11",
+      "bytes": 353,
+      "unit": "main",
+      "instance": "CloneSrc",
+      "compiled_symbol": "_ZN21dexreg_register_asset17dexreg_clone_item",
+      "source_offset": 1649,
+      "source_body_sha256": "6eedbaee7618838c87266e9c2de8e77884cdbc6ec7b48f4bbd93a45c9634ebee",
+      "target_body_sha256": "b3f6ce34c7a0e398270342c77b4a0f28447181c1df599b3367997e90093b63dc",
+      "raw_equal": false,
+      "raw_equal_bytes": 315,
+      "relocation_bytes": 40,
+      "non_relocation_bytes": 313,
+      "equal_non_relocation_bytes": 313,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 30,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 82,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 125,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 152,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 297,
+          "width": 4,
+          "type": 2,
+          "addend": -4
+        },
+        {
+          "offset": 303,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 319,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 341,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 349,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-dexreg-push-book-3f10940",
+      "label": "l1/dex_registry PerpDex::push_book: constructs 0x120-byte Book via make_book and appends to books Vec (0x3f10940)",
+      "component": "dex-registry",
+      "target": "node115",
+      "start": 66128192,
+      "end": 66128306,
+      "start_hex": "0x3f10940",
+      "end_hex": "0x3f109b2",
+      "bytes": 114,
+      "unit": "main",
+      "instance": "PerpDex",
+      "compiled_symbol": "_ZN21dexreg_register_asset16dexreg_push_book",
+      "source_offset": 2002,
+      "source_body_sha256": "15f8d5237257c837646b24a0a3a73d9c7a0f2d78ea9ebe6c3f6798fb1e43bb92",
+      "target_body_sha256": "a9a6fb589a13b11c9b6db19bc0396d9bbdd7b16d75ff9350244cabc36f415a23",
+      "raw_equal": false,
+      "raw_equal_bytes": 92,
+      "relocation_bytes": 24,
+      "non_relocation_bytes": 90,
+      "equal_non_relocation_bytes": 90,
+      "relocation_qualified": true,
+      "relocations": [
+        {
+          "offset": 19,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 65,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        },
+        {
+          "offset": 96,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 104,
+          "width": 4,
+          "type": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "width": 4,
+          "type": 9,
+          "addend": -4
+        }
+      ]
+    },
+    {
+      "id": "node115-dep-rust-core-chars-try-fold-44e59d0",
+      "label": "core::iter::traits::iterator::Iterator::try_fold::<core::str::Chars> (!is_ascii_uppercase && !is_ascii_digit) directly called by 0x447d760 at 0x447d9a6 (0x44e59d0)",
+      "component": "foundation",
+      "target": "node115",
+      "start": 72243664,
+      "end": 72243868,
+      "start_hex": "0x44e59d0",
+      "end_hex": "0x44e5a9c",
+      "bytes": 204,
+      "unit": "main",
+      "instance": "Chars",
+      "compiled_symbol": "_ZN4core4iter6traits8iterator8Iterator8try_fold",
+      "source_offset": 2116,
+      "source_body_sha256": "b40e4a821b07be8b4c4905cc2377f7bd408287c129ff5b599832357b34e92c80",
+      "target_body_sha256": "b40e4a821b07be8b4c4905cc2377f7bd408287c129ff5b599832357b34e92c80",
+      "raw_equal": true,
+      "raw_equal_bytes": 204,
+      "relocation_bytes": 0,
+      "non_relocation_bytes": 204,
+      "equal_non_relocation_bytes": 204,
+      "relocation_qualified": true,
+      "relocations": [],
+      "dependency": "rust-core"
+    }
+  ],
+  "summary": {
+    "window_count": 5,
+    "first_party_windows": 4,
+    "first_party_bytes": 2116,
+    "dependency_windows": 1,
+    "dependency_bytes": 204,
+    "total_bytes": 2320,
+    "raw_equal_bytes": 2123,
+    "relocation_bytes": 204,
+    "non_relocation_bytes": 2116
+  }
+}
