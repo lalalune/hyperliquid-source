@@ -25,7 +25,7 @@ use exchange::perp_order_ids::PerpInsertion;
 use exchange::perp_pretrade::PerpPretrade;
 use exchange::perp_rest_risk::RestCancelError;
 use exchange::perp_trade_limits::{TradeKind, TradeRequest, TradeTier};
-use exchange::placement::Placement;
+use exchange::placement::{Placement, PlacementRequest};
 use exchange::placement_gate::PlacementCounters;
 use exchange::trading::{OrderContext, OrderError, OrderRisk};
 use node115_assets::qtys::NoopOverflowSink;
@@ -252,6 +252,14 @@ impl PerpLedger {
         Some(self.margin_tables.get(&market.margin_table)?.first()?.margin.max_leverage)
     }
 
+    /// The context of an order of `user`. An error refuses the block.
+    pub(crate) fn order_context(&self, user: Address, time_ms: u64) -> Result<OrderContext, String> {
+        if PROTECTED_VAULT_SET_B.contains(&user) {
+            return Err("orders of a protected vault are not implemented".into());
+        }
+        self.context(user, time_ms).ok_or_else(|| "block time out of range".into())
+    }
+
     /// What the order checks read for `user`. No market here has an account
     /// gate, and order types have no pending activation.
     fn context(&self, user: Address, time_ms: u64) -> Option<OrderContext> {
@@ -281,7 +289,7 @@ fn exchange_time(time_ms: u64) -> Option<ExchangeTime> {
 }
 
 /// The 56-byte row of arm 14 (`RE-010-node115-order-batch-handler`).
-fn row(order: &Order) -> Option<[u8; 56]> {
+pub(crate) fn row(order: &Order) -> Option<[u8; 56]> {
     let OrderType::Limit(tif) = order.order_type else {
         return None;
     };
@@ -332,10 +340,7 @@ pub(crate) fn place(
     time_ms: u64,
     batch: &Batch,
 ) -> Result<Result<Vec<Result<u64, OrderError>>, u16>, String> {
-    if PROTECTED_VAULT_SET_B.contains(&user) {
-        return Err("orders of a protected vault are not implemented".into());
-    }
-    let context = ledger.context(user, time_ms).ok_or("block time out of range")?;
+    let context = ledger.order_context(user, time_ms)?;
     let aliases = AliasTable { rows: &[], controls: &[], buckets: &[], seeds: [0; 2] };
     let accounts =
         OrderAccounts { aliases: &aliases, perp_users: &[], spot_users: &Default::default() };
@@ -348,48 +353,9 @@ pub(crate) fn place(
         &mut AccountState::default(),
         None,
         |ex, _, request| {
-            let (bid, ask) = ex.perp_books.bbo(&request.order.asset);
-            let opposite = if request.order.side == Side::Bid { ask } else { bid };
-            let crosses = would_cross(request.order.side, Px(request.order.price), opposite);
-            let staged = ex.stage_perp_limit(
-                request,
-                inputs,
-                |ex, entry| {
-                    let order = entry.pending.order;
-                    let (lots, reduce_only) = (order.lots, order.reduce_only);
-                    ex.perp_trade_limits(TradeRequest {
-                        user: order.user,
-                        asset: order.asset,
-                        side: order.side,
-                        price: entry.price.0,
-                        kind: TradeKind::Resting { lots, reduce_only },
-                        fee_rate: 0.0,
-                        extra_balance: None,
-                    })
-                },
-                |_| {},
-            );
-            let entry = match staged {
-                Ok(PerpInsertion::Rejected { error, .. }) => return Err(error),
-                // The open interest checks of a trade also need a window that
-                // is not stored here, so the result can be an error already.
-                _ if crosses => {
-                    stop.get_or_insert("an order that trades is not implemented".to_owned());
-                    return Err(OrderError::InvalidLayout);
-                }
-                Ok(PerpInsertion::Ready(entry)) => entry,
-                Err(error) => return Err(error),
-            };
-            let order = entry.pending.order;
-            if let Err(error) = ex.insert_reserved_perp_rest(&entry, &mut NoopOverflowSink) {
-                stop.get_or_insert(format!("order not inserted: {error:?}"));
-                return Err(OrderError::InvalidLayout);
-            }
-            Ok(Placement {
-                oid: entry.pending.oid,
-                client_id: order.client_id,
-                fills: Vec::new(),
-                check_resting_priority: false,
+            rest(ex, request, inputs).unwrap_or_else(|reason| {
+                stop.get_or_insert(reason);
+                Err(OrderError::InvalidLayout)
             })
         },
     );
@@ -405,6 +371,52 @@ pub(crate) fn place(
         return Err(format!("{error:?}"));
     }
     Ok(Ok(replies.into_iter().map(|reply| reply.map(|placed| placed.oid)).collect()))
+}
+
+/// Check one order, hold its margin and put it in the book. The outer error
+/// refuses the block.
+pub(crate) fn rest(
+    ex: &mut Exchange,
+    request: &PlacementRequest<'_, PerpAsset>,
+    inputs: PerpPretrade<'_>,
+) -> Result<Result<Placement<PerpAsset>, OrderError>, String> {
+    let (bid, ask) = ex.perp_books.bbo(&request.order.asset);
+    let opposite = if request.order.side == Side::Bid { ask } else { bid };
+    let crosses = would_cross(request.order.side, Px(request.order.price), opposite);
+    let staged = ex.stage_perp_limit(
+        request,
+        inputs,
+        |ex, entry| {
+            let order = entry.pending.order;
+            let (lots, reduce_only) = (order.lots, order.reduce_only);
+            ex.perp_trade_limits(TradeRequest {
+                user: order.user,
+                asset: order.asset,
+                side: order.side,
+                price: entry.price.0,
+                kind: TradeKind::Resting { lots, reduce_only },
+                fee_rate: 0.0,
+                extra_balance: None,
+            })
+        },
+        |_| {},
+    );
+    let entry = match staged {
+        Ok(PerpInsertion::Rejected { error, .. }) => return Ok(Err(error)),
+        // The open interest checks of a trade also need a window that is not
+        // stored here, so the result can be an error already.
+        _ if crosses => return Err("an order that trades is not implemented".into()),
+        Ok(PerpInsertion::Ready(entry)) => entry,
+        Err(error) => return Ok(Err(error)),
+    };
+    ex.insert_reserved_perp_rest(&entry, &mut NoopOverflowSink)
+        .map_err(|error| format!("order not inserted: {error:?}"))?;
+    Ok(Ok(Placement {
+        oid: entry.pending.oid,
+        client_id: entry.pending.order.client_id,
+        fills: Vec::new(),
+        check_resting_priority: false,
+    }))
 }
 
 /// Cancel one order and release its margin. The outer error refuses the block.
