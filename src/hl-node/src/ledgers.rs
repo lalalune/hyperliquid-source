@@ -1,10 +1,11 @@
 //! Account state that blocks and gossip do not carry: staking balances and
 //! withdrawals, spot balances, builder fee approvals, nonces, the block
-//! lane and trigger orders.
+//! lane, trigger orders, order books and running TWAPs.
 //!
 //! The encoding is local to this engine. It is canonical, so one state has one
 //! digest, and `decode` refuses any other spelling of that state.
 
+use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
 use bincode_fork::{Decode, Encode, decode_from_slice, encode_to_vec, standard};
@@ -13,8 +14,13 @@ use clearinghouse::spot_clearinghouse::{
 };
 use node115_base::l1_map::L1Map;
 use node115_assets::pdi::Side;
-use node115_assets::qtys::{Px, Sz};
+use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
 use node115_fees::tiers::BuilderFeeRegistry;
+use node115_orderbook::matching::{Book, BookKind};
+use node115_orderbook::slab::OrderRecord;
+use node115_orderbook::twap::{ActiveTwap, TwapEngine};
+use node115_orderbook::twap_advance::{Moment, Order as TwapOrder, QueueEntry};
+use node115_orderbook::Books;
 use node115_orderbook::trigger::{Tpsl, TriggerBook, TriggerCondition, TriggerOrder};
 use node115_staking::jailing::JailingTime;
 use node115_staking::withdrawal_queue::{
@@ -27,6 +33,19 @@ type Amounts = Vec<(Address, u64)>;
 /// Identity, amounts, then client and peer identifiers of a trigger order.
 type TriggerRow = ((u64, (Address, u8)), ((u64, u64), (u64, u64)), (Option<[u8; 16]>, Option<u64>));
 
+/// Identity, sizes and time, then links to other orders.
+type OrderRow = (
+    (u64, (Address, u8)),
+    ((u64, u64), (u64, u64)),
+    (Option<[u8; 16]>, (Option<u64>, (Option<u64>, Vec<u64>))),
+);
+/// Whether spot, last trade price, then open interest cap and open interest.
+type BookSettings = (bool, (Option<u64>, (Option<u64>, u64)));
+/// Asset, settings, then the orders in queue order.
+type BookRow = (u32, BookSettings, Vec<OrderRow>);
+/// Identity, progress, then due time, duration bits and price tick.
+type TwapRow = ((Address, (u64, u8)), (u64, (u64, u64)), (Time, (u64, u64)));
+
 #[derive(Default)]
 pub(crate) struct Ledgers {
     pub withdrawals: WithdrawalQueueState,
@@ -35,6 +54,10 @@ pub(crate) struct Ledgers {
     pub nonces: L1Map<Address, u64>,
     pub using_big_blocks: bool,
     pub triggers: TriggerBook,
+    pub books: Books<u32>,
+    pub twaps: TwapEngine,
+    /// Liquidation orders built so far. Their local oids count up from one.
+    pub bole_orders: u64,
 }
 
 fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -67,9 +90,8 @@ fn trigger_row(order: &TriggerOrder) -> TriggerRow {
         order.trigger.is_market,
         order.trigger.tpsl == Tpsl::Tp,
     ];
-    let flags = flags.iter().enumerate().fold(0, |bits, (i, &set)| bits | u8::from(set) << i);
     (
-        (order.oid, (order.user, flags)),
+        (order.oid, (order.user, bits(&flags))),
         ((order.limit_px.0, order.sz.0), (order.trigger.trigger_px.0, order.timestamp)),
         (order.cloid, order.peer_oid),
     )
@@ -96,6 +118,126 @@ fn trigger_order(row: TriggerRow) -> TriggerOrder {
         cloid,
         peer_oid,
     }
+}
+
+fn bits(flags: &[bool]) -> u8 {
+    flags.iter().enumerate().fold(0, |bits, (i, &set)| bits | u8::from(set) << i)
+}
+
+/// Unknown flag bits are lost in the functions below, as in `trigger_order`.
+fn side(flags: u8) -> Side {
+    if flags & 1 != 0 { Side::Bid } else { Side::Ask }
+}
+
+fn order_row(order: &OrderRecord) -> OrderRow {
+    let flags = bits(&[order.side == Side::Bid, order.reduce_only]);
+    (
+        (order.oid, (order.user, flags)),
+        ((order.limit_px.0, order.sz.0), (order.orig_sz.0, order.timestamp)),
+        (order.cloid, (order.peer_oid, (order.parent_oid, order.child_oids.clone()))),
+    )
+}
+
+fn order_record(row: OrderRow) -> OrderRecord {
+    let (
+        (oid, (user, flags)),
+        ((limit_px, sz), (orig_sz, timestamp)),
+        (cloid, (peer_oid, (parent_oid, child_oids))),
+    ) = row;
+    OrderRecord {
+        oid,
+        user,
+        side: side(flags),
+        limit_px: Px(limit_px),
+        sz: Sz(sz),
+        orig_sz: Sz(orig_sz),
+        reduce_only: flags & 2 != 0,
+        timestamp,
+        cloid,
+        prev: None,
+        next: None,
+        peer_oid,
+        parent_oid,
+        child_oids,
+    }
+}
+
+fn book_row((asset, book): (&u32, &Book)) -> BookRow {
+    let interest = (book.open_interest_cap().map(|sz| sz.0), book.open_interest().0);
+    (
+        *asset,
+        (book.kind() == BookKind::Spot, (book.last_trade_px().map(|px| px.0), interest)),
+        book.open_orders().into_iter().map(order_row).collect(),
+    )
+}
+
+fn book(settings: BookSettings, orders: Vec<OrderRow>) -> Result<Book, String> {
+    let (spot, (last_px, (cap, interest))) = settings;
+    let kind = if spot { BookKind::Spot } else { BookKind::Perp };
+    let orders = orders.into_iter().map(order_record);
+    let mut book = Book::from_open_orders(kind, last_px.map(Px), orders, &mut NoopOverflowSink)
+        .map_err(|e| format!("{e:?}"))?;
+    book.set_open_interest_cap(cap.map(Sz), Sz(interest));
+    Ok(book)
+}
+
+fn moment((days, (seconds, nanos)): Time) -> Result<Moment, String> {
+    Moment::new(days, seconds, nanos).ok_or_else(|| "invalid TWAP time".into())
+}
+
+fn put_twaps(out: &mut Vec<u8>, twaps: &TwapEngine) {
+    let rows: Vec<TwapRow> = twaps
+        .meta
+        .iter()
+        .filter_map(|(&(user, id), active)| {
+            let order = twaps.tracker.users.get(&user)?.get(&id)?;
+            let flags = bits(&[active.side == Side::Bid, active.reduce_only, active.randomize]);
+            let (days, seconds, nanos) = order.due.fields();
+            Some((
+                (user, (id, flags)),
+                (order.total, (order.filled, order.counter)),
+                ((days, (seconds, nanos)), (order.duration.to_bits(), active.tick)),
+            ))
+        })
+        .collect();
+    put(out, rows);
+    // The queue may name cancelled TWAPs, and reusing such an id makes the old
+    // entry count again, so it cannot be rebuilt from the orders.
+    let mut queue: Vec<_> = twaps.tracker.queue.iter().map(|Reverse(entry)| *entry).collect();
+    queue.sort_unstable();
+    put(
+        out,
+        queue
+            .iter()
+            .map(|e| ((e.days, (e.seconds, e.nanos)), (e.user, e.order_id)))
+            .collect::<Vec<_>>(),
+    );
+}
+
+fn take_twaps(input: &mut &[u8]) -> Result<TwapEngine, String> {
+    let mut twaps = TwapEngine::new();
+    for row in take::<Vec<TwapRow>>(input)? {
+        let ((user, (twap_id, flags)), (total, (filled, counter)), (due, (duration, tick))) = row;
+        let duration = f64::from_bits(duration);
+        let order = TwapOrder { total, filled, duration, counter, due: moment(due)? };
+        twaps.tracker.users.entry(user).or_default().insert(twap_id, order);
+        twaps.meta.insert(
+            (user, twap_id),
+            ActiveTwap {
+                twap_id,
+                user,
+                side: side(flags),
+                reduce_only: flags & 2 != 0,
+                randomize: flags & 4 != 0,
+                tick,
+            },
+        );
+    }
+    for (due, (user, order_id)) in take::<Vec<(Time, (Address, u64))>>(input)? {
+        let (days, seconds, nanos) = moment(due)?.fields();
+        twaps.tracker.queue.push(Reverse(QueueEntry { days, seconds, nanos, user, order_id }));
+    }
+    Ok(twaps)
 }
 
 impl Ledgers {
@@ -171,8 +313,19 @@ impl Ledgers {
         put(&mut out, self.using_big_blocks);
         put(&mut out, self.triggers.iter().map(trigger_row).collect::<Vec<_>>());
 
-        // Empty vectors and an unset flag are all zero bytes.
-        if out.iter().all(|&byte| byte == 0) { Vec::new() } else { out }
+        // Empty vectors, zero and an unset flag are all zero bytes. Markets are
+        // left out when empty, which keeps the bytes of earlier checkpoints.
+        let unset = |bytes: &[u8]| bytes.iter().all(|&byte| byte == 0);
+        let mut markets = Vec::new();
+        put(&mut markets, self.books.iter().map(book_row).collect::<Vec<_>>());
+        put_twaps(&mut markets, &self.twaps);
+        put(&mut markets, self.bole_orders);
+        if !unset(&markets) {
+            out.extend(markets);
+        } else if unset(&out) {
+            out.clear();
+        }
+        out
     }
 
     pub fn decode(bytes: &[u8]) -> Result<Self, String> {
@@ -243,6 +396,13 @@ impl Ledgers {
         for row in take::<Vec<TriggerRow>>(input)? {
             out.triggers.insert(trigger_order(row));
         }
+        if !input.is_empty() {
+            for (asset, settings, orders) in take::<Vec<BookRow>>(input)? {
+                *out.books.entry_or_default(asset) = book(settings, orders)?;
+            }
+            out.twaps = take_twaps(input)?;
+            out.bole_orders = take(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -307,7 +467,52 @@ mod tests {
                 peer_oid: (!set).then_some(17),
             });
         }
+        let order = |oid, side, px, cloid| OrderRecord {
+            oid,
+            user: [0xd; 20],
+            side,
+            limit_px: Px(px),
+            sz: Sz(24),
+            orig_sz: Sz(25),
+            reduce_only: side == Side::Ask,
+            timestamp: 26,
+            cloid,
+            prev: None,
+            next: None,
+            peer_oid: Some(27),
+            parent_oid: Some(28),
+            child_oids: vec![29, 30],
+        };
+        let orders = [
+            order(33, Side::Bid, 31, None),
+            order(32, Side::Bid, 31, Some([34; 16])),
+            order(35, Side::Ask, 36, None),
+        ];
+        let mut book =
+            Book::from_open_orders(BookKind::Spot, Some(Px(37)), orders, &mut NoopOverflowSink)
+                .unwrap();
+        book.set_open_interest_cap(Some(Sz(38)), Sz(39));
+        *l.books.entry_or_default(40) = book;
+        for (twap_id, set) in [(41, true), (42, false)] {
+            let active = ActiveTwap {
+                twap_id,
+                user: [0xe; 20],
+                side: if set { Side::Bid } else { Side::Ask },
+                reduce_only: !set,
+                randomize: set,
+                tick: 43,
+            };
+            l.twaps.add_twap(active, Sz(44), 600.5, Moment::new(45, 46, 47).unwrap());
+        }
+        // Leaves its queue entry behind.
+        l.twaps.cancel_twap([0xe; 20], 42).unwrap();
+        l.bole_orders = 48;
         l
+    }
+
+    /// The state before books and TWAPs were stored.
+    fn without_markets() -> Ledgers {
+        Ledgers { books: Books::new(), twaps: TwapEngine::new(), bole_orders: 0, ..full() }
     }
 
     #[test]
@@ -322,6 +527,21 @@ mod tests {
         assert_eq!(after.nonces.get(&[0xa; 20]), Some(&15));
         assert_eq!(after.nonces.len(), 2);
         assert!(after.triggers.iter().eq(before.triggers.iter()) && after.triggers.len() == 2);
+        let (was, is) = (before.books.get(&40).unwrap(), after.books.get(&40).unwrap());
+        let oids = |book: &Book| book.open_orders().iter().map(|o| o.oid).collect::<Vec<_>>();
+        assert_eq!((oids(was), oids(is)), (vec![33, 32, 35], vec![33, 32, 35]));
+        assert!(was.open_orders().into_iter().map(order_row).eq(is.open_orders().into_iter().map(order_row)));
+        assert_eq!(book_row((&40, was)), book_row((&40, is)));
+        assert_eq!((is.total_sz(), is.last_trade_px()), (Sz(72), Some(Px(37))));
+        assert_eq!(is.get_order_by_cloid(&[0xd; 20], [34; 16]).unwrap().oid, 32);
+        assert_eq!(after.twaps.meta, before.twaps.meta);
+        assert_eq!(after.twaps.meta.len(), 1);
+        assert_eq!(
+            format!("{:?}", after.twaps.tracker.users[&[0xe; 20]][&41]),
+            format!("{:?}", before.twaps.tracker.users[&[0xe; 20]][&41])
+        );
+        assert_eq!(after.twaps.tracker.queue.len(), 2);
+        assert_eq!(after.bole_orders, 48);
     }
 
     #[test]
@@ -329,9 +549,14 @@ mod tests {
         assert!(Ledgers::default().encode().is_empty());
         assert!(Ledgers::decode(&[0; 13]).is_err());
         let bytes = full().encode();
-        for end in 1..bytes.len() {
+        // A file from before markets were stored is a prefix of this one.
+        let earlier = without_markets().encode();
+        assert!(bytes.starts_with(&earlier) && earlier.len() < bytes.len());
+        assert_eq!(Ledgers::decode(&earlier).unwrap().encode(), earlier);
+        for end in (1..bytes.len()).filter(|&end| end != earlier.len()) {
             assert!(Ledgers::decode(&bytes[..end]).is_err(), "prefix {end}");
         }
+        assert!(Ledgers::decode(&[&earlier[..], &[0; 4]].concat()).is_err());
         assert!(Ledgers::decode(&[&bytes[..], &[0]].concat()).is_err());
     }
 }
