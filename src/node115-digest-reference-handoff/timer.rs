@@ -495,11 +495,30 @@ impl PendingProducer {
         now: Clock,
         keys: impl IntoIterator<Item = u64>,
     ) -> Option<usize> {
+        self.apply_selected_lazy(heights, state_key, now, keys, || {})
+    }
+
+    /// Include the shared LazyLock at 0x64f01c0. Supply a closure forcing the same cell
+    /// across passes. Its initializer and value are external to the tracker.
+    /// A panic or poison leaves this key's watermark visible before insertion.
+    pub fn apply_selected_lazy<T>(
+        &mut self,
+        heights: &mut BTreeMap<u64, T>,
+        state_key: u64,
+        now: Clock,
+        keys: impl IntoIterator<Item = u64>,
+        force: impl Fn(),
+    ) -> Option<usize> {
         let mut count = 0;
         for key in keys {
-            // Commit the watermark only after local validation succeeds.
-            self.pending.upsert(key, now)?;
-            self.watermark = self.watermark.max(key);
+            let previous = self.watermark;
+            self.watermark = previous.max(key);
+            force();
+            // Local snapshot rejection is outside native behavior.
+            if self.pending.upsert(key, now).is_none() {
+                self.watermark = previous;
+                return None;
+            }
             if key == state_key {
                 self.match_word = 1;
             }
