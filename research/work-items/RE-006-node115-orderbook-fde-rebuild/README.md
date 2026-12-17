@@ -263,7 +263,7 @@ by its `_t<address>` suffix.
 
 ## Results and limitations
 
-- 22 / 22 registered windows are relocation-qualified; 5 unmatched attempts are recorded in
+- 22 / 22 registered windows are relocation-qualified; 6 unmatched attempts are recorded in
   `windows.json` for this revision (below).
 - `0x22eea60` / `0x22eef90` (`topord`). Observed: both FDEs pick the side map at `book + 0xa8 + 0x20 * (side ^ 1)`,
   take its first entry (ring path inline, tree path through `0x2389af0`), unwrap the level head
@@ -404,6 +404,43 @@ by its `_t<address>` suffix.
   post-link GVN). Shared changes: `ExM`/`ExL` gain fields at +0x7c0, +0xb58, +0x4278, +0x42ac
   (ExM offsets), `Book` has its user map at +0x38, and `L1Err` gains 0xc9 and 0x108. All 22
   windows rebuild unchanged. No window is claimed; tried spellings are in `offline.log`.
+- Unmatched, localized only: `0x2c6b3b0` (1813 B, `l1/src/books.rs:14:16`; same skeleton at
+  `0x55f8b70` / `0x55f9290`, not built here). Observed: arguments (result slot, exchange, pointer
+  to a 0xb0-byte closure environment); no mode or kind arguments, the GOT sampling helper
+  `0x1562120(50)` is always called. Environment: a 0x48-byte order record at +0 (an `Option<u64>`
+  at +0, a word at +0x20, the asset index at +0x28, a byte at +0x30), a vector of 0x48-byte
+  elements at +0x48, a 0x38-byte value starting with an optional vector of 32-byte elements at
+  +0x60, and three references at +0x98 / +0xa0 / +0xa8 (two words and the 20 user bytes). After
+  the clock read (`0x5c842e0`) the word at exchange +0xb60 is incremented (saturating) and a
+  0x60-byte placement source is built (the two vectors, then the words behind +0xa0 and +0x98).
+  The asset is looked up in a map at exchange +0x3fc8 (Large variant at capacity niche
+  0x8000000000000000: out-of-line btree search `0x35bd800`, Found = byte 0; Small: out-of-line
+  VecDeque binary search `0x455be80`, 40-byte entries). When absent, `meta[asset]` (+0x90 pairs,
+  bounds Location `l1/src/spot_meta.rs:590:25`) must have a non-zero quote word, else `L1Err`
+  0x66 with the asset and the source is dropped. Otherwise the order, user bytes, source and
+  exchange go by value to `0x22e7ad0` (`Result` of 0x70 B, Ok niche 0x1a2). On Ok: saturating
+  increment at +0xb68; if the observer at +0x4278 is set, the notional is the `Option` word
+  (0 when None) times the +0x20 word, unwrapped (`core::option::unwrap_failed` `0x1680c10`,
+  Location `l1/src/exchange/impl_trading.rs:401:86`) when the multiply overflows or the product
+  is at least `i64::MAX`; `spot_books[asset]` (bounds Location `l1/src/books.rs:14:16`) +0xa8 goes
+  to `0x22f6860` (sret, two words); the observer is reloaded and vtable slot +0x28 gets (user,
+  byte, notional / 1e8, `Option<f64>` = midpoint of the two words / the +0x20 word - 1.0, None
+  when either word or the midpoint is 0, clock). The midpoint is `(a & b) + ((a ^ b) >> 1)`
+  without an overflow check (the x86 expansion of an unsigned average). On Err: slot +0x30 gets
+  (user, &result, clock). Then the timing start is subtracted as in `0x2c6ad70`. Constants: 1e8 at
+  `0x458cd0`, -1.0 at `0x458dc8`. The `plc` module builds 1851 B with 487 changed normalized lines
+  (`census.py --diff 0x2c6b3b0`). Reproduced: the out-of-line searches, the niche constant
+  derived from `0x7ffffffffffffffe`, the branch-free notional (`cmovne` on the tag,
+  `tag & overflow`), the sign-bit drop test of the source and the read of the +0x98 word before
+  the vector copies. Still different: the target copies the two vectors into the source with
+  memcpy from the environment (the build stores scalars it loaded earlier); the target branches
+  on `tag & overflow` before comparing with `i64::MAX - 1` (the build merges both, and the merged
+  branch is marked unlikely); the target computes the midpoint and the slippage without
+  branches after the observer reload (the build branches before it); register allocation (the
+  0x248-byte frame is the same). Shared changes: `ExM`/`ExL` gain counters at +0xb60/+0xb68 (ExM offsets) and the
+  listed-asset map at books+0x4f0, `Book` has its quote state at +0xa8, the observer trait gains
+  the two slot signatures, and `L1Err` gains 0x66. All 22 windows rebuild unchanged. No window
+  is claimed; variant rebuilds are in `plc_variants.json` and `offline.log`.
 - Source text that reproduces a body is not unique. The codegen-unit placement, enum
   representations and helper shapes are devices chosen to match and are not recovered source.
 - Not measured: data, vtables, unwind tables, callee identity behind relocation fields.

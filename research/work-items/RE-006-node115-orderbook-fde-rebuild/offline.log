@@ -786,3 +786,43 @@ bb28 (cleanup): {
 bb29 (cleanup): {
 drop((_1.2: perp_req::O1)) -> [return: bb22, unwind terminate(cleanup)];
 bb30 (cleanup): {
+=== 0x2c6b3b0 timed order placement near miss and 0x2c6ad70 observer-load variants (run m) ===
+Raw output of the commands below (set -x trace), run from the repo root on the base commit shown.
+variants.py rebuilds lib_jem.rs with the [old, new] edits of the named JSON file (plc_variants.json,
+act_variants.json) and prints built size and changed normalized lines vs the target FDE.
++ P=research/work-items/RE-006-node115-orderbook-fde-rebuild
++ export PYTHONDONTWRITEBYTECODE=1
++ PYTHONDONTWRITEBYTECODE=1
++ git rev-parse --short HEAD
+643c58b6d8
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 22 windows / 14535 B (13403 raw-equal), 18 unique bodies, 6 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 22/22 complete-FDE windows relocation-qualified, 14535 B (13403/14535 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2c6b3b0
++ head -1
+0x2c6b3b0 target 1813 B, built _ZN6ob_jem3plc29_$LT$impl$u20$ob_jem..ExM$GT$17ob_timed_t2c6b3b017he3053b60724c1875E 1851 B, 487 changed lines
+(head closed the pipe after the first line; BrokenPipe notice from python omitted)
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py plc_variants.json
+variant=committed: built 1851 B, 487 changed lines
+variant=src_literal_v_x_a_b: built 1848 B, 524 changed lines
+variant=src_one_niche_variant: built 1851 B, 495 changed lines
+variant=mid_nonzero_midpoint: built 1853 B, 515 changed lines
+variant=mid_u64_midpoint_new: built 1853 B, 515 changed lines
+variant=ntl_branch_on_qty: built 1817 B, 549 changed lines
+variant=ntl_filter_lt_max: built 1847 B, 485 changed lines
+variant=captures_read_in_place: built 1900 B, 542 changed lines
+variant=slip_in_call_args: built 1885 B, 535 changed lines
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py act_variants.json
+variant=committed: built 1589 B, 2 changed lines
+variant=obs_as_deref_before_resolve: built 1621 B, 423 changed lines
+variant=obs_as_deref_before_match: built 1657 B, 223 changed lines
+variant=obs_as_deref_after_failed: built 1589 B, 2 changed lines
+variant=obs_as_deref_in_if_let: built 1589 B, 2 changed lines
+variant=obs_match_to_option_dyn: built 1589 B, 2 changed lines
+variant=obs_as_ref_map: built 1589 B, 2 changed lines
++ echo RUN-DONE
+RUN-DONE
