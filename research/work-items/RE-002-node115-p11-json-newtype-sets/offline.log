@@ -1,0 +1,17 @@
+$ rustc +1.95.0 -V; cargo +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-002-node115-p11-json-newtype-sets/rebuild.py --build $TMPDIR/bt2   (second clean build, replays the stored result)
+help: Check that the patched package version and available features are compatible
+      with the dependency requirements. If the patch has a different version from
+      what is locked in the Cargo.lock file, run `cargo update` to use the new
+      version. This may also occur with an optional dependency that is not enabled.
+    Finished `release` profile [optimized] target(s) in 58.93s
+compiled functions 2490 matched FDEs 10
+build reproduces the stored result
+{"functions": 10, "bytes": 13130, "raw_equal": 12241, "checked_literals": 10, "callee_extent_equal": 50, "callee_extent_differs": 100, "distinct_bodies": 1}
+(the replay below adds two negative controls per window: one flipped byte outside relocations, and the target start shifted by one; both must fail)
+$ python3 research/work-items/RE-002-node115-p11-json-newtype-sets/rebuild.py   (replay from committed files)
+{"functions": 10, "bytes": 13130, "raw_equal": 12241, "checked_literals": 10, "callee_extent_equal": 50, "callee_extent_differs": 100, "negative_controls_failed_as_expected": 20, "distinct_bodies": 1}
