@@ -7,6 +7,7 @@ use crate::state::BRIDGE2_ALL_15_FIELD_NAMES;
 pub enum TrackerField {
     WithdrawalSignatures,
     WithdrawalFinalizedVotes,
+    FinishedWithdrawalToTime,
     ValidatorSetSignatures,
     ValidatorSetFinalizedVotes,
 }
@@ -17,6 +18,7 @@ impl TrackerField {
         BRIDGE2_ALL_15_FIELD_NAMES[match self {
             Self::WithdrawalSignatures => 6,
             Self::WithdrawalFinalizedVotes => 7,
+            Self::FinishedWithdrawalToTime => 8,
             Self::ValidatorSetSignatures => 9,
             Self::ValidatorSetFinalizedVotes => 10,
         }]
