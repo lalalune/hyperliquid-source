@@ -139,3 +139,45 @@ pub fn scale_with_cleanup(raw: &[u8; 120], seed: u8) -> (Observation, Cleanup) {
     };
     (observed, cleanup)
 }
+
+/// Raw loop bounds at 0x3c1b1d0. Equal cursors bypass rows but still dispatch
+/// the remainder. These addresses convey no permission to read memory.
+#[derive(Debug, PartialEq, Eq)]
+pub struct SecondaryEntry {
+    pub cursor: u64,
+    pub end: u64,
+    pub remaining: u64,
+    pub destination: [u8; 20],
+}
+
+fn active<const N: usize>(obs: &Observation, at: usize) -> [u8; N] {
+    core::array::from_fn(|i| obs.output[at + i].expect("active scaled field"))
+}
+
+fn scaled_word(obs: &Observation, at: usize) -> u64 {
+    u64::from_le_bytes(active(obs, at))
+}
+
+/// Conditional on earlier ledger calls returning. None means no secondary
+/// dispatch. The release count and logical row length are distinct fields.
+pub fn secondary_entry(raw: &[u8; 120]) -> Result<Option<SecondaryEntry>, Exit> {
+    let obs = scale(raw, 0);
+    if obs.exit != Exit::Returned {
+        return Err(obs.exit);
+    }
+    if scaled_word(&obs, 0x28) == 1 << 63 {
+        return Ok(None);
+    }
+    let remaining = scaled_word(&obs, 0x40);
+    if remaining == 0 {
+        return Ok(None);
+    }
+    let cursor = scaled_word(&obs, 0x30);
+    let rows = scaled_word(&obs, 0x38);
+    Ok(Some(SecondaryEntry {
+        cursor,
+        end: cursor.wrapping_add(rows.wrapping_mul(32)),
+        remaining,
+        destination: active(&obs, 0x48),
+    }))
+}
