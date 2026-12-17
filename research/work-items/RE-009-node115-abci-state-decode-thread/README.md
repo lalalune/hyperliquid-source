@@ -62,6 +62,13 @@ discarded cause are added here.
 - 0x565bfc0 (250 bytes, the packet's own `Drop`) stays open: the probe lacks one argument.
 - LSDA and unwind metadata are not compared.
 
+## Windows without credit
+
+0x5613a70, 0x561fcc0 (2,438 bytes) no longer have a registry window. Each body equals a registered one outside the
+relocation fields, but its calls reach other copies of the callees. One source body takes credit for
+one set of destinations only (see `RE-001-node115-shared-source-rule-h-census`). The comparison
+above stays valid.
+
 ## Evidence
 
 - Change types: non-ui
