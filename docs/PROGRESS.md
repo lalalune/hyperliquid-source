@@ -22,7 +22,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 467,863 | 849 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 581,792 | 667 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 347,834 | 359 |
-| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 248,403 | 248 |
+| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 249,913 | 250 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 301,003 | 346 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 737,136 | 447 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 868,038 | 664 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**377 active Rust implementation areas · 375 top-level Cargo manifests · 10326 #115 research work items.**
+**377 active Rust implementation areas · 375 top-level Cargo manifests · 10327 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 64,149,893/83,719,936 | 76.62439% |
-| Target .text bytes raw-equal | 61,550,214/83,719,936 | 73.51918% |
-| Target .text bytes relocation-qualified | 64,005,138/83,719,936 | 76.45149% |
-| Whole-ELF bytes compared | 64,149,893/105,896,032 | 60.57818% |
-| Whole-ELF bytes raw-equal | 61,550,214/105,896,032 | 58.12325% |
-| First-party .text bytes compared | 17,226,557/83,719,936 | 20.57641% |
-| Indexed unwind starts with a comparison window at the same address | 122,243/135,313 | 90.34091% |
+| Target .text bytes compared | 64,151,403/83,719,936 | 76.62620% |
+| Target .text bytes raw-equal | 61,551,971/83,719,936 | 73.52128% |
+| Target .text bytes relocation-qualified | 64,006,648/83,719,936 | 76.45329% |
+| Whole-ELF bytes compared | 64,151,403/105,896,032 | 60.57961% |
+| Whole-ELF bytes raw-equal | 61,551,971/105,896,032 | 58.12491% |
+| First-party .text bytes compared | 17,228,067/83,719,936 | 20.57821% |
+| Indexed unwind starts with a comparison window at the same address | 122,245/135,313 | 90.34239% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 376/377 | 99.73% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,199/10,326 | 98.77% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 10,200/10,327 | 98.77% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -108,9 +108,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 64,149,893/83,719,936 bytes (76.62439%). Raw-equal positions: 61,550,214/83,719,936 (73.51918%). Whole ELF reproduced: no.
+Compared .text: 64,151,403/83,719,936 bytes (76.62620%). Raw-equal positions: 61,551,971/83,719,936 (73.52128%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 122,243 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 122,245 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 19 compared windows that start elsewhere; their 63,607 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -112182,7 +112182,7 @@ Of 135,313 node #115 unwind-index entries, 122,243 start at the address of a com
 | [l1/vault SubAccountSpotTransferAction fields (4f) RMP visit_str (0x288dd30)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x288dd30..0x288ddee` | first-party clean-room rebuild | 190/190 (100.00%) |
 | [Vault::serialize CGU1 (0x28b9e30)](../research/work-items/RE-010-i3925-vaults-borrowed-parents/records.json) | `0x28b9e30..0x28ba158` | first-party clean-room rebuild | 808/808 (100.00%) |
 | [vaults <Vault as Serialize>::serialize JSON pretty CGU-1 (RE-007 i3925-b8; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-8/records.json) | `0x28ba160..0x28ba530` | first-party clean-room rebuild | 840/976 (86.07%) |
-| [vaults <FollowerOwnership as Serialize>::serialize JSON pretty CGU-1 (RE-007 i3925-b8; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-8/records.json) | `0x28ba5b0..0x28ba7ed` | first-party clean-room rebuild | 517/573 (90.23%) |
+| [vaults <FollowerOwnership as Serialize>::serialize JSON pretty CGU-1 (RE-007 i3925-b8; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-8/records.json) | `0x28ba5b0..0x28ba7ed` | first-party clean-room rebuild | 573/573 (100.00%) |
 | [VaultUserState::serialize CGU1 (0x28baef0)](../research/work-items/RE-010-i3925-vaults-borrowed-records/records.json) | `0x28baef0..0x28bb173` | first-party clean-room rebuild | 643/643 (100.00%) |
 | [serde Visitor::expecting (struct CreateVaultAction) (0x292c8f0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292c8f0..0x292c909` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct SubAccountSpotTransferAction) (0x292ca30)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x292ca30..0x292ca49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -112250,7 +112250,7 @@ Of 135,313 node #115 unwind-index entries, 122,243 start at the address of a com
 | [vaults <Vault as Serialize>::serialize JSON pretty CGU-2 (RE-007 i3925-b8; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-8/records.json) | `0x44a6320..0x44a66f0` | first-party clean-room rebuild | 851/976 (87.19%) |
 | [vaults Vault msgpack (rmp-serde) Serialize, 13 fields name..always_close_on_withdraw, 816 B monomorphization 0x44a66f0](../research/work-items/RE-010-i3925-vaults-borrowed-parents/records.json) | `0x44a66f0..0x44a6a20` | first-party clean-room rebuild | 816/816 (100.00%) |
 | [vaults Vault msgpack (rmp-serde) Serialize, 13 fields name..always_close_on_withdraw, 1165 B monomorphization 0x44a6a20](../research/work-items/RE-010-i3925-vaults-vec-placement/records.json) | `0x44a6a20..0x44a6ead` | first-party clean-room rebuild | 1,165/1,165 (100.00%) |
-| [vaults <FollowerOwnership as Serialize>::serialize JSON pretty CGU-2 (RE-007 i3925-b8; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-8/records.json) | `0x44a6f30..0x44a716d` | first-party clean-room rebuild | 519/573 (90.58%) |
+| [vaults <FollowerOwnership as Serialize>::serialize JSON pretty CGU-2 (RE-007 i3925-b8; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-8/records.json) | `0x44a6f30..0x44a716d` | first-party clean-room rebuild | 573/573 (100.00%) |
 | [VaultUserState::serialize CGU2 (0x44a7470)](../research/work-items/RE-010-i3925-vaults-borrowed-records/records.json) | `0x44a7470..0x44a7733` | first-party clean-room rebuild | 707/707 (100.00%) |
 | [vaults vault_user_state_ref2_fmt_44dbab0 (RE-007-node115-stream-e2-debug-byte-matches)](../research/work-items/RE-001-i3925-vaults-debug-literals/comparison.json) | `0x44dbab0..0x44dbb55` | first-party clean-room rebuild | 145/165 (87.88%) |
 | [serde Visitor::expecting (struct Vault) (0x44dc830)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x44dc830..0x44dc849` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -112301,7 +112301,7 @@ Of 135,313 node #115 unwind-index entries, 122,243 start at the address of a com
 | [vaults Vault msgpack (rmp-serde) Serialize, 13 fields name..always_close_on_withdraw, 1165 B monomorphization 0x4d7e5d0](../research/work-items/RE-010-i3925-vaults-vec-placement/records.json) | `0x4d7e5d0..0x4d7ea5d` | first-party clean-room rebuild | 1,165/1,165 (100.00%) |
 | [vaults <Vault as Serialize>::serialize JSON pretty CGU-3 (RE-007 i3925-b8; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-8/records.json) | `0x4d7ea60..0x4d7ee30` | first-party clean-room rebuild | 855/976 (87.60%) |
 | [Vault::serialize CGU3 (0x4d7ee30)](../research/work-items/RE-010-i3925-vaults-borrowed-parents/records.json) | `0x4d7ee30..0x4d7f16c` | first-party clean-room rebuild | 828/828 (100.00%) |
-| [vaults <FollowerOwnership as Serialize>::serialize JSON pretty CGU-3 (RE-007 i3925-b8; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-8/records.json) | `0x4d7f170..0x4d7f3ad` | first-party clean-room rebuild | 523/573 (91.27%) |
+| [vaults <FollowerOwnership as Serialize>::serialize JSON pretty CGU-3 (RE-007 i3925-b8; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-8/records.json) | `0x4d7f170..0x4d7f3ad` | first-party clean-room rebuild | 573/573 (100.00%) |
 | [VaultUserState::serialize CGU3 (0x4d7f3b0)](../research/work-items/RE-010-i3925-vaults-borrowed-records/records.json) | `0x4d7f3b0..0x4d7f657` | first-party clean-room rebuild | 679/679 (100.00%) |
 | [serde Visitor::expecting (struct SubAccount) (0x4d9bf60)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9bf60..0x4d9bf79` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [vaults Visitor::expecting(struct variant VaultRelationship::Parent) (0x4d9c170)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9c170..0x4d9c189` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -114248,7 +114248,7 @@ Of 135,313 node #115 unwind-index entries, 122,243 start at the address of a com
 | [HashSignatureTracker field visitor visit_str (6 fields, alias quorum_l1_hashes, JSON) (0x2747510)](../research/work-items/RE-001-i3925-vaults-relationship-json/census.json) | `0x2747510..0x274760f` | first-party clean-room rebuild | 239/255 (93.73%) |
 | [VaultRelationship (tag type, content data) JSON content seed (0x2867730)](../research/work-items/RE-001-i3925-vaults-relationship-json/census.json) | `0x2867730..0x286846f` | first-party clean-room rebuild | 3,098/3,391 (91.36%) |
 | [VaultRelationship::Parent content {childAddresses} (adjacently tagged) pretty JSON Serialize, copy 1 (0x2868d80)](../research/work-items/RE-001-i3925-p01-relationship-pretty-json/census.json) | `0x2868d80..0x2868fdf` | first-party clean-room rebuild | 543/607 (89.46%) |
-| [VaultUserState Serialize, serde_json PrettyFormatter (keys o,n,v,l) (0x28ba7f0)](../research/work-items/RE-001-i3925-vaults-user-state-json/census.json) | `0x28ba7f0..0x28baaae` | first-party clean-room rebuild | 615/702 (87.61%) |
+| [VaultUserState Serialize, serde_json PrettyFormatter (keys o,n,v,l) (0x28ba7f0)](../research/work-items/RE-001-i3925-vaults-user-state-json/census.json) | `0x28ba7f0..0x28baaae` | first-party clean-room rebuild | 702/702 (100.00%) |
 | [LiquidatorMode (e, x, d) Deserialize, serde_json StrRead (0x2bc6720)](../research/work-items/RE-001-i3925-p01-unit-enum-json/census.json) | `0x2bc6720..0x2bc69c0` | first-party clean-room rebuild | 602/672 (89.58%) |
 | [Hip3CrossMarginTradingMode (disabled, reduceOnly, enabled) Deserialize, serde_json StrRead (0x2bc69c0)](../research/work-items/RE-001-i3925-p01-unit-enum-json/census.json) | `0x2bc69c0..0x2bc6c60` | first-party clean-room rebuild | 601/672 (89.43%) |
 | [Hip3StarSubDeployerVariant (8 unit variants, camelCase) Deserialize, serde_json StrRead (0x2bc6c60)](../research/work-items/RE-001-i3925-p01-unit-enum-json-2/census.json) | `0x2bc6c60..0x2bc6fc9` | first-party clean-room rebuild | 782/873 (89.58%) |
@@ -114258,6 +114258,8 @@ Of 135,313 node #115 unwind-index entries, 122,243 start at the address of a com
 | [VaultRelationship::Parent content {childAddresses} (adjacently tagged) pretty JSON Serialize, copy 2 (0x444c4b0)](../research/work-items/RE-001-i3925-p01-relationship-pretty-json/census.json) | `0x444c4b0..0x444c70f` | first-party clean-room rebuild | 545/607 (89.79%) |
 | [Clearinghouse field visitor visit_str (19 fields, JSON) (0x445dd80)](../research/work-items/RE-001-i3925-vaults-relationship-json/census.json) | `0x445dd80..0x445e10c` | first-party clean-room rebuild | 824/908 (90.75%) |
 | [VaultRelationship::Parent content {childAddresses} (adjacently tagged) pretty JSON Serialize, copy 3 (0x4d63610)](../research/work-items/RE-001-i3925-p01-relationship-pretty-json/census.json) | `0x4d63610..0x4d6386f` | first-party clean-room rebuild | 550/607 (90.61%) |
+| [Vault user state JSON pretty writer o/n/v/l (0x44a7170)](../research/work-items/RE-010-i3925-vaults-json-state/records.json) | `0x44a7170..0x44a7463` | first-party clean-room rebuild | 755/755 (100.00%) |
+| [Vault user state JSON pretty writer o/n/v/l (0x4d7f660)](../research/work-items/RE-010-i3925-vaults-json-state/records.json) | `0x4d7f660..0x4d7f953` | first-party clean-room rebuild | 755/755 (100.00%) |
 | [core (rustc-1.95.0-sysroot) core::slice::sort::stable::drift::sort for event-id rows of 136 bytes (0x3de0e20)](../research/work-items/RE-001-i3929-rust-core-p06-stable-sorts/census.json) | `0x3de0e20..0x3de183d` | rustc 1.95.0 ThinLTO build of project-authored key types and the sysroot sort | 2,537/2,589 (97.99%) |
 | [core (rustc-1.95.0-sysroot) core::slice::sort::stable::drift::sort for string-keyed rows of 88 bytes (0x3de90b0)](../research/work-items/RE-001-i3929-rust-core-p06-stable-sorts/census.json) | `0x3de90b0..0x3de99a8` | rustc 1.95.0 ThinLTO build of project-authored key types and the sysroot sort | 2,254/2,296 (98.17%) |
 | [core (rustc-1.95.0-sysroot) core::slice::sort::stable::drift::sort for event-id rows of 136 bytes (0x3dfc020)](../research/work-items/RE-001-i3929-rust-core-p06-stable-sorts/census.json) | `0x3dfc020..0x3dfca3d` | rustc 1.95.0 ThinLTO build of project-authored key types and the sysroot sort | 2,537/2,589 (97.99%) |
