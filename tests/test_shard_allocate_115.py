@@ -206,6 +206,46 @@ def test_native_width_exactness():
     assert alloc.global_locked is False
 
 
+
+def test_refill_exception_releases_shard_lock():
+    # Grow arm: a raising arena allocator clears the global lock
+    # (already pinned) and must also release the shard lock, per
+    # the cleanup landing pads in the module docstring.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 100  # grow arm, not direct
+    def boom(*a):
+        raise RuntimeError("arena down")
+    alloc.arena_allocate = boom
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    try:
+        alloc.allocate_shard(shard, 128, logger=None)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("raising allocator swallowed")
+    assert alloc.global_locked is False
+    assert shard.locked is False
+    assert (shard.cursor, shard.remaining) == (7000, 16)
+    # Direct arm: a raising post-direct callee likewise leaves
+    # neither lock held.
+    alloc = ShardAllocator(field40=400, shards=[])
+    alloc.snap_remaining = 512
+    alloc.gate_a = alloc.gate_b = 0x42
+    alloc.arena_allocate = lambda *a: 0x9000
+    def boom_post(obj):
+        raise RuntimeError("post down")
+    alloc.post_direct = boom_post
+    shard = Shard(cursor=7000, remaining=16, locked=True)
+    try:
+        alloc.allocate_shard(shard, 128, logger=None)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("raising post-direct swallowed")
+    assert alloc.global_locked is False
+    assert shard.locked is False
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
