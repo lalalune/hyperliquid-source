@@ -18,7 +18,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,552,505 | 3,696 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 630,424 | 616 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 817,569 | 665 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,083,506 | 978 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,087,958 | 982 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 503,300 | 851 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 555,305 | 627 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 337,681 | 340 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**372 active Rust implementation areas · 370 top-level Cargo manifests · 10031 #115 research work items.**
+**372 active Rust implementation areas · 370 top-level Cargo manifests · 10033 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 62,943,191/83,719,936 | 75.18304% |
-| Target .text bytes raw-equal | 60,438,410/83,719,936 | 72.19118% |
-| Target .text bytes relocation-qualified | 62,805,724/83,719,936 | 75.01884% |
-| Whole-ELF bytes compared | 62,943,191/105,896,032 | 59.43867% |
-| Whole-ELF bytes raw-equal | 60,438,410/105,896,032 | 57.07335% |
-| First-party .text bytes compared | 16,891,697/83,719,936 | 20.17643% |
-| Indexed unwind starts with a comparison window at the same address | 121,035/135,313 | 89.44817% |
+| Target .text bytes compared | 62,953,039/83,719,936 | 75.19480% |
+| Target .text bytes raw-equal | 60,447,939/83,719,936 | 72.20256% |
+| Target .text bytes relocation-qualified | 62,815,572/83,719,936 | 75.03060% |
+| Whole-ELF bytes compared | 62,953,039/105,896,032 | 59.44797% |
+| Whole-ELF bytes raw-equal | 60,447,939/105,896,032 | 57.08235% |
+| First-party .text bytes compared | 16,896,149/83,719,936 | 20.18175% |
+| Indexed unwind starts with a comparison window at the same address | 121,043/135,313 | 89.45408% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 372/372 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,903/10,031 | 98.72% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,905/10,033 | 98.72% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -79,11 +79,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,160,467/6,286,116 (98.00%) | 5,541/9,640 (57.48%) | 9,599/9,640 (99.57%) |
+| node115 | rust-alloc | 6,160,456/6,286,116 (98.00%) | 5,541/9,640 (57.48%) | 9,599/9,640 (99.57%) |
 | node115 | rust-core | 6,702,181/6,879,855 (97.42%) | 9,806/18,937 (51.78%) | 18,790/18,937 (99.22%) |
 | node115 | rust-std | 503,654/523,522 (96.20%) | 609/1,273 (47.84%) | 1,264/1,273 (99.29%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 23,996,288/25,223,238 (95.14%) | 36,509/58,158 (62.78%) | 57,957/58,158 (99.65%) |
+| node115 | vendored-crates | 24,001,418/25,228,634 (95.14%) | 36,509/58,162 (62.77%) | 57,961/58,162 (99.65%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 62,943,191/83,719,936 bytes (75.18304%). Raw-equal positions: 60,438,410/83,719,936 (72.19118%). Whole ELF reproduced: no.
+Compared .text: 62,953,039/83,719,936 bytes (75.19480%). Raw-equal positions: 60,447,939/83,719,936 (72.20256%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 121,035 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 121,043 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -87963,8 +87963,6 @@ Of 135,313 node #115 unwind-index entries, 121,035 start at the address of a com
 | [exact copy of node115-dep-const-hex-encode-4592620 (0x4592620); every callee and data referent is equivalent. Source window: const-hex 1.14.0 encode_inner (0x4592620)](../research/work-items/RE-001-node115-exact-copy-registration/strict.json) | `0x5bdba90..0x5bdbc04` | compiled body of the source window, reused for an exact copy (equivalent callees and data) | 336/372 (90.32%) |
 | [exact copy of node115-dep-const-hex-encode-4592620 (0x4592620); every callee and data referent is equivalent. Source window: const-hex 1.14.0 encode_inner (0x4592620)](../research/work-items/RE-001-node115-exact-copy-registration/strict.json) | `0x5bde940..0x5bdeab4` | compiled body of the source window, reused for an exact copy (equivalent callees and data) | 339/372 (91.13%) |
 | [exact copy of node115-foundation-worker-15f2650 (0x15f2650); every callee and data referent is equivalent. Source window: foundation release traced monitor (0x15f2650)](../research/work-items/RE-001-node115-exact-copy-registration/strict.json) | `0x146f6e0..0x146f851` | compiled body of the source window, reused for an exact copy (equivalent callees and data) | 317/369 (85.91%) |
-| [exact copy of node115-risk-filter-collect-5b918f0 (0x5b918f0); every callee and data referent is equivalent. Source window: Filtered iterator vector collector (0x5b918f0)](../research/work-items/RE-001-node115-exact-copy-registration/strict.json) | `0x236d7f0..0x236d961` | compiled body of the source window, reused for an exact copy (equivalent callees and data) | 345/369 (93.50%) |
-| [exact copy of node115-risk-filter-collect-5b90730 (0x5b90730); every callee and data referent is equivalent. Source window: Filtered iterator vector collector (0x5b90730)](../research/work-items/RE-001-node115-exact-copy-registration/strict.json) | `0x2370b00..0x2370c71` | compiled body of the source window, reused for an exact copy (equivalent callees and data) | 340/369 (92.14%) |
 | [exact copy of node115-dex-decode12-3f38f10 (0x3f38f10); every callee and data referent is equivalent. Source window: core::ptr::drop_in_place::<alt_state_decode::dex::Hip3StarState> (0x3f38f10)](../research/work-items/RE-001-node115-exact-copy-registration/strict.json) | `0x4534040..0x45341aa` | compiled body of the source window, reused for an exact copy (equivalent callees and data) | 334/362 (92.27%) |
 | [exact copy of node115-i3929-dw4-38992a0 (0x38992a0); every callee and data referent is equivalent. Source window: foundation node115-i3929-dw4-38992a0 (0x38992a0)](../research/work-items/RE-001-node115-exact-copy-registration/strict.json) | `0x2a6c360..0x2a6c4bf` | compiled body of the source window, reused for an exact copy (equivalent callees and data) | 347/351 (98.86%) |
 | [exact copy of node115-i3929-hse-22f4740 (0x22f4740); every callee and data referent is equivalent. Source window: core relocation-qualified match: _ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt17h973705c2ac6cc335E](../research/work-items/RE-001-node115-exact-copy-registration/strict.json) | `0x4d9bb70..0x4d9bccb` | compiled body of the source window, reused for an exact copy (equivalent callees and data) | 313/347 (90.20%) |
@@ -114149,6 +114147,16 @@ Of 135,313 node #115 unwind-index entries, 121,035 start at the address of a com
 | [size_hint of the chained iterator over user maps (dex_registry perp_dex sweep) (0x5ab9560)](../research/work-items/RE-009-node115-abci-user-chain-iterators/records.json) | `0x5ab9560..0x5ab9bbc` | first-party clean-room rebuild | 1,628/1,628 (100.00%) |
 | [collect into Vec of the chained iterator over user maps (dex_registry perp_dex sweep) (0x5b798d0)](../research/work-items/RE-009-node115-abci-user-chain-iterators/records.json) | `0x5b798d0..0x5b79ac9` | first-party clean-room rebuild | 468/505 (92.67%) |
 | [collect into Vec of the chained iterator over user maps (dex_registry perp_dex sweep) (0x5b86af0)](../research/work-items/RE-009-node115-abci-user-chain-iterators/records.json) | `0x5b86af0..0x5b86ce9` | first-party clean-room rebuild | 467/505 (92.48%) |
+| [rmp-serde collect_seq element closure for (u64, 0x60-byte row h/a/b): qrs field of the abci quorum wrapper, copy 2 (0x2292c50)](../research/work-items/RE-009-node115-abci-quorum-row-seq-element/records.json) | `0x2292c50..0x2293195` | published-crate rebuild | 1,285/1,349 (95.26%) |
+| [rmp-serde collect_seq element closure for (u64, 0x60-byte row h/a/b): qrs field of the abci quorum wrapper, copy 1 (0x22933b0)](../research/work-items/RE-009-node115-abci-quorum-row-seq-element/records.json) | `0x22933b0..0x22938f5` | published-crate rebuild | 1,285/1,349 (95.26%) |
+| [rmp-serde collect_seq element closure for (u64, 0x60-byte row h/a/b), second unit, outer field not identified (0x41c7230)](../research/work-items/RE-009-node115-abci-quorum-row-seq-element/records.json) | `0x41c7230..0x41c7775` | published-crate rebuild | 1,280/1,349 (94.89%) |
+| [rmp-serde collect_seq element closure for (u64, 0x60-byte row h/a/b), second unit, outer field not identified (0x41c8200)](../research/work-items/RE-009-node115-abci-quorum-row-seq-element/records.json) | `0x41c8200..0x41c8745` | published-crate rebuild | 1,280/1,349 (94.89%) |
+| [FlatMap::next of users' orders filtered by the value word at +0x10, items (user, key); collector 0x2370b00 (0x22b4eb0)](../research/work-items/RE-009-node115-orderbook-user-order-filter/records.json) | `0x22b4eb0..0x22b5309` | first-party clean-room rebuild | 1,104/1,113 (99.19%) |
+| [FlatMap::next of users' orders filtered by the value word at +0x10, items (user, key); collector 0x236d7f0 (quote_off path) (0x22b5530)](../research/work-items/RE-009-node115-orderbook-user-order-filter/records.json) | `0x22b5530..0x22b5989` | first-party clean-room rebuild | 1,104/1,113 (99.19%) |
+| [Vec::from_iter (SpecFromIterNested) of the filtered (user, key) order iterator, quote_off path (0x236d7f0)](../research/work-items/RE-009-node115-orderbook-user-order-filter/records.json) | `0x236d7f0..0x236d961` | published-crate rebuild | 337/369 (91.33%) |
+| [Vec::from_iter (SpecFromIterNested) of the filtered (user, key) order iterator (0x2370b00)](../research/work-items/RE-009-node115-orderbook-user-order-filter/records.json) | `0x2370b00..0x2370c71` | published-crate rebuild | 337/369 (91.33%) |
+| [FlatMap::next of users' orders filtered by the value word at +0x10, items (user, key); collector 0x5b90730 (halt_perp_asset path) (0x5acec10)](../research/work-items/RE-009-node115-orderbook-user-order-filter/records.json) | `0x5acec10..0x5acf069` | first-party clean-room rebuild | 1,101/1,113 (98.92%) |
+| [FlatMap::next of users' orders filtered by the value word at +0x10, items (user, key); collector 0x5b918f0 (quote_off path) (0x5acf070)](../research/work-items/RE-009-node115-orderbook-user-order-filter/records.json) | `0x5acf070..0x5acf4c9` | first-party clean-room rebuild | 1,101/1,113 (98.92%) |
 | [core::ptr::drop_in_place<EpochTracker<CValidatorStakes>> (0x187cee0) [layout-equivalent representative type: 3 direct callee(s) of the compiled body differ from the destination]](../research/work-items/RE-001-node115-state-type-drop-glue/windows.json) | `0x187cee0..0x187cf65` | rustc 1.95.0 post-ThinLTO object (recovered state type library) | 105/133 (78.95%) |
 | [core::ptr::drop_in_place<core::result::Result<exch::CloidTracker,rmp_serde::decode::Error>> (0x187d2a0)](../research/work-items/RE-001-node115-state-type-drop-glue/windows.json) | `0x187d2a0..0x187d43f` | rustc 1.95.0 post-ThinLTO object (recovered state type library) | 364/415 (87.71%) |
 | [core::ptr::drop_in_place<core::result::Result<exch::BackstopLiquidator,rmp_serde::decode::Error>> (0x187e4d0)](../research/work-items/RE-001-node115-state-type-drop-glue/windows.json) | `0x187e4d0..0x187e5d4` | rustc 1.95.0 post-ThinLTO object (recovered state type library) | 225/260 (86.54%) |

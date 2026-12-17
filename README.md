@@ -75,11 +75,11 @@ masking linked addresses. Another 14.0 MB is not yet assigned to a module or a m
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **76%** | 345 of 389 | 380 KB |
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **76%** | 443 of 519 | 953 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **72%** | 218 of 244 | 168 KB |
-| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **68%** | 850 of 979 | 734 KB |
+| [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **69%** | 850 of 977 | 732 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **68%** | 584 of 708 | 900 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **66%** | 2,062 of 2,337 | 1,138 KB |
+| [Block execution and state](docs/COMPONENTS.md#abci) | **66%** | 2,062 of 2,336 | 1,136 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **65%** | 5,551 of 6,694 | 6,338 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **64%** | 978 of 1,151 | 1,702 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **64%** | 982 of 1,155 | 1,706 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **59%** | 101 of 139 | 110 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **56%** | 122 of 142 | 221 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **40%** | 478 of 618 | 494 KB |

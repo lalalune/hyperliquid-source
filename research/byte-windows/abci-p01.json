@@ -1007,6 +1007,226 @@
         ]
       },
       "dependency": "vendored-crates"
+    },
+    {
+      "id": "node115-ob-user-order-filter-next-22b4eb0",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 36392624,
+      "end": 36393737,
+      "label": "FlatMap::next of users' orders filtered by the value word at +0x10, items (user, key); collector 0x2370b00 (0x22b4eb0)",
+      "source_kind": "first-party clean-room rebuild",
+      "target_body_sha256": "86afddec209ea981fbd9dc374b80c1eff848ca5450c380d68a214be6fc7a7a32",
+      "boundary_basis": "Complete node #115 .text FDE body (1113 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-orderbook-user-order-filter/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-orderbook-user-order-filter/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1113,
+        "body_sha256": "879b90ab745ce942dbb82076a6aa69d9c841f10e99398650d05dd91f6d3b60e8"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-orderbook-user-order-filter/records.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-user-order-filter-next-22b5530",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 36394288,
+      "end": 36395401,
+      "label": "FlatMap::next of users' orders filtered by the value word at +0x10, items (user, key); collector 0x236d7f0 (quote_off path) (0x22b5530)",
+      "source_kind": "first-party clean-room rebuild",
+      "target_body_sha256": "1030cc9d4c22927f8e18a93f33d5224a7e5f02fd47421ca6b4c539412a3ae9de",
+      "boundary_basis": "Complete node #115 .text FDE body (1113 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-orderbook-user-order-filter/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-orderbook-user-order-filter/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1113,
+        "body_sha256": "879b90ab745ce942dbb82076a6aa69d9c841f10e99398650d05dd91f6d3b60e8"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-orderbook-user-order-filter/records.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-user-order-filter-collect-236d7f0",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 37148656,
+      "end": 37149025,
+      "label": "Vec::from_iter (SpecFromIterNested) of the filtered (user, key) order iterator, quote_off path (0x236d7f0)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "20ac8e72469878c6c27861181858626e344ec25290174a808b778d5009048f14",
+      "boundary_basis": "Complete node #115 .text FDE body (369 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-orderbook-user-order-filter/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-orderbook-user-order-filter/bodies.bin",
+        "encoding": "binary",
+        "offset": 1113,
+        "length": 369,
+        "body_sha256": "3b1f8ee745d68928fce35bf85abf5191040d340cbda1e30369d1b851e31ca963"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-orderbook-user-order-filter/records.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-xcopy-236d7f0",
+        "label": "exact copy of node115-risk-filter-collect-5b918f0 (0x5b918f0); every callee and data referent is equivalent. Source window: Filtered iterator vector collector (0x5b918f0)",
+        "component": "risk",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 37148656,
+        "end": 37149025,
+        "target_body_sha256": "20ac8e72469878c6c27861181858626e344ec25290174a808b778d5009048f14",
+        "source": {
+          "path": "research/work-items/RE-001-node115-linked-dispatch-20261217/linked.hex",
+          "encoding": "hex",
+          "offset": 1077,
+          "length": 369,
+          "body_sha256": "6e792199b58888f61a73f66d49b57d3efc27430f65879a96bb7bd355a0bc07ca"
+        },
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "pointer": [
+            "records",
+            196,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-ob-user-order-filter-collect-2370b00",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 37161728,
+      "end": 37162097,
+      "label": "Vec::from_iter (SpecFromIterNested) of the filtered (user, key) order iterator (0x2370b00)",
+      "source_kind": "published-crate rebuild",
+      "target_body_sha256": "2bea9d123dda67fc7185dd989355e741343627fcc30ca20d4d3e1077598e89f8",
+      "boundary_basis": "Complete node #115 .text FDE body (369 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-orderbook-user-order-filter/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-orderbook-user-order-filter/bodies.bin",
+        "encoding": "binary",
+        "offset": 1113,
+        "length": 369,
+        "body_sha256": "3b1f8ee745d68928fce35bf85abf5191040d340cbda1e30369d1b851e31ca963"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-orderbook-user-order-filter/records.json",
+        "pointer": [
+          "records",
+          3,
+          "relocations"
+        ]
+      },
+      "dependency": "rust-alloc",
+      "prior_candidate": {
+        "id": "node115-xcopy-2370b00",
+        "label": "exact copy of node115-risk-filter-collect-5b90730 (0x5b90730); every callee and data referent is equivalent. Source window: Filtered iterator vector collector (0x5b90730)",
+        "component": "risk",
+        "dependency": "rust-alloc",
+        "target": "node115",
+        "start": 37161728,
+        "end": 37162097,
+        "target_body_sha256": "2bea9d123dda67fc7185dd989355e741343627fcc30ca20d4d3e1077598e89f8",
+        "source": {
+          "path": "research/work-items/RE-001-node115-linked-dispatch-20261217/linked.hex",
+          "encoding": "hex",
+          "offset": 708,
+          "length": 369,
+          "body_sha256": "abe3f727f1ad0ae4eea53ed279db47d59df086e3ce054e2d17afa3a9fc13a8b4"
+        },
+        "source_kind": "compiled body of the source window, reused for an exact copy (equivalent callees and data)",
+        "boundary_basis": "Complete .eh_frame .text FDE; the source window compiled body compares relocation-qualified",
+        "evidence": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+        "relocations": {
+          "path": "research/work-items/RE-001-node115-exact-copy-registration/strict.json",
+          "pointer": [
+            "records",
+            197,
+            "relocations"
+          ]
+        }
+      }
+    },
+    {
+      "id": "node115-ob-user-order-filter-next-5acec10",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 95218704,
+      "end": 95219817,
+      "label": "FlatMap::next of users' orders filtered by the value word at +0x10, items (user, key); collector 0x5b90730 (halt_perp_asset path) (0x5acec10)",
+      "source_kind": "first-party clean-room rebuild",
+      "target_body_sha256": "1a1c4a4e5da5c8e7a6e7a76f128ebdb45dc9d137336a4d29ba7c0297e0c78ef1",
+      "boundary_basis": "Complete node #115 .text FDE body (1113 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-orderbook-user-order-filter/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-orderbook-user-order-filter/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1113,
+        "body_sha256": "879b90ab745ce942dbb82076a6aa69d9c841f10e99398650d05dd91f6d3b60e8"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-orderbook-user-order-filter/records.json",
+        "pointer": [
+          "records",
+          4,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-ob-user-order-filter-next-5acf070",
+      "component": "orderbook",
+      "target": "node115",
+      "start": 95219824,
+      "end": 95220937,
+      "label": "FlatMap::next of users' orders filtered by the value word at +0x10, items (user, key); collector 0x5b918f0 (quote_off path) (0x5acf070)",
+      "source_kind": "first-party clean-room rebuild",
+      "target_body_sha256": "208d38f7cb2b4b5d7aa4549053ea0e9c8b0e6b06ea85af08ffe2a867b366868c",
+      "boundary_basis": "Complete node #115 .text FDE body (1113 B before int3 padding) and whole rustc 1.95.0 function section",
+      "evidence": "research/work-items/RE-009-node115-orderbook-user-order-filter/records.json",
+      "source": {
+        "path": "research/work-items/RE-009-node115-orderbook-user-order-filter/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 1113,
+        "body_sha256": "879b90ab745ce942dbb82076a6aa69d9c841f10e99398650d05dd91f6d3b60e8"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-009-node115-orderbook-user-order-filter/records.json",
+        "pointer": [
+          "records",
+          5,
+          "relocations"
+        ]
+      }
     }
   ]
 }
