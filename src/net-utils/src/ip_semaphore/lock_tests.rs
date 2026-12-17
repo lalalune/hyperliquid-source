@@ -16,8 +16,7 @@ fn constructor_registers_distinct_named_locks_and_starts_disabled() {
     let other = IpSemaphore::new("consensus_rpc", 32, 4);
     let lock = &sem.0.per_ip_semaphores.lock.0;
     assert!(!lock.deadlock_detection);
-    assert_eq!(sem.metric_name(), "consensus_rpc_ip_semaphore");
-    assert!(format!("{:?}", lock.identity()).contains(sem.metric_name()));
+    assert!(format!("{:?}", lock.identity()).contains("consensus_rpc_ip_semaphore"));
     assert_ne!(lock.identity(), other.0.per_ip_semaphores.lock.0.identity());
     assert_eq!(size_of::<LockSite>(), 40);
     assert_eq!(size_of::<node115_base::lock_id::LockLocation>(), 56);
@@ -116,9 +115,9 @@ fn warning_requires_an_enabled_lock_a_worker_and_a_clear_skip_flag() {
 fn post_unlock_draw_requires_both_flags_and_discards_the_decision() {
     let mut sem = IpSemaphore::new("consensus_rpc", 1, 1);
     let registry = &mut Arc::get_mut(&mut sem.0).unwrap().per_ip_semaphores;
-    assert!(registry.sample_timing);
+    assert!(registry.profile.enabled);
     for enabled in [false, true] {
-        registry.sample_timing = enabled;
+        registry.profile.enabled = enabled;
         for allow in [false, true] {
             for decision in [false, true] {
                 let mut seen = None;

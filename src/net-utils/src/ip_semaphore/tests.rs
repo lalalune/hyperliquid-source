@@ -246,3 +246,30 @@ fn native_permits_have_independent_lifetimes_and_two_error_tags() {
     drop(sem);
     drop(permits);
 }
+
+// 0x47710e0 and the closure body 0x4771660 pass threshold 1.0 to 0x1548bb0,
+// then write Some(0.8) or Some(0.5) at +0 and set the flag at +0x25c.
+#[test]
+fn profile_observers_match_the_constructor_and_compute_closure() {
+    let sem = IpSemaphore::new("gossip_rpc", 16, 2);
+    let per_ip = &sem.0.per_ip_semaphores;
+    #[cfg(feature = "tokio-permits")]
+    let acquire = per_ip.profile.acquire.lock().clone();
+    #[cfg(not(feature = "tokio-permits"))]
+    let acquire = per_ip.profile.acquire.lock().unwrap().clone();
+    let expected = |name: &str, secondary| Observer {
+        name: name.to_owned(),
+        threshold: 1.0,
+        secondary: Some(secondary),
+        alert: true,
+    };
+    assert_eq!(
+        acquire,
+        expected("profiled_mutex/gossip_rpc_ip_semaphore/acquire_all", 0.8)
+    );
+    assert_eq!(
+        per_ip.compute_observer("prune"),
+        expected("profiled_mutex/gossip_rpc_ip_semaphore/compute/prune", 0.5)
+    );
+    assert!(per_ip.profile.enabled);
+}

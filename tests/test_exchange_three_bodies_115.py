@@ -1,4 +1,4 @@
-"""RE-010 #3919: archived cooldown, vote and minimum-leg comparisons."""
+"""RE-010 #3919: archived exchange body comparisons."""
 import hashlib
 import json
 from pathlib import Path
@@ -18,6 +18,9 @@ class ExchangeThreeBodies(unittest.TestCase):
 
     def test_cleared_group_vote(self):
         self.check("RE-010-node115-exchange-cleared-group", [0x2420c90], 457)
+
+    def test_digest_gate(self):
+        self.check("RE-010-node115-exchange-snapshot-gate", [0x5a6db30], 511)
 
     def check(self, name, starts, size):
         packet = ITEMS / name

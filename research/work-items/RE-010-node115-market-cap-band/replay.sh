@@ -1,4 +1,4 @@
-x23!/bin/bash
+#!/bin/bash
 set -euo pipefail
 d=$(dirname "$0")
 echo "RE-010 #3914 Linux x86-64 #115 bash $d/replay.sh"

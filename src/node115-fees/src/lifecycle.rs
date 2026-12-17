@@ -9,9 +9,10 @@
 //! - `0x3c1a510..0x3c1ae41` (2,353 B): `approve_builder_fee` (pre-write count > 10 `0xa`, `0x13c`)
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::num::NonZeroU32;
 
 use crate::UserAddress;
-use crate::selection::{FeeState, current_state};
+use crate::selection::{FeeState, StakeRow, current_state, stake_discount};
 use crate::tiers::{BaseFeeRates, BuilderFeeError, BuilderFeeRegistry, FeeSchedule};
 
 /// Right-shifted cumulative `RawVlm` cutoff in `0x3c17560..0x3c1756b`:
@@ -167,12 +168,47 @@ pub struct UserRewardEntry {
     pub claimed_rewards: u64,
 }
 
-/// Active fee trial record stored on a user (`0x3c188b0..0x3c18a46`).
+/// The trial part of a user's fee record as `0x3c188b0..0x3c18a46` writes it: the record's
+/// rates (`+0x08`), the unadjusted request (`+0x30`), the rates it replaced (`+0x50`) and the
+/// end day (`+0x70`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ActiveFeeTrial {
     pub effective_rates: BaseFeeRates,
     pub requested_rates: BaseFeeRates,
+    pub previous_rates: BaseFeeRates,
     pub end_day: u32,
+}
+
+impl ActiveFeeTrial {
+    /// Reads the trial part of `state`; `None` without a trial date.
+    #[must_use]
+    pub fn from_record(state: &FeeState) -> Option<Self> {
+        let (end, [r0, r1, r2, r3, p0, p1, p2, p3]) = state.trial?;
+        Some(Self {
+            effective_rates: rates_from(state.rates),
+            requested_rates: rates_from([r0, r1, r2, r3]),
+            previous_rates: rates_from([p0, p1, p2, p3]),
+            end_day: end.get(),
+        })
+    }
+}
+
+fn lanes(rates: BaseFeeRates) -> [f64; 4] {
+    [
+        rates.perp_cross,
+        rates.perp_add,
+        rates.spot_cross,
+        rates.spot_add,
+    ]
+}
+
+fn rates_from([perp_cross, perp_add, spot_cross, spot_add]: [f64; 4]) -> BaseFeeRates {
+    BaseFeeRates {
+        perp_cross,
+        perp_add,
+        spot_cross,
+        spot_add,
+    }
 }
 
 /// Per-user referral, reward, and trial state tracked by `FeeLifecycleTracker`.
@@ -180,11 +216,13 @@ pub struct ActiveFeeTrial {
 pub struct UserFeeLifecycleState {
     pub referrer: Option<UserAddress>,
     pub token_states: BTreeMap<usize, UserRewardEntry>,
-    pub active_trial: Option<ActiveFeeTrial>,
+    /// Day checked by the 90-day cooldown (`+0xc0`, read at `0x3c186b1`).
     pub last_trial_end_day: Option<u32>,
     /// Active fee record of the shared map entry (`byte [entry] = 1`, record at `+0x08..+0x80`),
-    /// written by the daily selection at `0x54c8213..0x54c827f`; `None` while the entry is
-    /// absent or inactive.
+    /// written by the daily selection at `0x54c8213..0x54c827f` and by
+    /// [`FeeLifecycleTracker::start_fee_trial`] (`0x3c188b0..0x3c18a46`). A trial is the
+    /// record's trial part, so a record written without one ends it. `None` while the entry
+    /// is absent or inactive.
     pub fee_state: Option<FeeState>,
 }
 
@@ -388,32 +426,38 @@ impl FeeLifecycleTracker {
 
     /// `FeeTracker::start_fee_trial` (`0x3c18390..0x3c18a7e`, 1,774 B).
     ///
-    /// Exact gate order matching node #115:
+    /// The caller's record is read as `0x3c18437..0x3c184b3` reads it: a stored record's
+    /// rates, level, trial date and factor (`+0x78` at `0x3c18471`); without one the base
+    /// rates, level 0 and factor 1.0 (`0x4592b0`, loaded at `0x3c1849d`); zero rates and
+    /// factor for the two special users. Gate order:
     /// 1. `trials_disabled` -> `FeeTrialsDisabled` (`0x14d`)
-    /// 2. active trial already present -> `FeeTrialAlreadyStarted` (`0x149`)
+    /// 2. a trial date in the record -> `FeeTrialAlreadyStarted` (`0x149`)
     /// 3. requested 4-rate tuple must exist in `vip_tiers` or `(vip.cross, mm.add)` -> `FeeTrialRateNotFound` (`0x14a`)
     /// 4. if `last_trial_end_day` is set and `last_trial_end_day + 90 > cur_day` -> `FeeTrialEndedTooRecently` (`0x14c`)
-    /// 5. apply staking discount `(1 - stake_discount)` to strictly positive requested rates only (`0x3c18764..0x3c187ad`);
-    ///    if `cur_rates` already beats or equals all 4 discounted trial rates -> `FeeTrialRatesAlreadyMet` (`0x14b`)
-    /// 6. store `effective_rates = min(cur_rates, discounted_trial)` with `end_day = cur_day + 14` across `user` + `linked_users`.
+    /// 5. the record's level selects the stake discount with the scan of [`stake_discount`]
+    ///    (`0x3c18708..0x3c1874f`), which scales strictly positive requested rates
+    ///    (`0x3c18764..0x3c187ad`); no lane with `current - adjusted > 0` ->
+    ///    `FeeTrialRatesAlreadyMet` (`0x14b`)
+    /// 6. each linked user and then `user` receive the same record (`0x3c188b0..0x3c18a46`):
+    ///    per lane the lower of the current and adjusted rate (the adjusted one on a tie, the
+    ///    current one when the adjusted rate is NaN, `0x3c187f9..0x3c18838`), the current
+    ///    level, the request (`+0x30`), the current rates (`+0x50`), the end day
+    ///    `cur_day + 14` (`+0x70`) and the current factor (`+0x78`, stored at `0x3c18916` and
+    ///    `0x3c18a46`).
+    ///
+    /// Day counts stand in for the packed dates at `+0x70` and `+0xc0`.
     pub fn start_fee_trial(
         &mut self,
         user: UserAddress,
         requested: BaseFeeRates,
-        cur_rates: BaseFeeRates,
-        staked_bps: f64,
         cur_day: u32,
         linked_users: &[UserAddress],
     ) -> Result<ActiveFeeTrial, FeeLifecycleError> {
-        let has_active_trial = self
-            .user_states
-            .get(&user)
-            .and_then(|s| s.active_trial)
-            .is_some();
+        let current = self.current_record(&user);
         if self.trials_disabled {
             return Err(FeeLifecycleError::FeeTrialsDisabled);
         }
-        if has_active_trial {
+        if current.trial.is_some() {
             return Err(FeeLifecycleError::FeeTrialAlreadyStarted);
         }
         if !self.is_valid_trial_rate_tuple(requested) {
@@ -428,60 +472,71 @@ impl FeeLifecycleTracker {
             return Err(FeeLifecycleError::FeeTrialEndedTooRecently);
         }
 
-        let mut stake_discount = 0.0_f64;
-        for st in &self.schedule.stake_discount_tiers {
-            if staked_bps >= st.bps_of_max_supply_staked {
-                stake_discount = st.discount;
-            }
-        }
-        let mult = 1.0 - stake_discount;
-        let apply_pos = |r: f64| if r > 0.0 { r * mult } else { r };
-        let trial_discounted = BaseFeeRates {
-            perp_cross: apply_pos(requested.perp_cross),
-            perp_add: apply_pos(requested.perp_add),
-            spot_cross: apply_pos(requested.spot_cross),
-            spot_add: apply_pos(requested.spot_add),
-        };
-
-        let improves_any = (cur_rates.perp_cross - trial_discounted.perp_cross).max(0.0) != 0.0
-            || (cur_rates.perp_add - trial_discounted.perp_add).max(0.0) != 0.0
-            || (cur_rates.spot_cross - trial_discounted.spot_cross).max(0.0) != 0.0
-            || (cur_rates.spot_add - trial_discounted.spot_add).max(0.0) != 0.0;
-        if !improves_any {
+        let stake: Vec<StakeRow> = self
+            .schedule
+            .stake_discount_tiers
+            .iter()
+            .map(|tier| StakeRow {
+                bps_of_max_supply_staked: tier.bps_of_max_supply_staked,
+                discount: tier.discount,
+            })
+            .collect();
+        let multiplier = 1.0 - stake_discount(&stake, current.level);
+        let requested = lanes(requested);
+        let adjusted = requested.map(|rate| if rate > 0.0 { rate * multiplier } else { rate });
+        if !(0..4).any(|i| current.rates[i] - adjusted[i] > 0.0) {
             return Err(FeeLifecycleError::FeeTrialRatesAlreadyMet);
         }
 
-        let trial = ActiveFeeTrial {
-            effective_rates: BaseFeeRates {
-                perp_cross: cur_rates.perp_cross.min(trial_discounted.perp_cross),
-                perp_add: cur_rates.perp_add.min(trial_discounted.perp_add),
-                spot_cross: cur_rates.spot_cross.min(trial_discounted.spot_cross),
-                spot_add: cur_rates.spot_add.min(trial_discounted.spot_add),
-            },
-            requested_rates: requested,
-            end_day: cur_day.saturating_add(FEE_TRIAL_DURATION_DAYS),
-        };
-
-        for &target in core::iter::once(&user).chain(linked_users.iter()) {
-            let entry = self.user_states.entry(target).or_default();
-            entry.active_trial = Some(trial);
+        let mut rates = current.rates;
+        for (rate, next) in rates.iter_mut().zip(adjusted) {
+            if !(next.is_nan() || *rate < next) {
+                *rate = next;
+            }
         }
-        Ok(trial)
+        let mut words = [0.0; 8];
+        words[..4].copy_from_slice(&requested);
+        words[4..].copy_from_slice(&current.rates);
+        // At least 14, so never the zero date of a record without a trial.
+        let end =
+            NonZeroU32::MIN.saturating_add(cur_day.saturating_add(FEE_TRIAL_DURATION_DAYS - 1));
+        let record = FeeState {
+            rates,
+            level: current.level,
+            trial: Some((end, words)),
+            factor: current.factor,
+        };
+        for &target in linked_users.iter().chain(core::iter::once(&user)) {
+            self.user_states.entry(target).or_default().fee_state = Some(record);
+        }
+        Ok(ActiveFeeTrial {
+            effective_rates: rates_from(rates),
+            requested_rates: rates_from(requested),
+            previous_rates: rates_from(current.rates),
+            end_day: end.get(),
+        })
     }
 
-    /// Expires a user's active trial when `cur_day >= trial.end_day`, recording `last_trial_end_day`.
+    /// Ends a user's trial when `cur_day >= end_day`, recording `last_trial_end_day`.
+    /// Not re-derived from #115, whose expiry path is unmapped: the model restores the rates
+    /// the trial replaced (`+0x50`) and keeps the record's level and factor.
     pub fn expire_trial_if_due(&mut self, user: &UserAddress, cur_day: u32) -> bool {
         let Some(state) = self.user_states.get_mut(user) else {
             return false;
         };
-        if let Some(trial) = state.active_trial
-            && cur_day >= trial.end_day
-        {
-            state.active_trial = None;
-            state.last_trial_end_day = Some(trial.end_day);
-            return true;
+        let Some(record) = state.fee_state.as_mut() else {
+            return false;
+        };
+        let Some((end, words)) = record.trial else {
+            return false;
+        };
+        if cur_day < end.get() {
+            return false;
         }
-        false
+        record.rates.copy_from_slice(&words[4..]);
+        record.trial = None;
+        state.last_trial_end_day = Some(end.get());
+        true
     }
 
     /// Evaluates `FeeTracker::active_staking_discount` (`0x3c154d0..0x3c15802`).
@@ -545,48 +600,32 @@ impl FeeLifecycleTracker {
     ///   `fee_scale = 0.0`, even when an entry exists.
     /// - An active record (`fee_state`) is returned as stored: its rates and its factor as
     ///   `fee_scale` (`0x3c182d3..0x3c1837e`; interpreted in
-    ///   `RE-004-node115-fee-tier-selection-115/reader.py`).
+    ///   `RE-004-node115-fee-tier-selection-115/reader.py`). A trial record reports the trial
+    ///   rates with the factor [`Self::start_fee_trial`] kept, and its trial part as
+    ///   `active_trial`.
     /// - Otherwise users return `self.schedule.rates` with `fee_scale = 1.0`.
-    /// - A modeled active trial keeps its effective rates with `fee_scale = 1.0`. How the trial
-    ///   writer fills the shared entry is not re-derived here.
     ///
     /// Rate lanes 0 and 1 are cross and add (quote input `+0x3c`); lanes 2 and 3 are taken as
     /// spot cross and add from the base-rate field order.
     #[must_use]
     pub fn user_fee_state(&self, user: &UserAddress) -> UserFeeStateSnapshot {
-        let entry = self
-            .user_states
-            .get(user)
-            .filter(|_| !is_zero_fee_system_address(user));
-        if let Some(trial) = entry.and_then(|s| s.active_trial) {
-            return UserFeeStateSnapshot {
-                rates: trial.effective_rates,
-                fee_scale: 1.0,
-                active_trial: Some(trial),
-            };
-        }
-        let base = self.schedule.rates;
-        let state = current_state(
-            [
-                base.perp_cross,
-                base.perp_add,
-                base.spot_cross,
-                base.spot_add,
-            ],
-            user,
-            entry.and_then(|s| s.fee_state.as_ref()),
-        );
-        let [perp_cross, perp_add, spot_cross, spot_add] = state.rates;
+        let state = self.current_record(user);
         UserFeeStateSnapshot {
-            rates: BaseFeeRates {
-                perp_cross,
-                perp_add,
-                spot_cross,
-                spot_add,
-            },
+            rates: rates_from(state.rates),
             fee_scale: state.factor,
-            active_trial: None,
+            active_trial: ActiveFeeTrial::from_record(&state),
         }
+    }
+
+    /// The record `0x3c18260` and `0x3c18390` read for `user` (see [`current_state`]).
+    fn current_record(&self, user: &UserAddress) -> FeeState {
+        current_state(
+            lanes(self.schedule.rates),
+            user,
+            self.user_states
+                .get(user)
+                .and_then(|s| s.fee_state.as_ref()),
+        )
     }
 
     /// Applies one selected record as the daily driver does at `0x54c8213..0x54c827f`: the

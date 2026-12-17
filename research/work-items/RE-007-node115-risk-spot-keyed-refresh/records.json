@@ -1,0 +1,119 @@
+{
+ "work_item": "RE-007-node115-risk-spot-keyed-refresh",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-spot-keyed-refresh",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": "thin",
+   "codegen_units": "default"
+  },
+  "locked": {
+   "indexmap": "2.7.1",
+   "rayon": "1.10.0",
+   "rayon-core": "1.12.1",
+   "tikv-jemallocator": "0.6.0"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 350,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 332,
+  "relocation_bytes": 20,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-spot-keyed-refresh-3bfa110",
+   "function": "spot_keyed_refresh",
+   "component": "risk",
+   "role": "SpotClearinghouse keyed refresh (rebuild the u32-keyed map at +0x4d0, then a parallel sweep over user states)",
+   "attribution": "Operates on the SpotClearinghouse user-state IndexMap entries at self+0x378/+0x380 (the map of the registered risk window 0x3bf4b00) and lies in the l1/src/spot_clearinghouse code range 0x3bf2be0..0x3c027e0. Reached only through GOT slot 0x64e78c0 (3 indirect call sites: 0x2be2546, 0x54acdd6, 0x54b9346; at 0x2be2520 the same u32 is passed to a function pointer over consecutive 0x510-byte objects).",
+   "start": 62890256,
+   "end": 62890606,
+   "start_hex": "0x3bfa110",
+   "end_hex": "0x3bfa26e",
+   "target_fde_bytes": 350,
+   "built_bytes": 350,
+   "source_offset": 0,
+   "source_body_sha256": "320b7ad9a4a5361ebfbafd627690abc81aba1b5e958a702031883f7c2a9ba735",
+   "target_body_sha256": "2a0fb36653196cfc6333a08b00b22c369cf3e3dae87decdc8c8f3265f53453bc",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 47,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN5recon13rebuild_keyed17heabbf0b725219ee1E",
+     "resolved": "0x3ceb880"
+    },
+    {
+     "offset": 158,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_sdallocx",
+     "resolved": "0x64df4a0"
+    },
+    {
+     "offset": 215,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h2a501bbc8f25551dE.llvm.5691385651286489684",
+     "resolved": "0x390e190"
+    },
+    {
+     "offset": 304,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_ZN117_$LT$rayon..iter..plumbing..bridge..Callback$LT$C$GT$$u20$as$u20$rayon..iter..plumbing..ProducerCallback$LT$I$GT$$GT$8callback17h82c7b65cde899caeE",
+     "resolved": "0x3ddbb40"
+    },
+    {
+     "offset": 346,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": "_Unwind_Resume",
+     "resolved": "0x63f0a50"
+    }
+   ],
+   "bytes": 350,
+   "raw_equal_bytes": 332,
+   "relocation_bytes": 20,
+   "non_relocation_bytes": 330,
+   "equal_non_relocation_bytes": 330,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

@@ -708,7 +708,7 @@ def main() -> int:
     ap.add_argument("--delta-out", type=Path, default=REPO_ROOT / "work/i3911/delta-batch2-transport-fp-relocations.json")
     args = ap.parse_args()
 
-    registry = json.loads((REPO_ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+    registry = bp.load_registry(REPO_ROOT)
     placed_bin, prev_entries, records, summary, delta_windows = build_all(registry)
 
     comp_doc = {

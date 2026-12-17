@@ -262,7 +262,9 @@ def build_all(root: Path):
     ro_va = tro["address"]
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
-    bw = json.loads((root / "research/byte-windows.json").read_text())
+    import byte_progress
+
+    bw = byte_progress.load_registry(root)
     entries = bw["windows"] if isinstance(bw, dict) else bw
     by_id = {w["id"]: w for w in entries}
 

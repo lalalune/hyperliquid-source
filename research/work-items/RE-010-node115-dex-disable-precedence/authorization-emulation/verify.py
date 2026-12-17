@@ -371,7 +371,7 @@ def controls(image, rows, failures):
     if not changed:
         failures.append('stage flag control not detected')
     changed = compare(flat, rerun(order=lambda k: (k,)))
-    print('decoy: VecDeque sorted by the raw action byte (Rust derive order) %3d/%d records change' % (changed, len(flat)))
+    print('decoy: VecDeque in raw-byte order (former derived Ord)%s %3d/%d records change' % (' ' * 6, changed, len(flat)))
     if not changed:
         failures.append('sort-order decoy not detected')
 

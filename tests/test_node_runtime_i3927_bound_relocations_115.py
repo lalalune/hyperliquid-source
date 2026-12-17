@@ -71,7 +71,7 @@ class NodeRuntimeI3927BoundRelocations115Tests(unittest.TestCase):
         report, placed_blob = mod.build_packet(ROOT)
         comp_bytes = (json.dumps(report, indent=2) + "\n").encode("utf-8")
 
-        bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        bw = byte_progress.load_registry(ROOT)
         components = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
 
         rec_by_id = {r["id"]: r for r in report["windows"]}

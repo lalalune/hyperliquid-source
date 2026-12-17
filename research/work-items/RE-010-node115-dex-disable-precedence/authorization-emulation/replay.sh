@@ -17,9 +17,14 @@ echo 'digest control: verify.py refuses another input'
 mkdir -p work
 tmp=$(mktemp -d work/authorization-emulation.XXXXXX)
 mkdir "$tmp/landed"
+# 2026-12-17: the oracle files are taken from the tests' include_str! paths.
+# The fixed list missed RE-010-node115-set-oi-caps-apply/oracle.tsv once
+# c80739dec added oi_caps_apply_emulated.rs, and the whole-suite run failed.
+oracles=$(grep -ho '"\.\./\.\./\.\./research/work-items/[^"]*"' src/dex-registry/tests/*.rs \
+    | sed 's|^"\.\./\.\./\.\./||; s|"$||' | sort -u)
+# shellcheck disable=SC2086
 git ls-files -z src/dex-registry src/node115-date-time-display \
-    src/node115-hip3-disabled-record src/node115-hip3-disabled-state-codec "$packet/oracle.tsv" \
-    research/work-items/RE-007-node115-oi-state-emulation/oracle.tsv \
+    src/node115-hip3-disabled-record src/node115-hip3-disabled-state-codec $oracles \
     | xargs -0 tar cf - | tar xf - -C "$tmp/landed"
 cp -r "$tmp/landed" "$tmp/pre-94a1b61b7"
 git show 94a1b61b7 -- src/dex-registry/src/registry.rs | (cd "$tmp/pre-94a1b61b7" && patch -s -p1 -R)

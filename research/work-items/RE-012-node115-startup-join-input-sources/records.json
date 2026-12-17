@@ -1,0 +1,1842 @@
+{
+ "chain_byte_0x959": {
+  "census": [
+   {
+    "all_store_and_memcpy_writers": [
+     "memcpy 0x2ad7d9e dst+0x580 n 0x4e0 src F+0x98",
+     "store 0x2ad8679 [0x959/1]"
+    ],
+    "meaning": "every store/memcpy writer of +0x959 in the function",
+    "range": "F+0x959/0x1"
+   }
+  ],
+  "cross_poll_fields": [
+   {
+    "calls_passed_under_A2": [
+     "call 0x2ad88c1 direct 0x24ec670 via rsi+0x468",
+     "call 0x2ad8a66 direct 0x24f49f0 via rsi+0x488",
+     "call 0x2ad8dc1 direct 0x452aab0 via rdi+0x528",
+     "call 0x2ad8ec7 direct 0x2bacad0 via rdi+0x548",
+     "call 0x2ad8f28 direct 0x2d46f90 via rcx+0x448",
+     "call 0x2ad8fcb direct 0x25d3e50 via rdi+0x5b0",
+     "call 0x2ad9143 direct 0x5c842e0 via rcx+0x948",
+     "call 0x2ad9231 slot 0x64df6e8 via rdi+0x630",
+     "call 0x2ad9269 direct 0x2a0e110 via rdx+0x630,rsi+0x608",
+     "call 0x2ad9452 direct 0x2b788e0 via rsi+0x6f0",
+     "call 0x2ad949e direct 0x2aaa0e0 via rdi+0x740",
+     "call 0x2ad94c2 direct 0x2aa8ca0 via rdi+0x778",
+     "call 0x2ad9a4d direct 0x2a98450 via rdi+0x648",
+     "call 0x2ad9a87 direct 0x2abad80 via rdi+0x608",
+     "call 0x2ad9ab9 direct 0x2ac6d10 via rdi+0x5c8",
+     "call 0x2ad9e93 direct 0x25d3e50 via rsi+0x548",
+     "call 0x2adb3bb direct 0x2a98450 via rdi+0x648",
+     "call 0x2adb3f2 direct 0x2abad80 via rdi+0x608",
+     "call 0x2adbd48 direct 0x2a0e680 via rcx+0x6a0,rsi+0x648"
+    ],
+    "construction_value_reaches": false,
+    "field": "F+0x959/0x1",
+    "last_writers": [
+     "store 0x2ad8679 [0x959/1]"
+    ],
+    "meaning": "join-window read of +0x959",
+    "read": "0x2ad9ec1"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x7a/0x1",
+    "last_writers": [
+     "store 0x2ad7ce1 [0x7a/1]"
+    ],
+    "meaning": "read of +0x7a",
+    "read": "0x2ad83e1"
+   },
+   {
+    "calls_passed_under_A2": [
+     "call 0x2ad778b direct 0x2486360 via rdi+0x0",
+     "call 0x2ad7793 direct 0x2cad810 via rdi+0x0",
+     "call 0x2ada9cd slot 0x64e0ae8 via rcx+0x54",
+     "call 0x2adba40 direct 0x2486360 via rdi+0x0"
+    ],
+    "construction_value_reaches": false,
+    "field": "F+0x57/0x1",
+    "last_writers": [
+     "store 0x2ad71b3 [0x57/1]"
+    ],
+    "meaning": "read of +0x57",
+    "read": "0x2ad7c98"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": true,
+    "field": "F+0x38/0x8",
+    "last_writers": [],
+    "meaning": "+0x38 is never written by the poll function",
+    "read": "0x2ad718c"
+   }
+  ],
+  "register_and_slot_hops": [
+   {
+    "defs": [
+     "0x2ad7396 movzx ecx, byte ptr [rbx + 0x3aa]",
+     "0x2ad8648 movzx ecx, byte ptr [rsp + 0x30]"
+    ],
+    "meaning": "byte stored to +0x959: fresh [rsp+0x30] or the saved +0x3aa",
+    "reg": "rcx",
+    "use": "0x2ad8679"
+   },
+   {
+    "meaning": "[rsp+0x30] chain byte",
+    "slot": "rsp+0x30/0x1",
+    "use": "0x2ad8648",
+    "writers": [
+     "store 0x2ad72de [0x30/1]",
+     "store 0x2ad8479 [0x30/1]"
+    ]
+   },
+   {
+    "defs": [
+     "0x2ad83e1 movzx ebp, byte ptr [rbx + 0x7a]"
+    ],
+    "meaning": "fresh path: byte +0x7a",
+    "reg": "rbp",
+    "use": "0x2ad8479"
+   },
+   {
+    "defs": [
+     "0x2ad72d7 movzx eax, byte ptr [rbx + 0x962]"
+    ],
+    "meaning": "resume path: saved byte +0x962",
+    "reg": "rax",
+    "use": "0x2ad72de"
+   },
+   {
+    "defs": [
+     "0x2ad83e1 movzx ebp, byte ptr [rbx + 0x7a]"
+    ],
+    "meaning": "+0x962 saves byte +0x7a",
+    "reg": "rbp",
+    "use": "0x2ad847e"
+   },
+   {
+    "defs": [
+     "0x2ad8648 movzx ecx, byte ptr [rsp + 0x30]"
+    ],
+    "meaning": "+0x3aa saves [rsp+0x30]",
+    "reg": "rcx",
+    "use": "0x2ad864d"
+   },
+   {
+    "defs": [
+     "0x2ad7221 movzx esi, byte ptr [rbx + 0x7e]",
+     "0x2ad7c98 movzx esi, byte ptr [rbx + 0x57]"
+    ],
+    "meaning": "byte stored to +0x7a",
+    "reg": "rsi",
+    "use": "0x2ad7ce1"
+   },
+   {
+    "defs": [
+     "0x2ad7c98 movzx esi, byte ptr [rbx + 0x57]"
+    ],
+    "meaning": "+0x7e saves byte +0x57",
+    "reg": "rsi",
+    "use": "0x2ad7cc2"
+   },
+   {
+    "defs": [
+     "0x2ad71af movzx ecx, byte ptr [rax + 0x42]"
+    ],
+    "meaning": "+0x57 = byte +0x42 of *[F+0x38]",
+    "reg": "rcx",
+    "use": "0x2ad71b3"
+   },
+   {
+    "defs": [
+     "0x2ad718c mov rax, qword ptr [rbx + 0x38]"
+    ],
+    "meaning": "rax = [F+0x38] in the unresumed arm",
+    "reg": "rax",
+    "use": "0x2ad71af"
+   }
+  ],
+  "saved_field_writers": [
+   {
+    "all_store_and_memcpy_writers": [
+     "memcpy 0x2ad7d9e dst+0x580 n 0x4e0 src F+0x98",
+     "store 0x2ad847e [0x962/1]"
+    ],
+    "meaning": "writers of saved +0x962",
+    "range": "F+0x962/0x1"
+   },
+   {
+    "all_store_and_memcpy_writers": [
+     "store 0x2ad864d [0x3aa/1]"
+    ],
+    "meaning": "writers of saved +0x3aa",
+    "range": "F+0x3aa/0x1"
+   },
+   {
+    "all_store_and_memcpy_writers": [
+     "store 0x2ad7cc2 [0x7e/1]"
+    ],
+    "meaning": "writers of saved +0x7e",
+    "range": "F+0x7e/0x1"
+   }
+  ]
+ },
+ "constructor_0x2af45f0": {
+  "call": [
+   {
+    "bytes": "e83424feff",
+    "meaning": "call 0x2ad7140",
+    "va": "0x2af4d07"
+   },
+   {
+    "at": "0x2af4d07",
+    "meaning": "polled future F = outer +0xf8",
+    "reg": "rsi",
+    "values": [
+     "O+0xf8"
+    ]
+   }
+  ],
+  "clone_of_config": [
+   {
+    "all_store_and_memcpy_writers": [
+     "store 0x2af4c3d [0xd2/1]"
+    ],
+    "meaning": "outer +0xd2 = clone +0x42",
+    "range": "O+0xd2/0x1"
+   },
+   {
+    "defs": [
+     "0x2af4b94 movzx r14d, byte ptr [r13 + 0x42]",
+     "0x2af4bcb movzx r14d, byte ptr [r13 + 0x42]"
+    ],
+    "meaning": "byte +0x42 of the record at r13",
+    "reg": "r14",
+    "use": "0x2af4c3d"
+   },
+   {
+    "defs": [
+     "0x2af49da mov r13, r14",
+     "0x2af4a8e lea r13, [r15 + 0x20]"
+    ],
+    "meaning": "record pointer",
+    "reg": "r13",
+    "use": "0x2af4b94"
+   },
+   {
+    "defs": [
+     "0x2af49da mov r13, r14",
+     "0x2af4a8e lea r13, [r15 + 0x20]"
+    ],
+    "meaning": "record pointer",
+    "reg": "r13",
+    "use": "0x2af4bcb"
+   },
+   {
+    "defs": [
+     "0x2af49d6 lea r14, [r15 + 0x18]"
+    ],
+    "meaning": "fixed snapshot at +0x18",
+    "reg": "r14",
+    "use": "0x2af49da"
+   },
+   {
+    "defs": [
+     "0x2af49ce mov r15, qword ptr [rax]"
+    ],
+    "meaning": "same Arc",
+    "reg": "r15",
+    "use": "0x2af4a8e"
+   },
+   {
+    "defs": [
+     "0x2af49c9 mov rax, qword ptr [rsp + 0x18]"
+    ],
+    "meaning": "Arc slot pointer",
+    "reg": "rax",
+    "use": "0x2af49ce"
+   },
+   {
+    "meaning": "Arc slot pointer spill",
+    "slot": "rsp+0x18/0x8",
+    "use": "0x2af49c9",
+    "writers": [
+     "store 0x2af4707 [0x18/8]",
+     "store 0x2af4720 [0x18/8]"
+    ]
+   },
+   {
+    "at": "0x2af4707",
+    "meaning": "outer +0x40",
+    "reg": "rdx",
+    "values": [
+     "O+0x40"
+    ]
+   },
+   {
+    "at": "0x2af4720",
+    "meaning": "outer +0x40",
+    "reg": "rcx",
+    "values": [
+     "O+0x40"
+    ]
+   },
+   {
+    "all_store_and_memcpy_writers": [
+     "store 0x2af4c4a [0x90/16]"
+    ],
+    "meaning": "clone +0x00..+0x10 = record +0x00..+0x10",
+    "range": "O+0x90/0x10"
+   },
+   {
+    "all_store_and_memcpy_writers": [
+     "store 0x2af4c36 [0xd0/1]",
+     "store 0x2af4c52 [0xd1/1]"
+    ],
+    "meaning": "clone +0x40/+0x41",
+    "range": "O+0xd0/0x2"
+   },
+   {
+    "bytes": "410fb647104d8d77184d89f58844242084c04c897424080f8553010000",
+    "meaning": "tag byte Arc+0x10 nonzero: record at Arc+0x18 without locking",
+    "va": "0x2af49d1"
+   },
+   {
+    "bytes": "498b0689c183e108c1e9034883f8f00f93c208ca747b",
+    "meaning": "shared-lock fast-path test on the word at Arc+0x18",
+    "va": "0x2af49ee"
+   },
+   {
+    "bytes": "488d4810f0490fb10e0f8576ffffff4d8d6f20",
+    "meaning": "add one reader (0x10) with cmpxchg; record at Arc+0x20 under the lock",
+    "va": "0x2af4a7f"
+   },
+   {
+    "bytes": "48c7c0f0ffffff488b4c2408f0480fc1014883e0f24883f812",
+    "meaning": "release: fetch_sub 0x10, slow path when readers|parked == 0x12",
+    "va": "0x2af4c5f"
+   }
+  ],
+  "f_plus_0x38": [
+   {
+    "all_store_and_memcpy_writers": [
+     "store 0x2af4cd1 [0x130/16]"
+    ],
+    "meaning": "F+0x38 (outer +0x130) writers",
+    "range": "O+0x130/0x8"
+   },
+   {
+    "bytes": "488983f0000000f30f7f8330010000",
+    "meaning": "outer +0x130 = xmm0 low quadword, then the poll path",
+    "va": "0x2af4cca"
+   },
+   {
+    "defs": [
+     "0x2af4a4c movdqu xmm0, xmmword ptr [rbx + 0xd8]",
+     "0x2af4cc2 punpcklqdq xmm0, xmm1"
+    ],
+    "meaning": "first poll builds it; the resume arm reloads the saved copy +0xd8",
+    "reg": "xmm0",
+    "use": "0x2af4cd1"
+   },
+   {
+    "defs": [
+     "0x2af4cb8 movq xmm0, rdx"
+    ],
+    "meaning": "low quadword = rdx",
+    "reg": "xmm0",
+    "use": "0x2af4cc2"
+   },
+   {
+    "at": "0x2af4cb8",
+    "meaning": "rdx = outer +0x90",
+    "reg": "rdx",
+    "values": [
+     "O+0x90"
+    ]
+   },
+   {
+    "all_store_and_memcpy_writers": [
+     "store 0x2af4c95 [0xd8/8]"
+    ],
+    "meaning": "saved copy +0xd8",
+    "range": "O+0xd8/0x8"
+   },
+   {
+    "at": "0x2af4c95",
+    "meaning": "saved copy is outer +0x90",
+    "reg": "rdx",
+    "values": [
+     "O+0x90"
+    ]
+   }
+  ],
+  "initial_state": [
+   {
+    "all_store_and_memcpy_writers": [
+     "store 0x2af4ce0 [0x150/2]",
+     "store 0x2af4ce9 [0x152/1]"
+    ],
+    "meaning": "F+0x58..+0x5a",
+    "range": "O+0x150/0x3"
+   },
+   {
+    "bytes": "66c783500100000001c6835201000000",
+    "meaning": "F+0x58 = 0 (unresumed), F+0x59 = 1, F+0x5a = 0",
+    "va": "0x2af4ce0"
+   }
+  ]
+ },
+ "corruption_controls": [
+  {
+   "mutation": "+0x57 from record byte +0x41",
+   "patch": "41",
+   "rejected": "reaching rcx at 0x2ad71b3 (+0x57 = byte +0x42 of *[F+0x38]): ['0x2ad71af movzx ecx, byte ptr [rax + 0x41]'] roots []",
+   "va": "0x2ad71b2"
+  },
+  {
+   "mutation": "fresh chain byte stored to +0x95a",
+   "patch": "5a",
+   "rejected": "cross-poll writers of F+0x959/0x1 at 0x2ad9ec1 (join-window read of +0x959): ['memcpy 0x2ad7d9e dst+0x580 n 0x4e0 src F+0x98'] initial False",
+   "va": "0x2ad867b"
+  },
+  {
+   "mutation": "clone +0x42 from record byte +0x41 (first arm)",
+   "patch": "41",
+   "rejected": "reaching r14 at 0x2af4c3d (byte +0x42 of the record at r13): ['0x2af4b94 movzx r14d, byte ptr [r13 + 0x41]', '0x2af4bcb movzx r14d, byte ptr [r13 + 0x42]'] roots []",
+   "va": "0x2af4b98"
+  },
+  {
+   "mutation": "payload copy reads rsp+0xa58",
+   "patch": "58",
+   "rejected": "frame slot rsp+0x2b0/0x98 at 0x2ad8190 (payload copy): ['memcpy 0x2ad8156 dst+0x2b0 n 0x98 src SP+0xa58'] roots []",
+   "va": "0x2ad814d"
+  },
+  {
+   "mutation": "payload test against 3 instead of 2 (caught by the pinned compare)",
+   "patch": "03",
+   "rejected": "bytes at 0x2ad81e2: r14d != 2 -> 0x2ad83a1 (the payload path)",
+   "va": "0x2ad81e5"
+  },
+  {
+   "mutation": "timespec helper stores through rax",
+   "patch": "48894808",
+   "rejected": "summary of 0x5c84210: store through another base at 0x5c8427e",
+   "va": "0x5c8427e"
+  },
+  {
+   "mutation": "map arm digest offset 0x448",
+   "patch": "48",
+   "rejected": "value of rax at 0x2ad8cf9 (digest offset: F+0x4c0 or F+0x4c8): ['imm 0x438', 'imm 0x448']",
+   "va": "0x2ad8cd7"
+  },
+  {
+   "mutation": "seventh argument from r14",
+   "patch": "34",
+   "rejected": "value of [rsp] at the spawn: ['F+0x548']",
+   "va": "0x2ad8f0e"
+  },
+  {
+   "mutation": "closure size 0x48",
+   "patch": "48",
+   "rejected": "vtable 0x64512a0 size/align",
+   "va": "0x64512a8"
+  },
+  {
+   "mutation": "Ok tag 8",
+   "patch": "08",
+   "rejected": "bytes at 0x4d99190: reader over the vector bytes; call 0x4bacee0(rsp+0x30, reader, 0); tag 9 -> 0x44 and the value",
+   "va": "0x4d991de"
+  },
+  {
+   "mutation": "chain field at +0x43",
+   "patch": "43",
+   "rejected": "Debug field binding {'root_node_ips': 16, 'try_new_peers': 64, 'chain': 67, 'reserved_peer_ips': 40, 'n_gossip_peers': 0, 'split_client_blocks': 65}",
+   "va": "0x5656a3c"
+  },
+  {
+   "mutation": "suspend state 6 instead of 3",
+   "patch": "06",
+   "rejected": "suspend state values [1, 4, 5, 6]",
+   "va": "0x2adbdf2"
+  },
+  {
+   "mutation": "response poll call target altered (caught by the pinned call)",
+   "patch": "55",
+   "rejected": "bytes at 0x2ad7ff7: call 0x2b67e50(rdi = rsp+0xd78, rsi = F+0xa80, rdx = [rsp+0x198])",
+   "va": "0x2ad7ff8"
+  },
+  {
+   "mutation": "abci_stream text altered",
+   "patch": "62",
+   "rejected": "timeout message at 0x4369e3",
+   "va": "0x4369e4"
+  }
+ ],
+ "digest_0x508_0x4e8": [
+  {
+   "calls_passed_under_A2": [
+    "call 0x2ad8f28 direct 0x2d46f90 via rcx+0x448"
+   ],
+   "construction_value_reaches": false,
+   "field": "F+0x508/0x10",
+   "last_writers": [
+    "store 0x2ad8d3a [0x508/16]"
+   ],
+   "meaning": "join-window read of the digest [0x508,0x518)",
+   "read": "0x2ad9ec8"
+  },
+  {
+   "calls_passed_under_A2": [
+    "call 0x2ad8f28 direct 0x2d46f90 via rcx+0x448"
+   ],
+   "construction_value_reaches": false,
+   "field": "F+0x518/0x10",
+   "last_writers": [
+    "store 0x2ad8d41 [0x518/16]"
+   ],
+   "meaning": "join-window read of the digest [0x518,0x528)",
+   "read": "0x2ad9ec8"
+  },
+  {
+   "defs": [
+    "0x2ad8d2a movaps xmm0, xmmword ptr [rsp + 0x240]"
+   ],
+   "meaning": "low half",
+   "reg": "xmm0",
+   "use": "0x2ad8d3a"
+  },
+  {
+   "defs": [
+    "0x2ad8d32 movaps xmm1, xmmword ptr [rsp + 0x250]"
+   ],
+   "meaning": "high half",
+   "reg": "xmm1",
+   "use": "0x2ad8d41"
+  },
+  {
+   "meaning": "low half spill",
+   "slot": "rsp+0x240/0x10",
+   "use": "0x2ad8d2a",
+   "writers": [
+    "store 0x2ad8d0b [0x240/16]"
+   ]
+  },
+  {
+   "meaning": "high half spill",
+   "slot": "rsp+0x250/0x10",
+   "use": "0x2ad8d32",
+   "writers": [
+    "store 0x2ad8d03 [0x250/16]"
+   ]
+  },
+  {
+   "defs": [
+    "0x2ad8cf9 movups xmm0, xmmword ptr [rbp + rax]"
+   ],
+   "meaning": "low half from [rbp+rax]",
+   "reg": "xmm0",
+   "use": "0x2ad8d0b"
+  },
+  {
+   "defs": [
+    "0x2ad8cfe movups xmm1, xmmword ptr [rbp + rax + 0x10]"
+   ],
+   "meaning": "high half from [rbp+rax+0x10]",
+   "reg": "xmm1",
+   "use": "0x2ad8d03"
+  },
+  {
+   "at": "0x2ad8cf9",
+   "meaning": "rbp = [rsp+8] = F+0x88",
+   "reg": "rbp",
+   "values": [
+    "F+0x88"
+   ]
+  },
+  {
+   "meaning": "rbp spill",
+   "slot": "rsp+0x8/0x8",
+   "use": "0x2ad8cdb",
+   "writers": [
+    "store 0x2ad8666 [0x8/8]"
+   ]
+  },
+  {
+   "at": "0x2ad8666",
+   "meaning": "spilled pointer",
+   "reg": "rbp",
+   "values": [
+    "F+0x88"
+   ]
+  },
+  {
+   "at": "0x2ad8cf9",
+   "meaning": "digest offset: F+0x4c0 or F+0x4c8",
+   "reg": "rax",
+   "values": [
+    "imm 0x438",
+    "imm 0x440"
+   ]
+  },
+  {
+   "defs": [
+    "0x2ad8883 mov eax, 0x438",
+    "0x2ad8cd6 mov eax, 0x440"
+   ],
+   "meaning": "one offset per greeting arm",
+   "reg": "rax",
+   "use": "0x2ad8cf9"
+  },
+  {
+   "at": "0x2ad8ce0",
+   "meaning": "first digest source",
+   "reg": "r14",
+   "values": [
+    "F+0x4a0",
+    "F+0x4a8"
+   ]
+  },
+  {
+   "defs": [
+    "0x2ad886e lea r14, [rbx + 0x4a0]",
+    "0x2ad8bde lea r14, [rbx + 0x4a8]"
+   ],
+   "meaning": "one per arm",
+   "reg": "r14",
+   "use": "0x2ad8ce0"
+  },
+  {
+   "calls_passed_under_A2": [
+    "call 0x2ad88c1 direct 0x24ec670 via rsi+0x468",
+    "call 0x2ad8a66 direct 0x24f49f0 via rsi+0x488"
+   ],
+   "construction_value_reaches": false,
+   "field": "F+0x4c0/0x8",
+   "last_writers": [
+    "store 0x2ad8706 [0x4b8/16]"
+   ],
+   "meaning": "digest candidates F+0x4c0/F+0x4c8 [0x4c0,0x4c8)",
+   "read": "0x2ad8cf9"
+  },
+  {
+   "calls_passed_under_A2": [
+    "call 0x2ad88c1 direct 0x24ec670 via rsi+0x468",
+    "call 0x2ad8a66 direct 0x24f49f0 via rsi+0x488"
+   ],
+   "construction_value_reaches": false,
+   "field": "F+0x4c8/0x10",
+   "last_writers": [
+    "store 0x2ad8714 [0x4c8/16]"
+   ],
+   "meaning": "digest candidates F+0x4c0/F+0x4c8 [0x4c8,0x4d8)",
+   "read": "0x2ad8cf9"
+  },
+  {
+   "calls_passed_under_A2": [
+    "call 0x2ad88c1 direct 0x24ec670 via rsi+0x468",
+    "call 0x2ad8a66 direct 0x24f49f0 via rsi+0x488"
+   ],
+   "construction_value_reaches": false,
+   "field": "F+0x4d8/0x10",
+   "last_writers": [
+    "store 0x2ad8723 [0x4d8/16]"
+   ],
+   "meaning": "digest candidates F+0x4c0/F+0x4c8 [0x4d8,0x4e8)",
+   "read": "0x2ad8cf9"
+  },
+  {
+   "calls_passed_under_A2": [
+    "call 0x2ad88c1 direct 0x24ec670 via rsi+0x468",
+    "call 0x2ad8a66 direct 0x24f49f0 via rsi+0x488"
+   ],
+   "construction_value_reaches": false,
+   "field": "F+0x4a0/0x8",
+   "last_writers": [
+    "store 0x2ad86ea [0x498/16]"
+   ],
+   "meaning": "first-digest candidates F+0x4a0/F+0x4a8 [0x4a0,0x4a8)",
+   "read": "0x2ad8d13"
+  },
+  {
+   "calls_passed_under_A2": [
+    "call 0x2ad88c1 direct 0x24ec670 via rsi+0x468",
+    "call 0x2ad8a66 direct 0x24f49f0 via rsi+0x488"
+   ],
+   "construction_value_reaches": false,
+   "field": "F+0x4a8/0x10",
+   "last_writers": [
+    "store 0x2ad86f8 [0x4a8/16]"
+   ],
+   "meaning": "first-digest candidates F+0x4a0/F+0x4a8 [0x4a8,0x4b8)",
+   "read": "0x2ad8d13"
+  },
+  {
+   "calls_passed_under_A2": [
+    "call 0x2ad88c1 direct 0x24ec670 via rsi+0x468",
+    "call 0x2ad8a66 direct 0x24f49f0 via rsi+0x488"
+   ],
+   "construction_value_reaches": false,
+   "field": "F+0x4b8/0x10",
+   "last_writers": [
+    "store 0x2ad8706 [0x4b8/16]"
+   ],
+   "meaning": "first-digest candidates F+0x4a0/F+0x4a8 [0x4b8,0x4c8)",
+   "read": "0x2ad8d13"
+  },
+  {
+   "defs": [
+    "0x2ad8833 movzx ebp, byte ptr [rsp + 0x30]"
+   ],
+   "meaning": "quorum checks take the chain byte",
+   "reg": "rbp",
+   "use": "0x2ad8840"
+  },
+  {
+   "meaning": "chain byte on the greeting path (re-stored just before +0x959)",
+   "slot": "rsp+0x30/0x1",
+   "use": "0x2ad8833",
+   "writers": [
+    "store 0x2ad8675 [0x30/1]"
+   ]
+  },
+  {
+   "defs": [
+    "0x2ad7396 movzx ecx, byte ptr [rbx + 0x3aa]",
+    "0x2ad8648 movzx ecx, byte ptr [rsp + 0x30]"
+   ],
+   "meaning": "re-stored [rsp+0x30] is the same rcx that feeds +0x959 (fresh [rsp+0x30] or saved +0x3aa)",
+   "reg": "rcx",
+   "use": "0x2ad8675"
+  },
+  {
+   "defs": [
+    "0x2ad8baa movzx esi, byte ptr [rsp + 0x30]"
+   ],
+   "meaning": "map check takes the chain byte",
+   "reg": "rsi",
+   "use": "0x2ad8bca"
+  },
+  {
+   "meaning": "chain byte on the map path",
+   "slot": "rsp+0x30/0x1",
+   "use": "0x2ad8baa",
+   "writers": [
+    "store 0x2ad8675 [0x30/1]"
+   ]
+  },
+  {
+   "bytes": "ff158882a00384c07465",
+   "meaning": "call [0x64e0ad0] (0x1506e40); al == 0 -> 0x2ad88b1",
+   "va": "0x2ad8842"
+  },
+  {
+   "bytes": "ff158682a00384c074434c8db3a0040000",
+   "meaning": "call [0x64e0af0] (0x1507680); pass -> r14 = F+0x4a0",
+   "va": "0x2ad8864"
+  },
+  {
+   "bytes": "ff15a0e7a0030fb6ac24000100004080fd4475344c8db3a8040000",
+   "meaning": "call [0x64e7370] (0x56471b0); tag 0x44 -> r14 = F+0x4a8",
+   "va": "0x2ad8bca"
+  }
+ ],
+ "gossip_config_debug_fields": {
+  "fde": [
+   "0x5656a20",
+   "0x5656bee"
+  ],
+  "fields": {
+   "chain": "0x42",
+   "n_gossip_peers": "0x0",
+   "reserved_peer_ips": "0x28",
+   "root_node_ips": "0x10",
+   "split_client_blocks": "0x41",
+   "try_new_peers": "0x40"
+  },
+  "struct": "GossipConfigInner"
+ },
+ "join_handle_0x578": {
+  "future": [
+   {
+    "calls_passed_under_A2": [
+     "call 0x2ad9e93 direct 0x25d3e50 via rsi+0x548"
+    ],
+    "construction_value_reaches": false,
+    "field": "F+0x578/0x8",
+    "last_writers": [
+     "store 0x2ad8f4e [0x578/8]"
+    ],
+    "meaning": "join-window read of the handle [0x578,0x580)",
+    "read": "0x2ad9eae"
+   },
+   {
+    "calls_passed_under_A2": [
+     "call 0x2ad9e93 direct 0x25d3e50 via rsi+0x548"
+    ],
+    "construction_value_reaches": false,
+    "field": "F+0x580/0x8",
+    "last_writers": [
+     "store 0x2ad8f55 [0x580/8]"
+    ],
+    "meaning": "join-window read of the handle [0x580,0x588)",
+    "read": "0x2ad9eae"
+   },
+   {
+    "calls_passed_under_A2": [
+     "call 0x2ad9e93 direct 0x25d3e50 via rsi+0x548"
+    ],
+    "construction_value_reaches": false,
+    "field": "F+0x588/0x8",
+    "last_writers": [
+     "store 0x2ad8f5c [0x588/8]"
+    ],
+    "meaning": "join-window read of the handle [0x588,0x590)",
+    "read": "0x2ad9eae"
+   },
+   {
+    "defs": [
+     "0x2ad8f2d mov rcx, qword ptr [rsp + 0x350]"
+    ],
+    "meaning": "handle word 0",
+    "reg": "rcx",
+    "use": "0x2ad8f4e"
+   },
+   {
+    "defs": [
+     "0x2ad8f35 mov rax, qword ptr [rsp + 0x358]"
+    ],
+    "meaning": "handle word 1",
+    "reg": "rax",
+    "use": "0x2ad8f55"
+   },
+   {
+    "defs": [
+     "0x2ad8f46 mov rdx, qword ptr [rsp + 0x360]"
+    ],
+    "meaning": "handle word 2",
+    "reg": "rdx",
+    "use": "0x2ad8f5c"
+   },
+   {
+    "meaning": "spawn output",
+    "slot": "rsp+0x350/0x18",
+    "use": "0x2ad8f2d",
+    "writers": [
+     "call 0x2ad8f28 direct 0x2d46f90 via rdi+0x350,rsi+0x100"
+    ]
+   },
+   {
+    "at": "0x2ad8f28",
+    "meaning": "output",
+    "reg": "rdi",
+    "values": [
+     "SP+0x350"
+    ]
+   },
+   {
+    "at": "0x2ad8f28",
+    "meaning": "builder argument",
+    "reg": "rsi",
+    "values": [
+     "SP+0x100"
+    ]
+   },
+   {
+    "at": "0x2ad8f28",
+    "meaning": "stack size absent",
+    "reg": "rdx",
+    "values": [
+     "imm 0x0"
+    ]
+   },
+   {
+    "meaning": "seventh argument",
+    "slot": "rsp+0x0/0x8",
+    "use": "0x2ad8f28",
+    "writers": [
+     "store 0x2ad8f0c [0x0/8]"
+    ]
+   },
+   {
+    "at": "0x2ad8f28",
+    "meaning": "seventh argument = rsp+0x220",
+    "slot": "rsp+0x0",
+    "values": [
+     "SP+0x220"
+    ]
+   },
+   {
+    "meaning": "closure vector low",
+    "slot": "rsp+0x220/0x10",
+    "use": "0x2ad8f28",
+    "writers": [
+     "store 0x2ad8ef1 [0x220/16]"
+    ]
+   },
+   {
+    "meaning": "closure vector high",
+    "slot": "rsp+0x230/0x8",
+    "use": "0x2ad8f28",
+    "writers": [
+     "store 0x2ad8ee5 [0x230/8]"
+    ]
+   },
+   {
+    "defs": [
+     "0x2ad8eed movupd xmm0, xmmword ptr [rcx]"
+    ],
+    "meaning": "from [rcx]",
+    "reg": "xmm0",
+    "use": "0x2ad8ef1"
+   },
+   {
+    "defs": [
+     "0x2ad8ee1 mov rax, qword ptr [rcx + 0x10]"
+    ],
+    "meaning": "from [rcx+0x10]",
+    "reg": "rax",
+    "use": "0x2ad8ee5"
+   },
+   {
+    "at": "0x2ad8eed",
+    "meaning": "rcx = F+0x448 (the peer vector)",
+    "reg": "rcx",
+    "values": [
+     "F+0x448"
+    ]
+   }
+  ],
+  "spawn": [
+   {
+    "bytes": "4989fe",
+    "meaning": "r14 = rdi (output)",
+    "va": "0x2d46fae"
+   },
+   {
+    "bytes": "48b8494e5f535441434b48898424a600000048b8525553545f4d494e",
+    "meaning": "immediates \"IN_STACK\" and \"RUST_MIN\": the RUST_MIN_STACK lookup of std::thread spawn",
+    "va": "0x2d46fe8"
+   },
+   {
+    "bytes": "488b942460020000488b4a1048898c2488000000",
+    "meaning": "rdx = seventh argument; [rsp+0x88] = vector len",
+    "va": "0x2d47221"
+   },
+   {
+    "bytes": "0f10020f11442478",
+    "meaning": "[rsp+0x78] = vector cap/ptr",
+    "va": "0x2d47235"
+   },
+   {
+    "bytes": "bf40000000ff15b7817903",
+    "meaning": "allocate the 0x40-byte main closure",
+    "va": "0x2d472be"
+   },
+   {
+    "bytes": "0f284424500f284c24600f285424700f289c24800000000f1158300f1150200f1148100f1100",
+    "meaning": "closure = [rsp+0x50..+0x90] (vector at +0x28)",
+    "va": "0x2d472d2"
+   },
+   {
+    "bytes": "488d05869f7003",
+    "meaning": "vtable 0x64512a0",
+    "va": "0x2d47313"
+   },
+   {
+    "bytes": "bf18000000ff1553817903",
+    "meaning": "allocate the 0x18-byte dyn box",
+    "va": "0x2d47322"
+   },
+   {
+    "bytes": "4c89ef4889c6ff1527a279034883f8017535",
+    "meaning": "native spawn through slot 0x64e1580; 1 = error",
+    "va": "0x2d4734d"
+   },
+   {
+    "bytes": "488b4424104d89264989460849895610",
+    "meaning": "success: output words 0, 1, 2",
+    "va": "0x2d47394"
+   }
+  ],
+  "spawn_flow": [
+   {
+    "bytes": "554157415641554154534881ec28020000",
+    "meaning": "six pushes and a 0x228 frame: argument 7 at rsp+0x260",
+    "va": "0x2d46f90"
+   },
+   {
+    "defs": [
+     "0x2d47221 mov rdx, qword ptr [rsp + 0x260]"
+    ],
+    "meaning": "rdx = seventh argument",
+    "reg": "rdx",
+    "use": "0x2d47235"
+   },
+   {
+    "defs": [
+     "0x2d47235 movups xmm0, xmmword ptr [rdx]"
+    ],
+    "meaning": "vector cap/ptr",
+    "reg": "xmm0",
+    "use": "0x2d47238"
+   },
+   {
+    "defs": [
+     "0x2d47229 mov rcx, qword ptr [rdx + 0x10]"
+    ],
+    "meaning": "vector len",
+    "reg": "rcx",
+    "use": "0x2d4722d"
+   },
+   {
+    "meaning": "closure +0x28 (cap)",
+    "slot": "rsp+0x78/0x8",
+    "use": "0x2d472dc",
+    "writers": [
+     "store 0x2d47238 [0x78/16]"
+    ]
+   },
+   {
+    "meaning": "closure +0x30 (ptr)",
+    "slot": "rsp+0x80/0x8",
+    "use": "0x2d472e1",
+    "writers": [
+     "store 0x2d47238 [0x78/16]"
+    ]
+   },
+   {
+    "meaning": "closure +0x38 (len)",
+    "slot": "rsp+0x88/0x8",
+    "use": "0x2d472e1",
+    "writers": [
+     "store 0x2d4722d [0x88/8]"
+    ]
+   }
+  ],
+  "thread_body": {
+   "bytes": "41574156534883ec504889f34989fe4c8b7e08488b46104c893c2448894424084c897c24104889442418c644242400c64424200166c74424222000488d7c24304889e631d2e8063de1ff807c2430097509b044488b4c2438eb49",
+   "meaning": "reader over the vector bytes; call 0x4bacee0(rsp+0x30, reader, 0); tag 9 -> 0x44 and the value",
+   "va": "0x4d99190"
+  },
+  "thread_error": {
+   "bytes": "0fb604248d48fb83f902721183f8017723",
+   "meaning": "error tags 5/6 own a String; 0/1 an io::Error",
+   "va": "0x4d991fd"
+  },
+  "thread_main": [
+   {
+    "bytes": "4889fb",
+    "meaning": "rbx = closure",
+    "va": "0x2dd68be"
+   },
+   {
+    "bytes": "488d4328488b481048898c24800000000f10000f29442470488dbc2490000000488d742470ff15971d7103",
+    "meaning": "call [0x64e86b0](rsp+0x90, copy of closure +0x28..+0x40)",
+    "va": "0x2dd68ee"
+   },
+   {
+    "bytes": "4c8b6320",
+    "meaning": "r12 = closure +0x20 (result packet)",
+    "va": "0x2dd6972"
+   },
+   {
+    "bytes": "4d897c2458",
+    "meaning": "packet +0x58 = result word",
+    "va": "0x2dd69b9"
+   }
+  ],
+  "thread_result": {
+   "bytes": "b038488b5310498956580f1003410f11464841880649894e08",
+   "meaning": "error -> 0x38; output +0 tag, +8 value, +0x48..+0x60 the vector",
+   "va": "0x4d99231"
+  },
+  "vtable": {
+   "align": "0x8",
+   "call_once": "0x2dd68b0",
+   "drop": "0x2df6070",
+   "size": "0x40",
+   "va": "0x64512a0"
+  }
+ },
+ "peer_response_0x460_0x448_0x468": {
+  "frame_chain": [
+   {
+    "meaning": "F+0x88 image",
+    "slot": "rsp+0xd78/0x138",
+    "use": "0x2ad8456",
+    "writers": [
+     "memcpy 0x2ad8446 dst+0xd78 n 0x138 src SP+0x350"
+    ]
+   },
+   {
+    "meaning": "result+0..+0xa0 part",
+    "slot": "rsp+0x3e8/0xa0",
+    "use": "0x2ad8446",
+    "writers": [
+     "memcpy 0x2ad840b dst+0x3e8 n 0xa0 src SP+0x910"
+    ]
+   },
+   {
+    "meaning": "result+8..+0xa0",
+    "path_fact": "r14d != 2",
+    "slot": "rsp+0x918/0x98",
+    "use": "0x2ad840b",
+    "writers": [
+     "memcpy 0x2ad83b6 dst+0x918 n 0x98 src SP+0x1258"
+    ]
+   },
+   {
+    "meaning": "result+0 (rbp), payload path overwrites +0x910",
+    "path_fact": "r14d != 2",
+    "slot": "rsp+0x910/0x8",
+    "use": "0x2ad840b",
+    "writers": [
+     "store 0x2ad83d1 [0x910/8]"
+    ]
+   },
+   {
+    "defs": [
+     "0x2ad8013 mov rbp, qword ptr [rsp + 0xd78]"
+    ],
+    "meaning": "rbp = result+0 (timeout def pruned by the fact)",
+    "path_fact": "r14d != 2",
+    "reg": "rbp",
+    "use": "0x2ad83d1"
+   },
+   {
+    "meaning": "result+0 written by the poll",
+    "slot": "rsp+0xd78/0x8",
+    "use": "0x2ad8013",
+    "writers": [
+     "call 0x2ad7ff7 direct 0x2b67e50 via rdi+0xd78"
+    ]
+   },
+   {
+    "meaning": "payload copy",
+    "slot": "rsp+0x1258/0x98",
+    "use": "0x2ad83b6",
+    "writers": [
+     "memcpy 0x2ad81cc dst+0x1258 n 0x98 src SP+0x100"
+    ]
+   },
+   {
+    "meaning": "payload copy",
+    "slot": "rsp+0x100/0x98",
+    "use": "0x2ad81cc",
+    "writers": [
+     "memcpy 0x2ad8190 dst+0x100 n 0x98 src SP+0x2b0"
+    ]
+   },
+   {
+    "meaning": "payload copy",
+    "path_fact": "r14d != 2",
+    "slot": "rsp+0x2b0/0x98",
+    "use": "0x2ad8190",
+    "writers": [
+     "memcpy 0x2ad8156 dst+0x2b0 n 0x98 src SP+0xa50"
+    ]
+   },
+   {
+    "meaning": "payload copy",
+    "path_fact": "r14d != 2",
+    "slot": "rsp+0xa50/0x98",
+    "use": "0x2ad8156",
+    "writers": [
+     "memcpy 0x2ad8037 dst+0xa50 n 0x98 src SP+0xd80"
+    ]
+   },
+   {
+    "meaning": "result+8..+0xa0 written by the poll",
+    "slot": "rsp+0xd80/0x98",
+    "use": "0x2ad8037",
+    "writers": [
+     "call 0x2ad7ff7 direct 0x2b67e50 via rdi+0xd78"
+    ]
+   }
+  ],
+  "future_fields": [
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x120/0xa0",
+    "last_writers": [
+     "memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78"
+    ],
+    "meaning": "F+0x120 = result+0..+0xa0",
+    "read": "0x2ad84cb"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x120/0x10",
+    "last_writers": [
+     "memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78"
+    ],
+    "meaning": "vector cap/ptr read via r14=F+0x120",
+    "read": "0x2ad8534"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x130/0x8",
+    "last_writers": [
+     "memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78"
+    ],
+    "meaning": "vector len read via r14=F+0x120",
+    "read": "0x2ad8528"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x260/0x8",
+    "last_writers": [
+     "memcpy 0x2ad84cb dst+0x1c8 n 0xa0 src F+0x120"
+    ],
+    "meaning": "height read",
+    "read": "0x2ad8540"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x138/0x80",
+    "last_writers": [
+     "memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78"
+    ],
+    "meaning": "hash record read",
+    "read": "0x2ad854c"
+   },
+   {
+    "meaning": "height spill",
+    "slot": "rsp+0x20/0x8",
+    "use": "0x2ad85fc",
+    "writers": [
+     "store 0x2ad8547 [0x20/8]"
+    ]
+   },
+   {
+    "defs": [
+     "0x2ad8540 mov rax, qword ptr [rbx + 0x260]"
+    ],
+    "meaning": "height = F+0x260",
+    "reg": "rax",
+    "use": "0x2ad8547"
+   },
+   {
+    "defs": [
+     "0x2ad7387 mov r14, qword ptr [rbx + 0x3a0]",
+     "0x2ad85fc mov r14, qword ptr [rsp + 0x20]"
+    ],
+    "meaning": "value stored to +0x460",
+    "reg": "r14",
+    "use": "0x2ad86b2"
+   },
+   {
+    "defs": [
+     "0x2ad85fc mov r14, qword ptr [rsp + 0x20]"
+    ],
+    "meaning": "+0x3a0 saves the height",
+    "reg": "r14",
+    "use": "0x2ad862f"
+   },
+   {
+    "calls_passed_under_A2": [
+     "call 0x2ad8f28 direct 0x2d46f90 via rcx+0x448"
+    ],
+    "construction_value_reaches": false,
+    "field": "F+0x460/0x8",
+    "last_writers": [
+     "store 0x2ad86b2 [0x460/8]"
+    ],
+    "meaning": "join-window read of +0x460",
+    "read": "0x2ad9eba"
+   },
+   {
+    "meaning": "vector image cap/ptr",
+    "slot": "rsp+0x3e8/0x10",
+    "use": "0x2ad8601",
+    "writers": [
+     "store 0x2ad8538 [0x3e8/16]"
+    ]
+   },
+   {
+    "meaning": "vector image len",
+    "slot": "rsp+0x3f8/0x8",
+    "use": "0x2ad8601",
+    "writers": [
+     "store 0x2ad852c [0x3f8/8]"
+    ]
+   },
+   {
+    "defs": [
+     "0x2ad8534 movups xmm0, xmmword ptr [r14]"
+    ],
+    "meaning": "vector cap/ptr from F+0x120",
+    "reg": "xmm0",
+    "use": "0x2ad8538"
+   },
+   {
+    "defs": [
+     "0x2ad8528 mov rax, qword ptr [r14 + 0x10]"
+    ],
+    "meaning": "vector len from F+0x130",
+    "reg": "rax",
+    "use": "0x2ad852c"
+   },
+   {
+    "meaning": "record image +0x0",
+    "slot": "rsp+0x400/0x10",
+    "use": "0x2ad8601",
+    "writers": [
+     "store 0x2ad85c2 [0x400/16]"
+    ]
+   },
+   {
+    "meaning": "record image +0x10",
+    "slot": "rsp+0x410/0x10",
+    "use": "0x2ad8601",
+    "writers": [
+     "store 0x2ad856a [0x410/16]"
+    ]
+   },
+   {
+    "meaning": "record image +0x20",
+    "slot": "rsp+0x420/0x10",
+    "use": "0x2ad8601",
+    "writers": [
+     "store 0x2ad8572 [0x420/16]"
+    ]
+   },
+   {
+    "meaning": "record image +0x30",
+    "slot": "rsp+0x430/0x10",
+    "use": "0x2ad8601",
+    "writers": [
+     "store 0x2ad857b [0x430/16]"
+    ]
+   },
+   {
+    "meaning": "record image +0x40",
+    "slot": "rsp+0x440/0x10",
+    "use": "0x2ad8601",
+    "writers": [
+     "store 0x2ad858b [0x440/16]"
+    ]
+   },
+   {
+    "meaning": "record image +0x50",
+    "slot": "rsp+0x450/0x10",
+    "use": "0x2ad8601",
+    "writers": [
+     "store 0x2ad859a [0x450/16]"
+    ]
+   },
+   {
+    "meaning": "record image +0x60",
+    "slot": "rsp+0x460/0x10",
+    "use": "0x2ad8601",
+    "writers": [
+     "store 0x2ad85a9 [0x460/16]"
+    ]
+   },
+   {
+    "meaning": "record image +0x70",
+    "slot": "rsp+0x470/0x10",
+    "use": "0x2ad8601",
+    "writers": [
+     "store 0x2ad85b9 [0x470/16]"
+    ]
+   },
+   {
+    "meaning": "record image copy",
+    "slot": "rsp+0x12f0/0x130",
+    "use": "0x2ad861d",
+    "writers": [
+     "memcpy 0x2ad8601 dst+0x12f0 n 0x130 src SP+0x350"
+    ]
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x300/0x98",
+    "last_writers": [
+     "memcpy 0x2ad861d dst+0x268 n 0x130 src SP+0x12f0"
+    ],
+    "meaning": "vector and record read",
+    "read": "0x2ad8696"
+   },
+   {
+    "calls_passed_under_A2": [
+     "call 0x2ad88c1 direct 0x24ec670 via rsi+0x468",
+     "call 0x2ad8f28 direct 0x2d46f90 via rcx+0x448"
+    ],
+    "construction_value_reaches": false,
+    "field": "F+0x468/0x10",
+    "last_writers": [
+     "store 0x2ad86c0 [0x468/16]"
+    ],
+    "meaning": "join-window read of the hash record [0x468,0x478)",
+    "read": "0x2ad9eed"
+   },
+   {
+    "calls_passed_under_A2": [
+     "call 0x2ad88c1 direct 0x24ec670 via rsi+0x468",
+     "call 0x2ad8f28 direct 0x2d46f90 via rcx+0x448"
+    ],
+    "construction_value_reaches": false,
+    "field": "F+0x478/0x10",
+    "last_writers": [
+     "store 0x2ad86ce [0x478/16]"
+    ],
+    "meaning": "join-window read of the hash record [0x478,0x488)",
+    "read": "0x2ad9eed"
+   },
+   {
+    "calls_passed_under_A2": [
+     "call 0x2ad88c1 direct 0x24ec670 via rsi+0x468",
+     "call 0x2ad8a66 direct 0x24f49f0 via rsi+0x488",
+     "call 0x2ad8f28 direct 0x2d46f90 via rcx+0x448"
+    ],
+    "construction_value_reaches": false,
+    "field": "F+0x488/0x10",
+    "last_writers": [
+     "store 0x2ad86dc [0x488/16]"
+    ],
+    "meaning": "join-window read of the hash record [0x488,0x498)",
+    "read": "0x2ad9eed"
+   },
+   {
+    "calls_passed_under_A2": [
+     "call 0x2ad88c1 direct 0x24ec670 via rsi+0x468",
+     "call 0x2ad8a66 direct 0x24f49f0 via rsi+0x488",
+     "call 0x2ad8f28 direct 0x2d46f90 via rcx+0x448"
+    ],
+    "construction_value_reaches": false,
+    "field": "F+0x498/0x10",
+    "last_writers": [
+     "store 0x2ad86ea [0x498/16]"
+    ],
+    "meaning": "join-window read of the hash record [0x498,0x4a8)",
+    "read": "0x2ad9eed"
+   },
+   {
+    "calls_passed_under_A2": [
+     "call 0x2ad88c1 direct 0x24ec670 via rsi+0x468",
+     "call 0x2ad8a66 direct 0x24f49f0 via rsi+0x488",
+     "call 0x2ad8f28 direct 0x2d46f90 via rcx+0x448"
+    ],
+    "construction_value_reaches": false,
+    "field": "F+0x4a8/0x10",
+    "last_writers": [
+     "store 0x2ad86f8 [0x4a8/16]"
+    ],
+    "meaning": "join-window read of the hash record [0x4a8,0x4b8)",
+    "read": "0x2ad9eed"
+   },
+   {
+    "calls_passed_under_A2": [
+     "call 0x2ad88c1 direct 0x24ec670 via rsi+0x468",
+     "call 0x2ad8a66 direct 0x24f49f0 via rsi+0x488",
+     "call 0x2ad8f28 direct 0x2d46f90 via rcx+0x448"
+    ],
+    "construction_value_reaches": false,
+    "field": "F+0x4b8/0x10",
+    "last_writers": [
+     "store 0x2ad8706 [0x4b8/16]"
+    ],
+    "meaning": "join-window read of the hash record [0x4b8,0x4c8)",
+    "read": "0x2ad9eed"
+   },
+   {
+    "calls_passed_under_A2": [
+     "call 0x2ad88c1 direct 0x24ec670 via rsi+0x468",
+     "call 0x2ad8a66 direct 0x24f49f0 via rsi+0x488",
+     "call 0x2ad8f28 direct 0x2d46f90 via rcx+0x448"
+    ],
+    "construction_value_reaches": false,
+    "field": "F+0x4c8/0x10",
+    "last_writers": [
+     "store 0x2ad8714 [0x4c8/16]"
+    ],
+    "meaning": "join-window read of the hash record [0x4c8,0x4d8)",
+    "read": "0x2ad9eed"
+   },
+   {
+    "calls_passed_under_A2": [
+     "call 0x2ad88c1 direct 0x24ec670 via rsi+0x468",
+     "call 0x2ad8a66 direct 0x24f49f0 via rsi+0x488",
+     "call 0x2ad8f28 direct 0x2d46f90 via rcx+0x448"
+    ],
+    "construction_value_reaches": false,
+    "field": "F+0x4d8/0x10",
+    "last_writers": [
+     "store 0x2ad8723 [0x4d8/16]"
+    ],
+    "meaning": "join-window read of the hash record [0x4d8,0x4e8)",
+    "read": "0x2ad9eed"
+   }
+  ],
+  "leaf_summary": {
+   "checks": [
+    {
+     "bytes": "554889e5534883ec184889f04889fb",
+     "meaning": "prologue: rbp frame, rax = rsi, rbx = rdi",
+     "va": "0x5c84210"
+    },
+    {
+     "bytes": "5b5dc3",
+     "meaning": "epilogue: pop rbx; pop rbp; ret",
+     "va": "0x5c84290"
+    },
+    {
+     "bytes": "5b5dc3",
+     "meaning": "epilogue: pop rbx; pop rbp; ret",
+     "va": "0x5c842ba"
+    },
+    {
+     "bytes": "488d7de0",
+     "meaning": "recursive call output rdi = rbp-0x20 (own frame)",
+     "va": "0x5c84293"
+    },
+    {
+     "bytes": "e86effffff",
+     "meaning": "call 0x5c84210 (self)",
+     "va": "0x5c8429d"
+    }
+   ],
+   "consequence": "rsi/rdx are read-only: at 0x2ad813c only rdi = rsp+0xd78 may be written",
+   "fde": [
+    "0x5c84210",
+    "0x5c842d6"
+   ],
+   "memory_writes": [
+    "0x5c8427e mov qword ptr [rbx + 8], rcx",
+    "0x5c84282 mov dword ptr [rbx + 0x10], eax",
+    "0x5c84285 mov qword ptr [rbx], 0",
+    "0x5c842a5 mov dword ptr [rbx + 0x10], eax",
+    "0x5c842b3 movups xmmword ptr [rbx], xmm0"
+   ]
+  },
+  "record_copy": [
+   {
+    "defs": [
+     "0x2ad86b9 movups xmm0, xmmword ptr [rbx + 0x318]"
+    ],
+    "meaning": "+0x468",
+    "reg": "xmm0",
+    "use": "0x2ad86c0"
+   },
+   {
+    "defs": [
+     "0x2ad86c7 movups xmm0, xmmword ptr [rbx + 0x328]"
+    ],
+    "meaning": "+0x478",
+    "reg": "xmm0",
+    "use": "0x2ad86ce"
+   },
+   {
+    "defs": [
+     "0x2ad86d5 movups xmm0, xmmword ptr [rbx + 0x338]"
+    ],
+    "meaning": "+0x488",
+    "reg": "xmm0",
+    "use": "0x2ad86dc"
+   },
+   {
+    "defs": [
+     "0x2ad86e3 movups xmm0, xmmword ptr [rbx + 0x348]"
+    ],
+    "meaning": "+0x498",
+    "reg": "xmm0",
+    "use": "0x2ad86ea"
+   },
+   {
+    "defs": [
+     "0x2ad86f1 movups xmm0, xmmword ptr [rbx + 0x358]"
+    ],
+    "meaning": "+0x4a8",
+    "reg": "xmm0",
+    "use": "0x2ad86f8"
+   },
+   {
+    "defs": [
+     "0x2ad86ff movups xmm0, xmmword ptr [rbx + 0x368]"
+    ],
+    "meaning": "+0x4b8",
+    "reg": "xmm0",
+    "use": "0x2ad8706"
+   },
+   {
+    "defs": [
+     "0x2ad870d movups xmm0, xmmword ptr [rbx + 0x378]"
+    ],
+    "meaning": "+0x4c8",
+    "reg": "xmm0",
+    "use": "0x2ad8714"
+   },
+   {
+    "defs": [
+     "0x2ad871b movdqu xmm0, xmmword ptr [rbx + 0x388]"
+    ],
+    "meaning": "+0x4d8",
+    "reg": "xmm0",
+    "use": "0x2ad8723"
+   }
+  ],
+  "result_tag": [
+   {
+    "bytes": "e854fe0800",
+    "meaning": "call 0x2b67e50(rdi = rsp+0xd78, rsi = F+0xa80, rdx = [rsp+0x198])",
+    "va": "0x2ad7ff7"
+   },
+   {
+    "bytes": "4c8bb424180e00004983fe030f847e0a0000",
+    "meaning": "r14 = result+0xa0; 3 -> 0x2ad8a91 (pending)",
+    "va": "0x2ad8001"
+   },
+   {
+    "bytes": "4183fe027556",
+    "meaning": "r14d != 2 -> 0x2ad80b6 (copy the payload); 2 -> timeout error",
+    "va": "0x2ad805a"
+   },
+   {
+    "bytes": "4183fe020f85b5010000",
+    "meaning": "r14d != 2 -> 0x2ad83a1 (the payload path)",
+    "va": "0x2ad81e2"
+   },
+   {
+    "defs": [
+     "0x2ad8001 mov r14, qword ptr [rsp + 0xe18]"
+    ],
+    "meaning": "r14 is unchanged from the tag load to both tests",
+    "reg": "r14",
+    "use": "0x2ad81e2"
+   }
+  ],
+  "timeout_text": [
+   {
+    "bytes": "0c6c753a3a74696d656f757420c0",
+    "site": "0x2ad809a",
+    "target": "0x4326d0"
+   },
+   {
+    "bytes": "11616263695f73747265616d2066726f6d20c0",
+    "site": "0x2ad82c9",
+    "target": "0x4369e3"
+   }
+  ],
+  "values": [
+   {
+    "at": "0x2ad7ff7",
+    "meaning": "poll output buffer",
+    "reg": "rdi",
+    "values": [
+     "SP+0xd78"
+    ]
+   },
+   {
+    "at": "0x2ad7ff7",
+    "meaning": "polled request future",
+    "reg": "rsi",
+    "values": [
+     "F+0xa80"
+    ]
+   },
+   {
+    "at": "0x2ad8456",
+    "meaning": "memcpy destination via the [rsp+0x28] spill",
+    "reg": "rdi",
+    "values": [
+     "F+0x88"
+    ]
+   },
+   {
+    "at": "0x2ad8534",
+    "meaning": "vector source of the payload arm (the F+0x120 image, not the F+0x1c8 copy)",
+    "reg": "r14",
+    "values": [
+     "F+0x120"
+    ]
+   },
+   {
+    "at": "0x2ad85e9",
+    "meaning": "first part of the record image",
+    "reg": "rsi",
+    "values": [
+     "F+0x88"
+    ]
+   }
+  ],
+  "vector_copy": [
+   {
+    "defs": [
+     "0x2ad8696 movups xmm0, xmmword ptr [rbx + 0x300]"
+    ],
+    "meaning": "+0x448 = vector cap/ptr",
+    "reg": "xmm0",
+    "use": "0x2ad869d"
+   },
+   {
+    "defs": [
+     "0x2ad86a4 mov rax, qword ptr [rbx + 0x310]"
+    ],
+    "meaning": "+0x458 = vector len",
+    "reg": "rax",
+    "use": "0x2ad86ab"
+   },
+   {
+    "all_store_and_memcpy_writers": [
+     "store 0x2ad869d [0x448/16]",
+     "store 0x2ad86ab [0x458/8]"
+    ],
+    "meaning": "vector field writers",
+    "range": "F+0x448/0x18"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x448/0x10",
+    "last_writers": [
+     "store 0x2ad869d [0x448/16]"
+    ],
+    "meaning": "vector read at the spawn [0x448,0x458)",
+    "read": "0x2ad8ee1"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x458/0x8",
+    "last_writers": [
+     "store 0x2ad86ab [0x458/8]"
+    ],
+    "meaning": "vector read at the spawn [0x458,0x460)",
+    "read": "0x2ad8ee1"
+   }
+  ]
+ },
+ "poll_function": {
+  "entry": {
+   "bytes": "48899424980100004889f34889bc24b80100000fb64658488d0d72cdb2fd486304814801c84889742410ffe0",
+   "meaning": "rbx = rsi = F; [rsp+0x10] = F; dispatch on byte F+0x58",
+   "va": "0x2ad7160"
+  },
+  "fde": [
+   "0x2ad7140",
+   "0x2adce3a"
+  ],
+  "instructions": 4047,
+  "jump_tables": {
+   "0x2ad718a": {
+    "table": "0x603ef0",
+    "targets": 6
+   },
+   "0x2ad721f": {
+    "table": "0x603f18",
+    "targets": 5
+   },
+   "0x2ad725c": {
+    "table": "0x603f08",
+    "targets": 4
+   },
+   "0x2ad728f": {
+    "table": "0x603f8c",
+    "targets": 4
+   },
+   "0x2ad72d5": {
+    "table": "0x603f2c",
+    "targets": 4
+   },
+   "0x2ad731d": {
+    "table": "0x603f9c",
+    "targets": 4
+   },
+   "0x2ad7376": {
+    "table": "0x603f3c",
+    "targets": 4
+   },
+   "0x2ad73e9": {
+    "table": "0x603f4c",
+    "targets": 4
+   },
+   "0x2ad7432": {
+    "table": "0x603f5c",
+    "targets": 4
+   },
+   "0x2ad7474": {
+    "table": "0x603f6c",
+    "targets": 4
+   },
+   "0x2ad74a3": {
+    "table": "0x603f7c",
+    "targets": 4
+   },
+   "0x2ad851f": {
+    "table": "0x603fac",
+    "targets": 6
+   }
+  },
+  "rbx_is_future_at": [
+   "0x2ad718c",
+   "0x2ad71b3",
+   "0x2ad7221",
+   "0x2ad72d7",
+   "0x2ad7387",
+   "0x2ad7396",
+   "0x2ad7c98",
+   "0x2ad7cc2",
+   "0x2ad7ce1",
+   "0x2ad83e1",
+   "0x2ad847e",
+   "0x2ad8540",
+   "0x2ad862f",
+   "0x2ad864d",
+   "0x2ad8679",
+   "0x2ad8696",
+   "0x2ad86b2",
+   "0x2ad886e",
+   "0x2ad8bde",
+   "0x2ad8d3a",
+   "0x2ad8eda",
+   "0x2ad8f4e",
+   "0x2ad9eba",
+   "0x2ad9ec1",
+   "0x2ad9ec8"
+  ],
+  "state_machine": {
+   "dispatch": "0x2ad718a table 0x603ef0 arms 0:0x2ad718c 1:0x2ad74e1 2:0x2ad74d4 3:0x2ad71f5 4:0x2ad723c 5:0x2adbc9a",
+   "nested_dispatch_bytes": {
+    "0x2ad721f": "F+0x7d",
+    "0x2ad725c": "F+0xe00",
+    "0x2ad728f": "F+0xff8",
+    "0x2ad72d5": "F+0x963",
+    "0x2ad731d": "F+0xff2",
+    "0x2ad7376": "F+0x958",
+    "0x2ad73e9": "F+0x950",
+    "0x2ad7432": "F+0x948",
+    "0x2ad7474": "F+0x940",
+    "0x2ad74a3": "F+0x939"
+   },
+   "resume_arm_to_state_setter": {
+    "0x2ad71f5": "0x2adbdf1",
+    "0x2ad723c": "0x2adbd90",
+    "0x2adbc9a": "0x2adbda3"
+   },
+   "state_byte_writer": "0x2adbdf3",
+   "state_values": {
+    "1": "0x2adb5e1",
+    "3": "0x2adbdf1",
+    "4": "0x2adbd90",
+    "5": "0x2adbda3"
+   }
+  }
+ },
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "size": 105896032
+ }
+}

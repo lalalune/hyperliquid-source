@@ -26,7 +26,7 @@ PACKET_REL = "research/work-items/RE-011-i3922-evm-rpc-vec-vec-drop-raw-equal-11
 ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from byte_progress import compare
+from byte_progress import compare, load_registry
 from elf_index import sections
 
 TARGET_REL = "artifacts/node/115/hl-node"
@@ -49,7 +49,11 @@ def sha256_bytes(data: bytes) -> str:
 
 
 def resolve_rels(w: dict) -> list:
-    rref = w["relocations"]
+    rref = w.get("relocations")
+    if rref is None and isinstance(w.get("prior_candidate"), dict):
+        rref = w["prior_candidate"].get("relocations")
+    if rref is None:
+        return []
     if isinstance(rref, list):
         return rref
     doc = json.loads((ROOT / rref["path"]).read_text())
@@ -120,7 +124,7 @@ def verify_or_build(mode: str) -> None:
     secs = {s["name"]: s for s in sections(elf)}
     ttext = secs[".text"]
 
-    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+    bw = load_registry(ROOT)
     by_id = {w["id"]: w for w in bw["windows"]}
     sdallocx_got = recover_sdallocx_got_from_witness(elf, ttext, by_id[GOT_WITNESS_ID])
 

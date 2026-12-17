@@ -138,7 +138,7 @@ fn before(v: &BTreeMap<&str, &str>) -> RoundState {
 #[test]
 fn advance_round_matches_emulated_target() {
     let vectors = table(ADVANCE);
-    assert_eq!(vectors.len(), 44);
+    assert_eq!(vectors.len(), 50);
     for v in vectors {
         let id = v["id"];
         let cur: u64 = v["cur_round"].parse().unwrap();

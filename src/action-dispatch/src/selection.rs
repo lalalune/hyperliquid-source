@@ -759,6 +759,10 @@ pub enum HandlerResult<R> {
     TwapOrderRejected(crate::twap_order::Rejection),
     /// Success tag 0 with a single failed item at 0x2c29365 or 0x2c29869.
     OrderRejected(u16),
+    /// Success tag 0 with one 0x70-byte item per order: a status (word 0x1a2
+    /// at +0, status at +8) or a failed item whose error has a static text.
+    /// See RE-010-node115-order-status-writers for the tag 0 and 1 writers.
+    Orders(Vec<Result<crate::reply::OrderStatus, u16>>),
     /// Tag 0x0a and the new-selection byte at +1 (0x283aeaa, 0x294ff6a).
     DigestVote {
         selected: bool,

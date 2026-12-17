@@ -74,3 +74,12 @@ Full static disassembly scanned all `135,313` FDEs: `31,420` FDEs reference at l
 - Explicit residual accounting separates the `2,865` shared/unclosed first-party-only FDEs (`1,247,824` bytes) from `22,669` dependency-only FDEs (`9,747,957` bytes), `3,405` shared fp+dep FDEs, and `6,339` indirect/vtable/leaf FDEs.
 - Accounting note for `constants`: `research/progress.json` currently reports `68` normalized bodies (`51` first-party + `17` vendored/rust-core dependency windows in `research/byte-windows.json`), whereas strictly first-party FDEs total `51` disjoint (`52` inclusive). Before populating `total_function_windows` in `research/progress.json`, reconcile whether `constants` counts first-party windows only (`51`) or includes those 17 dependency helper windows.
 - Requesting no gate change here. Next question: resolve indirect/vtable `.data.rel.ro` dispatch roots and classify the `2,865` shared first-party-only residual FDEs to tighten upper bounds per component.
+
+## Later check: the caller rule (2026-12-17)
+
+A [ten-fold hold-out](../RE-001-node115-fde-component-ownership/README.md#result-2-callers-are-weak-evidence-of-the-owner)
+on reviewed windows tested the exclusive-caller rule used here. Where it names a component, it is right in 168 of
+1,677 cases; 1,434 of the others are library code. The 2,660 functions added by that rule
+are candidates, and the per-component totals that include them are not lower bounds. Five source files are also
+mapped to a different component than in `research/components.json`.
+The recorded numbers above are unchanged.

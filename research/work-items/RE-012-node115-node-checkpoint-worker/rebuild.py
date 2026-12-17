@@ -44,14 +44,15 @@ IMPORTS = {'_rjem_sdallocx': '_rjem_sdallocx', 'unwrap_failed': 'unwrap_failed',
 # Unregistered or differently labelled targets, with the packet that names each one.
 NAMED = {'fu9zip_inner': 0x1505f90, 'aws6upload': 0x154a8a0, 'time7seconds': 0x15ed960}
 CLOSURE_VTABLE = 0x64aa7a8
+ID = 'node-checkpoint'  # Prefix of the registry ids.
 
 
 def name_of(symbol):
     return re.sub(r'17h[0-9a-f]{16}E|\.llvm\.\d+', '', symbol).removeprefix('.text.')
 
 
-def extract(directory):
-    """Select the six functions and describe every data operand, across all objects."""
+def load(directory):
+    """Every probe function, and every data symbol of all linked objects."""
     functions, data = [], {}
     for path in sorted(Path(directory).glob('target/release/deps/hl-*.rcgu.o')):
         first = True
@@ -65,6 +66,12 @@ def extract(directory):
                                                      for r in relocations[where] if at <= r[0] < at + len(raw)}))
             if '.node-' in path.name or '.node.' in path.name or '.base-' in path.name or '.base.' in path.name:
                 functions.append((name, body, [(r[0] - value, *r[1:]) for r in sorted(rows, key=lambda r: r[0])]))
+    return functions, data
+
+
+def extract(directory):
+    """Select the six functions and describe every data operand."""
+    functions, data = load(directory)
     calls = lambda f, text: any(text in r[2][0] for r in f[2])  # noqa: E731
     one = lambda test: next(iter({f[0]: f for f in functions if test(f)}.values()))  # noqa: E731
     picked = {'worker': one(lambda f: 'short_backtrace' in f[0] and calls(f, 'sleep_retry'))}
@@ -74,12 +81,17 @@ def extract(directory):
     picked['drop'] = one(lambda f: 'drop_in_place' in f[0] and 'spawn_unchecked' in f[0] and 'checkpoint' in f[0])
     hook = next(r[2][0] for r in picked['entry'][2] if 'short_backtrace' in r[2][0] and r[2][0] != picked['worker'][0])
     picked['hooks'] = one(lambda f: f[0] == hook)
+    return describe(picked, data, {picked['worker'][0]: 'worker', hook: 'hooks'})
+
+
+def describe(picked, data, own=()):
+    """Compiled bodies with each relocation's symbol or data."""
     result = {}
     for key, (name, body, rows) in picked.items():
         ids, out = {}, []
         for offset, kind, symbol, addend in rows:
             row = {'offset': offset, 'kind': kind, 'width': 4, 'addend': addend, 'id': ids.setdefault(symbol, len(ids))}
-            row['symbol'] = 'worker' if symbol[0] == picked['worker'][0] else 'hooks' if symbol[0] == hook else name_of(symbol[0])
+            row['symbol'] = own[symbol[0]] if symbol[0] in own else name_of(symbol[0])
             found = data.get(symbol[0])
             if found:
                 row['symbol'] = 'data'
@@ -240,7 +252,7 @@ def register(document):
     for index, record in enumerate(document['records']):
         _, label, component, dependency = FUNCTIONS[record['function']]
         kept.append({
-            'id': f"node115-{'' if dependency else 'fp-'}node-checkpoint-{record['start']:x}",
+            'id': f"node115-{'' if dependency else 'fp-'}{ID}-{record['start']:x}",
             'label': f"{label} ({record['start']:#x})", 'component': component, 'target': 'node115',
             'start': record['start'], 'end': record['end'], 'target_body_sha256': record['target_body_sha256'],
             'source': {'path': f'{REL}/rebuilt.bin', 'encoding': 'binary', 'offset': record['source_offset'],

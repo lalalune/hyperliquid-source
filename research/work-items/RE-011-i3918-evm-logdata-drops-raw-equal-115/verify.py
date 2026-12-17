@@ -2,8 +2,9 @@
 """Clean-room rebuild & zero-peeking raw-equal verification for 15 unmatched node #115 LogData drop FDEs (+855 B).
 
 Strictly dependency-attributed (`dependency: "alloy-primitives"`, `component: "evm"`, zero first-party credit).
-Every relocation (15/15 GOTPCREL -> `_rjem_sdallocx@got` `0x64df4a0`) is independently recovered from
-non-`evm` `orderbook` witness `node115-fp-serde-23bc530` (zero native-displacement peeking).
+Every relocation (15/15 GOTPCREL -> `_rjem_sdallocx@got` `0x64df4a0`) is uniquely recovered from ELF
+`.rela.dyn` (`R_X86_64_RELATIVE`) pointing to registered jemalloc window `node115-native-w3-tls-0320`
+(`0x635de30`, `_rjem_sdallocx`) — zero native-displacement peeking.
 Cross-host deterministic (zero runtime version fields in comparison.json) and `-O`-safe.
 """
 import argparse
@@ -23,12 +24,12 @@ PACKET_REL = "research/work-items/RE-011-i3918-evm-logdata-drops-raw-equal-115"
 ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from byte_progress import compare
+from byte_progress import compare, load_registry
 from elf_index import sections
 
 TARGET_REL = "artifacts/node/115/hl-node"
 TARGET_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
-GOT_WITNESS_ID = "node115-fp-serde-23bc530"
+SDALLOCX_WINDOW_ID = "node115-native-w3-tls-0320"
 
 TARGET_VAS = [
     0x171A250,
@@ -59,29 +60,19 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def resolve_rels(w: dict) -> list:
-    rref = w["relocations"]
-    if isinstance(rref, list):
-        return rref
-    doc = json.loads((ROOT / rref["path"]).read_text())
-    cur = doc
-    for k in rref["pointer"]:
-        cur = cur[k]
-    return cur
-
-
-def recover_sdallocx_got_from_witness(elf: bytes, ttext: dict, w: dict) -> int:
+def recover_got_from_rela_dyn(elf: bytes, secs: dict, w: dict) -> int:
     check(w["component"] != "evm", f"Witness {w['id']} must not belong to evm")
-    s = w["start"]
-    gots = []
-    for r in resolve_rels(w):
-        if r.get("kind", r.get("type")) == 9:
-            off = r["offset"]
-            add = r.get("addend", -4)
-            disp = struct.unpack_from("<i", elf, ttext["offset"] + (s - ttext["address"]) + off)[0]
-            gots.append(s + off + disp - add)
-    check(len(gots) >= 3 and gots[1] == gots[2], f"Unexpected GOT layout in witness {w['id']}")
-    return gots[1]
+    target_va = w["start"]
+    rd = secs[".rela.dyn"]
+    got = secs[".got"]
+    got_lo, got_hi = got["address"], got["address"] + got["size"]
+    hits = []
+    for off in range(rd["offset"], rd["offset"] + rd["size"], 24):
+        ro, ri, ra = struct.unpack_from("<QQq", elf, off)
+        if (ri & 0xFFFFFFFF) == 8 and ra == target_va and got_lo <= ro < got_hi:
+            hits.append(ro)
+    check(len(hits) == 1, f"Expected unique .rela.dyn GOT entry for {w['id']} ({hex(target_va)}), got {hits}")
+    return hits[0]
 
 
 def compile_drop_body(target_dir: Path) -> tuple[bytes, list[dict]]:
@@ -131,9 +122,9 @@ def verify_or_build(mode: str) -> None:
     secs = {s["name"]: s for s in sections(elf)}
     ttext = secs[".text"]
 
-    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+    bw = load_registry(ROOT)
     by_id = {w["id"]: w for w in bw["windows"]}
-    sdallocx_got = recover_sdallocx_got_from_witness(elf, ttext, by_id[GOT_WITNESS_ID])
+    sdallocx_got = recover_got_from_rela_dyn(elf, secs, by_id[SDALLOCX_WINDOW_ID])
 
     for va in TARGET_VAS:
         ov = [w["id"] for w in bw["windows"] if not (w["end"] <= va or w["start"] >= va + TARGET_SIZE)]
@@ -175,7 +166,7 @@ def verify_or_build(mode: str) -> None:
 
         r = rels[0]
         check(r["kind"] == 9, f"Expected GOTPCREL in {wid}, got {r['kind']}")
-        fields = [{**r, "destination": sdallocx_got, "basis": f"witness_got:{GOT_WITNESS_ID}:_rjem_sdallocx"}]
+        fields = [{**r, "destination": sdallocx_got, "basis": f"rela_dyn_got:{SDALLOCX_WINDOW_ID}:_rjem_sdallocx"}]
 
         placed = bytearray(unlinked)
         off = r["offset"]
@@ -248,7 +239,7 @@ def verify_or_build(mode: str) -> None:
         "component": "evm",
         "dependency": "alloy-primitives",
         "target": {"path": TARGET_REL, "sha256": TARGET_SHA},
-        "got_witness": GOT_WITNESS_ID,
+        "got_witness": SDALLOCX_WINDOW_ID,
         "summary": summary,
         "records": records,
     }

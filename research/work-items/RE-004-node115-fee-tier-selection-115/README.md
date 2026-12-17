@@ -247,10 +247,24 @@ to return the schedule base rates and `fee_scale = 1.0` for every user without a
 trial. `0x3c18260` instead returns an active entry's stored rates and factor. The tracker's
 per-user state now has `fee_state: Option<FeeState>`, which `record_fee_state` sets as the
 apply at `0x54c8213..0x54c827f` does. The reader goes through `current_state`. Special
-users, absent users and users without a record keep their earlier results. The trial branch
-is unchanged and not re-derived.
+users, absent users and users without a record keep their earlier results.
 
-`src/node115-fees/tests/tier_selection.rs` has twelve tests. They cover the window edges and
+Second correction there: `start_fee_trial` took the current rates and stake level as
+arguments, kept the trial in a separate `active_trial` field, scanned the stake rows with an
+inclusive keep-last test, and `user_fee_state` reported a trial with `fee_scale = 1.0`. In
+`0x3c18390` the trial reads the caller's record the way `0x3c18260` does: a stored entry's rates,
+level, trial date and factor (`movq xmm0, [rax+0x78]` at `0x3c18471`), or the base rates,
+level 0 and 1.0 from `0x4592b0` (`0x3c1849d`); a nonzero date is refused with `0x149`. The
+level goes through the same stake scan as the selection (`0x3c18708..0x3c1874f`, a NaN
+threshold does not stop it). Each linked user and then the caller get one record
+(`0x3c188b0..0x3c18a46`) with the trial rates, the level, the request at `+0x30`, the old rates
+at `+0x50`, the end date at `+0x70` and the saved factor at `+0x78` (`0x3c18916`, `0x3c18a46`).
+These instructions are pinned by `RE-010-node115-fee-trial-dispatch/verify.py`. The model now
+writes that record into `fee_state` and every read goes through `current_state`, so a record
+written later without a trial date ends the trial. The expiry path is still unmapped; the
+modeled `expire_trial_if_due` restores the old rates from `+0x50`.
+
+`src/node115-fees/tests/tier_selection.rs` has thirteen tests. They cover the window edges and
 carries, spot doubling and DEX/sub-account sums, the exchange lane, the VIP floor boundary
 through the taker/maker debit, the MM truncation and conversion boundaries through rebate and
 charge, stake scan order and NaN rows, positive-only discount, min-blend NaN and signed zero,
@@ -261,7 +275,11 @@ six `selection_emu.py` index cases through `select_user`. An indexed user keeps 
 debit of 555,555, where the same lanes otherwise give 493,827. The twelfth asserts the eight
 interpreted scan cases through `vip_index`, `mm_index`, `stake_level_bps`, `stake_discount` and
 `select_state`. Forward VIP or MM scans, an inclusive stake stop, or `select_user` without the
-gate each fail a test.
+gate each fail a test. The thirteenth starts a trial over a selected record with factor 0.25
+and level 10 and a NaN stake row: the caller and its linked user hold the same record with
+discount 0.07, factor 0.25 and the request and old rates in the trial part; a later record
+without a trial date ends it, and a user without a record keeps factor 1.0. A trial factor of
+1.0, the keep-last scan, level 0 or an unwritten linked user each fail a test.
 `verify.py` recomputes the 28 boundary values used there (4 VIP, 9 MM, 13 quote, 2 level). It
 uses the 1.0, 0.5, 10000.0, `±2^63`, `2^63-1024`, `2^64-2048`, `2^64` and u64-conversion
 constants and the divisor read from the target. This is not a binary-equivalence claim.
@@ -273,7 +291,7 @@ constants and the divisor read from the target. This is not a binary-equivalence
   `0x5b33d50` 1, `0x5b359e0` 5); twin counts 1,127 identical, 163/42/6/1 explained;
   38/38 controls rejected. `reader.py`: 9 cases, 71 of 71 instructions interpreted, 10/10
   mutations detected. `selection_emu.py`: 14 cases on each function with equal results, 41 of
-  41 gate instructions interpreted, 24 local decode sites, 12/12 mutations detected. Rust: 12/12
+  41 gate instructions interpreted, 24 local decode sites, 12/12 mutations detected. Rust: 13/13
   tests in `tier_selection`; all other crate tests and strict Clippy also pass, and rustfmt
   accepts the changed files.
 - No progress gate is requested. The packet covers the no-trial standard perp path only.

@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 REL = HERE.relative_to(ROOT).as_posix()
 sys.path.insert(0, str(ROOT / 'tools'))
-from byte_progress import compare, digest, require  # noqa: E402
+from byte_progress import compare, digest, load_registry, require  # noqa: E402
 
 SPEC = importlib.util.spec_from_file_location(
     'alt_visitor_witness', HERE.parent / 'RE-007-alt-visitor-description-witness/rebuild.py')
@@ -356,9 +356,8 @@ def main():
     parser.add_argument('--write', action='store_true', help='write packet files and update the byte-window registry')
     parser.add_argument('--dry-run', action='store_true')
     args = parser.parse_args()
-    path = ROOT / 'research/byte-windows.json'
     if args.collect:
-        by_id = {w['id']: w for w in json.loads(path.read_text())['windows']}
+        by_id = {w['id']: w for w in load_registry(ROOT)['windows']}
         rows = [by_id[r['id']] for r in json.loads((HERE / 'symbols.json').read_text())['windows']]
         require(all(r['relocations'] for r in rows), 'Inputs are already linked')
         (HERE / 'previous.json').write_text(json.dumps({'schema_version': 1, 'windows': rows}, separators=(',', ':'),
@@ -368,7 +367,7 @@ def main():
     if args.write:
         (HERE / 'comparison.json').write_text(text)
         (HERE / 'placed.bin').write_bytes(output)
-        WITNESS.update_registry(json.loads(path.read_text()), REL, [
+        WITNESS.update_registry(REL, [
             (r['id'], registered(b, r, i)) for i, (b, r) in enumerate(zip(previous, document['records'], strict=True))])
     elif not args.dry_run:
         require((HERE / 'placed.bin').read_bytes() == output, 'placed.bin differs from the replay')

@@ -55,7 +55,7 @@ class TestEvmI3918GasToHypeWei115(unittest.TestCase):
         self.assertEqual(sm["windows"], 1)
         self.assertEqual(sm["total_bytes"], 171)
         self.assertEqual(sm["relocation_qualified_windows"], 1)
-        self.assertEqual(sm["raw_equal_bytes_after"], 167)
+        self.assertEqual(sm["raw_equal_bytes_after"], 168)
         self.assertEqual(sm["non_relocation_diffs_total"], 0)
         self.assertEqual(sm["relocations_placed"], 1)
         self.assertEqual(sm["relocations_remaining"], 1)
@@ -76,7 +76,7 @@ class TestEvmI3918GasToHypeWei115(unittest.TestCase):
         ]
         res = compare(placed, tbody, rec["relocations"])
         self.assertTrue(res["relocation_qualified"])
-        self.assertEqual(res["raw_equal_bytes"], 167)
+        self.assertEqual(res["raw_equal_bytes"], 168)
         self.assertEqual(len(res["non_relocation_difference_offsets"]), 0)
 
 

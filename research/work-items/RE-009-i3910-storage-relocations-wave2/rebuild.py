@@ -901,7 +901,12 @@ def build_packet(repo_root: Path) -> tuple[bytes, dict]:
     if actual_sha != TARGET_SHA256:
         raise RuntimeError(f"Target SHA-256 mismatch: {actual_sha} != {TARGET_SHA256}")
 
-    bw = json.loads((repo_root / "research/byte-windows.json").read_text())
+    tools_dir = str(repo_root / "tools")
+    if tools_dir not in sys.path:
+        sys.path.insert(0, tools_dir)
+    import byte_progress
+
+    bw = byte_progress.load_registry(repo_root)
     windows_by_id = {w["id"]: w for w in bw["windows"]}
     target_window_ids = {wid for wid, _, _ in WINDOW_SPECS}
 

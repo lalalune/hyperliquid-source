@@ -134,12 +134,27 @@ class IdnaIcuSmallvecImplSerdeCensus115Tests(unittest.TestCase):
     def test_staged_byte_progress_load_coverage(self):
         delta = self.mod.build_delta(self.doc["records"], _sha(self.bodies), _sha((PACKET / "census.json").read_bytes()))
         self.assertEqual(len(delta["windows"]), self.doc["window_count"])
-        bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        bw = byte_progress.load_registry(ROOT)
+        bw.pop("shards", None)
         components = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
         prefix = self.mod.WINDOW_PREFIX
-        bw["windows"] = [w for w in bw["windows"] if not w["id"].startswith(prefix)]
-        bw["windows"].extend(delta["windows"])
-        bw["evidence_sha256"].update(delta["evidence_sha256"])
+        # Verify zero overlap against every registered non-prefix node115 window
+        existing = [
+            (w["start"], w["end"], w["id"])
+            for w in bw["windows"]
+            if w.get("target") == "node115" and not w["id"].startswith(prefix)
+        ]
+        for w in delta["windows"]:
+            ws, we = w["start"], w["end"]
+            for es, ee, eid in existing:
+                self.assertTrue(we <= es or ws >= ee, f"{w['id']} overlaps {eid}")
+        # Stage the packet's own windows against byte_progress.load_coverage
+        bw = {
+            "schema_version": 1,
+            "targets": {"node115": bw["targets"]["node115"]},
+            "evidence_sha256": dict(delta["evidence_sha256"]),
+            "windows": list(delta["windows"]),
+        }
         (ROOT / "work").mkdir(exist_ok=True)
         with tempfile.NamedTemporaryFile(dir=ROOT / "work", suffix=".json", mode="w", delete=False) as tmp:
             tmp_path = Path(tmp.name)

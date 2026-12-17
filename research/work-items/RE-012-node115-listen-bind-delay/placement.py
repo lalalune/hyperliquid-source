@@ -9,9 +9,12 @@ import json
 from pathlib import Path
 import statistics
 import struct
+import sys
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+from byte_progress import load_registry
 NODE = ROOT / 'artifacts/node/115/hl-node'
 SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 POLLS = {0x2a90a50: 955, 0x2c7f360: 955, 0x5a2f760: 784}
@@ -100,7 +103,7 @@ class Node:
 
 
 def registry():
-    windows = json.loads((ROOT / 'research/byte-windows.json').read_bytes())['windows']
+    windows = load_registry(ROOT)['windows']
     return [w for w in windows if w['target'] == 'node115' and w['start'] not in POLLS
             and not w.get('relocations') and w.get('comparison_mode') is None]
 
