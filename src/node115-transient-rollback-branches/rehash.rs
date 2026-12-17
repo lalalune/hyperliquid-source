@@ -1,5 +1,7 @@
 //! In-place rehash unwind at #115 0x5be1020, separate from normal journal replay.
 //! The controls include the 16 replicated bytes following the primary buckets.
+#[path = "compact.rs"]
+mod compact;
 #[path = "release.rs"]
 pub mod release;
 
@@ -33,6 +35,11 @@ impl Guard<'_> {
                 }
             }
         }
+        self.recount(mask);
+    }
+
+    fn recount(&mut self, mask: usize) {
+        let buckets = mask + 1;
         let capacity = if mask < 8 {
             mask
         } else {
