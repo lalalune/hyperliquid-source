@@ -17,6 +17,12 @@ def text_offset(va):
     return va - 0x1000
 
 
+def packet_entries(folder=PACKET):
+    """Top-level file names and nested packet directories (each with its own manifest)."""
+    entries = sorted(folder.iterdir())
+    return [p.name for p in entries if not p.is_dir()], [p for p in entries if p.is_dir()]
+
+
 class ChainCodec115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -51,17 +57,26 @@ class ChainCodec115(unittest.TestCase):
             self.assertLessEqual(mismatches, cases)
 
     def test_packet_files_are_byte_identical(self):
-        on_disk = sorted(p.name for p in PACKET.iterdir() if p.name not in ('README.md', 'MANIFEST.sha256'))
+        files, _ = packet_entries()
+        on_disk = [n for n in files if n not in ('README.md', 'MANIFEST.sha256')]
         self.assertEqual(on_disk, sorted(self.files))
         for name, text in self.files.items():
             self.assertEqual((PACKET / name).read_bytes(), text.encode('ascii'), name)
 
     def test_manifest(self):
-        rows = [line.split('  ', 1) for line in (PACKET / 'MANIFEST.sha256').read_text().splitlines()]
-        names = sorted(n for _, n in rows)
-        self.assertEqual(names, sorted(p.name for p in PACKET.iterdir() if p.name != 'MANIFEST.sha256'))
-        for digest, name in rows:
-            self.assertEqual(hashlib.sha256((PACKET / name).read_bytes()).hexdigest(), digest, name)
+        # The parent manifest covers its own files; each nested #3909
+        # follow-up packet directory (e.g. fixstr-growth/) must cover all of its.
+        folders = [PACKET] + packet_entries()[1]
+        for folder in folders:
+            files, deeper = packet_entries(folder)
+            if folder != PACKET:
+                self.assertEqual(deeper, [], folder.name)
+            rows = [line.split('  ', 1) for line in (folder / 'MANIFEST.sha256').read_text().splitlines()]
+            names = sorted(n for _, n in rows)
+            self.assertEqual(names, [n for n in files if n != 'MANIFEST.sha256'], folder.name)
+            for digest, name in rows:
+                self.assertEqual(hashlib.sha256((folder / name).read_bytes()).hexdigest(), digest,
+                                 '%s/%s' % (folder.name, name))
 
     def test_main_writes_reproducible_output(self):
         with tempfile.TemporaryDirectory() as tmp:
