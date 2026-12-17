@@ -5,37 +5,38 @@
 //! This exposes only the mathematical input and output of the leaf, not its
 //! native register ABI, source name, type or units.
 
-/// Scale selection observed in the target: the first upper bound (exclusive)
-/// that the input is below chooses the paired scale. Inputs of 10^19 and above
-/// use 10^15.
-const LADDER: [(u64, u64); 15] = [
-    (100_000, 1),
-    (1_000_000, 10),
-    (10_000_000, 100),
-    (100_000_000, 1_000),
-    (1_000_000_000, 10_000),
-    (10_000_000_000, 100_000),
-    (100_000_000_000, 1_000_000),
-    (1_000_000_000_000, 10_000_000),
-    (10_000_000_000_000, 100_000_000),
-    (100_000_000_000_000, 1_000_000_000),
-    (1_000_000_000_000_000, 10_000_000_000),
-    (10_000_000_000_000_000, 100_000_000_000),
-    (100_000_000_000_000_000, 1_000_000_000_000),
-    (1_000_000_000_000_000_000, 10_000_000_000_000),
-    (10_000_000_000_000_000_000, 100_000_000_000_000),
-];
-const TOP_SCALE: u64 = 1_000_000_000_000_000;
-
 /// Returns the scale `10^max(0, digits(value) - 5)` that the target selects.
 #[must_use]
 pub fn scale(value: u64) -> u64 {
-    for (bound, scale) in LADDER {
-        if value < bound {
+    // A bucket admits inputs through 100_000 * scale - 1. Keep the
+    // last comparison separate for the conditional move between
+    // the two largest scales at #115 VA 0x269d63e.
+    for scale in [
+        1u64,
+        10,
+        100,
+        1_000,
+        10_000,
+        100_000,
+        1_000_000,
+        10_000_000,
+        100_000_000,
+        1_000_000_000,
+        10_000_000_000,
+        100_000_000_000,
+        1_000_000_000_000,
+        10_000_000_000_000,
+    ] {
+        let upper = 100_000 * scale - 1;
+        if value <= upper {
             return scale;
         }
     }
-    TOP_SCALE
+    if value < 10_000_000_000_000_000_000 {
+        100_000_000_000_000
+    } else {
+        1_000_000_000_000_000
+    }
 }
 
 /// Rounds `value` down to five significant decimal digits.

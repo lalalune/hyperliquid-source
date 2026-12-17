@@ -1,11 +1,11 @@
 //! Selected normal continuation of 0x2f063f0 after its helper outputs.
-//! Lookups, diagnostics and public units remain open.
+//! Lookups, diagnostic internals and public units remain open.
 mod rows;
 pub use rows::ring_rows;
 mod tree;
 pub use tree::tree_rows;
 mod base;
-pub use base::{scan_base, NegativeAdjustment};
+pub use base::{scan_base, scan_base_with_overflow, NegativeAdjustment};
 
 #[derive(Clone, Copy, Debug)]
 pub struct Row {
@@ -34,6 +34,23 @@ const POWERS: [f64; 256] = {
     table
 };
 
+/// Calls to #115 0x4524e40 during base formation and row evaluation.
+/// Row indices are zero-based in the supplied slice.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Overflow {
+    Incoming,
+    Adjustment,
+    RowWord(usize),
+    Held(usize),
+}
+
+fn add(left: i64, right: i64, site: Overflow, report: &mut impl FnMut(Overflow)) -> i64 {
+    left.checked_add(right).unwrap_or_else(|| {
+        report(site);
+        left.saturating_add(right)
+    })
+}
+
 /// On a valid resolved input, returns the first accepted candidate in row order.
 /// `base` is the already-combined helper result, `held` is incoming R9, and
 /// `quantity`/`decimals` are the resolved source fields. A tag 2 ends the scan.
@@ -45,9 +62,22 @@ pub fn scan(
     quantity: i64,
     decimals: u8,
 ) -> Result<Option<f64>, Stop> {
+    scan_with_overflow(rows, base, held, quantity, decimals, |_| {})
+}
+
+/// Like [scan], reporting each overflow before resuming at its saturated
+/// endpoint, even on rows later rejected by the floating-point comparisons.
+pub fn scan_with_overflow(
+    rows: &[Row],
+    base: i64,
+    held: i64,
+    quantity: i64,
+    decimals: u8,
+    mut report: impl FnMut(Overflow),
+) -> Result<Option<f64>, Stop> {
     let magnitude = quantity.unsigned_abs() as f64;
     let direction = if quantity <= 0 { -1.0 } else { 1.0 };
-    for row in rows {
+    for (index, row) in rows.iter().enumerate() {
         if row.tag == 2 {
             break;
         }
@@ -60,7 +90,12 @@ pub fn scan(
         if row.word_10 < 0 {
             return Err(Stop::NegativeWord);
         }
-        let numerator = base.saturating_add(row.word_10).saturating_sub(held) as f64 / 1_000_000.0;
+        let sum = add(base, row.word_10, Overflow::RowWord(index), &mut report);
+        let difference = sum.checked_sub(held).unwrap_or_else(|| {
+            report(Overflow::Held(index));
+            sum.saturating_sub(held)
+        });
+        let numerator = difference as f64 / 1_000_000.0;
         let candidate =
             numerator / ((1.0 / f64::from(u16::from(row.byte_18) * 2) - direction) * normalized);
         if !(candidate > 0.0 && candidate <= 1.0e15) {
@@ -160,4 +195,50 @@ mod tests {
             Ok(Some(1e15))
         );
     }
+}
+
+#[cfg(test)]
+#[test]
+fn overflow_order_and_short_circuits() {
+    use Overflow::*;
+    let mut calls = Vec::new();
+    let mut record = |site| calls.push(site);
+    let base = scan_base_with_overflow(i64::MAX, 1, 1, &mut record).unwrap();
+    let active = Row {
+        tag: 0,
+        upper: 0,
+        lower: 0,
+        word_10: 1,
+        byte_18: 1,
+    };
+    let rows = [
+        Row {
+            lower: u64::MAX,
+            ..active
+        },
+        active,
+        active,
+    ];
+    assert!(scan_with_overflow(&rows, base, -1, -1, 0, record)
+        .unwrap()
+        .is_some());
+    assert_eq!(
+        calls,
+        [
+            Incoming,
+            Adjustment,
+            RowWord(0),
+            Held(0),
+            RowWord(1),
+            Held(1)
+        ]
+    );
+
+    calls.clear();
+    let rows = [active, Row { tag: 2, ..active }, active];
+    assert_eq!(
+        scan_with_overflow(&rows, base, 0, 0, 0, |s| calls.push(s)),
+        Ok(None)
+    );
+    assert_eq!(calls, [RowWord(0)]);
 }

@@ -1,0 +1,77 @@
+RE-011 #3918 evm-13 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Linux x86_64
+python 3.12.3 capstone 5.0.7 rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0x115d6c8 [0x29710e0,0x29712bc) 476 bytes 121 instructions
+FDE 0x13c8f34 [0x5be3400,0x5be3b49) 1865 bytes 416 instructions
+FDE 0xfd9ffc [0x5be2230,0x5be2344) 276 bytes 70 instructions
+RELATIVE 0x64e6d68 -> 0x5be3400
+2971159 48894b28 mov qword ptr [rbx + 0x28], rcx
+2971161 4c6be158 imul r12, rcx, 0x58
+2971195 488b1dcc5bb703 mov rbx, qword ptr [rip + 0x3b75bcc]
+29711a5 3c0c cmp al, 0xc
+29711a7 745a je 0x2971203
+29711ab 807c240703 cmp byte ptr [rsp + 7], 3
+29711b0 0f93c1 setae cl
+29711f7 ffd3 call rbx
+29711f9 4983c5a8 add r13, -0x58
+2971201 759d jne 0x29711a0
+5be3414 0fb607 movzx eax, byte ptr [rdi]
+5be3417 488d352aeed5fa lea rsi, [rip - 0x52a11d6]
+5be341e 48630486 movsxd rax, dword ptr [rsi + rax*4]
+5be3422 4801f0 add rax, rsi
+5be3425 ffe0 jmp rax
+tag 5 77142a05
+5be36bf 8b4711 mov eax, dword ptr [rdi + 0x11]
+5be36c2 89442410 mov dword ptr [rsp + 0x10], eax
+5be36c6 f30f6f4701 movdqu xmm0, xmmword ptr [rdi + 1]
+5be36cb 660f7f0424 movdqa xmmword ptr [rsp], xmm0
+5be36d0 4c8b7718 mov r14, qword ptr [rdi + 0x18]
+5be36d4 4889e6 mov rsi, rsp
+5be36d7 4889df mov rdi, rbx
+5be36da e851ebffff call 0x5be2230
+5be36df 4885c0 test rax, rax
+5be36e2 0f84a6030000 je 0x5be3a8e
+5be36e8 4c897068 mov qword ptr [rax + 0x68], r14
+5be36ec e9f3020000 jmp 0x5be39e4
+5be3a8e 488d3dcbbc8d00 lea rdi, [rip + 0x8dbccb]
+5be3a95 ff1595bd8f00 call qword ptr [rip + 0x8fbd95]
+tag 6 a9142a05
+5be36f1 8b4711 mov eax, dword ptr [rdi + 0x11]
+5be36f4 89442410 mov dword ptr [rsp + 0x10], eax
+5be36f8 f30f6f4701 movdqu xmm0, xmmword ptr [rdi + 1]
+5be36fd 660f7f0424 movdqa xmmword ptr [rsp], xmm0
+5be3702 4889e6 mov rsi, rsp
+5be3705 4889df mov rdi, rbx
+5be3708 e823ebffff call 0x5be2230
+5be370d 4885c0 test rax, rax
+5be3710 0f8485030000 je 0x5be3a9b
+5be3716 488b4868 mov rcx, qword ptr [rax + 0x68]
+5be371a 4883f901 cmp rcx, 1
+5be371e 4883d1ff adc rcx, -1
+5be3722 48894868 mov qword ptr [rax + 0x68], rcx
+5be3726 e9b9020000 jmp 0x5be39e4
+5be3a9b 488d3dd6bc8d00 lea rdi, [rip + 0x8dbcd6]
+5be3aa2 ff1588bd8f00 call qword ptr [rip + 0x8fbd88]
+tag 7 d5132a05
+5be361d 8b4711 mov eax, dword ptr [rdi + 0x11]
+5be3620 89442410 mov dword ptr [rsp + 0x10], eax
+5be3624 f30f6f4701 movdqu xmm0, xmmword ptr [rdi + 1]
+5be3629 660f7f0424 movdqa xmmword ptr [rsp], xmm0
+5be362e 0fb66f15 movzx ebp, byte ptr [rdi + 0x15]
+5be3632 4889e6 mov rsi, rsp
+5be3635 4889df mov rdi, rbx
+5be3638 e8f3ebffff call 0x5be2230
+5be363d 4885c0 test rax, rax
+5be3640 0f8421040000 je 0x5be3a67
+5be3646 4080f57f xor bpl, 0x7f
+5be364a 4020a88c000000 and byte ptr [rax + 0x8c], bpl
+5be3651 48c7406800000000 mov qword ptr [rax + 0x68], 0
+5be3659 e986030000 jmp 0x5be39e4
+5be3a67 488d3d22bd8d00 lea rdi, [rip + 0x8dbd22]
+5be3a6e ff15bcbd8f00 call qword ptr [rip + 0x8fbdbc]
+corrupt jump table swapping 5/6 rejected: bad nonce dispatch
+prior vectors 600
+mixed suffixes 43008
+Rust JournalImage::revert passed 43608 suffixes including 15556 missing keys
+wrapping decrement rejected case 22
+  left: (163, 18446744073709551615, [123, 123, 123, 123])
+ right: (163, 0, [123, 123, 123, 123])
