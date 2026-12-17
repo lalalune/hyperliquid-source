@@ -1,0 +1,255 @@
+$ ./build.sh OUT
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:405:18
+    |
+405 |     pub fn chain(&self) -> Chain {
+    |                  ^^^^^     ^^^^^ the same lifetime is hidden here
+    |                  |
+    |                  the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+    = note: `#[warn(mismatched_lifetime_syntaxes)]` on by default
+help: use `'_` for type paths
+    |
+405 |     pub fn chain(&self) -> Chain<'_> {
+    |                                 ++++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:731:20
+    |
+731 | fn no_backtrace(e: Ref<ErrorImpl>) -> Option<&Backtrace> {
+    |                    ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                    |
+    |                    the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+731 | fn no_backtrace(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace> {
+    |                        +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:856:35
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<ErrorImpl>) -> Option<&Backtrace>
+    |                                   ^^^^^^^^^^^^^^            ^^^^^^^^^^ the same lifetime is elided here
+    |                                   |
+    |                                   the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+856 | unsafe fn context_backtrace<C>(e: Ref<'_, ErrorImpl>) -> Option<&Backtrace>
+    |                                       +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:894:14
+    |
+894 |     fn erase(&self) -> Ref<ErrorImpl> {
+    |              ^^^^^     ^^^^^^^^^^^^^^ the same lifetime is hidden here
+    |              |
+    |              the lifetime is elided here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+894 |     fn erase(&self) -> Ref<'_, ErrorImpl> {
+    |                            +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:903:38
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                      ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                      |
+    |                                      the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+903 |     pub(crate) unsafe fn error(this: Ref<'_, Self>) -> &(dyn StdError + Send + Sync + 'static) {
+    |                                          +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:910:42
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+910 |     pub(crate) unsafe fn error_mut(this: Mut<'_, Self>) -> &mut (dyn StdError + Send + Sync + 'static) {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+   --> src/node115-base/vendor/anyhow-1.0.86/src/error.rs:926:42
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<Self>) -> &Backtrace {
+    |                                          ^^^^^^^^^     ^^^^^^^^^^ the same lifetime is elided here
+    |                                          |
+    |                                          the lifetime is hidden here
+    |
+    = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+    |
+926 |     pub(crate) unsafe fn backtrace(this: Ref<'_, Self>) -> &Backtrace {
+    |                                              +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:48:19
+   |
+48 |     pub fn by_ref(&self) -> Ref<T> {
+   |                   ^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+48 |     pub fn by_ref(&self) -> Ref<'_, T> {
+   |                                 +++
+
+warning: hiding a lifetime that's elided elsewhere is confusing
+  --> src/node115-base/vendor/anyhow-1.0.86/src/ptr.rs:55:19
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<T> {
+   |                   ^^^^^^^^^     ^^^^^^ the same lifetime is hidden here
+   |                   |
+   |                   the lifetime is elided here
+   |
+   = help: the same lifetime is referred to in inconsistent ways, making the signature confusing
+help: use `'_` for type paths
+   |
+55 |     pub fn by_mut(&mut self) -> Mut<'_, T> {
+   |                                     +++
+
+warning: `anyhow` (lib) generated 9 warnings (run `cargo fix --lib -p anyhow` to apply 9 suggestions)
+warning: function `is_release` is never used
+ --> base/src/build_mode.rs:7:15
+  |
+7 | pub(crate) fn is_release() -> bool {
+  |               ^^^^^^^^^^
+  |
+  = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `base` (lib) generated 1 warning
+OUT/release/deps
+[exit 0]
+$ python3 match.py --object OUT/release/deps
+object find: 432 B, equals rebuilt.bin and named relocations: True
+object remove_file_if_exists: 530 B, equals rebuilt.bin and named relocations: True
+object read_typed::<map overlay>: 830 B, equals rebuilt.bin and named relocations: True
+object read_typed::<string list newtype>: 869 B, equals rebuilt.bin and named relocations: True
+object read_typed serde_json error closure: 198 B, equals rebuilt.bin and named relocations: True
+object read_typed rmp error closure: 163 B, equals rebuilt.bin and named relocations: True
+find 0x1501f40..0x15020f0: 432 B, raw equal 398, masked 36, unmasked equal True, relocations bound 7/9
+  UNBOUND +0x67 _ZN5shlex5bytes6Quoter4join17hd620c0ab48268e8dE -> 0x15b0450 unbound: no registered window expected for this symbol
+  UNBOUND +0xb8 _ZN4base5shell5Shell6output17h90f835afc48e601bE -> 0x64e0960 unbound: no registered window expected for this symbol
+remove_file_if_exists 0x1502b80..0x1502d92: 530 B, raw equal 429, masked 108, unmasked equal True, relocations bound 20/27
+  UNBOUND +0x7b eb89d4395b0ead844ef0b45b8b54da85.73.llvm.3643936799275306673 -> 0x64c2fb8 unbound: no registered window expected for this symbol
+  UNBOUND +0xc5 _mode9ARGUMENTS17h628f3704342cbc7bE.llvm.9820201989171350115 -> 0x64f01c0 unbound: no registered window expected for this symbol
+  UNBOUND +0x198 RNtNtNtBS_3ffi5c_str4CStrEE4callBa_.llvm.3643936799275306673 -> 0x5cad750 unbound: no registered window expected for this symbol
+  UNBOUND +0x1ba _mode9ARGUMENTS17h628f3704342cbc7bE.llvm.9820201989171350115 -> 0x64f01c0 unbound: no registered window expected for this symbol
+  UNBOUND +0x1d0 _mode9ARGUMENTS17h628f3704342cbc7bE.llvm.9820201989171350115 -> 0x64f01c0 unbound: no registered window expected for this symbol
+  UNBOUND +0x1d7 .923c8fb6760d94479f2d1894240d4746.0.llvm.9820201989171350115 -> 0x63fe250 unbound: no registered window expected for this symbol
+  UNBOUND +0x1de .923c8fb6760d94479f2d1894240d4746.2.llvm.9820201989171350115 -> 0x63fe278 unbound: no registered window expected for this symbol
+read_typed::<map overlay> 0x1503330..0x150366e: 830 B, raw equal 744, masked 96, unmasked equal True, relocations bound 19/24
+  UNBOUND +0x13d d3ffi6os_str5OsStr20eq_ignore_ascii_case17h2432d241d1fcc658E -> 0x159fca0 unbound: no registered window expected for this symbol
+  UNBOUND +0x179 read_typed28_$u7b$$u7b$closure$u7d$$u7d$17h010cfcd728972dafE -> 0x1504130 unbound: no registered window expected for this symbol
+  UNBOUND +0x1af read_typed28_$u7b$$u7b$closure$u7d$$u7d$17hd7fc1eeeb3491d3eE -> 0x15040b0 unbound: no registered window expected for this symbol
+  UNBOUND +0x213 _ZN10serde_json2de10from_trait17hbbafdf643ae49d88E -> 0x1574f20 unbound: no registered window expected for this symbol
+  UNBOUND +0x2ac ode25Deserializer$LT$R$C$C$GT$9any_inner17he1501fb9002f53d7E -> 0x14b0e20 unbound: no registered window expected for this symbol
+read_typed::<string list newtype> 0x1503670..0x15039d5: 869 B, raw equal 779, masked 100, unmasked equal True, relocations bound 20/25
+  UNBOUND +0x15d d3ffi6os_str5OsStr20eq_ignore_ascii_case17h2432d241d1fcc658E -> 0x159fca0 unbound: no registered window expected for this symbol
+  UNBOUND +0x1a3 read_typed28_$u7b$$u7b$closure$u7d$$u7d$17h010cfcd728972dafE -> 0x1504130 unbound: no registered window expected for this symbol
+  UNBOUND +0x1e3 read_typed28_$u7b$$u7b$closure$u7d$$u7d$17hd7fc1eeeb3491d3eE -> 0x15040b0 unbound: no registered window expected for this symbol
+  UNBOUND +0x21c _ZN10serde_json2de10from_trait17hff972fb118377266E -> 0x1574d70 unbound: no registered window expected for this symbol
+  UNBOUND +0x2c0 n.c2a0833ec4d94cf35dd1f5fdd0bcd13d.2.llvm.373632826188579349 -> 0x4659cb unbound: no registered window expected for this symbol
+read_typed serde_json error closure 0x15041b0..0x1504276: 198 B, raw equal 156, masked 48, unmasked equal True, relocations bound 12/12
+read_typed rmp error closure 0x1504280..0x1504323: 163 B, raw equal 129, masked 40, unmasked equal True, relocations bound 9/10
+  UNBOUND +0x49 read_typed28_$u7b$$u7b$closure$u7d$$u7d$17h0c3390d014e9f666E -> 0x4656c0 unbound: no registered window expected for this symbol
+match.json reproduces: True
+[exit 0]
+$ python3 match.py --verify
+find 0x1501f40..0x15020f0: 432 B, raw equal 398, masked 36, unmasked equal True, relocations bound 7/9
+  UNBOUND +0x67 _ZN5shlex5bytes6Quoter4join17hd620c0ab48268e8dE -> 0x15b0450 unbound: no registered window expected for this symbol
+  UNBOUND +0xb8 _ZN4base5shell5Shell6output17h90f835afc48e601bE -> 0x64e0960 unbound: no registered window expected for this symbol
+remove_file_if_exists 0x1502b80..0x1502d92: 530 B, raw equal 429, masked 108, unmasked equal True, relocations bound 20/27
+  UNBOUND +0x7b eb89d4395b0ead844ef0b45b8b54da85.73.llvm.3643936799275306673 -> 0x64c2fb8 unbound: no registered window expected for this symbol
+  UNBOUND +0xc5 _mode9ARGUMENTS17h628f3704342cbc7bE.llvm.9820201989171350115 -> 0x64f01c0 unbound: no registered window expected for this symbol
+  UNBOUND +0x198 RNtNtNtBS_3ffi5c_str4CStrEE4callBa_.llvm.3643936799275306673 -> 0x5cad750 unbound: no registered window expected for this symbol
+  UNBOUND +0x1ba _mode9ARGUMENTS17h628f3704342cbc7bE.llvm.9820201989171350115 -> 0x64f01c0 unbound: no registered window expected for this symbol
+  UNBOUND +0x1d0 _mode9ARGUMENTS17h628f3704342cbc7bE.llvm.9820201989171350115 -> 0x64f01c0 unbound: no registered window expected for this symbol
+  UNBOUND +0x1d7 .923c8fb6760d94479f2d1894240d4746.0.llvm.9820201989171350115 -> 0x63fe250 unbound: no registered window expected for this symbol
+  UNBOUND +0x1de .923c8fb6760d94479f2d1894240d4746.2.llvm.9820201989171350115 -> 0x63fe278 unbound: no registered window expected for this symbol
+read_typed::<map overlay> 0x1503330..0x150366e: 830 B, raw equal 744, masked 96, unmasked equal True, relocations bound 19/24
+  UNBOUND +0x13d d3ffi6os_str5OsStr20eq_ignore_ascii_case17h2432d241d1fcc658E -> 0x159fca0 unbound: no registered window expected for this symbol
+  UNBOUND +0x179 read_typed28_$u7b$$u7b$closure$u7d$$u7d$17h010cfcd728972dafE -> 0x1504130 unbound: no registered window expected for this symbol
+  UNBOUND +0x1af read_typed28_$u7b$$u7b$closure$u7d$$u7d$17hd7fc1eeeb3491d3eE -> 0x15040b0 unbound: no registered window expected for this symbol
+  UNBOUND +0x213 _ZN10serde_json2de10from_trait17hbbafdf643ae49d88E -> 0x1574f20 unbound: no registered window expected for this symbol
+  UNBOUND +0x2ac ode25Deserializer$LT$R$C$C$GT$9any_inner17he1501fb9002f53d7E -> 0x14b0e20 unbound: no registered window expected for this symbol
+read_typed::<string list newtype> 0x1503670..0x15039d5: 869 B, raw equal 779, masked 100, unmasked equal True, relocations bound 20/25
+  UNBOUND +0x15d d3ffi6os_str5OsStr20eq_ignore_ascii_case17h2432d241d1fcc658E -> 0x159fca0 unbound: no registered window expected for this symbol
+  UNBOUND +0x1a3 read_typed28_$u7b$$u7b$closure$u7d$$u7d$17h010cfcd728972dafE -> 0x1504130 unbound: no registered window expected for this symbol
+  UNBOUND +0x1e3 read_typed28_$u7b$$u7b$closure$u7d$$u7d$17hd7fc1eeeb3491d3eE -> 0x15040b0 unbound: no registered window expected for this symbol
+  UNBOUND +0x21c _ZN10serde_json2de10from_trait17hff972fb118377266E -> 0x1574d70 unbound: no registered window expected for this symbol
+  UNBOUND +0x2c0 n.c2a0833ec4d94cf35dd1f5fdd0bcd13d.2.llvm.373632826188579349 -> 0x4659cb unbound: no registered window expected for this symbol
+read_typed serde_json error closure 0x15041b0..0x1504276: 198 B, raw equal 156, masked 48, unmasked equal True, relocations bound 12/12
+read_typed rmp error closure 0x1504280..0x1504323: 163 B, raw equal 129, masked 40, unmasked equal True, relocations bound 9/10
+  UNBOUND +0x49 read_typed28_$u7b$$u7b$closure$u7d$$u7d$17h0c3390d014e9f666E -> 0x4656c0 unbound: no registered window expected for this symbol
+match.json reproduces: True
+[exit 0]
+$ python3 controls.py SCRATCH
+control unmodified
+  find: target 432 B, rebuilt sizes [432], match True
+  remove_file_if_exists: target 530 B, rebuilt sizes [530], match True
+  read_typed::<map overlay>: target 830 B, rebuilt sizes [830, 869], match True
+  read_typed::<string list newtype>: target 869 B, rebuilt sizes [830, 869], match True
+  read_typed serde_json error closure: target 198 B, rebuilt sizes [115, 163, 198], match True
+  read_typed rmp error closure: target 163 B, rebuilt sizes [115, 163, 198], match True
+control no-rmp-helper
+  find: target 432 B, rebuilt sizes [432], match True
+  remove_file_if_exists: target 530 B, rebuilt sizes [530], match True
+  read_typed::<map overlay>: target 830 B, rebuilt sizes [933, 974], match False
+  read_typed::<string list newtype>: target 869 B, rebuilt sizes [933, 974], match False
+  read_typed serde_json error closure: target 198 B, rebuilt sizes [115, 163, 198], match True
+  read_typed rmp error closure: target 163 B, rebuilt sizes [115, 163, 198], match True
+control no-is_rmp-helper
+  find: target 432 B, rebuilt sizes [432], match True
+  remove_file_if_exists: target 530 B, rebuilt sizes [530], match True
+  read_typed::<map overlay>: target 830 B, rebuilt sizes [830, 869], match True
+  read_typed::<string list newtype>: target 869 B, rebuilt sizes [830, 869], match True
+  read_typed serde_json error closure: target 198 B, rebuilt sizes [115, 163, 198], match True
+  read_typed rmp error closure: target 163 B, rebuilt sizes [115, 163, 198], match True
+control result-without-question-mark
+  find: target 432 B, rebuilt sizes [432], match True
+  remove_file_if_exists: target 530 B, rebuilt sizes [530], match True
+  read_typed::<map overlay>: target 830 B, rebuilt sizes [827, 869], match False
+  read_typed::<string list newtype>: target 869 B, rebuilt sizes [827, 869], match False
+  read_typed serde_json error closure: target 198 B, rebuilt sizes [115, 163, 198], match True
+  read_typed rmp error closure: target 163 B, rebuilt sizes [115, 163, 198], match True
+control plain-missing-file-error
+  find: target 432 B, rebuilt sizes [432], match True
+  remove_file_if_exists: target 530 B, rebuilt sizes [530], match True
+  read_typed::<map overlay>: target 830 B, rebuilt sizes [767, 794], match False
+  read_typed::<string list newtype>: target 869 B, rebuilt sizes [767, 794], match False
+  read_typed serde_json error closure: target 198 B, rebuilt sizes [115, 163, 198], match True
+  read_typed rmp error closure: target 163 B, rebuilt sizes [115, 163, 198], match True
+control find-with-lines
+  find: target 432 B, rebuilt sizes [432], match False
+  remove_file_if_exists: target 530 B, rebuilt sizes [530], match True
+  read_typed::<map overlay>: target 830 B, rebuilt sizes [830, 869], match True
+  read_typed::<string list newtype>: target 869 B, rebuilt sizes [830, 869], match True
+  read_typed serde_json error closure: target 198 B, rebuilt sizes [115, 163, 198], match True
+  read_typed rmp error closure: target 163 B, rebuilt sizes [115, 163, 198], match True
+control remove-without-build-mode
+  find: target 432 B, rebuilt sizes [432], match True
+  remove_file_if_exists: target 530 B, rebuilt sizes [452], match False
+  read_typed::<map overlay>: target 830 B, rebuilt sizes [830, 869], match True
+  read_typed::<string list newtype>: target 869 B, rebuilt sizes [830, 869], match True
+  read_typed serde_json error closure: target 198 B, rebuilt sizes [115, 163, 198], match True
+  read_typed rmp error closure: target 163 B, rebuilt sizes [115, 163, 198], match True
+[exit 0]
