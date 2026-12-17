@@ -85,6 +85,8 @@ def unwind_index(data):
         fde_section = next((s for s in secs if s['name'] == '.eh_frame'), None)
         if fde_section is None or fde_section['type'] == 8 or not fde_section['address'] <= fde < fde_section['address'] + fde_section['size']:
             raise ValueError('FDE pointer outside .eh_frame')
+        if fde + 4 > fde_section['address'] + fde_section['size']:
+            raise ValueError('FDE pointer has no room for its length field in .eh_frame')
         entries.append({'index': i, 'start': start, 'fde': fde, 'section': section['name']})
     starts = [e['start'] for e in entries]
     if starts != sorted(starts):
