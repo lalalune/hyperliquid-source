@@ -93,6 +93,8 @@ pub enum T3<T> { A, B, C(T) }
 /// Keeps dying_next out of line, as in maps that are also iterated by value.
 pub type Im<K, V> = indexmap::IndexMap<K, V>;
 pub fn next<K, V>() { black_box(<std::collections::btree_map::IntoIter<K, V> as Iterator>::next as *const ()); }
+/// Same for sets, whose value type is the private zero-sized SetValZST.
+pub fn snext<T>() { black_box(<std::collections::btree_set::IntoIter<T> as Iterator>::next as *const ()); }
 pub fn into<K, V>() { next::<K, V>(); keep::<std::collections::btree_map::IntoIter<K, V>>(); black_box(drop_in_place::<[(K, V)]> as *const ()); }
 pub fn vdrop<T>() { keep::<Vec<T>>(); keep::<Option<Vec<T>>>(); keep::<S2<u64, Vec<T>>>(); }
 pub fn pk<T>() { keep::<Pk<T>>(); keep::<IntoIter<T>>(); keep::<T>(); keep::<OO<T>>(); black_box(<IntoIter<T> as Iterator>::next as *const ()); }
