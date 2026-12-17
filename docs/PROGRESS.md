@@ -14,11 +14,11 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 26,281 | 90 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 112,796 | 304 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 27,362 | 125 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 260,546 | 1,006 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 260,736 | 1,007 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 295,255 | 686 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 190,001 | 213 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 194,677 | 216 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 58,069 | 291 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 123,237 | 452 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 123,917 | 453 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 120,336 | 550 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 59,658 | 273 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 41,532 | 161 |
@@ -45,7 +45,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 4,885,573/4,952,250 (98.65%) | 4,160/7,365 (56.48%) | 7,365/7,365 (100.00%) |
-| node115 | rust-core | 4,969,953/5,029,070 (98.82%) | 7,702/11,705 (65.80%) | 11,705/11,705 (100.00%) |
+| node115 | rust-core | 4,970,618/5,029,769 (98.82%) | 7,702/11,708 (65.78%) | 11,708/11,708 (100.00%) |
 | node115 | rust-std | 442,644/455,550 (97.17%) | 559/1,050 (53.24%) | 1,050/1,050 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 11,549,975/11,853,574 (97.44%) | 34,675/43,202 (80.26%) | 43,202/43,202 (100.00%) |
@@ -77,9 +77,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,002,133/83,719,936 bytes (38.22522%). Raw-equal positions: 31,425,734/83,719,936 (37.53674%). Whole ELF reproduced: no.
+Compared .text: 32,008,378/83,719,936 bytes (38.23268%). Raw-equal positions: 31,431,739/83,719,936 (37.54391%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 82,547 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 82,555 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -193,10 +193,10 @@ Of 135,313 node #115 unwind-index entries, 82,547 start at the address of a comp
 | [ABCI hash writer bridge (0x2bb37c0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x2bb37c0..0x2bb39c3` | first-party clean-room rebuild | 433/515 (84.08%) |
 | [ABCI hash writer bridge (0x548d8c0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x548d8c0..0x548dac3` | first-party clean-room rebuild | 438/515 (85.05%) |
 | [ABCI hash writer bridge (0x548dad0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x548dad0..0x548dcd3` | first-party clean-room rebuild | 439/515 (85.24%) |
-| [ABCI reduction node drop (0x2c9f3b0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x2c9f3b0..0x2c9f481` | first-party clean-room rebuild | 188/209 (89.95%) |
-| [ABCI reduction node drop (0x563a8e0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x563a8e0..0x563a9b1` | first-party clean-room rebuild | 191/209 (91.39%) |
-| [ABCI reduction row drop (0x2312020)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x2312020..0x23120f1` | first-party clean-room rebuild | 185/209 (88.52%) |
-| [ABCI reduction row drop (0x5b26420)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x5b26420..0x5b264f1` | first-party clean-room rebuild | 189/209 (90.43%) |
+| [ABCI reduction node drop (0x2c9f3b0)](../research/work-items/RE-009-node115-abci-reduction-placement/records.json) | `0x2c9f3b0..0x2c9f481` | ABCI recursive Rust reduction cleanup with independent placement | 209/209 (100.00%) |
+| [ABCI reduction node drop (0x563a8e0)](../research/work-items/RE-009-node115-abci-reduction-placement/records.json) | `0x563a8e0..0x563a9b1` | ABCI recursive Rust reduction cleanup with independent placement | 209/209 (100.00%) |
+| [ABCI reduction row drop (0x2312020)](../research/work-items/RE-009-node115-abci-reduction-placement/records.json) | `0x2312020..0x23120f1` | ABCI recursive Rust reduction cleanup with independent placement | 209/209 (100.00%) |
+| [ABCI reduction row drop (0x5b26420)](../research/work-items/RE-009-node115-abci-reduction-placement/records.json) | `0x5b26420..0x5b264f1` | ABCI recursive Rust reduction cleanup with independent placement | 209/209 (100.00%) |
 | [ABCI batch iterator next (0x229b760)](../research/work-items/RE-009-node115-abci-batch-placement/records.json) | `0x229b760..0x229b88e` | Rust ABCI action group with independent RELA placement | 302/302 (100.00%) |
 | [ABCI batch input vector drop (0x22fc7f0)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x22fc7f0..0x22fc8d2` | first-party clean-room rebuild | 206/226 (91.15%) |
 | [ABCI batch input vector drop (0x5623030)](../research/work-items/RE-009-node115-abci-hash-batch-identity/compiled.json) | `0x5623030..0x5623112` | first-party clean-room rebuild | 208/226 (92.04%) |
@@ -948,6 +948,7 @@ Of 135,313 node #115 unwind-index entries, 82,547 start at the address of a comp
 | [Root field visitor with 7 children (0x5ab17d0)](../research/work-items/RE-002-node115-elf-root-visitors/records.json) | `0x5ab17d0..0x5ab1923` | Independent Rust 1.95.0 receiver layout model | 317/339 (93.51%) |
 | [Root field visitor with 6 children (0x5ad0690)](../research/work-items/RE-002-node115-elf-root-visitors/records.json) | `0x5ad0690..0x5ad07bf` | Independent Rust 1.95.0 receiver layout model | 281/303 (92.74%) |
 | [Root field visitor with 6 children (0x5ad07c0)](../research/work-items/RE-002-node115-elf-root-visitors/records.json) | `0x5ad07c0..0x5ad08ef` | Independent Rust 1.95.0 receiver layout model | 281/303 (92.74%) |
+| [ABCI history record helper (0x420b900)](../research/work-items/RE-009-node115-abci-history-record/compiled.json) | `0x420b900..0x420b9be` | first-party clean-room rebuild | 162/190 (85.26%) |
 | [Root map visitor, keys then values then length (0x2d50040)](../research/work-items/RE-002-node115-elf-root-maps/records.json) | `0x2d50040..0x2d503f7` | Independent Rust 1.95.0 layout model | 887/951 (93.27%) |
 | [Root map visitor, keys then values then length (0x2d507d0)](../research/work-items/RE-002-node115-elf-root-maps/records.json) | `0x2d507d0..0x2d50b87` | Independent Rust 1.95.0 layout model | 887/951 (93.27%) |
 | [Root map visitor, keys then values then length (0x2d50b90)](../research/work-items/RE-002-node115-elf-root-maps/records.json) | `0x2d50b90..0x2d50f47` | Independent Rust 1.95.0 layout model | 887/951 (93.27%) |
@@ -1270,6 +1271,9 @@ Of 135,313 node #115 unwind-index entries, 82,547 start at the address of a comp
 | [SetReferrer inner dispatch (0x532ec80)](../research/work-items/RE-001-node115-linked-dispatch-20261217/records.json) | `0x532ec80..0x532ed35` | first-party clean-room rebuild | 181/181 (100.00%) |
 | [Action dispatch user and asset class admission at 0x2c206b0](../research/work-items/RE-010-node115-admission-user-class/records.json) | `0x2c206b0..0x2c20a84` | first-party rebuild | 925/980 (94.39%) |
 | [action-dispatch spot pair token freeze helper](../research/work-items/RE-010-node115-dispatch-admission/freeze/records.json) | `0x3c48920..0x3c48b31` | first-party clean-room rebuild | 505/529 (95.46%) |
+| [Action dispatch central SpotSend admission at 0x2c09980](../research/work-items/RE-010-node115-spot-send-admission/records.json) | `0x2c09980..0x2c09fed` | first-party rebuild | 1,571/1,645 (95.50%) |
+| [Action dispatch central HIP-3 liquidator transfer admission at 0x2c0cb20](../research/work-items/RE-010-node115-hip3-admission/records.json) | `0x2c0cb20..0x2c0d184` | first-party rebuild | 1,566/1,636 (95.72%) |
+| [Action dispatch wrapped action caller at 0x2c69220](../research/work-items/RE-010-node115-wrapped-action-caller/records.json) | `0x2c69220..0x2c69793` | first-party rebuild | 1,340/1,395 (96.06%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x28838d0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x28838d0..0x2883a17` | first-party clean-room rebuild | 315/327 (96.33%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x3668c00)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3668c00..0x3668d47` | first-party clean-room rebuild | 319/327 (97.55%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x5175f10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5175f10..0x5176057` | first-party clean-room rebuild | 319/327 (97.55%) |
@@ -5330,6 +5334,7 @@ Of 135,313 node #115 unwind-index entries, 82,547 start at the address of a comp
 | [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da200..0x25da3d7` | first-party rebuild | 404/471 (85.77%) |
 | [book::modify_order_sz (RE-006 order-book reconstruction; lead l1/src/book/level.rs:32:54)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x25da3e0..0x25da5b7` | first-party rebuild | 404/471 (85.77%) |
 | [perp_op::m_2c3f390::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c3f390..0x2c3f5d9` | first-party rebuild | 519/585 (88.72%) |
+| [ExM::cancel_user_books (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c55040..0x2c552e8` | first-party rebuild | 618/680 (90.88%) |
 | [cursor::ExM::perp_cursor (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x2c68a80..0x2c68ba3` | first-party rebuild | 243/291 (83.51%) |
 | [pair::pair_values (RE-006 order-book reconstruction; lead l1/src/books.rs:14:16)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x46deb90..0x46decad` | first-party rebuild | 261/285 (91.58%) |
 | [perp_op::m_5593ec0::perp_op (RE-006 order-book reconstruction; lead l1/src/books.rs:19:47)](../research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md) | `0x5593ec0..0x5594109` | first-party rebuild | 532/585 (90.94%) |
@@ -6632,11 +6637,6 @@ Of 135,313 node #115 unwind-index entries, 82,547 start at the address of a comp
 | [vaults Visitor::expecting(struct VoteGlobalVaultModification) (0x4d9c8a0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9c8a0..0x4d9c8b9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [vaults Visitor::expecting(struct SubAccountModifyAction) (0x4d9c920)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9c920..0x4d9c939` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [vaults Visitor::expecting(tuple struct Share) (0x4e39840)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4e39840..0x4e39859` | first-party clean-room rebuild | 25/25 (100.00%) |
-| [vaults SubAccountTracker::new_sub_account_user (RE-007 i3925-b1 reconstruction; lead l1/src/sub_account.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json) | `0x366aca0..0x366af57` | first-party clean-room rebuild | 648/695 (93.24%) |
-| [vaults SubAccountTracker::validate_name (RE-007 i3925-b1 reconstruction; lead l1/src/sub_account.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json) | `0x366b350..0x366b4f9` | first-party clean-room rebuild | 385/425 (90.59%) |
-| [vaults Vault::equity (RE-007 i3925-b1 reconstruction; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json) | `0x44aad40..0x44ab017` | first-party clean-room rebuild | 695/727 (95.60%) |
-| [vaults Vault::lockup_until (RE-007 i3925-b1 reconstruction; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json) | `0x44acdc0..0x44ad02c` | first-party clean-room rebuild | 597/620 (96.29%) |
-| [vaults Vault::new (RE-007 i3925-b2 reconstruction; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-2/windows.json) | `0x44ae320..0x44ae805` | first-party clean-room rebuild | 1,200/1,253 (95.77%) |
 | [bzip2-sys 0.1.13+1.0.8: fallbackSort.isra.0](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x63152c0..0x6315ed1` | linked public C source build | 3,089/3,089 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8: mainSort.isra.0](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x6315ee0..0x6317e09` | linked public C source build | 7,977/7,977 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8: BZ2_blockSort](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x6317e10..0x6317f31` | linked public C source build | 289/289 (100.00%) |
@@ -80928,6 +80928,7 @@ Of 135,313 node #115 unwind-index entries, 82,547 start at the address of a comp
 | [core (rustc-1.95.0-sysroot) _ZN66_$LT$core..option..Option$LT$T$GT$$u20$as$u20$core..fmt..Debug$GT$3fmt17h2034191e68026a2cE [layout-equivalent type parameters; original node types unknown; profile release] [FDE twin of 0x50ffed0; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x2454120..0x2454272` | sysroot-crate rebuild (reused for an FDE twin) | 306/338 (90.53%) |
 | [foundation drop (0x3931db0) [FDE twin of 0x3931db0; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x246eb60..0x246ec29` | sysroot-crate rebuild (reused for an FDE twin) | 177/201 (88.06%) |
 | [foundation drop (0x5245be0) [FDE twin of 0x5245be0; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x246f650..0x246f719` | sysroot-crate rebuild (reused for an FDE twin) | 177/201 (88.06%) |
+| [core drop_in_place of BTreeSet with 88-byte keys owning two byte buffers called from c_staking_validator_lifecycle [layout-equivalent type parameters; original node types unknown] [FDE twin of 0x3934a00; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x24720d0..0x24721b9` | sysroot-crate rebuild (reused for an FDE twin) | 221/233 (94.85%) |
 | [alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h02a5dcc2d39408c1E [layout-equivalent type parameters; original node types unknown; profile release] [FDE twin of 0x38f1d40; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x24721c0..0x24722be` | sysroot-crate rebuild (reused for an FDE twin) | 242/254 (95.28%) |
 | [foundation drop (0x3931db0) [FDE twin of 0x3931db0; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x2475c20..0x2475ce9` | sysroot-crate rebuild (reused for an FDE twin) | 177/201 (88.06%) |
 | [foundation drop (0x5245be0) [FDE twin of 0x5245be0; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x2475ee0..0x2475fa9` | sysroot-crate rebuild (reused for an FDE twin) | 177/201 (88.06%) |
@@ -81636,10 +81637,12 @@ Of 135,313 node #115 unwind-index entries, 82,547 start at the address of a comp
 | [Consensus ownership hashes (0x5958390) [FDE twin of 0x5958390; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x51af0d0..0x51af0e9` | rustc 1.95.0 compiler drop glue and alloc with independent Rust ownership views and tikv-jemallocator 0.6.0 (reused for an FDE twin) | 21/25 (84.00%) |
 | [core drop_in_place of two owned byte buffers called from c_staking_validator_lifecycle [layout-equivalent type; original node type unknown] [FDE twin of 0x3d11330; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x51b0a10..0x51b0a40` | sysroot-crate rebuild (reused for an FDE twin) | 40/48 (83.33%) |
 | [Consensus ownership rows_a (0x4f2fc00) [FDE twin of 0x4f2fc00; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x51b8810..0x51b8837` | rustc 1.95.0 compiler drop glue and alloc with independent Rust ownership views and tikv-jemallocator 0.6.0 (reused for an FDE twin) | 32/39 (82.05%) |
+| [core drop_in_place of BTreeSet with 88-byte keys owning two byte buffers called from c_staking_validator_lifecycle [layout-equivalent type parameters; original node types unknown] [FDE twin of 0x3934a00; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x51b8ad0..0x51b8bb9` | sysroot-crate rebuild (reused for an FDE twin) | 223/233 (95.71%) |
 | [core drop_in_place of two owned byte buffers called from c_staking_validator_lifecycle [layout-equivalent type; original node type unknown] [FDE twin of 0x3d11330; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x51c3e70..0x51c3ea0` | sysroot-crate rebuild (reused for an FDE twin) | 40/48 (83.33%) |
 | [core drop_in_place of two owned byte buffers called from c_staking_validator_lifecycle [layout-equivalent type; original node type unknown] [FDE twin of 0x3d11330; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x51c5590..0x51c55c0` | sysroot-crate rebuild (reused for an FDE twin) | 40/48 (83.33%) |
 | [foundation shared capture drop Back (0x2ee8050) [FDE twin of 0x2ee8050; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x51c7330..0x51c73b8` | sysroot-crate rebuild (reused for an FDE twin) | 114/136 (83.82%) |
 | [Consensus ownership block_a (0x4f35b70) [FDE twin of 0x4f35b70; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x51c7ea0..0x51c7ecc` | rustc 1.95.0 compiler drop glue and alloc with independent Rust ownership views and tikv-jemallocator 0.6.0 (reused for an FDE twin) | 36/44 (81.82%) |
+| [core drop_in_place of BTreeSet with 88-byte keys owning two byte buffers called from c_staking_validator_lifecycle [layout-equivalent type parameters; original node types unknown] [FDE twin of 0x3934a00; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x524e160..0x524e249` | sysroot-crate rebuild (reused for an FDE twin) | 221/233 (94.85%) |
 | [core drop_in_place of two owned byte buffers called from c_staking_validator_lifecycle [layout-equivalent type; original node type unknown] [FDE twin of 0x3d11330; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x53d80c0..0x53d80f0` | sysroot-crate rebuild (reused for an FDE twin) | 40/48 (83.33%) |
 | [core drop_in_place of two owned byte buffers called from c_staking_validator_lifecycle [layout-equivalent type; original node type unknown] [FDE twin of 0x3d11330; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x53dc3d0..0x53dc400` | sysroot-crate rebuild (reused for an FDE twin) | 40/48 (83.33%) |
 | [core drop_in_place of two owned byte buffers called from c_staking_validator_lifecycle [layout-equivalent type; original node type unknown] [FDE twin of 0x3d11330; relocation destinations unverified]](../research/work-items/RE-001-node115-foundation-fde-twins/windows.json) | `0x5620ac0..0x5620af0` | sysroot-crate rebuild (reused for an FDE twin) | 42/48 (87.50%) |
@@ -82649,5 +82652,10 @@ Of 135,313 node #115 unwind-index entries, 82,547 start at the address of a comp
 | [u8 status of slots[idx].key: 1 if in the BTreeSet<u64> at +0x210, else 0 if missing from the embedded book ids map, else 2 if the rows map has the id, else 1 (0x3c0f670)](../research/work-items/RE-007-node115-risk-book-status/records.json) | `0x3c0f670..0x3c0f83e` | first-party clean-room rebuild | 426/462 (92.21%) |
 | [Visor time-lock directory, visor_time_lock.rs:146 (0x5a69c10)](../research/work-items/RE-012-node115-node-time-lock-directory/records.json) | `0x5a69c10..0x5a69e57` | first-party clean-room rebuild | 504/583 (86.45%) |
 | [Visor-state save thread, node.rs:914 (0x5a39630)](../research/work-items/RE-012-node115-visor-state-save-thread/records.json) | `0x5a39630..0x5a3983c` | first-party clean-room rebuild | 441/524 (84.16%) |
+| [vaults SubAccountTracker::new_sub_account_user (RE-007 i3925-b1 reconstruction; lead l1/src/sub_account.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json) | `0x366aca0..0x366af57` | first-party clean-room rebuild | 648/695 (93.24%) |
+| [vaults SubAccountTracker::validate_name (RE-007 i3925-b1 reconstruction; lead l1/src/sub_account.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json) | `0x366b350..0x366b4f9` | first-party clean-room rebuild | 385/425 (90.59%) |
+| [vaults Vault::equity (RE-007 i3925-b1 reconstruction; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json) | `0x44aad40..0x44ab017` | first-party clean-room rebuild | 695/727 (95.60%) |
+| [vaults Vault::lockup_until (RE-007 i3925-b1 reconstruction; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json) | `0x44acdc0..0x44ad02c` | first-party clean-room rebuild | 597/620 (96.29%) |
+| [vaults Vault::new (RE-007 i3925-b2 reconstruction; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-2/windows.json) | `0x44ae320..0x44ae805` | first-party clean-room rebuild | 1,200/1,253 (95.77%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.

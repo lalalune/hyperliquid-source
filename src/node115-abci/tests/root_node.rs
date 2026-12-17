@@ -46,3 +46,38 @@ fn recursive_row_matches_both_node115_drop_loops() {
     assert_eq!(size_of::<ReductionNode>(), 40);
     assert_eq!(size_of::<ReductionRow>(), 48);
 }
+
+#[cfg(all(target_os = "linux", target_arch = "x86_64"))]
+#[test]
+fn direct_pair_writer_finds_payloads_at_native_offsets() {
+    let rows = [
+        ReductionRow {
+            index: 127,
+            value: ReductionNode::Leaf([0xab; 32]),
+        },
+        ReductionRow {
+            index: 128,
+            value: ReductionNode::Nested(Vec::new()),
+        },
+    ];
+    let ReductionNode::Leaf(bytes) = &rows[0].value else {
+        unreachable!()
+    };
+    let ReductionNode::Nested(children) = &rows[1].value else {
+        unreachable!()
+    };
+    assert_eq!(
+        std::ptr::from_ref(bytes).addr() - std::ptr::from_ref(&rows[0]).addr(),
+        9
+    );
+    assert_eq!(
+        std::ptr::from_ref(children).addr() - std::ptr::from_ref(&rows[1]).addr(),
+        16
+    );
+
+    let mut expected = b"\x92\x92\x7f\xd9\x420x".to_vec();
+    expected.extend_from_slice(&b"ab".repeat(32));
+    expected.extend_from_slice(b"\x92\xcc\x80\x90");
+    let tree = ReductionNode::Nested(rows.into());
+    assert_eq!(encode_reduction_node(&tree).unwrap(), expected);
+}

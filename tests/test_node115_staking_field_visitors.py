@@ -10,6 +10,9 @@ import unittest
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "tools"))
+import byte_progress  # noqa: E402
+
 PACKET = REPO / "research" / "work-items" / "RE-008-node115-staking-state-field-visitors"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 
@@ -51,7 +54,7 @@ class TestNode115StakingFieldVisitors(unittest.TestCase):
 
     def test_registered_windows_match_the_packet(self) -> None:
         document = json.loads((PACKET / "windows.json").read_text())
-        registry = json.loads((REPO / "research" / "byte-windows.json").read_text())
+        registry = byte_progress.load_registry(REPO)
         by_id = {w["id"]: w for w in registry["windows"]}
         registered = [by_id[r["id"]] for r in document["records"] if r["id"] in by_id]
         if not registered:

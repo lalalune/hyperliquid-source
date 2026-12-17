@@ -1,0 +1,17 @@
+ERROR: test_staged_byte_coverage_and_post_merge_idempotency (tests.test_consensus_i3926_peer_relocations_115.TestConsensusPeerRelocations115.test_staged_byte_coverage_and_post_merge_idempotency)
+ValueError: overlapping partitions
+ERROR: test_consensus_i3926_relocations_wave2_115 (unittest.loader._FailedTest.test_consensus_i3926_relocations_wave2_115)
+ModuleNotFoundError: No module named 'capstone'
+ERROR: test_consensus_i3926_serialize_relocations_115 (unittest.loader._FailedTest.test_consensus_i3926_serialize_relocations_115)
+ModuleNotFoundError: No module named 'capstone'
+ERROR: test_live_rebuild_and_negative_controls (tests.test_consensus_staking_byte_matches_115.TestConsensusStakingByteMatches115.test_live_rebuild_and_negative_controls)
+FAIL: test_live_rebuild_and_negative_controls (tests.test_consensus_i3926_bincode_vec_decoders_115.TestConsensusBincodeVecDecoders115.test_live_rebuild_and_negative_controls)
+FAIL: test_staged_byte_progress_upgrades_all_22_to_raw_equal (tests.test_consensus_i3926_bound_relocations_115.ConsensusBoundRelocationsTest.test_staged_byte_progress_upgrades_all_22_to_raw_equal)
+AssertionError: 0 != 22
+FAIL: test_rebuild_self_test (tests.test_consensus_i3926_peer_relocations_115.TestConsensusPeerRelocations115.test_rebuild_self_test)
+ValueError: overlapping partitions
+FAIL: test_verify_self_test_and_negative_controls (tests.test_consensus_i3926_signing_admit_timer_115.TestConsensusI3926SigningAdmitTimer115.test_verify_self_test_and_negative_controls)
+Ran 16 tests in 2.153s
+FAILED (failures=4, errors=4)
+      "version": "error: toolchain '1.95.0-x86_64-unknown-linux-gnu' is not installed",
+ValueError: Byte evidence digest changed: research/work-items/RE-006-node115-orderbook-fde-rebuild/README.md

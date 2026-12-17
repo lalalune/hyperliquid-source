@@ -60,7 +60,10 @@ class OrderbookFdeRebuild(unittest.TestCase):
 
     def test_registry_agrees_with_packet(self):
         reg = json.loads((ROOT / 'research/byte-windows.json').read_text())
-        mine = {w['id']: w for w in reg['windows'] if w['id'].startswith(PREFIX)}
+        rows = list(reg['windows'])
+        for shard in reg.get('shards', []):
+            rows += json.loads((ROOT / shard).read_text())['windows']
+        mine = {w['id']: w for w in rows if w['id'].startswith(PREFIX)}
         if not mine:
             self.skipTest('packet windows not registered in this checkout')
         self.assertEqual(mine, {w['id']: w for w in self.doc['windows']})

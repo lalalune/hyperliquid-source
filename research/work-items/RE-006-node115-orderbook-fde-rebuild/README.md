@@ -13,7 +13,7 @@
 
 ## Result
 
-**11 windows / 5,401 B, all complete FDEs, 0 non-relocation differences, 4,842 / 5,401 B raw-equal.**
+**12 windows / 6,081 B, all complete FDEs, 0 non-relocation differences, 5,460 / 6,081 B raw-equal.**
 All are first-party (`source_kind: first-party rebuild`). The `identity` gate stays open.
 
 | Target FDE | Size | Reconstruction (`lib_pie.rs`) | Evidence in the target |
@@ -29,10 +29,11 @@ All are first-party (`source_kind: first-party rebuild`). The `identity` gate st
 | `0x5593ec0` | 585 | same on `ExM`, second copy with different callees | same lead |
 | `0x55c7b00` | 773 | `lib_jem.rs`: `ExL::ob_cancel_user_books` (validate, copy the group book-index vector, per book: book cancel, side cancel, commit) | `books.rs:19:47` lead; direct `malloc` / `sdallocx` GOT calls; `panic_in_cleanup` pad |
 | `0x55c7e10` | 773 | same on `ExM` (spot books `+0x3ad8`, side `+0x3ce8`) | same |
+| `0x2c55040` | 680 | same on `ExM`, third copy (callees `0x23e3680`, `0x2d34a60`, commit `0x241a3c0`); index copy lowered without the overflow check and with an empty-vector exit (`clone` in the rebuild) | same |
 
-Denominators: 11 / 180 candidate FDEs; 5,401 / 750,257 candidate bytes (0.72%). Before this packet
-27 of the 180 were registered. At `origin/main @ ece32524b`, counting every registry shard plus this
-packet, 131 of the 180 (729,982 B) have no window. This is a selected-window count,
+Denominators: 12 / 180 candidate FDEs; 6,081 / 750,257 candidate bytes (0.81%). Before this packet
+27 of the 180 were registered. At `origin/main @ b8ad8ef8e`, counting every registry shard plus this
+packet, 128 of the 180 (727,976 B) have no window. This is a selected-window count,
 not a census of the order book.
 
 ### Recovered semantics
@@ -100,7 +101,7 @@ the reason byte is a constant at each call site (0x27, 0x09, 0x10 seen); the tar
 called from a local caller. Unknown: names and meaning of the callees, the reason codes, the event
 variant and the `0xc9` error variant.
 
-Allocating group cancel (`0x55c7b00` on `ExL`, `0x55c7e10` on `ExM`, pool `jem`). Arguments:
+Allocating group cancel (`0x55c7b00` on `ExL`, `0x55c7e10` and `0x2c55040` on `ExM`, pool `jem`). Arguments:
 `(sret, &exchange, group, &user [u8; 20], all: bool)`. A validator reached through the GOT (slot
 `0x64e7d10`) gets `(&exchange+0x90, group, user copy)`; a non-`Ok` result (tag != 0x1a2) is copied
 whole (0x70 B) to the return slot. With `all` set, `groups.get(group).unwrap()` (0x158-byte elements
@@ -161,7 +162,7 @@ by its `_t<address>` suffix.
 
 ## Results and limitations
 
-- 11 / 11 registered windows are relocation-qualified; 0 unmatched attempts are recorded in
+- 12 / 12 registered windows are relocation-qualified; 0 unmatched attempts are recorded in
   `windows.json` for this revision.
 - Source text that reproduces a body is not unique. The codegen-unit placement, enum
   representations and helper shapes are devices chosen to match and are not recovered source.

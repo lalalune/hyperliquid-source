@@ -46,3 +46,20 @@ STAGED byte_progress info-api: {
   "raw_equal_windows": 41,
   "relocation_qualified_windows": 168
 }
+
+=== rerun after research/byte-windows.json sharding (7df172994): rebuild.py now reads via byte_progress.load_registry ===
+$ python3 research/work-items/RE-012-i3921-info-api-reference-placements/rebuild.py --verify
+VERIFY OK: committed packet matches independent offline derivation
+$ python3 research/work-items/RE-012-i3921-info-api-reference-placements/rebuild.py --stage-check   (current registry, info-api component)
+  }
+}
+STAGED byte_progress info-api: {
+  "bytes": 55031,
+  "raw_equal_bytes": 53547,
+  "relocation_bytes": 1640,
+  "non_relocation_bytes": 53391,
+  "equal_non_relocation_bytes": 53391,
+  "windows": 174,
+  "raw_equal_windows": 41,
+  "relocation_qualified_windows": 174
+}
