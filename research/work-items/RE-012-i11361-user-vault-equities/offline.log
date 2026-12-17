@@ -1,0 +1,30 @@
+Before implementing the userVaultEquities handler on edcfbaf41d4dffa002f9b37da3f8bce59beb2fbe
+cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib restored_user_vault_equities
+assertion `left == right` failed: {"error":"userVaultEquities requires state that is not loaded"}
+  left: 500
+ right: 200
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 138 filtered out; finished in 0.06s
+After implementing the handler and extending the regression with spot and missing-state checks
+cargo test --offline --locked --manifest-path src/hl-node/Cargo.toml --test agents --test info_request --test info_state --test delegations --test margin_table --lib
+     Running unittests src/lib.rs (src/hl-node/target/debug/deps/hl_node-55da3eec48476913)
+test engine::user_vault_equities_tests::restored_user_vault_equities_apply_follower_weight_and_lockup ... ok
+test result: ok. 139 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.33s
+     Running tests/agents.rs (src/hl-node/target/debug/deps/agents-f78a964edfb9619b)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests/delegations.rs (src/hl-node/target/debug/deps/delegations-89409558d627ac5c)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+     Running tests/info_request.rs (src/hl-node/target/debug/deps/info_request-c3bee38468552ed2)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests/info_state.rs (src/hl-node/target/debug/deps/info_state-447137b65e003a7d)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+     Running tests/margin_table.rs (src/hl-node/target/debug/deps/margin_table-ba95ce3aa5b597af)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.45s
+cargo test --offline --locked --manifest-path src/vaults/Cargo.toml --test deposit_lock_115 --test follower_equity_projection_115 --test indexed_amount_vectors_115 --test relationship_equity_helper_115
+     Running tests/deposit_lock_115.rs (src/vaults/target/debug/deps/deposit_lock_115-9b092b15580adac9)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/follower_equity_projection_115.rs (src/vaults/target/debug/deps/follower_equity_projection_115-4d7bb91034e5e03e)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests/indexed_amount_vectors_115.rs (src/vaults/target/debug/deps/indexed_amount_vectors_115-ee83f08eb81f2a6c)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests/relationship_equity_helper_115.rs (src/vaults/target/debug/deps/relationship_equity_helper_115-b1fe576a8b044103)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
