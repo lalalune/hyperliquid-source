@@ -1,17 +1,50 @@
 name: Verify research inputs
-on: [push, pull_request, workflow_dispatch]
+# Pushes to main outpace a full run. One run per ref is active and only the newest
+# commit waits behind it, so main always gets a completed result.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read
 jobs:
-  static-research:
+  integrity:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
         with:
           lfs: true
           submodules: recursive
+      - run: sudo apt-get update && sudo apt-get install -y ripgrep gnupg git-lfs llvm
+      - run: python3 -m pip install --user --break-system-packages capstone==5.0.7 pytest==8.4.1 numpy==2.3.5
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: make rea-install rea-smoke
+      - run: make verify fde-index catalogue-check index reproduce
+        env:
+          PYTHONDONTWRITEBYTECODE: "1"
+  tests:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        # A pull request runs only the test files it changes, on one runner.
+        shard: ${{ fromJSON(github.event_name == 'pull_request' && '[1]' || '[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]') }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          lfs: true
+          submodules: recursive
+          fetch-depth: ${{ github.event_name == 'pull_request' && 2 || 1 }}
       - run: sudo apt-get update && sudo apt-get install -y ripgrep gnupg git-lfs llvm bubblewrap apparmor-profiles
       - name: Check the offline harness under Ubuntu's Bubblewrap profile
+        if: matrix.shard == 1
         run: |
           sudo apparmor_parser -r /usr/share/apparmor/extra-profiles/bwrap-userns-restrict
           python3 -B -m unittest discover -s tests -p test_offline_differential_harness_115.py -v
@@ -20,7 +53,7 @@ jobs:
         with:
           node-version-file: .nvmrc
           cache: npm
-      - run: make rea-install rea-smoke
+      - run: make rea-install
       - name: Fetch locked inputs for the offline Rust comparisons
         working-directory: research/work-items
         run: |
@@ -34,7 +67,15 @@ jobs:
           do
             cargo +1.95.0 fetch --locked --manifest-path "$manifest"
           done
-      - run: make verify fde-index test catalogue-check index reproduce
+      - run: make fde-index
+      - name: Run one shard of the suite, or the changed test files of a pull request
         env:
           PYTHONDONTWRITEBYTECODE: "1"
-
+          SHARD: ${{ matrix.shard }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            git diff --name-only --diff-filter=d HEAD^1 HEAD -- 'tests/test*.py' > changed.txt
+            python3 tools/run_tests.py tests --only $(cat changed.txt)
+          else
+            python3 tools/run_tests.py tests --shard "$SHARD/16"
+          fi
