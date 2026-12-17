@@ -14,7 +14,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 69,463 | 147 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 204,752 | 619 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 124,144 | 447 |
-| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 630,326 | 1,743 |
+| [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 631,165 | 1,744 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 1,679,496 | 2,562 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 276,766 | 410 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 115,606 | 381 |
@@ -78,9 +78,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 49,338,680/83,719,936 bytes (58.93301%). Raw-equal positions: 47,697,012/83,719,936 (56.97211%). Whole ELF reproduced: no.
+Compared .text: 49,339,519/83,719,936 bytes (58.93401%). Raw-equal positions: 47,697,805/83,719,936 (56.97305%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 105,225 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 105,226 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -1960,6 +1960,7 @@ Of 135,313 node #115 unwind-index entries, 105,225 start at the address of a com
 | [batch runner parallel code: _ZN159_$LT$rayon..iter..collect..consumer..CollectReducer$u20$as$u20$r (0x22d9b30)](../research/work-items/RE-009-node115-abci-batch-runner-parallel/compiled.json) | `0x22d9b30..0x22d9c4c` | published-crate rebuild over a clean-room layout | 244/284 (85.92%) |
 | [batch runner parallel code: drop rayon_core..job..StackJob$LT$rayon_core..latch..SpinLatch$C$ (0x29eb890)](../research/work-items/RE-009-node115-abci-batch-runner-parallel/compiled.json) | `0x29eb890..0x29eb8db` | Rust sysroot generic over a clean-room layout | 59/75 (78.67%) |
 | [batch runner parallel code: drop rayon_core..job..StackJob$LT$rayon_core..latch..LatchRef$LT$ (0x29ebe20)](../research/work-items/RE-009-node115-abci-batch-runner-parallel/compiled.json) | `0x29ebe20..0x29ebe6d` | Rust sysroot generic over a clean-room layout | 61/77 (79.22%) |
+| [ABCI batch runner: one batch (0x2706500)](../research/work-items/RE-009-node115-abci-batch-fold/compiled.json) | `0x2706500..0x2706847` | first-party clean-room rebuild | 793/839 (94.52%) |
 | [l1/action Action (92-variant) RMP visit_str (0x2ba1af0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x2ba1af0..0x2ba2bde` | first-party clean-room rebuild | 4,306/4,334 (99.35%) |
 | [l1/action Action (92-variant) RMP visit_str (0x3662730)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x3662730..0x366381e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
 | [l1/action Action (92-variant) RMP visit_str (0x4d67530)](../research/work-items/RE-010-i3924-action-dispatch-peer-relocations/comparison.json) | `0x4d67530..0x4d6861e` | first-party clean-room rebuild | 4,318/4,334 (99.63%) |
