@@ -28,7 +28,9 @@ def constants(data, sections):
         at = base + m.start() + 7 + struct.unpack("<i", m[1])[0]
         for va, fo, length in sections.values():
             if va and va <= at and at + 16 <= va + length:
-                found.setdefault(data[fo + at - va:fo + at - va + 16].hex(), []).append(base + m.start())
+                value = data[fo + at - va:fo + at - va + 16]
+                if any(value):  # one all-zero constant is returned too; it is no TypeId
+                    found.setdefault(value.hex(), []).append(base + m.start())
                 break
     return found
 

@@ -57,8 +57,8 @@ def profile_bytes(kind):
     return out + _n(0) + b"\x00"                            # rustflags, trim-paths
 
 
-def metadata(name, version, features, profile, mode, lto, kind, target, deps):
-    """deps: the metadata values (ints) of the dependency units."""
+def prefix(name, version, features, profile, mode, lto, kind, target):
+    """The hashed bytes before the dependency list."""
     core = version.split("+")[0].split("-")[0]
     build = version.split("+")[1] if "+" in version else ""
     pre = version.split("+")[0][len(core) + 1:]
@@ -70,8 +70,12 @@ def metadata(name, version, features, profile, mode, lto, kind, target, deps):
     out += _n(0) + _s(target)                               # CompileKind::Host
     types = {"lib": 1, "rlib": 2, "proc": 6}
     out += b"\x00" + _n(1) + bytes([types[kind]]) if kind in types else b"\x06"
-    out += b"".join(map(_s, RUSTC_VV)) + b"\x00"
-    out += _n(len(deps)) + b"".join(map(_n, sorted(deps)))
+    return out + b"".join(map(_s, RUSTC_VV)) + b"\x00"
+
+
+def metadata(name, version, features, profile, mode, lto, kind, target, deps):
+    """deps: the metadata values (ints) of the dependency units."""
+    out = prefix(name, version, features, profile, mode, lto, kind, target) + _n(len(deps)) + b"".join(map(_n, sorted(deps)))
     low, high = sip13_128(out)
     return (low * 3 + high) & MASK
 
