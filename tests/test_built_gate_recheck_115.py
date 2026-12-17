@@ -18,8 +18,8 @@ class BuiltGateRecheck115(unittest.TestCase):
 
     def test_records_match_readme_and_tree(self):
         total, failing, _ = recheck.check(self.rows, self.readme, self.tree)
-        self.assertEqual((total, failing), (368, 5))
-        self.assertEqual(sum(row[4] for row in self.rows), 4714)
+        self.assertEqual((total, failing), (375, 0))
+        self.assertEqual(sum(row[4] for row in self.rows), 4905)
         self.assertEqual(sum(row[5] for row in self.rows), 0)
 
     def test_every_recorded_failure_needs_registry_packages(self):
