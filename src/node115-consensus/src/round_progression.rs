@@ -14,6 +14,7 @@ use crate::nested_certificate::{
     Certificate, Context, StakeSetProvider, quorum::quorum, stake::StakeMap,
 };
 use crate::tc_verify::{TcSignatureEntry, VerifiableTimeoutCertificate};
+use crate::voting::VOTE_PACING_DELAY_NANOS;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicU64, Ordering};
 
@@ -334,6 +335,80 @@ impl<S: StakeSetProvider> TimeoutQuorumChecker for TimeoutStakes<'_, S> {
     }
 }
 
+/// chrono `NaiveDateTime` as stored at `state+0xb90` and `state+0xb9c`: the packed date
+/// (`year << 13 | ordinal << 4 | year flags`), the second of the day and the nanosecond,
+/// which is at least 1e9 inside a leap second.
+pub type PackedDateTime = (i32, u32, u32);
+
+/// `NaiveDateTime::MAX` (`+262142-12-31 23:59:59.999999999`) at .rodata `0x4679d0`.
+pub const PACKED_DATE_TIME_MAX: PackedDateTime = (0x7fff_d6de, 86_399, 999_999_999);
+
+/// Reconstructs `0x2e19c58..0x2e19d9a`: a valid `clock` plus `nanos` (below one second)
+/// through `NaiveTime::overflowing_add_signed` (`0x162a9a0`) and `NaiveDate::add_days`
+/// (`0x16290d0`), or [`PACKED_DATE_TIME_MAX`] when the next day is out of range.
+pub fn packed_add_subsecond(clock: PackedDateTime, nanos: u32) -> PackedDateTime {
+    let (date, mut seconds, mut frac) = clock;
+    debug_assert!(nanos < 1_000_000_000);
+    if frac >= 1_000_000_000 {
+        // A leap second absorbs the delta unless it reaches the next second.
+        if nanos == 0 || frac < 2_000_000_000 - nanos {
+            return (date, seconds, frac + nanos);
+        }
+        frac -= 1_000_000_000;
+    }
+    frac += nanos;
+    if frac >= 1_000_000_000 {
+        frac -= 1_000_000_000;
+        seconds += 1;
+    }
+    if seconds < 86_400 {
+        return (date, seconds, frac);
+    }
+    let ordinal = (date >> 4) & 0x1ff;
+    let days_in_year = if date & 8 == 0 { 366 } else { 365 };
+    let next = if ordinal < days_in_year {
+        date + 16
+    } else {
+        let year = (date >> 13) + 1;
+        if year > 262_142 {
+            return PACKED_DATE_TIME_MAX;
+        }
+        let leap = year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);
+        // The low three flag bits advance by the length of the finished year.
+        let weekday = ((date & 7) - 1 + days_in_year) % 7 + 1;
+        (year << 13) | 16 | if leap { 0 } else { 8 } | weekday
+    };
+    (next, seconds - 86_400, frac)
+}
+
+/// The tagged 48-byte value at `state+0x78` (the seed) and in the mutex cell at
+/// `[state+0xa8]+0x18` as `0x2e19920` reads it. The meaning of tag 0 and of the words after
+/// the round is not established; `0x2e19920` copies them with the seed but never reads them.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub enum CertifiedMark {
+    /// Tag 2.
+    #[default]
+    Unset,
+    /// Tag 0.
+    Other,
+    /// Tag 1 with the round in the second word.
+    Round(u64),
+}
+
+/// Reconstructs `0x2e19baa..0x2e19c31`, the update under the lock byte at
+/// `[state+0xa8]+0x10`. An unset seed skips it; an unset cell first takes the seed.
+pub fn record_certified_mark(seed: CertifiedMark, shared: &mut CertifiedMark, cert_round: u64) {
+    if seed == CertifiedMark::Unset {
+        return;
+    }
+    if *shared == CertifiedMark::Unset {
+        *shared = seed;
+    }
+    if !matches!(*shared, CertifiedMark::Round(round) if round > cert_round) {
+        *shared = CertifiedMark::Round(cert_round);
+    }
+}
+
 /// Consensus round state subset mutated by `0x2e112f0`, `0x2e154e0`, and `0x2e19920`.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RoundState<Q = u64> {
@@ -358,6 +433,16 @@ pub struct RoundState<Q = u64> {
     pub leader_timer_enabled: bool,
     /// Outbound queue (`state+0x3c0`)
     pub outbound: Vec<OutboundMessageKind>,
+    /// `state+0xb9c`, the packed state clock. Its initial value is not established.
+    pub clock: PackedDateTime,
+    /// `state+0xb90`, the earliest vote time. Its initial value is not established.
+    pub min_vote_time: PackedDateTime,
+    /// `state+0xbd4`
+    pub vote_pacing_enabled: bool,
+    /// `state+0x78`
+    pub certified_mark_seed: CertifiedMark,
+    /// `[state+0xa8]+0x18`, shared behind a mutex.
+    pub shared_certified_mark: CertifiedMark,
 }
 
 impl<Q> RoundState<Q> {
@@ -374,6 +459,11 @@ impl<Q> RoundState<Q> {
             primary_timer_enabled: false,
             leader_timer_enabled: false,
             outbound: Vec::new(),
+            clock: (0, 0, 0),
+            min_vote_time: (0, 0, 0),
+            vote_pacing_enabled: false,
+            certified_mark_seed: CertifiedMark::Unset,
+            shared_certified_mark: CertifiedMark::Unset,
         }
     }
 }
@@ -438,6 +528,17 @@ pub fn advance_round<Q, P: ProposerProvider>(
     } else {
         RoundMetricCode::SameRoundQc
     };
+
+    let seed = state.certified_mark_seed;
+    record_certified_mark(seed, &mut state.shared_certified_mark, cert_round);
+
+    // Without a TC, a certificate for a round other than the last voted one moves the
+    // earliest vote time to the clock plus the f64 at `0x459038` (0.05 s) or plus zero.
+    if !has_tc && state.last_voted_round != cert_round {
+        let pacing = state.vote_pacing_enabled;
+        let delay = if pacing { VOTE_PACING_DELAY_NANOS } else { 0 };
+        state.min_vote_time = packed_add_subsecond(state.clock, delay as u32);
+    }
 
     // State reset (`0x2e19dad..0x2e19df7`).
     state.timeouts.clear();

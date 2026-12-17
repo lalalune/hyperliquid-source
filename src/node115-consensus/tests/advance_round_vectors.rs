@@ -1,12 +1,13 @@
 //! Replays the node #115 vectors of RE-008-node115-advance-round-emulation against
 //! `round_progression::advance_round`. The expected outcomes come from interpreting the
 //! target bytes of 0x2e19920 (see that packet's verify.py); this file parses the retained TSV.
-//! Native effects the model does not represent (the minimum vote time at state+0xb90, the
-//! shared certified-round cell and the round event) are checked only for their presence.
+//! The minimum vote time at state+0xb90 and the shared certified mark at [state+0xa8]+0x18 are
+//! compared by value; the round event is checked through its TC byte and kind.
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 
+use node115_consensus::round_progression::{CertifiedMark, PackedDateTime};
 use node115_consensus::{
     Address, BuiltTimeoutCertificate, ProposerProvider, RoundState, TimeoutEntry, advance_round,
 };
@@ -60,19 +61,68 @@ fn tc(round: u64) -> BuiltTimeoutCertificate {
     }
 }
 
-/// The emulated pre-state: pending timeouts, a stored TC, counter 6, both flag bytes set and
-/// the timer bytes at +0xaa0/+0xac0 from the `timers_in` column.
-fn before(cur: u64, voted: u64, timers: &str) -> RoundState {
-    let mut state = RoundState::new(SELF, cur);
-    state.last_voted_round = voted;
-    (state.primary_timer_enabled, state.leader_timer_enabled) = match timers {
+/// Little-endian unsigned field of `len` bytes at byte `at` of a hex string.
+fn le(hex: &str, at: usize, len: usize) -> u64 {
+    (at..at + len)
+        .rev()
+        .fold(0, |acc, i| acc << 8 | u64::from_str_radix(&hex[2 * i..2 * i + 2], 16).unwrap())
+}
+
+/// A `tag:value` input column (`local`, `cell_in`) as the model's mark.
+fn mark(cell: &str) -> CertifiedMark {
+    match cell.split_once(':').unwrap() {
+        ("2", _) => CertifiedMark::Unset,
+        ("0", _) => CertifiedMark::Other,
+        ("1", round) => CertifiedMark::Round(round.parse().unwrap()),
+        other => panic!("mark {other:?}"),
+    }
+}
+
+/// The emulated cell after the call: its first 16 bytes, or "=" when the 48 bytes are unchanged.
+fn mark_after(cell: &str, before: CertifiedMark) -> CertifiedMark {
+    match (cell, cell.len()) {
+        ("=", _) => before,
+        (hex, 32) => match le(hex, 0, 8) {
+            2 => CertifiedMark::Unset,
+            0 => CertifiedMark::Other,
+            1 => CertifiedMark::Round(le(hex, 8, 8)),
+            tag => panic!("cell tag {tag}"),
+        },
+        other => panic!("cell {other:?}"),
+    }
+}
+
+/// The emulated 12 bytes at +0xb90 after the call, or "=" when unchanged.
+fn time_after(min_vote: &str, before: PackedDateTime) -> PackedDateTime {
+    match (min_vote, min_vote.len()) {
+        ("=", _) => before,
+        (hex, 24) => (le(hex, 0, 4) as u32 as i32, le(hex, 4, 4) as u32, le(hex, 8, 4) as u32),
+        other => panic!("min_vote {other:?}"),
+    }
+}
+
+/// The emulated pre-state: pending timeouts, a stored TC, counter 6, both flag bytes set,
+/// the timer bytes at +0xaa0/+0xac0 from `timers_in`, the clock at +0xb9c from `date` and
+/// `now`, the earliest vote time 0x11/0x22/0x33 at +0xb90, the pacing byte, the seed
+/// (`local`) and the shared mark (`cell_in`).
+fn before(v: &BTreeMap<&str, &str>) -> RoundState {
+    let mut state = RoundState::new(SELF, v["cur_round"].parse().unwrap());
+    state.last_voted_round = v["last_voted"].parse().unwrap();
+    let (seconds, nanos) = v["now"].split_once('.').unwrap();
+    let date = u32::from_str_radix(v["date"].trim_start_matches("0x"), 16).unwrap();
+    state.clock = (date as i32, seconds.parse().unwrap(), nanos.parse().unwrap());
+    state.min_vote_time = (0x11, 0x22, 0x33);
+    state.vote_pacing_enabled = v["pacing"] == "1";
+    state.certified_mark_seed = mark(v["local"]);
+    state.shared_certified_mark = mark(v["cell_in"]);
+    (state.primary_timer_enabled, state.leader_timer_enabled) = match v["timers_in"] {
         "0:0" => (false, false),
         "1:1" => (true, true),
         other => panic!("timers_in {other}"),
     };
     state.timeouts.push(TimeoutEntry {
         signer: OTHER,
-        timeout_round: cur,
+        timeout_round: state.round,
         high_qc_round: 0,
         stake_lookup_round: 0,
         high_qc: 0,
@@ -88,11 +138,10 @@ fn before(cur: u64, voted: u64, timers: &str) -> RoundState {
 #[test]
 fn advance_round_matches_emulated_target() {
     let vectors = table(ADVANCE);
-    assert_eq!(vectors.len(), 30);
+    assert_eq!(vectors.len(), 44);
     for v in vectors {
         let id = v["id"];
         let cur: u64 = v["cur_round"].parse().unwrap();
-        let voted: u64 = v["last_voted"].parse().unwrap();
         let cert: u64 = v["cert_round"].parse().unwrap();
         let schedule = Schedule {
             leader: v["leader_of"].parse().ok(),
@@ -100,7 +149,7 @@ fn advance_round_matches_emulated_target() {
             asked: RefCell::new(vec![]),
         };
         let opt_tc = (v["tc"] == "some").then(|| tc(cert));
-        let mut state = before(cur, voted, v["timers_in"]);
+        let mut state = before(&v);
         let untouched = state.clone();
         let report = advance_round(&mut state, cert, opt_tc.clone(), &schedule);
         let effects: Vec<&str> = v["effects"].split(';').collect();
@@ -109,6 +158,8 @@ fn advance_round_matches_emulated_target() {
         if !report.advanced {
             assert_eq!(state, untouched, "{id}: stale certificate changes nothing");
             assert!(effects.iter().all(|e| *e == "-" || e.starts_with("drop_tc")), "{id}");
+            let outputs = ["new_round", "timeouts", "last_tc", "counter", "flags", "primary"];
+            assert!(outputs.iter().chain(&["leader", "min_vote", "cell"]).all(|c| v[c] == "="), "{id}");
             continue;
         }
         let new_round = if v["new_round"] == "=" { cur } else { v["new_round"].parse().unwrap() };
@@ -127,6 +178,13 @@ fn advance_round_matches_emulated_target() {
         assert_eq!(state.leader_timer_enabled, flag("leader", untouched.leader_timer_enabled), "{id}");
         let leader_reset = effects.contains(&"timer:leader:5001.350000000");
         assert_eq!(report.leader_timer_reset, leader_reset, "{id}: leader timer reset");
+        let min_vote = time_after(v["min_vote"], untouched.min_vote_time);
+        assert_eq!(state.min_vote_time, min_vote, "{id}: minimum vote time");
+        let shared = mark_after(v["cell"], untouched.shared_certified_mark);
+        assert_eq!(state.shared_certified_mark, shared, "{id}: shared certified mark");
+        assert_eq!(state.certified_mark_seed, untouched.certified_mark_seed, "{id}: seed");
+        let inputs = (untouched.clock, untouched.vote_pacing_enabled);
+        assert_eq!((state.clock, state.vote_pacing_enabled), inputs, "{id}: clock and pacing");
 
         let counter = effects.iter().find_map(|e| e.strip_prefix("counter:")).unwrap();
         assert_eq!(format!("{}:1", report.metric_code.unwrap() as u32), counter, "{id}: counter code");
@@ -142,16 +200,5 @@ fn advance_round_matches_emulated_target() {
             .map(|e| e.split(':').next().unwrap().parse().unwrap())
             .collect();
         assert_eq!(*schedule.asked.borrow(), native_rounds, "{id}: proposer queries");
-    }
-}
-
-/// Native-only effects retained in the vectors: the minimum vote time is written exactly when
-/// no TC is supplied and the certified round differs from the last voted round.
-#[test]
-fn minimum_vote_time_condition_is_retained() {
-    for v in table(ADVANCE) {
-        let advanced = v["al"] == "1";
-        let expect = advanced && v["tc"] == "none" && v["last_voted"] != v["cert_round"];
-        assert_eq!(v["min_vote"] != "=", expect, "{}", v["id"]);
     }
 }
