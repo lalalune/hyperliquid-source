@@ -1,6 +1,6 @@
 # Hyperliquid Source
 
-**Estimated overall project progress ≈ 52%** · [How we estimated it](#how-we-estimate-progress) · [Module review](research/work-items/RE-001-node115-progress-review-2026-12-13/README.md) · [Hourly swarm audit (2026-12-17)](research/work-items/RE-001-node115-progress-review-2026-12-17/README.md)
+**Estimated overall project progress ≈ 74%** · [How we estimated it](#how-we-estimate-progress) · [Module review](research/work-items/RE-001-node115-progress-review-2026-12-13/README.md) · [Hourly swarm audit (2026-12-17)](research/work-items/RE-001-node115-progress-review-2026-12-17/README.md)
 
 We’re reconstructing Linux x86-64 node #115 in open-source Rust. The goal is
 a node built from source that can sync, validate and serve chain state in Docker.
@@ -139,12 +139,12 @@ Byte figures include open-source dependency windows; see the generated tables be
 <!-- END SWARM TRACKER -->
 
 <!-- BEGIN SWARM HOURLY AUDIT -->
-### Hourly swarm progress audit (2026-12-17 15:12 UTC)
+### Hourly swarm progress audit (2026-12-17 16:12 UTC)
 
-- **Target:** Linux x86-64 node #115 (`a6e2897cd051213d…`) at [`287acc3e7`](https://github.com/lalalune/hyperliquid-source/commit/287acc3e7e720a620b36731b42b4010e947fbc67) · [Evidence packet](research/work-items/RE-001-node115-progress-review-2026-12-17/README.md) · [History](research/work-items/RE-001-node115-progress-review-2026-12-17/history.tsv)
-- **Overall completion:** **53/102 (51.96%, ≈52%)** honest reviewed milestones (21 build + 20 mapping + 10 behavior + 1 identity + 1/9 delivery (RR-07) independently verified; **1/23 complete** (`constants`); 0/1 whole-ELF) · **69/92 (75.00%)** gate registry (0/23 identity; 0/23 complete components).
-- **Target `.text` coverage:** **51,862,324/83,719,936 B (61.94740%, +21,659,858 B)** compared · **50,063,749 B (59.79908%, +20,327,116 B)** raw-equal · **11,410,807 B (13.62974%, +9,553,198 B)** first-party (4,133/15,381 raw-equal windows; 16 extent mismatches) · **107,252/135,313 (79.26216%)** unwind starts.
-- **Velocity & fleet:** **199** commits on `main` in the last hour (4,569 since baseline `c3d6659cd`) · **23** open issues · **0** open PRs (16 merged in last hour) · **31/31** active CLI workers across 16×32GB Boat xlarge boxes.
+- **Target:** Linux x86-64 node #115 (`a6e2897cd051213d…`) at [`32add7630`](https://github.com/lalalune/hyperliquid-source/commit/32add7630b3c6a616b5a9bdcc01871a770452b85) · [Evidence packet](research/work-items/RE-001-node115-progress-review-2026-12-17/README.md) · [History](research/work-items/RE-001-node115-progress-review-2026-12-17/history.tsv)
+- **Overall completion:** **75/102 (73.53%, ≈74%)** honest reviewed milestones (23 build + 23 mapping + 23 behavior + 1 identity + 5/9 delivery (RR-05, RR-06, RR-07, RR-09, RR-10; +RR-11 conditional) independently verified; **1/23 complete** (`constants`); 0/1 whole-ELF) · **70/92 (76.09%)** gate registry (1/23 identity; 1/23 complete components).
+- **Target `.text` coverage:** **52,336,670/83,719,936 B (62.51399%, +22,134,204 B)** compared · **50,503,930 B (60.32486%, +20,767,297 B)** raw-equal · **11,756,786 B (14.04299%, +9,899,177 B)** first-party (4,138/15,773 raw-equal windows; 16 extent mismatches) · **108,076/135,313 (79.87111%)** unwind starts.
+- **Velocity & fleet:** **114** commits on `main` in the last hour (4,693 since baseline `c3d6659cd`) · **23** open issues · **12** open PRs (1 merged in last hour) · **31/31** active CLI workers across 16×32GB Boat xlarge boxes.
 <!-- END SWARM HOURLY AUDIT -->
 
 <!-- BEGIN GENERATED PROGRESS -->
