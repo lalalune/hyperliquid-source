@@ -157,6 +157,49 @@ def analyse(img: Image) -> dict:
     return {"size": size, "instances": instances, "rows": rows, "vtables": sorted(by_vt)}
 
 
+def cfg_defs(ins: list, idx: int, reg: str, depth: int = 0) -> set:
+    """Reaching definitions of reg at ins[idx] by backward DFS over the FDE CFG.
+
+    Returns a set of labels: "GOT_SC" for mov reg, [STATIC_CONFIG@GOT]; "entry" when a path reaches the
+    function start without a definition; otherwise "def:<mnemonic>"."""
+    addr_idx = {x.address: k for k, x in enumerate(ins)}
+    preds = collections.defaultdict(list)
+    for k, x in enumerate(ins):
+        if x.mnemonic.startswith("j") and x.op_str.startswith("0x"):
+            t = int(x.op_str, 16)
+            if t in addr_idx:
+                preds[addr_idx[t]].append(k)
+        if k + 1 < len(ins) and x.mnemonic not in ("jmp", "ret", "ud2") and not x.mnemonic.startswith("int"):
+            preds[k + 1].append(k)
+    out, seen, stack = set(), set(), [(k, reg) for k in preds[idx]]
+    while stack:
+        k, r = stack.pop()
+        if (k, r) in seen:
+            continue
+        seen.add((k, r))
+        y = ins[k]
+        dst = y.op_str.split(",")[0].strip()
+        if y.mnemonic == "call" and r not in CALLEE_SAVED:
+            out.add("def:call")
+            continue
+        if dst == r and (y.mnemonic in WRITERS or y.mnemonic.startswith("cmov")):
+            src = y.op_str.split(",", 1)[1].strip() if "," in y.op_str else ""
+            if y.mnemonic == "mov" and rip_target(y) == GOT_STATIC_CONFIG:
+                out.add("GOT_SC")
+            elif y.mnemonic == "mov" and re.fullmatch(r"r\w+", src) and depth < 4:
+                out |= cfg_defs(ins, k, src, depth + 1)
+            else:
+                out.add("def:" + y.mnemonic)
+            if not y.mnemonic.startswith("cmov"):
+                continue
+        if not preds[k]:
+            out.add("entry")
+        stack.extend((p, r) for p in preds[k])
+    if not preds[idx]:
+        out.add("entry")
+    return out
+
+
 def once_sites(img: Image, vtables: list[int]) -> dict:
     t0, base = img.text["offset"], img.text["address"]
     seg = img.data[t0:t0 + img.text["size"]]
@@ -184,15 +227,22 @@ def once_sites(img: Image, vtables: list[int]) -> dict:
                 continue
             rdi = reg_source(ins, k, "rdi")
             cls = "unresolved"
-            if rdi is not None and rdi.mnemonic == "lea":
+            if rdi is not None and rdi.mnemonic == "add" and rdi.op_str == "rdi, 0x50":
+                defs = cfg_defs(ins, ins.index(rdi), "rdi")
+                cls = "STATIC_CONFIG" if defs == {"GOT_SC"} else ("partial_GOT_SC" if "GOT_SC" in defs else "unresolved")
+            elif rdi is not None and rdi.mnemonic == "lea":
                 d = rip_target(rdi)
                 mm = re.fullmatch(r"rdi, \[(\w+) \+ 0x50\]", rdi.op_str)
                 if d is not None:
                     cls = "STATIC_CONFIG" if d == STATIC_CONFIG + 0x50 else "other_static:" + hex(d)
                 elif mm:
-                    src = reg_source(ins, ins.index(rdi), mm.group(1))
-                    if src is not None and src.mnemonic == "mov" and rip_target(src) == GOT_STATIC_CONFIG:
+                    defs = cfg_defs(ins, ins.index(rdi), mm.group(1))
+                    if defs == {"GOT_SC"}:
                         cls = "STATIC_CONFIG"
+                    elif "GOT_SC" in defs:
+                        cls = "partial_GOT_SC"
+                    else:
+                        cls = "unresolved"
             per_vt[vt][cls] += 1
             if cls == "STATIC_CONFIG":
                 proven_fdes[vt].add(fs)
