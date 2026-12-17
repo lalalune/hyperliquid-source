@@ -3,7 +3,9 @@
 - Component ID: `consensus` (acceptance issue #3926), task RE-008.
 - Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
-- Base commits: `13d77f4c8` (emulation), `600a93835d` (vectors V43..V46, Rust comparison).
+- Base commits: `13d77f4c8` (emulation), `600a93835d` (vectors V43..V46, Rust comparison),
+  `9d1b5c9ae6` (vote time through `RoundState`); packed block time in `PendingBlockHeader`
+  (this update).
 - Claim status: observations from interpreting the target bytes with stubbed callees. Helper
   names (chrono `signed_duration_since`, time addition) and the packed date encoding are
   inferences that the executed helpers and the `.rodata` table support.
@@ -111,20 +113,27 @@ the leap-day table address of `0x162a290`.
 `advance_round` (`0x2e19920`) uses, so the earliest vote time one path writes is the value
 the other reads. `HotStuffVoteState` no longer has `last_voted_round`, `min_vote_time_nanos`
 or `vote_pacing_enabled`, and `VoteEmitted` reports `new_min_vote_time` as a packed time. The
-drift is `unix_duration_since(block time, clock)` in `round_progression.rs`:
-`packed_day_number` (the cycle, table formula and ordinal of `0x162a290`) and chrono's
-leap-second rule in exact nanoseconds, rejected above 3.5e9. `drift_nanos` saturates at
-`u64::MAX`. `packed_from_unix_nanos` converts Unix nanoseconds to the packed form with
-chrono's year flags; it is not a target routine.
+block time is `PendingBlockHeader::time`, the packed `NaiveDateTime` of block `+0x110`
+(date, second, nanosecond) as the target stores it, so times before 1970, inside a leap
+second and up to `+262142-12-31` reach the vote path unchanged. The genesis bound is
+`time <= PACKED_UNIX_EPOCH` and the parent order `child.time <= parent.time`, both as
+(signed date, second, nanosecond) tuples like `0x2e07e86..0x2e07f48`. The drift is
+`packed_duration_since(block time, clock)` in `round_progression.rs`: `packed_day_number`
+(the cycle, table formula and ordinal of `0x162a290`) and chrono's leap-second rule in exact
+nanoseconds, rejected above 3.5e9. `drift_nanos` saturates at `u64::MAX`.
+`packed_from_unix_nanos` converts Unix nanoseconds to the packed form with chrono's year
+flags for tests that keep Unix time; it is not a target routine. The former
+`unix_duration_since` (Unix nanoseconds against the packed clock) is gone with the Unix
+field.
 
-`tests/vote_time_vectors.rs` replays `vote.tsv`: for 45 of the 46 vectors it builds the
-block with `PendingBlockHeader::from_block`, runs `try_vote` and requires the exit, the whole
-`RoundState` afterwards (only `last_voted_round` and `min_vote_time` may change), the stake
-and proposer call rounds in order, and the vote's block, QC and set rounds, hash byte and
-recipient. Wherever the target reached `0x2e0849c` it also requires the f64 rebuilt from the
-model's duration to have the emulated bits. V38's block time (`+262142-12-31`) does not fit
-`timestamp_nanos`, so for V38 only the write and the drift are checked through the helpers.
-A second test shows the f64 and nanosecond comparisons agree within 1,000 ns of both
+`tests/vote_time_vectors.rs` replays `vote.tsv`: for all 46 vectors it builds the block
+with `PendingBlockHeader::from_block` from the emulated packed block time, runs `try_vote`
+and requires the exit, the whole `RoundState` afterwards (only `last_voted_round` and
+`min_vote_time` may change), the stake and proposer call rounds in order, and the vote's
+block, QC and set rounds, hash byte and recipient. Wherever the target reached `0x2e0849c`
+it also requires the f64 rebuilt from the model's duration to have the emulated bits. V38
+(block and clock on `+262142-12-31`) now votes through `try_vote` and writes
+`NaiveDateTime::MAX`. A second test shows the f64 and nanosecond comparisons agree within 1,000 ns of both
 boundaries. A third test round-trips every representable packed time of the vectors and the
 year ends 2027, 2029, 2031, 2099 and 2399 that `0x16290d0` produced in the advance packet
 (A45..A49) through `packed_from_unix_nanos`. `rust_controls.py` applies 13 single-statement
@@ -134,24 +143,26 @@ pacing byte) and each fails the replay (`rust-controls.log`).
 
 Existing tests were moved to the joined API: `vote_batches.rs`, `vote_stakes.rs`,
 `vote_order.rs`, `vote_certificate.rs`, `vote_drift.rs` (now with a packed clock and a
-leap-second case) and the unit test in `voting.rs`.
+leap-second case) and the unit test in `voting.rs`. With the packed field, test fixtures
+that keep Unix nanoseconds convert them with `packed_from_unix_nanos`, and the two
+`compare.rs` replays of `RE-008-node115-hotstuff-vote-and-qc` (`proposal-prefix-watermark`,
+`timeout-proposal-ancestry`) store `PACKED_UNIX_EPOCH` where they stored 0; both reproduce
+their retained `trace.log` and `compare.log` unchanged.
 
 ## Results and limitations
 
 - 46/46 vectors run to a classified exit; 12/12 target mutations are detected.
-- Rust: 45/46 vectors replayed through `try_vote` with matching exits, round state, calls and
-  votes (20 votes, 19 earliest vote time writes); V38's write through the helper; all 32
-  emulated drift values match bit for bit; 13/13 model mutations are detected; `cargo test`
-  for `node115-consensus` passes (127 tests).
-- `PendingBlockHeader::timestamp_nanos` remains Unix nanoseconds, so block times before 1970,
-  inside a leap second or after 2554 cannot reach `try_vote`; the target reads a packed
-  `NaiveDateTime` at block `+0x110`. The vote message is returned in `VoteEmitted`, not
-  queued in `RoundState::outbound`.
+- Rust: 46/46 vectors replayed through `try_vote` with matching exits, round state, calls and
+  votes (20 votes, V38 included; each writes the earliest vote time, 19 change it and V02
+  rewrites the epoch); all 32 emulated drift values
+  match bit for bit; 13/13 model mutations are detected; `cargo test` for
+  `node115-consensus` passes (129 tests).
+- The vote message is returned in `VoteEmitted`, not queued in `RoundState::outbound`.
 - Stubs stand in for hashing, signing, the stake set, membership and proposer selection, so
   their own semantics are not checked here. Batches, parent lookups (`0x24c5ba0`), requests
   (`0x2e20050`) and the tree form of the pending map are not exercised. No byte-window
   registration or progress gate is claimed.
 
-Next question: should `PendingBlockHeader` carry the packed block time from `+0x110`, so the
-parent time order at `0x2e07eeb..0x2e07f39` can be emulated and replayed with leap-second and
-pre-1970 block times?
+Next question: with a nonzero parent hash, does the parent order at `0x2e07eeb..0x2e07f39`
+follow the same tuple order for leap-second and pre-1970 block times, through the ring
+search `0x24c5ba0`, and does the model's `child.time <= parent.time` replay it?

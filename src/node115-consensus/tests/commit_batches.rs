@@ -1,5 +1,6 @@
 use node115_consensus::{
     commit::TwoChainCommitOutcome,
+    round_progression::PACKED_UNIX_EPOCH,
     voting::{
         HotStuffVoteState, PendingBlockHeader, QcSummary, StoredQc,
         batch_lookup::{BatchMap, BatchStore, BatchValue, PrimaryValue},
@@ -25,7 +26,7 @@ fn fixture() -> (HotStuffVoteState, BatchStore) {
                 parent_round: u64::from(i - 1),
                 block_round: i.into(),
                 validator_set_round: 0,
-                timestamp_nanos: 0,
+                time: PACKED_UNIX_EPOCH,
                 tx_hashes: vec![[10; 32], [11; 32]],
             },
         );

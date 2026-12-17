@@ -1,3 +1,4 @@
+use node115_consensus::round_progression::PACKED_UNIX_EPOCH;
 use node115_consensus::voting::{HotStuffVoteState, PendingBlockHeader, ProposalStep};
 fn main() {
     for sizes in [
@@ -26,7 +27,7 @@ fn main() {
                                 parent_round: parent,
                                 block_round: parent.saturating_add(1),
                                 validator_set_round: 0,
-                                timestamp_nanos: 0,
+                                time: PACKED_UNIX_EPOCH,
                                 tx_hashes: vec![[7; 32]; count],
                             },
                         );
