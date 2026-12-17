@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 188,453 | 211 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 56,885 | 289 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 112,472 | 424 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 115,330 | 520 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 115,973 | 522 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 54,034 | 250 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 39,544 | 158 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
@@ -80,9 +80,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,717,959/83,719,936 bytes (36.69133%). Raw-equal positions: 30,243,586/83,719,936 (36.12471%). Whole ELF reproduced: no.
+Compared .text: 30,718,602/83,719,936 bytes (36.69210%). Raw-equal positions: 30,244,188/83,719,936 (36.12543%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 79,683 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 79,685 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79788,5 +79788,7 @@ Of 135,313 node #115 unwind-index entries, 79,683 start at the address of a comp
 | [Thread entry of the checkpoint worker (0x561fed0)](../research/work-items/RE-012-node115-node-checkpoint-worker/records.json) | `0x561fed0..0x5620073` | sysroot-crate rebuild | 378/419 (90.21%) |
 | [Drop of the unstarted checkpoint thread (0x562abd0)](../research/work-items/RE-012-node115-node-checkpoint-worker/records.json) | `0x562abd0..0x562ac42` | sysroot-crate rebuild | 97/114 (85.09%) |
 | [Spawn hooks of the checkpoint thread (0x4d99160)](../research/work-items/RE-012-node115-node-checkpoint-worker/records.json) | `0x4d99160..0x4d99182` | sysroot-crate rebuild | 30/34 (88.24%) |
+| [SpotClearinghouse hold reservation (raise hold_wei while hold+wei fits total_wei) (0x3bf4b00)](../research/work-items/RE-007-node115-risk-spot-hold-reserve/records.json) | `0x3bf4b00..0x3bf4c25` | first-party clean-room rebuild | 270/293 (92.15%) |
+| [SpotClearinghouse keyed refresh (rebuild the u32-keyed map at +0x4d0, then a parallel sweep over user states) (0x3bfa110)](../research/work-items/RE-007-node115-risk-spot-keyed-refresh/records.json) | `0x3bfa110..0x3bfa26e` | first-party clean-room rebuild | 332/350 (94.86%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
