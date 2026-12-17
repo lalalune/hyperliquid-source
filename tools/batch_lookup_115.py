@@ -158,6 +158,37 @@ def run_batch(n, skip, flag, probe_present, probe_pass, driver,
     n = _exact(n, "range size")
     if n < 0:
         raise ValueError("range size must be non-negative")
+    # The model inputs are a skip set and index-keyed dicts. A dict
+    # skip silently skips its keys, a list skip treats True as index
+    # 1, a non-dict probe/driver map dies with AttributeError only
+    # after earlier entries were counted, and a mistyped driver
+    # outcome silently reads as "next". Refuse every malformed
+    # shape before the probe counts or the driver installs
+    # anything, like the exact-integer refusals above.
+    if type(skip) not in (set, frozenset) or any(
+            type(i) is not int for i in skip):
+        raise ValueError("skip must be a set of exact integer indices")
+    if type(probe_present) is not bool:
+        raise ValueError("probe_present must be a bool")
+    for name, table in (("probe_pass", probe_pass),
+                        ("driver", driver),
+                        ("second_word", second_word)):
+        if type(table) is not dict or any(
+                type(i) is not int for i in table):
+            raise ValueError(
+                "%s must be a dict keyed by exact integer indices" % name)
+    if any(type(v) is not bool for v in probe_pass.values()):
+        raise ValueError("probe_pass values must be bools")
+    if any(v not in ("sweep", "status6", "next")
+           for v in driver.values()):
+        raise ValueError(
+            "driver outcomes must be 'sweep', 'status6' or 'next'")
+    for v in second_word.values():
+        _exact(v, "second word")
+    # f10/options78 are qwords: a non-integer f10 was returned
+    # verbatim on the no-sweep arm instead of being refused.
+    f10 = _exact(f10, "f10") & MASK64
+    _exact(options78, "options78")
     clear = [i for i in range(n) if i not in skip]
     done = set()
     counters = {"hit": 0, "miss": 0}

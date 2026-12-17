@@ -1,5 +1,5 @@
 //! Staking signer gate (0x3c3b2b0) and CSigner wrapper (0x2b70940).
-use super::history::StakeHistory;
+use super::history::{HistoryRows, StakeHistory};
 use crate::{
     ActiveValidatorStake, Address, DelegationState, JailingAction, JailingError, JailingTime,
     ValidatorLifecycleState,
@@ -11,6 +11,14 @@ use std::collections::{BTreeMap, BTreeSet};
 pub struct StakeRow {
     pub limit: Option<usize>,
     pub active: BTreeMap<Address, ActiveValidatorStake>,
+}
+
+impl StakeRow {
+    fn current_total(&self) -> Option<u64> {
+        crate::rewards::checked_epoch_stake_total(
+            self.active.values().map(|stake| stake.current_stake),
+        )
+    }
 }
 
 /// Live profiles and the chain's protected owners reside on ValidatorLifecycleState.
@@ -60,6 +68,41 @@ impl StakingView<'_> {
         state.signer_weights(&state.select_epoch_owners(active, limit, self.delegations))
     }
 
+    /// Rate on a triggered stage, before capture. At 0x22ed92d only tag 1
+    /// looks up the owner +0x88 key. This map uses exact keys, independently
+    /// of the predecessor rule for the epoch. Assume sorted, unique ring keys.
+    /// Supply the nonzero period that was used to trigger this stage.
+    #[must_use]
+    pub fn stage_reward_rate(
+        &self,
+        tag: u32,
+        key: u64,
+        references: &HistoryRows<u64>,
+        stage_period_ms: u64,
+    ) -> Option<f64> {
+        let reference = match references {
+            _ if tag != 1 => None,
+            HistoryRows::Ring(rows) => rows
+                .binary_search_by_key(&key, |pair| pair.0)
+                .ok()
+                .map(|index| rows[index].1),
+            HistoryRows::Tree(rows) => rows.get(&key).copied(),
+        };
+        // 0x422c363 forwards the pair. 0x3c3837d resolves history before
+        // 0x3c38390 checks presence. Only a hit reaches the current-stake fold.
+        let (_, row) = self.history.resolve(self.clock)?;
+        let Some(reference) = reference else {
+            return Some(0.0);
+        };
+        crate::rewards::reward_rate_per_step(
+            true,
+            true,
+            row.current_total(),
+            reference,
+            stage_period_ms,
+        )
+    }
+
     /// Read on a stage bucket advance, before the same tick's capture.
     /// Both 0x3c3837d and 0x422c396 use the stored round. Neither falls
     /// back to live stakes. The immutable view lets us share the lookup.
@@ -67,9 +110,7 @@ impl StakingView<'_> {
         let (&round, row) = self.history.resolve(self.clock)?;
         Some(RewardSnapshot {
             round,
-            current_total: crate::rewards::checked_epoch_stake_total(
-                row.active.values().map(|stake| stake.current_stake),
-            ),
+            current_total: row.current_total(),
             minimum_stakes: row
                 .active
                 .iter()
