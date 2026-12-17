@@ -40,6 +40,17 @@ class RecordCopyTest(unittest.TestCase):
         self.assertEqual(tracker["strings"], {})
         self.assertEqual(out["freed"], [])
 
+    def test_copy_state_stops_at_first_nul(self):
+        for text, expected in (("a\0b", "a"), ("\0tail", ""), ("abc", "abc")):
+            tracker = new_tracker()
+            ident = alloc(tracker, text)
+            src = {"field32": 5, "field16": 0, "text": ident}
+            dest = {}
+            copy_record(dest, src, tracker)
+            self.assertNotEqual(dest["text"], ident)
+            self.assertEqual(tracker["strings"][dest["text"]], expected)
+            self.assertEqual(tracker["strings"][ident], text)
+
     def test_empty_string_clones(self):
         tracker = new_tracker()
         src_id = alloc(tracker, "")

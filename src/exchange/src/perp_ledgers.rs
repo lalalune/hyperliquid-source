@@ -82,7 +82,7 @@ pub(crate) fn publish_user(
     if dex != 0 {
         *aggregate = house.fill_fee_counters.aggregate;
     }
-    if let Some(index) = house.margin.leverage_index.get(&user) {
+    if let Some(index) = house.exposure_user(&user) {
         ledger.reserves.insert(user, index.aggregate);
     } else {
         ledger.reserves.remove(&user);
@@ -111,3 +111,6 @@ pub(crate) fn publish_user(
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod isolated_reduction;

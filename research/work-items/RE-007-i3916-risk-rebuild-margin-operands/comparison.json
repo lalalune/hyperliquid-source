@@ -1,0 +1,646 @@
+{
+  "work_item": "RE-007-i3916-risk-rebuild-margin-operands",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--crate-type=lib",
+    "--edition=2021",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=on",
+    "-C",
+    "codegen-units=16",
+    "--emit=obj",
+    "research/work-items/RE-007-i3916-risk-rebuild-margin-operands/probe.rs"
+  ],
+  "sources": {
+    "research/work-items/RE-007-i3916-risk-rebuild-margin-operands/probe.rs": "3c213f48e26c8936866bd89784a5d538f7566b8ae4e6a954981ee354403c08e5",
+    "research/work-items/RE-007-node115-margin-consumers/verify.py": "63a790c043504814bf9c8d3e82cc296fe3064fa6b0e622ef579196db932abe39",
+    "src/clearinghouse/src/margin_tiers.rs": "0cfb3fbf9e6bc94cb6320bcadb9f26af9760a0efc4002e3ad2d9f32d39a65d07",
+    "src/clearinghouse/src/margin_resolver.rs": "f9a24cf880c182e36f939d9b5a398e0dd62ce36e8e9184f1544020e227c2b10a",
+    "src/clearinghouse/src/margin_user_state.rs": "dded0d5b13ab793f82b0d9e8cf8cb289cbbf20250250c1259a5f671481c72f45",
+    "src/clearinghouse/src/position_summary.rs": "c2aaff638716fc4a88eb5b54e7bfdad80db6e5042fc81b0653615b98de077583"
+  },
+  "capstone": "5.0.7",
+  "bindings": {
+    "range": 63799504,
+    "navigate94": 105311240,
+    "navigate95": 105311264,
+    "tier_missing": 105309032,
+    "unwrap": 105773104,
+    "report": 105795240,
+    "saturation": 105309080
+  },
+  "locations": {
+    "navigate94": {
+      "suffix": "alloc/src/collections/btree/navigate.rs",
+      "line": 94,
+      "column": 52,
+      "candidates": [
+        105311240,
+        105527160
+      ],
+      "selected": 105311240,
+      "status": "disjoint instruction witness"
+    },
+    "navigate95": {
+      "suffix": "alloc/src/collections/btree/navigate.rs",
+      "line": 95,
+      "column": 51,
+      "candidates": [
+        105311264,
+        105527184
+      ],
+      "selected": 105311264,
+      "status": "disjoint instruction witness"
+    },
+    "tier_missing": {
+      "suffix": "l1/src/clearinghouse/margin_table.rs",
+      "line": 145,
+      "column": 105,
+      "candidates": [
+        105309032
+      ],
+      "selected": 105309032,
+      "status": "disjoint instruction witness"
+    },
+    "saturation": {
+      "suffix": "l1/src/qtys/impl_ntl.rs",
+      "line": 26,
+      "column": 1,
+      "candidates": [
+        105309080,
+        105429608,
+        105461144
+      ],
+      "selected": 105309080,
+      "status": "nearest-pool inference"
+    }
+  },
+  "witnesses": [
+    {
+      "owner_fde": {
+        "fde": 18954440,
+        "cie": 17028612,
+        "start": 58465120,
+        "end": 58465601,
+        "lsda": 2927452
+      },
+      "pc": 58465329,
+      "bytes": "e89a645100",
+      "instruction": "call 0x3cd80d0",
+      "destination": 63799504
+    },
+    {
+      "owner_fde": {
+        "fde": 18954440,
+        "cie": 17028612,
+        "start": 58465120,
+        "end": 58465601,
+        "lsda": 2927452
+      },
+      "pc": 58465558,
+      "bytes": "488d3debceca02",
+      "instruction": "lea rdi, [rip + 0x2caceeb]",
+      "destination": 105311240
+    },
+    {
+      "owner_fde": {
+        "fde": 18954440,
+        "cie": 17028612,
+        "start": 58465120,
+        "end": 58465601,
+        "lsda": 2927452
+      },
+      "pc": 58465571,
+      "bytes": "488d3df6ceca02",
+      "instruction": "lea rdi, [rip + 0x2cacef6]",
+      "destination": 105311264
+    },
+    {
+      "owner_fde": {
+        "fde": 18954440,
+        "cie": 17028612,
+        "start": 58465120,
+        "end": 58465601,
+        "lsda": 2927452
+      },
+      "pc": 58465586,
+      "bytes": "488d3d2fc6ca02",
+      "instruction": "lea rdi, [rip + 0x2cac62f]",
+      "destination": 105309032
+    },
+    {
+      "owner_fde": {
+        "fde": 15454628,
+        "cie": 13266648,
+        "start": 71874560,
+        "end": 71874919,
+        "lsda": null
+      },
+      "pc": 71874863,
+      "bytes": "ff15fb3e0502",
+      "instruction": "call qword ptr [rip + 0x2053efb]",
+      "destination": 105773104
+    },
+    {
+      "owner_fde": {
+        "fde": 15454628,
+        "cie": 13266648,
+        "start": 71874560,
+        "end": 71874919,
+        "lsda": null
+      },
+      "pc": 71874905,
+      "bytes": "ff1549950502",
+      "instruction": "call qword ptr [rip + 0x2059549]",
+      "destination": 105795240
+    }
+  ],
+  "records": [
+    {
+      "function": "backstop",
+      "start": 59462400,
+      "end": 59462825,
+      "fde": {
+        "fde": 18996356,
+        "cie": 17028612,
+        "start": 59462400,
+        "end": 59462825,
+        "lsda": 2948432
+      },
+      "source_offset": 0,
+      "source_sha256": "08ca12cb7657155e002d9104fbbb8284be11bbd44bc5a7ffa1ece61110bdc932",
+      "placed_sha256": "5ea2f03724183fab2501f7608a167962b44a01fc8f5888e74c06dcb6dc0899d0",
+      "target_sha256": "5ea2f03724183fab2501f7608a167962b44a01fc8f5888e74c06dcb6dc0899d0",
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN5probe16position_summary10tier_range17h8b40b485a7217dbfE",
+          "role": "range",
+          "location_hex": null,
+          "destination": 63799504,
+          "status": "witnessed"
+        },
+        {
+          "offset": 101,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.ca5c036628b999fdaa1faf9b963fcac2.3.llvm.3099497097409014157",
+          "role": "navigate94",
+          "location_hex": "00000000000000005f000000000000005e00000034000000",
+          "destination": 105311240,
+          "status": "witnessed"
+        },
+        {
+          "offset": 107,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "role": "unwrap",
+          "location_hex": null,
+          "destination": 105773104,
+          "status": "witnessed"
+        },
+        {
+          "offset": 167,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.ca5c036628b999fdaa1faf9b963fcac2.4.llvm.3099497097409014157",
+          "role": "navigate95",
+          "location_hex": "00000000000000005f000000000000005f00000033000000",
+          "destination": 105311264,
+          "status": "witnessed"
+        },
+        {
+          "offset": 173,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "role": "unwrap",
+          "location_hex": null,
+          "destination": 105773104,
+          "status": "witnessed"
+        },
+        {
+          "offset": 265,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.2726bdb561f9babbb1a4db36919cc96f.6",
+          "role": "saturation",
+          "location_hex": "000000000000000070000000000000007700000009000000",
+          "destination": 105309080,
+          "status": "inferred"
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5probe16position_summary17report_saturation17h9b6192e5d4eb5502E",
+          "role": "report",
+          "location_hex": null,
+          "destination": 105795240,
+          "status": "witnessed"
+        },
+        {
+          "offset": 348,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.2726bdb561f9babbb1a4db36919cc96f.2",
+          "role": "tier_missing",
+          "location_hex": "00000000000000007000000000000000720000001a000000",
+          "destination": 105309032,
+          "status": "witnessed"
+        },
+        {
+          "offset": 354,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "role": "unwrap",
+          "location_hex": null,
+          "destination": 105773104,
+          "status": "witnessed"
+        },
+        {
+          "offset": 361,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.2726bdb561f9babbb1a4db36919cc96f.5",
+          "role": "saturation",
+          "location_hex": "000000000000000070000000000000008d00000009000000",
+          "destination": 105309080,
+          "status": "inferred"
+        },
+        {
+          "offset": 369,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5probe16position_summary17report_saturation17h9b6192e5d4eb5502E",
+          "role": "report",
+          "location_hex": null,
+          "destination": 105795240,
+          "status": "witnessed"
+        }
+      ],
+      "unplaced": {
+        "bytes": 425,
+        "raw_equal_bytes": 382,
+        "relocation_bytes": 44,
+        "non_relocation_bytes": 381,
+        "equal_non_relocation_bytes": 381,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          46,
+          47,
+          48,
+          101,
+          102,
+          103,
+          104,
+          107,
+          108,
+          109,
+          110,
+          167,
+          168,
+          169,
+          170,
+          173,
+          174,
+          175,
+          176,
+          265,
+          266,
+          267,
+          268,
+          275,
+          276,
+          277,
+          278,
+          348,
+          349,
+          350,
+          351,
+          354,
+          355,
+          356,
+          357,
+          361,
+          362,
+          363,
+          364,
+          369,
+          370,
+          371,
+          372
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "conservative": {
+        "bytes": 425,
+        "raw_equal_bytes": 417,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 417,
+        "equal_non_relocation_bytes": 417,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          265,
+          266,
+          267,
+          268,
+          361,
+          362,
+          363,
+          364
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "inferred_placement": {
+        "bytes": 425,
+        "raw_equal_bytes": 425,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 425,
+        "equal_non_relocation_bytes": 425,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "controls": [
+        "shift operand 46",
+        "shift operand 101",
+        "shift operand 107",
+        "shift operand 167",
+        "shift operand 173",
+        "shift operand 265",
+        "shift operand 275",
+        "shift operand 348",
+        "shift operand 354",
+        "shift operand 361",
+        "shift operand 369",
+        "short",
+        "opcode",
+        "wrong VA"
+      ],
+      "reversible": true
+    },
+    {
+      "function": "maintenance",
+      "start": 59462832,
+      "end": 59463155,
+      "fde": {
+        "fde": 18996416,
+        "cie": 17028612,
+        "start": 59462832,
+        "end": 59463155,
+        "lsda": 2948456
+      },
+      "source_offset": 425,
+      "source_sha256": "840a4a26c3fa64e5692ecad9c2ce49ffd6c3137eb9fcf3dbd8380f471c56caab",
+      "placed_sha256": "e2a38bc8106d8f383df9a66180c06f9a138e0bfb8235cde403971c2427736f4a",
+      "target_sha256": "e2a38bc8106d8f383df9a66180c06f9a138e0bfb8235cde403971c2427736f4a",
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": ".text._ZN5probe16position_summary10tier_range17h8b40b485a7217dbfE",
+          "role": "range",
+          "location_hex": null,
+          "destination": 63799504,
+          "status": "witnessed"
+        },
+        {
+          "offset": 102,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.ca5c036628b999fdaa1faf9b963fcac2.3.llvm.3099497097409014157",
+          "role": "navigate94",
+          "location_hex": "00000000000000005f000000000000005e00000034000000",
+          "destination": 105311240,
+          "status": "witnessed"
+        },
+        {
+          "offset": 108,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "role": "unwrap",
+          "location_hex": null,
+          "destination": 105773104,
+          "status": "witnessed"
+        },
+        {
+          "offset": 168,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": "anon.ca5c036628b999fdaa1faf9b963fcac2.4.llvm.3099497097409014157",
+          "role": "navigate95",
+          "location_hex": "00000000000000005f000000000000005f00000033000000",
+          "destination": 105311264,
+          "status": "witnessed"
+        },
+        {
+          "offset": 174,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "role": "unwrap",
+          "location_hex": null,
+          "destination": 105773104,
+          "status": "witnessed"
+        },
+        {
+          "offset": 258,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.2726bdb561f9babbb1a4db36919cc96f.6",
+          "role": "saturation",
+          "location_hex": "000000000000000070000000000000007700000009000000",
+          "destination": 105309080,
+          "status": "inferred"
+        },
+        {
+          "offset": 266,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_ZN5probe16position_summary17report_saturation17h9b6192e5d4eb5502E",
+          "role": "report",
+          "location_hex": null,
+          "destination": 105795240,
+          "status": "witnessed"
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.2726bdb561f9babbb1a4db36919cc96f.2",
+          "role": "tier_missing",
+          "location_hex": "00000000000000007000000000000000720000001a000000",
+          "destination": 105309032,
+          "status": "witnessed"
+        },
+        {
+          "offset": 317,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "role": "unwrap",
+          "location_hex": null,
+          "destination": 105773104,
+          "status": "witnessed"
+        }
+      ],
+      "unplaced": {
+        "bytes": 323,
+        "raw_equal_bytes": 288,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 287,
+        "equal_non_relocation_bytes": 287,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          46,
+          47,
+          48,
+          102,
+          103,
+          104,
+          105,
+          108,
+          109,
+          110,
+          111,
+          168,
+          169,
+          170,
+          171,
+          174,
+          175,
+          176,
+          177,
+          258,
+          259,
+          260,
+          261,
+          266,
+          267,
+          268,
+          269,
+          311,
+          312,
+          313,
+          314,
+          317,
+          318,
+          319,
+          320
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "conservative": {
+        "bytes": 323,
+        "raw_equal_bytes": 319,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 319,
+        "equal_non_relocation_bytes": 319,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          258,
+          259,
+          260,
+          261
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "inferred_placement": {
+        "bytes": 323,
+        "raw_equal_bytes": 323,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 323,
+        "equal_non_relocation_bytes": 323,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      },
+      "controls": [
+        "shift operand 46",
+        "shift operand 102",
+        "shift operand 108",
+        "shift operand 168",
+        "shift operand 174",
+        "shift operand 258",
+        "shift operand 266",
+        "shift operand 311",
+        "shift operand 317",
+        "short",
+        "opcode",
+        "wrong VA"
+      ],
+      "reversible": true
+    }
+  ],
+  "alternative_pool_controls": [
+    {
+      "function": "backstop",
+      "location": 105429608,
+      "rejected": true
+    },
+    {
+      "function": "maintenance",
+      "location": 105429608,
+      "rejected": true
+    },
+    {
+      "function": "backstop",
+      "location": 105461144,
+      "rejected": true
+    },
+    {
+      "function": "maintenance",
+      "location": 105461144,
+      "rejected": true
+    }
+  ],
+  "precondition_controls": [
+    "wrong digest",
+    "scored body read 0x38b5300",
+    "scored body read 0x38b54b0"
+  ],
+  "limitations": [
+    "3 saturation Location operands use an explicit nearest-pool inference",
+    "helper bodies and their internal relocations are not reconstructed by this placement",
+    "range helper remains unequal extent; reporter uses local stderr",
+    "exception metadata, original linking, full component and whole ELF identity remain open"
+  ]
+}

@@ -1,0 +1,97 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU c++filt (GNU Binutils) 2.47
+capstone 5.0.7
+Two separate locked offline release builds
+Build 1
+JEMALLOC_OVERRIDE SHA256
+7a348674d21c469b8c945597606f5df779e676ab391d6c33f5c9daa5da1c507e
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling find-msvc-tools v0.1.16 (src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling cc v1.12.0 (src/node115-consensus/vendor/cc-1.12.0)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp v0.8.14 (src/node115-db/vendor/rmp-0.8.14)
+warning: struct `MarkerWriteError` is never constructed
+warning: `rmp` (lib) generated 1 warning
+   Compiling equivalent v1.0.3 (src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling hashbrown v0.15.2 (src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling indexmap v2.7.1 (src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling alt_u256 v0.0.0 (research/work-items/RE-007-node115-dex-registry-identity-batch-9/harness/u)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling alt_state_decode v0.0.0 (research/work-items/RE-007-node115-dex-registry-identity-batch-9/harness/l)
+   Compiling alt_state_decode_bin v0.0.0 (research/work-items/RE-007-node115-dex-registry-identity-batch-9/harness/b)
+    Finished `release` profile [optimized] target(s) in 54.73s
+Object count and SHA256 of sorted object manifest
+49
+c5ed0d00f2b3a119290b3a978ceebe94b7966e701638ef888d1068276c7f9c62  -
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 4 source candidates, 98 equal-length FDEs, 3 matches
+0x22a3a80 233/241 raw, 233/233 literals, 2 unresolved fields, previous 232
+Three direct caller and payload paths, 1 equivalent peer, 1 different-size control
+Rejected 233 corruptions, 2 missing operands, 2 shifted extents, 12 swapped references
+a317cbaa2d4f0b266884485b073659e56edd20bfbd3f30ab309f3e84739c9766 comparison.json
+9d73c60330808cc4ea1a4da6c7d3739e0e478a58ad0d094b7ce56b4c7ec5913d bodies.bin
+Build 2
+JEMALLOC_OVERRIDE SHA256
+7c6509770c67a254eb7f7c3c82c95c19bd6db1b55b3c1d6aa4824c21213772b6
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling autocfg v1.5.1 (src/node-runtime/vendor/autocfg-1.5.1)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling num-traits v0.2.19 (src/node-runtime/vendor/num-traits-0.2.19)
+   Compiling paste v1.0.15 (src/node115-l1-block-number-precompile/vendor/paste-1.0.15)
+   Compiling find-msvc-tools v0.1.16 (src/node115-consensus/vendor/find-msvc-tools-0.1.16)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling shlex v2.0.1 (src/node115-consensus/vendor/shlex-2.0.1)
+   Compiling cc v1.12.0 (src/node115-consensus/vendor/cc-1.12.0)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling libc v0.2.191 (src/net-utils/vendor/libc-0.2.191)
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemalloc-sys-0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7)
+   Compiling byteorder v1.5.0 (src/node-runtime/vendor/byteorder-1.5.0)
+   Compiling rmp v0.8.14 (src/node115-db/vendor/rmp-0.8.14)
+warning: struct `MarkerWriteError` is never constructed
+warning: `rmp` (lib) generated 1 warning
+   Compiling equivalent v1.0.3 (src/node115-risk-spot-hold-reserve/vendor/equivalent-1.0.3)
+   Compiling hashbrown v0.15.2 (src/node115-risk-spot-hold-reserve/vendor/hashbrown-0.15.2)
+   Compiling indexmap v2.7.1 (src/node115-risk-spot-hold-reserve/vendor/indexmap-2.7.1)
+   Compiling rmp-serde v1.3.0 (src/node-runtime/vendor/rmp-serde-1.3.0)
+   Compiling alt_u256 v0.0.0 (research/work-items/RE-007-node115-dex-registry-identity-batch-9/harness/u)
+   Compiling tikv-jemallocator v0.6.0 (src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0)
+warning: unexpected `cfg` condition value: `mipsel`
+warning: unexpected `cfg` condition value: `powerpc64le`
+warning: `tikv-jemallocator` (lib) generated 2 warnings
+   Compiling alt_state_decode v0.0.0 (research/work-items/RE-007-node115-dex-registry-identity-batch-9/harness/l)
+   Compiling alt_state_decode_bin v0.0.0 (research/work-items/RE-007-node115-dex-registry-identity-batch-9/harness/b)
+    Finished `release` profile [optimized] target(s) in 47.30s
+Object count and SHA256 of sorted object manifest
+49
+c5ed0d00f2b3a119290b3a978ceebe94b7966e701638ef888d1068276c7f9c62  -
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 4 source candidates, 98 equal-length FDEs, 3 matches
+0x22a3a80 233/241 raw, 233/233 literals, 2 unresolved fields, previous 232
+Three direct caller and payload paths, 1 equivalent peer, 1 different-size control
+Rejected 233 corruptions, 2 missing operands, 2 shifted extents, 12 swapped references
+a317cbaa2d4f0b266884485b073659e56edd20bfbd3f30ab309f3e84739c9766 comparison.json
+9d73c60330808cc4ea1a4da6c7d3739e0e478a58ad0d094b7ce56b4c7ec5913d bodies.bin

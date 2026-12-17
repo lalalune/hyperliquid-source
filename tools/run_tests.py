@@ -105,11 +105,41 @@ def test_command(python, start, path):
             '-p', path.name if path is not None else 'test*.py', '-v']
 
 
-def run(start):
-    files = test_files(start)
+def select_files(files, shard=None, only=None):
+    """Return one deterministic slice of the suite, or the named files only.
+
+    The union of all N shards is exactly the full inventory. An unknown name in
+    `only` is an error, so a typo cannot pass as an empty run.
+    """
+    if only is not None:
+        names = {path.name: path for path in files}
+        missing = sorted(name for name in only if Path(name).name not in names)
+        if missing:
+            raise ValueError('not in the test inventory: ' + ', '.join(missing))
+        files = [names[name] for name in sorted({Path(name).name for name in only})]
+    if shard is not None:
+        index, count = shard
+        files = files[index - 1::count]
+    return files
+
+
+def parse_shard(text):
+    match = re.fullmatch(r'(\d+)/(\d+)', text)
+    if match:
+        index, count = map(int, match.groups())
+        if 1 <= index <= count:
+            return index, count
+    raise argparse.ArgumentTypeError('use I/N with 1 <= I <= N, for example 3/16')
+
+
+def run(start, shard=None, only=None):
+    files = select_files(test_files(start), shard, only)
+    if not files and (shard is not None or only is not None):
+        print('Isolated unittest discovery: no files selected.', file=sys.stderr, flush=True)
+        return 0
     # The stdlib helper also preserves -O/-B/-W/-X, as for multiprocessing.
     python = [sys.executable, *subprocess._args_from_interpreter_flags()]
-    failed = 0
+    failed = []
     # Even an empty directory keeps this interpreter's standard unittest result.
     for ordinal, path in enumerate(files or [None], 1):
         if path is not None:
@@ -128,23 +158,29 @@ def run(start):
                 raise
         except OSError as error:
             print(f'Could not start unittest child: {error}', file=sys.stderr, flush=True)
-            failed += 1
+            failed.append(path.name if path is not None else str(start))
         else:
             if returncode:
                 print(f'Unittest child exited with status {returncode}',
                       file=sys.stderr, flush=True)
-                failed += 1
-    print(f'\nIsolated unittest discovery: {len(files)} files attempted; {failed} failed.',
+                failed.append(path.name if path is not None else str(start))
+    print(f'\nIsolated unittest discovery: {len(files)} files attempted; {len(failed)} failed.',
           file=sys.stderr, flush=True)
+    for name in failed:
+        print(f'FAILED FILE: {name}', file=sys.stderr, flush=True)
     return int(bool(failed))
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('start_directory', nargs='?', type=Path, default=Path('tests'))
+    parser.add_argument('--shard', type=parse_shard, metavar='I/N',
+                        help='run every Nth file starting at the Ith, so N runs cover the suite')
+    parser.add_argument('--only', nargs='*', metavar='FILE',
+                        help='run only these files from the start directory')
     args = parser.parse_args(argv)
     try:
-        return run(args.start_directory)
+        return run(args.start_directory, args.shard, args.only)
     except ValueError as error:
         parser.error(str(error))
     except KeyboardInterrupt:

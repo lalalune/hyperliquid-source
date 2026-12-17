@@ -1,0 +1,42 @@
+address	bytes	instruction
+0x513b200	50	push rax
+0x513b201	488b4740	mov rax, qword ptr [rdi + 0x40]
+0x513b205	4885c0	test rax, rax
+0x513b208	7439	je 0x513b243
+0x513b20a	48ffc8	dec rax
+0x513b20d	48894740	mov qword ptr [rdi + 0x40], rax
+0x513b211	833f01	cmp dword ptr [rdi], 1
+0x513b214	0f85f1010000	jne 0x513b40b
+0x513b21a	488b4708	mov rax, qword ptr [rdi + 8]
+0x513b21e	4885c0	test rax, rax
+0x513b221	7424	je 0x513b247
+0x513b223	488b7710	mov rsi, qword ptr [rdi + 0x10]
+0x513b227	488b4f18	mov rcx, qword ptr [rdi + 0x18]
+0x513b22b	0fb790fe030000	movzx edx, word ptr [rax + 0x3fe]
+0x513b232	4839d1	cmp rcx, rdx
+0x513b235	0f83c5000000	jae 0x513b300
+0x513b23b	4889c2	mov rdx, rax
+0x513b23e	e9df000000	jmp 0x513b322
+0x513b243	31c0	xor eax, eax
+0x513b245	59	pop rcx
+0x513b246	c3	ret
+0x513b3c1	488d0489	lea rax, [rcx + rcx*4]
+0x513b3c5	488d0482	lea rax, [rdx + rax*4]
+0x513b3c9	480520030000	add rax, 0x320
+0x513b3cf	488d0cc9	lea rcx, [rcx + rcx*8]
+0x513b3d3	488d54ca08	lea rdx, [rdx + rcx*8 + 8]
+0x513b3d8	4c894708	mov qword ptr [rdi + 8], r8
+0x513b3dc	48c7471000000000	mov qword ptr [rdi + 0x10], 0
+0x513b3e4	48897718	mov qword ptr [rdi + 0x18], rsi
+0x513b3e8	59	pop rcx
+0x513b3e9	c3	ret
+0x513b3ea	4889d6	mov rsi, rdx
+0x513b3ed	4883fa08	cmp rdx, 8
+0x513b3f1	0f8399feffff	jae 0x513b290
+0x513b3f7	e9d2feffff	jmp 0x513b2ce
+0x513b3fc	488d3d15833601	lea rdi, [rip + 0x1368315]
+0x513b403	ff1527443a01	call qword ptr [rip + 0x13a4427]
+0x513b409	0f0b	ud2
+0x513b40b	488d3d566c3601	lea rdi, [rip + 0x1366c56]
+0x513b412	ff1518443a01	call qword ptr [rip + 0x13a4418]
+0x513b418	0f0b	ud2

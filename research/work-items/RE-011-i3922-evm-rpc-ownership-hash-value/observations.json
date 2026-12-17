@@ -1,0 +1,285 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "capstone": "5.0.7",
+  "fdes": [
+    {
+      "fde": 17579512,
+      "cie": 17028612,
+      "start": 32261216,
+      "end": 32263029,
+      "lsda": 1935112,
+      "sha256": "bf9c7ea73d4bed336733496b2e550d63c2fe1fa78fd6d23b14805e2f69ffed56"
+    },
+    {
+      "fde": 18219340,
+      "cie": 17028612,
+      "start": 43573584,
+      "end": 43575294,
+      "lsda": 2391292,
+      "sha256": "3b076b20a40baa2aa2d163a68278870a2bfcb353672df6eada55e8b6ef794b45"
+    },
+    {
+      "fde": 18003180,
+      "cie": 17028612,
+      "start": 40453328,
+      "end": 40453652,
+      "lsda": 2279336,
+      "sha256": "925201fd3c64d3f0934e4c155e601308126aa021d241cbe14c9da19d344eb1a7"
+    },
+    {
+      "fde": 13379544,
+      "cie": 13266648,
+      "start": 23570880,
+      "end": 23571451,
+      "lsda": null,
+      "sha256": "3154d2ed5168d9e3ffc358e817ef9342c6e2cc5e3974104eebdbe225d0207e7d"
+    }
+  ],
+  "windows": [
+    {
+      "start": "0x1ec47af",
+      "end": "0x1ec47c9",
+      "instructions": [
+        "0x1ec47af 4889e7 mov rdi, rsp",
+        "0x1ec47b2 4889ee mov rsi, rbp",
+        "0x1ec47b5 e89699ac00 call 0x298e150",
+        "0x1ec47ba 803c2401 cmp byte ptr [rsp], 1",
+        "0x1ec47be 0f8480fdffff je 0x1ec4544",
+        "0x1ec47c4 488d4c2401 lea rcx, [rsp + 1]"
+      ]
+    },
+    {
+      "start": "0x1ec4806",
+      "end": "0x1ec4811",
+      "instructions": [
+        "0x1ec4806 b001 mov al, 1",
+        "0x1ec4808 8944242c mov dword ptr [rsp + 0x2c], eax",
+        "0x1ec480c e917ffffff jmp 0x1ec4728"
+      ]
+    },
+    {
+      "start": "0x298e1d4",
+      "end": "0x298e1f0",
+      "instructions": [
+        "0x298e1d4 448d47a5 lea r8d, [rdi - 0x5b]",
+        "0x298e1d8 4183f820 cmp r8d, 0x20",
+        "0x298e1dc 7658 jbe 0x298e236",
+        "0x298e1de 83ff22 cmp edi, 0x22",
+        "0x298e1e1 0f844d010000 je 0x298e334",
+        "0x298e1e7 83ff2d cmp edi, 0x2d",
+        "0x298e1ea 0f8504010000 jne 0x298e2f4"
+      ]
+    },
+    {
+      "start": "0x298e236",
+      "end": "0x298e247",
+      "instructions": [
+        "0x298e236 488d35eb23c7fd lea rsi, [rip - 0x238dc15]",
+        "0x298e23d 4e630486 movsxd r8, dword ptr [rsi + r8*4]",
+        "0x298e241 4901f0 add r8, rsi",
+        "0x298e244 41ffe0 jmp r8"
+      ]
+    },
+    {
+      "start": "0x298e278",
+      "end": "0x298e2ce",
+      "instructions": [
+        "0x298e278 488d7c2408 lea rdi, [rsp + 8]",
+        "0x298e27d 4c89f6 mov rsi, r14",
+        "0x298e280 ba01000000 mov edx, 1",
+        "0x298e285 e84662d0ff call 0x26944d0",
+        "0x298e28a 41807e4800 cmp byte ptr [r14 + 0x48], 0",
+        "0x298e28f 7513 jne 0x298e2a4",
+        "0x298e291 410fb64649 movzx eax, byte ptr [r14 + 0x49]",
+        "0x298e296 3cff cmp al, 0xff",
+        "0x298e298 0f84d1040000 je 0x298e76f",
+        "0x298e29e fec0 inc al",
+        "0x298e2a0 41884649 mov byte ptr [r14 + 0x49], al",
+        "0x298e2a4 0fb66c2408 movzx ebp, byte ptr [rsp + 8]",
+        "0x298e2a9 4c8b7c2410 mov r15, qword ptr [rsp + 0x10]",
+        "0x298e2ae 4c89f7 mov rdi, r14",
+        "0x298e2b1 e83a9a3eff call 0x1d77cf0",
+        "0x298e2b6 40f6c501 test bpl, 1",
+        "0x298e2ba 0f8561030000 jne 0x298e621",
+        "0x298e2c0 4885c0 test rax, rax",
+        "0x298e2c3 0f85eb030000 jne 0x298e6b4",
+        "0x298e2c9 488d442409 lea rax, [rsp + 9]"
+      ]
+    },
+    {
+      "start": "0x298e34d",
+      "end": "0x298e399",
+      "instructions": [
+        "0x298e34d 488d7c2448 lea rdi, [rsp + 0x48]",
+        "0x298e352 4c89f2 mov rdx, r14",
+        "0x298e355 ff159d25b503 call qword ptr [rip + 0x3b5259d]",
+        "0x298e35b 837c244802 cmp dword ptr [rsp + 0x48], 2",
+        "0x298e360 488b742450 mov rsi, qword ptr [rsp + 0x50]",
+        "0x298e365 750c jne 0x298e373",
+        "0x298e367 48897308 mov qword ptr [rbx + 8], rsi",
+        "0x298e36b c60301 mov byte ptr [rbx], 1",
+        "0x298e36e e98e030000 jmp 0x298e701",
+        "0x298e373 488b542458 mov rdx, qword ptr [rsp + 0x58]",
+        "0x298e378 488d7c2460 lea rdi, [rsp + 0x60]",
+        "0x298e37d 488d4c2408 lea rcx, [rsp + 8]",
+        "0x298e382 41b820000000 mov r8d, 0x20",
+        "0x298e388 ff15ba3ab503 call qword ptr [rip + 0x3b53aba]",
+        "0x298e38e 837c246003 cmp dword ptr [rsp + 0x60], 3",
+        "0x298e393 0f8520030000 jne 0x298e6b9"
+      ]
+    },
+    {
+      "start": "0x298e3c2",
+      "end": "0x298e3f4",
+      "instructions": [
+        "0x298e3c2 884c2440 mov byte ptr [rsp + 0x40], cl",
+        "0x298e3c6 8b4c2430 mov ecx, dword ptr [rsp + 0x30]",
+        "0x298e3ca 8b542433 mov edx, dword ptr [rsp + 0x33]",
+        "0x298e3ce 895304 mov dword ptr [rbx + 4], edx",
+        "0x298e3d1 894b01 mov dword ptr [rbx + 1], ecx",
+        "0x298e3d4 4c897b08 mov qword ptr [rbx + 8], r15",
+        "0x298e3d8 48894310 mov qword ptr [rbx + 0x10], rax",
+        "0x298e3dc 488b442438 mov rax, qword ptr [rsp + 0x38]",
+        "0x298e3e1 48894318 mov qword ptr [rbx + 0x18], rax",
+        "0x298e3e5 0fb6442440 movzx eax, byte ptr [rsp + 0x40]",
+        "0x298e3ea 884320 mov byte ptr [rbx + 0x20], al",
+        "0x298e3ed 31c0 xor eax, eax",
+        "0x298e3ef e90b030000 jmp 0x298e6ff"
+      ]
+    },
+    {
+      "start": "0x298e6ee",
+      "end": "0x298e704",
+      "instructions": [
+        "0x298e6ee 4c89ff mov rdi, r15",
+        "0x298e6f1 4c89f6 mov rsi, r14",
+        "0x298e6f4 e8979c3600 call 0x2cf8390",
+        "0x298e6f9 48894308 mov qword ptr [rbx + 8], rax",
+        "0x298e6fd b001 mov al, 1",
+        "0x298e6ff 8803 mov byte ptr [rbx], al",
+        "0x298e701 4889d8 mov rax, rbx"
+      ]
+    },
+    {
+      "start": "0x2694500",
+      "end": "0x2694573",
+      "instructions": [
+        "0x2694500 4c89ff mov rdi, r15",
+        "0x2694503 4c89e6 mov rsi, r12",
+        "0x2694506 e8f5a172ff call 0x1dbe700",
+        "0x269450b 803c2401 cmp byte ptr [rsp], 1",
+        "0x269450f 0f8488000000 je 0x269459d",
+        "0x2694515 807c240101 cmp byte ptr [rsp + 1], 1",
+        "0x269451a 0f85c8000000 jne 0x26945e8",
+        "0x2694520 488b742410 mov rsi, qword ptr [rsp + 0x10]",
+        "0x2694525 4c89ff mov rdi, r15",
+        "0x2694528 e853cf75ff call 0x1df1480",
+        "0x269452d 803c2401 cmp byte ptr [rsp], 1",
+        "0x2694531 746a je 0x269459d",
+        "0x2694533 0fb6442401 movzx eax, byte ptr [rsp + 1]",
+        "0x2694538 4288443420 mov byte ptr [rsp + r14 + 0x20], al",
+        "0x269453d 49ffc6 inc r14",
+        "0x2694540 4983fe20 cmp r14, 0x20",
+        "0x2694544 75ba jne 0x2694500",
+        "0x2694546 4889e7 mov rdi, rsp",
+        "0x2694549 488d742410 lea rsi, [rsp + 0x10]",
+        "0x269454e e8ada172ff call 0x1dbe700",
+        "0x2694553 803c2401 cmp byte ptr [rsp], 1",
+        "0x2694557 741a je 0x2694573",
+        "0x2694559 807c240101 cmp byte ptr [rsp + 1], 1",
+        "0x269455e 7563 jne 0x26945c3",
+        "0x2694560 488b742410 mov rsi, qword ptr [rsp + 0x10]",
+        "0x2694565 4889e7 mov rdi, rsp",
+        "0x2694568 e813cf75ff call 0x1df1480",
+        "0x269456d 803c2401 cmp byte ptr [rsp], 1",
+        "0x2694571 757f jne 0x26945f2"
+      ]
+    },
+    {
+      "start": "0x269459d",
+      "end": "0x26945f9",
+      "instructions": [
+        "0x269459d 488b442408 mov rax, qword ptr [rsp + 8]",
+        "0x26945a2 48894308 mov qword ptr [rbx + 8], rax",
+        "0x26945a6 b001 mov al, 1",
+        "0x26945a8 eb2d jmp 0x26945d7",
+        "0x26945aa 498b7e08 mov rdi, qword ptr [r14 + 8]",
+        "0x26945ae e86d9f0100 call 0x26ae520",
+        "0x26945b3 be28000000 mov esi, 0x28",
+        "0x26945b8 4c89f7 mov rdi, r14",
+        "0x26945bb 31d2 xor edx, edx",
+        "0x26945bd ff15ddaee403 call qword ptr [rip + 0x3e4aedd]",
+        "0x26945c3 0f28442420 movaps xmm0, xmmword ptr [rsp + 0x20]",
+        "0x26945c8 0f284c2430 movaps xmm1, xmmword ptr [rsp + 0x30]",
+        "0x26945cd 0f114b11 movups xmmword ptr [rbx + 0x11], xmm1",
+        "0x26945d1 0f114301 movups xmmword ptr [rbx + 1], xmm0",
+        "0x26945d5 31c0 xor eax, eax",
+        "0x26945d7 8803 mov byte ptr [rbx], al",
+        "0x26945d9 4889d8 mov rax, rbx",
+        "0x26945dc 4883c448 add rsp, 0x48",
+        "0x26945e0 5b pop rbx",
+        "0x26945e1 415c pop r12",
+        "0x26945e3 415e pop r14",
+        "0x26945e5 415f pop r15",
+        "0x26945e7 c3 ret ",
+        "0x26945e8 4c89f7 mov rdi, r14",
+        "0x26945eb e8302c0000 call 0x2697220",
+        "0x26945f0 ebb0 jmp 0x26945a2",
+        "0x26945f2 bf21000000 mov edi, 0x21",
+        "0x26945f7 ebf2 jmp 0x26945eb"
+      ]
+    },
+    {
+      "start": "0x167a9cb",
+      "end": "0x167a9fc",
+      "instructions": [
+        "0x167a9cb f6c201 test dl, 1",
+        "0x167a9ce 0f85c1000000 jne 0x167aa95",
+        "0x167a9d4 4883fa01 cmp rdx, 1",
+        "0x167a9d8 7613 jbe 0x167a9ed",
+        "0x167a9da 803e30 cmp byte ptr [rsi], 0x30",
+        "0x167a9dd 750e jne 0x167a9ed",
+        "0x167a9df 807e0178 cmp byte ptr [rsi + 1], 0x78",
+        "0x167a9e3 7508 jne 0x167a9ed",
+        "0x167a9e5 4883c602 add rsi, 2",
+        "0x167a9e9 4883c2fe add rdx, -2",
+        "0x167a9ed 4889d0 mov rax, rdx",
+        "0x167a9f0 48d1e8 shr rax, 1",
+        "0x167a9f3 4939c0 cmp r8, rax",
+        "0x167a9f6 0f85a4000000 jne 0x167aaa0"
+      ]
+    }
+  ],
+  "relocations": [
+    {
+      "r_offset": 105777400,
+      "r_info": 8,
+      "r_info_sym": 0,
+      "r_info_type": 8,
+      "r_addend": 96824160
+    },
+    {
+      "r_offset": 105782856,
+      "r_info": 8,
+      "r_info_sym": 0,
+      "r_info_type": 8,
+      "r_addend": 23570880
+    }
+  ],
+  "dispatch": {
+    "va": "0x600628",
+    "bytes": "1fdc3802ccdc3802ccdc3802ccdc3802ccdc3802ccdc3802ccdc3802ccdc3802ccdc3802ccdc3802ccdc380256df3802ccdc3802ccdc3802ccdc3802ccdc3802ccdc3802ccdc3802ccdc3802ccdd3802ccdc3802ccdc3802ccdc3802ccdc3802ccdc380242de3802ccdc3802ccdc3802ccdc3802ccdc3802ccdc3802ccdc3802bade3802",
+    "entries": {
+      "[": "0x298e247",
+      "f": "0x298e57e",
+      "n": "0x298e3f4",
+      "t": "0x298e46a",
+      "{": "0x298e4e2"
+    }
+  },
+  "controls": {
+    "rejections": 40,
+    "success_payload_bytes": 32,
+    "target_executed": false
+  }
+}

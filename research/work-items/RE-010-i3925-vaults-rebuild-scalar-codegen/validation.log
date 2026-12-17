@@ -1,0 +1,77 @@
+Offline verification on Linux x86-64; captured node never executed.
+
+doctor-verify log sha256 13dc01764ad726673fcac376085a184e722bbfae9d08836a9eeae5a1dcc033f4
+  "analysis_ready": true,
+  "exact_rebuild_ready": false,
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+Valid signature: artifacts/node/115/hl-node
+Verified 39 imported files and all pinned source repositories.
+Verified 9654 evidence-packet manifests and 70560 entries (1 grandfathered rows reference no committed file).
+
+static log sha256 5eba443a28524956f059e65578513df1e13bef00ae8124831fe08173184195de
+Python 3.12.3
+capstone 5.0.7 pyelftools 0.33
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "semantic_facts": 183,
+
+rust-debug log sha256 5158995a2ae1ef772891ad0341e96f5180b73c3c6bfbae53a969fb78fc40bb41
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test exact_rational_binary64_vectors ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rust-release log sha256 77d2fe111414f37580da6493b9314a72776a74c373532cdeb2a25c0969fc5fda
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 4 tests
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+running 3 tests
+test exact_rational_binary64_vectors ... ok
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+reproduce log sha256 8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+rational log sha256 7a63fb898de475ef68a81fbbaf2d2ac2b61e13bf6a05bc4b9415bce47c091921
+    "wrapping-total": 940,
+    "floating-total": 916,
+    "omit-selected-addition": 2747,
+    "inclusive-floor": 12,
+    "cancel-scales": 1236
+  },
+  "limits": [
+    "not a runtime differential test",
+    "no assertion about native floating environment setup",
+    "no NaN payload identity claim"
+  ]
+}
+
+Networking: git pull --ff-only origin main did not complete; on interrupt reported fatal: fetch-pack: invalid index-pack output.
+timeout 45s git fetch origin main: exit 124, no fetch output. No push or rebase attempted.
+
+Final fetch retry: timeout 45s git fetch --depth=1 origin main: exit 128; .git/shallow.lock exists. Lock untouched.
+Final make doctor verify: passed; log sha256 ff58801387e5dc7afcc6143cc95ef9e96cce3a09fb937d88cfcec85f7502fb97
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9655 evidence-packet manifests and 70567 entries (1 grandfathered rows reference no committed file).

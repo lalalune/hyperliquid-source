@@ -1,0 +1,81 @@
+RE-001 #3929 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 117c1fc [2ad7140,2adce3a) 23802 bytes 4047 instructions
+FDE 13670a4 [56467d0,56471a8) 2520 bytes 530 instructions
+56467ef 4989fd mov r13, rdi
+5646cad 0f8444010000 je 0x5646df7
+5646cb3 0f10842480010000 movups xmm0, xmmword ptr [rsp + 0x180]
+5646cbb 0f108c2490010000 movups xmm1, xmmword ptr [rsp + 0x190]
+5646cc3 410f114d11 movups xmmword ptr [r13 + 0x11], xmm1
+5646cc8 410f114501 movups xmmword ptr [r13 + 1], xmm0
+5646ccd 41c645003c mov byte ptr [r13], 0x3c
+5646cd2 0f1003 movups xmm0, xmmword ptr [rbx]
+5646cd5 0f104b10 movups xmm1, xmmword ptr [rbx + 0x10]
+5646cd9 410f114521 movups xmmword ptr [r13 + 0x21], xmm0
+5646cde 410f114d31 movups xmmword ptr [r13 + 0x31], xmm1
+5646df6 c3 ret
+2ad9fa6 4c8da42420020000 lea r12, [rsp + 0x220]
+2ad9fc3 4c89e7 mov rdi, r12
+2ad9fcc ff15b6d3a003 call 64e7388 -> 56467d0
+2ad9fd5 80bc242002000044 cmp byte ptr [rsp + 0x220], 0x44
+2ad9fdd 0f8439040000 je 0x2ada41c
+2adc3de 0f0b ud2
+non-44 prelude Counter({'0x2ada414': 72, '0x2adc3de': 2})
+2ada4dd 4080fd45 cmp bpl, 0x45
+2ada4e1 0f84e4180000 je 0x2adbdcb
+2ada503 4080fd44 cmp bpl, 0x44
+2ada507 0f85f3000000 jne 0x2ada600
+2ada676 41bd03000000 mov r13d, 3
+2ada7d1 4983fd03 cmp r13, 3
+2ada7d5 0f8536020000 jne 0x2adaa11
+3c path 119 instructions; rsp+220 -> rsp+d78 72/72 origins
+3c path 116 instructions; rsp+220 -> rsp+d78 72/72 origins
+2ada923 488d8424780d0000 lea rax, [rsp + 0xd78]
+2ada92b 4889842430090000 mov qword ptr [rsp + 0x930], rax
+2ada93a 4889842438090000 mov qword ptr [rsp + 0x938], rax
+2ada949 48898424b0020000 mov qword ptr [rsp + 0x2b0], rax
+2ada951 488d842410090000 lea rax, [rsp + 0x910]
+2ada959 48898424b8020000 mov qword ptr [rsp + 0x2b8], rax
+2ada99f 488d8424b0020000 lea rax, [rsp + 0x2b0]
+2ada9a7 4889842410130000 mov qword ptr [rsp + 0x1310], rax
+2ada9c5 488db424f0120000 lea rsi, [rsp + 0x12f0]
+2ada9ff 488dbc24780d0000 lea rdi, [rsp + 0xd78]
+2adaa07 e8144cfdff call 0x2aaf620
+2adac38 4c8b7328 mov r14, qword ptr [rbx + 0x28]
+2adac40 f0410fb00e lock cmpxchg byte ptr [r14], cl
+2adac4b 41c6465802 mov byte ptr [r14 + 0x58], 2
+2adac54 f0410fb00e lock cmpxchg byte ptr [r14], cl
+2adac5f 807b5601 cmp byte ptr [rbx + 0x56], 1
+2adac63 0f851c100000 jne 0x2adbc85
+2adaca3 4c8d7b70 lea r15, [rbx + 0x70]
+2adacaf 4c89fe mov rsi, r15
+2adacc4 e837540000 call 0x2ae0100
+2adbc85 48b80000000000001440 movabs rax, 0x4014000000000000
+2adbc8f 48894360 mov qword ptr [rbx + 0x60], rax
+2adbc9a 4c8d7360 lea r14, [rbx + 0x60]
+2adbc9e 4c89f7 mov rdi, r14
+2adbca9 e8a24dfbff call 0x2a90a50
+2ada933 488b054ec5a003 mov 64e6e88 -> 564ad60
+2ada942 488d0585b496fd lea 445dce -> 445dce
+2ada9be 488d3d489c95fd lea 43460d -> 43460d
+2ada9cd ff151561a003 call 64e0ae8 -> 5c9b830
+0x445dce b'#error connecting to candidate peer \xc0\x0f with greeting \xc0\x02: \xc0\x00'
+0x43460d b'\xc0\n WARN >>> \xc0\x04 @@ \xc0\x02\n\n\x00'
+warning -> cleanup -> publish byte 2 -> continuation Counter({'0x2adacc4': 24, '0x2adbca9': 24})
+REJECT 2ada484 f30f6f842458020000 -> f30f6f842459020000 offsets 56..71 on both paths
+2ad716b 4889bc24b8010000 mov qword ptr [rsp + 0x1b8], rdi
+2adaca7 488dbc2450030000 lea rdi, [rsp + 0x350]
+2adacc9 440fb6a42450030000 movzx r12d, byte ptr [rsp + 0x350]
+2adacd2 4180fc45 cmp r12b, 0x45
+2adacd6 0f84a1100000 je 0x2adbd7d
+2adbcae 84c0 test al, al
+2adbcb0 0f85de000000 jne 0x2adbd94
+2adbdf3 884358 mov byte ptr [rbx + 0x58], al
+2adbe07 c3 ret
+2adbd81 488b8424b8010000 mov rax, qword ptr [rsp + 0x1b8]
+2adbd89 48c70003000000 mov qword ptr [rax], 3
+2adbd90 b004 mov al, 4
+taken 2adacd6 -> out word 3, F+58=4, ret
+2adbd94 488b8424b8010000 mov rax, qword ptr [rsp + 0x1b8]
+2adbd9c 48c70003000000 mov qword ptr [rax], 3
+2adbda3 b005 mov al, 5
+taken 2adbcb0 -> out word 3, F+58=5, ret

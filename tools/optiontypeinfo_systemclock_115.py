@@ -40,9 +40,8 @@ _MASK64 = (1 << 64) - 1
 
 def _is_null_qword(value):
     # Pointer qwords (Status state, shared_ptr obj/control blocks,
-    # std::function member/manager, destination slot, clock name and
-    # translator error pointers) read an exact-int spelling wrapping
-    # to 0 as the same null as None; opaque tokens stay live.
+    # std::function member/manager, destination slot and clock name)
+    # read an exact integer wrapping to zero as the same null as None.
     return value is None or (type(value) is int
                              and value & _MASK64 == 0)
 
@@ -418,13 +417,14 @@ def create_host(out, config_options, name_string, slot, current_slot,
     shared_ptr slot. current_slot: the current clock's SharedPtr
     (from the accessor 0x5fe2680; the host bumps its use count on
     load). translator: callable (config_options, name_string) ->
-    (Status, translated_name, error) modelling the registry
-    translator 0x609e510 (by contract, open PR #3440). factory:
+    (Status, translated_name, option_count) modelling GetOptionsMap
+    at 0x609e510. The count is a qword, with None retained for an
+    empty map in old fixtures. factory:
     callable (config_field, translated_name, slot) -> Status
     modelling the name-to-clock factory helper 0x5fd4080 (by
     contract). second_translator: callable (Status, config_options,
     dest_obj, current_obj) -> Status modelling 0x609e2d0 (by
-    contract). error_status_builder: callable (code, message, name)
+    contract). error_status_builder: callable (code, message, detail)
     -> Status modelling 0x61cf670 (by contract).
 
     Dispatch: slot-0x80 predicate (when it differs from the default
@@ -436,9 +436,8 @@ def create_host(out, config_options, name_string, slot, current_slot,
     an empty Status. The default path runs pthread_once (0x5fd20d0)
     and the translator, then: translator Status code != 0 -> out =
     move(translator Status); code == 0 and translated name non-empty
-    -> factory + Status normalization; code == 0, name empty, error
-    non-null -> error Status code 3 "Cannot reset object " + name;
-    code == 0, name empty, error null -> release slot, empty Status.
+    -> factory + Status normalization. With an empty ID, a nonempty
+    options map returns NotSupported. An empty map clears the slot.
     """
     # 0x5fd46f9..0x5fd4719 holds the original pair across callbacks.
     saved = SharedPtr(current_slot.obj, current_slot.control)
@@ -485,7 +484,7 @@ def _adopt(out, slot, current_slot, selector_zero):
 def _default_path(out, config_options, name_string, slot, current_slot,
                   translator, factory, second_translator,
                   error_status_builder, selector_zero):
-    trans_status, translated_name, error = translator(
+    trans_status, translated_name, option_count = translator(
         config_options, name_string)
     if trans_status.code != 0:
         return status_move(out, trans_status)
@@ -502,12 +501,20 @@ def _default_path(out, config_options, name_string, slot, current_slot,
                                        slot.obj, current_slot.obj)
             status_move(intermediate, second)
         return status_move(out, intermediate)
-    if not _is_null_qword(error):
+    # R9 = rsp+0x50 at GetOptionsMap. The test at 0x5fd4937 reads
+    # map +0x18 only after success and an empty ID. The second Slice
+    # at rsp+0x40 has length zero at 0x5fd4bb7.
+    if option_count is not None and type(option_count) is not int:
+        raise ValueError("option_count must be an integer")
+    if option_count is not None and option_count & _MASK64:
+        message = b"Cannot reset object "
         if error_status_builder is not None:
-            err = error_status_builder(3, b"Cannot reset object ", error)
+            err = error_status_builder(3, message, b"")
         else:
-            err = Status(code=3, state=b"Cannot reset object " + error)
-        return status_move(out, err)
+            err = Status(code=3, state=message)
+        # The status constructor writes the caller's result directly.
+        out.code, out.subcode, out.state = err.code, err.subcode, err.state
+        return out
     _reset_slot(slot, selector_zero, None)
     out.code, out.subcode, out.state = 0, 0, None
     return out
