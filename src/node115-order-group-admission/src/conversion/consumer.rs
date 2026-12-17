@@ -208,9 +208,118 @@ impl<'a> Book<'a> {
             slot
         };
         // No prepared rows have been allocated on first-row failure.
-        let mut buffers = Buffers::new(Storage::Track(heap));
-        buffers.release_input(input);
-        buffers.reject(input);
-        reject(heap, item).map(FirstAsset::Outer)
+        spot_failure(input, heap, item).map(FirstAsset::Outer)
+    }
+}
+
+/// Additional fields of the same tables as SpotRegistry.
+pub struct SpotMetadata<'a> {
+    /// Second qword of each 32-byte market.
+    pub quote_tokens: &'a [u64],
+    /// Token bytes +0x48 and +0x49 in stride 0x158.
+    pub decimals: &'a [[u8; 2]],
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum Scaled {
+    Outer(Handoff),
+    End,
+    Ready(SpotOrder),
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct SpotOrder {
+    pub row: InputRow,
+    pub identity: [u8; 20],
+    pub market: u64,
+    pub price: u64,
+    pub lots: u64,
+    pub price_step: u64,
+    pub slot: Image,
+    pub destination: Image,
+}
+
+fn price_units(raw: u64, step: u64) -> Option<u64> {
+    (raw >= step && raw.is_multiple_of(step)).then(|| raw / step)
+}
+
+fn spot_failure(input: &[u8; 88], heap: &mut impl Heap, item: Image) -> Result<Handoff, Error> {
+    let mut buffers = Buffers::new(Storage::Track(heap));
+    buffers.release_input(input);
+    buffers.reject(input);
+    reject(heap, item)
+}
+
+impl<'a> Book<'a> {
+    /// Through 0x517c154. The token subtraction is checked before the
+    /// ordinary price rejection. Only quantity permits a zero quotient.
+    pub fn scale_first(
+        &self,
+        input: &[u8; 88],
+        rows: &[InputRow],
+        caller: Caller,
+        snapshot: &mut impl Snapshot<'a>,
+        heap: &mut impl Heap,
+        metadata: &SpotMetadata<'_>,
+    ) -> Result<Scaled, Error> {
+        use super::{spot::Bounds, AdmissionError};
+        let (row, identity, market, mut slot, destination) =
+            match self.first_asset(input, rows, caller, snapshot, heap)? {
+                FirstAsset::Outer(other) => return Ok(Scaled::Outer(other)),
+                FirstAsset::End => return Ok(Scaled::End),
+                FirstAsset::Scale {
+                    row,
+                    identity,
+                    market,
+                    slot,
+                    destination,
+                } => (row, identity, market, slot, destination),
+            };
+        let cold = |cause| Error::Row { index: 0, cause };
+        let index = market as usize;
+        let quote = metadata
+            .quote_tokens
+            .get(index)
+            .ok_or_else(|| cold(AdmissionError::Spot(Bounds::Market)))?;
+        let token = |id: u64| {
+            metadata
+                .decimals
+                .get(id as usize)
+                .ok_or_else(|| cold(AdmissionError::Spot(Bounds::Token)))
+        };
+        let quote_digits = token(*quote)?[1];
+        let base_digits = token(self.spot.first_tokens[index])?[0];
+        let price_digits = quote_digits
+            .checked_sub(base_digits)
+            .ok_or_else(|| cold(AdmissionError::InvalidDecimals))?;
+        let step = |digits: u8| 8u8.checked_sub(digits).map(|n| 10u64.pow(n.into()));
+        let word = |offset: usize| u64::from_le_bytes(row[offset..offset + 8].try_into().unwrap());
+        let mut fail = |mut item: Image, status: u16| {
+            item[..2].copy_from_slice(&status.to_le_bytes());
+            spot_failure(input, heap, item).map(Scaled::Outer)
+        };
+        let Some(price_step) = step(price_digits) else {
+            return fail(slot, 0x69);
+        };
+        let Some(price) = price_units(word(16), price_step) else {
+            return fail(slot, 0x69);
+        };
+        slot[8..16].copy_from_slice(&price.to_le_bytes());
+        let quantity = word(24);
+        let Some(size_step) = step(base_digits).filter(|&s| quantity.is_multiple_of(s)) else {
+            return fail(slot, 0x6a);
+        };
+        let lots = quantity / size_step;
+        slot[8..16].copy_from_slice(&lots.to_le_bytes());
+        Ok(Scaled::Ready(SpotOrder {
+            row,
+            identity,
+            market,
+            price,
+            lots,
+            price_step,
+            slot,
+            destination,
+        }))
     }
 }
