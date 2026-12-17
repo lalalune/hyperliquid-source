@@ -1,0 +1,112 @@
+//! Queries the consensus timer makes against the validator histories.
+//!
+//! Node #115 0x2e1b5a0, 0x2e11140 and 0x2e19800. Each treats a failed history
+//! lookup as an ordinary negative answer and drops the error.
+use std::collections::BTreeSet;
+
+use crate::round_progression::{Address, JailedHistory, ProposerProvider};
+use crate::voting::VoteMembership;
+
+/// Whether `address` proposes `round`, 0x2e1b5a0. False if selection fails.
+pub fn is_proposer<P: ProposerProvider>(provider: &P, round: u64, address: &Address) -> bool {
+    provider.proposer_for_round(round).as_ref() == Some(address)
+}
+
+/// Whether `address` is in the stake map of `round`, 0x2e11140. False if the history has no map.
+pub fn is_validator<V: VoteMembership>(stakes: &V, round: u64, address: &Address) -> bool {
+    stakes.membership(round, address).unwrap_or(false)
+}
+
+/// What the timer keeps of the state, 0x2e19800. `lookup_round` is state +0x380 and
+/// `word_750` is state +0x750.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct Observed {
+    pub round: u64,
+    pub last_voted_round: u64,
+    pub lookup_round: u64,
+    pub word_750: u64,
+    /// `None` if the jailed lookup failed, unlike an empty set.
+    pub jailed: Option<BTreeSet<Address>>,
+}
+
+impl Observed {
+    pub fn new(
+        round: u64,
+        last_voted_round: u64,
+        history: &JailedHistory,
+        lookup_round: u64,
+        word_750: u64,
+    ) -> Self {
+        let jailed = history
+            .lookup(lookup_round)
+            .ok()
+            .map(|found| found.jailed.clone());
+        Self {
+            round,
+            last_voted_round,
+            lookup_round,
+            word_750,
+            jailed,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ME: Address = [7; 20];
+
+    struct Schedule(Option<Address>);
+    impl ProposerProvider for Schedule {
+        fn proposer_for_round(&self, _: u64) -> Option<Address> {
+            self.0
+        }
+    }
+    struct Missing;
+    impl VoteMembership for Missing {
+        fn membership(&self, _: u64, _: &Address) -> Option<bool> {
+            None
+        }
+    }
+
+    #[test]
+    fn proposer_needs_all_twenty_bytes_and_a_selection() {
+        assert!(is_proposer(&Schedule(Some(ME)), 1, &ME));
+        assert!(!is_proposer(&Schedule(None), 1, &ME));
+        for i in 0..20 {
+            let mut other = ME;
+            other[i] ^= 1;
+            assert!(!is_proposer(&Schedule(Some(other)), 1, &ME), "byte {i}");
+        }
+    }
+
+    #[test]
+    fn a_missing_stake_map_is_not_membership() {
+        assert!(is_validator(&BTreeSet::from([ME]), 1, &ME));
+        assert!(!is_validator(&BTreeSet::from([[8; 20]]), 1, &ME));
+        assert!(!is_validator(&Missing, 1, &ME));
+    }
+
+    #[test]
+    fn observation_separates_a_failed_lookup_from_an_empty_set() {
+        let mut history = JailedHistory::new(0, 0, 10);
+        assert_eq!(Observed::new(4, 3, &history, 20, 5).jailed, None);
+        history.insert_snapshot(5, BTreeSet::new());
+        assert_eq!(
+            Observed::new(4, 3, &history, 20, 5).jailed,
+            Some(BTreeSet::new())
+        );
+        history.insert_snapshot(10, BTreeSet::from([ME]));
+        assert_eq!(
+            Observed::new(4, 3, &history, 20, 5),
+            Observed {
+                round: 4,
+                last_voted_round: 3,
+                lookup_round: 20,
+                word_750: 5,
+                jailed: Some(BTreeSet::from([ME])),
+            }
+        );
+    }
+}
