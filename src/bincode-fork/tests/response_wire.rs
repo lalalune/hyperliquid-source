@@ -86,3 +86,56 @@ fn client_handoff() {
     assert_eq!(read(&data, 213, 75, 214), Err(E::LimitExceeded));
     assert!(matches!(read(&data,214,76,214),Ok(Response::ClientBlocks(Ok(v))) if v.len()==1));
 }
+
+#[test]
+fn status_round_truncation_leaves_partial_payload_unread() {
+    // #115 0x5aabe33 calls the fifth scalar reader after both Some tags.
+    // The charge is 4 + 1 + 4*8 + 1 + 8, independent of the encoded width.
+    for (marker, width, value) in [
+        (251, 2, 0x0201),
+        (252, 4, 0x0403_0201),
+        (253, 8, 0x0807_0605_0403_0201),
+    ] {
+        let data = [2, 1, 1, 2, 3, 4, 1, marker, 1, 2, 3, 4, 5, 6, 7, 8, 99];
+        assert_eq!(read(&data, 45, 7, 46), Err(E::LimitExceeded));
+        assert_eq!(
+            read(&data[..7], 46, 7, 46),
+            Err(E::UnexpectedEnd { additional: 1 })
+        );
+        for present in 0..width {
+            assert_eq!(
+                read(&data[..8 + present], 46, 8, 46),
+                Err(E::UnexpectedEnd {
+                    additional: width - present
+                })
+            );
+        }
+        for input in [&data[..8 + width], &data[..]] {
+            assert_eq!(
+                read(input, 46, 8 + width, 46),
+                Ok(Response::Status(Some(GossipStatusWire {
+                    fields: [1, 2, 3, 4],
+                    round: Some(value),
+                })))
+            );
+        }
+    }
+}
+
+#[test]
+fn status_round_invalid_marker_switches_at_nine_remaining_bytes() {
+    for (marker, found) in [(254, IntegerType::U128), (255, IntegerType::Reserved)] {
+        let data = [2, 1, 1, 2, 3, 4, 1, marker, 1, 2, 3, 4, 5, 6, 7, 8];
+        // 0x5821281 selects the slow reader through eight remaining bytes.
+        // It consumes the marker. The fast error preserves it and reports U32.
+        for (input, used, expected) in [
+            (&data[..15], 8, IntegerType::U64),
+            (&data[..16], 7, IntegerType::U32),
+        ] {
+            assert_eq!(
+                read(input, 46, used, 46),
+                Err(E::InvalidIntegerType { expected, found })
+            );
+        }
+    }
+}
