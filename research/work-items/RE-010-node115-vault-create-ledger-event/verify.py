@@ -2,6 +2,10 @@
 """RE-010 #3925 #115: which ledger event the create-vault bodies record, and what Vault::new (0x44ae320) does
 with the move core's vaultDeposit.
 
+Review correction: the vaultCreate `fee` (+0x10) is 10000.0 on the path where the flag byte that is also
+Vault::new's r8 is zero (the path that charges 0x2540be400), and 0.0 when it is non-zero. The first version ran
+only the non-zero path's tail and called the fee a constant 0.0.
+
 Static reads plus interpretation of the real #115 bytes with tools/x86_115.py. The target is never executed.
 `--write` regenerates records.json; the default mode recomputes everything and requires equality.
 """
@@ -16,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 from x86_115 import (Halt, Machine, decode, load_image, MARK_BASE, POISON, STACK_TOP, HEAP_BASE,  # noqa: E402
-                     RAX, RCX, RDX, RBX, RSP, RSI, RDI, R8)
+                     RAX, RCX, RDX, RBX, RSP, RBP, RSI, RDI, R8)
 
 SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 TOP = (1 << 64) - 1
@@ -28,20 +32,32 @@ DROP_DELTA, DROP_VAULT = 0x44E1250, 0x44E0B60
 RECORD_SINK, DISCARD_SINK = 0x51FB310, 0x3FBB2A0
 SLOT_NEW, SLOT_MOVE, SLOT_RECORD, SLOT_DISCARD = 0x64E7B90, 0x64E7BB0, 0x64EBC18, 0x64E6AD0
 SLOT_ALLOC, SLOT_MEMCPY = 0x64DF480, 0x64DF508
+SLOT_CHARGE_A, SLOT_CHARGE_B, CHARGE = 0x64E7170, 0x64E7918, 0x2540BE400
+FEE_CONST, FEE = 0x459380, 10000.0                   # .rodata f64 the flag-0 path loads into the fee
 FIELD_HELPERS = {0x509A2B0: "tag", 0x506D150: "address", 0x507EFC0: "f64", 0x5079EE0: "u64", 0x5B2C010: "close"}
 
 # The three bodies that call Vault::new through slot 0x64e7b90. Frame offsets are rsp-relative at `entry`.
 BODIES = {
     "inner_a": dict(start=0x559AC10, new_call=0x559B1B4, ctx_call=0x559BAAE, sink_call=0x559BAF2, slot=SLOT_RECORD,
                     entry=0x559B989, stop=0x559BAF8, state_at=0x08, amount_at=0xB8, key0_at=0x210, delta_at=0x140,
-                    receiver=0x7C0, mode_at=0x170A, tag_add=0x559B9FF, copy_at=None),
+                    receiver=0x7C0, mode_at=0x170A, tag_add=0x559B9FF, copy_at=None,
+                    flag_set=0x559B08E, flag_arg=0x559B18E, test=0x559B40E, fee_load=0x559B907, join=0x559B98D,
+                    fee_store=0x559B9EC, fee_regs={}),
     "inner_b": dict(start=0x559E900, new_call=0x559EEA4, ctx_call=0x559F79E, sink_call=0x559F7FE, slot=SLOT_DISCARD,
                     entry=0x559F679, stop=0x559F804, state_at=0x08, amount_at=0xB8, key0_at=0x210, delta_at=0x268,
-                    receiver=0xB9B, mode_at=0xB9A, tag_add=0x559F6EF, copy_at=0x100),
+                    receiver=0xB9B, mode_at=0xB9A, tag_add=0x559F6EF, copy_at=0x100,
+                    flag_set=0x559ED7E, flag_arg=0x559EE7E, test=0x559F0FE, fee_load=0x559F5F7, join=0x559F67D,
+                    fee_store=0x559F6DC, fee_regs={}),
     "arm": dict(start=0x2C3D6A0, new_call=0x2C3DC3E, ctx_call=0x2C3E438, sink_call=0x2C3E498, slot=SLOT_DISCARD,
                 entry=0x2C3E2FB, stop=0x2C3E49E, state_at=0x30, amount_at=0x88, key0_at=0x1E0, delta_at=0x258,
-                receiver=0xB9B, mode_at=0xB9A, tag_add=0x2C3E38F, copy_at=0xB0),
+                receiver=0xB9B, mode_at=0xB9A, tag_add=0x2C3E38F, copy_at=0xB0,
+                flag_set=0x2C3D722, flag_arg=0x2C3DC1B, test=0x2C3DEB3, fee_load=0x2C3E27F, join=0x2C3E31D,
+                fee_store=0x2C3E37C, fee_regs={"rbp": "state"}),
 }
+# `entry` is the no-fee tail (`xorpd xmm0,xmm0`, or the arm's block holding it); `fee_load` is the flag-0 tail
+# (`movsd xmm0,[0x459380]; jmp join`). The arm's flag-0 path addresses the state through rbp (0x2c3dfdc
+# `cmp [rbp+0x7d0],0`, 0x2c3e275 `mov rdi,rbp`); its fee run enters with rbp = the state image, which the no-fee
+# entry loads from [rsp+0x30] itself (0x2c3e300).
 VAULT_AT = 0x90                                      # vault address in every body's frame
 
 FRAME = STACK_TOP - 0x1000
@@ -75,13 +91,147 @@ def pattern(tag, count):
 
 
 # ---------------------------------------------------------------- static facts
-def insns(image, start):
+def insns(image, start, patches=None, detail=False):
     import capstone
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+    md.detail = detail
     s, e = image.exact_fde(start)
-    out = list(md.disasm(bytes(image.blob[image.offset(s):image.offset(e)]), s))
+    code = bytearray(image.blob[image.offset(s):image.offset(e)])
+    for va, byte in (patches or {}).items():
+        if s <= va < e:
+            code[va - s] = byte
+    out = list(md.disasm(bytes(code), s))
     require(out and out[-1].address + out[-1].size == e, "linear decode of %#x reaches its FDE end" % s)
     return s, e, out
+
+
+def successors(body):
+    """Intra-FDE successor map. Calls are assumed to return, which can only add paths."""
+    succ, indirect = {}, []
+    for ins in body:
+        nxt, mn = ins.address + ins.size, ins.mnemonic
+        if mn == "jmp":
+            direct = ins.op_str.startswith("0x")
+            succ[ins.address] = [int(ins.op_str, 16)] if direct else []
+            if not direct:
+                indirect.append(ins.address)
+        elif mn.startswith("j"):
+            succ[ins.address] = [int(ins.op_str, 16), nxt]
+        elif mn in ("ret", "ud2"):
+            succ[ins.address] = []
+        else:
+            succ[ins.address] = [nxt]
+    return succ, indirect
+
+
+def reach(succ, starts, blocked):
+    seen, todo = set(), list(starts)
+    while todo:
+        at = todo.pop()
+        if at in seen or at in blocked or at not in succ:
+            continue
+        seen.add(at)
+        todo.extend(succ[at])
+    return seen
+
+
+def rip_target(ins):
+    import capstone.x86 as x86
+    mem = [op.mem for op in ins.operands if op.type == x86.X86_OP_MEM]
+    require(len(mem) == 1 and ins.reg_name(mem[0].base) == "rip", "%#x addresses rip" % ins.address)
+    return ins.address + ins.size + mem[0].disp
+
+
+def writes(ins, reg_names):
+    _, written = ins.regs_access()
+    return any(ins.reg_name(r) in reg_names for r in written)
+
+
+def fee_branch(image, name, patches=None):
+    """Which tail each side of the flag test reaches, and where the flag byte comes from."""
+    b = BODIES[name]
+    s, e, body = insns(image, b["start"], patches, detail=True)
+    by = {i.address: i for i in body}
+    nxt = {i.address: body[n + 1].address for n, i in enumerate(body[:-1])}
+    test, jcc = by[b["test"]], by[nxt[b["test"]]]
+    if name == "arm":
+        require((test.mnemonic, test.op_str) == ("cmp", "byte ptr [rsp + 0x18], 0"), "arm: flag test")
+    else:
+        require((test.mnemonic, test.op_str) == ("test", "r12b, r12b"), name + ": flag test")
+    require(jcc.mnemonic == "je", name + ": je after the flag test")
+    zero, nonzero = int(jcc.op_str, 16), nxt[jcc.address]
+    load, jmp = by[b["fee_load"]], by[nxt[b["fee_load"]]]
+    require(load.mnemonic == "movsd" and load.op_str.startswith("xmm0, qword ptr [rip")
+            and rip_target(load) == FEE_CONST and jmp.mnemonic == "jmp" and int(jmp.op_str, 16) == b["join"],
+            name + ": movsd xmm0,[0x459380] then jmp to the join")
+    const = bytes(image.blob[image.offset(FEE_CONST):image.offset(FEE_CONST) + 8])
+    require(const == struct.pack("<d", FEE), "0x459380 holds f64 10000.0")
+    xor = [i for i in body if b["entry"] <= i.address < b["join"] and i.mnemonic == "xorpd"]
+    require(len(xor) == 1 and xor[0].op_str == "xmm0, xmm0", name + ": one xorpd xmm0,xmm0 in the no-fee tail")
+    between = [i for i in body if b["entry"] <= i.address < b["join"]]
+    require(all(not i.mnemonic.startswith("j") and (i is xor[0] or not writes(i, {"xmm0"})) for i in between),
+            name + ": the no-fee tail falls through to the join with xmm0 = 0")
+    run = [i for i in body if b["join"] <= i.address < b["fee_store"]]
+    store = by[b["fee_store"]]
+    require(all(not i.mnemonic.startswith("j") and not i.mnemonic.startswith("call") and not writes(i, {"xmm0"})
+                for i in run), name + ": straight line from the join to the fee store, xmm0 untouched")
+    require(store.mnemonic == "movsd" and store.op_str == "qword ptr [rsp + %#x], xmm0" % (b["delta_at"] + 0x10),
+            name + ": xmm0 stored at delta +0x10 (fee)")
+    succ, indirect = successors(body)
+    rz, rnz = reach(succ, [zero], {test.address}), reach(succ, [nonzero], {test.address})
+    xor_at = xor[0].address
+    require(b["fee_load"] in rz and xor_at not in rz and xor_at in rnz and b["fee_load"] not in rnz,
+            name + ": flag 0 reaches only the 10000.0 load, a non-zero flag only the xorpd")
+    require(b["sink_call"] in rz and b["sink_call"] in rnz, name + ": both sides reach the sink call")
+    require(not [a for a in indirect if a in rz | rnz], name + ": no indirect jump on either side")
+    charges = []
+    for n, ins in enumerate(body):
+        if ins.bytes[:2] == b"\xff\x15":
+            slot = ins.address + ins.size + struct.unpack_from("<i", ins.bytes, 2)[0]
+            if slot in (SLOT_CHARGE_A, SLOT_CHARGE_B):
+                rdx = [p for p in body[max(0, n - 4):n] if p.mnemonic == "movabs" and p.op_str == "rdx, %#x" % CHARGE]
+                charges.append([h(ins.address), h(slot), bool(rdx), ins.address in rz, ins.address in rnz])
+    require(charges and all(c[2] and c[3] and not c[4] for c in charges)
+            and sorted({c[1] for c in charges}) == [h(SLOT_CHARGE_A), h(SLOT_CHARGE_B)],
+            name + ": slots 0x64e7170 and 0x64e7918 get rdx = 0x2540be400 only on the flag-0 side")
+    flag_set, flag_arg = by[b["flag_set"]], by[b["flag_arg"]]
+    pred = {}
+    for at, targets in succ.items():
+        for t in targets:
+            pred.setdefault(t, []).append(at)
+    # Instructions on some path from just after the flag load/store to the test (not through the test).
+    on_path = reach(succ, [nxt[flag_set.address]], {test.address}) & reach(pred, [test.address], set())
+    require(flag_arg.address in on_path and b["new_call"] in on_path, name + ": Vault::new lies between flag and test")
+    rsp_moves = [(h(i.address), i.mnemonic, i.op_str) for i in body if i.address in on_path
+                 and i.mnemonic != "call" and writes(i, {"rsp"})]
+    after = nxt[b["new_call"]]
+    require([m[1:] for m in rsp_moves] == [("push", "rbx"), ("push", "rax"), ("add", "rsp, 0x10")]
+            and [int(m[0], 16) for m in rsp_moves] == [b["new_call"] - 2, b["new_call"] - 1, after],
+            name + ": rsp moves on the path only by Vault::new's two argument pushes and their add rsp,0x10")
+    if name == "arm":
+        require((flag_set.mnemonic, flag_set.op_str) == ("mov", "byte ptr [rsp + 0x18], dl")
+                and (flag_arg.mnemonic, flag_arg.op_str) == ("movzx", "r8d, byte ptr [rsp + 0x18]"),
+                "arm: the flag byte [rsp+0x18] is stored at 0x2c3d722 and passed as Vault::new's r8")
+        import capstone.x86 as x86
+        stores = [h(i.address) for i in body if i.address in on_path for op in i.operands
+                  if op.type == x86.X86_OP_MEM and op.access & 2 and i.reg_name(op.mem.base) == "rsp"
+                  and op.mem.disp <= 0x18 < op.mem.disp + op.size]
+        require(not stores, "arm: no store between 0x2c3d722 and the test covers [rsp+0x18]")
+        provenance = {"store": h(flag_set.address), "vault_new_r8": h(flag_arg.address), "stores_on_path": stores}
+    else:
+        require((flag_set.mnemonic, flag_set.op_str) == ("movzx", "r12d, byte ptr [rsp + 0xb0]")
+                and (flag_arg.mnemonic, flag_arg.op_str) == ("movzx", "r8d, r12b"),
+                name + ": r12b = byte [rsp+0xb0], passed as Vault::new's r8")
+        clobber = [h(i.address) for i in body if i.address in on_path and writes(i, {"r12", "r12d", "r12w", "r12b"})]
+        require(not clobber, name + ": no path from the flag load through Vault::new to the test writes r12")
+        provenance = {"load": h(flag_set.address), "vault_new_r8": h(flag_arg.address), "r12_writes_on_path": clobber}
+    provenance["on_path_instructions"] = len(on_path)
+    provenance["rsp_moves_on_path"] = [list(m) for m in rsp_moves]
+    preds = sorted(h(at) for at, t in succ.items() if xor_at in t)
+    return {"test": [h(test.address), h(jcc.address)], "zero_side": h(zero), "nonzero_side": h(nonzero),
+            "fee_load": [h(load.address), h(FEE_CONST), const.hex(), h(b["join"])], "xorpd": h(xor_at),
+            "xorpd_predecessors": preds, "fee_store": h(store.address), "charges_zero_side": charges,
+            "flag": provenance, "reached": {"zero_side": len(rz), "nonzero_side": len(rnz)}}
 
 
 def calls_of(body, slots, direct):
@@ -233,7 +383,7 @@ def serialize(image, delta):
 
 
 # ---------------------------------------------------------------- the three create-vault tails
-def body_run(image, name, amount, state_tag=1, patches=None):
+def body_run(image, name, amount, state_tag=1, patches=None, fee_path=False):
     b = BODIES[name]
     rig = Rig(image, patches)
     calls, sinks = [], []
@@ -277,11 +427,14 @@ def body_run(image, name, amount, state_tag=1, patches=None):
     rig.hook_slot(SLOT_RECORD, sink("record"))
     rig.hook_slot(SLOT_DISCARD, sink("discard"))
     rig.m.calls[HASH] = ctx
-    end = rig.drive(b["entry"], {RSP: FRAME}, {b["stop"]})
+    regs = {RSP: FRAME}
+    if fee_path and b["fee_regs"].get("rbp") == "state":
+        regs[RBP] = BASE
+    end = rig.drive(b["fee_load"] if fee_path else b["entry"], regs, {b["stop"]})
     return {"end": h(end), "calls": calls, "sinks": sinks, "stale_tail": stale[0x2C:].hex()}
 
 
-def check_body(name, amount, row, serialized=None):
+def check_body(name, amount, row, serialized=None, fee=0.0):
     b = BODIES[name]
     head = pattern("state-head", 0x80)
     a, bw = struct.unpack_from("<Q", head, 0x28)[0], struct.unpack_from("<Q", head, 8)[0]
@@ -295,8 +448,8 @@ def check_body(name, amount, row, serialized=None):
     require(len(hashes) == 1 and hashes[0][2:] == [2, h(a), h(bw), 0]
             and s["hash"] == context_id_cached(a, bw).hex(), name + ": hash = 0x421dc00(mode, [+0x28], [+8], 0)")
     d = bytes.fromhex(s["delta"])
-    want = struct.pack("<QdQ", NICHE + 3, float(amount) / 1e6, 0) + VAULT
-    require(d[:0x2C] == want, name + ": vaultCreate head, usdc = u64 amount / 1e6, fee = 0.0, vault at +0x18")
+    want = struct.pack("<Qdd", NICHE + 3, float(amount) / 1e6, fee) + VAULT
+    require(d[:0x2C] == want, name + ": vaultCreate head, usdc = u64 amount / 1e6, fee = %r, vault at +0x18" % fee)
     require(d[0x2C:].hex() == row["stale_tail"], name + ": bytes past +0x2c are the frame's previous contents")
     copies = [c for c in row["calls"] if c[0] == "memcpy"]
     require(copies == ([] if b["copy_at"] is None else [["memcpy", h(b["copy_at"]), h(b["delta_at"]), 0xB0]]),
@@ -359,7 +512,8 @@ def check_vault_new(ok, err):
 
 # ---------------------------------------------------------------- controls
 def controls(image):
-    originals = {0x559BA02: 0x03, 0x559F6F2: 0x03, 0x2C3E458: 0x9B, 0x44AE5BD: 0x19}
+    originals = {0x559BA02: 0x03, 0x559F6F2: 0x03, 0x2C3E458: 0x9B, 0x44AE5BD: 0x19, 0x559B910: 0x7C,
+                 0x2C3E288: 0x91, 0x559B413: 0x08, 0x559B414: 0x01}
     for va, byte in originals.items():
         require(image.blob[image.offset(va)] == byte, "control site %#x holds %#x" % (va, byte))
 
@@ -379,6 +533,17 @@ def controls(image):
         out.append([label, detected(run)])
     out.append(["Vault::new Err head 2^63+0x19 -> 2^63+4", detected(lambda: check_vault_new(
         vault_new_tail(image, NICHE + 4, {0x44AE5BD: 0x04}), vault_new_tail(image, EMPTY, {0x44AE5BD: 0x04})))])
+    # The movsd/xorpd choice: the flag-0 tail's jmp redirected onto the xorpd must lose the 10000.0 fee.
+    for label, name, patch in (("inner_a fee jmp lands on the xorpd (0x559b90f +0x7c -> +0x78)", "inner_a",
+                                {0x559B910: 0x78}),
+                               ("arm fee jmp lands on the xorpd (0x2c3e287 +0x91 -> +0x79)", "arm", {0x2C3E288: 0x79})):
+        def run(name=name, patch=patch):
+            row = body_run(image, name, AMOUNTS[0], patches=patch, fee_path=True)
+            check_body(name, AMOUNTS[0], row, None, FEE)
+        out.append([label, detected(run)])
+    # The static side: inner A's je retargeted to its own fall-through sends flag 0 to the xorpd side.
+    out.append(["inner_a flag je retargeted to the non-zero side (0x559b413 rel32 -> 0)",
+                detected(lambda: fee_branch(image, "inner_a", {0x559B413: 0x00, 0x559B414: 0x00}))])
     require(all(r[1] for r in out), "every control is detected: %r" % out)
     return out
 
@@ -387,6 +552,7 @@ def run(write):
     image = load_image()
     require(hashlib.sha256(image.blob).hexdigest() == SHA, "digest")
     static = statics(image)
+    static["fee_branch"] = {name: fee_branch(image, name) for name in BODIES}
     head = pattern("state-head", 0x80)
     a, b = struct.unpack_from("<Q", head, 0x28)[0], struct.unpack_from("<Q", head, 8)[0]
     CONTEXT[(a, b)] = context_id(image, 2, a, b, 0)
@@ -397,6 +563,12 @@ def run(write):
             row["serializer"] = serialize(image, bytes.fromhex(row["sinks"][0]["delta"]))
             check_body(name, amount, row, row["serializer"])
             bodies["%s/%#x" % (name, amount)] = row
+    for name in BODIES:
+        for amount in AMOUNTS:
+            row = body_run(image, name, amount, fee_path=True)
+            row["serializer"] = serialize(image, bytes.fromhex(row["sinks"][0]["delta"]))
+            check_body(name, amount, row, row["serializer"], FEE)
+            bodies["%s/fee/%#x" % (name, amount)] = row
     zero = body_run(image, "inner_a", AMOUNTS[0], state_tag=0)
     require(not [c for c in zero["calls"] if c[0] == "hash"] and zero["sinks"][0]["hash"] == "00" * 32,
             "state dword 0: no 0x421dc00 call, 32 zero bytes")
@@ -411,8 +583,8 @@ def run(write):
         path.write_text(text)
     else:
         require(path.read_text() == text, "records.json reproduces byte for byte")
-    print("ok: %d create-vault runs, Vault::new Ok/Err tails, %d/%d controls detected" % (
-        len(bodies), sum(1 for r in doc["controls"] if r[1]), len(doc["controls"])))
+    print("ok: %d create-vault runs (fee 10000.0 on the flag-0 tail, 0.0 on the other), Vault::new Ok/Err tails, "
+          "%d/%d controls detected" % (len(bodies), sum(1 for r in doc["controls"] if r[1]), len(doc["controls"])))
 
 
 if __name__ == "__main__":
