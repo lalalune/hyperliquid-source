@@ -1,0 +1,60 @@
+# RE-001 · JSON readers of node state records (#3906)
+
+Linux x86-64 hl-node #115
+`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
+The `serde_json` string-reader copies of state record decoders. The library is
+the one of `RE-008-alt-spot-evm-outcome` with its entry point switched to
+`serde_json::from_str`, plus the changes listed below.
+
+#H Observations
+
+| Function | Bytes | Raw-equal | Reader | Component |
+|---|---:|---:|---|---|
+| 0x1ee7330 | 8,583 | 8,082 | `PerpDex` struct | exchange |
+| 0x1eb6b60 | 6,496 | 5,998 | `EpochTracker<CValidatorStakes>` struct | staking |
+| 0x1ee2080 | 5,878 | 5,451 | `LocusMisc` struct | exchange |
+| 0x1eaa1c0 | 4,190 | 3,890 | `ValueState<Validator, CValidator, ()>` visitor | foundation |
+| 0x1e096c0 | 1,758 | 1,579 | `SetUsdcEvmContract` struct variant (`l`) | action-wire |
+| 0x1da1fe0 | 360 | 312 | drop of `Result<SeqMap<User, SpotUserState>, serde_json::Error>` | foundation (rust-core) |
+| 0x1d98190 | 246 | 228 | drop of `Result<SetUsdcEvmContract, serde_json::Error>` | foundation (rust-core) |
+| 0x1da5530 | 172 | 133 | drop of `Result<(Question, QuestionSpec), serde_json::Error>` | foundation (rust-core) |
+
+Every byte outside the recorded relocation fields is equal, 27,683 bytes in 8
+complete unwind ranges. The relocation fields are not filled in: the count of
+raw-equal bytes is what the unlinked object happens to share with the target.
+
+* The readers are instances for `serde_json::de::StrRead`.
+* The variant order of `SetUsdcEvmContract` is read from the name table in
+  `.data.rel.ro` (`l`, `L`, `i`, `d`, `b`, `o`); the earlier library had
+  `d`, `b`, `l`, `L`, `i`, `o`. The struct variant reader and the drop match
+  only with the table order.
+* Where the target calls the out-of-line `btree::map::IntoIter::dying_next`
+  from a map drop, the harness also drops a map of that key and value type by
+  value (`walk` / `walk_set` in `exercise_all`).
+* Negative control (in `offline.log`): with the earlier variant order and
+  without those seven by-value uses, the build matches only 0x1ee7330,
+  0x1da1fe0 and 0x1da5530. The two changes were tested together, not one at a
+  time.
+
+#H Inferences and limits
+
+* Type and field names are the serde names in #115. The Rust paths, and the
+  payload types named in the drop labels, are the harness's own. Other types of
+  the same layout give the same drop code.
+* Call targets are checked to be function starts, constants by content and
+  jump tables by arm. Which function each call reaches is not checked.
+* Other functions matched by the same build belong to other work lists and are
+  not registered here. Near misses (for example `Level` 6,281 against 6,283
+  bytes, and `AbstractionCounters` with two stack slots swapped) are not
+  registered.
+
+#H Replay (Linux x86-64 host)
+
+```sh
+P=research/work-items/RE-001-node115-state-json-readers
+python3 $P/replay.py --build work/state-json
+python3 $P/replay.py --verify --rebuild work/state-json
+python3 -m unittest tests.test_alt_state_decoders_115.StateJsonReaders
+```
+
+`offline.log` holds the compiler version, two clean builds and the comparison.

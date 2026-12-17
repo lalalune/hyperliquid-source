@@ -1,0 +1,42 @@
+host: Linux x86-64; target hl-node a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+registry+ entries in harness/Cargo.lock: 0
+$ python3 research/work-items/RE-001-node115-state-json-readers/replay.py --build BUILD/s1
+built json features []
+$ python3 research/work-items/RE-001-node115-state-json-readers/replay.py --write BUILD/s1
+('action-wire', '') 1 1758
+('exchange', '') 2 14461
+('foundation', '') 1 4190
+('foundation', 'rust-core') 3 778
+('staking', '') 1 6496
+windows 8 bytes 27683 {}
+$ python3 research/work-items/RE-001-node115-state-json-readers/replay.py --build BUILD/s2
+built json features []
+$ python3 research/work-items/RE-001-node115-state-json-readers/replay.py --verify --rebuild BUILD/s2
+verified 8 windows 27683 bytes 25673 raw-equal
+$ python3 -c import json; [print(hex(w['start']), w['end']-w['start'], 'raw-equal', w['raw_equal_bytes'], w['dependency'] or w['component'], w['symbol'][:260]) for w in json.load(open('research/work-items/RE-001-node115-state-json-readers/census.json'))['windows']]
+0x1d98190 246 raw-equal 228 rust-core core::ptr::drop_in_place::<core::result::Result<alt_state_decode::votes::SetUsdcEvmContract, serde_json::error::Error>>
+0x1da1fe0 360 raw-equal 312 rust-core core::ptr::drop_in_place::<core::result::Result<alt_state_decode::exch::SeqMap<alt_state_decode::User, alt_state_decode::book::SpotUserState>, serde_json::error::Error>>
+0x1da5530 172 raw-equal 133 rust-core core::ptr::drop_in_place::<core::result::Result<(alt_state_decode::exch::Question, alt_state_decode::exch::QuestionSpec), serde_json::error::Error>>
+0x1e096c0 1758 raw-equal 1579 action-wire <serde_json::de::VariantAccess<serde_json::read::StrRead> as serde_core::de::VariantAccess>::struct_variant::<<<alt_state_decode::votes::SetUsdcEvmContract as serde_core::de::Deserialize>::deserialize::__Visitor as serde_core::de::Visitor>::visit_enum::__Visit
+0x1eaa1c0 4190 raw-equal 3890 foundation <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::ValueState<_, _, _> as serde_core::de::Deserialize>::deserialize::__Visitor<alt_state_decode::Validator, alt_state_decode::C
+0x1eb6b60 6496 raw-equal 5998 staking <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::EpochTracker<_> as serde_core::de::Deserialize>::deserialize::__Visitor<alt_state_decode::CValidatorStakes>>
+0x1ee2080 5878 raw-equal 5451 exchange <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::exch::LocusMisc as serde_core::de::Deserialize>::deserialize::__Visitor>
+0x1ee7330 8583 raw-equal 8082 exchange <&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::deserialize_struct::<<alt_state_decode::trackers::PerpDex as serde_core::de::Deserialize>::deserialize::__Visitor>
+
+negative control: harness copy with SetUsdcEvmContract variants in the earlier order d,b,l,L,i,o and without the seven walk/walk_set lines for CValidator; User,u64; Date,Wei; Date,Aqav2DayHistory; Validator,(); CValidator,(); PriorityKey,BookOrderKey (same Cargo.lock, Cargo paths made absolute)
+$ RUSTFLAGS="-Csave-temps -Csymbol-mangling-version=v0" CARGO_INCREMENTAL=0 cargo +1.95.0 build --release --offline --locked --manifest-path harness/Cargo.toml --target-dir BUILD/nb/json
+$ unregistered target functions equal to a symbol of that build (census.candidates + operand_check), restricted to the 8 packet targets:
+0x1da1fe0 360
+0x1da5530 172
+0x1ee7330 8583
+not matched in that build: 0x1d98190 0x1e096c0 0x1eaa1c0 0x1eb6b60 0x1ee2080
