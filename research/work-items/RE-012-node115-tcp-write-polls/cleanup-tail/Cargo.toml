@@ -1,0 +1,41 @@
+# Cleanup-tail probe for node #115 0x2951bf0 (rayon-core join_context closure); see ../README.md. MIT.
+[package]
+name = "recon"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "recon"
+path = "src/main.rs"
+
+[workspace]
+members = [".", "px"]
+
+[features]
+# Five LinkedList users: they enlarge the alloc::collections::linked_list unit so that
+# LinkedList::drop is not merged into the unit of the join closure.
+company = []
+
+[dependencies]
+px = { path = "px" }
+rayon = "=1.12.0"
+rayon-core = "=1.13.0"
+tikv-jemallocator = "=0.6.0"
+
+# probe.py sets codegen-units (3 or 4) on the command line.
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"
+debug = false
+
+[patch.crates-io]
+crossbeam-deque = { path = "../../../../src/net-utils/vendor/crossbeam-deque-0.8.8" }
+crossbeam-epoch = { path = "../../../../src/net-utils/vendor/crossbeam-epoch-0.9.21" }
+crossbeam-utils = { path = "../../../../src/net-utils/vendor/crossbeam-utils-0.8.23" }
+either = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/either-1.19.0" }
+libc = { path = "../../../../src/net-utils/vendor/libc-0.2.191" }
+tikv-jemalloc-sys = { path = "../sys" }
+tikv-jemallocator = { path = "../../../../src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0" }
