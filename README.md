@@ -166,13 +166,13 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 0/23 | 0.00% |
-| Target .text bytes compared | 36,253,346/83,719,936 | 43.30312% |
-| Target .text bytes raw-equal | 35,511,859/83,719,936 | 42.41745% |
-| Target .text bytes relocation-qualified | 36,251,341/83,719,936 | 43.30073% |
-| Whole-ELF bytes compared | 36,253,346/105,896,032 | 34.23485% |
-| Whole-ELF bytes raw-equal | 35,511,859/105,896,032 | 33.53465% |
-| First-party .text bytes compared | 4,782,070/83,719,936 | 5.71198% |
-| Indexed unwind starts with a comparison window at the same address | 89,970/135,313 | 66.49029% |
+| Target .text bytes compared | 36,253,739/83,719,936 | 43.30359% |
+| Target .text bytes raw-equal | 35,512,185/83,719,936 | 42.41784% |
+| Target .text bytes relocation-qualified | 36,251,734/83,719,936 | 43.30120% |
+| Whole-ELF bytes compared | 36,253,739/105,896,032 | 34.23522% |
+| Whole-ELF bytes raw-equal | 35,512,185/105,896,032 | 33.53495% |
+| First-party .text bytes compared | 4,782,463/83,719,936 | 5.71245% |
+| Indexed unwind starts with a comparison window at the same address | 89,971/135,313 | 66.49102% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 341/341 | 100.00% |
 | Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 7,342/7,459 | 98.43% |
@@ -206,7 +206,7 @@ Each fragment keeps its own #115 contract; an integrated node executable remains
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | Node #115 | 3/4 | 75% | 72,379 | 326 |
 | [Order books and matching](docs/COMPONENTS.md#orderbook) | Node #115 | 3/4 | 75% | 130,037 | 464 |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | Node #115 | 3/4 | 75% | 130,583 | 575 |
-| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | Node #115 | 3/4 | 75% | 88,562 | 343 |
+| [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | Node #115 | 3/4 | 75% | 88,955 | 344 |
 | [Fees and volume](docs/COMPONENTS.md#fees) | Node #115 | 3/4 | 75% | 49,782 | 171 |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | Node #115 | 3/4 | 75% | 48,278 | 155 |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | Node #115 | 3/4 | 75% | 60,910 | 160 |
@@ -231,7 +231,7 @@ Their equality does not establish first-party or whole-node completion.
 
 | Comparison | % of #115 `.text` | Raw matching bytes / compared | Raw-equal windows | Raw + relocation-qualified windows |
 | --- | ---: | ---: | ---: | ---: |
-| **Node #115 total** | 43.30312% | 35,511,859/36,253,346 (97.95%) | 66,783/89,983 (74.22%) | 89,981/89,983 (100.00%) |
+| **Node #115 total** | 43.30359% | 35,512,185/36,253,739 (97.95%) | 66,783/89,984 (74.22%) | 89,982/89,984 (100.00%) |
 | compiler-builtins | 0.00347% | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | native-libraries | 8.51966% | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | rust-alloc | 6.20286% | 5,130,810/5,193,027 (98.80%) | 5,410/7,896 (68.52%) | 7,896/7,896 (100.00%) |
@@ -241,7 +241,7 @@ Their equality does not establish first-party or whole-node completion.
 | vendored-crates | 15.87906% | 12,959,977/13,293,935 (97.49%) | 36,091/45,255 (79.75%) | 45,255/45,255 (100.00%) |
 | zstandard | 0.00289% | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
-Compared code: **36,253,346/83,719,936 .text bytes (43.30312%)**.
+Compared code: **36,253,739/83,719,936 .text bytes (43.30359%)**.
 
 All active findings bind to node #115. See [detailed progress](docs/PROGRESS.md)
 and [source-built node acceptance](docs/SCOPE.md#source-built-network-node).

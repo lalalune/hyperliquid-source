@@ -20,7 +20,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 72,379 | 326 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 130,037 | 464 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 130,583 | 575 |
-| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 88,562 | 343 |
+| [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 88,955 | 344 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 49,782 | 171 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 48,278 | 155 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 60,910 | 160 |
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,253,346/83,719,936 bytes (43.30312%). Raw-equal positions: 35,511,859/83,719,936 (42.41745%). Whole ELF reproduced: no.
+Compared .text: 36,253,739/83,719,936 bytes (43.30359%). Raw-equal positions: 35,512,185/83,719,936 (42.41784%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 89,970 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 89,971 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -90068,5 +90068,6 @@ Of 135,313 node #115 unwind-index entries, 89,970 start at the address of a comp
 | [Destructor shared by both query futures](../research/work-items/RE-015-node115-info-api-identity-batch-5/records.json) | `0x29f21e0..0x29f226a` | first-party clean-room rebuild | 126/138 (91.30%) |
 | [serde-derived Serialize for the risk question-book Question into serde_json::Serializer<&mut Vec<u8>, PrettyFormatter>: keys N, D, u, o as in 0x3c03c10 plus s (+0x50 set, serialize_entry 0x4666160), then SerializeStruct::end 0x3d2dd80 (0x3c0c1e0)](../research/work-items/RE-007-node115-risk-question-json/records.json) | `0x3c0c1e0..0x3c0c356` | first-party clean-room rebuild | 321/374 (85.83%) |
 | [action-wire tagged Action::ReassessFees payload MessagePack Serialize::serialize (0x46d72c0)](../research/work-items/RE-005-i3912-tagged-arm-reassess-fees/records.json) | `0x46d72c0..0x46d7389` | first-party clean-room rebuild | 185/201 (92.04%) |
+| [available balance: flag = self+0x509; cfg = map@0x60.get(&user copy).unwrap_or(&LazyLock default 0x64fda80); p = GOT 0x64e6d20(cfg, 0, 4, flag, &self+0x148, self) (32-byte result); ntl = p.a - Ntl::from(p.b) (try_from unwrap mod.rs:847:1; Ntl Sub alert impl_ntl.rs:70:1); held = GOT 0x64e5ae8(user) ? 0 : map@0xa8.get(user).map_or(0, |e| e+0x48); Wei(max(ntl,0)).saturating_sub(held) (RE-004 reconstruction; names inferred)](../research/work-items/RE-004-node115-ntl-available-balance/README.md) | `0x446bdd0..0x446bf59` | first-party clean-room rebuild | 326/393 (82.95%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
