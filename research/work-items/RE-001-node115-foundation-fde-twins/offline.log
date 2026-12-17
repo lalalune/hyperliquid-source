@@ -1,0 +1,17 @@
+$ make fde-index
+$ python3 research/work-items/RE-001-node115-foundation-fde-twins/rebuild.py --register   (summary JSON follows)
+{
+ "twins": 1184,
+ "bytes": 283959,
+ "raw_equal_bytes": 259897,
+ "raw_equal_windows": 13,
+ "canonical_windows": 221,
+ "relocation_fields": 6354,
+ "relocation_fields_same_destination_as_canonical": 3949,
+ "rejected_candidate_trials": {
+  "non-relocation byte difference": 12076
+ }
+}
+$ python3 research/work-items/RE-001-node115-foundation-fde-twins/destcheck.py
+[('text: different source bodies', 944), ('text: neither registered', 589), ('non-text', 499), ('text: twin dest unregistered', 233), ('text: same source body', 102), ('text: canonical dest unregistered', 38)]
+records with differing dests 989 all text dests same-body 28
