@@ -210,21 +210,20 @@ class Cleanable:
         return node
 
     def do_cleanup(self):
-        """Returns the list of (fn, arg1, arg2) calls made, in order,
-        and empties the chain."""
+        """Returns the list of (fn, arg1, arg2) calls made, in order.
+
+        DoCleanup does not store to the embedded head (+0x0) or next
+        (+0x18), on either its null-head early return or its live walk.
+        Callers own any subsequent zeroing of those fields."""
         calls = []
         node = self.head
         if _is_null_qword(node):
-            self.head = None
-            self.next = None
             return calls
         calls.append((node["fn"], node["arg1"], node["arg2"]))
         node = node["next"]
         while not _is_null_qword(node):
             calls.append((node["fn"], node["arg1"], node["arg2"]))
             node = node["next"]
-        self.head = None
-        self.next = None
         return calls
 
 
@@ -361,6 +360,11 @@ def teardown_cache(cache):
     if cache.flag_b8:
         steps.append("array_fixup")
         cache.cleanable.do_cleanup()
+        # The host's inlined fixup, not generic DoCleanup, zeroes the
+        # embedded Cleanable fields: 0x5f0af18 (+0x98) and 0x5f0af23
+        # (+0xb0, the Cleanable's +0x18 chain link).
+        cache.cleanable.head = None
+        cache.cleanable.next = None
         steps.append("cleanup_chain")
         cache.flag_b8 = 0
     if cache.index:
@@ -538,7 +542,7 @@ class Owner:
                                      slice_arg, arg6)
             if ctrl is not None:
                 ctrl.release()  # the claim-time reference is released
-            trace.append("release_claim_ref")
+                trace.append("release_claim_ref")
             return it, trace
         obj.mutex_locked = True
         trace.append("mutex_lock")
@@ -549,7 +553,7 @@ class Owner:
                                      slice_arg, arg6)
             if ctrl is not None:
                 ctrl.release()
-            trace.append("release_claim_ref")
+                trace.append("release_claim_ref")
             return it, trace
         # Lazy build: fresh list, fresh cache, install, teardown old.
         lst = TombstoneList(self.fields)
@@ -571,7 +575,7 @@ class Owner:
                                  slice_arg, arg6)
         if ctrl is not None:
             ctrl.release()
-        trace.append("release_claim_ref")
+            trace.append("release_claim_ref")
         return it, trace
 
 

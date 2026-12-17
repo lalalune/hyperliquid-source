@@ -113,15 +113,40 @@ def main():
     n += check("counted use3 second", cb4.release() is False)
     n += check("counted use3 third disposes", cb4.release() is True)
 
-    # --- Cleanable 0x61bd0c0 / 0x61bd0e0.
+    # --- Cleanable 0x61bd0c0 / 0x61bd0e0. DoCleanup has no stores to
+    # the embedded head (+0x0) or next (+0x18), on either path.
+    for label, null_head in (("None", None), ("0", 0), ("2**64", 2**64)):
+        cl = Cleanable()
+        cl.head = null_head
+        cl.next = "embedded-next-" + label
+        n += check("cleanable null head %s calls" % label,
+                   cl.do_cleanup() == [])
+        n += check("cleanable null head %s preserved" % label,
+                   cl.head is null_head
+                   and cl.next == "embedded-next-" + label)
     cl = Cleanable()
-    n += check("cleanable empty", cl.do_cleanup() == [])
-    cl.add("fn-a", 1, 2)
+    first = cl.add("fn-a", 1, 2)
     cl.add("fn-b", 3, 4)
+    cl.next = "live-embedded-next"
+    head_before = cl.head
     calls = cl.do_cleanup()
     n += check("cleanable head first", calls[0] == ("fn-b", 3, 4))
     n += check("cleanable chain second", calls[1] == ("fn-a", 1, 2))
-    n += check("cleanable drained", cl.do_cleanup() == [])
+    n += check("cleanable live head preserved", cl.head is head_before)
+    n += check("cleanable live embedded next preserved",
+               cl.next == "live-embedded-next")
+    n += check("cleanable live chain links preserved",
+               head_before["next"] is first and first["next"] is None)
+    for label, terminal in (("None", None), ("0", 0), ("2**64", 2**64)):
+        cl = Cleanable()
+        node = cl.add("fn-" + label, 1, 2)
+        node["next"] = terminal
+        cl.next = "live-next-" + label
+        n += check("cleanable chain next %s calls" % label,
+                   cl.do_cleanup() == [("fn-" + label, 1, 2)])
+        n += check("cleanable chain next %s preserved" % label,
+                   cl.head is node and node["next"] is terminal
+                   and cl.next == "live-next-" + label)
 
     # --- Node-tree release 0x5f059b0: child first, then node, then sibling.
     leaf = TreeNode("leaf")
@@ -174,6 +199,7 @@ def main():
     old.list60 = [TreeNode("n60")]
     old.buffers = {"30": "b30", "18": "b18", "00": "b00"}
     old.cleanable.add("fn-x", 9, 9)
+    old.cleanable.next = "old-cleanable-next"
     steps = teardown_cache(old)
     n += check("teardown order", steps == [
         "array_fixup", "cleanup_chain", "delete_index_array",
@@ -182,10 +208,17 @@ def main():
         "delete_cache"])
     n += check("teardown empties", old.index == [] and old.list80 == []
                and old.list60 == [] and old.flag_b8 == 0)
+    n += check("teardown flag_b8 caller zeroes cleanable",
+               old.cleanable.head is None and old.cleanable.next is None)
     old2 = TombstoneCache([])
+    old2_node = old2.cleanable.add("fn-y", 8, 8)
+    old2.cleanable.next = "non-flag-next"
     steps2 = teardown_cache(old2)
     n += check("teardown minimal", steps2 == ["do_cleanup_98",
                                                "delete_cache"])
+    n += check("teardown non-flag cleanup preserves cleanable",
+               old2.cleanable.head is old2_node
+               and old2.cleanable.next == "non-flag-next")
 
     # --- Ctor A 0x5f31380 field layout.
     raw = {"plus8": "L+8", "plus18": "L+0x18"}
@@ -319,13 +352,17 @@ def main():
                release_tree(TreeNode("a", sibling=2**64)) == ["a"])
     cl = Cleanable()
     cl.head = 0
-    n += check("cleanable null qword head",
-               cl.do_cleanup() == [] and cl.head is None)
+    cl.next = "null-qword-next"
+    head_before = cl.head
+    n += check("cleanable null qword head preserved",
+               cl.do_cleanup() == [] and cl.head is head_before
+               and cl.next == "null-qword-next")
     cl2 = Cleanable()
-    cl2.add("f1", 1, 2)
-    cl2.head["next"] = 2**64
-    n += check("cleanable null qword chain next",
-               cl2.do_cleanup() == [("f1", 1, 2)] and cl2.head is None)
+    cl2_node = cl2.add("f1", 1, 2)
+    cl2_node["next"] = 2**64
+    n += check("cleanable null qword chain next preserved",
+               cl2.do_cleanup() == [("f1", 1, 2)]
+               and cl2.head is cl2_node and cl2_node["next"] == 2**64)
     cache_nq = TombstoneCache([("k", 1)])
     cache_nq.buffers = {"30": 0, "18": 2**64, "00": "buf"}
     n += check("teardown null qword buffers not freed",
@@ -338,12 +375,47 @@ def main():
     n += check("ctor B null qword ctrl and slice",
                it_nq["shared_ptr"][1] is None
                and it_nq["field_80"] is None)
+
+    # Null control qwords skip both _M_release and its trace event. Exact
+    # traces also pin every other step on all three host paths.
+    obj_h = SlotObject()
     owner_nq = Owner(0, 1)
-    owner_nq.slots[0] = (SlotObject(), 0)
+    owner_nq.slots[0] = (obj_h, 0)
     it_h, tr_h = owner_nq.new_range_tombstone_iterator_internal(
         [("k", 1)], 1, False, _cmp(), None, 0, 1, 1 << 24, b"\x00" * 8)
-    n += check("host null qword ctrl lazy-builds",
-               "install_cache" in tr_h and it_h["cache"] is not None)
+    n += check("host null ctrl lazy trace without release", tr_h == [
+        "shard_0", "locker_claim", "mutex_lock", "build_list",
+        "build_cache", "install_cache", "destroy_list",
+        "set_ready_unlock"])
+    n += check("host null ctrl lazy normalization",
+               it_h["shared_ptr"][1] is None and it_h["cache"] is obj_h.cache
+               and obj_h.ready is True and obj_h.mutex_locked is False)
+
+    obj_ready = SlotObject()
+    obj_ready.cache = TombstoneCache([("ready", 2)])
+    obj_ready.ready = True
+    owner_ready = Owner(0, 1)
+    owner_ready.slots[0] = (obj_ready, 2**64)
+    it_ready, tr_ready = owner_ready.new_range_tombstone_iterator_internal(
+        [("k", 1)], 1, False, _cmp(), None, 0, 1, 1 << 24, b"\x00" * 8)
+    n += check("host null ctrl ready trace without release", tr_ready == [
+        "shard_0", "locker_claim", "ready_ctor_b"])
+    n += check("host null ctrl ready normalization",
+               it_ready["shared_ptr"][1] is None
+               and it_ready["cache"] is obj_ready.cache)
+
+    obj_present = SlotObject()
+    obj_present.cache = TombstoneCache([("present", 3)])
+    owner_present = Owner(0, 1)
+    owner_present.slots[0] = (obj_present, None)
+    it_present, tr_present = owner_present.new_range_tombstone_iterator_internal(
+        [("k", 1)], 1, False, _cmp(), None, 0, 1, 1 << 24, b"\x00" * 8)
+    n += check("host null ctrl present trace without release", tr_present == [
+        "shard_0", "locker_claim", "mutex_lock", "cache_present_ctor_b"])
+    n += check("host null ctrl present normalization",
+               it_present["shared_ptr"][1] is None
+               and it_present["cache"] is obj_present.cache
+               and obj_present.mutex_locked is False)
     owner_nq2 = Owner(0, 1)
     slot_nq = SlotObject()
     slot_nq.cache = 2**64
