@@ -147,3 +147,66 @@ fn date_overflow_unlocks_at_last_representable_instant() {
     check_deadline(start, 2, JailingTime::new(95_745_399, 86_399, 999_999_999));
     check_deadline(start, 1, JailingTime::new(95_745_399, 86_399, 5));
 }
+
+#[test]
+fn missing_time_row_rejects_only_clocked_edits() {
+    use node115_staking::{ValidatorLifecycleError, ValidatorProfilePatch};
+    let owner = [1; 20];
+    let now = JailingTime::new(739_000, 12, 34);
+    let mut state = ValidatorLifecycleState {
+        permissionless: true,
+        ..Default::default()
+    };
+    state
+        .register_validator(StakingChain::Mainnet, now, owner, profile(), 0, 0)
+        .unwrap();
+    state.missing_time_rows.insert(owner);
+    let mut metadata = ValidatorProfilePatch {
+        name: Some("renamed".into()),
+        ..Default::default()
+    };
+    state.patch_profile(now, owner, metadata.clone()).unwrap();
+    assert_eq!(state.validators[&owner].profile.name, "renamed");
+    assert!(state.missing_time_rows.contains(&owner));
+    for blocked in [false, true] {
+        if blocked {
+            state.global_change_cooldown_secs = 60;
+            state.last_global_signer_or_ip_change = Some(now);
+        }
+        for patch in [
+            ValidatorProfilePatch {
+                signer: Some([4; 20]),
+                ..Default::default()
+            },
+            ValidatorProfilePatch {
+                node_ip: Some(profile().node_ip),
+                ..Default::default()
+            },
+        ] {
+            let before = state.clone();
+            let result = state.patch_profile_with_jail_flag(now, owner, patch, false);
+            assert_eq!(result.map_err(|e| e.native_tag()), Err(0x155));
+            assert_eq!(state, before);
+        }
+    }
+    metadata.name = Some(String::new());
+    metadata.signer = Some(profile().signer);
+    assert_eq!(
+        state.patch_profile(now, owner, metadata),
+        Err(ValidatorLifecycleError::NameLengthOutOfRange { len: 0 })
+    );
+    state.unregister_validator(owner).unwrap();
+    let mut fresh = profile();
+    fresh.signer = [5; 20];
+    state
+        .register_validator(StakingChain::Mainnet, now, owner, fresh.clone(), 0, 0)
+        .unwrap();
+    assert!(!state.missing_time_rows.contains(&owner));
+    assert_eq!(
+        state
+            .change_profile(now, owner, fresh)
+            .unwrap_err()
+            .native_tag(),
+        0x136
+    );
+}

@@ -231,6 +231,9 @@ pub struct ValidatorLifecycleState {
     pub global_change_cooldown_secs: u64,
     pub last_global_signer_or_ip_change: Option<JailingTime>,
     pub validators: BTreeMap<Address, RegisteredValidator>,
+    /// Active profiles whose imported +0x288 row is absent. Both inline
+    /// timestamps are ignored for these keys until registration restores the row.
+    pub missing_time_rows: BTreeSet<Address>,
     /// The chain-selected 20-byte keys consulted by the guard at `0x3c377b0`.
     pub protected_validators: BTreeSet<Address>,
     /// State +0x180, checked against current signers and written on retirement.
@@ -393,6 +396,7 @@ impl ValidatorLifecycleState {
                 total_delegated: initial_wei,
             },
         );
+        self.missing_time_rows.remove(&validator);
         // 0x3c3f01e follows both the active profile and time row writes.
         if !skip_jail {
             self.jail_current_signer(validator);
@@ -465,7 +469,6 @@ impl ValidatorLifecycleState {
         let prev_commission = existing.profile.commission_bps;
         let old_signer = existing.profile.signer;
         let signer_changed = old_signer != new_profile.signer;
-        let last_val_change = existing.last_signer_or_ip_change;
 
         self.validate_profile_in_state(validator, &new_profile, Some(prev_commission))?;
 
@@ -474,6 +477,11 @@ impl ValidatorLifecycleState {
         }
 
         if check_clocks {
+            // 0x3c3eb40 branches to 0x3c3f063 before either deadline.
+            if self.missing_time_rows.contains(&validator) {
+                return Err(ValidatorLifecycleError::InvalidInput);
+            }
+            let last_val_change = existing.last_signer_or_ip_change;
             let val_unlock =
                 profile_deadline(last_val_change, self.per_validator_change_cooldown_secs);
             if val_unlock > now {
@@ -520,6 +528,7 @@ impl ValidatorLifecycleState {
         }
         let signer = entry.profile.signer;
         self.validators.remove(&validator);
+        self.missing_time_rows.remove(&validator);
         // The native unregister arm calls the same retirement writer at
         // 0x3c3e77b; retaining membership prevents immediate signer reuse.
         self.retire_signer(signer, validator);
