@@ -185,8 +185,8 @@ def build(compiled):
             require(not compare(bytes(changed), native, rows)['relocation_qualified'], 'Changed code matched')
             rejected += 1
         records.append({'function': key, 'start': start, 'end': start + len(body), 'bytes': len(body),
-                        'offset': len(bodies), 'raw_equal_bytes': result['raw_equal_bytes'],
-                        'compared_code_bytes': len(body) - len(masked), 'compiler_body_sha256': sha(body),
+                        'source_offset': len(bodies), 'raw_equal_bytes': result['raw_equal_bytes'],
+                        'compared_code_bytes': len(body) - len(masked), 'source_body_sha256': sha(body),
                         'target_body_sha256': sha(native), 'relocations': rows})
         bodies += body
     poll = compiled['poll']
@@ -213,8 +213,8 @@ def register(document):
             'id': f"node115-{'' if dependency else 'fp-'}node-disabler-{record['start']:x}",
             'label': f"{label} ({record['start']:#x})", 'component': 'node-runtime', 'target': 'node115',
             'start': record['start'], 'end': record['end'], 'target_body_sha256': record['target_body_sha256'],
-            'source': {'path': f'{REL}/rebuilt.bin', 'encoding': 'binary', 'offset': record['offset'],
-                       'body_sha256': record['compiler_body_sha256']},
+            'source': {'path': f'{REL}/rebuilt.bin', 'encoding': 'binary', 'offset': record['source_offset'],
+                       'body_sha256': record['source_body_sha256']},
             'source_kind': 'sysroot-crate rebuild' if dependency else 'first-party clean-room rebuild',
             'boundary_basis': 'Complete FDE equal to the compiler function outside its relocation fields',
             'evidence': f'{REL}/records.json',
