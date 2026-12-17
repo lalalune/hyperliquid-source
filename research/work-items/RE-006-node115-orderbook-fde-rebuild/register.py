@@ -7,7 +7,8 @@ prefix from the index and from every shard listed in it, writes the current
 windows.json entries into the shard that held them (default
 research/byte-windows/fp-orderbook.json; the inline index list when the
 registry is not sharded) and re-pins the packet evidence digests. Refuses to
-rewrite a file if a serialization round-trip would change unrelated bytes.
+rewrite a changed file if a serialization round-trip would change unrelated bytes
+(unchanged shards are left alone).
 """
 import bisect
 import hashlib
@@ -30,13 +31,15 @@ def load(path):
     doc = json.loads(text)
     newline = text.endswith("\n")
     asc = text.isascii() and dump(doc, newline, False) != text
-    if dump(doc, newline, asc) != text:
-        sys.exit(f"register: {path} serialization round-trip differs; refusing to rewrite")
-    return doc, (newline, asc, text)
+    return doc, (newline, asc, text, dump(doc, newline, asc) == text, json.loads(text))
 
 
 def save(path, doc, fmt):
-    newline, asc, text = fmt
+    newline, asc, text, exact, orig = fmt
+    if doc == orig:
+        return
+    if not exact:
+        sys.exit("register: %s serialization round-trip differs; refusing to rewrite" % path)
     out = dump(doc, newline, asc)
     if out != text:
         path.write_text(out, encoding="utf-8")
@@ -74,6 +77,9 @@ def main():
     for name in PINNED:
         rel = f"{PACKET}/{name}"
         reg["evidence_sha256"][rel] = hashlib.sha256((root / rel).read_bytes()).hexdigest()
+    for path, d, fmt in [(root / rel, sd, f) for rel, (sd, f) in shards.items()] + [(reg_path, reg, reg_fmt)]:
+        if d != fmt[4] and not fmt[3]:
+            sys.exit("register: %s serialization round-trip differs; refusing to rewrite" % path)
     for rel, (sd, fmt) in shards.items():
         save(root / rel, sd, fmt)
     save(reg_path, reg, reg_fmt)

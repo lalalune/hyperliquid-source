@@ -332,6 +332,12 @@ impl ValidatorLifecycleState {
         Ok(())
     }
 
+    /// Time-map passes of 0x3c35fe0, separate from vote cleanup and
+    /// manual unjail. Retain future deadlines even for unjailed signers.
+    pub fn prune_jail_times(&mut self, now: JailingTime) {
+        crate::jailing::prune_jail_times(now, &mut self.jailed_until, &mut self.last_manual_unjail);
+    }
+
     /// Manual action inside 0x3c3c260, after caller admission. The
     /// protected set contains owners, whereas both time maps use signers.
     pub fn manual_unjail(&mut self, signer: Address, now: JailingTime) -> Result<(), JailingError> {

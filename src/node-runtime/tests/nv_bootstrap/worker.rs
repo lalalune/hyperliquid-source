@@ -21,6 +21,9 @@ use std::{
 
 const CASES: &str =
     include_str!("../../../../research/work-items/RE-012-node115-gossip-nv-worker/decisions.tsv");
+const REFILLS: &str = include_str!(
+    "../../../../research/work-items/RE-012-node115-gossip-nv-worker/exhausted-retry/positions.log"
+);
 type Log = Mutex<Vec<String>>;
 
 struct Override(PathBuf);
@@ -35,8 +38,7 @@ impl Override {
     fn set(&self, config: &GossipConfigInner, time: u64) {
         let path = self.0.join(OVERRIDE_GOSSIP_CONFIG_FILENAME);
         let ips = config
-            .root_node_ips
-            .iter()
+            .root_ips()
             .map(|ip| format!(r#"{{"Ip":"{ip}"}}"#))
             .collect::<Vec<_>>()
             .join(",");
@@ -158,6 +160,10 @@ impl NvForwardIo<()> for Network<'_> {
 impl NvPeerIo<()> for Network<'_> {
     type Stream = Ipv4Addr;
 
+    fn retrying_from_initial_list(&mut self) {
+        assert!(self.selected.is_none());
+        log(self.events, "refill");
+    }
     fn random_word(&mut self) -> u64 {
         log(self.events, "draw");
         self.words.next().unwrap()
@@ -254,8 +260,9 @@ fn words(choice: &str) -> std::vec::IntoIter<u64> {
 #[test]
 fn changes_during_search_apply_only_after_session_teardown() {
     let directory = Override::create();
-    let live = &bodies()[0][0];
-    let state = execution(live.block.header.address);
+    let live = &bootstrap_fixtures().next().unwrap()[0];
+    let state = verifier_state(live.block.header.address);
+    let mut refills = REFILLS.lines().skip(1).flat_map(str::split_whitespace);
     let mut count = 0;
     for (index, line) in CASES.lines().skip(1).enumerate() {
         let fields: Vec<_> = line.split('\t').collect();
@@ -307,8 +314,16 @@ fn changes_during_search_apply_only_after_session_teardown() {
             pending,
         };
         let mut stream = NvStream::new(41);
-        let expected: Vec<_> = fields[7]
-            .split(',')
+        // Insert the warning at its #115 event index before removing internal steps.
+        let mut trace: Vec<_> = fields[7].split(',').collect();
+        let positions = refills.next().unwrap();
+        if positions != "-" {
+            for position in positions.split(',') {
+                trace.insert(number(position), "refill");
+            }
+        }
+        let expected: Vec<_> = trace
+            .into_iter()
             .filter(|e| !matches!(*e, "snapshot" | "release" | "cache" | "error" | "end"))
             .collect();
         {
@@ -350,4 +365,42 @@ fn changes_during_search_apply_only_after_session_teardown() {
         count += 1;
     }
     assert_eq!(count, 404);
+    assert!(refills.next().is_none());
+}
+
+#[test]
+fn empty_snapshot_warns_before_the_bounded_exit_without_starting_a_timer() {
+    let live = &bootstrap_fixtures().next().unwrap()[0];
+    let state = verifier_state(live.block.header.address);
+    let events = &Log::default();
+    let mut io = Network {
+        events,
+        live,
+        plans: vec![],
+        replace: None,
+        words: vec![].into_iter(),
+        peers: None,
+        selected: None,
+        session: 0,
+        pending: false,
+    };
+    // Bypass startup validation to exercise the empty deque on first entry.
+    let mut cfg = config("1:1:0", Chain::Testnet);
+    cfg.root_node_ips.clear();
+    let mut source = GossipStartup::Fixed(cfg);
+    let mut stream = NvStream::new(41);
+    let mut task = pin!(stream.forward_client_blocks(
+        &mut source,
+        [3, 11],
+        &state,
+        &mut io,
+        async |_, _, _, _| unreachable!(),
+        |_, _, _| unreachable!(),
+        |_| std::future::pending::<()>(),
+    ));
+    assert!(matches!(
+        task.as_mut().poll(&mut Cx::from_waker(Waker::noop())),
+        Poll::Ready(Ok(NvWorkerExit::EmptySnapshot))
+    ));
+    assert_eq!(*events.lock().unwrap(), ["refill"]);
 }

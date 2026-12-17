@@ -58,6 +58,12 @@ because nothing identifies them.
 
 The audit of 2026-12-17 found that windows on the `code` basis (a serde/rmp-serde generic of 128 B or more, accepted by its code alone) were all labelled as Action payload code under action-wire, although nothing tied them to an Action caller. `rebuild.py` now computes `action_called()`: the records reached from first-party (`node115_alt_trading`) records through PLT32 calls whose operand lands on the record and whose source symbol equals the record symbol, followed transitively. Every library-generic window now carries `dependency: vendored-crates` and its matched symbol in the label. Generics reached this way keep component action-wire (label "Serializer generic instantiated for an Action payload (symbol)"). The rest are registered neutrally under foundation (label "serde/rmp-serde generic instance, caller not established (symbol)"), so the owning component can claim them. Result of the rerun (raw output in `offline.log`): 708 windows (263,220 B) moved to the neutral label, 165 (68,239 B) keep an established Action caller, first-party `Serialize for ...` windows are unchanged. The rerun also registered 13 records (4,641 B) that RE-001 upper-twin windows had covered until fe03a5a501 retired those twins; their bodies and operand checks are the stored ones. Still open from the same audit: the one-to-one assignment of compiled bodies to target copies (2,502 records on 586 distinct bodies), and a raw log of two `--build` runs.
 
+### Reuse of compiled bodies and the clean-build log (audit follow-up, 2026-12-17)
+
+`search()` maps one compiled function to every target FDE whose bytes and checked operands equal it, so one body can back several windows. `reused()` now marks every record whose compiled body an earlier record (by address) already uses, and those windows carry the source kind suffix "(reused for an additional target copy of the same compiled body)". Of the 1,513 registered windows (716,612 B), 1,077 (490,685 B) are such reuses. The registered windows rest on 441 distinct compiled bodies; all 2,502 records rest on 586. Reuse is not proof that the target has that many separate instances in the source; it is equal code at several addresses.
+
+`build()` now passes `--target x86_64-unknown-linux-gnu` and reads objects from that target directory, so the bodies no longer depend on the host default. The harness crates must be in the Cargo cache (`cargo +1.95.0 fetch --locked --manifest-path harness/Cargo.toml`). A first clean build reproduced `bodies.bin` byte for byte but recorded other symbol names for 336 records, because the choice among equal compiled functions followed object file order. `build()` now orders functions by short symbol, body and full symbol, which makes the choice independent of crate hashes. `comparison.json` was rewritten from such a build (only symbol names changed; bodies, starts, bases and totals are the same), and a second clean build into a new directory gave the same record. Both raw runs are in `offline.log`.
+
 ## What the code shows about the source
 
 These choices were tested by compiling both ways. Only the stated one gives the target's code.
@@ -120,7 +126,7 @@ No optimization setting other than the build below is needed.
 
 ## Build
 
-rustc 1.95.0, `opt-level=3`, overflow checks, ThinLTO, `codegen-units=16`.
+rustc 1.95.0 on an x86_64-unknown-linux-gnu target (pinned with `--target`), `opt-level=3`, overflow checks, ThinLTO, `codegen-units=16`.
 
 ```sh
 P=research/work-items/RE-010-alt-action-serializers

@@ -55,3 +55,10 @@ Upgrades all **25 newly landed uncovered masked `node-runtime` windows (`7,328 B
 PYTHONDONTWRITEBYTECODE=1 python3 -O research/work-items/RE-012-i3927-node-runtime-relocations-wave3/rebuild.py --check
 PYTHONDONTWRITEBYTECODE=1 python3 -O -m unittest tests/test_node_runtime_i3927_relocations_wave3_115.py -v
 ```
+
+## Note (2026-12-17): retired direct witness
+
+Commit fe03a5a501 retired the foundation window node115-upper-twin-582a0a0 under rule (h). rebuild.py used it only as a
+direct-call witness (dir:upper_twin_582a0a0, the call destination 0x582a0a0). It now takes that address by VA
+(RETIRED_DIRECT_WITNESS_VA), as RE-011-i3917-bridge-fde-wave2 does. placed.bin and comparison.json are unchanged.
+This packet produces placed-operand bodies, which are under the policy review: no new credit is claimed here.

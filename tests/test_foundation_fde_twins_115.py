@@ -166,10 +166,11 @@ class ComponentFdeTwins(FoundationFdeTwins):
 
     def test_strict_components_keep_canonical_destinations(self):
         for r in self.doc['records']:
-            if self.reg[r['canonical']]['component'] == 'action-wire':
+            if self.reg[r['canonical']]['component'] in ('action-wire', 'abci'):
                 self.assertTrue(all(d['same_destination'] for d in r['relocation_destinations']), r['id'])
         self.assertNotIn('node115-fde-comptwin-36b1600', self.reg)
         self.assertNotIn('node115-fde-comptwin-2bcbbf0', self.reg)
+        self.assertNotIn('node115-fde-comptwin-14d3480', self.reg)
 
 
 if __name__ == '__main__':

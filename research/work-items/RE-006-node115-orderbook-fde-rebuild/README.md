@@ -13,7 +13,7 @@
 
 ## Result
 
-**20 windows / 11,903 B, all complete FDEs, 0 non-relocation differences, 10,886 / 11,903 B raw-equal.**
+**22 windows / 14,535 B, all complete FDEs, 0 non-relocation differences, 13,403 / 14,535 B raw-equal.**
 All are first-party (`source_kind: first-party rebuild`). The `identity` gate stays open.
 
 | Target FDE | Size | Reconstruction (`lib_pie.rs`) | Evidence in the target |
@@ -38,10 +38,12 @@ All are first-party (`source_kind: first-party rebuild`). The `identity` gate st
 | `0x2c2de60` | 509 | `orderref::order_ref` on `ExM` spot books (`+0x3ad8`): oid -> slab index through an indexmap-style `get_index_of` (empty / one-entry compare / Fx hash `0xf1357aea2e62a9c5` rol 20 + out-of-line find `0x26f5c10` + checked entry index), slab slot `0x110` B in range, tag != 2, 20-byte user equal, then callee `0x2bbfd50` (u32 flag, book index, limit_px `+0xb0`, sz `+0xe0`, exchange) with its `Result` reduced to `Option` (error moved, then out-of-line drop `0x2c94f00`) | `books.rs:14:16` bounds check (`0x6437528`); indexmap entry bounds check |
 | `0x3c11290` | 731 | `lib_jem.rs`: `pxctx::ob_ctx_mid` (same live test; midpoint of the two best prices or of the validator px words) | see the price-context mid paragraph below |
 | `0x3d987f0` | 834 | `lib_jem.rs`: `sweep::ob_sweep` (SmallMap value at `+0xf0`, `books[asset % 10000]` word `+0x118`, producer `0x447c620`; on `Some` push the result and a formatted line) | `books.rs:14:16` bounds check; out-of-line `search_tree` `0x35bd660` and VecDeque search `0x45547e0` |
+| `0x22eea60` | 1316 | `lib_jem.rs`: `topord::first_opposite` (owner A): best level of `flip(side)` (`SmallMap` first entry, out-of-line btree `next`), `level.head.unwrap()`, slab slot `unwrap()`, then `BookOrder::clone` (two `Vec` copies, `Option<Linked>`) | `book/mod.rs` `1148:79`, `1149:54`, `1149:64` unwraps; callee `0x2389af0`; GOT `malloc` / `memcpy` / `handle_error` |
+| `0x22eef90` | 1316 | same generic code, owner B instance: twin window reusing the `0x22eea60` body (census `TWINS`, all 15 relocated fields decode to the same destinations) | same callees, GOT slots and Locations |
 
-Denominators: 20 / 180 candidate FDEs; 11,903 / 750,257 candidate bytes (1.59%). Before this packet
-27 of the 180 were registered. At `origin/main @ 94a38c9a5`, counting every registry shard plus this
-packet, 120 of the 180 (722,154 B) have no window. This is a selected-window count,
+Denominators: 22 / 180 candidate FDEs; 14,535 / 750,257 candidate bytes (1.94%). Before this packet
+27 of the 180 were registered. At `origin/main @ b8cd80bb81`, counting every registry shard plus this
+packet, 111 of the 180 (712,275 B) have no window. This is a selected-window count,
 not a census of the order book.
 
 ### Recovered semantics
@@ -254,8 +256,31 @@ by its `_t<address>` suffix.
 
 ## Results and limitations
 
-- 20 / 20 registered windows are relocation-qualified; 4 unmatched attempts are recorded in
+- 22 / 22 registered windows are relocation-qualified; 4 unmatched attempts are recorded in
   `windows.json` for this revision (below).
+- `0x22eea60` / `0x22eef90` (`topord`). Observed: both FDEs pick the side map at `book + 0xa8 + 0x20 * (side ^ 1)`,
+  take its first entry (ring path inline, tree path through `0x2389af0`), unwrap the level head
+  (byte tag) and the slab slot (index below `book + 0x90`, slot word 0 != 2), and copy the 0x110-byte
+  order field by field with two heap copies (`count * 8` from `+0x58`, and `count * 32` from `+0x80`
+  unless `+0x78` is the `Option` niche). The 20 user bytes at `+0xf8` are read before the first
+  `malloc`. Both FDEs call the same callees and load the same three Locations; their callers
+  `0x22f5f50` / `0x22f5ff0` (151 B each, not candidates, not claimed) build the pair (side A, side B)
+  and also rebuild with 0 non-relocation differences in scratch. Order types are those of
+  `RE-006-node115-orderbook-ws-thinlto` (`harness/book/src/order.rs`), which matched the same source in
+  another unit (`0x50bcc80` / `0x50bd240`). Devices: (1) the jem shim now declares `_rjem_malloc`,
+  `_rjem_mallocx` and `_rjem_sdallocx` (tikv-jemalloc-sys prefixed names). With a plain `malloc`
+  declaration LLVM treats the call as the C allocator and sinks the user copy past it
+  (1301 B, 135 changed lines); all 20 earlier windows rebuild unchanged with the new names. (2) The btree
+  `next` placeholder is local (direct `call rel32` as in the target) and passes the iterator through
+  `black_box` so LLVM cannot infer `captures(none)`: the target keeps the dead store of the advanced
+  ring pointer, as for a callee in another codegen unit. An external declaration gives the same
+  code through a GOT call (1317 B). (3) The two copies are one generic function instantiated for
+  two phantom owners, so each copy inlines its own clone instances; a `macro_rules!` copy merges the
+  three unwrap panics (one Location per expansion, 1290 B). MergeFunctions folds the identical B
+  instance, so `census.py` registers `0x22eef90` as a twin of `0x22eea60` only after checking that
+  its target bytes are relocation-qualified against the body and every relocated field decodes to
+  the same destination (see `offline.log`). Inferred: one generic getter in `book/mod.rs` over two
+  book owners. Unknown: the owner types, field names and what the caller does with the pair.
 - `0x2c2de60` devices: the `orderref` error enum is local to its module (same 0x70-byte
   layout and `Ok` niche 0x1a2 as `err::L1Err`, 60 payload variants) and a second user
   (`discard`) keeps its drop glue out of line as in the many-caller target; the oid is copied

@@ -46,6 +46,8 @@ TARGETS = [
          start=0x2ab4880, end=0x2ab4921, symbol=(b"drop_in_place$LT$nested_future_drop..Sv$LT$nested_future_drop..Zt$GT$$GT$",)),
     dict(name="drop_in_place of a struct { Z, String, Wv with an upstream Drop impl over a Vec<u8> } (second copy)",
          start=0x2c9a120, end=0x2c9a1c1, symbol=(b"drop_in_place$LT$nested_future_drop..Sv$LT$nested_future_drop..Zt5$GT$$GT$",)),
+    dict(name="drop_in_place of Box<enum> with a 0xe8-byte enum (u32 tag; variant 1 owns a payload with outlined drop)",
+         start=0x2aad8a0, end=0x2aad8e7, symbol=(b"drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Qe$GT$",)),
 ]
 OUT = ROOT / "work/re008-nested-future-drop"
 UNWIND_RESUME = 0x63f0a50
@@ -54,7 +56,8 @@ DIRECT = {0x5a3a2c0: "nested_future_drop..big..$u7b$$u7b$closure", 0x5a411d0: "n
           0x5b0aa00: "nested_future_drop..Bg$GT$", 0x2a973a0: "nested_future_drop..Bg2$GT$",
           0x2c85400: "nested_future_drop..Bg3$GT$", 0x2a931a0: "nested_future_drop..Zt$GT$",
           0x2c820f0: "nested_future_drop..Zt2$GT$", 0x2abbcc0: "nested_future_drop..Zt$GT$",
-          0x2c9f2c0: "nested_future_drop..Zt5$GT$", 0x2ab9910: "..Wv$GT$", 0x2c9d5b0: "..Wv$GT$"}
+          0x2c9f2c0: "nested_future_drop..Zt5$GT$", 0x2ab9910: "..Wv$GT$", 0x2c9d5b0: "..Wv$GT$",
+          0x2a95c40: "nested_future_drop..Pl$GT$"}
 KINDS = dict([(2, 'PC32'), (4, 'PLT32'), (9, 'GOTPCREL'), (41, 'GOTPCRELX'), (42, 'REX_GOTPCRELX')])
 
 

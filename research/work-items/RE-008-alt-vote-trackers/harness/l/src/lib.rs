@@ -305,8 +305,8 @@ impl<H> Default for HardforkHashTracker<H> { fn default() -> Self { Self { q: fa
     #[serde(default)] pub htm: L1Map<u64, HeightTime>, pub adu: Duration, #[serde(default)] pub h: HardforkHashTracker<H>,
 }
 
-#[derive(De)] pub struct Standing { pub vas: L1Map<CValidator, Wei>, pub qsf: f64 }
-#[derive(De)] pub struct EpochVote { pub eti: Time, pub vtr: VoteTracker<HardQuorum, (), (), CValidator, CValidator, ()>, pub qre: bool, pub sta: Standing }
+#[derive(De)] pub struct L1VoteStakes { pub vas: L1Map<CValidator, Wei>, pub qsf: f64 }
+#[derive(De)] pub struct ActionTracker { pub eti: Time, pub vtr: VoteTracker<HardQuorum, (), (), CValidator, CValidator, ()>, pub qre: bool, pub sta: L1VoteStakes }
 
 /// Records that own one tracker of each kind; the field names are ours.
 #[derive(De)] pub struct TrackersA {
@@ -352,7 +352,7 @@ pub fn exercise_all(b: &[u8]) {
     use_it::<Vec<NodeIp>>(b);
     use_it::<HashSignatureTracker<L1Hash>>(b);
     use_it::<HashSignatureTracker<AbciDigest>>(b);
-    use_it::<EpochVote>(b);
+    use_it::<ActionTracker>(b);
     use_it::<TrackersA>(b);
     use_it::<VoteTrackerInner<NoopHardQuorumPolicy, Address, (), Address, NoVoter, Time>>(b);
     use_it::<TrackersB>(b);

@@ -116,5 +116,35 @@ class OrderbookFdeRebuild(unittest.TestCase):
             self.census.verify(doc=doc, bodies=self.bodies, quiet=True)
 
 
+    def twin_case(self):
+        starts = [w['start'] for w in self.doc['windows']]
+        if 0x22eea60 not in starts:
+            self.skipTest('no 0x22eea60 window')
+        i = starts.index(0x22eea60)
+        w = self.doc['windows'][i]
+        body = self.bodies[w['source']['offset']:w['source']['offset'] + w['end'] - w['start']]
+        return body, self.doc['relocations'][i]
+
+    def test_twin_check_controls(self):
+        body, rels = self.twin_case()
+        data, text, _ = self.census.load_target()
+        self.assertIsNone(self.census.twin_check(data, text, 0x22eef90, 0x22eea60, body, rels))
+        why = self.census.twin_check(data, text, 0x50bcc80, 0x22eea60, body, rels)
+        self.assertIn('not relocation-qualified', why)
+        bad = bytearray(data)
+        o = text['offset'] + 0x22eef90 - text['address'] + rels[0]['offset']
+        bad[o:o + 4] = (int.from_bytes(bad[o:o + 4], 'little', signed=True) + 16).to_bytes(4, 'little', signed=True)
+        why = self.census.twin_check(bytes(bad), text, 0x22eef90, 0x22eea60, body, rels)
+        self.assertIn('decodes to', why)
+
+    def test_unregistered_twin_fails(self):
+        doc = json.loads(json.dumps(self.doc))
+        recs = [r for r in doc['records'] if 'twin_of' in r]
+        if not recs:
+            self.skipTest('no twin window')
+        del recs[0]['twin_of']
+        with self.assertRaises(ValueError):
+            self.census.verify(doc=doc, bodies=self.bodies, quiet=True)
+
 if __name__ == '__main__':
     unittest.main()

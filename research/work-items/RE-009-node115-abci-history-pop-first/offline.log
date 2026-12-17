@@ -1,3 +1,4 @@
+(earlier summary lines, recorded at packet creation without command lines:)
 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
 0x3ceb040 686 bytes; 662 equal non-relocation bytes; 6 fields bound; 0 to open callees; called from ['0x420b990']
 0x3ceb5a0 724 bytes; 700 equal non-relocation bytes; 6 fields bound; 3 to open callees; called from ['0x420bb40']
@@ -8,3 +9,30 @@ rejected: L1Map in the caller's module [683, 721]
 rejected: codegen-units=1 [2959, 3477]
 bodies.bin c3b09d1cdeedd875eae09283280544f1a44b5c1675f80387ba101bfea2f41d99
 compiled.json 73f94fd7768a16606401a193142cb37393503aa02a6eaf3e26e400e7bfcb9b44
+
+== raw rerun 2026-12-17T10:25:40Z, tree fd1288c545 ==
+$ rustc +1.95.0 --version --verbose
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+$ python3 --version
+Python 3.12.3
+$ python3 -B research/work-items/RE-009-node115-abci-history-pop-first/record.py --out work/pop-first
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3ceb040 686 bytes; 662 equal non-relocation bytes; 6 fields bound; 0 to open callees; called from ['0x420b990']
+0x3ceb5a0 724 bytes; 700 equal non-relocation bytes; 6 fields bound; 3 to open callees; called from ['0x420bb40']
+0x2dd0070 724 bytes; 700 equal non-relocation bytes; 6 fields bound; 3 to open callees; called from ['0x2754df0']
+rejected: no demotion after the pop [342, 357]
+rejected: demote below 33 rows [686, 724]
+rejected: L1Map in the caller's module [683, 721]
+rejected: codegen-units=1 [2959, 3477]
+bodies.bin c3b09d1cdeedd875eae09283280544f1a44b5c1675f80387ba101bfea2f41d99
+compiled.json 73f94fd7768a16606401a193142cb37393503aa02a6eaf3e26e400e7bfcb9b44
+(exit status 0)
+$ sha256sum research/work-items/RE-009-node115-abci-history-pop-first/bodies.bin research/work-items/RE-009-node115-abci-history-pop-first/compiled.json
+c3b09d1cdeedd875eae09283280544f1a44b5c1675f80387ba101bfea2f41d99  research/work-items/RE-009-node115-abci-history-pop-first/bodies.bin
+73f94fd7768a16606401a193142cb37393503aa02a6eaf3e26e400e7bfcb9b44  research/work-items/RE-009-node115-abci-history-pop-first/compiled.json
