@@ -222,6 +222,37 @@ pub enum CounterOverflow {
     Depositor,
 }
 
+/// The row helper reports before storing +0x48. Its caller separately
+/// checks the aggregate at +0x4a8, even when the row saturated.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SplitOverflow {
+    Row(Movement),
+    Counter(CounterOverflow),
+}
+
+/// Logical ledger for settle_packed_split. Supply availability separately
+/// from equity. Packed views must agree with these rows at each lookup.
+pub struct SplitBase<'a, B, R> {
+    pub base: &'a mut crate::weight_update::BaseLedger,
+    pub available: B,
+    pub report: R,
+}
+
+impl<B: FnMut(Address) -> i64, R: FnMut(SplitOverflow)> SplitLedger for SplitBase<'_, B, R> {
+    fn balance(&mut self, vault: Address) -> i64 {
+        (self.available)(vault)
+    }
+
+    fn apply(&mut self, movement: Movement, _: &mut i64) {
+        self.base
+            .apply(movement, || (self.report)(SplitOverflow::Row(movement)));
+    }
+
+    fn overflow(&mut self, site: CounterOverflow) {
+        (self.report)(SplitOverflow::Counter(site));
+    }
+}
+
 struct FixedBalances(std::array::IntoIter<i64, 2>);
 
 impl SplitRequest {
