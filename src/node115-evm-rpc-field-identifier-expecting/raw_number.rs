@@ -6,17 +6,19 @@ pub use arrays::raw;
 use raw::{visitor::data::Data, Cursor, ParseError};
 
 pub fn parse(text: &str) -> Result<Data, ParseError> {
-    arrays::parse_with(text, |c| {
-        let negative = match c.peek() {
-            Some(b'-') => {
-                c.pos += 1;
-                true
-            }
-            Some(b'0'..=b'9') => false,
-            _ => return c.literal(),
-        };
-        integer(c, negative)
-    })
+    arrays::parse_with(text, scalar)
+}
+
+pub fn scalar(c: &mut Cursor<'_>) -> Result<Data, ParseError> {
+    let negative = match c.peek() {
+        Some(b'-') => {
+            c.pos += 1;
+            true
+        }
+        Some(b'0'..=b'9') => false,
+        _ => return c.literal(),
+    };
+    integer(c, negative)
 }
 
 // 0x1700040 keeps the longest prefix fitting u64. The overflow
