@@ -1,24 +1,24 @@
 #!/usr/bin/env python3
 """Zero-peeking independent relocation placement for uncovered node #115 `action-wire` windows (#3912).
 
-Covers uncovered `action-wire` first-party windows in `research/byte-windows.json` that are
-strictly disjoint from `RE-005-i3912-action-wire-peer-relocations` (193 peer-group windows),
-using three strictly blind prediction rules (zero target `.text` reads inside any `action-wire`
-window before the prediction vector is frozen):
+Covers uncovered `action-wire` first-party windows strictly disjoint from
+`RE-005-i3912-action-wire-peer-relocations` (193 peer-group windows), using three strictly
+blind prediction rules (zero target `.text` reads inside any `action-wire` window before the
+prediction vector is frozen):
 
   1. Whole-description `.rodata` 2-tier exact string matching for all 260 uncovered
      `Visitor::expecting(...)` windows (excluding `tuple ` prefix for `struct ` and
      ` with `/`::` suffixes; tier-2 excluding CamelCase identifier continuations).
   2. Pinned `.data.rel.ro` `FIELDS`/`VARIANTS` slice table (`table_va` in pinned serde census
-     `records.json`, authenticated via `R_X86_64_RELATIVE` table presence in `.data.rel.ro`)
-     placed into the final PC32 `lea` relocation of all 121 uncovered serde `visit_*` windows.
-  3. Held-out non-`action-wire` witness table (`component != "action-wire"`) from
-     `research/byte-windows.json`, keyed by `(kind, symbol, band4)` / `(kind, symbol)` for
-     unique shared runtime/alloc/crypto/unwind callees.
+     `records.json`, authenticated in `.data.rel.ro`) placed into the final PC32 `lea`
+     relocation of uncovered serde `visit_*` windows.
+  3. Held-out non-`action-wire` witness table (`component != "action-wire"`), keyed by
+     `(kind, symbol, band4)` / `(kind, symbol)` for unique shared runtime/alloc/crypto/unwind
+     callees.
 
-No host-dependent runtime fields (`platform.python_version()`, timestamps, local paths) are
-embedded in committed JSON artifacts so offline regeneration is byte-identical across Python 3.12+
-and Linux x86-64 hosts.
+All baseline candidate descriptors, held-out witness descriptors, and source/evidence SHA-256
+digests are pinned in `inputs.json` so offline regeneration is immune to subsequent additions
+to `research/byte-windows.json` and byte-identical across Python 3.12+ and Linux x86-64 hosts.
 """
 from __future__ import annotations
 
@@ -116,7 +116,86 @@ def load_peer_excluded_starts(root: Path) -> set[int]:
     return out
 
 
-def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, dict]:
+def snapshot_inputs(root: Path, registry_path: Path) -> dict:
+    """Extract immutable baseline candidate & minimal held-out witness descriptors into inputs.json."""
+    bw = json.loads(registry_path.read_text(encoding="utf-8"))
+    pins = bw["evidence_sha256"]
+    excluded_starts = load_peer_excluded_starts(root)
+
+    ev_cache: dict[str, dict] = {}
+
+    def get_rels(w: dict) -> list[dict]:
+        ref = w["relocations"]
+        p = ref["path"]
+        if p not in ev_cache:
+            ev_cache[p] = json.loads((root / p).read_text(encoding="utf-8"))
+        cur = ev_cache[p]
+        for k in ref["pointer"]:
+            cur = cur[k]
+        return [cur] if isinstance(cur, dict) else cur
+
+    candidates = []
+    wanted_syms: set[str] = set()
+    for w in bw["windows"]:
+        if w.get("target") != "node115" or w.get("component") != "action-wire" or w.get("dependency"):
+            continue
+        if w.get("comparison_mode", "offset-aligned") != "offset-aligned":
+            continue
+        if w["start"] in excluded_starts or not w.get("relocations"):
+            continue
+        candidates.append(w)
+        for r in get_rels(w):
+            sym = r.get("symbol") or r.get("name") or ""
+            k = r.get("kind", r.get("type"))
+            if sym and not sym.startswith(".rodata") and not sym.startswith("anon.") and k in (4, 9, 41, 42):
+                wanted_syms.add(sym)
+    candidates.sort(key=lambda x: x["start"])
+
+    # Collect held-out non-action-wire witness windows mentioning any wanted symbol.
+    witness_windows = []
+    for w in bw["windows"]:
+        if w.get("target") != "node115" or w.get("component") == "action-wire":
+            continue
+        if w.get("comparison_mode", "offset-aligned") != "offset-aligned" or not w.get("relocations"):
+            continue
+        rels = get_rels(w)
+        if any(
+            (r.get("symbol") or r.get("name") or "") in wanted_syms
+            and r.get("kind", r.get("type")) in (4, 9, 41, 42)
+            for r in rels
+        ):
+            witness_windows.append({
+                "id": w["id"],
+                "component": w["component"],
+                "start": w["start"],
+                "end": w["end"],
+                "evidence": w["evidence"],
+                "relocations": w["relocations"],
+            })
+    witness_windows.sort(key=lambda x: x["start"])
+
+    used_files: set[str] = set()
+    for w in candidates:
+        used_files.add(w["source"]["path"])
+        used_files.add(w["evidence"])
+        if isinstance(w.get("relocations"), dict):
+            used_files.add(w["relocations"]["path"])
+    for w in witness_windows:
+        used_files.add(w["evidence"])
+        if isinstance(w.get("relocations"), dict):
+            used_files.add(w["relocations"]["path"])
+
+    return {
+        "schema_version": 1,
+        "target_sha256": TARGET_SHA256,
+        "excluded_peer_window_count": len(excluded_starts),
+        "evidence_sha256": {p: pins[p] for p in sorted(used_files)},
+        "candidate_windows": candidates,
+        "witness_windows": witness_windows,
+    }
+
+
+def run_placement(root: Path, inputs_path: Path | None = None) -> tuple[bytes, bytes, dict, dict]:
     blob, secs = parse_target(root)
     ro = secs[".rodata"]
     ro_bytes = blob[ro["offset"] : ro["offset"] + ro["size"]]
@@ -126,8 +205,10 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     tx = secs[".text"]
     tx_va, tx_off = tx["address"], tx["offset"]
 
-    bw = json.loads(registry_path.read_text(encoding="utf-8"))
-    pins = bw["evidence_sha256"]
+    inp_file = inputs_path or (PACKET_DIR / "inputs.json")
+    inp = json.loads(inp_file.read_text(encoding="utf-8"))
+    require(inp["target_sha256"] == TARGET_SHA256, "inputs.json target digest mismatch")
+    pins = inp["evidence_sha256"]
     excluded_starts = load_peer_excluded_starts(root)
 
     ev_cache: dict[str, dict] = {}
@@ -173,13 +254,8 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     # Phase 1: Build held-out symbol witness table STRICTLY from non-action-wire windows.
     sym_by_band: dict[tuple[int, str, int], set[int]] = defaultdict(set)
     sym_global: dict[tuple[int, str], set[int]] = defaultdict(set)
-    for w in bw["windows"]:
-        if w.get("target") != "node115" or w.get("component") == "action-wire":
-            continue
-        if w.get("comparison_mode", "offset-aligned") != "offset-aligned":
-            continue
-        if not w.get("relocations"):
-            continue
+    for w in inp["witness_windows"]:
+        require(w["component"] != "action-wire", "Witness window cannot belong to action-wire")
         start = w["start"]
         b = band4(start)
         _, rels = get_record_and_rels(w)
@@ -198,18 +274,10 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     unique_by_band = {k: next(iter(v)) for k, v in sym_by_band.items() if len(v) == 1}
     unique_global = {k: next(iter(v)) for k, v in sym_global.items() if len(v) == 1}
 
-    # Phase 2: Collect uncovered action-wire windows & generate ALL blind predictions BEFORE
-    # touching a single target byte inside any action-wire window.
-    candidates = []
-    for w in bw["windows"]:
-        if w.get("target") != "node115" or w.get("component") != "action-wire" or w.get("dependency"):
-            continue
-        if w.get("comparison_mode", "offset-aligned") != "offset-aligned":
-            continue
-        if w["start"] in excluded_starts or not w.get("relocations"):
-            continue
-        candidates.append(w)
-    candidates.sort(key=lambda x: x["start"])
+    # Phase 2: Generate ALL blind predictions BEFORE reading any target action-wire .text byte.
+    candidates = sorted(inp["candidate_windows"], key=lambda x: x["start"])
+    for w in candidates:
+        require(w["start"] not in excluded_starts, f"Candidate overlaps peer packet at {w['start']:#x}")
 
     frozen_predictions: dict[int, dict[int, tuple[int, str]]] = {}
     source_bodies: dict[int, bytes] = {}
@@ -260,8 +328,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         if preds:
             frozen_predictions[start] = preds
 
-    # Phase 3: Evaluate frozen predictions against authenticated target #115 .text bytes
-    # and run per-slot + per-window negative controls.
+    # Phase 3: Evaluate frozen predictions against authenticated target #115 .text bytes.
     placed_blob = bytearray()
     rejected_blob = bytearray()
     records = []
@@ -306,7 +373,6 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
                 continue
             enc = struct.pack("<i", disp)
             if enc == target[pos : pos + 4]:
-                # Negative control: +8 byte destination shift must fail
                 nc["shift_plus8_tested"] += 1
                 shifted = struct.pack("<i", dest_va + 8 + addend - (start + pos))
                 require(shifted != target[pos : pos + 4], f"+8 shift matched at {start:#x}+{pos}")
@@ -333,14 +399,12 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         require(new_cmp["raw_equal_bytes"] >= orig_cmp["raw_equal_bytes"],
                 f"Placed body lost raw-equal bytes at {start:#x}")
 
-        # Negative control: Reversibility (zeroing placed fields recovers exact original source SHA-256)
         reverted = bytearray(placed)
         for pf in placed_fields:
             reverted[pf["offset"] : pf["offset"] + 4] = b"\x00\x00\x00\x00"
         require(bytes(reverted) == src, f"Reversibility failed at {start:#x}")
         nc["reversibility_verified"] += 1
 
-        # Negative control: 1-bit flip on a non-relocation byte must fail relocation_qualified
         masked = set()
         for sr in surviving_relocs:
             masked.update(range(sr["offset"], sr["offset"] + 4))
@@ -423,7 +487,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         "target_sha256": TARGET_SHA256,
         "target_size": TARGET_SIZE,
         "disjoint_from": [PEER_PACKET_COMP],
-        "excluded_peer_window_count": len(excluded_starts),
+        "excluded_peer_window_count": inp["excluded_peer_window_count"],
         "summary": {
             "uncovered_action_wire_reloc_windows": len(candidates),
             "upgraded_windows": stats["upgraded_windows"],
@@ -452,8 +516,14 @@ def stage_check(root: Path, delta: dict) -> dict:
     bw_copy = copy.deepcopy(bw)
     bw_copy["evidence_sha256"].update(delta["evidence_sha256"])
     by_id = {w["id"]: i for i, w in enumerate(bw_copy["windows"])}
+    by_span = {(w["start"], w["end"]): i for i, w in enumerate(bw_copy["windows"])}
     for w in delta["windows"]:
-        bw_copy["windows"][by_id[w["id"]]] = w
+        if w["id"] in by_id:
+            bw_copy["windows"][by_id[w["id"]]] = w
+        elif (w["start"], w["end"]) in by_span:
+            bw_copy["windows"][by_span[(w["start"], w["end"])]] = w
+        else:
+            bw_copy["windows"].append(w)
     tmp = root / "work/i3912/_staged_bw_remaining.json"
     tmp.parent.mkdir(parents=True, exist_ok=True)
     tmp.write_text(json.dumps(bw_copy), encoding="utf-8")
@@ -466,12 +536,19 @@ def stage_check(root: Path, delta: dict) -> dict:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--snapshot-inputs", action="store_true")
     ap.add_argument("--generate", action="store_true")
     ap.add_argument("--check", action="store_true")
     ap.add_argument("--stage-check", action="store_true")
     args = ap.parse_args()
 
-    placed, rejected, comp, delta = run_placement(REPO_ROOT, REPO_ROOT / "research/byte-windows.json")
+    if args.snapshot_inputs:
+        inp = snapshot_inputs(REPO_ROOT, REPO_ROOT / "research/byte-windows.json")
+        (PACKET_DIR / "inputs.json").write_text(json.dumps(inp, indent=2) + "\n", encoding="utf-8")
+        print(f"SNAPSHOTTED inputs.json: {len(inp['candidate_windows'])} candidates, "
+              f"{len(inp['witness_windows'])} witnesses, {len(inp['evidence_sha256'])} pinned files")
+
+    placed, rejected, comp, delta = run_placement(REPO_ROOT)
     comp_bytes = (json.dumps(comp, indent=2) + "\n").encode("utf-8")
     delta["evidence_sha256"] = {
         f"{PACKET_REL}/comparison.json": sha256_bytes(comp_bytes),
@@ -504,7 +581,7 @@ def main() -> int:
         c = cov["components"]["action-wire"]
         print(f"STAGE CHECK PASS: action-wire windows={c['windows']} raw_equal_windows={c['raw_equal_windows']} "
               f"bytes={c['bytes']} raw_equal_bytes={c['raw_equal_bytes']} relocation_bytes={c['relocation_bytes']}")
-    if not (args.generate or args.check or args.stage_check):
+    if not (args.snapshot_inputs or args.generate or args.check or args.stage_check):
         print(summary)
     return 0
 

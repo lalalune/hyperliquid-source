@@ -15,16 +15,16 @@
     "upgraded_bytes": 134511,
     "newly_full_raw_equal_windows": 2,
     "newly_full_raw_equal_bytes": 490,
-    "proposed_slots": 1094,
-    "placed_slots": 974,
+    "proposed_slots": 1095,
+    "placed_slots": 975,
     "rejected_predictions": 120,
-    "surviving_relocations": 883,
+    "surviving_relocations": 882,
     "original_raw_equal_bytes": 127512,
-    "placed_raw_equal_bytes": 131284,
-    "raw_equal_gain_bytes": 3772,
+    "placed_raw_equal_bytes": 131288,
+    "raw_equal_gain_bytes": 3776,
     "rule_counts": {
       "heldout_symbol_band4": 135,
-      "heldout_symbol_global": 176,
+      "heldout_symbol_global": 177,
       "peer_witness": 663
     }
   },
@@ -32,8 +32,8 @@
     "bitflip_rejected": 110,
     "bitflip_tested": 110,
     "reversibility_verified": 110,
-    "shift_plus8_rejected": 974,
-    "shift_plus8_tested": 974
+    "shift_plus8_rejected": 975,
+    "shift_plus8_tested": 975
   },
   "records": [
     {
@@ -45,16 +45,24 @@
       "bytes": 292,
       "target_body_sha256": "16dce8376b9e8d99ca79457637eec17a046d4ef5f46a61b4348e9145444eb5bb",
       "source_offset": 0,
-      "source_body_sha256": "c7825f87e593e6a93993049ed1a870f1351ee50836efcf5f783ae0440c8438b9",
+      "source_body_sha256": "67d4a42eedcb7f073b590ed3f13dfc98c2371c21c332322932a09b9eb366a4ed",
       "prior_source_body_sha256": "94bfe6869d8621d4d202250195879a57e4e2a0af3dd7696a582651b54b417c6b",
       "prior_evidence": "research/work-items/RE-010-node115-trailing-stop-handler/records.json",
       "peer_witness": null,
       "original_raw_equal_bytes": 260,
-      "placed_raw_equal_bytes": 284,
-      "raw_equal_gain_bytes": 24,
+      "placed_raw_equal_bytes": 288,
+      "raw_equal_gain_bytes": 28,
       "raw_equal": false,
       "relocation_qualified": true,
       "placed_fields": [
+        {
+          "offset": 29,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "destination": 105777784,
+          "rule": "heldout_symbol_global"
+        },
         {
           "offset": 73,
           "width": 4,
@@ -106,13 +114,6 @@
       ],
       "rejected_fields": [],
       "relocations": [
-        {
-          "offset": 29,
-          "width": 4,
-          "kind": 9,
-          "symbol": "_RNvXs7_NtNtCsgEmfK2I1SDS_4core3fmt5floatdNtB7_7Display3fmt",
-          "addend": -4
-        },
         {
           "offset": 57,
           "width": 4,

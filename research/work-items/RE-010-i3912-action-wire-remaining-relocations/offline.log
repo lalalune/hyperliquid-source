@@ -1,12 +1,10 @@
-$ python3 research/work-items/RE-010-i3912-action-wire-remaining-relocations/rebuild.py --check --stage-check
-CHECK PASS: action-wire remaining zero-peeking relocations: 390/478 windows upgraded (88221 B), 260 newly 100% raw-equal (6500 B), 464/464 slots placed (0 rejected), 618 surviving relocs, +1852 raw-equal B (83969 -> 85821); rules={'heldout_symbol_band4': 74, 'heldout_symbol_global': 12, 'pinned_serde_table_va': 118, 'rodata_expecting_desc': 260}; controls={'bitflip_rejected': 390, 'bitflip_tested': 390, 'reversibility_verified': 390, 'shift_plus8_rejected': 464, 'shift_plus8_tested': 464}
-STAGE CHECK PASS: action-wire windows=671 raw_equal_windows=261 bytes=226736 raw_equal_bytes=218274 relocation_bytes=8888
-$ python3 -O -m unittest -v tests/test_action_wire_i3912_remaining_relocations_115.py
+CHECK PASS: action-wire remaining zero-peeking relocations: 391/483 windows upgraded (103100 B), 260 newly 100% raw-equal (6500 B), 476/476 slots placed (0 rejected), 1202 surviving relocs, +1900 raw-equal B (96468 -> 98368); rules={'heldout_symbol_band4': 91, 'heldout_symbol_global': 7, 'pinned_serde_table_va': 118, 'rodata_expecting_desc': 260}; controls={'bitflip_rejected': 391, 'bitflip_tested': 391, 'reversibility_verified': 391, 'shift_plus8_rejected': 476, 'shift_plus8_tested': 476}
+STAGE CHECK PASS: action-wire windows=676 raw_equal_windows=261 bytes=284077 raw_equal_bytes=266157 relocation_bytes=18616
 test_committed_artifacts_match_fresh_blind_derivation (tests.test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_committed_artifacts_match_fresh_blind_derivation) ... ok
 test_negative_controls_shift_bitflip_and_wrong_digest (tests.test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_negative_controls_shift_bitflip_and_wrong_digest) ... ok
 test_staged_byte_progress_load_coverage_passes (tests.test_action_wire_i3912_remaining_relocations_115.ActionWireRemainingRelocationsTests.test_staged_byte_progress_load_coverage_passes) ... ok
 
 ----------------------------------------------------------------------
-Ran 3 tests in 35.356s
+Ran 3 tests in 20.050s
 
 OK
