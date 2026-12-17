@@ -62,3 +62,11 @@ inferences from the layout.
 Reproduce from the repo root: python3 research/work-items/RE-007-node115-risk-question-json/verify.py --rebuild --report,
 then negatives.py and cfi.sh in the same directory; register.py registers the windows.
 Nothing executes the captured node.
+
+## Review note (2026-12-17): corrected identification
+
+The landing commit a3eb7e469a called 0x3c03c10 the Question pretty-JSON serializer. That was wrong: 0x3c03c10
+serializes a separate 4-key struct (N/D/u/o, rebuilt as QuestionSpec, a candidate name only), and the 5-key
+Question (N/D/u/o/so) serializer is 0x3c0c1e0. The committed bytes and windows are unchanged. The three 17-B newtype
+thunks credited in that commit carry only 9 non-relocation bytes each (lea opcode, mov ecx imm32 = name length,
+jmp opcode).

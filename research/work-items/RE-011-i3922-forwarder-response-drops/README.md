@@ -39,7 +39,7 @@ Totals:
 | `0x174d8d0..0x174d9b2` | 226 | 196 | `drop_in_place::<tokio::time::Timeout<to_bytes future>>` | `0x174a7a8`, `0x174ae22`, `0x174b859` in the forwarder, `0x174dc7b` in `0x174dc60` |
 | `0x174f7f0..0x174f8d9` | 233 | 193 | `drop_in_place::<tokio::time::Timeout<Pin<Box<dyn Future + Send>>>>` | `0x1749e7b`, `0x174b706` in the forwarder, `0x174dbb8` in `0x174dba0`, `0x174f9be` in the unregistered poll body `0x174f8e0` |
 
-None of these extents were registered in research/byte-windows* before this packet line (checked against every shard). This is dependency-type drop glue instantiated in the evm-rpc codegen unit. It is credited to evm-rpc under the same convention as RE-011-i3922-evm-rpc-result-and-pair-drops-115, which registered `Result<Bytes, serde_json::Error>` drops.
+None of these extents were registered in research/byte-windows* before this packet line (checked against every shard). This is dependency-type drop glue instantiated in the evm-rpc codegen unit. It was first credited to evm-rpc under the same convention as RE-011-i3922-evm-rpc-result-and-pair-drops-115. After review (2026-12-17) all 15 windows, their 97 FDE twins still registered in research/byte-windows/fde-twins-component.json (after the rule (h) retirement) and the 4 `Result<Bytes, serde_json::Error>` drops carry `dependency: vendored-crates`: they count in node #115 totals and the dependency table, not as first-party evm-rpc bytes.
 
 History
 -------

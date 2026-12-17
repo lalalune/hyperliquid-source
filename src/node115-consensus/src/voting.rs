@@ -409,24 +409,65 @@ impl HotStuffVoteState {
         {
             return Ok((result, ProposalStep::NotScheduled));
         }
+        let step = self.proposal_step(rounds, last_proposed_round, context, stakes, proposers);
+        Ok((result, step))
+    }
+
+    /// Consume a ready second timer (0x2cddbd4) through unsigned proposal
+    /// construction. Supply the event clock and candidate rows in collection order.
+    /// The returned step preserves guard failures and missing ancestor requests.
+    pub fn handle_leader_timer_expiry<P: ProposerProvider + BlockProposerProvider>(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        clock: PackedDateTime,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+        proposers: &P,
+        last_proposed_round: &mut u64,
+        rows: Vec<ProposalBatch>,
+    ) -> (ProposalStep<P::Error>, Option<UnsignedProposal>) {
+        rounds.leader_timer_enabled = false;
+        rounds.clock = clock;
+        rounds.secondary_timeout_flag = true; // 0x2e09adb, before the call at 0x2e09af3
+        let step = self.proposal_step(rounds, *last_proposed_round, context, stakes, proposers);
+
+        // QC refresh can rearm the timer and clear +0x8d1 before 0x2e1522c.
+        let selected = step.select_timed_batches(
+            self,
+            rows,
+            proposal_order::ProposalOrderKey(clock.0, clock.1, clock.2),
+            rounds.round,
+            last_proposed_round,
+            u8::from(rounds.secondary_timeout_flag),
+        );
+        (step, self.proposal_after_selection(rounds, selected))
+    }
+
+    fn proposal_step<P: ProposerProvider + BlockProposerProvider>(
+        &mut self,
+        rounds: &mut RoundState<Certificate>,
+        last_proposed_round: u64,
+        context: &crate::Context,
+        stakes: &impl crate::StakeSetProvider,
+        proposers: &P,
+    ) -> ProposalStep<P::Error> {
         let decision =
             self.proposal_guards(rounds, last_proposed_round, context, stakes, proposers);
         if decision != crate::TryProposeDecision::Propose {
-            return Ok((result, ProposalStep::GuardRejected(decision)));
+            return ProposalStep::GuardRejected(decision);
         }
         // The guard has resolved the full QC. It can be newer than the TC's QC.
         let Some(StoredQc::Full(qc)) = &self.highest_qc else {
             unreachable!("proposal eligibility requires a full QC");
         };
-        let step = match self.collect_uncommitted_ancestors(qc.hash) {
+        match self.collect_uncommitted_ancestors(qc.hash) {
             AncestorChainOutcome::MissingBlock(hash) => {
                 ProposalStep::RequestAncestor { hash, argument: 5 }
             }
             AncestorChainOutcome::Complete { ancestor_tx_hashes } => ProposalStep::AncestorsReady {
                 excluded: ancestor_tx_hashes.into_iter().collect(),
             },
-        };
-        Ok((result, step))
+        }
     }
 
     /// Continue a ProposalStep selection on the same state after the watermark

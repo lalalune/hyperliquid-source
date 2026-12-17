@@ -368,7 +368,7 @@ def discover_prior_entries(
             foundation_by_id[str(w["id"])] = s
 
     for w in windows:
-        if w.get("component") != COMPONENT or w.get("dependency"):
+        if w.get("component") != COMPONENT:  # dependency-tagged forwarder drop glue stays in scope
             continue
         wid = str(w["id"])
         if allowed_ids is not None and wid not in allowed_ids:

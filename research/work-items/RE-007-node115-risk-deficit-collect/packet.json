@@ -1,0 +1,20 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-deficit-collect",
+ "windows": [
+  {
+   "id": "node115-risk-deficit-collect-extend-35c3200",
+   "function": "consume_iter",
+   "symbol": [
+    "13ListVecFolder",
+    "2am7Deficit",
+    "12consume_iter"
+   ],
+   "dependency": "vendored-crates",
+   "start": "0x35c3200",
+   "role": "rayon 1.10.0 ListVecFolder<Deficit>::consume_iter::<Vec<Deficit>> (vec.extend(iter); self) for the 48-byte Deficit rows of UserState::margin_deficits",
+   "attribution": "Only direct caller is 0x442db80 (rayon FlatMapIterFolder::consume, 144 B, unregistered), which calls the registered risk window 0x3beb390 (UserState::margin_deficits) and passes its Vec<Deficit> result here; 0x442db80 is called from the two 946-byte bridge helpers 0x3ec0260 and 0x3ec0cf0. Upstream rayon code instantiated for a risk type: dependency vendored-crates, not first-party credit."
+  }
+ ]
+}

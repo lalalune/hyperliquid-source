@@ -52,3 +52,10 @@ Raw machine-readable anchors and FDE bounds are committed in `records.json` and 
 - Verified `.text` instruction anchors: `14 / 14` raw bytes matched against `artifacts/node/115/hl-node`.
 - Negative controls: `4 / 4` rejected as expected (`NC1`–`NC4`).
 - Gate request: **none** (this packet advances `#3917` behavioral and structural coverage without flipping `identity` or altering `research/progress.json`).
+
+## Correction (2026-12-17): deposit votes
+
+None of the eight functions above handles a deposit vote, so `vote_eth_deposit` and its tests (unknown validator,
+balance overflow, replay and pruned block) had no target evidence. #115 behaves differently in most of these cases.
+The model now follows `0x44d6400` and `0x44d6680`; see the
+[deposit vote packet](../RE-011-node115-bridge-deposit-votes/README.md).

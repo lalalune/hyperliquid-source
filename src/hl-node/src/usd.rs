@@ -20,7 +20,8 @@ use exchange::action_dispatch::selection::{
 use exchange::action_dispatch::transfers::{Transfer, parse_address};
 use exchange::orchestrator::PerpDexClearinghouse;
 use l1_shared::decimal_scaler::scale_usdc_w1;
-use node115_quantity_source::{Account, Context, quantity};
+use node115_assets::PerpAsset;
+use node115_quantity_source::{Account, Context, Position, quantity};
 
 /// The tag words of router arms 40 and 51.
 const USD_SEND: u64 = 0x86 + 40;
@@ -42,8 +43,7 @@ const ACTIVATION_FEE: u64 = 1_000_000;
 pub(crate) const NATIVE_SYSTEM: Address = [0x22; 20];
 
 /// Move between the spot and the perpetual balance of one account. The outer
-/// error refuses the block, and the inner one is a #115 tag. The account must
-/// have no position.
+/// error refuses the block, and the inner one is a #115 tag.
 pub(crate) fn class_transfer(
     house: &mut PerpDexClearinghouse,
     spot: &mut SpotClearinghouse,
@@ -58,7 +58,7 @@ pub(crate) fn class_transfer(
     let strings = [(8, amount.as_bytes())];
     let action = ActionView { strings: &strings, ..ActionView::inline(&bytes) };
 
-    let mut accounts = AccountState { weight_ledger: Some(perp_side(house, user)), ..Default::default() };
+    let mut accounts = AccountState { weight_ledger: Some(perp_side(house, user)?), ..Default::default() };
     // The price only scales a per-user counter that is not stored here.
     accounts.vaults.price = Some(0.0);
     accounts.rewards.spot = std::mem::take(spot);
@@ -78,19 +78,27 @@ pub(crate) fn class_transfer(
     tagged(result.map(drop))
 }
 
-/// The perpetual balance of `user`, and what `0x446bdd0` takes off it: the
-/// margin of resting orders, at +0x48 of the user in the table at +0xa8.
-fn perp_side(house: &PerpDexClearinghouse, user: Address) -> Context {
-    let account = house.funding.accounts.get(&user);
-    let base = account.map(|a| Account { base: a.cross_balance, positions: vec![] });
+/// The perpetual balance and the positions of `user`, and what `0x446bdd0`
+/// takes off them: the margin of resting orders, at +0x48 of the user in the
+/// table at +0xa8.
+fn perp_side(house: &PerpDexClearinghouse, user: Address) -> Result<Context, String> {
+    let mut base = None;
+    if let Some(account) = house.funding.accounts.get(&user) {
+        let mut positions = Vec::new();
+        for (&key, position) in account.positions.iter().filter(|(_, p)| p.size != 0) {
+            let terms = house.margin.terms.get(&(user, PerpAsset(key)));
+            let divisor = terms.ok_or("a position without a leverage")?.leverage;
+            positions.push(Position { key, tag: position.margin_mode.into(), divisor, size: position.size });
+        }
+        base = Some(Account { base: account.cross_balance, positions });
+    }
     let reserve = house.margin.leverage_index.get(&user).map(|state| state.aggregate);
-    Context {
+    Ok(Context {
         accounts: base.map(|account| (user, account)).into_iter().collect(),
         reserves: reserve.map(|held| (user, held)).into_iter().collect(),
-        // Only positions read these two.
-        oracles: Vec::new(),
-        cap: 1,
-    }
+        oracles: house.oracle_prices.clone(),
+        cap: house.margin.max_cross_leverage,
+    })
 }
 
 pub(crate) fn tagged<T>(result: Result<T, DispatchError>) -> Result<Result<T, u16>, String> {
@@ -204,7 +212,7 @@ pub(crate) fn send(
     if units <= fee {
         return Ok(Err(TAG_LESS_THAN_FEE));
     }
-    let available = quantity(&perp_side(house, user), user).map_err(|e| format!("{e:?}"))?;
+    let available = quantity(&perp_side(house, user)?, user).map_err(|e| format!("{e:?}"))?;
     if available < units {
         return Ok(Err(TAG_NOT_WITHDRAWABLE));
     }

@@ -34,6 +34,16 @@ record is element +8); and the Once word of the lazy fallback record
 (0x64fd9b0 +0x40, through GOT 0x64e71a8), read as 0, the completed state. The
 file holds 3 there; the lazy initializer is not run.
 
+Two more copies of the deploy stack exist (review of a20847b348): the timed
+wrapper 0x52563e0 and the recording wrapper 0x52562e0 (both listed in
+RE-010-node115-class-gated-wrappers). Each inlines the same account gate on
+its own account map (state +0x968, or +0x14d8 in the recording layout) through
+the generic lookup 0x4ef4480, clones the value with 0x5201f30 and calls its own
+dispatcher copy (0x55b2720, 0x55aca20). The twin mode runs each wrapper, the
+lookup and the clone from their bytes with the dispatcher copy hooked, on the
+capture vectors and the gate grid; twins.tsv holds the records. The two
+dispatcher copies are only decoded, not run against oracle.tsv.
+
     python3 research/work-items/RE-010-node115-set-sub-deployers-adapter/verify.py [--write]
 """
 import argparse
@@ -70,7 +80,48 @@ BODIES = {
 DECODED = {
     CALLER: (0x2c1cbc9, 'caller of the adapter (0x2c1c9e1)'),
     SERIALIZER: (0x28c34c3, 'Hip3DeployAction serializer (variant table 0x5fbdf4)'),
+    0x2bdbaa0: (0x2bdcb65, 'router whose arm 68 calls the adapter (0x2bdca84)'),
+    DISPATCH: (0x2c4d2e9, 'deploy dispatcher (central and direct stack)'),
+    0x55b2720: (0x55b841b, 'deploy dispatcher copy of the timed stack'),
+    0x55aca20: (0x55b271b, 'deploy dispatcher copy of the recording stack'),
+    0x55f99b0: (0x55faa79, 'timed router, arm 68 calls 0x52563e0 (0x55fa998)'),
+    0x55faa80: (0x55fbb49, 'recording router, arm 68 calls 0x52562e0 (0x55fba68)'),
+    0x551dcf0: (0x551e559, 'calls 0x52563e0 at 0x551e333 after a 0x1a2 test'),
+    0x550b430: (0x550bc99, 'calls 0x52562e0 at 0x550ba73 after a 0x1a2 test'),
+    0x51f5970: (0x51f6cbe, 'Action clone, calls 0x5201f30 at 0x51f6beb'),
 }
+
+# The timed and recording copies of the deploy stack. RE-010-node115-class-gated-wrappers
+# lists both wrappers; RE-010-node115-dispatch-switches arms.tsv has the timed router's arm
+# 68. Each wrapper inlines the account gate on its own account map through the generic
+# lookup 0x4ef4480, clones the value with 0x5201f30 into [rsp+0x10] and calls its own copy
+# of the dispatcher with rdi = out, rsi = state, rdx = identity pointer, rcx = the clone.
+# controls: (patch VA, byte, what) on the wrapper's gate, as GATE_CONTROLS on the adapter.
+TWIN_LOOKUP, CONVERTER = 0x4ef4480, 0x5201f30
+TWINS = [
+    dict(copy='timed', wrapper=0x52563e0, end=0x52564d8, map=0x968, dispatch=0x55b2720,
+         call=0x52564be, callers=[('call', 0x551e333), ('call', 0x55fa998)],
+         controls=[({0x5256494: 0x02}, 'bound 3 -> 2 (cmp al, 3 at 0x5256493)'),
+                   ({0x5256436: 0x05}, 'byte 4 -> 5 (cmp al, 4 at 0x5256435)'),
+                   ({0x525648c: 0xb8}, 'second test reads +0x7b8 (0x5256489, disp 0x7b9 -> 0x7b8)')]),
+    dict(copy='recording', wrapper=0x52562e0, end=0x52563d8, map=0x14d8, dispatch=0x55aca20,
+         call=0x52563be, callers=[('call', 0x550ba73), ('call', 0x55fba68)],
+         controls=[({0x5256394: 0x02}, 'bound 3 -> 2 (cmp al, 3 at 0x5256393)'),
+                   ({0x5256336: 0x05}, 'byte 4 -> 5 (cmp al, 4 at 0x5256335)'),
+                   ({0x525638c: 0xb8}, 'second test reads +0x7b8 (0x5256389, disp 0x7b9 -> 0x7b8)')]),
+]
+TWIN_BODIES = {
+    0x52563e0: (0x52564d8, 'timed deploy wrapper: gate, clone, 0x55b2720'),
+    0x52562e0: (0x52563d8, 'recording deploy wrapper: gate, clone, 0x55aca20'),
+    TWIN_LOOKUP: (0x4ef4555, 'generic account-map lookup (map, key)'),
+    CONVERTER: (0x52037d0, 'Hip3DeployAction clone'),
+}
+TWIN_STATE_SIZE = 0x1600
+TWINS_TSV = HERE / 'twins.tsv'
+CLONE_CONTROLS = [
+    ({0x5203220: 0x0c}, 'clone image tag 0xb -> 0xc (mov byte at 0x520321e)'),
+    ({0x52029d3: 0x15}, 'clone item source stride 0x16 -> 0x15 (add r14 at 0x52029d0)'),
+]
 
 # (VA, capstone text, RIP-relative address or None, what it shows)
 ANCHORS = [
@@ -127,6 +178,13 @@ ANCHORS = [
     (0x294703a, 'jmp 0x29475a1', None, 'arm 17 -> nested block'),
     (0x29475f5, 'lea rcx, [rip - 0x234906c]', NESTED_TABLE, 'nested table of arm 17'),
     (0x2947603, 'jmp rax', None, 'nested dispatch of arm 17'),
+    (0x2bdca61, 'add r12, 8', None, 'router 0x2bdbaa0: value = Action+8'),
+    (0x2bdca72, 'movaps xmmword ptr [rsp], xmm0', None, 'router: identity bytes 0..15 at rsp'),
+    (0x2bdca76, 'lea rdi, [rsp + 0x70]', None, 'router: out'),
+    (0x2bdca7b, 'mov rdx, rsp', None, 'router: identity copy'),
+    (0x2bdca7e, 'mov rsi, r12', None, 'router: Hip3DeployAction value'),
+    (0x2bdca81, 'mov rcx, r15', None, 'router: state'),
+    (0x2bdca84, 'call 0x29467e0', None, 'router -> adapter'),
     (0x2c4693c, 'cmp al, 2', None, 'registration gate in 0x2c46270: byte below 2 passes'),
     (0x46f1c4b, 'lea rsi, [rip - 0x3f139c3]', 0x7de28f, 'Display arm of status 0x185: text'),
     (0x46f1c52, 'mov edx, 0x2e', None, 'its length 46'),
@@ -148,12 +206,88 @@ ANCHORS = [
     (0x28c28dd, 'add rbx, 0x20', None, 'field subDeployers = value +0x20'),
     (0x28c28e1, 'lea rsi, [rip - 0x22c3b96]', 0x5fed52, 'field name subDeployers'),
     (0x28c28ed, 'mov edx, 0xc', None, 'its length 12'),
+    # The timed copy of the stack: wrapper 0x52563e0.
+    (0x525640c, 'lea rdi, [rcx + 0x968]', None, 'timed: account map at state +0x968'),
+    (0x5256418, 'call 0x4ef4480', None, 'timed: account lookup'),
+    (0x525641d, 'mov r13, qword ptr [rip + 0x1290d84]', FALLBACK_GOT, 'timed: lazy fallback record'),
+    (0x5256431, 'movzx eax, byte ptr [rax + 0x3c]', None, 'timed: record byte +0x3c'),
+    (0x5256435, 'cmp al, 4', None, 'timed: byte 4'),
+    (0x5256439, 'cmp byte ptr [r15 + 0x7b8], 0', None, 'timed: needs state +0x7b8'),
+    (0x5256489, 'cmp byte ptr [r15 + 0x7b9], 0', None, 'timed: other bytes: state +0x7b9 set'),
+    (0x5256493, 'cmp al, 3', None, 'timed: or byte below 3'),
+    (0x5256497, 'mov word ptr [rbx + 0x10], 0x185', None, 'timed: refusal status 0x185'),
+    (0x525649d, 'mov byte ptr [rbx], 0xf', None, 'timed: refusal out +0 = 0xf'),
+    (0x52564a2, 'lea r13, [rsp + 0x10]', None, 'timed: clone destination'),
+    (0x52564ad, 'call 0x5201f30', None, 'timed: Hip3DeployAction clone'),
+    (0x52564b2, 'mov rdi, rbx', None, 'timed: rdi = out'),
+    (0x52564b5, 'mov rsi, r15', None, 'timed: rsi = state'),
+    (0x52564b8, 'mov rdx, r14', None, 'timed: rdx = identity pointer'),
+    (0x52564bb, 'mov rcx, r13', None, 'timed: rcx = the clone'),
+    (0x52564be, 'call 0x55b2720', None, 'timed: dispatcher copy'),
+    # The recording copy: wrapper 0x52562e0.
+    (0x525630c, 'lea rdi, [rcx + 0x14d8]', None, 'recording: account map at state +0x14d8'),
+    (0x5256318, 'call 0x4ef4480', None, 'recording: account lookup'),
+    (0x525631d, 'mov r13, qword ptr [rip + 0x1290e84]', FALLBACK_GOT, 'recording: lazy fallback record'),
+    (0x5256331, 'movzx eax, byte ptr [rax + 0x3c]', None, 'recording: record byte +0x3c'),
+    (0x5256335, 'cmp al, 4', None, 'recording: byte 4'),
+    (0x5256339, 'cmp byte ptr [r15 + 0x7b8], 0', None, 'recording: needs state +0x7b8'),
+    (0x5256389, 'cmp byte ptr [r15 + 0x7b9], 0', None, 'recording: other bytes: state +0x7b9 set'),
+    (0x5256393, 'cmp al, 3', None, 'recording: or byte below 3'),
+    (0x5256397, 'mov word ptr [rbx + 0x10], 0x185', None, 'recording: refusal status 0x185'),
+    (0x525639d, 'mov byte ptr [rbx], 0xf', None, 'recording: refusal out +0 = 0xf'),
+    (0x52563a2, 'lea r13, [rsp + 0x10]', None, 'recording: clone destination'),
+    (0x52563ad, 'call 0x5201f30', None, 'recording: Hip3DeployAction clone'),
+    (0x52563b2, 'mov rdi, rbx', None, 'recording: rdi = out'),
+    (0x52563b5, 'mov rsi, r15', None, 'recording: rsi = state'),
+    (0x52563b8, 'mov rdx, r14', None, 'recording: rdx = identity pointer'),
+    (0x52563bb, 'mov rcx, r13', None, 'recording: rcx = the clone'),
+    (0x52563be, 'call 0x55aca20', None, 'recording: dispatcher copy'),
+    # The clone 0x5201f30, arm 11 (table 0x91dfb4[11] = 0x520217c): the image fields.
+    (0x5201f47, 'movzx eax, byte ptr [rsi]', None, 'clone: value byte 0 selects the arm'),
+    (0x5201f4a, 'lea rcx, [rip - 0x48e3f9d]', 0x91dfb4, 'clone: arm table'),
+    (0x520217c, 'mov r15, qword ptr [r14 + 0x18]', None, 'clone arm 11: name length, value +0x18'),
+    (0x5202953, 'mov r13, qword ptr [r14 + 0x30]', None, 'clone arm 11: item count, value +0x30'),
+    (0x5202988, 'mov r14, qword ptr [r14 + 0x28]', None, 'clone arm 11: item pointer, value +0x28'),
+    (0x52029d0, 'add r14, 0x16', None, 'clone arm 11: source stride 22'),
+    (0x520321e, 'mov byte ptr [rbx], 0xb', None, 'clone arm 11: image +0 = 11'),
+    # The generic lookup: map +8 element pointer, +0x10 count, key at element +0x48.
+    (0x4ef448b, 'mov rbx, qword ptr [rdi + 0x10]', None, 'lookup: element count, map +0x10'),
+    (0x4ef449e, 'mov r12, qword ptr [rdi + 8]', None, 'lookup: element pointer, map +8'),
+    (0x4ef44a6, 'movdqu xmm1, xmmword ptr [r12 + 0x48]', None, 'lookup: key at element +0x48'),
+    # The three dispatchers: tag table, arm 11's length test and the state field it passes.
+    (0x2c47699, 'lea rax, [rip - 0x263cef8]', 0x60a7a8, 'dispatcher 0x2c47660: tag table'),
+    (0x55b2759, 'lea rax, [rip - 0x4c8b4c4]', 0x92729c, 'dispatcher 0x55b2720: tag table'),
+    (0x55aca59, 'lea rax, [rip - 0x4c85e58]', 0x926c08, 'dispatcher 0x55aca20: tag table'),
+    (0x2c4799d, 'cmp rcx, 0x64', None, '0x2c47660 arm 11: name length above 100'),
+    (0x2c479a3, 'mov r13w, 0x158', None, '0x2c47660 arm 11: status 0x158'),
+    (0x55b2a5d, 'cmp rcx, 0x64', None, '0x55b2720 arm 11: name length above 100'),
+    (0x55b2a63, 'mov r13w, 0x158', None, '0x55b2720 arm 11: status 0x158'),
+    (0x55acd5d, 'cmp rcx, 0x64', None, '0x55aca20 arm 11: name length above 100'),
+    (0x55acd63, 'mov r13w, 0x158', None, '0x55aca20 arm 11: status 0x158'),
+    (0x2c479cb, 'add rsi, 0x7c0', None, '0x2c47660 arm 11: state +0x7c0'),
+    (0x55b2a8b, 'add rsi, 0x7c0', None, '0x55b2720 arm 11: state +0x7c0'),
+    (0x55acd8b, 'add rsi, 0x1330', None, '0x55aca20 arm 11: state +0x1330 (recording layout)'),
+    # Routers and the other callers of the wrappers.
+    (0x2bdbb1f, 'lea rax, [rip - 0x25d17c6]', 0x60a360, 'direct router 0x2bdbaa0: arm table'),
+    (0x55f9a1b, 'lea rax, [rip - 0x4cd1f1a]', 0x927b08, 'timed router 0x55f99b0: arm table'),
+    (0x55faaeb, 'lea rax, [rip - 0x4cd2e7a]', 0x927c78, 'recording router 0x55faa80: arm table'),
+    (0x55fa998, 'call 0x52563e0', None, 'timed router arm 68 -> timed wrapper'),
+    (0x55fba68, 'call 0x52562e0', None, 'recording router arm 68 -> recording wrapper'),
+    (0x551e2fd, 'cmp word ptr [rsp + 0x70], 0x1a2', None, '0x551dcf0: 0x1a2 test before the call'),
+    (0x551e333, 'call 0x52563e0', None, '0x551dcf0 -> timed wrapper'),
+    (0x550ba3d, 'cmp word ptr [rsp + 0x70], 0x1a2', None, '0x550b430: 0x1a2 test before the call'),
+    (0x550ba73, 'call 0x52562e0', None, '0x550b430 -> recording wrapper'),
+    (0x51f6beb, 'call 0x5201f30', None, 'Action clone 0x51f5970: Hip3DeployAction clone'),
+    (0x51f6c02, 'mov qword ptr [rbx], 0xca', None, 'Action clone: variant word 0xca, no dispatcher'),
 ]
 STRINGS = [(0x455470, b'Hip3DeployAction'), (0x5fef01, b'setSubDeployers'), (0x5fe660, b'dex'),
            (0x5fed52, b'subDeployers'), (0x7de28f, b'Action disabled when unified account is active')]
 DISPLAY_TABLE = 0x7d8c1c                 # action-error Display (status-text packet)
 TABLE_ENTRIES = [(ARM_TABLE, 11, ARM11), (ARM_TABLE, 14, ARM14), (ARM_TABLE, 17, ARM17),
-                 (SER_TABLE, 11, 0x28c2852), (DISPLAY_TABLE, 0x185, 0x46f1c40)]
+                 (SER_TABLE, 11, 0x28c2852), (DISPLAY_TABLE, 0x185, 0x46f1c40),
+                 (0x60a360, 68, 0x2bdca61), (0x927b08, 68, 0x55fa975), (0x927c78, 68, 0x55fba45),
+                 (0x60a7a8, 11, 0x2c47994), (0x92729c, 11, 0x55b2a54), (0x926c08, 11, 0x55acd54),
+                 (0x91dfb4, 11, 0x520217c)]
 ARM_COUNT = 18                           # arm-table entries 0..17 (the serializer's variants)
 
 IDENTITY = bytes(range(0x30, 0x44))      # capture-mode caller: 20 distinct bytes
@@ -176,6 +310,19 @@ VECTORS = [
     ('gate-2', b'abc', 3, [(1, 9, 'B')], 1, (2, 0, 0)),
 ]
 CAP_WORDS = [0, 0xffffffffffffffff, 0x4142434445464748]
+
+# Account-gate grid on the abc-one-item value: every record byte +0x3c below
+# with every pair of state bytes +0x7b8, +0x7b9 below. gate.tsv holds the
+# records; src/dex-registry/tests/deploy_account_gate_emulated.rs replays them
+# against registry::deploy_account_gate_allows.
+GATE = HERE / 'gate.tsv'
+GATE_BYTES = [0, 1, 2, 3, 4, 5, 0x80, 0xff]
+GATE_FLAGS = [0, 1, 0x80]
+GATE_CONTROLS = [
+    ({0x294683d: 0x02}, 'bound 3 -> 2 (cmp al, 3 at 0x294683c)'),
+    ({0x294681e: 0x05}, 'byte 4 -> 5 (cmp al, 4 at 0x294681d)'),
+    ({0x2946844: 0xb8}, 'second test reads +0x7b8 (or al at 0x2946841, disp 0x7b9 -> 0x7b8)'),
+]
 
 
 def code_controls():
@@ -214,7 +361,7 @@ def entry(image, table, k):
 
 def check_static(image, failures):
     relative = image.relative()
-    for start, (end, role) in sorted({**BODIES, **DECODED}.items()):
+    for start, (end, role) in sorted({**BODIES, **DECODED, **TWIN_BODIES}.items()):
         s, e = image.exact_fde(start)
         if (s, e) != (start, end):
             failures.append('%s FDE %#x..%#x != %#x..%#x' % (role, s, e, start, end))
@@ -249,6 +396,13 @@ def check_static(image, failures):
         if slot not in ins.SLOTS or ins.SLOTS[slot] != name:
             failures.append('slot %#x is not the %s model' % (slot, name))
     check_nested(image, failures)
+    found = static_references(image, list(REFERENCES))
+    for target, want in REFERENCES.items():
+        got = sorted(found[target], key=lambda r: r[1])
+        print('static references to %#x: %s' % (target, ', '.join('%s at %#x (fn %#x)' % (
+            kind, at, image.fde(at)[0] if kind != 'relocation' else 0) for kind, at in got) or 'none'))
+        if got != want:
+            failures.append('references to %#x: %s' % (target, got))
 
 
 def check_nested(image, failures):
@@ -303,6 +457,51 @@ def buffer_bytes(m, ptr, count):
         return None
 
 
+def static_references(image, targets):
+    """Byte scan of .text for every rel32 call, jmp or jcc and every RIP-relative
+    lea (REX.W 8d /r, mod 00, r/m 101) that resolves to a target, plus every
+    R_X86_64_RELATIVE slot holding it. The scan does not follow instruction
+    boundaries, so it finds a superset of the aligned references."""
+    import re
+    lo, data = image.text_bytes()
+    found = {t: [] for t in targets}
+    for m in re.finditer(rb'[\xe8\xe9]', data):
+        i = m.start()
+        t = lo + i + 5 + int.from_bytes(data[i + 1:i + 5], 'little', signed=True)
+        if t in found:
+            found[t].append(('call' if data[i] == 0xe8 else 'jmp', lo + i))
+    for m in re.finditer(rb'\x0f[\x80-\x8f]', data):
+        i = m.start()
+        t = lo + i + 6 + int.from_bytes(data[i + 2:i + 6], 'little', signed=True)
+        if t in found:
+            found[t].append(('jcc', lo + i))
+    for m in re.finditer(rb'[\x48\x4c]\x8d', data):
+        i = m.start()
+        if i + 7 <= len(data) and data[i + 2] & 0xc7 == 0x05:
+            t = lo + i + 7 + int.from_bytes(data[i + 3:i + 7], 'little', signed=True)
+            if t in found:
+                found[t].append(('lea', lo + i))
+    for slot, value in image.relative().items():
+        if value in found:
+            found[value].append(('relocation', slot))
+    return found
+
+
+# Every static reference. Three copies of the deploy stack: the dispatcher
+# 0x2c47660 only from the adapter's call, the adapter from 0x2c1c680 and from
+# the direct router 0x2bdbaa0; each dispatcher copy only from its own wrapper,
+# and each wrapper from its router's arm 68 and one other caller. The clone
+# 0x5201f30 is called by the two wrappers and the Action clone 0x51f5970.
+REFERENCES = {
+    DISPATCH: [('call', CALL_SITE)],
+    ADAPTER: [('call', 0x2bdca84), ('call', 0x2c1c9e1)],
+    CONVERTER: [('call', 0x51f6beb), ('call', 0x52563ad), ('call', 0x52564ad)],
+}
+for _twin in TWINS:
+    REFERENCES[_twin['dispatch']] = [('call', _twin['call'])]
+    REFERENCES[_twin['wrapper']] = list(_twin['callers'])
+
+
 def spans(offsets):
     out, start, prev = [], None, None
     for o in sorted(offsets):
@@ -326,25 +525,33 @@ def lazy_fallback(image, memory):
     memory.statics[FALLBACK + 0x40] = 0
 
 
-def identity_table(h, state, key, record_byte):
-    """State +0x970 (element pointer) and +0x978 (count 1): one 96-byte element
-    whose key (+0x48, 20 bytes) is the caller; the returned record is element +8,
-    so the adapter's byte +0x3c is element +0x44."""
+def identity_table(h, state, key, record_byte, base=0x968):
+    """The account map at state + base: +8 (element pointer; +0x970 for the
+    adapter) and +0x10 (count 1; +0x978): one 96-byte element whose key (+0x48,
+    20 bytes) is the caller; the returned record is element +8, so the gate's
+    byte +0x3c is element +0x44. The recording copy's map is at base 0x14d8."""
     element = h.zeroed(0x60, 8)
     h.m.memory.put_bytes(element + 0x48, key)
     h.put(element + 0x44, record_byte, 1)
-    h.put(state + 0x970, element)
-    h.put(state + 0x978, 1)
+    h.put(state + base + 8, element)
+    h.put(state + base + 0x10, 1)
 
 
 class Capture:
-    """The adapter from its entry with the dispatcher call hooked."""
+    """The adapter (or, with twin, a timed or recording wrapper) from its entry
+    with the dispatcher call hooked."""
 
-    def __init__(self, image, patches=None, data=None):
+    def __init__(self, image, patches=None, data=None, twin=None):
         self.h = act.Harness(image, patches)
         m = self.h.m
-        m.real = frozenset(BODIES)
-        m.calls = {DISPATCH: self.hook}
+        if twin is None:
+            self.entry, self.map_base, self.state_size = ADAPTER, 0x968, STATE_SIZE
+            m.real = frozenset(BODIES)
+            m.calls = {DISPATCH: self.hook}
+        else:
+            self.entry, self.map_base, self.state_size = twin['wrapper'], twin['map'], TWIN_STATE_SIZE
+            m.real = frozenset((twin['wrapper'], TWIN_LOOKUP, CONVERTER))
+            m.calls = {twin['dispatch']: self.hook}
         lazy_fallback(image, m.memory)
         m.memory.statics.update(data or {})
         self.mallocs = []
@@ -382,11 +589,11 @@ class Capture:
         m.memory.reset()
         h.top = x.HEAP_BASE + 0x40
         h.events, self.mallocs, self.call = [], [], None
-        state = h.zeroed(STATE_SIZE)
+        state = h.zeroed(self.state_size)
         record_byte, b8, b9 = gate
         h.put(state + 0x7b8, b8, 1)
         h.put(state + 0x7b9, b9, 1)
-        identity_table(h, state, IDENTITY, record_byte)
+        identity_table(h, state, IDENTITY, record_byte, self.map_base)
         who = h.zeroed(0x18)
         m.memory.put_bytes(who, IDENTITY)
         name_buf = h.zeroed(len(name), 1) if name else 1
@@ -405,7 +612,7 @@ class Capture:
         out = h.zeroed(0x80)
         before = m.memory.bytes_at(value, VALUE_SIZE)
         self.window, self.reads = (value, value + VALUE_SIZE), set()
-        rax = m.run(ADAPTER, {x.RDI: out, x.RSI: value, x.RDX: who, x.RCX: state})
+        rax = m.run(self.entry, {x.RDI: out, x.RSI: value, x.RDX: who, x.RCX: state})
         reads, self.reads = self.reads, None
         if m.memory.bytes_at(value, VALUE_SIZE) != before:
             raise x.Halt('the adapter wrote its input value')
@@ -452,8 +659,8 @@ def capture_row(cap, vector, caps=None):
                    args, '%#x' % img[0], pad_text, name_desc, item_desc, allocs, spans(r['reads']), 'rax ' + who]
 
 
-def derive_capture(image, patches=None, data=None, safe=False):
-    cap = Capture(image, patches, data)
+def derive_capture(image, patches=None, data=None, safe=False, twin=None):
+    cap = Capture(image, patches, data, twin)
     rows = []
     for vector in VECTORS:
         try:
@@ -472,6 +679,29 @@ def derive_capture(image, patches=None, data=None, safe=False):
             row = [vector[0], 'halt: %s' % err] + ['-'] * 11
         rows.append(row)
     return rows, cap
+
+
+def derive_gate(image, patches=None, twin=None):
+    cap = Capture(image, patches, twin=twin)
+    rows = []
+    for byte in GATE_BYTES:
+        for b8 in GATE_FLAGS:
+            for b9 in GATE_FLAGS:
+                r = cap.run(b'abc', 3, [(1, 9, 'B')], 1, (byte, b8, b9))
+                if cap.call is not None:
+                    same = cap.call['rdi'] == r['out'] and cap.call['image'][0] == 11
+                    outcome = 'call' if same else 'call, other arguments'
+                else:
+                    res = r['result']
+                    outcome = '%#x:%#x' % (res[0], struct.unpack_from('<H', res, 0x10)[0])
+                rows.append(['%d' % byte, '%d' % b8, '%d' % b9, outcome])
+    return rows
+
+
+def render_gate(rows):
+    head = ('# record byte +0x3c\tstate byte +0x7b8\tstate byte +0x7b9\tadapter 0x29467e0 (call: the '
+            'dispatcher is called with rdi = out and a tag-11 image; 0xf:0x185: out +0 and +0x10, no call)')
+    return '\n'.join([head] + ['\t'.join(r) for r in rows]) + '\n'
 
 
 def render(rows):
@@ -554,10 +784,61 @@ def coverage(image, machine):
     return covered
 
 
+def derive_twins(image, rows, gate_rows, failures):
+    """Run the timed and recording wrappers (with the lookup 0x4ef4480 and the
+    clone 0x5201f30 from their bytes, the dispatcher copy hooked) on the capture
+    vectors and the gate grid. Each record must equal the adapter's. Controls:
+    the wrapper's three gate patches, the account map at the other copy's
+    offset, and two patches of the clone's arm 11. Returns twins.tsv."""
+    lines = ['# copy\tkind\trecord: the columns of records.tsv (capture) or gate.tsv (gate), from the '
+             'wrapper entry with the lookup 0x4ef4480 and the clone 0x5201f30 run and the dispatcher copy hooked']
+    for twin in TWINS:
+        name = '%s %#x' % (twin['copy'], twin['wrapper'])
+        trows, tcap = derive_capture(image, twin=twin)
+        covered = coverage(image, tcap.h.m)
+        print('twin %s: capture steps %d; instructions executed per body: %s' % (
+            name, tcap.h.m.steps, ', '.join('%#x:%d' % kv for kv in sorted(covered.items()))))
+        if set(covered) != {twin['wrapper'], TWIN_LOOKUP, CONVERTER}:
+            failures.append('twin %s: bodies run %s' % (name, sorted('%#x' % s for s in covered)))
+        same = sum(a == b for a, b in zip(rows, trows))
+        print('twin %s: %d/%d capture records equal the adapter records (dispatcher copy %#x hooked at %#x)'
+              % (name, same, len(rows), twin['dispatch'], twin['call']))
+        if trows != rows:
+            failures.append('twin %s: capture records differ from the adapter records' % name)
+        tgate = derive_gate(image, twin=twin)
+        same = sum(a == b for a, b in zip(gate_rows, tgate))
+        print('twin %s: %d/%d gate records equal gate.tsv' % (name, same, len(gate_rows)))
+        if tgate != gate_rows:
+            failures.append('twin %s: gate grid differs from gate.tsv' % name)
+        other_map = 0x968 if twin['map'] != 0x968 else 0x14d8
+        map_control = ({}, dict(twin, map=other_map), 'account map at +%#x instead of +%#x' % (other_map, twin['map']))
+        for patches, variant, what in [(p, twin, w) for p, w in twin['controls']] + [map_control]:
+            try:
+                other = derive_gate(image, patches, twin=variant)
+            except x.Halt as err:
+                other = [['halt: %s' % err]]
+            changed = sum(1 for k, a in enumerate(tgate) if k >= len(other) or other[k] != a)
+            print('twin %s gate control %-58s %d/%d records change' % (name, what, changed, len(tgate)))
+            if not changed:
+                failures.append('twin %s gate control %s not detected' % (name, what))
+            if variant is not twin and any(r[-1] != 'call' for r in other):
+                # The lookup misses; the fallback record's byte +0x3c (0 in the file) passes.
+                failures.append('twin %s: with the map at the other offset not every run calls' % name)
+        for patches, what in CLONE_CONTROLS:
+            other, _ = derive_capture(image, patches, twin=twin, safe=True)
+            changed = sum(1 for a, b in zip(trows, other) if a != b)
+            print('twin %s clone control %-56s %d/%d records change' % (name, what, changed, len(trows)))
+            if not changed:
+                failures.append('twin %s clone control %s not detected' % (name, what))
+        lines += ['\t'.join([twin['copy'], 'capture'] + r) for r in trows]
+        lines += ['\t'.join([twin['copy'], 'gate'] + r) for r in tgate]
+    return '\n'.join(lines) + '\n'
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument('--target', default=str(x.BINARY))
-    ap.add_argument('--write', action='store_true', help='rewrite records.tsv')
+    ap.add_argument('--write', action='store_true', help='rewrite records.tsv and gate.tsv')
     args = ap.parse_args()
     try:
         image = x.load_image(args.target)
@@ -619,16 +900,44 @@ def main():
         if not changed:
             failures.append('chain control %s not detected' % what)
 
+    gate_rows = derive_gate(image)
+    summary = {}
+    for byte, b8, b9, outcome in gate_rows:
+        summary.setdefault(byte, []).append('%s/%s:%s' % (b8, b9, 'call' if outcome == 'call' else outcome))
+    for byte in summary:
+        print('gate byte %-4s %s' % (byte, ' '.join(summary[byte])))
+    if any(o not in ('call', '0xf:0x185') for *_, o in gate_rows):
+        failures.append('gate grid: an outcome other than call or 0xf:0x185')
+    for patches, what in GATE_CONTROLS:
+        other = derive_gate(image, patches)
+        changed = [a for a, b in zip(gate_rows, other) if a != b]
+        print('gate control %-48s %d/%d records change (%s)' % (
+            what, len(changed), len(gate_rows), ', '.join('%s/%s/%s' % tuple(r[:3]) for r in changed[:4])))
+        if not changed:
+            failures.append('gate control %s not detected' % what)
+    gate_text = render_gate(gate_rows)
+
+    twin_text = derive_twins(image, rows, gate_rows, failures)
+
     out = render(rows)
     if args.write:
         RECORDS.write_text(out)
-    elif not RECORDS.exists() or RECORDS.read_text() != out:
-        failures.append('records.tsv differs from the re-derived records')
+        GATE.write_text(gate_text)
+        TWINS_TSV.write_text(twin_text)
+    else:
+        if not RECORDS.exists() or RECORDS.read_text() != out:
+            failures.append('records.tsv differs from the re-derived records')
+        if not GATE.exists() or GATE.read_text() != gate_text:
+            failures.append('gate.tsv differs from the re-derived records')
+        if not TWINS_TSV.exists() or TWINS_TSV.read_text() != twin_text:
+            failures.append('twins.tsv differs from the re-derived records')
     print('records.tsv sha256 %s' % hashlib.sha256(out.encode()).hexdigest())
+    print('gate.tsv sha256 %s' % hashlib.sha256(gate_text.encode()).hexdigest())
+    print('twins.tsv sha256 %s' % hashlib.sha256(twin_text.encode()).hexdigest())
     if failures:
         print('\n'.join('FAIL ' + f for f in failures))
         sys.exit(1)
-    print('OK: records.tsv re-derived and oracle.tsv reproduced from the adapter entry on #115 bytes')
+    print('OK: records.tsv, gate.tsv and twins.tsv re-derived and oracle.tsv reproduced from the adapter entry on #115 bytes')
 
 
 if __name__ == '__main__':

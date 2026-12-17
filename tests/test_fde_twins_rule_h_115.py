@@ -28,8 +28,11 @@ class FdeTwinsRuleH(unittest.TestCase):
         self.assertEqual((len(retired), sum(r["bytes"] for r in retired)), (256, 45402))
         for r in d["retired"]:
             self.assertTrue(r["differing_sites"], r["id"])
+        strict = set(r["id"] for r in json.loads((PKT / "windows-component.json").read_text())["records"])
         for r in retired:
-            self.assertNotIn(r["id"], self.ids)
+            # a retired id may return only as a strict record (every site equal to its new canonical)
+            if r["id"] not in strict:
+                self.assertNotIn(r["id"], self.ids)
         self.assertTrue(hold <= set(r["id"] for r in d["retired"]))
 
     def test_hold_is_only_promoted_twins(self):

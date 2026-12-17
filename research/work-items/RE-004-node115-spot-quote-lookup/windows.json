@@ -1,0 +1,140 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-node115-spot-quote-lookup",
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_sl_l1] codegen-units=256; tikv-jemallocator =0.6.0 global allocator; RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 1,
+    "unique_bodies": 1,
+    "bytes": 561,
+    "raw_equal_bytes": 534,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 533,
+    "bodies_bin_sha256": "42401ed8458d79f869c1b07ac8ff96fed5b496206a6eaec5fbcb973aae09f5bd"
+  },
+  "windows": [
+    {
+      "id": "node115-re004-spotql-assets-420e860",
+      "label": "lookup(book: &Book<u64, Val 72 B>, meta, quote) -> Option<Out 32 B>: meta.kind (u32) != 1 -> None; tok = meta.tokens.get(meta.token).unwrap() (stride 0x158, l1/src/spot_meta.rs:119:33); a = first of tok.spots (Vec<u64> at +0x50) whose universe[i].tokens[1] == 0, b = first whose tokens[1] == quote (universe stride 32, bounds-checked at l1/src/spot_meta.rs:590:25), else None; book.get(&a) (hybrid VecDeque<(u64, Val)> binary_search_by out of line 0x4551e90 / BTreeMap search inlined) .map(|v| Out { spot: b, x: v.x / 100, f1: v.f1, f2: v.f2 }) (RE-004 reconstruction; names inferred)",
+      "component": "assets",
+      "target": "node115",
+      "start": 69265504,
+      "end": 69266065,
+      "target_body_sha256": "ca566f101b8017a44ffda6bd3c6a0ea6766f819447c86953fdd18f3c1d186ebf",
+      "source": {
+        "path": "research/work-items/RE-004-node115-spot-quote-lookup/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "42401ed8458d79f869c1b07ac8ff96fed5b496206a6eaec5fbcb973aae09f5bd"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-node115-spot-quote-lookup)",
+      "evidence": "research/work-items/RE-004-node115-spot-quote-lookup/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-node115-spot-quote-lookup/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 353,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 513,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 519,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 526,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 538,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 545,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 557,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-re004-spotql-assets-420e860",
+      "start_hex": "0x420e860",
+      "end_hex": "0x420ea91",
+      "lead": "l1/src/spot_meta.rs",
+      "compiled_symbol": "_ZN8hl_sl_l12sl6lookup17h591306600f41babcE",
+      "bytes": 561,
+      "raw_equal_bytes": 534,
+      "relocation_bytes": 28,
+      "non_relocation_bytes": 533,
+      "relocation_count": 7,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        353,
+        354,
+        355,
+        513,
+        514,
+        515,
+        516,
+        519,
+        520,
+        521,
+        522,
+        526,
+        527,
+        528,
+        529,
+        538,
+        539,
+        540,
+        541,
+        545,
+        546,
+        547,
+        548,
+        557,
+        558,
+        559,
+        560
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

@@ -63,3 +63,12 @@ The probe builds offline; fetch its pinned crates once with
 
     python3 research/work-items/RE-010-i3919-exchange-context-serialize/verify.py
     python3 -m pytest -q tests/test_exchange_three_bodies_115.py
+
+Attribution update (2026-12-17)
+-------------------------------
+
+The serde_json/serde method instantiations of this packet (SerializeStruct::serialize_field,
+SerializeMap::serialize_entry, Serializer::collect_seq) are published-crate code. Their windows now carry
+the dependency tag vendored-crates and sit in research/byte-windows/dep-vendored-crates-06.json, as
+for the other serde_json instantiations in the registry. They count in node totals only, not as
+first-party exchange credit. The bytes and evidence are unchanged.

@@ -1,0 +1,225 @@
+//! Blocks in which perpetual orders trade. There is no private key here, so
+//! each action has a signer of its own, as in `block_actions`.
+
+use std::fs;
+use std::path::PathBuf;
+
+use action_wire::Address;
+use action_wire::eip712::ChainSelector;
+use action_wire::user::orders::{Grouping, Order, OrderAction, OrderType, Quantity, TimeInForce};
+use action_wire::user::{ContainerMode, DataMode, SignedAction, UserAction, UserSignedAction};
+use clearinghouse::margin_user_state::MarginTier;
+use exchange::perp_trade_limits::TradeTier;
+use global_constants::ChainName;
+use hl_node::block_actions::{ActionResult, encode_payload};
+use hl_node::engine::{EngineError, NodeBlock, NodeEngine};
+use hl_node::perp_ledger::PerpMarket;
+use hl_node::trades::{TradeTerms, Trading};
+use node115_assets::Side;
+use node115_assets::qtys::{Px, Sz};
+use node115_base::bucket_guard::BucketGuard;
+use node115_consensus::verification_primitives;
+use node115_orderbook::trigger::{Tpsl, TriggerCondition, TriggerOrder};
+
+/// The start of an hour.
+const NOW: u64 = 1_735_689_600_000;
+const HOUR: u64 = 3_600_000;
+const FEES: Address = [9; 20];
+
+struct Dir(PathBuf);
+
+impl Dir {
+    fn new(label: &str) -> Self {
+        let dir = std::env::temp_dir().join(format!("hl-trades-{label}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&dir);
+        Self(dir)
+    }
+    fn open(&self) -> NodeEngine {
+        NodeEngine::open_or_restore(ChainName::Testnet, &self.0).unwrap()
+    }
+}
+
+impl Drop for Dir {
+    fn drop(&mut self) {
+        let _ = fs::remove_dir_all(&self.0);
+    }
+}
+
+fn signed(action: &[u8], nonce: u64) -> SignedAction<'_> {
+    let mut signature = [1; 65];
+    signature[64] = 27;
+    SignedAction { signature, vault_address: None, action, is_frontend: false, nonce, expires_after: None }
+}
+
+fn signer(record: &SignedAction<'_>) -> Address {
+    record.recover_named_signer(ChainSelector::Testnet, &verification_primitives().curve).unwrap()
+}
+
+/// 1,000 lots at 10,000 are 10 USD.
+fn order(is_buy: bool, price: u64, lots: u64) -> Order {
+    Order {
+        asset: 0,
+        is_buy,
+        price: Quantity::from_atoms(price * 10_000).unwrap(),
+        size: Quantity::from_atoms(lots * 1_000_000).unwrap(),
+        reduce_only: false,
+        order_type: OrderType::Limit(TimeInForce::Gtc),
+        cloid: None,
+    }
+}
+
+fn orders(orders: Vec<Order>) -> Vec<u8> {
+    let action = OrderAction::Order { orders, grouping: Grouping::Na, builder: None };
+    action.encode(ContainerMode::Map).unwrap()
+}
+
+/// One market at 1 USD with 10x leverage. Fees are 0.0005 and 0.0001.
+fn list_market(engine: &mut NodeEngine) {
+    let mut perps = engine.perps_mut();
+    perps.markets.push(PerpMarket {
+        name: "ABC".into(),
+        sz_decimals: 2,
+        margin_table: 50,
+        oracle_px: 10_000,
+        mark_px: 10_000,
+    });
+    let margin = MarginTier { lower_bound: 0, max_leverage: 10, maintenance_deduction: 0 };
+    perps.margin_tables.insert(50, vec![TradeTier { margin, cap: None }]);
+    perps.price_band = 0.25;
+    perps.next_order_id = 100;
+    let terms = TradeTerms {
+        fee_rates: [0.0005, 0.0001],
+        quote_price: 1.0,
+        fee_shares: vec![],
+        fee_remainder: FEES,
+        max_withdraw_leverage: 10,
+    };
+    perps.trading = Some(Trading::new(terms, BucketGuard::new(1_000), BucketGuard::new(HOUR)));
+}
+
+/// A block of these actions, whose signers get 10 USD first.
+fn apply(engine: &mut NodeEngine, time: u64, bodies: &[Vec<u8>]) -> Result<Vec<Address>, EngineError> {
+    let records: Vec<_> = bodies.iter().map(|body| signed(body, time)).collect();
+    let users: Vec<_> = records.iter().map(signer).collect();
+    for user in &users {
+        engine.perps_mut().balances.entry(*user).or_insert(10_000_000);
+    }
+    let height = engine.latest_height() + 1;
+    let tx_payload = encode_payload(time, &records).unwrap();
+    engine.apply_block(NodeBlock { height, round: height, proposer_id: 0, tx_payload, evm_kvs_writes: vec![] })?;
+    for result in engine.last_action_results() {
+        assert!(matches!(result, ActionResult::Placed(rows) if rows.iter().all(Result::is_ok)), "{result:?}");
+    }
+    Ok(users)
+}
+
+fn size(engine: &NodeEngine, user: &Address) -> i64 {
+    engine.perps().trading.as_ref().unwrap().position(user, 0).map_or(0, |held| held.size)
+}
+
+/// An error with this text that leaves the state as it was.
+fn refused(engine: &mut NodeEngine, time: u64, bodies: &[Vec<u8>], reason: &str) {
+    // The balances of new signers come first.
+    let _ = apply(engine, time, bodies).unwrap_err();
+    let (root, height, perps) = (engine.abci_state_root(), engine.latest_height(), engine.perps().clone());
+    let error = apply(engine, time, bodies).unwrap_err().to_string();
+    assert!(error.contains(reason), "{error}");
+    assert_eq!((engine.abci_state_root(), engine.latest_height()), (root, height));
+    assert_eq!(*engine.perps(), perps);
+}
+
+#[test]
+fn trades_are_the_same_with_restarts_between_blocks() {
+    let (one, two) = (Dir::new("straight"), Dir::new("restarted"));
+    let (mut straight, mut restarted) = (one.open(), two.open());
+    list_market(&mut straight);
+    list_market(&mut restarted);
+    let blocks = [
+        // The second action trades with the first.
+        vec![orders(vec![order(false, 10_000, 3_000)]), orders(vec![order(true, 10_000, 2_000), order(false, 10_200, 3_000)])],
+        // Takes the 1,000 that are left, and half of the offer. The other half
+        // flips the position of its owner in the next block.
+        vec![orders(vec![order(true, 10_200, 2_500)])],
+        vec![orders(vec![order(true, 10_200, 1_600)]), orders(vec![order(false, 9_900, 1_100)])],
+    ];
+    let mut users = Vec::new();
+    for (time, block) in (NOW..).step_by(700).zip(&blocks) {
+        let was = apply(&mut straight, time, block).unwrap();
+        assert_eq!(was, apply(&mut restarted, time, block).unwrap());
+        users.extend(was);
+        restarted.persist_checkpoint().unwrap();
+        drop(restarted);
+        restarted = two.open();
+        assert_eq!(restarted.abci_state_root(), straight.abci_state_root());
+        assert_eq!(restarted.perps(), straight.perps());
+    }
+    let sizes: Vec<_> = users.iter().map(|user| size(&restarted, user)).collect();
+    // The offer had 1,500 left for 1,600, so 100 of that bid rested and then
+    // traded with the last action.
+    assert_eq!(sizes, [-3_000, -1_000, 2_500, 1_600, -100]);
+    let perps = restarted.perps();
+    assert_eq!(perps.balances.values().sum::<i64>(), 50_000_000);
+    // In units of 0.01 USD: 2,000 at 1 and 3,000 at 1.02.
+    let trading = perps.trading.as_ref().unwrap();
+    assert_eq!(trading.volume(&users[1]), 2_000 + 3_060);
+    // 0.0006 of all trades: 30, 30.6 and 1.02 USD.
+    assert_eq!((trading.fee_value(), perps.balances[&FEES]), (36_972, 36_972));
+}
+
+#[test]
+fn a_block_that_needs_missing_state_changes_nothing() {
+    let dir = Dir::new("refused");
+    let mut engine = dir.open();
+    list_market(&mut engine);
+    let trade = [orders(vec![order(false, 10_000, 1_000)]), orders(vec![order(true, 10_000, 1_000)])];
+    let users = apply(&mut engine, NOW, &trade).unwrap();
+    assert_eq!([size(&engine, &users[0]), size(&engine, &users[1])], [-1_000, 1_000]);
+
+    // The hour before its end is fine, and then the positions need funding.
+    let rest = [orders(vec![order(true, 9_000, 2_000)])];
+    apply(&mut engine, NOW + HOUR - 1, &rest).unwrap();
+    refused(&mut engine, NOW + HOUR, &rest, "funding of open positions");
+
+    // The balance of a builder would count its position.
+    let approve = |builder| {
+        let action = UserAction::ApproveBuilderFee { max_fee_rate: "0.001%", builder, nonce: NOW };
+        let mut signature_chain_id_le = [0; 32];
+        signature_chain_id_le[..3].copy_from_slice(&[0xee, 0x6e, 0x06]);
+        let action = UserSignedAction { signature_chain_id_le, chain: ChainSelector::Testnet, action };
+        [action.encode(ContainerMode::Map, DataMode::Binary).unwrap()]
+    };
+    engine.perps_mut().balances.insert(users[0], 200_000_000);
+    refused(&mut engine, NOW, &approve(users[0]), "a builder with a position");
+}
+
+#[test]
+fn a_closed_position_with_trigger_orders_refuses_the_block() {
+    let dir = Dir::new("triggers");
+    let mut engine = dir.open();
+    list_market(&mut engine);
+    // The second action buys 1,000 and offers 2,000, which can flip it.
+    let open = [
+        orders(vec![order(false, 10_000, 1_000)]),
+        orders(vec![order(true, 10_000, 1_000), order(false, 10_100, 2_000)]),
+    ];
+    let users = apply(&mut engine, NOW, &open).unwrap();
+    let trigger = TriggerOrder {
+        oid: 7,
+        user: users[1],
+        side: Side::Ask,
+        limit_px: Px(9_000),
+        sz: Sz(1_000),
+        reduce_only: true,
+        is_position_tpsl: false,
+        trigger: TriggerCondition { trigger_px: Px(9_000), is_market: true, tpsl: Tpsl::Sl },
+        timestamp: NOW,
+        cloid: None,
+        peer_oid: None,
+    };
+    engine.trigger_book_mut().insert(trigger);
+    refused(&mut engine, NOW + 1, &[orders(vec![order(true, 10_100, 1_500)])], "trigger orders of a closed position");
+    // Closing only a part does not touch them.
+    let body = [orders(vec![order(true, 10_100, 999)])];
+    let user = apply(&mut engine, NOW + 1, &body).unwrap()[0];
+    assert_eq!([size(&engine, &users[1]), size(&engine, &user)], [1, 999]);
+}
