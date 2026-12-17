@@ -260,6 +260,55 @@ def build(where):
     return (where / 'target/release/root-writers').read_bytes()
 
 
+def replay(packet, result, blob, node, write):
+    """Check original bytes and require the fresh dual-ELF proof at every field.
+
+    Cargo path dependencies can change mangled hashes, section addends and
+    linked addresses across checkout directories. Never reuse their operands.
+    """
+    binary = packet / 'bodies.bin'
+    records = packet / 'records.json'
+    if write:
+        binary.write_bytes(blob)
+        records.write_text(json.dumps(result, indent=2) + '\n')
+    saved = binary.read_bytes()
+    old = json.loads(records.read_bytes())
+    require(old['target_sha256'] == SHA and len(saved) == len(blob), 'snapshot identity')
+    if not write:
+        pins = {name: digest for digest, name in
+                (line.split() for line in (packet / 'MANIFEST.sha256').read_text().splitlines())}
+        for path in (binary, records):
+            require(sha(path.read_bytes()) == pins[path.name], 'changed snapshot ' + path.name)
+
+    def bindings(row):
+        return [(f['offset'], f['width'], f['kind'], f['target'], f.get('target_destination'),
+                 f.get('target_slot'), f['role']) for f in row['relocations']]
+
+    before = old['records'] + [old['supporting_fallback']]
+    after = result['records'] + [result['supporting_fallback']]
+    for row, live in zip(before, after, strict=True):
+        require(bindings(row) == bindings(live), 'changed edge or literal')
+        if 'start' not in row:
+            continue  # The date packet stores only the main body.
+        for key in ('start', 'end', 'target_fde', 'target_body_sha256', 'source_offset',
+                    'input_width', 'role', 'references', 'path', 'controls_rejected', 'unmasked'):
+            require(row.get(key) == live.get(key), 'changed ' + key)
+        start, end = row['start'], row['end']
+        off = row['source_offset']
+        body = saved[off:off+end-start]
+        require(sha(body) == row['source_body_sha256'], 'recorded source hash')
+        require(fields(row['source_va'], body) ==
+                {r['offset']: (r['kind'], r['compiled']) for r in row['relocations']},
+                'recorded operands')
+        mask = {p for f in row['relocations'] for p in range(f['offset'], f['offset']+4)}
+        native = node.read(start, end-start)
+        diff = [i for i in range(len(body)) if body[i] != native[i]]
+        require(diff == row['raw_difference_offsets'] and set(diff) <= mask, 'raw differences')
+        require(all(body[i] == blob[off+i] for i in range(len(body)) if i not in mask),
+                'changed non-relocation byte')
+    print('recorded raw bodies identical:', saved == blob, 'destination-qualified replay passed')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--write', action='store_true')
@@ -274,10 +323,7 @@ def main():
         print('two build hashes', sha(first), sha(second))
         require(first == second, 'two builds differ')
         result, bodies = analyze(Image(first), node)
-    for name, data in [('bodies.bin', bodies), ('records.json', (json.dumps(result, indent=2)+'\n').encode())]:
-        if args.write:
-            (HERE / name).write_bytes(data)
-        require((HERE / name).read_bytes() == data, 'replay differs: ' + name)
+    replay(HERE, result, bodies, node, args.write)
     print('verified', len(result['records']), 'first-party windows and one unregistered fallback')
 
 

@@ -1,4 +1,5 @@
 """Static controls for RE-009-node115-abci-low-root-writers, issue #3923."""
+import copy
 import importlib.util
 import json
 from pathlib import Path
@@ -17,6 +18,16 @@ class RootWriters(unittest.TestCase):
         cls.packet = json.loads((PACKET / 'records.json').read_bytes())
         cls.bodies = (PACKET / 'bodies.bin').read_bytes()
         cls.node = v.Image(v.TARGET.read_bytes(), target=True)
+
+    def test_replay_rejects_rebinding_and_non_relocation_change(self):
+        v.replay(PACKET, self.packet, self.bodies, self.node, False)
+        changed = copy.deepcopy(self.packet)
+        changed['records'][0]['relocations'][0]['target_destination'] += 1
+        with self.assertRaisesRegex(ValueError, 'changed edge'):
+            v.replay(PACKET, changed, self.bodies, self.node, False)
+        incorrect = bytes([self.bodies[0] ^ 1]) + self.bodies[1:]
+        with self.assertRaisesRegex(ValueError, 'non-relocation'):
+            v.replay(PACKET, self.packet, incorrect, self.node, False)
 
     def test_scoped_windows(self):
         self.assertEqual(v.sha(self.node.data), v.SHA)

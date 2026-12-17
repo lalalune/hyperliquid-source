@@ -59,7 +59,7 @@ against the source ELF relocation and follows GOT and PLT relocations.
 It checks section-symbol addends for direct edges, exact format bytes,
 and all destinations for each repeated body. No operands are placed.
 
-* 3,239 bytes compared, 2,715 raw-equal positions, 146 four-byte
+* 3,239 bytes compared, 2,713 raw-equal positions, 146 four-byte
   fields, 2,655/2,655 other bytes equal. Zero raw-equal whole bodies.
 * Slot 0x64df4a8 reaches 0x141adb0. Its 372 unmasked bytes match the
   compiled BufWriter write_all_cold. Its 15 fields include the BLAKE3
@@ -93,7 +93,7 @@ The verifier creates two separate empty Cargo homes and target directories.
 The manifest pins edition 2021, opt-level 3, checked overflow, ThinLTO,
 16 CGUs and tikv-jemallocator 0.6.0. Linker options preserve relocations
 and disable relaxation. Both complete probe ELFs had SHA-256
-`ea4024745cfc7c0a12cadadab1b8e46b4a8f469a3cf7e3ec9304816f795d7e1b`.
+`e1c9d88ce6be9b81ded96ccbe938f00cd69ec2e6fe315c06ee35275140f20919`.
 Only the reconstructed Rust tests execute. See `offline.log` for output.
 
 ## Limits
@@ -106,3 +106,20 @@ unwind metadata and the whole ABCI census remain open. The 64-byte
 visitor at 0x141b8a0 remains unmatched (234 bytes for a single array and
 236 for two concatenated halves versus 252). Next check how its input
 is copied before the leaf guard.
+
+## Linked replay
+
+The current source comparison uses the BLAKE3 layout in 47de09e9d8
+(merged base 95076ce19a). The verifier requires two byte-identical
+fresh ELFs per checkout. A separate checkout of the original writer
+probe also produced identical pairs locally, but changing checkout paths
+changed symbol hashes, section addresses and linked displacements. The
+first raw-only replay failed there. Rebuilding after the BLAKE3 layout
+change also moved calls.
+
+Replay checks the committed bytes against the manifest and original
+raw differences. Fresh builds must independently pass the full target
+comparison, with identical kinds, offsets, target slots, destinations,
+literal values and roles. Only the recorded four-byte relocation fields
+can vary between recorded and fresh bodies. The verifier reports whether
+those linked bytes are identical and never copies operands between builds.
