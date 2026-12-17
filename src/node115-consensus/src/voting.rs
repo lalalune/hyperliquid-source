@@ -6,6 +6,7 @@
 //! Backed by `research/work-items/RE-008-node115-hotstuff-vote-and-qc`.
 
 pub mod proposal_order;
+pub mod proposal_ring;
 mod proposal_time;
 use proposal_order::ProposalBatch;
 
