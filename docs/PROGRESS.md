@@ -15,7 +15,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 94,166 | 264 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 36,486 | 139 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 226,189 | 670 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 226,736 | 671 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 170,795 | 178 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 111,830 | 421 |
@@ -57,7 +57,6 @@ Both complete source and target extents are authenticated. These candidates have
 
 | Target / candidate | Attribution | Target bytes | Source bytes | Result |
 | --- | --- | ---: | ---: | --- |
-| node115: action-wire signer recovery collector (0x3713300) | action-wire | 547 | 529 | Unmatched; no aligned-byte comparison |
 | node115: Consensus signing write_tree (0x51ff790) | consensus | 781 | 763 | Unmatched; no aligned-byte comparison |
 | node115: Consensus signing write_set (0x542d2c0) | consensus | 721 | 703 | Unmatched; no aligned-byte comparison |
 | node115: Action dispatch direct router at 0x2bdbaa0 | action-dispatch | 4,293 | 4,173 | Unmatched; no aligned-byte comparison |
@@ -92,9 +91,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,227,696/83,719,936 bytes (36.10573%). Raw-equal positions: 29,764,567/83,719,936 (35.55254%). Whole ELF reproduced: no.
+Compared .text: 30,228,243/83,719,936 bytes (36.10639%). Raw-equal positions: 29,765,074/83,719,936 (35.55315%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 78,904 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 78,905 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -62654,6 +62653,7 @@ Of 135,313 node #115 unwind-index entries, 78,904 start at the address of a comp
 | [action-wire delay seconds (0x36c3030)](../research/work-items/RE-010-node115-action-delay-seconds/records.json) | `0x36c3030..0x36c30f0` | first-party clean-room rebuild | 176/192 (91.67%) |
 | [action-wire Action signer class (0x36c2030)](../research/work-items/RE-005-node115-action-multisig/selector.json) | `0x36c2030..0x36c204e` | first-party clean-room rebuild | 26/30 (86.67%) |
 | [action-wire result prefix drop_in_place (0x36d1860)](../research/work-items/RE-010-node115-action-recovery-collector/records.json) | `0x36d1860..0x36d18e0` | sysroot-crate rebuild | 116/128 (90.62%) |
+| [action-wire signer recovery collector (0x3713300)](../research/work-items/RE-010-i3912-recovery-collector-match/records.json) | `0x3713300..0x3713523` | first-party clean-room rebuild | 507/547 (92.69%) |
 | [ethers-core 2.0.14 EIP712Domain::separator (0x169e950)](../research/work-items/RE-005-node115-domain-separator/records.json) | `0x169e950..0x169f713` | published-artifact | 3,333/3,523 (94.61%) |
 | [ethabi 18.0.0 encoder::encode (0x169e350)](../research/work-items/RE-005-node115-domain-separator/records.json) | `0x169e350..0x169e59b` | published-artifact | 507/587 (86.37%) |
 | [alloc Vec::from_iter for ABI words (0x169bf30)](../research/work-items/RE-005-node115-domain-separator/records.json) | `0x169bf30..0x169c18a` | sysroot-crate rebuild | 562/602 (93.36%) |
