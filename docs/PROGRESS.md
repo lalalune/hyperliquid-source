@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 417,728 | 712 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 418,848 | 717 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 14,164 | 61 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 24,575 | 69 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 21,869 | 74 |
@@ -90,9 +90,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,234,234/83,719,936 bytes (36.11354%). Raw-equal positions: 29,770,962/83,719,936 (35.56018%). Whole ELF reproduced: no.
+Compared .text: 30,235,354/83,719,936 bytes (36.11488%). Raw-equal positions: 29,771,777/83,719,936 (35.56116%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 78,915 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 78,920 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -79030,5 +79030,10 @@ Of 135,313 node #115 unwind-index entries, 78,915 start at the address of a comp
 | [Bridge validator set temporary ownership adapter](../research/work-items/RE-011-node115-bridge-identity-batch-7/records.json) | `0x3676390..0x3676427` | Rust 1.95.0 validator set hash assembly and ELF-based placement | 151/151 (100.00%) |
 | [Bridge validator set ABI hash builder](../research/work-items/RE-011-node115-bridge-identity-batch-7/records.json) | `0x3b5eaf0..0x3b5efaf` | Rust 1.95.0 validator set hash assembly and ELF-based placement | 1,215/1,215 (100.00%) |
 | [Bridge validator set unwind cleanup](../research/work-items/RE-011-node115-bridge-identity-batch-7/records.json) | `0x36dc810..0x36dc869` | Rust 1.95.0 validator set hash assembly and ELF-based placement | 89/89 (100.00%) |
+| [base/lu.rs boxed spawn, 0xa0-byte future (0x15d6230)](../research/work-items/RE-001-node115-lu-boxed-spawn/comparison.json) | `0x15d6230..0x15d6310` | Rust 1.95.0 ThinLTO post-LTO object, independently authored generic spawn probe | 166/224 (74.11%) |
+| [base/lu.rs boxed spawn, 0xb0-byte future (0x2a90f00)](../research/work-items/RE-001-node115-lu-boxed-spawn/comparison.json) | `0x2a90f00..0x2a90fe0` | Rust 1.95.0 ThinLTO post-LTO object, independently authored generic spawn probe | 161/224 (71.88%) |
+| [base/lu.rs boxed spawn, 0x280-byte future (0x2a911a0)](../research/work-items/RE-001-node115-lu-boxed-spawn/comparison.json) | `0x2a911a0..0x2a91280` | Rust 1.95.0 ThinLTO post-LTO object, independently authored generic spawn probe | 162/224 (72.32%) |
+| [base/lu.rs boxed spawn, 0x9a0-byte future (0x2a90fe0)](../research/work-items/RE-001-node115-lu-boxed-spawn/comparison.json) | `0x2a90fe0..0x2a910c0` | Rust 1.95.0 ThinLTO post-LTO object, independently authored generic spawn probe | 163/224 (72.77%) |
+| [base/lu.rs boxed spawn, 0x1ad0-byte future (0x2a910c0)](../research/work-items/RE-001-node115-lu-boxed-spawn/comparison.json) | `0x2a910c0..0x2a911a0` | Rust 1.95.0 ThinLTO post-LTO object, independently authored generic spawn probe | 163/224 (72.77%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
