@@ -1,0 +1,12 @@
+$ python3 -B closure.py  [full clone, 3659bd064]
+closure.py: OK 1589 targets, 992 sole-component
+$ objdump -d --no-show-raw-insn --start-address=0x1fd0000 --stop-address=0x5a00000 artifacts/node/115/hl-node | grep -E (call|jmp)[ ]+21f7ff0
+ 28972cf:	call   21f7ff0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3b50440>
+$ window containing 0x28972cf (ledger projection)
+[('0x2897160', '0x2897359', 'exchange')]
+$ python3 -B -m pytest -q tests/test_direct_call_closure_115.py
+4 passed in 3.87s
+$ git clone --depth 1; python3 -B closure.py  [shallow clone]
+closure.py: OK 1589 targets, 992 sole-component
+$ python3 -B -m pytest -q tests/test_direct_call_closure_115.py  [shallow clone]
+4 passed in 3.89s

@@ -55,6 +55,6 @@ python3 research/work-items/RE-007-node115-risk-question-template/callers.py 0x3
 cargo +1.95.0 test --manifest-path src/node115-risk-question-template/Cargo.toml --offline --locked
 python3 research/work-items/RE-007-node115-risk-question-template/register.py
 ```
-The rebuild uses tikv-jemallocator 0.6.0 / tikv-jemalloc-sys 0.6.1 and their build
-dependencies from trees in the repository, so it needs no registry cache. `callers.py` needs
+The rebuild needs tikv-jemallocator 0.6.0 / tikv-jemalloc-sys 0.6.1 in the
+cargo registry cache (`cargo fetch` once). `callers.py` needs
 `work/index/node-115-fde.tsv` from `make fde-index`. Nothing here runs the captured node.

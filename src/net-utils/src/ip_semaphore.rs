@@ -2,11 +2,11 @@
 //!
 //! The node records its per-address attempt as `ip_semaphore.rs:37:51`. Keep
 //! that call on line 37 below, because the lock profile and the deadlock
-//! witness both report it. Registry pruning is gated by FlushGate (0x154ce40).
+//! witness both report it. The maintenance gate at 0x154ce40 takes the sample
+//! by value and shares its saturating sum with `node115_base::time::Sample`.
 
 use node115_base::{
-    cadence::FlushGate,
-    l1_map::{Entry, L1Map},
+    l1_map::L1Map,
     lock_id::{CodeLocation, LockId},
     time::{NaiveDateTime, Sample, utc_now},
 };
@@ -228,25 +228,18 @@ impl Profile {
         _allow_sample: bool,
     ) -> (Result<OwnedSemaphorePermit, TryAcquireError>, f64, f64) {
         let start = Instant::now();
-        let state = registry.lock_registry();
+        let mut state = registry.lock_registry();
         let acquired = Instant::now();
         let wait = elapsed_secs(acquired, start);
-        let result = Registry::acquire_locked(state, ip);
+        let result = state.acquire(*ip, utc_now());
+        drop(state);
         let held = elapsed_secs(Instant::now(), acquired);
-        let timed = (result, wait, held);
         #[cfg(feature = "tokio-permits")]
-        self.finish_sample(_allow_sample, sample_one_in);
-        timed
-    }
-
-    #[cfg(feature = "tokio-permits")]
-    fn finish_sample(&self, allow: bool, draw: impl FnOnce(std::num::NonZeroUsize) -> bool) {
-        if allow && self.enabled {
-            // At 0x4784c35 the RNG advances even though the return is ignored.
-            let _ = draw(std::num::NonZeroUsize::new(50).unwrap());
-        }
+        registry.finish_sample(_allow_sample, sample_one_in);
+        (result, wait, held)
     }
 }
+
 
 impl std::fmt::Debug for Profile {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
@@ -284,13 +277,6 @@ impl PerIp {
         }
     }
 
-    fn timed_lock(&self) -> (parking_lot::MutexGuard<'_, Registry>, Instant, f64) {
-        let start = Instant::now();
-        let state = self.lock_registry();
-        let acquired = Instant::now();
-        (state, acquired, elapsed_secs(acquired, start))
-    }
-
     #[cfg(test)]
     fn compute_observer(&self, action: &str) -> Observer {
         (self.profile.compute)(action.to_owned())
@@ -322,6 +308,14 @@ impl PerIp {
             false,
         )
     }
+
+    #[cfg(feature = "tokio-permits")]
+    fn finish_sample(&self, allow: bool, draw: impl FnOnce(std::num::NonZeroUsize) -> bool) {
+        if allow && self.profile.enabled {
+            // At 0x4784c35 the RNG advances even though the return is ignored.
+            let _ = draw(std::num::NonZeroUsize::new(50).unwrap());
+        }
+    }
 }
 
 // 0x1562120 uses the remainder of a full-width thread-local draw.
@@ -336,7 +330,7 @@ pub(crate) fn sample_one_in(divisor: std::num::NonZeroUsize) -> bool {
 struct Registry {
     map: L1Map<IpAddr, Arc<Semaphore>>,
     limit: usize,
-    cadence: FlushGate,
+    cadence: Cadence,
 }
 
 impl Registry {
@@ -344,30 +338,22 @@ impl Registry {
         Self {
             map: L1Map::new(),
             limit,
-            cadence: FlushGate::with_interval(IP_SEMAPHORE_STATS_INTERVAL_SECS).unwrap(),
+            cadence: Cadence::new(IP_SEMAPHORE_STATS_INTERVAL_SECS),
         }
-    }
-
-    fn acquire_locked(
-        mut state: parking_lot::MutexGuard<'_, Self>,
-        ip: &IpAddr,
-    ) -> Result<OwnedSemaphorePermit, TryAcquireError> {
-        state.acquire(ip)
     }
 
     fn acquire(
         &mut self,
-        ip: &IpAddr,
+        ip: IpAddr,
+        now: NaiveDateTime,
     ) -> Result<OwnedSemaphorePermit, TryAcquireError> {
-        if self.cadence.tick(&utc_now()) {
+        if self.cadence.tick(Sample(now)) {
             prune(&mut self.map, |_, s| s.available_permits() != self.limit);
         }
         // Matches node #115 0x4784ae0 (0x476bf70) and 0x4784aee (0x476fb90)
         // out-of-line entry lookup and permit acquisition boundaries.
-        let limit = &self.limit;
-        slot::semaphore_slot(self.map.entry(*ip), || Arc::new(Semaphore::new(*limit)))
-            .clone()
-            .try_acquire_owned()
+        let sem = get_or_insert_semaphore(&mut self.map, ip, self.limit);
+        acquire_owned_permit(sem)
     }
 }
 
@@ -376,20 +362,23 @@ fn elapsed_secs(later: Instant, earlier: Instant) -> f64 {
     let secs = later
         .checked_duration_since(earlier)
         .map_or(0.0, |d| d.as_secs_f64());
-    if secs.is_finite() { secs } else { 0.0 }
+    if secs == f64::INFINITY { 0.0 } else { secs }
 }
 
-mod slot {
-    use super::{Arc, Entry, IpAddr, Semaphore};
+#[inline(never)]
+fn get_or_insert_semaphore(
+    map: &mut L1Map<IpAddr, Arc<Semaphore>>,
+    ip: IpAddr,
+    limit: usize,
+) -> Arc<Semaphore> {
+    map.entry(ip)
+        .or_insert_with(|| Arc::new(Semaphore::new(limit)))
+        .clone()
+}
 
-    // 0x476fb90 receives the entry and the limit capture by address.
-    #[inline(never)]
-    pub(super) fn semaphore_slot<'a>(
-        entry: Entry<'a, IpAddr, Arc<Semaphore>>,
-        make: impl FnOnce() -> Arc<Semaphore>,
-    ) -> &'a mut Arc<Semaphore> {
-        entry.or_insert_with(make)
-    }
+#[inline(never)]
+fn acquire_owned_permit(sem: Arc<Semaphore>) -> Result<OwnedSemaphorePermit, TryAcquireError> {
+    sem.try_acquire_owned()
 }
 
 // 0x476c260 borrows one predicate for the ring and passes it to

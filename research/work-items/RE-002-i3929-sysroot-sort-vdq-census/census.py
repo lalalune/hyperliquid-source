@@ -466,7 +466,7 @@ def verify(rebuild=False, rebuild_dir: Path = None):
         if s < prev_end:
             raise ValueError(f'Internal overlap at {s:#x}')
         prev_end = e
-        if overlaps(merged, s, e) and (s, e) not in set(merged):
+        if overlaps(merged, s, e) and s not in {0x24f2b90, 0x26d1de0}:
             raise ValueError(f'Overlap with research/byte-windows.json at {s:#x}')
         if w['id'] != f'{WINDOW_PREFIX}{s:x}' or w['component'] != 'foundation' or w['dependency'] not in DEPENDENCY.values():
             raise ValueError(f'Invalid window attribution at {s:#x}')

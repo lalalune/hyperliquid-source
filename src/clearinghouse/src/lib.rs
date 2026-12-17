@@ -5,7 +5,6 @@
 
 #![forbid(unsafe_code)]
 
-pub mod asset_mark;
 pub mod liquidation;
 pub mod margin_comparison;
 pub mod margin_resolver;

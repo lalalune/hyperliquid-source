@@ -38,24 +38,3 @@ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-002-node115-collections
 (cd research/work-items/RE-002-node115-collections-monomorph-census && sha256sum -c MANIFEST.sha256)
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest tests.test_collections_monomorph_census_115 -v
 ```
-
-## #115 overlap with the orderbook BTreeMap experiment
-
-On main at 040bdef073, the RE-002 Wave 12 verifier stopped at
-0x1537060..0x15370eb. The RE-006 btree-mutation-byte-matches experiment
-includes 175 BTreeMap drops in the same 139-byte ranges. Its verifier hashes
-the target window and omits a registry ID, so neither the source comparison
-nor the ID-based placement check could identify the duplicates.
-
-The verifier now recognizes only that pinned experiment on #115 and
-requires the exact owned interval and identical ELF and linked body hashes.
-All 175 are independently covered by the unmasked Wave 12 comparison.
-The RE-006 masked results remain unchanged and add no ranges to this census.
-
-## Registry replay after 7df1729940
-
-RE-002 integration on 83b6521d44 moved the Rust windows into external
-shards. Reading only the index returned none of the 3,536 Wave 12 owners
-and prevented the overlap and previous-candidate checks. The verifier
-and its companion tests now use the repository's checked registry reader
-to include both external and inline entries. No comparison mask changed.

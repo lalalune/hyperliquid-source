@@ -1,15 +1,10 @@
 $ python3 -B ledger.py  [full clone]
-projection: matches 669b7cdf0b48 byte-windows.json sha256 23574d7b91dc
-ledger.py: OK 51265 uncompared extents
-$ snapshot 1 reclassification: ledger.classify on load_registry(6c795740431f)
-registry sha256 4f76612e3c9d926525ebd841c49bef9d49ca93f119dfeb4296944db3cc9f48c3
-{"exact_window": {"bytes": 30157886, "extents": 78888}, "registered_extent_mismatch_only": {"bytes": 59289, "extents": 32}, "uncompared": {"bytes": 52444242, "extents": 56393}}
-$ residual.tsv neighbour attribution totals
-{'mixed': 15772, 'dependency': 30473, 'first-party': 5020} {'mixed': 13661473, 'dependency': 32101948, 'first-party': 4261767}
+projection: matches 6c795740431f byte-windows.json sha256 4f76612e3c9d
+ledger.py: OK 56393 uncompared extents
 $ git clone --depth 1; python3 -B ledger.py  [shallow clone]
 projection: pinned commit not in this clone; using committed projection
-ledger.py: OK 51265 uncompared extents
+ledger.py: OK 56393 uncompared extents
 $ python3 -B -m pytest -q -rs tests/test_fde_residual_ledger_115.py  [shallow clone]
 =========================== short test summary info ============================
 SKIPPED [1] tests/test_fde_residual_ledger_115.py:25: pinned registry commit not in this (shallow) clone
-5 passed, 1 skipped in 4.84s
+5 passed, 1 skipped in 4.88s

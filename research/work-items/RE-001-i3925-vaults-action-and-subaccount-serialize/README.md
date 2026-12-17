@@ -75,15 +75,3 @@ Reconstructs **22 brand-new, strictly disjoint unmatched first-party `vaults` `.
 PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/verify.py --self-test --stage-check
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests/test_vaults_i3925_action_and_subaccount_serialize_115.py
 ```
-
-## Registration (2026-12-17)
-
-The 22 windows were verified here but never registered. Since then the action-wire packet
-registered 18 of the same extents as `node115-alt-action-serialize-*` (component
-`action-wire`). `register.py` registers only records whose extent no other registered window
-holds: the 4 `SubAccount` MessagePack serializers `0x366b850`, `0x4d6df50` (412 B) and
-`0x366b9f0`, `0x4d6e440` (726 B), 2,276 B, relocation-qualified (not raw-equal). The other 18
-stay evidence only. Output of `verify.py --self-test` and `register.py` on that date:
-
-    VERIFIED RE-001-i3925-vaults-action-and-subaccount-serialize: 22/22 vaults FDEs, 8,330 B total, 7,372 raw-equal B, 7,314/7,314 non-reloc B equal (100.00%), 254 relocs (1016 B), 0 non-reloc diffs, negative_controls={'bit_flips_rejected': 22, 'truncations_rejected': 22, 'reloc_shifts_rejected': 22, 'decoys_rejected': 2}
-    4 unclaimed of 22 records: 4 added, 0 replaced

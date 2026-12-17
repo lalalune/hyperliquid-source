@@ -1,5 +1,6 @@
 """Node #115 risk question template name 0x3c0c7c0: committed bodies still compare, and rebuild when possible."""
 import hashlib
+import os
 import json
 import shutil
 import subprocess
@@ -21,6 +22,9 @@ def run(*args):
 
 def has_toolchain():
     if not shutil.which("rustc") or not shutil.which("cargo"):
+        return False
+    home = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo"))
+    if not list(home.glob("registry/src/*/tikv-jemallocator-0.6.0")):
         return False
     probe = subprocess.run(["rustc", "+1.95.0", "--version"], capture_output=True, text=True, check=False)
     return probe.returncode == 0 and probe.stdout.startswith("rustc 1.95.0 ")

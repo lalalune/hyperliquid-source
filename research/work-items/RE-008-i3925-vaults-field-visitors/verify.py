@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the vaults (Vault, SubAccountTracker) field-identifier visitors and compare them with node #115.
+"""Rebuild the vaults (Vault record) field-identifier visitors and compare them with node #115.
 
 Standard library only. Static: the captured binary is read, never executed.
 
@@ -50,8 +50,6 @@ PLAN = [
     ("vault", "visit_str_rmp", "Vault", "text key", "MessagePack", [0x28606A0, 0x443E420, 0x4D60C90]),
     ("vault", "visit_str_json", "Vault", "text key", "JSON", [0x2860430, 0x443E690]),
     ("vault", "visit_bytes_rmp", "Vault", "raw-bytes key", "MessagePack", [0x285FDF0, 0x443DDC0, 0x4D60650]),
-    ("sub_account_tracker", "local_bytes_rmp", "SubAccountTracker", "raw-bytes key", "MessagePack",
-     [0x1828160, 0x2FADFE0, 0x4801510]),
 ]
 
 
@@ -442,15 +440,14 @@ def controls(obj: Object, target: Target) -> None:
         raise ValueError("a negative control was accepted")
 
 
-def scan(modules=("vault", "sub_account_tracker")) -> int:
+def scan() -> int:
     """For every vault matcher form, list the same-length .text FDEs it relocation-qualifies against."""
     target = Target((ROOT / TARGET_REL).read_bytes())
     obj, _version = build(ROOT / SOURCE_REL)
     for name in ("visit_str_rmp", "visit_str_json", "local_str_rmp", "local_str_json", "visit_bytes_rmp",
                  "visit_bytes_json", "local_bytes_rmp", "key_from_str_rmp", "key_from_str_json",
                  "key_from_bytes_rmp"):
-      for module in modules:
-        fn = obj.function(module, name)
+        fn = obj.function("vault", name)
         rows = [{"offset": r["offset"] - fn["value"], "kind": r["kind"], "width": 4, "addend": r["addend"]}
                 for r in fn["relocations"]]
         candidates = target.fde_starts_of_size(len(fn["body"]))
@@ -460,7 +457,7 @@ def scan(modules=("vault", "sub_account_tracker")) -> int:
             if byte_progress.compare(fn["body"], captured, rows)["relocation_qualified"]:
                 checks = data_checks(obj, fn, target, start, captured)
                 hits.append(f"0x{start:x}({sum(c['equal'] for c in checks)}/{len(checks)})")
-        print(f"scan {module}::{name} {len(fn['body'])} B: {len(candidates)} same-length FDEs, "
+        print(f"scan vault::{name} {len(fn['body'])} B: {len(candidates)} same-length FDEs, "
               f"{len(hits)} relocation-qualified {' '.join(hits)}")
     return 0
 

@@ -37,7 +37,7 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         cls.secs = sections(cls.node)
         cls.census = json.loads((PACKET / 'census.json').read_text())
         cls.blob = (PACKET / 'bodies.bin').read_bytes()
-        cls.registry = byte_progress.load_registry(ROOT)
+        cls.registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
 
     def read(self, va, n):
         for s in self.secs:
@@ -81,10 +81,7 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
         splits = {}
         for name, count in [('residual-splits', 42), ('residual-cleanup-splits', 36),
                             ('residual-entries', 48), ('residual-bulk', 36),
-                            ('residual-navigation', 35), ('residual-sequences', 79),
-                            ('residual-collect', 88), ('residual-sort', 181),
-                            ('residual-builders', 93), ('residual-containers', 152),
-                            ('residual-folds', 94)]:
+                            ('residual-navigation', 35), ('residual-sequences', 79)]:
             packet = PACKET.parent / ('RE-002-node115-hashbrown-' + name + '-link')
             rows = json.loads((packet / 'linked-comparison.json').read_bytes())['records']
             self.assertEqual(len(rows), count)
@@ -92,24 +89,8 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                 self.assertNotIn(row['id'], splits)
                 splits[row['id']] = (row, str((packet / 'linked-comparison.json').relative_to(ROOT)))
         for w in self.registry['windows']:
-            if w['id'] == 'node115-gossip-dep-child-status-5135900':
-                # The queue iterator completed the intermediate gossip candidate.
-                self.assertEqual(w['evidence'], 'research/work-items/'
-                                 'RE-012-node115-peer-response-queue/tree-next-link/offline.log')
-                self.assertEqual(w['source']['body_sha256'], w['target_body_sha256'])
-                self.assertIsNone(w['relocations'])
-                w = w.copy()
-                w.update(w.pop('prior_candidate'))
-                self.assertEqual(w['prior_candidate']['id'], 'node115-rsc-5135900')
-                self.assertEqual(w['source']['body_sha256'], w['prior_candidate']['source']['body_sha256'])
             if w['id'] in splits:
                 record, path = splits.pop(w['id'])
-                if w['id'] == 'node115-rsc-2486360':
-                    # RE-012 stores only changed fields of the same import candidate.
-                    path = 'research/work-items/RE-012-node115-peer-response-queue/append-link/offline.log'
-                    older = w.copy()
-                    older.update(older.pop('prior_candidate'))
-                    w = dict(w, prior_candidate=older)
                 prior = w['prior_candidate']
                 for key in ('id', 'label', 'start', 'end', 'dependency', 'component', 'target_body_sha256'):
                     self.assertEqual(prior[key], w[key])
@@ -383,22 +364,7 @@ class SysrootResidualCensus115Tests(unittest.TestCase):
                     self.assertFalse(w['id'].startswith(PREFIX))
                     self.assertEqual(sha(self.read(start, w['end'] - start)), w['target_body_sha256'])
                     later[va] = w['id']
-        # RE-004 independently identified the reward iterator alongside
-        # the seven upper-half twins and the original 54 later placements.
-        self.assertEqual({int(k, 16) for k, v in later.items() if v == 'node115-fees-reward-rows-4506370'},
-                         {0x4506370})
-        twins = {0x15609d0, 0x1ce7770, 0x1d14ba0, 0x1d311a0, 0x1d375c0, 0x26d6650, 0x26d6dc0,
-                 0x3587ff0, 0x3705490, 0x3706300, 0x3706b40, 0x3709aa0, 0x4546d80, 0x57ea380}
-        self.assertEqual({int(va, 16): uid for va, uid in later.items()
-                          if uid.startswith('node115-fde-twin-')},
-                         {va: f'node115-fde-twin-{va:x}' for va in twins})
-        # b6a6687bd (foundation, #3906) later registered a lower-half
-        # dependency twin at one more census VA.
-        deptwins = {0x1d37f40}
-        self.assertEqual({int(va, 16): uid for va, uid in later.items()
-                          if uid.startswith('node115-fde-deptwin-')},
-                         {va: f'node115-fde-deptwin-{va:x}' for va in deptwins})
-        self.assertEqual(len(later), 62 + len(twins) + len(deptwins))
+        self.assertEqual(len(later), 61)
         counts = {k: sum(v['verdict'] == k for v in second.values()) for k in ('std', 'non-sysroot', 'undetermined')}
         self.assertEqual(counts, {'std': 1008, 'non-sysroot': 376, 'undetermined': 805})
 

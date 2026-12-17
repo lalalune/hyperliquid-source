@@ -82,29 +82,3 @@ $ (scratch) cmp.py t55c7e10 2c55040
 _ZN6ob_jem3ExM29ob_cancel_user_books_t55c7e10 0x2c55040 built 773 target 680 diffs 567 (compared over the common prefix)
 $ candidates without any registered window (byte-windows.json index + all shards) at origin/main b8ad8ef8e
 128 727976
-
-$ git rev-parse --short HEAD (base)
-40b934294
-$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
-GENERATED 15 windows / 8367 B (7590 raw-equal), 12 unique bodies, 0 unmatched attempts
-CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
-CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
-CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
-$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
-PASS: 15/15 complete-FDE windows relocation-qualified, 8367 B (7590/8367 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
-$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py
-register: 15 windows / 8367 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
-$ candidates without any registered window (byte-windows.json index + all shards) after register, base 40b934294
-125 725690
-NEGATIVE RESULTS (scratch, census comparator, target 0x55c46c0, 762 B; built size / non-relocation differences):
-  first form (collect inlined, unit error stores per arm): 954 B / 649
-  collect in shared helper, errors returned directly in the body: 748 B / 547
-  6 error-check spellings (!= Some(&false), 3-arm match, let-else, matches!, copied/unwrap_or) in the body: identical 748 B; ok_or(..)? form 920 B / 654
-  errors from an inline Result helper with ?: 762 B / 311 (unit 0x101 and 0x101(&str) give identical code)
-  remove by value wrapper: 757 B / 277; &self.meta before insert: 757 B / 255
-  value u8 checked == 1: 757 B / 253 (bool value gives cmp byte,0 instead of cmp byte,1); 3-variant enum value: 773 B / 598
-  iterator bound to a local before collect: 760 B / 125; may-unwind remove placeholder: 762 B / 75
-  6 SmallMap::get spellings with the by-value key on the map: identical 762 B / 75 (entry store/lea order)
-  by-value key on an exchange method that calls a by-reference map get: 762 B / 0 (all three copies)
-$ same count recomputed after rebasing onto origin/main e75653a84 and re-running register.py
-125 725690

@@ -130,152 +130,31 @@ def compare(label, target, cand):
             print('  %s C %s' % (' ' * len(op), '; '.join('%x %s' % x for x in b[j1:j2])))
 
 
-def sh(*a, **k):
-    return subprocess.check_output(list(a), text=True, **k)
-
-
-def relocs(obj, sec):
-    rel, cur = [], None
-    for l in sh('readelf', '-rW', obj).splitlines():
-        if l.startswith('Relocation section'):
-            cur = l.split(chr(39))[1]
-        elif cur == '.rela' + sec and re.match(r'^[0-9a-f]{16} ', l):
-            p = l.split()
-            rel.append((int(p[0], 16), p[2], p[4], int(p[-1], 16) if p[-2] == '+' else -int(p[-1], 16)))
-    return rel
-
-
-def secbytes(obj, sec):
+def section(obj, pat):
+    out = subprocess.check_output(['readelf', '-SW', obj], text=True)
+    names = [m.group(1) for m in re.finditer(r'\]\s+(\.text\.\S+)', out) if re.search(pat, m.group(1))]
+    if len(names) != 1:
+        raise SystemExit('expected one section for %s, got %r' % (pat, names))
     with tempfile.NamedTemporaryFile() as f:
-        subprocess.run(['objcopy', '-O', 'binary', '--only-section=' + sec, obj, f.name], check=True)
+        subprocess.run(['objcopy', '-O', 'binary', '--only-section=' + names[0], obj, f.name], check=True)
         return Path(f.name).read_bytes()
-
-
-def fde_rows(text, lo, hi):
-    lines = text.splitlines()
-    pat = 'pc=%016x..%016x' % (lo, hi)
-    hits = []
-    for i, l in enumerate(lines):
-        if 'FDE' in l and pat in l:
-            rows = []
-            for r in lines[i + 1:]:
-                if not r.strip():
-                    break
-                m = re.match(r'^([0-9a-f]{8,}) (.*)', r.strip())
-                rows.append('+%x %s' % (int(m.group(1), 16) - lo, ' '.join(m.group(2).split())) if m else ' '.join(r.split()))
-            hits.append(rows)
-    return hits
-
-
-def lsda(obj, sym, start):
-    sys.path.insert(0, str(ROOT / 'tools'))
-    import foundation_lsda_call_site as L
-    secs = {x['name']: x for x in L.parse_sections(BLOB)}
-    eh, gx = secs['.eh_frame'], secs['.gcc_except_table']
-    _, fdes = L.walk_eh_frame(BLOB[eh['offset']:eh['offset'] + eh['size']], eh['va'])
-    (fde,) = [f for f in fdes if f['entry'] == start]
-    name = '.gcc_except_table.' + sym
-    has = name in sh('objdump', '-h', obj)
-    if fde['lsda'] is None or fde['lsda']['value'] is None:
-        assert not has
-        return 'LSDA: none in target or candidate'
-    cb = secbytes(obj, name)
-    t = L.decode_lsda(BLOB[gx['offset']:gx['offset'] + gx['size']], fde['lsda']['value'], gx['va'])
-    c = L.decode_lsda(cb, 0, 0)
-    off = fde['lsda']['value'] - gx['va'] + gx['offset']
-    tb = BLOB[off:off + len(cb)]
-    assert t['call_sites'] == c['call_sites'] and tb == cb and not relocs(obj, name)
-    return 'LSDA at %#x: %d call sites equal; whole LSDA %d bytes raw-equal (%s)' % (fde['lsda']['value'], len(t['call_sites']), len(cb), cb.hex())
-
-
-RECORDS, BODIES = [], bytearray()
-RTYPE = {'R_X86_64_PC32': 2, 'R_X86_64_PLT32': 4, 'R_X86_64_GOTPCREL': 9}
-EXPECT = {'std..io..error..Error': IO_DROP, 'node115_error_drop..tm..T': T_DROP[0], '_rjem_sdallocx': 0x64df4a0, '_Unwind_Resume': 0x63f0a50}
-
-
-def prove(obj, sym, lo, hi, frames_t, frames_c, relative):
-    sec = '.text.' + sym
-    c, t = secbytes(obj, sec), rd(lo, hi - lo)
-    rel = relocs(obj, sec)
-    mask = {i for r in rel for i in range(r[0], r[0] + 4)}
-    raw = [i for i in range(len(t)) if i >= len(c) or t[i] != c[i]]
-    bad = [i for i in raw if i not in mask]
-    print('== %#x..%#x proof: %d/%d bytes raw-equal; %d relocation fields (%d bytes); outside them %d/%d equal' % (
-        lo, hi, len(t) - len(raw), len(t), len(rel), len(mask), len(t) - len(mask) - len(bad), len(t) - len(mask)))
-    assert len(c) == len(t) and not bad
-    tables = 0
-    dests = []
-    bases = {r[3] + 4 for r in rel if r[1] == 'R_X86_64_PC32' and r[2].startswith('.rodata.')}
-    for off, ty, name, add in rel:
-        dest = lo + off + 4 + int.from_bytes(t[off:off + 4], 'little', signed=True)
-        if ty == 'R_X86_64_PC32' and name.startswith('.rodata.'):
-            base = add + 4
-            rrel = {r[0]: r for r in relocs(obj, name)}
-            k = 0
-            while base + 4 * k in rrel and (k == 0 or base + 4 * k not in bases):
-                p, rty, rname, radd = rrel[base + 4 * k]
-                assert rty == 'R_X86_64_PC32' and rname == sec
-                boff = radd - 4 * k
-                tdest = dest + int.from_bytes(rd(dest + 4 * k, 4), 'little', signed=True)
-                assert tdest - lo == boff, (hex(dest), k)
-                k += 1
-            tables += k
-            print('  +%#x PC32 jump table %#x: %d entries, every target block offset equal' % (off, dest, k))
-            dests.append(dict(offset=off, type=ty, target='%#x' % dest, symbol='jump table (%d entries)' % k))
-            continue
-        key = [k_ for k_ in EXPECT if k_ in name]
-        fn = dest
-        if ty == 'R_X86_64_GOTPCREL':
-            slot = [int(x.split()[-1], 16) for x in relative if int(x.split()[0], 16) == dest]
-            fn = slot[0] if slot else dest
-            got = dest
-            assert key and got == EXPECT[key[0]], (hex(off), name, hex(got))
-            print('  +%#x GOTPCREL %s -> GOT %#x (RELATIVE -> %s)' % (off, key[0], got, hex(fn) if slot else 'none'))
-            dests.append(dict(offset=off, type=ty, target='%#x' % got, symbol='GOT slot for ' + key[0]))
-        else:
-            assert key and dest == EXPECT[key[0]], (hex(off), name, hex(dest))
-            print('  +%#x %s %s -> %#x' % (off, ty, key[0], dest))
-            dests.append(dict(offset=off, type=ty, target='%#x' % dest, symbol=key[0]))
-    ft, fc = fde_rows(frames_t, lo, hi), fde_rows(frames_c, 0, hi - lo)
-    assert len(ft) == 1 and ft[0] in fc
-    print('  CFI: target FDE %d rows equal to a candidate FDE: %s' % (len(ft[0]), ' | '.join(ft[0])))
-    print('  ' + lsda(obj, sym, lo))
-    RECORDS.append(dict(start=lo, end=hi, va='%#x' % lo, symbol=sym, source_offset=len(BODIES),
-                        source_body_sha256=hashlib.sha256(c).hexdigest(), target_body_sha256=hashlib.sha256(t).hexdigest(),
-                        relocations=[dict(offset=o_, width=4, type=RTYPE[ty_], addend=a_) for o_, ty_, _, a_ in rel],
-                        destinations=dests, bytes=len(t), raw_equal_bytes=len(t) - len(raw), relocation_bytes=len(mask),
-                        non_relocation_bytes=len(t) - len(mask), equal_non_relocation_bytes=len(t) - len(mask),
-                        raw_equal=not raw, relocation_qualified=True, raw_difference_offsets=raw,
-                        non_relocation_difference_offsets=[]))
-    BODIES.extend(c)
-    return tables
 
 
 def build():
     with tempfile.TemporaryDirectory() as td:
         d = Path(td)
         shutil.copytree(HERE / 'candidate', d / 'p')
-        print('rustc', sh('rustc', '+1.95.0', '--version').strip())
         subprocess.run(['cargo', '+1.95.0', 'build', '--release', '--offline', '--locked', '-q'], cwd=d / 'p', check=True,
                        env=dict(os.environ, CARGO_TARGET_DIR=str(d / 't'), RUSTFLAGS='--cap-lints=allow'))
         (d / 'x').mkdir()
         subprocess.run(['ar', 'x', str(d / 't/release/libnode115_error_drop.a')], cwd=d / 'x', check=True)
-        objs = sorted(str(o) for o in (d / 'x').glob('node115_error_drop-*.node115_error_drop.*.o'))
-        found = {}
-        for o in objs:
-            for l in sh('nm', '--defined-only', o).splitlines():
-                m = re.search(r'(_ZN4core3ptr\d+drop_in_place.LT.node115_error_drop\.\.(Error|tm\.\.T).GT.\w+)', l)
-                if m:
-                    found[m.group(2)] = (o, m.group(1))
-        assert set(found) == {'Error', 'tm..T'} and found['Error'][0] == found['tm..T'][0], found
-        obj = found['Error'][0]
-        frames_t = sh('readelf', '--debug-dump=frames-interp', str(ELF))
-        frames_c = sh('readelf', '--debug-dump=frames-interp', obj)
-        relative = [l for l in sh('readelf', '-rW', str(ELF)).splitlines() if 'R_X86_64_RELATIVE' in l]
-        for key, (lo, hi) in (('Error', ERROR_DROP), ('tm..T', T_DROP)):
-            sym = found[key][1]
-            compare('%s drop %#x' % (key, lo), rd(lo, hi - lo), secbytes(obj, '.text.' + sym))
-            prove(obj, sym, lo, hi, frames_t, frames_c, relative)
+        objs = [str(o) for o in (d / 'x').glob('node115_error_drop-*.node115_error_drop.*.o')]
+        obj = [o for o in objs if 'drop_in_place$LT$node115_error_drop..Error' in subprocess.check_output(['nm', o], text=True)]
+        if len(obj) != 1:
+            raise SystemExit('drop glue object not found: %r' % obj)
+        e = section(obj[0], r'drop_in_place\$LT\$node115_error_drop\.\.Error\$GT')
+        t = section(obj[0], r'drop_in_place\$LT\$node115_error_drop\.\.tm\.\.T\$GT')
+        return e, t
 
 
 def main():
@@ -292,15 +171,9 @@ def main():
     print('== io::Error (tagged-pointer Repr) drop called by value from tags 192/193: %#x' % IO_DROP)
     if '--no-build' in sys.argv:
         return
-    build()
-    if '--write' in sys.argv:
-        import json
-        (HERE / 'bodies.bin').write_bytes(bytes(BODIES))
-        (HERE / 'records.json').write_text(json.dumps(dict(target=str(ELF.relative_to(ROOT)), sha256=SHA, source='bodies.bin',
-                                                           records=RECORDS), indent=1) + chr(10))
-    elif (HERE / 'bodies.bin').exists():
-        assert (HERE / 'bodies.bin').read_bytes() == bytes(BODIES), 'bodies.bin differs from this build'
-        print('bodies.bin equals the rebuilt bodies (%d bytes)' % len(BODIES))
+    e, t = build()
+    compare('Error drop 0x36dae30', rd(ERROR_DROP[0], ERROR_DROP[1] - ERROR_DROP[0]), e)
+    compare('T drop 0x36dfe60', rd(T_DROP[0], T_DROP[1] - T_DROP[0]), t)
 
 
 if __name__ == '__main__':

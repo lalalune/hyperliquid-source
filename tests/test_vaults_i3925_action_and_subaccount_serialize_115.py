@@ -77,12 +77,6 @@ class VaultsI3925ActionAndSubAccountSerializeTests(unittest.TestCase):
 
         rel_bodies = "research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/bodies.bin"
         rel_records = "research/work-items/RE-001-i3925-vaults-action-and-subaccount-serialize/records.json"
-        rec_ids = {r["id"] for r in records}
-        rec_spans = [(r["start"], r["end"]) for r in records]
-        bw["windows"] = [
-            w for w in bw["windows"]
-            if w["id"] in rec_ids or not any(w["start"] < ne and ns < w["end"] for ns, ne in rec_spans)
-        ]
         by_id = {w["id"]: i for i, w in enumerate(bw["windows"])}
         for idx, rec in enumerate(records):
             self.assertTrue(rec["id"].startswith("node115-fp-"), f"Bad ID prefix: {rec['id']}")

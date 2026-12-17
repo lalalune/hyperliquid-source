@@ -1,0 +1,304 @@
+{
+ "ledger_registry": {
+  "path": "research/byte-windows.json",
+  "commit": "669b7cdf0b489006f006c642555d26233e546a32",
+  "sha256": "23574d7b91dcf2088865fedb1181b41a7e5c129947c5fa0435449f6bb0f57242"
+ },
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "uncompared_targets": 1589,
+ "uncompared_target_bytes": 1653438,
+ "sole_component_targets": 992,
+ "sole_component_target_bytes": 1051953,
+ "components": {
+  "abci": {
+   "exact_windows_scanned": 1092,
+   "uncompared_direct_targets": 37,
+   "uncompared_direct_target_bytes": 43200,
+   "sole_component_targets": 16,
+   "sole_component_target_bytes": 19105,
+   "sole_component_by_neighbour_inference": {
+    "dependency:rust-alloc": 1,
+    "dependency:vendored-crates": 1,
+    "first-party:foundation": 1,
+    "first-party:transport": 2,
+    "mixed-or-edge": 11
+   }
+  },
+  "action-dispatch": {
+   "exact_windows_scanned": 216,
+   "uncompared_direct_targets": 219,
+   "uncompared_direct_target_bytes": 237149,
+   "sole_component_targets": 115,
+   "sole_component_target_bytes": 96361,
+   "sole_component_by_neighbour_inference": {
+    "dependency:rust-core": 2,
+    "dependency:vendored-crates": 9,
+    "first-party:action-dispatch": 13,
+    "first-party:assets": 1,
+    "mixed-or-edge": 90
+   }
+  },
+  "action-wire": {
+   "exact_windows_scanned": 1447,
+   "uncompared_direct_targets": 310,
+   "uncompared_direct_target_bytes": 377250,
+   "sole_component_targets": 219,
+   "sole_component_target_bytes": 261772,
+   "sole_component_by_neighbour_inference": {
+    "dependency:rust-core": 2,
+    "dependency:vendored-crates": 21,
+    "first-party:action-wire": 107,
+    "mixed-or-edge": 89
+   }
+  },
+  "assets": {
+   "exact_windows_scanned": 283,
+   "uncompared_direct_targets": 59,
+   "uncompared_direct_target_bytes": 56055,
+   "sole_component_targets": 32,
+   "sole_component_target_bytes": 33251,
+   "sole_component_by_neighbour_inference": {
+    "dependency:rust-core": 1,
+    "dependency:vendored-crates": 23,
+    "first-party:action-wire": 1,
+    "first-party:foundation": 1,
+    "mixed-or-edge": 6
+   }
+  },
+  "bridge": {
+   "exact_windows_scanned": 150,
+   "uncompared_direct_targets": 33,
+   "uncompared_direct_target_bytes": 24465,
+   "sole_component_targets": 25,
+   "sole_component_target_bytes": 21168,
+   "sole_component_by_neighbour_inference": {
+    "dependency:vendored-crates": 15,
+    "first-party:action-wire": 1,
+    "first-party:consensus": 3,
+    "first-party:foundation": 2,
+    "mixed-or-edge": 4
+   }
+  },
+  "consensus": {
+   "exact_windows_scanned": 306,
+   "uncompared_direct_targets": 29,
+   "uncompared_direct_target_bytes": 18808,
+   "sole_component_targets": 15,
+   "sole_component_target_bytes": 11001,
+   "sole_component_by_neighbour_inference": {
+    "dependency:rust-alloc": 1,
+    "dependency:rust-core": 2,
+    "dependency:vendored-crates": 1,
+    "first-party:foundation": 2,
+    "mixed-or-edge": 9
+   }
+  },
+  "constants": {
+   "exact_windows_scanned": 57,
+   "uncompared_direct_targets": 0,
+   "uncompared_direct_target_bytes": 0,
+   "sole_component_targets": 0,
+   "sole_component_target_bytes": 0,
+   "sole_component_by_neighbour_inference": {}
+  },
+  "dex-registry": {
+   "exact_windows_scanned": 363,
+   "uncompared_direct_targets": 117,
+   "uncompared_direct_target_bytes": 62553,
+   "sole_component_targets": 59,
+   "sole_component_target_bytes": 19441,
+   "sole_component_by_neighbour_inference": {
+    "dependency:rust-alloc": 2,
+    "dependency:rust-core": 2,
+    "dependency:vendored-crates": 37,
+    "first-party:foundation": 1,
+    "first-party:risk": 1,
+    "mixed-or-edge": 16
+   }
+  },
+  "evm": {
+   "exact_windows_scanned": 189,
+   "uncompared_direct_targets": 26,
+   "uncompared_direct_target_bytes": 15831,
+   "sole_component_targets": 12,
+   "sole_component_target_bytes": 6034,
+   "sole_component_by_neighbour_inference": {
+    "dependency:vendored-crates": 9,
+    "mixed-or-edge": 3
+   }
+  },
+  "evm-rpc": {
+   "exact_windows_scanned": 25,
+   "uncompared_direct_targets": 20,
+   "uncompared_direct_target_bytes": 15592,
+   "sole_component_targets": 13,
+   "sole_component_target_bytes": 9314,
+   "sole_component_by_neighbour_inference": {
+    "dependency:rust-core": 4,
+    "dependency:vendored-crates": 4,
+    "mixed-or-edge": 5
+   }
+  },
+  "exchange": {
+   "exact_windows_scanned": 293,
+   "uncompared_direct_targets": 70,
+   "uncompared_direct_target_bytes": 85818,
+   "sole_component_targets": 49,
+   "sole_component_target_bytes": 68014,
+   "sole_component_by_neighbour_inference": {
+    "dependency:vendored-crates": 33,
+    "first-party:action-wire": 2,
+    "mixed-or-edge": 14
+   }
+  },
+  "fees": {
+   "exact_windows_scanned": 161,
+   "uncompared_direct_targets": 20,
+   "uncompared_direct_target_bytes": 13193,
+   "sole_component_targets": 5,
+   "sole_component_target_bytes": 5458,
+   "sole_component_by_neighbour_inference": {
+    "dependency:vendored-crates": 3,
+    "first-party:action-wire": 1,
+    "mixed-or-edge": 1
+   }
+  },
+  "foundation": {
+   "exact_windows_scanned": 1178,
+   "uncompared_direct_targets": 384,
+   "uncompared_direct_target_bytes": 446956,
+   "sole_component_targets": 237,
+   "sole_component_target_bytes": 328547,
+   "sole_component_by_neighbour_inference": {
+    "dependency:rust-alloc": 49,
+    "dependency:rust-core": 13,
+    "dependency:vendored-crates": 26,
+    "first-party:consensus": 3,
+    "first-party:foundation": 9,
+    "mixed-or-edge": 137
+   }
+  },
+  "info-api": {
+   "exact_windows_scanned": 179,
+   "uncompared_direct_targets": 49,
+   "uncompared_direct_target_bytes": 27387,
+   "sole_component_targets": 30,
+   "sole_component_target_bytes": 22364,
+   "sole_component_by_neighbour_inference": {
+    "dependency:rust-alloc": 4,
+    "dependency:rust-core": 9,
+    "dependency:vendored-crates": 1,
+    "first-party:foundation": 3,
+    "mixed-or-edge": 13
+   }
+  },
+  "l1-shared": {
+   "exact_windows_scanned": 95,
+   "uncompared_direct_targets": 14,
+   "uncompared_direct_target_bytes": 16390,
+   "sole_component_targets": 9,
+   "sole_component_target_bytes": 13621,
+   "sole_component_by_neighbour_inference": {
+    "dependency:rust-core": 1,
+    "dependency:vendored-crates": 3,
+    "mixed-or-edge": 5
+   }
+  },
+  "node-runtime": {
+   "exact_windows_scanned": 126,
+   "uncompared_direct_targets": 42,
+   "uncompared_direct_target_bytes": 26115,
+   "sole_component_targets": 29,
+   "sole_component_target_bytes": 20996,
+   "sole_component_by_neighbour_inference": {
+    "dependency:rust-core": 2,
+    "dependency:vendored-crates": 13,
+    "first-party:consensus": 4,
+    "first-party:foundation": 1,
+    "mixed-or-edge": 9
+   }
+  },
+  "orderbook": {
+   "exact_windows_scanned": 453,
+   "uncompared_direct_targets": 108,
+   "uncompared_direct_target_bytes": 122598,
+   "sole_component_targets": 56,
+   "sole_component_target_bytes": 47485,
+   "sole_component_by_neighbour_inference": {
+    "dependency:rust-core": 3,
+    "dependency:vendored-crates": 31,
+    "first-party:foundation": 6,
+    "mixed-or-edge": 16
+   }
+  },
+  "risk": {
+   "exact_windows_scanned": 555,
+   "uncompared_direct_targets": 54,
+   "uncompared_direct_target_bytes": 36016,
+   "sole_component_targets": 25,
+   "sole_component_target_bytes": 15338,
+   "sole_component_by_neighbour_inference": {
+    "dependency:vendored-crates": 22,
+    "mixed-or-edge": 3
+   }
+  },
+  "serialization": {
+   "exact_windows_scanned": 84,
+   "uncompared_direct_targets": 0,
+   "uncompared_direct_target_bytes": 0,
+   "sole_component_targets": 0,
+   "sole_component_target_bytes": 0,
+   "sole_component_by_neighbour_inference": {}
+  },
+  "staking": {
+   "exact_windows_scanned": 428,
+   "uncompared_direct_targets": 40,
+   "uncompared_direct_target_bytes": 20066,
+   "sole_component_targets": 18,
+   "sole_component_target_bytes": 8886,
+   "sole_component_by_neighbour_inference": {
+    "dependency:rust-core": 1,
+    "dependency:vendored-crates": 12,
+    "mixed-or-edge": 5
+   }
+  },
+  "storage": {
+   "exact_windows_scanned": 88,
+   "uncompared_direct_targets": 14,
+   "uncompared_direct_target_bytes": 19898,
+   "sole_component_targets": 10,
+   "sole_component_target_bytes": 14637,
+   "sole_component_by_neighbour_inference": {
+    "dependency:rust-core": 3,
+    "dependency:vendored-crates": 1,
+    "mixed-or-edge": 6
+   }
+  },
+  "transport": {
+   "exact_windows_scanned": 99,
+   "uncompared_direct_targets": 12,
+   "uncompared_direct_target_bytes": 8298,
+   "sole_component_targets": 6,
+   "sole_component_target_bytes": 5526,
+   "sole_component_by_neighbour_inference": {
+    "dependency:vendored-crates": 2,
+    "mixed-or-edge": 4
+   }
+  },
+  "vaults": {
+   "exact_windows_scanned": 145,
+   "uncompared_direct_targets": 20,
+   "uncompared_direct_target_bytes": 30949,
+   "sole_component_targets": 12,
+   "sole_component_target_bytes": 23634,
+   "sole_component_by_neighbour_inference": {
+    "dependency:rust-core": 1,
+    "dependency:vendored-crates": 7,
+    "mixed-or-edge": 4
+   }
+  }
+ }
+}

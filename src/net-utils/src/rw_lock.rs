@@ -162,8 +162,8 @@ impl WriterDelay {
 pub type Delays = HashMap<ReadSite, WriterDelay>;
 
 /// Render the typed drain returned by `compute_write` into sorted, unique rows.
-/// Both #115 sort paths (0x476bf18) preserve ties. Collapse (0x477c6b0)
-/// keeps the last drained payload for each name. Map order is not chronological.
+/// For up to 20 sites, #115 preserves drain order on ties (0x4768da0).
+/// The larger sort's tie order is unresolved. Map iteration is not chronological.
 pub fn delay_report(
     drained: impl IntoIterator<Item = (ReadSite, WriterDelay)>,
 ) -> Vec<(String, WriterDelay)> {

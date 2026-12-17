@@ -142,12 +142,30 @@ class CatalogueTests(unittest.TestCase):
         self.assertGreaterEqual(len(fp_rows), 5345)
         self.assertGreaterEqual(fp_bytes, 1866215)
         self.assertTrue(all(r['relocation_qualified'] for r in dep_rows))
-        # A complete, unequal comparison is counted as compared but never
-        # as relocation-qualified. Only the recorded TCP failure is known.
+        # The three recorded transport residuals count only as comparisons.
+        # Check the exact affected bytes for both IpSemaphore FDEs.
         greeting, = [r for r in fp_rows if r['start'] == 0x2ce1590]
+        pool, = [r for r in fp_rows if r['start'] == 0x47710e0]
+        lock, = [r for r in fp_rows if r['start'] == 0x4774c50]
         failed = [r for r in coverage['windows'] if not r['relocation_qualified']]
-        self.assertEqual(failed, [] if greeting['relocation_qualified'] else [greeting])
-        if failed:
+        self.assertCountEqual(failed, [r for r in (greeting, pool, lock) if not r['relocation_qualified']])
+        if not pool['relocation_qualified']:
+            self.assertEqual((pool['component'], pool['bytes'], pool['raw_equal_bytes']),
+                             ('transport', 1402, 1196))
+            self.assertEqual(pool['target_body_sha256'],
+                             '42a37dbf8d9b6a146327b41470416cde070ebc827dfadb5eab9e9f24132ab677')
+            starts = [173, 188, 211, 368, 376, 384, 407, 426, 441, 456, 464, 478, 491, 499,
+                      507, 536, 558, 565, 574, 582, 1106, 1121, 1143, 1278]
+            self.assertEqual(pool['non_relocation_difference_offsets'],
+                             [i for start in starts for i in (start, start + 1)])
+        if not lock['relocation_qualified']:
+            self.assertEqual((lock['component'], lock['bytes'], lock['raw_equal_bytes']),
+                             ('transport', 603, 504))
+            self.assertEqual(lock['target_body_sha256'],
+                             '74d3aa58fe431e2fb6414c156199bae8cc589417483a2665b0155c8eebbe5d7f')
+            self.assertEqual(lock['non_relocation_difference_offsets'],
+                             [*range(403, 411), *range(473, 481)])
+        if not greeting['relocation_qualified']:
             self.assertEqual((greeting['component'], greeting['bytes'], greeting['raw_equal'],
                               len(greeting['non_relocation_difference_offsets'])),
                              ('transport', 414, False, 34))

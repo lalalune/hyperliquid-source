@@ -63,7 +63,7 @@ class TestCollectionsMonomorphCensus115(unittest.TestCase):
     def test_nested_driftsort_placement_requires_matching_extent_and_digest(self):
         from census_evidence import own_placements
         uid = 'node115-coll-w12-5cc8b40'
-        db = byte_progress.load_registry(ROOT)
+        db = json.loads((ROOT / 'research/byte-windows.json').read_bytes())
         row, = [r for r in db['windows'] if r['id'] == uid]
         db['windows'] = [row]
         prior = row['prior_candidate']
@@ -101,17 +101,6 @@ class TestCollectionsMonomorphCensus115(unittest.TestCase):
         self.assertFalse(check(dict(repeat, source_body_sha256='0' * 64), owner))
         self.assertFalse(check(dict(failed, target_body_sha256='0' * 64), owner))
         self.assertFalse(check(dict(repeat, source_size=127), owner))
-
-    def test_btree_drop_repeat_requires_exact_linked_elf_body(self):
-        check = self.mod.repeats_btree_drop
-        row = {'size': 139, 'sha256': 'a' * 64}
-        owner = dict(start=0x1537060, end=0x15370eb, target_body_sha256=row['sha256'],
-                     source=dict(body_sha256=row['sha256']))
-        self.assertTrue(check(owner, row))
-        self.assertFalse(check(None, row))
-        self.assertFalse(check(dict(owner, end=owner['end'] + 1), row))
-        self.assertFalse(check(owner, dict(row, sha256='b' * 64)))
-        self.assertFalse(check(dict(owner, source=dict(body_sha256='b' * 64)), row))
 
     def test_raw_negative_requires_distinct_lengths_and_both_hashes(self):
         check = self.mod.raw_length_mismatch

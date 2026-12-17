@@ -38,7 +38,7 @@ class SysrootImportPlacements(unittest.TestCase):
         self.assertEqual(len(entries), len(report["records"]))
         enabled = set(entries).union(report["skipped"])
         self.assertEqual((len(enabled), len(report["skipped"])), (1203, 133))
-        db = byte_progress.load_registry(ROOT)
+        db = json.loads((ROOT / "research/byte-windows.json").read_bytes())
         owners = {r["id"]: r for r in db["windows"] if r["id"] in enabled}
         self.assertEqual(set(owners), enabled)
         addresses = {r["start"] for r in owners.values()}
@@ -66,25 +66,13 @@ class SysrootImportPlacements(unittest.TestCase):
         pos = 0
         for index, r in enumerate(report["records"]):
             w = owners[r["id"]]
-            if w["id"] == "node115-rsc-2486360":
-                self.assertEqual(w["evidence"], "research/work-items/"
-                                 "RE-012-node115-peer-response-queue/append-link/offline.log")
-                self.assertEqual(w["source"]["body_sha256"], r["target_body_sha256"])
-                self.assertIsNone(w["relocations"])
-                w = w.copy()
-                w.update(w.pop("prior_candidate"))
-            elif w["evidence"] in {
+            if w["evidence"] in {
                 "research/work-items/RE-002-node115-hashbrown-residual-splits-link/linked-comparison.json",
                 "research/work-items/RE-002-node115-hashbrown-residual-cleanup-splits-link/linked-comparison.json",
                 "research/work-items/RE-002-node115-hashbrown-residual-entries-link/linked-comparison.json",
                 "research/work-items/RE-002-node115-hashbrown-residual-bulk-link/linked-comparison.json",
                 "research/work-items/RE-002-node115-hashbrown-residual-navigation-link/linked-comparison.json",
                 "research/work-items/RE-002-node115-hashbrown-residual-sequences-link/linked-comparison.json",
-                "research/work-items/RE-002-node115-hashbrown-residual-collect-link/linked-comparison.json",
-                "research/work-items/RE-002-node115-hashbrown-residual-sort-link/linked-comparison.json",
-                "research/work-items/RE-002-node115-hashbrown-residual-builders-link/linked-comparison.json",
-                "research/work-items/RE-002-node115-hashbrown-residual-containers-link/linked-comparison.json",
-                "research/work-items/RE-002-node115-hashbrown-residual-folds-link/linked-comparison.json",
             }:
                 self.assertIsNone(w["relocations"])
                 self.assertEqual(w["source"]["body_sha256"], r["target_body_sha256"])

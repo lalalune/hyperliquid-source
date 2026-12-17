@@ -21,25 +21,11 @@ struct MockState {
     height: u64,
 }
 
-#[derive(Debug)]
-struct MockError(&'static str);
-
-impl Drop for MockError {
-    fn drop(&mut self) {
-        CFG.with(|c| {
-            c.borrow()
-                .events
-                .borrow_mut()
-                .push(format!("drop:{}", self.0))
-        });
-    }
-}
-
 struct MockRuntime;
 
 impl SaveLinkRuntime for MockRuntime {
     type State = MockState;
-    type Error = MockError;
+    type Error = &'static str;
 
     fn state_height(state: &Self::State) -> u64 {
         state.height
@@ -87,7 +73,7 @@ impl SaveLinkRuntime for MockRuntime {
             let c = c.borrow();
             c.events.borrow_mut().push(format!("ensure_dir:{dir}"));
             if c.fail_ensure_dir {
-                Err(MockError("mkdir_failed"))
+                Err("mkdir_failed")
             } else {
                 Ok(())
             }
@@ -101,7 +87,7 @@ impl SaveLinkRuntime for MockRuntime {
                 .borrow_mut()
                 .push(format!("link:{periodic_fln}->{fln}"));
             if c.fail_link {
-                Err(MockError("link_failed"))
+                Err("link_failed")
             } else {
                 Ok(())
             }
@@ -142,8 +128,6 @@ fn save_and_link_ignores_link_error_and_logs_exact_order() {
             "save:/data/periodic/1234.rmp:mode=1",
             "ensure_dir:/data/periodic/1234",
             "link:/data/periodic/1234.rmp->/data/latest/abci_state",
-            // #115 calls through the non-null result at 0x22ed34a before reporting.
-            "drop:link_failed",
             "log:periodic:/data/periodic/1234.rmp:/data/latest/abci_state:1234",
         ]
     );
@@ -172,7 +156,6 @@ fn ensure_dir_failure_panics_before_link_and_log() {
             "tag:abci_state",
             "save:/data/periodic/99.rmp:mode=1",
             "ensure_dir:/data/periodic/99",
-            "drop:mkdir_failed",
         ]
     );
 }

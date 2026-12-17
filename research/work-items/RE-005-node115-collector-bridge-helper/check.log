@@ -81,22 +81,3 @@ LSDA at 0x2bb684: 3 call sites, header and call-site table bytes equal: True; ac
    41 rsp+16 c-32 c-24 c-16 c-8
    43 rsp+8 c-32 c-24 c-16 c-8
    44 rsp+32 c-32 c-24 c-16 c-8
-
-== 0x37bd9c0..0x37bda40 collect..consumer..CollectResult$LT$T$GT$$u20$as$u20$core..ops..drop..Drop
-collect..consumer..CollectResult$LT$T$GT$$u20$as$u20$core..ops..drop..Drop instances [128]
-text bytes 112/128 raw-equal; outside 4 relocation fields 112/112 equal
-  0x038 R_X86_64_PLT32    -> 0x36dae30  node115_collector_rayon::drop_error::h97178b2a9864f152   target FDE 842 bytes, candidate symbol 6 bytes (size differs; callee not claimed)
-  0x050 R_X86_64_PLT32    -> 0x63f0a50  _Unwind_Resume   target FDE None bytes, candidate symbol None bytes
-  0x074 R_X86_64_PLT32    -> 0x36dae30  node115_collector_rayon::drop_error::h97178b2a9864f152   target FDE 842 bytes, candidate symbol 6 bytes (size differs; callee not claimed)
-  0x07c R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
-CFI rows target 8 candidate 8; equal after rebasing pc: True
-LSDA at 0x2ca8c8: 3 call sites, header and call-site table bytes equal: True; actions [0, 1]
-  ttype encoding 0x9b; whole LSDA 24 bytes raw-equal: True (ff9b11010c340844003c34000070087a017f000000000000)
-   0 rsp+8 u u u c-8
-   2 rsp+16 u u u c-8
-   4 rsp+24 u u u c-8
-   5 rsp+32 c-32 c-24 c-16 c-8
-   3f rsp+24 c-32 c-24 c-16 c-8
-   41 rsp+16 c-32 c-24 c-16 c-8
-   43 rsp+8 c-32 c-24 c-16 c-8
-   44 rsp+32 c-32 c-24 c-16 c-8
