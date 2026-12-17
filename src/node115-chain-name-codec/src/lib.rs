@@ -8,6 +8,8 @@
 
 extern crate alloc;
 
+pub mod locus;
+
 /// Chain-name enum in the observed tag order.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 #[repr(u8)]
