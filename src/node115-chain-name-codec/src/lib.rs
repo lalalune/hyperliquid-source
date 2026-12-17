@@ -281,8 +281,8 @@ impl JsonValueRead {
     }
 }
 
-/// Includes diagnostics for boolean, string, sequence and map payloads.
-/// Numbers, invalid UTF-8, invalid offsets and depth traps return None.
+/// Includes diagnostics for integer, boolean, string, sequence and map payloads.
+/// Floating-point paths (including -0), invalid UTF-8, invalid offsets and depth traps return None.
 pub fn read_chain_value_detailed(
     input: &[u8],
     offset: usize,
@@ -353,7 +353,39 @@ fn read_name(input: &[u8], offset: usize, context: NameContext) -> Option<JsonVa
             Some(b'"') => return read_name(input, cursor, NameContext::Payload),
             Some(b'[') => return invalid(cursor, format_args!("sequence")),
             Some(b'{') => return invalid(cursor, format_args!("map")),
-            Some(b'-' | b'0'..=b'9') => return None,
+            Some(b'-' | b'0'..=b'9') => {
+                let negative = input[cursor] == b'-';
+                cursor += usize::from(negative);
+                let Some(&first) = input.get(cursor) else {
+                    return syntax(cursor, 5, false);
+                };
+                cursor += 1;
+                if !first.is_ascii_digit() {
+                    return syntax(cursor, 13, false);
+                }
+                let mut magnitude = u64::from(first - b'0');
+                while let Some(&digit @ b'0'..=b'9') = input.get(cursor) {
+                    if first == b'0' {
+                        return syntax(cursor, 13, true);
+                    }
+                    magnitude = magnitude
+                        .checked_mul(10)?
+                        .checked_add(u64::from(digit - b'0'))?;
+                    cursor += 1;
+                }
+                if matches!(input.get(cursor), Some(b'.' | b'e' | b'E')) {
+                    return None;
+                }
+                if negative {
+                    // The target tests the sign bit after wrapping negation.
+                    let signed = magnitude.wrapping_neg() as i64;
+                    if signed >= 0 {
+                        return None;
+                    }
+                    return invalid(cursor, format_args!("integer `{signed}`"));
+                }
+                return invalid(cursor, format_args!("integer `{magnitude}`"));
+            }
             _ => return syntax(cursor, 10, true),
         };
         cursor += 1;

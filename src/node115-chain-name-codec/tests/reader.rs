@@ -225,3 +225,30 @@ fn wrong_type_string_errors_precede_formatting() {
         })
     );
 }
+
+#[test]
+fn integer_unit_boundaries() {
+    use node115_chain_name_codec::{read_chain_value_detailed as read, JsonValueRead};
+    for token in ["0", "-1", "-9223372036854775808", "18446744073709551615"] {
+        let data = format!("{{\"Mainnet\":{token}!");
+        let Some(JsonValueRead::InvalidType { cursor, error }) = read(data.as_bytes(), 0, None)
+        else {
+            panic!("{token}");
+        };
+        assert_eq!(cursor, data.len() - 1);
+        assert_eq!(
+            &*error.message,
+            format!("invalid type: integer `{token}`, expected unit")
+        );
+    }
+    for token in [
+        "-0",
+        "-9223372036854775809",
+        "18446744073709551616",
+        "1.2",
+        "1E2",
+    ] {
+        let data = format!("{{\"Mainnet\":{token}");
+        assert!(read(data.as_bytes(), 0, None).is_none());
+    }
+}
