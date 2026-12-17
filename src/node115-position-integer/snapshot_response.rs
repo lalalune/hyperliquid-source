@@ -21,24 +21,17 @@ pub struct Account<'a> {
     pub nodes: &'a Nodes,
 }
 
-pub fn response(
-    account: Account<'_>,
-    context: Context<'_>,
-    assets: &Assets<'_>,
-    tiers: &Snapshot<'_>,
-    account_word: impl FnOnce() -> i64,
-    report: impl FnMut(Event),
-) -> Result<Response, Stop> {
-    let Account {
-        words,
-        slots,
-        nodes,
-    } = account;
-    let header = words[..4].try_into().unwrap();
+/// Forward rows shared by all four passes, each with its own account header.
+pub fn rows<'a>(
+    account: &Account<'a>,
+) -> impl Iterator<Item = Result<summary_fold::Position, Fold>> + Clone + 'a {
+    let slots = account.slots;
+    let nodes = account.nodes;
+    let header = account.words[..4].try_into().unwrap();
     let [capacity, base, head, len] = header;
     let mut state = position_input::initialize(header);
     let mut remaining = len;
-    let rows = std::iter::from_fn(move || {
+    std::iter::from_fn(move || {
         if state[0] != 2 {
             return position_cursor::advance(&mut state, nodes)
                 .map_err(|_| Fold::Image)
@@ -73,7 +66,24 @@ pub fn response(
                 })
                 .ok_or(Fold::Image),
         )
-    });
+    })
+}
+
+pub fn response(
+    account: Account<'_>,
+    context: Context<'_>,
+    assets: &Assets<'_>,
+    tiers: &Snapshot<'_>,
+    account_word: impl FnOnce() -> i64,
+    report: impl FnMut(Event),
+) -> Result<Response, Stop> {
+    let rows = rows(&account);
+    let Account {
+        words,
+        slots,
+        nodes,
+    } = account;
+    let header = words[..4].try_into().unwrap();
     let summaries = summary_fold::summaries(words[9] as i64, rows, context.direct, tiers, report)
         .map_err(Stop::Summary)?;
     let resolved = Resolved {
