@@ -1,6 +1,6 @@
 # RE-010: owner corrections for windows registered under action-dispatch
 
-- Component: `action-dispatch` (issue #3924); windows move to `action-wire` (#3912).
+- Component: `action-dispatch` (issue #3924); 17 windows (11,474 bytes) move to `action-wire` (#3912).
 - Target: Linux x86-64 node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Claim status: observation for the decoded tables and references; inference for the owner. No window is added or
   withdrawn, no match status changes, no gate changes. `total_function_windows` stays null.
@@ -35,6 +35,33 @@ Inference: the five windows belong to the same type as their `visit_bytes` sibli
 Change: `component` set to `action-wire` for the five rows in `research/byte-windows/fp-action-dispatch.json`. Bodies,
 extents and evidence are unchanged, so the credit moves between components and is not new.
 
+## Second correction: vote_global PerpDex limit setters
+
+Twelve registered windows of 605 bytes each (7,260 bytes, all raw-equal), registered for `action-dispatch` by
+[RE-010-i3924-action-dispatch-perp-dex-limits-wave3](../RE-010-i3924-action-dispatch-perp-dex-limits-wave3/README.md),
+now registered for `action-wire`: 0x28d9220, 0x28d9480, 0x28d96e0, 0x28d9940, 0x53a2eb0, 0x53a3110, 0x53a3580, 0x53a37e0,
+0x53a3a40, 0x53a3ca0, 0x53a3f00, 0x53a4160.
+
+Observations ([offline.log](offline.log), `setters` in [records.json](records.json)):
+
+- Each one has exactly one caller (E8 or E9 rel32): 0x28cd7a0, 0x538cd30 or 0x5397b50, the three copies of the vote_global
+  apply function (45,860 / 44,573 / 44,573 bytes, unregistered). Each caller addresses first-party panic Locations in
+  `l1/src/action/vote_global.rs`, `l1/src/dex_registry/clearinghouses.rs`, `l1/src/dex_registry/perp_dex.rs`,
+  `l1/src/qtys/impl_ntl.rs`, `l1/src/qtys/impl_wei.rs` and `l1/src/spot_meta.rs`.
+- In address order the setters sit in two runs. Before each run is `vote_global short decimal` (0x28d8e40, 0x53a2ce0), after it
+  a vote_global payload decoder or serializer (0x28d9ba0, 0x53a45d0); all of these are registered for `action-wire`.
+- None of the twelve, and none of their callers, is in the entry, group or private lists of
+  [RE-010-node115-action-dispatch-scope](../RE-010-node115-action-dispatch-scope/README.md): dispatch never reaches them.
+
+Inference: they are helpers of the vote_global apply code. `l1/src/action/*` is an `action-wire` pattern in
+`research/components.json`, and the neighbours in the same codegen units are `action-wire` windows. The callers also inline
+dex-registry code, so `dex-registry` is the other candidate; `action-dispatch` has no support. Labels now begin with
+`vote_global PerpDex limit setter`; ids, bodies and evidence are unchanged. The unregistered 519-byte functions 0x28d9010,
+0x53a3370 and 0x53a43c0 in the same runs share the callers and are `action-wire` leads.
+
+Counts: `research/progress.json` for `action-dispatch` is now 29 raw-equal and 586 other relocation-qualified windows, from the
+regenerated `research/catalogue/byte-coverage.json` at this commit.
+
 ## Open leads found on the way (not registered)
 
 - 0x598b020 addresses the third table 0x64a9f20 and is unregistered: likely the JSON `visit_str` of the third codegen unit.
@@ -49,4 +76,4 @@ python3 -m unittest tests.test_action_dispatch_owner_corrections_115
 ```
 
 Needs Capstone 5 and NumPy. The script fails when a table, its names, its referencing functions or a window registered
-owner differ from [records.json](records.json).
+owner differ from [records.json](records.json), or when a setter caller, caller Location or neighbour changes.
