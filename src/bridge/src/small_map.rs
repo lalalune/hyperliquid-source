@@ -85,6 +85,20 @@ impl<K, V> SmallMap<K, V> {
 }
 
 impl<K: Ord, V, T: BorrowMut<BTreeMap<K, V>>> SmallMap<K, V, T> {
+    /// Keeps only the rows for which `keep` returns `true`, then flattens a
+    /// small tree. Compiles to `0x3cea1d0` (finished deposits) and `0x3cea540`
+    /// (finished withdrawals).
+    pub fn retain<F>(&mut self, mut keep: F)
+    where
+        F: FnMut(&K, &mut V) -> bool,
+    {
+        match self {
+            Self::Flat(rows) => rows.retain_mut(|(key, value)| keep(key, value)),
+            Self::Tree(tree) => tree.borrow_mut().retain(keep),
+        }
+        self.shrink();
+    }
+
     /// Removes one row. A missing flat row returns early. Every removal from
     /// a tree, found or not, then checks whether the tree is still large.
     pub fn remove(&mut self, key: &K) -> Option<V> {
