@@ -214,14 +214,7 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
     let idx = subcmd_idx.ok_or_else(|| NodeError::Cli("missing subcommand".into()))?;
     let subcmd = args[idx].as_ref();
     let rest: Vec<&str> = args[idx + 1..].iter().map(AsRef::as_ref).collect();
-    let (flags, values) = parse_flags(
-        &rest,
-        matches!(subcmd, "run-validator" | "run-non-validator"),
-    )?;
-    // The root chain is required, but is not a global child option.
-    if flags.contains_key("chain") {
-        return Err(NodeError::Cli("--chain must precede the subcommand".into()));
-    }
+    let (flags, values) = parse_flags(&rest, subcmd)?;
 
     let command = match subcmd {
         "run-non-validator" | "run-validator" => {
@@ -245,19 +238,14 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
             in_fln: require_val(&values, "in-fln")?,
             out_fln: require_val(&values, "out-fln")?,
         },
-        "send-signed-action" => {
-            let wei = match values.get("wei") {
-                Some(s) => Some(parse_u64_validated(s, "wei")?),
-                None => None,
-            };
-            Command::SendSignedAction {
-                action: require_val(&values, "action")?,
-                wei,
-                undelegate: flags.contains_key("undelegate"),
-                staking_withdrawal: flags.contains_key("staking-withdrawal"),
-                msg: values.get("msg").cloned(),
-            }
-        }
+        "send-signed-action" => Command::SendSignedAction {
+            action: require_val(&values, "action")?,
+            // Retain the public shape. Only --action belongs to this child.
+            wei: None,
+            undelegate: false,
+            staking_withdrawal: false,
+            msg: None,
+        },
         "check-reachability" => Command::CheckReachability {
             abci_state_fln: require_val(&values, "abci-state-fln")?,
         },
@@ -299,7 +287,7 @@ pub fn parse_args<S: AsRef<str>>(args: &[S]) -> Result<CliArgs, NodeError> {
             }
         }
         "approve-non-expiring-agent" => Command::ApproveNonExpiringAgent {
-            max: flags.contains_key("max"),
+            max: false,
         },
         other => return Err(NodeError::Cli(format!("unknown subcommand: {other}"))),
     };
@@ -339,7 +327,20 @@ pub fn run_switch(name: &str) -> Option<&'static str> {
 
 type ParsedFlags = (HashMap<String, bool>, HashMap<String, String>);
 
-fn parse_flags(rest: &[&str], run: bool) -> Result<ParsedFlags, NodeError> {
+fn parse_flags(rest: &[&str], subcmd: &str) -> Result<ParsedFlags, NodeError> {
+    // The recursive call at 0x1633e56 searches the selected child's records.
+    let run = matches!(subcmd, "run-validator" | "run-non-validator");
+    let value_names: &[&str] = match subcmd {
+        "run-validator" | "run-non-validator" => {
+            &["replica-cmds-style", "write-user-clearinghouse-states"]
+        }
+        "translate-abci-state" => &["in-fln", "out-fln"],
+        "send-signed-action" => &["action"],
+        "check-reachability" => &["abci-state-fln"],
+        "compute-referrer-states" | "compute-l4-snapshots" => &["abci-state-fln", "out-fln"],
+        _ => &[],
+    };
+    let mut missing = None;
     let mut flags = HashMap::new();
     let mut values = HashMap::new();
     let mut repeated = None;
@@ -353,25 +354,33 @@ fn parse_flags(rest: &[&str], run: bool) -> Result<ParsedFlags, NodeError> {
         let (name, inline) = key
             .split_once('=')
             .map_or((key, None), |(k, v)| (k, Some(v)));
-        if run && let Some(switch) = run_switch(name) {
+        if name == "chain" {
+            return Err(NodeError::Cli("--chain must precede the subcommand".into()));
+        }
+        let switch = if run {
+            run_switch(name)
+        } else if subcmd == "compute-l4-snapshots"
+            && matches!(name, "include-users" | "include-trigger-orders")
+        {
+            Some(name)
+        } else {
+            None
+        };
+        if let Some(switch) = switch {
             if flags.insert(switch.to_string(), true).is_some() {
                 repeated.get_or_insert(switch);
             }
             i += 1;
-        } else if run
-            && matches!(
-                name,
-                "replica-cmds-style" | "write-user-clearinghouse-states"
-            )
-        {
+        } else if value_names.contains(&name) {
             i += 1;
             let value = match inline {
                 Some(value) => value,
                 None => {
-                    let value = rest
-                        .get(i)
-                        .filter(|v| !v.starts_with("--"))
-                        .ok_or_else(|| NodeError::Cli(format!("missing value for --{name}")))?;
+                    let Some(value) = rest.get(i).filter(|v| !v.starts_with("--")) else {
+                        // A lookup error on the next token precedes final validation.
+                        missing.get_or_insert(name);
+                        continue;
+                    };
                     i += 1;
                     *value
                 }
@@ -386,10 +395,7 @@ fn parse_flags(rest: &[&str], run: bool) -> Result<ParsedFlags, NodeError> {
                 repeated.get_or_insert(name);
             }
             values.insert(name.to_string(), value.to_string());
-        } else if run {
-            if name == "chain" {
-                return Err(NodeError::Cli("--chain must precede the subcommand".into()));
-            }
+        } else if subcmd != "change-validator-profile" {
             return Err(NodeError::Cli(format!(
                 "Found argument '--{name}' which wasn't expected, or isn't valid in this context"
             )));
@@ -407,6 +413,9 @@ fn parse_flags(rest: &[&str], run: bool) -> Result<ParsedFlags, NodeError> {
             flags.insert(key.to_string(), true);
             i += 1;
         }
+    }
+    if let Some(name) = missing {
+        return Err(NodeError::Cli(format!("missing value for --{name}")));
     }
     if let Some(value) = invalid_style {
         return Err(NodeError::Cli(format!(
