@@ -1,0 +1,6 @@
+REBUILD OK: 1 window, 605 B relocation-qualified (555/605 raw, 13 relocs)
+OK 0x232dd30..0x232df8d 553/553 non-relocation B, 555/605 raw, 13 relocations
+CHECK OK: 1 window, 605 B relocation-qualified
+NEGATIVE 1_cgu: built 602 B (target 605 B), 73 bytes differ in common prefix
+NEGATIVE no_inline_helper: built 599 B (target 605 B), 324 bytes differ in common prefix
+NEGATIVE corrupted body rejected: FAIL: 0x232dd30 relocation-qualified
