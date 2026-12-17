@@ -242,3 +242,84 @@ pub fn dispatch(
         next,
     }
 }
+
+/// Boundaries of the explicit-selector path. The caller supplies storage and
+/// opaque helper behavior. Returning from exit means a normal helper return.
+pub trait SelectorEffects {
+    fn parse(&mut self, parser_va: u64, words: [u64; 3]) -> [u8; 112];
+    fn allocate_pair(&mut self) -> Option<&mut [u64; 2]>;
+    fn allocation_failure(&mut self, alignment: usize, size: usize);
+    fn release(&mut self, args: [u64; 3]);
+    fn exit(&mut self, record: &[u8], prefix: ExitPrefix);
+    fn consume(&mut self, callee_va: u64, pair: [u64; 2]);
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum SelectorOutcome {
+    Deferred(Dispatch),
+    Limit,
+    ParserExit,
+    AllocationFailure,
+    ConsumersCalled,
+}
+
+/// Advance through both reads of the singleton, stopping before either
+/// consumer result is interpreted. Deferred paths perform no helper calls.
+pub fn advance_selector(
+    which: WrapperKind,
+    input: &[u8; 27],
+    raw_mode: u64,
+    context_word: u64,
+    effects: &mut impl SelectorEffects,
+) -> SelectorOutcome {
+    let route = dispatch(which, input, raw_mode, context_word);
+    let parser_va = match route.next {
+        NextStage::Limit {
+            release,
+            header,
+            exit,
+        } => {
+            if let Some(args) = release {
+                effects.release(args);
+            }
+            // Only the first 16 bytes are initialized here in the target.
+            let mut record = [0; 16];
+            record[..8].copy_from_slice(&header[0].to_le_bytes());
+            record[8..16].copy_from_slice(&header[1].to_le_bytes());
+            effects.exit(&record, exit);
+            return SelectorOutcome::Limit;
+        }
+        NextStage::Parse { parser_va } => parser_va,
+        _ => return SelectorOutcome::Deferred(route),
+    };
+    let words = route.worker.unwrap().words;
+    let result = effects.parse(parser_va, words);
+    let tag = u16::from_le_bytes([result[0], result[1]]);
+    if tag != 0x1a2 {
+        effects.exit(&result, selected_exit_prefix(tag));
+        if let Some(args) = release_args(words) {
+            effects.release(args);
+        }
+        return SelectorOutcome::ParserExit;
+    }
+    let Some(slot) = effects.allocate_pair() else {
+        effects.allocation_failure(8, 16);
+        return SelectorOutcome::AllocationFailure;
+    };
+    *slot = [
+        u64::from_le_bytes(result[8..16].try_into().unwrap()),
+        u64::from_le_bytes(result[16..24].try_into().unwrap()),
+    ];
+    let pair = *slot;
+    if let Some(args) = release_args(words) {
+        effects.release(args);
+    }
+    let consumers = match which {
+        WrapperKind::First => [0x2c6f0b0, 0x2c6ecb0],
+        WrapperKind::Second => [0x2c6eed0, 0x2c6edc0],
+    };
+    for callee in consumers {
+        effects.consume(callee, pair);
+    }
+    SelectorOutcome::ConsumersCalled
+}
