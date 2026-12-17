@@ -1,0 +1,44 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+[exit 0]
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+[exit 0]
+
+$ python3 research/work-items/RE-007-node115-risk-mark-collect/verify.py --rebuild --report
+node115-risk-mark-collect-fold-24e5d00 0x24e5d00..0x24e5f87 status=unmatched-extent built=636 target=647
+RE-007-node115-risk-mark-collect: 0/1 complete FDEs relocation-qualified (0 raw-equal), 647 target bytes, 0 raw-equal bytes, 0 non-relocation differences, 1 unmatched, 0 negative controls rejected, rebuild identical
+[exit 0]
+
+$ python3 research/work-items/RE-007-node115-risk-mark-collect/shape.py
+built=636 target=647 identical_prefix_bytes=13
+instructions built=161 target=165 identical_leading_instructions=6
+direct calls built=2 target=1
+[exit 0]
+
+$ python3 research/work-items/RE-007-node115-risk-mark-collect/calls.py
+0x24e5e57 call [GOT 0x64e5f70] -> R_X86_64_RELATIVE 0x44d9060
+0x24e5ea3 call [GOT 0x64e4d28] -> R_X86_64_RELATIVE 0x59621c0
+0x24e5f1d lea 0x6437528 -> panic location l1/src/books.rs:14:16
+0x24e5f24 call [GOT 0x64df620] -> R_X86_64_RELATIVE 0x1680cbf
+0x24e5f2c lea 0x6431400 -> panic location l1/src/clearinghouse/oracle/oracle.rs:438:18
+0x24e5f33 call [GOT 0x64df620] -> R_X86_64_RELATIVE 0x1680cbf
+0x24e5f79 call [GOT 0x64df4a0] -> R_X86_64_RELATIVE 0x635de30
+0x24e5f82 call 0x63f0a50
+e8 rel32 call sites targeting 0x24e5d00: 0x29f9d9f
+caller FDE 0x29f9d30 (808 B) direct calls: 0x29f9d9f->0x24e5d00, 0x29f9daa->0x229ba90, 0x29f9dbd->0x5bbd780, 0x29f9eb7->0x2951bf0, 0x29f9fee->0x295a450, 0x29fa04e->0x295cf20
+[exit 0]
+
+$ python3 research/work-items/RE-007-node115-risk-mark-collect/boundary.py
+lto=false codegen-units=16: helper 533 B calls ['fold_with']; consume_iter body absent (target: helper 808 B calls consume_iter 647 B, fold_with inlined)
+lto=false codegen-units=256: helper 565 B calls ['consume_iter']; consume_iter body 636 B (target: helper 808 B calls consume_iter 647 B, fold_with inlined)
+lto=thin codegen-units=16: helper 542 B calls ['fold_with']; consume_iter body absent (target: helper 808 B calls consume_iter 647 B, fold_with inlined)
+lto=thin codegen-units=256: helper 558 B calls ['consume_iter']; consume_iter body 636 B (target: helper 808 B calls consume_iter 647 B, fold_with inlined)
+[exit 0]
+
+$ python3 -m pytest -q tests/test_risk_mark_collect_115.py -k not manifest
+....                                                                     [100%]
+4 passed, 1 deselected in 34.00s
+[exit 0]
+

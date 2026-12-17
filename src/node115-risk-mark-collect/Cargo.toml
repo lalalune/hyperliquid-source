@@ -1,0 +1,30 @@
+# Clean-room harness for node 115 0x24e5d00; see research/work-items/RE-007-node115-risk-mark-collect. MIT.
+[package]
+name = "recon"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "recon"
+path = "src/main.rs"
+
+[workspace]
+members = [".", "px"]
+
+[dependencies]
+px = { path = "px" }
+rayon = "=1.10.0"
+rayon-core = "=1.12.1"
+tikv-jemallocator = "=0.6.0"
+
+# lto = false (crate-local ThinLTO only) keeps upstream-crate calls as GOT calls, as in node 115.
+# codegen-units = 256 keeps rayon::iter::filter_map and rayon::slice instances in separate CGUs,
+# so Folder::consume_iter stays outlined and Producer::fold_with is inlined into helper (node 115 shape).
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = false
+debug = false
+codegen-units = 256

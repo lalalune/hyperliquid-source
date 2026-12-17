@@ -1,0 +1,19 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-mark-collect",
+ "windows": [
+  {
+   "id": "node115-risk-mark-collect-fold-24e5d00",
+   "function": "rayon 1.10 Folder::consume_iter<slice::Iter<u64>> for FilterMapFolder<ListVecFolder<(u64, Mark)>, &F> (per-asset mark collection)",
+   "symbol": [
+    "12consume_iter",
+    "15FilterMapFolder",
+    "13ListVecFolder"
+   ],
+   "start": "0x24e5d00",
+   "role": "per-asset mark collection fold: skip assets in a BTreeSet<u64>, index the 288-byte book row (l1/src/books.rs:14:16) and the oracle row (oracle.rs:438:18), out-of-line pricing call (GOT 0x44d9060), push (asset, Computed(f64) | Oracle(u64)) into the folder Vec (extent mismatch: built size differs from 647 B)",
+   "attribution": "Sole direct caller 0x29f9d9f in rayon bridge_producer_consumer::helper 0x29f9d30 (which then calls ListVecFolder::complete 0x229ba90); GOT callees 0x44d9060 (pricing, other crate), 0x59621c0 (RawVec grow_one), panic_bounds_check and jemalloc sdallocx (flags 0) on unwind."
+  }
+ ]
+}

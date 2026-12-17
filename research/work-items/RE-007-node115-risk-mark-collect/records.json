@@ -1,0 +1,72 @@
+{
+ "work_item": "RE-007-node115-risk-mark-collect",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-mark-collect",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "cargo": [
+   "cargo",
+   "+1.95.0",
+   "build",
+   "-q",
+   "--release",
+   "--locked",
+   "--bin",
+   "recon"
+  ],
+  "rustc_flags": [
+   "-C",
+   "save-temps",
+   "-C",
+   "symbol-mangling-version=v0"
+  ],
+  "profile": {
+   "opt_level": 3,
+   "overflow_checks": true,
+   "lto": false,
+   "codegen_units": 256
+  },
+  "locked": {
+   "rayon": "1.10.0",
+   "rayon-core": "1.12.1",
+   "tikv-jemallocator": "0.6.0"
+  }
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 647,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 0,
+  "unmatched_windows": 1,
+  "raw_equal_bytes": 0,
+  "relocation_bytes": 0,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-mark-collect-fold-24e5d00",
+   "function": "rayon 1.10 Folder::consume_iter<slice::Iter<u64>> for FilterMapFolder<ListVecFolder<(u64, Mark)>, &F> (per-asset mark collection)",
+   "component": "risk",
+   "role": "per-asset mark collection fold: skip assets in a BTreeSet<u64>, index the 288-byte book row (l1/src/books.rs:14:16) and the oracle row (oracle.rs:438:18), out-of-line pricing call (GOT 0x44d9060), push (asset, Computed(f64) | Oracle(u64)) into the folder Vec (extent mismatch: built size differs from 647 B)",
+   "attribution": "Sole direct caller 0x29f9d9f in rayon bridge_producer_consumer::helper 0x29f9d30 (which then calls ListVecFolder::complete 0x229ba90); GOT callees 0x44d9060 (pricing, other crate), 0x59621c0 (RawVec grow_one), panic_bounds_check and jemalloc sdallocx (flags 0) on unwind.",
+   "dependency": null,
+   "start": 38690048,
+   "end": 38690695,
+   "start_hex": "0x24e5d00",
+   "end_hex": "0x24e5f87",
+   "target_fde_bytes": 647,
+   "built_bytes": 636,
+   "source_offset": 0,
+   "source_body_sha256": "629fdce2ed71ce201ceb152ed4166264607f9540201eeaeb4058fa3f9204c784",
+   "target_body_sha256": "1e87c4377ab6e631b9b0b832bd6c307e4e55281c842a9813797d3538ac79c929",
+   "status": "unmatched-extent",
+   "relocations": null
+  }
+ ]
+}
