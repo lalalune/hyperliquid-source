@@ -1,0 +1,66 @@
+"""Owner corrections for byte windows credited to the Rust libraries (corrections.json).
+
+owners.py --derive   recompute the trait-impl rule and the literals, and require corrections.json to hold exactly those windows
+owners.py --apply    edit dependency, component and label of the listed windows in place, keeping each file format
+owners.py --check    require the registry to carry the corrected owners and labels
+"""
+import glob, json, re, struct, sys
+from pathlib import Path
+HERE = Path(__file__).resolve().parent; ROOT = HERE.parents[2]; sys.path.insert(0, str(ROOT / "tools"))
+from elf_index import sections
+TRAIT = re.compile(r"<(?:&|mut |\[|\()*(?:core|alloc|std)::[^|]*? as (bytes|serde_core)::[\w:]+")
+SYMBOL = re.compile(r"_ZN\d+_\$LT\$(?:core|alloc|std)\.\.[A-Za-z0-9_\$\.]*?\$u20\$as\$u20\$(bytes|serde_core)\.\.")
+rows = json.loads((HERE / "corrections.json").read_text())
+
+def files():
+    return [ROOT / "research/byte-windows.json"] + [Path(p) for p in sorted(glob.glob(str(ROOT / "research/byte-windows/*.json")))]
+
+def dump_like(text, doc):
+    """Serialise doc in the style of text, or fail if the style is unknown."""
+    old = json.loads(text)
+    for kw in (dict(separators=(",", ":")), dict(indent=1), dict(indent=2), dict()):
+        for asc in (True, False):
+            for nl in ("\n", ""):
+                if json.dumps(old, ensure_ascii=asc, **kw) + nl == text: return json.dumps(doc, ensure_ascii=asc, **kw) + nl
+    raise SystemExit("unknown registry format")
+
+def apply():
+    by = dict((r["id"], r) for r in rows); n = 0
+    for f in files():
+        text = f.read_text(); doc = json.loads(text); hit = [w for w in doc["windows"] if w["id"] in by]
+        for w in hit:
+            r = by[w["id"]]; n += 1
+            if r["dependency"]: w["dependency"] = r["dependency"]
+            else: w.pop("dependency", None)
+            w["component"] = r.get("component", w["component"]); w["label"] = r.get("label", w["label"])
+        if hit: f.write_text(dump_like(text, doc))
+    print("applied", n)
+
+def registered():
+    return dict((w["id"], w) for f in files() for w in json.loads(f.read_text())["windows"])
+
+def check():
+    cur = registered()
+    bad = [r["id"] for r in rows if r["id"] in cur and (cur[r["id"]].get("dependency") != r["dependency"] or cur[r["id"]]["label"] != r.get("label", cur[r["id"]]["label"]))]
+    if bad: raise SystemExit(f"{len(bad)} windows carry the old owner, first {bad[0]}")
+    print("CHECKED", len(rows), "windows")
+
+def derive():
+    node = (ROOT / "artifacts/node/115/hl-node").read_bytes(); S = dict((s["name"], s) for s in sections(node))
+    def at(sec, va, n):
+        o = S[sec]["offset"] + va - S[sec]["address"]; return node[o:o + n]
+    cur = registered(); old = dict((r["id"], r) for r in rows); lit = 0; want = set()
+    for w in cur.values():
+        r = old.get(w["id"], dict()); dep = r.get("old_dependency") or w.get("dependency") or ""; lab = r.get("old_label", w["label"])
+        if w["target"] == "node115" and dep.startswith("rust-") and (TRAIT.search(lab) or SYMBOL.search(lab)): want.add(w["id"])
+    for r in rows:
+        if "literal" not in r: continue
+        body = at(".text", r["start"], r["end"] - r["start"]); i = body.index(b"\x48\x8d\x35"); j = body.index(b"\xba")
+        s = at(".rodata", r["start"] + i + 7 + struct.unpack_from("<i", body, i + 3)[0], struct.unpack_from("<I", body, j + 1)[0]).decode()
+        if s != r["literal"]: raise SystemExit(r["id"] + " prints " + repr(s))
+        lit += 1
+    rule = set(r["id"] for r in rows if "literal" not in r)
+    if want != rule: raise SystemExit(f"rule selects {len(want)} windows, file lists {len(rule)}: {sorted(want ^ rule)[:4]}")
+    print("DERIVED", len(rule), "trait-impl windows and", lit, "literals")
+
+dict(derive=derive, apply=apply, check=check)[sys.argv[1].lstrip("-")]()
