@@ -20,3 +20,31 @@ fn snapshot_switches_keep_presence_without_binding_suffix_values() {
     assert_eq!(command.values["out-fln"], "out");
     assert!(parse_args(args.into_iter().chain(["false"])).is_err());
 }
+
+#[test]
+fn repeated_child_arguments_are_checked_after_their_values() {
+    use hl_node::cli::CliError;
+    let prefix = ["--chain=Testnet", "staking-deposit"];
+    for (first, second, rejected) in [
+        ("bad", "2", "bad"),
+        ("2", "bad", "bad"),
+        ("bad", "worse", "bad"),
+    ] {
+        let result = parse_args(prefix.into_iter().chain(["--wei", first, "--wei", second]));
+        assert!(matches!(result, Err(CliError::InvalidU64 { value, .. }) if value == rejected));
+    }
+    assert_eq!(
+        parse_args(prefix.into_iter().chain(["--wei=1", "--wei", "2"])),
+        Err(CliError::RepeatedOption("wei".into()))
+    );
+    assert_eq!(
+        parse_args([
+            "--chain=Testnet",
+            "change-validator-profile",
+            "--unjailed=false",
+            "--abci-state-fln=a",
+            "--unjailed",
+        ]),
+        Err(CliError::RepeatedOption("unjailed".into()))
+    );
+}

@@ -119,6 +119,7 @@ pub enum CliError {
     MissingSubcommand,
     UnknownSubcommand(String),
     UnknownOption(String),
+    RepeatedOption(String),
     MissingOptionValue(String),
     MissingRequiredOption(&'static str),
     InvalidChain(String),
@@ -161,6 +162,10 @@ impl std::fmt::Display for CliError {
             CliError::MissingSubcommand => write!(f, "missing subcommand (try --help)"),
             CliError::UnknownSubcommand(s) => write!(f, "unknown subcommand: {s}"),
             CliError::UnknownOption(o) => write!(f, "unknown option: {o}"),
+            CliError::RepeatedOption(o) => write!(
+                f,
+                "The argument '--{o}' was provided more than once, but cannot be used multiple times"
+            ),
             CliError::MissingOptionValue(o) => write!(f, "missing value for option: --{o}"),
             CliError::MissingRequiredOption(o) => write!(f, "missing required option: --{o}"),
             CliError::InvalidChain(c) => {
@@ -279,6 +284,8 @@ where
     let mut subcommand: Option<Subcommand> = None;
     let mut flags = BTreeSet::new();
     let mut values = BTreeMap::new();
+    let mut repeated_flag = None;
+    let mut earlier_values = Vec::new();
 
     while idx < items.len() {
         let tok = &items[idx];
@@ -348,7 +355,9 @@ where
         // The four command-specific switches share the writers' 0x404 flags.
         let presence_only = !sub.uses_common_run_options() || name.starts_with("write-");
         if flags_for(sub).contains(&name) && (inline_val.is_none() || presence_only) {
-            flags.insert(name.to_string());
+            if !flags.insert(name.to_string()) && !sub.uses_common_run_options() {
+                repeated_flag.get_or_insert(name);
+            }
             idx += 1;
         } else if required_options_for(sub).contains(&name)
             || optional_values_for(sub).contains(&name)
@@ -367,7 +376,11 @@ where
                         .clone()
                 }
             };
-            values.insert(name.to_string(), val);
+            if let Some(previous) = values.insert(name.to_string(), val)
+                && !sub.uses_common_run_options()
+            {
+                earlier_values.push((name, previous));
+            }
             idx += 1;
         } else {
             return Err(CliError::UnknownOption(tok.clone()));
@@ -383,9 +396,19 @@ where
         }
     }
 
+    // 0x1651604 advances through all values before the count check at
+    // 0x1651a06. Preserve the first failing callback for the same option.
+    // Across keys the target walks hash buckets, so ties remain unresolved.
+    let occurrences = |option: &'static str| {
+        earlier_values
+            .iter()
+            .filter_map(move |(name, value)| (*name == option).then_some(value))
+            .chain(values.get(option))
+    };
+
     // The factory binds all three wei options and commission-bps to 0x56544b0.
     for option in ["wei", "commission-bps"] {
-        if let Some(value) = values.get(option) {
+        for value in occurrences(option) {
             validate_u64_decimal(value.as_bytes()).map_err(|reason| CliError::InvalidU64 {
                 option,
                 value: value.clone(),
@@ -393,28 +416,32 @@ where
             })?;
         }
     }
-    if let Some(value) = values.get("disable-delegations") {
+    for value in occurrences("disable-delegations") {
         validate_lowercase_bool(value.as_bytes()).map_err(|reason| CliError::InvalidBool {
             option: "disable-delegations",
             value: value.clone(),
             reason,
         })?;
     }
-    if let Some(ip) = values.get("node-ip")
-        && validate_node_ip(ip.as_bytes()).is_err()
-    {
-        return Err(CliError::InvalidNodeIp(ip.clone()));
+    for ip in occurrences("node-ip") {
+        if validate_node_ip(ip.as_bytes()).is_err() {
+            return Err(CliError::InvalidNodeIp(ip.clone()));
+        }
     }
 
     // Both wrappers (0x5654942, 0x5654ab1) check the tag from 0x150d640.
     // Keep the spelling supplied to clap, including any accepted zero padding.
     for option in ["validator", "signer"] {
-        if let Some(value) = values.get(option) {
+        for value in occurrences(option) {
             parse_address20(value).map_err(|_| CliError::InvalidAddress {
                 option,
                 value: value.clone(),
             })?;
         }
+    }
+
+    if let Some(name) = repeated_flag.or_else(|| earlier_values.first().map(|&(name, _)| name)) {
+        return Err(CliError::RepeatedOption(name.to_string()));
     }
 
     let output_settings = if sub.uses_common_run_options() {
