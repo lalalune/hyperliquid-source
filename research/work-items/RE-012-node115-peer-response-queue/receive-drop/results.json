@@ -1,0 +1,127 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "bodies": [
+    {
+      "label": "Stage5 drop glue",
+      "component": "node-runtime",
+      "dependency": "rust-core",
+      "start": "0x2c91ef0",
+      "end": "0x2c91f7d",
+      "size": 141,
+      "offset": 0,
+      "source_sha256": "bafb92e0fa3076c5e696576235a3b3cb30f8b44355720e4df55300c2780bdf8b",
+      "object_section_sha256": "0920431071ff23aed09e5ec8db204920999e2a4e29e87c376bc2e14926239d82",
+      "raw_equal": 121,
+      "relocations": [
+        {
+          "offset": 52,
+          "kind": "R_X86_64_GOTPCREL",
+          "label": "other",
+          "destination": "0x64dfdc8",
+          "addend": -4
+        },
+        {
+          "offset": 69,
+          "kind": "R_X86_64_GOTPCREL",
+          "label": "zero",
+          "destination": "0x64dfdb8",
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "kind": "R_X86_64_PLT32",
+          "label": "release_timer",
+          "destination": "0x2ca0790",
+          "addend": -4
+        },
+        {
+          "offset": 111,
+          "kind": "R_X86_64_PLT32",
+          "label": "release_timer",
+          "destination": "0x2ca0790",
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "kind": "R_X86_64_GOTPCREL",
+          "label": "panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "addend": -4
+        },
+        {
+          "offset": 137,
+          "kind": "R_X86_64_PLT32",
+          "label": "_Unwind_Resume",
+          "destination": "0x63f0a50",
+          "addend": -4
+        }
+      ],
+      "placed_equal": 141,
+      "placed_sha256": "f91c8f04376d943f570a73615964cc19caba0353a6e670fdf0c58fc6f8f00a67",
+      "target_body_sha256": "f91c8f04376d943f570a73615964cc19caba0353a6e670fdf0c58fc6f8f00a67",
+      "masks": [],
+      "file": "Stage5.hex"
+    },
+    {
+      "label": "Stage3 drop glue",
+      "component": "node-runtime",
+      "dependency": "rust-core",
+      "start": "0x2c92940",
+      "end": "0x2c929cd",
+      "size": 141,
+      "offset": 0,
+      "source_sha256": "bafb92e0fa3076c5e696576235a3b3cb30f8b44355720e4df55300c2780bdf8b",
+      "object_section_sha256": "d51ed74ebb527e2d3095e0ecf8cae7fdf10ffc00d464a602a8ffb40068c9f6e2",
+      "raw_equal": 121,
+      "relocations": [
+        {
+          "offset": 52,
+          "kind": "R_X86_64_GOTPCREL",
+          "label": "other",
+          "destination": "0x64dfdc8",
+          "addend": -4
+        },
+        {
+          "offset": 69,
+          "kind": "R_X86_64_GOTPCREL",
+          "label": "zero",
+          "destination": "0x64dfdb8",
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "kind": "R_X86_64_PLT32",
+          "label": "release_timer",
+          "destination": "0x2ca0790",
+          "addend": -4
+        },
+        {
+          "offset": 111,
+          "kind": "R_X86_64_PLT32",
+          "label": "release_timer",
+          "destination": "0x2ca0790",
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "kind": "R_X86_64_GOTPCREL",
+          "label": "panic_in_cleanup",
+          "destination": "0x64df4c0",
+          "addend": -4
+        },
+        {
+          "offset": 137,
+          "kind": "R_X86_64_PLT32",
+          "label": "_Unwind_Resume",
+          "destination": "0x63f0a50",
+          "addend": -4
+        }
+      ],
+      "placed_equal": 141,
+      "placed_sha256": "df8bafce7d5a260e12e365c72295062cf10f90638d07f730366adbcd6f0793ef",
+      "target_body_sha256": "df8bafce7d5a260e12e365c72295062cf10f90638d07f730366adbcd6f0793ef",
+      "masks": [],
+      "file": "Stage3.hex"
+    }
+  ]
+}
