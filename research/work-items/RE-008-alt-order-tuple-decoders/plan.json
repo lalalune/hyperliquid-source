@@ -1,0 +1,40 @@
+{
+  "crate": "alt_state_decode",
+  "prefix": "node115-alt-decode15-",
+  "records": [
+    {
+      "type": "TriggerOrder",
+      "component": "orderbook",
+      "names": [
+        "struct TriggerOrder"
+      ]
+    },
+    {
+      "type": "UntriggeredOrder",
+      "component": "orderbook",
+      "names": [
+        "UntriggeredOrder::",
+        "variant UntriggeredOrder",
+        "enum UntriggeredOrder"
+      ]
+    }
+  ],
+  "select": {
+    "(Oid, TriggerOrder)": [
+      "0x19a7270",
+      "0x1abf940",
+      "0x328c360",
+      "0x3318180",
+      "0x48fbb90",
+      "0x496ce00"
+    ],
+    "(Oid, UntriggeredOrder)": [
+      "0x19f7790",
+      "0x1afddf0",
+      "0x3049590",
+      "0x32585f0",
+      "0x48f8330",
+      "0x4be0ef0"
+    ]
+  }
+}
