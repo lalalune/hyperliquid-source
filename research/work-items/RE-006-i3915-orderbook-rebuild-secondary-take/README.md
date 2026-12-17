@@ -87,7 +87,7 @@ Replay is static-only and offline, uses at most two build jobs, and writes only
 under ignored work/ and Cargo target/. It compares freshly generated static
 and mutation results with the retained originals. Python/Capstone, binutils,
 Rust versions, lockfile and authored-source hashes are in validation.json.
-checks.log is original focused output. No target instructions are executed or
+checks.log preserves the focused output with one trailing blank line dropped. No target instructions are executed or
 emulated. No inventory or literal interpretation changed; reproduce is not
 required for these instruction/transition checks.
 
