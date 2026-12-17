@@ -30,7 +30,7 @@ class SerdeW3ResidualVisitors115(unittest.TestCase):
     def test_extent_was_residual_and_is_registered(self):
         rows = (ROOT / self.doc["ledger"]).read_text().splitlines()
         self.assertIn("0x14be160\t0x14be627\t1223\t", "\n".join(rows))
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+        reg = census.load_registry(ROOT)
         w = [x for x in reg["windows"] if x["id"] == self.rec["id"]]
         self.assertEqual(len(w), 1)
         self.assertEqual((w[0]["start"], w[0]["end"]), (self.rec["start"], self.rec["end"]))

@@ -53,7 +53,7 @@ class VaultsI3925RemainingRelocationsTest(unittest.TestCase):
             self.assertEqual(actual, want, f"MANIFEST mismatch for {rel}")
 
     def test_deterministic_rebuild_and_counts(self) -> None:
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        reg = bp.load_registry(ROOT, "research/byte-windows.json")
         already_integrated = any(
             w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"
             for w in reg["windows"]
@@ -123,31 +123,48 @@ class VaultsI3925RemainingRelocationsTest(unittest.TestCase):
         comps = json.loads(
             (ROOT / "research/components.json").read_text(encoding="utf-8")
         )["components"]
-        reg = json.loads(
-            (ROOT / "research/byte-windows.json").read_text(encoding="utf-8")
-        )
+        reg = bp.load_registry(ROOT, "research/byte-windows.json")
+        def collect_ev(win, out):
+            if isinstance(win.get("evidence"), str):
+                out.add(win["evidence"])
+            src = win.get("source")
+            if isinstance(src, dict) and isinstance(src.get("path"), str):
+                out.add(src["path"])
+            rel = win.get("relocations")
+            if isinstance(rel, dict) and isinstance(rel.get("path"), str):
+                out.add(rel["path"])
+            if isinstance(win.get("prior_candidate"), dict):
+                collect_ev(win["prior_candidate"], out)
+
+        vault_wins = [w for w in reg["windows"] if w.get("component") == "vaults"]
         already_integrated = any(
             w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"
-            for w in reg["windows"]
+            for w in vault_wins
         )
-        if already_integrated:
-            cov = bp.load_coverage(ROOT, "research/byte-windows.json", comps)
-            vault_cov = cov["components"]["vaults"]
-            self.assertGreaterEqual(vault_cov["raw_equal_windows"], 113)
-            return
+        merged_ev = dict(reg.get("evidence_sha256", {}))
+        if not already_integrated:
+            _placed, _rejected, _comp, _comp_bytes, delta = self.mod.run_placement(
+                ROOT, ROOT / "research/byte-windows.json"
+            )
+            merged_ev.update(delta["evidence_sha256"])
+            by_id = {w["id"]: w for w in delta["windows"]}
+            replaced = 0
+            new_vault_wins = []
+            for w in vault_wins:
+                if w["id"] in by_id:
+                    new_vault_wins.append(by_id[w["id"]])
+                    replaced += 1
+                else:
+                    new_vault_wins.append(w)
+            self.assertEqual(replaced, 16)
+            vault_wins = new_vault_wins
 
-        _placed, _rejected, _comp, _comp_bytes, delta = self.mod.run_placement(
-            ROOT, ROOT / "research/byte-windows.json"
-        )
-        staged = json.loads(json.dumps(reg))
-        staged.setdefault("evidence_sha256", {}).update(delta["evidence_sha256"])
-        by_id = {w["id"]: w for w in delta["windows"]}
-        replaced = 0
-        for i, w in enumerate(staged["windows"]):
-            if w["id"] in by_id:
-                staged["windows"][i] = by_id[w["id"]]
-                replaced += 1
-        self.assertEqual(replaced, 16)
+        ev_paths = set()
+        for w in vault_wins:
+            collect_ev(w, ev_paths)
+        staged = {k: v for k, v in reg.items() if k not in ("shards", "windows", "evidence_sha256")}
+        staged["evidence_sha256"] = {k: v for k, v in merged_ev.items() if k in ev_paths}
+        staged["windows"] = vault_wins
 
         stage_dir = ROOT / "work/i3925"
         stage_dir.mkdir(parents=True, exist_ok=True)

@@ -2,7 +2,7 @@
 //! The optional floating-point alert at 0x59db525 is independent.
 
 use crate::{ip_semaphore::Cadence, rate_limiter::LimitSource};
-use node115_base::time::{NaiveDateTime, from_unix_millis};
+use node115_base::time::{NaiveDateTime, Sample, from_unix_millis};
 use std::fmt::{self, Debug, Display};
 
 #[cfg(feature = "rate-files")]
@@ -84,7 +84,7 @@ impl<S: MultiplierStore> TrackedMultiplier<S> {
     /// successful read commits a newer timestamp, so an error is retryable.
     #[track_caller]
     pub fn reload_if_changed(&mut self) -> bool {
-        if !self.checks.tick(&self.store.now()) {
+        if !self.checks.tick(Sample(self.store.now())) {
             return false;
         }
         let Ok(stamp) = self.store.modified(&self.path) else {

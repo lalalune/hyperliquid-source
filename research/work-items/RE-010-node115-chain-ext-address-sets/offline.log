@@ -1,0 +1,9 @@
+RE-010 #3914 Linux x86-64 #115 python3 research/work-items/RE-010-node115-chain-ext-address-sets/verify.py
+rustc 1.95.0 (59807616e 2026-04-14)
+LLVM version: 22.1.2
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+[["set1", 968, 916, 916], ["set2", 968, 916, 916], ["set3", 968, 916, 916]]
+negative control: same probe with CARGO_PROFILE_RELEASE_OPT_LEVEL=3 (symbol sizes of set1..set3, target 968 each)
+_ZN15chain_ext_probe4set1 207
+_ZN15chain_ext_probe4set2 207
+_ZN15chain_ext_probe4set3 207

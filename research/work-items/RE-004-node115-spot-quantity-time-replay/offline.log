@@ -1,0 +1,124 @@
+# RE-004 #3908 offline checks, node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+# base 9879ab85d30c442a60f0e2e493420d26bc94cd40; Linux x86_64; Python 3.12.3; rustc 1.95.0 (59807616e 2026-04-14); rustc 1.94.1 (e408947bf 2026-03-25)
+$ python3 -B research/work-items/RE-004-node115-spot-quantity-time-replay/verify.py --check
+verify: committed vectors and records reproduced
+{
+ "cases": 3072,
+ "controls": {
+  "data: maximum clock seconds 86399 -> 86398": 16,
+  "data: period 30.0 -> 31.0": 2924,
+  "patch: date setl -> setg": [
+   1337,
+   0
+  ],
+  "patch: nanosecond saturation inverted (cmovne -> cmove)": [
+   2956,
+   0
+  ],
+  "patch: nanoseconds jb -> jae": [
+   114,
+   0
+  ],
+  "patch: period count not scaled (mulsd -> nops)": [
+   1593,
+   0
+  ],
+  "patch: seconds setb -> seta": [
+   641,
+   0
+  ],
+  "spec: floor": 1404,
+  "spec: no_saturation": 648,
+  "spec: period31": 2924,
+  "spec: unsigned_date": 95
+ },
+ "coverage": {
+  "leap_context": 112,
+  "leap_stored": 79,
+  "maximum": 18,
+  "saturated_nanoseconds": 648,
+  "year_changed": 1145
+ },
+ "interpreted": {
+  "bytes": [
+   1610,
+   1662
+  ],
+  "instructions": [
+   367,
+   380
+  ],
+  "uninterpreted": [
+   [
+    "0x2d30f5c",
+    "0x2d30f60"
+   ],
+   [
+    "0x2d311ca",
+    "0x2d311d0"
+   ],
+   [
+    "0x2d311f8",
+    "0x2d31207"
+   ],
+   [
+    "0x2d31214",
+    "0x2d31219"
+   ],
+   [
+    "0x2d31472",
+    "0x2d31483"
+   ],
+   [
+    "0x2d31490",
+    "0x2d31495"
+   ]
+  ]
+ },
+ "routes": {
+  "missing/-": 98,
+  "queue/adjusted": 460,
+  "queue/first": 214,
+  "signal/adjusted": 1632,
+  "signal/first": 668
+ },
+ "vectors_sha256": "3a3f60b74537dcd3bf37900b16b625cd237074bb56b9e12e3c1b34bb6236d971"
+}
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --test time_vectors
+running 2 tests
+test next_time_and_advance_match_machine_replay ... ok
+test corrupted_times_are_rejected ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+$ cargo +1.94.1 test --offline --locked --release --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --test time_vectors
+running 2 tests
+test next_time_and_advance_match_machine_replay ... ok
+test corrupted_times_are_rejected ... ok
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+$ cargo +1.95.0 test --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --all-targets -- -D warnings
+error: this `if` statement can be collapsed
+   --> src/lib.rs:852:9
+error: could not compile `node115-spot-scalar-conversions` (lib test) due to 1 previous error
+warning: build failed, waiting for other jobs to finish...
+error: could not compile `node115-spot-scalar-conversions` (lib) due to 1 previous error
+exit 101
+$ cargo +1.95.0 clippy --offline --locked --manifest-path src/node115-spot-scalar-conversions/Cargo.toml --all-targets -- -D warnings -A clippy::collapsible_if
+exit 0
+$ python3 -B research/work-items/RE-004-node115-spot-quantity-time-replay/controls.py
+unmodified: exit 0, passed ['corrupted_times_are_rejected', 'next_time_and_advance_match_machine_replay'], failed []
+control periods round down: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+control no nanosecond cap: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+control first candidate 31 s: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+control leap second kept: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+control date order unsigned: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+control dispatch keeps the first candidate: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+control weekday flags off by one: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+control common-year bit inverted: exit 101, rejected, failed ['next_time_and_advance_match_machine_replay']
+controls ok

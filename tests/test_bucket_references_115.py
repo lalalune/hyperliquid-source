@@ -10,7 +10,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from bole_rate115 import load_image
-from byte_progress import compare
+from byte_progress import compare, load_registry
 
 HERE = ROOT / 'research/work-items/RE-001-node115-bucket-references'
 OLD = HERE.parent / 'RE-001-node115-foundation-bucket-run'
@@ -44,7 +44,7 @@ class BucketReferences(unittest.TestCase):
 
     def test_operands_reverse_to_original_compiler_output(self):
         expected = json.loads((HERE / 'previous.json').read_bytes())
-        current = json.loads((ROOT / 'research/byte-windows.json').read_bytes())
+        current = load_registry(ROOT)
         for name in ('comparison.json', 'previous.json', 'placed.bin'):
             p = HERE / name
             self.assertEqual(sig(p.read_bytes()), current['evidence_sha256'][str(p.relative_to(ROOT))])

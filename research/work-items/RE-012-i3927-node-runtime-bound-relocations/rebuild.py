@@ -29,6 +29,7 @@ PACKET_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
+import byte_progress
 from elf_index import sections  # noqa: E402
 
 TARGET_REL = "artifacts/node/115/hl-node"
@@ -105,7 +106,7 @@ def build_packet(repo_root: Path = REPO_ROOT) -> tuple[dict, bytes]:
     text_va = secs[".text"]["address"]
     text_off = secs[".text"]["offset"]
 
-    bw_data = json.loads((repo_root / "research/byte-windows.json").read_text())
+    bw_data = byte_progress.load_registry(repo_root)
     win_by_id = {w["id"]: w for w in bw_data["windows"]}
 
     placed_chunks: list[bytes] = []

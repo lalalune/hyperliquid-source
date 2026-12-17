@@ -1,0 +1,663 @@
+{
+  "schema_version": 1,
+  "work_item": "RE-004-i3908-b3-balance-and-spend-values",
+  "component": "assets",
+  "target": {
+    "path": "artifacts/node/115/hl-node",
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "size": 105896032
+  },
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "cargo +1.95.0 build --release --target x86_64-unknown-linux-gnu --offline --locked; profile opt-level=3, overflow-checks=true, lto=\"thin\", [profile.release.package.hl_i3908_b3_l1] codegen-units=256 (0 external crates); RUSTFLAGS=\"-C save-temps\" only to retain post-LTO objects",
+  "summary": {
+    "windows": 5,
+    "unique_bodies": 5,
+    "bytes": 1261,
+    "raw_equal_bytes": 1097,
+    "relocation_bytes": 168,
+    "non_relocation_bytes": 1093,
+    "bodies_bin_sha256": "0a231a324c3af77c6775977b356906b354d816722b152986e3871cc7f582be09"
+  },
+  "windows": [
+    {
+      "id": "node115-fp-i3908-b3-assets-3c0f570",
+      "label": "account::base_balance_within (RE-004 i3908-b3 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 62977392,
+      "end": 62977634,
+      "target_body_sha256": "e6134c8fc673c331fe4eb2d93eaec3ca8f8a6db85b800119720bf0002ea61ac7",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b3-balance-and-spend-values/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "b730576daf88a58a5e0bb440a86db0e308e70de722f09eea0d53f95dd41a5441"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b3-balance-and-spend-values)",
+      "evidence": "research/work-items/RE-004-i3908-b3-balance-and-spend-values/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b3-balance-and-spend-values/windows.json",
+        "pointer": [
+          "relocations",
+          0
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b3-assets-3c479c0",
+      "label": "spot_meta::spent_token_and_wei (RE-004 i3908-b3 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 63207872,
+      "end": 63208149,
+      "target_body_sha256": "818eff53104408718ff22fa3bc0926ee337abace67b0fa248d9e67c0c98e4048",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b3-balance-and-spend-values/bodies.bin",
+        "encoding": "binary",
+        "offset": 242,
+        "body_sha256": "ecfd61347d1cb8cffc59984b6274c7a506f4e3add96d347cded8ac43ed6cd220"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b3-balance-and-spend-values)",
+      "evidence": "research/work-items/RE-004-i3908-b3-balance-and-spend-values/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b3-balance-and-spend-values/windows.json",
+        "pointer": [
+          "relocations",
+          1
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b3-assets-3f10820",
+      "label": "spot_meta::scaled_div_ceil (RE-004 i3908-b3 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 66127904,
+      "end": 66128190,
+      "target_body_sha256": "713096d873d2cc199520a88ef7e464b149287ecbdea47a111418cef6d4c78748",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b3-balance-and-spend-values/bodies.bin",
+        "encoding": "binary",
+        "offset": 519,
+        "body_sha256": "967672febb3d8920b6a21e768ad646520ddbb17d3d5b53defe8116b9759a3873"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b3-balance-and-spend-values)",
+      "evidence": "research/work-items/RE-004-i3908-b3-balance-and-spend-values/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b3-balance-and-spend-values/windows.json",
+        "pointer": [
+          "relocations",
+          2
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b3-assets-4479470",
+      "label": "account::net_account_value (RE-004 i3908-b3 reconstruction; lead l1/src/qtys/impl_ntl.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 71799920,
+      "end": 71800197,
+      "target_body_sha256": "20acf61cc5c2b48e58fe51dca11d9c2389484c22d8b23744588590fa6316b377",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b3-balance-and-spend-values/bodies.bin",
+        "encoding": "binary",
+        "offset": 805,
+        "body_sha256": "0a43fed3443a54cd8e40917c40124097143f3edf5d717c2842635fabd3785b2f"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b3-balance-and-spend-values)",
+      "evidence": "research/work-items/RE-004-i3908-b3-balance-and-spend-values/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b3-balance-and-spend-values/windows.json",
+        "pointer": [
+          "relocations",
+          3
+        ]
+      }
+    },
+    {
+      "id": "node115-fp-i3908-b3-assets-45274c0",
+      "label": "outcome::spot_name (RE-004 i3908-b3 reconstruction; lead l1/src/spot_meta.rs)",
+      "component": "assets",
+      "target": "node115",
+      "start": 72512704,
+      "end": 72512883,
+      "target_body_sha256": "e94abd1483cdbd75ac53574e8c428c93ec19846e41fdde025f7841387b2701c3",
+      "source": {
+        "path": "research/work-items/RE-004-i3908-b3-balance-and-spend-values/bodies.bin",
+        "encoding": "binary",
+        "offset": 1082,
+        "body_sha256": "26c97e44052ac65bf1129570c60ff9ecfc435036ed4f483343f37c36d17ba197"
+      },
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete .eh_frame .text FDE matched to rustc 1.95.0 workspace ThinLTO independently authored l1 reconstruction (RE-004-i3908-b3-balance-and-spend-values)",
+      "evidence": "research/work-items/RE-004-i3908-b3-balance-and-spend-values/README.md",
+      "relocations": {
+        "path": "research/work-items/RE-004-i3908-b3-balance-and-spend-values/windows.json",
+        "pointer": [
+          "relocations",
+          4
+        ]
+      }
+    }
+  ],
+  "relocations": [
+    [
+      {
+        "offset": 62,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 68,
+        "kind": 2,
+        "addend": 76,
+        "width": 4
+      },
+      {
+        "offset": 82,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 108,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 125,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 156,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 177,
+        "kind": 2,
+        "addend": 76,
+        "width": 4
+      },
+      {
+        "offset": 184,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 191,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 208,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 223,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 238,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 232,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 238,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 245,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 251,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 258,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 273,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 79,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 263,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 269,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 276,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 282,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 23,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 29,
+        "kind": 2,
+        "addend": 108,
+        "width": 4
+      },
+      {
+        "offset": 43,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 82,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 127,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 149,
+        "kind": 2,
+        "addend": 108,
+        "width": 4
+      },
+      {
+        "offset": 156,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 163,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 182,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 219,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 231,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 243,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 250,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 257,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 273,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ],
+    [
+      {
+        "offset": 58,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 139,
+        "kind": 4,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 166,
+        "kind": 2,
+        "addend": -4,
+        "width": 4
+      },
+      {
+        "offset": 175,
+        "kind": 9,
+        "addend": -4,
+        "width": 4
+      }
+    ]
+  ],
+  "comparisons": [
+    {
+      "id": "node115-fp-i3908-b3-assets-3c0f570",
+      "start_hex": "0x3c0f570",
+      "end_hex": "0x3c0f662",
+      "lead": "l1/src/spot_meta.rs:590:25",
+      "compiled_symbol": "_ZN14hl_i3908_b3_l17account27base_balance_within_3c0f57017h38c9ffb669dc7b8fE",
+      "bytes": 242,
+      "raw_equal_bytes": 196,
+      "relocation_bytes": 48,
+      "non_relocation_bytes": 194,
+      "relocation_count": 12,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        62,
+        63,
+        64,
+        68,
+        69,
+        70,
+        71,
+        82,
+        83,
+        84,
+        85,
+        108,
+        109,
+        110,
+        125,
+        126,
+        127,
+        128,
+        156,
+        157,
+        158,
+        159,
+        177,
+        178,
+        179,
+        180,
+        184,
+        185,
+        186,
+        187,
+        191,
+        192,
+        193,
+        194,
+        208,
+        209,
+        210,
+        211,
+        223,
+        224,
+        225,
+        226,
+        238,
+        239,
+        240,
+        241
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b3-assets-3c479c0",
+      "start_hex": "0x3c479c0",
+      "end_hex": "0x3c47ad5",
+      "lead": "l1/src/spot_meta.rs:590:25, 119:33, 1206:57",
+      "compiled_symbol": "_ZN14hl_i3908_b3_l19spot_meta27spent_token_and_wei_3c479c017hdac38690220b59cbE",
+      "bytes": 277,
+      "raw_equal_bytes": 253,
+      "relocation_bytes": 24,
+      "non_relocation_bytes": 253,
+      "relocation_count": 6,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        232,
+        233,
+        234,
+        235,
+        238,
+        239,
+        240,
+        241,
+        245,
+        246,
+        247,
+        248,
+        251,
+        252,
+        253,
+        254,
+        258,
+        259,
+        260,
+        261,
+        273,
+        274,
+        275,
+        276
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b3-assets-3f10820",
+      "start_hex": "0x3f10820",
+      "end_hex": "0x3f1093e",
+      "lead": "l1/src/spot_meta.rs:119:33, 1206:57",
+      "compiled_symbol": "_ZN14hl_i3908_b3_l19spot_meta23scaled_div_ceil_3f1082017h4bf2e0d5a6b2a658E",
+      "bytes": 286,
+      "raw_equal_bytes": 266,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 266,
+      "relocation_count": 5,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        79,
+        80,
+        81,
+        82,
+        263,
+        264,
+        265,
+        266,
+        269,
+        270,
+        271,
+        272,
+        276,
+        277,
+        278,
+        279,
+        282,
+        283,
+        284,
+        285
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b3-assets-4479470",
+      "start_hex": "0x4479470",
+      "end_hex": "0x4479585",
+      "lead": "l1/src/qtys/impl_ntl.rs:70:1",
+      "compiled_symbol": "_ZN14hl_i3908_b3_l17account25net_account_value_447947017hb3a6a9537d58b22dE",
+      "bytes": 277,
+      "raw_equal_bytes": 218,
+      "relocation_bytes": 60,
+      "non_relocation_bytes": 217,
+      "relocation_count": 15,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        23,
+        24,
+        25,
+        29,
+        30,
+        31,
+        32,
+        43,
+        44,
+        45,
+        46,
+        82,
+        83,
+        84,
+        85,
+        127,
+        128,
+        129,
+        130,
+        149,
+        150,
+        151,
+        152,
+        156,
+        157,
+        158,
+        159,
+        163,
+        164,
+        165,
+        166,
+        182,
+        183,
+        184,
+        185,
+        219,
+        220,
+        221,
+        222,
+        231,
+        232,
+        233,
+        234,
+        243,
+        244,
+        245,
+        246,
+        250,
+        251,
+        252,
+        253,
+        257,
+        258,
+        259,
+        260,
+        273,
+        274,
+        275,
+        276
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "id": "node115-fp-i3908-b3-assets-45274c0",
+      "start_hex": "0x45274c0",
+      "end_hex": "0x4527573",
+      "lead": "l1/src/spot_meta.rs:590:25",
+      "compiled_symbol": "_ZN14hl_i3908_b3_l17outcome17spot_name_45274c017h4050795343c90b6cE",
+      "bytes": 179,
+      "raw_equal_bytes": 164,
+      "relocation_bytes": 16,
+      "non_relocation_bytes": 163,
+      "relocation_count": 4,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        58,
+        59,
+        60,
+        61,
+        139,
+        140,
+        141,
+        166,
+        167,
+        168,
+        169,
+        175,
+        176,
+        177,
+        178
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ]
+}

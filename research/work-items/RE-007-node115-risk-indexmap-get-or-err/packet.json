@@ -1,0 +1,21 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-indexmap-get-or-err",
+ "windows": [
+  {
+   "id": "node115-risk-indexmap-row-or-err-3c068c0",
+   "function": "row",
+   "start": "0x3c068c0",
+   "role": "IndexMap<u64, V>::get(&key).ok_or(E 0x04) returning Result<&V, E> (u8 error)",
+   "attribution": "Same map as the registered 0x3c06c10 (entries self+0x98/0xa0, hasher self+0xc8/0xd0, core get_index_of 0x3ed2280, bucket 0xa0 with the key at +0x98); reached through GOT slot 0x64e69e0 from 0x46dbba0 (also the caller of 0x3c06c10), 0x283b5b0, 0x567c830 and 0x567d220. Placement next to the risk spot functions is the only risk attribution."
+  },
+  {
+   "id": "node115-risk-indexmap-asset-or-err-3c06b50",
+   "function": "asset",
+   "start": "0x3c06b50",
+   "role": "IndexMap<u64, V>::get(&key).ok_or(E 0x18) returning Result<&V, E> (u8 error)",
+   "attribution": "Map at self+0xd8 (hasher self+0x110/0x118, core get_index_of 0x3ed2b10, bucket 0x78 with the key at +0x70); reached through GOT slot 0x64e7d80 from 0x2c59960, 0x55cfe90 and 0x55d1ff0. Placement next to the risk spot functions is the only risk attribution."
+  }
+ ]
+}

@@ -1,0 +1,168 @@
+RE-007 #3916 node115 book lookups, run on 2026-12-17
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-book-lookups/verify.py --write
+RE-007-node115-risk-book-lookups: 1/2 complete FDEs relocation-qualified (0 raw-equal), 533 target bytes, 181 raw-equal bytes, 0 non-relocation differences, 1 unmatched, 3 negative controls rejected
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-book-lookups/verify.py --rebuild --report
+node115-risk-book-row-px-3c07530 0x3c07530..0x3c075f3 status=relocation-qualified built=195 target=195
+  reloc +0x0054 kind=4  addend=-4  built=00000000 target=38fdb000 -> 0x47172c0 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h3328ed5746850468E
+  reloc +0x0062 kind=4  addend=-4  built=00000000 target=eaac2c00 -> 0x3ed2280 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17h4345de5fbe3ca0faE
+  reloc +0x00b0 kind=2  addend=-4  built=00000000 target=4cc58802 -> 0x6493b30 .data.rel.ro..Lanon.4672d11772ee7b84ca06df75c0a63a17.2
+  reloc +0x00bf kind=9  addend=-4  built=00000000 target=2d808d02 -> 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+  bytes=195 raw_equal=181 relocation_field=16 non_relocation_differences=[]
+node115-risk-book-side-of-3c087b0 0x3c087b0..0x3c08902 status=unmatched-extent built=341 target=338
+RE-007-node115-risk-book-lookups: 1/2 complete FDEs relocation-qualified (0 raw-equal), 533 target bytes, 181 raw-equal bytes, 0 non-relocation differences, 1 unmatched, 3 negative controls rejected, rebuild identical
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-book-lookups/scan.sh
+form branches_direct_get
+  row_px: built 195 target 195
+  row_px: raw equal 181 of 195 non-reloc diffs 0 first []
+  side_of: built 360 target 338
+  side_of: raw equal 36 of 338 non-reloc diffs 283 first ['0xa', '0xb', '0xc', '0xd', '0x10', '0x11', '0x12', '0x13', '0x14', '0x15', '0x16', '0x17']
+form branches_id_of
+  row_px: built 195 target 195
+  row_px: raw equal 181 of 195 non-reloc diffs 0 first []
+  side_of: built 341 target 338
+  side_of: raw equal 156 of 338 non-reloc diffs 157 first ['0x1b', '0x34', '0x5a', '0x60', '0x81', '0x8a', '0x8d', '0x94', '0x9a', '0x9d', '0xa0', '0xa1']
+form side_variable
+  row_px: built 195 target 195
+  row_px: raw equal 181 of 195 non-reloc diffs 0 first []
+  side_of: built 346 target 338
+  side_of: raw equal 151 of 338 non-reloc diffs 163 first ['0x1b', '0x34', '0x5a', '0x60', '0x81', '0x8a', '0x8d', '0x94', '0x9a', '0x9b', '0x9c', '0x9d']
+form side_option_map
+  row_px: built 195 target 195
+  row_px: raw equal 181 of 195 non-reloc diffs 0 first []
+  side_of: built 346 target 338
+  side_of: raw equal 151 of 338 non-reloc diffs 163 first ['0x1b', '0x34', '0x5a', '0x60', '0x81', '0x8a', '0x8d', '0x94', '0x9a', '0x9b', '0x9c', '0x9d']
+form side_match_guard
+  row_px: built 195 target 195
+  row_px: raw equal 181 of 195 non-reloc diffs 0 first []
+  side_of: built 346 target 338
+  side_of: raw equal 151 of 338 non-reloc diffs 163 first ['0x1b', '0x34', '0x5a', '0x60', '0x81', '0x8a', '0x8d', '0x94', '0x9a', '0x9b', '0x9c', '0x9d']
+form tuple_side_first
+  row_px: built 195 target 195
+  row_px: raw equal 181 of 195 non-reloc diffs 0 first []
+  side_of: built 353 target 338
+  side_of: raw equal 155 of 338 non-reloc diffs 159 first ['0x1b', '0x34', '0x5a', '0x60', '0x81', '0x8a', '0x8d', '0x94', '0x9a', '0x9d', '0xa0', '0xa1']
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-book-lookups/diff.sh
+side_of: built 102 instructions, target 101; diff (< built, > target), jump targets and rip displacements masked:
+43,44c43,44
+< mov    rax,QWORD PTR [r15+0x98]
+< cmp    r12,QWORD PTR [rax+0x98]
+---
+> mov    rcx,QWORD PTR [r15+0x98]
+> cmp    r12,QWORD PTR [rcx+0x98]
+46c46
+< cmp    QWORD PTR [rax+0x18],r14
+---
+> cmp    QWORD PTR [rcx+0x18],r14
+48d47
+< mov    QWORD PTR [rbx],r12
+66,67c65,66
+< mov    rax,QWORD PTR [r15+0x98]
+< test   rax,rax
+---
+> mov    rcx,QWORD PTR [r15+0x98]
+> test   rcx,rcx
+69,72c68,71
+< lea    rcx,[rdx+rdx*4]
+< shl    rcx,0x5
+< add    rax,rcx
+< cmp    QWORD PTR [rax+0x18],r14
+---
+> lea    rax,[rdx+rdx*4]
+> shl    rax,0x5
+> add    rcx,rax
+> cmp    QWORD PTR [rcx+0x18],r14
+74c73,74
+< cmp    QWORD PTR [rax+0x38],r14
+---
+> mov    al,0x1
+> cmp    QWORD PTR [rcx+0x38],r14
+77d76
+< mov    al,0x1
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-book-lookups/cfi.sh
+built FDE rows (pc ranges are section-relative)
+00000290 0000000000000038 00000294 FDE cie=00000000 pc=0000000000000000..00000000000000c3
+   LOC           CFA      rbx   r12   r14   r15   ra    
+0000000000000000 rsp+8    u     u     u     u     c-8   
+0000000000000002 rsp+16   u     u     u     u     c-8   
+0000000000000004 rsp+24   u     u     u     u     c-8   
+0000000000000006 rsp+32   u     u     u     u     c-8   
+0000000000000007 rsp+40   u     u     u     u     c-8   
+0000000000000008 rsp+48   c-40  c-32  c-24  c-16  c-8   
+00000000000000a5 rsp+40   c-40  c-32  c-24  c-16  c-8   
+00000000000000a6 rsp+32   c-40  c-32  c-24  c-16  c-8   
+00000000000000a8 rsp+24   c-40  c-32  c-24  c-16  c-8   
+00000000000000aa rsp+16   c-40  c-32  c-24  c-16  c-8   
+00000000000000ac rsp+8    c-40  c-32  c-24  c-16  c-8   
+00000000000000ad rsp+48   c-40  c-32  c-24  c-16  c-8   
+
+target FDE rows
+001a96e4 0000000000000038 001a96e8 FDE cie=00000000 pc=0000000003c07530..0000000003c075f3
+   LOC           CFA      rbx   r12   r14   r15   ra    
+0000000003c07530 rsp+8    u     u     u     u     c-8   
+0000000003c07532 rsp+16   u     u     u     u     c-8   
+0000000003c07534 rsp+24   u     u     u     u     c-8   
+0000000003c07536 rsp+32   u     u     u     u     c-8   
+0000000003c07537 rsp+40   u     u     u     u     c-8   
+0000000003c07538 rsp+48   c-40  c-32  c-24  c-16  c-8   
+0000000003c075d5 rsp+40   c-40  c-32  c-24  c-16  c-8   
+0000000003c075d6 rsp+32   c-40  c-32  c-24  c-16  c-8   
+0000000003c075d8 rsp+24   c-40  c-32  c-24  c-16  c-8   
+0000000003c075da rsp+16   c-40  c-32  c-24  c-16  c-8   
+0000000003c075dc rsp+8    c-40  c-32  c-24  c-16  c-8   
+0000000003c075dd rsp+48   c-40  c-32  c-24  c-16  c-8   
+
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-book-lookups/cfi.sh | python3 research/work-items/RE-007-node115-risk-book-lookups/cfi_compare.py
+FDE size 0xc3: 12 rows, equal to target: True
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-book-lookups/callers.py 0x3c07530 0x3c087b0
+0x3c07530 call/jmp rel32 sites 0 []
+0x3c07530 R_X86_64_RELATIVE pointers 1 ['00000000064e7e48']
+0x3c07530 indirect call/jmp [rip] via 0x64e7e48 3 [('0x2c60c27', '0x2c607e0', 1919), ('0x55dd357', '0x55dcf10', 1919), ('0x55ddad7', '0x55dd690', 1919)]
+0x3c087b0 call/jmp rel32 sites 0 []
+0x3c087b0 R_X86_64_RELATIVE pointers 1 ['00000000064e5a60']
+0x3c087b0 indirect call/jmp [rip] via 0x64e5a60 21 [('0x23dbf94', '0x23dbe90', 1611), ('0x23de436', '0x23de360', 1671), ('0x23e03fc', '0x23e02c0', 1890), ('0x2a80d47', '0x2a80cb0', 1167), ('0x2a815ea', '0x2a81550', 1304), ('0x2c6ef1a', '0x2c6eed0', 467), ('0x2c6f0fa', '0x2c6f0b0', 467), ('0x2f0e5ce', '0x2f0e5a0', 461), ('0x2f17aa7', '0x2f17800', 2263), ('0x38e252b', '0x38e23a0', 2666), ('0x421b300', '0x421b2e0', 331), ('0x45274f8', '0x45274c0', 179), ('0x46aac6f', '0x46aac00', 558), ('0x46aae72', '0x46aae30', 526), ('0x5182247', '0x51821b0', 1167), ('0x51826da', '0x5182640', 1304), ('0x51fa9ab', '0x51fa7a0', 2915), ('0x545ebcc', '0x545eaf0', 3897), ('0x58eb484', '0x58eb380', 1604), ('0x58ecb8a', '0x58ecac0', 1569), ('0x58eec5c', '0x58eeb20', 1889)]
+exit 0
+
+$ cargo +1.95.0 test --manifest-path src/node115-risk-book-lookups/Cargo.toml --offline --locked --target-dir work/risk-book-test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/main.rs (work/risk-book-test/debug/deps/risk_book-bbe0a33aedb8cdee)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/target_vectors.rs (work/risk-book-test/debug/deps/target_vectors-ba4488f489ccadb0)
+
+running 2 tests
+test layouts_match_target_offsets ... ok
+test side_of_and_row_px_paths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+

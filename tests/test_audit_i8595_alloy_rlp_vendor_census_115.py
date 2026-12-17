@@ -122,7 +122,7 @@ class AlloyRlpVendorCensus115Tests(unittest.TestCase):
     def test_staged_byte_progress_load_coverage(self):
         delta = self.mod.build_delta(self.doc["records"], _sha(self.bodies), _sha((PACKET / "census.json").read_bytes()))
         self.assertEqual(len(delta["windows"]), self.doc["window_count"])
-        bw = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        bw = byte_progress.load_registry(ROOT)
         components = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
         prefix = self.mod.WINDOW_PREFIX
         # Idempotent: identical behaviour before and after the delta is merged.

@@ -1,0 +1,31 @@
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+writer	0x2d3abc0	perp	0x2d3abc0..0x2d3aea7	store 0x2d3ae6f	resting 0x2d3ad8f	filled 0x2d3ae59
+writer	0x5a22c10	perp	0x5a22c10..0x5a22ef0	store 0x5a22eb8	resting 0x5a22ddf	filled 0x5a22ea2
+writer	0x2d3aeb0	spot	0x2d3aeb0..0x2d3b1ab	store 0x2d3b155	resting 0x2d3b13f	filled 0x2d3afee
+writer	0x5a22910	spot	0x5a22910..0x5a22c0b	store 0x5a22bb5	resting 0x5a22b9f	filled 0x5a22a47
+table	0x5ed748	256 entries x[k+1] = x[k] * 10.0, first inexact power 25
+table	0x60d448	256 entries x[k+1] = x[k] * 10.0, first inexact power 25
+table	0x91b7c0	256 entries x[k+1] = x[k] * 10.0, first inexact power 25
+context	0x5862ce0..0x5862e99	4 instructions
+context	0x2c28f20..0x2c2c46b	10 instructions
+call sites 18 in 12 functions: consumer 6, collector 6, returned 6
+vectors 74: 60 items (tag 0: 38, tag 1: 22), 14 panics
+timed copies equal the ordinary writers on all 37 cases
+rejected	perp resting tag 1 -> 0
+rejected	perp filled tag via mov al, 1
+rejected	perp size above notional test ja -> jb
+rejected	perp mixed key test jne -> je
+rejected	perp filled oid at +0x20
+rejected	perp price table + 8
+rejected	timed perp resting tag 1 -> 0
+rejected	timed perp size above notional test ja -> jb
+rejected	spot resting tag 1 -> 0
+rejected	spot price decimals use the base byte +0x48
+rejected	spot price decimals add instead of subtract
+rejected	timed spot resting tag 1 -> 0
+rejected	timed spot filled oid at +0x20
+rejected	item converter filled oid at +0x20
+rejected	item converter resting copies at +0x20
+rejected	a consumer call no longer reaches 0x2d3abc0
+rejected	a collector writes word 0x1a3
+controls rejected 17 of 17

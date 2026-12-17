@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACKET = ROOT / "research/work-items/RE-002-i3929-wave20-serde-peer-relocations"
 TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 from verify_packets import parse_manifest  # noqa: E402
@@ -41,7 +41,7 @@ class Wave20SerdePeerRelocations115Tests(unittest.TestCase):
         cls.frames = {f["start"]: f["end"] for f in fde_extents(cls.node)[1] if f["section"] == ".text"}
         cls.registry = {
             w["start"]: w
-            for w in json.loads((ROOT / "research/byte-windows.json").read_text())["windows"]
+            for w in load_registry(ROOT)["windows"]
             if w["target"] == "node115"
         }
 

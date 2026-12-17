@@ -37,6 +37,7 @@ REPO_ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 
 import byte_progress as bp  # noqa: E402
+import vaults_registry_i3925 as vreg
 from elf_index import sections  # noqa: E402
 
 import capstone  # noqa: E402
@@ -257,7 +258,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     str_entries = build_dr_str_index(blob, rodata, dr, rela)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
-    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    registry = vreg.load(registry_path)
     pinned = registry["evidence_sha256"]
     wins = registry["windows"]
 

@@ -2,10 +2,10 @@
 """Clean-room rebuild & zero-peeking verification for node #115 first-party evm `gas_to_hype_wei` (`0x38c2000`, 171 B).
 
 Zero native-displacement reading:
-- GOTPCREL (`__udivti3@got`, `0x64dfaf8`): independently recovered from non-`evm` `assets` witness
-  `node115-fp-claim-value-434f790` (offset 101).
+- GOTPCREL (`__udivti3@got`, `0x64dfaf8`): uniquely recovered from ELF `.rela.dyn` (`R_X86_64_RELATIVE`)
+  pointing to registered compiler-rt window `node115-std-63efec0` (`0x63efec0`, `__udivti3`).
 - PLT32 (`drop_in_place::<Error>`, `0x38f6320`): no independent non-`evm` witness in registry, so
-  kept honestly masked (`1` surviving relocation, `167/171 B = 97.66%` raw-equal, `0` non-reloc diffs).
+  kept honestly masked (`1` surviving relocation, `168/171 B = 98.25%` raw-equal, `0` non-reloc diffs).
 
 Cross-host deterministic (zero runtime version fields in comparison.json) and `-O`-safe.
 """
@@ -24,7 +24,7 @@ PACKET_REL = "research/work-items/RE-011-i3918-evm-gas-to-hype-wei-115"
 ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from byte_progress import compare
+from byte_progress import compare, load_registry
 from elf_index import sections
 
 TARGET_REL = "artifacts/node/115/hl-node"
@@ -32,7 +32,7 @@ TARGET_SHA = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 WINDOW_ID = "node115-fp-i3918-evm-gas-to-hype-wei-38c2000"
 TARGET_START = 0x38C2000
 TARGET_SIZE = 171
-UDIVTI3_WITNESS_ID = "node115-fp-claim-value-434f790"
+UDIVTI3_WINDOW_ID = "node115-std-63efec0"
 
 
 def check(cond: bool, msg: str) -> None:
@@ -44,28 +44,19 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def resolve_rels(w: dict) -> list:
-    rref = w["relocations"]
-    if isinstance(rref, list):
-        return rref
-    doc = json.loads((ROOT / rref["path"]).read_text())
-    cur = doc
-    for k in rref["pointer"]:
-        cur = cur[k]
-    return cur
-
-
-def recover_udivti3_got(elf: bytes, ttext: dict, w: dict) -> int:
+def recover_got_from_rela_dyn(elf: bytes, secs: dict, w: dict) -> int:
     check(w["component"] != "evm", f"Witness {w['id']} must not belong to evm")
-    s = w["start"]
-    gots = [r for r in resolve_rels(w) if r.get("kind", r.get("type")) == 9]
-    check(len(gots) >= 1, f"Expected GOTPCREL in witness {w['id']}")
-    # Verify offset 101 in node115-fp-claim-value-434f790
-    matches = [r for r in gots if r["offset"] == 101]
-    check(len(matches) == 1, f"Expected GOTPCREL at off=101 in {w['id']}")
-    r = matches[0]
-    disp = struct.unpack_from("<i", elf, ttext["offset"] + (s - ttext["address"]) + r["offset"])[0]
-    return s + r["offset"] + disp - r.get("addend", -4)
+    target_va = w["start"]
+    rd = secs[".rela.dyn"]
+    got = secs[".got"]
+    got_lo, got_hi = got["address"], got["address"] + got["size"]
+    hits = []
+    for off in range(rd["offset"], rd["offset"] + rd["size"], 24):
+        ro, ri, ra = struct.unpack_from("<QQq", elf, off)
+        if (ri & 0xFFFFFFFF) == 8 and ra == target_va and got_lo <= ro < got_hi:
+            hits.append(ro)
+    check(len(hits) == 1, f"Expected unique .rela.dyn GOT entry for {w['id']} ({hex(target_va)}), got {hits}")
+    return hits[0]
 
 
 def find_rustc_195() -> list[str]:
@@ -127,12 +118,12 @@ def verify_or_build(mode: str) -> None:
     secs = {s["name"]: s for s in sections(elf)}
     ttext = secs[".text"]
 
-    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+    bw = load_registry(ROOT)
     by_id = {w["id"]: w for w in bw["windows"]}
     ov = [w["id"] for w in bw["windows"] if not (w["end"] <= TARGET_START or w["start"] >= TARGET_START + TARGET_SIZE)]
     check(len(ov) == 0, f"{WINDOW_ID} overlaps existing windows: {ov}")
 
-    udivti3_got = recover_udivti3_got(elf, ttext, by_id[UDIVTI3_WITNESS_ID])
+    udivti3_got = recover_got_from_rela_dyn(elf, secs, by_id[UDIVTI3_WINDOW_ID])
 
     double_build_verified = False
     if mode in ("build", "double-build"):
@@ -176,13 +167,13 @@ def verify_or_build(mode: str) -> None:
             orig_slots.append((off, bytes(placed[off : off + 4])))
             disp = udivti3_got + r["addend"] - (TARGET_START + off)
             struct.pack_into("<i", placed, off, disp)
-            placed_fields.append({**r, "destination": udivti3_got, "basis": f"witness_got:{UDIVTI3_WITNESS_ID}:__udivti3"})
+            placed_fields.append({**r, "destination": udivti3_got, "basis": f"rela_dyn_got:{UDIVTI3_WINDOW_ID}:__udivti3"})
         else:
             remaining_rels.append(r)
 
     cmp_after = compare(bytes(placed), tbody, remaining_rels)
     check(cmp_after["relocation_qualified"], "Placed body failed relocation_qualified")
-    check(cmp_after["raw_equal_bytes"] == 167, f"Expected 167 raw-equal bytes, got {cmp_after['raw_equal_bytes']}")
+    check(cmp_after["raw_equal_bytes"] == 168, f"Expected 168 raw-equal bytes, got {cmp_after['raw_equal_bytes']}")
 
     # Reversibility control.
     reverted = bytearray(placed)
@@ -243,7 +234,7 @@ def verify_or_build(mode: str) -> None:
         "component": "evm",
         "target": {"path": TARGET_REL, "sha256": TARGET_SHA},
         "source_file": f"{PACKET_REL}/evm_gas_fee.rs",
-        "got_witness": UDIVTI3_WITNESS_ID,
+        "got_witness": UDIVTI3_WINDOW_ID,
         "summary": summary,
         "records": [rec],
     }

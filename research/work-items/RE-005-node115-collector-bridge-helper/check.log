@@ -1,0 +1,83 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+
+== 0x3ebdd10..0x3ebdf64 bridge_producer_consumer6helper
+bridge_producer_consumer6helper instances [596, 706]
+text bytes 552/596 raw-equal; outside 11 relocation fields 552/552 equal
+  0x08f R_X86_64_PLT32    -> 0x3713300  rayon::iter::plumbing::Folder::consume_iter::h50df9e7988617125  expected target FDE 547 bytes, candidate symbol 547 bytes
+  0x0b9 R_X86_64_PLT32    -> 0x5bbd780  core::ops::function::FnOnce::call_once::hdbcd12eac321b816   target FDE 17 bytes, candidate symbol 19 bytes (size differs; callee not claimed)
+  0x0dd R_X86_64_GOTPCREL -> 0x64e4e70  rayon_core::registry::global_registry::h812159fae3ae6398  GOT slot -> 0x5bbc210 target FDE 242 bytes, candidate symbol 366 bytes (size differs; callee not claimed)
+  0x1bd R_X86_64_PLT32    -> 0x3b913e0  rayon_core::registry::in_worker::hd22a408b27da4107   target FDE 215 bytes, candidate symbol 227 bytes (size differs; callee not claimed)
+  0x209 R_X86_64_PLT32    -> 0x3657d50  <rayon::iter::collect::consumer::CollectReducer as rayon::iter::plumbing::Reducer<rayon::i   target FDE 304 bytes, candidate symbol 304 bytes
+  0x225 R_X86_64_PC32     -> 0x7a160f  anon.a1ef935f48ece6aeb9a796640ecbe8ad.0.llvm.11110040741451723321  data 9 bytes equal b'mid > len'
+  0x22c R_X86_64_PC32     -> 0x646f030  anon.a1ef935f48ece6aeb9a796640ecbe8ad.2.llvm.11110040741451723321  Location src/slice/mod.rs:843:40 (target /home/ubuntu/hl/code_Mainnet/z_vendor/rayon/src/slice/mod.rs; path pointer and length masked)
+  0x237 R_X86_64_GOTPCREL -> 0x64df6b8  core[c1f1a4ba060b9bfa]::panicking::panic_fmt  GOT slot -> 0x1680e80 target FDE 44 bytes, candidate symbol 44 bytes
+  0x23e R_X86_64_PC32     -> 0x79c4bf  anon.d1ad79814969fc0395f12cea76db42c4.3.llvm.13545687029992548028  data 30 bytes equal b'assertion failed: index <= len'
+  0x245 R_X86_64_PC32     -> 0x6467a28  anon.d1ad79814969fc0395f12cea76db42c4.4.llvm.13545687029992548028  Location src/iter/collect/consumer.rs:97:13 (target /home/ubuntu/hl/code_Mainnet/z_vendor/rayon/src/iter/collect/consumer.rs; path pointer and length masked)
+  0x250 R_X86_64_GOTPCREL -> 0x64df730  core[c1f1a4ba060b9bfa]::panicking::panic  GOT slot -> 0x1680e60 target FDE 18 bytes, candidate symbol 18 bytes
+CFI rows target 16 candidate 16; equal after rebasing pc: True
+LSDA: target none; candidate section present: False
+   0 rsp+8 u u u u u u c-8
+   1 rsp+16 u u u u u u c-8
+   3 rsp+24 u u u u u u c-8
+   5 rsp+32 u u u u u u c-8
+   7 rsp+40 u u u u u u c-8
+   9 rsp+48 u u u u u u c-8
+   a rsp+56 u u u u u u c-8
+   11 rsp+336 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   217 rsp+56 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   218 rsp+48 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   21a rsp+40 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   21c rsp+32 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   21e rsp+24 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   220 rsp+16 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   221 rsp+8 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+   222 rsp+336 c-56 c-16 c-48 c-40 c-32 c-24 c-8
+
+== 0x3657d50..0x3657e80 CollectReducer
+CollectReducer instances [304]
+text bytes 266/304 raw-equal; outside 11 relocation fields 260/260 equal
+  0x068 R_X86_64_PLT32    -> 0x36dae30  node115_collector_rayon::drop_error::h97178b2a9864f152   target FDE 842 bytes, candidate symbol 6 bytes (size differs; callee not claimed)
+  0x0ab R_X86_64_PC32     -> 0x6467e00  anon.d1ad79814969fc0395f12cea76db42c4.5.llvm.13545687029992548028  Location src/iter/collect/consumer.rs:180:17 (target /home/ubuntu/hl/code_Mainnet/z_vendor/rayon/src/iter/collect/consumer.rs; path pointer and length masked)
+  0x0b1 R_X86_64_GOTPCREL -> 0x64df520  core[c1f1a4ba060b9bfa]::panicking::panic_const::panic_const_add_overflow  GOT slot -> 0x1681da0 target FDE 25 bytes, candidate symbol 25 bytes
+  0x0ba R_X86_64_PC32     -> 0x6467e18  anon.d1ad79814969fc0395f12cea76db42c4.6.llvm.13545687029992548028  Location src/iter/collect/consumer.rs:181:17 (target /home/ubuntu/hl/code_Mainnet/z_vendor/rayon/src/iter/collect/consumer.rs; path pointer and length masked)
+  0x0c0 R_X86_64_GOTPCREL -> 0x64df520  core[c1f1a4ba060b9bfa]::panicking::panic_const::panic_const_add_overflow  GOT slot -> 0x1681da0 target FDE 25 bytes, candidate symbol 25 bytes
+  0x0d6 R_X86_64_PLT32    -> 0x36d1860  core::ptr::drop_in_place<rayon::iter::collect::consumer::CollectResult<core::result::Resul   target FDE 128 bytes, candidate symbol 128 bytes
+  0x0e1 R_X86_64_PLT32    -> 0x36d1860  core::ptr::drop_in_place<rayon::iter::collect::consumer::CollectResult<core::result::Resul   target FDE 128 bytes, candidate symbol 128 bytes
+  0x0e9 R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
+  0x0f9 R_X86_64_PLT32    -> 0x63f0a50  _Unwind_Resume   target FDE None bytes, candidate symbol None bytes
+  0x124 R_X86_64_PLT32    -> 0x36dae30  node115_collector_rayon::drop_error::h97178b2a9864f152   target FDE 842 bytes, candidate symbol 6 bytes (size differs; callee not claimed)
+  0x12c R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
+CFI rows target 12 candidate 12; equal after rebasing pc: True
+LSDA at 0x2b98cc: 6 call sites, header and call-site table bytes equal: True; actions [0, 1]
+  ttype encoding 0x9b; whole LSDA 48 bytes raw-equal: True (ff9b2901226408ed0100a8010dcb0100b7010dc60100d20113e70101e5013b0000a00208aa02017f0000000000000000)
+   0 rsp+8 u u u u u c-8
+   2 rsp+16 u u u u u c-8
+   4 rsp+24 u u u u u c-8
+   6 rsp+32 u u u u u c-8
+   8 rsp+40 u u u u u c-8
+   9 rsp+48 c-48 c-40 c-32 c-24 c-16 c-8
+   9f rsp+40 c-48 c-40 c-32 c-24 c-16 c-8
+   a1 rsp+32 c-48 c-40 c-32 c-24 c-16 c-8
+   a3 rsp+24 c-48 c-40 c-32 c-24 c-16 c-8
+   a5 rsp+16 c-48 c-40 c-32 c-24 c-16 c-8
+   a7 rsp+8 c-48 c-40 c-32 c-24 c-16 c-8
+   a8 rsp+48 c-48 c-40 c-32 c-24 c-16 c-8
+
+== 0x36d1860..0x36d18e0 drop_in_place$LT$rayon..iter..collect..consumer..CollectResult
+drop_in_place$LT$rayon..iter..collect..consumer..CollectResult instances [128]
+text bytes 116/128 raw-equal; outside 4 relocation fields 112/112 equal
+  0x038 R_X86_64_PLT32    -> 0x36dae30  node115_collector_rayon::drop_error::h97178b2a9864f152   target FDE 842 bytes, candidate symbol 6 bytes (size differs; callee not claimed)
+  0x050 R_X86_64_PLT32    -> 0x63f0a50  _Unwind_Resume   target FDE None bytes, candidate symbol None bytes
+  0x074 R_X86_64_PLT32    -> 0x36dae30  node115_collector_rayon::drop_error::h97178b2a9864f152   target FDE 842 bytes, candidate symbol 6 bytes (size differs; callee not claimed)
+  0x07c R_X86_64_GOTPCREL -> 0x64df4c0  core[c1f1a4ba060b9bfa]::panicking::panic_in_cleanup  GOT slot -> 0x1680cab target FDE 20 bytes, candidate symbol 20 bytes
+CFI rows target 8 candidate 8; equal after rebasing pc: True
+LSDA at 0x2bb684: 3 call sites, header and call-site table bytes equal: True; actions [0, 1]
+  ttype encoding 0x9b; whole LSDA 24 bytes raw-equal: True (ff9b11010c340844003c34000070087a017f000000000000)
+   0 rsp+8 u u u c-8
+   2 rsp+16 u u u c-8
+   4 rsp+24 u u u c-8
+   5 rsp+32 c-32 c-24 c-16 c-8
+   3f rsp+24 c-32 c-24 c-16 c-8
+   41 rsp+16 c-32 c-24 c-16 c-8
+   43 rsp+8 c-32 c-24 c-16 c-8
+   44 rsp+32 c-32 c-24 c-16 c-8

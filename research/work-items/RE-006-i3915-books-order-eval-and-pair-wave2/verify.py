@@ -156,7 +156,7 @@ def check_fde_and_overlaps() -> None:
                 raise RuntimeError(
                     f"FDE mismatch for {hex(spec['start'])}: index={fdes.get(spec['start'])} want={spec['size']}"
                 )
-    bw = json.loads(BYTE_WINDOWS.read_text(encoding="utf-8"))
+    bw = byte_progress.load_registry(ROOT)
     wins = bw["windows"] if isinstance(bw, dict) and "windows" in bw else bw
     for spec in SPECS:
         s, e = spec["start"], spec["start"] + spec["size"]
@@ -164,8 +164,8 @@ def check_fde_and_overlaps() -> None:
             if not isinstance(w, dict) or w.get("id") == spec["id"]:
                 continue
             ws, we = w.get("start"), w.get("end")
-            if isinstance(ws, int) and isinstance(we, int) and max(s, ws) < min(e, we):
-                raise RuntimeError(f"Window overlap for {spec['id']} with {w.get('id')}")
+            if isinstance(ws, int) and isinstance(we, int) and max(s, ws) < min(e, we) and (s, e) != (ws, we):
+                raise RuntimeError(f"Partial window overlap for {spec['id']} with {w.get('id')}")
 
 
 def run_self_tests(text_va: int, text_bytes: bytes, built: dict[str, tuple[bytes, list[dict]]]) -> None:

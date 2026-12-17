@@ -1,0 +1,181 @@
+"""Regression tests for RE-012-i3911-transport-fp-bound-relocations on Node #115."""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import struct
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
+
+import byte_progress as bp
+from elf_index import sections
+
+PACKET = ROOT / "research/work-items/RE-012-i3911-transport-fp-bound-relocations"
+
+
+def _load_rebuild():
+    spec = importlib.util.spec_from_file_location("transport_fp_bound_rebuild", PACKET / "rebuild.py")
+    assert spec is not None and spec.loader is not None
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+class TransportI3911FpBoundRelocationsTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.mod = _load_rebuild()
+        cls.comp = json.loads((PACKET / "comparison.json").read_text(encoding="utf-8"))
+        cls.placed = (PACKET / "placed.bin").read_bytes()
+        cls.target = (ROOT / cls.mod.TARGET_REL).read_bytes()
+        cls.text = next(s for s in sections(cls.target) if s["name"] == ".text")
+
+    def test_manifest_sha256_integrity(self) -> None:
+        manifest = PACKET / "MANIFEST.sha256"
+        lines = [
+            ln.strip()
+            for ln in manifest.read_text(encoding="utf-8").splitlines()
+            if ln.strip()
+        ]
+        self.assertGreaterEqual(len(lines), 4)
+        for line in lines:
+            want, rel = line.split("  ", 1)
+            actual = hashlib.sha256((PACKET / rel).read_bytes()).hexdigest()
+            self.assertEqual(actual, want, f"MANIFEST mismatch for {rel}")
+
+    def test_deterministic_rebuild_and_counts(self) -> None:
+        reg = bp.load_registry(ROOT, "research/byte-windows.json")
+        already_integrated = any(
+            w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"
+            for w in reg["windows"]
+        )
+        s = self.comp["summary"]
+        self.assertEqual(s["source_packets"], 7)
+        self.assertEqual(s["upgraded_windows"], 17)
+        self.assertEqual(s["upgraded_bytes"], 5675)
+        self.assertEqual(s["first_party_windows"], 15)
+        self.assertEqual(s["first_party_bytes"], 5224)
+        self.assertEqual(s["first_party_raw_equal_gain_bytes"], 750)
+        self.assertEqual(s["dependency_windows"], 2)
+        self.assertEqual(s["dependency_bytes"], 451)
+        self.assertEqual(s["dependency_raw_equal_gain_bytes"], 57)
+        self.assertEqual(s["full_raw_equal_windows"], 17)
+        self.assertEqual(s["full_raw_equal_bytes"], 5675)
+        self.assertEqual(s["placed_relocations"], 208)
+        self.assertEqual(s["surviving_relocations"], 0)
+        self.assertEqual(s["mismatches"], 0)
+        self.assertEqual(s["raw_equal_gain_bytes"], 807)
+
+        if not already_integrated:
+            placed, comp, comp_bytes, _delta = self.mod.run_placement(
+                ROOT, ROOT / "research/byte-windows.json"
+            )
+            self.assertEqual(placed, self.placed)
+            self.assertEqual(comp_bytes, (PACKET / "comparison.json").read_bytes())
+            self.assertEqual(comp["summary"], self.comp["summary"])
+            self.assertEqual(comp["records"], self.comp["records"])
+
+    def test_exact_match_reversibility_and_negative_controls(self) -> None:
+        for rec in self.comp["records"]:
+            s, e = rec["start"], rec["end"]
+            n = e - s
+            off0 = rec["source_offset"]
+            pbytes = self.placed[off0 : off0 + n]
+            self.assertEqual(bp.digest(pbytes), rec["source_body_sha256"])
+
+            t_off = self.text["offset"] + (s - self.text["address"])
+            tbytes = self.target[t_off : t_off + n]
+            self.assertIsNone(rec["relocations"])
+            self.assertEqual(pbytes, tbytes, rec["id"])
+
+            res = bp.compare(pbytes, tbytes, [])
+            self.assertTrue(res["raw_equal"], rec["id"])
+            self.assertTrue(res["relocation_qualified"], rec["id"])
+
+            # Control 1: +4-byte shifted target window must fail exact match.
+            shifted_win = self.target[t_off + 4 : t_off + 4 + n]
+            self.assertNotEqual(pbytes, shifted_win, f"+4 window shift matched {rec['id']}")
+
+            # Control 2 & 3: Reversibility (including opcode rewrites) + +8-byte shift on every slot.
+            rev = bytearray(pbytes)
+            for slot in rec["placed_relocations"]:
+                so = slot["offset"]
+                rev[so : so + 4] = bytes.fromhex(slot["prior_field_hex"])
+                for rw in slot["opcode_rewrites"]:
+                    before = bytes.fromhex(rw["before_hex"])
+                    rev[rw["offset"] : rw["offset"] + len(before)] = before
+
+                kind = slot["binding_kind"]
+                val = slot["bound_value"] + 8
+                if kind == "tpoff":
+                    bad_disp = val
+                elif kind == "operand":
+                    bad_disp = val - (s + so + 4)
+                else:
+                    bad_disp = val + slot["addend"] - (s + so)
+                self.assertNotEqual(
+                    struct.pack("<i", bad_disp),
+                    tbytes[so : so + 4],
+                    f"+8 relocation shift matched in {rec['id']}@{so}",
+                )
+            self.assertEqual(
+                bp.digest(bytes(rev)), rec["prior_source_body_sha256"], rec["id"]
+            )
+
+            # Control 4: 1-bit flip on first placed displacement breaks raw equality.
+            corrupt = bytearray(pbytes)
+            corrupt[rec["placed_relocations"][0]["offset"]] ^= 0x01
+            self.assertFalse(
+                bp.compare(bytes(corrupt), tbytes, [])["raw_equal"],
+                f"1-bit corruption did not fail for {rec['id']}",
+            )
+
+    def test_registry_or_staged_delta_passes_byte_progress(self) -> None:
+        reg = bp.load_registry(ROOT, "research/byte-windows.json")
+        already_integrated = any(
+            w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"
+            for w in reg["windows"]
+        )
+        if already_integrated:
+            comps = json.loads(
+                (ROOT / "research/components.json").read_text(encoding="utf-8")
+            )["components"]
+            wins = [
+                w
+                for w in reg["windows"]
+                if w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"
+            ]
+            mini = self.mod._mini_registry(ROOT, reg, wins)
+            stage_dir = ROOT / "work/i3911"
+            stage_dir.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(
+                mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8"
+            ) as tf:
+                json.dump(mini, tf)
+                tf.flush()
+                cov = bp.load_coverage(ROOT, str(Path(tf.name).relative_to(ROOT)), comps)
+            self.assertEqual(cov["components"]["transport"]["raw_equal_windows"], 15)
+            self.assertEqual(cov["totals"]["node115"]["raw_equal_windows"], 17)
+            return
+
+        _placed, _comp, _comp_bytes, delta = self.mod.run_placement(
+            ROOT, ROOT / "research/byte-windows.json"
+        )
+        res = self.mod.stage_check(ROOT, delta)
+        self.assertEqual(res["replaced_windows"], 17)
+        self.assertEqual(res["fp_raw_equal_window_gain"], 15)
+        self.assertEqual(res["fp_raw_equal_byte_gain"], 750)
+        self.assertEqual(res["total_raw_equal_window_gain"], 17)
+        self.assertEqual(res["total_raw_equal_byte_gain"], 807)
+
+
+if __name__ == "__main__":
+    unittest.main()

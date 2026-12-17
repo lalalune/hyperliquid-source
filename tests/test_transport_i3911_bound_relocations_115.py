@@ -52,7 +52,7 @@ class TransportI3911BoundRelocationsTest(unittest.TestCase):
             self.assertEqual(actual, want, f"MANIFEST mismatch for {rel}")
 
     def test_deterministic_rebuild_and_counts(self) -> None:
-        reg = json.loads((ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        reg = bp.load_registry(ROOT, "research/byte-windows.json")
         already_integrated = any(
             w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"
             for w in reg["windows"]
@@ -128,57 +128,35 @@ class TransportI3911BoundRelocationsTest(unittest.TestCase):
             )
 
     def test_registry_or_staged_delta_passes_byte_progress(self) -> None:
-        comps = json.loads(
-            (ROOT / "research/components.json").read_text(encoding="utf-8")
-        )["components"]
-        reg = json.loads(
-            (ROOT / "research/byte-windows.json").read_text(encoding="utf-8")
-        )
+        reg = bp.load_registry(ROOT, "research/byte-windows.json")
         already_integrated = any(
             w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"
             for w in reg["windows"]
         )
         if already_integrated:
-            cov = bp.load_coverage(ROOT, "research/byte-windows.json", comps)
-            by_id_cov = {r["id"]: r for r in cov["windows"]}
-            for wid in self.mod.WINDOW_IDS:
-                self.assertTrue(by_id_cov[wid]["raw_equal"], wid)
+            comps = json.loads(
+                (ROOT / "research/components.json").read_text(encoding="utf-8")
+            )["components"]
+            wins = [w for w in reg["windows"] if w.get("evidence") == f"{self.mod.PACKET_REL}/comparison.json"]
+            mini = self.mod._mini_registry(ROOT, reg, wins)
+            stage_dir = ROOT / "work/i3911"
+            stage_dir.mkdir(parents=True, exist_ok=True)
+            with tempfile.NamedTemporaryFile(
+                mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8"
+            ) as tf:
+                json.dump(mini, tf)
+                tf.flush()
+                cov = bp.load_coverage(ROOT, str(Path(tf.name).relative_to(ROOT)), comps)
+            self.assertEqual(cov["totals"]["node115"]["raw_equal_windows"], 61)
             return
 
-        before = bp.load_coverage(ROOT, "research/byte-windows.json", comps)
         _placed, _comp, _comp_bytes, delta = self.mod.run_placement(
             ROOT, ROOT / "research/byte-windows.json"
         )
-        staged = json.loads(json.dumps(reg))
-        staged.setdefault("evidence_sha256", {}).update(delta["evidence_sha256"])
-        by_id = {w["id"]: w for w in delta["windows"]}
-        replaced = 0
-        for i, w in enumerate(staged["windows"]):
-            if w["id"] in by_id:
-                staged["windows"][i] = by_id[w["id"]]
-                replaced += 1
-        self.assertEqual(replaced, 61)
-
-        stage_dir = ROOT / "work/i3911"
-        stage_dir.mkdir(parents=True, exist_ok=True)
-        with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8"
-        ) as tf:
-            json.dump(staged, tf)
-            tf.flush()
-            rel_stage = str(Path(tf.name).relative_to(ROOT))
-            after = bp.load_coverage(ROOT, rel_stage, comps)
-
-        self.assertEqual(
-            after["totals"]["node115"]["raw_equal_windows"]
-            - before["totals"]["node115"]["raw_equal_windows"],
-            61,
-        )
-        self.assertEqual(
-            after["totals"]["node115"]["raw_equal_bytes"]
-            - before["totals"]["node115"]["raw_equal_bytes"],
-            1396,
-        )
+        res = self.mod.stage_check(ROOT, delta)
+        self.assertEqual(res["replaced_windows"], 61)
+        self.assertEqual(res["raw_equal_window_gain"], 61)
+        self.assertEqual(res["raw_equal_gain_bytes"], 1396)
 
 
 if __name__ == "__main__":
