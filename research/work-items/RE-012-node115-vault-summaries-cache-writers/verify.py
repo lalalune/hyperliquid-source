@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import bisect
+import collections
 import hashlib
 import json
 import re
@@ -29,14 +30,14 @@ TARGET = ROOT / "artifacts/node/115/hl-node"
 RECORDS = Path(__file__).with_name("records.json")
 SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 SIZE = 105_896_032
-R_X86_64_RELATIVE = 8
+R_X86_64_RELATIVE, R_X86_64_GLOB_DAT = 8, 6
 MASK64 = (1 << 64) - 1
 _MD = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 RIP = re.compile(r"\[rip ([+-]) (0x[0-9a-f]+|\d+)\]")
 
 
 class Image:
-    """Minimal ELF reader: sections, RELATIVE relocations and .eh_frame_hdr FDE lookup."""
+    """Minimal ELF reader: sections, RELATIVE and GLOB_DAT relocations and .eh_frame_hdr FDE lookup."""
 
     def __init__(self, data):
         self.data = data
@@ -53,6 +54,13 @@ class Image:
         for slot, info, addend in struct.iter_unpack("<QQq", bytes(data[off:off + size])):
             if info & 0xFFFFFFFF == R_X86_64_RELATIVE:
                 self.relative[slot] = addend
+        _, _, symoff, _ = self.sections[".dynsym"]
+        _, _, dynstr, _ = self.sections[".dynstr"]
+        self.glob_dat = {}
+        for slot, info, _ in struct.iter_unpack("<QQq", bytes(data[off:off + size])):
+            if info & 0xFFFFFFFF == R_X86_64_GLOB_DAT:
+                name = dynstr + struct.unpack_from("<I", data, symoff + 24 * (info >> 32))[0]
+                self.glob_dat[slot] = bytes(data[name:data.index(b"\0", name)]).decode()
         _, addr, off, _ = self.sections[".eh_frame_hdr"]
         version, _, count_enc, table_enc = data[off:off + 4]
         if (version, count_enc, table_enc) != (1, 0x03, 0x3B):
@@ -548,7 +556,7 @@ class Flow:
             if not preds:
                 if i > 0 and self.rows[i][3] in ("nop", "int3"):
                     continue  # alignment padding after an unconditional jump: unreachable
-                out.add("argument %s at entry" % r if i == 0 else
+                out.add(("argument %s at entry" % r + (" + %#x" % add if add else "")) if i == 0 else
                         "no predecessor at %#x for %s" % (self.rows[i][0], r))
                 continue
             for p in preds:
@@ -659,6 +667,238 @@ def slow_path_census(img, dec, refs, writers):
             raise AssertionError("exclusive slow path at %#x (%s %r) outside the writers" % (va, cls, defs))
         out.append({"site": "%#x" % va, "fde": "%#x" % lo, "rdi": sorted(defs), "class": cls})
     return sorted(out, key=lambda r: int(r["site"], 16))
+
+
+PURE_WRITES = ("mov", "lea", "movzx", "movsx", "movsxd", "movabs", "pop")
+C_TAIL = 0x28  # bytes from the lock word of a C (+0x6a8) to the end of C (0x6d0)
+SAFE_CALLEE = ("not read", "pass-through", "pointer field", "beyond C", "word only")
+
+
+def reads_reg(t, reg):
+    """Whether instruction text `t` reads 64-bit register `reg` (the destination of a pure write excluded)."""
+    mn, _, rest = (t[5:] if t.startswith("lock ") else t).partition(" ")
+    ops = rest.split(", ") if rest else []
+    if mn in ("xor", "sub") and len(ops) == 2 and ops[0] == ops[1]:
+        return False
+    for i, o in enumerate(ops):
+        if i == 0 and "[" not in o and (mn in PURE_WRITES or mn.startswith("set")):
+            continue
+        if any(SUB.get(tok) == reg for tok in re.findall(r"[a-z0-9]+", o)):
+            return True
+    return False
+
+
+def leaves(t, mn, lo, hi):
+    """A call, or a jmp that leaves the FDE (tail call)."""
+    m = re.fullmatch(r"jmp (0x[0-9a-f]+)", t)
+    return mn == "call" or (mn == "jmp" and not (m and lo <= int(m.group(1), 16) < hi))
+
+
+IMPORT_ARITY = {"clock_gettime": 2, "sched_yield": 0, "memcpy": 3, "memmove": 3}  # System V integer arguments
+
+
+def forward_use(img, dec, flow, k, t, reg, depth):
+    """Class of the use of `reg` by the target of the call or tail jump `t` at row k (two levels deep)."""
+    m2 = re.fullmatch(r"(?:call|jmp) (0x[0-9a-f]+)", t)
+    m3 = re.fullmatch(r"(?:call|jmp) qword ptr \[rip->(0x[0-9a-f]+)\]", t)
+    m4 = re.fullmatch(r"(?:call|jmp) (r\w+)", t)
+    slot = int(m3.group(1), 16) if m3 else None
+    if m4:
+        defs = flow.reaching(k, SUB[m4.group(1)])
+        ss = {int(mm.group(1), 16) for x in defs for mm in [re.fullmatch(r"load \[rip->(0x[0-9a-f]+)\]", x)] if mm}
+        slot = ss.pop() if len(ss) == 1 and len(defs) == 1 else None
+        if slot is None:
+            return "unresolved register call"
+    if slot is not None and slot in img.glob_dat:
+        name = img.glob_dat[slot]
+        if name not in IMPORT_ARITY:
+            return "import %s" % name
+        return "import %s: %s" % (name, "not an argument" if ARGS.index(reg) >= IMPORT_ARITY[name] else "argument")
+    target = int(m2.group(1), 16) if m2 else img.relative.get(slot)
+    if target is None:
+        return "unresolved"
+    if depth >= 2:
+        return "%#x not analysed" % target
+    return "%#x %s" % (target, argument_use(img, dec, target, reg, depth + 1)["class"])
+
+
+def argument_use(img, dec, target, reg, depth=0):
+    """What callee `target` does with the value of argument register `reg`: memory offsets it accesses through it,
+    whether it loads the qword there and dereferences that, and whether it reads or forwards it at all."""
+    rows = dec.rows(target)
+    lo, hi = rows[0][0], rows[-1][0] + rows[-1][1]
+    flow, entry = Flow(img, rows), "argument %s at entry" % reg
+    read, forwarded = False, []
+    disps, writes, loaded, deref = set(), set(), set(), []
+    for k, (a, _, t, mn) in enumerate(rows):
+        m = re.fullmatch(r"mov \w+, qword ptr \[(\w+)\]", t)
+        if m and SUB.get(m.group(1)) and entry in flow.reaching(k, SUB[m.group(1)]):
+            loaded.add("load [%s]" % m.group(1))
+    for k, (a, _, t, mn) in enumerate(rows):
+        if reads_reg(t, reg) and entry in flow.reaching(k, reg):
+            read = True
+        if leaves(t, mn, lo, hi):
+            forwarded += [(k, a, t, r) for r in ARGS if entry in flow.reaching(k, r)]
+        first = t.partition(" ")[2].split(", ")[0]
+        for m in re.finditer(r"\[(r(?!sp|ip)\w+)(?: \+ (0x[0-9a-f]+))?\]", t):
+            defs = flow.reaching(k, SUB[m.group(1)])
+            if entry in defs:
+                disps.add(int(m.group(2) or "0", 16))
+                if m.group(0) in first and mn not in NOT_STORES and not mn.startswith(("lea", "cmp", "test")):
+                    writes.add(int(m.group(2) or "0", 16))
+            elif defs and defs <= loaded:
+                deref.append(a)
+    fwd = ["%#x %s (%s): %s" % (a, t, r, forward_use(img, dec, flow, k, t, r, depth)) for k, a, t, r in forwarded[:8]]
+    if not read:
+        cls = "pass-through" if forwarded else "not read"
+        if forwarded and all(f.endswith((" not read", "not an argument")) for f in fwd):
+            cls = "not read"
+    elif deref:
+        cls = "pointer field"
+    elif disps and max(disps) >= C_TAIL:
+        cls = "beyond C"
+    elif disps <= {0}:
+        cls = "word only"
+    else:
+        cls = "inside C"
+    return {"class": cls, "read": read, "forwarded_to": fwd, "offsets": ["%#x" % d for d in sorted(disps)],
+            "writes": ["%#x" % d for d in sorted(writes)], "first_dereference": "%#x" % deref[0] if deref else None}
+
+
+def location_files(img, rows):
+    files = set()
+    for _, _, t, _ in rows:
+        for m in re.finditer(r"\[rip->(0x[0-9a-f]+)\]", t):
+            try:
+                files.add(location(img, int(m.group(1), 16))[0])
+            except (AssertionError, UnicodeDecodeError, IndexError, struct.error):
+                pass
+    return sorted(files)
+
+
+def constructor_flags(dec, readers):
+    """setne destinations in the functions that read the .data flag through slot 0x64e5bf8."""
+    out = {}
+    for lo in readers:
+        out[lo] = sorted({m.group(1) for _, _, t, _ in dec.rows(lo)
+                          for m in [re.fullmatch(r"setne byte ptr \[r(?!sp|ip)\w+ \+ (0x[0-9a-f]+)\]", t)] if m})
+    return out
+
+
+def pointer_census(img, dec, ops, flags):
+    """Every way the address of a [R + 0x6a8] word leaves its FDE (call arguments, stores, `add reg, 0x6a8`), and
+    every write of the word or of [R + 0x6b0, 0x6c9) that is not a lock instruction, in the FDEs that mention it."""
+    disp = LOCK_WORD
+    excl = {o["fde"] for o in ops if o["kind"] == "exclusive_acquire" and o["target"].startswith("on ")}
+    shared = {o["fde"] for o in ops if o["kind"] == "shared_acquire" and o["target"].startswith("on ")}
+    kind = lambda lo: ("exclusive writer" if lo in excl else "shared reader" if lo in shared else
+                       "constructor (flag %s)" % "/".join(flags[lo]) if lo in flags else "other")
+    fdes = fdes_with_disp(img, dec, disp)
+    _, addr, off, size = img.sections[".text"]
+    body, adds = bytes(img.data[off:off + size]), []
+    p = body.find(disp.to_bytes(4, "little"))
+    while p >= 0:
+        try:
+            for a, sz, t, _ in dec.rows(addr + p):
+                if a <= addr + p < a + sz:
+                    if re.fullmatch(r"add r(?!sp)\w+, %#x" % disp, t):
+                        adds.append(a)
+                    break
+        except AssertionError:
+            pass
+        p = body.find(disp.to_bytes(4, "little"), p + 1)
+    lea = re.compile(r"lea \w+, \[r(?!sp|ip)\w+ \+ %#x\]" % disp)
+    is_ptr = lambda d: bool(re.fullmatch(r"lea \[r(?!sp|ip)\w+ \+ %#x\]" % disp, d)) or (
+        d.endswith(" + %#x" % disp) and not d.startswith("lea [rsp"))
+    passed, spills, elsewhere, n_lea, writes, through = {}, collections.Counter(), [], 0, {}, {}
+    callee_cache = {}
+    for lo in sorted(set(fdes) | {img.fde(a)[0] for a in adds}):
+        rows = dec.rows(lo)
+        hi = rows[-1][0] + rows[-1][1]
+        sites = sum(1 for r in rows if lea.fullmatch(r[2]))
+        n_lea += sites
+        flow = Flow(img, rows)
+        for k, (a, _, t, mn) in enumerate(rows):
+            m = re.match(r"(\w+) (byte|word|dword|qword|xmmword) ptr \[r(?!sp|ip)\w+ \+ (0x[0-9a-f]+)\]", t)
+            if m and m.group(1) not in NOT_STORES + ("lea",) and not m.group(1).startswith(("cmp", "test", "ucom")):
+                d, w = int(m.group(3), 16), WIDTH[m.group(2)]
+                if d < disp + 0x21 and d + w > disp:
+                    writes.setdefault(lo, []).append("%#x %s" % (a, t))
+            mw = re.match(r"(\w+) (byte|word|dword|qword|xmmword) ptr \[(r(?!sp|ip)\w+)(?: \+ (0x[0-9a-f]+))?\]", t)
+            if mw and mw.group(1) not in NOT_STORES + ("lea",) and not mw.group(1).startswith(("cmp", "test", "ucom")):
+                for d in flow.reaching(k, SUB[mw.group(3)]):
+                    mp = re.fullmatch(r"lea \[r(?!sp|ip)\w+ \+ (0x[0-9a-f]+)\]", d)
+                    if mp and disp <= int(mp.group(1), 16) <= disp + 0x20:
+                        through.setdefault(lo, set()).add(int(mp.group(1), 16) + int(mw.group(4) or "0", 16))
+            if not (sites or lo not in fdes):
+                continue
+            if leaves(t, mn, lo, hi):
+                for reg in ARGS:
+                    if not any(is_ptr(d) for d in flow.reaching(k, reg)):
+                        continue
+                    m2 = re.fullmatch(r"(?:call|jmp) (0x[0-9a-f]+)", t)
+                    m3 = re.fullmatch(r"(?:call|jmp) qword ptr \[rip->(0x[0-9a-f]+)\]", t)
+                    m4 = re.fullmatch(r"(?:call|jmp) (r\w+)", t)
+                    slot = int(m3.group(1), 16) if m3 else None
+                    if m4:
+                        defs = flow.reaching(k, SUB[m4.group(1)])
+                        ss = {int(mm.group(1), 16) for x in defs
+                              for mm in [re.fullmatch(r"load \[rip->(0x[0-9a-f]+)\]", x)] if mm}
+                        slot = ss.pop() if len(ss) == 1 and len(defs) == 1 else None
+                    if slot is not None and slot in img.glob_dat:
+                        callee = "import %s (GLOB_DAT %#x)" % (img.glob_dat[slot], slot)
+                        size = flow.reaching(k, "rdx")
+                        if all(re.fullmatch(r"const 0x[0-9a-f]+", x) and int(x[6:], 16) > C_TAIL for x in size):
+                            use = {"class": "beyond C", "size": sorted(size)}
+                        elif any(f.endswith("collections/btree/node.rs") for f in location_files(img, rows)):
+                            use = {"class": "btree node", "size": sorted(size)}
+                        else:
+                            use = {"class": "unclassified import", "size": sorted(size)}
+                    else:
+                        target = int(m2.group(1), 16) if m2 else img.relative.get(slot) if slot else None
+                        if target is None:
+                            raise AssertionError("unresolved callee of a +%#x pointer at %#x: %s" % (disp, a, t))
+                        callee = "%#x" % target + (" (slot %#x)" % slot if slot else "")
+                        if (target, reg) not in callee_cache:
+                            callee_cache[target, reg] = argument_use(img, dec, target, reg)
+                        use = callee_cache[target, reg]
+                    rec = passed.setdefault("%s %s" % (callee, reg), {"class": set(), "sites": [], "fdes": set()})
+                    rec["class"].add(use["class"])
+                    rec["sites"].append("%#x" % a)
+                    rec["fdes"].add(kind(lo))
+                    rec["use"] = {k2: v2 for k2, v2 in use.items() if k2 not in ("class", "size")}
+                    rec.setdefault("sizes", set()).update(use.get("size", []))
+            m = re.fullmatch(r"mov qword ptr \[(.+?)\], (r\w+)", t)
+            if m and SUB.get(m.group(2)) and any(is_ptr(d) for d in flow.reaching(k, SUB[m.group(2)])):
+                if m.group(1).startswith("rsp"):
+                    spills[kind(lo)] += 1
+                else:
+                    elsewhere.append("%#x %s" % (a, t))
+    out_passed = {}
+    for key, rec in sorted(passed.items()):
+        cls = sorted(rec["class"])
+        if not set(cls) <= set(SAFE_CALLEE) | {"btree node"}:
+            raise AssertionError("a +%#x pointer reaches %s (%s)" % (disp, key, cls))
+        out_passed[key] = {"class": "/".join(cls), "sites": len(rec["sites"]), "first_site": rec["sites"][0],
+                           "callers": sorted(rec["fdes"]), **rec["use"],
+                           **({"sizes": sorted(rec["sizes"])} if rec["sizes"] else {})}
+    if elsewhere:
+        raise AssertionError("a +%#x pointer is stored outside the stack frame: %r" % (disp, elsewhere))
+    out_writes = {}
+    for lo, ws in sorted(writes.items()):
+        word = [w for w in ws if int(re.search(r"\+ (0x[0-9a-f]+)\]", w).group(1), 16) < disp + 8]
+        out_writes["%#x" % lo] = {"kind": kind(lo), "word": word, "after_word": [w for w in ws if w not in word],
+                                  "covers_flag_0x6c8": any(int(re.search(r"\+ (0x[0-9a-f]+)\]", w).group(1), 16)
+                                                           + WIDTH[re.search(r"(\w+) ptr", w).group(1)] > disp + 0x20
+                                                           for w in ws),
+                                  "sources": ["/".join(f.split("/")[-2:]) for f in location_files(img, dec.rows(lo))][:4]}
+    c_like = [lo for lo, r in out_writes.items() if r["kind"] in ("constructor (flag 0x6c8)",)]
+    if c_like != ["%#x" % CONSTRUCTOR]:
+        raise AssertionError("writers of a +0x6c8-flag lock word without a lock: %r" % c_like)
+    return {"fdes": len(fdes), "lea_sites": n_lea, "add_sites": ["%#x" % a for a in adds],
+            "passed": out_passed, "stack_spills": dict(spills), "plain_writes": out_writes,
+            "writes_through_lea": {"%#x" % lo: {"kind": kind(lo), "offsets": ["%#x" % d for d in sorted(ds)]}
+                                       for lo, ds in sorted(through.items())}}
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -875,6 +1115,12 @@ def derive(img, census=True, emulation=True):
                 f["entry_flag_offset"] is None for f in feats):
             raise AssertionError("writers consistent with C: %r / %r / %r" % (match, same_flag, feats))
         rec["slow_path_census"] = slow_path_census(img, dec, refs, writers)
+        flags = constructor_flags(dec, [int(x, 16) for x in rec["flag_static"]["reader_fdes"]])
+        rec["constructor_flags"] = {"%#x" % k: f for k, f in sorted(flags.items())}
+        sixc8 = [k for k, f in sorted(flags.items()) if "%#x" % WRITER_FLAG_OF_C in f]
+        if sixc8 != [CONSTRUCTOR]:
+            raise AssertionError("constructors that initialise a +0x6c8 flag: %r" % sixc8)
+        rec["pointer_census"] = pointer_census(img, dec, ops[LOCK_WORD], flags)
         want = {"0x2a5c2e0": ["0x29d5b6c jmp 0x2a5c2e0", "0x29d62d3 call 0x2a5c2e0"],
                 "0x29d5ae0": ["0x2969610 call 0x29d5ae0"],
                 "0x2504af0": ["0x2aed998 call 0x2504af0", "0x2cb8fb8 call 0x2504af0"]}
@@ -953,6 +1199,10 @@ CONTROLS = [
     ("init copy 2 resume-path cache object +0x13e0 -> +0x13e8", False,
      [(0x2CB99BF, "4c8db3e0130000", "4c8db3e8130000")]),
     ("writer 0x2a5d6a0 entry flag +0x718 -> +0x6c8", True, [(0x2A5D707, "0fb68318070000", "0fb683c8060000")]),
+    # Pointer census: a second +0x6c8 constructor, a copy that fits inside C, and an Arc field read as a lock word.
+    ("constructor 0x2505040 flag +0x730 -> +0x6c8", True, [(0x25054D5, "410f958730070000", "410f9587c8060000")]),
+    ("constructor 0x2505040 memcpy size 0x88 -> 0x20", True, [(0x2505429, "ba88000000", "ba20000000")]),
+    ("Arc drop 0x5a8c9f0 mov rbx, [rdi] -> mov rbx, rdi", True, [(0x5A8C9F4, "488b1f", "4889fb")]),
     ("guard error word 0x156 -> 0x157", False, [(0x238303B, "66c78424100100005601", "66c78424100100005701")]),
     ("Clearinghouses::get Location line 11 -> 12", False, ("data", LOC_GET + 16, b"\x0c")),
     ("builder context blp +0x670 -> +0x678", False, [(0x238305A, "4981c470060000", "4981c478060000")]),
@@ -1012,6 +1262,14 @@ def main():
     print("vector writers: constructor 0x2504af0 <- %s; update 0x2a5c2e0 <- 0x29d5ae0 <- 0x2969610 in 0x2969340; "
           "drop glue %s" % (", ".join(records["references"]["0x2504af0"]), ", ".join("%#x" % d for d in DROPS)))
     print("builder context: %s" % "; ".join(records["context"]["words"]))
+    pc = records["pointer_census"]
+    by_class = collections.Counter()
+    for rec in pc["passed"].values():
+        by_class[rec["class"]] += rec["sites"]
+    print("pointer census: %d FDEs, %d lea and %d add sites; passed to callees: %s; stack spills %s; "
+          "plain word writes in %d FDEs" % (pc["fdes"], pc["lea_sites"], len(pc["add_sites"]),
+                                            dict(sorted(by_class.items())), pc["stack_spills"],
+                                            len(pc["plain_writes"])))
     emu = records["emulation"]
     print("emulation: %d constructor and %d update vectors match their claims" % (
         len(emu["constructor"]), len(emu["update"])))

@@ -1,0 +1,476 @@
+RE-007 #3916 node115 risk question rmp-serde serializers, run on 2026-12-17
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-rmp/verify.py --write
+RE-007-node115-risk-question-rmp: 2/2 complete FDEs relocation-qualified (0 raw-equal), 956 target bytes, 854 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 6 negative controls rejected
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+ --> src/main.rs:3:5
+  |
+3 | use serde::Serialize;
+  |     ^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-rmp/verify.py --rebuild --report
+node115-risk-question-rmp-3c03730 0x3c03730..0x3c038f1 status=relocation-qualified built=449 target=449
+  reloc +0x0033 kind=4  addend=-4  built=00000000 target=69bf1400 -> 0x3d4f6d0 _ZN3rmp6encode13write_map_len17h2578ea046955427bE
+  reloc +0x0062 kind=4  addend=-4  built=00000000 target=daca1400 -> 0x3d50270 _ZN3rmp6encode15write_array_len17h39819d25334bfd05E
+  reloc +0x0082 kind=2  addend=-4  built=00000000 target=167abbfc -> 0x7bb1cc .rodata..Lanon.1612b056c2d879737811909cc563a88b.1
+  reloc +0x008f kind=4  addend=-4  built=00000000 target=4d295c00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
+  reloc +0x00a7 kind=4  addend=-4  built=00000000 target=35295c00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
+  reloc +0x00c7 kind=2  addend=-4  built=00000000 target=6e75bbfc -> 0x7bad69 .rodata..Lanon.1612b056c2d879737811909cc563a88b.2
+  reloc +0x00d4 kind=4  addend=-4  built=00000000 target=08295c00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
+  reloc +0x00ec kind=4  addend=-4  built=00000000 target=f0285c00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
+  reloc +0x0104 kind=2  addend=-4  built=00000000 target=216fbbfc -> 0x7ba759 .rodata..Lanon.1612b056c2d879737811909cc563a88b.3
+  reloc +0x0111 kind=4  addend=-4  built=00000000 target=cb285c00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
+  reloc +0x0126 kind=4  addend=-4  built=00000000 target=86df1400 -> 0x3d517e0 _ZN3rmp6encode4uint10write_uint17heabe91774d9e16ccE
+  reloc +0x013e kind=2  addend=-4  built=00000000 target=2863bbfc -> 0x7b9b9a .rodata..Lanon.1612b056c2d879737811909cc563a88b.4
+  reloc +0x014b kind=4  addend=-4  built=00000000 target=91285c00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
+  reloc +0x0163 kind=4  addend=-4  built=00000000 target=c9225700 -> 0x4175b60 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hd4211ab32d99517eE
+  bytes=449 raw_equal=403 relocation_field=56 non_relocation_differences=[]
+node115-risk-question-rmp-3c0bfe0 0x3c0bfe0..0x3c0c1db status=relocation-qualified built=507 target=507
+  reloc +0x0033 kind=4  addend=-4  built=00000000 target=b9361400 -> 0x3d4f6d0 _ZN3rmp6encode13write_map_len17h2578ea046955427bE
+  reloc +0x0062 kind=4  addend=-4  built=00000000 target=2a421400 -> 0x3d50270 _ZN3rmp6encode15write_array_len17h39819d25334bfd05E
+  reloc +0x0082 kind=2  addend=-4  built=00000000 target=66f1bafc -> 0x7bb1cc .rodata..Lanon.1612b056c2d879737811909cc563a88b.1
+  reloc +0x008f kind=4  addend=-4  built=00000000 target=9da05b00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
+  reloc +0x00a7 kind=4  addend=-4  built=00000000 target=85a05b00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
+  reloc +0x00c7 kind=2  addend=-4  built=00000000 target=beecbafc -> 0x7bad69 .rodata..Lanon.1612b056c2d879737811909cc563a88b.2
+  reloc +0x00d4 kind=4  addend=-4  built=00000000 target=58a05b00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
+  reloc +0x00ec kind=4  addend=-4  built=00000000 target=40a05b00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
+  reloc +0x0104 kind=2  addend=-4  built=00000000 target=71e6bafc -> 0x7ba759 .rodata..Lanon.1612b056c2d879737811909cc563a88b.3
+  reloc +0x0111 kind=4  addend=-4  built=00000000 target=1ba05b00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
+  reloc +0x012a kind=4  addend=-4  built=00000000 target=d2561400 -> 0x3d517e0 _ZN3rmp6encode4uint10write_uint17heabe91774d9e16ccE
+  reloc +0x0142 kind=2  addend=-4  built=00000000 target=74dabafc -> 0x7b9b9a .rodata..Lanon.1612b056c2d879737811909cc563a88b.4
+  reloc +0x014f kind=4  addend=-4  built=00000000 target=dd9f5b00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
+  reloc +0x0164 kind=4  addend=-4  built=00000000 target=98065700 -> 0x417c7e0 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h3f68f200bc08d55eE
+  reloc +0x017c kind=2  addend=-4  built=00000000 target=f5e0bafc -> 0x7ba255 .rodata..Lanon.1612b056c2d879737811909cc563a88b.5
+  reloc +0x0189 kind=4  addend=-4  built=00000000 target=a39f5b00 -> 0x41c6110 _ZN3rmp6encode3str9write_str17h1f4d724b80cba2c3E
+  reloc +0x01a1 kind=4  addend=-4  built=00000000 target=db995600 -> 0x4175b60 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hd4211ab32d99517eE
+  bytes=507 raw_equal=451 relocation_field=68 non_relocation_differences=[]
+RE-007-node115-risk-question-rmp: 2/2 complete FDEs relocation-qualified (0 raw-equal), 956 target bytes, 854 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 6 negative controls rejected, rebuild identical
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+ --> src/main.rs:3:5
+  |
+3 | use serde::Serialize;
+  |     ^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-rmp/negatives.py
+a) Question.u plain u64: built 510 B, target 507 B: extent mismatch (not qualified)
+b) fn pointer instance only: built 954 B, target 507 B: extent mismatch (not qualified)
+c) Question key s: built 507 B, relocation_qualified=False
+d) QuestionSpec.u plain u64: built 452 B, target 449 B: extent mismatch (not qualified)
+negative variants rejected: 4/4
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+ --> src/main.rs:3:5
+  |
+3 | use serde::Serialize;
+  |     ^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+ --> src/main.rs:3:5
+  |
+3 | use serde::Serialize;
+  |     ^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+ --> src/main.rs:3:5
+  |
+3 | use serde::Serialize;
+  |     ^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+exit 0
+
+$ bash research/work-items/RE-007-node115-risk-question-rmp/cfi.sh > work/risk-question-rmp-cfi.txt && cat work/risk-question-rmp-cfi.txt
+built FDE rows (pc ranges are section-relative)
+00000018 0000000000000048 0000001c FDE cie=00000000 pc=0000000000000000..00000000000001fb
+   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
+0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
+0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
+0000000000000003 rsp+24   u     u     u     u     u     u     c-8   
+0000000000000005 rsp+32   u     u     u     u     u     u     c-8   
+0000000000000007 rsp+40   u     u     u     u     u     u     c-8   
+0000000000000009 rsp+48   u     u     u     u     u     u     c-8   
+000000000000000a rsp+56   u     u     u     u     u     u     c-8   
+000000000000000e rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000001c7 rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000001c8 rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000001ca rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000001cc rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000001ce rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000001d0 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000001d1 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+00000000000001d2 rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+
+00000064 0000000000000048 00000068 FDE cie=00000000 pc=0000000000000000..00000000000001c1
+   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
+0000000000000000 rsp+8    u     u     u     u     u     u     c-8   
+0000000000000001 rsp+16   u     u     u     u     u     u     c-8   
+0000000000000003 rsp+24   u     u     u     u     u     u     c-8   
+0000000000000005 rsp+32   u     u     u     u     u     u     c-8   
+0000000000000007 rsp+40   u     u     u     u     u     u     c-8   
+0000000000000009 rsp+48   u     u     u     u     u     u     c-8   
+000000000000000a rsp+56   u     u     u     u     u     u     c-8   
+000000000000000e rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000000018d rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+000000000000018e rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000190 rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000192 rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000194 rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000196 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000197 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000000000198 rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+
+target FDE rows
+001a9198 0000000000000048 001a919c FDE cie=00000000 pc=0000000003c03730..0000000003c038f1
+   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
+0000000003c03730 rsp+8    u     u     u     u     u     u     c-8   
+0000000003c03731 rsp+16   u     u     u     u     u     u     c-8   
+0000000003c03733 rsp+24   u     u     u     u     u     u     c-8   
+0000000003c03735 rsp+32   u     u     u     u     u     u     c-8   
+0000000003c03737 rsp+40   u     u     u     u     u     u     c-8   
+0000000003c03739 rsp+48   u     u     u     u     u     u     c-8   
+0000000003c0373a rsp+56   u     u     u     u     u     u     c-8   
+0000000003c0373e rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c038bd rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c038be rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c038c0 rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c038c2 rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c038c4 rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c038c6 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c038c7 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c038c8 rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+
+001a9c8c 0000000000000048 001a9c90 FDE cie=00000000 pc=0000000003c0bfe0..0000000003c0c1db
+   LOC           CFA      rbx   rbp   r12   r13   r14   r15   ra    
+0000000003c0bfe0 rsp+8    u     u     u     u     u     u     c-8   
+0000000003c0bfe1 rsp+16   u     u     u     u     u     u     c-8   
+0000000003c0bfe3 rsp+24   u     u     u     u     u     u     c-8   
+0000000003c0bfe5 rsp+32   u     u     u     u     u     u     c-8   
+0000000003c0bfe7 rsp+40   u     u     u     u     u     u     c-8   
+0000000003c0bfe9 rsp+48   u     u     u     u     u     u     c-8   
+0000000003c0bfea rsp+56   u     u     u     u     u     u     c-8   
+0000000003c0bfee rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c0c1a7 rsp+56   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c0c1a8 rsp+48   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c0c1aa rsp+40   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c0c1ac rsp+32   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c0c1ae rsp+24   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c0c1b0 rsp+16   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c0c1b1 rsp+8    c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+0000000003c0c1b2 rsp+80   c-56  c-16  c-48  c-40  c-32  c-24  c-8   
+
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+ --> src/main.rs:3:5
+  |
+3 | use serde::Serialize;
+  |     ^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-rmp/cfi_compare.py < work/risk-question-rmp-cfi.txt
+FDE size 0x1c1: 16 rows, equal to target: True
+FDE size 0x1fb: 16 rows, equal to target: True
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-question-rmp/callers.py 0x3c03730 0x3c0bfe0
+0x3c03730 call/jmp rel32 sites 1 [('0x413e933', '0x413e790', 1243)]
+0x3c03730 R_X86_64_RELATIVE pointers 0 []
+0x3c0bfe0 call/jmp rel32 sites 1 [('0x415e8ae', '0x415e620', 1957)]
+0x3c0bfe0 R_X86_64_RELATIVE pointers 0 []
+exit 0
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x3c03730 --stop-address=0x3c038f1 artifacts/node/115/hl-node | tail -n +7
+0000000003c03730 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144d00>:
+ 3c03730:	push   rbp
+ 3c03731:	push   r15
+ 3c03733:	push   r14
+ 3c03735:	push   r13
+ 3c03737:	push   r12
+ 3c03739:	push   rbx
+ 3c0373a:	sub    rsp,0x18
+ 3c0373e:	mov    r15,rdx
+ 3c03741:	mov    r14,rsi
+ 3c03744:	mov    rbx,rdi
+ 3c03747:	movabs rbp,0x8000000000000000
+ 3c03751:	cmp    BYTE PTR [rdx+0xb],0x0
+ 3c03755:	je     3c03786 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144caa>
+ 3c03757:	mov    rdi,rsp
+ 3c0375a:	mov    rsi,r15
+ 3c0375d:	mov    edx,0x4
+ 3c03762:	call   3d4f6d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ff8d60>
+ 3c03767:	mov    rax,QWORD PTR [rsp]
+ 3c0376b:	cmp    rax,0x2
+ 3c0376f:	je     3c037a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144c90>
+ 3c03771:	mov    rcx,QWORD PTR [rsp+0x8]
+ 3c03776:	mov    QWORD PTR [rbx],rbp
+ 3c03779:	mov    QWORD PTR [rbx+0x8],rax
+ 3c0377d:	mov    QWORD PTR [rbx+0x10],rcx
+ 3c03781:	jmp    3c038b6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144b7a>
+ 3c03786:	mov    rdi,rsp
+ 3c03789:	mov    rsi,r15
+ 3c0378c:	mov    edx,0x4
+ 3c03791:	call   3d50270 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ff81c0>
+ 3c03796:	mov    rax,QWORD PTR [rsp]
+ 3c0379a:	cmp    rax,0x2
+ 3c0379e:	jne    3c03771 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144cbf>
+ 3c037a0:	mov    r12,QWORD PTR [r14+0x8]
+ 3c037a4:	mov    r13,QWORD PTR [r14+0x10]
+ 3c037a8:	cmp    BYTE PTR [r15+0xb],0x1
+ 3c037ad:	jne    3c037cd <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144c63>
+ 3c037af:	lea    rsi,[rip+0xfffffffffcbb7a16]        # 7bb1cc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558d264>
+ 3c037b6:	mov    edx,0x1
+ 3c037bb:	mov    rdi,r15
+ 3c037be:	call   41c6110 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b82320>
+ 3c037c3:	cmp    rax,0x2
+ 3c037c7:	jne    3c038ab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144b85>
+ 3c037cd:	mov    rdi,r15
+ 3c037d0:	mov    rsi,r12
+ 3c037d3:	mov    rdx,r13
+ 3c037d6:	call   41c6110 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b82320>
+ 3c037db:	cmp    rax,0x2
+ 3c037df:	jne    3c038ab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144b85>
+ 3c037e5:	mov    r12,QWORD PTR [r14+0x20]
+ 3c037e9:	mov    r13,QWORD PTR [r14+0x28]
+ 3c037ed:	cmp    BYTE PTR [r15+0xb],0x1
+ 3c037f2:	jne    3c03812 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144c1e>
+ 3c037f4:	lea    rsi,[rip+0xfffffffffcbb756e]        # 7bad69 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558d6c7>
+ 3c037fb:	mov    edx,0x1
+ 3c03800:	mov    rdi,r15
+ 3c03803:	call   41c6110 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b82320>
+ 3c03808:	cmp    rax,0x2
+ 3c0380c:	jne    3c038ab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144b85>
+ 3c03812:	mov    rdi,r15
+ 3c03815:	mov    rsi,r12
+ 3c03818:	mov    rdx,r13
+ 3c0381b:	call   41c6110 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b82320>
+ 3c03820:	cmp    rax,0x2
+ 3c03824:	jne    3c038ab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144b85>
+ 3c0382a:	cmp    BYTE PTR [r15+0xb],0x1
+ 3c0382f:	jne    3c0384b <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144be5>
+ 3c03831:	lea    rsi,[rip+0xfffffffffcbb6f21]        # 7ba759 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558dcd7>
+ 3c03838:	mov    edx,0x1
+ 3c0383d:	mov    rdi,r15
+ 3c03840:	call   41c6110 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b82320>
+ 3c03845:	cmp    rax,0x2
+ 3c03849:	jne    3c038ab <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144b85>
+ 3c0384b:	mov    rdx,QWORD PTR [r14+0x30]
+ 3c0384f:	mov    rdi,rsp
+ 3c03852:	mov    rsi,r15
+ 3c03855:	call   3d517e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ff6c50>
+ 3c0385a:	mov    rax,QWORD PTR [rsp]
+ 3c0385e:	cmp    rax,0x2
+ 3c03862:	jne    3c038a6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144b8a>
+ 3c03864:	cmp    BYTE PTR [r15+0xb],0x1
+ 3c03869:	jne    3c03885 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144bab>
+ 3c0386b:	lea    rsi,[rip+0xfffffffffcbb6328]        # 7b9b9a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558e896>
+ 3c03872:	mov    edx,0x1
+ 3c03877:	mov    rdi,r15
+ 3c0387a:	call   41c6110 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b82320>
+ 3c0387f:	cmp    rax,0x2
+ 3c03883:	jne    3c038c8 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144b68>
+ 3c03885:	add    r14,0x38
+ 3c03889:	mov    rdi,rsp
+ 3c0388c:	mov    rsi,r15
+ 3c0388f:	mov    rdx,r14
+ 3c03892:	call   4175b60 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1bd28d0>
+ 3c03897:	add    rbp,0x4
+ 3c0389b:	cmp    QWORD PTR [rsp],rbp
+ 3c0389f:	jne    3c038d6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144b5a>
+ 3c038a1:	mov    QWORD PTR [rbx],rbp
+ 3c038a4:	jmp    3c038b6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144b7a>
+ 3c038a6:	mov    rdx,QWORD PTR [rsp+0x8]
+ 3c038ab:	mov    QWORD PTR [rbx],rbp
+ 3c038ae:	mov    QWORD PTR [rbx+0x8],rax
+ 3c038b2:	mov    QWORD PTR [rbx+0x10],rdx
+ 3c038b6:	mov    rax,rbx
+ 3c038b9:	add    rsp,0x18
+ 3c038bd:	pop    rbx
+ 3c038be:	pop    r12
+ 3c038c0:	pop    r13
+ 3c038c2:	pop    r14
+ 3c038c4:	pop    r15
+ 3c038c6:	pop    rbp
+ 3c038c7:	ret
+ 3c038c8:	mov    QWORD PTR [rsp],rbp
+ 3c038cc:	mov    QWORD PTR [rsp+0x8],rax
+ 3c038d1:	mov    QWORD PTR [rsp+0x10],rdx
+ 3c038d6:	mov    rax,QWORD PTR [rsp+0x10]
+ 3c038db:	mov    QWORD PTR [rbx+0x10],rax
+ 3c038df:	mov    rax,QWORD PTR [rsp]
+ 3c038e3:	mov    QWORD PTR [rbx],rax
+ 3c038e6:	mov    rax,QWORD PTR [rsp+0x8]
+ 3c038eb:	mov    QWORD PTR [rbx+0x8],rax
+ 3c038ef:	jmp    3c038b6 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x2144b7a>
+exit 0
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x3c0bfe0 --stop-address=0x3c0c1db artifacts/node/115/hl-node | tail -n +7
+0000000003c0bfe0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c450>:
+ 3c0bfe0:	push   rbp
+ 3c0bfe1:	push   r15
+ 3c0bfe3:	push   r14
+ 3c0bfe5:	push   r13
+ 3c0bfe7:	push   r12
+ 3c0bfe9:	push   rbx
+ 3c0bfea:	sub    rsp,0x18
+ 3c0bfee:	mov    r15,rdx
+ 3c0bff1:	mov    r14,rsi
+ 3c0bff4:	mov    rbx,rdi
+ 3c0bff7:	movabs rbp,0x8000000000000000
+ 3c0c001:	cmp    BYTE PTR [rdx+0xb],0x0
+ 3c0c005:	je     3c0c036 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c3fa>
+ 3c0c007:	mov    rdi,rsp
+ 3c0c00a:	mov    rsi,r15
+ 3c0c00d:	mov    edx,0x5
+ 3c0c012:	call   3d4f6d0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ff8d60>
+ 3c0c017:	mov    rax,QWORD PTR [rsp]
+ 3c0c01b:	cmp    rax,0x2
+ 3c0c01f:	je     3c0c050 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c3e0>
+ 3c0c021:	mov    rcx,QWORD PTR [rsp+0x8]
+ 3c0c026:	mov    QWORD PTR [rbx],rbp
+ 3c0c029:	mov    QWORD PTR [rbx+0x8],rax
+ 3c0c02d:	mov    QWORD PTR [rbx+0x10],rcx
+ 3c0c031:	jmp    3c0c1a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c290>
+ 3c0c036:	mov    rdi,rsp
+ 3c0c039:	mov    rsi,r15
+ 3c0c03c:	mov    edx,0x5
+ 3c0c041:	call   3d50270 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ff81c0>
+ 3c0c046:	mov    rax,QWORD PTR [rsp]
+ 3c0c04a:	cmp    rax,0x2
+ 3c0c04e:	jne    3c0c021 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c40f>
+ 3c0c050:	mov    r12,QWORD PTR [r14+0x8]
+ 3c0c054:	mov    r13,QWORD PTR [r14+0x10]
+ 3c0c058:	cmp    BYTE PTR [r15+0xb],0x1
+ 3c0c05d:	jne    3c0c07d <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c3b3>
+ 3c0c05f:	lea    rsi,[rip+0xfffffffffcbaf166]        # 7bb1cc <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558d264>
+ 3c0c066:	mov    edx,0x1
+ 3c0c06b:	mov    rdi,r15
+ 3c0c06e:	call   41c6110 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b82320>
+ 3c0c073:	cmp    rax,0x2
+ 3c0c077:	jne    3c0c195 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c29b>
+ 3c0c07d:	mov    rdi,r15
+ 3c0c080:	mov    rsi,r12
+ 3c0c083:	mov    rdx,r13
+ 3c0c086:	call   41c6110 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b82320>
+ 3c0c08b:	cmp    rax,0x2
+ 3c0c08f:	jne    3c0c195 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c29b>
+ 3c0c095:	mov    r12,QWORD PTR [r14+0x20]
+ 3c0c099:	mov    r13,QWORD PTR [r14+0x28]
+ 3c0c09d:	cmp    BYTE PTR [r15+0xb],0x1
+ 3c0c0a2:	jne    3c0c0c2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c36e>
+ 3c0c0a4:	lea    rsi,[rip+0xfffffffffcbaecbe]        # 7bad69 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558d6c7>
+ 3c0c0ab:	mov    edx,0x1
+ 3c0c0b0:	mov    rdi,r15
+ 3c0c0b3:	call   41c6110 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b82320>
+ 3c0c0b8:	cmp    rax,0x2
+ 3c0c0bc:	jne    3c0c195 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c29b>
+ 3c0c0c2:	mov    rdi,r15
+ 3c0c0c5:	mov    rsi,r12
+ 3c0c0c8:	mov    rdx,r13
+ 3c0c0cb:	call   41c6110 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b82320>
+ 3c0c0d0:	cmp    rax,0x2
+ 3c0c0d4:	jne    3c0c195 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c29b>
+ 3c0c0da:	cmp    BYTE PTR [r15+0xb],0x1
+ 3c0c0df:	jne    3c0c0ff <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c331>
+ 3c0c0e1:	lea    rsi,[rip+0xfffffffffcbae671]        # 7ba759 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558dcd7>
+ 3c0c0e8:	mov    edx,0x1
+ 3c0c0ed:	mov    rdi,r15
+ 3c0c0f0:	call   41c6110 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b82320>
+ 3c0c0f5:	cmp    rax,0x2
+ 3c0c0f9:	jne    3c0c195 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c29b>
+ 3c0c0ff:	mov    rdx,QWORD PTR [r14+0x30]
+ 3c0c103:	mov    rdi,rsp
+ 3c0c106:	mov    rsi,r15
+ 3c0c109:	call   3d517e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1ff6c50>
+ 3c0c10e:	mov    rax,QWORD PTR [rsp]
+ 3c0c112:	cmp    rax,0x2
+ 3c0c116:	jne    3c0c190 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c2a0>
+ 3c0c118:	cmp    BYTE PTR [r15+0xb],0x1
+ 3c0c11d:	jne    3c0c139 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c2f7>
+ 3c0c11f:	lea    rsi,[rip+0xfffffffffcbada74]        # 7b9b9a <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558e896>
+ 3c0c126:	mov    edx,0x1
+ 3c0c12b:	mov    rdi,r15
+ 3c0c12e:	call   41c6110 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b82320>
+ 3c0c133:	cmp    rax,0x2
+ 3c0c137:	jne    3c0c1b2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c27e>
+ 3c0c139:	lea    rdx,[r14+0x38]
+ 3c0c13d:	mov    rdi,rsp
+ 3c0c140:	mov    rsi,r15
+ 3c0c143:	call   417c7e0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1bcbc50>
+ 3c0c148:	lea    r12,[rbp+0x4]
+ 3c0c14c:	cmp    QWORD PTR [rsp],r12
+ 3c0c150:	jne    3c0c1c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c270>
+ 3c0c152:	cmp    BYTE PTR [r15+0xb],0x1
+ 3c0c157:	jne    3c0c173 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c2bd>
+ 3c0c159:	lea    rsi,[rip+0xfffffffffcbae0f5]        # 7ba255 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x558e1db>
+ 3c0c160:	mov    edx,0x2
+ 3c0c165:	mov    rdi,r15
+ 3c0c168:	call   41c6110 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1b82320>
+ 3c0c16d:	cmp    rax,0x2
+ 3c0c171:	jne    3c0c1b2 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c27e>
+ 3c0c173:	add    r14,0x50
+ 3c0c177:	mov    rdi,rsp
+ 3c0c17a:	mov    rsi,r15
+ 3c0c17d:	mov    rdx,r14
+ 3c0c180:	call   4175b60 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x1bd28d0>
+ 3c0c185:	cmp    QWORD PTR [rsp],r12
+ 3c0c189:	jne    3c0c1c0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c270>
+ 3c0c18b:	mov    QWORD PTR [rbx],r12
+ 3c0c18e:	jmp    3c0c1a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c290>
+ 3c0c190:	mov    rdx,QWORD PTR [rsp+0x8]
+ 3c0c195:	mov    QWORD PTR [rbx],rbp
+ 3c0c198:	mov    QWORD PTR [rbx+0x8],rax
+ 3c0c19c:	mov    QWORD PTR [rbx+0x10],rdx
+ 3c0c1a0:	mov    rax,rbx
+ 3c0c1a3:	add    rsp,0x18
+ 3c0c1a7:	pop    rbx
+ 3c0c1a8:	pop    r12
+ 3c0c1aa:	pop    r13
+ 3c0c1ac:	pop    r14
+ 3c0c1ae:	pop    r15
+ 3c0c1b0:	pop    rbp
+ 3c0c1b1:	ret
+ 3c0c1b2:	mov    QWORD PTR [rsp],rbp
+ 3c0c1b6:	mov    QWORD PTR [rsp+0x8],rax
+ 3c0c1bb:	mov    QWORD PTR [rsp+0x10],rdx
+ 3c0c1c0:	mov    rax,QWORD PTR [rsp+0x10]
+ 3c0c1c5:	mov    QWORD PTR [rbx+0x10],rax
+ 3c0c1c9:	mov    rax,QWORD PTR [rsp]
+ 3c0c1cd:	mov    QWORD PTR [rbx],rax
+ 3c0c1d0:	mov    rax,QWORD PTR [rsp+0x8]
+ 3c0c1d5:	mov    QWORD PTR [rbx+0x8],rax
+ 3c0c1d9:	jmp    3c0c1a0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x213c290>
+exit 0

@@ -1,0 +1,34 @@
+RE-001-node115-foundation-api-url Issue #3906
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+rustc 1.95.0 (59807616e 2026-04-14)
+All 79 L1Map extents already registered
+node115-foundation-api-154afa0 1036 foundation
+node115-foundation-api-1551630 129 foundation
+node115-foundation-api-1560930 29 rust-core
+Already registered ['node115-rsc-1543f50']
+Already registered ['node115-rsc-154d160']
+bash research/work-items/RE-001-node115-foundation-api-url/build.sh work/api-route-a work/pack-replay/release/deps
+python3 -B research/work-items/RE-001-node115-foundation-api-url/verify.py work/api-route-a
+Display 129/129 and socket adapter 29/29 raw equal after placement
+Rejected 5 body mutations, 48 redirected fields, 15 slot changes, 11 site changes and 39 data changes.
+Foundation {'bytes': 1165, 'raw_equal_bytes': 1015, 'relocation_bytes': 152, 'non_relocation_bytes': 1013, 'equal_non_relocation_bytes': 1013, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Dependencies {'bytes': 211, 'raw_equal_bytes': 171, 'relocation_bytes': 40, 'non_relocation_bytes': 171, 'equal_non_relocation_bytes': 171, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+bash research/work-items/RE-001-node115-foundation-api-url/build.sh work/api-route-b work/pack-replay/release/deps
+python3 -B research/work-items/RE-001-node115-foundation-api-url/verify.py work/api-route-b
+Display 129/129 and socket adapter 29/29 raw equal after placement
+Rejected 5 body mutations, 48 redirected fields, 15 slot changes, 11 site changes and 39 data changes.
+Foundation {'bytes': 1165, 'raw_equal_bytes': 1015, 'relocation_bytes': 152, 'non_relocation_bytes': 1013, 'equal_non_relocation_bytes': 1013, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+Dependencies {'bytes': 211, 'raw_equal_bytes': 171, 'relocation_bytes': 40, 'non_relocation_bytes': 171, 'equal_non_relocation_bytes': 171, 'windows': 3, 'raw_equal_windows': 0, 'relocation_qualified_windows': 3}
+cargo +1.95.0 test --offline --locked --manifest-path src/node115-base/Cargo.toml
+test api_url::tests::dispatch_uses_the_low_two_bits_and_the_display_name_is_separate ... ok
+test api_url::tests::fixed_and_socket_routes_skip_configuration ... ok
+test api_url::tests::sandbox_keys_are_distinct_and_required ... ok
+185 passed
+python3 -B -m unittest -v tests.test_foundation_api_url_115
+test_complete_bodies_and_bindings (tests.test_foundation_api_url_115.ApiRouteTests.test_complete_bodies_and_bindings) ... ok
+test_placement_without_formatter_instructions (tests.test_foundation_api_url_115.ApiRouteTests.test_placement_without_formatter_instructions) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 1.002s
+
+OK

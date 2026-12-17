@@ -13,7 +13,7 @@
 
 ## Result
 
-**18 windows / 10,338 B, all complete FDEs, 0 non-relocation differences, 9,425 / 10,338 B raw-equal.**
+**20 windows / 11,903 B, all complete FDEs, 0 non-relocation differences, 10,886 / 11,903 B raw-equal.**
 All are first-party (`source_kind: first-party rebuild`). The `identity` gate stays open.
 
 | Target FDE | Size | Reconstruction (`lib_pie.rs`) | Evidence in the target |
@@ -36,10 +36,12 @@ All are first-party (`source_kind: first-party rebuild`). The `identity` gate st
 | `0x3c11b90` | 591 | `lib_jem.rs`: `pxctx::ob_ctx_px` (record key not in a `BTreeSet`, mapped through two `IndexMap`s -> GOT validator payload; else the two-word book result of `0x46df360`) | `books.rs:14:16` bounds check (`0x647dc08`); GOT `0x64e9620`; callees `0x47172c0`, `0x3ed2180`, `0x3ed2280`, `0x46df360` |
 | `0x3c11570` | 871 | `lib_jem.rs`: `pxctx::ob_ctx_lv` (same live test; validator Ok payload -> GOT levels call; doubled non-zero px words chained with the levels pair, collected and reduced by `0x452aec0`; else GOT book fallback) | `books.rs:14:16` bounds checks; GOT `0x64e9620`, `0x64e9600`, `0x64e9558`, sdallocx; callees `0x47172c0`, `0x3ed2180`, `0x3ed2280`, `0x3dd6950` (from_iter), `0x452aec0` |
 | `0x2c2de60` | 509 | `orderref::order_ref` on `ExM` spot books (`+0x3ad8`): oid -> slab index through an indexmap-style `get_index_of` (empty / one-entry compare / Fx hash `0xf1357aea2e62a9c5` rol 20 + out-of-line find `0x26f5c10` + checked entry index), slab slot `0x110` B in range, tag != 2, 20-byte user equal, then callee `0x2bbfd50` (u32 flag, book index, limit_px `+0xb0`, sz `+0xe0`, exchange) with its `Result` reduced to `Option` (error moved, then out-of-line drop `0x2c94f00`) | `books.rs:14:16` bounds check (`0x6437528`); indexmap entry bounds check |
+| `0x3c11290` | 731 | `lib_jem.rs`: `pxctx::ob_ctx_mid` (same live test; midpoint of the two best prices or of the validator px words) | see the price-context mid paragraph below |
+| `0x3d987f0` | 834 | `lib_jem.rs`: `sweep::ob_sweep` (SmallMap value at `+0xf0`, `books[asset % 10000]` word `+0x118`, producer `0x447c620`; on `Some` push the result and a formatted line) | `books.rs:14:16` bounds check; out-of-line `search_tree` `0x35bd660` and VecDeque search `0x45547e0` |
 
-Denominators: 18 / 180 candidate FDEs; 10,338 / 750,257 candidate bytes (1.38%). Before this packet
-27 of the 180 were registered. At `origin/main @ a67261ed3`, counting every registry shard plus this
-packet, 122 of the 180 (723,719 B) have no window. This is a selected-window count,
+Denominators: 20 / 180 candidate FDEs; 11,903 / 750,257 candidate bytes (1.59%). Before this packet
+27 of the 180 were registered. At `origin/main @ 94a38c9a5`, counting every registry shard plus this
+packet, 120 of the 180 (722,154 B) have no window. This is a selected-window count,
 not a census of the order book.
 
 ### Recovered semantics
@@ -185,6 +187,23 @@ closure and an `.ok()?` / `NonZeroU64::new(..)?` closure because only these spel
 target slot sharing, single panic site and Err test (negative results in `offline.log`). Unknowns:
 names, why the halted path still calls `0x46dfb90`, and the true return type of `0x46dfb90`
 (modelled as `[u64; 3]` to force sret).
+
+Sweep step (`0x3d987f0`, pool `jem`, module `sweep`, 834 B, 0 non-relocation differences).
+Observations: the closure loads `*env.flag`, then the map value for the asset from the SmallMap at
+`Sx+0xf0` (niche `cap == 0x8000000000000000` selects the B-tree arm; the B-tree arm calls
+`0x35bd660`, whose body is std `search_tree` for an 11-key u64 leaf and writes a qword tag, and
+the caller tests `cmp dword, 1` (GoDown); the deque arm calls `0x45547e0` and indexes the ring
+buffer), 0 when absent; the word `+0x118` of `books[asset % 10000]` (0 without books); then
+`0x447c620` with a `Location` and the book word as stack arguments. A `None` result (niche
+`0x8000000000000000`) returns true. Otherwise the String is pushed, the flag and tag bytes are
+copied to locals, the asset id is formatted as u32 (`a` below 10,000; `u32::MAX` above
+99,899,999; else `a + 100000`) and the formatted line is pushed; false is returned.
+Inference: the spellings `let Some(s) = .. else { return true }`, an inline `line(flag, asset,
+tag)` helper around `format!`, an early `if let GoDown` test and `a / 10000 == 0` are the ones
+that reproduce the slot sharing, byte-slot order and compare forms (negative results in
+`offline.log`). Unknowns: names, what `0x447c620` computes and its true signature (the model
+passes six values and a `track_caller` location), and why the target keeps both std searches
+out of line (the model uses opaque placeholders).
 
 ## Reproduce
 

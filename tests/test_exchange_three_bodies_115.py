@@ -43,6 +43,9 @@ class ExchangeThreeBodies(unittest.TestCase):
     def test_begin_block_drops_wave5(self):
         self.check("RE-010-i3919-exchange-begin-block-drops-wave5", [0x2c8e550], 227)
 
+    def test_begin_block_drops_wave6(self):
+        self.check("RE-010-i3919-exchange-begin-block-drops-wave6", [0x247f880, 0x2c87980], 328)
+
     def check(self, name, starts, size):
         packet = ITEMS / name
         image = load_image(expected="a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")

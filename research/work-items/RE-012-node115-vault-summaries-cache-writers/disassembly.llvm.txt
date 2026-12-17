@@ -1919,3 +1919,324 @@
 
 ## num_vaults payload: vault count [0x2a3677d, 0x2a36784)
  2a3677d: 4c 8b b0 a0 15 00 00         	mov	r14, qword ptr [rax + 0x15a0]
+
+## pointer census: Arc drop that loads the +0x6a8 qword as a pointer (whole FDE) [0x5a8c9f0, 0x5a8ca54)
+ 5a8c9f0: 41 56                        	push	r14
+ 5a8c9f2: 53                           	push	rbx
+ 5a8c9f3: 50                           	push	rax
+ 5a8c9f4: 48 8b 1f                     	mov	rbx, qword ptr [rdi]
+ 5a8c9f7: 48 8d 7b 10                  	lea	rdi, [rbx + 0x10]
+ 5a8c9fb: e8 10 40 fc ff               	call	0x5a50a10 <.text+0x4637710>
+ 5a8ca00: 48 83 fb ff                  	cmp	rbx, -0x1
+ 5a8ca04: 74 1e                        	je	0x5a8ca24 <.text+0x4673724>
+ 5a8ca06: f0                           	lock
+ 5a8ca07: 48 ff 4b 08                  	dec	qword ptr [rbx + 0x8]
+ 5a8ca0b: 75 17                        	jne	0x5a8ca24 <.text+0x4673724>
+ 5a8ca0d: be 80 0b 00 00               	mov	esi, 0xb80
+ 5a8ca12: 48 89 df                     	mov	rdi, rbx
+ 5a8ca15: 31 d2                        	xor	edx, edx
+ 5a8ca17: 48 83 c4 08                  	add	rsp, 0x8
+ 5a8ca1b: 5b                           	pop	rbx
+ 5a8ca1c: 41 5e                        	pop	r14
+ 5a8ca1e: ff 25 7c 2a a5 00            	jmp	qword ptr [rip + 0xa52a7c] # 0x64df4a0
+ 5a8ca24: 48 83 c4 08                  	add	rsp, 0x8
+ 5a8ca28: 5b                           	pop	rbx
+ 5a8ca29: 41 5e                        	pop	r14
+ 5a8ca2b: c3                           	ret
+ 5a8ca2c: 49 89 c6                     	mov	r14, rax
+ 5a8ca2f: 48 83 fb ff                  	cmp	rbx, -0x1
+ 5a8ca33: 74 17                        	je	0x5a8ca4c <.text+0x467374c>
+ 5a8ca35: f0                           	lock
+ 5a8ca36: 48 ff 4b 08                  	dec	qword ptr [rbx + 0x8]
+ 5a8ca3a: 75 10                        	jne	0x5a8ca4c <.text+0x467374c>
+ 5a8ca3c: be 80 0b 00 00               	mov	esi, 0xb80
+ 5a8ca41: 48 89 df                     	mov	rdi, rbx
+ 5a8ca44: 31 d2                        	xor	edx, edx
+ 5a8ca46: ff 15 54 2a a5 00            	call	qword ptr [rip + 0xa52a54] # 0x64df4a0
+ 5a8ca4c: 4c 89 f7                     	mov	rdi, r14
+ 5a8ca4f: e8 fc 3f 96 00               	call	0x63f0a50 <_Unwind_Resume@plt>
+
+## pointer census: 0x5ce86d0 entry [0x5ce86d0, 0x5ce86f7)
+ 5ce86d0: 41 56                        	push	r14
+ 5ce86d2: 53                           	push	rbx
+ 5ce86d3: 50                           	push	rax
+ 5ce86d4: 48 8b 1f                     	mov	rbx, qword ptr [rdi]
+ 5ce86d7: 48 8b b3 d8 02 00 00         	mov	rsi, qword ptr [rbx + 0x2d8]
+ 5ce86de: 48 89 f0                     	mov	rax, rsi
+ 5ce86e1: 48 f7 d8                     	neg	rax
+ 5ce86e4: 70 11                        	jo	0x5ce86f7 <.text+0x48cf3f7>
+ 5ce86e6: 73 0f                        	jae	0x5ce86f7 <.text+0x48cf3f7>
+ 5ce86e8: 48 8b bb e0 02 00 00         	mov	rdi, qword ptr [rbx + 0x2e0]
+ 5ce86ef: 31 d2                        	xor	edx, edx
+ 5ce86f1: ff 15 a9 6d 7f 00            	call	qword ptr [rip + 0x7f6da9] # 0x64df4a0
+
+## pointer census: 0x5ce8da0 entry [0x5ce8da0, 0x5ce8dc0)
+ 5ce8da0: 55                           	push	rbp
+ 5ce8da1: 41 57                        	push	r15
+ 5ce8da3: 41 56                        	push	r14
+ 5ce8da5: 41 55                        	push	r13
+ 5ce8da7: 41 54                        	push	r12
+ 5ce8da9: 53                           	push	rbx
+ 5ce8daa: 50                           	push	rax
+ 5ce8dab: 48 8b 1f                     	mov	rbx, qword ptr [rdi]
+ 5ce8dae: 48 8b 73 10                  	mov	rsi, qword ptr [rbx + 0x10]
+ 5ce8db2: 48 89 f0                     	mov	rax, rsi
+ 5ce8db5: 48 f7 d8                     	neg	rax
+ 5ce8db8: 70 0e                        	jo	0x5ce8dc8 <.text+0x48cfac8>
+ 5ce8dba: 73 0c                        	jae	0x5ce8dc8 <.text+0x48cfac8>
+ 5ce8dbc: 48 8b 7b 18                  	mov	rdi, qword ptr [rbx + 0x18]
+
+## pointer census: 0x15b9940 (whole FDE) [0x15b9940, 0x15b9a33)
+ 15b9940: 41 57                        	push	r15
+ 15b9942: 41 56                        	push	r14
+ 15b9944: 53                           	push	rbx
+ 15b9945: 48 89 fb                     	mov	rbx, rdi
+ 15b9948: e8 83 a5 04 00               	call	0x1603ed0 <.text+0x1eabd0>
+ 15b994d: 48 8d 7b 30                  	lea	rdi, [rbx + 0x30]
+ 15b9951: e8 4a fc ff ff               	call	0x15b95a0 <.text+0x1a02a0>
+ 15b9956: 80 3b 02                     	cmp	byte ptr [rbx], 0x2
+ 15b9959: 72 26                        	jb	0x15b9981 <.text+0x1a0681>
+ 15b995b: 4c 8b 7b 08                  	mov	r15, qword ptr [rbx + 0x8]
+ 15b995f: 49 8b 07                     	mov	rax, qword ptr [r15]
+ 15b9962: 49 8b 77 08                  	mov	rsi, qword ptr [r15 + 0x8]
+ 15b9966: 49 8d 7f 18                  	lea	rdi, [r15 + 0x18]
+ 15b996a: 49 8b 57 10                  	mov	rdx, qword ptr [r15 + 0x10]
+ 15b996e: ff 50 20                     	call	qword ptr [rax + 0x20]
+ 15b9971: be 20 00 00 00               	mov	esi, 0x20
+ 15b9976: 4c 89 ff                     	mov	rdi, r15
+ 15b9979: 31 d2                        	xor	edx, edx
+ 15b997b: ff 15 1f 5b f2 04            	call	qword ptr [rip + 0x4f25b1f] # 0x64df4a0
+ 15b9981: 48 8b 43 10                  	mov	rax, qword ptr [rbx + 0x10]
+ 15b9985: 48 8b 73 18                  	mov	rsi, qword ptr [rbx + 0x18]
+ 15b9989: 48 8d 7b 28                  	lea	rdi, [rbx + 0x28]
+ 15b998d: 48 8b 53 20                  	mov	rdx, qword ptr [rbx + 0x20]
+ 15b9991: ff 50 20                     	call	qword ptr [rax + 0x20]
+ 15b9994: 48 8b 7b 60                  	mov	rdi, qword ptr [rbx + 0x60]
+ 15b9998: 48 8d 47 ff                  	lea	rax, [rdi - 0x1]
+ 15b999c: 48 83 f8 fd                  	cmp	rax, -0x3
+ 15b99a0: 77 19                        	ja	0x15b99bb <.text+0x1a06bb>
+ 15b99a2: f0                           	lock
+ 15b99a3: 48 ff 4f 08                  	dec	qword ptr [rdi + 0x8]
+ 15b99a7: 75 12                        	jne	0x15b99bb <.text+0x1a06bb>
+ 15b99a9: be d8 00 00 00               	mov	esi, 0xd8
+ 15b99ae: 31 d2                        	xor	edx, edx
+ 15b99b0: 5b                           	pop	rbx
+ 15b99b1: 41 5e                        	pop	r14
+ 15b99b3: 41 5f                        	pop	r15
+ 15b99b5: ff 25 e5 5a f2 04            	jmp	qword ptr [rip + 0x4f25ae5] # 0x64df4a0
+ 15b99bb: 5b                           	pop	rbx
+ 15b99bc: 41 5e                        	pop	r14
+ 15b99be: 41 5f                        	pop	r15
+ 15b99c0: c3                           	ret
+ 15b99c1: 49 89 c6                     	mov	r14, rax
+ 15b99c4: be 20 00 00 00               	mov	esi, 0x20
+ 15b99c9: 4c 89 ff                     	mov	rdi, r15
+ 15b99cc: 31 d2                        	xor	edx, edx
+ 15b99ce: ff 15 cc 5a f2 04            	call	qword ptr [rip + 0x4f25acc] # 0x64df4a0
+ 15b99d4: 48 8b 43 10                  	mov	rax, qword ptr [rbx + 0x10]
+ 15b99d8: 48 8b 73 18                  	mov	rsi, qword ptr [rbx + 0x18]
+ 15b99dc: 48 8d 7b 28                  	lea	rdi, [rbx + 0x28]
+ 15b99e0: 48 8b 53 20                  	mov	rdx, qword ptr [rbx + 0x20]
+ 15b99e4: ff 50 20                     	call	qword ptr [rax + 0x20]
+ 15b99e7: eb 33                        	jmp	0x15b9a1c <.text+0x1a071c>
+ 15b99e9: ff 15 d1 5a f2 04            	call	qword ptr [rip + 0x4f25ad1] # 0x64df4c0
+ 15b99ef: 49 89 c6                     	mov	r14, rax
+ 15b99f2: 48 8b 7b 60                  	mov	rdi, qword ptr [rbx + 0x60]
+ 15b99f6: e8 75 29 00 00               	call	0x15bc370 <.text+0x1a3070>
+ 15b99fb: 4c 89 f7                     	mov	rdi, r14
+ 15b99fe: e8 4d 70 e3 04               	call	0x63f0a50 <_Unwind_Resume@plt>
+ 15b9a03: 49 89 c6                     	mov	r14, rax
+ 15b9a06: eb 0c                        	jmp	0x15b9a14 <.text+0x1a0714>
+ 15b9a08: 49 89 c6                     	mov	r14, rax
+ 15b9a0b: 48 8d 7b 30                  	lea	rdi, [rbx + 0x30]
+ 15b9a0f: e8 8c fb ff ff               	call	0x15b95a0 <.text+0x1a02a0>
+ 15b9a14: 48 89 df                     	mov	rdi, rbx
+ 15b9a17: e8 e4 64 00 00               	call	0x15bff00 <.text+0x1a6c00>
+ 15b9a1c: 48 8b 7b 60                  	mov	rdi, qword ptr [rbx + 0x60]
+ 15b9a20: e8 4b 29 00 00               	call	0x15bc370 <.text+0x1a3070>
+ 15b9a25: 4c 89 f7                     	mov	rdi, r14
+ 15b9a28: e8 23 70 e3 04               	call	0x63f0a50 <_Unwind_Resume@plt>
+ 15b9a2d: ff 15 8d 5a f2 04            	call	qword ptr [rip + 0x4f25a8d] # 0x64df4c0
+
+## pointer census: 0x172f2b0 (whole FDE) [0x172f2b0, 0x172f39e)
+ 172f2b0: 41 57                        	push	r15
+ 172f2b2: 41 56                        	push	r14
+ 172f2b4: 53                           	push	rbx
+ 172f2b5: 48 89 fb                     	mov	rbx, rdi
+ 172f2b8: e8 e3 ff fe ff               	call	0x171f2a0 <.text+0x305fa0>
+ 172f2bd: 48 8d 7b 30                  	lea	rdi, [rbx + 0x30]
+ 172f2c1: e8 5a fa ff ff               	call	0x172ed20 <.text+0x315a20>
+ 172f2c6: 80 3b 02                     	cmp	byte ptr [rbx], 0x2
+ 172f2c9: 72 26                        	jb	0x172f2f1 <.text+0x315ff1>
+ 172f2cb: 4c 8b 7b 08                  	mov	r15, qword ptr [rbx + 0x8]
+ 172f2cf: 49 8b 07                     	mov	rax, qword ptr [r15]
+ 172f2d2: 49 8b 77 08                  	mov	rsi, qword ptr [r15 + 0x8]
+ 172f2d6: 49 8d 7f 18                  	lea	rdi, [r15 + 0x18]
+ 172f2da: 49 8b 57 10                  	mov	rdx, qword ptr [r15 + 0x10]
+ 172f2de: ff 50 20                     	call	qword ptr [rax + 0x20]
+ 172f2e1: be 20 00 00 00               	mov	esi, 0x20
+ 172f2e6: 4c 89 ff                     	mov	rdi, r15
+ 172f2e9: 31 d2                        	xor	edx, edx
+ 172f2eb: ff 15 af 01 db 04            	call	qword ptr [rip + 0x4db01af] # 0x64df4a0
+ 172f2f1: 48 8b 43 10                  	mov	rax, qword ptr [rbx + 0x10]
+ 172f2f5: 48 8b 73 18                  	mov	rsi, qword ptr [rbx + 0x18]
+ 172f2f9: 48 8d 7b 28                  	lea	rdi, [rbx + 0x28]
+ 172f2fd: 48 8b 53 20                  	mov	rdx, qword ptr [rbx + 0x20]
+ 172f301: ff 50 20                     	call	qword ptr [rax + 0x20]
+ 172f304: 48 8b 7b 60                  	mov	rdi, qword ptr [rbx + 0x60]
+ 172f308: 48 8d 47 ff                  	lea	rax, [rdi - 0x1]
+ 172f30c: 48 83 f8 fd                  	cmp	rax, -0x3
+ 172f310: 77 19                        	ja	0x172f32b <.text+0x31602b>
+ 172f312: f0                           	lock
+ 172f313: 48 ff 4f 08                  	dec	qword ptr [rdi + 0x8]
+ 172f317: 75 12                        	jne	0x172f32b <.text+0x31602b>
+ 172f319: be d8 00 00 00               	mov	esi, 0xd8
+ 172f31e: 31 d2                        	xor	edx, edx
+ 172f320: 5b                           	pop	rbx
+ 172f321: 41 5e                        	pop	r14
+ 172f323: 41 5f                        	pop	r15
+ 172f325: ff 25 75 01 db 04            	jmp	qword ptr [rip + 0x4db0175] # 0x64df4a0
+ 172f32b: 5b                           	pop	rbx
+ 172f32c: 41 5e                        	pop	r14
+ 172f32e: 41 5f                        	pop	r15
+ 172f330: c3                           	ret
+ 172f331: 49 89 c6                     	mov	r14, rax
+ 172f334: be 20 00 00 00               	mov	esi, 0x20
+ 172f339: 4c 89 ff                     	mov	rdi, r15
+ 172f33c: 31 d2                        	xor	edx, edx
+ 172f33e: ff 15 5c 01 db 04            	call	qword ptr [rip + 0x4db015c] # 0x64df4a0
+ 172f344: 48 8b 43 10                  	mov	rax, qword ptr [rbx + 0x10]
+ 172f348: 48 8b 73 18                  	mov	rsi, qword ptr [rbx + 0x18]
+ 172f34c: 48 8d 7b 28                  	lea	rdi, [rbx + 0x28]
+ 172f350: 48 8b 53 20                  	mov	rdx, qword ptr [rbx + 0x20]
+ 172f354: ff 50 20                     	call	qword ptr [rax + 0x20]
+ 172f357: eb 24                        	jmp	0x172f37d <.text+0x31607d>
+ 172f359: ff 15 61 01 db 04            	call	qword ptr [rip + 0x4db0161] # 0x64df4c0
+ 172f35f: 49 89 c6                     	mov	r14, rax
+ 172f362: eb 19                        	jmp	0x172f37d <.text+0x31607d>
+ 172f364: 49 89 c6                     	mov	r14, rax
+ 172f367: eb 0c                        	jmp	0x172f375 <.text+0x316075>
+ 172f369: 49 89 c6                     	mov	r14, rax
+ 172f36c: 48 8d 7b 30                  	lea	rdi, [rbx + 0x30]
+ 172f370: e8 ab f9 ff ff               	call	0x172ed20 <.text+0x315a20>
+ 172f375: 48 89 df                     	mov	rdi, rbx
+ 172f378: e8 f3 4c 00 00               	call	0x1734070 <.text+0x31ad70>
+ 172f37d: 48 83 7b 60 00               	cmp	qword ptr [rbx + 0x60], 0x0
+ 172f382: 74 0c                        	je	0x172f390 <.text+0x316090>
+ 172f384: 48 83 c3 60                  	add	rbx, 0x60
+ 172f388: 48 89 df                     	mov	rdi, rbx
+ 172f38b: e8 20 0a f9 ff               	call	0x16bfdb0 <.text+0x2a6ab0>
+ 172f390: 4c 89 f7                     	mov	rdi, r14
+ 172f393: e8 b8 16 cc 04               	call	0x63f0a50 <_Unwind_Resume@plt>
+ 172f398: ff 15 22 01 db 04            	call	qword ptr [rip + 0x4db0122] # 0x64df4c0
+
+## pointer census: 0x5628d20 (whole FDE) [0x5628d20, 0x5628dc9)
+ 5628d20: 41 57                        	push	r15
+ 5628d22: 41 56                        	push	r14
+ 5628d24: 41 54                        	push	r12
+ 5628d26: 53                           	push	rbx
+ 5628d27: 50                           	push	rax
+ 5628d28: 49 89 fe                     	mov	r14, rdi
+ 5628d2b: 48 8d 5f 08                  	lea	rbx, [rdi + 0x8]
+ 5628d2f: 4c 8b a7 58 04 00 00         	mov	r12, qword ptr [rdi + 0x458]
+ 5628d36: 4c 89 e7                     	mov	rdi, r12
+ 5628d39: e8 72 59 01 00               	call	0x563e6b0 <.text+0x42253b0>
+ 5628d3e: be 38 4e 00 00               	mov	esi, 0x4e38
+ 5628d43: 4c 89 e7                     	mov	rdi, r12
+ 5628d46: 31 d2                        	xor	edx, edx
+ 5628d48: ff 15 52 67 eb 00            	call	qword ptr [rip + 0xeb6752] # 0x64df4a0
+ 5628d4e: 49 8b 86 60 04 00 00         	mov	rax, qword ptr [r14 + 0x460]
+ 5628d55: f0                           	lock
+ 5628d56: 48 ff 08                     	dec	qword ptr [rax]
+ 5628d59: 75 10                        	jne	0x5628d6b <.text+0x420fa6b>
+ 5628d5b: 49 81 c6 60 04 00 00         	add	r14, 0x460
+ 5628d62: 4c 89 f7                     	mov	rdi, r14
+ 5628d65: ff 15 8d e9 eb 00            	call	qword ptr [rip + 0xebe98d] # 0x64e76f8
+ 5628d6b: 48 89 df                     	mov	rdi, rbx
+ 5628d6e: 48 83 c4 08                  	add	rsp, 0x8
+ 5628d72: 5b                           	pop	rbx
+ 5628d73: 41 5c                        	pop	r12
+ 5628d75: 41 5e                        	pop	r14
+ 5628d77: 41 5f                        	pop	r15
+ 5628d79: e9 32 97 00 00               	jmp	0x56324b0 <.text+0x42191b0>
+ 5628d7e: 49 89 c7                     	mov	r15, rax
+ 5628d81: eb 30                        	jmp	0x5628db3 <.text+0x420fab3>
+ 5628d83: 49 89 c7                     	mov	r15, rax
+ 5628d86: be 38 4e 00 00               	mov	esi, 0x4e38
+ 5628d8b: 4c 89 e7                     	mov	rdi, r12
+ 5628d8e: 31 d2                        	xor	edx, edx
+ 5628d90: ff 15 0a 67 eb 00            	call	qword ptr [rip + 0xeb670a] # 0x64df4a0
+ 5628d96: 49 8b 86 60 04 00 00         	mov	rax, qword ptr [r14 + 0x460]
+ 5628d9d: f0                           	lock
+ 5628d9e: 48 ff 08                     	dec	qword ptr [rax]
+ 5628da1: 75 10                        	jne	0x5628db3 <.text+0x420fab3>
+ 5628da3: 49 81 c6 60 04 00 00         	add	r14, 0x460
+ 5628daa: 4c 89 f7                     	mov	rdi, r14
+ 5628dad: ff 15 45 e9 eb 00            	call	qword ptr [rip + 0xebe945] # 0x64e76f8
+ 5628db3: 48 89 df                     	mov	rdi, rbx
+ 5628db6: e8 f5 96 00 00               	call	0x56324b0 <.text+0x42191b0>
+ 5628dbb: 4c 89 ff                     	mov	rdi, r15
+ 5628dbe: e8 8d 7c dc 00               	call	0x63f0a50 <_Unwind_Resume@plt>
+ 5628dc3: ff 15 f7 66 eb 00            	call	qword ptr [rip + 0xeb66f7] # 0x64df4c0
+
+## pointer census: add rdi, 0x6a8 into 0x5628d20 [0x5626347, 0x5626353)
+ 5626347: 48 81 c7 a8 06 00 00         	add	rdi, 0x6a8
+ 562634e: e8 cd 29 00 00               	call	0x5628d20 <.text+0x420fa20>
+
+## pointer census: add rdi, 0x6a8 into memmove (btree node) [0x1caf260, 0x1caf279)
+ 1caf260: 48 81 c7 a8 06 00 00         	add	rdi, 0x6a8
+ 1caf267: 48 8b 44 24 30               	mov	rax, qword ptr [rsp + 0x30]
+ 1caf26c: 8d 14 c5 00 00 00 00         	lea	edx, [8*rax]
+ 1caf273: ff 15 ef 02 83 04            	call	qword ptr [rip + 0x48302ef] # 0x64df568
+
+## pointer census: memcpy into +0x6a8 in constructor 0x2505040 [0x2505413, 0x2505431)
+ 2505413: 49 8d bf a8 06 00 00         	lea	rdi, [r15 + 0x6a8]
+ 250541a: 48 8d b4 24 00 01 00 00      	lea	rsi, [rsp + 0x100]
+ 2505422: 4c 8b 35 df a0 fd 03         	mov	r14, qword ptr [rip + 0x3fda0df] # 0x64df508
+ 2505429: ba 88 00 00 00               	mov	edx, 0x88
+ 250542e: 41 ff d6                     	call	r14
+
+## pointer census: flag of constructor 0x2505040 [0x25054d5, 0x25054dd)
+ 25054d5: 41 0f 95 87 30 07 00 00      	setne	byte ptr [r15 + 0x730]
+
+## plain +0x6a8 store in 0x15c5390 [0x15c6661, 0x15c6668)
+ 15c6661: 4c 89 bb a8 06 00 00         	mov	qword ptr [rbx + 0x6a8], r15
+
+## plain +0x6a8 store in 0x1737fc0 [0x17392a7, 0x17392ae)
+ 17392a7: 4c 89 bb a8 06 00 00         	mov	qword ptr [rbx + 0x6a8], r15
+
+## plain +0x6a8 store in 0x2ad7140 [0x2ad935a, 0x2ad9374)
+ 2ad935a: 66 0f 57 c0                  	xorpd	xmm0, xmm0
+ 2ad935e: 66 0f 11 83 98 06 00 00      	movupd	xmmword ptr [rbx + 0x698], xmm0
+ 2ad9366: 4c 8b b3 e0 05 00 00         	mov	r14, qword ptr [rbx + 0x5e0]
+ 2ad936d: 4c 89 b3 a8 06 00 00         	mov	qword ptr [rbx + 0x6a8], r14
+
+## plain +0x6a8 store in 0x2ae7fd0 [0x2ae928e, 0x2ae9297)
+ 2ae928e: f2 41 0f 11 87 a8 06 00 00   	movsd	qword ptr [r15 + 0x6a8], xmm0
+
+## plain +0x6a8 store in 0x2b0cc50 [0x2b0e5a4, 0x2b0e5ab)
+ 2b0e5a4: 48 89 ab a8 06 00 00         	mov	qword ptr [rbx + 0x6a8], rbp
+
+## plain +0x6a8..0x6aa stores in 0x2cad9b0 [0x2cb0737, 0x2cb075a)
+ 2cb0737: 66 41 c7 84 24 aa 06 00 00 00 01     	mov	word ptr [r12 + 0x6aa], 0x100
+ 2cb0742: 49 8d 94 24 48 05 00 00      	lea	rdx, [r12 + 0x548]
+ 2cb074a: 48 89 54 24 28               	mov	qword ptr [rsp + 0x28], rdx
+ 2cb074f: b2 01                        	mov	dl, 0x1
+ 2cb0751: 41 c6 84 24 a9 06 00 00 01   	mov	byte ptr [r12 + 0x6a9], 0x1
+
+## plain +0x6a8 store in 0x2cb37d0 [0x2cb4aa5, 0x2cb4aae)
+ 2cb4aa5: f2 41 0f 11 85 a8 06 00 00   	movsd	qword ptr [r13 + 0x6a8], xmm0
+
+## plain +0x6a8 store in 0x5a64aa0 [0x5a68f08, 0x5a68f2b)
+ 5a68f08: 49 89 98 90 06 00 00         	mov	qword ptr [r8 + 0x690], rbx
+ 5a68f0f: 41 88 90 98 06 00 00         	mov	byte ptr [r8 + 0x698], dl
+ 5a68f16: 49 89 80 a0 06 00 00         	mov	qword ptr [r8 + 0x6a0], rax
+ 5a68f1d: 49 89 b0 a8 06 00 00         	mov	qword ptr [r8 + 0x6a8], rsi
+ 5a68f24: 49 89 88 b0 06 00 00         	mov	qword ptr [r8 + 0x6b0], rcx
+
+## plain +0x6a8 store in 0x5a806f0 [0x5a80c79, 0x5a80c9b)
+ 5a80c79: 48 89 83 90 06 00 00         	mov	qword ptr [rbx + 0x690], rax
+ 5a80c80: 88 8b 98 06 00 00            	mov	byte ptr [rbx + 0x698], cl
+ 5a80c86: 48 89 b3 a0 06 00 00         	mov	qword ptr [rbx + 0x6a0], rsi
+ 5a80c8d: 48 89 bb a8 06 00 00         	mov	qword ptr [rbx + 0x6a8], rdi
+ 5a80c94: 48 89 93 b0 06 00 00         	mov	qword ptr [rbx + 0x6b0], rdx

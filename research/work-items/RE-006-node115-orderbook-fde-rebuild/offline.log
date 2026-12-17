@@ -313,3 +313,30 @@ NEGATIVE RESULTS (scratch, census --diff, target 0x3c11290 731 B; built size / c
   Err spellings match Err-first / Ok-first / .ok() let-else / is_err(): 4; closure returning .ok() only: 4
   + whole validate path as an Option<u64> closure with .ok()? and NonZeroU64::new(..)?: 731 B / 0 (kept);
     the same closure with an explicit '== 0 || == 0 -> None' test also gives 0
+
+$ add sweep module (0x3d987f0) to lib_jem.rs
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x3d987f0
+
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 20 windows / 11903 B (10886 raw-equal), 17 unique bodies, 1 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 20/20 complete-FDE windows relocation-qualified, 11903 B (10886/11903 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/register.py
+register: 20 windows / 11903 B under node115-re006-obfde-* in research/byte-windows/fp-orderbook.json
+$ candidates without any registered window (byte-windows.json index + all shards; any overlap counts) after register
+180 120 722154
+NEGATIVE RESULTS (scratch, built size / non-relocation differing bytes vs target 0x3d987f0 834 B):
+  std BTreeMap<u64,u64>::get in the Large arm: search_tree inlined, 879 B / 740 (also with 3 extra callers)
+  opaque search_tree, match Found first: 816 B / 608 (repr u32, repr u64, no repr, arm order: no change)
+  3-variant search enum: 813 B / 625 (or-pattern), 817 B / 639 (unreachable arm)
+  if-let GoDown early test + r.is_none() / if let Some(s) = r: 816 B / 605 (cmp dword, 1 now matches)
+  copied tag/flag locals inline in format!: 851 B / 735; let out/tag rebinding: 843 B / 729
+  match produce(..) { Some(s) => s, None => return true } / let-else: 834 B / 37
+  scoped key temporary (block, match, helper): 834 B / 37; let line = format!(..) or fmt::format: 834 B / 37
+  inline line(t, asset, f) helper: 834 B / 6 (tag/flag byte slots swapped); line(f, asset, t): 834 B / 2
+  asset id spellings on that base: a < 10000 / a <= 9999 / range match / a < 99_900_000: 2-4;
+  a >= 10000 nested, match a > 9999: 46; a > 99_899_999 first: 820 B / 226; a + 100000 then compare: 857 B / 221;
+  a - 10000 >= 99_890_000: 2; a / 10000 == 0: 0

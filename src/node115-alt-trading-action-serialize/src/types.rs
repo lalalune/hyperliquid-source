@@ -357,11 +357,11 @@ pub struct TwapDetails {
 
 #[derive(Serialize)]
 pub enum LiquidateRequest {
-    Isolated {
-        asset: Asset,
-    },
     Cross {
         liquidator_to_assets: Option<L1Map<Address, BTreeSet<Asset>>>,
+    },
+    Isolated {
+        asset: Asset,
     },
 }
 

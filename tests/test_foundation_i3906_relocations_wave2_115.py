@@ -45,12 +45,12 @@ class FoundationI3906RelocationsWave2115Tests(unittest.TestCase):
         self.assertEqual(s["candidate_windows"], 156)
         self.assertEqual(s["upgraded_windows"], 130)
         self.assertEqual(s["upgraded_bytes"], 181797)
-        self.assertEqual(s["placed_relocations"], 4068)
-        self.assertEqual(s["surviving_relocations"], 1664)
-        self.assertEqual(s["raw_equal_gain_bytes"], 17066)
+        self.assertEqual(s["placed_relocations"], 4065)
+        self.assertEqual(s["surviving_relocations"], 1667)
+        self.assertEqual(s["raw_equal_gain_bytes"], 17054)
         ctrl = s["controls"]
         self.assertEqual(ctrl["reversibility_ok"], 130)
-        self.assertEqual(ctrl["shift8_rejected"], 4068)
+        self.assertEqual(ctrl["shift8_rejected"], 4065)
         self.assertEqual(ctrl["bitflip_rejected"], 130)
 
     def test_disjoint_from_wave1_and_heldout_anchors_never_self_predicted(self):
@@ -70,6 +70,11 @@ class FoundationI3906RelocationsWave2115Tests(unittest.TestCase):
         lsr = json.loads((ROOT / "research/work-items/RE-001-node115-lock-scope-references/comparison.json").read_bytes())
         source, = [r for r in w2["records"] if r["start"] == lsr["anchor"]]
         self.assertEqual({p["rule"] for p in source["placed"]}, {"tlto_exact"})
+        # These Location values were read through the target operand.
+        masked = {(r["start"], f["offset"]) for r in w2["records"] for f in r["relocations"]}
+        self.assertLessEqual({(0x15027D0, 263), (0x1562300, 75), (0x1563D10, 617)}, masked)
+        self.assertNotIn("panic_loc_unique", w2["summary"].get("rules", {}))
+        self.assertNotIn("panic_loc_unique", {p["rule"] for r in w2["records"] for p in r["placed"]})
 
         placed = (PACKET_DIR / "placed.bin").read_bytes()
         blob = (ROOT / mod.TARGET_REL).read_bytes()

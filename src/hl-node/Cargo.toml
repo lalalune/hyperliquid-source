@@ -113,6 +113,14 @@ node115-sub256-borrow = { path = "../node115-sub256-borrow" }
 node115-tree-next = { path = "../node115-tree-next" }
 node115-user-admission-prefix = { path = "../node115-user-admission-prefix" }
 node115-varint-size-state = { path = "../node115-varint-size-state" }
+node115-alt-chain-fields = { path = "../node115-alt-chain-fields" }
+node115-alt-trading-action-serialize = { path = "../node115-alt-trading-action-serialize" }
+node115-alt-trading-first-party = { path = "../node115-alt-trading-first-party" }
+node115-entropy-provider = { path = "../node115-entropy-provider" }
+node115-overflow-event = { path = "../node115-overflow-event" }
+node115-read-admission = { path = "../node115-l1-block-number-precompile/admission" }
+node115-vaults-field-visitors = { path = "../node115-vaults-field-visitors" }
+ntl_share_l1 = { path = "../node115-risk-ntl-share/l1" }
 
 [profile.release]
 opt-level = 3
@@ -146,6 +154,13 @@ find-msvc-tools = { path = "../node115-consensus/vendor/find-msvc-tools-0.1.16" 
 secp256k1-sys = { path = "../node115-consensus/vendor/secp256k1-sys-0.10.0" }
 shlex = { path = "../node115-consensus/vendor/shlex-2.0.1" }
 
-# Offline resolution for the action dispatcher in the node build.
+# Offline resolution for the action dispatcher and overflow-event recorder in the node build.
 arrayvec = { path = "vendor/arrayvec-0.7.9" }
 rust_decimal = { path = "vendor/rust_decimal-1.36.0" }
+cfg-if = { path = "../net-utils/vendor/cfg-if-1.0.5" }
+libc = { path = "../net-utils/vendor/libc-0.2.191" }
+lock_api = { path = "../net-utils/vendor/lock_api-0.4.14" }
+parking_lot = { path = "../net-utils/vendor/parking_lot-0.12.3" }
+parking_lot_core = { path = "../net-utils/vendor/parking_lot_core-0.9.12" }
+scopeguard = { path = "../net-utils/vendor/scopeguard-1.2.0" }
+smallvec = { path = "../net-utils/vendor/smallvec-1.16.6" }

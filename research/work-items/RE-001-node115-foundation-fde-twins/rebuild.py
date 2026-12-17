@@ -15,9 +15,12 @@ from capstone import Cs, CS_ARCH_X86, CS_MODE_64, x86
 PACKET = Path('research/work-items/RE-001-node115-foundation-fde-twins')
 ELF = 'artifacts/node/115/hl-node'
 DEP = '--dependency' in sys.argv  # public-library canonicals owned by other components, lower .text half only
-PREFIX = 'node115-fde-deptwin-' if DEP else 'node115-fde-twin-'
-RECORDS = PACKET / ('windows-dependency.json' if DEP else 'windows.json')
-SHARD = 'research/byte-windows/fde-twins-dependency.json' if DEP else 'research/byte-windows/fde-twins-foundation.json'
+COMP = '--component' in sys.argv  # first-party canonicals (no dependency tag) of components other than foundation, lower .text half only
+assert not (DEP and COMP)
+PREFIX = 'node115-fde-deptwin-' if DEP else 'node115-fde-comptwin-' if COMP else 'node115-fde-twin-'
+RECORDS = PACKET / ('windows-dependency.json' if DEP else 'windows-component.json' if COMP else 'windows.json')
+SHARD = ('research/byte-windows/fde-twins-dependency.json' if DEP else 'research/byte-windows/fde-twins-component.json' if COMP
+         else 'research/byte-windows/fde-twins-foundation.json')
 UPPER_HALF = 0x3c04e80  # midpoint of .text; FDEs at or above it belong to RE-001-node115-upper-twins
 SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 B = Path(ELF).read_bytes()
@@ -82,11 +85,18 @@ def destinations(va, relocs):
     return out
 
 if "--reregister" not in sys.argv:
-    found = [w for w in node if ((w['component'] != 'foundation' and w.get('dependency') and not w['id'].startswith('node115-fde-twin-')) if DEP else w['component'] == 'foundation') and w.get('comparison_mode', 'offset-aligned') == 'offset-aligned'
+    def canonical(w):
+        if DEP:
+            return w['component'] != 'foundation' and w.get('dependency') and not w['id'].startswith('node115-fde-twin-')
+        if COMP:
+            return (w.get('component') not in (None, 'foundation') and not w.get('dependency')
+                    and 'twin' not in w['id'] and 'reused for an FDE twin' not in w.get('source_kind', ''))
+        return w['component'] == 'foundation'
+    found = [w for w in node if canonical(w) and w.get('comparison_mode', 'offset-aligned') == 'offset-aligned'
              and w['end'] - w['start'] >= 24]
     by_len = collections.defaultdict(list)
     for s, e in fdes:
-        if not overlaps(s, e) and not (DEP and s >= UPPER_HALF): by_len[e - s].append(s)
+        if not overlaps(s, e) and not ((DEP or COMP) and s >= UPPER_HALF): by_len[e - s].append(s)
     groups = collections.defaultdict(list)
     for w in found:
         n = w['end'] - w['start']
