@@ -115,13 +115,52 @@ pub fn distribute<E>(
     exclusions: &[BTreeSet<u64>],
     mut settle: impl FnMut(usize, &BTreeMap<u64, f64>) -> Result<(), E>,
 ) -> Result<(), DistributionStop<E>> {
+    assert_eq!(rows.len(), configs.len());
+    assert_eq!(rows.len(), exclusions.len());
+    let mut ledgers = vec![(); rows.len()];
+    distribute_to(
+        rows,
+        configs,
+        exclusions,
+        &mut ledgers,
+        |_| unreachable!(),
+        |i, _, rates| settle(i, rates),
+    )
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum PairMismatch {
+    BeforeRead,
+    BeforeSettlement,
+}
+
+/// The sample and clearinghouse slices can differ in length. Metadata
+/// (group, count, config and exclusions) is required only for paired rows.
+/// Both diagnostics are assumed to return without changing either length.
+/// A read fault precedes the second diagnostic and any ledger writes.
+pub fn distribute_to<L, E>(
+    rows: &mut [Row],
+    configs: &[Config<'_>],
+    exclusions: &[BTreeSet<u64>],
+    ledgers: &mut [L],
+    mut mismatch: impl FnMut(PairMismatch),
+    mut settle: impl FnMut(usize, &mut L, &BTreeMap<u64, f64>) -> Result<(), E>,
+) -> Result<(), DistributionStop<E>> {
+    let unequal = rows.len() != ledgers.len();
+    if unequal {
+        mismatch(PairMismatch::BeforeRead);
+    }
+    let n = rows.len().min(ledgers.len());
     let mut batch = FundingBatch::default();
     batch
-        .read_into(rows, configs, exclusions)
+        .read_into(&rows[..n], &configs[..n], &exclusions[..n])
         .map_err(DistributionStop::Read)?;
     drop(batch.missing_keys);
-    for (index, row) in rows.iter_mut().enumerate() {
-        settle(index, &batch.rates)
+    if unequal {
+        mismatch(PairMismatch::BeforeSettlement);
+    }
+    for (index, (row, ledger)) in rows.iter_mut().zip(ledgers).enumerate() {
+        settle(index, ledger, &batch.rates)
             .map_err(|error| DistributionStop::Settlement { row: index, error })?;
         reset_after_normal_helper(row);
     }
