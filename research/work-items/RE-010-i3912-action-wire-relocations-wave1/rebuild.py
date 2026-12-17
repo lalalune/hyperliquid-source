@@ -245,20 +245,17 @@ def run_once(elf: bytes, tables: ElfTables, specs: dict) -> tuple[dict, bytes]:
             seen_offs.add(ro)
 
         resolved_slots.sort(key=lambda x: x[0])
-        # A later dispatcher link includes additional PC32 placements. Replay
-        # this wave from its exact retained candidate and original masks.
-        if win.get("evidence") == "research/work-items/RE-005-i3912-action-dispatch-calls/comparison.json":
-            prior = win["prior_candidate"]
-            require(prior["evidence"] == "research/work-items/RE-005-i3912-action-dispatch-data/comparison.json"
-                    and all(prior[k] == win[k] for k in ("id", "target", "component", "start", "end",
-                                                        "target_body_sha256")), "Dispatcher data identity")
-            win = prior
-        if win.get("evidence") == "research/work-items/RE-005-i3912-action-dispatch-data/comparison.json":
-            prior = win["prior_candidate"]
-            require(prior["evidence"] == f"{PACKET_REL}/comparison.json" and
-                    all(prior[k] == win[k] for k in ("id", "target", "component", "start", "end",
-                                                     "target_body_sha256")), "Wave 1 candidate identity")
-            win = prior
+        # Subsequent dispatcher links place both PC32 and PLT32 fields.
+        # Replay the exact Wave 1 candidate, checking each retained identity.
+        prefix = "research/work-items/RE-005-i3912-action-"
+        chain = [prefix+"enum-calls", prefix+"dispatch-calls", prefix+"dispatch-data", PACKET_REL]
+        for step, earlier in zip(chain, chain[1:]):
+            if win.get("evidence") == f"{step}/comparison.json":
+                prior = win["prior_candidate"]
+                require(prior["evidence"] == f"{earlier}/comparison.json" and
+                        all(prior[k] == win[k] for k in ("id", "target", "component", "start", "end",
+                                                         "target_body_sha256")), "Wave 1 candidate identity")
+                win = prior
         raw_src = bytearray(read_source_bytes(win, length))
         for ro, _rt, _ra, _tva in resolved_slots:
             raw_src[ro : ro + 4] = b"\x00\x00\x00\x00"

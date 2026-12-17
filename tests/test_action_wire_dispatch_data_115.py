@@ -34,9 +34,11 @@ class ActionDispatcherData(unittest.TestCase):
         live = {w['start']: w for w in shard['windows']}
         for i, row in enumerate(self.rows):
             window = live[row['start']]
-            if window['evidence'] == 'research/work-items/RE-005-i3912-action-dispatch-calls/comparison.json':
-                window = window['prior_candidate']
-                self.assertEqual(ROOT/window['evidence'], HERE/'comparison.json')
+            base = 'research/work-items/RE-005-i3912-action-'
+            for step, earlier in [('enum-calls', 'dispatch-calls'), ('dispatch-calls', 'dispatch-data')]:
+                if window['evidence'] == f'{base}{step}/comparison.json':
+                    window = window['prior_candidate']
+                    self.assertEqual(window['evidence'], f'{base}{earlier}/comparison.json')
             old = window['prior_candidate']
             for key in ('start', 'end', 'id', 'target', 'component', 'source_kind', 'target_body_sha256'):
                 self.assertEqual(window[key], old[key])

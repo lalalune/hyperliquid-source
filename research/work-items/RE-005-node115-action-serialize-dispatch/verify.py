@@ -1083,13 +1083,15 @@ def verify(build: Path | None) -> None:
     index = json.loads((ROOT / 'research/byte-windows.json').read_text(encoding='utf-8'))
     for w in pending['windows']:
         current = registry.get(w['id'], {})
-        if current.get('evidence') == 'research/work-items/RE-005-i3912-action-dispatch-calls/comparison.json':
-            prior = current['prior_candidate']
-            require(prior['evidence'] == 'research/work-items/RE-005-i3912-action-dispatch-data/comparison.json'
-                    and all(current[k] == prior[k] for k in
+        prefix = 'research/work-items/RE-005-i3912-action-'
+        for step, earlier in [('enum-calls', 'dispatch-calls'), ('dispatch-calls', 'dispatch-data')]:
+            if current.get('evidence') == f'{prefix}{step}/comparison.json':
+                prior = current['prior_candidate']
+                require(prior['evidence'] == f'{prefix}{earlier}/comparison.json' and
+                        all(current[k] == prior[k] for k in
                             ('id', 'start', 'end', 'component', 'target', 'target_body_sha256')),
-                    'dispatcher call placement identity')
-            current = prior
+                        'dispatcher call placement identity')
+                current = prior
         if current.get('evidence') == 'research/work-items/RE-005-i3912-action-dispatch-data/comparison.json':
             require(w['start'] == DISPATCH and all(current[k] == w[k] for k in
                     ('id', 'start', 'end', 'component', 'target', 'target_body_sha256')), 'dispatcher identity')
