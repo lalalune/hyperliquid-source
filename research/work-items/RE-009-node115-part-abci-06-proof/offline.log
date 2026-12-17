@@ -1,0 +1,109 @@
+Linux x86_64
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+Python 3.12.3
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+05201e8de2e07e76ba14bfdfec212b99fed2cea90fe777836016fdae864828b9  src/node115-digest-vote-admission/Cargo.toml
+a9cb7f5e82630b453e464edfa8fbb560b75cb889878e604e269872ee5fddd9f9  src/node115-digest-vote-admission/Cargo.lock
+f3a3922ca50c286bbb5decc4329e5b9cf1e9ae7f7f1406b9cfe3d74bd276d045  src/node115-digest-vote-admission/history.rs
+13738486709efad0dd2de75349c5dbf59e169a855a9a15e132095d537f98a756  src/node115-digest-vote-admission/lib.rs
+d4a0649be8a4cdbbb1ac17592341324e4337635706b3d6fb5688a763c020180b  src/node115-digest-vote-admission/support.rs
+d601553ab411a56de49ae3bb50a2f5782cbadb85083139326d4c3c84f60ac4ed  src/node115-digest-vote-admission/tracker.rs
+18db2f9d4d8ab1cb0c2897731504eadc1f217d60b2774a79e061f35dc8c611e4  src/node115-digest-support-gate/lib.rs
+0b200737b852a8a70ed8a84075b9c671de893bbd560f12b2b437b900e7ebf677  src/node115-staking-weight-comparison/lib.rs
+5301ace308d25a2fab3a0249d8dda7d2745546d9b88657d2411343bfa361777b  src/node115-digest-reference-handoff/timer.rs
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 5afa3b0..5afa5cf file=5af93b0 eeaa97badb05e71208b33b1d33487489b65306c2069714dba63bf1d42e2a7c8a
+FDE 5373e40..5374b63 file=5372e40 d0e88b32f3c4ee18d63535882d766739c31f5844b85c4e4e5e862ee00fe45dc4
+FDE 53485b0..534874a file=53475b0 919b5f178a20f3327c8bf8cbbc816fdf0c5a7095f5cb20d0b2396a9995b97cac
+FDE 5349140..53492dc file=5348140 7f074471f0dcd68d25ce00f447d3274dfa4d2500c8435dfa22d3e2f963b6f897
+FDE 36c7f70..36c8424 file=36c6f70 2157f7ef8edbf272d5f0be68209701b117550f6c2983725e4b46561d840a0f04
+FDE 5246b60..5246eb1 file=5245b60 c6ce448b42d647734517d59204e7d9298ef441d3bec20805b33c1fe937016a0c
+FDE 422e0f0..422e273 file=422d0f0 cb23b58d34abcd949d7cb608ea33a463dfa80a8744b1f2deda6ef0ad76822f01
+FDE 2376960..2376ca2 file=2375960 33b965c1eeba56d02ab29fcf53efc064c1ef437123a78a1cfb7e0f3f56991f67
+5afa3d4 e8679a87ff call 0x5373e40
+5374138 4983f902 cmp r9, 2
+537413c 7572 jne 0x53741b0
+537418a 488d4560 lea rax, [rbp + 0x60]
+53741b8 e8338ddcff call 0x513cef0
+53741ce 4c8b442408 mov r8, qword ptr [rsp + 8]
+5374241 486bf968 imul rdi, rcx, 0x68
+537428d 4c89ef mov rdi, r13
+5374295 e81643fdff call 0x53485b0
+53485fa e871938300 call 0x5b81970
+53742a5 4c89ea mov rdx, r13
+53742a8 e8c33c35fe call 0x36c7f70
+36c82e4 e8075eb600 call 0x422e0f0
+53742ad 4189c6 mov r14d, eax
+53742b0 4c89ef mov rdi, r13
+53742b3 e8a828edff call 0x5246b60
+53742b8 4584f6 test r14b, r14b
+53742bb 0f846ffeffff je 0x5374130
+53742c1 4c8b442408 mov r8, qword ptr [rsp + 8]
+53742c9 4883c120 add rcx, 0x20
+53742db 7533 jne 0x5374310
+537434c 488d3c52 lea rdi, [rdx + rdx*2]
+5374350 48c1e705 shl rdi, 5
+53743b1 e88a4dfdff call 0x5349140
+534918a e871278300 call 0x5b7b900
+53743b6 f20f108424c0000000 movsd xmm0, qword ptr [rsp + 0xc0]
+53743bf 660f57c9 xorpd xmm1, xmm1
+53743c3 660f2ec1 ucomisd xmm0, xmm1
+53743c7 b301 mov bl, 1
+53743d1 754b jne 0x537441e
+53743d3 7a49 jp 0x537441e
+53747d0 0f97c3 seta bl
+537482f 0f84fbf8ffff je 0x5374130
+53741ce..53742bb paths=5 calls= ['0x5374295', '0x53742a8', '0x53742b3']
+53742c1..53743c3 paths=5 calls= ['0x53743b1']
+rejected xor1 at 53742bc 0x53742bb
+rejected xor1 at 53743b2 0x53743b1
+rejected xor1 at 53742cc 0x53742c9
+rejected xor1 at 53743d3 0x53743d3
+weight=3 fraction=0.5 short=0,64,65 requests=[2, 10, 10]
+weight=3 fraction=-0.0 short=0,64,65 requests=[6, 15, 21]
+weight=2 fraction=0.5 short=0,64,65 requests=[2, 2, 2]
+weight=2 fraction=-0.0 short=0,64,65 requests=[2, 2, 2]
+default
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+release
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+minimal
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+clippy OK

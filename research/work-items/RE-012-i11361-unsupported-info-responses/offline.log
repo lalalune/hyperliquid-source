@@ -1,0 +1,13 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+capstone 5.0.7
+Before changing the server, updated tests against 95f9e4a83
+test e2e_localhost_http_info_and_evm_rpc_across_restart ... FAILED
+test e2e_lthash_homomorphic_persistence_lifecycle_and_live_jsonrpc_endpoints ... FAILED
+test requests_without_backing_state_fail_instead_of_reporting_zero ... FAILED
+test orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards ... FAILED
+After changing the server
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.62s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.28s

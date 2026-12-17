@@ -59,6 +59,7 @@ fn render(result: &Result<ChainName, ChainDecodeError>) -> (String, String, Stri
         Err(error) => error,
     };
     let note = match error {
+        ChainDecodeError::DepthLimit => "depth limit".into(),
         ChainDecodeError::MarkerRead | ChainDecodeError::DataRead(Eof::ReadExact) => EOF_MESSAGE.into(),
         ChainDecodeError::DataRead(Eof::Body) => "io kind 37".into(),
         ChainDecodeError::TypeMismatch(marker) => match marker_parts(*marker) {

@@ -1,0 +1,13 @@
+[package]
+name="rpc08"
+version="0.1.0"
+edition="2021"
+[workspace]
+[dependencies]
+serde="=1.0.229"
+serde_json="=1.0.154"
+[lib]
+path="../../../src/node115-evm-rpc-field-identifier-expecting/buffered_code.rs"
+[profile.release]
+overflow-checks=true
+codegen-units=1

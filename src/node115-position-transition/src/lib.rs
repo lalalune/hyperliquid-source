@@ -101,3 +101,38 @@ pub mod ring;
 mod ring_merge;
 pub use ring_merge::CombinedRows;
 pub mod tree;
+
+/// Logical 20-byte key sets at state +0x110 and +0x128 in 0x4487910.
+/// Names describe only this caller's writes. Other writers may exist.
+#[derive(Default, Debug)]
+pub struct AccountIndexes {
+    pub nonempty: std::collections::BTreeSet<[u8; 20]>,
+    pub touched: std::collections::BTreeSet<[u8; 20]>,
+}
+
+impl SelectedSide {
+    /// Surround the resolved collection update (0x4203320). Supply the
+    /// collection's +0x20 word before the call and return its new word
+    /// alongside the result. The side account must remain stable.
+    /// An error models stopping inside the call, before any return edge.
+    pub fn with_account_indexes<T, E>(
+        &self,
+        indexes: &mut AccountIndexes,
+        before: u64,
+        update_collection: impl FnOnce() -> Result<(u64, T), E>,
+    ) -> Result<T, E> {
+        indexes.touched.insert(self.account);
+        let (after, result) = update_collection()?;
+        match (before, after) {
+            (0, 0) => {}
+            (0, _) => {
+                indexes.nonempty.insert(self.account);
+            }
+            (_, 0) => {
+                indexes.nonempty.remove(&self.account);
+            }
+            _ => {}
+        }
+        Ok(result)
+    }
+}

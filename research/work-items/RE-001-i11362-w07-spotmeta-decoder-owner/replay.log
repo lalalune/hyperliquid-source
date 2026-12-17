@@ -1,0 +1,32 @@
+PASS: 4/4 saved-evidence corruption controls rejected (digest, FDE, caller, data pointer).
+PASS: target SHA, actual FDE, complete target decode, calls, rel32 callers, relocated data and strings replayed.
+{
+  "extent": [
+    "0x40a9490",
+    "0x40b0d7e"
+  ],
+  "calls": 239,
+  "callers": [
+    {
+      "caller": "0x406a900",
+      "va": "0x406b4b0",
+      "bytes": "e8dbdf0300",
+      "asm": "call 0x40a9490"
+    },
+    {
+      "caller": "0x406a900",
+      "va": "0x406b891",
+      "bytes": "e8fadb0300",
+      "asm": "call 0x40a9490"
+    }
+  ],
+  "locations": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs"
+  ],
+  "strings": [
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/de.rs",
+    "/home/ubuntu/hl/code_Mainnet/z_vendor/serde_json/src/read.rs",
+    "struct SpotMeta with 14 elements"
+  ]
+}
