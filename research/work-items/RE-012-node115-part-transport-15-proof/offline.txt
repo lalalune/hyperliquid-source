@@ -1,0 +1,67 @@
+capstone 5.0.7 pyelftools 0.32
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 12c741c [4770f40,47710d9) 101 085721faf2d6da872af52d3a7d41f276d7e77f54dd112d73fe2ce593453d7c1a
+FDE 13d2a28 [5ce5310,5ce56ec) 234 f2dfba566a05745e7377ac7fce3da0abe1a5028523fa4305d112b812940a465a
+4770f62 498b4730 mov rax, qword ptr [r15 + 0x30]
+4770f70 a801 test al, 1
+4770f72 0f8595000000 jne 0x477100d
+4770f78 4883f802 cmp rax, 2
+4770f7c 0f82b7000000 jb 0x4771039
+4770f82 488d48fe lea rcx, [rax - 2]
+4770f86 f0490fb14f30 lock cmpxchg qword ptr [r15 + 0x30], rcx
+4770f8c 75e2 jne 0x4770f70
+4770fe7 e8643c0000 call 0x4774c50
+4770fec 488b442418 mov rax, qword ptr [rsp + 0x18]
+4770ff1 4885c0 test rax, rax
+4770ff4 744e je 0x4771044
+4771044 0fb6442420 movzx eax, byte ptr [rsp + 0x20]
+4771049 884308 mov byte ptr [rbx + 8], al
+477104c 48c70300000000 mov qword ptr [rbx], 0
+4771053 4d8d7710 lea r14, [r15 + 0x10]
+4771057 b101 mov cl, 1
+4771059 31c0 xor eax, eax
+477105b f0410fb04f10 lock cmpxchg byte ptr [r15 + 0x10], cl
+4771061 7528 jne 0x477108b
+4771063 be01000000 mov esi, 1
+4771068 4c89f7 mov rdi, r14
+477106b 4c89f2 mov rdx, r14
+477106e e89d425701 call 0x5ce5310
+5ce5321 4889d3 mov rbx, rdx
+5ce5324 4889742408 mov qword ptr [rsp + 8], rsi
+5ce5329 48c784243002000000000000 mov qword ptr [rsp + 0x230], 0
+5ce5335 4885f6 test rsi, rsi
+5ce5338 0f8422020000 je 0x5ce5560
+5ce533e 4989fe mov r14, rdi
+5ce5341 31ed xor ebp, ebp
+5ce5343 eb1c jmp 0x5ce5361
+5ce5361 4885db test rbx, rbx
+5ce5364 7512 jne 0x5ce5378
+5ce5378 4883bc243002000020 cmp qword ptr [rsp + 0x230], 0x20
+5ce5381 7243 jb 0x5ce53c6
+5ce53c6 488b5310 mov rdx, qword ptr [rbx + 0x10]
+5ce53ca 4885d2 test rdx, rdx
+5ce53cd 0f84d0000000 je 0x5ce54a3
+5ce54a3 488b442408 mov rax, qword ptr [rsp + 8]
+5ce54a8 4885c0 test rax, rax
+5ce54ab 7435 je 0x5ce54e2
+5ce54ad 48ba0000000000000020 movabs rdx, 0x2000000000000000
+5ce54b7 4839d0 cmp rax, rdx
+5ce54ba 0f83eb000000 jae 0x5ce55ab
+5ce54c0 488d0c00 lea rcx, [rax + rax]
+5ce54c4 f0490fc14e20 lock xadd qword ptr [r14 + 0x20], rcx
+5ce54ca 48d1e9 shr rcx, 1
+5ce54cd 4801c1 add rcx, rax
+5ce54d0 4839d1 cmp rcx, rdx
+5ce54d3 0f83ff000000 jae 0x5ce55d8
+5ce54d9 48c744240800000000 mov qword ptr [rsp + 8], 0
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo +1.95.0 run --quiet --locked --offline --release -j2 --manifest-path src/node115-packed-word-step/Cargo.toml --example refund
+310 matches {'NoRemainder': 30, 'Added': 32, 'AmountRejected': 116, 'TotalExceeded': 132}
+(0, 1) => Added 2 taken 0
+(0, 2305843009213693951) => Added 4611686018427387902 taken 4611686018427387900
+(0, 2305843009213693952) => AmountRejected 0 empty 0
+(1, 1) => Added 3 flag 3
+(4611686018427387902, 1) => TotalExceeded 4611686018427387904 taken 4611686018427387902
+(18446744073709551615, 1) => TotalExceeded 1 flag 1
+rejected 5ce54ba jae->ja 40 differences, first (0, 2305843009213693952)
+rejected 5ce54d3 jae->ja 8 differences, first (2, 2305843009213693951)

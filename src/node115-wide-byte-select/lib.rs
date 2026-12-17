@@ -318,3 +318,52 @@ mod tests_explicit_slots {
         );
     }
 }
+
+/// State immediately after the BYTE dispatch step, before status handling.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct ByteStep {
+    /// Incremented instruction pointer at frame offset 0x118.
+    pub next_ip: u64,
+    /// Raw field at 0x188, including SUB wraparound on borrow.
+    pub gas_after_sub: u64,
+    pub depth_after: u64,
+    /// Only AL is consumed by these dispatch loops.
+    pub status: u8,
+    /// Effect of the leaf alone, excluding caller stack activity.
+    pub scratch: ScratchEffect,
+}
+
+/// Project one fetch of opcode 0x1a with the unmodified #115 table pair
+/// (handler at +0xd0, three gas at +0x834). A borrow skips the leaf entirely,
+/// even when depth would underflow. No later gas settlement is modeled.
+///
+/// As in [select_byte], insufficient host storage is a modeling error only
+/// when the leaf actually needs the slots.
+pub fn dispatch_byte(
+    slots: &mut [[u8; 32]],
+    depth: u64,
+    ip: u64,
+    gas: u64,
+) -> Result<ByteStep, InvalidBuffer> {
+    let next_ip = ip.wrapping_add(1);
+    let (gas_after_sub, borrow) = gas.overflowing_sub(3);
+    if borrow {
+        return Ok(ByteStep {
+            next_ip,
+            gas_after_sub,
+            depth_after: depth,
+            status: 0x20,
+            scratch: ScratchEffect::Untouched,
+        });
+    }
+
+    // The handler address in upper RAX cannot affect the observed AL.
+    let result = select_byte(slots, depth, 0)?;
+    Ok(ByteStep {
+        next_ip,
+        gas_after_sub,
+        depth_after: result.depth_after,
+        status: result.rax as u8,
+        scratch: result.scratch,
+    })
+}

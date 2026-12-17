@@ -1,0 +1,101 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 x86_64 3.12.3 5.0.7
+FDE 0x433d930 0x433da51 289
+FDE 0x162a290 0x162a42b 411
+FDE 0x3cc83c0 0x3cc87a2 994
+FDE 0x3f15c10 0x3f15db0 416
+caller 267e58119dafad638ffbe9264731c13dd17fd7c2217edc1b4a8dfc8b42af58f5 87 instructions
+433d930 55                   push rbp
+433d931 4157                 push r15
+433d933 4156                 push r14
+433d935 4155                 push r13
+433d937 4154                 push r12
+433d939 53                   push rbx
+433d93a 4883ec48             sub rsp, 0x48
+433d93e 4d89ce               mov r14, r9
+433d941 4c89c3               mov rbx, r8
+433d944 4989cf               mov r15, rcx
+433d947 4989d5               mov r13, rdx
+433d94a 89f5                 mov ebp, esi
+433d94c 4889fe               mov rsi, rdi
+433d94f 0f1001               movups xmm0, xmmword ptr [rcx]
+433d952 0f290424             movaps xmmword ptr [rsp], xmm0
+433d956 4c8d642418           lea r12, [rsp + 0x18]
+433d95b 4889e2               mov rdx, rsp
+433d95e 4c89e7               mov rdi, r12
+433d961 e85aaa98ff           call 0x3cc83c0
+433d966 4c89e7               mov rdi, r12
+433d969 e8a282bdff           call 0x3f15c10
+433d96e 4989c4               mov r12, rax
+433d971 488d7008             lea rsi, [rax + 8]
+433d975 83780800             cmp dword ptr [rax + 8], 0
+433d979 750e                 jne 0x433d989
+433d97b 418b4508             mov eax, dword ptr [r13 + 8]
+433d97f 894608               mov dword ptr [rsi + 8], eax
+433d982 498b4500             mov rax, qword ptr [r13]
+433d986 488906               mov qword ptr [rsi], rax
+433d989 418b4508             mov eax, dword ptr [r13 + 8]
+433d98d 418944241c           mov dword ptr [r12 + 0x1c], eax
+433d992 498b4500             mov rax, qword ptr [r13]
+433d996 4989442414           mov qword ptr [r12 + 0x14], rax
+433d99b 4c89ef               mov rdi, r13
+433d99e ff151c361a02         call qword ptr [rip + 0x21a361c]
+433d9a4 4885c0               test rax, rax
+433d9a7 0f98c1               sets cl
+433d9aa 85d2                 test edx, edx
+433d9ac 400f9fc6             setg sil
+433d9b0 4020ce               and sil, cl
+433d9b3 400fb6ce             movzx ecx, sil
+433d9b7 4801c8               add rax, rcx
+433d9ba 8db2003665c4         lea esi, [rdx - 0x3b9aca00]
+433d9c0 84c9                 test cl, cl
+433d9c2 0f44f2               cmove esi, edx
+433d9c5 0f57c0               xorps xmm0, xmm0
+433d9c8 f2480f2ac0           cvtsi2sd xmm0, rax
+433d9cd f20f2ace             cvtsi2sd xmm1, esi
+433d9d1 f20f5e0d77b311fc     divsd xmm1, qword ptr [rip - 0x3ee4c89]
+433d9d9 f20f58c8             addsd xmm1, xmm0
+433d9dd 660f57c0             xorpd xmm0, xmm0
+433d9e1 f20f5fc8             maxsd xmm1, xmm0
+433d9e5 660f2e0d23b611fc     ucomisd xmm1, qword ptr [rip - 0x3ee49dd]
+433d9ed 7404                 je 0x433d9f3
+433d9ef 660f28c1             movapd xmm0, xmm1
+433d9f3 f2410f100c24         movsd xmm1, qword ptr [r12]
+433d9f9 41803f01             cmp byte ptr [r15], 1
+433d9fd 7523                 jne 0x433da22
+433d9ff 4080fd02             cmp bpl, 2
+433da03 751d                 jne 0x433da22
+433da05 660f2ec1             ucomisd xmm0, xmm1
+433da09 7635                 jbe 0x433da40
+433da0b 498b4f08             mov rcx, qword ptr [r15 + 8]
+433da0f 31c0                 xor eax, eax
+433da11 4883f97d             cmp rcx, 0x7d
+433da15 742b                 je 0x433da42
+433da17 4881f987000000       cmp rcx, 0x87
+433da1e 7422                 je 0x433da42
+433da20 eb06                 jmp 0x433da28
+433da22 660f2ec1             ucomisd xmm0, xmm1
+433da26 7618                 jbe 0x433da40
+433da28 48b801a0724e18090000 movabs rax, 0x9184e72a001
+433da32 4939c6               cmp r14, rax
+433da35 0f9cc1               setl cl
+433da38 20d9                 and cl, bl
+433da3a b002                 mov al, 2
+433da3c 28c8                 sub al, cl
+433da3e eb02                 jmp 0x433da42
+433da40 31c0                 xor eax, eax
+433da42 4883c448             add rsp, 0x48
+433da46 5b                   pop rbx
+433da47 415c                 pop r12
+433da49 415d                 pop r13
+433da4b 415e                 pop r14
+433da4d 415f                 pop r15
+433da4f 5d                   pop rbp
+433da50 c3                   ret
+call via 0x64e0fc0 RELA file 0x139788 -> 0x162a290
+constants 0x458d50 1000000000.0 0x459010 inf
+vectors 24576 0730927e0e775791eb852ed61143462bde80b2ba44a0ef8374f3a209881464c1 [(0, 11040), (1, 1848), (2, 5544), (255, 6144)] mutant changes 672
+rustc 1.95.0 (59807616e 2026-04-14)
+opt 0 Rust return + both timestamp triples matched: 24576
+ID 125 -> 124 rejected 101 assertion `left == right` failed: case 0
+opt 3 Rust return + both timestamp triples matched: 24576
+ID 125 -> 124 rejected 101 assertion `left == right` failed: case 0

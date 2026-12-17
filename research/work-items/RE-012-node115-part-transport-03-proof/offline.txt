@@ -1,0 +1,102 @@
+RE-012 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+FDE 0xf00bc0 0x477e5c0 276 74 17da7d9bf180ba7aeb551ee5980eeede3b1ecd6803e6910f4fcb35220e7c5fb1
+0x477e5c5 4839d1 cmp rcx, rdx
+0x477e5c8 0f87bd000000 ja 0x477e68b
+0x477e5ce 488b5f10 mov rbx, qword ptr [rdi + 0x10]
+0x477e5d2 4889d8 mov rax, rbx
+0x477e5d5 4801d0 add rax, rdx
+0x477e5d8 0f82dc000000 jb 0x477e6ba
+0x477e5de 4c8b4708 mov r8, qword ptr [rdi + 8]
+0x477e5e2 4c39c0 cmp rax, r8
+0x477e5e5 0f87b9000000 ja 0x477e6a4
+0x477e5eb 4885d2 test rdx, rdx
+0x477e5ee 0f8488000000 je 0x477e67c
+0x477e681 48895f10 mov qword ptr [rdi + 0x10], rbx
+FDE 0xf00c94 0x477e950 1766 401 6bbf4f2caa7869a9c95ab8bcbd2fbd594efe8550c7664cb69c0b8008b2165372
+0x477ed41 e87af8ffff call 0x477e5c0
+0x477ee72 e8d9080000 call 0x477f750
+0x477ef5c e8ef070000 call 0x477f750
+FDE 0xf00ce4 0x477f040 1798 408 85a2b5f978c0d82e6c3f454aec3a951d6dbcea1d7122ea639c5f86bfbe34ba6d
+0x477f451 e86af1ffff call 0x477e5c0
+0x477f582 e8c9010000 call 0x477f750
+0x477f66c e8df000000 call 0x477f750
+FDE 0xf00d34 0x477f750 362 89 c96b8ad889a07617743a61b7ce97748259fec29da6cf72df5d7b3c8eb899441a
+mask 03 -> 02 rejected at 0x477f7e2
+0x477f78a 4288141b mov byte ptr [rbx + r11], dl
+0x477f78e 4d8d5301 lea r10, [r11 + 1]
+0x477f792 4c895710 mov qword ptr [rdi + 0x10], r10
+0x477f796 4983f80e cmp r8, 0xe
+0x477f79a 0f86c1000000 jbe 0x477f861
+0x477f7a0 4d8d70f1 lea r14, [r8 - 0xf]
+0x477f7a4 4981feff000000 cmp r14, 0xff
+0x477f7ab 0f82a0000000 jb 0x477f851
+0x477f7b1 498d80f2feffff lea rax, [r8 - 0x10e]
+0x477f7b8 48ba8180808080808080 movabs rdx, 0x8080808080808081
+0x477f7c2 48f7e2 mul rdx
+0x477f7c5 48c1ea07 shr rdx, 7
+0x477f7c9 49f7d3 not r11
+0x477f7cc 4d01cb add r11, r9
+0x477f7cf 4c39da cmp rdx, r11
+0x477f7d2 4c0f42da cmovb r11, rdx
+0x477f7d6 4983fb04 cmp r11, 4
+0x477f7da 7254 jb 0x477f830
+0x477f7dc 49ffc3 inc r11
+0x477f7df 4489d8 mov eax, r11d
+0x477f7e2 83e003 and eax, 3
+0x477f7e5 ba04000000 mov edx, 4
+0x477f7ea 480f45d0 cmovne rdx, rax
+0x477f7ee 4929d3 sub r11, rdx
+0x477f7f1 4b8d041a lea rax, [r10 + r11]
+0x477f7f5 4c89da mov rdx, r11
+0x477f7f8 48c1e208 shl rdx, 8
+0x477f7fc 4d89df mov r15, r11
+0x477f7ff 4929d7 sub r15, rdx
+0x477f802 4d01fe add r14, r15
+0x477f805 66662e0f1f840000000000 nop word ptr cs:[rax + rax]
+0x477f810 42c70413ffffffff mov dword ptr [rbx + r10], 0xffffffff
+0x477f818 4983c204 add r10, 4
+0x477f81c 4983c3fc add r11, -4
+0x477f820 75ee jne 0x477f810
+0x477f822 4c895710 mov qword ptr [rdi + 0x10], r10
+0x477f826 4989c2 mov r10, rax
+0x477f829 0f1f8000000000 nop dword ptr [rax]
+0x477f830 4d39d1 cmp r9, r10
+0x477f833 743f je 0x477f874
+0x477f835 4981c601ffffff add r14, -0xff
+0x477f83c 42c60413ff mov byte ptr [rbx + r10], 0xff
+0x477f841 49ffc2 inc r10
+0x477f844 4c895710 mov qword ptr [rdi + 0x10], r10
+0x477f848 4981fefe000000 cmp r14, 0xfe
+0x477f84f 77df ja 0x477f830
+0x477f851 4d39ca cmp r10, r9
+0x477f854 7351 jae 0x477f8a7
+0x477f856 46883413 mov byte ptr [rbx + r10], r14b
+0x477f85a 49ffc2 inc r10
+0x477f85d 4c895710 mov qword ptr [rdi + 0x10], r10
+0x477f861 4801ce add rsi, rcx
+0x477f864 4c89c2 mov rdx, r8
+0x477f867 4c89c1 mov rcx, r8
+0x477f86f e94cedffff jmp 0x477e5c0
+rustc 1.95.0 (59807616e 2026-04-14)
+src/node115-lz4-literal-encoder/src/lib.rs 0af62d3d6068d94d0621a5ed3af5e4c7611e482cc0304a8650a296fd6d027a50
+src/node115-lz4-literal-encoder/tests/grouped.rs 9a3110c8bbdccd80d8fea7ab0accff56d77a6b98671f650cba67a4af1aa8823f
+debug
+test anchor_and_end_slice_bounds_ignore_trailing_input_bytes ... ok
+test compare_grouped_stops ... ok
+test domain_and_anchor_errors_leave_sink_and_used_untouched ... ok
+test empty_and_short_literals_encode_without_extension ... ok
+test extension_commits_individually_and_copy_is_all_or_nothing ... ok
+test failure_boundaries_retain_earlier_stores_without_rollback ... ok
+test reciprocal_and_rounding ... ok
+test threshold_fifteen_and_multiples_of_255_emit_explicit_extension_bytes ... ok
+release
+test anchor_and_end_slice_bounds_ignore_trailing_input_bytes ... ok
+test compare_grouped_stops ... ok
+test domain_and_anchor_errors_leave_sink_and_used_untouched ... ok
+test empty_and_short_literals_encode_without_extension ... ok
+test extension_commits_individually_and_copy_is_all_or_nothing ... ok
+test failure_boundaries_retain_earlier_stores_without_rollback ... ok
+test reciprocal_and_rounding ... ok
+test threshold_fifteen_and_multiples_of_255_emit_explicit_extension_bytes ... ok
+spare-1 mutant survived final states, rejected at count=1290 spare=4
+stops 6240 full / 195 remainder / 585 append / 390 success; batch rows 17466

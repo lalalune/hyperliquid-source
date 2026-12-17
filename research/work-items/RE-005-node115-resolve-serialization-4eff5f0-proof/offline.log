@@ -1,0 +1,17 @@
+python3 research/work-items/RE-005-node115-resolve-serialization-4eff5f0-proof/verify.py
+RE-005 #3907 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+parent 0x4e49490 calls 0x4e49570 0x4e495f8 0x4e49767
+attachment core::option::Option<alloc::sync::Arc<alloc::vec::Vec<(l1::node_types::abci_block::ConsensusTxHash, node::consensus::tx::Tx)>>>
+BlockWire 0x4fb7760 drop 0x5a50110 Arc slow 0x5a8d7c0 shared cleanup 0x64df4a0 0x5a4fc50 0x5a59df0
+FDE 0x130928c LSDA 0x380de4 CFG instructions 199 unwind edges 4eff82f->4eff8f1 4eff8d2->4eff920 4eff8e9->4eff90d 4eff8ff->4eff907 4eff913->4eff91a
+rustc 1.95.0 (59807616e 2026-04-14)
+CFI program equal, LSDA equal ff9b35012e00b7040000b7040d810600c40494010000d80510b00600ea05159d06008a060b970601a00608aa0601a8062e00007f0000000000000000
+disjoint drop glue fixed 70 destinations 6
+unplaced e78a92ecb5417e219d66bcc2a019837b886f14ecb09af6f8d5b75ce16ea558a9 target body c93afc0718d192b572998c1ac2d5f42e93d62ad8863e8bcb2e3359013c3c486e
+raw equal 775 /854; fixed 770/770; destinations 21/21
+rejected 854 single-byte mutations and one truncation
+python3 research/work-items/RE-005-node115-serialization-codec-wave6/rebuild.py --check
+OK 0x5aac7c0..0x5aacc22 1022/1022 non-relocation B, 1024/1122 raw, 25 relocations
+OK 0x4fbb010..0x4fbb2f7 703/703 non-relocation B, 706/743 raw, 10 relocations
+OK 0x4fb7760..0x4fb7b56 958/958 non-relocation B, 963/1014 raw, 14 relocations
+CHECK OK: 3 windows, 2879 B relocation-qualified

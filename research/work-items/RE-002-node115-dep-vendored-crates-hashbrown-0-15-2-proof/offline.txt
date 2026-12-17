@@ -1,0 +1,228 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 hashbrown-0.15.2 bf151400ff0baff5465007dd2f3e717f3fe502074ca563069ce3a6629d07b289 raw f23b52c26abd9df5da85a4631e422b3d1bbfa93798717bf65a72a8d8659f24ea
+path 0x43b901 records 154 unique [(35, 40), (88, 9), (89, 9), (135, 10), (168, 52), (169, 43), (173, 18), (1252, 9), (1606, 18), (1677, 29), (1886, 29), (2252, 18), (2312, 9), (2314, 9), (2444, 22), (2489, 9), (2505, 9), (2794, 9), (2851, 25), (2855, 33), (2911, 29), (3113, 13), (3118, 9), (3285, 23), (3746, 29), (3776, 13)]
+target 0x2a34bd0 324 0054ce273d0558a1dd839ff76f3be82764a05015dc18fd320bf3df86c01d918e
+2a34bd0 55 push rbp
+2a34bd1 4157 push r15
+2a34bd3 4156 push r14
+2a34bd5 4155 push r13
+2a34bd7 4154 push r12
+2a34bd9 53 push rbx
+2a34bda 50 push rax
+2a34bdb 4885f6 test rsi, rsi
+2a34bde 740f je 0x2a34bef
+2a34be0 4883fe08 cmp rsi, 8
+2a34be4 731b jae 0x2a34c01
+2a34be6 83e604 and esi, 4
+2a34be9 4883c604 add rsi, 4
+2a34bed eb61 jmp 0x2a34c50
+2a34bef 488d1d5ab5a1fd lea rbx, [rip - 0x25e4aa6]
+2a34bf6 4531ed xor r13d, r13d
+2a34bf9 4531ff xor r15d, r15d
+2a34bfc e9e0000000 jmp 0x2a34ce1
+2a34c01 49b8fdffffffffffff1f movabs r8, 0x1ffffffffffffffd
+2a34c0b 498d4002 lea rax, [r8 + 2]
+2a34c0f 4839c6 cmp rsi, rax
+2a34c12 7769 ja 0x2a34c7d
+2a34c14 48c1e603 shl rsi, 3
+2a34c18 48b99324499224499224 movabs rcx, 0x2492492492492493
+2a34c22 4889f0 mov rax, rsi
+2a34c25 48f7e1 mul rcx
+2a34c28 4829d6 sub rsi, rdx
+2a34c2b 48d1ee shr rsi, 1
+2a34c2e 4801d6 add rsi, rdx
+2a34c31 48c1ee02 shr rsi, 2
+2a34c35 48ffce dec rsi
+2a34c38 480fbdce bsr rcx, rsi
+2a34c3c f7d1 not ecx
+2a34c3e 48c7c6ffffffff mov rsi, 0xffffffffffffffff
+2a34c45 48d3ee shr rsi, cl
+2a34c48 4c39c6 cmp rsi, r8
+2a34c4b 7730 ja 0x2a34c7d
+2a34c4d 48ffc6 inc rsi
+2a34c50 4c8d2cf50f000000 lea r13, [rsi*8 + 0xf]
+2a34c58 4983e5f0 and r13, 0xfffffffffffffff0
+2a34c5c 4c8d7610 lea r14, [rsi + 0x10]
+2a34c60 4d89ef mov r15, r13
+2a34c63 4d01f7 add r15, r14
+2a34c66 0f92c0 setb al
+2a34c69 48b9f0ffffffffffff7f movabs rcx, 0x7ffffffffffffff0
+2a34c73 4939cf cmp r15, rcx
+2a34c76 0f97c1 seta cl
+2a34c79 08c1 or cl, al
+2a34c7b 7419 je 0x2a34c96
+2a34c7d 488d3d7ae0bcfd lea rdi, [rip - 0x2431f86]
+2a34c84 488d15550da103 lea rdx, [rip + 0x3a10d55]
+2a34c8b be39000000 mov esi, 0x39
+2a34c90 ff1522aaaa03 call qword ptr [rip + 0x3aaaa22]
+2a34c96 4889f5 mov rbp, rsi
+2a34c99 4989fc mov r12, rdi
+2a34c9c 4c89ff mov rdi, r15
+2a34c9f ff15dba7aa03 call qword ptr [rip + 0x3aaa7db]
+2a34ca5 4885c0 test rax, rax
+2a34ca8 745c je 0x2a34d06
+2a34caa 4889c3 mov rbx, rax
+2a34cad 4c8d7dff lea r15, [rbp - 1]
+2a34cb1 4c01eb add rbx, r13
+2a34cb4 4889e8 mov rax, rbp
+2a34cb7 48c1e803 shr rax, 3
+2a34cbb 4989ed mov r13, rbp
+2a34cbe 4983e5f8 and r13, 0xfffffffffffffff8
+2a34cc2 4929c5 sub r13, rax
+2a34cc5 4883fd09 cmp rbp, 9
+2a34cc9 4d0f42ef cmovb r13, r15
+2a34ccd 4889df mov rdi, rbx
+2a34cd0 beff000000 mov esi, 0xff
+2a34cd5 4c89f2 mov rdx, r14
+2a34cd8 ff1572aaaa03 call qword ptr [rip + 0x3aaaa72]
+2a34cde 4c89e7 mov rdi, r12
+2a34ce1 48891f mov qword ptr [rdi], rbx
+2a34ce4 4c897f08 mov qword ptr [rdi + 8], r15
+2a34ce8 4c896f10 mov qword ptr [rdi + 0x10], r13
+2a34cec 48c7471800000000 mov qword ptr [rdi + 0x18], 0
+2a34cf4 4889f8 mov rax, rdi
+2a34cf7 4883c408 add rsp, 8
+2a34cfb 5b pop rbx
+2a34cfc 415c pop r12
+2a34cfe 415d pop r13
+2a34d00 415e pop r14
+2a34d02 415f pop r15
+2a34d04 5d pop rbp
+2a34d05 c3 ret
+2a34d06 bf10000000 mov edi, 0x10
+2a34d0b 4c89fe mov rsi, r15
+2a34d0e ff157ca7aa03 call qword ptr [rip + 0x3aaa77c]
+rip 0x450150 0x602cfe 0x64459e0 0x64df6b8 0x64df480 0x64df750 0x64df490 memset dynsym 10
+0x64df6b8 0x1680e80 node115-std-1680e80 panic_fmt
+0x64df480 0x6355830 node115-native-w3-tls-0315 _rjem_malloc
+0x64df490 0x141e251 node115-reserve-failure-141e251 handle_alloc_error
+caller 2a8ccc0..2a8d335 2a8ce0b rsi, r14
+2a8ce00 test r14, r14
+2a8ce03 je 0x2a8ce38
+2a8ce05 mov rdi, rsp
+2a8ce08 mov rsi, r14
+2a8ce0b call 0x2a34bd0
+2a8ce10 mov r15, r14
+2a8ce13 shl r15, 5
+2a8ce17 mov rax, r14
+2a8ce1a shr rax, 0x3b
+2a8ce1e setne al
+2a8ce21 cmp r15, rbp
+2a8ce24 seta cl
+2a8ce27 or cl, al
+2a8ce29 je 0x2a8ce76
+2a8ce2b xor edi, edi
+2a8ce2d mov rsi, r15
+2a8ce30 call qword ptr [rip + 0x3a52662]
+2a8ce36 ud2
+2a8ce38 mov qword ptr [rsp + 0x70], 0
+2a8ce41 mov qword ptr [rsp + 0x78], 8
+2a8ce4a mov qword ptr [rsp + 0x80], 0
+2a8ce56 movups xmm0, xmmword ptr [rip + 0x39bd9b3]
+2a8ce5d movups xmmword ptr [rsp + 0x88], xmm0
+2a8ce65 movups xmm0, xmmword ptr [rip + 0x39bd9b4]
+2a8ce6c movups xmmword ptr [rsp + 0x98], xmm0
+2a8ce74 jmp 0x2a8ceb7
+2a8ce76 mov rdi, r15
+2a8ce79 call qword ptr [rip + 0x3a52601]
+2a8ce7f test rax, rax
+2a8ce82 je 0x2a8d299
+2a8ce88 movups xmm0, xmmword ptr [rsp]
+2a8ce8c movups xmm1, xmmword ptr [rsp + 0x10]
+2a8ce91 movups xmmword ptr [rsp + 0x98], xmm1
+2a8ce99 movups xmmword ptr [rsp + 0x88], xmm0
+2a8cea1 mov qword ptr [rsp + 0x70], r14
+2a8cea6 mov qword ptr [rsp + 0x78], rax
+caller 2b4bdc0..2b4c3aa 2b4be32 rsi, r14
+caller 2b4c770..2b4cced 2b4c7d0 rsi, rbx
+caller 2b4ccf0..2b4d300 2b4cd53 rsi, rbx
+caller 2b4d5f0..2b4d9a0 2b4d652 rsi, r15
+caller 2b4d9a0..2b4dfd0 2b4da11 rsi, r15
+caller 2b4e4d0..2b4e847 2b4e535 rsi, r15
+caller 2b4ec20..2b4f15b 2b4ec80 rsi, rbx
+caller 2b4f3c0..2b4f881 2b4f433 rsi, r15
+caller 2b4f890..2b4fbd1 2b4f8d3 rsi, r15
+caller 2b4fbe0..2b500cc 2b4fc3d rsi, rbx
+caller 2b500d0..2b50447 2b50135 rsi, r15
+caller 2b50450..2b50933 2b504b1 rsi, rbx
+caller 2b50940..2b50e59 2b509a9 rsi, r15
+caller 2b50e60..2b514b1 2b50ec3 rsi, rbx
+caller 2b514c0..2b5197f 2b51524 rsi, r15
+caller 2b51980..2b51dfc 2b519f1 rsi, r14
+caller 2b51e00..2b5224c 2b51e6f rsi, r15
+caller 2b52250..2b52616 2b522b4 rsi, r15
+caller 2b528f0..2b52d31 2b52967 rsi, r14
+caller 2b52d40..2b5311f 2b52dac rsi, r15
+caller 2b537f0..2b53dad 2b53862 rsi, r14
+caller 2b54070..2b54553 2b540cd rsi, rbx
+caller 2b548d0..2b54beb 2b54907 rsi, r15
+caller 2b54bf0..2b55154 2b54c61 rsi, r15
+caller 2b55160..2b556b7 2b551c0 rsi, rbx
+caller 2b55a50..2b55e99 2b55ab5 rsi, r15
+caller 2b55ea0..2b5624e 2b55f01 rsi, r15
+caller 2b56250..2b56728 2b562c3 rsi, r15
+caller 2b56730..2b56ad3 2b56792 rsi, r15
+caller 2b56ec0..2b5733c 2b56f27 rsi, rbx
+caller 2b57340..2b576e2 2b573ab rsi, r15
+caller 2b576f0..2b57ad5 2b57760 rsi, r15
+caller 2b58080..2b5857a 2b580e4 rsi, rbx
+caller 2b589c0..2b58eba 2b58a37 rsi, r15
+caller 2b59380..2b59713 2b593ed rsi, r15
+caller 2b59720..2b59c4d 2b59792 rsi, r15
+caller 2b59f70..2b5a2ea 2b59fd5 rsi, r15
+caller 2b5a6c0..2b5aaa5 2b5a730 rsi, r15
+caller 2b5aab0..2b5af1a 2b5ab17 rsi, rbx
+caller 2b5b6b0..2b5ba43 2b5b71d rsi, r15
+caller 2b5ba50..2b5bde3 2b5babd rsi, r15
+caller 2b5c6e0..2b5ca57 2b5c745 rsi, r15
+caller 2b5ca60..2b5cfa8 2b5cad1 rsi, r15
+caller 2b5cfb0..2b5d2eb 2b5cfea rsi, r15
+caller 2b5d920..2b5dcce 2b5d981 rsi, r15
+caller 2b5dcd0..2b5e321 2b5dd41 rsi, r15
+caller 2b5e330..2b5e776 2b5e3a0 rsi, r15
+caller 2b5e780..2b5ebdf 2b5e7e1 rsi, rbx
+caller 2b5ee40..2b5f2ff 2b5eea3 rsi, rbx
+caller 2b5f300..2b5f7a3 2b5f374 rsi, r15
+caller 2b5f7b0..2b5fbaf 2b5f814 rsi, rbx
+caller 2b5ff90..2b602e7 2b5ffd8 rsi, r15
+caller 2b602f0..2b606af 2b60351 rsi, r15
+caller 2b606b0..2b60a93 2b6071b rsi, r15
+caller 2b60f40..2b612d6 2b60fad rsi, r15
+caller 2b612e0..2b61770 2b61354 rsi, r15
+caller 2b61770..2b61bce 2b617d0 rsi, rbx
+caller 2b61bd0..2b6214d 2b61c42 rsi, r15
+caller 2b624e0..2b62873 2b6254d rsi, r15
+caller 2b62880..2b62c72 2b628eb rsi, r15
+caller 2b62c80..2b631c8 2b62cf0 rsi, r15
+caller 2b631d0..2b637ba 2b63233 rsi, rbx
+caller 2b63ac0..2b63fb0 2b63b31 rsi, r14
+caller 2b63fb0..2b64327 2b64015 rsi, r15
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+object 341 fd6e255bb6589b4614fa8c78d888cac3565716e12b82314c2bde4bc0bf23fb18 55415741564155415453504885f6741949b8ffffffffffffff1f4883fe08731b83e6044883c604eb4e4c8d35000000004531e44531ffe9e70000004c39c6777348c1e60348b993244992244992244889f048f7e14829d648d1ee4801d648c1ee0248ffce480fbdcef7d148c7c6ffffffff48d3ee48ffc64c39c677374c8d24f5000000004983fcf077294983c40f4983e4f0488d5e104d89e74901df0f92c048b9f0ffffffffffff7f4939cf0f97c108c17419488d3d00000000488d1500000000be39000000ff15000000004889f54989fdff1500000000be100000004c89ffff15000000004885c0745c4989c64c8d7dff4d01e64889e848c1e8034989ec4983e4f84929c44883fd094d0f42e74c89f7beff0000004889daff15000000004c89ef4c89374c897f084c89671048c74718000000004889f84883c4085b415c415d415e415f5dc3bf100000004c89feff1500000000
+same-offset equal 32 of 324
+rel 0x2c 2 -4 .Lanon.5b36fb25fb1837e866f3df1c6866037b.3
+rel 0xb6 2 -4 .rodata..Lanon.5b36fb25fb1837e866f3df1c6866037b.1
+rel 0xbd 2 -4 .data.rel.ro..Lanon.5b36fb25fb1837e866f3df1c6866037b.2
+rel 0xc8 9 -4 _RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt
+rel 0xd4 9 -4 _RNvCsfLfy6EI15iL_7___rustc35___rust_no_alloc_shim_is_unstable_v2
+rel 0xe2 9 -4 _RNvCsfLfy6EI15iL_7___rustc12___rust_alloc
+rel 0x11b 9 -4 memset
+rel 0x151 9 -4 _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error
+cases 380 80e24da4face6df56e0442a15877051a6563ab52f8c438c584b2b743863a99c9
+0 0 0 0
+1 52 16 3
+3 52 16 3
+4 88 16 7
+7 88 16 7
+8 160 16 14
+14 160 16 14
+15 304 16 28
+504403158265495552 5188146770730811408 16 -1
+504403158265495553 0 1 -1
+18446744073709551615 0 1 -1
+rejected SIB corruption (1, [52, 16, 3], (36, 16, 3))

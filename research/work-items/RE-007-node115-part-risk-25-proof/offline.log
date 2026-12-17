@@ -1,0 +1,66 @@
+capstone 5.0.7 pyelftools 0.32
+RE-007 #3916 Linux AMD64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xe50cb0 [0x3c0daf0,0x3c0dc2d) 317 B 83 instructions
+FDE 0x1242a60 [0x3c003c0,0x3c007fd) 1085 B 257 instructions
+FDE 0xecffe4 [0x45537a0,0x455399d) 509 B 147 instructions
+FDE 0xe735e8 [0x3f17ca0,0x3f17de7) 327 B 80 instructions
+FDE 0xe062f4 [0x370e120,0x370e20c) 236 B 60 instructions
+3c0dbe9 4981c690050000 add r14, 0x590
+3c0dbf6 4c89fa mov rdx, r15
+3c0dbf9 e8c227ffff call 0x3c003c0
+3c0dc03 4829eb sub rbx, rbp
+3c003d1 48891424 mov qword ptr [rsp], rdx
+3c003e0 488b4718 mov rax, qword ptr [rdi + 0x18]
+3c003e7 48f7d9 neg rcx
+3c003ea 0f90c1 seto cl
+3c003ed 4883f820 cmp rax, 0x20
+3c003f1 0f92c2 setb dl
+3c003f4 20ca and dl, cl
+3c003f9 0f859a000000 jne 0x3c00499
+3c0046a e8b1521c00 call 0x3dc5720
+3c00499 49bd0000000000000080 movabs r13, 0x8000000000000000
+3c004a6 0f84de000000 je 0x3c0058a
+3c004b4 e8e7329500 call 0x45537a0
+45537d9 ba14000000 mov edx, 0x14
+4553848 b801000000 mov eax, 1
+4553985 0f95c0 setne al
+3c004b9 4885c0 test rax, rax
+3c004bc 7453 je 0x3c00511
+3c004be 49837f183f cmp qword ptr [r15 + 0x18], 0x3f
+3c004c3 764c jbe 0x3c00511
+3c004fd e84e23c9ff call 0x3892850
+3c00573 4d892f mov qword ptr [r15], r13
+3c005f0 ba14000000 mov edx, 0x14
+3c006c1 e8da753100 call 0x3f17ca0
+3f17d87 e8240e6300 call 0x4548bb0
+3f17db4 4883c018 add rax, 0x18
+3c006cc 7462 je 0x3c00730
+3c006f5 483b5cf110 cmp rbx, qword ptr [rcx + rsi*8 + 0x10]
+3c006fa 410f97c1 seta r9b
+3c006fe 4180d900 sbb r9b, 0
+3c0070d 74e1 je 0x3c006f0
+3c00713 85ff test edi, edi
+3c00715 7447 je 0x3c0075e
+3c00727 7209 jb 0x3c00732
+3c00737 48895c2418 mov qword ptr [rsp + 0x18], rbx
+3c00759 e8c2d9b0ff call 0x370e120
+3c0075e 4881c488000000 add rsp, 0x88
+370e1b9 488954c808 mov qword ptr [rax + rcx*8 + 8], rdx
+370e1c0 49ff4710 inc qword ptr [r15 + 0x10]
+rustc 1.95.0 (59807616e 2026-04-14)
+lib.rs 9464b160eaef6550d5437cb3c8d3104254f119cec495db92cdef3d465a9a8d27
+cargo +1.95.0 test -j2 --offline --locked --release --manifest-path src/node115-risk-spot-hold-release/Cargo.toml -- --nocapture --test-threads=1
+test tests::occupied_at_capacity_and_first_miss ... ok
+test tests::pre_lookup_thresholds ... transition 0 31 0 0
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test node115_spot_clearinghouse_and_token_balance_layout_offsets ... ok
+test spot_hold_release_large_map_exact_deduction_and_underflow_clamp ... ok
+test spot_hold_release_small_map_and_mul_overflow_early_return ... ok
+test user_state_accessors_and_binary_smoke ... ok
+test wei_sub_assign_clamps_underflow_to_zero_without_panicking ... ok
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+Rust matches all 16 representation decisions
+Rejected cmp 63 -> 64 at 0x3c004c2 mismatch (tree,count,hit) [(0, 64, 0)]
+RE-007-node115-risk-spot-hold-release: 1/1 complete FDEs relocation-qualified (0 raw-equal), 317 target bytes, 286 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected, rebuild identical
