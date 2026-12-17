@@ -1,0 +1,37 @@
+$ python3 -B research/work-items/RE-008-node115-consensus-high-proposer-pivots/verify.py
+RE-008-node115-consensus-high-proposer-pivots a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) GNU readelf (GNU Binutils for Ubuntu) 2.42
+two fresh offline builds 2016 6c29132d939dc0d0d9ab0a68143f9ca602d2e557aaa6034f3d960b6e4efad65d
+_ZN4core5slice4sort6shared5pivot11median3_rec17he5fe2b1b55325808E 0x2f570 memcmp@GLIBC_2.2.5 GOT 0xbb048 -> 0x64dfb50 [{'offset': 144, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}, {'offset': 198, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}, {'offset': 231, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}]
+_ZN4core5slice4sort6shared5pivot11median3_rec17h631604a6455eb5d4E 0x2f3d0 memcmp@GLIBC_2.2.5 GOT 0xbb048 -> 0x64dfb50 [{'offset': 205, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}, {'offset': 283, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}, {'offset': 345, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}]
+_ZN4core5slice4sort6shared9smallsort12sort4_stable17hd586735e6417ffcdE 0x2fa00 memcmp@GLIBC_2.2.5 GOT 0xbb048 -> 0x64dfb50 [{'offset': 46, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}, {'offset': 99, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}, {'offset': 187, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}, {'offset': 239, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}, {'offset': 314, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}]
+_ZN4core5slice4sort6shared9smallsort12sort4_stable17h1dc9ae91d2dbd049E 0x2f680 memcmp@GLIBC_2.2.5 GOT 0xbb048 -> 0x64dfb50 [{'offset': 107, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}, {'offset': 217, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}, {'offset': 478, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}, {'offset': 581, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}, {'offset': 765, 'width': 4, 'kind': 9, 'symbol': 'memcmp', 'addend': -4}]
+0x4e675f0 {'raw_difference_offsets': [144, 145, 146, 147, 198, 199, 200, 201, 231, 232, 233, 234], 'equal_non_relocation_bytes': 259, 'raw_equal_bytes': 259} mutations rejected 542
+0x4e69260 {'raw_difference_offsets': [205, 206, 207, 208, 283, 284, 285, 286, 345, 346, 347, 348], 'equal_non_relocation_bytes': 394, 'raw_equal_bytes': 394} mutations rejected 812
+0x53df410 {'raw_difference_offsets': [46, 47, 48, 49, 99, 100, 101, 102, 187, 188, 189, 190, 239, 240, 241, 242, 314, 315, 316, 317], 'equal_non_relocation_bytes': 424, 'raw_equal_bytes': 424} mutations rejected 888
+0x53df9f0 {'raw_difference_offsets': [107, 108, 109, 110, 217, 218, 219, 220, 478, 479, 480, 481, 581, 582, 583, 584, 765, 766, 767, 768], 'equal_non_relocation_bytes': 875, 'raw_equal_bytes': 875} mutations rejected 1790
+$ python3 -B -m unittest -v tests/test_consensus_high_proposer_pivots_115.py tests/test_consensus_high_proposer_order_115.py
+test_node_and_archive (tests.test_consensus_high_proposer_pivots_115.ProposerPivots.test_node_and_archive) ... ok
+test_recursive_call_is_unmasked (tests.test_consensus_high_proposer_pivots_115.ProposerPivots.test_recursive_call_is_unmasked) ... ok
+test_reject_missing_edge (tests.test_consensus_high_proposer_pivots_115.ProposerPivots.test_reject_missing_edge) ... ok
+test_reject_relocation_substitution (tests.test_consensus_high_proposer_pivots_115.ProposerPivots.test_reject_relocation_substitution) ... ok
+test_complete_comparison (tests.test_consensus_high_proposer_order_115.ProposerOrder.test_complete_comparison) ... ok
+test_wrong_got_and_truncated_body (tests.test_consensus_high_proposer_order_115.ProposerOrder.test_wrong_got_and_truncated_body) ... ok
+test_wrong_kind_symbol_and_addend (tests.test_consensus_high_proposer_order_115.ProposerOrder.test_wrong_kind_symbol_and_addend) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 3.484s
+
+OK
+0x4e675f0 {'raw_difference_offsets': [144, 145, 146, 147, 198, 199, 200, 201, 231, 232, 233, 234], 'equal_non_relocation_bytes': 259, 'raw_equal_bytes': 259} mutations rejected 542
+0x4e69260 {'raw_difference_offsets': [205, 206, 207, 208, 283, 284, 285, 286, 345, 346, 347, 348], 'equal_non_relocation_bytes': 394, 'raw_equal_bytes': 394} mutations rejected 812
+0x53df410 {'raw_difference_offsets': [46, 47, 48, 49, 99, 100, 101, 102, 187, 188, 189, 190, 239, 240, 241, 242, 314, 315, 316, 317], 'equal_non_relocation_bytes': 424, 'raw_equal_bytes': 424} mutations rejected 888
+0x53df9f0 {'raw_difference_offsets': [107, 108, 109, 110, 217, 218, 219, 220, 478, 479, 480, 481, 581, 582, 583, 584, 765, 766, 767, 768], 'equal_non_relocation_bytes': 875, 'raw_equal_bytes': 875} mutations rejected 1790
+0x53ddc30 {'raw_difference_offsets': [110, 111, 112, 113, 223, 224, 225, 226], 'equal_non_relocation_bytes': 432, 'raw_equal_bytes': 432} mutations rejected 880
+0x53eaec0 {'raw_difference_offsets': [171, 172, 173, 174, 304, 305, 306, 307], 'equal_non_relocation_bytes': 373, 'raw_equal_bytes': 373} mutations rejected 762
+$ cd research/work-items/RE-008-node115-consensus-high-proposer-pivots/harness
+$ TMPH=$(mktemp -d) && CARGO_HOME="$TMPH" cargo test --offline --locked && rm -rf "$TMPH"
+running 2 tests
+test tests::fallback_both_columns_descend ... ok
+test tests::event_total_order_with_tag_and_last_byte_ties ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
