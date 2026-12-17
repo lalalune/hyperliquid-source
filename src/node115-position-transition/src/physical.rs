@@ -79,6 +79,19 @@ fn decode(bytes: &[u8; 64]) -> Position {
     }
 }
 
+fn demote(image: &[u8], length: usize) -> Result<PositionRing, UpdateError> {
+    let mut slots = Vec::with_capacity(length);
+    tree::consume_order(image, |visit| {
+        if let tree::Visit::Row { key, bytes, .. } = visit {
+            slots.push(crate::ring::Entry {
+                key,
+                row: decode(&bytes),
+            });
+        }
+    })?;
+    PositionRing::from_slots(slots, 0, length).ok_or(UpdateError::InvalidImage)
+}
+
 impl Storage {
     /// Continue merging after a previous promotion. Inputs must be sorted
     /// unique collections with live tags 0/1 and at most 64 source entries.
@@ -137,42 +150,53 @@ impl Storage {
                 .try_into()
                 .unwrap(),
         );
-        // 0x3cd25ef checks length on the first write, even on a hit.
-        // Any live source forces at least one write in one of the passes.
+        let snapshot = tree::merge_snapshot(&image)?;
         let length = u64::from_le_bytes(image[24..32].try_into().unwrap());
-        if length < 32 && source.residuals().next().is_some() {
-            let mut slots = Vec::new();
-            tree::consume_order(&image, |visit| {
-                if let tree::Visit::Row { key, bytes, .. } = visit {
-                    slots.push(crate::ring::Entry {
+        let mut ring = None;
+        let mut status = Ok(());
+        let mut apply = |entry: crate::ring::Entry| -> Result<(), UpdateError> {
+            let key = entry.key;
+            let Some(other) = source.remove(entry.key) else {
+                return Ok(());
+            };
+            let mut row = entry.row;
+            let next = crate::book::merge_occupied(&mut row, Some(&other), active, |event| {
+                report(key, event)
+            });
+            // 0x3cd25ef dispatches on length at writeback. The iterator
+            // remains on the independent tree even after a conversion.
+            if length < 32 {
+                let rows = match &mut ring {
+                    Some(rows) => rows,
+                    None => ring.insert(demote(&image, length as usize)?),
+                };
+                *rows.occupied(key).ok_or(UpdateError::InvalidImage)? = row;
+            } else {
+                tree::upsert(&mut image, 8, key, payload(&row))?
+                    .ok_or(UpdateError::InvalidImage)?;
+            }
+            if let Some(count) = next {
+                active = count;
+                image[32..40].copy_from_slice(&active.to_le_bytes());
+            }
+            Ok(())
+        };
+        tree::consume_order(&snapshot, |visit| {
+            if let tree::Visit::Row { key, bytes, .. } = visit {
+                if status.is_ok() {
+                    status = apply(crate::ring::Entry {
                         key,
                         row: decode(&bytes),
                     });
                 }
-            })?;
-            let rows = PositionRing::from_slots(slots, 0, length as usize)
-                .ok_or(UpdateError::InvalidImage)?;
-            return Self::Ring { rows, active }.combine_source(source, report);
-        }
-        // The clone at 0x4205f92 supplies the original traversal order.
-        // Queue only hits: replacements cannot affect other unique keys.
-        let mut hits = Vec::new();
-        tree::consume_order(&image, |visit| {
-            if let tree::Visit::Row { key, bytes, .. } = visit {
-                if let Some(other) = source.remove(key) {
-                    hits.push((key, decode(&bytes), other));
-                }
             }
         })?;
-        for (key, mut row, other) in hits {
-            if let Some(next) =
-                crate::book::merge_occupied(&mut row, Some(&other), active, |event| {
-                    report(key, event)
-                })
-            {
-                active = next;
-            }
-            tree::upsert(&mut image, 8, key, payload(&row))?.ok_or(UpdateError::InvalidImage)?;
+        status?;
+        if length < 32 && ring.is_none() && source.residuals().next().is_some() {
+            ring = Some(demote(&image, length as usize)?);
+        }
+        if let Some(rows) = ring {
+            return rows.insert_residuals(source.residuals(), active);
         }
         for entry in source.residuals() {
             tree::upsert_growing(&mut image, 8, entry.key, payload(&entry.row))?;
