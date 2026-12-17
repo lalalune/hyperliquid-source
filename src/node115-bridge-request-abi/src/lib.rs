@@ -186,3 +186,6 @@ pub use quorum::WithdrawalWeights;
 
 mod stake;
 pub use stake::{WithdrawalHistory, WithdrawalStakes};
+
+mod tracker;
+pub use tracker::{TrackResult, WithdrawalGroup, WithdrawalTracker};
