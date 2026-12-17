@@ -1,0 +1,225 @@
+{
+ "packet": "research/work-items/RE-001-i3925-vaults-json-i64-entry",
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "records": [
+  {
+   "id": "node115-i3925-vaults-json-i64-entry-159c8b0",
+   "start": 22661296,
+   "end": 22661692,
+   "start_va": "0x159c8b0",
+   "size": 396,
+   "symbol": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h78f15742bac0cad9E",
+   "body_offset": 0,
+   "body_sha256": "fbba7ac1403c4484429febda8e7fe277da7837199fe127f4d18caf0c2839f867",
+   "source_offset": 0,
+   "source_body_sha256": "fbba7ac1403c4484429febda8e7fe277da7837199fe127f4d18caf0c2839f867",
+   "target_body_sha256": "5c5b85aa4261542cd9228915e827b965c5a64a734e13e5884b05e77e95b1ba55",
+   "relocations": [
+    {
+     "offset": 103,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN10serde_json3ser27format_escaped_str_contents17h991a62ec975d5ce0E.llvm.11702624264792293840",
+     "rodata_bytes": null
+    },
+    {
+     "offset": 173,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_i6417he049e7b2f60ff0bfE.llvm.11702624264792293840",
+     "rodata_bytes": null
+    },
+    {
+     "offset": 197,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.d888e6ed53e8a3015e5ce2aa12811e0a.10.llvm.11702624264792293840",
+     "rodata_bytes": "696e7465726e616c206572726f723a20656e746572656420756e726561636861626c6520636f6465"
+    },
+    {
+     "offset": 204,
+     "kind": 2,
+     "width": 4,
+     "addend": -4,
+     "symbol": "anon.d888e6ed53e8a3015e5ce2aa12811e0a.14.llvm.11702624264792293840",
+     "rodata_bytes": null
+    },
+    {
+     "offset": 215,
+     "kind": 9,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+     "rodata_bytes": null
+    },
+    {
+     "offset": 248,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h5ef878f269199600E",
+     "rodata_bytes": null
+    },
+    {
+     "offset": 287,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h5ef878f269199600E",
+     "rodata_bytes": null
+    },
+    {
+     "offset": 326,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h5ef878f269199600E",
+     "rodata_bytes": null
+    },
+    {
+     "offset": 374,
+     "kind": 4,
+     "width": 4,
+     "addend": -4,
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h5ef878f269199600E",
+     "rodata_bytes": null
+    }
+   ],
+   "target_relocation_destinations": [
+    "0x159cbe0",
+    "0x1599120",
+    "0x468998",
+    "0x6400190",
+    "0x64df730",
+    "0x14cac50",
+    "0x14cac50",
+    "0x14cac50",
+    "0x14cac50"
+   ],
+   "rodata_literals_equal": 1,
+   "callee_checks": [
+    {
+     "symbol": "_ZN10serde_json3ser27format_escaped_str_contents17h991a62ec975d5ce0E.llvm.11702624264792293840",
+     "destination": "0x159cbe0",
+     "harness_size": 552,
+     "target_fde_size": 552,
+     "masked_equal": true
+    },
+    {
+     "symbol": "_ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_i6417he049e7b2f60ff0bfE.llvm.11702624264792293840",
+     "destination": "0x1599120",
+     "harness_size": 474,
+     "target_fde_size": 474,
+     "masked_equal": true
+    },
+    {
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h5ef878f269199600E",
+     "destination": "0x14cac50",
+     "harness_size": 142,
+     "target_fde_size": 142,
+     "masked_equal": true
+    }
+   ],
+   "vaults_caller_windows": [],
+   "comparison": {
+    "bytes": 396,
+    "raw_equal_bytes": 362,
+    "relocation_bytes": 36,
+    "non_relocation_bytes": 360,
+    "equal_non_relocation_bytes": 360,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "non_relocation_difference_offsets": []
+   },
+   "negative_controls": {
+    "bit_flips_rejected": 360,
+    "bit_flip_sites": 360,
+    "reloc_shifts_rejected": 9,
+    "truncation_rejected": 1
+   }
+  }
+ ],
+ "unclaimed_masked_hits": [
+  {
+   "start_va": "0x159b710",
+   "size": 396,
+   "target_relocation_destinations": [
+    "0x159cbe0",
+    "0x1599300",
+    "0x468998",
+    "0x6400190",
+    "0x64df730",
+    "0x14cac50",
+    "0x14cac50",
+    "0x14cac50",
+    "0x14cac50"
+   ],
+   "callee_checks": [
+    {
+     "symbol": "_ZN10serde_json3ser27format_escaped_str_contents17h991a62ec975d5ce0E.llvm.11702624264792293840",
+     "destination": "0x159cbe0",
+     "harness_size": 552,
+     "target_fde_size": 552,
+     "masked_equal": true
+    },
+    {
+     "symbol": "_ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_i6417he049e7b2f60ff0bfE.llvm.11702624264792293840",
+     "destination": "0x1599300",
+     "harness_size": 474,
+     "target_fde_size": 434,
+     "masked_equal": false
+    },
+    {
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h5ef878f269199600E",
+     "destination": "0x14cac50",
+     "harness_size": 142,
+     "target_fde_size": 142,
+     "masked_equal": true
+    }
+   ],
+   "reason": "masked-equal body whose value call reaches the 434-B u64 writer, not a body equal to the rebuilt 474-B i64 writer; claimed by RE-001-i3925-vaults-json-u64-entry"
+  },
+  {
+   "start_va": "0x2ebf720",
+   "size": 396,
+   "target_relocation_destinations": [
+    "0x2ecabd0",
+    "0x2eac1f0",
+    "0x640901",
+    "0x6460c08",
+    "0x64df730",
+    "0x2ef3770",
+    "0x2ef3770",
+    "0x2ef3770",
+    "0x2ef3770"
+   ],
+   "callee_checks": [
+    {
+     "symbol": "_ZN10serde_json3ser27format_escaped_str_contents17h991a62ec975d5ce0E.llvm.11702624264792293840",
+     "destination": "0x2ecabd0",
+     "harness_size": 552,
+     "target_fde_size": 552,
+     "masked_equal": true
+    },
+    {
+     "symbol": "_ZN100_$LT$$RF$mut$u20$serde_json..ser..Serializer$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..Serializer$GT$13serialize_i6417he049e7b2f60ff0bfE.llvm.11702624264792293840",
+     "destination": "0x2eac1f0",
+     "harness_size": 474,
+     "target_fde_size": 434,
+     "masked_equal": false
+    },
+    {
+     "symbol": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h5ef878f269199600E",
+     "destination": "0x2ef3770",
+     "harness_size": 142,
+     "target_fde_size": 142,
+     "masked_equal": true
+    }
+   ],
+   "reason": "masked-equal body whose value call reaches the 434-B u64 writer, not a body equal to the rebuilt 474-B i64 writer; claimed by RE-001-i3925-vaults-json-u64-entry"
+  }
+ ]
+}
