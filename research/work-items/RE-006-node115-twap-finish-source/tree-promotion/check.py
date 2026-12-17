@@ -39,11 +39,11 @@ def body(base, size):
     return raw
 
 
-def extract(build):
+def extract(build, marker='SpecFromIter'):
     matches = []
     for obj in build.glob('release/deps/*tree*.rcgu.o.rcgu.o'):
         for row in run('objdump', '-h', obj).splitlines():
-            if '.text.' in row and 'SpecFromIter' in row and 'from_iter17' in row:
+            if '.text.' in row and marker in row and 'from_iter17' in row:
                 matches.append((obj, row.split()[1]))
     (obj, sec), = matches
     with TemporaryDirectory() as tmp:
@@ -92,7 +92,7 @@ for addr, kind, val in records:
 assert len(edges) == len(records)
 
 
-def place(base, offsets):
+def place(base, offsets, raw=raw):
     result = bytearray(raw)
     for off, dest in offsets.items():
         struct.pack_into('<i', result, off, dest - base - off - 4)
