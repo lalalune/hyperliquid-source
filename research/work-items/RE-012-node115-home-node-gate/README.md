@@ -1,4 +1,4 @@
-# RE-012 — home-node gate 0x4faca70: partial (122/139 instructions aligned, same size)
+# RE-012 — home-node gate 0x4faca70 matches outside relocation fields (665 bytes)
 
 Component `node-runtime`, issue #3927. Linux x86-64 node #115,
 `artifacts/node/115/hl-node`, SHA-256
@@ -7,38 +7,59 @@ Window `0x4faca70..0x4facd09` (665 bytes, one `.eh_frame` FDE, body SHA-256
 `a4334b5c...`, as in RE-012-node115-node-src-location-fde-census). The captured
 ELF is read as data only. Nothing was executed except our own rebuilt Rust.
 
-**Status: partial. Not a byte match.** No window is registered and no gate changes.
-The semantics of this gate were already described by
-[RE-001-node115-home-node-disable-gates](../RE-001-node115-home-node-disable-gates/README.md),
-which has no rebuilt code. This packet adds a clean-room Rust model.
+**Status: relocation-qualified match of this one function.** The window
+`node115-fp-i3927-node-home-node-gate-4faca70` is registered. No gate changes.
+The semantics of this gate were described first by
+[RE-001-node115-home-node-disable-gates](../RE-001-node115-home-node-disable-gates/README.md).
+An earlier version of this packet was partial (122/139 instructions); the
+change that closes it is described under Result.
 
 ## Result
 
-[model/](model), built by [build.sh](build.sh) (rustc 1.95.0, ThinLTO), and
-[verify.py](verify.py) (capstone; call/jump targets and RIP displacements
-masked) give [records.json](records.json):
+[model/](model) is built by [build.sh](build.sh) (rustc 1.95.0, release,
+ThinLTO, overflow checks, `-C save-temps`). [rebuild.py](rebuild.py) takes
+`check_home_node` from the post-LTO object with its 16 relocations and
+compares it with the target through `tools/byte_progress.compare`, the
+registry comparator ([comparison.json](comparison.json)):
 
-| | target | model |
-| --- | ---: | ---: |
-| bytes | 665 | 665 |
-| instructions | 139 | 141 |
-| aligned equal instructions | 122 | 122 |
-| residual hunks | 9 | |
+| | bytes |
+| --- | ---: |
+| window | 665 |
+| relocation fields (16 relocations x 4 bytes) | 64 |
+| non-relocation bytes | 601 |
+| equal non-relocation bytes | 601 |
+| raw equal bytes | 605 |
 
-Four controls are rejected: three single-byte target mutations (the `None`
-tag test, the resolver tag 0x1a2, the equality mask 0xffff) and one model
-mutation.
+The fields are 6 PC32 data/function references, 4 PLT32 calls and 6 GOTPCREL
+slots. rebuild.py resolves each field in the target and fails unless:
 
-The residual has two parts:
+- the two B-tree `Iter::next` calls go to `0x5138730` and the `l1::Error`
+  drop to `0x4f32560`;
+- the GOT slots are `0x64e4f48` (resolver), `0x64df6b8` (`panic_fmt`, twice),
+  `0x64e14e8` (`Ipv4Addr` Display) and `0x64ea6c8` (identity Display);
+- `<&T as Display>::fmt` is `0x5616320`, the `CONFIGURATION ERROR` `&str` is
+  `0x649f968`, the template is `0x432e72` and the two Locations are
+  `0x649f978` (971:25) and `0x649f990` (991:37);
+- one compiler symbol and addend give one address, and no two give the same one.
 
-1. Setting up the validator-set iterator. The target branches on the root
-   pointer: it loads `(height, length)` as one 16-byte vector for `Some`, and
-   zeroes both for `None`. The model loads `height` unconditionally and
-   selects the front-handle tag with `setne`.
-2. Stack slots. The target puts the candidate copy at `rsp+0x20` and the
-   iterator at `rsp+0x38`. The model puts the iterator at `rsp+0x18` and the
-   candidate at `rsp+0x60`. The frame size (0xf8), the result slot at
-   `rsp+0x80` and the `home` copy at `rsp` agree.
+[verify.py](verify.py) gives the instruction view of the linked model
+([records.json](records.json)): 139/139 instructions aligned, no residual hunk.
+Its four controls are still rejected. Two separate build directories give the
+same object function.
+
+### What closed the residual
+
+The earlier residual was the set-up of `state.validators.iter()`: the model
+loaded the root height unconditionally and selected the front-handle tag
+with `setne`, while the target branches on the root pointer and loads
+`(height, length)` only when the root is present. The `None` arm of
+`BTreeMap::iter` leaves height undefined, so LLVM may hoist the load only
+when `state` is known dereferenceable. rustc gives `&T` the
+`dereferenceable` attribute only when `T` is `Freeze`. Making `State`
+contain an `UnsafeCell` (one `AtomicU64` word in place of a filler word, same
+size and offsets) removes the hoist and also fixes the stack-slot order.
+[experiments.sh](experiments.sh) records the control: variant `freeze` (the
+old filler-only `State`) gives the earlier 122/139 with 9 hunks.
 
 ## Observations (target)
 
@@ -63,15 +84,19 @@ The residual has two parts:
   `0x5616320` (`<&str as Display>::fmt`). The second is the key or the
   identity, displayed through GOT-loaded functions.
 
-## Inferences (model choices that reproduce the 122 instructions)
+## Inferences
 
+- `state` is not `Freeze`: the real node state holds interior mutability
+  somewhere (a lock, atomic or cell). Which field it is, is not fixed.
 - `state.disabled: BTreeSet<Ipv4Addr>` and `state.validators: BTreeSet<Address>`,
   where `Address` is `[u8; 20]` with derived equality. The resolver returns
   `Result<Address, Error>` from another crate, where `Error` is a
   `repr(u16)` enum of 418 variants (so `Ok` takes the niche 0x1a2) with size
   0x78 and a large drop.
-- The loop is `validators.iter().copied().any(|v| matches!(resolve(..), Ok(u) if u == home))`.
-  The `for` forms inline `next` and are about 1.1 KB (offline.log, experiments).
+- The loop is `validators.iter().copied().any(|v| matches!(resolve(..), Ok(u) if u == home))`;
+  `any` with `let v = *v` gives the same bytes. The `for` forms inline `next`
+  and are about 1.1 KB, and `any` over references gives 597 bytes
+  ([offline.log](offline.log)).
 - Placement matters as much as source. `next` stays out of line only if its
   instance is in another codegen unit, with other callers. The model does this
   by putting the other users and a filler in the crate root and a filler in
@@ -79,21 +104,25 @@ The residual has two parts:
   out of line only if it has a second caller (`resolves_any`). These model
   the size of the real crate. They are not claims about its source.
 
-## Unknowns
+## Unknowns and limits
 
-- The source of the iterator-setup and slot-order residual. The real type of
-  the second set (`BTreeSet`, or `BTreeMap` keys) and of the identity enum are
-  not fixed by this packet.
-- The identity of the resolver `0x3c3f5a0` (slot target from the RE-001 packet) and of the error enum.
+- The real types of `State`, the identity and the resolver error are
+  stand-ins with the observed layout. The resolver `0x3c3f5a0`, the B-tree
+  `next` `0x5138730` and the drop `0x4f32560` are not compared here.
+- Unwind tables are not compared. The panic Location records and the template
+  are bound by address and content, not rebuilt.
 
 ## Reproduce
 
 ```bash
 p=research/work-items/RE-012-node115-home-node-gate
 bash $p/build.sh work/gate-model
+python3 -B $p/rebuild.py --build work/gate-model --check
 python3 -B $p/verify.py --model work/gate-model/hl --check
-python3 -B $p/verify.py --check
+python3 -B $p/rebuild.py --check
 bash $p/experiments.sh work/gate-exp
 python3 -m pytest -q tests/test_node_runtime_home_node_gate_115.py
 (cd $p && sha256sum -c MANIFEST.sha256)
 ```
+
+[offline.log](offline.log) has every command and output behind these numbers.
