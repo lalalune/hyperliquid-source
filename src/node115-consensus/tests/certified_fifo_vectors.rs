@@ -6,7 +6,8 @@
 use std::collections::{BTreeMap, VecDeque};
 
 use node115_consensus::{
-    HotStuffVoteState, QcSummary,
+    HotStuffVoteState, QcSummary, RoundState,
+    round_progression::PACKED_UNIX_EPOCH,
     voting::certified::{CERTIFIED_LIMIT, Fifo},
 };
 
@@ -80,6 +81,24 @@ fn constructor_limit_matches_target() {
     assert_eq!(Fifo::default().limit, CERTIFIED_LIMIT);
     assert!(Fifo::default().order.is_empty());
     assert_eq!(HotStuffVoteState::default().certified_fifo, Fifo::default());
+}
+
+#[test]
+fn constructor_times_match_target() {
+    let fresh = RoundState::<u64>::new([0; 20], 0);
+    for (kind, value) in [("ctor_clock", fresh.clock), ("ctor_min_vote", fresh.min_vote_time)] {
+        let row = FACTS
+            .lines()
+            .find(|line| line.split('\t').next() == Some(kind))
+            .unwrap_or_else(|| panic!("{kind} fact"));
+        let parts: Vec<&str> = row.split('\t').nth(3).unwrap().split(':').collect();
+        let date = i32::from_str_radix(parts[0].trim_start_matches("0x"), 16).unwrap();
+        let time = (date, parts[1].parse().unwrap(), parts[2].parse().unwrap());
+        assert_eq!(value, time, "{kind}");
+    }
+    // year << 13 | ordinal << 4 | flags: 1970, day 1.
+    assert_eq!(PACKED_UNIX_EPOCH.0 >> 13, 1970);
+    assert_eq!(PACKED_UNIX_EPOCH.0 >> 4 & 0x1ff, 1);
 }
 
 #[test]

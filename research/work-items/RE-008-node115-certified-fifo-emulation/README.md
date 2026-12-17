@@ -53,9 +53,13 @@ Constructor (`facts.tsv`, `ctor_*` rows, decoded from the `0x2e1b6b0..0x2e1da0e`
 4. The callers of the constructor are `0x2af2d55` (in `0x2af0660`) and `0x2cbe3e5` (in
    `0x2cbbbe0`). Four `memcpy` calls in `.text` move exactly 0xbd8 bytes (`memcpy_0xbd8`);
    the upsert `0x2cacdb0` has a single direct caller, `0x2e20035` in `0x2e1fe30`.
-5. The same block sets the clock at `state+0xb9c` to date `0xf6401a` with zero seconds and
-   nanoseconds (`0x2e1ccb3`, `0x2e1ccbf`): 1970-01-01 00:00:00 in the packed encoding of
-   `RE-008-node115-advance-round-emulation`.
+5. The constructor sets the earliest vote time at `state+0xb90` (`0x2e1cb8f`, `0x2e1cb9b`) and
+   the clock at `state+0xb9c` (`0x2e1ccb3`, `0x2e1ccbf`) to date `0xf6401a` with zero seconds
+   and nanoseconds: 1970-01-01 00:00:00 in the packed encoding of
+   `RE-008-node115-advance-round-emulation`. Both stores lie on every path to the state copy:
+   `0x2e1cb57..0x2e1cf6e` is entered only at its start, and its one branch (`0x2e1cf41`) skips
+   the QC call `0x2e1cf53` and rejoins at `0x2e1cf58` (`ctor_time_path`). An initial QC
+   processed by that call can then move the earliest vote time through `0x2e19920`.
 
 The leas listed in `ctor_leas` hand the base of the FIFO and mempool temporaries to callees
 outside the straight-line block (and once mempool+0x118). That none of these callees writes
@@ -94,28 +98,33 @@ condition) each change 1 to 13 vectors. The original bytes are checked first.
 routes a miss through it, so `certified_blocks` is now bounded. The ring/tree representation
 is not modeled; the map stays a `BTreeMap` of logical rows.
 
+`round_progression.rs` adds `PACKED_UNIX_EPOCH = (0xf6401a, 0, 0)`, and `RoundState::new` now
+starts both `clock` and `min_vote_time` there instead of at zeros (item 5).
+
 `src/node115-consensus/tests/certified_fifo_vectors.rs` replays all 26 vectors (the `F`/`T`
 rows through `record_qc_and_check_equivocation`, the `U` rows through `Fifo::upsert`) and
 compares the map rows, their payloads, the key queue and the diagnostic. It also checks
-`CERTIFIED_LIMIT` against the `ctor_fifo` row. Result: 2 passed. `rust_controls.py` applies
-eight corruptions to `certified.rs` and each fails (`rust-controls.log`): not queueing a new
+`CERTIFIED_LIMIT` against the `ctor_fifo` row and `RoundState::new`'s two times against the
+`ctor_clock` and `ctor_min_vote` rows. Result: 3 passed. `rust_controls.py` applies
+ten corruptions and each fails (`rust-controls.log`): in `certified.rs`, not queueing a new
 key, queueing a replaced key again, trimming at equality, evicting the newest key, leaving an
 evicted key in the map, skipping the trim after a replacement, keeping the old payload and a
-limit of 10,000. The whole crate suite passes. No compiled-code comparison or byte-window
+limit of 10,000; in `round_progression.rs`, starting the clock or the earliest vote time at
+zero. The whole crate suite passes. No compiled-code comparison or byte-window
 registration is claimed.
 
 ## Results and limitations
 
-- 26/26 emulated vectors agree with the model; 8/8 target mutations and 8/8 model mutations
-  are detected.
+- 26/26 emulated vectors agree with the model; 8/8 target mutations and 10/10 model
+  mutations are detected. Both constructor times match `RoundState::new`.
 - The limit's only established writer is the constructor. Other writers of `state+0x198`
   outside `0x2e1b6b0` are not excluded by an exhaustive search.
 - Not exercised: allocation failure and the aligned-allocation paths of `0x5963650`, trees
   of height 2 or more, and callers of `0x2cacdb0` other than `0x2e1fe30` (the E8 census
   finds none; register and slot calls are not counted).
-- The clock's initial value (item 5) is not yet joined to `RoundState::new`, which uses zeros.
+- `HotStuffVoteState::min_vote_time_nanos` (nanoseconds, default 0 = the same epoch) and the
+  packed `RoundState::min_vote_time` are still separate fields.
 - No progress gate is requested. All #3926 gates remain false.
 
-Next question: feed the constructor's clock value into `RoundState` and emulate the vote
-path `0x2e07a00` that reads `+0xb90`/`+0xbd4`, then join `min_vote_time_nanos` with the
-packed time of `round_progression`.
+Next question: emulate the vote path `0x2e07a00`, which reads `+0xb90` and `+0xbd4`, and
+join `min_vote_time_nanos` with the packed time of `round_progression`.

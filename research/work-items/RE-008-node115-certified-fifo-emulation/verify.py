@@ -231,6 +231,23 @@ def ctor_facts(img, md):
     require(text(0x2E1CCB3).split(" ", 1)[1] == "mov qword ptr [rsp + 0x18bc], 0xf6401a", "clock store")
     require(text(0x2E1CCBF).split(" ", 1)[1] == "mov dword ptr [rsp + 0x18c4], 0", "clock nanos store")
     rows.append(("ctor_clock", "rsp+0x18bc", "state+0xb9c", "0xf6401a:0:0", "year 1970, ordinal 1, flags 0o12"))
+    # The earliest vote time at state+0xb90 (rsp+0x18b0) starts at the same instant.
+    require(text(0x2E1CB8F).split(" ", 1)[1] == "mov qword ptr [rsp + 0x18b0], 0xf6401a", "vote time store")
+    require(text(0x2E1CB9B).split(" ", 1)[1] == "mov dword ptr [rsp + 0x18b8], 0", "vote time nanos store")
+    rows.append(("ctor_min_vote", "rsp+0x18b0", "state+0xb90", "0xf6401a:0:0", "year 1970, ordinal 1, flags 0o12"))
+    # Both time stores lie on every path to the state memcpy: the range is entered only at
+    # 0x2e1cb57 (fallthrough and the jump at 0x2e1cb49), and its one branch skips the QC call.
+    lo, hi = 0x2E1CB57, 0x2E1CF6E
+    inner = [(ins.address, ins.operands[0].imm) for ins in body if lo <= ins.address < hi
+             and (ins.mnemonic.startswith("j") or ins.mnemonic == "ret")]
+    into = sorted((ins.address, ins.operands[0].imm) for ins in body if ins.mnemonic.startswith("j")
+                  and ins.operands and ins.operands[0].type == capstone.x86.X86_OP_IMM
+                  and lo <= ins.operands[0].imm < hi)
+    require(inner == [(0x2E1CF41, 0x2E1CF58)], f"branches in the time path {inner}")
+    require(into == [(0x2E1CB49, 0x2E1CB57), (0x2E1CF41, 0x2E1CF58)], f"jumps into the time path {into}")
+    require(at[0x2E1CF41].mnemonic == "jne" and at[0x2E1CF53].op_str == "0x2e08750", "QC call skip")
+    rows.append(("ctor_time_path", f"{lo:#x}", f"{hi:#x}", "0x2e1cb49->0x2e1cb57;0x2e1cf41->0x2e1cf58",
+                 "one entry; the only branch skips the QC call 0x2e1cf53"))
     return rows
 
 

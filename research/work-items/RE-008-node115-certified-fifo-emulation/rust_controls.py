@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Corruption controls for tests/certified_fifo_vectors.rs (RE-008-node115-certified-fifo-emulation).
 
-Each control rewrites one statement of src/node115-consensus/src/voting/certified.rs, runs
-the vector test and requires a failure; the original file content is always restored.
+Each control rewrites one statement of src/node115-consensus/src/voting/certified.rs (or,
+for M9 and M10, round_progression.rs), runs the vector test and requires a failure; the
+original file content is always restored.
 The baseline run must pass. Prints a compact log (rust-controls.log is its retained copy).
 """
 import subprocess
@@ -11,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 MODEL = ROOT / "src/node115-consensus/src/voting/certified.rs"
+ROUNDS = ROOT / "src/node115-consensus/src/round_progression.rs"
 CMD = ["cargo", "+1.95.0", "test", "--offline", "--locked", "--manifest-path",
        str(ROOT / "src/node115-consensus/Cargo.toml"), "--test", "certified_fifo_vectors"]
 CONTROLS = [
@@ -35,6 +37,10 @@ CONTROLS = [
      "            Entry::Occupied(slot) => {\n                let _ = slot;\n"),
     ("M8 a limit of 10,000",
      "pub const CERTIFIED_LIMIT: u64 = 100_000;", "pub const CERTIFIED_LIMIT: u64 = 10_000;"),
+    ("M9 start the clock at zero",
+     "            clock: PACKED_UNIX_EPOCH,\n", "            clock: (0, 0, 0),\n", ROUNDS),
+    ("M10 start the earliest vote time at zero",
+     "            min_vote_time: PACKED_UNIX_EPOCH,\n", "            min_vote_time: (0, 0, 0),\n", ROUNDS),
 ]
 
 
@@ -52,23 +58,27 @@ def run(label):
 
 
 def main():
-    original = MODEL.read_text(encoding="utf-8")
+    originals = {path: path.read_text(encoding="utf-8") for path in (MODEL, ROUNDS)}
     log, status = [], 0
     try:
         code, out = run("baseline")
         log += out
         status |= code != 0
-        for label, old, new in CONTROLS:
+        for label, old, new, *where in CONTROLS:
+            path = where[0] if where else MODEL
+            original = originals[path]
             if original.count(old) != 1:
                 log.append(f"== {label}: statement not found once")
                 status = 1
                 continue
-            MODEL.write_text(original.replace(old, new), encoding="utf-8")
+            path.write_text(original.replace(old, new), encoding="utf-8")
             code, out = run(label)
+            path.write_text(original, encoding="utf-8")
             log += out
             status |= code == 0
     finally:
-        MODEL.write_text(original, encoding="utf-8")
+        for path, original in originals.items():
+            path.write_text(original, encoding="utf-8")
     print("\n".join(log))
     print("OK" if not status else "FAILED")
     return int(status)
