@@ -4,7 +4,7 @@
     {
       "id": "abci-p02-json-writer-2bb39d0",
       "label": "serde_json pretty JSON record writer, keys o, t (0x2bb39d0)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 45824464,
       "end": 45825171,
@@ -31,7 +31,7 @@
     {
       "id": "abci-p02-json-writer-2bbb580",
       "label": "serde_json pretty JSON record writer, keys e, er (0x2bbb580)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 45856128,
       "end": 45856971,
@@ -58,7 +58,7 @@
     {
       "id": "abci-p02-json-writer-2d20c50",
       "label": "serde_json pretty JSON record writer, keys v, m, b (0x2d20c50)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 47320144,
       "end": 47320813,
@@ -85,7 +85,7 @@
     {
       "id": "abci-p02-json-writer-2d20ef0",
       "label": "serde_json pretty JSON record writer, keys v, m, b (0x2d20ef0)",
-      "component": "abci",
+      "component": "risk",
       "target": "node115",
       "start": 47320816,
       "end": 47321485,
@@ -326,9 +326,36 @@
       }
     },
     {
+      "id": "node115-i3923-risk-mpcg-2e48b30",
+      "label": "Clearinghouse oracle field mpcg: rmp_serde Compound::serialize_field for L1Map<u64, 40-byte value> (0x2e48b30)",
+      "component": "risk",
+      "target": "node115",
+      "start": 48532272,
+      "end": 48532570,
+      "target_body_sha256": "a4e7f1ad15dfb40da35ca964594b60decb83a29657ad86f5bdf112c2e1c45198",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 298,
+        "body_sha256": "3626340c2c3d2cc47a995eac459e5a4f5067d8780450a9f5658a7ba92fd0fbf1"
+      },
+      "source_kind": "clean-room rust reconstruction",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 3 relocation fields",
+      "evidence": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      }
+    },
+    {
       "id": "abci-p02-json-writer-3672870",
       "label": "serde_json pretty JSON record writer, keys v, m, b (0x3672870)",
-      "component": "abci",
+      "component": "risk",
       "target": "node115",
       "start": 57092208,
       "end": 57092877,
@@ -355,7 +382,7 @@
     {
       "id": "abci-p02-json-writer-3672b10",
       "label": "serde_json pretty JSON record writer, keys v, m, b (0x3672b10)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 57092880,
       "end": 57093549,
@@ -382,7 +409,7 @@
     {
       "id": "abci-p02-json-writer-3692600",
       "label": "serde_json pretty JSON record writer, keys o, t (0x3692600)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 57222656,
       "end": 57223363,
@@ -409,7 +436,7 @@
     {
       "id": "abci-p02-json-writer-3695530",
       "label": "serde_json pretty JSON record writer, keys e, er (0x3695530)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 57234736,
       "end": 57235451,
@@ -429,6 +456,33 @@
         "pointer": [
           "models",
           4,
+          "fields"
+        ]
+      }
+    },
+    {
+      "id": "node115-i3923-risk-mpcg-391ad00",
+      "label": "Clearinghouse oracle field mpcg: rmp_serde Compound::serialize_field for L1Map<u64, 40-byte value> (0x391ad00)",
+      "component": "risk",
+      "target": "node115",
+      "start": 59878656,
+      "end": 59878954,
+      "target_body_sha256": "f98e09ca6e1976d2ecd8fe52e792dc6bd54be4ea3800b394c9b1581bbd9baa1f",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 298,
+        "body_sha256": "3626340c2c3d2cc47a995eac459e5a4f5067d8780450a9f5658a7ba92fd0fbf1"
+      },
+      "source_kind": "clean-room rust reconstruction",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 3 relocation fields",
+      "evidence": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+        "pointer": [
+          "models",
+          0,
           "fields"
         ]
       }
@@ -2054,9 +2108,36 @@
       }
     },
     {
+      "id": "node115-i3923-risk-mpcg-520d3d0",
+      "label": "Clearinghouse oracle field mpcg: rmp_serde Compound::serialize_field for L1Map<u64, 40-byte value> (0x520d3d0)",
+      "component": "risk",
+      "target": "node115",
+      "start": 86037456,
+      "end": 86037754,
+      "target_body_sha256": "2955f8b5b1e521dcbfa91edc8d405fd502a16d0ce911d2b1733b19013e1c732e",
+      "source": {
+        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "length": 298,
+        "body_sha256": "3626340c2c3d2cc47a995eac459e5a4f5067d8780450a9f5658a7ba92fd0fbf1"
+      },
+      "source_kind": "clean-room rust reconstruction",
+      "boundary_basis": "Complete node #115 .eh_frame .text FDE matched by a rustc 1.95.0 clean-room build (opt-level=3, overflow-checks, thin LTO, 16 CGUs); bytes equal outside 3 relocation fields",
+      "evidence": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-009-i3923-risk-oracle-mpcg-l1map-115/records.json",
+        "pointer": [
+          "models",
+          0,
+          "fields"
+        ]
+      }
+    },
+    {
       "id": "abci-p02-json-writer-537f290",
       "label": "serde_json pretty JSON record writer, keys e, er (0x537f290)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 87552656,
       "end": 87553499,
@@ -2137,7 +2218,7 @@
     {
       "id": "abci-p02-json-writer-548df30",
       "label": "serde_json pretty JSON record writer, keys o, t (0x548df30)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 88661808,
       "end": 88662515,
@@ -2164,7 +2245,7 @@
     {
       "id": "abci-p02-json-writer-5a03950",
       "label": "serde_json pretty JSON record writer, keys v, m, b (0x5a03950)",
-      "component": "abci",
+      "component": "exchange",
       "target": "node115",
       "start": 94386512,
       "end": 94387181,
@@ -2191,7 +2272,7 @@
     {
       "id": "abci-p02-json-writer-5a03bf0",
       "label": "serde_json pretty JSON record writer, keys v, m, b (0x5a03bf0)",
-      "component": "abci",
+      "component": "risk",
       "target": "node115",
       "start": 94387184,
       "end": 94387853,

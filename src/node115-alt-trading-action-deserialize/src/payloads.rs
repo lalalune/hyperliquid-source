@@ -141,7 +141,7 @@ pub mod create_sub_account {
     #[derive(Deserialize)]
     #[serde(rename_all = "camelCase", deny_unknown_fields)]
     pub struct CreateSubAccountAction {
-        pub name: Text,
+        pub name: UnvalidatedString,
     }
 }
 
@@ -151,8 +151,8 @@ pub mod create_vault {
     #[derive(Deserialize)]
     #[serde(rename_all = "camelCase", deny_unknown_fields)]
     pub struct CreateVaultAction {
-        pub name: Text,
-        pub description: Text,
+        pub name: UnvalidatedString,
+        pub description: UnvalidatedString,
         pub initial_usd: Units,
         pub nonce: Nonce,
         pub max_usdc_fee: Option<u64>,
@@ -213,7 +213,7 @@ pub mod modify {
     #[derive(Deserialize)]
     #[serde(rename_all = "camelCase", deny_unknown_fields)]
     pub struct ModifyAction {
-        pub oid: OrderId,
+        pub oid: OidOrCloid,
         pub order: Order,
         #[serde(default)]
         pub a: bool,
@@ -237,7 +237,7 @@ pub mod register_referrer {
     #[derive(Deserialize)]
     #[serde(rename_all = "camelCase", deny_unknown_fields)]
     pub struct RegisterReferrerAction {
-        pub code: Text,
+        pub code: UnvalidatedString,
     }
 }
 
@@ -271,7 +271,7 @@ pub mod set_display_name {
     #[derive(Deserialize)]
     #[serde(rename_all = "camelCase", deny_unknown_fields)]
     pub struct SetDisplayNameAction {
-        pub display_name: Text,
+        pub display_name: UnvalidatedString,
     }
 }
 
@@ -281,7 +281,7 @@ pub mod validator_l1_stream {
     #[derive(Deserialize)]
     #[serde(rename_all = "camelCase", deny_unknown_fields)]
     pub struct ValidatorL1StreamAction {
-        pub risk_free_rate: Text,
+        pub risk_free_rate: UnvalidatedString,
     }
 }
 
@@ -330,7 +330,7 @@ pub mod set_referrer {
     #[derive(Deserialize)]
     #[serde(rename_all = "camelCase", deny_unknown_fields)]
     pub struct SetReferrerAction {
-        pub code: Text,
+        pub code: UnvalidatedString,
     }
 }
 
@@ -342,8 +342,8 @@ pub mod spot_send {
     pub struct SpotSendAction {
         pub signature_chain_id: U256,
         pub hyperliquid_chain: Chain,
-        pub destination: Text,
-        pub token: Text,
+        pub destination: UnvalidatedString,
+        pub token: UnvalidatedString,
         pub amount: Amount,
         pub time: Nonce,
     }
@@ -367,7 +367,7 @@ pub mod sub_account_modify {
     #[serde(rename_all = "camelCase", deny_unknown_fields)]
     pub struct SubAccountModifyAction {
         pub sub_account_user: Address,
-        pub name: Option<Text>,
+        pub name: Option<UnvalidatedString>,
     }
 }
 
@@ -391,8 +391,8 @@ pub mod sub_account_spot_transfer {
     pub struct SubAccountSpotTransferAction {
         pub sub_account_user: Address,
         pub is_deposit: bool,
-        pub token: Text,
-        pub amount: Text,
+        pub token: UnvalidatedString,
+        pub amount: UnvalidatedString,
     }
 }
 
@@ -443,7 +443,7 @@ pub mod top_up_strict_isolated_margin {
     #[serde(rename_all = "camelCase", deny_unknown_fields)]
     pub struct TopUpStrictIsolatedMarginAction {
         pub asset: Asset,
-        pub leverage: Text,
+        pub leverage: UnvalidatedString,
     }
 }
 
@@ -467,8 +467,8 @@ pub mod usd_send {
     pub struct UsdSendAction {
         pub signature_chain_id: U256,
         pub hyperliquid_chain: Chain,
-        pub destination: Text,
-        pub amount: Text,
+        pub destination: UnvalidatedString,
+        pub amount: UnvalidatedString,
         pub time: Nonce,
     }
 }
@@ -566,8 +566,8 @@ pub mod withdraw3 {
     pub struct WithdrawAction3 {
         pub signature_chain_id: U256,
         pub hyperliquid_chain: Chain,
-        pub destination: Text,
-        pub amount: Text,
+        pub destination: UnvalidatedString,
+        pub amount: UnvalidatedString,
         pub time: Nonce,
     }
 }
@@ -580,8 +580,8 @@ pub mod gov_propose {
     pub struct GovProposeAction {
         pub signature_chain_id: U256,
         pub hyperliquid_chain: Chain,
-        pub title: Text,
-        pub description: Text,
+        pub title: UnvalidatedString,
+        pub description: UnvalidatedString,
         pub category: GovCategory,
         pub nonce: Nonce,
     }
@@ -609,7 +609,7 @@ pub mod usd_class_transfer {
     pub struct UsdClassTransferAction {
         pub signature_chain_id: U256,
         pub hyperliquid_chain: Chain,
-        pub amount: Text,
+        pub amount: UnvalidatedString,
         pub to_perp: bool,
         pub nonce: Nonce,
     }
@@ -635,7 +635,7 @@ pub mod convert_to_multi_sig_user {
     pub struct ConvertToMultiSigUserAction {
         pub signature_chain_id: U256,
         pub hyperliquid_chain: Chain,
-        pub signers: Text,
+        pub signers: UnvalidatedString,
         pub nonce: Nonce,
     }
 }
@@ -648,7 +648,7 @@ pub mod approve_builder_fee {
     pub struct ApproveBuilderFeeAction {
         pub signature_chain_id: U256,
         pub hyperliquid_chain: Chain,
-        pub max_fee_rate: Text,
+        pub max_fee_rate: UnvalidatedString,
         pub builder: Address,
         pub nonce: Nonce,
     }
@@ -660,10 +660,10 @@ pub mod start_fee_trial {
     #[derive(Deserialize)]
     #[serde(rename_all = "camelCase", deny_unknown_fields)]
     pub struct StartFeeTrialAction {
-        pub perp_add_base_rate: Text,
-        pub perp_cross_base_rate: Text,
-        pub spot_add_base_rate: Text,
-        pub spot_cross_base_rate: Text,
+        pub perp_add_base_rate: UnvalidatedString,
+        pub perp_cross_base_rate: UnvalidatedString,
+        pub spot_add_base_rate: UnvalidatedString,
+        pub spot_cross_base_rate: UnvalidatedString,
     }
 }
 
@@ -781,12 +781,12 @@ pub mod send_asset {
     pub struct SendAssetAction {
         pub signature_chain_id: U256,
         pub hyperliquid_chain: Chain,
-        pub destination: Text,
-        pub source_dex: Text,
-        pub destination_dex: Text,
-        pub token: Text,
+        pub destination: UnvalidatedString,
+        pub source_dex: UnvalidatedString,
+        pub destination_dex: UnvalidatedString,
+        pub token: UnvalidatedString,
         pub amount: Amount,
-        pub from_sub_account: Text,
+        pub from_sub_account: UnvalidatedString,
         pub nonce: Nonce,
     }
 }
@@ -839,7 +839,7 @@ pub mod bole {
     pub struct BoleAction {
         pub operation: BoleOperation,
         pub token: Nonce,
-        pub amount: Option<Text>,
+        pub amount: Option<UnvalidatedString>,
     }
 }
 
@@ -851,10 +851,10 @@ pub mod send_to_evm_with_data {
     pub struct SendToEvmWithDataAction {
         pub signature_chain_id: U256,
         pub hyperliquid_chain: Chain,
-        pub token: Text,
-        pub amount: Text,
-        pub source_dex: Text,
-        pub destination_recipient: Text,
+        pub token: UnvalidatedString,
+        pub amount: UnvalidatedString,
+        pub source_dex: UnvalidatedString,
+        pub destination_recipient: UnvalidatedString,
         pub address_encoding: AddressEncoding,
         pub destination_chain_id: ChainId,
         pub gas_limit: Units,
@@ -908,7 +908,7 @@ pub mod gossip_priority_bid {
     #[serde(rename_all = "camelCase", deny_unknown_fields)]
     pub struct GossipPriorityBidAction {
         pub slot_id: Units,
-        pub ip: Text,
+        pub ip: UnvalidatedString,
         pub max_gas: Option<Nonce>,
     }
 }
@@ -919,12 +919,12 @@ pub mod agent_send_asset {
     #[derive(Deserialize)]
     #[serde(rename_all = "camelCase", deny_unknown_fields)]
     pub struct AgentSendAssetAction {
-        pub destination: Text,
-        pub source_dex: Text,
-        pub destination_dex: Text,
-        pub token: Text,
+        pub destination: UnvalidatedString,
+        pub source_dex: UnvalidatedString,
+        pub destination_dex: UnvalidatedString,
+        pub token: UnvalidatedString,
         pub amount: Amount,
-        pub from_sub_account: Text,
+        pub from_sub_account: UnvalidatedString,
         pub nonce: Nonce,
     }
 }
@@ -935,7 +935,7 @@ pub mod hip3_liquidator_transfer {
     #[derive(Deserialize)]
     #[serde(rename_all = "camelCase", deny_unknown_fields)]
     pub struct Hip3LiquidatorTransferAction {
-        pub dex: Text,
+        pub dex: UnvalidatedString,
         pub ntl: Units,
         pub is_deposit: bool,
     }
@@ -996,10 +996,10 @@ pub mod trailing_stop_order {
     pub struct TrailingStopOrderAction {
         pub asset: Asset,
         pub is_buy: bool,
-        pub sz: Text,
+        pub sz: UnvalidatedString,
         pub reduce_only: bool,
         pub retracement: RetracementWire,
-        pub activation_px: Option<Text>,
+        pub activation_px: Option<UnvalidatedString>,
     }
 }
 
@@ -1009,7 +1009,7 @@ pub mod outcome_deploy {
     #[derive(Deserialize)]
     #[serde(rename_all = "camelCase")]
     pub struct OutcomeDeployAction {
-        pub venue: Text,
+        pub venue: UnvalidatedString,
         pub operation: OutcomeDeployOperation,
     }
 }

@@ -80,12 +80,12 @@ start_va	end_va	owner	grade	reason	anchors
 0x3be8660	0x3be8984	l1-shared	prior-packet	agent tracker write, expiry or maintenance pass described by the module packets; no own Location	N:0x3be79a0:l1/src/agent_tracker.rs:8
 0x3be8990	0x3be8dc1	l1-shared	prior-packet	agent tracker write, expiry or maintenance pass described by the module packets; no own Location	N:0x3be79a0:l1/src/agent_tracker.rs:8
 0x3c48b40	0x3c49212	assets	named-string	spot token registration checks; calls the TokenInfo push of RE-004-i3908-token-info-push	S:token_full_name_must_be_between_1_and_50 S:duplicate_token_names_not_currently_allowed
-0x3d517e0	0x3d51a52	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
+0x3d517e0	0x3d51a52	dependency	library-callees	rmp 0.8.14 encode::write_uint into a Vec<u8>: picks fixint or the u16, u32 or u64 writer by value; no first-party Location or text; 435 callers	T:0x3d51d10 T:0x3d51f40 T:0x3d520d0
 0x3d96e50	0x3d97260	l1-shared	prior-packet	named-agent expiry step: reached only from the expiry sweep 0x3be8660	CC:0x3ed2e10:0x3be8660
 0x3d97650	0x3d9788c	unresolved	caller-only	not an agent pass: reached only through 0x44da740 from a function with books.rs and spot_meta.rs Locations	CC:0x44da740:0x2c22790
 0x3d97a90	0x3d97f81	l1-shared	prior-packet	primary-agent retain step: reached only from the maintenance pass 0x3be7fc0	CC:0x3ed36d0:0x3be7fc0
 0x3f19f10	0x3f19f9d	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
-0x41d4b30	0x41d4c61	unresolved	none	no own Location, distinctive text or type evidence established in this packet	
+0x41d4b30	0x41d4c61	dependency	library-callees	serde Serialize for a 2-tuple through rmp-serde 1.3.0: array length, then two Tuple elements; no first-party Location or text; sole caller is utils rmp_keccak256	T:0x3d50270 T:0x41d2670 T:0x41d3f60 C:0x38d2ce0
 0x420eb90	0x420eefd	unresolved	field-names	array form of a record ending in ema; same body shape in three code units	S:ema
 0x421a680	0x421a732	l1-shared	value-constants	system address test: twenty 0x22 bytes, or 0x20..00 through 0x20..01869f	K:0x421a6d7:48b8000000000001869f
 0x421dc00	0x421e171	l1-shared	prior-packet	event context id builder; hashes through its own rmp_keccak256 instance	T:0x38d3100

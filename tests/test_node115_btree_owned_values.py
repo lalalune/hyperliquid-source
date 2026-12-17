@@ -30,7 +30,7 @@ class BTreeOwnedValues(unittest.TestCase):
         report, code = packet.run()
         self.assertEqual(report, self.report)
         self.assertEqual(code, self.code)
-        self.assertEqual(report['totals'], dict(functions=11, windows=15, bytes=53032, relocation_fields=735))
+        self.assertEqual(report['totals'], dict(functions=16, windows=23, bytes=76435, relocation_fields=1048))
 
     def test_one_changed_byte_or_table_is_rejected(self):
         for record in self.report['records']:

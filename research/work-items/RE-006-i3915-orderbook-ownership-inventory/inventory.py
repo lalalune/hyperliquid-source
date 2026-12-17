@@ -22,6 +22,9 @@ import ownership  # noqa: E402
 OLD = HERE.parent / "RE-006-node115-orderbook-mapped-inventory/inventory.tsv"
 CORE = ("l1/src/book/", "l1/src/slab/")
 EXCHANGE = "l1/src/exchange/impl_"
+ACCESSOR = ("l1/src/books.rs", "l1/src/dex_registry/clearinghouses.rs", "l1/src/spot_meta.rs",
+            "l1/src/dex_registry/perp_dex.rs", "l1/src/qtys/", "l1/src/perp_meta.rs", "l1/src/asset/pdi.rs")
+COMPONENTS = json.loads((ROOT / "research/components.json").read_text())["components"]
 COLUMNS = ["start", "end", "bytes", "class", "owner", "files", "callers", "sources"]
 
 
@@ -34,8 +37,7 @@ def load():
     extent = dict(fdes)
     starts = [s for s, _ in fdes]
     locations = image.locations()
-    components = json.loads((ROOT / "research/components.json").read_text())["components"]
-    part = {p: ownership.component(p, components) for p in set(locations.values())}
+    part = {p: ownership.component(p, COMPONENTS) for p in set(locations.values())}
 
     def containing(va):
         i = bisect.bisect_right(starts, va) - 1
@@ -67,6 +69,9 @@ def classify(files, calls_core):
         return "core-file", "orderbook"
     if any(f.startswith(EXCHANGE) for f in files):
         return "other-file", "exchange"
+    others = sorted({ownership.component(f, COMPONENTS) for f in files if not f.startswith(ACCESSOR)})
+    if others:
+        return "other-file", "/".join(others)
     if calls_core:
         return "calls-core", "orderbook"
     return ("accessor-file" if files else "no-file"), "unresolved"
@@ -114,6 +119,13 @@ def build(work, recorded=()):
     for s, (kind, name) in reviewed.items():
         if s not in core and callees[s] & core:
             direct["library" if kind == "library" else name] += 1
+    named = collections.Counter(orderbook=0)
+    for s, (kind, name) in reviewed.items():
+        f = files.get(s, [])
+        others = {ownership.component(x, COMPONENTS) for x in f if not x.startswith(ACCESSOR + CORE)}
+        if others and not any(x.startswith(CORE) for x in f):
+            label = "library" if kind == "library" else name
+            named["orderbook" if label == "orderbook" else "file component" if label in others else "other"] += 1
     stale = [[hex(s), *reviewed[s]] for s in sorted(old) if s in reviewed and reviewed[s] != ("first-party", "orderbook")]
     records = {
         "target_sha256": ownership.SHA, "issue": 3915,
@@ -122,6 +134,7 @@ def build(work, recorded=()):
         "reviewed_owner_by_file": {f: dict(sorted(purity.get(f, {}).items())) for f in sorted(wanted)},
         "all_callers_orderbook_rule": dict(sorted(rule.items())),
         "calls_core_file_rule": dict(sorted(direct.items())),
+        "other_component_file_rule": dict(sorted(named.items())),
         "old_inventory": {"functions": len(old), "now_reviewed_elsewhere_or_library": stale,
                           "owned_windows_it_lacks": len(mine - old)},
         "total_function_windows": None,
@@ -203,6 +216,7 @@ def main():
     print("universe", records["universe"])
     print("all callers orderbook, reviewed owner:", records["all_callers_orderbook_rule"])
     print("calls a core-file function, reviewed owner:", records["calls_core_file_rule"])
+    print("names a non-accessor file outside l1/src/book, reviewed owner:", records["other_component_file_rule"])
     print("old inventory:", records["old_inventory"]["functions"], "functions,",
           len(records["old_inventory"]["now_reviewed_elsewhere_or_library"]), "now reviewed as another owner or library,",
           records["old_inventory"]["owned_windows_it_lacks"], "owned windows missing from it")
