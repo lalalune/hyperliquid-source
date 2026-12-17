@@ -1,7 +1,7 @@
 {
  "schema_version": 1,
  "work_item": "RE-001",
- "note": "FDE component twins that fail AGENTS rule (h) (some relocation field resolves to a destination other than the canonical one) but stay registered because 1f24c4dd8b (PR 11234) promoted them to RE-002 *-link placed bodies; held pending the placed-operand policy decision on #3929. Records copied unchanged from windows-component.json as committed in 3abee3db4a.",
+ "note": "FDE component twins that fail AGENTS rule (h) (some relocation field resolves to a destination other than the canonical one). They stayed registered only while 1f24c4dd8b (PR 11234) credited them as RE-002 *-link placed bodies. PR 11254 withdrew that placed credit and put them back on their twin source, so they are retired here like the other 256 (removed from research/byte-windows/fde-twins-component.json). Records copied unchanged from the rule-h rerun.",
  "records": [
   {
    "id": "node115-fde-comptwin-146c560",
@@ -7575,5 +7575,6 @@
     }
    ]
   }
- ]
+ ],
+ "status": "retired"
 }

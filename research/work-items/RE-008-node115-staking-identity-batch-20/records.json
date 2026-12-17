@@ -1,0 +1,342 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=cdylib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Clto=thin",
+  "-Csave-temps",
+  "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "change_delegation",
+   "start": 63131600,
+   "end": 63134222,
+   "source_offset": 0,
+   "source_body_sha256": "35146d480a6a31780be13db03caf7715190f17354df6cd3bb4da644fd995ef49",
+   "target_body_sha256": "bb2782786c461b44e033402c67219d2039163a640a67d9c2780350ea079c16f2",
+   "relocations": [
+    {
+     "offset": 178,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 338,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 374,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 514,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 721,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 865,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 931,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1023,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1145,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1285,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1464,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1649,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1670,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1814,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2002,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2081,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2166,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2182,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2270,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2433,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2489,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 178,
+     "target": "0x64dfb50",
+     "role": "memcmp"
+    },
+    {
+     "offset": 338,
+     "target": "0x4557ad0",
+     "role": "ring search, active and leaving rows (contract)"
+    },
+    {
+     "offset": 374,
+     "target": "0x3be6f50",
+     "role": "epoch lookup (contract)"
+    },
+    {
+     "offset": 514,
+     "target": "0x64dfb50",
+     "role": "memcmp"
+    },
+    {
+     "offset": 721,
+     "target": "0x3cd7640",
+     "role": "account entry (contract)"
+    },
+    {
+     "offset": 865,
+     "target": "0x4221510",
+     "role": "undelegate (contract)"
+    },
+    {
+     "offset": 931,
+     "target": "0x42258d0",
+     "role": "remove stake (contract)"
+    },
+    {
+     "offset": 1023,
+     "target": "0x3903d90",
+     "role": "runtime row, tree (contract)"
+    },
+    {
+     "offset": 1145,
+     "target": "0x4554cb0",
+     "role": "ring search, profiles (contract)"
+    },
+    {
+     "offset": 1285,
+     "target": "0x64dfb50",
+     "role": "memcmp"
+    },
+    {
+     "offset": 1464,
+     "target": "0x4555050",
+     "role": "ring search, runtime rows (contract)"
+    },
+    {
+     "offset": 1649,
+     "target": "0x3900830",
+     "role": "account, tree (contract)"
+    },
+    {
+     "offset": 1670,
+     "target": "0x4556850",
+     "role": "ring search, accounts (contract)"
+    },
+    {
+     "offset": 1814,
+     "target": "0x64dfb50",
+     "role": "memcmp"
+    },
+    {
+     "offset": 2002,
+     "target": "0x4557ad0",
+     "role": "ring search, active and leaving rows (contract)"
+    },
+    {
+     "offset": 2081,
+     "target": "0x4555050",
+     "role": "ring search, runtime rows (contract)"
+    },
+    {
+     "offset": 2166,
+     "target": "0x3cc6990",
+     "role": "delegations of a user (contract)"
+    },
+    {
+     "offset": 2182,
+     "target": "0x3cc6020",
+     "role": "delegation to a validator (contract)"
+    },
+    {
+     "offset": 2270,
+     "target": "0x3cd7640",
+     "role": "account entry (contract)"
+    },
+    {
+     "offset": 2433,
+     "target": "0x4221f40",
+     "role": "delegate (contract)"
+    },
+    {
+     "offset": 2489,
+     "target": "0x4225a30",
+     "role": "add stake (contract)"
+    }
+   ],
+   "comparison": {
+    "bytes": 2622,
+    "raw_equal_bytes": 2553,
+    "relocation_bytes": 84,
+    "non_relocation_bytes": 2538,
+    "equal_non_relocation_bytes": 2538,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     178,
+     179,
+     180,
+     181,
+     338,
+     339,
+     340,
+     374,
+     375,
+     376,
+     377,
+     514,
+     515,
+     516,
+     517,
+     721,
+     722,
+     723,
+     865,
+     866,
+     867,
+     931,
+     932,
+     933,
+     1023,
+     1024,
+     1025,
+     1026,
+     1145,
+     1146,
+     1147,
+     1285,
+     1286,
+     1287,
+     1288,
+     1464,
+     1465,
+     1466,
+     1649,
+     1650,
+     1651,
+     1652,
+     1670,
+     1671,
+     1672,
+     1814,
+     1815,
+     1816,
+     1817,
+     2002,
+     2003,
+     2004,
+     2081,
+     2082,
+     2083,
+     2166,
+     2167,
+     2168,
+     2182,
+     2183,
+     2184,
+     2270,
+     2271,
+     2272,
+     2433,
+     2434,
+     2435,
+     2489,
+     2491
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

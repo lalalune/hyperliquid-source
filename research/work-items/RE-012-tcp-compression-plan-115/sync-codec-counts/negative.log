@@ -1,0 +1,48 @@
+     Running unittests src/lib.rs (work/w2/target/debug/deps/net_utils-4f7d095f732db422)
+
+running 5 tests
+test tcp::frame_stats::block_counters_wrap_independently ... FAILED
+test tcp::frame_stats::compressed_write_counts_body_even_when_io_fails ... FAILED
+test tcp::frame_stats::exact_limit_counts_actual_output_and_inner_prefix ... FAILED
+test tcp::frame_stats::plain_frames_skip_codec_counts_in_both_directions ... FAILED
+test tcp::frame_stats::rejected_lengths_and_empty_compressed_body_do_not_report ... ok
+
+failures:
+
+---- tcp::frame_stats::block_counters_wrap_independently stdout ----
+
+thread 'tcp::frame_stats::block_counters_wrap_independently' (170691) panicked at src/tcp.rs:117:13:
+attempt to add with overflow
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- tcp::frame_stats::compressed_write_counts_body_even_when_io_fails stdout ----
+
+thread 'tcp::frame_stats::compressed_write_counts_body_even_when_io_fails' (170692) panicked at src/tcp/frame_stats.rs:89:5:
+assertion `left == right` failed
+  left: 24
+ right: 19
+
+---- tcp::frame_stats::exact_limit_counts_actual_output_and_inner_prefix stdout ----
+
+thread 'tcp::frame_stats::exact_limit_counts_actual_output_and_inner_prefix' (170693) panicked at src/tcp/frame_stats.rs:40:5:
+assertion `left == right` failed
+  left: 10
+ right: 5
+
+---- tcp::frame_stats::plain_frames_skip_codec_counts_in_both_directions stdout ----
+
+thread 'tcp::frame_stats::plain_frames_skip_codec_counts_in_both_directions' (170694) panicked at src/tcp/frame_stats.rs:25:9:
+assertion `left == right` failed
+  left: 5
+ right: 0
+
+
+failures:
+    tcp::frame_stats::block_counters_wrap_independently
+    tcp::frame_stats::compressed_write_counts_body_even_when_io_fails
+    tcp::frame_stats::exact_limit_counts_actual_output_and_inner_prefix
+    tcp::frame_stats::plain_frames_skip_codec_counts_in_both_directions
+
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 38 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--lib`

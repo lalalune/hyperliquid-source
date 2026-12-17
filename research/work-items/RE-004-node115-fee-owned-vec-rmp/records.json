@@ -1,0 +1,474 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "harness": "harness/src/main.rs",
+  "harness_sha256": "7681043c4f8a0a3d36d2481e329f3228b40c66b03f9d32d4c1f4585648c33f3c",
+  "toolchain": "rustc 1.95.0, opt-level=3, overflow-checks, lto=thin, codegen objects via -C save-temps",
+  "crates": "serde 1.0.229, rmp-serde 1.3.0, tikv-jemallocator 0.6.0 (harness/Cargo.lock)",
+  "rebuilt_bin": "rebuilt.bin holds the bodies concatenated in record order (source_offset)",
+  "negative_control": {
+    "change": "ser_rmp_owned writes through a borrowed &mut Vec<u8> instead of an owned Vec<u8>",
+    "sizes": {
+      "MakerFractionTier": [
+        3,
+        275,
+        655,
+        688
+      ],
+      "VipFees": [
+        3,
+        418,
+        737,
+        801
+      ],
+      "StakeDiscountTier": [
+        3,
+        255,
+        632,
+        672
+      ]
+    }
+  },
+  "records": [
+    {
+      "id": "node115-fees-maker-fraction-tier-owned-rmp-5495e50",
+      "type": "MakerFractionTier",
+      "start": 88694352,
+      "end": 88695139,
+      "source_offset": 0,
+      "target_body_sha256": "82e9790ce41eb5e88d5866cceb10d8b18ffee664c264e0b86026a1466865ca76",
+      "source_body_sha256": "13530deb026a971818c620ed79127d4d668ed2e0350d1d547623d801fee3dea7",
+      "relocations": [
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "data",
+          "data_hex": "6d616b65725f6672616374696f6e5f6375746f6666",
+          "symbol_va": 9608024
+        },
+        {
+          "offset": 360,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 408,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 456,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 511,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 559,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 608,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 660,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 712,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 764,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        }
+      ],
+      "comparison": {
+        "bytes": 787,
+        "raw_equal_bytes": 756,
+        "relocation_bytes": 40,
+        "non_relocation_bytes": 747,
+        "equal_non_relocation_bytes": 747,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          106,
+          107,
+          108,
+          109,
+          360,
+          361,
+          362,
+          408,
+          409,
+          410,
+          456,
+          457,
+          458,
+          511,
+          512,
+          513,
+          559,
+          560,
+          561,
+          608,
+          609,
+          610,
+          660,
+          661,
+          662,
+          712,
+          713,
+          714,
+          764,
+          765,
+          766
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-fees-vip-fees-owned-rmp-54961f0",
+      "type": "VipFees",
+      "start": 88695280,
+      "end": 88696116,
+      "source_offset": 787,
+      "target_body_sha256": "2534c7b23d14fedbe3ce8eaea70b65b421c00e8674c8c8bbe8537bd4ecb092e9",
+      "source_body_sha256": "8e56568e13a5ad5a777c955a265f8db0bfb56dbc74c7fed1394089c6bd5aa83f",
+      "relocations": [
+        {
+          "offset": 158,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "write_uint",
+          "symbol_va": 92077344
+        },
+        {
+          "offset": 268,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "data",
+          "data_hex": "466565526174654d61705365726465",
+          "symbol_va": 9608166
+        },
+        {
+          "offset": 289,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "serialize_newtype_struct",
+          "symbol_va": 86994672
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 2,
+          "addend": 10,
+          "label": "data",
+          "data_hex": "7374616b696e675f6b6565705f667261635f666f725f7265666572726572",
+          "symbol_va": 9608065
+        },
+        {
+          "offset": 370,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "label": "data",
+          "data_hex": "7374616b696e675f6b6565705f667261635f666f725f7265666572726572",
+          "symbol_va": 9608065
+        },
+        {
+          "offset": 527,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 560,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 600,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 637,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 673,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 710,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 746,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 783,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 819,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        }
+      ],
+      "comparison": {
+        "bytes": 836,
+        "raw_equal_bytes": 790,
+        "relocation_bytes": 56,
+        "non_relocation_bytes": 780,
+        "equal_non_relocation_bytes": 780,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          158,
+          159,
+          160,
+          268,
+          269,
+          270,
+          271,
+          289,
+          290,
+          291,
+          292,
+          358,
+          359,
+          360,
+          361,
+          370,
+          371,
+          372,
+          373,
+          527,
+          528,
+          529,
+          560,
+          561,
+          562,
+          600,
+          601,
+          602,
+          637,
+          638,
+          639,
+          673,
+          674,
+          675,
+          710,
+          711,
+          712,
+          746,
+          747,
+          748,
+          783,
+          784,
+          785,
+          819,
+          820,
+          821
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "id": "node115-fees-stake-discount-tier-owned-rmp-5496ff0",
+      "type": "StakeDiscountTier",
+      "start": 88698864,
+      "end": 88699635,
+      "source_offset": 1623,
+      "target_body_sha256": "4d1d68d6f0d04001a5294a1f615b990b1f078045f33d292bdad314ca21172db6",
+      "source_body_sha256": "0b59fbb8aad47629877d1fc9501054284d14617e81443af27c045122cc735154",
+      "relocations": [
+        {
+          "offset": 344,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 392,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 440,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 495,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 543,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 592,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 644,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 696,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        },
+        {
+          "offset": 748,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "label": "do_reserve_and_handle",
+          "symbol_va": 93731344
+        }
+      ],
+      "comparison": {
+        "bytes": 771,
+        "raw_equal_bytes": 744,
+        "relocation_bytes": 36,
+        "non_relocation_bytes": 735,
+        "equal_non_relocation_bytes": 735,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          344,
+          345,
+          346,
+          392,
+          393,
+          394,
+          440,
+          441,
+          442,
+          495,
+          496,
+          497,
+          543,
+          544,
+          545,
+          592,
+          593,
+          594,
+          644,
+          645,
+          646,
+          696,
+          697,
+          698,
+          748,
+          749,
+          750
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ]
+}

@@ -43,3 +43,17 @@ Inferences and limits
   "+30,362 B raw-equal" title moves no catalogue number. It is not counted here.
 
 Reproduce: bash research/work-items/RE-001-node115-placed-source-census/run.sh
+
+## Rerun after the Wave 12 / 12B integration (2026-12-17 ~13:10Z)
+
+census.json and offline.log now describe current main. census-107a7718e2.json and offline-107a7718e2.log keep the first run. delta.py prints the change per scope (offline.log, last block).
+
+Observations
+- Placed plus linked windows: +1,554 windows, +2,022,683 B, +1,928,802 raw-equal B. First-party: +1,852 windows / +2,098,021 B. Dependency: -298 windows / -75,338 B.
+- Largest first-party increases: action-wire +562 (541,658 B), abci +613 (418,174 B), staking +99 (484,962 B), evm +45 (385,531 B), info-api +162, consensus +102.
+- Windows with no unplaced fallback: +53 (+51,866 B): node-runtime 31, bridge 13, orderbook 4, transport 3, risk 2.
+
+Inferences and limits
+- The delta is net. It also contains PR 11254 (e2aeede031, placed credit withdrawn from dependency windows) and other lanes' changes since c87f79faa7. It does not isolate one commit.
+- The abci, action-wire, staking, consensus and evm increases match the packets that 2f18821a6e and 77e483f311 wired into the registry (RE-009 abci wave2, RE-010 action-wire wave1, RE-009 staking wave2, RE-008 consensus wave3, RE-011 evm wave1). That is an inference from the per-component sizes; this packet does not read git history.
+- Whether this credit stands is the open placed-operand decision on #3929. Nothing is retired here.

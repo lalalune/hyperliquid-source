@@ -463,3 +463,33 @@ exit status 0
 == NonZeroI64-key 128-byte value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py nzi64far --all ==
 sw_ki64_vr128 i64 | R128 len 957 same-len-candidates 21 best (864, '0x4704a00') hits [] 
 exit status 0
+== 160-byte nested-map value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py m160bare --all ==
+sw_k64_vm160 u64 | (L1Map<u64, [u32; 2]>, [u64; 16]) len 950 same-len-candidates 17 best (849, '0x27c4c60') hits [] 
+exit status 0
+== 160-byte nested-map value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py m160far --all ==
+sw_k64_vm160 u64 | (L1Map<u64, [u32; 2]>, [u64; 16]) len 953 same-len-candidates 15 best (0, '0x4dc31d0') hits ['0x4dc31d0'] 
+exit status 0
+== signed 32-bit key, Vec<[u64; 2]> value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py v16bare --all ==
+sw_ki32_vv16 i32 | Vec<[u64; 2]> len 1432 same-len-candidates 6 best (1293, '0x25055d0') hits [] 
+exit status 0
+== signed 32-bit key, Vec<[u64; 2]> value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py v16far --all ==
+sw_ki32_vv16 i32 | Vec<[u64; 2]> len 1448 same-len-candidates 7 best (0, '0x4dc2420') hits ['0x4dc2420', '0x4dc46c0'] 
+exit status 0
+== signed 32-bit key, Vec<[u64; 2]> value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py v16u32far --all ==
+sw_k32_vv16 u32 | Vec<[u64; 2]> len 1448 same-len-candidates 7 best (33, '0x4dc2420') hits [] 
+exit status 0
+== signed 32-bit key, Vec<[u64; 2]> value runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py v16nzfar --all ==
+sw_knz32_vv16 std::num::NonZeroI32 | Vec<[u64; 2]> len 1448 same-len-candidates 7 best (0, '0x4dc2420') hits ['0x4dc2420', '0x4dc46c0'] 
+exit status 0
+== 128-byte value with a String at 0x50 runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py s128bare --all ==
+sw_k64_vs128 u64 | S128 len 1453 same-len-candidates 6 best (55, '0x2db7800') hits [] 
+exit status 0
+== 128-byte value with a String at 0x50 runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py s128far --all ==
+sw_k64_vs128 u64 | S128 len 1453 same-len-candidates 6 best (0, '0x2db7800') hits ['0x2db7800'] 
+exit status 0
+== 128-byte value with a String at 0x50 runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py s128i64far --all ==
+sw_ki64_vs128 i64 | S128 len 1453 same-len-candidates 6 best (32, '0x2db7800') hits [] 
+exit status 0
+== 128-byte value with a String at 0x50 runs (issue #3906): python3 -B research/work-items/RE-008-node115-l1map-entry-layouts/sweep.py s128nfar --all ==
+sw_k64_vs128n u64 | S128n len 1453 same-len-candidates 6 best (485, '0x2db7800') hits [] 
+exit status 0

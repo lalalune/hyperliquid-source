@@ -1,0 +1,80 @@
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+0x1680c30	0x1680c82	82	.text	0xcc3024	0xca6ed8		5388
+0x44a97b0	0x44aad40	5520	.text	0x12a622c	0x103d604	0x33b960	81588
+0x44ae810	0x44af2e1	2769	.text	0x12a651c	0x103d604	0x33bacc	81598
+0x4592980	0x4592aa3	291	.text	0xed671c	0xca6ed8		84127
+0000000006493638  0000000000000008 R_X86_64_RELATIVE                         435910
+0000000006493780  0000000000000008 R_X86_64_RELATIVE                         4592980
+00000000064df6a0  0000000000000008 R_X86_64_RELATIVE                         1680c30
+ 44aa090:	48 8d bc 24 30 01 00 00 	lea    rdi,[rsp+0x130]
+ 44aa098:	e8 93 b2 05 00       	call   4505330
+ 44aa09d:	48 85 c0             	test   rax,rax
+ 44aa0a0:	0f 84 90 07 00 00    	je     44aa836
+ 44aa0a6:	8b 48 10             	mov    ecx,DWORD PTR [rax+0x10]
+ 44aa0a9:	89 8c 24 90 01 00 00 	mov    DWORD PTR [rsp+0x190],ecx
+ 44aa0b0:	0f 10 00             	movups xmm0,XMMWORD PTR [rax]
+ 44aa0b3:	0f 29 84 24 80 01 00 00 	movaps XMMWORD PTR [rsp+0x180],xmm0
+ 44aa0bb:	48 89 54 24 48       	mov    QWORD PTR [rsp+0x48],rdx
+ 44aa0c0:	f2 0f 10 02          	movsd  xmm0,QWORD PTR [rdx]
+ 44aa0c4:	f2 0f 59 84 24 a8 01 00 00 	mulsd  xmm0,QWORD PTR [rsp+0x1a8]
+ 44aa123:	f2 48 0f 2c c1       	cvttsd2si rax,xmm1
+ 44aa128:	66 0f 2e c9          	ucomisd xmm1,xmm1
+ 44aa12c:	41 be 00 00 00 00    	mov    r14d,0x0
+ 44aa132:	4c 0f 4b f0          	cmovnp r14,rax
+ 44aa136:	4c 89 b4 24 80 00 00 00 	mov    QWORD PTR [rsp+0x80],r14
+ 44aa13e:	48 8b 42 08          	mov    rax,QWORD PTR [rdx+0x8]
+ 44aa142:	48 85 c0             	test   rax,rax
+ 44aa145:	0f 88 5e 0b 00 00    	js     44aaca9
+ 44aa14b:	0f 57 c0             	xorps  xmm0,xmm0
+ 44aa14e:	f2 48 0f 2a c0       	cvtsi2sd xmm0,rax
+ 44aa153:	f2 0f 59 84 24 a0 01 00 00 	mulsd  xmm0,QWORD PTR [rsp+0x1a0]
+ 44aa392:	4c 8b 7c 24 48       	mov    r15,QWORD PTR [rsp+0x48]
+ 44aa397:	4d 8b 6f 10          	mov    r13,QWORD PTR [r15+0x10]
+ 44aa39b:	4c 89 e9             	mov    rcx,r13
+ 44aa39e:	4c 29 f1             	sub    rcx,r14
+ 44aa3a1:	0f 80 0e 03 00 00    	jo     44aa6b5
+ 44aa3a7:	4c 89 f8             	mov    rax,r15
+ 44aa3aa:	49 89 4f 10          	mov    QWORD PTR [r15+0x10],rcx
+ 44aa3c6:	48 29 d1             	sub    rcx,rdx
+ 44aa3c9:	73 16                	jae    44aa3e1
+ 44aa3cb:	31 ff                	xor    edi,edi
+ 44aa3cd:	48 8d 35 c4 91 fe 01 	lea    rsi,[rip+0x1fe91c4]        # 6493598
+ 44aa3d4:	ff 15 ce aa 03 02    	call   QWORD PTR [rip+0x203aace]        # 64e4ea8
+ 44aa3da:	48 8b 44 24 48       	mov    rax,QWORD PTR [rsp+0x48]
+ 44aa3df:	31 c9                	xor    ecx,ecx
+ 44aa3e1:	4c 8b 74 24 18       	mov    r14,QWORD PTR [rsp+0x18]
+ 44aa3e6:	48 89 48 08          	mov    QWORD PTR [rax+0x8],rcx
+ 44aa551:	4d 89 2e             	mov    QWORD PTR [r14],r13
+ 44aa554:	e9 37 fb ff ff       	jmp    44aa090
+ 44aaca9:	48 8d 3d 9c 0c 33 fc 	lea    rdi,[rip+0xfffffffffc330c9c]        # 7db94c
+ 44aacb0:	48 8d 0d b1 8a fe 01 	lea    rcx,[rip+0x1fe8ab1]        # 6493768
+ 44aacb7:	4c 8d 05 7a 89 fe 01 	lea    r8,[rip+0x1fe897a]        # 6493638
+ 44aacbe:	48 8d 54 24 17       	lea    rdx,[rsp+0x17]
+ 44aacc3:	be 2b 00 00 00       	mov    esi,0x2b
+ 44aacc8:	ff 15 d2 49 03 02    	call   QWORD PTR [rip+0x20349d2]        # 64df6a0
+ 44aacce:	eb 25                	jmp    44aacf5
+ 44aacf5:	0f 0b                	ud2
+ 459299b:	48 8d 35 46 73 24 fc 	lea    rsi,[rip+0xfffffffffc247346]        # 7d9ce8
+ 45929a2:	ba 0f 00 00 00       	mov    edx,0xf
+ 45929a7:	48 89 df             	mov    rdi,rbx
+ 45929aa:	41 ff d7             	call   r15
+ 44aef87:	4c 8b 73 08          	mov    r14,QWORD PTR [rbx+0x8]
+ 44aef8b:	4c 89 f0             	mov    rax,r14
+ 44aef8e:	4c 01 e8             	add    rax,r13
+ 44aef91:	48 8b 7c 24 08       	mov    rdi,QWORD PTR [rsp+0x8]
+ 44aef96:	0f 82 00 02 00 00    	jb     44af19c
+ 44aef9c:	48 89 43 08          	mov    QWORD PTR [rbx+0x8],rax
+ 44aefa0:	4c 8b 73 10          	mov    r14,QWORD PTR [rbx+0x10]
+ 44aefa4:	4c 89 f0             	mov    rax,r14
+ 44aefa7:	4c 01 e8             	add    rax,r13
+ 44aefaa:	0f 80 13 02 00 00    	jo     44af1c3
+ 44aefb0:	48 89 43 10          	mov    QWORD PTR [rbx+0x10],rax
+ 44af1b0:	4d 01 ee             	add    r14,r13
+ 44af1b3:	48 c7 c0 ff ff ff ff 	mov    rax,0xffffffffffffffff
+ 44af1ba:	49 0f 43 c6          	cmovae rax,r14
+ 44af1be:	e9 d9 fd ff ff       	jmp    44aef9c
+0x435910 l1/src/qtys/mod.rs
+0x7db94c called `Result::unwrap()` on an `Err` value
+0x7d9ce8 TryFromIntError
+0x6493638 847 1
+0x44aa145 js -> jns rejected: slice vault_distribute digest mismatch

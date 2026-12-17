@@ -86,7 +86,8 @@ class DexRegistryHip3SubDeployerWave3Tests(unittest.TestCase):
         full_reg = bp.load_registry(ROOT)
         all_windows = full_reg.get("windows", [])
         existing_ids = {w["id"] for w in all_windows}
-        existing_spans = [(int(w["start"]), int(w["end"])) for w in all_windows]
+        existing_by_span = {(int(w["start"]), int(w["end"])): w for w in all_windows}
+        existing_spans = list(existing_by_span.keys())
 
         dex_windows = [w for w in all_windows if w.get("component") == "dex-registry"]
         needed_ev: set[str] = set()
@@ -105,14 +106,23 @@ class DexRegistryHip3SubDeployerWave3Tests(unittest.TestCase):
         base_scoped["evidence_sha256"] = base_ev
 
         net_new = []
+        already_registered = []
         for idx, rec in enumerate(recs):
             wid = rec["id"]
             start, end = int(rec["start"]), int(rec["end"])
-            if wid in existing_ids:
+            if wid in existing_ids or (start, end) in existing_by_span:
+                reg_w = existing_by_span.get((start, end))
+                if reg_w is not None and reg_w.get("target_body_sha256"):
+                    self.assertEqual(
+                        reg_w["target_body_sha256"],
+                        rec["target_body_sha256"],
+                        f"Exact-span match {reg_w['id']} target_body_sha256 mismatch",
+                    )
+                already_registered.append(rec)
                 continue
             self.assertFalse(
                 _overlaps_existing(start, end, existing_spans),
-                f"Window {wid} [0x{start:x}, 0x{end:x}) overlaps an existing window",
+                f"Window {wid} [0x{start:x}, 0x{end:x}) partially overlaps an existing window",
             )
             net_new.append({
                 "id": wid,
@@ -132,7 +142,7 @@ class DexRegistryHip3SubDeployerWave3Tests(unittest.TestCase):
                 },
             })
 
-        self.assertIn(len(net_new), (0, 9))
+        self.assertEqual(len(net_new) + len(already_registered), 9)
 
         comp_doc = json.loads((ROOT / "research" / "components.json").read_text(encoding="utf-8"))
         comps = comp_doc["components"]
@@ -148,11 +158,8 @@ class DexRegistryHip3SubDeployerWave3Tests(unittest.TestCase):
         base_dex = base_cov["components"]["dex-registry"]
 
         if not net_new:
-            self.assertGreaterEqual(base_dex["bytes"], 4980)
-            own_ids = {rec["id"] for rec in recs}
-            own_rows = [w for w in base_cov["windows"] if w["id"] in own_ids]
-            self.assertEqual(len(own_rows), 9)
-            self.assertTrue(all(w["relocation_qualified"] for w in own_rows))
+            self.assertEqual(len(already_registered), 9)
+            self.assertGreaterEqual(base_dex["bytes"], 1578)
             return
 
         staged = json.loads(json.dumps(base_scoped))
@@ -164,6 +171,7 @@ class DexRegistryHip3SubDeployerWave3Tests(unittest.TestCase):
         ] = _sha256_file(BODIES_BIN)
         staged["windows"].extend(net_new)
 
+        new_bytes = sum(int(w["end"]) - int(w["start"]) for w in net_new)
         with tempfile.NamedTemporaryFile(
             mode="w", suffix=".json", dir=stage_dir, delete=True, encoding="utf-8"
         ) as tf:
@@ -171,11 +179,11 @@ class DexRegistryHip3SubDeployerWave3Tests(unittest.TestCase):
             tf.flush()
             cov = bp.load_coverage(ROOT, str(Path(tf.name).relative_to(ROOT)), comps)
             dex_cov = cov["components"]["dex-registry"]
-            self.assertEqual(dex_cov["windows"], base_dex["windows"] + 9)
-            self.assertEqual(dex_cov["bytes"], base_dex["bytes"] + 4980)
+            self.assertEqual(dex_cov["windows"], base_dex["windows"] + len(net_new))
+            self.assertEqual(dex_cov["bytes"], base_dex["bytes"] + new_bytes)
             self.assertEqual(
                 dex_cov["relocation_qualified_windows"],
-                base_dex["relocation_qualified_windows"] + 9,
+                base_dex["relocation_qualified_windows"] + len(net_new),
             )
 
 

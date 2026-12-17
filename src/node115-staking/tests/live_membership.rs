@@ -298,3 +298,106 @@ fn profile_changes_gate_new_stake_without_revoking_eligible_owners() {
     assert!(!live.validators[&OWNER].profile_disabled);
     assert_eq!(delegate(&mut live, 1), denied);
 }
+
+#[test]
+fn moving_stake_rechecks_destination_profile_after_source_unlock() {
+    // The last four bytes participate in both self checks (0x2c68c17, 0x3c35385).
+    let mut user = OWNER;
+    user[19] = 3;
+    let mut destination = OWNER;
+    destination[19] = 4;
+    let chain = StakingChain::Testnet;
+    let mut state = ValidatorLifecycleState {
+        permissionless: true,
+        ..Default::default()
+    };
+    let mut live = DelegationState {
+        native_token_exists: true,
+        min_self_delegation_for_delegations: 5,
+        user_balances: [(user, 12)].into(),
+        ..Default::default()
+    };
+    let second = ValidatorProfileInput {
+        signer: [5; 20],
+        node_ip: [8, 8, 4, 4],
+        ..profile()
+    };
+    for (owner, input) in [(OWNER, profile()), (destination, second)] {
+        state
+            .register_live(&mut live, chain, NOW, owner, input, 0, true)
+            .unwrap();
+    }
+    let mut h = history();
+    h.capture(1, None, &live, 2);
+    for (owner, amount) in [(OWNER, 10), (destination, 2)] {
+        live.handle_token_delegate_at(chain, NOW, user, owner, amount, 0, Some((&h, 1)))
+            .unwrap();
+    }
+    h.capture(1801, None, &live, 2);
+    let unlock = JailingTime::new(719164, 220, 0);
+    let early = JailingTime::new(719164, 219, 999_999_999);
+    let mut change = |live: &mut DelegationState, now, owner, disabled| {
+        let patch = ValidatorProfilePatch {
+            disable_delegations: Some(disabled),
+            ..Default::default()
+        };
+        state
+            .submit_profile_change_live(live, chain, now, owner, patch, true, &h)
+            .unwrap();
+    };
+    let act = |live: &mut DelegationState, now, owner, raw| {
+        live.handle_token_delegate_at(chain, now, user, owner, 6, raw, Some((&h, 2001)))
+    };
+
+    // Mode 0 bypasses profile admission but still checks the lock (0x42218df).
+    change(&mut live, early, OWNER, true);
+    let before = live.clone();
+    assert_eq!(
+        act(&mut live, early, OWNER, 1),
+        Err(DelegationError::LockupActive {
+            locked_until: unlock
+        })
+    );
+    assert_eq!(live, before);
+    act(&mut live, unlock, OWNER, 1).unwrap();
+    assert_eq!(live.user_balances[&user], 6);
+    assert!(!live.validators[&OWNER].delegations_disabled);
+
+    // A separate action reads the destination's live flag before any debit.
+    change(&mut live, unlock, destination, true);
+    let credited = live.clone();
+    assert_eq!(
+        act(&mut live, unlock, destination, 0),
+        Err(DelegationError::ValidatorDelegationsDisabled)
+    );
+    assert_eq!(live, credited);
+    change(&mut live, unlock, destination, false);
+    act(&mut live, unlock, destination, 0).unwrap();
+    assert_eq!(live.user_balances[&user], 0);
+    assert_eq!(live.user_total_delegated(&user), 12);
+    assert!(live.validators[&OWNER].profile_disabled);
+
+    // Rollover snapshots the remainder on exit and the old amount on entry.
+    let renewed = JailingTime::new(719164, 340, 0);
+    for (owner, amount, minimum, locked_until) in
+        [(OWNER, 4, 4, unlock), (destination, 8, 2, renewed)]
+    {
+        assert_eq!(
+            live.user_delegations[&user][&owner],
+            UserDelegation {
+                amount,
+                locked_until
+            }
+        );
+        assert_eq!(live.validator_total_delegated[&owner], amount);
+        assert_eq!(live.active_stakes[&owner].current_stake, amount);
+        assert_eq!(
+            live.validator_delegators[&owner][&user],
+            EpochMinStake {
+                current: amount,
+                epoch_min: minimum,
+                last_epoch: 1801
+            }
+        );
+    }
+}
