@@ -14,8 +14,8 @@ The census and reaching-definition scans use capstone on the same (optionally pa
 3. builds the capstone CFG of 0x55ea030 (no indirect jumps) and derives the slot writers, address escapes,
    reaching definitions and the instructions on every path from the tracker image to the output copy;
 4. lists the direct callers of 0x55ea030 and the callers of the selector slot;
-5. compares everything with the claims below and with facts.json, and checks that each of thirteen one-byte
-   patches of the analysed code breaks a claim.
+5. compares everything with the claims below and with facts.json, and checks that each of fifteen one-byte
+   patches of the analysed code breaks a claim (the two receive controls must break "receives").
 
     python3 verify.py            derive, compare and run the patch controls
     python3 verify.py --write    rewrite facts.json
@@ -69,7 +69,7 @@ PATHS = {
     "tracker copy": (CLONE, 0x55F1FD8, {}, 0x55F2045),
     "map 0 empty arm": (0x4ED0F70, 0x4ED0F7E, {0x4ED0FE2: "fall"}, 0x4ED1023),
 }
-# (va, before, after, what): each must break at least one claim
+# (va, before, after, what[, expectation that must break]): each must break at least one claim
 PATCHES = [
     (0x5A6C055 + 2, 0xDE, 0xEE, "selector passes rbp instead of rbx as 0x55ea030 rsi"),
     (0x5A6C04D + 4, 0xB0, 0xB8, "0x55ea030 context rdx rsp+0x2b0 -> rsp+0x2b8"),
@@ -84,6 +84,10 @@ PATCHES = [
     (0x55F2036 + 4, 0x50, 0x58, "output copy source rsp+0x1350 -> rsp+0x1358"),
     (0x55F203E + 1, 0x68, 0x60, "output copy size 0x168 -> 0x160"),
     (0x4ED1017 + 4, 0x38, 0x40, "map 0 empty arm hasher copy rsi+0x38 -> rsi+0x40"),
+    # review of 9fcbf4d04a, finding 4 (S1): positive controls for the receive checks
+    (0x5A6C07C + 3, 0x85, 0x8D, "A' box copies call slot 0x64df510, not memcpy (they receive rsp+0x1240)",
+     "receives"),
+    (0x55ED7EE + 1, 0x8B, 0x8D, "map 1 staging word load -> lea (stores the frame address rsp+0x22e0)", "receives"),
 ]
 
 
@@ -93,6 +97,14 @@ class Flow(rl.Flow):
     def __init__(self, produce=None):
         super().__init__()
         self.produce = produce or {}
+        self.frame_stores = []
+
+    def write(self, place, width, values, va):
+        # a stored frame address is the only way a word in memory can point into a tracked stack range
+        for k, value in enumerate(values or ()):
+            if isinstance(value, tuple) and value[0] == "rsp":
+                self.frame_stores.append(["%#x" % va, str((place[0], place[1] + 8 * k)), str(value)])
+        super().write(place, width, values, va)
 
     def call(self, r, label):
         out = self.reg(7)
@@ -108,7 +120,8 @@ def run(code, name, produce=None, seed=None):
     if seed:
         seed(flow)
     branches = rl.walk(code, start, decisions, stop, flow)
-    return flow, dict(function="%#x" % function, start="%#x" % start, stop="%#x" % stop, branches=branches)
+    return flow, dict(function="%#x" % function, start="%#x" % start, stop="%#x" % stop, branches=branches,
+                      frame_stores=flow.frame_stores)
 
 
 def pointers_into(flow, ranges, skip=(), after=0):
@@ -164,7 +177,8 @@ def hops(code):
                      for k in range(WORDS)]),
         into_calls=pointers_into(flow, [("rsp", IMAGE_LO, IMAGE_HI), ("rsp", 0x50, 0x98), ("rsp", 0xA10, 0xA58),
                                         ("rsp", 0x5C0, 0x608), ("rsp", 0xD80, 0xDC8), ("rsp", 0x22A0, 0x22E8)],
-                                 skip=MAP_CALLS, after=MAP_CALLS[0]))
+                                 skip=MAP_CALLS, after=MAP_CALLS[0]),
+        calls_after=[["%#x" % va, label] for va, label, p in flow.calls if va >= MAP_CALLS[0]])
     out["tracker calls"] = info
 
     def seed(f):
@@ -423,14 +437,14 @@ def expectations(facts):
     yield "selector head", (s["clone_call"] == [["%#x" % CLONE, {"rdi": "('rsp', 4672)", "rsi": "in:rdi",
                                                                 "rdx": "('rsp', 688)"}]]
                             and s["rdi"] == SELECTOR_BOX[1:] and s["rsi"] == "('rsp', 4672)"
-                            and s["box"]["all"] and s["tracker"]["all"] and not s["into_calls"]
+                            and s["box"]["all"] and s["tracker"]["all"]
                             and s["branches"] == [["0x5a6c06b", "fall", "0x5a6c696"]])
     e = h["clone entry"]
     yield "clone entry", (e["saved_out"] == "in:rdi" and e["r15"] == "in:rsi" and e["r13"] == "in:rdi"
                           and e["branches"] == [["0x55ea0e6", "taken", "0x55ea0f8"]])
     t = h["tracker calls"]
     yield "tracker calls", (t["rbx"] == "at:rsp+0x8" and t["rbp"] == "const:%#x" % MEMCPY_SLOT and t["image"]["all"]
-                            and not t["into_calls"] and not t["branches"]
+                            and not t["branches"]
                             and t["copies_out"] == [["0x55ed688", "('rsp', 15840)", "('rsp', 8864)"],
                                                     ["0x55ed69f", "('rsp', 22816)", "('rsp', 1472)"],
                                                     ["0x55ed6b6", "('rsp', 23720)", "('rsp', 4944)"],
@@ -438,6 +452,12 @@ def expectations(facts):
                             and t["map_calls"] == [["%#x" % MAP_CALLS[k], "%#x" % MAP_CALLEES[k],
                                                     str(("rsp", 0x50 if k == 0 else 0x22A0)),
                                                     str(("*at:rsp+0x8", 0x3AF0 + 0x48 * k))] for k in range(5)])
+    # no call other than the stated producers receives the A' copy, the image or a staging buffer in an argument
+    # register, no word stored on any walk is a frame address (so none can reach those ranges by reference),
+    # and after the first per-map call the walk calls only the five per-map callees
+    yield "receives", (not s["into_calls"] and not t["into_calls"]
+                       and not any(h[name]["frame_stores"] for name in PATHS)
+                       and t["calls_after"] == [["%#x" % MAP_CALLS[k], "%#x" % MAP_CALLEES[k]] for k in range(5)])
     p = h["tracker copy"]
     yield "tracker copy", (p["field"]["all"] and not p["branches"] and p["next_word"] != "at:rsp+%#x" % IMAGE_HI
                            and p["copies"] == [
@@ -494,14 +514,17 @@ def main():
     callers = selector_callers(image)
     require(callers == CLAIMED_CALLERS, "caller census %s" % callers)
     controls = []
-    for va, before, after, what in PATCHES:
+    for va, before, after, what, *must in PATCHES:
         require(image.blob[image.offset(va)] == before, "patch site %#x (%s)" % (va, what))
         try:
             broken = [name for name, ok in expectations(analyse(image, {va: after})) if not ok]
         except (SystemExit, x.EvidenceError, KeyError) as err:
             broken = ["halt: %s" % err]
-        require(broken, "patch control not detected: " + what)
-        controls.append(dict(va="%#x" % va, bytes="%02x->%02x" % (before, after), what=what, broken=broken))
+        require(broken and all(name in broken for name in must), "patch control not detected: " + what)
+        control = dict(va="%#x" % va, bytes="%02x->%02x" % (before, after), what=what, broken=broken)
+        if must:
+            control["must_break"] = must
+        controls.append(control)
     result = dict(target=TARGET, engine_sha256=ENGINE_SHA256, slots=names, facts=facts, callers=callers,
                   patch_controls=controls)
     text = json.dumps(result, indent=1, sort_keys=True) + "\n"

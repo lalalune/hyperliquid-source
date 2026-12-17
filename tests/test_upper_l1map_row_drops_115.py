@@ -14,7 +14,7 @@ class UpperL1MapRowDrops(unittest.TestCase):
         out = subprocess.run([sys.executable, "-B", str(ITEM / "rebuild.py")], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(out.returncode, 0, out.stderr[-2000:])
         totals = json.loads(out.stdout.strip().splitlines()[-1])
-        self.assertEqual((totals["windows"], totals["bytes"]), (20, 4052))
+        self.assertEqual((totals["windows"], totals["bytes"]), (30, 6606))
 
     def test_shard_matches_records(self):
         out = subprocess.run([sys.executable, "-B", str(ITEM / "register.py")], cwd=ROOT, capture_output=True, text=True)

@@ -37,8 +37,17 @@ It uses only the legacy entry points.
 ## Evidence
 
 Addresses are virtual. `.text` file offset = VA − 0x1000; `.rodata` VA = file offset.
-Every extent is an exact FDE (`tools/fde_extents.py`). Facts are checked on linear-sweep
-instruction boundaries and must reject every one-bit change of their bytes.
+Every extent is an exact FDE (`tools/fde_extents.py`). Instruction facts are checked on
+linear-sweep instruction boundaries against every one-bit change of their bytes, all 8 bits
+of each byte (`bit_controls`). A mutant may pass only if a rule in `equivalent_rule` shows
+that the instruction ignores the flipped bit, and it must then decode to the same
+instruction. The rules are REX.B with a RIP-relative operand, REX.X without a SIB byte, REX.R
+when ModRM.reg is an opcode extension or absent, REX.W on a byte operation (or a 64-bit
+stack, near-branch or `movups` form), and the direction bit when ModRM.reg and r/m name the
+same register. Any other accepted mutant fails the run. A `slot` fact requires the near call
+`ff /2`: Capstone 5.0.7 prints the far call `ff /3` as `call` with the same id and operand
+fields. Data facts are exact byte comparisons. The sidecar, mode-one admission and row-source
+packets use the same checker.
 
 ### Observations
 
@@ -190,12 +199,15 @@ This builds on [restore height](../RE-009-node115-restore-height/README.md),
 
 ## Results and limitations
 
-- verify.py: 14/14 FDE extents, 141/141 instruction facts and 15/15 data facts. 953
-  one-bit mutations were rejected; 24 were equivalent REX.B encodings on RIP-relative
-  operands. 5/5 move vectors, 6/6 marker vectors and 5/5 patch controls matched.
-  It also checks the eleven callers of slot `0x64e09e0` (finding 2). (Before the
-  2026-12-17 review fixes: 11 extents, 121 + 14 facts, 823 controls; after finding 1:
-  13 extents, 137 + 15 facts, 932 controls.)
+- verify.py: 14/14 FDE extents, 141/141 instruction facts and 15/15 data facts (219
+  bytes compared exactly). The 758 instruction bytes give 6,064 one-bit mutants: 5,987
+  rejected and 77 equivalent (REX.B with a RIP-relative operand 24, REX.X without a SIB
+  byte 41, REX.R without a register 9, direction bit with one register 3). 5/5 move
+  vectors, 6/6 marker vectors and 5/5 patch controls matched. It also checks the eleven
+  callers of slot `0x64e09e0` (finding 2). (Before the 2026-12-17 review fixes: 11
+  extents, 121 + 14 facts, 823 controls; after finding 1: 13 extents, 137 + 15 facts, 932
+  controls; then 953. Those counts flipped only bit 0 of each instruction byte and counted
+  each data byte once.)
 - Rust: the three suites pass 23/23. The full `node115-db` suite passes in debug and
   release (125 passed, 0 failed; 117 before the review tests and concurrent additions).
   A legacy-API proof fails 2/2 on `3a59f1671` (`IsADirectory`, `NotFound`) and passes
@@ -223,6 +235,17 @@ shipped suites still passed under these five mutations, so the README presented
 branches as binary-backed that no test pinned. The five tests above, the added runner
 and staging facts and the mutation log in [validation.txt](validation.txt) close that
 gap. The model code itself did not change.
+
+Review correction (2026-12-17, from the review of the sidecar packet `41d3a7adec`): the
+fact controls flipped only bit 0 of each byte, yet this README said every one-bit change
+was rejected. With all 8 bits flipped, the slot predicate, which tested only the `call`
+mnemonic, the RIP slot and its relocation, accepted the far call `ff1d` in place of
+`ff15` at 33 slot facts here, the first at `0x150212e`. The predicate now also requires
+ModRM.reg 2 (`near_call`). The sweep covers all 8 bits through `bit_controls`, and the
+old data loop, which only checked that a flipped copy differs from the original, became
+the exact data byte count. No fact or other record changed.
+[checker_controls.py](checker_controls.py) restores each pre-fix rule in memory and must
+stop with FAIL; its runs are in [validation.txt](validation.txt).
 
 Next question: after `0x44681e0` returns to `0x434bb4f` (mode 1), which open of
 `{home}/EvmState` and which `lt_hashes.json` or marker test admit or reject the

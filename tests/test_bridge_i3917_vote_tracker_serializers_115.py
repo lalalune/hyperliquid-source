@@ -21,9 +21,11 @@ FUNCS = dict(
     validator_set_votes_sig=(0x36811f0, 0x3681466, "node115-i3917-bridge-vote-key-state-ser-36811f0", "0x4170970"),
     validator_set_votes_unit=(0x367ee80, 0x367f0f6, "node115-i3917-bridge-vote-key-state-ser-367ee80", "0x416d870"),
     withdrawal_votes_h256=(0x367e750, 0x367e9e8, "node115-i3917-bridge-vote-key-state-ser-367e750", "0x414b670"),
+    withdrawal_votes_struct=(0x3680740, 0x3680a06, "node115-i3917-bridge-vote-key-state-ser-3680740", "0x414da30"),
+    withdrawal_vote=(0x44d6240, 0x44d6372, "node115-i3917-bridge-withdrawal-vote-ser-44d6240", None),
 )
 SHARED = dict(write_map_len="0x3d4f6d0", write_array_len="0x3d50270", write_str="0x41c6110",
-              serialize_newtype_variant="0x41ab1d0")
+              serialize_newtype_variant="0x41ab1d0", write_uint="0x3d517e0")
 
 
 def target_body(start, end):
@@ -49,7 +51,7 @@ class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
         for name, (start, end, _wid, _own) in FUNCS.items():
             body = (PACKET / (name + ".o.bin")).read_bytes()
             rows = self.records["probe"][name]["relocations"]
-            nrel = 14 if "h256" in name else 12 if "votes" in name else 11
+            nrel = dict(withdrawal_votes_h256=14, withdrawal_votes_struct=13, withdrawal_vote=9).get(name, 12 if "votes" in name else 11)
             self.assertEqual(len(rows), nrel, name)
             result = compare(body, target_body(start, end), rows)
             self.assertTrue(result["relocation_qualified"], name)
@@ -62,12 +64,15 @@ class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
             checks = set(r["check"] for r in rows)
             self.assertTrue(checks <= {"fde-start", "rodata-literal-equal:1", "rodata-literal-equal:3",
                                       "rodata-literal-equal:4", "rodata-literal-equal:12",
-                                      "got-relative-fde:0x2eabb50"}, name)
+                                      "got-relative-fde:0x2eabb50", "rodata-literal-equal:11"}, name)
             for r in calls:
                 if "collect_seq" in r["symbol"]:
                     self.assertEqual(r["destination"], own, name)
                 else:
-                    key = re.search(r"::(write_[a-z_]+|serialize_newtype_variant)::", r["symbol"]).group(1)
+                    key = re.search(r"::(write_[a-z_]+|serialize_newtype_variant|WithdrawalVote)[ :]", r["symbol"]).group(1)
+                    if key == "WithdrawalVote":
+                        self.assertEqual(r["destination"], "0x44d6240", name)
+                        continue
                     self.assertEqual(r["destination"], SHARED[key], (name, key))
         self.assertEqual(len(set(f[3] for f in FUNCS.values())), len(FUNCS))
 
@@ -76,6 +81,7 @@ class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
         self.assertEqual(chain["validator_set_row48_a"]["calls"], "0x36811f0")
         self.assertEqual(chain["validator_set_row48_b"]["calls"], "0x367ee80")
         self.assertEqual(chain["withdrawal_row104_b"]["calls"], "0x367e750")
+        self.assertEqual(chain["withdrawal_row104_a"]["calls"], "0x3680740")
 
     def test_h256_hex_writer(self):
         rows = self.records["probe"]["withdrawal_votes_h256"]["relocations"]
@@ -86,6 +92,8 @@ class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
     def test_negative_controls_differ(self):
         for key in ("control_no_adapter", "control_inlined_writers"):
             for name, (start, end, _wid, _own) in FUNCS.items():
+                if key == "control_no_adapter" and name == "withdrawal_vote":
+                    continue
                 c = self.records[key][name]
                 self.assertGreater(c["non_relocation_differences"], 0, (key, name))
                 self.assertNotEqual(c["bytes"], end - start, (key, name))

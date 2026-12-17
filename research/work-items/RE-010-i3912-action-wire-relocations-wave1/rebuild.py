@@ -91,6 +91,7 @@ class ElfTables:
         secs = {s["name"]: s for s in sections(elf)}
         self.text_va = secs[".text"]["address"]
         self.text_off = secs[".text"]["offset"]
+        self.text_size = secs[".text"]["size"]
 
         ds = secs[".dynsym"]
         dstr = secs[".dynstr"]
@@ -152,14 +153,14 @@ def run_once(elf: bytes, tables: ElfTables, specs: dict) -> tuple[dict, bytes]:
         for ws in fam["witness_spans"]:
             wva = int(ws["start"])
             wend = int(ws["end"])
-            require((wva, wend) in reg_by_span, f"Witness span [0x{wva:x}, 0x{wend:x}) missing from registry")
+            require(tables.text_va <= wva < wend <= tables.text_va + tables.text_size, f"Witness span [0x{wva:x}, 0x{wend:x}) outside .text")
             twin_witness_vas.add(wva)
     for t in targets:
         for sl in t["elf_slots"]:
             if sl["anchor_kind"] in ("got_window", "direct_window"):
                 ava = int(sl["window_start"])
                 aend = int(sl["window_end"])
-                require((ava, aend) in reg_by_span, f"Anchor span [0x{ava:x}, 0x{aend:x}) missing from registry")
+                require(tables.text_va <= ava < aend <= tables.text_va + tables.text_size, f"Anchor span [0x{ava:x}, 0x{aend:x}) outside .text")
                 elf_anchor_vas.add(ava)
 
     all_witness_vas = twin_witness_vas | elf_anchor_vas

@@ -3,7 +3,8 @@
 - Component ID: RE-009 storage and snapshots (issue #3910)
 - Target release and full SHA-256: Linux x86-64 node #115, `artifacts/node/115/hl-node`,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- Source commit / reference commit: origin/main `ff7b7e33e6` when checked
+- Source commit / reference commit: origin/main `ff7b7e33e6` when checked; the review
+  correction below was rechecked on `f758aa1a84`
 - Claim status: observation for the extents, instruction facts, templates, call and reference
   inventories and the caller scan; inference for the role names of `0x1500c10`, `0x5cab560`,
   `0x159fca0`, `0x3332c00` and `0x43034f0`, taken from the cited packets; unresolved items are
@@ -27,10 +28,15 @@ byte for byte; `--write` regenerates it. The log is in [validation.txt](validati
 
 ## Evidence
 
-Addresses are virtual; every extent is an exact FDE. Each of the 61 instruction facts must
-reject every one-bit change of its bytes (REX.B on a RIP-relative operand is the only accepted
-change). Templates use the compact format pieces: a length-prefixed literal, `0xc0` for one
-argument, `0x00` at the end.
+Addresses are virtual; every extent is an exact FDE. Each of the 61 instruction facts is
+checked against every one-bit change of its bytes, all 8 bits of each byte. A mutant may pass
+only if an encoding rule shows that the instruction ignores the flipped bit, and it must then
+decode to the same instruction. The rules are REX.B with a RIP-relative operand, REX.X without a
+SIB byte, REX.R when ModRM.reg is an opcode extension or absent, REX.W on a byte operation (or a
+64-bit stack, near-branch or `movups` form), and the direction bit when ModRM.reg and r/m name
+the same register. Any other accepted mutant fails the run. A `slot` fact is the near call
+`ff /2` through a relocated slot, so the far call `ff /3` fails it. Templates use the compact
+format pieces: a length-prefixed literal, `0xc0` for one argument, `0x00` at the end.
 
 | Step | Observation |
 | --- | --- |
@@ -80,8 +86,21 @@ read_to_string, with a FIFO test. No byte comparison is claimed.
 
 ## Results and limitations
 
-- verify.py: 5/5 FDE extents and 61/61 instruction facts. 329 one-bit mutations were rejected;
-  13 were equivalent REX.B encodings on RIP-relative operands. 7 templates and the String Display
-  entry are checked byte for byte; one caller.
+- verify.py: 5/5 FDE extents and 61/61 instruction facts. The 342 fact bytes give 2,736 one-bit
+  mutants: 2,696 rejected and 40 equivalent (REX.B with a RIP-relative operand 13, REX.X without
+  a SIB byte 22, REX.R without a register 4, REX.W on a byte operation 1). 7 templates and the
+  String Display entry are checked byte for byte; one caller.
 - No progress gate is requested. This settles the reader's control flow and error texts for the
   sidecar, not byte identity of any function.
+
+Review correction (2026-12-17): the first version flipped only bit 0 of each byte (329 rejected,
+13 REX.B) but stated that every one-bit change was rejected and that REX.B was the only accepted
+change. A review of `41d3a7adec` flipped all 8 bits, and 46 mutants passed. 40 are the equivalent
+REX forms counted above. The other 6 turn `ff15` into `ff1d`, the far call `call ptr [rip + disp]`
+(ModRM.reg 3), at the slot facts `0x422e758`, `0x422e76e`, `0x422e7dd`, `0x422e82a`, `0x422e8a7`
+and `0x422e8ea`. Capstone 5.0.7 gives that far form the near call's id, mnemonic and operand
+fields, so the shared slot predicate in the
+[restore publication](../RE-009-node115-restore-publication-staging/README.md) checker now also
+requires ModRM.reg 2. No binary claim changed: records.json already held the `ff15` bytes.
+[validation.txt](validation.txt) shows `checker_controls.py` stopping on the pre-fix predicate, the
+pre-fix REX.B-only rule, and a rule that accepts everything.
