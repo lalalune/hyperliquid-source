@@ -9,13 +9,12 @@ use std::collections::BTreeMap;
 
 use node115_consensus::nested_certificate::sigmap::SigMap;
 use node115_consensus::round_progression::{
-    PACKED_UNIX_EPOCH, PackedDateTime, packed_add_subsecond, packed_duration_since,
-    packed_from_unix_nanos, unix_duration_since,
+    PACKED_UNIX_EPOCH, PackedDateTime, packed_duration_since, packed_from_unix_nanos,
 };
 use node115_consensus::voting::VoteMembership;
 use node115_consensus::{
     Address, BlockJustification, BlockProposerProvider, Certificate, ConsensusBlock,
-    HotStuffVoteState, PendingBlockHeader, RoundState, TryVoteOutcome, VOTE_PACING_DELAY_NANOS,
+    HotStuffVoteState, PendingBlockHeader, RoundState, TryVoteOutcome,
 };
 
 const VOTE: &str =
@@ -57,7 +56,7 @@ fn time(cell: &str) -> PackedDateTime {
 }
 
 /// Nanoseconds after 1970-01-01 00:00:00 of a valid packed time outside a leap second, when
-/// a `u64` holds them.
+/// a `u64` holds them (for the conversion check only; the vote path reads packed times).
 fn unix_nanos(t: PackedDateTime) -> Option<u64> {
     if t.1 >= 86_400 || t.2 >= 1_000_000_000 {
         return None;
@@ -128,7 +127,7 @@ fn exit_of(outcome: &TryVoteOutcome<()>) -> &'static str {
     }
 }
 
-fn header(qc: &str, timestamp_nanos: u64) -> PendingBlockHeader {
+fn header(qc: &str, time: PackedDateTime) -> PendingBlockHeader {
     let rounds: Vec<u64> = qc.split(':').map(|r| r.parse().unwrap()).collect();
     let [f30, f38, f40] = rounds[..] else {
         panic!("qc {qc}")
@@ -145,14 +144,13 @@ fn header(qc: &str, timestamp_nanos: u64) -> PendingBlockHeader {
             hash: [0; 32],
         }),
     };
-    PendingBlockHeader::from_block(&block, BLOCK_HASH, timestamp_nanos)
+    PendingBlockHeader::from_block(&block, BLOCK_HASH, time)
 }
 
 #[test]
 fn try_vote_matches_emulated_target() {
     let vectors = table(VOTE);
     assert_eq!(vectors.len(), 46);
-    let mut unrepresentable = vec![];
     for v in &vectors {
         let id = v["id"];
         let (clock, block_time) = (time(v["clock"]), time(v["time"]));
@@ -184,33 +182,8 @@ fn try_vote_matches_emulated_target() {
             );
         }
 
-        let Some(nanos) = unix_nanos(block_time) else {
-            // PendingBlockHeader keeps Unix nanoseconds; check the write directly.
-            unrepresentable.push(id);
-            let delay = if before.vote_pacing_enabled {
-                VOTE_PACING_DELAY_NANOS
-            } else {
-                0
-            };
-            assert_eq!(
-                packed_add_subsecond(clock, delay as u32),
-                expected_min,
-                "{id}: write"
-            );
-            continue;
-        };
-        assert_eq!(
-            packed_from_unix_nanos(nanos),
-            block_time,
-            "{id}: block time round trip"
-        );
-        assert_eq!(
-            unix_duration_since(nanos, clock),
-            packed_duration_since(block_time, clock),
-            "{id}: unix duration"
-        );
-
-        let block = header(v["qc"], nanos);
+        // The packed block time of block +0x110 as stored, V38's +262142-12-31 included.
+        let block = header(v["qc"], block_time);
         let mut state = HotStuffVoteState {
             committed_round: v["committed"].parse().unwrap(),
             zero_hash_round: v["zero"].parse().unwrap(),
@@ -305,7 +278,6 @@ fn try_vote_matches_emulated_target() {
             (message, other) => panic!("{id}: {other:?} instead of {message}"),
         }
     }
-    assert_eq!(unrepresentable, ["V38"]);
 }
 
 /// The f64 comparison at 0x2e0849c and the integer one in the model agree on every
