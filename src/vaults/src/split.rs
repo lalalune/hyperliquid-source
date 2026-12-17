@@ -3,6 +3,11 @@
 //! Anchored to node #115 evidence packet `research/work-items/vaults-split-body-115`.
 
 use std::collections::BTreeMap;
+use std::convert::Infallible;
+
+use crate::amount::{packed_amount_reporting, prepare_packed_weight, WeightDiagnostic};
+use crate::weight_update::amount::{BaseStop, IndexedAmounts};
+use crate::weight_update::{AmountOwner, Value, WeightChange};
 
 use crate::{checked_ratio, sat_add_i64, sat_sub_i64, sat_trunc_i64, Address, TINY_EPS, USD_SCALE};
 
@@ -99,9 +104,17 @@ where
     E: FnMut(Address) -> i64,
     A: FnMut(&mut SplitState, Address, i64, i64),
 {
-    split_with_equity(req, state, equity_of, |state, key, delta, total, _| {
-        apply_reweight(state, key, delta, total)
-    })
+    split_with_equity(
+        req,
+        state,
+        equity_of,
+        |lookup, key| Ok::<_, Infallible>(lookup(key)),
+        |state, key, delta, total, _| {
+            apply_reweight(state, key, delta, total);
+            Ok(())
+        },
+    )
+    .unwrap()
 }
 
 /// Run the split with the normal weight update at 0x44afcdd. Amount calls
@@ -114,47 +127,116 @@ pub fn execute_reweighted_split(
     equity_of: impl FnMut(Address) -> i64,
     report: impl FnMut(crate::weight_update::OverflowSite),
 ) -> SplitOutcome {
-    use crate::weight_update::{AmountOwner, Value, WeightChange};
-
-    split_with_equity(req, state, equity_of, |state, key, delta, total, equity| {
-        let owner = AmountOwner {
-            key: req.vault,
-            mode: req.vault_tag as u32,
-            children: Some(&req.child_vaults),
-        };
-        let change = WeightChange::prepare_with_lookups(total, delta, owner, equity, report);
-        // The first lookup already established occupancy. Only ratios are
-        // rewritten, so neither the vacancy seed nor row tails are consumed.
-        let mut weights = state
-            .entries
-            .iter()
-            .map(|(&address, entry)| {
-                (
-                    address,
-                    Value {
-                        ratio: entry.share_fraction,
-                        tail: [0; 40],
-                    },
-                )
-            })
-            .collect();
-        change.write_back(&mut weights, key, [0; 12]);
-        for (address, entry) in &mut state.entries {
-            entry.share_fraction = weights[address].ratio;
-        }
-    })
+    split_with_equity(
+        req,
+        state,
+        equity_of,
+        |lookup, key| Ok::<_, Infallible>(lookup(key)),
+        |state, key, delta, total, equity| {
+            let change =
+                WeightChange::prepare_with_lookups(total, delta, owner(req), equity, report);
+            rewrite(state, key, change);
+            Ok(())
+        },
+    )
+    .unwrap()
 }
 
-fn split_with_equity<E: FnMut(Address) -> i64>(
+fn owner(req: &SplitRequest) -> AmountOwner<'_> {
+    AmountOwner {
+        key: req.vault,
+        mode: req.vault_tag as u32,
+        children: Some(&req.child_vaults),
+    }
+}
+
+fn rewrite(state: &mut SplitState, key: Address, change: WeightChange) {
+    // The first lookup already established occupancy. Only ratios are
+    // rewritten, so neither the vacancy seed nor row tails are consumed.
+    let mut weights = state
+        .entries
+        .iter()
+        .map(|(&address, entry)| {
+            (
+                address,
+                Value {
+                    ratio: entry.share_fraction,
+                    tail: [0; 40],
+                },
+            )
+        })
+        .collect();
+    change.write_back(&mut weights, key, [0; 12]);
+    for (address, entry) in &mut state.entries {
+        entry.share_fraction = weights[address].ratio;
+    }
+}
+
+/// Packed inputs visible at one of the two split amount walks.
+#[derive(Clone, Copy)]
+pub struct SplitAmounts<'a> {
+    pub amounts: &'a IndexedAmounts<'a>,
+    pub values: &'a [[u64; 12]],
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum SplitStop {
+    Initial(Address, BaseStop),
+    AfterDebit(Address, BaseStop),
+}
+
+/// Use the same view twice for stable inputs. A second view can model
+/// changes across the external debit. Stops describe the state at the
+/// failing call, without predicting unwind or transaction rollback.
+pub fn execute_packed_split(
     req: &SplitRequest,
     state: &mut SplitState,
-    mut equity_of: E,
-    apply_reweight: impl FnOnce(&mut SplitState, Address, i64, i64, &mut E),
-) -> SplitOutcome {
-    let mut total = equity_of(req.vault);
+    initial: SplitAmounts<'_>,
+    after_debit: SplitAmounts<'_>,
+    report: impl FnMut(WeightDiagnostic),
+) -> Result<SplitOutcome, SplitStop> {
+    split_with_equity(
+        req,
+        state,
+        report,
+        |report, key| {
+            let (amount, _) =
+                packed_amount_reporting(&key, initial.amounts, initial.values, |event| {
+                    report(WeightDiagnostic::Conversion(key, event))
+                })
+                .map_err(|stop| SplitStop::Initial(key, stop))?;
+            for event in amount.overflows {
+                report(WeightDiagnostic::Settlement(key, event));
+            }
+            Ok(amount.value)
+        },
+        |state, key, delta, total, report| {
+            let change = prepare_packed_weight(
+                total,
+                delta,
+                owner(req),
+                after_debit.amounts,
+                after_debit.values,
+                report,
+            )
+            .map_err(|(address, stop)| SplitStop::AfterDebit(address, stop))?;
+            rewrite(state, key, change);
+            Ok(())
+        },
+    )
+}
+
+fn split_with_equity<C, E>(
+    req: &SplitRequest,
+    state: &mut SplitState,
+    mut context: C,
+    mut equity_of: impl FnMut(&mut C, Address) -> Result<i64, E>,
+    apply_reweight: impl FnOnce(&mut SplitState, Address, i64, i64, &mut C) -> Result<(), E>,
+) -> Result<SplitOutcome, E> {
+    let mut total = equity_of(&mut context, req.vault)?;
     if req.vault_tag as u32 == 2 && !req.child_vaults.is_empty() {
         for &child in &req.child_vaults {
-            let (sum, _) = sat_add_i64(total, equity_of(child));
+            let (sum, _) = sat_add_i64(total, equity_of(&mut context, child)?);
             total = sum;
         }
     }
@@ -164,7 +246,7 @@ fn split_with_equity<E: FnMut(Address) -> i64>(
     let (base, _) = sat_sub_i64(total, rest);
 
     let Some(&entry_before) = state.entries.get(&req.depositor) else {
-        return SplitOutcome::None;
+        return Ok(SplitOutcome::None);
     };
     let v = entry_before.share_fraction;
     let units_before = entry_before.basis_units;
@@ -176,37 +258,37 @@ fn split_with_equity<E: FnMut(Address) -> i64>(
 
     let (held, g) = if exact <= 0 {
         if req.ratio > v {
-            return SplitOutcome::None;
+            return Ok(SplitOutcome::None);
         }
         (base, req.ratio)
     } else {
         let low = ((base as u64) as f64) / USD_SCALE;
         let high = ((balance as u64) as f64) / USD_SCALE;
         if TINY_EPS > low {
-            return SplitOutcome::None;
+            return Ok(SplitOutcome::None);
         }
         let quotient = high / low;
         let scaled = req.ratio * quotient;
         if scaled > v {
-            return SplitOutcome::None;
+            return Ok(SplitOutcome::None);
         }
         (balance, scaled)
     };
 
     if units_before < 0 {
-        return SplitOutcome::NegativeUnitsPanic;
+        return Ok(SplitOutcome::NegativeUnitsPanic);
     }
 
     let Some(q) = checked_ratio(g, v) else {
-        return SplitOutcome::None;
+        return Ok(SplitOutcome::None);
     };
     let units = split_cast(q * (units_before as f64));
     if units < 0 {
-        return SplitOutcome::None;
+        return Ok(SplitOutcome::None);
     }
 
     if held > req.second_balance {
-        return SplitOutcome::InsufficientLiquidBalance;
+        return Ok(SplitOutcome::InsufficientLiquidBalance);
     }
 
     let spend = held.max(0);
@@ -220,10 +302,10 @@ fn split_with_equity<E: FnMut(Address) -> i64>(
         -raw_apply
     };
 
-    apply_reweight(state, req.depositor, negative_delta, total, &mut equity_of);
+    apply_reweight(state, req.depositor, negative_delta, total, &mut context)?;
 
     let Some(entry_now) = state.entries.get_mut(&req.depositor) else {
-        return SplitOutcome::MissingAfterApplyPanic;
+        return Ok(SplitOutcome::MissingAfterApplyPanic);
     };
     let now_u64 = entry_now.basis_units as u64;
     let units_u64 = units as u64;
@@ -252,7 +334,7 @@ fn split_with_equity<E: FnMut(Address) -> i64>(
     let (gap_a, _) = sat_sub_i64(req.limit, held);
     let (gap_b, _) = sat_sub_i64(gap_a, gap);
 
-    SplitOutcome::Settled(SplitReceipt {
+    Ok(SplitOutcome::Settled(SplitReceipt {
         limit_usd: (req.limit as f64) / USD_SCALE,
         leader_commission_usd: (leader_payout as f64) / USD_SCALE,
         closing_gap_usd: (gap_b as f64) / USD_SCALE,
@@ -269,7 +351,7 @@ fn split_with_equity<E: FnMut(Address) -> i64>(
         },
         debit_spend: spend,
         apply_negative_delta: negative_delta,
-    })
+    }))
 }
 
 #[test]
