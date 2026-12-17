@@ -1,0 +1,16 @@
+[package]
+name = "dexreg-pdi-dispatch"
+version = "0.1.0"
+license = "MIT"
+edition = "2021"
+publish = false
+
+[[bin]]
+name = "main"
+path = "main.rs"
+
+[profile.release]
+overflow-checks = true
+codegen-units = 1
+
+[workspace]
