@@ -703,3 +703,20 @@ fn checkpoint_marker_uses_internal_tag_and_signed_payload() {
         assert_eq!(detail((invalid << 8) | 2), None);
     }
 }
+
+#[test]
+fn inline_io_kind_uses_high_dword_and_preserves_read_stage() {
+    let detail = |stage, word| {
+        DecoderError::Rmp([stage, word, 0, 0]).checkpoint_detail(|_| unreachable!())
+    };
+    assert_eq!(
+        detail(1, (37 << 32) | 3).unwrap(),
+        "IO error while reading data: unexpected end of file"
+    );
+    assert_eq!(
+        detail(0, (41 << 32) | 0xffff_ffff).unwrap(),
+        "IO error while reading marker: uncategorized error"
+    );
+    assert_eq!(detail(0, (42 << 32) | 3), None);
+    assert_eq!(detail(1, u64::MAX), None);
+}

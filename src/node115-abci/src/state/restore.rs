@@ -211,12 +211,63 @@ pub enum RmpArgument {
     Text { handle: u64, len: u64 },
 }
 
+// High dword order in the #115 Display tables at 0x94a580 and 0x94a6d0.
+// Do not transmute fixture data into the host's non-exhaustive ErrorKind.
+const IO_KINDS: [&str; 42] = [
+    "entity not found",
+    "permission denied",
+    "connection refused",
+    "connection reset",
+    "host unreachable",
+    "network unreachable",
+    "connection aborted",
+    "not connected",
+    "address in use",
+    "address not available",
+    "network down",
+    "broken pipe",
+    "entity already exists",
+    "operation would block",
+    "not a directory",
+    "is a directory",
+    "directory not empty",
+    "read-only filesystem or storage medium",
+    "filesystem loop or indirection limit (e.g. symlink loop)",
+    "stale network file handle",
+    "invalid input parameter",
+    "invalid data",
+    "timed out",
+    "write zero",
+    "no storage space",
+    "seek on unseekable file",
+    "quota exceeded",
+    "file too large",
+    "resource busy",
+    "executable file busy",
+    "deadlock",
+    "cross-device link or rename",
+    "too many links",
+    "invalid filename",
+    "argument list too long",
+    "operation interrupted",
+    "unsupported",
+    "unexpected end of file",
+    "out of memory",
+    "in progress",
+    "other error",
+    "uncategorized error",
+];
+
 impl DecoderError {
-    /// Resolve marker diagnostics locally, leaving only external IO and
-    /// text handles to the caller. Reject invalid marker records safely.
+    /// Resolve markers and inline I/O kinds locally, leaving other I/O and
+    /// text handles to the caller. Reject invalid marker and kind records.
     pub fn checkpoint_detail(&self, render: impl FnOnce(RmpArgument) -> String) -> Option<String> {
-        if let Self::Rmp([header, ..]) = self {
+        if let Self::Rmp([header, word, ..]) = *self {
             let [tag, variant, value, ..] = header.to_le_bytes();
+            if tag <= 1 && word & 3 == 3 {
+                let message = IO_KINDS.get((word >> 32) as usize)?;
+                return self.rmp_detail(|_| (*message).into());
+            }
             if tag == 2 {
                 let marker = CheckpointMarker::from_record([variant, value])?;
                 return self.rmp_detail(|_| format!("{:?}", &marker));
