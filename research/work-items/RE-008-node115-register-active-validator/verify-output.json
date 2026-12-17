@@ -26,6 +26,27 @@
   "error_immediates": {
    "already_registered": "66b89700",
    "ok_niche": "66b8a201"
+  },
+  "location_record": {
+   "file_ptr_relative": "0x4402cd",
+   "len": 24,
+   "line": 64,
+   "col": 17,
+   "file": "base/src/l1_map/entry.rs"
+  },
+  "rel32_callers": {
+   "0x4225b80": [
+    "0x3c3d911"
+   ],
+   "0x3cca750": [
+    "0x4225b98"
+   ],
+   "0x37087b0": [
+    "0x4225bf1"
+   ],
+   "0x454d470": [
+    "0x4225c39"
+   ]
   }
  },
  "candidates": [
@@ -36,7 +57,146 @@
    "extent_equal": false,
    "aligned_nonreloc_diffs": 181,
    "equal_prefix_bytes": 8,
-   "source_sha256": "941dbda349c4990270992d7af34c412a8e63401d777a571cff87dff8c6ffea01"
+   "source_sha256": "941dbda349c4990270992d7af34c412a8e63401d777a571cff87dff8c6ffea01",
+   "alignment": {
+    "matched_bytes": 177,
+    "equal_suffix_bytes": 34,
+    "non_equal_opcodes": [
+     [
+      "replace",
+      8,
+      9,
+      8,
+      9
+     ],
+     [
+      "replace",
+      23,
+      24,
+      23,
+      24
+     ],
+     [
+      "replace",
+      36,
+      37,
+      36,
+      37
+     ],
+     [
+      "replace",
+      40,
+      41,
+      40,
+      41
+     ],
+     [
+      "replace",
+      45,
+      56,
+      45,
+      46
+     ],
+     [
+      "replace",
+      58,
+      59,
+      48,
+      52
+     ],
+     [
+      "replace",
+      61,
+      62,
+      54,
+      91
+     ],
+     [
+      "delete",
+      67,
+      87,
+      96,
+      96
+     ],
+     [
+      "replace",
+      88,
+      92,
+      97,
+      98
+     ],
+     [
+      "replace",
+      94,
+      126,
+      100,
+      101
+     ],
+     [
+      "replace",
+      133,
+      134,
+      108,
+      109
+     ],
+     [
+      "replace",
+      153,
+      154,
+      128,
+      129
+     ],
+     [
+      "insert",
+      165,
+      165,
+      140,
+      144
+     ],
+     [
+      "insert",
+      166,
+      166,
+      145,
+      147
+     ],
+     [
+      "insert",
+      167,
+      167,
+      148,
+      150
+     ],
+     [
+      "replace",
+      168,
+      169,
+      151,
+      155
+     ],
+     [
+      "replace",
+      170,
+      171,
+      156,
+      157
+     ],
+     [
+      "replace",
+      175,
+      176,
+      161,
+      164
+     ],
+     [
+      "replace",
+      221,
+      222,
+      209,
+      210
+     ]
+    ]
+   }
   },
   {
    "candidate": "candidate_b_split_into_mut",
@@ -45,7 +205,76 @@
    "extent_equal": false,
    "aligned_nonreloc_diffs": 96,
    "equal_prefix_bytes": 40,
-   "source_sha256": "4d08f8e71c18c6afa93ae1e4d8b428f55a0bb91b1be5827d6cacc9c20be77bb5"
+   "source_sha256": "4d08f8e71c18c6afa93ae1e4d8b428f55a0bb91b1be5827d6cacc9c20be77bb5",
+   "alignment": {
+    "matched_bytes": 209,
+    "equal_suffix_bytes": 0,
+    "non_equal_opcodes": [
+     [
+      "replace",
+      40,
+      41,
+      40,
+      41
+     ],
+     [
+      "replace",
+      51,
+      52,
+      51,
+      52
+     ],
+     [
+      "replace",
+      128,
+      130,
+      128,
+      130
+     ],
+     [
+      "replace",
+      131,
+      132,
+      131,
+      132
+     ],
+     [
+      "replace",
+      134,
+      135,
+      134,
+      135
+     ],
+     [
+      "replace",
+      136,
+      137,
+      136,
+      137
+     ],
+     [
+      "replace",
+      139,
+      170,
+      139,
+      141
+     ],
+     [
+      "replace",
+      228,
+      229,
+      199,
+      200
+     ],
+     [
+      "insert",
+      248,
+      248,
+      219,
+      244
+     ]
+    ]
+   }
   },
   {
    "candidate": "candidate_g_merged_into_mut",
@@ -54,7 +283,27 @@
    "extent_equal": false,
    "aligned_nonreloc_diffs": 184,
    "equal_prefix_bytes": 29,
-   "source_sha256": "83b4d0fab4642c70230c24f9404bedd94fe225b1a050718f70dd5801524cdaee"
+   "source_sha256": "83b4d0fab4642c70230c24f9404bedd94fe225b1a050718f70dd5801524cdaee",
+   "alignment": {
+    "matched_bytes": 237,
+    "equal_suffix_bytes": 204,
+    "non_equal_opcodes": [
+     [
+      "delete",
+      29,
+      36,
+      29,
+      29
+     ],
+     [
+      "replace",
+      40,
+      41,
+      33,
+      40
+     ]
+    ]
+   }
   },
   {
    "candidate": "candidate_x_result_map",
@@ -63,7 +312,12 @@
    "extent_equal": true,
    "aligned_nonreloc_diffs": 0,
    "equal_prefix_bytes": 244,
-   "source_sha256": "e22ee94f689abe4a025768c38f926cb7bd08e6e7b76d9aeee1d04609cf45a081"
+   "source_sha256": "e22ee94f689abe4a025768c38f926cb7bd08e6e7b76d9aeee1d04609cf45a081",
+   "alignment": {
+    "matched_bytes": 244,
+    "equal_suffix_bytes": 244,
+    "non_equal_opcodes": []
+   }
   }
  ],
  "byte_match": true,

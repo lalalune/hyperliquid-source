@@ -37,7 +37,7 @@ Code check on the same build: 40/40 CGU FDEs relocation-qualified, plus 4 extra 
 ## Not covered (identity gate stays open)
 
 - CIE/FDE/LSDA unwind bytes of the 40 CGU FDEs.
-- `.rodata.cst4`/`.cst8` merge-pool entries (`0x459e48`, `0x458fb8`), CGU export GOT slots (`0x64e23e0..0x64e2418`), and `STATIC_CONFIG` NOBITS state (`0x64f06c0`), which is runtime-initialised and has no file bytes.
+- `.rodata.cst4`/`.cst8` merge-pool entries (`0x459e48`, `0x458fb8`), CGU export GOT slots (`0x64e23e0..0x64e2418`), and the `STATIC_CONFIG` object (`0x64f06c0`). Correction: that object is file-backed in `.data`, not NOBITS (88 B, a `RELATIVE` init-fn pointer plus a `Once` state word). Its bytes are checked in [RE-015-node115-constants-cgu-reference-census](../RE-015-node115-constants-cgu-reference-census/README.md). Its post-`Once` contents are runtime state.
 - The `f64` table `0x4671d0` and the second `AwsName` table `0x63f8788` (owner not yet established).
 - The block boundaries are inherited from `RE-015-i3909-cgu-reloc-placements` and `RE-015-node115-constants-serde-json-residual-pair`.
 

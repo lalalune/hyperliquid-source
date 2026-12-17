@@ -1,0 +1,24 @@
+$ bash probe3/run.sh
+target 0x239afd0 size=843 insn=199 rip_leas=3
+s_deadline vs 0x239afd0: size=779/843 insn=184/199 diff_lines=161 rip_leas=0
+s_flat vs 0x239afd0: size=826/843 insn=195/199 diff_lines=98 rip_leas=3
+s_local vs 0x239afd0: size=822/843 insn=201/199 diff_lines=134 rip_leas=0
+s_sat_byval vs 0x239afd0: size=878/843 insn=203/199 diff_lines=42 rip_leas=3
+s_sat_copy vs 0x239afd0: size=878/843 insn=203/199 diff_lines=46 rip_leas=3
+s_sat_ref vs 0x239afd0: size=834/843 insn=199/199 diff_lines=92 rip_leas=3
+w_deadline vs 0x1570f30: size=286/286 insn=69/69 diff_lines=0 rip_leas=1
+
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ readelf -rW artifacts/node/115/hl-node | grep GOT slots used by 0x239afd0
+00000000064e0aa0  0000000000000008 R_X86_64_RELATIVE                         16290d0
+00000000064e0f70  0000000000000008 R_X86_64_RELATIVE                         15ed960
+00000000064e0f78  0000000000000008 R_X86_64_RELATIVE                         162a9a0
+
+$ python3 probe3/callers.py 0x2dcf770 0x239afd0   (direct E8 call sites in executable segments)
+0x2dcf770 <- 0x2bea088
+0x239afd0 <- 0x2dcf9d6
+$ FDE containing 0x2bea088 (work/index/node-115-fde.tsv)
+0x2bdf8f0	0x2beafa1	46769	.text	0x118846c	0x103d604	0x26b34c	37807
+$ head -1 src/exchange/src/begin_block.rs
+//! Selected #115 begin-block transitions in 0x2bdf8f0.

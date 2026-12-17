@@ -13,8 +13,8 @@
   Both windows stay relocation-qualified.
 - **Inference**: slot-to-literal roles come from the relocations of the clean-room object (source_slots.json, rebuilt from
   RE-007-node115-stream-e2-debug-byte-matches/main.rs with rustc +1.95.0). A literal is bound to a VA only when its bytes occur
-  exactly once in target .rodata. The finish literals are bound from 28 held-out non-vaults raw-equal std windows
-  (relocations null). Every witness that loads " }" (len 2) into rsi pairs it with exactly one "}" (len 1) VA, and all 28 agree.
+  exactly once in target .rodata. The finish literals are bound from held-out non-vaults raw-equal std windows
+  (relocations null). Every witness that loads " }" (len 2) into rsi pairs it with exactly one "}" (len 1) VA, and all of them agree (28 at freeze; rebuild.py requires at least 28).
   In 0x44e5c60 a slot is a finish literal when the source body follows it with mov edx, 2 or mov edx, 1.
 - **Unresolved**: 10 slots remain. In 0x44dbab0 that is the UserState name (24 occurrences in .rodata) and 4 field Debug vtables.
   In 0x44e5c60 it is the Ownership name (3 occurrences), "fraction" (37 occurrences), "basis" (4 occurrences) and 2 vtables. The f64 Debug

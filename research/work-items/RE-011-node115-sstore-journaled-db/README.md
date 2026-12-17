@@ -6,7 +6,8 @@
   Coordinates are ELF virtual addresses; window ends are exclusive.
 - Source commit / reference commit: verified on origin/main
   `d0c7f02711601759ed75c3f90ad8613edb18efcb`; the executed-code validation on
-  origin/main `5773ecec3ceb128afa2cc183d01a81c2bc13e678`. No upstream source was
+  origin/main `5773ecec3ceb128afa2cc183d01a81c2bc13e678`; the full-model SLOAD
+  replay (review fix) on `a6acb6aae63989deb1f48cfdadbbaf5744d88a12`. No upstream source was
   used; revm-like names come from the embedded panic path and are labels only.
 - Claim status: **observation** for every address, instruction, relocation,
   table entry, Location record and literal below (re-derived by `verify.py`);
@@ -184,14 +185,14 @@ with the store case). Vector outcomes: family A loads dl 0/1/2 = 580/534/586,
 stores 637 failed and 1,063 stored (558 cold); family B dl = 1,319/1,611/1,270;
 handler statuses `0x00` 1,703, `0x20` 1,284, `0x25` 704, `0x28` 195, `0x2c` 396,
 `0x36` 711, panics 207; composed 1,157 store runs. These 8 tests, the SLOAD
-row composition and the 4 emulated replays below pass in debug and release.
-`mutation_controls.py` applies 31 binary-derived rule changes (original
+row composition and the 5 emulated replays below pass in debug and release.
+`mutation_controls.py` applies 32 binary-derived rule changes (original
 refresh, created-account zero, skip, tags 2/8/9, skip gate, failure status,
 modern cutoff, cold surcharge, reserve, folding, cache bit 0 and insertion,
 revert flag and order, address exemption, not-existing balance, basic-read
 nonce, tag-8 target field; SLOAD failure status, cutoff, skip gate, cold charge
-before spec 7, warm charge, skipped push, pushed field); each fails at least one
-of the 13 tests (`mutations.json`).
+before spec 7, warm charge, skipped push, pushed field, absent-account
+lookup); each fails at least one of the 14 tests (`mutations.json`).
 
 ## Executed-code validation
 
@@ -258,8 +259,28 @@ charged), `0x20` 586 (byte 2). `tests/journaled.rs` runs the whole model
 (`sload` over the row's host and database) and compares the handler outputs
 with the executed handler and the loader effects with the row.
 
+The 3,000 executed handler cases are replayed twice. Through `sload_with`, the
+test closure models the account lookup from the members column. Through the
+full model `sload`, which performs the lookup itself, the host's account map
+holds exactly the members the target's map at `+0x338` held: the 852
+account-absent cases (384 at `0x36`, branches `0x299419f`/`0x299428b` ->
+`0x299436f`; 468 at `0x20`, `0x2994072`/`0x299415e` -> `0x2994309`) and the 391
+empty-stack cases need no scripting, and the host and database must stay
+untouched; the 1,657 loader calls get the host state that makes `load` return
+the scripted byte (a warm resident slot whose original differs from its
+present value for 0, a cold miss with one database read for 1, a cold miss
+with skip set for 2), and the slot, journal and database reads are checked.
+The 100 scripted results outside the native loaders' contract are counted, not
+replayed through `sload`. So 2,900 of the 3,000 cases, and all 1,700 rows,
+exercise `sload`.
+
 All replays pass in debug and release: the model needed no change, and
-`sload_with`/`sload` matched the executed handlers on their first run.
+`sload_with` matched the executed handlers on its first run. The first version
+of this packet credited the 3,000 cases to `sload`, but no committed test ran
+`sload` on an absent account: an independent review replaced the lookup
+`accounts.get_mut(&address)?` with `accounts.entry(address).or_default()` and
+all 13 tests still passed. That mutation is now control 32 and fails the
+full-model replay.
 The 18 code-byte controls of `emulate.py` (state-bit test, constructor state
 bytes 3 and 0, occupied-slot branch, storage odd-tag test, basic-read tag,
 account-absent branch, touch mask, precompile literal, cold byte, tag-8
@@ -272,9 +293,10 @@ the unchanged crate fails on every one (3 are rejected by the generator).
 ## Results and limitations
 
 12,800/12,800 projected rows, 1,700/1,700 composed cases, 247 + 1,580 +
-1,580 emulated cases and 3,000 + 1,700 executed SLOAD cases match; 167/167
-facts; 26/26 binary, 3/3 row and 18/18 code-byte controls rejected; 31/31
-mutations caught.
+1,580 emulated cases and 3,000 + 1,700 executed SLOAD cases match (the 3,000
+through `sload_with`, 2,900 of them also through `sload`; the 1,700 rows
+through `sload`); 167/167 facts; 26/26 binary, 3/3 row and 18/18 code-byte
+controls rejected; 32/32 mutations caught.
 
 - The cache database, folding reads and undo arms are compared with executed
   #115 code under stubbed callees: the state backends, slot insert, reserves

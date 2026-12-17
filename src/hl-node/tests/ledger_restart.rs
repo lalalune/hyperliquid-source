@@ -35,6 +35,11 @@ fn time(seconds: u32) -> JailingTime {
     JailingTime::new(0, seconds, 0)
 }
 
+/// A withdrawal stays queued at its due time and is released after it (`0x3cec4e0`).
+fn after(due: JailingTime) -> JailingTime {
+    JailingTime { nanos: due.nanos + 1, ..due }
+}
+
 #[test]
 fn account_state_continues_after_a_restart() {
     let dir = Dir::new("continue");
@@ -57,7 +62,8 @@ fn account_state_continues_after_a_restart() {
         engine.queue_staking_withdrawal(time(1), USER, 500),
         Err(WithdrawalQueueError::InsufficientBalance)
     );
-    let drained = engine.drain_mature_staking_withdrawals(due);
+    assert!(engine.drain_mature_staking_withdrawals(due).is_empty());
+    let drained = engine.drain_mature_staking_withdrawals(after(due));
     assert_eq!((drained.len(), drained[0].user, drained[0].wei), (1, USER, 600));
     assert_eq!(engine.user_nonce(&USER), Some(41));
     assert_eq!(engine.credit_spot_user_balance(USER, token, 1).unwrap().total, 501);
@@ -78,7 +84,7 @@ fn every_ledger_change_moves_the_root() {
     roots.push(engine.abci_state_root());
     engine.approve_builder_fee(USER, [9; 20], 0.0001).unwrap();
     roots.push(engine.abci_state_root());
-    engine.drain_mature_staking_withdrawals(due);
+    engine.drain_mature_staking_withdrawals(after(due));
     roots.push(engine.abci_state_root());
     let count = roots.len();
     roots.sort_unstable();

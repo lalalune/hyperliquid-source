@@ -20,6 +20,7 @@ PACKET_DIR = Path(__file__).resolve().parent
 ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress as bp
+import vaults_registry_i3925 as vreg
 
 REL = "research/work-items/RE-001-i3925-vaults-debug-literals"
 BINARY = ROOT / "artifacts/node/115/hl-node"
@@ -150,7 +151,7 @@ def encode(body, start, slots_):
 
 def run(reg_path):
     blob = BINARY.read_bytes()
-    reg = json.loads(reg_path.read_text())
+    reg = vreg.load(reg_path)
     by_id = {w["id"]: w for w in reg["windows"]}
     windows = {i: unwrap(by_id[i]) for i in (USER_STATE, OWNERSHIP)}
     slots = json.loads((PACKET_DIR / "source_slots.json").read_text())
@@ -159,6 +160,7 @@ def run(reg_path):
         root = root["prior_candidate"]
     assert slots["body_sha256"] == root["source"]["body_sha256"]
     preds, finish, witnesses = predict(blob, reg, windows, slots)
+    assert len(witnesses) >= 28, len(witnesses)
     placed, records, delta = bytearray(), [], []
     for wid in (USER_STATE, OWNERSHIP):
         w = windows[wid]
@@ -197,7 +199,7 @@ def run(reg_path):
         delta.append(nw)
     comp = {"packet": REL.split("/")[-1], "issue": 3925, "component": "vaults",
             "target_sha256": sha(blob), "finish_literals": {k: hex(v) for k, v in finish.items()},
-            "finish_witness_windows": witnesses, "source_slots_sha256": sha((PACKET_DIR / "source_slots.json").read_bytes()),
+            "finish_witness_rule": "all non-vaults raw-equal windows loading the two literals agree; at least 28 required", "source_slots_sha256": sha((PACKET_DIR / "source_slots.json").read_bytes()),
             "records": records}
     return bytes(placed), (json.dumps(comp, indent=2) + "\n").encode(), delta
 
@@ -211,7 +213,7 @@ def main():
     a = ap.parse_args()
     reg_path = ROOT / "research/byte-windows.json"
     if a.recompile:
-        reg = json.loads(reg_path.read_text())
+        reg = vreg.load(reg_path)
         w = unwrap(next(x for x in reg["windows"] if x["id"] == USER_STATE))
         first = w
         while first.get("prior_candidate"):
@@ -230,14 +232,8 @@ def main():
         assert (PACKET_DIR / "placed.bin").read_bytes() == placed, "placed.bin drift"
         assert (PACKET_DIR / "comparison.json").read_bytes() == comp, "comparison.json drift"
     if a.apply:
-        reg = json.loads(reg_path.read_text())
-        idx = {w["id"]: i for i, w in enumerate(reg["windows"])}
-        for w in delta:
-            reg["windows"][idx[w["id"]]] = w
-        ev = reg.setdefault("evidence_sha256", {})
-        for f in ("comparison.json", "placed.bin"):
-            ev[f"{REL}/{f}"] = sha((PACKET_DIR / f).read_bytes())
-        reg_path.write_text(json.dumps(reg, separators=(",", ":"), ensure_ascii=False) + "\n")
+        ev = dict((f"{REL}/{f}", sha((PACKET_DIR / f).read_bytes())) for f in ("comparison.json", "placed.bin"))
+        vreg.replace_windows(delta, ev)
     c = json.loads(comp)
     print("debug literals:", ", ".join("%s %d placed %d->%d/%d B, %d left" % (r["id"][-7:], len(r["placed"]), r["raw_equal_bytes_before"], r["raw_equal_bytes_after"], r["bytes"], len(r["relocations"])) for r in c["records"]))
     print("CHECK PASS" if a.check else "OK")

@@ -428,7 +428,10 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     str_entries = build_dr_str_index(blob, rodata, dr, rela)
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
-    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    sys.path.insert(0, str(root / "tools"))
+    import byte_progress
+
+    registry = byte_progress.load_registry(root, Path(registry_path).resolve().relative_to(Path(root).resolve()))
     pinned = registry["evidence_sha256"]
     wins = registry["windows"]
 

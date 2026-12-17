@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "packet": "RE-011-i3917-bridge-fde-wave1",
+  "component": "bridge",
+  "issue": 3917,
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc_flags": [
+    "--edition=2021",
+    "--crate-type=bin",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=yes",
+    "-C",
+    "lto=thin",
+    "-C",
+    "codegen-units=16"
+  ],
+  "witnesses": {
+    "memcmp_got": 105773904,
+    "remove_kv_tracking": {
+      "window_id": "node115-coll-w12-4d33d30",
+      "va": 80952624
+    }
+  },
+  "summary": {
+    "window_count": 6,
+    "total_bytes": 3355,
+    "total_raw_equal_bytes": 3355,
+    "raw_equal_pct": 100.0,
+    "relocations_placed": 15,
+    "relocations_remaining": 0,
+    "non_reloc_diffs": 0,
+    "unlinked_bin_sha256": "e8a74a9cff4a312faa7510d0c1ddf85a463a96bc11978416a07d3db0572af6fa",
+    "placed_bin_sha256": "d28d72aacadb50cb0a6323814198a7964399b20ffab48da528f56172cff0adf8"
+  },
+  "windows": [
+    {
+      "id": "node115-fp-i3917-bridge-btree-search-linear-4d38b00",
+      "component": "bridge",
+      "issue": 3917,
+      "start": 80972544,
+      "end": 80972816,
+      "bytes": 272,
+      "unlinked_offset": 0,
+      "placed_offset": 0,
+      "unlinked_sha256": "bea563d00d5e5877030df787c459a911dc064ab489864f0e1b32e4a36e677468",
+      "placed_sha256": "9047316b30fe2598df10a240ca9d95ee0fd8c88309c71d44ca24b420631ea468",
+      "target_body_sha256": "9047316b30fe2598df10a240ca9d95ee0fd8c88309c71d44ca24b420631ea468",
+      "unlinked_non_reloc_diffs": 0,
+      "unlinked_raw_equal_bytes": 268,
+      "placed_raw_equal_bytes": 272,
+      "relocations_placed": 1,
+      "relocations_remaining": 0,
+      "placements": [
+        {
+          "offset": 37,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "target_va": 105773904,
+          "source_rule": "elf_rela_dyn_got:memcmp"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3917-bridge-vd-bsearch-eth-57facc0",
+      "component": "bridge",
+      "issue": 3917,
+      "start": 92253376,
+      "end": 92253687,
+      "bytes": 311,
+      "unlinked_offset": 272,
+      "placed_offset": 272,
+      "unlinked_sha256": "14bcdd44d2f13e16e0a87fa678aa1bd38488785bc31720afaefec531ccee1010",
+      "placed_sha256": "e145eed2c893aed8e575e91162485d3041f27c30581787a4d71696acd99a5731",
+      "target_body_sha256": "e145eed2c893aed8e575e91162485d3041f27c30581787a4d71696acd99a5731",
+      "unlinked_non_reloc_diffs": 0,
+      "unlinked_raw_equal_bytes": 300,
+      "placed_raw_equal_bytes": 311,
+      "relocations_placed": 3,
+      "relocations_remaining": 0,
+      "placements": [
+        {
+          "offset": 181,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "target_va": 105773904,
+          "source_rule": "elf_rela_dyn_got:memcmp"
+        },
+        {
+          "offset": 228,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": 92167552,
+          "source_rule": "intra_packet_match:node115-fp-i3917-bridge-slice-bsearch-eth-57e5d80"
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": 92167552,
+          "source_rule": "intra_packet_match:node115-fp-i3917-bridge-slice-bsearch-eth-57e5d80"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3917-bridge-slice-bsearch-eth-57e5d80",
+      "component": "bridge",
+      "issue": 3917,
+      "start": 92167552,
+      "end": 92167992,
+      "bytes": 440,
+      "unlinked_offset": 583,
+      "placed_offset": 583,
+      "unlinked_sha256": "c9e6eef1bc68dc4a14a119927381acf56ca6ba6779e0220e27f9489584a00ec8",
+      "placed_sha256": "28a3eb668ff3388769003799b33aeed462dab8feb979a9b29e21c62d3830bef7",
+      "target_body_sha256": "28a3eb668ff3388769003799b33aeed462dab8feb979a9b29e21c62d3830bef7",
+      "unlinked_non_reloc_diffs": 0,
+      "unlinked_raw_equal_bytes": 434,
+      "placed_raw_equal_bytes": 440,
+      "relocations_placed": 2,
+      "relocations_remaining": 0,
+      "placements": [
+        {
+          "offset": 174,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "target_va": 105773904,
+          "source_rule": "elf_rela_dyn_got:memcmp"
+        },
+        {
+          "offset": 386,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "target_va": 105773904,
+          "source_rule": "elf_rela_dyn_got:memcmp"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3917-bridge-extract-if-next-514e940",
+      "component": "bridge",
+      "issue": 3917,
+      "start": 85256512,
+      "end": 85257272,
+      "bytes": 760,
+      "unlinked_offset": 1023,
+      "placed_offset": 1023,
+      "unlinked_sha256": "d8726ea2d27939536711253323c9a83ff838d280bbbd80e257078a7b6a4f9a70",
+      "placed_sha256": "8fc7632985762912697836be63e900543626fe05609dd61b744746f17307b35d",
+      "target_body_sha256": "8fc7632985762912697836be63e900543626fe05609dd61b744746f17307b35d",
+      "unlinked_non_reloc_diffs": 0,
+      "unlinked_raw_equal_bytes": 752,
+      "placed_raw_equal_bytes": 760,
+      "relocations_placed": 2,
+      "relocations_remaining": 0,
+      "placements": [
+        {
+          "offset": 259,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "target_va": 105773904,
+          "source_rule": "elf_rela_dyn_got:memcmp"
+        },
+        {
+          "offset": 661,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": 80952624,
+          "source_rule": "registry_witness:node115-coll-w12-4d33d30"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3917-bridge-extract-if-next-514ec40",
+      "component": "bridge",
+      "issue": 3917,
+      "start": 85257280,
+      "end": 85258040,
+      "bytes": 760,
+      "unlinked_offset": 1783,
+      "placed_offset": 1783,
+      "unlinked_sha256": "d8726ea2d27939536711253323c9a83ff838d280bbbd80e257078a7b6a4f9a70",
+      "placed_sha256": "6251d46227c18ab1d739f377e434052625b152f3086d500d0811581f53bc9632",
+      "target_body_sha256": "6251d46227c18ab1d739f377e434052625b152f3086d500d0811581f53bc9632",
+      "unlinked_non_reloc_diffs": 0,
+      "unlinked_raw_equal_bytes": 752,
+      "placed_raw_equal_bytes": 760,
+      "relocations_placed": 2,
+      "relocations_remaining": 0,
+      "placements": [
+        {
+          "offset": 259,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "target_va": 105773904,
+          "source_rule": "elf_rela_dyn_got:memcmp"
+        },
+        {
+          "offset": 661,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "target_va": 80952624,
+          "source_rule": "registry_witness:node115-coll-w12-4d33d30"
+        }
+      ]
+    },
+    {
+      "id": "node115-fp-i3917-bridge-vd-bsearch-req-57f96f0",
+      "component": "bridge",
+      "issue": 3917,
+      "start": 92247792,
+      "end": 92248604,
+      "bytes": 812,
+      "unlinked_offset": 2543,
+      "placed_offset": 2543,
+      "unlinked_sha256": "b55063747d9e2ea537c021f54ebb8a4cf230946b04a6e8492534207e7046edba",
+      "placed_sha256": "cbbb4d5d6622c64688a8a499b2ec5ef72887d848f73526280eeb3bb5bb453cc9",
+      "target_body_sha256": "cbbb4d5d6622c64688a8a499b2ec5ef72887d848f73526280eeb3bb5bb453cc9",
+      "unlinked_non_reloc_diffs": 0,
+      "unlinked_raw_equal_bytes": 797,
+      "placed_raw_equal_bytes": 812,
+      "relocations_placed": 5,
+      "relocations_remaining": 0,
+      "placements": [
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "target_va": 105773904,
+          "source_rule": "elf_rela_dyn_got:memcmp"
+        },
+        {
+          "offset": 232,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "target_va": 105773904,
+          "source_rule": "elf_rela_dyn_got:memcmp"
+        },
+        {
+          "offset": 390,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "target_va": 105773904,
+          "source_rule": "elf_rela_dyn_got:memcmp"
+        },
+        {
+          "offset": 544,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "target_va": 105773904,
+          "source_rule": "elf_rela_dyn_got:memcmp"
+        },
+        {
+          "offset": 749,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "target_va": 105773904,
+          "source_rule": "elf_rela_dyn_got:memcmp"
+        }
+      ]
+    }
+  ]
+}

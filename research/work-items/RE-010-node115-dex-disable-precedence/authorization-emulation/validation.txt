@@ -33,7 +33,7 @@ control 0x2c47a68 08->09 RegisterAsset selector 8 -> 9                   6/600 r
 control 0x2c48339 48->49 hip3Star selector cmovs -> cmovns              21/600 records change
 control 0x2c47a2c 01->00 name-arm AL 1 -> 0                            144/600 records change
 control stage flag +0x28 = 0 (raw 6/7/8/9/10/12/13)               84/600 records change
-decoy: VecDeque sorted by the raw action byte (Rust derive order)  12/600 records change
+decoy: VecDeque in raw-byte order (former derived Ord)        12/600 records change
 oracle.tsv sha256 30fbeca45ef1b1ccc7da386be4264066130d52e502063e155d7dd594a0af3625
 OK: oracle.tsv re-derived from #115 bytes
 digest control: verify.py refuses another input
@@ -49,4 +49,4 @@ test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; 
 error: test failed, to rerun pass `--test authorization_emulated`
 pre-94a1b61b7: authorization_emulated FAILED
 == landed: whole dex-registry suite
-dex-registry: 20 passed, 0 failed
+dex-registry: 32 passed, 0 failed

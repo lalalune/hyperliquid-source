@@ -25,7 +25,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
 from elf_index import sections  # noqa: E402
 
 TARGET = "artifacts/node/115/hl-node"
@@ -57,7 +57,7 @@ def read_va(data, secs, va, n):
 
 
 def registry():
-    reg = json.loads((ROOT / "research/byte-windows.json").read_text())
+    reg = load_registry(ROOT)
     rows = [w for w in reg["windows"] if w["target"] == "node115" and not w["id"].startswith(PREFIX)]
     return dict((w["start"], w["id"]) for w in rows), sorted((w["start"], w["end"]) for w in rows)
 

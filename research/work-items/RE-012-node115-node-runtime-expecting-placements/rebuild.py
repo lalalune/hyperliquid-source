@@ -24,7 +24,7 @@ import sys
 PACKET = Path(__file__).resolve().parent
 ROOT = PACKET.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
@@ -189,7 +189,7 @@ def build():
     if sha(data) != TARGET_SHA:
         raise ValueError('Target SHA-256 mismatch')
     elf = Elf(data)
-    windows = load_windows(json.loads((ROOT / REGISTRY).read_bytes()))
+    windows = load_windows(load_registry(ROOT))
     compiled = {w['start']: candidate(w) for w in windows}
     predictions = predict(elf, windows, {start: body for start, (body, _) in compiled.items()})
 

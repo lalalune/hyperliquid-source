@@ -1,6 +1,8 @@
 #![forbid(unsafe_code)]
 //! Unified node #115 workspace library exports and CLI frontend.
 
+pub mod block_actions;
+mod bridge_ledger;
 mod checkpoint_dir;
 pub mod cli;
 pub mod engine;

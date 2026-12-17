@@ -132,6 +132,32 @@ sh research/work-items/RE-007-node115-main-oi-state-fields/replay.sh
 
 The verifiers only read the ELF. Neither script runs or emulates the captured node.
 
+Replay repair (2026-12-17). `replay.sh` copied `integration.rs`, `lib.rs` and
+`schema.rs`, and read the exchange literals, from the working tree. After later
+registry work the copied files no longer compile on base `7453b0b39`, so the red and
+fixed runs and both literal probes failed to build. The landed commit `830f7c7ac` was
+rebased over other registry changes, so its whole files do not build on the base
+either. `replay.sh` now works as follows:
+
+- red and fixed apply the packet commit's own diff of the three files
+  (`git diff 830f7c7ac^ 830f7c7ac`) to the base tree. The patches apply with line
+  offsets only.
+- The probe side that read the working tree is now named `packet` and reads
+  `830f7c7ac`.
+- Two runs are new. `main_oi_state_fields_match_node115_helpers` runs on the current
+  crate, and the current exchange literals are compiled against the current crate.
+- The script exits 1 on any other outcome than the expected one.
+
+[`replay-2026-12-17.txt`](replay-2026-12-17.txt) is its output at `ed99d26a7`:
+
+- The base, red and fixed runs equal `validation.txt`, apart from timings and the
+  digest-control line, which prints the hash of `replay.sh` itself.
+- The packet literals build and the base literals fail with the same 14 type
+  mismatches.
+- The current test and the current literals pass.
+
+`validation.txt` and `verify.py` are unchanged.
+
 Corruption controls:
 
 - Every fact has one byte of its instruction flipped (the last byte); the fact must

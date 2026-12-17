@@ -13,7 +13,7 @@ from capstone.x86_const import X86_OP_IMM, X86_OP_MEM, X86_REG_RIP
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
-from byte_progress import compare, require
+from byte_progress import compare, load_registry, require
 from elf_index import unwind_index
 from fde_extents import eh_frame_records
 
@@ -189,7 +189,7 @@ def path_evidence(target, tables):
 
 
 def audit(target, tables):
-    registry = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+    registry = load_registry(ROOT)
     windows = {w["start"]:w for w in registry["windows"]
                if w["component"] == "abci" and "dependency" not in w}
     # Replay the original candidates after independent restore and visitor placements.

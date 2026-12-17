@@ -189,6 +189,7 @@ dependencies = [
  "node115-bole-record-bound",
  "node115-bole-reserve-reply",
  "node115-bole-user-reply",
+ "node115-element-builder",
  "node115-fees",
  "node115-funding-premium",
  "node115-funding-rate",
@@ -824,6 +825,10 @@ dependencies = [
 [[package]]
 name = "node115-digest-vote-admission"
 version = "0.1.0"
+dependencies = [
+ "node115-digest-reference-handoff",
+ "node115-digest-support-gate",
+]
 
 [[package]]
 name = "node115-display-name-decision"
@@ -831,6 +836,10 @@ version = "0.1.0"
 
 [[package]]
 name = "node115-display-name-state"
+version = "0.1.0"
+
+[[package]]
+name = "node115-element-builder"
 version = "0.1.0"
 
 [[package]]

@@ -12,7 +12,7 @@ import capstone as cs
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from bole_rate115 import load_image
-from byte_progress import compare
+from byte_progress import compare, load_registry
 
 HERE = Path("research/work-items/RE-001-node115-nested-blocking-captures")
 TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
@@ -90,7 +90,7 @@ class NestedBlocking(unittest.TestCase):
     def test_references_and_layout_controls(self):
         archive = (ROOT / HERE / "placed.bin").read_bytes()
         obj = (ROOT / HERE / "unlinked.bin").read_bytes()
-        rows = json.loads((ROOT / "research/byte-windows.json").read_bytes())["windows"]
+        rows = load_registry(ROOT)["windows"]
         windows = {r["id"]: r for r in rows if r["evidence"] == str(HERE / "comparison.json")}
         self.assertEqual(len(windows), 7)
         archive_path = HERE.parent / "RE-002-node115-foundation-scheduler-setup/previous.json"

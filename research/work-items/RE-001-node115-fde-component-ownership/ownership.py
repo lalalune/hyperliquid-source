@@ -25,12 +25,13 @@ relocated data. Each FDE then gets one class:
 `exclusive` states who uses a function, not which source file defined it: a
 standard-library generic instantiated for one component is exclusive too.
 """
-import argparse, bisect, collections, hashlib, json, multiprocessing, re, struct, sys
+import argparse, bisect, collections, functools, hashlib, json, multiprocessing, re, struct, sys
 from pathlib import Path
 
 PACKET = Path(__file__).resolve().parent
 ROOT = PACKET.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
+from byte_progress import load_registry  # noqa: E402
 from catalogue import owner  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
 
@@ -143,6 +144,7 @@ def decode(chunk):
     return out
 
 
+@functools.lru_cache(maxsize=1)
 def graph(workers):
     global _image
     _image = Image(TARGET.read_bytes())
@@ -268,7 +270,7 @@ def location_functions(fdes, files, components):
 
 def build(workers=8):
     components = json.loads((ROOT / 'research/components.json').read_text())['components']
-    windows = json.loads((ROOT / 'research/byte-windows.json').read_text())['windows']
+    windows = load_registry(ROOT)['windows']
     image, fdes, rows = graph(workers)
     label, incoming, pointed, files, _ = classify(image, fdes, rows, components, windows)
     size = {s: e - s for s, e in fdes}

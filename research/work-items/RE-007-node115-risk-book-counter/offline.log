@@ -1,0 +1,73 @@
+RE-007 #3916 node115 book counter quote, run on 2026-12-17
+$ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit 0
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-book-counter/verify.py --write
+RE-007-node115-risk-book-counter: 1/1 complete FDEs relocation-qualified (0 raw-equal), 454 target bytes, 418 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-book-counter/verify.py --rebuild --report
+node115-risk-book-counter-quote-3c06980 0x3c06980..0x3c06b46 status=relocation-qualified built=454 target=454
+  reloc +0x0061 kind=4  addend=-4  built=00000000 target=db08b100 -> 0x47172c0 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h8b5eacf4539ed5daE
+  reloc +0x006f kind=4  addend=-4  built=00000000 target=8db72c00 -> 0x3ed2180 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17hbb87950d6096a30eE
+  reloc +0x00dc kind=4  addend=-4  built=00000000 target=6008b100 -> 0x47172c0 .text._ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$4hash17h8b5eacf4539ed5daE
+  reloc +0x00ee kind=4  addend=-4  built=00000000 target=0eb82c00 -> 0x3ed2280 .text._ZN8indexmap3map4core25IndexMapCore$LT$K$C$V$GT$12get_index_of17hfe55ddce852c7aeaE
+  reloc +0x0193 kind=2  addend=-4  built=00000000 target=c1fd8602 -> 0x64768d8 .data.rel.ro..Lanon.625b09cec7d12ed2b44735efb2b0823a.2
+  reloc +0x0199 kind=9  addend=-4  built=00000000 target=138d8d02 -> 0x64df830 _RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed
+  reloc +0x01a0 kind=2  addend=-4  built=00000000 target=54fb8602 -> 0x6476678 .data.rel.ro..Lanon.625b09cec7d12ed2b44735efb2b0823a.1
+  reloc +0x01ac kind=9  addend=-4  built=00000000 target=f08a8d02 -> 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+  reloc +0x01b3 kind=2  addend=-4  built=00000000 target=f9cf8802 -> 0x6493b30 .data.rel.ro..Lanon.625b09cec7d12ed2b44735efb2b0823a.5
+  reloc +0x01c2 kind=9  addend=-4  built=00000000 target=da8a8d02 -> 0x64df620 _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check
+  bytes=454 raw_equal=418 relocation_field=40 non_relocation_differences=[]
+RE-007-node115-risk-book-counter: 1/1 complete FDEs relocation-qualified (0 raw-equal), 454 target bytes, 418 raw-equal bytes, 0 non-relocation differences, 0 unmatched, 3 negative controls rejected, rebuild identical
+exit 0
+
+$ sh research/work-items/RE-007-node115-risk-book-counter/cfi.sh | python3 research/work-items/RE-007-node115-risk-book-counter/cfi_compare.py
+FDE size 0x1c6: 16 rows, equal to target: True
+exit 0
+
+$ python3 research/work-items/RE-007-node115-risk-book-counter/callers.py 0x3c06980
+0x3c06980 call/jmp rel32 sites 0 []
+0x3c06980 R_X86_64_RELATIVE pointers 1 ['00000000064e4ee8']
+0x3c06980 indirect call/jmp [rip] via 0x64e4ee8 20 [('0x22e8505', '0x22e8390', 7869), ('0x22e8551', '0x22e8390', 7869), ('0x22e8ca8', '0x22e8390', 7869), ('0x22e8e2a', '0x22e8390', 7869), ('0x22e97b4', '0x22e8390', 7869), ('0x29ae5c7', '0x29ae560', 854), ('0x3d19d23', '0x3d19aa0', 1477), ('0x469f757', '0x469f430', 991), ('0x469f789', '0x469f430', 991), ('0x46debf0', '0x46deb90', 285), ('0x46dec48', '0x46deb90', 285), ('0x50eba2e', '0x50eb8f0', 808), ('0x50ebbbd', '0x50eb8f0', 808), ('0x5af229e', '0x5af2180', 6145), ('0x5af22e7', '0x5af2180', 6145), ('0x5af32de', '0x5af2180', 6145), ('0x5af3aae', '0x5af3990', 6145), ('0x5af3af7', '0x5af3990', 6145), ('0x5af4aee', '0x5af3990', 6145), ('0x5b03c9b', '0x5b03bb0', 1393)]
+exit 0
+
+$ cargo +1.95.0 test --manifest-path src/node115-risk-book-counter/Cargo.toml --offline --locked --target-dir work/risk-counter-test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/main.rs (work/risk-counter-test/debug/deps/risk_book_counter-82c7bb726c307119)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/target_vectors.rs (work/risk-counter-test/debug/deps/target_vectors-03c258a08afa0b3d)
+
+running 4 tests
+test layouts_match_target_offsets ... ok
+test counter_quote_paths ... ok
+test missing_token_unwrap_panics - should panic ... ok
+test slot_index_out_of_bounds_panics - should panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+exit 0
+
+variant sweep (development sources, not committed): built size of counter_quote and number of differing normalized instruction lines vs target 0x3c06980 (size 0x1c6)
+legend: base = direct gets in the body, px read after amount checks; C = Result helper with direct gets; both = Result helper + by-value id_of/row_of; qa = both with checked_sub/ok_or tail; qd = both with checked_sub/and_then tail; pxfirst = both with the px read before the amount checks (committed source)
+variant base size=0x1e9  difflines=46
+variant C size=0x1d7  difflines=50
+variant both size=0x1c6  difflines=12
+variant qa size=0x1c6  difflines=12
+variant qd size=0x1c6  difflines=12
+variant pxfirst size=0x1c6  difflines=0

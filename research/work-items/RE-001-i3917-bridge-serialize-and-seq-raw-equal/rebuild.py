@@ -38,7 +38,7 @@ ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
 import capstone
-from byte_progress import compare
+from byte_progress import compare, load_registry
 from elf_index import sections
 
 TARGET_REL = "artifacts/node/115/hl-node"
@@ -108,8 +108,14 @@ def ser_cgu_of(start_va: int) -> int:
     return 2
 
 
-def resolve_rels(w: dict, ev_cache: dict) -> list:
-    rref = w["relocations"]
+def resolve_rels(w: dict, ev_cache: dict, prefer_unlinked: bool = False) -> list:
+    base = w
+    if prefer_unlinked:
+        while isinstance(base.get("prior_candidate"), dict):
+            base = base["prior_candidate"]
+    rref = base.get("relocations")
+    if rref is None and isinstance(base.get("prior_candidate"), dict):
+        rref = base["prior_candidate"].get("relocations")
     if rref is None:
         return []
     if isinstance(rref, list):
@@ -186,7 +192,7 @@ def recover_witness_targets(data: bytes, ttext: dict, w: dict, ev_cache: dict) -
     check(w["component"] != "bridge", f"Witness {w['id']} must not belong to bridge")
     s = w["start"]
     out: dict[int, int] = {}
-    for rel in resolve_rels(w, ev_cache):
+    for rel in resolve_rels(w, ev_cache, prefer_unlinked=True):
         off = rel["offset"]
         add = rel.get("addend", -4)
         disp = struct.unpack_from("<i", data, ttext["offset"] + (s - ttext["address"]) + off)[0]
@@ -208,7 +214,7 @@ def build_or_check(check_only: bool) -> None:
     ro_va = tro["address"]
     rel_map = parse_rela_dyn_relative(data, secs)
 
-    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+    bw = load_registry(ROOT)
     by_id = {w["id"]: w for w in bw["windows"]}
     ev_cache: dict = {}
 
@@ -224,7 +230,7 @@ def build_or_check(check_only: bool) -> None:
     for cgu, wid in RISK_SER_WITNESSES.items():
         wt = recover_witness_targets(data, ttext, by_id[wid], ev_cache)
         # In every risk Fam34 witness, the first PLT32 call is serialize_str, followed by write_str_len calls.
-        w_rels = resolve_rels(by_id[wid], ev_cache)
+        w_rels = resolve_rels(by_id[wid], ev_cache, prefer_unlinked=True)
         plt32_offs = [r["offset"] for r in w_rels if r.get("kind", r.get("type")) == 4]
         check(len(plt32_offs) >= 2, f"Expected >=2 PLT32 calls in witness {wid}")
         ser_str_va = wt[plt32_offs[0]]
@@ -236,7 +242,7 @@ def build_or_check(check_only: bool) -> None:
     seq_helpers: dict[int, dict[str, int]] = {}
     for cgu, wid in FEES_SEQ_WITNESSES.items():
         wt = recover_witness_targets(data, ttext, by_id[wid], ev_cache)
-        w_rels = resolve_rels(by_id[wid], ev_cache)
+        w_rels = resolve_rels(by_id[wid], ev_cache, prefer_unlinked=True)
         # In every fees visit_seq witness:
         # rel[1] = Expected vtable (.data.rel.ro), rel[2] = invalid_length (.text),
         # rel[3] = element deserializer (.text), rel[-2] = panic Location (.data.rel.ro),
@@ -265,6 +271,8 @@ def build_or_check(check_only: bool) -> None:
 
     for family, wid, cgu, seq_label in all_tasks:
         base = by_id[wid]
+        while base.get("relocations") is None and base.get("prior_candidate"):
+            base = base["prior_candidate"]
         s, e = base["start"], base["end"]
         sz = e - s
         tbody = data[ttext["offset"] + (s - ttext["address"]) : ttext["offset"] + (e - ttext["address"])]

@@ -30,7 +30,7 @@ PACKET_REL = "research/work-items/RE-001-i3917-bridge-quorum-engine-115"
 ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
 
-from byte_progress import compare
+from byte_progress import compare, load_registry
 from elf_index import sections
 
 TARGET_REL = "artifacts/node/115/hl-node"
@@ -142,7 +142,7 @@ def verify_or_build(mode: str) -> None:
     ttext = secs[".text"]
     memcmp_got = resolve_got_symbol(elf, secs, "memcmp")
 
-    bw = json.loads((ROOT / "research/byte-windows.json").read_text())
+    bw = load_registry(ROOT)
     by_id = {w["id"]: w for w in bw["windows"]}
     next_slow_va = by_id[NEXT_SLOW_WINDOW_ID]["start"]
     votes_next_va = by_id[VOTES_NEXT_WINDOW_ID]["start"]

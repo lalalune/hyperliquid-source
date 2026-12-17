@@ -140,8 +140,15 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def _prior_view(w: dict) -> dict:
+    src = w.get("source", {})
+    if "prior_candidate" in w and PACKET_REL in str(src.get("path", "")):
+        return w["prior_candidate"]
+    return w
+
+
 def load_source(root: Path, w: dict) -> bytes:
-    src = w["source"]
+    src = _prior_view(w)["source"]
     enc = src.get("encoding", "binary")
     length = w["end"] - w["start"]
     off = src.get("offset", 0)
@@ -158,7 +165,7 @@ def load_source(root: Path, w: dict) -> bytes:
 
 
 def load_relocs(root: Path, w: dict) -> list[dict]:
-    rel = w["relocations"]
+    rel = _prior_view(w)["relocations"]
     obj = json.loads((root / rel["path"]).read_text())
     for k in rel["pointer"]:
         obj = obj[k]
@@ -262,7 +269,9 @@ def build_all(root: Path):
     ro_va = tro["address"]
     md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
 
-    bw = json.loads((root / "research/byte-windows.json").read_text())
+    import byte_progress
+
+    bw = byte_progress.load_registry(root)
     entries = bw["windows"] if isinstance(bw, dict) else bw
     by_id = {w["id"]: w for w in entries}
 

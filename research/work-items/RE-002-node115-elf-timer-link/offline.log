@@ -1,0 +1,26 @@
++ python3 -B research/work-items/RE-002-node115-elf-timer-link/../RE-002-node115-elf-timer-polls/replay.py work/elf-polls-a work/elf-polls-b
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 builds 2
+0x2a90a50 955 raw 853 non-relocation 847 LSDA 0x255d04
+0x2c7f360 955 raw 853 non-relocation 847 LSDA 0x2708b4
+0x5a2f760 784 raw 719 non-relocation 700 LSDA 0x3e3eac
++ python3 -B research/work-items/RE-002-node115-elf-timer-link/replay.py
+RE-002-node115-elf-timer-link a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x15d5cb0 0x4699e8 inline 27 855 -> 955 LSDA 0x1823b0
+0x15ebbe0 0x46a000 inline 27 855 -> 955 LSDA 0x185078
+0x2a90a50 0x603368 inline 27 853 -> 955 LSDA 0x255d04
+0x2c7f360 0x60af90 inline 27 853 -> 955 LSDA 0x2708b4
+0x2d4f8b0 0x610604 separate 21 704 -> 784 LSDA 0x27bd0c
+0x5a2f760 0x938f64 separate 21 719 -> 784 LSDA 0x3e3eac
++ python3 -B -m unittest -v tests/test_elf_timer_link_115.py tests/test_elf_timer_polls_115.py
+test_all_relocation_substitutions (tests.test_elf_timer_link_115.TimerLinkTests.test_all_relocation_substitutions) ... ok
+test_every_switch_entry_and_fde_boundary (tests.test_elf_timer_link_115.TimerLinkTests.test_every_switch_entry_and_fde_boundary) ... ok
+test_six_exact_matches (tests.test_elf_timer_link_115.TimerLinkTests.test_six_exact_matches) ... ok
+test_every_opcode_and_operand (tests.test_elf_timer_polls_115.TimerPollTests.test_every_opcode_and_operand) ... ok
+test_exact_fdes_and_tables (tests.test_elf_timer_polls_115.TimerPollTests.test_exact_fdes_and_tables) ... ok
+test_redirected_jump (tests.test_elf_timer_polls_115.TimerPollTests.test_redirected_jump) ... ok
+test_wrong_exception_entry (tests.test_elf_timer_polls_115.TimerPollTests.test_wrong_exception_entry) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 3.996s
+
+OK

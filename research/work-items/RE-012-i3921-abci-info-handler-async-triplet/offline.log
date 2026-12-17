@@ -1,0 +1,10 @@
+$ build reproducer_main.rs (rustc 1.95.0, codegen-units=256)
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x2968810 0x2968b3a mybin 17h4eb981a4fcac5f07E
+_ZN49_$LT$mybin..Z$LT$T$GT$$u20$as$u20$mybin..Info$GT$11handle_info28_$u7b$$u7b$closure$u7d$$u7d$17h4eb981a4fcac5f07E 194 172
+differing diff lines: 116
+comparison.diff: identical to committed
+$ build reproducer_inner_main.rs (rustc 1.95.0, codegen-units=256)
+$ python3 research/work-items/RE-012-i3921-abci-info-handler-async-triplet/cmp.py 0x297e360 0x297e5ce mybin 17h1050d288623c973dE
+_ZN47_$LT$mybin..Z2$LT$T$GT$$u20$as$u20$mybin..G$GT$1g28_$u7b$$u7b$closure$u7d$$u7d$17h1050d288623c973dE 151 143
+differing diff lines: 72
+comparison-inner.diff: identical to committed

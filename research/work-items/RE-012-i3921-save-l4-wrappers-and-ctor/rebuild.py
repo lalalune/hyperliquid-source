@@ -516,13 +516,14 @@ def make_delta(report: dict[str, object]) -> dict[str, object]:
 
 
 def stage_check(delta: dict[str, object]) -> dict[str, object]:
-    bw = json.loads(BYTE_WINDOWS_JSON.read_text())
-    existing_ids = {w["id"] for w in bw["windows"]}
-    merged_windows = list(bw["windows"])
-    for w in delta["windows"]:
-        if w["id"] in existing_ids:
-            merged_windows = [x for x in merged_windows if x["id"] != w["id"]]
-        merged_windows.append(w)
+    bw = byte_progress.load_registry(REPO_ROOT)
+    delta_ids = {w["id"] for w in delta["windows"]}
+    delta_spans = {(int(w["start"]), int(w["end"])) for w in delta["windows"]}
+    merged_windows = [
+        x for x in bw["windows"]
+        if x["id"] not in delta_ids and (int(x["start"]), int(x["end"])) not in delta_spans
+    ]
+    merged_windows.extend(delta["windows"])
     bw["windows"] = merged_windows
     bw["evidence_sha256"].update(delta["evidence_sha256"])
 

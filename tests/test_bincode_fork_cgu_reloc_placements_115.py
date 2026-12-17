@@ -3,9 +3,13 @@ import copy
 import json
 from pathlib import Path
 import runpy
+import sys
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+import byte_progress  # noqa: E402
+
 PACKET = ROOT / "research/work-items/RE-005-node115-bincode-fork-cgu-reloc-placements"
 
 
@@ -36,7 +40,7 @@ class CguPlacement(unittest.TestCase):
         self.assertEqual(7575, sum(self.image.ends[a] - a for a in starts))
 
     def test_registry_bodies_are_the_linked_ones(self):
-        rows = json.loads((ROOT / "research/byte-windows.json").read_bytes())["windows"]
+        rows = byte_progress.load_registry(ROOT)["windows"]
         by_start = {r["start"]: r for r in rows}
         for w in self.committed["windows"]:
             row = by_start[int(w["start"], 16)]

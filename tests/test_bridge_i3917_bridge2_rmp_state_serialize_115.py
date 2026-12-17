@@ -55,7 +55,7 @@ class TestBridge2RmpStateSerialize115(unittest.TestCase):
 
     def test_staged_byte_coverage_or_merged(self):
         bw_path = ROOT / "research/byte-windows.json"
-        bw = json.loads(bw_path.read_text())
+        bw = byte_progress.load_registry(ROOT)
         comps = json.loads((ROOT / "research/components.json").read_text())["components"]
         existing_ids = {w["id"] for w in bw["windows"]}
         doc = json.loads((PACKET_DIR / "records.json").read_text())

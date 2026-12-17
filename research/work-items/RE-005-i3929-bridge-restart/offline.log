@@ -1,0 +1,22 @@
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --no-fail-fast --test bridge_restart   # new test on the base sources
+test altered_bridge_state_is_refused ... FAILED
+test finished_bridge_events_stay_finished ... FAILED
+test open_votes_continue ... FAILED
+thread 'altered_bridge_state_is_refused' panicked at tests/bridge_restart.rs:142:5:
+thread 'finished_bridge_events_stay_finished' panicked at tests/bridge_restart.rs:93:5:
+  left: 0
+ right: 600
+thread 'open_votes_continue' panicked at tests/bridge_restart.rs:119:5:
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out
+error: test failed, to rerun pass `--test bridge_restart`
+error: 1 target failed:
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml   # with the change
+passed 115 failed 0
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test finished_bridge_events_stay_finished ... ok
+test open_votes_continue ... ok
+test altered_bridge_state_is_refused ... ok
+test checkpoints_without_ledgers_keep_their_root ... ok
+test bridge2_quorum_deposit_withdrawal_and_prune_on_node_engine ... ok

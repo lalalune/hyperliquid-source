@@ -1,0 +1,9 @@
+[workspace]
+members = ["base", "support", "exch"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+overflow-checks = true
+codegen-units = 16
+lto = "thin"

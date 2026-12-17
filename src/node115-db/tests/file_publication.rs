@@ -1,10 +1,13 @@
 //! 0x15024a0 staging, failure order and naming with an explicit base.
 //! See research/work-items/RE-009-node115-restore-publication-staging.
-use node115_db::db_home::publish::{STAGING_DIR, Staging, execute, generated_name, staging_path};
+use node115_db::db_home::publish::{
+    STAGING_DIR, Staging, ensure_dirs, execute, generated_name, staging_path,
+};
 use node115_db::db_home::{CheckpointCandidate, CheckpointMode, DbHome};
 use std::{
-    ffi::OsString,
+    ffi::{OsStr, OsString},
     fs, io,
+    os::unix::{ffi::OsStrExt, fs::PermissionsExt},
     path::{Path, PathBuf},
     sync::atomic::{AtomicUsize, Ordering},
 };
@@ -175,6 +178,106 @@ fn the_fallback_prefixes_slash_tmp_to_the_whole_primary_path() -> io::Result<()>
     }
     assert_eq!(path, expected);
     assert!(parent_ready);
+    Ok(())
+}
+
+/// records.json `touch.parent_failed`: 0x1505b1c creates the parent,
+/// `jne 0x1505b5a` hands its error to 0x1500b90 and returns before the
+/// call through 0x64e09e8. No name is drawn and nothing is staged.
+#[test]
+fn a_touch_whose_parent_cannot_be_created_stages_nothing() -> io::Result<()> {
+    let tree = tree();
+    let base = tree.0.join("base");
+    let blocker = tree.0.join("regular");
+    fs::write(&blocker, b"")?;
+    let target = blocker.join("CHECKPOINT_COMPLETE_EVMSTATE");
+    let mut names = 0;
+    let mut staging = Staging::new(utf8(&base)).with_names(|| {
+        names += 1;
+        "drawn".to_owned()
+    });
+    let error = staging
+        .touch(&target, &mut |_| unreachable!("no command"))
+        .unwrap()
+        .unwrap_err();
+    let prefix = format!("ensure_dirs {}: ", blocker.display());
+    assert!(error.to_string().starts_with(&prefix), "{error}");
+    drop(staging);
+    assert_eq!(names, 0);
+    assert!(!base.exists());
+    Ok(())
+}
+
+/// records.json `touch.parent_not_utf8`: a UTF-8 error from 0x16815e0
+/// (`cmp dword [rsp+8], 1` at 0x1505add, 0x15030b8, 0x15031bb and
+/// 0x15025e2) selects the whole path for the directory test and creation.
+#[test]
+fn a_non_utf8_parent_prepares_the_whole_path() -> io::Result<()> {
+    let tree = tree();
+    let parent = tree.0.join(OsStr::from_bytes(b"p\xff"));
+    fs::create_dir(&parent)?;
+    let target = parent.join("leaf");
+    ensure_dirs(&target)?;
+    assert!(target.is_dir());
+    // A UTF-8 parent that exists leaves the leaf alone.
+    let plain = tree.0.join("leaf");
+    ensure_dirs(&plain)?;
+    assert!(!plain.exists());
+    Ok(())
+}
+
+/// 0x1505b04, 0x150260d, 0x15030e7, 0x15031e6: DirBuilder mode 0x1ff with
+/// recursion 1, so every created level is 0o777 less the umask.
+#[test]
+fn created_directories_use_mode_0777_under_the_umask() -> io::Result<()> {
+    let tree = tree();
+    let status = fs::read_to_string("/proc/self/status")?;
+    let umask = status
+        .lines()
+        .find_map(|line| line.strip_prefix("Umask:"))
+        .map(|value| u32::from_str_radix(value.trim(), 8).unwrap())
+        .expect("Umask line");
+    ensure_dirs(&tree.0.join("a/b/leaf"))?;
+    for dir in [tree.0.join("a"), tree.0.join("a/b")] {
+        let mode = fs::metadata(&dir)?.permissions().mode() & 0o7777;
+        assert_eq!(mode, 0o777 & !umask, "{}", dir.display());
+    }
+    Ok(())
+}
+
+/// 0x1502f90 with both preparations failing: the second error is dropped
+/// at 0x150321c, the fallback freed at 0x150322b, the first error dropped
+/// at 0x1503239, and 0x150323b returns the primary. A 300-byte first
+/// component below `/` (and below `/tmp/` for the fallback) makes both
+/// creations fail before any directory exists to be created.
+#[test]
+fn staging_returns_the_primary_when_both_preparations_fail() {
+    let base = format!("/{}", "x".repeat(300));
+    let relative = format!("{STAGING_DIR}/name");
+    let primary = format!("{base}/tmp/{relative}");
+    assert!(ensure_dirs(Path::new(&primary)).is_err());
+    assert!(ensure_dirs(Path::new(&format!("/tmp/{primary}"))).is_err());
+    assert_eq!(staging_path(&base, &relative), primary);
+}
+
+/// The runner 0x1535fd0 waits at 0x15362fa; `test ebx, ebx` at 0x1536403
+/// sends a nonzero status to `Shell::wait_inner failed, cmd: ` (0x4345c9)
+/// and 0x1502da0 returns that error unchanged (records.json
+/// `mv.move_failed`). A real `mv` refused by ENAMETOOLONG keeps the staged
+/// bytes.
+#[test]
+fn a_failing_mv_is_an_error_and_keeps_the_staged_bytes() -> io::Result<()> {
+    let tree = tree();
+    let base = tree.0.join("base");
+    let target = tree.0.join("y".repeat(300));
+    let mut staging = Staging::new(utf8(&base)).with_names(sequence(&["kept"]));
+    let result = staging.write_bytes_to_file(b"9", &target, &mut execute);
+    assert!(result.is_err());
+    assert_eq!(
+        fs::read(format!("{}/tmp/{STAGING_DIR}/kept", utf8(&base)))?,
+        b"9"
+    );
+    assert!(fs::symlink_metadata(&target).is_err());
     Ok(())
 }
 

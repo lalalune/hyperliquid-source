@@ -28,6 +28,7 @@ TARGET_SHA = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 REBUILD = ROOT / 'research/work-items/RE-007-node115-risk-exchange-vaults-logic-byte-matches'
 sys.path.insert(0, str(ROOT / 'tools'))
 import byte_progress as bp  # noqa: E402
+import vaults_registry_i3925 as vreg
 from elf_index import sections  # noqa: E402
 
 WINDOW_IDS = ('node115-fp-w7-vaults-366af60', 'node115-fp-w7-vaults-366b040')
@@ -221,7 +222,7 @@ def run(registry_path: Path):
     data = BIN.read_bytes()
     assert sha(data) == TARGET_SHA
     img = Image(data)
-    registry = json.loads(registry_path.read_text())
+    registry = vreg.load(registry_path)
     vault_ws = sorted((w for w in registry['windows'] if w['id'] in WINDOW_IDS), key=lambda w: w['start'])
     held = [w for w in registry['windows'] if w['component'] != 'vaults']
     assert [w['id'] for w in vault_ws] == list(WINDOW_IDS)
@@ -294,7 +295,8 @@ def run(registry_path: Path):
 
 
 def apply(registry_path: Path, comp: dict) -> None:
-    reg = json.loads(registry_path.read_text())
+    reg = vreg.load(registry_path)
+    new = []
     by = {r['id']: r for r in comp['records']}
     for i, w in enumerate(reg['windows']):
         if w['id'] not in by or 'prior_candidate' in w:
@@ -310,9 +312,10 @@ def apply(registry_path: Path, comp: dict) -> None:
             'boundary_basis': w['boundary_basis'] + f'; {n}/{n} relocations placed via {REL}',
             'evidence': f'{REL}/comparison.json', 'relocations': None, 'prior_candidate': w,
         }
+        new.append(reg['windows'][i])
     for p in ('placed.bin', 'comparison.json'):
         reg['evidence_sha256'][f'{REL}/{p}'] = sha((PACKET / p).read_bytes())
-    registry_path.write_text(json.dumps(reg, separators=(',', ':'), ensure_ascii=False) + '\n')
+    vreg.replace_windows(new, reg['evidence_sha256'])
 
 
 def recompile() -> None:

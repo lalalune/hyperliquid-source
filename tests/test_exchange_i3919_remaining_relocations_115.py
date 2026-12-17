@@ -62,7 +62,7 @@ class ExchangeRemainingRelocations115Tests(unittest.TestCase):
         self.assertEqual(comp_bytes, (PACKET_DIR / "comparison.json").read_bytes())
 
         # Strictly disjoint from Batch 1
-        reg_doc = json.loads(reg_path.read_text(encoding="utf-8"))
+        reg_doc = bp.load_registry(REPO_ROOT, "research/byte-windows.json")
         b1_ids = {
             w["id"]
             for w in reg_doc["windows"]

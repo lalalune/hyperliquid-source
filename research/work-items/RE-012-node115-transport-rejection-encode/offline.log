@@ -1,0 +1,54 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR=work/transport3911/build cargo +1.95.0 rustc --offline --locked --release --manifest-path research/work-items/RE-012-node115-transport-rejection-encode/Cargo.toml -- -Ccodegen-units=16
+    Finished `release` profile [optimized] target(s) in 3.46s
+python3 -B research/work-items/RE-012-node115-transport-rejection-encode/rebuild.py --target-dir work/transport3911/build
+RE-012-node115-transport-rejection-encode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x58619b0 0x5861b2f
+{"bytes": 383, "raw_equal_bytes": 325, "relocation_bytes": 72, "non_relocation_bytes": 311, "equal_non_relocation_bytes": 311, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [28, 29, 30, 49, 50, 51, 52, 62, 63, 64, 104, 105, 106, 115, 116, 117, 192, 193, 194, 195, 227, 228, 229, 237, 238, 239, 240, 260, 261, 262, 277, 278, 279, 284, 285, 286, 291, 292, 293, 307, 308, 309, 344, 345, 346, 352, 353, 354, 365, 366, 367, 368, 373, 374, 375, 379, 380, 381], "non_relocation_difference_offsets": []}
+RUSTFLAGS=-Csave-temps CARGO_TARGET_DIR=work/transport3911/independent cargo +1.95.0 rustc --offline --locked --release --manifest-path research/work-items/RE-012-node115-transport-rejection-encode/Cargo.toml -- -Ccodegen-units=16
+    Finished `release` profile [optimized] target(s) in 4.19s
+python3 -B research/work-items/RE-012-node115-transport-rejection-encode/rebuild.py --target-dir work/transport3911/independent
+RE-012-node115-transport-rejection-encode a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x58619b0 0x5861b2f
+{"bytes": 383, "raw_equal_bytes": 325, "relocation_bytes": 72, "non_relocation_bytes": 311, "equal_non_relocation_bytes": 311, "raw_equal": false, "relocation_qualified": true, "raw_difference_offsets": [28, 29, 30, 49, 50, 51, 52, 62, 63, 64, 104, 105, 106, 115, 116, 117, 192, 193, 194, 195, 227, 228, 229, 237, 238, 239, 240, 260, 261, 262, 277, 278, 279, 284, 285, 286, 291, 292, 293, 307, 308, 309, 344, 345, 346, 352, 353, 354, 365, 366, 367, 368, 373, 374, 375, 379, 380, 381], "non_relocation_difference_offsets": []}
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml
+test result: ok. 29 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features async-tcp --test tcp_greeting_write
+running 9 tests
+test dropping_a_pending_greeting_releases_the_borrow_without_sending_the_rest ... ok
+test either_encode_error_sends_one_empty_frame_then_the_next_write_uses_its_actual_length ... ok
+test compression_uses_encoded_size_and_listener_port ... ok
+test empty_fallback_still_propagates_a_write_failure ... ok
+test live_and_rejection_replies_preserve_their_wire_tags ... ok
+test greeting_deadline_uses_twenty_seconds_without_reencoding_on_resume ... ok
+test rejection_io_error_is_released_once_before_the_frame_write ... ok
+test state_greeting_uses_a_blocking_region_and_standard_varints ... ok
+test blocking_cache_initialization_follows_encode_and_precedes_frame_write ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+python3 -B -m unittest -v tests.test_transport_rejection_encode_115 tests.test_transport_i3911_greeting_codec_extents_115
+test_bad_mask_and_addend (tests.test_transport_rejection_encode_115.RejectionEncoder.test_bad_mask_and_addend) ... ok
+test_complete_replay (tests.test_transport_rejection_encode_115.RejectionEncoder.test_complete_replay) ... ok
+test_no_hidden_byte_changes (tests.test_transport_rejection_encode_115.RejectionEncoder.test_no_hidden_byte_changes) ... ok
+test_table_dispatch (tests.test_transport_rejection_encode_115.RejectionEncoder.test_table_dispatch) ... ok
+test_corrupted_instruction_span_rejected_when_digest_bypassed (tests.test_transport_i3911_greeting_codec_extents_115.TransportGreetingCodecExtents115Tests.test_corrupted_instruction_span_rejected_when_digest_bypassed) ... ok
+test_corrupted_target_digest_rejected (tests.test_transport_i3911_greeting_codec_extents_115.TransportGreetingCodecExtents115Tests.test_corrupted_target_digest_rejected) ... ok
+test_pinned_node115_spans_locations_and_fdes (tests.test_transport_i3911_greeting_codec_extents_115.TransportGreetingCodecExtents115Tests.test_pinned_node115_spans_locations_and_fdes) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 0.647s
+
+OK

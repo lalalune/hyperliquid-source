@@ -26,7 +26,7 @@ class Wave20Consolidation115(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.mod = load()
-        cls.registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
+        cls.registry = load().load_registry(ROOT)
         cls.records = json.loads((PACKET / 'records.json').read_text())
 
     def test_verify_passes(self):

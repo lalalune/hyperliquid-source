@@ -32,12 +32,35 @@ enum Entries<'a> {
     Tree(btree_map::Iter<'a, u64, TokenVolume>),
 }
 
+/// Keep the public traversal independent of the two backing iterators.
+/// This boundary reproduces the tree tag transfer before the spans join.
+pub(super) struct Rows<'a>(Entries<'a>);
+impl<'a> Iterator for Rows<'a> {
+    type Item = (&'a u64, &'a TokenVolume);
+    fn next(&mut self) -> Option<Self::Item> {
+        self.0.next()
+    }
+}
+
+/// The fold at 0x3c154d0 reaches the ring iterator through 0x4561f70.
+fn ring(rows: &VecDeque<(u64, TokenVolume)>) -> vec_deque::Iter<'_, (u64, TokenVolume)> {
+    rows.iter()
+}
+
 impl TokenVolumes {
-    fn entries(&self) -> Entries<'_> {
-        match self {
+    #[inline(always)]
+    pub(super) fn entries_by_call(&self) -> Rows<'_> {
+        Rows(match self {
+            Self::Deque(d) => Entries::Deque(ring(d)),
+            Self::Tree(t) => Entries::Tree(t.iter()),
+        })
+    }
+
+    fn entries(&self) -> Rows<'_> {
+        Rows(match self {
             Self::Deque(d) => Entries::Deque(d.iter()),
             Self::Tree(t) => Entries::Tree(t.iter()),
-        }
+        })
     }
 }
 
@@ -129,6 +152,7 @@ mod tests {
         assert_eq!(size_of::<TokenVolume>(), 48);
         assert_eq!(size_of::<(u64, TokenVolume)>(), 56);
         assert_eq!(size_of::<Entries<'_>>(), 72);
+        assert_eq!(size_of::<Rows<'_>>(), 72);
     }
 
     fn check(volumes: TokenVolumes, eligible: bool) {
