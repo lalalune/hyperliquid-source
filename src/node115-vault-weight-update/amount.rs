@@ -90,3 +90,45 @@ pub fn lookup_amount(context: &impl AmountContext, key: [u8; 20]) -> i64 {
         i64::MAX
     })
 }
+
+/// Third address value. The trailing fields are opaque to membership tests.
+/// Only their initializer writes are established (ELF VA 0x3714110).
+pub struct ThirdValue {
+    pub field_20: u64,
+    pub field_28: u64,
+    pub field_30: u32,
+    pub store: AmountStore<4>,
+}
+
+impl Default for ThirdValue {
+    #[inline(never)]
+    fn default() -> Self {
+        Self {
+            store: AmountStore::Ring(VecDeque::new()),
+            field_20: 0,
+            field_28: 0xf6401a,
+            field_30: 0,
+        }
+    }
+}
+
+#[cfg(test)]
+mod third_tests {
+    use super::*;
+
+    #[test]
+    fn initial_value_layout_and_absent_zero_key() {
+        use std::mem::{offset_of, size_of};
+        assert_eq!(size_of::<ThirdValue>(), 56);
+        assert_eq!(offset_of!(ThirdValue, store), 0);
+        assert_eq!(offset_of!(ThirdValue, field_20), 32);
+        assert_eq!(offset_of!(ThirdValue, field_28), 40);
+        assert_eq!(offset_of!(ThirdValue, field_30), 48);
+        let value = ThirdValue::default();
+        assert_eq!(value.store.extra(|_| unreachable!()), 0);
+        assert_eq!(
+            (value.field_20, value.field_28, value.field_30),
+            (0, 0xf6401a, 0)
+        );
+    }
+}
