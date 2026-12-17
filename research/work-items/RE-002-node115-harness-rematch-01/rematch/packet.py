@@ -104,6 +104,8 @@ def select(packet, patterns, prefix, excluded=(), limit=None, harnesses=None):
             partial[w["start"]] = w["id"]
     live = {w["start"]: w for w in windows}
     partial = {a: live[a] for a, i in partial.items() if a in live and live[a]["id"] == i and live[a]["end"] == T.FDE.get(a)}
+    mine = re.compile(r"RE-002-node115-(harness-rematch-\d+|partial-sibling-bodies|pretty-pair-writers)/")
+    partial = {a: w for a, w in partial.items() if not mine.search(json.dumps(w.get("source")))}  # the coverage file can lag behind
     stored = {}
     for w in windows:
         s = w["source"]
