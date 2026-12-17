@@ -7,23 +7,24 @@ original ELF virtual addresses. The captured node was only read, never executed.
 ## Result
 
 The node reads its `Action` enum from JSON and MessagePack. The enum is tagged by `type`, so serde
-buffers the input and decodes each payload from the buffer. One independent Rust description of the
-payload types, `src/node115-alt-trading-action-deserialize`, compiles to bodies equal to 5,790 whole
-`.text` functions (4,226,417 bytes) outside their relocation fields.
+buffers the input and decodes each payload from the buffer. Votes also occur in the state without such a tag
+and are then read directly. One independent Rust description of the
+payload types, `src/node115-alt-trading-action-deserialize`, compiles to bodies equal to 9,254 whole
+`.text` functions (8,791,808 bytes) outside their relocation fields.
 
 | Source of the body | Functions | Bytes |
 | --- | ---: | ---: |
-| `Deserialize` of a type written here | 2,030 | 762,862 |
-| serde generic that refers to the name of one of these types | 583 | 2,223,312 |
-| other generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 3,177 | 1,240,243 |
+| `Deserialize` of a type written here | 3,111 | 1,051,177 |
+| serde generic that refers to the name of one of these types | 997 | 3,794,752 |
+| other generic of serde, serde_json 1.0.154 or rmp-serde 1.3.0 | 5,146 | 3,945,879 |
 
-Raw equality is 3,865,413 of 4,226,417 bytes. Other packets already hold many of these functions. This packet
-registers the 573 that no other packet holds, 653,153 bytes. Of these, 359 windows (197,226 B) are
+Raw equality is 8,118,917 of 8,791,808 bytes. Other packets already hold many of these functions. This packet
+registers the 987 that no other packet holds, 1,171,099 bytes. Of these, 475 windows (273,593 B) are
 `Deserialize` bodies of types written here. The others are library code with `dependency: vendored-crates`:
-161 (423,991 B) name an Action type or are called by such a decoder, and 53 (31,936 B) have no
+324 (771,924 B) name an Action type or are called by such a decoder, and 188 (125,582 B) have no
 established caller and are registered neutrally under foundation.
 
-5,790 records rest on 1,319 compiled bodies. Equal bodies at several addresses are separate target functions;
+9,254 records rest on 1,939 compiled bodies. Equal bodies at several addresses are separate target functions;
 windows that reuse a body say so in `source_kind`.
 
 ## What counts as a match
@@ -37,10 +38,28 @@ outside relocations and then checks what each operand refers to:
   The code refers to a `{pointer, length}` pair in `.data.rel.ro`; the pointer comes from `.rela.dyn`. Both the
   length and the text must agree. So the Rust type name, the variant name and the number of fields must be the
   target's.
+- A library generic that names no type and has no caller that does cannot say which type a decoder of this crate reads.
+- Small library helpers known only by their caller are left out.
 - A decoder of this crate needs such a name, literals of two or more characters, a jump table, or an accepted
   caller that calls it at that place. A library generic without them needs 128 or more bytes of code.
 
-19,772 operands are checked this way. The other 79,810 are only recorded: calls, panic locations and vtables.
+29,060 operands are checked this way. The other 154,979 are only recorded: calls, panic locations and vtables.
+
+### Copies that call other functions
+
+One compiled body may stand for several target functions only if they call the same functions (rule h,
+[audit](../RE-005-node115-reuse-callee-audit/README.md)). `other_callees()` compares each copy with the lowest copy of the
+same compiled function, call by call, with the audit's own comparison. It also covers library records and calls
+through the GOT, which the audit's table does not. A callee must have the same address, the same body, or the same body outside
+displacements. 1,955 of the 9,254 records fail (268 decoders of this crate, 86,979 B; 1,687 library generics,
+2,624,511 B). They stay in `comparison.json` as matches of the code, but are not registered. Seven library windows (18,202 B) of the first record are withdrawn for this. Accepted callees that differ
+only in displacements are not followed further.
+
+### Correction of the first record
+
+The first record (`a39a24faf9`) let a library generic without a type name identify a decoder of this crate. 25 registered
+windows (4,131 B) rested on that, ten of them labelled `AddressEncoding` (0x23bc2d0 and others). Nothing tied them to
+the type, so they are withdrawn. The code agrees, but the name was not established.
 
 ## Established names
 
@@ -61,22 +80,37 @@ their wire letters, and what they mean is unknown.
 
 ## Other findings
 
-- Payload structs reject unknown keys. Orders, cancels and TWAPs take a short and a long form of each key (`a` or `asset`).
+- Payload structs of `Action` reject unknown keys, as do `SetBole`, `SetGossipPriority`, `SetUsdcEvmContract`,
+  `CSignerAction`, `SpotUserAction` and eight other nested types. Argument records of outcome operations and the wire
+  structs of orders, triggers and TWAPs ignore them. Orders, cancels and TWAPs take a short and a long form of each key (`a` or `asset`).
 - Orders and triggers are read as their wire struct and then converted; prices and sizes have at most eight decimals.
 - Hexadecimal values are read by a visitor that takes text or bytes of an exact or bounded length. The rules for
   hexadecimal values, aliases, unknown keys and `L1Map` come from
-  [RE-002](../RE-002-node115-deps-wave-content/README.md), which holds the serde generics of plain payload structs.
+  [RE-002](../RE-002-node115-deps-wave-content/README.md), which holds the serde generics of plain payload structs. The
+  non-zero ids and leverages, the side names and the aliases of `EthEventId` come from
+  [its continuation](../RE-002-node115-deps-wave-operations/README.md).
+- Direct MessagePack readers match only with rmp 0.8.14, and when a library below the program uses them first, as
+  [RE-002](../RE-002-node115-elf-rmp-struct-readers/README.md) found.
+- rmp-serde compares the name of every newtype with `_ExtStruct`. A newtype whose name also has ten characters compiles to
+  other code, so the token number, whose name is unknown here, has a name of another length.
 - `L1Map` reads rows or an object, sorts them and rejects repeated keys. Up to 64 rows stay in a ring.
 
 ## Inference and gaps
 
 - A match fixes the order and kind of fields as far as the code depends on them. Names of newtypes, of types without an
   expectation string, and error texts of hand-written conversions are mine.
-- `OrderId`, `Window` and `ValidatorSignature` are invented names; the target has no such strings.
-- These decoders do not match yet in any copy: `OrderWireSerde`, `TwapWireSerde`, `OrderBuilderInfo`, `ModifyWire`,
-  `CreateVaultAction`, `SetGlobalAction`, `EvmRawTxAction`, the outcome deployment records, most `SetBole` variants,
-  and some `SpotDeployAction` variants. Their shape here is therefore not confirmed. The `deserialize_struct` generic is meant;
-  key readers of these types do match.
+- `OrderId` and `ValidatorSignature` are invented names; the target has no such strings.
+- The struct readers of 42 types match in no copy yet, so their shape here is not confirmed (key readers of most match):
+  `BoleAction`, `CreateVaultAction`, `DeployerSendToEvmForFrozenUserAction`, `EvmRawTxAction`, `ForceIncreaseEpochAction`,
+  `ModifyAction`, `NetChildVaultPositionsAction`, `OrderAction`, `ReserveRequestWeightAction`, `SendToEvmWithDataAction`,
+  `SetGlobalAction`, `SystemBoleAction`, `SystemSendAssetAction`, `SystemSpotSendAction`, `TwapOrderAction`,
+  `ValidatorL1UpdateReferenceOracleAction`, `VoteEthFinalizedWithdrawalAction`; `CValidatorProfile`,
+  `GasAuctionChangeParams`, `Hip3DeployerFee`, `ModifyWire`, `NewPriorityRateDelayParams`, `OrderBuilderInfo`,
+  `OrderWireSerde`, `RegisterAssetRequest`, `RegisterAssetRequest2`, `TwapWireSerde`; and the variants
+  `CSignerAction::VoteJail`, `CValidatorAction::{ChangeProfile, Register}`, `Hip3DeployAction::SetPerpAnnotation`,
+  `Hip3StarProxyOperation::CancelAll`, `SetBole::RateLimit`, `SpotDeployAction::{RegisterHyperliquidity, RegisterSpot,
+  RegisterToken2, UserGenesis}`, `ValidatorL1VoteAction::ModifyAqav2`, `VoteGlobalAction::{ModifyCStakingPeriods,
+  SetEvmBlockDuration, SetPerpDexDailyPxRange, SetReferenceOracleConfig}`.
 - rustc merges codegen units down to a limit, which decides what LLVM inlines. The node holds these decoders in several
   crates, merged differently. The harness is compiled with five limits, and each match comes whole from one build.
 - Cargo hashes the absolute path of path dependencies into crate names, which affects the merging. Every checkout

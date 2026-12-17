@@ -8,6 +8,8 @@ import argparse
 import bisect
 import collections
 from concurrent.futures import ThreadPoolExecutor
+import functools
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -239,18 +241,35 @@ def search(image, functions):
             first = next((f for f in found if evidence(f[0], len(f[1]), f[2]) == basis), None)
             if first and start not in accepted:
                 accepted[start] = first, basis
-    # The rest needs an accepted caller whose source calls exactly this function there.
-    queue = collections.deque(sorted(accepted))
-    while queue:
-        caller = queue.popleft()
-        for field, what in accepted[caller][0][2]:
-            if what[0] == 'symbol' and field['kind'] == PLT32:
-                callee = image.operand(caller, field['offset'])
-                for found in matches.get(callee, []):
-                    if found[0] == what[1] and callee not in accepted:
-                        accepted[callee] = found, caller
+    # The rest needs an accepted caller whose source calls exactly this function there. A library generic
+    # that names no type and has no such caller itself cannot say which type a decoder of this crate reads.
+    tied = {s for s, ((name, _, fields), _) in accepted.items() if own(name) or type_names(fields)}
+    for roots in (sorted(tied), sorted(set(accepted) - tied)):
+        queue = collections.deque(roots)
+        while queue:
+            caller = queue.popleft()
+            for field, what in accepted[caller][0][2]:
+                if what[0] == 'symbol' and field['kind'] == PLT32:
+                    callee = image.operand(caller, field['offset'])
+                    for found in matches.get(callee, []):
+                        if found[0] != what[1] or own(found[0]) and caller not in tied:
+                            continue
+                        if callee not in accepted:
+                            accepted[callee] = found, caller
+                        elif callee in tied or caller not in tied or accepted[callee][0][0] != found[0]:
+                            continue
+                        if caller in tied:
+                            tied.add(callee)
                         queue.append(callee)
-    return accepted
+    # Library helpers known only by their caller are small and shared by every decoder. They stay out
+    # unless another accepted function is identified through them.
+    kept = {}
+    for start, ((name, _, fields), basis) in accepted.items():
+        if isinstance(basis, str) or own(name) or type_names(fields):
+            while not isinstance(start, str) and start not in kept:
+                kept[start] = accepted[start]
+                start = kept[start][1]
+    return kept
 
 
 SOURCE = 'symbol', 'source_offset', 'source_body_sha256', 'relocations', 'refers'
@@ -290,7 +309,7 @@ def unpack(document):
 
 def measure(image, stored, data):
     """Recheck stored records from the bodies and the target; return the totals."""
-    starts = {r['start']: r for r in stored}
+    starts, called = {r['start']: r for r in stored}, reached(image, stored)
     total = collections.Counter()
     for r in stored:
         start, size = r['start'], r['end'] - r['start']
@@ -308,6 +327,7 @@ def measure(image, stored, data):
                     f'{start:#x} lacks evidence')
         else:
             caller = starts[r['basis']]
+            require(not own(r['symbol']) or start in called, f'{start:#x} is named by an untied caller')
             require(any(f['kind'] == PLT32 and image.operand(caller['start'], f['offset']) == start
                         and w == ['symbol', r['symbol']] for f, w in zip(caller['relocations'], caller['refers'])),
                     f'{start:#x} has no accepted caller')
@@ -337,14 +357,47 @@ def types(record):
     return type_names(list(zip(record['relocations'], record['refers'])))
 
 
+def canonicals(stored):
+    """Start of each record -> the lowest record backed by the same compiled function."""
+    first, out = {}, {}
+    for r in sorted(stored, key=lambda r: r['start']):
+        # Two instances of a library generic share their symbol here, so their referents must agree as well.
+        key = r['source_offset'], r['symbol'], None if own(r['symbol']) else json.dumps(r['refers'])
+        out[r['start']] = first.setdefault(key, r)
+    return out
+
+
 def reused(stored):
-    """Starts of records whose compiled body an earlier record (by address) already uses."""
+    """Starts of records whose compiled body a lower record with the same symbol already uses."""
     seen, out = set(), set()
     for r in sorted(stored, key=lambda r: r['start']):
         key = r['source_offset'], r['symbol']
         if key in seen:
             out.add(r['start'])
         seen.add(key)
+    return out
+
+
+def other_callees(stored):
+    """Reused copies that call other functions than the first copy does (rule h). They are never registered.
+
+    The comparison of two callees is that of RE-005-node115-reuse-callee-audit, which checks first-party records.
+    Here it covers library records too, and follows calls through the GOT.
+    """
+    path = ROOT / 'research/work-items/RE-005-node115-reuse-callee-audit/audit.py'
+    spec = importlib.util.spec_from_file_location('reuse_callee_audit', path)
+    audit = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(audit)
+    image, slots = audit.Image(NODE.read_bytes()), Image(NODE.read_bytes()).pointers
+    image.masked = functools.lru_cache(None)(image.masked)
+    direct = image.operand
+    image.operand = lambda start, offset: slots.get(direct(start, offset), direct(start, offset))
+    out, first = set(), canonicals(stored)
+    for r in stored:
+        for field, what in zip(r['relocations'], r['refers']):
+            if what[0] == 'symbol' and first[r['start']] is not r and r['start'] not in out:
+                if audit.site(image, r['start'], first[r['start']]['start'], field, what[1])['result'] in audit.FAIL:
+                    out.add(r['start'])
     return out
 
 
@@ -369,25 +422,14 @@ def window(record, image, called=frozenset(), reuse=frozenset()):
                 evidence=evidence, relocations=dict(path=evidence, pointer=['sources', record['source'], 'relocations']))
 
 
-def reuse_withdrawn():
-    """Copies whose callees differ from their canonical (rule h): never registered as reuse.
-
-    The table is research/work-items/RE-005-node115-reuse-callee-audit/table.json (audit 2026-12-17).
-    """
-    path = ROOT / 'research/work-items/RE-005-node115-reuse-callee-audit/table.json'
-    document = json.loads(path.read_text())
-    return set(int(r['start'], 16) for r in document['rows'] if r['verdict'] in document['fail'])
-
-
 def register(image, stored):
     shard = json.loads(SHARD.read_text())
     shard['windows'] = [w for w in shard['windows'] if not w['source']['path'].startswith(REL + '/')]
     taken = sorted((w['start'], w['end']) for w in load_registry(ROOT)['windows']
                    if w['target'] == 'node115' and not w['source']['path'].startswith(REL + '/'))
-    withdrawn = reuse_withdrawn()
-    added, called, again = [], reached(image, stored), reused(stored)
+    added, called, again, other = [], reached(image, stored), reused(stored), other_callees(stored)
     for record in stored:
-        if record['start'] in withdrawn:
+        if record['start'] in other:
             continue
         at = bisect.bisect_left(taken, (record['end'],))
         if not any(end > record['start'] for _, end in taken[max(0, at - 4):at]):

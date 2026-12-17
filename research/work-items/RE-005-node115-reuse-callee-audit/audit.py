@@ -83,8 +83,13 @@ class Image:
         return bytes(out)
 
 
-def load(packet):
-    document = json.loads((ROOT / "research/work-items" / packet / "comparison.json").read_text())
+# The record this audit judged, where the packet has a newer one since.
+AUDITED = {"RE-010-alt-action-deserializers": HERE / "first-decoder-record.json"}
+
+
+def load(packet, current=False):
+    path = ROOT / "research/work-items" / packet / "comparison.json"
+    document = json.loads((path if current else AUDITED.get(packet, path)).read_text())
     if "sources" in document:
         return [dict(document["sources"][r["source"]], **r) for r in document["records"]]
     return document["records"]
@@ -163,7 +168,7 @@ def withdraw():
     bad = failing()
     shard = json.loads(SHARD.read_text())
     kept, removed, relabelled = [], collections.Counter(), collections.Counter()
-    again = dict((p, rebuild_module(p).reused(load(p))) for p in PACKETS)
+    again = dict((p, rebuild_module(p).reused(load(p, current=True))) for p in PACKETS)
     for w in shard["windows"]:
         packet = source_packet(w)
         if packet is None:
