@@ -1,5 +1,7 @@
 //! Validator profile set in the #115 epoch projection.
+mod consume;
 use super::{short, storage, word, ProjectedRow};
+pub use consume::{consume_profiles, ProfileSet};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Entry {
