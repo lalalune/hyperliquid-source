@@ -29,7 +29,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 217,254 | 413 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 29,866 | 119 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 92,773 | 351 |
-| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 68,568 | 228 |
+| [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 68,794 | 229 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 33,597 | 47 |
 
 Accepted full-scope gates: **69/92**.
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 39,853,929/83,719,936 bytes (47.60387%). Raw-equal positions: 38,846,704/83,719,936 (46.40078%). Whole ELF reproduced: no.
+Compared .text: 39,854,155/83,719,936 bytes (47.60414%). Raw-equal positions: 38,846,900/83,719,936 (46.40101%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 96,633 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 96,634 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -6291,6 +6291,7 @@ Of 135,313 node #115 unwind-index entries, 96,633 start at the address of a comp
 | [evm-rpc drop_in_place::<serde_json::Value> (copy in this CGU) (0x174e3c0)](../research/work-items/RE-011-i3922-jsonrpc-result-drop/records.json) | `0x174e3c0..0x174e561` | first-party clean-room rebuild | 365/417 (87.53%) |
 | [evm-rpc drop_in_place::<serde_json::Value> (copy in this CGU) (0x17044a0)](../research/work-items/RE-011-i3922-jsonrpc-result-deserialize/records.json) | `0x17044a0..0x1704641` | first-party clean-room rebuild | 368/417 (88.25%) |
 | [evm-rpc forwarder drop of hyper::body::to_bytes future (0x174d2a0)](../research/work-items/RE-011-i3922-forwarder-response-drops/records.json) | `0x174d2a0..0x174d2fe` | first-party clean-room rebuild | 86/94 (91.49%) |
+| [evm-rpc forwarder drop_in_place::<tokio::time::Timeout<to_bytes future>> (0x174d8d0)](../research/work-items/RE-011-i3922-forwarder-response-drops/records.json) | `0x174d8d0..0x174d9b2` | first-party clean-room rebuild | 196/226 (86.73%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x23c65f0)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x23c65f0..0x23c6716` | first-party clean-room rebuild | 294/294 (100.00%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x3bdd720)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x3bdd720..0x3bdd846` | first-party clean-room rebuild | 294/294 (100.00%) |
 | [l1/exchange AbstractionKind RMP visit_str (0x4d6b5d0)](../research/work-items/RE-010-i3919-exchange-remaining-relocations/comparison.json) | `0x4d6b5d0..0x4d6b6f6` | first-party clean-room rebuild | 294/294 (100.00%) |
@@ -96726,7 +96727,7 @@ Of 135,313 node #115 unwind-index entries, 96,633 start at the address of a comp
 | [Book: rest an order on its price level, by priority or at the tail (0x2c8-byte events) (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5911b30..0x5911dc7` | first-party rebuild | 601/663 (90.65%) |
 | [Vec<(usize, &Book)>::from_iter over the with_books closure (RE-006 order-book reconstruction)](../research/work-items/RE-006-node115-orderbook-ws-thinlto/README.md) | `0x5b840b0..0x5b841eb` | sysroot-crate rebuild | 291/315 (92.38%) |
 | [rand 0.8.5 thread_rng().next_u32() / random::<u32>() draw, reached through slot 0x64e8730 (0x5a70e20)](../research/work-items/RE-001-node115-thread-rng-draw-u32/records.json) | `0x5a70e20..0x5a70f2d` | Rust rand, rand_core and runtime helpers | 227/269 (84.39%) |
-| [bincode-fork <VecDeque<T> as Encode>::encode with a VecWriter encoder, T = 24-byte element whose encode 0x5aaa630 stays out of line (0x58272e0); single caller 0x5aaa95f](../research/work-items/RE-008-node115-vecdeque-entry-size-encode/records.json) | `0x58272e0..0x58273f8` | vendored-crate rebuild (bincode 2.0.1 + EncoderImpl layout and inline-varint patches) | 274/280 (97.86%) |
+| [bincode-fork <VecDeque<(NodeIp, PeerInfo)> as Encode>::encode with a VecWriter encoder (0x58272e0); element encode 0x5aaa630 out of line; single caller 0x5aaa95f in <&GossipRpcResponse as Encode>::encode 0x5aaa810](../research/work-items/RE-008-node115-vecdeque-entry-size-encode/records.json) | `0x58272e0..0x58273f8` | vendored-crate rebuild (bincode 2.0.1 + EncoderImpl layout and inline-varint patches) | 274/280 (97.86%) |
 | [action-wire BridgeDeposit::serialize for the L1ValidatorVoteBridgeDeposit arm (rmp, 0x46ccda0)](../research/work-items/RE-005-i3912-bridge-deposit-struct/records.json) | `0x46ccda0..0x46ccf35` | first-party clean-room rebuild | 357/405 (88.15%) |
 | [consensus drop_in_place of a struct { field with drop 0x2abbcc0, String, Vec<u8> wrapper with an upstream Drop impl (0x1570bf0) } (0x2ab4880); twin of 0x2c9a120](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2ab4880..0x2ab4921` | first-party clean-room rebuild | 121/161 (75.16%) |
 | [consensus drop_in_place of a struct { field with drop 0x2c9f2c0, String, Vec<u8> wrapper with an upstream Drop impl (0x1570bf0) } (0x2c9a120); twin of 0x2ab4880](../research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/records.json) | `0x2c9a120..0x2c9a1c1` | first-party clean-room rebuild | 121/161 (75.16%) |
