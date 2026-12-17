@@ -1,0 +1,48 @@
+$ make verify
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10842 evidence-packet manifests and 79515 entries (1 grandfathered rows reference no committed file).
+
+$ python3 -B tools/run_tests.py tests --only test_abci_i3923_relocations_115.py
+
+[1/1] test_abci_i3923_relocations_115.py
+test_deterministic_check_and_negative_controls (test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_deterministic_check_and_negative_controls) ... ok
+test_manifest_sha256 (test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_manifest_sha256) ... ok
+test_staged_coverage_and_post_merge_idempotency (test_abci_i3923_relocations_115.TestAbciI3923Relocations115.test_staged_coverage_and_post_merge_idempotency) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 21.817s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+$ make catalogue-check
+python3 tools/catalogue.py --check
+Stale catalogue: research/catalogue/byte-coverage.json; run make catalogue
+make: *** [Makefile:32: catalogue-check] Error 1
+
+$ make reproduce
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
