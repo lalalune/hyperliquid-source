@@ -76,8 +76,10 @@ def list_sum(header, nodes, per_element):
 
 def getter_list_sum(base, header, nodes, per_element):
     """The 0x5eeb490 getter: (stored_value, return_value)."""
-    return (list_sum(header, nodes, per_element)
-            + _exact_qword(base, "base")) & MASK64, 1
+    # Validate the base qword before the walk, so a refused
+    # spelling runs no per-element callback.
+    base = _exact_qword(base, "base")
+    return (list_sum(header, nodes, per_element) + base) & MASK64, 1
 
 
 def getter_field(base, record):
