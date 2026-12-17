@@ -13,7 +13,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 31,689 | 82 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 26,281 | 90 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 111,955 | 302 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 26,255 | 123 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 26,838 | 124 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 71,846 | 537 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 295,255 | 686 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 190,001 | 213 |
@@ -77,9 +77,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 31,510,666/83,719,936 bytes (37.63819%). Raw-equal positions: 30,966,717/83,719,936 (36.98846%). Whole ELF reproduced: no.
+Compared .text: 31,511,249/83,719,936 bytes (37.63888%). Raw-equal positions: 30,967,221/83,719,936 (36.98906%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 81,710 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 81,711 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -81812,5 +81812,6 @@ Of 135,313 node #115 unwind-index entries, 81,710 start at the address of a comp
 | [Four-key BTreeSet<[u8; 20]> initialiser (set3; fn pointer stored in .data)](../research/work-items/RE-010-node115-chain-ext-address-sets/records.json) | `0x46e87c0..0x46e8b88` | first-party reconstruction, rustc 1.95.0 cargo release (opt-level 2, lto=false, 16 CGUs, overflow checks) | 917/968 (94.73%) |
 | [slots[idx].key -> ids -> rows; other side of the row (u64 +0x18 or +0x38) indexes a 0x158-byte token vec; single-entry px vec and 1e8 room check; Result<(px, NonZero room), u8 code> (0x3c06980)](../research/work-items/RE-007-node115-risk-book-counter/records.json) | `0x3c06980..0x3c06b46` | first-party clean-room rebuild | 418/454 (92.07%) |
 | [u8 status of slots[idx].key: 1 if in the BTreeSet<u64> at +0x210, else 0 if missing from the embedded book ids map, else 2 if the rows map has the id, else 1 (0x3c0f670)](../research/work-items/RE-007-node115-risk-book-status/records.json) | `0x3c0f670..0x3c0f83e` | first-party clean-room rebuild | 426/462 (92.21%) |
+| [Visor time-lock directory, visor_time_lock.rs:146 (0x5a69c10)](../research/work-items/RE-012-node115-node-time-lock-directory/records.json) | `0x5a69c10..0x5a69e57` | first-party clean-room rebuild | 504/583 (86.45%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
