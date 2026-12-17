@@ -33,3 +33,56 @@ pub fn map_chain_prefix(
 pub fn store_chain(result: &mut [u8; 0xba0], name: ChainName) {
     result[0xb9a] = name.tag();
 }
+
+use super::{read_next_chain_value, reader_position, skip, JsonValueRead};
+
+/// Result before the outer sequence reader fixes any unpositioned error.
+#[derive(Debug, Eq, PartialEq)]
+pub enum SequenceChain {
+    InvalidLength(&'static str),
+    Separator {
+        code: usize,
+        line: usize,
+        column: usize,
+    },
+    Value(JsonValueRead),
+}
+
+/// Resume after five successful positional reads. Consume the comma and
+/// chain, leaving the next separator to the pdl reader. An early closing
+/// bracket is left for the outer reader. Unsupported values commit nothing.
+pub fn read_sequence_chain(
+    input: &[u8],
+    cursor: &mut usize,
+    remaining: &mut Option<u8>,
+) -> Option<SequenceChain> {
+    if *cursor > input.len() {
+        return None;
+    }
+    let mut at = skip(input, *cursor);
+    let code = match input.get(at) {
+        None => 2,
+        Some(b']') => {
+            *cursor = at;
+            return Some(SequenceChain::InvalidLength(
+                "invalid length 5, expected struct Locus with 16 elements",
+            ));
+        }
+        Some(b',') => {
+            at = skip(input, at + 1);
+            match input.get(at) {
+                None => 5,
+                Some(b']') => 21,
+                Some(_) => {
+                    let value = read_next_chain_value(input, &mut at, remaining)?;
+                    *cursor = at;
+                    return Some(SequenceChain::Value(value));
+                }
+            }
+        }
+        Some(_) => 7,
+    };
+    *cursor = at;
+    let (line, column) = reader_position(&input[..at + usize::from(at < input.len())]);
+    Some(SequenceChain::Separator { code, line, column })
+}

@@ -34,3 +34,30 @@ fn required_map_fields_precede_the_chain_store() {
     );
     assert_eq!(&result[0xb99..0xb9c], &[0xcc, 2, 0xcc]);
 }
+
+#[test]
+fn sequence_close_depends_on_comma() {
+    let mut at = 1;
+    assert!(matches!(
+        read_sequence_chain(b"x\n]", &mut at, &mut Some(1)),
+        Some(SequenceChain::InvalidLength(_))
+    ));
+    assert_eq!(at, 2);
+    assert_eq!(
+        read_sequence_chain(b"xx,\n ]", &mut at, &mut Some(1)),
+        Some(SequenceChain::Separator {
+            code: 21,
+            line: 2,
+            column: 2
+        })
+    );
+    assert_eq!(at, 5);
+}
+
+#[test]
+fn unsupported_sequence_token_preserves_position() {
+    let mut at = 0;
+    let mut depth = Some(0);
+    assert_eq!(read_sequence_chain(b" , {", &mut at, &mut depth), None);
+    assert_eq!((at, depth), (0, Some(0)));
+}
