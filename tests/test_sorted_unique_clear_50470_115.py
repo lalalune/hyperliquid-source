@@ -110,6 +110,21 @@ class SortedUniqueClearTest(unittest.TestCase):
         self.assertEqual(tracker["chain_deleted"], [])
         self.assertEqual(o["chain"], [])  # pointer zeroed, nodes abandoned
 
+    def test_null_qword_head_skips_head_and_chain(self):
+        # The +0x00 head is a qword function pointer: a plain 0
+        # (or 2**64 wrapping to it) is the same null as None, so
+        # neither the head call nor the chain walk runs.
+        for head in (0, 1 << 64):
+            tracker = new_tracker()
+            o = obj(pairs=[], head=head,
+                    chain=[{"func": "c1", "args": (3, 4)}])
+            clear_container(o, tracker)
+            self.assertEqual(tracker["head_calls"], [])
+            self.assertEqual(tracker["chain_calls"], [])
+            self.assertEqual(tracker["chain_deleted"], [])
+            self.assertIsNone(o["head"])
+            self.assertEqual(o["chain"], [])
+
     def test_no_buffer_nothing_freed(self):
         tracker = new_tracker()
         o = obj(pairs=[], buffer=False)
