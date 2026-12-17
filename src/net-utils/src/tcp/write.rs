@@ -7,19 +7,29 @@ use bincode_fork::{Encode, enc::encode_to_vec_sized, standard};
 use std::{sync::Arc, time::Instant};
 use tokio::io::AsyncWrite;
 
+// Node #115 `base/src/u.rs:531:9` (`0x4e49fc0` out-of-line on the rejection
+// path `0x58619e0`, inlined on `0x2700cc0` and `0x2700010`).
+pub(crate) fn maybe_block_in_place<R>(f: impl FnOnce() -> R, blocking: bool) -> R {
+    if blocking {
+        tokio::task::block_in_place(f)
+    } else {
+        f()
+    }
+}
+
 fn encode<E: Encode>(value: &E, blocking: bool, _description: &str) -> Vec<u8> {
     let start = Instant::now();
-    let result = if blocking {
-        tokio::task::block_in_place(|| encode_to_vec_sized(value, standard()))
-    } else {
-        encode_to_vec_sized(value, standard())
-    };
+    let result = maybe_block_in_place(|| encode_to_vec_sized(value, standard()), blocking);
     let _elapsed = start.elapsed();
     if blocking {
         let _ = node115_base::build_mode::cached_arguments();
     }
-    // 0x2700de7 and 0x5861a56 both install an empty Vec on EncodeError.
-    result.unwrap_or_default()
+    // 0x2700de7 and 0x5861a56 both install an empty Vec on EncodeError without
+    // copying the error out of the local Result slot.
+    match result {
+        Ok(bytes) => bytes,
+        Err(_) => Vec::new(),
+    }
 }
 
 impl<S: AsyncWrite + Unpin> Stream<S> {
