@@ -196,6 +196,15 @@ impl Trackers {
 }
 
 impl Trackers {
+    /// Collect requested keys in set iteration order, before sort/build.
+    /// A BTreeSet models the observed zero-sized map values.
+    pub fn collect_keys(
+        &self,
+        keys: &alloc::collections::BTreeSet<Key>,
+    ) -> Result<Vec<Row>, DenominatorNotPositive> {
+        collect(keys.iter(), |key| self.lookup(key))
+    }
+
     /// Apply the row closure to either representation.
     pub fn project(&self, key: &Key) -> Result<Option<Row>, DenominatorNotPositive> {
         project_row(key, self.lookup(key))
