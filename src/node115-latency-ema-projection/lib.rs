@@ -14,6 +14,8 @@
 extern crate alloc;
 
 pub mod line;
+#[cfg(feature = "json")]
+mod number;
 
 use alloc::vec::Vec;
 

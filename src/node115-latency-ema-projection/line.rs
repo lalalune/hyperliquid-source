@@ -1,4 +1,4 @@
-//! Projected-row line writer. All effects and unresolved formatting are supplied
+//! Projected-row line writer. Effects and optional token overrides are supplied
 //! by the caller. No system clock, file or global process state is accessed here.
 use crate::{DenominatorNotPositive, Key, Row, Trackers};
 use alloc::{
@@ -40,11 +40,35 @@ impl Trackers {
 /// The time helper appends a quoted JSON token. None models a returned
 /// serialization error. Finite values receive the exact bits from the row.
 pub trait Tokens {
+    #[cfg(feature = "json")]
+    fn time(&mut self, [date, seconds, nanos]: Stamp, out: &mut Vec<u8>) -> Option<()> {
+        let text = node115_checkpoint_clock_text::render_checkpoint_clock(date, seconds, nanos)?;
+        out.push(b'"');
+        out.extend_from_slice(text.as_str().as_bytes());
+        out.push(b'"');
+        Some(())
+    }
+
+    #[cfg(feature = "json")]
+    fn finite(&mut self, value: f64, out: &mut Vec<u8>) {
+        crate::number::append(&value, &mut crate::number::Sink(out));
+    }
+
+    #[cfg(not(feature = "json"))]
     fn time(&mut self, stamp: Stamp, out: &mut Vec<u8>) -> Option<()>;
+    #[cfg(not(feature = "json"))]
     fn finite(&mut self, value: f64, out: &mut Vec<u8>);
 }
 
 impl Rows {
+    /// Render a normal collector line. Invalid logical clocks return None.
+    #[cfg(feature = "json")]
+    pub fn json_line(&self, stamp: Stamp) -> Option<Vec<u8>> {
+        struct Json;
+        impl Tokens for Json {}
+        self.line(stamp, &mut Json)
+    }
+
     pub fn line(&self, stamp: Stamp, tokens: &mut impl Tokens) -> Option<Vec<u8>> {
         let mut out = Vec::with_capacity(128);
         out.push(b'[');
