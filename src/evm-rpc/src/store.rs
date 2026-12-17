@@ -20,3 +20,7 @@ pub fn decode_block_height_suffix(prefix: &[u8], key: &[u8]) -> Option<u64> {
     let bytes: [u8; 8] = suffix.try_into().ok()?;
     Some(u64::from_be_bytes(bytes))
 }
+
+/// Native storage-read boundary used after storage-key encoding.
+#[path = "pinned_read.rs"]
+pub mod pinned_read;
