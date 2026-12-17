@@ -1,0 +1,19 @@
+=== verify.py --rebuild ===
+RE-007-i3916-risk-serde-visitors-wave1 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: 6 FDEs, 4699/4699 B relocation-qualified (4571 B raw-equal, 32 relocs, 0 diffs, 18/18 negative controls rejected), rebuilt twice identical under empty CARGO_HOME
+=== cargo +1.95.0 test --offline --locked (empty CARGO_HOME) ===
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests src/lib.rs (src/node115-risk-serde-visitors/target/debug/deps/node115_risk_serde_visitors-e00496138501b8ff)
+
+running 3 tests
+test tests::log_data_expecting_writes_expected_label ... ok
+test tests::outcome_visitors_match_all_21_fields_and_ignore ... ok
+test tests::spot_visitors_match_all_14_fields_and_ignore ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_risk_serde_visitors
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
