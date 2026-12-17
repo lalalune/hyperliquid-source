@@ -37,12 +37,13 @@ use node115_assets::qtys::NoopOverflowSink;
 use node115_consensus::{RecoveryContext, verification_primitives};
 use node115_orderbook::matching::CancelError;
 use node115_orderbook::Books;
-use node115_staking::StakingChain;
+use node115_staking::{STATUS_UNKNOWN_USER, SignerClass, StakingChain, action_class};
 use node115_staking::jailing::JailingTime;
 use node115_staking::withdrawal_queue::{
     TAG_INSUFFICIENT_WITHDRAW_BALANCE, TAG_LONG_TERM_STAKING_LOCKED, WithdrawalQueueState,
 };
 
+use crate::agents::Agents;
 use crate::engine::chain_to_staking_chain;
 use crate::ledgers::{AccountSettings, Ledgers, put, take};
 use crate::perp_ledger::{self, PerpLedger};
@@ -106,25 +107,28 @@ enum Step {
     BigBlocks(bool),
     DisplayName(String),
     DustingOptOut(bool),
+    ApproveAgent { agent: Address, name: Option<String> },
 }
 
 #[derive(Debug)]
 struct Planned {
     context: ActionContext,
     signer: Result<Address, u16>,
+    /// Only an account, or a key that acts for one, may sign this.
+    known_user: bool,
     step: Step,
 }
 
 /// A block payload that this engine can execute in full.
 #[derive(Debug)]
 pub(crate) struct Plan {
-    chain: StakingChain,
+    chain: ChainName,
     time_ms: u64,
     actions: Vec<Planned>,
 }
 
-/// State behind the replay checks. #115 keys the nonce ring by account and the
-/// usage by signer. Without agents, both are the recovered address here.
+/// State behind the replay checks. The nonce ring belongs to the key that signs,
+/// and the usage to the account that it acts for (`0x59222b8`).
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct ReplayLedger {
     time_ms: u64,
@@ -236,6 +240,16 @@ pub(crate) fn plan(
                 _ => return Err(refuse("malformed")),
             },
             ("spotUser", _) => dusting(record.action).ok_or_else(|| refuse("malformed"))?,
+            // Removing an agent needs the begin-block work.
+            ("approveAgent", _) if ledgers.begin_block.bucket_millis != 0 => {
+                match body.user_signed().map(|signed| signed.action) {
+                    Some(UserAction::ApproveAgent { agent_address, agent_name, .. }) => Step::ApproveAgent {
+                        agent: agent_address,
+                        name: agent_name.map(str::to_owned),
+                    },
+                    _ => return Err(refuse("malformed")),
+                }
+            }
             (_, Some(OrderAction::Cancel { cancels, f: false })) => Step::Cancel(
                 cancels.iter().map(|c| (c.asset, OrderId::Numeric(c.oid))).collect(),
             ),
@@ -272,10 +286,11 @@ pub(crate) fn plan(
         actions.push(Planned {
             context: record.context(selector(chain)),
             signer,
+            known_user: action_class(body.variant().canonical_tag as u16) == Some(SignerClass::KnownUser),
             step,
         });
     }
-    Ok(Some(Plan { chain: chain_to_staking_chain(chain), time_ms, actions }))
+    Ok(Some(Plan { chain, time_ms, actions }))
 }
 
 /// The action has one other field, and one encoding for each of its values.
@@ -308,12 +323,20 @@ impl Plan {
     /// After an error the ledgers are in an undefined state.
     pub(crate) fn run(self, ledgers: &mut Ledgers) -> Result<Vec<ActionResult>, String> {
         // 0x5483850 moves the clock only for a later block time.
-        ledgers.replay.time_ms = ledgers.replay.time_ms.max(self.time_ms);
+        let previous_ms = ledgers.replay.time_ms;
+        ledgers.replay.time_ms = previous_ms.max(self.time_ms);
         let clock = clock(ledgers.replay.time_ms).expect("block times are checked in `plan`");
         let now = staking_time(ledgers.replay.time_ms).expect("block times are checked in `plan`");
-        begin_block(ledgers, self.time_ms, now);
+        begin_block(ledgers, previous_ms, self.time_ms, now);
+        // `0x5a052ed` does this for the whole block before the first action, so
+        // an agent cannot act in the block that approves it.
+        let actions: Vec<_> = self
+            .actions
+            .into_iter()
+            .map(|action| (action.signer.and_then(|signer| account(ledgers, signer, action.known_user)), action))
+            .collect();
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, .. } = ledgers;
         perps.with_exchange(books, |ex, perps, books| {
             let time_ms = replay.time_ms;
             let mut state = State {
@@ -326,14 +349,40 @@ impl Plan {
                 usd_sends,
                 token_ids,
                 settings,
-                staking: Staking { chain: self.chain, now, native_token, withdrawals, spot },
+                agents,
+                chain: self.chain,
+                staking: Staking { chain: chain_to_staking_chain(self.chain), now, native_token, withdrawals, spot },
             };
-            let run = |(index, action): (usize, Planned)| {
-                action.run(clock, &mut state).map_err(|reason| format!("action {index}: {reason}"))
+            let run = |(index, (who, action)): (usize, (Result<Who, u16>, Planned))| {
+                action.run(who, clock, &mut state).map_err(|reason| format!("action {index}: {reason}"))
             };
-            self.actions.into_iter().enumerate().map(run).collect()
+            actions.into_iter().enumerate().map(run).collect()
         })
     }
+}
+
+/// The key that signed, and the account that it acts for.
+#[derive(Clone, Copy, Debug)]
+struct Who {
+    signer: Address,
+    account: Address,
+}
+
+/// `0x4d907c0` and `0x55fedb0`.
+fn account(ledgers: &Ledgers, signer: Address, known_user: bool) -> Result<Who, u16> {
+    let exists = |user| {
+        ledgers.perps.balances.contains_key(user) || ledgers.spot.user_states.contains_key(user)
+    };
+    let account = if !known_user {
+        signer
+    } else if let Some(owner) = ledgers.agents.owner(&signer) {
+        owner
+    } else if exists(&signer) {
+        signer
+    } else {
+        return Err(STATUS_UNKNOWN_USER);
+    };
+    Ok(Who { signer, account })
 }
 
 /// What actions change. `books` has the books of markets that `perps` does not
@@ -349,6 +398,8 @@ struct State<'a> {
     usd_sends: &'a mut BTreeMap<Address, u64>,
     token_ids: &'a TokenIds,
     settings: &'a mut AccountSettings,
+    agents: &'a mut Agents,
+    chain: ChainName,
     staking: Staking<'a>,
 }
 
@@ -375,7 +426,7 @@ fn native_token(spot: &SpotClearinghouse) -> Option<usize> {
 /// `0x5483850` does this work before the actions of the first block in each
 /// period. Staking withdrawals that are due go to the spot balance
 /// (`0x54bc780`). Its other parts act on state that is not kept here.
-fn begin_block(ledgers: &mut Ledgers, time_ms: u64, now: JailingTime) {
+fn begin_block(ledgers: &mut Ledgers, previous_ms: u64, time_ms: u64, now: JailingTime) {
     let guard = &mut ledgers.begin_block;
     let Some(bucket) = time_ms.checked_div(guard.bucket_millis) else {
         return;
@@ -384,6 +435,12 @@ fn begin_block(ledgers: &mut Ledgers, time_ms: u64, now: JailingTime) {
         return;
     }
     guard.last_bucket = bucket;
+    for agent in ledgers.agents.begin_block(previous_ms, ledgers.replay.time_ms) {
+        // The nonces stay if the key has used an account of its own.
+        if !ledgers.replay.usage.contains_key(&agent) {
+            ledgers.replay.rings.remove(&agent);
+        }
+    }
     let Some(token) = native_token(&ledgers.spot) else {
         return;
     };
@@ -453,9 +510,15 @@ impl Staking<'_> {
 }
 
 impl Planned {
-    fn run(self, clock: BlockClock, state: &mut State<'_>) -> Result<ActionResult, String> {
-        let signer = match self.signer {
-            Ok(signer) => signer,
+    fn run(
+        self,
+        who: Result<Who, u16>,
+        clock: BlockClock,
+        state: &mut State<'_>,
+    ) -> Result<ActionResult, String> {
+        // Only the nonce belongs to the key. Below, the signer is the account.
+        let Who { signer: key, account: signer } = match who {
+            Ok(who) => who,
             Err(tag) => return Ok(ActionResult::Rejected(tag)),
         };
         let weight = match &self.step {
@@ -468,7 +531,8 @@ impl Planned {
             | Step::SpotSend(_)
             | Step::BigBlocks(_)
             | Step::DisplayName(_)
-            | Step::DustingOptOut(_) => ActionWeight::ONE,
+            | Step::DustingOptOut(_)
+            | Step::ApproveAgent { .. } => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
         };
@@ -476,7 +540,7 @@ impl Planned {
         let mut usage = replay.usage.get(&signer).copied().unwrap_or_default();
         let admitted = ReplayAdmission {
             counters: &mut replay.counters,
-            ring: replay.rings.entry(signer).or_default(),
+            ring: replay.rings.entry(key).or_default(),
             signer,
             usage: &mut usage,
         }
@@ -533,6 +597,13 @@ impl Planned {
                     refused => ActionResult::Rejected(refused as u16),
                 }
             }
+            Step::ApproveAgent { agent, name } => {
+                let has_account = state.has_account(&agent)?;
+                let agents = &mut *state.agents;
+                agents
+                    .approve(state.chain, state.time_ms, signer, (agent, has_account), name.as_deref())?
+                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
             // `0x2ceb570`
             Step::DustingOptOut(out) => {
                 let users = &mut state.staking.spot.spot_dusting_opted_out_users;
@@ -551,6 +622,12 @@ impl Planned {
 }
 
 impl State<'_> {
+    fn has_account(&self, user: &Address) -> Result<bool, String> {
+        let dex = self.ex.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
+        Ok(dex.clearinghouse.funding.accounts.contains_key(user)
+            || self.staking.spot.user_states.contains_key(user))
+    }
+
     /// `0x55f43a0`. A removal is not checked against the balance.
     fn approve(&mut self, user: Address, builder: Address, fee: u64) -> Result<ActionResult, String> {
         if fee != 0 {
@@ -672,13 +749,171 @@ mod tests {
         let plan = |(index, (signer, step)): (usize, (Address, Step))| Planned {
             context: context(time_ms + index as u64),
             signer: Ok(signer),
+            known_user: false,
             step,
         };
         let actions = rows.into_iter().enumerate().map(plan).collect();
-        Plan { chain: StakingChain::Testnet, time_ms, actions }.run(ledgers).unwrap()
+        Plan { chain: ChainName::Testnet, time_ms, actions }.run(ledgers).unwrap()
     }
 
     const APPLIED: ActionResult = ActionResult::Applied;
+
+    const OWNER: Address = [0xa0; 20];
+    const AGENT: Address = [0xa1; 20];
+    /// 2025-01-01T00:00:00Z
+    const START: u64 = 1_735_689_600_000;
+
+    /// An account, and a begin block for each second.
+    fn with_owner() -> Ledgers {
+        let mut ledgers = Ledgers::new(ChainName::Testnet);
+        ledgers.begin_block.bucket_millis = 1_000;
+        for user in [OWNER, USER] {
+            ledgers.spot.user_states.entry(user).or_default();
+        }
+        ledgers
+    }
+
+    /// One block. The steps that only a known user may sign are `BigBlocks` here.
+    fn at(ledgers: &mut Ledgers, time_ms: u64, rows: Vec<(Address, u64, Step)>) -> Vec<ActionResult> {
+        let plan = |(signer, nonce, step)| Planned {
+            context: ActionContext {
+                chain: ChainSelector::Testnet,
+                nonce,
+                vault_address: None,
+                expires_after: None,
+            },
+            signer: Ok(signer),
+            known_user: matches!(step, Step::BigBlocks(_)),
+            step,
+        };
+        let actions = rows.into_iter().map(plan).collect();
+        Plan { chain: ChainName::Testnet, time_ms, actions }.run(ledgers).unwrap()
+    }
+
+    fn approve(agent: Address, name: Option<&str>) -> Step {
+        Step::ApproveAgent { agent, name: name.map(str::to_owned) }
+    }
+
+    const UNKNOWN: ActionResult = ActionResult::Rejected(0x5b);
+
+    #[test]
+    fn an_agent_acts_for_its_owner_from_the_next_block() {
+        let mut ledgers = with_owner();
+        let act = |nonce| (AGENT, nonce, Step::BigBlocks(true));
+        let rows = vec![act(START), (OWNER, START, approve(AGENT, None)), act(START + 1)];
+        assert_eq!(at(&mut ledgers, START, rows), [UNKNOWN, APPLIED, UNKNOWN]);
+        // A refused signer has not used its nonce.
+        assert!(!ledgers.replay.rings.contains_key(&AGENT));
+        assert_eq!(at(&mut ledgers, START, vec![act(START)]), [APPLIED]);
+        assert_eq!(ledgers.settings.big_block_users, [OWNER].into());
+
+        // The nonces are those of the key, and the owner can use the same one.
+        let rows = vec![act(START), (OWNER, START + 1, Step::BigBlocks(false)), act(START + 1)];
+        assert_eq!(at(&mut ledgers, START, rows), [ActionResult::Rejected(0xcd), APPLIED, APPLIED]);
+        assert_eq!(ledgers.replay.rings.keys().copied().collect::<Vec<_>>(), [OWNER, AGENT]);
+        // Other actions are those of the key itself.
+        let rows = vec![(AGENT, START + 2, Step::DisplayName("agent".into()))];
+        assert_eq!(at(&mut ledgers, START, rows), [APPLIED]);
+        assert!(ledgers.settings.names.contains_key(&AGENT));
+    }
+
+    #[test]
+    fn an_expired_action_of_an_agent_is_charged_to_the_owner() {
+        let mut ledgers = with_owner();
+        at(&mut ledgers, START, vec![(OWNER, START, approve(AGENT, None))]);
+        let expired = Planned {
+            context: ActionContext {
+                chain: ChainSelector::Testnet,
+                nonce: START,
+                vault_address: None,
+                expires_after: Some(START - 1),
+            },
+            signer: Ok(AGENT),
+            known_user: true,
+            step: Step::Noop,
+        };
+        let plan = Plan { chain: ChainName::Testnet, time_ms: START, actions: vec![expired] };
+        assert_eq!(plan.run(&mut ledgers).unwrap(), [ActionResult::Rejected(0xd0)]);
+        assert_eq!(ledgers.replay.usage.keys().copied().collect::<Vec<_>>(), [OWNER]);
+    }
+
+    #[test]
+    fn a_replaced_agent_acts_for_six_more_seconds() {
+        const NEXT: Address = [0xa2; 20];
+        let mut ledgers = with_owner();
+        let act = |key, nonce| (key, nonce, Step::BigBlocks(true));
+        at(&mut ledgers, START, vec![(OWNER, START, approve(AGENT, None))]);
+        at(&mut ledgers, START, vec![(OWNER, START + 1, approve(NEXT, None))]);
+        // Until the first is gone there is no other change.
+        let again = vec![(OWNER, START + 2, approve([0xa3; 20], None)), act(AGENT, START), act(NEXT, START)];
+        let results = at(&mut ledgers, START + 5_999, again);
+        assert_eq!(results, [ActionResult::Rejected(0x173), APPLIED, APPLIED]);
+        assert_eq!(ledgers.agents.owner(&AGENT), Some(OWNER));
+        let results = at(&mut ledgers, START + 6_000, vec![act(AGENT, START + 1), act(NEXT, START + 1)]);
+        assert_eq!(results, [UNKNOWN, APPLIED]);
+        assert!(!ledgers.replay.rings.contains_key(&AGENT));
+        assert!(ledgers.replay.rings.contains_key(&NEXT));
+    }
+
+    #[test]
+    fn agents_expire_when_the_hour_changes() {
+        const DAY: u64 = 86_400_000;
+        let mut ledgers = with_owner();
+        let end = START + DAY;
+        let name = format!("bot valid_until {end}");
+        let rows = vec![(OWNER, START, approve(AGENT, Some(&name))), (USER, START, approve([0xa4; 20], None))];
+        assert_eq!(at(&mut ledgers, START, rows), [APPLIED, APPLIED]);
+        let act = |nonce| vec![(AGENT, nonce, Step::BigBlocks(true))];
+        // Past its time, but the clocks less 10 seconds are in the same hour.
+        for (index, time) in [end - 5_000, end + 9_999].into_iter().enumerate() {
+            assert_eq!(at(&mut ledgers, time, act(end + index as u64)), [APPLIED], "{time}");
+        }
+        // The sweep finds it now, and gives it six seconds.
+        assert_eq!(at(&mut ledgers, end + 10_000, act(end + 2)), [APPLIED]);
+        assert_eq!(at(&mut ledgers, end + 15_999, act(end + 3)), [APPLIED]);
+        assert_eq!(at(&mut ledgers, end + 16_000, act(end + 4)), [UNKNOWN]);
+        // The other one has 14 days.
+        assert_eq!(ledgers.agents.owner(&[0xa4; 20]), Some(USER));
+        let rest = ledgers.agents.encode();
+        assert_eq!(Agents::decode(&mut &rest[..]).unwrap(), ledgers.agents);
+    }
+
+    #[test]
+    fn approvals_are_refused_with_the_tags_of_node_115() {
+        let mut ledgers = with_owner();
+        let key = |byte| -> Address { [byte; 20] };
+        let mut nonce = START;
+        let mut one = |ledgers: &mut Ledgers, owner, step| {
+            nonce += 1;
+            at(ledgers, START, vec![(owner, nonce, step)]).remove(0)
+        };
+        let rejected = ActionResult::Rejected;
+        let long = "a".repeat(101);
+        for (agent, name, expected) in [
+            (USER, None, rejected(0x55)),
+            (key(1), Some(&long[..]), rejected(0x158)),
+            (key(1), Some(&long[..17]), rejected(0x56)),
+            (key(1), Some("x valid_until y"), rejected(0x57)),
+            (key(1), Some("x valid_until 1735689605999"), rejected(0x58)),
+            (key(1), Some("x valid_until 1735689606000"), APPLIED),
+            (key(1), Some("y"), rejected(0x59)),
+            (key(1), None, rejected(0x54)),
+            (key(0), Some("y"), rejected(0x5c)),
+            (key(2), Some("y"), APPLIED),
+            (key(3), Some("z"), APPLIED),
+            (key(4), Some("fourth"), rejected(0x5a)),
+            (key(5), None, APPLIED),
+            (key(0), Some("x"), APPLIED),
+            (key(0), Some("y"), rejected(0x173)),
+        ] {
+            assert_eq!(one(&mut ledgers, OWNER, approve(agent, name)), expected, "{agent:?} {name:?}");
+        }
+        // Keys are unique among all owners. A perpetual account is an account too.
+        assert_eq!(one(&mut ledgers, USER, approve(key(5), None)), rejected(0x54));
+        ledgers.perps.balances.insert(key(6), 0);
+        assert_eq!(one(&mut ledgers, USER, approve(key(6), None)), rejected(0x55));
+        assert_eq!(at(&mut ledgers, START, vec![(key(6), START, Step::BigBlocks(true))]), [APPLIED]);
+    }
 
     #[test]
     fn big_blocks_are_switched_for_one_user_and_back() {

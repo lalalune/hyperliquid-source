@@ -311,6 +311,7 @@ fn a_signed_cancel_reaches_a_follower_and_survives_its_kill() {
 
     // Both nodes begin with a checkpoint that has two orders.
     let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &seed.0.join("data")).unwrap();
+    engine.credit_spot_user_balance(user, 0, 0).unwrap();
     for oid in [1, 2] {
         let request = InsertOrderRequest {
             oid,

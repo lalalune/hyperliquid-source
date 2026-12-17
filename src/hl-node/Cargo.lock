@@ -240,6 +240,7 @@ dependencies = [
  "node115-abci-checkpoint-replay-fixture",
  "node115-abstraction-kind-decoder",
  "node115-adjacent-last",
+ "node115-agent-erase-state",
  "node115-alt-chain-fields",
  "node115-alt-trading-action-serialize",
  "node115-alt-trading-first-party",
@@ -284,6 +285,7 @@ dependencies = [
  "node115-margin-row",
  "node115-mixed-tuple-threshold",
  "node115-msgpack-number-identifier",
+ "node115-nonce-key-decode",
  "node115-noop-preimage",
  "node115-octet-record-encoder",
  "node115-orderbook",
@@ -494,6 +496,7 @@ name = "node115-agent-erase-state"
 version = "0.1.0"
 dependencies = [
  "node115-daycount-date",
+ "node115-nonce-key-decode",
 ]
 
 [[package]]
@@ -1320,6 +1323,11 @@ version = "0.1.0"
 [[package]]
 name = "node115-nonce-key-decode"
 version = "0.1.0"
+dependencies = [
+ "node115-checkpoint-clock-text",
+ "node115-json-string-scanner",
+ "node115-nonce-text",
+]
 
 [[package]]
 name = "node115-nonce-ring"

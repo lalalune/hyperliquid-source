@@ -34,6 +34,7 @@ use node115_staking::withdrawal_queue::{
 };
 
 use crate::block_actions::ReplayLedger;
+use crate::agents::Agents;
 use crate::bridge_ledger;
 use crate::perp_ledger::PerpLedger;
 use crate::spot_send::TokenIds;
@@ -91,6 +92,7 @@ pub(crate) struct Ledgers {
     pub usd_sends: BTreeMap<Address, u64>,
     pub token_ids: TokenIds,
     pub settings: AccountSettings,
+    pub agents: Agents,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -339,6 +341,7 @@ impl Ledgers {
             usd_sends: BTreeMap::new(),
             token_ids: TokenIds::new(),
             settings: AccountSettings::default(),
+            agents: Agents::new(),
         }
     }
 
@@ -440,6 +443,7 @@ impl Ledgers {
             usd_sends,
             token_ids,
             settings,
+            self.agents.encode(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -546,6 +550,9 @@ impl Ledgers {
         if !input.is_empty() {
             out.settings.big_block_users = take::<Vec<Address>>(input)?.into_iter().collect();
             out.settings.names = take::<Vec<(Address, String)>>(input)?.into_iter().collect();
+        }
+        if !input.is_empty() {
+            out.agents = Agents::decode(input)?;
         }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
@@ -678,6 +685,7 @@ mod tests {
         l.token_ids = [([83; 16], 1), ([84; 16], 0)].into();
         l.settings.big_block_users = [[85; 20], [86; 20]].into();
         l.settings.names = [([87; 20], "name".into())].into();
+        l.agents = Agents::sample();
         l
     }
 
@@ -717,9 +725,14 @@ mod tests {
         b
     }
 
+    /// The state before agents were stored.
+    fn without_agents() -> Ledgers {
+        Ledgers { agents: Agents::new(), ..full() }
+    }
+
     /// The state before the settings of accounts were stored.
     fn without_settings() -> Ledgers {
-        Ledgers { settings: AccountSettings::default(), ..full() }
+        Ledgers { settings: AccountSettings::default(), ..without_agents() }
     }
 
     /// The state before the identifiers of tokens were stored.
@@ -799,6 +812,7 @@ mod tests {
         assert_eq!(after.usd_sends, before.usd_sends);
         assert_eq!(after.token_ids, before.token_ids);
         assert_eq!(after.settings, before.settings);
+        assert_eq!(after.agents, before.agents);
         assert_eq!(after.evm.account_count(), 5);
         assert_eq!((after.evm.contract_count(), after.evm.storage_count()), (3, 1));
         // Every field holds something, or the comparison above would prove less.
@@ -826,6 +840,7 @@ mod tests {
             without_usd_sends(),
             without_token_ids(),
             without_settings(),
+            without_agents(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));
