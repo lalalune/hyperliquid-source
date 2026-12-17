@@ -59,3 +59,20 @@ Change types: non-ui
 
 Test results: See `offline.log` for full `--check`, `--stage-check`, `unittest -O`, and
 `MANIFEST.sha256` verification output.
+
+### #3912 witness recheck at 68481418fab4
+
+Replaying the remaining action-wire placements stopped at the digest of
+`RE-010-node115-transfer-handlers/records.json`. Comparing that witness at
+`82185e316e` and `2d5a449dce` shows one change to `transfers_sha256`.
+The relocation records, code hashes and boundary records are identical.
+The witness file digest in `inputs.json` now follows the updated source
+binding. The original placement results, rejected bytes and comparison
+file are unchanged. The [offline recheck](witness-recheck.txt) reproduces
+all 476 placements across 391 windows with the digest guard enabled.
+
+Five related tests compared unplaced sources to subsequent Wave 1 links.
+They now follow the saved `prior_candidate` records, requiring the same
+window ID, component, target, bounds and target digest at every step,
+then check the original source and relocation evidence. The Wave 1 tests
+independently check the newer placements.

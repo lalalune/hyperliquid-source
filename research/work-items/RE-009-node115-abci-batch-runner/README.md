@@ -67,6 +67,13 @@ The probe contains this logic, but these bodies do **not** match and are not reg
 - The rayon `Location` is compared below `rayon/src/`, because #115 was built from another
   directory.
 
+## Windows without credit
+
+0x59618e0, 0x5b324b0 (590 bytes) no longer have a registry window. Each body equals a registered one outside the
+relocation fields, but its calls reach other copies of the callees. One source body takes credit for
+one set of destinations only (see `RE-001-node115-shared-source-rule-h-census`). The comparison
+above stays valid.
+
 ## Evidence
 
 - Change types: non-ui

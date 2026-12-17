@@ -58,6 +58,13 @@ one was being pushed, and that window stands. This packet registers the other 7 
 - The match uses sixteen code generation units. The real unit layout is unknown. LSDA and
   unwind metadata are not compared.
 
+## Windows without credit
+
+0x5a4df00 (541 bytes) no longer has a registry window. Its body equals a registered one outside the
+relocation fields, but its calls reach other copies of the callees. One source body takes credit for
+one set of destinations only (see `RE-001-node115-shared-source-rule-h-census`). The comparison
+above stays valid.
+
 ## Evidence
 
 - Change types: non-ui

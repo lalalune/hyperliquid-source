@@ -9,11 +9,20 @@
 - Scope included: complete `.eh_frame` `.text` FDEs listed in `candidates.json` (the 180 FDEs of
   `RE-006-node115-orderbook-closure`: 176 FDEs that reference an `l1/src/book/*`, `l1/src/slab/*` or
   `l1/src/books.rs` panic `Location`, plus 4 audited business FDEs) that had no window in
-  `research/byte-windows.json`. Excluded: everything else; no gate is requested.
+  `research/byte-windows.json`. Scope extension (`extension_fdes` in `candidates.json`): the two
+  151-B callers `0x22f5f50` / `0x22f5ff0`, whose only direct calls besides GOT `memcpy` and the
+  cleanup drop `0x2312360` are candidate FDEs of this packet (`0x22eea60` / `0x22eef90`); and the
+  three 454-B perp cancel ops `0x2c31910` / `0x55739e0` / `0x5573810`, uncovered callers of the
+  matched perp cursors `0x2c68a80` / `0x55e9f00` / `0x55e9dd0` (direct `call rel32` scan of `.text`
+  for destinations equal to the windows of this packet, `offline.log`); and the 499-B pair price
+  context `0x3c059f0`, an uncovered caller of the matched `pair_values` `0x46deb90`
+  (`callers.py`); and the 990-B three-list sweep `0x366ce20`, the caller of the matched sweep step
+  `0x3d987f0`.
+  Excluded: everything else; no gate is requested.
 
 ## Result
 
-**22 windows / 14,535 B, all complete FDEs, 0 non-relocation differences, 13,403 / 14,535 B raw-equal.**
+**29 windows / 17,688 B, all complete FDEs, 0 non-relocation differences, 16,277 / 17,688 B raw-equal.**
 All are first-party (`source_kind: first-party rebuild`). The `identity` gate stays open.
 
 | Target FDE | Size | Reconstruction (`lib_pie.rs`) | Evidence in the target |
@@ -39,9 +48,19 @@ All are first-party (`source_kind: first-party rebuild`). The `identity` gate st
 | `0x3c11290` | 731 | `lib_jem.rs`: `pxctx::ob_ctx_mid` (same live test; midpoint of the two best prices or of the validator px words) | see the price-context mid paragraph below |
 | `0x3d987f0` | 834 | `lib_jem.rs`: `sweep::ob_sweep` (SmallMap value at `+0xf0`, `books[asset % 10000]` word `+0x118`, producer `0x447c620`; on `Some` push the result and a formatted line) | `books.rs:14:16` bounds check; out-of-line `search_tree` `0x35bd660` and VecDeque search `0x45547e0` |
 | `0x22eea60` | 1316 | `lib_jem.rs`: `topord::first_opposite` (owner A): best level of `flip(side)` (`SmallMap` first entry, out-of-line btree `next`), `level.head.unwrap()`, slab slot `unwrap()`, then `BookOrder::clone` (two `Vec` copies, `Option<Linked>`) | `book/mod.rs` `1148:79`, `1149:54`, `1149:64` unwraps; callee `0x2389af0`; GOT `malloc` / `memcpy` / `handle_error` |
-| `0x22eef90` | 1316 | same generic code, owner B instance: twin window reusing the `0x22eea60` body (census `TWINS`, all 15 relocated fields decode to the same destinations) | same callees, GOT slots and Locations |
+| `0x22eef90` | 1316 | same generic code, owner B instance (`topord::ob_first_opposite_t22eef90`), now built as its own function (see the MergeFunctions device below); its body is byte-identical to the `0x22eea60` body, so `bodies.bin` stores it once | same callees, GOT slots and Locations |
+| `0x22f5f50` | 151 | `lib_jem.rs`: `topord::ob_top_orders_t22f5f50` (extension FDE): `Pair([first_opposite(book, A), first_opposite(book, B)])` for owner A, built from its own compiled body (132 / 151 B raw-equal) | direct calls to `0x22eea60` (side 0, side 1), GOT `memcpy` `0x64df508` x3 (0x110, 0x110, 0x220), cleanup drop `0x2312360` |
+| `0x22f5ff0` | 151 | `lib_jem.rs`: `topord::ob_top_orders_t22f5ff0` (extension FDE): the same pair for owner B, built from its own compiled body whose two calls go to the owner-B `first_opposite` (`0x22eef90`), not to `0x22eea60` (132 / 151 B raw-equal, 0 non-relocation differences) | direct calls to `0x22eef90` (side 0, side 1), GOT `memcpy` x3, cleanup drop `0x2312360` |
+| `0x2c31910` | 454 | `lib_pie.rs`: `perp_cancel::m_2c31910` (extension FDE, ExM): out-of-line perp cursor `0x2c68a80`, book callee `(book, b, a, cursor ex, &mut pending, reason)` returning a 3-state byte, marker event push (0x2b8-byte element), flush `(pending, asset / 10_000, cursor ex)`; a code other than 2 checks the dex index against the length at ExM `+0x7d0` (`UnknownPdi` unwrap) and returns error `0xc9` with `(code, wire id)`. Built from its own body (396 / 454 B raw-equal) | direct calls `0x2c68a80`, `0x23cdb30`, `0x2419810`, `0x44e0810` (L1Err drop); GOT `grow_one` `0x64e5a28`, `memcpy`, `unwrap_failed` `0x64df6a0`, `panic_in_cleanup` |
+| `0x55739e0` | 454 | same macro, ExM through cursor `0x55e9f00` (own body, not a twin) | callees `0x55e9f00`, `0x58e0280`, `0x593a7a0`; same bound `+0x7d0` |
+| `0x5573810` | 454 | same macro, ExL through cursor `0x55e9dd0` (own body) | callees `0x55e9dd0`, `0x58e0fa0`, `0x593b2f0`; bound at ExL `+0x1340` |
+| `0x3c059f0` | 499 | `lib_pie.rs`: `pairctx::ob_pair_ctx_t3c059f0` (extension FDE): IndexMap `get` of a pair key (map at owner `+0x90`, single-entry fast path, hasher `0x47172c0`, probe `0x3ed2280`), both asset indices resolved through one `unwrap` helper over 0x158-byte records, each record must hold exactly one id (`Vec` at `+0x50`), one id must be the excluded asset, then `pair_values` and `Result<(NonZeroU64, NonZeroU64), ConvErr>` (errors 4, 0, 0x1e or the conversion code). Built from its own body (474 / 499 B raw-equal) | direct calls `0x47172c0`, `0x3ed2280`, `0x46deb90`; GOT `option::unwrap_failed` `0x64df830`, `panic_bounds_check` `0x64df620` |
+| `0x366ce20` | 990 | `lib_jem.rs`: `sweep::ob_sweep_all_t366ce20` (extension FDE): three `Vec<(usize, u64)>` lists at `+0` / `+0x18` / `+0x30` filtered in place with `retain` by the sweep step, phase flag 0, 1, 2 (one stack byte), output `Vec<String>` at `+0x50`, tag byte at `+0x48` copied once; the sweep environment is built once per list. Built from its own body (948 / 990 B raw-equal) | direct calls `0x3d987f0` (six: two `retain` phases per list); GOT `memmove` `0x64df568` in the three back-shift cleanup pads |
 
-Denominators: 22 / 180 candidate FDEs; 14,535 / 750,257 candidate bytes (1.94%). Before this packet
+Denominators: 29 / 187 candidate FDEs (180 + 7 extension); 17,688 / 753,410 candidate bytes (2.35%).
+At `origin/main @ 160c787018` plus this change, 98 of the 187 (693,981 B) have no window (`uncovered.py`,
+`offline.log`).
+Earlier figures: before this packet
 27 of the 180 were registered. At `origin/main @ b8cd80bb81`, counting every registry shard plus this
 packet, 111 of the 180 (712,275 B) have no window. This is a selected-window count,
 not a census of the order book.
@@ -240,6 +259,10 @@ binary is executed. `register.py` applies the windows to `research/byte-windows.
 
 ## Evidence
 
+- `bodies.bin` keeps the bodies of the 22 pre-extension windows first, at their earlier offsets
+  (`LEGACY_BODY_ORDER` in `census.py`); `RE-006-i3915-orderbook-relocations-wave1/previous.json` froze
+  those offsets. Bodies of later windows are appended in address order (`offline.log`, run n (e)).
+
 Addresses are ELF virtual addresses in `.text`. Window bounds are complete FDEs from
 `tools/fde_extents.py`. Raw comparison output is `windows.json` (`records`, per-window relocation
 lists) and `bodies.bin` (built bodies). A compiled function is compared only against the FDE named
@@ -263,16 +286,71 @@ by its `_t<address>` suffix.
 
 ## Results and limitations
 
-- 22 / 22 registered windows are relocation-qualified; 5 unmatched attempts are recorded in
+- 29 / 29 registered windows are relocation-qualified; 5 unmatched attempts are recorded in
   `windows.json` for this revision (below).
+- `0x366ce20` (`sweep::ob_sweep_all`). Observed: the environment of the matched sweep step
+  (`&(sx, books)`, `&flag`, `&mut out`, `&tag`) is stored once before each list loop; the flag is
+  one stack byte set to 0, 1 and 2; each list loop is the two-phase `Vec::retain` (first phase
+  until the first removal, then the shifting phase), with a back-shift guard whose cleanup pad
+  calls GOT `memmove` and writes the list length (`+0x10` / `+0x28` / `+0x40`). Spelling that
+  reproduces it: an inline per-list helper taking the flag by value and capturing `&mut env`
+  in the `retain` closure; building the environment inside the closure gives a different
+  function (183 B, 262 changed lines; `sweepall_variants.json`, `offline.log`).
+- `0x3c059f0` (`pairctx`). Observed: arguments `(sret, owner, key, skip, books, table)`; `sret`
+  is returned in `rax` (exported). The single-entry map path compares the key with entry `+0x98`;
+  the general path hashes `(owner+0xc8, owner+0xd0, key)` and probes with `&key`, then bounds-checks
+  the index (`panic_bounds_check`) and tests the entries pointer. Both asset lookups share one
+  `option::unwrap_failed` Location; a record qualifies when the length word at `+0x60` is 1 and
+  its id is `*(+0x58)`. `pair_values` gets `&(x, y)` and a four-reference context
+  `(books, &skip, owner, table)`; its result is `[Result<NonZeroU64, ConvErr>; 2]` (tagged
+  layout, as `rustc` 1.95 lays it out) and the caller returns the niche layout of
+  `Result<(NonZeroU64, NonZeroU64), ConvErr>` (`[0] = 0`, code at `+8`). Inferred: the
+  conversion error type also carries codes 4, 0 and 0x1e (so `ConvErr` in `stubs.rs` now has
+  31 variants), and the book word read by `pair_values` is non-zero (`Book::px`). Spellings that
+  reproduce it: the key passed as a temporary (`&{ key }`: its slot is shared with the
+  context, 66 changed lines without it), the context built inside the call (28 lines as its own
+  `let`), `Option::zip` for the two ids (18 lines with a tuple `let else`), and the two
+  `?` in a small inline `join` that takes the result array by value (16 lines with `?` in the
+  body, 8 with a reference or-pattern) (`pairctx_variants.json`, `offline.log`). These are
+  spellings that rebuild the bytes, not recovered source. Shared changes: `cursor::Book` gets a
+  `NonZeroU64` field at `+0x108` and `pair_values` returns `NonZeroU64` values; all 26 earlier
+  windows rebuild unchanged.
+- `0x2c31910` / `0x55739e0` / `0x5573810` (`perp_cancel`). Observed: the perp sibling of the spot op
+  `0x2c31ae0` (registered by `RE-006-node115-orderbook-ws-thinlto`, confirmed here as `_dup_`).
+  Arguments `(sret, ex, asset, a, b, reason)`; the perp cursor is an out-of-line call whose result
+  slot is reused for the marker event; the book callee and the flush both receive the exchange
+  reference held by the cursor; the error path compares `asset / 10_000` with a length at ExM
+  `+0x7d0` / ExL `+0x1340` (the eager `UnknownPdi` value is dropped through `0x44e0810` on success),
+  then maps the asset to a wire id: the asset below 10,000, `u32::MAX` from 99,900,000, otherwise
+  `asset + 100_000` (32-bit add on an out-of-line block); the result tag (`0x1a2` Ok / `0xc9`) is
+  stored once. Inferred: the dex-indexed vector is per-dex metadata (only its length is read).
+  Devices (not recovered source): (1) the bound check and wire id are a plain `pub fn` in another
+  module (`perp_wire::checked_wire_id`), so it is a call before the ThinLTO link and inlined after,
+  like the `asset_of` call of the spot op. Inlining it in the match arm splits the Ok/Err tag store
+  and selects the id with `cmov` (477 B, 97 changed lines). (2) `core::hint::cold_path()` on the
+  `asset + 100_000` arm reproduces the target block placement: 450 B, 18 changed lines without it.
+  (3) `dex == 0` gives the target compare `cmp 0x270f; ja` (`asset < 10_000`: 4 changed lines).
+  Also measured: flush with the outer `ex` 444 B / 54 lines; cursor pattern with `pending` first
+  454 B / 4 lines; `let dex` before the flush 454 B / 6 lines (`perpcancel_variants.json`,
+  `offline.log`). Shared changes: `exchange!` gains the dex-indexed vector field;
+  `perp_cursor!` takes the pending event type separately (`SpotEv2b8`, new in `stubs.rs` with its
+  own `grow_one` instance). All 23 earlier windows rebuild unchanged.
 - `0x22eea60` / `0x22eef90` (`topord`). Observed: both FDEs pick the side map at `book + 0xa8 + 0x20 * (side ^ 1)`,
   take its first entry (ring path inline, tree path through `0x2389af0`), unwrap the level head
   (byte tag) and the slab slot (index below `book + 0x90`, slot word 0 != 2), and copy the 0x110-byte
   order field by field with two heap copies (`count * 8` from `+0x58`, and `count * 32` from `+0x80`
   unless `+0x78` is the `Option` niche). The 20 user bytes at `+0xf8` are read before the first
   `malloc`. Both FDEs call the same callees and load the same three Locations; their callers
-  `0x22f5f50` / `0x22f5ff0` (151 B each, not candidates, not claimed) build the pair (side A, side B)
-  and also rebuild with 0 non-relocation differences in scratch. Order types are those of
+  `0x22f5f50` / `0x22f5ff0` (151 B each, scope extension) build the pair (side A, side B).
+  Both are windows built from their own bodies. Earlier revisions did not claim `0x22f5ff0`:
+  MergeFunctions folded the owner-B `first_opposite` and then the owner-B caller into the A copies,
+  so there was no owner-B caller body, and it is not a twin because its call destination
+  (`0x22eef90`) differs from the canonical's (`0x22eea60`). Device (4), not recovered source: the
+  owner-B `first_opposite` carries `#[target_feature(enable = "sse2")]`, a baseline x86-64
+  feature, so its LLVM function attributes differ and MergeFunctions keeps both copies (in the
+  target the two instances evidently sit in different codegen units). The attribute changes no
+  instruction: `census.py --diff 0x22eef90` and `--diff 0x22f5ff0` both report 0 changed lines, and
+  the owner-B caller reaches it through a closure that inlines to the same direct `call rel32`. Order types are those of
   `RE-006-node115-orderbook-ws-thinlto` (`harness/book/src/order.rs`), which matched the same source in
   another unit (`0x50bcc80` / `0x50bd240`). Devices: (1) the jem shim now declares `_rjem_malloc`,
   `_rjem_mallocx` and `_rjem_sdallocx` (tikv-jemalloc-sys prefixed names). With a plain `malloc`
@@ -283,10 +361,9 @@ by its `_t<address>` suffix.
   ring pointer, as for a callee in another codegen unit. An external declaration gives the same
   code through a GOT call (1317 B). (3) The two copies are one generic function instantiated for
   two phantom owners, so each copy inlines its own clone instances; a `macro_rules!` copy merges the
-  three unwrap panics (one Location per expansion, 1290 B). MergeFunctions folds the identical B
-  instance, so `census.py` registers `0x22eef90` as a twin of `0x22eea60` only after checking that
-  its target bytes are relocation-qualified against the body and every relocated field decodes to
-  the same destination (see `offline.log`). Inferred: one generic getter in `book/mod.rs` over two
+  three unwrap panics (one Location per expansion, 1290 B). Earlier revisions registered
+  `0x22eef90` as a census `TWINS` twin of `0x22eea60`; with device (4) it is built directly (the
+  `TWINS` entry is kept for the check but no longer used). Inferred: one generic getter in `book/mod.rs` over two
   book owners. Unknown: the owner types, field names and what the caller does with the pair.
 - `0x2c2de60` devices: the `orderref` error enum is local to its module (same 0x70-byte
   layout and `Ok` niche 0x1a2 as `err::L1Err`, 60 payload variants) and a second user
@@ -324,6 +401,25 @@ by its `_t<address>` suffix.
   capacity niche first), 69 lines. Inference, not tested further: the original `o` type carries
   a niche at least as large as a Vec capacity, or the record is not built as one aggregate.
   `variants.py ordnew_variants.json` reruns all 14 spellings. No window is claimed; tried spellings are in `offline.log`.
+- Unmatched, localized only: `0x2bee760` (1390 B, `l1/src/books.rs:19:47`, Location also
+  `0x648b9a8`; three direct call sites `0x28d2795`, `0x2913f35`, `0x2bf2e5b`). Not a twin of the perp rest-match `0x2c2c5c0`
+  (1397 B): their call sequences differ. Observed (`offline.log`, full objdump): arguments
+  (exchange, asset); dex = asset / 10000 (`mul 0x346dc5d63886594b`, `shr 0xb`), local = asset -
+  10000 * dex. (1) Perp dex row `ex+0x7c8` (0x510 B, len `+0x7d0`); out of range panics through
+  `Result::unwrap` (message length 0x2b, Location `0x648b9a8`); `L1Err` 0x156 is built and dropped
+  (`0x44e0810`). (2) Search of the dex's `BTreeMap<u64, _>` at row `+0x4c8` (keys at node `+0x10`, len
+  u16 `+0x62`, edges `+0x68`): a hit goes straight to the exit; a miss calls `0x26dbd40` with the
+  vacant handle (map, key, leaf, 0, height) and continues. (3) Books row `ex+0x3ac8` (0x200 B, len
+  `+0x3ad0`; error 0x156 dropped through `0x42320d0`), book `local` (0x120 B, bounds panic
+  Location `0x6437540`); empty pending vector `{0, 8, 0}`; `0x23e8000(book, ex, &pending)`, then
+  `0x2d31e50(row+0x188, asset, ex, &pending)`, flush `0x2419810(pending, dex, ex)`. (4) A
+  `LazyLock`-style once at `0x64f01d8` (init through GOT `0x64df9f0`); dex row again; GOT
+  `0x64e7990(out, dex row, asset, ex)` returns a vector of 0x278-B items; an event context is
+  `0x421dc00(ex+8, ex+0x28, byte ex+0xb9a)` when `*ex == 1`, else zeros, tagged 1;
+  `0x276d4d0(dex, items, len, &ctx, 0, 0x30003, &pending2)`, flush `0x2419810`, each item dropped
+  by `0x23007c0`, buffer freed. Inferred (not proven): a first-time insert of the asset into a
+  per-dex set (halt or delist) that then cancels the book's orders and emits per-item events.
+  No model is built; no window is claimed.
 - Unmatched, localized only: `0x469f430` (991 B, two direct callers `0x3c0933b`/`0x3c09355`
   and `0x3c4ab2c`/`0x3c4ab46` pass a four-reference record, flag 0/1 and the two halves of
   one element) reads the best bid and ask of a book: `assets.get(x.asset).unwrap()`, a
@@ -335,8 +431,61 @@ by its `_t<address>` suffix.
   its result pointer; a private function called directly reproduces this (LLVM
   ArgumentPromotion drops sret on internal functions). Still different: the target merges the
   two conversion failures as flags (or, then cmov of the code) with the result pointer spilled at
-  rsp+0x60 (frame 0x68); the model branches (frame 0x58). No window is claimed; tried spellings
-  are in `offline.log`.
+  rsp+0x60 (frame 0x68); the model branches (frame 0x58). Negative: 25 spellings
+  (`variants.py bbo_variants.json`): the condition as `match`/`if let` (290), conversion
+  results via `?` in order bid then ask (239), one joined `Ok((x, y))` store (232 to 248),
+  `and_then` merges (239 to 243), the conversion typed `Result<(u64, NonZeroU64), E>` as in
+  `stubs.rs` (239 to 247) and a `u8`/enum flag for the target's `cmp al, 1` (245 to 247).
+  The 232-line spelling `join_q_rev` returns the ask error first, which the target's cmov
+  (bid failure selects the bid code) contradicts, so it is not a better model. None reproduces
+  the or/cmov merge or the 0x68 frame. No window is claimed; tried spellings are in `offline.log`.
+- Unmatched, localized only: `0x2c3cf30` (936 B, `l1/src/books.rs:19:47`; twins `0x5598040` /
+  `0x559cd60` have the same LSDA call-site layout at the same offsets, bodies not compared) is the
+  perp book request closure on `ExM`. Observed: depth counter +1 (saturating), perp cursor
+  (`ok_or(L1Err::UnknownPdi)` built and dropped, scratch vec `{0, 8, 0}`, books row 0x200 B,
+  book 0x120 B), book callee `0x23ea310` returning `Result<Pay, Fail>` through a 0x58-byte
+  stack slot, flush `0x2419810`, then `Done` (tag 0xc8, wire asset id at +4) or `Failed`
+  (tag 0x1a2), depth -1. LSDA (`lsda_sites.py 0x2c3cf30`): the flush call site lands on a pad
+  that drops the Result (`0x2c8ff30`), so the response is built after flush; the book-callee pad
+  drops only the pending vector; the books unwrap pad drops the scratch vec and the env's `O1`.
+  The target builds the response in a separate stack local and copies it to the return slot in
+  one common tail (tag, u32 and u64 as phis, then a 32-byte and a 48-byte slice), and only then
+  decrements the depth. `perp_req_model.rs` builds 830 B with 107 changed normalized lines: rustc
+  renames that local to the return place (MIR `debug out => _0`), so each arm stores straight
+  to the return slot. With `-Zinline-mir=no` (diagnostic only, `offline.log`) the local
+  survives because the uninlined `Cell` calls after it have unwind edges that drop it, and the
+  common store tail appears, but after the decrement. A generic out-of-line helper over
+  `X: HasDepth` that calls `ex.depth()` again after `f(ex)` also keeps the local (969 B, 151
+  lines; copy after the decrement, not split into slices). Returning a wrapper of the response
+  (`Option<Resp>` or `Result<Resp, ()>`, niche-packed into the 0x60-byte layout) also keeps the
+  local, because it is moved into a variant field; wrapping it before the decrement
+  (`let res = Some(out); depth -1; res`) reproduces the target order (common store tail, then
+  the decrement) at 919 B / 124 lines with `Failed(Fail)` (130 with `Failed(head, tail)`);
+  wrapping the `map_or_else` value directly (`let res = Some(r.map_or_else(..)); depth -1; res`)
+  gives 901 B / 116 lines with frame 0x158 (target 0x168); a local two-variant enum wrapper gives
+  the same as `Option`. Still different: stack slots (the target reuses the request slot for the
+  32-byte slice and the owned slot for the 48-byte slice) and the Result niche test (the target
+  loads word 0 as a scalar, `neg`/`jno`, and reuses it as the failure's first word; ours tests
+  it in memory and copies it inside a 16-byte vector). The sibling `0x2c3cb80` returns the same
+  response inside a 0x80-byte wrapper at +0x10 with the same tail-then-decrement order. Inference:
+  `0x2c3cf30` returns a niche-packed wrapper of the response; its type is unknown (the caller
+  `0x2c3a010` passes its own return slot through). A destructuring `match` inside the wrapper
+  (`Some(match r { Err(e) => Failed(e.head, e.tail), Ok(p) => Done(id, Pay { k: p.k, s: p.s }) })`)
+  reproduces the scalar niche test (`neg`/`jno` on word 0, reused as the failure's first word)
+  and the 8-byte slice at +8: 976 B / 92 lines; with an 8-aligned padding variant
+  (`Pad([u64; 12])`, so the tail uses `movups` like the target) 976 B / 86 lines, the closest
+  spelling so far (base model 107). Moving `r` whole first (`match { r }`, a closure) loses the
+  niche test again (116). Still different: Ok/Err block order, the [+0x28, +0x30) slice (target
+  keeps it in the 32-byte stack copy, ours carries it in a register), and the flush landing pad
+  (target calls the result drop `0x2c8ff30`; ours inlines it as Err-call plus String free). The
+  target drop tests the Ok payload's first word with `js`/`je` (an `Option<String>`-like
+  capacity niche); typing `Pay.s` as `Option<String>` gives the same 86 lines. Negative: the
+  target tests `a <= 99_899_999` and places the `+100000` block at the end; reordering or
+  restating the wire-id branch gives 86 to 151 lines, and `Head` field shapes (tuple, `[u32; 4]`,
+  two fields) leave 86, as do `Failed(Fail)` arms (whole, rebuilt, destructured). Giving the
+  `Result<Pay, Fail>` drop glue 1, 2 or 4 extra out-of-line users (`rdrop1/2/4`) also leaves 86:
+  the flush pad still inlines the drop.
+  `variants.py perpreq_variants.json` reruns all 63 spellings. No window is claimed.
 - Unmatched, localized only: `0x46a6370` (1260 B, `l1/src/book/book/mod.rs`) computes an
   average fill price of one book side for a notional budget. Observed: it walks the side's
   SmallMap levels in key order (VecDeque of 0x88-B entries or BTreeMap, `Iter::next`
@@ -355,7 +504,9 @@ by its `_t<address>` suffix.
   register allocation and the stack frame. The model keeps the return value in a stack slot
   zeroed at entry, and it splits the in-loop multiply-overflow test into two branches where
   the target keeps `seto/seta/or`. No window is claimed; tried spellings are in `offline.log`.
-- Unmatched, localized only: `0x2c6ad70` (1589 B, `l1/src/books.rs:14:16`; the same shape on
+- Unmatched here, registered by `RE-006-node115-orderbook-cancel-by-id-match` (commit `9b960f4e72`,
+  with `0x55f77c0` / `0x55f8530`; `act_variants.json` keeps the earlier negatives but no longer
+  resolves a built body for `--diff`): `0x2c6ad70` (1589 B, `l1/src/books.rs:14:16`; the same shape on
   ExL is `0x55f77c0` and on ExM with other callees `0x55f8530`, offsets shifted by 0xb70 on ExL;
   both not built here). Observed: arguments (result slot, exchange, mode byte, kind byte, a
   four-reference record user/asset/selector/flag). Unless the mode byte is set or the kind is
@@ -373,7 +524,10 @@ by its `_t<address>` suffix.
   failed, clock) through vtable slot +0x38; on success the word at +0xb58 is incremented
   (saturating). The start `Instant` is then subtracted from a new clock read (`0x5c84210`)
   and the duration is discarded. The `act` module builds 1589 B with 17 non-relocation differing
-  bytes, one instruction placed differently (`census.py --diff 0x2c6ad70`: 2 changed lines). The
+  bytes, one instruction placed differently (`census.py --diff 0x2c6ad70`: 2 changed lines). Since
+  then `0x2c6ad70` is registered by `RE-006-node115-orderbook-cancel-by-id-match`; this packet's
+  model is renamed `ob_timed_dup_2c6ad70` and `--generate` reports it as a comparison only
+  (`CONFIRM ... non-relocation differences 17`: still not a match here, no window from this packet). The
   target loads the observer vtable before computing the `failed` byte (`xor/cmp/setne`), the
   build computes the byte first. Devices (not recovered source, see the module comments): a
   three-variant mode enum (gives `test dl,dl`), a second user of the `L1Err` drop glue (keeps
@@ -384,6 +538,43 @@ by its `_t<address>` suffix.
   post-link GVN). Shared changes: `ExM`/`ExL` gain fields at +0x7c0, +0xb58, +0x4278, +0x42ac
   (ExM offsets), `Book` has its user map at +0x38, and `L1Err` gains 0xc9 and 0x108. All 22
   windows rebuild unchanged. No window is claimed; tried spellings are in `offline.log`.
+- Unmatched, localized only: `0x2c6b3b0` (1813 B, `l1/src/books.rs:14:16`; same skeleton at
+  `0x55f8b70` / `0x55f9290`, not built here). Observed: arguments (result slot, exchange, pointer
+  to a 0xb0-byte closure environment); no mode or kind arguments, the GOT sampling helper
+  `0x1562120(50)` is always called. Environment: a 0x48-byte order record at +0 (an `Option<u64>`
+  at +0, a word at +0x20, the asset index at +0x28, a byte at +0x30), a vector of 0x48-byte
+  elements at +0x48, a 0x38-byte value starting with an optional vector of 32-byte elements at
+  +0x60, and three references at +0x98 / +0xa0 / +0xa8 (two words and the 20 user bytes). After
+  the clock read (`0x5c842e0`) the word at exchange +0xb60 is incremented (saturating) and a
+  0x60-byte placement source is built (the two vectors, then the words behind +0xa0 and +0x98).
+  The asset is looked up in a map at exchange +0x3fc8 (Large variant at capacity niche
+  0x8000000000000000: out-of-line btree search `0x35bd800`, Found = byte 0; Small: out-of-line
+  VecDeque binary search `0x455be80`, 40-byte entries). When absent, `meta[asset]` (+0x90 pairs,
+  bounds Location `l1/src/spot_meta.rs:590:25`) must have a non-zero quote word, else `L1Err`
+  0x66 with the asset and the source is dropped. Otherwise the order, user bytes, source and
+  exchange go by value to `0x22e7ad0` (`Result` of 0x70 B, Ok niche 0x1a2). On Ok: saturating
+  increment at +0xb68; if the observer at +0x4278 is set, the notional is the `Option` word
+  (0 when None) times the +0x20 word, unwrapped (`core::option::unwrap_failed` `0x1680c10`,
+  Location `l1/src/exchange/impl_trading.rs:401:86`) when the multiply overflows or the product
+  is at least `i64::MAX`; `spot_books[asset]` (bounds Location `l1/src/books.rs:14:16`) +0xa8 goes
+  to `0x22f6860` (sret, two words); the observer is reloaded and vtable slot +0x28 gets (user,
+  byte, notional / 1e8, `Option<f64>` = midpoint of the two words / the +0x20 word - 1.0, None
+  when either word or the midpoint is 0, clock). The midpoint is `(a & b) + ((a ^ b) >> 1)`
+  without an overflow check (the x86 expansion of an unsigned average). On Err: slot +0x30 gets
+  (user, &result, clock). Then the timing start is subtracted as in `0x2c6ad70`. Constants: 1e8 at
+  `0x458cd0`, -1.0 at `0x458dc8`. The `plc` module builds 1851 B with 487 changed normalized lines
+  (`census.py --diff 0x2c6b3b0`). Reproduced: the out-of-line searches, the niche constant
+  derived from `0x7ffffffffffffffe`, the branch-free notional (`cmovne` on the tag,
+  `tag & overflow`), the sign-bit drop test of the source and the read of the +0x98 word before
+  the vector copies. Still different: the target copies the two vectors into the source with
+  memcpy from the environment (the build stores scalars it loaded earlier); the target branches
+  on `tag & overflow` before comparing with `i64::MAX - 1` (the build merges both, and the merged
+  branch is marked unlikely); the target computes the midpoint and the slippage without
+  branches after the observer reload (the build branches before it); register allocation (the
+  0x248-byte frame is the same). Shared changes: `ExM`/`ExL` gain counters at +0xb60/+0xb68 (ExM offsets) and the
+  listed-asset map at books+0x4f0, `Book` has its quote state at +0xa8, the observer trait gains
+  the two slot signatures, and `L1Err` gains 0x66. All 22 windows rebuild unchanged. No window
+  is claimed; variant rebuilds are in `plc_variants.json` and `offline.log`.
 - Source text that reproduces a body is not unique. The codegen-unit placement, enum
   representations and helper shapes are devices chosen to match and are not recovered source.
 - Not measured: data, vtables, unwind tables, callee identity behind relocation fields.

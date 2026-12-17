@@ -20,12 +20,15 @@ stores them in a last section of `ledgers.bin`, which is part of the state root:
 
 | Input | Evidence |
 | --- | --- |
-| Size decimals, oracle price, price band, first margin tier | [perp-orders](../RE-010-node115-exchange-perp-orders/README.md), `0x28946b0` |
-| Mark price for the price gate, open order count | [perp-match-entry](../RE-010-node115-exchange-perp-match-entry/README.md), `0x4488e00` |
+| Size decimals, mark price, price band, first margin tier | [perp-orders](../RE-010-node115-exchange-perp-orders/README.md), `0x28946b0` |
+| Oracle price for the price gate, open order count | [perp-match-entry](../RE-010-node115-exchange-perp-match-entry/README.md), `0x4488e00` |
 | Next order ID, with a second ID for a late rejection | [perp-order-ids](../RE-010-node115-exchange-perp-order-ids/README.md), `0x23eaa98` |
 | Margin tiers, cross balance, two size limits | [perp-trade-limits](../RE-010-node115-exchange-perp-trade-limits/README.md), `0x447fe90` |
 | Open-order margin of each account | [perp-rest-risk](../RE-010-node115-exchange-perp-rest-risk/README.md), `0x4483bb0`, `0x4487db0` |
 | Attempt and success counters | [placement-gate](../RE-010-node115-exchange-placement-gate/README.md), `0x2c6a640` |
+
+This table first had the two prices the wrong way round, as did the code
+([correction](../RE-010-i3929-perp-prices/README.md)).
 
 An `order` action goes through `Exchange::submit_ordinary_perp_orders`,
 `stage_perp_limit` and `insert_reserved_perp_rest`. A cancel on a listed market

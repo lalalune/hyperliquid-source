@@ -31,6 +31,16 @@ class TestEvmRpcI3922ForwarderResponseDrops115(unittest.TestCase):
     def test_registry_entries(self):
         shard = json.loads((REPO_ROOT / "research" / "byte-windows" / "fp-evm-rpc.json").read_text(encoding="utf-8"))
         rec = json.loads((PACKET_DIR / "records.json").read_text(encoding="utf-8"))
+        # These six windows still use Wave 1. The other nine use the compiler
+        # packet directly, including the seven restored after #11234.
+        promoted = {0x174D2A0: 90, 0x174D300: 91, 0x174DE10: 93,
+                    0x174E5D0: 96, 0x174E620: 97, 0x174E670: 98}
+        wave = PACKET_DIR.parent / "RE-011-i3922-evm-rpc-relocations-wave1-115"
+        evidence = (wave / "comparison.json").relative_to(REPO_ROOT).as_posix()
+        report = json.loads((wave / "comparison.json").read_bytes())
+        placed = (wave / "placed.bin").read_bytes()
+        self.assertEqual(hashlib.sha256(placed).hexdigest(), report["placed_sha256"])
+        original = (PACKET_DIR / "records.json").relative_to(REPO_ROOT).as_posix()
         for i, start in enumerate(STARTS):
             hits = [w for w in shard["windows"] if w["start"] == start]
             self.assertEqual(len(hits), 1, hex(start))
@@ -38,22 +48,41 @@ class TestEvmRpcI3922ForwarderResponseDrops115(unittest.TestCase):
             self.assertEqual(hits[0]["component"], "evm-rpc")
             self.assertEqual(hits[0].get("dependency"), "vendored-crates")
             current = hits[0]
-            if start in {0x174E090, 0x174FE20, 0x174F360, 0x174D520, 0x174DEF0, 0x174EFF0, 0x174F040}:
-                part = {0x174E090: "body", 0x174FE20: "extra", 0x174EFF0: "http", 0x174F040: "http"}.get(start, "forwarder")
-                packet = f"research/work-items/RE-002-node115-hashbrown-hyper-{part}-link/"
-                self.assertEqual(current["evidence"], packet + "linked-comparison.json")
-                self.assertIsNone(current["relocations"])
-                src = current["source"]
-                self.assertEqual(src["path"], packet + "linked-code.bin")
-                code = (REPO_ROOT / src["path"]).read_bytes()
-                linked = code[src["offset"]:src["offset"] + src["length"]]
-                self.assertEqual(len(linked), current["end"] - start)
-                self.assertEqual(hashlib.sha256(linked).hexdigest(), rec["records"][i]["target_body_sha256"])
-                for key in ("id", "component", "start", "end", "target", "target_body_sha256"):
+            row = rec["records"][i]
+            self.assertEqual(current["target_body_sha256"], row["target_body_sha256"])
+            if start in promoted:
+                index = promoted[start]
+                active = report["records"][index]
+                result = report["windows"][index]
+                self.assertEqual(current["evidence"], evidence)
+                for key in ("id", "start", "end"):
+                    self.assertEqual(current[key], active[key])
                     self.assertEqual(current[key], current["prior_candidate"][key])
+                self.assertEqual(result["target_sha256"], row["target_body_sha256"])
+                self.assertEqual(result["template_offset"], row["source_offset"])
+                off = active["source_offset"]
+                body = placed[off:off + row["size"]]
+                self.assertEqual(hashlib.sha256(body).hexdigest(), active["source_body_sha256"])
+                self.assertEqual(current["source"], {
+                    "path": (wave / "placed.bin").relative_to(REPO_ROOT).as_posix(),
+                    "encoding": "binary", "offset": off, "length": len(body),
+                    "body_sha256": active["source_body_sha256"],
+                })
+                fields = result["placed_relocations"] + active["relocations"]
+                self.assertEqual(sorted((f["offset"], f["kind"], f["addend"]) for f in fields),
+                                 sorted((f["offset"], f["type"], f["addend"]) for f in row["relocations"]))
+                if active["relocations"]:
+                    self.assertEqual(current["relocations"],
+                                     {"path": evidence, "pointer": ["records", index, "relocations"]})
+                else:
+                    self.assertNotIn("relocations", current)
+                    self.assertEqual(active["source_body_sha256"], row["target_body_sha256"])
                 current = current["prior_candidate"]
-                self.assertEqual(current["source"]["body_sha256"], rec["records"][i]["source_body_sha256"])
-            self.assertEqual(current["relocations"]["pointer"], ["records", i, "relocations"])
+            self.assertEqual(current["evidence"], original)
+            self.assertEqual(current["target_body_sha256"], row["target_body_sha256"])
+            self.assertEqual(current["source"]["body_sha256"], row["source_body_sha256"])
+            self.assertEqual(current["source"]["offset"], row["source_offset"])
+            self.assertEqual(current["relocations"], {"path": original, "pointer": ["records", i, "relocations"]})
         self.assertEqual(rec["summary"]["total_bytes"], 2906)
         self.assertEqual(rec["records"][14]["source_offset"], 2673)
         self.assertEqual(rec["records"][13]["source_offset"], 2447)

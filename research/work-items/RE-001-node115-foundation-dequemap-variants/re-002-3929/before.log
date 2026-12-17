@@ -1,0 +1,34 @@
+0b77aa17e1652ebc341d2cbe7e65e028b027ce86
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+Python 3.12.3
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+test_complete_fdes_and_local_callees (__main__.DequemapVariants.test_complete_fdes_and_local_callees) ... ok
+test_pins (__main__.DequemapVariants.test_pins) ... ok
+test_recompare_bindings_and_negative_control (__main__.DequemapVariants.test_recompare_bindings_and_negative_control) ... FAIL
+test_registered_canonicals_reproduced (__main__.DequemapVariants.test_registered_canonicals_reproduced) ... ok
+
+======================================================================
+FAIL: test_recompare_bindings_and_negative_control (__main__.DequemapVariants.test_recompare_bindings_and_negative_control)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_foundation_dequemap_variants_115.py", line 73, in test_recompare_bindings_and_negative_control
+    self.assertEqual(w['relocations']['pointer'], ['records', i, 'relocations'])
+AssertionError: Lists differ: ['records', 88, 'relocations'] != ['records', 10, 'relocations']
+
+First differing element 1:
+88
+10
+
+- ['records', 88, 'relocations']
+?             ^^
+
++ ['records', 10, 'relocations']
+?             ^^
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.363s
+
+FAILED (failures=1)
+exit 1

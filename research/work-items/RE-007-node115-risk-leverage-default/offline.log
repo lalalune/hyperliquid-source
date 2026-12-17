@@ -1,0 +1,12 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 research/work-items/RE-007-node115-risk-leverage-default/verify.py --rebuild
+RE-007-node115-risk-leverage-default a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x448b970..0x448b9cd: target FDE 93 B, built leverage_default::AssetEntry::is_default 93 B, all bytes outside one call operand agree; target direct calls ['0x420adb0']; build calls ['leverage_default::default_leverage'], rebuilt twice identical
+exit 0
+$ python3 research/work-items/RE-007-node115-risk-leverage-default/verify.py
+RE-007-node115-risk-leverage-default a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x448b970..0x448b9cd: target FDE 93 B, built leverage_default::AssetEntry::is_default 93 B, all bytes outside one call operand agree; target direct calls ['0x420adb0']; build calls ['leverage_default::default_leverage']
+exit 0
+$ python3 -m unittest tests/test_risk_leverage_default_115.py
+...
+Ran 3 tests in 5.326s
+OK

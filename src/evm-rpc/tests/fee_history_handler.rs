@@ -58,6 +58,7 @@ fn transaction(
             tx_index: index,
             status: 1,
             gas_used: 0,
+            blob_gas_price: None,
             cumulative_gas_used,
             logs: Vec::new(),
         },
@@ -428,6 +429,61 @@ fn positional_newest_still_rejects_bad_selectors_before_zero_shortcut() {
         "0X10000000000000000",
     ] {
         let params = format!(r#"[0,"{text}"]"#);
+        let response = fee_history(stored(&[]), &params);
+        assert!(
+            response.contains(r#""code":-32602"#),
+            "{params} -> {response}"
+        );
+    }
+}
+
+#[test]
+fn reward_option_omitted_or_null_skips_the_field() {
+    // #115 0x1e52d54 maps the unseen sentinel to the same word as decoded null.
+    let expected = fee_history(stored(&[5, 6]), r#"[2,"0x6"]"#);
+    assert!(expected.ends_with(r#""oldestBlock":"0x5"}}"#), "{expected}");
+    assert!(!expected.contains(r#""reward":"#));
+    for params in [
+        r#"[2,"0x6",null]"#,
+        r#"{"blockCount":2,"newestBlock":"0x6"}"#,
+        r#"{"rewardPercentiles":null,"block_count":2,"newest_block":"0x6"}"#,
+        r#"{"newestBlock":"0x6","reward_percentiles":null,"blockCount":"0x2"}"#,
+    ] {
+        assert_eq!(fee_history(stored(&[5, 6]), params), expected, "{params}");
+    }
+}
+
+#[test]
+fn reward_option_present_keeps_one_row_per_block() {
+    for (params, rows) in [
+        (r#"[2,"0x6",[]]"#, "[[],[]]"),
+        (
+            r#"{"newest_block":"0x6","block_count":2,"reward_percentiles":[]}"#,
+            "[[],[]]",
+        ),
+        (
+            r#"{"rewardPercentiles":[50],"extra":null,"blockCount":2,"newestBlock":"0x6"}"#,
+            r#"[["0x0"],["0x0"]]"#,
+        ),
+    ] {
+        let response = fee_history(stored(&[5, 6]), params);
+        let suffix = format!(r#""oldestBlock":"0x5","reward":{rows}}}}}"#);
+        assert!(response.ends_with(&suffix), "{params} -> {response}");
+    }
+}
+
+#[test]
+fn reward_option_null_still_counts_as_seen_before_zero_shortcut() {
+    // 0x1e52a73 accepts only the unseen sentinel, including across aliases.
+    for fields in [
+        r#""rewardPercentiles":null,"reward_percentiles":[]"#,
+        r#""reward_percentiles":null,"reward_percentiles":null"#,
+        r#""rewardPercentiles":false"#,
+        r#""rewardPercentiles":[null]"#,
+        r#""block_count":0"#,
+        r#""newest_block":"0x6""#,
+    ] {
+        let params = format!(r#"{{"blockCount":0,"newestBlock":"0x6",{fields}}}"#);
         let response = fee_history(stored(&[]), &params);
         assert!(
             response.contains(r#""code":-32602"#),

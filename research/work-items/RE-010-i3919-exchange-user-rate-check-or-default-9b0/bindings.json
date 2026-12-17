@@ -1,0 +1,93 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "1.95.0",
+  "records": [
+    {
+      "name": "user_rate_check_or_default_9b0",
+      "start": 81097440,
+      "end": 81097662,
+      "source_offset": 0,
+      "source_body_sha256": "4acf38f8b83e50a9aaad4c40bc8a17a4d394bd7257b878bdbbaf9d2407cbbd77",
+      "target_body_sha256": "bb90b33dc589827becd309091a5846000bd3b13b3bc2f7c804a82b98e936fc84",
+      "target_hex": "554157415641554154534883ec484989d64889f248893c24418b466889442410498b46604889442408498db6b00900004c8d7c24184c89ffe8b3d319004c89ffe87b4dad004989c7498b9628070000498b8e300700004d8ba6380700004d8bae40070000488b1de5dd7801488d6c24084889c74889eeffd34989d889c3498d7f184889ee4c89e24c89e941ffd084db750866b9860184c0742f498b473048ffc048c7c1ffffffff480f44c149894730498b86a80a000048ffc0480f44c1498986a80a000066b9a201488b04246689084883c4485b415c415d415e415f5dc3",
+      "relocations": [
+        {
+          "offset": 57,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 65,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 103,
+          "kind": 9,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 57,
+          "kind": 4,
+          "symbol": "_ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$5entry",
+          "address": "0x4ef46d0"
+        },
+        {
+          "offset": 65,
+          "kind": 4,
+          "symbol": "_ZN8indexmap3map4core5entry18Entry$LT$K$C$V$GT$10or_default",
+          "address": "0x582c0a0",
+          "callee_window": "node115-w21-ihb-582c0a0"
+        },
+        {
+          "offset": 103,
+          "kind": 9,
+          "symbol": "_ZN12node115_base12bucket_guard14period_counter13PeriodCounter6record",
+          "address": "0x64e5130",
+          "slot_value": "0x420bdc0",
+          "callee_window": "node115-fp-foundation-period-counter-420bdc0"
+        }
+      ],
+      "comparison": {
+        "bytes": 222,
+        "raw_equal_bytes": 212,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 210,
+        "equal_non_relocation_bytes": 210,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          57,
+          58,
+          59,
+          65,
+          66,
+          67,
+          103,
+          104,
+          105,
+          106
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 210,
+        "linked operand": 12,
+        "source symbol": 3
+      },
+      "direct_callers": [
+        "0x557c05c",
+        "0x557c207"
+      ],
+      "caller_windows": [
+        "unregistered FDE 0x557ac40",
+        "unregistered FDE 0x557ac40"
+      ]
+    }
+  ]
+}

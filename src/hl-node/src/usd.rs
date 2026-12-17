@@ -20,7 +20,8 @@ use exchange::action_dispatch::selection::{
 use exchange::action_dispatch::transfers::{Transfer, parse_address};
 use exchange::orchestrator::PerpDexClearinghouse;
 use l1_shared::decimal_scaler::scale_usdc_w1;
-use node115_quantity_source::{Account, Context, quantity};
+use node115_assets::PerpAsset;
+use node115_quantity_source::{Account, Context, Position, quantity};
 
 /// The tag words of router arms 40 and 51.
 const USD_SEND: u64 = 0x86 + 40;
@@ -42,8 +43,7 @@ const ACTIVATION_FEE: u64 = 1_000_000;
 pub(crate) const NATIVE_SYSTEM: Address = [0x22; 20];
 
 /// Move between the spot and the perpetual balance of one account. The outer
-/// error refuses the block, and the inner one is a #115 tag. The account must
-/// have no position.
+/// error refuses the block, and the inner one is a #115 tag.
 pub(crate) fn class_transfer(
     house: &mut PerpDexClearinghouse,
     spot: &mut SpotClearinghouse,
@@ -58,7 +58,7 @@ pub(crate) fn class_transfer(
     let strings = [(8, amount.as_bytes())];
     let action = ActionView { strings: &strings, ..ActionView::inline(&bytes) };
 
-    let mut accounts = AccountState { weight_ledger: Some(perp_side(house, user)), ..Default::default() };
+    let mut accounts = AccountState { weight_ledger: Some(perp_side(house, user)?), ..Default::default() };
     // The price only scales a per-user counter that is not stored here.
     accounts.vaults.price = Some(0.0);
     accounts.rewards.spot = std::mem::take(spot);
@@ -78,19 +78,27 @@ pub(crate) fn class_transfer(
     tagged(result.map(drop))
 }
 
-/// The perpetual balance of `user`, and what `0x446bdd0` takes off it: the
-/// margin of resting orders, at +0x48 of the user in the table at +0xa8.
-fn perp_side(house: &PerpDexClearinghouse, user: Address) -> Context {
-    let account = house.funding.accounts.get(&user);
-    let base = account.map(|a| Account { base: a.cross_balance, positions: vec![] });
+/// The perpetual balance and the positions of `user`, and what `0x446bdd0`
+/// takes off them: the margin of resting orders, at +0x48 of the user in the
+/// table at +0xa8.
+fn perp_side(house: &PerpDexClearinghouse, user: Address) -> Result<Context, String> {
+    let mut base = None;
+    if let Some(account) = house.funding.accounts.get(&user) {
+        let mut positions = Vec::new();
+        for (&key, position) in account.positions.iter().filter(|(_, p)| p.size != 0) {
+            let terms = house.margin.terms.get(&(user, PerpAsset(key)));
+            let divisor = terms.ok_or("a position without a leverage")?.leverage;
+            positions.push(Position { key, tag: position.margin_mode.into(), divisor, size: position.size });
+        }
+        base = Some(Account { base: account.cross_balance, positions });
+    }
     let reserve = house.margin.leverage_index.get(&user).map(|state| state.aggregate);
-    Context {
+    Ok(Context {
         accounts: base.map(|account| (user, account)).into_iter().collect(),
         reserves: reserve.map(|held| (user, held)).into_iter().collect(),
-        // Only positions read these two.
-        oracles: Vec::new(),
-        cap: 1,
-    }
+        oracles: house.oracle_prices.clone(),
+        cap: house.margin.max_cross_leverage,
+    })
 }
 
 pub(crate) fn tagged<T>(result: Result<T, DispatchError>) -> Result<Result<T, u16>, String> {
@@ -152,15 +160,16 @@ pub(crate) struct Send {
 }
 
 /// Send from one perpetual balance to another (`0x2457b20`, `0x2bfb080`). The
-/// errors are as above.
+/// errors are as above. `unpaid` is the mark in `activation_fee`. Returns the
+/// fee, which is debited here and which the caller has to share out.
 pub(crate) fn send(
     house: &mut PerpDexClearinghouse,
     spot: &SpotClearinghouse,
     last_sends: &mut BTreeMap<Address, u64>,
     native_token: Option<usize>,
-    user: Address,
+    (user, unpaid): (Address, bool),
     request: &Send,
-) -> Result<Result<(), u16>, String> {
+) -> Result<Result<u64, u16>, String> {
     let mut bytes = [0; 0x78];
     bytes[..8].copy_from_slice(&USD_SEND.to_le_bytes());
     bytes[0x18..0x20].copy_from_slice(&(request.destination.len() as u64).to_le_bytes());
@@ -199,41 +208,41 @@ pub(crate) fn send(
         Err(tag) => return Ok(Err(tag)),
     };
 
-    let fee = activation_fee(house, spot, user, to);
+    let fee = activation_fee(house, spot, (user, unpaid), to);
     // `0x4482740`, with both comparisons before any change.
     if units <= fee {
         return Ok(Err(TAG_LESS_THAN_FEE));
     }
-    let available = quantity(&perp_side(house, user), user).map_err(|e| format!("{e:?}"))?;
-    if available < units {
+    if withdrawable(house, user)? < units {
         return Ok(Err(TAG_NOT_WITHDRAWABLE));
-    }
-    if fee != 0 {
-        // `0x4482950` shares it among validators and fee routes.
-        return Err("the fee for a new account is not implemented".into());
     }
     let delta = i64::try_from(units).map_err(|_| "amount out of range")?;
     let funding = &mut house.funding.accounts;
     let from = &mut funding.entry(user).or_default().cross_balance;
     *from = from.saturating_sub(delta);
     let balance = &mut funding.entry(to).or_default().cross_balance;
-    *balance = balance.saturating_add(delta);
+    *balance = balance.saturating_add(delta - fee as i64);
     last_sends.insert(user, at);
-    Ok(Ok(()))
+    Ok(Ok(fee))
+}
+
+/// `0x446bdd0`, what can leave the perpetual balance of `user`.
+pub(crate) fn withdrawable(house: &PerpDexClearinghouse, user: Address) -> Result<u64, String> {
+    quantity(&perp_side(house, user)?, user).map_err(|e| format!("{e:?}"))
 }
 
 /// `0x2bfad60`. An account is new if it has no row in the perpetual or the spot
-/// table. Two inputs of #115 are not stored here: the contract linked to the
-/// first token, whose sends are free, and the mark of accounts it has funded,
-/// which pay for their first send to anyone.
+/// table. A sender with the mark of `L1Validators::unpaid` pays for a send to
+/// anyone. One input of #115 is not stored here: the contract linked to the
+/// first token, whose sends are free and mark the accounts they make.
 pub(crate) fn activation_fee(
     house: &PerpDexClearinghouse,
     spot: &SpotClearinghouse,
-    from: Address,
+    (from, unpaid): (Address, bool),
     to: Address,
 ) -> u64 {
     let known = house.funding.accounts.contains_key(&to) || spot.user_states.contains_key(&to);
-    let free = exempt(&to) || known || is_token_system(&to) || exempt(&from);
+    let free = exempt(&to) || !unpaid && (known || is_token_system(&to)) || exempt(&from);
     if free { 0 } else { ACTIVATION_FEE }
 }
 
@@ -287,13 +296,13 @@ mod tests {
             Self { house, spot: SpotClearinghouse::default(), last: BTreeMap::new(), native: Some(1) }
         }
 
-        fn send(&mut self, from: Address, to: Address, amount: &str, time: u64) -> Result<Result<(), u16>, String> {
+        fn send(&mut self, from: Address, to: Address, amount: &str, time: u64) -> Result<Result<u64, u16>, String> {
             self.send_text(from, &crate::engine::format_hex_20(&to), amount, time)
         }
 
-        fn send_text(&mut self, from: Address, to: &str, amount: &str, time: u64) -> Result<Result<(), u16>, String> {
+        fn send_text(&mut self, from: Address, to: &str, amount: &str, time: u64) -> Result<Result<u64, u16>, String> {
             let request = Send { destination: to.into(), amount: amount.into(), time };
-            send(&mut self.house, &self.spot, &mut self.last, self.native, from, &request)
+            send(&mut self.house, &self.spot, &mut self.last, self.native, (from, false), &request)
         }
 
         fn balance(&self, user: Address) -> Option<i64> {
@@ -305,18 +314,18 @@ mod tests {
     fn each_send_is_later_than_the_last() {
         let mut s = State::new();
         assert_eq!(s.send(USER, KNOWN, "1", 0), Ok(Err(0x5d)));
-        assert_eq!(s.send(USER, KNOWN, "1", 10), Ok(Ok(())));
+        assert_eq!(s.send(USER, KNOWN, "1", 10), Ok(Ok(0)));
         assert_eq!(s.send(USER, KNOWN, "1", 10), Ok(Err(0x5d)));
         assert_eq!(s.send(USER, KNOWN, "1", 9), Ok(Err(0x5d)));
         // A refused send does not count, and neither does one to the account.
         assert_eq!(s.send(USER, USER, "1", 50), Ok(Err(0xed)));
-        assert_eq!(s.send(KNOWN, USER, "0.5", 1), Ok(Ok(())));
-        assert_eq!(s.send(USER, KNOWN, "1", 11), Ok(Ok(())));
+        assert_eq!(s.send(KNOWN, USER, "0.5", 1), Ok(Ok(0)));
+        assert_eq!(s.send(USER, KNOWN, "1", 11), Ok(Ok(0)));
         assert_eq!((s.balance(USER), s.balance(KNOWN)), (Some(3_500_000), Some(1_500_000)));
         assert_eq!(s.last, [(USER, 11_000), (KNOWN, 1_000)].into());
         let end = u64::MAX / 1_000;
         assert_eq!(s.send(USER, KNOWN, "1", end + 1), Ok(Err(0xca)));
-        assert_eq!(s.send(USER, KNOWN, "1", end), Ok(Ok(())));
+        assert_eq!(s.send(USER, KNOWN, "1", end), Ok(Ok(0)));
     }
 
     #[test]
@@ -334,13 +343,14 @@ mod tests {
         assert_eq!(s.send(USER, NATIVE_SYSTEM, "9", 1), Ok(Err(0x15f)));
         assert_eq!(s.send(USER, prefixed(0x20, 0), "9", 1), Ok(Err(0x15f)));
         assert_eq!(s.send(USER, KNOWN, "4.000001", 1), Ok(Err(0x34)));
-        assert_eq!(s.send(USER, KNOWN, "4", 1), Ok(Ok(())));
+        assert_eq!(s.send(USER, KNOWN, "4", 1), Ok(Ok(0)));
         assert_eq!((s.balance(USER), s.balance(KNOWN)), (Some(1_000_000), Some(4_000_000)));
     }
 
     #[test]
     fn only_new_accounts_have_a_fee() {
-        let fee = |from, to| activation_fee(&State::new().house, &SpotClearinghouse::default(), from, to);
+        let fee_of = |from, to| activation_fee(&State::new().house, &SpotClearinghouse::default(), from, to);
+        let fee = |from, to| fee_of((from, false), to);
         assert_eq!((fee(USER, NEW), fee(USER, KNOWN)), (1_000_000, 0));
         let ends = [(0x20, 99_999), (0x30, 1_000_000), (0x31, 1_000_000), (0x32, 99_999)];
         for (prefix, end) in ends {
@@ -352,18 +362,26 @@ mod tests {
             assert_eq!(fee(prefixed(prefix, 0), NEW), want);
         }
 
+        // An account made by a deposit pays for its first send to anyone.
+        let first = |from, to| fee_of((from, true), to);
+        assert_eq!((first(USER, KNOWN), first(USER, prefixed(0x20, 0))), (1_000_000, 1_000_000));
+        assert_eq!((first(USER, prefixed(0x30, 0)), first(prefixed(0x30, 0), KNOWN)), (0, 0));
+
         let mut s = State::new();
         assert_eq!(s.send(USER, NEW, "1", 1), Ok(Err(0x5e)));
         assert_eq!(s.send(USER, NEW, "4.000001", 1), Ok(Err(0x34)));
-        assert!(s.send(USER, NEW, "1.000001", 1).unwrap_err().contains("not implemented"));
         assert_eq!((s.balance(USER), s.balance(NEW), s.last.len()), (Some(5_000_000), None, 0));
+        // The receiver gets what the fee leaves.
+        let mut paid = State::new();
+        assert_eq!(paid.send(USER, NEW, "1.000001", 1), Ok(Ok(1_000_000)));
+        assert_eq!((paid.balance(USER), paid.balance(NEW)), (Some(3_999_999), Some(1)));
         // A spot row is enough to be known.
         s.spot.user_states.entry(NEW).or_default();
-        assert_eq!(s.send(USER, NEW, "1", 1), Ok(Ok(())));
+        assert_eq!(s.send(USER, NEW, "1", 1), Ok(Ok(0)));
         assert_eq!(s.balance(NEW), Some(1_000_000));
         // If the native token is the first, it has the other system address.
         s.native = Some(0);
         assert_eq!(s.send(USER, NATIVE_SYSTEM, "1", 2), Ok(Err(0x15f)));
-        assert_eq!(s.send(USER, prefixed(0x20, 0), "1", 2), Ok(Ok(())));
+        assert_eq!(s.send(USER, prefixed(0x20, 0), "1", 2), Ok(Ok(0)));
     }
 }

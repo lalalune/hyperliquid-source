@@ -79,8 +79,24 @@ pub fn credited_lane(side: u8, marker: u8) -> usize {
     usize::from(marker == side)
 }
 
+/// Perp DEXes contributing to both sides of daily tier selection, in storage order.
+/// Supply (DEX word at +0x50, DEX) pairs and read windows *after* filtering:
+/// the account loop at 0x54c2e40 skips even the user lookup, and the exchange
+/// loop at 0x54c7d40 skips the call to 0x5b015a0. Mode is the byte at +0xb9a.
+pub fn tier_perps<T>(
+    mode: u8,
+    perps: impl IntoIterator<Item = (u64, T)>,
+) -> impl Iterator<Item = T> {
+    const MASK: u64 = 0x1ca0_1000_0004_0001;
+    perps.into_iter().filter_map(move |(word, dex)| {
+        let included =
+            mode != 2 || (word <= 60 && MASK & (1 << word) != 0) || matches!(word, 108..=109);
+        included.then_some(dex)
+    })
+}
+
 /// One account's windows: the spot clearinghouse row (`+0x20`) and one row per included perp
-/// DEX (`+0x28`). DEX inclusion under exchange mode 2 is the caller's responsibility.
+/// DEX (`+0x28`). Use [`tier_perps`] before computing the perp windows.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct AccountWindows {
     pub spot: (u64, u64),
@@ -108,7 +124,7 @@ pub fn account_volume(
 
 /// `0x54c7ce0..0x54c7dff`: the exchange-wide lane passed to `0x54c2af0` in `r8`. `spot` is
 /// the `0x5b012a0` window (doubled, saturating, when tracker `+0xac` is set) and `perps` the
-/// `0x5b015a0` windows of the included DEXes, added in order with saturation.
+/// `0x5b015a0` windows of [`tier_perps`], added in order with saturation.
 pub fn exchange_volume(
     spot: u64,
     weigh_spot: bool,

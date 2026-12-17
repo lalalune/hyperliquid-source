@@ -18,6 +18,8 @@ DECODE = 0x4D99190
 VTABLES = {0x64512A0: (0x2D46F90, 0x2DF6070, 0x2DD68B0, 0x40), 0x64AA768: (0x5613A70, 0x562F740, 0x561FCC0, 0x40),
            0x64AA7A8: (0x5614960, 0x562ABD0, 0x561FED0, 0x50), 0x6400530: (0x15B80E0, 0x15BB300, 0x15B8FD0, 0x58),
            0x64512C0: (0x2D47710, 0x2DF41C0, 0x2DD5F80, 0x30)}
+# They share a source body with a registered window but reach other callees.
+RETIRED = {0x5613A70, 0x561FCC0}
 
 
 def sha(data):
@@ -85,8 +87,10 @@ class AbciStateDecodeThread115(unittest.TestCase):
 
     def test_windows_are_disjoint_and_only_the_decoder_is_first_party(self):
         mine = {w["start"]: w for w in self.windows if w["id"].startswith(PREFIX)}
-        self.assertEqual(set(mine), set(self.records))
+        self.assertEqual(set(mine), set(self.records) - RETIRED)
         for start, r in self.records.items():
+            if start in RETIRED:
+                continue
             over = [o for o in self.windows if o["target"] == "node115" and o["start"] < r["end"] and o["end"] > start]
             self.assertEqual([(o["id"], o["end"]) for o in over], [(mine[start]["id"], r["end"])])
             tag = None if start == DECODE else "rust-core" if r["role"].endswith(("_drop", "_call")) else "rust-std"

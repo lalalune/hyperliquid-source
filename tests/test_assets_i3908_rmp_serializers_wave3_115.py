@@ -104,12 +104,14 @@ class AssetsRmpSerializersWave3Tests(unittest.TestCase):
         base_scoped["windows"] = assets_windows
         base_scoped["evidence_sha256"] = base_ev
 
+        retired_path = ROOT / "research/work-items/RE-004-node115-rule-h-retire/retired.json"
+        retired_ids = {r["id"] for r in json.loads(retired_path.read_text(encoding="utf-8"))["retired"]}
         net_new = []
         net_new_bytes = 0
         for idx, rec in enumerate(recs):
             wid = rec["id"]
             start, end = int(rec["start"]), int(rec["end"])
-            if wid in existing_ids:
+            if wid in existing_ids or wid in retired_ids:
                 continue
             self.assertFalse(
                 _overlaps_existing(start, end, existing_spans),

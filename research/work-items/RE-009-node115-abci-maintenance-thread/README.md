@@ -21,7 +21,7 @@ first-party abci.** No gate changes.
 | drop of the closure | 0x2deff30 0x2df41c0 0x562de30 | 3 x 126 | 98/98 |
 
 0x2deff30 and 0x2df41c0 already have windows (`node115-i3929-hse-*`) and are not registered
-again. This packet binds their calls and lists them under `already_registered`, not under `records`.
+again. This packet binds their calls.
 
 ## Observations
 
@@ -52,6 +52,13 @@ again. This packet binds their calls and lists them under `already_registered`, 
   two std functions differ, so the calls are bound by symbol only.
 - The local panic count is at thread offset -1120 in all twelve bodies. LSDA and unwind metadata
   are not compared.
+
+## Windows without credit
+
+0x2e05b40, 0x56141f0, 0x56150d0, 0x56438e0 (5,016 bytes) no longer have a registry window. Each body equals a registered one outside the
+relocation fields, but its calls reach other copies of the callees. One source body takes credit for
+one set of destinations only (see `RE-001-node115-shared-source-rule-h-census`). The comparison
+above stays valid.
 
 ## Evidence
 

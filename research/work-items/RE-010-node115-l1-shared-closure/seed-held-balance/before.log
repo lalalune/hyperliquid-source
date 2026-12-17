@@ -1,0 +1,27 @@
+RE-010 #3914 Linux x86-64 node #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo +stable test -q --locked --offline --manifest-path src/l1-shared/Cargo.toml --test integration hyperliquidity_tick_ladder_cost_and_seed_validation -- --exact
+
+running 1 test
+hyperliquidity_tick_ladder_cost_and_seed_validation --- FAILED
+
+failures:
+
+---- hyperliquidity_tick_ladder_cost_and_seed_validation stdout ----
+
+thread 'hyperliquidity_tick_ladder_cost_and_seed_validation' (60996) panicked at tests/integration.rs:196:5:
+assertion `left == right` failed
+  left: Ok(SeedValidated { levels: [100000, 100300, 100600, 100900, 101200, 101500, 101800, 102100, 102400, 102700, 103000, 103300, 103610, 103920, 104230, 104540, 104850, 105160, 105470, 105780], cost: 50300000 })
+ right: Err("Hyperliquidity has incorrect balance")
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    hyperliquidity_tick_ladder_cost_and_seed_validation
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 9 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test integration`
+exit 101

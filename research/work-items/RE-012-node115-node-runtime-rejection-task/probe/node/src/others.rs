@@ -88,3 +88,20 @@ pub mod writes {
     use super::*;
     other_writes!(w0 Vec<u64> w1 Vec<u32> w2 Vec<Vec<u64>> w3 Vec<(u64, u64)> w4 Vec<Vec<u32>> w5 Vec<Vec<(u64, u64)>>);
 }
+
+/// Typed writes that are polled in place. They only make the encoders' codegen unit larger,
+/// which keeps it apart from the unit that polls the rejection task.
+#[cfg(feature = "encoders")]
+pub mod encoders {
+    use super::*;
+    use std::{future::Future, pin::Pin};
+    macro_rules! futures {
+        ($($name:ident $kind:ty)*) => { $(
+            #[inline(never)]
+            pub fn $name<'a>(stream: &'a mut Stream, value: &'a $kind) -> Pin<Box<dyn Future<Output = bool> + 'a>> {
+                Box::pin(async move { stream.write_bincode(value, false, stringify!($name)).await.is_ok() })
+            }
+        )* };
+    }
+    futures!(e0 Vec<(u32, u64)> e1 Vec<(u64, u32)> e2 Vec<(u32, u32)>);
+}

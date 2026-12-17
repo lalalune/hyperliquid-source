@@ -1,0 +1,71 @@
+{
+  "work_item": "RE-007-node115-risk-leverage-default",
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "component": "risk",
+  "crate": "src/node115-risk-leverage-default",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "build": [
+    "cargo",
+    "+1.95.0",
+    "build",
+    "-q",
+    "--release",
+    "--locked",
+    "--offline",
+    "--bin",
+    "leverage_default",
+    "(cwd src/node115-risk-leverage-default, CARGO_TARGET_DIR=TMPDIR)"
+  ],
+  "sources": {
+    "src/node115-risk-leverage-default/Cargo.toml": "c642c9256674c0c45535431f8e32f28d55cf2682ac2f7a4d7291d69a2aee2201",
+    "src/node115-risk-leverage-default/Cargo.lock": "76eb72a441a04e3b2f60c6866a8877579000478cc92a8462968be32e5d8f24c2",
+    "src/node115-risk-leverage-default/src/main.rs": "7e846961564247395c8d618236b4aa30bc4093a4d846ad0ca20ba68c26dbed66"
+  },
+  "records": [
+    {
+      "id": "node115-risk-leverage-default-448b970",
+      "component": "risk",
+      "role": "Per-asset user entry is default: fields +0x10 and +0x30 zero and the two-variant leverage at +0 equal to the perp default leverage (0x420adb0)",
+      "function": "leverage_default::AssetEntry::is_default",
+      "start": 71874928,
+      "end": 71875021,
+      "fde": {
+        "fde": 15454696,
+        "cie": 13266648,
+        "start": 71874928,
+        "end": 71875021,
+        "lsda": null
+      },
+      "file_offset": 71870832,
+      "source_offset": 0,
+      "built_bytes": 93,
+      "target_fde_bytes": 93,
+      "source_body_sha256": "9311efa1037917bf72a2e5d502516be7f65b2fd8ef0699fe402d3ca74db185ec",
+      "target_body_sha256": "89e658052e4661db64dfcbe073d0a8b5fff6b65bf6eaab2125289a20c9fad5c4",
+      "status": "relocation-qualified",
+      "relocations": [
+        {
+          "offset": 40,
+          "width": 4,
+          "kind": 4,
+          "addend": -4,
+          "symbol": "leverage_default::default_leverage",
+          "resolved": "0x420adb0"
+        }
+      ],
+      "target_calls": [
+        {
+          "at": "0x448b997",
+          "dest": "0x420adb0",
+          "role": "PerpMeta default leverage (assets lane window), sret out, asset, meta"
+        }
+      ],
+      "target_locations": [],
+      "build_calls": [
+        "leverage_default::default_leverage"
+      ],
+      "note": "All bytes outside the call operand agree. The comparison is inlined by LLVM from a closure: written directly, MIR inlining merges it earlier and the variant test becomes test and not, 92 bytes."
+    }
+  ]
+}

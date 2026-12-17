@@ -1,0 +1,365 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=cdylib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Clto=thin",
+  "-Csave-temps",
+  "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "vote",
+   "start": 63127312,
+   "end": 63129774,
+   "source_offset": 0,
+   "source_body_sha256": "30455c587f7f781d3a81ed7334e04119a0489614cda1ef94460b238645a9e4bd",
+   "target_body_sha256": "bea36c7f91bcc07a05620713e5ae426bfa3989a935b35ffcafcc66d4a098e580",
+   "relocations": [
+    {
+     "offset": 102,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 278,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 513,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 680,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 737,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 814,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 947,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 1076,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1429,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1559,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1629,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1717,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1748,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1858,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1895,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2044,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2254,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2366,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2373,
+     "width": 4,
+     "kind": 2,
+     "addend": -4
+    },
+    {
+     "offset": 2384,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2430,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2458,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 102,
+     "target": "0x64dfb50",
+     "role": "memcmp"
+    },
+    {
+     "offset": 278,
+     "target": "0x455ba20",
+     "role": "ring search, proposals (contract)"
+    },
+    {
+     "offset": 513,
+     "target": "0x64dfb50",
+     "role": "memcmp"
+    },
+    {
+     "offset": 680,
+     "target": "0x4557170",
+     "role": "ring search, votes (contract)"
+    },
+    {
+     "offset": 737,
+     "target": "0x64e7980",
+     "role": "delegated stake, 0x4221a90 (contract)"
+    },
+    {
+     "offset": 814,
+     "target": "0x4221ca0",
+     "role": "extend delegation locks (contract)"
+    },
+    {
+     "offset": 947,
+     "target": "0x64dfb50",
+     "role": "memcmp"
+    },
+    {
+     "offset": 1076,
+     "target": "0x4556850",
+     "role": "ring search, accounts (contract)"
+    },
+    {
+     "offset": 1429,
+     "target": "0x3da9870",
+     "role": "votes, tree to list (contract)"
+    },
+    {
+     "offset": 1559,
+     "target": "0x3908d80",
+     "role": "step of the owning tree iterator (contract)"
+    },
+    {
+     "offset": 1629,
+     "target": "0x4557170",
+     "role": "ring search, votes (contract)"
+    },
+    {
+     "offset": 1717,
+     "target": "0x388a130",
+     "role": "votes, ring to tree (contract)"
+    },
+    {
+     "offset": 1748,
+     "target": "0x392f690",
+     "role": "drop the old vote tree (contract)"
+    },
+    {
+     "offset": 1858,
+     "target": "0x454c990",
+     "role": "ring insert (contract)"
+    },
+    {
+     "offset": 1895,
+     "target": "0x64df4a0",
+     "role": "deallocate"
+    },
+    {
+     "offset": 2044,
+     "target": "0x64dfb50",
+     "role": "memcmp"
+    },
+    {
+     "offset": 2254,
+     "target": "0x370a660",
+     "role": "tree insert (contract)"
+    },
+    {
+     "offset": 2366,
+     "target": "0x7c624d",
+     "role": "panic text"
+    },
+    {
+     "offset": 2373,
+     "target": "0x647dc88",
+     "role": "panic location, l1_map/entry.rs:64:17"
+    },
+    {
+     "offset": 2384,
+     "target": "0x64df770",
+     "role": "panic"
+    },
+    {
+     "offset": 2430,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 2458,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    }
+   ],
+   "comparison": {
+    "bytes": 2462,
+    "raw_equal_bytes": 2381,
+    "relocation_bytes": 88,
+    "non_relocation_bytes": 2374,
+    "equal_non_relocation_bytes": 2374,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     102,
+     103,
+     104,
+     105,
+     278,
+     279,
+     280,
+     513,
+     514,
+     515,
+     516,
+     680,
+     681,
+     682,
+     737,
+     738,
+     739,
+     740,
+     814,
+     815,
+     816,
+     947,
+     948,
+     949,
+     950,
+     1076,
+     1077,
+     1078,
+     1429,
+     1430,
+     1431,
+     1559,
+     1560,
+     1561,
+     1562,
+     1629,
+     1630,
+     1631,
+     1717,
+     1718,
+     1719,
+     1720,
+     1748,
+     1749,
+     1750,
+     1751,
+     1858,
+     1859,
+     1860,
+     1895,
+     1896,
+     1897,
+     1898,
+     2044,
+     2045,
+     2046,
+     2047,
+     2254,
+     2255,
+     2256,
+     2257,
+     2366,
+     2367,
+     2368,
+     2369,
+     2373,
+     2374,
+     2375,
+     2376,
+     2384,
+     2385,
+     2386,
+     2387,
+     2430,
+     2431,
+     2432,
+     2433,
+     2458,
+     2459,
+     2460,
+     2461
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

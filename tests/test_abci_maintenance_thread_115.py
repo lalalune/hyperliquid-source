@@ -19,6 +19,8 @@ ELSEWHERE = {0x2DEFF30, 0x2DF41C0}
 SYMBOL_ONLY = {"0x22f30d0", "0x57d0b70", "0x56266a0"}
 SPAWNS = {0x2D46820: (0x6451280, 0x2DEFF30, 0x2DD4F10), 0x56141F0: (0x64AA788, 0x562DE30, 0x561F970),
           0x56150D0: (0x64AA7C8, 0x562DE30, 0x5620120)}
+# They share a source body with a registered window but reach other callees.
+RETIRED = {0x2E05B40, 0x56141F0, 0x56150D0, 0x56438E0}
 
 
 def sha(data):
@@ -32,8 +34,7 @@ class AbciMaintenanceThread115(unittest.TestCase):
         cls.data = json.loads((PACKET / "compiled.json").read_text())
         cls.blob = (PACKET / "bodies.bin").read_bytes()
         cls.windows = byte_progress.load_registry(REPO)["windows"]
-        cls.rows = cls.data["records"] + cls.data["already_registered"]
-        cls.records = {r["start"]: r for r in cls.rows}
+        cls.records = {r["start"]: r for r in cls.data["records"]}
 
     def source(self, r):
         return self.blob[r["source_offset"]:r["source_offset"] + r["source_length"]]
@@ -41,7 +42,7 @@ class AbciMaintenanceThread115(unittest.TestCase):
     def test_bodies_match_target_and_reject_corruption(self):
         self.assertEqual(sha(self.target.data), "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301")
         self.assertEqual(self.data["target_sha256"], sha(self.target.data))
-        self.assertEqual((len(self.records), sum(r["end"] - r["start"] for r in self.rows)), (12, 9237))
+        self.assertEqual((len(self.records), sum(r["end"] - r["start"] for r in self.data["records"])), (12, 9237))
         for start, r in self.records.items():
             with self.subTest(start=hex(start)):
                 native, body = self.target.body(start), self.source(r)
@@ -84,7 +85,7 @@ class AbciMaintenanceThread115(unittest.TestCase):
 
     def test_constants_are_equal_target(self):
         texts = set()
-        for r in self.rows:
+        for r in self.data["records"]:
             for f in (f for f in r["links"] if "constant" in f):
                 va, text = int(f["effective_va"], 16), f["constant"]
                 at = self.target.relative[va] if va == 0x64C2FB8 else va
@@ -100,9 +101,10 @@ class AbciMaintenanceThread115(unittest.TestCase):
 
     def test_windows_are_disjoint_and_dependency_tagged(self):
         mine = {w["start"]: w for w in self.windows if w["id"].startswith(PREFIX)}
-        self.assertEqual(set(mine), set(self.records) - ELSEWHERE)
-        self.assertEqual({r["start"] for r in self.data["already_registered"]}, ELSEWHERE)
+        self.assertEqual(set(mine), set(self.records) - ELSEWHERE - RETIRED)
         for start, r in self.records.items():
+            if start in RETIRED:
+                continue
             over = [o for o in self.windows if o["target"] == "node115" and o["start"] < r["end"] and o["end"] > start]
             self.assertEqual([(o["start"], o["end"]) for o in over], [(start, r["end"])])
             if start not in ELSEWHERE:

@@ -10,10 +10,11 @@ use info_api::response::spot::{Balance, SpotState, write_spot_state};
 /// `entryNtl` has eight decimals for every token (`0x458cd0`).
 const NTL_UNIT: f64 = 1e8;
 
-/// Ten decimals at most, and at least one (`0x2edf980`).
-fn decimal(value: f64) -> String {
+/// Ten decimals at most, and at least one (`0x2edf980`). Zero has no sign.
+pub(crate) fn decimal(value: f64) -> String {
     let text = format!("{value:.10}");
     let text = text.trim_end_matches('0');
+    let text = if text == "-0." { "0." } else { text };
     if text.ends_with('.') { format!("{text}0") } else { text.to_owned() }
 }
 
@@ -55,4 +56,14 @@ pub fn json(
     write_spot_state(&mut out, &SpotState { balances: &balances, ..SpotState::default() })
         .expect("writing to memory");
     Ok(String::from_utf8(out).expect("the writer emits UTF-8"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::decimal;
+
+    #[test]
+    fn a_value_that_rounds_to_zero_has_no_sign() {
+        assert_eq!([-1e-11, -1e-10, -20.0, 0.0].map(decimal), ["0.0", "-0.0000000001", "-20.0", "0.0"]);
+    }
 }

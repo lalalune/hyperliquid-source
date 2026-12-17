@@ -74,20 +74,13 @@ type, and drop glue that every crate compiles for itself. Three greeting copies
 call a 264-byte form of the pair drop (`0x26b7430`, `0x2ac9060`, `0x2cabdf0`).
 That form is not reproduced; the check covers its extent and its second `L1Map`.
 
-## Not matched
+## Poll and spawn
 
-| Function | Address | Target bytes | Closest |
-| --- | --- | ---: | --- |
-| Poll of the task | `0x5a645e0` | 1,202 | 1,182 |
-| Spawn | `0x5a64350` | 653 | 651 |
-
-Both depend on how the crate is split into codegen units. With three units the
-poll differs from the target only in register choice and in the write
-description (`rcx`, `r8`), which the compiler drops because the encoder is in the
-same unit. With four or more the description is passed, but the greeting's drop is
-inlined. Its inline cost is then 240 against a limit of 250. The spawn came to
-651 bytes only in a variant with 24 more typed writes, which is not kept here. It also
-has a linker-relaxed thread-local load, so it needs placement to compare.
+This packet does not match the poll (`0x5a645e0`) or the spawn (`0x5a64350`). Both depend on how the
+crate is split into codegen units, and are now matched elsewhere: the poll in
+[rejection-poll](../RE-012-node115-node-runtime-rejection-poll/README.md), from this probe with its
+`encoders` feature, and the spawn in
+[gossip-spawn-wrapper](../RE-012-node115-gossip-spawn-wrapper/README.md).
 
 ## Checks
 

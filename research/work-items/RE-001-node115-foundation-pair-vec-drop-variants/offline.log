@@ -1,0 +1,65 @@
+RE-001 drop_in_place::<Vec<(A, B)>> layout variants: raw log (static only; the captured binary is never executed)
+2026-12-17T14:07Z
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+
+$ python3 research/work-items/RE-001-node115-foundation-pair-vec-drop-variants/build.py --generate
+
+$ git diff --stat -- research/work-items/RE-001-node115-foundation-pair-vec-drop-variants/harness/bin/src/main.rs
+
+$ python3 research/work-items/RE-001-node115-foundation-pair-vec-drop-variants/build.py --build
+   Compiling hl_pairvec_bin v0.0.0 (/home/user/hl/research/work-items/RE-001-node115-foundation-pair-vec-drop-variants/harness/bin)
+    Finished `release` profile [optimized] target(s) in 2.66s
+bodies 16 bytes 2304 lengths [('elem_drop', 60), ('elem_drop', 66), ('vec_drop', 209), ('vec_drop', 241)]
+
+$ sha256sum research/work-items/RE-001-node115-foundation-pair-vec-drop-variants/bodies.bin
+28fbb9116beae367459656437a582fe34565ca833bdc9f428c764dc2d64e4aae  research/work-items/RE-001-node115-foundation-pair-vec-drop-variants/bodies.bin
+
+$ python3 research/work-items/RE-001-node115-foundation-pair-vec-drop-variants/build.py --match
+{"windows": 19, "bytes": 4547, "raw_equal_bytes": 3917, "layouts": [[22, 16, 1], [30, 8, 0], [30, 8, 1], [47, 7, 1]], "compiled_layouts": 8, "already_registered_controls": 3, "rejected": 4}
+rejected 0x56373e0 ['element drop length']
+rejected 0x563d3e0 ['element drop length']
+rejected 0x5a4eda0 ['element drop length']
+rejected 0x5a54a40 ['element drop length']
+
+$ python3 -c import json;d=json.load(open('research/work-items/RE-001-node115-foundation-pair-vec-drop-variants/windows.json'));print(json.dumps(d['fixed_destinations']));[print('control',hex(c['start']),c['registered_by'],c['comparison']['raw_equal_bytes']) for c in d['already_registered_controls']];[print(r['id'],r['end']-r['start'],r['a_words'],r['b_words'],r['b_unwinds'],r['comparison']['raw_equal_bytes'],r['comparison']['relocation_bytes'],r['element_drop']['fde_start'],r['element_drop']['a_drop'],r['element_drop']['b_drop']) for r in d['records']];print('non-raw-equal bytes',sum(r['end']-r['start']-r['comparison']['raw_equal_bytes'] for r in d['records']))
+{"_rjem_sdallocx": "0x64df4a0", "_Unwind_Resume": "0x63f0a50", "panic_in_cleanup": "0x64df4c0"}
+control 0x2312100 ['node115-fp-abci-round-outcome-2312100'] 177
+control 0x2dfb1e0 ['node115-fp-abci-round-outcome-2dfb1e0'] 177
+control 0x5b26500 ['node115-fp-abci-round-outcome-5b26500'] 181
+node115-pairvecdrop-variant-23021d0 241 22 16 1 211 36 0x22fea60 0x23114c0 0x230e990
+node115-pairvecdrop-variant-2306530 241 30 8 1 207 36 0x2305270 0x230d620 0x2301c00
+node115-pairvecdrop-variant-242ec10 241 22 16 1 205 36 0x22fea60 0x23114c0 0x230e990
+node115-pairvecdrop-variant-2432c70 241 30 8 1 205 36 0x2305270 0x230d620 0x2301c00
+node115-pairvecdrop-variant-2779870 241 22 16 1 205 36 0x22fea60 0x23114c0 0x230e990
+node115-pairvecdrop-variant-277cc80 241 30 8 1 205 36 0x2305270 0x230d620 0x2301c00
+node115-pairvecdrop-variant-2ca2a40 209 30 8 0 177 32 0x230c350 0x2309b80 0x230f410
+node115-pairvecdrop-variant-2de1ca0 241 22 16 1 205 36 0x22fea60 0x23114c0 0x230e990
+node115-pairvecdrop-variant-2dee310 241 30 8 1 205 36 0x2305270 0x230d620 0x2301c00
+node115-pairvecdrop-variant-2dff7b0 241 47 7 1 205 36 0x230c050 0x2313280 0x22fdb10
+node115-pairvecdrop-variant-36d77a0 241 30 8 1 209 36 0x3d89ef0 0x3d919d0 0x3d86ec0
+node115-pairvecdrop-variant-38f2ea0 241 30 8 1 209 36 0x3d89ef0 0x3d919d0 0x3d86ec0
+node115-pairvecdrop-variant-3d022d0 241 30 8 1 209 36 0x3d89ef0 0x3d919d0 0x3d86ec0
+node115-pairvecdrop-variant-3d8b260 241 30 8 1 207 36 0x3d89ef0 0x3d919d0 0x3d86ec0
+node115-pairvecdrop-variant-4df1d60 241 30 8 1 209 36 0x5b16d00 0x5b212e0 0x5b12c20
+node115-pairvecdrop-variant-4f30ed0 241 30 8 1 209 36 0x5b16d00 0x5b212e0 0x5b12c20
+node115-pairvecdrop-variant-51bc410 241 30 8 1 209 36 0x5b16d00 0x5b212e0 0x5b12c20
+node115-pairvecdrop-variant-594fb30 241 30 8 1 214 36 0x5b16d00 0x5b212e0 0x5b12c20
+node115-pairvecdrop-variant-5b183c0 241 30 8 1 212 36 0x5b16d00 0x5b212e0 0x5b12c20
+non-raw-equal bytes 630
+
+$ overlaps.py (node115 overlapping windows; empty = none)
+
+$ python3 -m unittest tests/test_foundation_pair_vec_drop_variants_115.py
+/usr/lib/python3.12/unittest/suite.py:166: ResourceWarning: unclosed file <_io.TextIOWrapper name='/home/user/hl/work/index/node-115-fde.tsv' mode='r' encoding='UTF-8'>
+  setUpClass()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+...
+----------------------------------------------------------------------
+Ran 3 tests in 3.924s
+
+OK
+

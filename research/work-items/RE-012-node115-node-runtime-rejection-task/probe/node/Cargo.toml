@@ -5,10 +5,13 @@ edition = "2021"
 publish = false
 license = "MIT"
 
+[features]
+encoders = []
+
 [dependencies]
 base = { path = "../base" }
 net-utils = { path = "../../../../../src/net-utils", features = ["tcp-client", "channels"] }
 bincode-fork = { path = "../../../../../src/bincode-fork" }
 parking_lot = "=0.12.3"
 serde = { version = "=1.0.229", features = ["derive"] }
-tokio = { version = "=1.53.1", features = ["full"] }
+tokio = { version = "=1.53.1", features = ["net", "parking_lot", "rt-multi-thread", "sync", "time"] }

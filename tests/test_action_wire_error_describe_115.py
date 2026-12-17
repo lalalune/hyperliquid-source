@@ -73,6 +73,12 @@ class ActionErrorDescribeTests(unittest.TestCase):
         w = hits[0]
         self.assertEqual((w["start"], w["end"], w["component"]), (verify.FN_VA, verify.FN_END, "action-wire"))
         self.assertEqual(w["target_body_sha256"], self.rec["function"]["node_sha256"])
+        # Wave 1 retains the unplaced build under the same node #115 window.
+        while w["evidence"] != str((PACKET / "records.json").relative_to(ROOT)):
+            prior = w["prior_candidate"]
+            for key in ("id", "component", "target", "start", "end", "target_body_sha256"):
+                self.assertEqual(prior[key], w[key])
+            w = prior
         self.assertEqual(w["source"]["body_sha256"], hashlib.sha256(self.ours).hexdigest())
         self.assertEqual(w["relocations"], dict(path="research/work-items/RE-015-node115-action-error-describe/records.json", pointer=["relocations"]))
 
