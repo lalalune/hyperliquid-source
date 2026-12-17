@@ -254,6 +254,19 @@ def test_live_counts_and_tail_at_qword_width():
     assert obj["dword_0x00"] == before
 
 
+def test_block_bytes_past_0x7f_are_not_zeroed():
+    obj = make_object()
+    obj["block_0x48"] = bytearray(range(0x40))
+    run(obj)
+    block = obj["block_0x48"]
+    assert list(block[0x38:]) == list(range(0x38, 0x40))
+    for index in range(0x38):
+        if 0x1C <= index <= 0x1F:
+            assert block[index] == index
+        else:
+            assert block[index] == 0
+
+
 if __name__ == "__main__":
     tests = [(name, fn) for name, fn in sorted(globals().items())
              if name.startswith("test_")]
