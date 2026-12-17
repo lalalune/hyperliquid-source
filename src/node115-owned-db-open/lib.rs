@@ -11,6 +11,7 @@
 
 #![no_std]
 
+pub mod resources;
 pub mod unwind;
 
 /// Default argument passed to the size builder when the caller's low flag bit is clear.
