@@ -48,6 +48,16 @@ def register(packet):
     starts = [s for s, _, _ in spans]
     added = []
     for w in delta["windows"]:
+        # A byte window is the half-open range [start, end): an
+        # empty or inverted delta window outside the registered
+        # spans passes the neighbour check below and is registered
+        # as-is, and every
+        # later overlap/coverage pass would silently skip it.
+        if type(w["start"]) is not int or type(w["end"]) is not int \
+                or w["start"] >= w["end"]:
+            raise SystemExit(
+                "%s has an empty or inverted window [%r, %r)"
+                % (w["id"], w["start"], w["end"]))
         i = bisect.bisect_right(starts, w["start"])
         for s, e, other in spans[max(0, i - 1):i + 1]:
             if s < w["end"] and w["start"] < e:
