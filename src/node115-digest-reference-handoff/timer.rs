@@ -595,13 +595,44 @@ impl PendingProducer {
         record: impl FnOnce(u8),
         force: impl Fn(),
     ) -> Option<[u8; 3]> {
-        let marker = u64::from_le_bytes(vote.result[..8].try_into().unwrap());
+        vote.finish(record, |key| {
+            self.apply_selected_lazy(heights, state_key, now, [key], force)
+        })
+    }
+
+    /// The same result path with the physical history representation at +0x18.
+    /// 0x5376580 can replace a tree with a flat suffix before the next batch.
+    /// Pass a valid ordered history after admission, as for apply_history_rows.
+    pub fn apply_single_history(
+        &mut self,
+        history: &mut VoteHistory,
+        state_key: u64,
+        now: Clock,
+        vote: SingleVoteResult<'_>,
+        record: impl FnOnce(u8),
+        force: impl Fn(),
+    ) -> Option<[u8; 3]> {
+        vote.finish(record, |key| {
+            self.apply_and_prune(state_key, now, [key], force, |cutoff| {
+                *history = history.split_off(cutoff);
+            })
+        })
+    }
+}
+
+impl SingleVoteResult<'_> {
+    fn finish(
+        self,
+        record: impl FnOnce(u8),
+        update: impl FnOnce(u64) -> Option<usize>,
+    ) -> Option<[u8; 3]> {
+        let marker = u64::from_le_bytes(self.result[..8].try_into().unwrap());
         let live = marker != 0x8000_0000_0000_0001;
         if live {
-            if vote.result[64..] != *vote.submitted {
+            if self.result[64..] != *self.submitted {
                 record(10);
             }
-            self.apply_selected_lazy(heights, state_key, now, [vote.height], force)?;
+            update(self.height)?;
         }
         Some([0xa2, 1, u8::from(live)])
     }
