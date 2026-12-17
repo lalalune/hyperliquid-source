@@ -2,6 +2,7 @@
 //! Addresses are tokens in an immutable caller-provided view, never pointers.
 mod count;
 mod submit;
+pub mod quorum;
 pub mod acquire;
 use super::TREE;
 pub use count::{allows_member, pending_votes};
