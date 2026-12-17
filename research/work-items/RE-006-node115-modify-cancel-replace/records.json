@@ -321,6 +321,76 @@
    "start": "0x58f8d30",
    "end": "0x58f926e",
    "sha256": "ffdc71440fd9b780048ad5e8c544d43fd7cacea7431f348f6d0ea9497552d40b"
+  },
+  "linked_cancel_x1": {
+   "start": "0x58ed7a0",
+   "end": "0x58ed8be",
+   "sha256": "91ade134ec0f6ccb5bf638f995972f7dbfcfd6072bdd6ca94a4c24ee9dc54ec5"
+  },
+  "linked_cancel_y1": {
+   "start": "0x58ed660",
+   "end": "0x58ed795",
+   "sha256": "f834bc87234b0dc1ac49792f603cf334b7271fda50f636eae2681ca5ec3df125"
+  },
+  "linked_cancel_x2": {
+   "start": "0x58ed8c0",
+   "end": "0x58ed9de",
+   "sha256": "e364af27ff87a95f62168bf72905955caa1b99b9ef522b7d14754c127ac94897"
+  },
+  "linked_cancel_y2": {
+   "start": "0x58ed9e0",
+   "end": "0x58edb15",
+   "sha256": "ee6c68d5f6102a179cfcdd77f96693bdaed16d7a4f109ec5d6347f453b1f7841"
+  },
+  "linked_cancel_cgu_a_1": {
+   "start": "0x23def70",
+   "end": "0x23df06a",
+   "sha256": "ab1eab3de4db310221326f73320536dc0358d76f5a3ba8f4c183e169ac019530"
+  },
+  "linked_cancel_cgu_a_2": {
+   "start": "0x23df070",
+   "end": "0x23df17f",
+   "sha256": "1b4f8b9482e25f1fccf43d585971b1dac9f9b2e75eb579e957256cd3d5375dc5"
+  },
+  "tree_cancel_x1": {
+   "start": "0x58e0280",
+   "end": "0x58e06e0",
+   "sha256": "1fff7a3fc10833e7ed084b0ab34c1bf2bb73fbb3755c4217d60e0b956daa89df"
+  },
+  "tree_cancel_y1": {
+   "start": "0x58e06e0",
+   "end": "0x58e0b38",
+   "sha256": "1f04576bc2a377db90ec498db27bc1430632d66fdabab4676694a7182060f8f0"
+  },
+  "tree_cancel_x2": {
+   "start": "0x58e0fa0",
+   "end": "0x58e1400",
+   "sha256": "d1488e965570f451acadea087419006a2de6d3c05adde5892c8f696295147a54"
+  },
+  "tree_cancel_y2": {
+   "start": "0x58e0b40",
+   "end": "0x58e0f98",
+   "sha256": "a0c67f8f2ab9c3d0864bd46f2236933e7f29cda0c9c6fb64b9058b496fd551ab"
+  },
+  "tree_cancel_cgu_a_1": {
+   "start": "0x23cdb30",
+   "end": "0x23cdf69",
+   "sha256": "d561d741b6f2c7f7caa935533925b623e36571e7ab4978d764e298755e4bf299"
+  },
+  "tree_cancel_cgu_a_2": {
+   "start": "0x23cdf70",
+   "end": "0x23ce3d6",
+   "sha256": "d7135add3c2487fadd51dc4e71f66d10a465d6258cd6a7443fcaa10842049f0b"
+  },
+  "cancel_consumer_x2": {
+   "start": "0x593b2f0",
+   "end": "0x593be33",
+   "sha256": "b2e22707b4575448a74a59d360df2e678a28d1c802a4f29dc169f036afbb14ba"
+  },
+  "cancel_consumer_y2": {
+   "start": "0x593be40",
+   "end": "0x593cac6",
+   "sha256": "603302747776ffd865935e37417cacbbe893bcc4ae51b514616a9f8f93c85952"
   }
  },
  "calls": [
@@ -743,6 +813,174 @@
    "site": "0x2c281bb",
    "target": "0x23d76c0",
    "fde": "0x2c26ca0"
+  },
+  {
+   "label": "arm X failed placement linked cancel",
+   "fde": "0x555d440",
+   "site": "0x555e1f0",
+   "target": "0x58ed7a0"
+  },
+  {
+   "label": "arm X failed placement consumer",
+   "fde": "0x555d440",
+   "site": "0x555e226",
+   "target": "0x593a7a0"
+  },
+  {
+   "label": "arm Y failed placement linked cancel",
+   "fde": "0x555d440",
+   "site": "0x555ea27",
+   "target": "0x58ed660"
+  },
+  {
+   "label": "arm Y failed placement consumer",
+   "fde": "0x555d440",
+   "site": "0x555ea5a",
+   "target": "0x593cad0"
+  },
+  {
+   "label": "twin arm X failed placement linked cancel",
+   "fde": "0x555f0d0",
+   "site": "0x555fe80",
+   "target": "0x58ed8c0"
+  },
+  {
+   "label": "twin arm X failed placement consumer",
+   "fde": "0x555f0d0",
+   "site": "0x555feb6",
+   "target": "0x593b2f0"
+  },
+  {
+   "label": "twin arm Y failed placement linked cancel",
+   "fde": "0x555f0d0",
+   "site": "0x55606b7",
+   "target": "0x58ed9e0"
+  },
+  {
+   "label": "twin arm Y failed placement consumer",
+   "fde": "0x555f0d0",
+   "site": "0x55606ea",
+   "target": "0x593be40"
+  },
+  {
+   "label": "cgu A failed placement linked cancel 1",
+   "fde": "0x2c26ca0",
+   "site": "0x2c27aaa",
+   "target": "0x23def70"
+  },
+  {
+   "label": "cgu A failed placement linked cancel 2",
+   "fde": "0x2c26ca0",
+   "site": "0x2c282cc",
+   "target": "0x23df070"
+  },
+  {
+   "label": "linked cancel x1 per-oid tree cancel",
+   "fde": "0x58ed7a0",
+   "site": "0x58ed7fb",
+   "target": "0x58e0280"
+  },
+  {
+   "label": "linked cancel y1 per-oid tree cancel",
+   "fde": "0x58ed660",
+   "site": "0x58ed6dd",
+   "target": "0x58e06e0"
+  },
+  {
+   "label": "linked cancel x2 per-oid tree cancel",
+   "fde": "0x58ed8c0",
+   "site": "0x58ed91b",
+   "target": "0x58e0fa0"
+  },
+  {
+   "label": "linked cancel y2 per-oid tree cancel",
+   "fde": "0x58ed9e0",
+   "site": "0x58eda5d",
+   "target": "0x58e0b40"
+  },
+  {
+   "label": "linked cancel cgu A 1 per-oid tree cancel",
+   "fde": "0x23def70",
+   "site": "0x23defd4",
+   "target": "0x23cdb30"
+  },
+  {
+   "label": "linked cancel cgu A 2 per-oid tree cancel",
+   "fde": "0x23df070",
+   "site": "0x23df0ed",
+   "target": "0x23cdf70"
+  },
+  {
+   "label": "tree cancel x1 recursion",
+   "fde": "0x58e0280",
+   "site": "0x58e0656",
+   "target": "0x58e0280"
+  },
+  {
+   "label": "tree cancel x1 removal",
+   "fde": "0x58e0280",
+   "site": "0x58e0694",
+   "target": "0x58e2a80"
+  },
+  {
+   "label": "tree cancel y1 recursion",
+   "fde": "0x58e06e0",
+   "site": "0x58e0aac",
+   "target": "0x58e06e0"
+  },
+  {
+   "label": "tree cancel y1 removal",
+   "fde": "0x58e06e0",
+   "site": "0x58e0aec",
+   "target": "0x58e1f40"
+  },
+  {
+   "label": "tree cancel x2 recursion",
+   "fde": "0x58e0fa0",
+   "site": "0x58e1376",
+   "target": "0x58e0fa0"
+  },
+  {
+   "label": "tree cancel x2 removal",
+   "fde": "0x58e0fa0",
+   "site": "0x58e13b4",
+   "target": "0x58e36c0"
+  },
+  {
+   "label": "tree cancel y2 recursion",
+   "fde": "0x58e0b40",
+   "site": "0x58e0f0c",
+   "target": "0x58e0b40"
+  },
+  {
+   "label": "tree cancel y2 removal",
+   "fde": "0x58e0b40",
+   "site": "0x58e0f4c",
+   "target": "0x58e1400"
+  },
+  {
+   "label": "tree cancel cgu A 1 recursion",
+   "fde": "0x23cdb30",
+   "site": "0x23cdee2",
+   "target": "0x23cdb30"
+  },
+  {
+   "label": "tree cancel cgu A 1 removal",
+   "fde": "0x23cdb30",
+   "site": "0x23cdf16",
+   "target": "0x23ce3e0"
+  },
+  {
+   "label": "tree cancel cgu A 2 recursion",
+   "fde": "0x23cdf70",
+   "site": "0x23ce34d",
+   "target": "0x23cdf70"
+  },
+  {
+   "label": "tree cancel cgu A 2 removal",
+   "fde": "0x23cdf70",
+   "site": "0x23ce383",
+   "target": "0x23d0600"
   }
  ],
  "slot_calls": [
@@ -1889,6 +2127,402 @@
    "address": "0x5af0723",
    "fde": "0x5af06d0",
    "text": "mov qword ptr [rdi + 0x20], rdx"
+  },
+  {
+   "label": "arm X failure tag test",
+   "fde": "0x555d440",
+   "address": "0x555e1a5",
+   "text": "cmp dword ptr [rsp + 0x18], 2"
+  },
+  {
+   "label": "arm X failure tag branch",
+   "fde": "0x555d440",
+   "address": "0x555e1aa",
+   "text": "je 0x555e1f5"
+  },
+  {
+   "label": "arm X failure copy destination",
+   "fde": "0x555d440",
+   "address": "0x555e1ac",
+   "text": "lea rdi, [rsp + 0x5d8]"
+  },
+  {
+   "label": "arm X failure copy length",
+   "fde": "0x555d440",
+   "address": "0x555e1b4",
+   "text": "mov edx, 0xb8"
+  },
+  {
+   "label": "arm X failure copy source",
+   "fde": "0x555d440",
+   "address": "0x555e1b9",
+   "text": "lea rsi, [rsp + 0x448]"
+  },
+  {
+   "label": "arm X linked cancel user",
+   "fde": "0x555d440",
+   "address": "0x555e1ca",
+   "text": "lea rsi, [rsp + 0x150]"
+  },
+  {
+   "label": "arm X linked cancel journal",
+   "fde": "0x555d440",
+   "address": "0x555e1d2",
+   "text": "lea r9, [rsp + 0x270]"
+  },
+  {
+   "label": "arm X linked cancel book",
+   "fde": "0x555d440",
+   "address": "0x555e1da",
+   "text": "mov rdi, r13"
+  },
+  {
+   "label": "arm X linked cancel third argument",
+   "fde": "0x555d440",
+   "address": "0x555e1e0",
+   "text": "mov rdx, qword ptr [rsp + 0x28]"
+  },
+  {
+   "label": "arm X linked cancel copy",
+   "fde": "0x555d440",
+   "address": "0x555e1e5",
+   "text": "lea rcx, [rsp + 0x5d8]"
+  },
+  {
+   "label": "arm X linked cancel exchange",
+   "fde": "0x555d440",
+   "address": "0x555e1ed",
+   "text": "mov r8, r12"
+  },
+  {
+   "label": "arm X failure journal len move a",
+   "fde": "0x555d440",
+   "address": "0x555e1f5",
+   "text": "mov rax, qword ptr [rsp + 0x280]"
+  },
+  {
+   "label": "arm X failure journal len move b",
+   "fde": "0x555d440",
+   "address": "0x555e1fd",
+   "text": "mov qword ptr [rsp + 0x1a0], rax"
+  },
+  {
+   "label": "arm X failure journal cap/ptr move a",
+   "fde": "0x555d440",
+   "address": "0x555e205",
+   "text": "movaps xmm0, xmmword ptr [rsp + 0x270]"
+  },
+  {
+   "label": "arm X failure journal cap/ptr move b",
+   "fde": "0x555d440",
+   "address": "0x555e20d",
+   "text": "movaps xmmword ptr [rsp + 0x190], xmm0"
+  },
+  {
+   "label": "arm X failure consumer journal",
+   "fde": "0x555d440",
+   "address": "0x555e218",
+   "text": "lea rdi, [rsp + 0x190]"
+  },
+  {
+   "label": "arm X failure consumer dex",
+   "fde": "0x555d440",
+   "address": "0x555e220",
+   "text": "mov rsi, rbp"
+  },
+  {
+   "label": "arm X failure consumer exchange",
+   "fde": "0x555d440",
+   "address": "0x555e223",
+   "text": "mov rdx, r12"
+  },
+  {
+   "label": "arm X refetched exchange",
+   "fde": "0x555d440",
+   "address": "0x555e006",
+   "text": "mov r12, qword ptr [rsp + 0x50]"
+  },
+  {
+   "label": "arm Y failure tag test",
+   "fde": "0x555d440",
+   "address": "0x555e9d7",
+   "text": "cmp dword ptr [rsp + 0x10], 2"
+  },
+  {
+   "label": "arm Y failure tag branch",
+   "fde": "0x555d440",
+   "address": "0x555e9dc",
+   "text": "je 0x555ea2c"
+  },
+  {
+   "label": "arm Y failure copy destination",
+   "fde": "0x555d440",
+   "address": "0x555e9de",
+   "text": "lea rdi, [rsp + 0x5d8]"
+  },
+  {
+   "label": "arm Y failure copy length",
+   "fde": "0x555d440",
+   "address": "0x555e9e6",
+   "text": "mov edx, 0xb8"
+  },
+  {
+   "label": "arm Y failure copy source",
+   "fde": "0x555d440",
+   "address": "0x555e9eb",
+   "text": "lea rsi, [rsp + 0x448]"
+  },
+  {
+   "label": "arm Y linked cancel user",
+   "fde": "0x555d440",
+   "address": "0x555ea04",
+   "text": "lea rsi, [rsp + 0x150]"
+  },
+  {
+   "label": "arm Y linked cancel journal",
+   "fde": "0x555d440",
+   "address": "0x555ea0c",
+   "text": "lea r9, [rsp + 0x170]"
+  },
+  {
+   "label": "arm Y linked cancel book",
+   "fde": "0x555d440",
+   "address": "0x555ea14",
+   "text": "mov rdi, rbp"
+  },
+  {
+   "label": "arm Y linked cancel third argument",
+   "fde": "0x555d440",
+   "address": "0x555ea17",
+   "text": "mov rdx, qword ptr [rsp + 0x28]"
+  },
+  {
+   "label": "arm Y linked cancel copy",
+   "fde": "0x555d440",
+   "address": "0x555ea1c",
+   "text": "lea rcx, [rsp + 0x5d8]"
+  },
+  {
+   "label": "arm Y linked cancel exchange",
+   "fde": "0x555d440",
+   "address": "0x555ea24",
+   "text": "mov r8, r12"
+  },
+  {
+   "label": "arm Y failure journal len move a",
+   "fde": "0x555d440",
+   "address": "0x555ea2c",
+   "text": "mov rax, qword ptr [rsp + 0x180]"
+  },
+  {
+   "label": "arm Y failure journal len move b",
+   "fde": "0x555d440",
+   "address": "0x555ea34",
+   "text": "mov qword ptr [rsp + 0x220], rax"
+  },
+  {
+   "label": "arm Y failure journal cap/ptr move a",
+   "fde": "0x555d440",
+   "address": "0x555ea3c",
+   "text": "movaps xmm0, xmmword ptr [rsp + 0x170]"
+  },
+  {
+   "label": "arm Y failure journal cap/ptr move b",
+   "fde": "0x555d440",
+   "address": "0x555ea44",
+   "text": "movaps xmmword ptr [rsp + 0x210], xmm0"
+  },
+  {
+   "label": "arm Y failure consumer journal",
+   "fde": "0x555d440",
+   "address": "0x555ea4f",
+   "text": "lea rdi, [rsp + 0x210]"
+  },
+  {
+   "label": "arm Y failure consumer exchange",
+   "fde": "0x555d440",
+   "address": "0x555ea57",
+   "text": "mov rsi, r12"
+  },
+  {
+   "label": "arm Y refetched exchange",
+   "fde": "0x555d440",
+   "address": "0x555e83e",
+   "text": "mov r12, qword ptr [rsp + 0x50]"
+  },
+  {
+   "label": "linked cancel x1 reason",
+   "fde": "0x58ed7a0",
+   "address": "0x58ed7f5",
+   "text": "mov r9d, 2"
+  },
+  {
+   "label": "linked cancel y1 reason",
+   "fde": "0x58ed660",
+   "address": "0x58ed6d7",
+   "text": "mov r9d, 2"
+  },
+  {
+   "label": "linked cancel x2 reason",
+   "fde": "0x58ed8c0",
+   "address": "0x58ed915",
+   "text": "mov r9d, 2"
+  },
+  {
+   "label": "linked cancel y2 reason",
+   "fde": "0x58ed9e0",
+   "address": "0x58eda57",
+   "text": "mov r9d, 2"
+  },
+  {
+   "label": "linked cancel cgu A 1 reason",
+   "fde": "0x23def70",
+   "address": "0x23defce",
+   "text": "mov r9d, 2"
+  },
+  {
+   "label": "linked cancel cgu A 2 reason",
+   "fde": "0x23df070",
+   "address": "0x23df0e7",
+   "text": "mov r9d, 2"
+  },
+  {
+   "label": "linked cancel x1 oid pointer",
+   "fde": "0x58ed7a0",
+   "address": "0x58ed7b6",
+   "text": "mov rax, qword ptr [rcx + 0x38]"
+  },
+  {
+   "label": "linked cancel x1 oid count",
+   "fde": "0x58ed7a0",
+   "address": "0x58ed7c4",
+   "text": "mov rbx, qword ptr [rcx + 0x40]"
+  },
+  {
+   "label": "linked cancel x1 oid load",
+   "fde": "0x58ed7a0",
+   "address": "0x58ed7e5",
+   "text": "mov rdx, qword ptr [rax + r15]"
+  },
+  {
+   "label": "tree cancel x1 reason in",
+   "fde": "0x58e0280",
+   "address": "0x58e028e",
+   "text": "mov ebp, r9d"
+  },
+  {
+   "label": "tree cancel x1 reason store",
+   "fde": "0x58e0280",
+   "address": "0x58e02d2",
+   "text": "mov dword ptr [rsp + 0x1c], ebp"
+  },
+  {
+   "label": "tree cancel x1 reason load a",
+   "fde": "0x58e0280",
+   "address": "0x58e05f3",
+   "text": "movzx r14d, byte ptr [rsp + 0x1c]"
+  },
+  {
+   "label": "tree cancel x1 reason load b",
+   "fde": "0x58e0280",
+   "address": "0x58e0618",
+   "text": "movzx r14d, byte ptr [rsp + 0x1c]"
+  },
+  {
+   "label": "tree cancel x1 recursion reason",
+   "fde": "0x58e0280",
+   "address": "0x58e0653",
+   "text": "mov r9d, r14d"
+  },
+  {
+   "label": "tree cancel x1 removal reason",
+   "fde": "0x58e0280",
+   "address": "0x58e0691",
+   "text": "mov r9d, r14d"
+  },
+  {
+   "label": "tree cancel y1 reason in",
+   "fde": "0x58e06e0",
+   "address": "0x58e06ee",
+   "text": "mov ebp, r9d"
+  },
+  {
+   "label": "tree cancel y1 reason store",
+   "fde": "0x58e06e0",
+   "address": "0x58e072f",
+   "text": "mov dword ptr [rsp + 0x1c], ebp"
+  },
+  {
+   "label": "tree cancel y1 reason load a",
+   "fde": "0x58e06e0",
+   "address": "0x58e0a3e",
+   "text": "movzx r14d, byte ptr [rsp + 0x1c]"
+  },
+  {
+   "label": "tree cancel y1 reason load b",
+   "fde": "0x58e06e0",
+   "address": "0x58e0a5e",
+   "text": "movzx r14d, byte ptr [rsp + 0x1c]"
+  },
+  {
+   "label": "tree cancel y1 recursion reason",
+   "fde": "0x58e06e0",
+   "address": "0x58e0aa9",
+   "text": "mov r9d, r14d"
+  },
+  {
+   "label": "tree cancel y1 removal reason",
+   "fde": "0x58e06e0",
+   "address": "0x58e0ae9",
+   "text": "mov r9d, r14d"
+  },
+  {
+   "label": "tree cancel x2 reason in",
+   "fde": "0x58e0fa0",
+   "address": "0x58e0fae",
+   "text": "mov ebp, r9d"
+  },
+  {
+   "label": "tree cancel x2 reason store",
+   "fde": "0x58e0fa0",
+   "address": "0x58e0ff2",
+   "text": "mov dword ptr [rsp + 0x1c], ebp"
+  },
+  {
+   "label": "tree cancel x2 recursion reason",
+   "fde": "0x58e0fa0",
+   "address": "0x58e1373",
+   "text": "mov r9d, r14d"
+  },
+  {
+   "label": "tree cancel x2 removal reason",
+   "fde": "0x58e0fa0",
+   "address": "0x58e13b1",
+   "text": "mov r9d, r14d"
+  },
+  {
+   "label": "tree cancel y2 reason in",
+   "fde": "0x58e0b40",
+   "address": "0x58e0b4e",
+   "text": "mov ebp, r9d"
+  },
+  {
+   "label": "tree cancel y2 reason store",
+   "fde": "0x58e0b40",
+   "address": "0x58e0b8f",
+   "text": "mov dword ptr [rsp + 0x1c], ebp"
+  },
+  {
+   "label": "tree cancel y2 recursion reason",
+   "fde": "0x58e0b40",
+   "address": "0x58e0f09",
+   "text": "mov r9d, r14d"
+  },
+  {
+   "label": "tree cancel y2 removal reason",
+   "fde": "0x58e0b40",
+   "address": "0x58e0f49",
+   "text": "mov r9d, r14d"
   }
  ],
  "locations": [
@@ -2222,6 +2856,129 @@
    "target": "0x23d76c0",
    "sites": [
     "call@0x2c281bb"
+   ]
+  },
+  {
+   "label": "linked_cancel_x1",
+   "target": "0x58ed7a0",
+   "sites": [
+    "call@0x555e1f0"
+   ]
+  },
+  {
+   "label": "linked_cancel_y1",
+   "target": "0x58ed660",
+   "sites": [
+    "call@0x555ea27"
+   ]
+  },
+  {
+   "label": "linked_cancel_x2",
+   "target": "0x58ed8c0",
+   "sites": [
+    "call@0x555fe80"
+   ]
+  },
+  {
+   "label": "linked_cancel_y2",
+   "target": "0x58ed9e0",
+   "sites": [
+    "call@0x55606b7"
+   ]
+  },
+  {
+   "label": "linked_cancel_cgu_a_1",
+   "target": "0x23def70",
+   "sites": [
+    "call@0x2c27aaa"
+   ]
+  },
+  {
+   "label": "linked_cancel_cgu_a_2",
+   "target": "0x23df070",
+   "sites": [
+    "call@0x2c282cc"
+   ]
+  },
+  {
+   "label": "tree_cancel_x1",
+   "target": "0x58e0280",
+   "sites": [
+    "call@0x5573a3b",
+    "call@0x559a1c0",
+    "call@0x58e0656",
+    "call@0x58ed7fb",
+    "call@0x58f649e",
+    "call@0x58f7308",
+    "call@0x5903b8c",
+    "call@0x5904df6",
+    "call@0x590554f"
+   ]
+  },
+  {
+   "label": "tree_cancel_y1",
+   "target": "0x58e06e0",
+   "sites": [
+    "call@0x5186ec6",
+    "call@0x5573c2f",
+    "call@0x58e0aac",
+    "call@0x58ed6dd",
+    "call@0x58f6d3e",
+    "call@0x5907e04"
+   ]
+  },
+  {
+   "label": "tree_cancel_x2",
+   "target": "0x58e0fa0",
+   "sites": [
+    "call@0x557386b",
+    "call@0x559685f",
+    "call@0x58e1376",
+    "call@0x58ed91b",
+    "call@0x58f604e",
+    "call@0x58f7968",
+    "call@0x590b8ec",
+    "call@0x590cb56",
+    "call@0x590d2af"
+   ]
+  },
+  {
+   "label": "tree_cancel_y2",
+   "target": "0x58e0b40",
+   "sites": [
+    "call@0x5185f26",
+    "call@0x55736ff",
+    "call@0x58e0f0c",
+    "call@0x58eda5d",
+    "call@0x58f68ee",
+    "call@0x590fb64"
+   ]
+  },
+  {
+   "label": "tree_cancel_cgu_a_1",
+   "target": "0x23cdb30",
+   "sites": [
+    "call@0x23cdee2",
+    "call@0x23defd4",
+    "call@0x23e47a9",
+    "call@0x23e57ab",
+    "call@0x23edd7c",
+    "call@0x23efa04",
+    "call@0x23f00eb",
+    "call@0x2c3196b",
+    "call@0x2c40c44"
+   ]
+  },
+  {
+   "label": "tree_cancel_cgu_a_2",
+   "target": "0x23cdf70",
+   "sites": [
+    "call@0x23ce34d",
+    "call@0x23df0ed",
+    "call@0x23e4c49",
+    "call@0x23f2e16",
+    "call@0x2c31b5f",
+    "call@0x2d1e389"
    ]
   }
  ],
@@ -3490,6 +4247,641 @@
    "calls": [],
    "decisions": [],
    "frame_pointers": []
+  },
+  {
+   "name": "arm X failed placement: dex and exchange to linked cancel and consumer",
+   "fde": "0x555d440",
+   "hops": [
+    [
+     "0x555dcbe",
+     "0x555dcc2"
+    ],
+    [
+     "0x555dcc4",
+     "0x555dd3a"
+    ],
+    [
+     "0x555dd3c",
+     "0x555dd44"
+    ],
+    [
+     "0x555ddaa",
+     "0x555e02f"
+    ],
+    [
+     "0x555e141",
+     "0x555e1aa"
+    ],
+    [
+     "0x555e1ac",
+     "0x555e226"
+    ]
+   ],
+   "preserve_registers": [
+    "rbp",
+    "r12"
+   ],
+   "preserve_stack": [
+    [
+     "0x18",
+     8
+    ]
+   ],
+   "allowed_writes": {
+    "0x555dcfa": [
+     "r12"
+    ],
+    "0x555dd0c": [
+     "rbp"
+    ],
+    "0x555dd14": [
+     "rbp"
+    ],
+    "0x555e006": [
+     "r12"
+    ]
+   },
+   "consistent": [
+    [
+     "0x555dcc2",
+     "0x555dd3a",
+     "0x555e1aa"
+    ]
+   ],
+   "reviewed_frame_pointers": {},
+   "calls": [
+    "0x555dce0->0x58e2a80",
+    "0x555dd26->0x593a7a0",
+    "0x555ddc5->0x5b45a00",
+    "0x555df7a->0x5593810",
+    "0x555dffc->0x55e9f00",
+    "0x555e1c1->indirect",
+    "0x555e1f0->0x58ed7a0",
+    "0x555e226->0x593a7a0"
+   ],
+   "decisions": [
+    "0x555dcc2:fallthrough",
+    "0x555dd3a:fallthrough",
+    "0x555dd44:taken",
+    "0x555e02f:taken",
+    "0x555e1aa:fallthrough"
+   ],
+   "frame_pointers": [
+    "0x555dcc7:rsp+0x2b0",
+    "0x555dd1b:rsp+0x30",
+    "0x555ddaa:rsp+0x4a0",
+    "0x555ddbd:rsp+0x380",
+    "0x555ddca:rsp+0x4c0",
+    "0x555ddef:rsp+0x540",
+    "0x555ded6:rsp+0x508",
+    "0x555deeb:rsp+0x350",
+    "0x555df54:rsp+0x30",
+    "0x555df5d:rsp+0x190",
+    "0x555df65:rsp+0x170",
+    "0x555df6d:rsp+0x270",
+    "0x555dfef:rsp+0x30",
+    "0x555e1ac:rsp+0x5d8",
+    "0x555e1b9:rsp+0x448",
+    "0x555e1ca:rsp+0x150",
+    "0x555e1d2:rsp+0x270",
+    "0x555e1e5:rsp+0x5d8",
+    "0x555e218:rsp+0x190"
+   ]
+  },
+  {
+   "name": "arm X failed placement: refetched book to linked cancel",
+   "fde": "0x555d440",
+   "hops": [
+    [
+     "0x555e001",
+     "0x555e02f"
+    ],
+    [
+     "0x555e141",
+     "0x555e1aa"
+    ],
+    [
+     "0x555e1ac",
+     "0x555e1da"
+    ]
+   ],
+   "preserve_registers": [
+    "r13"
+   ],
+   "preserve_stack": [],
+   "allowed_writes": {
+    "0x555e001": [
+     "r13"
+    ]
+   },
+   "consistent": [],
+   "reviewed_frame_pointers": {},
+   "calls": [
+    "0x555e1c1->indirect"
+   ],
+   "decisions": [
+    "0x555e02f:taken",
+    "0x555e1aa:fallthrough"
+   ],
+   "frame_pointers": [
+    "0x555e1ac:rsp+0x5d8",
+    "0x555e1b9:rsp+0x448",
+    "0x555e1ca:rsp+0x150",
+    "0x555e1d2:rsp+0x270"
+   ]
+  },
+  {
+   "name": "arm X failed placement: lookup-result copy",
+   "fde": "0x555d440",
+   "hops": [
+    [
+     "0x555e1ac",
+     "0x555e1c1"
+    ]
+   ],
+   "preserve_registers": [
+    "rdi",
+    "rsi",
+    "rdx"
+   ],
+   "preserve_stack": [],
+   "allowed_writes": {
+    "0x555e1ac": [
+     "rdi"
+    ],
+    "0x555e1b4": [
+     "rdx"
+    ],
+    "0x555e1b9": [
+     "rsi"
+    ]
+   },
+   "consistent": [],
+   "reviewed_frame_pointers": {},
+   "calls": [
+    "0x555e1c1->indirect"
+   ],
+   "decisions": [],
+   "frame_pointers": [
+    "0x555e1ac:rsp+0x5d8",
+    "0x555e1b9:rsp+0x448"
+   ]
+  },
+  {
+   "name": "arm X failed placement: linked cancel arguments",
+   "fde": "0x555d440",
+   "hops": [
+    [
+     "0x555e1c7",
+     "0x555e1f0"
+    ]
+   ],
+   "preserve_registers": [
+    "rdi",
+    "rsi",
+    "rdx",
+    "rcx",
+    "r8",
+    "r9"
+   ],
+   "preserve_stack": [
+    [
+     "0x5d8",
+     184
+    ]
+   ],
+   "allowed_writes": {
+    "0x555e1ca": [
+     "rsi"
+    ],
+    "0x555e1d2": [
+     "r9"
+    ],
+    "0x555e1da": [
+     "rdi"
+    ],
+    "0x555e1e0": [
+     "rdx"
+    ],
+    "0x555e1e5": [
+     "rcx"
+    ],
+    "0x555e1ed": [
+     "r8"
+    ]
+   },
+   "consistent": [],
+   "reviewed_frame_pointers": {
+    "0x555e1ca:rsp+0x150": "argument of the final call 0x58ed7a0 (user identity copy)",
+    "0x555e1d2:rsp+0x270": "argument of the final call 0x58ed7a0 (refetch journal)",
+    "0x555e1e5:rsp+0x5d8": "argument of the final call 0x58ed7a0 (the copy itself, consumed by it)"
+   },
+   "calls": [
+    "0x555e1f0->0x58ed7a0"
+   ],
+   "decisions": [],
+   "frame_pointers": [
+    "0x555e1ca:rsp+0x150",
+    "0x555e1d2:rsp+0x270",
+    "0x555e1e5:rsp+0x5d8"
+   ]
+  },
+  {
+   "name": "arm X failed placement: consumer arguments",
+   "fde": "0x555d440",
+   "hops": [
+    [
+     "0x555e1f5",
+     "0x555e226"
+    ]
+   ],
+   "preserve_registers": [
+    "rdi",
+    "rsi",
+    "rdx"
+   ],
+   "preserve_stack": [],
+   "allowed_writes": {
+    "0x555e218": [
+     "rdi"
+    ],
+    "0x555e220": [
+     "rsi"
+    ],
+    "0x555e223": [
+     "rdx"
+    ]
+   },
+   "consistent": [],
+   "reviewed_frame_pointers": {},
+   "calls": [
+    "0x555e226->0x593a7a0"
+   ],
+   "decisions": [],
+   "frame_pointers": [
+    "0x555e218:rsp+0x190"
+   ]
+  },
+  {
+   "name": "arm Y failed placement: exchange to linked cancel and consumer",
+   "fde": "0x555d440",
+   "hops": [
+    [
+     "0x555e633",
+     "0x555e637"
+    ],
+    [
+     "0x555e639",
+     "0x555e6a0"
+    ],
+    [
+     "0x555e6a2",
+     "0x555e6ac"
+    ],
+    [
+     "0x555e6c2",
+     "0x555e867"
+    ],
+    [
+     "0x555e970",
+     "0x555e9dc"
+    ],
+    [
+     "0x555e9de",
+     "0x555ea5a"
+    ]
+   ],
+   "preserve_registers": [
+    "r12"
+   ],
+   "preserve_stack": [
+    [
+     "0x10",
+     8
+    ]
+   ],
+   "allowed_writes": {
+    "0x555e83e": [
+     "r12"
+    ]
+   },
+   "consistent": [
+    [
+     "0x555e637",
+     "0x555e6a0",
+     "0x555e9dc"
+    ]
+   ],
+   "reviewed_frame_pointers": {},
+   "calls": [
+    "0x555e669->0x58e1f40",
+    "0x555e697->0x593cad0",
+    "0x555e6dc->0x5b45a00",
+    "0x555e822->0x5af0be0",
+    "0x555e834->0x5af06d0",
+    "0x555e9f3->indirect",
+    "0x555ea27->0x58ed660",
+    "0x555ea5a->0x593cad0"
+   ],
+   "decisions": [
+    "0x555e637:fallthrough",
+    "0x555e6a0:fallthrough",
+    "0x555e6ac:taken",
+    "0x555e867:taken",
+    "0x555e9dc:fallthrough"
+   ],
+   "frame_pointers": [
+    "0x555e650:rsp+0x30",
+    "0x555e655:rsp+0x350",
+    "0x555e68a:rsp+0x30",
+    "0x555e6c2:rsp+0x4a0",
+    "0x555e6d4:rsp+0x270",
+    "0x555e6e1:rsp+0x4c0",
+    "0x555e802:rsp+0x190",
+    "0x555e80a:rsp+0x30",
+    "0x555e80f:rsp+0x210",
+    "0x555e817:rsp+0x2e0",
+    "0x555e827:rsp+0x30",
+    "0x555e9de:rsp+0x5d8",
+    "0x555e9eb:rsp+0x448",
+    "0x555ea04:rsp+0x150",
+    "0x555ea0c:rsp+0x170",
+    "0x555ea1c:rsp+0x5d8",
+    "0x555ea4f:rsp+0x210"
+   ]
+  },
+  {
+   "name": "arm Y failed placement: refetched book to linked cancel",
+   "fde": "0x555d440",
+   "hops": [
+    [
+     "0x555e839",
+     "0x555e867"
+    ],
+    [
+     "0x555e970",
+     "0x555e9dc"
+    ],
+    [
+     "0x555e9de",
+     "0x555ea14"
+    ]
+   ],
+   "preserve_registers": [
+    "rbp"
+   ],
+   "preserve_stack": [],
+   "allowed_writes": {
+    "0x555e839": [
+     "rbp"
+    ]
+   },
+   "consistent": [],
+   "reviewed_frame_pointers": {},
+   "calls": [
+    "0x555e9f3->indirect"
+   ],
+   "decisions": [
+    "0x555e867:taken",
+    "0x555e9dc:fallthrough"
+   ],
+   "frame_pointers": [
+    "0x555e9de:rsp+0x5d8",
+    "0x555e9eb:rsp+0x448",
+    "0x555ea04:rsp+0x150",
+    "0x555ea0c:rsp+0x170"
+   ]
+  },
+  {
+   "name": "arm Y failed placement: lookup-result copy",
+   "fde": "0x555d440",
+   "hops": [
+    [
+     "0x555e9de",
+     "0x555e9f3"
+    ]
+   ],
+   "preserve_registers": [
+    "rdi",
+    "rsi",
+    "rdx"
+   ],
+   "preserve_stack": [],
+   "allowed_writes": {
+    "0x555e9de": [
+     "rdi"
+    ],
+    "0x555e9e6": [
+     "rdx"
+    ],
+    "0x555e9eb": [
+     "rsi"
+    ]
+   },
+   "consistent": [],
+   "reviewed_frame_pointers": {},
+   "calls": [
+    "0x555e9f3->indirect"
+   ],
+   "decisions": [],
+   "frame_pointers": [
+    "0x555e9de:rsp+0x5d8",
+    "0x555e9eb:rsp+0x448"
+   ]
+  },
+  {
+   "name": "arm Y failed placement: linked cancel arguments",
+   "fde": "0x555d440",
+   "hops": [
+    [
+     "0x555e9f9",
+     "0x555ea27"
+    ]
+   ],
+   "preserve_registers": [
+    "rdi",
+    "rsi",
+    "rdx",
+    "rcx",
+    "r8",
+    "r9"
+   ],
+   "preserve_stack": [
+    [
+     "0x5d8",
+     184
+    ]
+   ],
+   "allowed_writes": {
+    "0x555ea04": [
+     "rsi"
+    ],
+    "0x555ea0c": [
+     "r9"
+    ],
+    "0x555ea14": [
+     "rdi"
+    ],
+    "0x555ea17": [
+     "rdx"
+    ],
+    "0x555ea1c": [
+     "rcx"
+    ],
+    "0x555ea24": [
+     "r8"
+    ]
+   },
+   "consistent": [],
+   "reviewed_frame_pointers": {
+    "0x555ea04:rsp+0x150": "argument of the final call 0x58ed660 (user identity copy)",
+    "0x555ea0c:rsp+0x170": "argument of the final call 0x58ed660 (refetch journal)",
+    "0x555ea1c:rsp+0x5d8": "argument of the final call 0x58ed660 (the copy itself, consumed by it)"
+   },
+   "calls": [
+    "0x555ea27->0x58ed660"
+   ],
+   "decisions": [],
+   "frame_pointers": [
+    "0x555ea04:rsp+0x150",
+    "0x555ea0c:rsp+0x170",
+    "0x555ea1c:rsp+0x5d8"
+   ]
+  },
+  {
+   "name": "arm Y failed placement: consumer arguments",
+   "fde": "0x555d440",
+   "hops": [
+    [
+     "0x555ea2c",
+     "0x555ea5a"
+    ]
+   ],
+   "preserve_registers": [
+    "rdi",
+    "rsi"
+   ],
+   "preserve_stack": [],
+   "allowed_writes": {
+    "0x555ea4f": [
+     "rdi"
+    ],
+    "0x555ea57": [
+     "rsi"
+    ]
+   },
+   "consistent": [],
+   "reviewed_frame_pointers": {},
+   "calls": [
+    "0x555ea5a->0x593cad0"
+   ],
+   "decisions": [],
+   "frame_pointers": [
+    "0x555ea4f:rsp+0x210"
+   ]
+  },
+  {
+   "name": "tree cancel x1 reason to recursion",
+   "fde": "0x58e0280",
+   "hops": [
+    [
+     "0x58e05f3",
+     "0x58e05fc"
+    ],
+    [
+     "0x58e0623",
+     "0x58e0656"
+    ]
+   ],
+   "preserve_registers": [
+    "r14"
+   ],
+   "preserve_stack": [],
+   "allowed_writes": {
+    "0x58e05f3": [
+     "r14"
+    ]
+   },
+   "consistent": [],
+   "reviewed_frame_pointers": {},
+   "calls": [
+    "0x58e0629->indirect",
+    "0x58e0656->0x58e0280"
+   ],
+   "decisions": [
+    "0x58e05fc:taken"
+   ],
+   "frame_pointers": []
+  },
+  {
+   "name": "tree cancel x1 reason to removal (no linked oids)",
+   "fde": "0x58e0280",
+   "hops": [
+    [
+     "0x58e0618",
+     "0x58e0621"
+    ],
+    [
+     "0x58e0664",
+     "0x58e066c"
+    ],
+    [
+     "0x58e067d",
+     "0x58e0694"
+    ]
+   ],
+   "preserve_registers": [
+    "r14"
+   ],
+   "preserve_stack": [],
+   "allowed_writes": {
+    "0x58e0618": [
+     "r14"
+    ]
+   },
+   "consistent": [],
+   "reviewed_frame_pointers": {},
+   "calls": [
+    "0x58e0694->0x58e2a80"
+   ],
+   "decisions": [
+    "0x58e0621:taken",
+    "0x58e066c:taken"
+   ],
+   "frame_pointers": []
+  },
+  {
+   "name": "tree cancel x1 reason after recursion loop to removal",
+   "fde": "0x58e0280",
+   "hops": [
+    [
+     "0x58e065b",
+     "0x58e0662"
+    ],
+    [
+     "0x58e0664",
+     "0x58e066c"
+    ],
+    [
+     "0x58e066e",
+     "0x58e0694"
+    ]
+   ],
+   "preserve_registers": [
+    "r14"
+   ],
+   "preserve_stack": [],
+   "consistent": [],
+   "reviewed_frame_pointers": {},
+   "calls": [
+    "0x58e0677->indirect",
+    "0x58e0694->0x58e2a80"
+   ],
+   "decisions": [
+    "0x58e0662:fallthrough",
+    "0x58e066c:fallthrough"
+   ],
+   "frame_pointers": []
   }
  ],
  "reciprocals": [
@@ -3838,6 +5230,76 @@
      "92a83800"
     ]
    ]
+  },
+  {
+   "label": "failed placement linked cancel x1 reason 2 -> 3",
+   "expect": "insns",
+   "patches": [
+    [
+     "0x58ed7f7",
+     "03"
+    ]
+   ]
+  },
+  {
+   "label": "failed placement linked cancel y1 reason 2 -> 3",
+   "expect": "emulation",
+   "patches": [
+    [
+     "0x58ed6d9",
+     "03"
+    ]
+   ]
+  },
+  {
+   "label": "linked cancel x1 loop stride 8 -> 16",
+   "expect": "emulation",
+   "patches": [
+    [
+     "0x58ed803",
+     "10"
+    ]
+   ]
+  },
+  {
+   "label": "tree cancel x1 removal gets a fixed reason (mov r9d, ebp)",
+   "expect": "insns",
+   "patches": [
+    [
+     "0x58e0691",
+     "4189e9"
+    ]
+   ]
+  },
+  {
+   "label": "arm X failure skips the linked cancel for every tag (je -> jmp)",
+   "expect": "insns",
+   "patches": [
+    [
+     "0x555e1aa",
+     "eb"
+    ]
+   ]
+  },
+  {
+   "label": "arm X failure clobbers the dex quotient before the consumer (xor ebp, ebp)",
+   "expect": "paths",
+   "patches": [
+    [
+     "0x555e1c7",
+     "31ed90"
+    ]
+   ]
+  },
+  {
+   "label": "tree cancel x1 writes the reason slot again",
+   "expect": "frame_slots",
+   "patches": [
+    [
+     "0x58e02c9",
+     "896c241c90"
+    ]
+   ]
   }
  ],
  "gates": [
@@ -3975,5 +5437,195 @@
    "lea@0x58e8925",
    "lea@0x58e9dd5"
   ]
- }
+ },
+ "import_calls": [
+  {
+   "label": "arm X failure lookup-result copy",
+   "fde": "0x555d440",
+   "address": "0x555e1c1",
+   "slot": "0x64df508",
+   "type": 6,
+   "symbol": "memcpy"
+  },
+  {
+   "label": "arm Y failure lookup-result copy",
+   "fde": "0x555d440",
+   "address": "0x555e9f3",
+   "slot": "0x64df508",
+   "type": 6,
+   "symbol": "memcpy"
+  },
+  {
+   "label": "twin arm X failure lookup-result copy",
+   "fde": "0x555f0d0",
+   "address": "0x555fe51",
+   "slot": "0x64df508",
+   "type": 6,
+   "symbol": "memcpy"
+  },
+  {
+   "label": "twin arm Y failure lookup-result copy",
+   "fde": "0x555f0d0",
+   "address": "0x5560683",
+   "slot": "0x64df508",
+   "type": 6,
+   "symbol": "memcpy"
+  }
+ ],
+ "frame_slots": [
+  {
+   "label": "tree cancel x1 reason slot",
+   "fde": "0x58e0280",
+   "lo": "0x1c",
+   "hi": "0x20",
+   "writes": [
+    "0x58e02d2"
+   ],
+   "low_pointers": [],
+   "rsp_writes": [
+    "0x58e028a",
+    "0x58e0560"
+   ]
+  },
+  {
+   "label": "tree cancel y1 reason slot",
+   "fde": "0x58e06e0",
+   "lo": "0x1c",
+   "hi": "0x20",
+   "writes": [
+    "0x58e072f"
+   ],
+   "low_pointers": [],
+   "rsp_writes": [
+    "0x58e06ea",
+    "0x58e09b0"
+   ]
+  },
+  {
+   "label": "tree cancel x2 reason slot",
+   "fde": "0x58e0fa0",
+   "lo": "0x1c",
+   "hi": "0x20",
+   "writes": [
+    "0x58e0ff2"
+   ],
+   "low_pointers": [],
+   "rsp_writes": [
+    "0x58e0faa",
+    "0x58e1280"
+   ]
+  },
+  {
+   "label": "tree cancel y2 reason slot",
+   "fde": "0x58e0b40",
+   "lo": "0x1c",
+   "hi": "0x20",
+   "writes": [
+    "0x58e0b8f"
+   ],
+   "low_pointers": [],
+   "rsp_writes": [
+    "0x58e0b4a",
+    "0x58e0e10"
+   ]
+  }
+ ],
+ "emulation": [
+  {
+   "label": "linked cancel x1",
+   "fde": "0x58ed7a0",
+   "callee": "0x58e0280",
+   "dealloc_slot": "0x64df4a0",
+   "oids": [
+    "0x1111",
+    "0x2222"
+   ],
+   "events": [
+    "cancel(book,user,0x1111,exchange,journal,2)",
+    "cancel(book,user,0x2222,exchange,journal,2)",
+    "dealloc(oids,0x10,0)",
+    "dealloc(extra,0x20,0)"
+   ]
+  },
+  {
+   "label": "linked cancel y1",
+   "fde": "0x58ed660",
+   "callee": "0x58e06e0",
+   "dealloc_slot": "0x64df4a0",
+   "oids": [
+    "0x1111",
+    "0x2222"
+   ],
+   "events": [
+    "cancel(book,user-copy,0x1111,exchange,journal,2)",
+    "cancel(book,user-copy,0x2222,exchange,journal,2)",
+    "dealloc(oids,0x10,0)",
+    "dealloc(extra,0x20,0)"
+   ]
+  },
+  {
+   "label": "linked cancel x2",
+   "fde": "0x58ed8c0",
+   "callee": "0x58e0fa0",
+   "dealloc_slot": "0x64df4a0",
+   "oids": [
+    "0x1111",
+    "0x2222"
+   ],
+   "events": [
+    "cancel(book,user,0x1111,exchange,journal,2)",
+    "cancel(book,user,0x2222,exchange,journal,2)",
+    "dealloc(oids,0x10,0)",
+    "dealloc(extra,0x20,0)"
+   ]
+  },
+  {
+   "label": "linked cancel y2",
+   "fde": "0x58ed9e0",
+   "callee": "0x58e0b40",
+   "dealloc_slot": "0x64df4a0",
+   "oids": [
+    "0x1111",
+    "0x2222"
+   ],
+   "events": [
+    "cancel(book,user-copy,0x1111,exchange,journal,2)",
+    "cancel(book,user-copy,0x2222,exchange,journal,2)",
+    "dealloc(oids,0x10,0)",
+    "dealloc(extra,0x20,0)"
+   ]
+  },
+  {
+   "label": "linked cancel cgu A 1",
+   "fde": "0x23def70",
+   "callee": "0x23cdb30",
+   "dealloc_slot": "0x64df4a0",
+   "oids": [
+    "0x1111",
+    "0x2222"
+   ],
+   "events": [
+    "cancel(book,user,0x1111,exchange,journal,2)",
+    "cancel(book,user,0x2222,exchange,journal,2)",
+    "dealloc(oids,0x10,0)",
+    "dealloc(extra,0x20,0)"
+   ]
+  },
+  {
+   "label": "linked cancel cgu A 2",
+   "fde": "0x23df070",
+   "callee": "0x23cdf70",
+   "dealloc_slot": "0x64df4a0",
+   "oids": [
+    "0x1111",
+    "0x2222"
+   ],
+   "events": [
+    "cancel(book,user-copy,0x1111,exchange,journal,2)",
+    "cancel(book,user-copy,0x2222,exchange,journal,2)",
+    "dealloc(oids,0x10,0)",
+    "dealloc(extra,0x20,0)"
+   ]
+  }
+ ]
 }
