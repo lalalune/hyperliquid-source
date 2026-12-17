@@ -8,6 +8,8 @@ use node115_nested_certificate_decision::verifier::StakeSetProvider;
 use node115_nested_certificate_decision::{Certificate, Context, Output, Verdict, decide_nested};
 use node115_varint_buffer_writer::write_u64;
 
+mod nested;
+pub use nested::NestedScratch;
 mod owners;
 pub use owners::{AttachmentBytes, AttachmentList, OwnerEvent, OwnerSnapshot, adapt_retained};
 mod packed_time;
