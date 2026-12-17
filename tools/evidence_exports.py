@@ -15,7 +15,14 @@ def comparable_export(path):
     if path.name == 'MANIFEST.sha256':
         rows = []
         for line in raw.decode().splitlines():
-            digest, name = line.split('  ', 1)
+            # sha256sum writes 'digest  name' in text mode and
+            # 'digest *name' in binary mode; both name the same
+            # entry, so accept either marker (the comparable form
+            # below always uses two spaces).
+            match = re.fullmatch(r'([0-9a-f]{64}) ([ *])(.+)', line)
+            if not match:
+                raise ValueError('malformed export manifest line: ' + line)
+            digest, name = match[1], match[3]
             target = (path.parent / name).resolve()
             if not target.is_relative_to(path.parent.resolve()):
                 raise ValueError('export manifest entry escapes its directory: ' + name)
