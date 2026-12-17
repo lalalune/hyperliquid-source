@@ -212,8 +212,18 @@ fn existing_pair_uses_stored_index_without_append() {
 
 #[test]
 fn oracle_and_perp_consume_the_same_asset_result() {
+    use dex_registry::registry::asset::{AssetFailure, AssetMetadata, AssetRecord};
     use dex_registry::registry::oracle::{AppendError, Clearinghouse, OracleStep};
-    type State = Clearinghouse<u64>;
+    type State = Clearinghouse<AssetMetadata>;
+    let state = |pdi| State {
+        metadata: AssetMetadata {
+            pdi,
+            records: vec![],
+        },
+        oracle: vec![],
+        tracked: Some(Default::default()),
+        overrides: Some(Default::default()),
+    };
     let mut reg = DexRegistry::new();
     reg.register_main(
         DexMetadata::Main {
@@ -222,7 +232,7 @@ fn oracle_and_perp_consume_the_same_asset_result() {
             reset_recent_oi_bucket_guard: Default::default(),
             assets_at_open_interest_cap: Default::default(),
         },
-        State::default(),
+        state(Pdi::MAIN),
     )
     .unwrap();
     let ts = Timestamp {
@@ -236,40 +246,43 @@ fn oracle_and_perp_consume_the_same_asset_result() {
         let mut step = OracleStep {
             stamp: [i as u8; 12],
             check_asset: |s: &State, m: &State| {
-                assert_eq!((s.metadata, m.metadata), (i, 0));
+                assert_eq!(
+                    (s.metadata.records.len(), m.metadata.records.len()),
+                    (i as usize, 0)
+                );
                 Ok([1, 71 + i])
             },
-            register_metadata: |n: &mut u64| {
-                if i == 2 {
-                    return Err(0x152);
-                }
-                *n += 1;
-                Ok([10000 + i, 42 + i])
+            register_metadata: |meta: &mut AssetMetadata| {
+                meta.register(
+                    AssetRecord {
+                        name: vec![b'A' + i as u8],
+                        key: 50,
+                        flag: 1,
+                        decimals: 4,
+                    },
+                    b"42",
+                    |key| key == 50,
+                    |_| Ok::<_, u16>([7; 16]),
+                    |ctx, mode, scale| {
+                        assert_eq!((ctx, mode, scale), ([7; 16], 2, 2));
+                        Some(if i == 2 { 0 } else { 42 + i })
+                    },
+                )
             },
         };
         let result = reg.register_after_stake(
             &route,
             "xyz",
             inputs,
-            |p, _, _| {
-                (
-                    p,
-                    pair(
-                        ts,
-                        State {
-                            tracked: Some(Default::default()),
-                            overrides: Some(Default::default()),
-                            ..Default::default()
-                        },
-                    ),
-                )
-            },
+            |p, _, _| (p, pair(ts, state(p))),
             &mut step,
         );
         if i == 2 {
             assert_eq!(
                 result,
-                Err(RegistrationError::Asset(AppendError::Rejected(0x152)))
+                Err(RegistrationError::Asset(AppendError::Rejected(
+                    AssetFailure::RolledBack
+                )))
             )
         } else {
             assert_eq!(result, Ok(Pdi(1)))
@@ -277,6 +290,8 @@ fn oracle_and_perp_consume_the_same_asset_result() {
     }
     let row = reg.get(Pdi(1)).unwrap();
     let s = &row.clearinghouse;
+    assert_eq!(s.metadata.records.len(), 2);
+    assert_eq!(s.metadata.records[1].name, b"B");
     assert_eq!(
         (
             row.asset_entries.len(),
