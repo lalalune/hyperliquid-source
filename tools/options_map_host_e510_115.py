@@ -57,9 +57,12 @@ def parse_kv_text(text):
             return INVALID_ARGUMENT, {}, "Mismatched key value pair, '=' expected"
         if body[j] != "=":
             return INVALID_ARGUMENT, {}, "Unexpected char in key"
-        if j == pos:
-            return INVALID_ARGUMENT, {}, "Empty key found"
         key = body[pos:j].strip()
+        if not key:
+            # A whitespace-only segment before '=' (only reachable
+            # after a ';', since the whole body is stripped) is an
+            # empty key too, not a "" entry.
+            return INVALID_ARGUMENT, {}, "Empty key found"
         k = j + 1
         while k < n and body[k] != ";":
             k += 1

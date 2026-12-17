@@ -255,3 +255,11 @@ def test_bool_counts_raise_and_decrement_wraps():
     ptr = SharedPtr(0, 1)
     assert ptr.release_after_copy(False) == []
     assert ptr.use_count == 0xFFFFFFFF
+
+
+def test_whitespace_only_key_after_separator_is_empty_key():
+    for text in ("a=1; =2", "a=1;\t=2", "{a=1; =2}"):
+        status, entries, message = parse_kv_text(text)
+        assert status == INVALID_ARGUMENT, text
+        assert message == "Empty key found", text
+        assert entries == {}, text
