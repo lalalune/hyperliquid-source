@@ -6,15 +6,14 @@
   1. `RE-002-node115-thinlto-external-slots-link/bindings.json` (`tlto_exact`, `tlto_norm`),
   2. `RE-001-node115-lock-scope-references/comparison.json` monomorphic anchor bindings (`lsr_exact`, `lsr_norm`, including x86-64 ELF psABI `gottpoff-ie-le` TLS relaxation),
   3. Pure ELF `.rodata` unique literals (`count == 1`) & unique 8-byte-aligned IEEE-754 `f64` constants (`rodata_unique_hex`, `rodata_unique_const8`),
-  4. Pure ELF `.data.rel.ro` + `.rela.dyn` unique `core::panic::Location` records (`panic_loc_unique`),
-  5. Explicitly held-out CGU-band anchor window #0 per multi-window `(packet, cgu_band)` (`cgu_band_heldout_anchor`; anchor window never scored by its own anchor).
+  4. Explicitly held-out CGU-band anchor window #0 per multi-window `(packet, cgu_band)` (`cgu_band_heldout_anchor`; anchor window never scored by its own anchor).
 
 ## Verified Results (`python3 -O rebuild.py`)
 
 - **Upgraded windows:** `130/156` (`181797` B) across 33 first-party `foundation` work-items
-- **Placed relocations:** `4068/4068` (`0` mismatches; `1664` surviving relocations left honestly masked)
-- **Raw-equal bytes:** `158754` -> `175820` / `181797` B (`+17066` B, `96.71%` raw-equal)
-- **Negative controls:** `130/130` exact reversibility, `4068/4068` `+8`-byte shifts rejected, `130/130` 1-bit flips rejected.
+- **Placed relocations:** `4065/4065` (`0` mismatches; `1667` surviving relocations left honestly masked)
+- **Raw-equal bytes:** `158754` -> `175808` / `181797` B (`+17054` B, `96.71%` raw-equal)
+- **Negative controls:** `130/130` exact reversibility, `4065/4065` `+8`-byte shifts rejected, `130/130` 1-bit flips rejected.
 
 ## Registry
 
@@ -27,3 +26,8 @@ The first version placed 21 operands of `0x29b30c0` with the `lsr_*` table,
 which was itself read from `0x29b30c0`. Those are now left open. That row
 stays on its earlier unplaced image, which the lock scope replay reads, so
 129 of the 130 windows are registered.
+
+It also placed three `Location` operands with `panic_loc_unique`, at
+`0x15027d0`+263, `0x1562300`+75 and `0x1563d10`+617. The searched file, line
+and column had been read through those same target operands, and the compiled
+objects hold different values. The rule is removed and the three are open again.

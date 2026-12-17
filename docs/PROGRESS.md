@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,265,217 | 1,641 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 1,269,621 | 1,648 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 20,805 | 107 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 38,930 | 93 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 38,654 | 110 |
@@ -45,7 +45,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 5,131,602/5,193,871 (98.80%) | 5,411/7,899 (68.50%) | 7,899/7,899 (100.00%) |
-| node115 | rust-core | 5,317,757/5,389,943 (98.66%) | 9,174/13,185 (69.58%) | 13,185/13,185 (100.00%) |
+| node115 | rust-core | 5,317,786/5,389,972 (98.66%) | 9,175/13,186 (69.58%) | 13,186/13,186 (100.00%) |
 | node115 | rust-std | 443,337/455,942 (97.24%) | 586/1,056 (55.49%) | 1,056/1,056 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 | node115 | vendored-crates | 12,962,271/13,296,480 (97.49%) | 36,091/45,265 (79.73%) | 45,265/45,265 (100.00%) |
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,384,066/83,719,936 bytes (43.45926%). Raw-equal positions: 35,637,443/83,719,936 (42.56745%). Whole ELF reproduced: no.
+Compared .text: 36,388,499/83,719,936 bytes (43.46456%). Raw-equal positions: 35,641,311/83,719,936 (42.57207%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 90,254 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 90,262 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -6539,7 +6539,7 @@ Of 135,313 node #115 unwind-index entries, 90,254 start at the address of a comp
 | [foundation L1Map insert (0x4dd0ec0)](../research/work-items/RE-001-node115-foundation-map-lookup/records.json) | `0x4dd0ec0..0x4dd0ffe` | Rust 1.95.0 L1Map with independent import and helper placements | 300/318 (94.34%) |
 | [foundation explicit stream flush (0x14c3c90)](../research/work-items/RE-001-node115-foundation-stream-release/records.json) | `0x14c3c90..0x14c3cb1` | first-party clean-room rebuild | 24/33 (72.73%) |
 | [foundation stream release (0x154f2a0)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x154f2a0..0x154f324` | first-party clean-room rebuild | 112/132 (84.85%) |
-| [foundation diagnostic occurrence (0x1563d10)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x1563d10..0x1563fb5` | first-party clean-room rebuild | 593/677 (87.59%) |
+| [foundation diagnostic occurrence (0x1563d10)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x1563d10..0x1563fb5` | first-party clean-room rebuild | 589/677 (87.00%) |
 | [foundation LimitedDisplay held stack Debug (0x14ce560)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x14ce560..0x14ce5d8` | first-party clean-room rebuild | 105/120 (87.50%) |
 | [foundation LimitedDisplay lock violations Debug (0x14ce7e0)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x14ce7e0..0x14ce858` | first-party clean-room rebuild | 105/120 (87.50%) |
 | [foundation LimitedDisplay optional lock row Debug (0x14ce4e0)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x14ce4e0..0x14ce558` | first-party clean-room rebuild | 105/120 (87.50%) |
@@ -6549,7 +6549,7 @@ Of 135,313 node #115 unwind-index entries, 90,254 start at the address of a comp
 | [Admission LimitedDisplay held stack (0x476a170)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x476a170..0x476a1e8` | first-party rebuild | 105/120 (87.50%) |
 | [Admission LimitedDisplay ordering violations (0x4769ff0)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x4769ff0..0x476a068` | first-party rebuild | 105/120 (87.50%) |
 | [Admission LimitedDisplay popped row (0x476a070)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x476a070..0x476a0e8` | first-party rebuild | 105/120 (87.50%) |
-| [foundation whole-second file timestamp (0x15027d0)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x15027d0..0x15028e1` | first-party clean-room rebuild | 241/273 (88.28%) |
+| [foundation whole-second file timestamp (0x15027d0)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x15027d0..0x15028e1` | first-party clean-room rebuild | 237/273 (86.81%) |
 | [foundation Entry::or_default for counted time (0x2422570)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x2422570..0x24226bc` | first-party clean-room rebuild | 319/332 (96.08%) |
 | [foundation Entry::or_default for counted time (0x4da6390)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x4da6390..0x4da64dc` | first-party clean-room rebuild | 318/332 (95.78%) |
 | [foundation Entry::or_default for relative difference (0x3f18790)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x3f18790..0x3f188e1` | first-party clean-room rebuild | 322/337 (95.55%) |
@@ -6721,7 +6721,7 @@ Of 135,313 node #115 unwind-index entries, 90,254 start at the address of a comp
 | [foundation lock violations diagnostic (0x5829e20)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x5829e20..0x5829e98` | first-party clean-room rebuild | 106/120 (88.33%) |
 | [foundation lock held stack diagnostic (0x5829f20)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x5829f20..0x5829f98` | first-party clean-room rebuild | 106/120 (88.33%) |
 | [foundation lock pair observation (0x154b3b0)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x154b3b0..0x154beb2` | first-party clean-room rebuild | 2,581/2,818 (91.59%) |
-| [foundation restart paging threshold (0x1562300)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x1562300..0x15623d5` | first-party clean-room rebuild | 193/213 (90.61%) |
+| [foundation restart paging threshold (0x1562300)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x1562300..0x15623d5` | first-party clean-room rebuild | 189/213 (88.73%) |
 | [foundation lock scope with Rayon worker diagnostic (0x154bec0)](../research/work-items/RE-001-i3906-foundation-relocations-wave2/comparison.json) | `0x154bec0..0x154c0bb` | first-party clean-room rebuild | 459/507 (90.53%) |
 | [foundation lock scope with inlined acquisition (0x29b09f0)](../research/work-items/RE-001-node115-lock-scope-references/comparison.json) | `0x29b09f0..0x29b1358` | Rust 1.95.0 concrete LockLocation scope | 2,402/2,408 (99.75%) |
 | [foundation lock scope with inlined acquisition (0x29b1d20)](../research/work-items/RE-001-node115-lock-scope-references/comparison.json) | `0x29b1d20..0x29b26ed` | Rust 1.95.0 concrete LockLocation scope | 2,503/2,509 (99.76%) |
@@ -7506,6 +7506,13 @@ Of 135,313 node #115 unwind-index entries, 90,254 start at the address of a comp
 | [foundation L1Map<32B entry> PartialEq::eq at 0x4e07ec0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e07ec0..0x4e0804f` | first-party clean-room rebuild | 396/399 (99.25%) |
 | [foundation L1Map<56B entry> PartialEq::eq at 0x4e086d0](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e086d0..0x4e08861` | first-party clean-room rebuild | 398/401 (99.25%) |
 | [foundation L1Map<16B entry> PartialEq::eq at 0x4e08a20](../research/work-items/RE-001-i3914-l1-map-eq-and-cmp-wave2/records.json) | `0x4e08a20..0x4e08baf` | first-party clean-room rebuild | 396/399 (99.25%) |
+| [API route construct HTTP suffix](../research/work-items/RE-001-node115-foundation-api-url/records.json) | `0x154afa0..0x154b3ac` | Rust 1.95.0 ThinLTO API suffix construction | 914/1,036 (88.22%) |
+| [API route display API route](../research/work-items/RE-001-node115-foundation-api-url/records.json) | `0x1551630..0x15516b1` | Rust 1.95.0 ThinLTO independent formatter placement | 129/129 (100.00%) |
+| [base LINER_FLUSH_PERIOD lazy initializer (0x14c4770)](../research/work-items/RE-001-node115-foundation-stream-period/records.json) | `0x14c4770..0x14c48cd` | Rust f64 environment setting with a finite nonnegative check | 289/349 (82.81%) |
+| [base wallet prehash result (0x1588750)](../research/work-items/RE-001-node115-foundation-wallet-result/records.json) | `0x1588750..0x1588946` | Rust k256 recoverable signature conversion | 457/502 (91.04%) |
+| [base lock name registration with one suffixed retry (0x1560ab0)](../research/work-items/RE-001-node115-foundation-registration-retry/records.json) | `0x1560ab0..0x1560e2f` | Rust lock registration and generated names | 708/895 (79.11%) |
+| [base suffix hash of a generated name (0x1564620)](../research/work-items/RE-001-node115-foundation-registration-retry/records.json) | `0x1564620..0x1564865` | Rust lock registration and generated names | 546/581 (93.98%) |
+| [base timestamp and random word name (0x1501360)](../research/work-items/RE-001-node115-foundation-registration-retry/records.json) | `0x1501360..0x15016f0` | Rust lock registration and generated names | 808/912 (88.60%) |
 | [info_server InfoRequest (55-variant) JSON visit_str (0x2744200)](../research/work-items/RE-015-alt-info-selector/linked-comparison.json) | `0x2744200..0x2744bfa` | first-party clean-room rebuild | 2,554/2,554 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ActiveAssetData) (0x27737f0)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x27737f0..0x2773809` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (struct variant NodeInfoRequest::ApprovedBuilders) (0x2773a30)](../research/work-items/RE-012-i3921-info-api-reference-placements/linked-comparison.json) | `0x2773a30..0x2773a49` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -41080,6 +41087,7 @@ Of 135,313 node #115 unwind-index entries, 90,254 start at the address of a comp
 | [core::ptr::drop_in_place::<(alt_state_decode::Hash32, alt_state_decode::UniqueKeyState<alt_state_decode::UserUsd, alt_state_decode::Validator, alt_state_decode::CValidator, ()>)> (0x5b19450)](../research/work-items/RE-008-alt-vote-trackers/census.json) | `0x5b19450..0x5b194c3` | sysroot and published-crate rebuild | 98/115 (85.22%) |
 | [core::ptr::drop_in_place::<(alt_state_decode::BridgeEpoch, alt_state_decode::staking::EpochState)> (0x5b266e0)](../research/work-items/RE-008-alt-vote-trackers/census.json) | `0x5b266e0..0x5b267c1` | sysroot and published-crate rebuild | 197/225 (87.56%) |
 | [core::ptr::drop_in_place::<(alt_state_decode::Hash32, alt_state_decode::staking::ValidatorState)> (0x5b27fa0)](../research/work-items/RE-008-alt-vote-trackers/census.json) | `0x5b27fa0..0x5b2803b` | sysroot and published-crate rebuild | 148/155 (95.48%) |
+| [API route display socket reference](../research/work-items/RE-001-node115-foundation-api-url/records.json) | `0x1560930..0x156094d` | Rust 1.95.0 ThinLTO independent formatter placement | 29/29 (100.00%) |
 | [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
 | [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
 | [std::process::abort](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9b050..0x5c9b059` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
