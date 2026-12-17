@@ -111,13 +111,20 @@ register, where a rebuild duplicates the tail for each path. The
 [cleanup-tail probe](cleanup-tail/probe.py) shows one cause on the rayon-core `join_context`
 closure 0x2951bf0 of the per-asset mark collection
 ([RE-007](../RE-007-node115-risk-mark-collect/README.md)). It builds a Vec-source model
-([cleanup-tail/src/main.rs](cleanup-tail/src/main.rs)) twice and compares the closure with
-the target ([probe.log](cleanup-tail/probe.log)):
+([cleanup-tail/src/main.rs](cleanup-tail/src/main.rs)) three times and compares the closure
+with the target ([probe.log](cleanup-tail/probe.log)). The model pins the crate versions that
+#115's panic locations select: rayon 1.10.0 (`plumbing/mod.rs:427:25`, `len - mid`),
+rayon-core 1.12.1 (`sleep/counters.rs:258:9` and `job.rs:102:32`) and crossbeam-deque 0.8.5
+(`deque.rs:64:33` and `407:29`, as in
+[RE-002-node115-rayon-bridge-jobs](../RE-002-node115-rayon-bridge-jobs/README.md)). The
+earlier probe used rayon 1.12.0, rayon-core 1.13.0 and crossbeam-deque 0.8.8. The first two
+rows give the same closure bytes and differences under both version sets:
 
 | Build | Closure bytes | `LinkedList::drop` in the cleanup | Unmasked byte differences |
 |---|---:|---|---:|
 | driver crate, 3 codegen units | 1,618 | plain `call` (3 sites, no landing pad) | 1,246 |
 | 4 codegen units and five `LinkedList` users (`--features company`) | 1,618 | `invoke` (1 site, landing pad) | 125, of which 11 remain around a 4-byte insertion |
+| 5 codegen units and the same users | 1,586 | `invoke` (1 site, landing pad) | 1,301 |
 
 In the first build `LinkedList::drop` is in the closure's codegen unit. LLVM infers that it
 cannot unwind, so the cleanup calls it with a plain `call`. The block that calls it and then
@@ -135,11 +142,37 @@ defining module (here `alloc::collections::linked_list`), so the users need not 
 target code. Partitioning decides this; the source does not.
 
 The remaining difference: #115 reaches one shared landing pad through two separate 2-byte
-`jmp` pads at +0x562 and +0x564. The rebuild lays out the empty pads at the shared pad's
-address. In the probe, after skipping those 4 bytes, all 11 differing bytes are rel8 jump
-displacements across them.
-That is machine block placement, and it stays open. The probe does not close 0x2951bf0 and
-no window changes.
+`jmp` pads at +0x562 and +0x564. In the 4-unit probe, after skipping those 4 bytes, all 11
+differing bytes are rel8 jump displacements across them. The earlier version of this section
+called that machine block placement. That was wrong. The pads are distinct in the IR, so this
+is an IR difference. In the 4-unit build, three call sites unwind to one LLVM `landingpad`
+(probe.log, `site pads`): the second-half `helper` call, `unwrap_failed`, and the
+`len - mid` overflow panic of `StackJob::run_inline`. In #115 the `helper` call unwinds to
++0x564, the overflow panic to +0x562, and `unwrap_failed` to +0x5b4. The probe's
+`jmp-rel8 landing pads` field lists 0x52b, 0x562, 0x564 and 0x5aa for #115, and 0x52b and
+0x5a6 for the 4-unit build.
+
+Harness inspection, not logged (`-C llvm-args=-print-after-all` filtered to the closure,
+`run_inline` and the `helper` closure): the three sites already share one pad when the
+pre-link inliner places `run_inline` in the closure. The `helper` closure (`bridge_producer_consumer`,
+plumbing/mod.rs) unwinds through a drop-flag pad that drops the captured `DrainProducer<u64>`.
+When `<DrainProducer as Drop>::drop` is in the same unit, inlining empties that pad before
+it reaches the closure. The probe's `DrainProducer::drop` field records where that function
+is defined:
+
+- 4 units: defined in the closure's unit. The overflow panic shares the `unwrap_failed`
+  pad (0x5b0).
+- 3 units and 5 units: defined in another unit. The overflow panic gets its own 2-byte
+  `jmp` pad (0x55c and 0x548), as at #115 +0x562.
+
+None of the three builds gives the `helper` call its own pad. Both partitions that separate
+`DrainProducer::drop` also change the rest of the closure (1,246 and 1,301 bytes). The
+cause of the second trampoline and a partition that separates only `DrainProducer::drop`
+stay open. Three harness sweeps (not logged) found no 1,618-byte closure with fewer than
+125 differing bytes: 23 builds adding `par_drain`, `len` or `count` users of `rayon::vec`;
+30 builds adding `LinkedList`, `filter_map` and `sum` users at 4 to 6 units; 81 builds over
+0 to 8 `LinkedList` users at 4 to 16 units. The probe does not close
+0x2951bf0 and no window changes.
 
 Observed in the work harness, not reproduced by this packet:
 
@@ -162,7 +195,8 @@ rm -rf work/wp-body-a work/wp-body-b work/wp-timed-a work/wp-timed-b
 python3 -B research/work-items/RE-012-node115-tcp-write-polls/cleanup-tail/probe.py
 ```
 
-The builds need the cached crates.io sources of the two lock files (`cargo fetch` with
-`--locked`) and the vendored sources under `src/`. The test
+The write-poll builds need the cached crates.io sources of their two lock files (`cargo fetch`
+with `--locked`) and the vendored sources under `src/`. The probe uses only path
+dependencies. The test
 [tests/test_transport_tcp_write_polls_115.py](../../../tests/test_transport_tcp_write_polls_115.py)
 replays the recorded fields offline.
