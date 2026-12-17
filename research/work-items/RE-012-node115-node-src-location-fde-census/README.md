@@ -43,9 +43,15 @@ Per-file Location counts agree with `RE-002-i3929-release-panic-location-census`
 
 ### Identity accounting against this set
 
-The 40 already byte-matched node-runtime windows (29 in `RE-012-node115-stream-c-byte-matches`, 11 in `RE-001-node115-first-party-byte-census`) all lie **outside** these 99 FDEs (`matched_window_overlap` in records.json, re-checked by `census.py`). They are panic-free `fmt`/`Visitor::expecting` leaves. So against the anchored set: **0/99 raw-equal, 0/99 normalized, 99/99 unmatched**. The measured node-runtime window set is therefore at least 99 + 40 = 139 FDEs; this is a lower bound and does not set `total_function_windows`.
+Exact-extent first-party windows already in `research/byte-windows.json` (`matched_window_overlap` in records.json; 0 partial overlaps):
 
-Smallest anchored runtime bodies (first identity candidates): `0x2af6530` 73 B (`startup.rs:355:17`), `0x564a680` 101 B (`hl_node.rs:346:66`), `0x2ac9cb0`/`0x2cac9f0` 104 B (`hl_node.rs:214:56`, two copies), `0x2ac9c40`/`0x2cac980` 105 B (`hl_node.rs:322:63`, two copies), `0x2cbfc40` 197 B (`startup.rs:355:17`), `0x5655de0` 263 B (`hl_node.rs:102:9`).
+- runtime/mixed: **10/99** anchored FDEs are compared windows: `0x2a64130`, `0x2b905a0` (`listen-bind`), `0x2ac9c40`, `0x2ac9cb0`, `0x2cac980`, `0x2cac9f0` (`runtime-result` expect shims for `hl_node.rs:322` "invalid generated wallet key" and `hl_node.rs:214` "could not parse action"), `0x2af6530` (`gossip-startup-error`), `0x4e09ab0` (`replica-stream`), `0x564a680` (`abci-restore-unwrap`), `0x5655de0` (`w8-node-runtime`).
+- consensus-only: 2/52 (`0x4d3e1a0`, `0x5a71e20`).
+- **89/99 runtime/mixed anchored FDEs have no compared window.** The 40 node-runtime windows in `RE-012-node115-stream-c-byte-matches` and `RE-001-node115-first-party-byte-census` are panic-free `fmt`/`Visitor::expecting` leaves outside this set.
+
+`census.py` rejects a run in which a recorded match has disappeared from `byte-windows.json` or a partial overlap appears; windows added later are reported, not rejected. This census does not set `total_function_windows` (it is a lower bound).
+
+Independent re-check (this run, not committed as a new window): a dependency-free rustc 1.95.0 leaf `fn(out: &mut MaybeUninit<T>, r: Result<T, E>) { out.write(r.expect(msg)) }` with a 226-variant u32-tagged 240-byte `T` and boxed `E` reproduces `0x2ac9cb0`/`0x2cac9f0` (72/72 non-relocation bytes), and a 152-byte `T` with a thin vtable-dropped `E` reproduces `0x2ac9c40`/`0x2cac980` (77/77), confirming those existing windows.
 
 ## Controls
 
@@ -56,8 +62,9 @@ Smallest anchored runtime bodies (first identity candidates): `0x2af6530` 73 B (
 - Lower bound only. `node` functions with no panic or `#[track_caller]` site, and node code inlined without its Location, are not found; the full `node` crate denominator remains unmeasured, and the `identity` gate stays false.
 - A referencing FDE may belong to another crate that inlined `node` code (generic instantiation or LTO inlining); ownership is inferred from the Location, not from symbols.
 - FDE extents are unwind ranges, not validated function boundaries; split hot/cold parts are separate FDEs.
+- Accounting uses `research/byte-windows.json` as the compared-window record.
 - Only `lea` with REX.W/REX.WR is scanned; other forms produced zero extra data references here, but a non-lea code reference would be missed.
 
 ## Next question
 
-Do the 73-105 B anchored bodies (`0x2af6530`, `0x564a680`, `0x2ac9cb0`, `0x2ac9c40`) compile byte-identically (relocation-qualified) from an independently authored Rust leaf under rustc 1.95.0 `-C opt-level=3 -C overflow-checks=yes`? Then extend the denominator through the direct call edges of the anchored set.
+Which of the 89 unmatched anchored runtime FDEs are small enough for relocation-qualified leaves (smallest unmatched first: `0x2cbfc40` 197 B `startup.rs:355`, then `0x5a6d200` 389 B `node.rs:964`)? Then extend the denominator through the direct call edges of the anchored set.

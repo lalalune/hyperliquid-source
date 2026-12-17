@@ -132,16 +132,28 @@ def derive(data):
 
 
 def matched_overlap(records):
-    """Count already byte-matched node-runtime windows that fall inside an anchored FDE."""
-    wi = ROOT / 'research' / 'work-items'
-    windows = [(int(w['start_va'], 16), w['size_bytes']) for w in
-               json.loads((wi / 'RE-012-node115-stream-c-byte-matches' / 'records.json').read_text())['windows']
-               if w['component'] == 'node-runtime']
-    windows += [(w['start'], w['bytes']) for w in
-                json.loads((wi / 'RE-001-node115-first-party-byte-census' / 'census.json').read_text())['records']
-                if w['component'] == 'node-runtime']
-    spans = [(int(r['start'], 16), int(r['end'], 16)) for r in records['fdes'] if r['class'] != 'consensus']
-    return {'matched_windows': len(windows), 'inside_anchored_runtime_fdes': sum(any(a <= s < b for a, b in spans) for s, _ in windows)}
+    """Anchored FDEs whose exact extent is already a first-party window in research/byte-windows.json."""
+    windows = json.loads((ROOT / 'research' / 'byte-windows.json').read_text())['windows']
+    exact = {(w['start'], w['end']): w['id'] for w in windows if not w.get('dependency')}
+    partial = 0
+    out = {'runtime_or_mixed': [], 'consensus': []}
+    for r in records['fdes']:
+        span = (int(r['start'], 16), int(r['end'], 16))
+        key = 'consensus' if r['class'] == 'consensus' else 'runtime_or_mixed'
+        if span in exact:
+            out[key].append([r['start'], exact[span]])
+        elif any(w['start'] < span[1] and w['end'] > span[0] for w in windows):
+            partial += 1
+    out['partial_overlaps'] = partial
+    return out
+
+
+def overlap_ok(recorded, current):
+    """Recorded matches must persist; windows added later by others are reported, not rejected."""
+    for key in ('runtime_or_mixed', 'consensus'):
+        if not {tuple(x) for x in recorded[key]} <= {tuple(x) for x in current[key]}:
+            return False
+    return recorded['partial_overlaps'] == 0 and current['partial_overlaps'] == 0
 
 
 def check(records, expected):
@@ -196,11 +208,13 @@ def main():
         self_test(data, expected)
     else:
         check(derive(data), expected)
-    if matched_overlap(expected) != overlap:
-        raise SystemExit('matched-window overlap differs from records.json')
+    current = matched_overlap(expected)
+    if not overlap_ok(overlap, current):
+        raise SystemExit('a recorded byte-windows.json match is gone or a partial overlap appeared')
     t = expected['totals']
     print(f"ok: {t['all_fdes']['fdes']} FDEs ({t['runtime_or_mixed_fdes']['fdes']} runtime/mixed, "
-          f"{t['runtime_or_mixed_fdes']['bytes']} B); overlap {overlap}")
+          f"{t['runtime_or_mixed_fdes']['bytes']} B); matched now {len(current['runtime_or_mixed'])} runtime/mixed, "
+          f"{len(current['consensus'])} consensus (recorded {len(overlap['runtime_or_mixed'])}/{len(overlap['consensus'])})")
 
 
 if __name__ == '__main__':

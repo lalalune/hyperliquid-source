@@ -24,7 +24,8 @@ class TestNodeSrcLocationFdeCensus115(unittest.TestCase):
         self.assertEqual((t['node_src_locations'], t['referenced_locations'], t['lea_sites'], t['rejected_sites']), (457, 457, 612, 0))
         self.assertEqual(t['runtime_or_mixed_fdes'], {'fdes': 99, 'bytes': 511574})
         self.assertEqual(t['consensus_fdes'], {'fdes': 52, 'bytes': 180574})
-        self.assertEqual(rec['matched_window_overlap'], {'matched_windows': 40, 'inside_anchored_runtime_fdes': 0})
+        ov = rec['matched_window_overlap']
+        self.assertEqual((len(ov['runtime_or_mixed']), len(ov['consensus']), ov['partial_overlaps']), (10, 2, 0))
         self.assertEqual(rec['target']['sha256'], 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301')
 
     def test_manifest(self):

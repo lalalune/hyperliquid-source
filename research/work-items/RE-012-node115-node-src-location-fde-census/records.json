@@ -6399,7 +6399,58 @@
  ],
  "limits": "Lower bound only: FDEs of node crate code with no panic/track_caller site, and node code fully inlined without a Location reference, are not found. A referencing FDE may be a caller in another crate that inlined node code; FDE extents are unwind ranges, not validated function boundaries. No byte identity is claimed by this census.",
  "matched_window_overlap": {
-  "matched_windows": 40,
-  "inside_anchored_runtime_fdes": 0
+  "runtime_or_mixed": [
+   [
+    "0x2a64130",
+    "node115-fp-listen-bind-2a64130"
+   ],
+   [
+    "0x2ac9c40",
+    "node115-fp-runtime-result-2ac9c40"
+   ],
+   [
+    "0x2ac9cb0",
+    "node115-fp-runtime-result-2ac9cb0"
+   ],
+   [
+    "0x2af6530",
+    "node115-fp-gossip-startup-error-2af6530"
+   ],
+   [
+    "0x2b905a0",
+    "node115-fp-listen-bind-2b905a0"
+   ],
+   [
+    "0x2cac980",
+    "node115-fp-runtime-result-2cac980"
+   ],
+   [
+    "0x2cac9f0",
+    "node115-fp-runtime-result-2cac9f0"
+   ],
+   [
+    "0x4e09ab0",
+    "node115-fp-replica-stream-4e09ab0"
+   ],
+   [
+    "0x564a680",
+    "node115-fp-abci-restore-unwrap-564a680"
+   ],
+   [
+    "0x5655de0",
+    "node115-fp-w8-node-runtime-5655de0"
+   ]
+  ],
+  "consensus": [
+   [
+    "0x4d3e1a0",
+    "node115-fp-w6-consensus-4d3e1a0"
+   ],
+   [
+    "0x5a71e20",
+    "node115-fp-w9-consensus-5a71e20"
+   ]
+  ],
+  "partial_overlaps": 0
  }
 }
