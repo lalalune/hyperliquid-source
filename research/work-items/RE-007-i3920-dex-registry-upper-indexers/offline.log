@@ -1,0 +1,73 @@
++ python3 -u research/work-items/RE-007-i3920-dex-registry-upper-indexers/verify.py --prepare
+RE-007-i3920-dex-registry-upper-indexers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7
+-C save-temps --remap-path-prefix=src=l1/src/dex_registry cargo +1.95.0 build --release --offline --locked --quiet
+-C save-temps --remap-path-prefix=src=l1/src/dex_registry cargo +1.95.0 build --release --offline --locked --quiet
+0x54cdff3 -> 0x64e79b8 -> 0x4201750 _ZN9dex_index8perp_dex3get17h2ab03ec22eb128a3E 29 29 83 raw 113 corruptions and alternate Location rejected
+0x538e1a9 -> 0x64e6b10 -> 0x42017d0 _ZN9dex_index8perp_dex7get_mut17hc32e6b16e78e1b3aE 34 33 83 raw 113 corruptions and alternate Location rejected
+0x538e1be -> 0x64e5aa8 -> 0x446b2f0 _ZN9dex_index14clearinghouses3get17h8ef6fed351f84a4fE 11 29 83 raw 113 corruptions and alternate Location rejected
+0x556a802 -> 0x64e7b20 -> 0x446b370 _ZN9dex_index14clearinghouses3get17h8ef6fed351f84a4fE 11 29 83 raw 113 corruptions and alternate Location rejected
+0x50d3d40 -> 0x64e6ad8 -> 0x446b3f0 _ZN9dex_index14clearinghouses7get_mut17h476178fe650cf3e0E 17 33 83 raw 113 corruptions and alternate Location rejected
+Five unique intervals before replacement
++ python3 -u research/work-items/RE-007-i3920-dex-registry-upper-indexers/verify.py
+RE-007-i3920-dex-registry-upper-indexers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) capstone 5.0.7
+-C save-temps --remap-path-prefix=src=l1/src/dex_registry cargo +1.95.0 build --release --offline --locked --quiet
+-C save-temps --remap-path-prefix=src=l1/src/dex_registry cargo +1.95.0 build --release --offline --locked --quiet
+0x54cdff3 -> 0x64e79b8 -> 0x4201750 _ZN9dex_index8perp_dex3get17h2ab03ec22eb128a3E 29 29 83 raw 113 corruptions and alternate Location rejected
+0x538e1a9 -> 0x64e6b10 -> 0x42017d0 _ZN9dex_index8perp_dex7get_mut17hc32e6b16e78e1b3aE 34 33 83 raw 113 corruptions and alternate Location rejected
+0x538e1be -> 0x64e5aa8 -> 0x446b2f0 _ZN9dex_index14clearinghouses3get17h8ef6fed351f84a4fE 11 29 83 raw 113 corruptions and alternate Location rejected
+0x556a802 -> 0x64e7b20 -> 0x446b370 _ZN9dex_index14clearinghouses3get17h8ef6fed351f84a4fE 11 29 83 raw 113 corruptions and alternate Location rejected
+0x50d3d40 -> 0x64e6ad8 -> 0x446b3f0 _ZN9dex_index14clearinghouses7get_mut17h476178fe650cf3e0E 17 33 83 raw 113 corruptions and alternate Location rejected
+Five unique intervals after replacement
++ CARGO_TARGET_DIR=work/test-indexers
++ cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-007-i3920-dex-registry-upper-indexers/probe/Cargo.toml
+   Compiling support v0.1.0 (./research/work-items/RE-007-node115-dex-registry-limits/probe/support)
+   Compiling dex_index v0.1.0 (./research/work-items/RE-007-i3920-dex-registry-upper-indexers/probe)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.29s
+     Running unittests src/main.rs (work/test-indexers/debug/deps/dex_index-bb0b762118b76b78)
+
+running 4 tests
+test clearinghouses::tests::update_first ... ok
+test perp_dex::tests::update_last ... ok
+test clearinghouses::tests::empty - should panic ... ok
+test perp_dex::tests::end - should panic ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
++ python3 research/work-items/RE-007-i3920-dex-registry-approval/verify.py
+RE-007-i3920-dex-registry-approval a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 5.0.7
+rustc 1.95.0 (59807616e 2026-04-14)
+0x55516e3 -> 0x64e7a90 -> 0x4527670
+0x5551727 -> 0x64e7a90 -> 0x4527670
+0x5551ac3 -> 0x64e7a90 -> 0x4527670
+0x5551b07 -> 0x64e7a90 -> 0x4527670
+13 corruptions rejected
+cargo +1.95.0 rustc --release --offline --locked --quiet -- -Csave-temps
+cargo +1.95.0 rustc --release --offline --locked --quiet -- -Csave-temps
+324 fixture results agree Counter({(413, 2): 148, (418, 1): 108, (418, 0): 52, (288, 2): 16})
+UNMATCHED unlinked 610 8873d190a97f0f6d7898d0546ad9b8eb1589022909c786ef49bdd6f2e7c96adc target 433 f43a04d263a5aaba601f3ab680d3cb940bd3fd9297b30c2596c47e0500178e3f
+0x446af70 excluded placed fields 0x74 0x93 0xc3 0xca 0xdf 0xec 0xf4 0xfa
+0x446b070 excluded placed fields 0x74 0x93 0xc3 0xca 0xdf 0xec 0xf4 0xfa
+0x469e170 excluded placed fields 0x3f 0x7a 0xc2
+0x55e9310 excluded placed fields 0x3a 0x50 0x57 0x6c 0x79 0x81 0x87
+0x55e93a0 excluded placed fields 0x3a 0x50 0x57 0x6c 0x79 0x81 0x87
+0x5aed090 excluded placed fields 0x50 0x9d 0xa4 0xab 0xb9 0xc2 0xcb 0xd6 0xde 0xe4
+0x5aed180 excluded placed fields 0x50 0x9d 0xa4 0xab 0xb9 0xc2 0xcb 0xd6 0xde 0xe4
+0x5aed6d0 excluded placed fields 0x3a 0x50 0x57 0x5e 0x6c 0x79 0x81 0x87
+0x5aed760 excluded placed fields 0x3a 0x50 0x57 0x5e 0x6c 0x79 0x81 0x87
+0x5aed7f0 excluded placed fields 0x3a 0x50 0x57 0x5e 0x6c 0x79 0x81 0x87
+0x5aed880 excluded placed fields 0x3a 0x50 0x57 0x5e 0x6c 0x79 0x81 0x87
+0x5aedf90 excluded placed fields 0x4b 0x72 0x78 0x85 0x8c 0x93 0xa1 0xae 0xb6 0xbc
+0x5aee050 excluded placed fields 0x4b 0x72 0x78 0x85 0x8c 0x93 0xa1 0xae 0xb6 0xbc
+0x5b00e50 excluded placed fields 0x34 0x4a 0x51 0x66 0x73 0x7b 0x81
+0x5b00ee0 excluded placed fields 0x34 0x4a 0x51 0x66 0x73 0x7b 0x81
+0x5b03a10 excluded placed fields 0x4b 0x7b 0x82 0x89 0x97 0xa0 0xa9 0xb4 0xbc 0xc2
+0x5b03ae0 excluded placed fields 0x4b 0x7b 0x82 0x89 0x97 0xa0 0xa9 0xb4 0xbc 0xc2
+placed DEX fields 139
+DEX placed 17 3206
+action-dispatch 2 1404
+dex-registry 31 14167
+evm 5 6228
+info-api 1 2259
+no window 177 742662
+orderbook 10 8048
+risk 2 978
