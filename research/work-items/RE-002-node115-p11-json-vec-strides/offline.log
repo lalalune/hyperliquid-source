@@ -1,0 +1,32 @@
+$ rustc +1.95.0 -V; cargo +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 research/work-items/RE-002-node115-p11-json-vec-strides/rebuild.py --build $TMPDIR/bs1 --write   (clean build)
+compiled functions 592 matched FDEs 15
+{"functions": 15, "bytes": 14610, "raw_equal": 13531, "checked_literals": 15, "callee_extent_equal": 15, "callee_extent_differs": 135, "negative_controls_failed_as_expected": 30, "distinct_bodies": 4}
+registered functions, bytes: 15 14610
+$ python3 research/work-items/RE-002-node115-p11-json-vec-strides/rebuild.py --build $TMPDIR/bs2   (second clean build, must reproduce the stored result)
+compiled functions 592 matched FDEs 15
+build reproduces the stored result
+{"functions": 15, "bytes": 14610, "raw_equal": 13531, "checked_literals": 15, "callee_extent_equal": 15, "callee_extent_differs": 135, "negative_controls_failed_as_expected": 30, "distinct_bodies": 4}
+(the replay adds two negative controls per window: one flipped byte outside relocations, and the target start shifted by one; both must fail)
+$ python3 research/work-items/RE-002-node115-p11-json-vec-strides/rebuild.py   (replay from committed files)
+{"functions": 15, "bytes": 14610, "raw_equal": 13531, "checked_literals": 15, "callee_extent_equal": 15, "callee_extent_differs": 135, "negative_controls_failed_as_expected": 30, "distinct_bodies": 4}
+$ element-serializer callee of each window and its registered label (registry at the time of the build)
+25a2910 stride 34 -> 2405200 l1/book slab::Entry::serialize, pretty JSON (0x2405200)
+25a5b60 stride 24 -> 22ea830 evm L1ToEvmErc20 serde_json PrettyFormatter Serialize (token, system_address, contract, we
+25af190 stride 96 -> 22db3b0 (no registered window)
+25b8620 stride 34 -> 2404b10 l1/book slab::Entry::serialize, pretty JSON (0x2404b10)
+25bb280 stride 38 -> 2336270 (no registered window)
+46412f0 stride 38 -> 44f2240 (no registered window)
+464c1e0 stride 24 -> 38c1620 evm struct serialize EvmSpotTransfer (0x38c1620)
+464e850 stride 34 -> 4219310 l1/book slab::Entry::serialize, pretty JSON (0x4219310)
+4650810 stride 34 -> 4219690 l1/book slab::Entry::serialize, pretty JSON (0x4219690)
+4656350 stride 96 -> 432a7f0 (no registered window)
+5075860 stride 34 -> 591e1a0 l1/book slab::Entry::serialize, pretty JSON (0x591e1a0)
+507d9d0 stride 34 -> 591d9c0 l1/book slab::Entry::serialize, pretty JSON (0x591d9c0)
+5087400 stride 96 -> 5ae03e0 (no registered window)
+5097b40 stride 38 -> 5b640d0 (no registered window)
+509f260 stride 24 -> 5af6bb0 (no registered window)
