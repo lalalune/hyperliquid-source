@@ -1,0 +1,131 @@
+000fdc0c 0000000000000030 000fdc10 FDE cie=00000000 pc=0000000002f06b30..0000000002f06d96
+000fe824 0000000000000030 000fe828 FDE cie=00000000 pc=0000000002f13cb0..0000000002f13dff
+000fe88c 0000000000000030 000fe890 FDE cie=00000000 pc=0000000002f13fb0..0000000002f14148
+
+ELF VAs; .text file offsets = VA - 0x1000. Only control transfers and field-address LEAs follow.
+Caller FDE 0x2ec59e0..0x2ec5b60
+0x2ec5a9a: e911e20400 jmp 0x2f13cb0
+Caller FDE 0x2ec9e60..0x2ec9fe0
+0x2ec9f1a: e911cc0300 jmp 0x2f06b30
+Caller FDE 0x2efa180..0x2efa52b
+0x2efa1d1: e8da9d0100 call 0x2f13fb0
+0x2f13cc6: 0f8409010000 je 0x2f13dd5
+0x2f13ce7: 488d35440573fd lea rsi, [rip - 0x28cfabc]
+0x2f13cfb: e830c0faff call 0x2ebfd30
+0x2f13d03: 0f85c2000000 jne 0x2f13dcb
+0x2f13d0e: 0f859f000000 jne 0x2f13db3
+0x2f13d14: 488d4b08 lea rcx, [rbx + 8]
+0x2f13d18: 488d351f0573fd lea rsi, [rip - 0x28cfae1]
+0x2f13d29: e802c0faff call 0x2ebfd30
+0x2f13d31: 0f8594000000 jne 0x2f13dcb
+0x2f13d3c: 7575 jne 0x2f13db3
+0x2f13d3e: 488d4b10 lea rcx, [rbx + 0x10]
+0x2f13d42: 488d35000573fd lea rsi, [rip - 0x28cfb00]
+0x2f13d53: e8d8bffaff call 0x2ebfd30
+0x2f13d5b: 756e jne 0x2f13dcb
+0x2f13d62: 754f jne 0x2f13db3
+0x2f13d68: 488d35e50473fd lea rsi, [rip - 0x28cfb1b]
+0x2f13d7c: e8afbffaff call 0x2ebfd30
+0x2f13d84: 7545 jne 0x2f13dcb
+0x2f13d8d: 753c jne 0x2f13dcb
+0x2f13d94: 7435 je 0x2f13dcb
+0x2f13d9e: 488d35500373fd lea rsi, [rip - 0x28cfcb0]
+0x2f13daa: e8a160fdff call 0x2ee9e50
+0x2f13db1: eb18 jmp 0x2f13dcb
+0x2f13dc5: ff153dcd5c03 call qword ptr [rip + 0x35ccd3d]
+0x2f13dd4: c3 ret
+0x2f13dee: e87df9fdff call 0x2ef3770
+0x2f13dfa: e9cdfeffff jmp 0x2f13ccc
+0x2f06b46: 0f8420020000 je 0x2f06d6c
+0x2f06b67: 488d4b20 lea rcx, [rbx + 0x20]
+0x2f06b6b: 488d354e3355fd lea rsi, [rip - 0x2aaccb2]
+0x2f06b7c: e81fbafbff call 0x2ec25a0
+0x2f06b84: 0f85d8010000 jne 0x2f06d62
+0x2f06b8f: 0f85b5010000 jne 0x2f06d4a
+0x2f06b95: 488d4b48 lea rcx, [rbx + 0x48]
+0x2f06b99: 488d35d7c873fd lea rsi, [rip - 0x28c3729]
+0x2f06baa: e88191fbff call 0x2ebfd30
+0x2f06bb2: 0f85aa010000 jne 0x2f06d62
+0x2f06bbd: 0f8587010000 jne 0x2f06d4a
+0x2f06bc3: 488d4b38 lea rcx, [rbx + 0x38]
+0x2f06bc7: 488d354a2355fd lea rsi, [rip - 0x2aadcb6]
+0x2f06bd8: e8e3befbff call 0x2ec2ac0
+0x2f06be0: 0f857c010000 jne 0x2f06d62
+0x2f06beb: 0f8559010000 jne 0x2f06d4a
+0x2f06bf1: 488d3582c873fd lea rsi, [rip - 0x28c377e]
+0x2f06c05: e866d5fbff call 0x2ec4170
+0x2f06c0d: 0f854f010000 jne 0x2f06d62
+0x2f06c18: 0f852c010000 jne 0x2f06d4a
+0x2f06c1e: 488d4b50 lea rcx, [rbx + 0x50]
+0x2f06c22: 488d3558c873fd lea rsi, [rip - 0x28c37a8]
+0x2f06c33: e8f890fbff call 0x2ebfd30
+0x2f06c3b: 0f8521010000 jne 0x2f06d62
+0x2f06c46: 0f85fe000000 jne 0x2f06d4a
+0x2f06c4c: 488d4b58 lea rcx, [rbx + 0x58]
+0x2f06c50: 488d3537c873fd lea rsi, [rip - 0x28c37c9]
+0x2f06c61: e8ca90fbff call 0x2ebfd30
+0x2f06c69: 0f85f3000000 jne 0x2f06d62
+0x2f06c74: 0f85d0000000 jne 0x2f06d4a
+0x2f06c7a: 488d4b60 lea rcx, [rbx + 0x60]
+0x2f06c7e: 488d3516c873fd lea rsi, [rip - 0x28c37ea]
+0x2f06c8f: e89c90fbff call 0x2ebfd30
+0x2f06c97: 0f85c5000000 jne 0x2f06d62
+0x2f06ca2: 0f85a2000000 jne 0x2f06d4a
+0x2f06ca8: 488d4b10 lea rcx, [rbx + 0x10]
+0x2f06cac: 488d35f6c773fd lea rsi, [rip - 0x28c380a]
+0x2f06cbd: e8aed4fbff call 0x2ec4170
+0x2f06cc5: 0f8597000000 jne 0x2f06d62
+0x2f06cd0: 7578 jne 0x2f06d4a
+0x2f06cd2: 488d4b68 lea rcx, [rbx + 0x68]
+0x2f06cd6: 488d35d9c773fd lea rsi, [rip - 0x28c3827]
+0x2f06ce7: e84490fbff call 0x2ebfd30
+0x2f06cef: 7571 jne 0x2f06d62
+0x2f06cf1: 488db388000000 lea rsi, [rbx + 0x88]
+0x2f06cfd: e8de040000 call 0x2f071e0
+0x2f06d05: 755b jne 0x2f06d62
+0x2f06d13: e8c8030000 call 0x2f070e0
+0x2f06d1b: 7545 jne 0x2f06d62
+0x2f06d24: 753c jne 0x2f06d62
+0x2f06d2b: 7435 je 0x2f06d62
+0x2f06d35: 488d3537c673fd lea rsi, [rip - 0x28c39c9]
+0x2f06d41: e80a31feff call 0x2ee9e50
+0x2f06d48: eb18 jmp 0x2f06d62
+0x2f06d5c: ff15a69d5d03 call qword ptr [rip + 0x35d9da6]
+0x2f06d6b: c3 ret
+0x2f06d85: e8e6c9feff call 0x2ef3770
+0x2f06d91: e9b6fdffff jmp 0x2f06b4c
+0x2f13fc6: 0f8452010000 je 0x2f1411e
+0x2f13fe7: 488d4b18 lea rcx, [rbx + 0x18]
+0x2f13feb: 488d35820273fd lea rsi, [rip - 0x28cfd7e]
+0x2f13ffc: e8df19fbff call 0x2ec59e0
+0x2f14004: 0f850a010000 jne 0x2f14114
+0x2f1400f: 0f85e7000000 jne 0x2f140fc
+0x2f14015: 488d4b38 lea rcx, [rbx + 0x38]
+0x2f14019: 488d35610273fd lea rsi, [rip - 0x28cfd9f]
+0x2f1402a: e8b119fbff call 0x2ec59e0
+0x2f14032: 0f85dc000000 jne 0x2f14114
+0x2f1403d: 0f85b9000000 jne 0x2f140fc
+0x2f14043: 488d4b58 lea rcx, [rbx + 0x58]
+0x2f14047: 488d35450273fd lea rsi, [rip - 0x28cfdbb]
+0x2f14058: e8d3bcfaff call 0x2ebfd30
+0x2f14060: 0f85ae000000 jne 0x2f14114
+0x2f1406b: 0f858b000000 jne 0x2f140fc
+0x2f14071: 488d4b60 lea rcx, [rbx + 0x60]
+0x2f14075: 488d35310273fd lea rsi, [rip - 0x28cfdcf]
+0x2f14086: e8a5bcfaff call 0x2ebfd30
+0x2f1408e: 0f8580000000 jne 0x2f14114
+0x2f1409c: e89f1d0000 call 0x2f15e40
+0x2f140a4: 756e jne 0x2f14114
+0x2f140ab: 754f jne 0x2f140fc
+0x2f140b1: 488d35d45d54fd lea rsi, [rip - 0x2aba22c]
+0x2f140c5: e856b6faff call 0x2ebf720
+0x2f140cd: 7545 jne 0x2f14114
+0x2f140d6: 753c jne 0x2f14114
+0x2f140dd: 7435 je 0x2f14114
+0x2f140e7: 488d35070073fd lea rsi, [rip - 0x28cfff9]
+0x2f140f3: e8585dfdff call 0x2ee9e50
+0x2f140fa: eb18 jmp 0x2f14114
+0x2f1410e: ff15f4c95c03 call qword ptr [rip + 0x35cc9f4]
+0x2f1411d: c3 ret
+0x2f14137: e834f6fdff call 0x2ef3770
+0x2f14143: e984feffff jmp 0x2f13fcc
