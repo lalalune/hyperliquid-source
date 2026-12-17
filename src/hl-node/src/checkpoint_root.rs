@@ -16,6 +16,7 @@ mod hil;
 mod hyperliquidity;
 mod initial_balance;
 mod oh;
+mod perp_dexs;
 mod pmi;
 mod pt;
 mod reserve_accumulators;
@@ -205,6 +206,7 @@ impl Node115RootReport {
             .chain(action_delayer::rows(image, allocations))
             .chain(validator_votes::rows(image, allocations))
             .chain(spot_books::rows(image, allocations))
+            .chain(perp_dexs::rows(image, allocations))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.

@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 5);
+        assert_eq!(report.missing_slots().count(), 4);
         assert_eq!(
             report
                 .slots()
@@ -70,13 +70,13 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .map(|s| s.index)
                 .collect::<Vec<_>>(),
             [
-                2, 3, 4, 5, 6, 7, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
+                1, 2, 3, 4, 5, 6, 7, 9, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25,
                 26, 27, 28, 29, 30, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
                 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 5/59 slots"));
+        assert!(text.contains("missing 4/59 slots"));
         assert!(!text.contains("[34] user_to_evm_state"));
         assert!(!text.contains("[35] multi_sig_tracker"));
         assert!(text.contains("[31] hyper_evm"));
@@ -700,7 +700,7 @@ fn empty_address_sets_are_count_only_but_missing_nodes_stay_unknown() {
     let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
     assert!(report.slots().nth(7).unwrap().capture.is_none());
     assert!(report.slots().nth(44).unwrap().capture.is_none());
-    assert_eq!(report.missing_slots().count(), 7);
+    assert_eq!(report.missing_slots().count(), 6);
 }
 
 #[test]
@@ -3240,4 +3240,225 @@ fn spot_books_keep_paired_side_wrapper_and_dense_indices_across_books() {
             "allocation {idx}, byte {offset}"
         );
     }
+}
+
+#[test]
+fn dexes_reduce_four_groups_and_share_book_values_without_losing_per_dex_lengths() {
+    let mut image = compact_image();
+    set_descriptor(&mut image, 0x3ac0, 2, 1, 2);
+    set_descriptor(&mut image, 0x3ad8, 1, 2, 1);
+    let mut dexes = [0; 1024];
+    set_descriptor(&mut dexes, 0, 1, 2, 1);
+    let mut book = [0; 288];
+    map_descriptor(&mut book, 200, 1, 21, 0, 1);
+    set_descriptor(&mut book, 264, 1, 2, 3);
+    let mut level = [0; 136];
+    set_descriptor(&mut level, 0, 4, 1, 5);
+    let mut dense = [[0; 24]; 4];
+    for (i, entry) in dense.iter_mut().enumerate() {
+        dense_header(&mut dexes, 24 + 72 * i, 3 + i as u64, 1);
+        set_descriptor(entry, 0, 999, 10 + i as u64, 14 + i as u64);
+    }
+    map_descriptor(&mut dexes, 312, 1, 7, 0, 1);
+    let mut series = [0; 32];
+    series[..8].copy_from_slice(&18u64.to_le_bytes());
+    set_descriptor(&mut series, 8, 2, 8, 2);
+    let mut data = [0; 16];
+    data[..8].copy_from_slice(&19u64.to_le_bytes());
+    data[8..].copy_from_slice(&20u64.to_le_bytes());
+    set_descriptor(&mut dexes, 344, 21, 22, 9);
+    set_descriptor(&mut dexes, 360, 9, 0, 2);
+    dexes[384] = 1;
+    let mut node = [0; 0x68];
+    set_descriptor(&mut node, 0, 0, 23, 24);
+    node[0x62] = 2;
+    set_descriptor(&mut dexes, 392, 1, 10, 1);
+    let mut events = [25; 40];
+    events[..8].copy_from_slice(&26u64.to_le_bytes());
+    put_clock(&mut events, 8, 1970, 1, 27, 28);
+    map_descriptor(&mut dexes, 416, 1, 11, 0, 1);
+    map_descriptor(&mut dexes, 448, 1, 12, 0, 1);
+    let mut left = [29; 56];
+    let mut right = [30; 56];
+    map_descriptor(&mut left, 24, 1, 13, 0, 1);
+    map_descriptor(&mut right, 24, 1, 14, 0, 1);
+    let mut large = [0; 112];
+    set_descriptor(&mut large, 0, 31, 32, 33);
+    set_descriptor(&mut large, 24, 34, 35, 0);
+    large[40..43].copy_from_slice(&[1, 0, 1]);
+    set_descriptor(&mut large, 48, 36, 37, 38);
+    large[72..80].copy_from_slice(&39u64.to_le_bytes());
+    put_clock(&mut large, 80, 1970, 1, 40, 41);
+    large[92..112].fill(42);
+    let mut small = [0; 96];
+    set_descriptor(&mut small, 0, 43, 44, 1);
+    set_descriptor(&mut small, 24, 45, 46, 47);
+    small[56..59].copy_from_slice(&[0, 1, 0]);
+    small[64..72].copy_from_slice(&48u64.to_le_bytes());
+    small[72..92].fill(49);
+    map_descriptor(&mut dexes, 480, 1, 15, 0, 1);
+    let mut names = [0; 120];
+    names[..8].copy_from_slice(&50u64.to_le_bytes());
+    for (p, id) in [(8, 16), (32, 17), (56, 18), (80, 20)] {
+        set_descriptor(&mut names, p, 1, id, 1);
+    }
+    put_clock(&mut names, 104, 1970, 1, 51, 52);
+    let mut extra = [0; 24];
+    set_descriptor(&mut extra, 0, 1, 19, 1);
+    let inputs: [(u64, &[u8]); 21] = [
+        (1, &dexes),
+        (2, &book),
+        (3, &dense[0]),
+        (4, &dense[1]),
+        (5, &dense[2]),
+        (6, &dense[3]),
+        (7, &series),
+        (8, &data),
+        (9, &node),
+        (10, &events),
+        (11, &left),
+        (12, &right),
+        (13, &large),
+        (14, &small),
+        (15, &names),
+        (16, b"a"),
+        (17, b"b"),
+        (18, &extra),
+        (19, b"c"),
+        (20, b"d"),
+        (21, &level),
+    ];
+    let report = with_buffers(&image, &inputs);
+    let ReductionNode::Nested(spot) = captured(&report, 2) else {
+        panic!()
+    };
+    let word = |n| word_stream(&[n]);
+    let qty = |n| quantity_stream(&[n]);
+    let bit = |n| digest(&[n]);
+    let address = |n| digest(&[n; 20]);
+    let counts = || word_stream(&[1, 0]);
+    let map = |k, v, n| branch([(0, k), (1, v), (2, n)]);
+    let books = branch([(0, spot[0].value.clone()), (1, counts())]);
+    let params = branch([
+        (
+            0,
+            map(
+                word(18),
+                branch([(0, word_stream(&[19, 20])), (1, word(2))]),
+                counts(),
+            ),
+        ),
+        (1, map(word(10), qty(14), counts())),
+        (2, word_stream(&[21, 0])),
+        (3, quantity_stream(&[22, 0])),
+        (
+            4,
+            branch([(0, word_stream(&[23, 24])), (1, word_stream(&[2, 0]))]),
+        ),
+        (5, digest(&[1, 0])),
+        (6, map(word(11), word(15), counts())),
+        (7, map(word(12), word(16), counts())),
+        (8, map(word(13), word(17), counts())),
+    ]);
+    let event = branch([(0, time_leaf(27, 28)), (1, address(25)), (2, word(26))]);
+    let detail1 = branch([
+        (0, bit(1)),
+        (1, bit(0)),
+        (2, word(32)),
+        (3, branch([(0, word(1))])),
+        (4, qty(33)),
+        (5, word(34)),
+        (6, branch([(0, qty(35)), (1, word(1))])),
+    ]);
+    let detail2 = branch([
+        (0, bit(0)),
+        (1, bit(1)),
+        (2, word(45)),
+        (3, branch([(0, word(0))])),
+        (4, qty(46)),
+        (5, word(47)),
+        (6, branch([(1, word(0))])),
+    ]);
+    let big = branch([
+        (0, address(42)),
+        (1, detail1),
+        (2, word(36)),
+        (3, time_leaf(40, 41)),
+        (4, qty(37)),
+        (5, qty(38)),
+        (6, word(39)),
+    ]);
+    let little = branch([
+        (0, address(49)),
+        (1, branch([(0, bit(1)), (1, qty(44))])),
+        (2, detail2),
+        (3, word(48)),
+    ]);
+    let positions = branch([
+        (0, branch([(0, event), (1, counts())])),
+        (1, map(address(29), map(word(31), big, word(1)), counts())),
+        (
+            2,
+            map(address(30), map(word(43), little, word(1)), counts()),
+        ),
+    ]);
+    let name = |c| digest(&[1, 0, 0, 0, 0, 0, 0, 0, c]);
+    let strings = branch([
+        (0, time_leaf(51, 52)),
+        (1, name(b'a')),
+        (2, name(b'b')),
+        (3, branch([(0, name(b'd')), (1, word(1))])),
+        (4, branch([(0, name(b'c')), (1, word(1))])),
+    ]);
+    let full = branch([
+        (0, books),
+        (1, params),
+        (2, positions),
+        (3, map(word(50), strings, counts())),
+    ]);
+    assert_eq!(captured(&report, 1), &branch([(0, full), (1, word(2))]));
+    for i in 0..inputs.len() {
+        let mut bad = inputs;
+        bad[i].1 = &bad[i].1[..bad[i].1.len() - 1];
+        assert!(
+            with_buffers(&image, &bad)
+                .slots()
+                .nth(1)
+                .unwrap()
+                .capture
+                .is_none(),
+            "allocation {i}"
+        );
+    }
+    for (idx, offset) in [
+        (0, 72),
+        (0, 144),
+        (0, 216),
+        (0, 288),
+        (0, 368),
+        (1, 144),
+        (12, 42),
+        (13, 58),
+    ] {
+        let mut bad = inputs;
+        let mut buf = bad[idx].1.to_vec();
+        buf[offset] = 3;
+        bad[idx].1 = &buf;
+        assert!(
+            with_buffers(&image, &bad)
+                .slots()
+                .nth(1)
+                .unwrap()
+                .capture
+                .is_none(),
+            "allocation {idx}, byte {offset}"
+        );
+    }
+    let mut no_option = names;
+    set_descriptor(&mut no_option, 80, 1 << 63, u64::MAX, u64::MAX);
+    let mut other = inputs;
+    other[14].1 = &no_option;
+    let without = with_buffers(&image, &other);
+    assert_ne!(captured(&without, 1), captured(&report, 1));
+    assert_eq!(captured(&without, 2), captured(&report, 2));
 }
