@@ -1,0 +1,34 @@
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ python3 research/work-items/RE-002-node115-l1map-result-drop-glue/match.py --build
+15282 145
+    Finished `release` profile [optimized] target(s) in 1m 26s
++ python3 research/work-items/RE-002-node115-l1map-result-drop-glue/match.py --match
+{
+ "windows": 160,
+ "bytes": 36785,
+ "raw_equal_bytes": 33105,
+ "distinct_bodies": 68,
+ "destinations": {
+  "allocator window": 345,
+  "callee not registered": 79,
+  "callee registered under another label": 84,
+  "jump table equal": 124,
+  "plt import equal": 86,
+  "registered callee of the same family": 302
+ },
+ "refused_contradicted_reference": 0,
+ "refused_bytes": 0
+}
+bodies.bin 5f3a4ccbdfaf849dbf162e73005fc13e255f9b1fa287f9e0cb08a68e7cea298e
++ python3 research/work-items/RE-002-node115-l1map-result-drop-glue/match.py --register
+registered 160
++ python3 research/work-items/RE-002-node115-l1map-result-drop-glue/match.py --check
+rechecked 160 windows 36785 bytes
++ overlaps.py (overlapping node115 windows, none expected)
