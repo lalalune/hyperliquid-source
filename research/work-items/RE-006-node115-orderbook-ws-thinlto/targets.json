@@ -10,5 +10,11 @@
  "0x58df360": {"symbol": "link.*Slab.*4link17", "label": "Slab::link: put an order into its level queue, emit the New diff (0x2b8-byte events)"},
  "0x58df790": {"symbol": "link.*Slab.*4link17", "label": "Slab::link: put an order into its level queue, emit the New diff (0x2c8-byte events)"},
  "0x5911890": {"symbol": "insert.*BookCore.*4rest17", "label": "Book: rest an order on its price level, by priority or at the tail (0x2b8-byte events)"},
- "0x5911b30": {"symbol": "insert.*BookCore.*4rest17", "label": "Book: rest an order on its price level, by priority or at the tail (0x2c8-byte events)"}
+ "0x5911b30": {"symbol": "insert.*BookCore.*4rest17", "label": "Book: rest an order on its price level, by priority or at the tail (0x2c8-byte events)"},
+ "0x50bcc80": {"symbol": "top_order4Book23first_opposite_t50bcc80", "label": "Book: copy of the first order resting opposite a side (first copy)"},
+ "0x50bd240": {"symbol": "top_order4Book23first_opposite_t50bcc80", "label": "Book: copy of the first order resting opposite a side (second copy)"},
+ "0x50eadd0": {"symbol": "top_order4Book10top_orders", "label": "Book: the first resting order of both sides (first copy)", "caller": ["0x58e8970", "0x58e9d81"]},
+ "0x50eae70": {"symbol": "top_order4Book10top_orders", "label": "Book: the first resting order of both sides (second copy)", "caller": ["0x58e74c0", "0x58e88d1"]},
+ "0x4da39a0": {"symbol": "l1_map.*L1Map.*4iter17", "label": "L1Map::iter: price-ordered walk of one book side, tree or ring (first copy)", "caller": ["0x5901dd0", "0x5902d3b"]},
+ "0x2d55a60": {"symbol": "l1_map.*L1Map.*4iter17", "label": "L1Map::iter: price-ordered walk of one book side, tree or ring (second copy)", "caller": ["0x23ebea0", "0x23ecd75"]}
 }

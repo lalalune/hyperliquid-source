@@ -42,7 +42,7 @@ class OrderbookWsThinLto(unittest.TestCase):
 
     def test_sysroot_generics_are_not_first_party(self):
         for w, r in zip(self.doc['windows'], self.doc['records']):
-            first_party = r['compiled_symbol'].startswith('_ZN14hl_re006_ob_l1')
+            first_party = r['compiled_symbol'].startswith(('_ZN14hl_re006_ob_l1', '_ZN16hl_re006_ob_book'))
             self.assertEqual(first_party, 'dependency' not in w, w['id'])
             self.assertEqual(w['source_kind'],
                              'first-party rebuild' if first_party else 'sysroot-crate rebuild')
@@ -72,6 +72,9 @@ class OrderbookWsThinLto(unittest.TestCase):
             o = w['source']['offset']
             body = self.bodies[o:o + w['end'] - w['start']]
             tgt = self.census.tbytes(data, text, w['start'], w['end'])
+            if not self.doc['relocations'][i]:  # nothing is masked, so the body must be raw-equal
+                self.assertEqual(body, tgt, w['id'])
+                continue
             j = next(j for j, r in enumerate(self.doc['relocations'][i])
                      if body[r['offset']:r['offset'] + 4] != tgt[r['offset']:r['offset'] + 4])
             doc = copy.deepcopy(self.doc)
@@ -83,6 +86,19 @@ class OrderbookWsThinLto(unittest.TestCase):
         a, b = doc['records'][0], doc['records'][-1]
         a['compiled_symbol'], b['compiled_symbol'] = b['compiled_symbol'], a['compiled_symbol']
         self.fails(doc)
+
+    def test_helper_outside_the_closure_needs_its_direct_call(self):
+        data, text, ends = self.census.load_target()
+        closure = self.census.closure_fdes()
+        helpers = {int(k, 16): t for k, t in self.census.TARGETS.items() if 'caller' in t}
+        self.assertEqual(len(helpers), 4)
+        for s, t in helpers.items():
+            fde, site = t['caller']
+            self.assertNotIn(s, closure)
+            self.assertTrue(self.census.in_scope(data, text, closure, t, s, ends[s]))
+            for bad in ([fde, hex(int(site, 16) + 1)], ['0x58dfbc0', site], [hex(s), site]):
+                self.assertFalse(self.census.in_scope(data, text, closure, {'caller': bad}, s, ends[s]))
+            self.assertFalse(self.census.in_scope(data, text, closure, {}, s, ends[s]))
 
 
 if __name__ == '__main__':
