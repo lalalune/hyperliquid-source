@@ -1,0 +1,39 @@
+== 2026-12-17T12:07:01Z, tree cfcb5c801c ==
+$ python3 --version
+Python 3.12.3
+$ rustc +1.95.0 --version; cargo +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+$ python3 -c "import capstone; print(capstone.__version__)"
+5.0.7
+$ python3 research/work-items/RE-009-node115-abci-rmp-l1map-quote-token-status-serialize-field/record.py --out /tmp/qtsrec --write
+    Finished `release` profile [optimized] target(s) in 25.58s
+    Finished `release` profile [optimized] target(s) in 24.12s
+    Finished `release` profile [optimized] target(s) in 24.71s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x5ab0a20 rmp_l1map_quote_token_status_serialize_field_5ab0a20 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5460825871bdc8d9E 280 {'bytes': 280, 'raw_equal_bytes': 268, 'relocation_bytes': 12, 'non_relocation_bytes': 268, 'equal_non_relocation_bytes': 268, 'raw_equal': False, 'relocation_qualified': True}
+  link 33 anon.4123e238fba4e927ff0d0102df9caa98.120.llvm.16229394572577516065 0x93a2cd
+  link 55 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 264 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h6095462dcb3f1e49E 0x529ae80
+  call sites [('0x5a2873c', ['node115-fp-i3923-abci-large-w5-5a28380'])]
+  census 280 ['0x293e190', '0x3d339a0', '0x5ab0a20']
+control Serialize passes the bare two-variant iterator to collect_seq, without the IterWrap newtype [291, 300] relocation_qualified False
+control quote_token_to_status rows L1Map<u32, QuoteTokenStatus> (8-byte rows) [277] relocation_qualified False
+bodies.bin 13b0164e5abfe2b746dfc0cf4e46f72d5f0fdfc16f59b8d4da5bb3833003ba89
+compiled.json fbebb27727fec02f606ad2ac2846b5c27ad69b31c43a258cbfc60ec7932f4e89
+exit 0
+
+$ python3 research/work-items/RE-009-node115-abci-rmp-l1map-quote-token-status-serialize-field/tree.py
+collect_seq 0x529ae80 2322 B
+str writer literals [('0x529b229', '0x459288', 'Disabled'), ('0x529b46e', '0x93a3f1', 'Enabled')]
+tree size (2 levels) 23
+  0x57ceba0 rmp array header reached
+  0x57d00b0 rmp write_uint reached
+  0x57cf860 rmp str writer reached
+  0x4e380c0 rmp f64 writer not reached
+  0x5320910 Address writer not reached
+exit 0
+
+$ python3 research/work-items/RE-009-node115-abci-rmp-l1map-quote-token-status-serialize-field/register.py
+ok 1738
+exit 0
