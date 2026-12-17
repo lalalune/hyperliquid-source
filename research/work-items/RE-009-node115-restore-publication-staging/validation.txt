@@ -174,3 +174,36 @@ crate-tests: rocksdb-checkpoint unit tests 2/2 in debug and release. The owned-e
 check also ran the node115-db and rocksdb-checkpoint suites in debug and release:
 256 passed, 0 failed. Records that changed only in compiler symbol names were reverted:
 rocksdb-checkpoint-properties 81, exact-evm-restore 15, current-evm-snapshot 15, checkpoint-hash-cache 20, checkpoint-hash-batches 16 lines.
+
+Review fix (2026-12-17T12:08Z, box b3, origin/main f758aa1a84, Python 3.12.3, Capstone 5.0.7;
+static only). Fact controls now flip all 8 bits of each byte; a slot fact requires the
+near call ff /2. Times from /usr/bin/time.
+$ python3 -B research/work-items/RE-009-node115-restore-publication-staging/verify.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+14 exact FDE extents, 141 instruction and 15 data facts; 6064 one-bit mutants (all 8 bits of each byte): 5987 rejected, 77 equivalent (direction_same_register 3, rex_b_rip_relative 24, rex_r_without_register 9, rex_x_without_sib 41); 219 data bytes compared exactly
+closure 935 functions, 120 imports, {'call memory': 192, 'call register': 176, 'jmp register': 67, 'jmp memory': 1, 'unrelocated slot': 2}
+sync/rename call sites 14 in 13 bodies; none reachable
+0x1505a50 callers through slot 0x64e09e0: 11 sites, incl. 0x1692e90 in 0x1692ca0
+records.json matches
+46.86 s
+exit=0
+$ (control) the pre-fix records.json in place of the new one, then the plain run
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 Capstone 5.0.7
+14 exact FDE extents, 141 instruction and 15 data facts; 6064 one-bit mutants (all 8 bits of each byte): 5987 rejected, 77 equivalent (direction_same_register 3, rex_b_rip_relative 24, rex_r_without_register 9, rex_x_without_sib 41); 219 data bytes compared exactly
+closure 935 functions, 120 imports, {'call memory': 192, 'call register': 176, 'jmp register': 67, 'jmp memory': 1, 'unrelocated slot': 2}
+sync/rename call sites 14 in 13 bodies; none reachable
+0x1505a50 callers through slot 0x64e09e0: 11 sites, incl. 0x1692e90 in 0x1692ca0
+FAIL: records.json
+exit=1
+The new records.json was restored (cmp equal).
+$ c=research/work-items/RE-009-node115-restore-publication-staging/checker_controls.py
+$ for m in old-slot old-rule any-rule; do python3 -B $c RE-009-node115-restore-publication-staging $m; echo exit=$?; done
+RE-009-node115-restore-publication-staging old-slot -> FAIL: accepted mutation 0x150212e+1 bit 3: ff1d04e8fd04
+exit=0
+RE-009-node115-restore-publication-staging old-rule -> FAIL: accepted mutation 0x1500bc1+0 bit 1: 4a8d3d6a09f3fe
+exit=0
+RE-009-node115-restore-publication-staging any-rule -> FAIL: accepted mutation 0x150212e+1 bit 3: ff1d04e8fd04
+exit=0
+Each control stopped with FAIL as required (exit 0 means the control fired).
+$ python3 -B research/work-items/abci-state-save-generic-115/correction_check.py
+exit=0; 21 lines, all facts ok; last line: correction facts: 13 instructions, 4 data, 4 bodies; 0x1502da0 runs mv, it is not a rename

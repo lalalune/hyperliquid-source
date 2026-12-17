@@ -21,7 +21,7 @@ first-party abci.** No gate changes.
 | drop of the closure | 0x2deff30 0x2df41c0 0x562de30 | 3 x 126 | 98/98 |
 
 0x2deff30 and 0x2df41c0 already have windows (`node115-i3929-hse-*`) and are not registered
-again. This packet binds their calls and lists them under `already_registered`, not under `records`.
+again. This packet binds their calls.
 
 ## Observations
 

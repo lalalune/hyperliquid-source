@@ -748,6 +748,7 @@
       "0x55ea0f8"
      ]
     ],
+    "frame_stores": [],
     "function": "0x55ea030",
     "r13": "in:rdi",
     "r15": "in:rsi",
@@ -771,6 +772,7 @@
       "('*in:rsi', 24)"
      ]
     ],
+    "frame_stores": [],
     "function": "0x4ed0f70",
     "next_word": "at:*in:rdi+0x48",
     "rax": "in:rdi",
@@ -811,6 +813,7 @@
       }
      ]
     ],
+    "frame_stores": [],
     "function": "0x5a6bfb0",
     "into_calls": [],
     "rdi": "ret:*0x64df480@0x5a6c062:rax",
@@ -825,6 +828,28 @@
    },
    "tracker calls": {
     "branches": [],
+    "calls_after": [
+     [
+      "0x55ed7d5",
+      "0x4ed0f70"
+     ],
+     [
+      "0x55ed7e9",
+      "0x4ed16e0"
+     ],
+     [
+      "0x55ed84d",
+      "0x4ed0bd0"
+     ],
+     [
+      "0x55ed8b1",
+      "0x4ed25d0"
+     ],
+     [
+      "0x55ed915",
+      "0x4ed1ca0"
+     ]
+    ],
     "copies_out": [
      [
       "0x55ed688",
@@ -847,6 +872,7 @@
       "('rsp', 3456)"
      ]
     ],
+    "frame_stores": [],
     "function": "0x55ea030",
     "image": {
      "all": true,
@@ -914,6 +940,7 @@
      "mismatched": [],
      "words": 45
     },
+    "frame_stores": [],
     "function": "0x55ea030",
     "next_word": "at:*at:rsp+0x5b8+0x3c58",
     "start": "0x55f1fd8",
@@ -1026,6 +1053,30 @@
    "bytes": "38->40",
    "va": "0x4ed101b",
    "what": "map 0 empty arm hasher copy rsi+0x38 -> rsi+0x40"
+  },
+  {
+   "broken": [
+    "selector head",
+    "receives"
+   ],
+   "bytes": "85->8d",
+   "must_break": [
+    "receives"
+   ],
+   "va": "0x5a6c07f",
+   "what": "A' box copies call slot 0x64df510, not memcpy (they receive rsp+0x1240)"
+  },
+  {
+   "broken": [
+    "tracker calls",
+    "receives"
+   ],
+   "bytes": "8b->8d",
+   "must_break": [
+    "receives"
+   ],
+   "va": "0x55ed7ef",
+   "what": "map 1 staging word load -> lea (stores the frame address rsp+0x22e0)"
   }
  ],
  "slots": {

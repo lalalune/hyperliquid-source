@@ -22,8 +22,9 @@
     output-pointer census, and the child-future drop `0x2ca5a00` it calls;
   - the poller `0x2cb6500` from `0x2cb775a` to the selector call `0x2cb7a0f`;
   - the reaching definitions of the selector `rdi` and the parent-call `rdi` in both pollers;
-  - eleven exact FDE extents and four slots;
-  - the drops `0x2c826a0` and `0x2ca66b0` on the walked states, and the box drop `0x2ca6e30`'s exit.
+  - sixteen exact FDE extents and four slots;
+  - the drops `0x2c826a0` and `0x2ca66b0` on the walked states, and the box drop `0x2ca6e30`'s exit;
+  - one-level scans of the five functions that can reach a tracked value by reference (Evidence 7).
 - Scope excluded:
   - the other enum arms, "network upgrade" (0), "stale" (2) and "missing" (3), apart from their definitions at
     the join;
@@ -50,11 +51,14 @@ python3 research/work-items/RE-010-node115-agent-tracker-poller-link/verify.py
   the caller's argument and the bytes the caller's walk knows at the call (6 branches, all derived);
 - executes the decoded enum dispatch, its logged copy and the name-table reads on concrete inputs (the
   stored tag among them), with every immediate, displacement, scale and table base taken from the bytes;
-- builds five CFGs for the census;
+- checks which calls reach a tracked value by reference, and scans the five callees that do (Evidence 7);
+- builds the CFGs for the census;
 - compares everything with its claims and with `facts.json`;
-- reruns the analysis under thirty-four one-byte patches.
+- reruns the analysis under forty-three one-byte patches. Ten of them must break a named check: the two
+  receive checks and the three escape checks;
+- repeats the by-reference check with a 0x1000-byte window and four hops (`wide_window`).
 
-It takes about 40 s.
+It takes about 50 s.
 
 ## Evidence
 
@@ -66,7 +70,9 @@ cover the box's inputs:
 - `RE-010-node115-agent-tracker-restore-link` traces the JSON tracker into the box at `+0x3af0`.
 
 A call "receives" an object below when one of its argument registers points into it. A symbolic value counts
-as a pointer to offset 0 of itself.
+as a pointer to offset 0 of itself. It receives a tracked pointer "by reference" when an argument register
+points at a word the walk has stored that holds the pointer, or at most 0x400 bytes below it, also through up
+to three stored pointers. The by-reference rows are the same with a 0x100-byte window.
 
 1. Loader `0x2cc1120`. "Self" is its `rsi`, saved at `[rsp]` by `0x2cc1171`. Its result pointer is `rdi`,
    saved at `[rsp+0x98]` by `0x2cc1157`.
@@ -92,7 +98,9 @@ as a pointer to offset 0 of itself.
    `0x2cc19d4` are `lea r12, [r15+0x50]` (`0x2cc11c1`, `0x2cc11db`), and that `r15` there is only
    `mov r15, rsi` (`0x2cc1154`) of the entry `rsi`. The walk does not redefine `r12`, so right after the join
    `0x2cc12a8`/`0x2cc12ab` call `0x2c826a0(self+0x50)`, the drop of the sub-future at `self+0x50`. It is the
-   only call on the walk whose argument registers point into self, the result, `rsp+0x20` or the box.
+   only call on the walk whose argument registers point into self, the result, `rsp+0x20` or the box. Three
+   calls on the walk receive the box or `self+0x50` by reference: this drop, `0x2cbfd10` and the log call
+   (Evidence 7).
    - In state 3 (`cmp byte [rdi+0xf8a], 3` at `0x2c826a4`, that is `self+0xfda`), the drop frees the u32 vector
      at `self+0xe8`/`+0xf0` and calls `0x2ca6e30` on `[rdi+0x90]` = `self+0xe0`, the box (`0x2c826ed`,
      `0x2c826f4`). `0x2ca6e30` has no `ret`: its normal exit is `mov esi, 0x42c8` (`0x2ca7760`) and
@@ -182,7 +190,7 @@ as a pointer to offset 0 of itself.
    - It copies all 119 words to its own result at `0x2cbc559`, so its result `+0x380` is the loader's. It then
      stores the state byte `self+0x21` (`0x2cbdb10`).
    - The walk names the loader's result words by stack location. Apart from the loader call, no call receives
-     either result copy, and none receives the box.
+     either result copy, and none receives the box, directly or by reference.
    - The parent's result-pointer slot has one writer, `0x2cbbc24`, and three loads. The loads at `0x2cbc4c8`
      and `0x2cbdaff` are followed by tag-2 stores (`0x2cbc4d0`, `0x2cbdb07`). No other instruction reads the
      entry `rdi`.
@@ -210,11 +218,47 @@ as a pointer to offset 0 of itself.
    - It copies 0xb70 bytes from `rbx+0xb30` to `rsp+0x730`.
    - It calls the selector slot with `rdi = rbp` and `rsi = rsp+0x730`.
    - The only reaching definition of `rbp` at `0x2cb7a09` is `0x2cb77a4`. No call on the walk receives
-     `rsp+0xab0` or the box.
+     `rsp+0xab0` or the box directly. By reference, the slot call `0x2cb7970` (`0x64e7438`, RELATIVE to
+     `0x5a6dd30`) gets `rdx = rsp+0x118`, which holds the box (`0x2cb7830`) (Evidence 7).
    - In the twin `0x2aeaef0`, the only definition at `0x2aec3e9` is `[rsp+0x760]` (`0x2aec184`). That is word
      `+0x380` of `0x2af0660`'s result, because `rdi = rsp+0x3e0` (`0x2aec141`) at the call `0x2aec151`.
 
-Controls (`facts.json`): thirty-four one-byte patches each break a claim. They cover:
+7. Calls that receive a tracked value by reference (`by_reference` in `facts.json`):
+   - `0x2cc12ab`, `0x2c826a0(self+0x50)`: the sub-future holds the box at `+0x90` (`self+0xe0`). The drop
+     walk in Evidence 1 runs its state-1 arm, with no call and no store.
+   - `0x2cc18f5`, `0x2cbfd10(rsp+0x730, rsp+0xe70)`: `rsp+0xe70` holds the box (stored at `0x2cc165f`).
+   - `0x2cc2b8e`, the log call through slot `0x64e0ae8` (RELATIVE to `0x5c9b830`): `rdi` is the template
+     `0x43dfbc`, `rsi` the six-entry argument array at `rsp+0x140`, and `rcx = rsp+0x730`. Entry 4 is
+     `rsp+0xa0`, which holds `self+0x50`, and entry 5 is `rsp+0x730`, which holds the box; both use the
+     formatter `0x25fff90`. Entry 3 is `rsp+0x690` with formatter `0x2600490`. It reaches the box only if that
+     object is longer than 0xa0 bytes.
+   - `0x2cb7970` in the poller (above).
+
+   `verify.py` scans each of these callees over its whole CFG. The scan follows the received pointers and the
+   pointers loaded from them through registers, frame slots (exact frame addresses) and `memcpy`. A call
+   "may receive" a tracked value when an argument register holds one, or holds a frame address at most 0x400
+   bytes below a slot that holds one; the scan does not know arity, so stale registers count.
+
+   | call | callee | received | writes, stores, returns, other uses | calls that may receive one (not followed) |
+   | --- | --- | --- | --- | --- |
+   | `0x2cc18f5` | `0x2cbfd10` | `rsi` → box | none | `0x451d490` (`rcx = box+0xd88`), `0x22bd170`, `0x2af6580`, `0x5acfd40`, `0x5ad0110`, `0x2ca03a0`, slot `0x64e5be8` |
+   | `0x2cc2b8e` | `0x5c9b830` | `rsi` → array → box or `self+0x50`; `rcx` → box | none | `0x5c9b5d0`, slot `0x64e7368` |
+   | log entry 3 | `0x2600490` | `rdi` → object | none | slot `0x64df6f0` |
+   | log entries 4, 5 | `0x25fff90` | `rdi` → box or `self+0x50` | none | slot `0x64df6f0` |
+   | `0x2cb7970` | `0x5a6dd30` | `rdx` → box | none | `0x4e4a740`, slots `0x64e0990` and `0x64df4a0` |
+
+   - Within these five functions no instruction writes through a received pointer or a pointer loaded from
+     one, stores one outside the frame, or returns one. Every other instruction that reads one is modelled.
+   - `0x2cbfd10` copies 0x90 bytes from its frame to its `rdi` at `0x2cbffd1`; no copied slot holds a received
+     value.
+   - In `0x5a6dd30`, the call through the deallocator slot `0x64df4a0` (`0x5a6dece`) frees `rdi = [rsp+0x18]`,
+     which carries no received value. It is listed only for `rsi`.
+   - The formatters store their `rdi` in their own frame and pass its address to the slot `0x64df6f0`.
+   - With a 0x1000-byte window and four hops, the loader walk also lists `0x2cc1827`, `0x2cc1890`, `0x2cc2324`,
+     `0x2cc23c9`, `0x2cc243e` and `0x2cc281f` (`wide_window`). Each row uses an offset above 0x400 bytes or a
+     fourth hop. Those calls were not analysed.
+
+Controls (`facts.json`): forty-three one-byte patches each break a claim. They cover:
 - the box store and its fresh-arm read;
 - the fresh tag;
 - the payload store and load;
@@ -227,7 +271,16 @@ Controls (`facts.json`): thirty-four one-byte patches each break a claim. They c
 - the parent's Ready state value, the poller's state-byte address and its first state compare;
 - the sub-future state the fresh arm stores (`0x2cc2bdb` 01->03), the sub-future drop's freeing state
   (`0x2c826aa` 03->01), the join's `rdi` register (`0x2cc12aa` e7->ff, `rdi = self`), the parent's wrapper
-  state and the wrapper drop's compare, and both seed definitions.
+  state and the wrapper drop's compare, and both seed definitions;
+- receipt (each must break "receives directly"): `rsi = [rsp+0xe70]` at `0x2cc18f5` and `rdx = [rsp+0x118]`
+  at `0x2cb7970` (the box, `lea` → `mov`), the result copy at `0x2cc293a` called through another slot (the
+  result), and `0x2cc12aa` (self);
+- receipt by reference (must break "receives by reference"): `rdi = rsp+0x78` at `0x2cb7970`, below the box
+  slot `rsp+0x118`;
+- the escape scans: a store into the box in `0x2cbfd10` (`0x2cbfd2b`) and through the box slot pointer in
+  `0x5a6dd30` (`0x5a6e035`) must break "escape writes"; storing the received pointer outside the frame in
+  `0x5c9b830` (`0x5c9b83d`), `0x2600490` (`0x26004a5`) and `0x25fff90` (`0x25fffa5`) must break "escape
+  stores".
 
 ## Results and limitations
 
@@ -247,7 +300,10 @@ Controls (`facts.json`): thirty-four one-byte patches each break a claim. They c
 - Assumptions:
   - Callees return normally, preserve callee-saved registers, and write only inside the objects their
     arguments point to. The three drops that receive a pointer into their caller's state are walked instead
-    (Evidence 1, 4 and 5).
+    (Evidence 1, 4 and 5). The five functions that receive a tracked value by reference are scanned one level
+    deep. The calls they make are not followed: they are assumed not to free, replace or keep the box
+    (Evidence 7).
+  - Receipt by reference is checked over words the walk has stored, within 0x400 bytes and three hops.
   - Of the 28 branch outcomes outside the dispatch, the poller's three state branches are derived from the
     tracked state byte. The other 25 are stated, not proven feasible together.
   - Async state machines are traced within one invocation. Across invocations, the census shows only that
@@ -266,6 +322,12 @@ Review of `9fcbf4d04a` (the first version of this packet):
   state 3 that drop would free the box. `verify.py` now seeds `r12` (and the parent's `r14`, which hid the
   same kind of call to `0x2ca66b0` at `0x2cbc520`) from a reaching-definition census, and walks the drops
   with the state bytes the callers store (Evidence 1, 4 and 5).
+- Finding 4. The receive checks had no positive control: a copy of `verify.py` whose detector ignored symbolic
+  values (the box, self and the result are all symbolic) still passed. They also missed three calls that
+  receive the box through a stack word. `verify.py` now checks receipt by reference and scans the callees
+  that can be reached that way (Evidence 7). Ten new controls must break a named check. A scratch copy whose
+  detector ignores symbolic values, or that drops either detector, the escape stores, or the escape writes
+  and stores, now fails.
 - Finding 3. The dispatch check hard-coded the index formula, the threshold and the table scales and read
   only mnemonics and condition codes from the bytes, so six one-byte patches of those operands went
   undetected. `verify.py` now executes the decoded instructions and the decoded table reads (Evidence 2), and

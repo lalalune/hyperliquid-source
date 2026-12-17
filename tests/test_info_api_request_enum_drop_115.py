@@ -1,0 +1,34 @@
+"""Recorded comparison for node 115 InfoRequest enum destructor."""
+import json
+from pathlib import Path
+import subprocess
+import sys
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+from byte_progress import load_registry  # noqa: E402
+
+PACKET = ROOT / 'research/work-items/RE-015-node115-info-api-request-enum-drop'
+
+
+class InfoApiRequestEnumDropTest(unittest.TestCase):
+    def test_recorded_bodies_and_negative_controls(self):
+        run = subprocess.run([sys.executable, '-B', str(PACKET / 'verify.py'), '--self-test'],
+                             cwd=ROOT, capture_output=True, text=True)
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertIn('9 negative controls rejected', run.stdout)
+        self.assertIn('PASS: 1 FDEs, 114 B compared, 102 raw-equal, 12 relocation bytes', run.stdout)
+
+    def test_registered_windows_use_this_packet(self):
+        rows = {r['start']: r for r in load_registry(ROOT)['windows']}
+        for record in json.loads((PACKET / 'records.json').read_text())['records']:
+            row = rows[record['start']]
+            self.assertEqual((row['id'], row['end'], row['component']),
+                             (record['id'], record['end'], 'info-api'))
+            self.assertEqual(row['target_body_sha256'], record['target_sha256'])
+            self.assertEqual(row['evidence'], str((PACKET / 'records.json').relative_to(ROOT)))
+
+
+if __name__ == '__main__':
+    unittest.main()

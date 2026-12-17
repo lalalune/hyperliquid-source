@@ -37,3 +37,35 @@ exit 0
 $ python3 research/work-items/RE-009-node115-abci-rmp-l1map-quote-token-status-serialize-field/register.py
 ok 1738
 exit 0
+
+== 2026-12-17T12:21:50Z, tree 629bbb164d: register the third-copy census twin (caller chain + collect_seq row literals bound per copy; the 0x293xxxx twin is already registered by another abci window) ==
+$ python3 research/work-items/RE-009-node115-abci-rmp-l1map-quote-token-status-serialize-field/record.py --out /tmp/cpw --write
+    Finished `release` profile [optimized] target(s) in 19.00s
+    Finished `release` profile [optimized] target(s) in 23.06s
+    Finished `release` profile [optimized] target(s) in 27.10s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3d339a0 rmp_l1map_quote_token_status_serialize_field_3d339a0 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5460825871bdc8d9E 280 {'bytes': 280, 'raw_equal_bytes': 270, 'relocation_bytes': 12, 'non_relocation_bytes': 268, 'equal_non_relocation_bytes': 268, 'raw_equal': False, 'relocation_qualified': True}
+  link 33 anon.4123e238fba4e927ff0d0102df9caa98.120.llvm.16229394572577516065 0x7b9948
+  link 55 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x41c6110
+  link 264 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h6095462dcb3f1e49E 0x4153a80
+  call sites [('0x3c13f1d', [])]
+  census 280 ['0x293e190', '0x3d339a0', '0x5ab0a20']
+  caller chain [(['0x3d339a0', '0x3c13960'], '0x422ee82', ['node115-fp-abci-state-writer-422ed40'])]
+  collect_seq 0x4153a80 2093 B, str literals ['Disabled', 'Enabled']
+0x5ab0a20 rmp_l1map_quote_token_status_serialize_field_5ab0a20 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h5460825871bdc8d9E 280 {'bytes': 280, 'raw_equal_bytes': 268, 'relocation_bytes': 12, 'non_relocation_bytes': 268, 'equal_non_relocation_bytes': 268, 'raw_equal': False, 'relocation_qualified': True}
+  link 33 anon.4123e238fba4e927ff0d0102df9caa98.120.llvm.16229394572577516065 0x93a2cd
+  link 55 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 264 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h6095462dcb3f1e49E 0x529ae80
+  call sites [('0x5a2873c', ['node115-fp-i3923-abci-large-w5-5a28380'])]
+  census 280 ['0x293e190', '0x3d339a0', '0x5ab0a20']
+  caller chain [(['0x5ab0a20'], '0x5a2873c', ['node115-fp-i3923-abci-large-w5-5a28380'])]
+  collect_seq 0x529ae80 2322 B, str literals ['Disabled', 'Enabled']
+control Serialize passes the bare two-variant iterator to collect_seq, without the IterWrap newtype [291, 300] relocation_qualified False
+control quote_token_to_status rows L1Map<u32, QuoteTokenStatus> (8-byte rows) [277] relocation_qualified False
+bodies.bin 58f1490f71a57cd7ac3b115917565064b6ee07d07b0ca49d8c8f00add2068224
+compiled.json ff29842261b0ef6ef94ae3fbc8877bdc953cf85e5c3e7658d4a0d770852f88af
+exit 0
+
+$ python3 research/work-items/RE-009-node115-abci-rmp-l1map-quote-token-status-serialize-field/register.py
+ok 1740
+exit 0

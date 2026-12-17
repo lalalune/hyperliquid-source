@@ -62,11 +62,14 @@ without serde; they keep the dependency-free grammar model, and their locks reso
 ```sh
 p=research/work-items/RE-015-node115-constants-crate-identity
 python3 $p/verify.py                     # records against the node and the crate sources
-CARGO_HOME=$(mktemp -d) python3 $p/verify.py --rebuild   # vendored crates only; must reproduce records.json
+CARGO_HOME=$(mktemp -d) python3 $p/verify.py --rebuild   # vendored crates only
 python3 -m unittest tests.test_constants_crate_identity_115 -v
 (cd src/global-constants && cargo +1.95.0 test --offline --locked --features node-json)
 (cd $p && sha256sum -c MANIFEST.sha256)
 ```
+
+The rebuild must agree with records.json except for symbol hashes and link addresses, which depend on
+the checkout path. It was run in two directories.
 
 Vendored crates are the unmodified crates.io sources (`.github` and ignore files omitted). Archive SHA-256:
 serde_json 1.0.152 `1741ab7a6cc54a03a89b5d563ed60075c277d9e3cfa73ad0c1f23f23974703c6`,

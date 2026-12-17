@@ -1,0 +1,320 @@
+{
+ "schema_version": 1,
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "flags": [
+  "--edition=2024",
+  "--crate-type=cdylib",
+  "--crate-name=p",
+  "-Copt-level=3",
+  "-Coverflow-checks=yes",
+  "-Ccodegen-units=16",
+  "-Clto=thin",
+  "-Csave-temps",
+  "-Clink-arg=-Wl,--unresolved-symbols=ignore-all"
+ ],
+ "rustc": "1.95.0",
+ "records": [
+  {
+   "name": "prune",
+   "start": 63124768,
+   "end": 63127303,
+   "source_offset": 0,
+   "source_body_sha256": "532b664f57582c1b41b2fcbb86686009b7e6c79e3fb30d2c4e1468779823cf20",
+   "target_body_sha256": "e8f44a5cacf491bbd998c8da31f64d377a85557152e09af82b15c7afb66cea1f",
+   "relocations": [
+    {
+     "offset": 420,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 523,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 863,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 972,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1267,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1492,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1914,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 1948,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2250,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2271,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2303,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2425,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2433,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2463,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2471,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2504,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    },
+    {
+     "offset": 2517,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2525,
+     "width": 4,
+     "kind": 4,
+     "addend": -4
+    },
+    {
+     "offset": 2531,
+     "width": 4,
+     "kind": 9,
+     "addend": -4
+    }
+   ],
+   "bindings": [
+    {
+     "offset": 420,
+     "target": "0x37c2cc0",
+     "role": "B-tree iterator step (contract)"
+    },
+    {
+     "offset": 523,
+     "target": "0x64e9648",
+     "role": "grow the id list (contract)"
+    },
+    {
+     "offset": 863,
+     "target": "0x64dfb50",
+     "role": "memcmp"
+    },
+    {
+     "offset": 972,
+     "target": "0x455ba20",
+     "role": "ring search, proposals (contract)"
+    },
+    {
+     "offset": 1267,
+     "target": "0x3712b30",
+     "role": "tree removal (contract)"
+    },
+    {
+     "offset": 1492,
+     "target": "0x4575960",
+     "role": "close the gap in the ring (contract)"
+    },
+    {
+     "offset": 1914,
+     "target": "0x3dc0a10",
+     "role": "proposals, tree to list (contract)"
+    },
+    {
+     "offset": 1948,
+     "target": "0x3931ce0",
+     "role": "drop the old proposal tree (contract)"
+    },
+    {
+     "offset": 2250,
+     "target": "0x3cd9ee0",
+     "role": "proposal insert (contract)"
+    },
+    {
+     "offset": 2271,
+     "target": "0x3d0ea20",
+     "role": "drop a proposal"
+    },
+    {
+     "offset": 2303,
+     "target": "0x64df4a0",
+     "role": "deallocate"
+    },
+    {
+     "offset": 2425,
+     "target": "0x3d0ea20",
+     "role": "drop a proposal"
+    },
+    {
+     "offset": 2433,
+     "target": "0x64df4c0",
+     "role": "panic while unwinding"
+    },
+    {
+     "offset": 2463,
+     "target": "0x64df4a0",
+     "role": "deallocate"
+    },
+    {
+     "offset": 2471,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 2504,
+     "target": "0x64df4a0",
+     "role": "deallocate"
+    },
+    {
+     "offset": 2517,
+     "target": "0x3cf0030",
+     "role": "drop the returned map (contract)"
+    },
+    {
+     "offset": 2525,
+     "target": "0x63f0a50",
+     "role": "resume unwinding"
+    },
+    {
+     "offset": 2531,
+     "target": "0x64df4c0",
+     "role": "panic while unwinding"
+    }
+   ],
+   "comparison": {
+    "bytes": 2535,
+    "raw_equal_bytes": 2466,
+    "relocation_bytes": 76,
+    "non_relocation_bytes": 2459,
+    "equal_non_relocation_bytes": 2459,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+     420,
+     421,
+     422,
+     423,
+     523,
+     524,
+     525,
+     526,
+     863,
+     864,
+     865,
+     866,
+     972,
+     973,
+     974,
+     1267,
+     1268,
+     1269,
+     1270,
+     1492,
+     1493,
+     1494,
+     1914,
+     1915,
+     1916,
+     1948,
+     1949,
+     1950,
+     1951,
+     2250,
+     2251,
+     2252,
+     2271,
+     2272,
+     2273,
+     2303,
+     2304,
+     2305,
+     2306,
+     2425,
+     2426,
+     2427,
+     2433,
+     2434,
+     2435,
+     2436,
+     2463,
+     2464,
+     2465,
+     2466,
+     2471,
+     2472,
+     2473,
+     2474,
+     2504,
+     2505,
+     2506,
+     2507,
+     2517,
+     2518,
+     2519,
+     2525,
+     2526,
+     2527,
+     2528,
+     2531,
+     2532,
+     2533,
+     2534
+    ],
+    "non_relocation_difference_offsets": []
+   }
+  }
+ ]
+}

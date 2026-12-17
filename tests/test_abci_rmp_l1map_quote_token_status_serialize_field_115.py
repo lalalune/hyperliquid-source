@@ -10,6 +10,8 @@ sys.path.insert(0, str(REPO / "tools"))
 import byte_progress
 import elf_index
 
+DESTS = {'0x3d339a0': ['0x4153a80', '0x41c6110', '0x7b9948'], '0x5ab0a20': ['0x529ae80', '0x57cf860', '0x93a2cd']}
+STARTS = [64174496, 95095328]
 START = 0x5AB0A20
 
 
@@ -21,7 +23,7 @@ class AbciRmpL1mapQuoteTokenStatusSerializeField115(unittest.TestCase):
         text = [s for s in elf_index.sections(node) if s["name"] == ".text"][0]
         data = json.loads((PACKET / "compiled.json").read_text())
         body = (PACKET / "bodies.bin").read_bytes()
-        self.assertEqual([r["start"] for r in data["records"]], [START])
+        self.assertEqual([r["start"] for r in data["records"]], STARTS)
         windows = byte_progress.load_registry(REPO)["windows"]
         for rec in data["records"]:
             body = (PACKET / "bodies.bin").read_bytes()[rec["source_offset"]:rec["source_offset"] + rec["source_length"]]
@@ -41,7 +43,9 @@ class AbciRmpL1mapQuoteTokenStatusSerializeField115(unittest.TestCase):
             self.assertEqual(data["census"]["rmp_l1map_quote_token_status_serialize_field_%x" % rec["start"]],
                              ["0x293e190", "0x3d339a0", "0x5ab0a20"])
             dests = sorted(set(l["destination"] for l in rec["links"]))
-            self.assertEqual(dests, ["0x529ae80", "0x57cf860", "0x93a2cd"])
+            self.assertEqual(dests, DESTS[hex(rec["start"])])
+            self.assertEqual(rec["row_literals"], ['Disabled', 'Enabled'])
+            self.assertTrue(all(c == "abci" for p in rec["caller_chain"] for _, c in p["windows"]))
             hits = [w["id"] for w in windows if w["start"] < rec["end"] and w["end"] > rec["start"]]
             self.assertEqual(hits, ["node115-fp-abci-rmp-l1map-quote-token-status-serialize-field-%x" % rec["start"]])
         self.assertEqual(len(data["controls"]), 2)

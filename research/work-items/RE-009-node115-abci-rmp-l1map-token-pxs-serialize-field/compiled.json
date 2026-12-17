@@ -2,12 +2,119 @@
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
   "records": [
     {
+      "role": "rmp_l1map_token_pxs_serialize_field_3d35430",
+      "symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h871ca79c91adaf0fE",
+      "start": 64181296,
+      "end": 64181576,
+      "target_body_sha256": "598015df81c5a8e1c88a091ce874195d5ce577be01646f48f7f1c378942703ab",
+      "source_offset": 0,
+      "source_length": 280,
+      "source_body_sha256": "fa18b6a0dfd2be85ba6b01737daa735b7743f9db0fc3d99c0a09d4de10c27772",
+      "relocations": [
+        {
+          "offset": 33,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 264,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 280,
+        "raw_equal_bytes": 270,
+        "relocation_bytes": 12,
+        "non_relocation_bytes": 268,
+        "equal_non_relocation_bytes": 268,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          33,
+          34,
+          35,
+          36,
+          55,
+          56,
+          57,
+          264,
+          265,
+          266
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "links": [
+        {
+          "offset": 33,
+          "kind": 2,
+          "instruction": "0x3d3544e",
+          "source_symbol": "anon.d001e0cea8cf926f6d1731ef8ca69104.120.llvm.15662599134218124812",
+          "effective_va": "0x7b98e7",
+          "destination": "0x7b98e7",
+          "rodata": "token_to_approx_usdc_pxs"
+        },
+        {
+          "offset": 55,
+          "kind": 4,
+          "instruction": "0x3d35466",
+          "source_symbol": "_ZN3rmp6encode3str9write_str17h67a706a7e271362dE",
+          "effective_va": "0x41c6110",
+          "destination": "0x41c6110",
+          "callee": "rmp str writer",
+          "callee_body_bytes": 1270
+        },
+        {
+          "offset": 264,
+          "kind": 4,
+          "instruction": "0x3d35537",
+          "source_symbol": "_ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hc04860cc8e5870c2E",
+          "effective_va": "0x4182530",
+          "destination": "0x4182530",
+          "callee": "rmp collect_seq over the L1Map pair iterator",
+          "callee_body_bytes": 2042
+        }
+      ],
+      "call_sites": [
+        "0x3c13e5b"
+      ],
+      "caller_windows": [
+        []
+      ],
+      "caller_chain": [
+        {
+          "path": [
+            "0x3d35430",
+            "0x3c13960"
+          ],
+          "site": "0x422ee82",
+          "windows": [
+            [
+              "node115-fp-abci-state-writer-422ed40",
+              "abci"
+            ]
+          ]
+        }
+      ],
+      "collect_seq": "0x4182530",
+      "collect_seq_bytes": 2042,
+      "row_literals": []
+    },
+    {
       "role": "rmp_l1map_token_pxs_serialize_field_5aaf000",
       "symbol": "_ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h871ca79c91adaf0fE",
       "start": 95088640,
       "end": 95088920,
       "target_body_sha256": "a2a32c1f34ff692f80cfea8b1d2e4c4ed38ac0068624cd7289ae2acbaa6083e1",
-      "source_offset": 0,
+      "source_offset": 280,
       "source_length": 280,
       "source_body_sha256": "fa18b6a0dfd2be85ba6b01737daa735b7743f9db0fc3d99c0a09d4de10c27772",
       "relocations": [
@@ -92,10 +199,32 @@
         [
           "node115-fp-i3923-abci-large-w5-5a28380"
         ]
-      ]
+      ],
+      "caller_chain": [
+        {
+          "path": [
+            "0x5aaf000"
+          ],
+          "site": "0x5a28689",
+          "windows": [
+            [
+              "node115-fp-i3923-abci-large-w5-5a28380",
+              "abci"
+            ]
+          ]
+        }
+      ],
+      "collect_seq": "0x52b2d80",
+      "collect_seq_bytes": 2253,
+      "row_literals": []
     }
   ],
   "census": {
+    "rmp_l1map_token_pxs_serialize_field_3d35430": [
+      "0x293c520",
+      "0x3d35430",
+      "0x5aaf000"
+    ],
     "rmp_l1map_token_pxs_serialize_field_5aaf000": [
       "0x293c520",
       "0x3d35430",

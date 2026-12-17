@@ -48,3 +48,35 @@ tree of 0x52b2d80: 21 functions, 2253 B root
   0x4e380c0 rmp f64 writer not reached
   0x57cf860 rmp str writer not reached
   0x5320910 Address writer not reached
+
+== 2026-12-17T12:20:45Z, tree 629bbb164d: register the third-copy census twin (caller chain + collect_seq row literals bound per copy; the 0x293xxxx twin is already registered by another abci window) ==
+$ python3 research/work-items/RE-009-node115-abci-rmp-l1map-token-pxs-serialize-field/record.py --out /tmp/cpw --write
+    Finished `release` profile [optimized] target(s) in 19.51s
+    Finished `release` profile [optimized] target(s) in 18.04s
+    Finished `release` profile [optimized] target(s) in 18.11s
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x3d35430 rmp_l1map_token_pxs_serialize_field_3d35430 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h871ca79c91adaf0fE 280 {'bytes': 280, 'raw_equal_bytes': 270, 'relocation_bytes': 12, 'non_relocation_bytes': 268, 'equal_non_relocation_bytes': 268, 'raw_equal': False, 'relocation_qualified': True}
+  link 33 anon.d001e0cea8cf926f6d1731ef8ca69104.120.llvm.15662599134218124812 0x7b98e7
+  link 55 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x41c6110
+  link 264 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hc04860cc8e5870c2E 0x4182530
+  call sites [('0x3c13e5b', [])]
+  census 280 ['0x293c520', '0x3d35430', '0x5aaf000']
+  caller chain [(['0x3d35430', '0x3c13960'], '0x422ee82', ['node115-fp-abci-state-writer-422ed40'])]
+  collect_seq 0x4182530 2042 B, str literals []
+0x5aaf000 rmp_l1map_token_pxs_serialize_field_5aaf000 _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h871ca79c91adaf0fE 280 {'bytes': 280, 'raw_equal_bytes': 268, 'relocation_bytes': 12, 'non_relocation_bytes': 268, 'equal_non_relocation_bytes': 268, 'raw_equal': False, 'relocation_qualified': True}
+  link 33 anon.d001e0cea8cf926f6d1731ef8ca69104.120.llvm.15662599134218124812 0x93a26c
+  link 55 _ZN3rmp6encode3str9write_str17h67a706a7e271362dE 0x57cf860
+  link 264 _ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17hc04860cc8e5870c2E 0x52b2d80
+  call sites [('0x5a28689', ['node115-fp-i3923-abci-large-w5-5a28380'])]
+  census 280 ['0x293c520', '0x3d35430', '0x5aaf000']
+  caller chain [(['0x5aaf000'], '0x5a28689', ['node115-fp-i3923-abci-large-w5-5a28380'])]
+  collect_seq 0x52b2d80 2253 B, str literals []
+control Serialize passes the bare two-variant iterator to collect_seq, without the IterWrap newtype [291, 300] relocation_qualified False
+control token_to_approx_usdc_pxs rows L1Map<u32, u32> (8-byte rows) [277] relocation_qualified False
+bodies.bin 3f24fc44a8124649c30bf37b554f0d1fef721b7d08f252a07ad4c230714e59d9
+compiled.json 36af47b2f63e3c0b94306a3e336c82778a0db0aa809380e6c887fd37fd65dfd5
+exit 0
+
+$ python3 research/work-items/RE-009-node115-abci-rmp-l1map-token-pxs-serialize-field/register.py
+ok 1739
+exit 0
