@@ -527,6 +527,49 @@ pub enum QuantityContinuation {
 }
 
 impl SideTwoStore {
+    // Insertion tests the old length, removal tests the new length.
+    // An absent value terminates collection in both callers.
+    fn demote_small_tree(&mut self) -> bool {
+        let Self::Tree(tree) = self else {
+            return false;
+        };
+        if tree.len() >= 32 {
+            return false;
+        }
+        let mut ring = SideTwoRing::with_capacity(tree.len());
+        ring.extend(
+            std::mem::take(tree)
+                .into_iter()
+                .take_while(|(_, v)| v[34] != 2),
+        );
+        let empty = ring.is_empty();
+        *self = Self::Ring(ring);
+        empty
+    }
+
+    /// Commit the staged value to the resolved account (0x2d2e434).
+    /// Assumes unique sorted keys. Only a miss at 64 or more ring rows
+    /// triggers promotion. Reusing a sequence replaces the entire value.
+    pub fn store_quantity(&mut self, sequence: u64, value: [u8; 104]) {
+        self.demote_small_tree();
+        if let Self::Ring(ring) = self {
+            match side_two_position(ring, &sequence) {
+                Ok(i) => {
+                    ring[i].1 = value;
+                    return;
+                }
+                Err(i) if ring.len() < 64 => {
+                    ring.insert(i, (sequence, value));
+                    return;
+                }
+                Err(_) => *self = Self::Tree(std::mem::take(ring).into_iter().collect()),
+            }
+        }
+        if let Self::Tree(tree) = self {
+            tree.insert(sequence, value);
+        }
+    }
+
     /// Remove from a resolved second store. At 0x2d2d417 even a miss
     /// can demote a small tree. Collection ends at the first absent
     /// value (0x237a6b6), before the removed value is checked.
@@ -536,19 +579,7 @@ impl SideTwoStore {
             Self::Ring(ring) => return remove_side_two(ring, key),
         };
         let removed = tree.remove(&key);
-        let cleanup_account = if tree.len() < 32 {
-            let mut ring = SideTwoRing::with_capacity(tree.len());
-            ring.extend(
-                std::mem::take(tree)
-                    .into_iter()
-                    .take_while(|(_, v)| v[34] != 2),
-            );
-            let empty = ring.is_empty();
-            *self = Self::Ring(ring);
-            empty
-        } else {
-            false
-        };
+        let cleanup_account = self.demote_small_tree();
         let value = removed.filter(|v| v[34] != 2).ok_or(212u16)?;
         Ok(RemovedQuantity {
             value,
