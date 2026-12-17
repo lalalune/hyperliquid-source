@@ -78,3 +78,6 @@ impl PerpMeta {
         }
     }
 }
+
+mod wire;
+pub use wire::{WirePriceError, WirePriceState};
