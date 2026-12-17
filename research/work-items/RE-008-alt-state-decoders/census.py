@@ -3,6 +3,7 @@
 
 census.py --write OBJDIR [--plan plan.json]   select uncovered windows, write bodies.bin and census.json
 census.py --verify [--rebuild OBJDIR]         recheck the saved packet (optionally against fresh objects)
+census.py --packet DIR ...                    work on another packet directory with its own plan.json
 """
 import argparse, bisect, collections, glob, hashlib, json, re, struct, subprocess, sys
 from pathlib import Path
@@ -156,6 +157,7 @@ def operand_check(t, obj, fn, start):
         data = obj.bytes(i)
         if s['sh_flags'] & 1 or i in obj.relocs:
             c['relocated-data'] += 1             # vtables, Locations, &str tables: target must be relocated data too
+            text += expecting(t, dest)
             if t.sec['.data.rel.ro'][0] <= dest < sum(t.sec['.data.rel.ro'][0:3:2]) or dest in t.rel:
                 continue
             bad.append((off, 'relocated data'))
@@ -173,6 +175,20 @@ def operand_check(t, obj, fn, start):
         else:
             text.append(want)
     return c, bad, text
+
+
+def expecting(t, vtable):
+    """Strings loaded by the first trait method of a target vtable (a visitor's `expecting` text)."""
+    fn = t.rel.get(vtable + 24)
+    if fn not in t.fde or t.fde[fn] - fn > 400:
+        return []
+    ro, out = t.sec['.rodata'], []
+    code = t.read(fn, t.fde[fn] - fn)
+    for m in re.finditer(rb'[\x48\x4c]\x8d[\x05\x0d\x15\x1d\x35\x3d](....)', code, re.S):
+        at = fn + m.end() + struct.unpack('<i', m[1])[0]
+        if ro[0] <= at < ro[0] + ro[2] - 64:
+            out.append(t.read(at, 64))
+    return out
 
 
 def rows_for(fn):
@@ -213,7 +229,7 @@ def candidates(t, objdir, crate):
 def attribution(symbol, plan, text):
     """(component, dependency). First-party credit needs the record's own names in the operands."""
     for item in plan['records']:
-        if re.search(r'\b' + item['type'] + r' as serde_core::de::Deserialize>', symbol) \
+        if re.search(r'\b' + item['type'] + r'(<_>)? as serde_core::de::Deserialize>', symbol) \
                 and any(n.encode() in x or (len(x) == 16 and x.rstrip(b'\0') and x.rstrip(b'\0') in n.encode())
                         for n in item['names'] for x in text):
             return item['component'], None
@@ -221,6 +237,9 @@ def attribution(symbol, plan, text):
     for prefix, dep in (('core::', 'rust-core'), ('alloc::', 'rust-alloc'), ('std::', 'rust-std')):
         if head.startswith(prefix):
             return 'foundation', dep
+    for item in plan['records']:             # visitor methods written by hand: named by their `expecting` text
+        if item.get('visitor') and re.match(r'<+' + plan['crate'] + r'::([a-z_]+::)*' + item['type'] + r' as ', symbol):
+            return (item['component'], None) if any(n.encode() in x for n in item['names'] for x in text) else (None, None)
     if re.match(r'(rmp_serde|serde_core|serde|rmp)::', head) or ' as serde_core::de::Visitor>::visit_' in symbol \
             and re.search(r'deserialize::__(Field)?Visitor as serde_core::de::Visitor>::visit_(?!seq|map)', symbol):
         return 'foundation', 'vendored-crates'
@@ -358,11 +377,13 @@ def verify(objdir=None):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
+    p.add_argument('--packet', type=Path)
     p.add_argument('--write', metavar='OBJDIR')
     p.add_argument('--register', action='store_true')
     p.add_argument('--verify', action='store_true')
     p.add_argument('--rebuild', metavar='OBJDIR')
     a = p.parse_args()
+    HERE = a.packet.resolve() if a.packet else HERE
     if a.write:
         write(a.write)
     if a.register:
