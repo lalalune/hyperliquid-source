@@ -1,0 +1,21 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.33
+rustc 1.95.0 (59807616e 2026-04-14)
+anchor=0x2c2de60 find=0x26f5c10 location=0x644ac08 indexmap/src/map.rs:762:26 bounds=0x64df620->0x1680cbf
+caller=0x2c24433 FDE=0xd07bb4 CIE=0xca6ed8 CFI=420e10420e18410e20440e3083048e038f0202ab0e20410e18420e10420e08410e3000 insns=54
+double build 41e3eaf85af2eda5eff08ef349933f9b98feb2171a7906a28cbeb521bffc69bf unlinked differences [102, 103, 104, 189, 190, 191, 192, 201, 202, 203, 204]
+placed 205/205 44137602c2eae64942cc9a3ee181826ff6170e978a929d4e0e6ed2d26f36f43b
+rejected: extent
+rejected: placed bytes
+rejected: placed bytes
+rejected: placed bytes
+rejected: placed bytes
+rejected: placed bytes
+rejected: placed bytes
+
+running 3 tests
+test tests::corrupt_bucket_index - should panic ... ok
+test tests::empty_singleton_and_slot_guards ... ok
+test tests::hashed_miss_and_last_bucket ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

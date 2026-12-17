@@ -1,0 +1,110 @@
+{
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "capstone": "5.0.7",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "builds": [
+    {
+      "source_bytes": 718,
+      "target_bytes": 718,
+      "source_body_sha256": "09d240a036d25ebfa60f6128bce049b2fe6c9b1065155f3f7f65c2b6944e9f79",
+      "raw_equal_bytes": 698,
+      "placed_equal_bytes": 718,
+      "placed_body_sha256": "5702f16c2d8aadd24c3deb806788f3ac512735157977f27393e65bff6fec9a24",
+      "relocations": [
+        {
+          "offset": 46,
+          "type": 9,
+          "addend": -4,
+          "symbol": "handle_error",
+          "binding": "0x64df498"
+        },
+        {
+          "offset": 72,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc",
+          "binding": "0x64df480"
+        },
+        {
+          "offset": 638,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "binding": "0x64df4a0"
+        },
+        {
+          "offset": 706,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "binding": "0x64df4a0"
+        },
+        {
+          "offset": 714,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "binding": "0x63f0a50"
+        }
+      ],
+      "nonrelocation_byte_controls": 698,
+      "binding_controls": 5,
+      "extent_controls": 2,
+      "unwind_result": "four extra source DW_CFA_nop padding bytes; all other fields equal",
+      "unwind_controls": 101,
+      "tests": "PASS 52615 ownership/order cases; 19070 wrapped rings; 1769832 full row comparisons"
+    },
+    {
+      "source_bytes": 718,
+      "target_bytes": 718,
+      "source_body_sha256": "09d240a036d25ebfa60f6128bce049b2fe6c9b1065155f3f7f65c2b6944e9f79",
+      "raw_equal_bytes": 698,
+      "placed_equal_bytes": 718,
+      "placed_body_sha256": "5702f16c2d8aadd24c3deb806788f3ac512735157977f27393e65bff6fec9a24",
+      "relocations": [
+        {
+          "offset": 46,
+          "type": 9,
+          "addend": -4,
+          "symbol": "handle_error",
+          "binding": "0x64df498"
+        },
+        {
+          "offset": 72,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_malloc",
+          "binding": "0x64df480"
+        },
+        {
+          "offset": 638,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "binding": "0x64df4a0"
+        },
+        {
+          "offset": 706,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx",
+          "binding": "0x64df4a0"
+        },
+        {
+          "offset": 714,
+          "type": 4,
+          "addend": -4,
+          "symbol": "_Unwind_Resume",
+          "binding": "0x63f0a50"
+        }
+      ],
+      "nonrelocation_byte_controls": 698,
+      "binding_controls": 5,
+      "extent_controls": 2,
+      "unwind_result": "four extra source DW_CFA_nop padding bytes; all other fields equal",
+      "unwind_controls": 101,
+      "tests": "PASS 52615 ownership/order cases; 19070 wrapped rings; 1769832 full row comparisons"
+    }
+  ],
+  "dependency_policy": "Existing pinned repository vendor sources only; cargo offline locked, two jobs; no target execution."
+}

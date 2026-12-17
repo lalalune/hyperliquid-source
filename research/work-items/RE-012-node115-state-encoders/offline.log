@@ -1,0 +1,177 @@
+$ python3 -B rebuild.py --build DIR --write
+registered 25 windows, 18069 bytes
+{"bytes": 20305, "callees_equal_size": 98, "callees_other_size": 27, "callees_unsized": 8, "functions": 35, "literal_operands_equal": 65, "raw_equal_bytes": 18906}
+negative controls rejected: 5
+$ python3 -B rebuild.py --register   (after four more entries in withheld)
+registered 21 windows, 14067 bytes
+$ python3 -B rebuild.py --callees
+{"bytes": 20305, "callees_equal_size": 98, "callees_other_size": 27, "callees_unsized": 8, "functions": 35, "literal_operands_equal": 65, "raw_equal_bytes": 18906}
+negative controls rejected: 5
+0x24150c0 322 other-key _ZN21transport_state_types1_82_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..Sv$GT$9serialize
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x231e050 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x2415210 217 other-key _ZN21transport_state_types1_82_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..Sv$GT$9serialize
+    _ZN10serde_json3ser27format_escaped_str_contents 552 -> 0x25bf330 552 serde_json (1.0.154) _ZN10serde_json3ser27format_escaped_str_contents17ha5b3197297372e16E
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x231e050 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x26a6c80 217 other-key _ZN21transport_state_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..Side$GT$9serialize
+    _ZN10serde_json3ser27format_escaped_str_contents 552 -> 0x25bf330 552 serde_json (1.0.154) _ZN10serde_json3ser27format_escaped_str_contents17ha5b3197297372e16E
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x231e050 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x26a6d60 322 other-key _ZN21transport_state_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..Side$GT$9serialize
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x231e050 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x28b49a0 992 other-key _ZN21transport_state_types1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GossipPriorityGasAuction$GT$9serialize
+    _ZN3rmp6encode13write_map_len 713 -> 0x25e7670 713 rmp (0.8.14) _ZN3rmp6encode13write_map_len17h8464fda1c6e33653E
+    _ZN3rmp6encode15write_array_len 713 -> 0x25e7940 713 rmp (0.8.14) _ZN3rmp6encode15write_array_len17h42b4935287cec36eE
+    _ZN3rmp6encode3str9write_str 1270 -> 0x25e8750 1184 rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E
+    _ZN21transport_state_types1_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GasAuction$GT$9serialize 782 -> 0x2bad920 782 Serialize for GasAuction, MessagePack (0x2bad920)
+    _ZN10serde_core3ser5impls85_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$core..net..ip_addr..Ipv4Addr$GT$9serialize 1006 -> 0x25bd680 1139 serde_core (1.0.229) _ZN10serde_core3ser5impls85_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$core..net..ip_ad
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow 233 -> 0x231dc90 233 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h35abe1703db9747dE
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x231e050 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x28b4d80 795 same-key _ZN21transport_state_types1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GossipPriorityGasAuction$GT$9serialize
+    _ZN21transport_state_types1_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GasAuction$GT$9serialize 947 -> 0x2bad560 947 Serialize for GasAuction, MessagePack (0x2bad560)
+    _ZN21transport_state_types1_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..NodeIp$GT$9serialize 250 -> 0x26a7700 250 Direct Action payload serializer (_trading_action_serialize..validator..NodeIp$GT$9serialize)
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x231e050 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x2bad560 947 same-key _ZN21transport_state_types1_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GasAuction$GT$9serialize
+    _ZN21transport_state_types1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..BucketGuard$GT$9serialize 521 -> 0x2c7dea0 521 Serialize for BucketGuard, owned MessagePack writer (0x2c7dea0)
+    _ZN3rmp6encode4uint10write_uint 926 -> 0x25e9f10 901 rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17heea0878d17249746E
+    _ZN3rmp6encode3str9write_str 532 -> 0x25e8bf0 650 rmp (0.8.14) _ZN3rmp6encode3str9write_str17h3f249a222d9295f5E
+    _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field 244 -> 0x2ce70c0 244 assets: GasAuction::min_gas rmp_serde field serializer (0x2ce70c0)
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x231e050 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x2bad920 782 other-key _ZN21transport_state_types1_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GasAuction$GT$9serialize
+    _ZN3rmp6encode13write_map_len 713 -> 0x25e7670 713 rmp (0.8.14) _ZN3rmp6encode13write_map_len17h8464fda1c6e33653E
+    _ZN3rmp6encode15write_array_len 713 -> 0x25e7940 713 rmp (0.8.14) _ZN3rmp6encode15write_array_len17h42b4935287cec36eE
+    _ZN3rmp6encode3str9write_str 1270 -> 0x25e8750 1184 rmp (0.8.14) _ZN3rmp6encode3str9write_str17hd6065b10f889bfd1E
+    _ZN21transport_state_types1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..BucketGuard$GT$9serialize 271 -> 0x2c7dd90 271 ABCI Exchange BucketGuard named MessagePack serializer (last_bucket, bucket_millis), copy 0x2c7dd90
+    _ZN3rmp6encode4uint10write_uint 1966 -> 0x25e9c70 658 rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17hcdaeb6ecca4a11c8E
+    _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field 133 -> 0x2ce6680 133 rmp-serde (1.3.0) _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h9fbdfb101473c6
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow 233 -> 0x231dc90 233 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h35abe1703db9747dE
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x231e050 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x2c7dea0 521 other-key _ZN21transport_state_types1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..BucketGuard$GT$9serialize
+    _ZN3rmp6encode4uint10write_uint 926 -> 0x25e9f10 901 rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17heea0878d17249746E
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x231e050 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x2edfcf0 217 other-key _ZN21transport_state_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..Side$GT$9serialize
+    _ZN10serde_json3ser27format_escaped_str_contents 552 -> 0x2ecabd0 552 serde_json (1.0.154) _ZN10serde_json3ser27format_escaped_str_contents17ha5b3197297372e16E
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x2ef3770 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x3be5b70 782 other-key _ZN21transport_state_types1_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GasAuction$GT$9serialize
+    _ZN3rmp6encode13write_map_len 713 -> 0x3d4f6d0 713 rmp (0.8.14) _ZN3rmp6encode13write_map_len17h8464fda1c6e33653E
+    _ZN3rmp6encode15write_array_len 713 -> 0x3d50270 713 rmp (0.8.14) _ZN3rmp6encode15write_array_len17h42b4935287cec36eE
+    _ZN3rmp6encode3str9write_str 1270 -> 0x41c6110 1270 rmp (0.8.14) _ZN3rmp6encode3str9write_str17h20278b576b88f0fbE
+    _ZN21transport_state_types1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..BucketGuard$GT$9serialize 271 -> 0x4229ed0 271 ABCI Exchange BucketGuard named MessagePack serializer (last_bucket, bucket_millis), copy 0x4229ed0
+    _ZN3rmp6encode4uint10write_uint 1966 -> 0x3d517e0 626 no window
+    _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field 133 -> 0x3d35040 133 rmp-serde (1.3.0) _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h9fbdfb101473c6
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow 233 -> 0x43bd550 233 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h6ca979616a401b22E [layout-equivalent type parameters; original nod
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x43bd910 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x3be60a0 959 other-key _ZN21transport_state_types1_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GasAuction$GT$9serialize
+    _ZN21transport_state_types1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..BucketGuard$GT$9serialize 521 -> 0x4229cc0 521 Serialize for BucketGuard, owned MessagePack writer (0x4229cc0)
+    _ZN3rmp6encode4uint10write_uint 926 -> 0x3d51450 901 rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17heea0878d17249746E
+    _ZN3rmp6encode3str9write_str 532 -> 0x41c6610 532 rmp (0.8.14) _ZN3rmp6encode3str9write_str17h21a3aa8f05e6cd09E
+    _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field 133 -> 0x3d32b10 133 rmp-serde (1.3.0) _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hfd5a8864db4e07
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x43bd910 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x3d52960 217 other-key _ZN21transport_state_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..Side$GT$9serialize
+    _ZN10serde_json3ser27format_escaped_str_contents 552 -> 0x46708b0 552 serde_json (1.0.154) _ZN10serde_json3ser27format_escaped_str_contents17ha5b3197297372e16E
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x43bd910 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x3d52a40 322 other-key _ZN21transport_state_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..Side$GT$9serialize
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x43bd910 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x420f3f0 795 other-key _ZN21transport_state_types1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GossipPriorityGasAuction$GT$9serialize
+    _ZN21transport_state_types1_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GasAuction$GT$9serialize 959 -> 0x3be60a0 959 Serialize for GasAuction, MessagePack (0x3be60a0)
+    _ZN21transport_state_types1_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..NodeIp$GT$9serialize 250 -> 0x422fee0 250 same compiled body as node115-i3912-direct-ser-26a7700 (0x26a7700), but 1 of 4 callee/data referents differ: +0x52 0x25bdb00->0x466f920. Concrete type
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x43bd910 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x420f710 992 other-key _ZN21transport_state_types1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GossipPriorityGasAuction$GT$9serialize
+    _ZN3rmp6encode13write_map_len 713 -> 0x3d4f6d0 713 rmp (0.8.14) _ZN3rmp6encode13write_map_len17h8464fda1c6e33653E
+    _ZN3rmp6encode15write_array_len 713 -> 0x3d50270 713 rmp (0.8.14) _ZN3rmp6encode15write_array_len17h42b4935287cec36eE
+    _ZN3rmp6encode3str9write_str 1270 -> 0x41c6110 1270 rmp (0.8.14) _ZN3rmp6encode3str9write_str17h20278b576b88f0fbE
+    _ZN21transport_state_types1_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GasAuction$GT$9serialize 782 -> 0x3be5b70 782 Serialize for GasAuction, MessagePack (0x3be5b70)
+    _ZN10serde_core3ser5impls85_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$core..net..ip_addr..Ipv4Addr$GT$9serialize 1006 -> 0x466f3b0 1006 serde_core Serialize for Ipv4Addr, MessagePack (0x466f3b0)
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow 233 -> 0x43bd550 233 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h6ca979616a401b22E [layout-equivalent type parameters; original nod
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x43bd910 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x4220020 322 other-key _ZN21transport_state_types1_82_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..Sv$GT$9serialize
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x43bd910 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x4220170 217 other-key _ZN21transport_state_types1_82_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..Sv$GT$9serialize
+    _ZN10serde_json3ser27format_escaped_str_contents 552 -> 0x46708b0 552 serde_json (1.0.154) _ZN10serde_json3ser27format_escaped_str_contents17ha5b3197297372e16E
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x43bd910 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x4229cc0 521 other-key _ZN21transport_state_types1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..BucketGuard$GT$9serialize
+    _ZN3rmp6encode4uint10write_uint 926 -> 0x3d51450 901 rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17heea0878d17249746E
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x43bd910 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x422fee0 250 other-key _ZN21transport_state_types1_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..NodeIp$GT$9serialize
+    _ZN10serde_core3ser5impls85_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$core..net..ip_addr..Ipv4Addr$GT$9serialize 995 -> 0x466f920 995 serde_core Serialize for Ipv4Addr, MessagePack (0x466f920)
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x43bd910 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x466f3b0 1006 other-key _ZN10serde_core3ser5impls85_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$core..net..ip_addr..Ipv4Addr$GT$9serialize
+    _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVechE8grow_oneB7_ 91 -> 0x141e080 91 rustc 1.95.0 _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVechE8grow_oneB7_
+    _ZN3rmp6encode4uint10write_uint 1966 -> 0x3d517e0 626 no window
+    _ZN3rmp6encode15write_array_len 713 -> 0x3d50270 713 rmp (0.8.14) _ZN3rmp6encode15write_array_len17h42b4935287cec36eE
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN10serde_core3ser5impls9format_u8 290 -> 0x4670410 290 serde_core (1.0.229) _ZN10serde_core3ser5impls9format_u817h7fe500942aa2084dE.llvm.17054185357153398158
+    _ZN3rmp6encode3str9write_str 1270 -> 0x41c6110 1270 rmp (0.8.14) _ZN3rmp6encode3str9write_str17h20278b576b88f0fbE
+    _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3end 489 -> 0x41d3f60 489 rmp-serde (1.3.0) _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3e
+    _Unwind_Resume None -> 0x63f0a50 None no window
+0x466f920 995 other-key _ZN10serde_core3ser5impls85_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$core..net..ip_addr..Ipv4Addr$GT$9serialize
+    _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVechE8grow_oneB7_ 91 -> 0x141e080 91 rustc 1.95.0 _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVechE8grow_oneB7_
+    _ZN3rmp6encode4uint10write_uint 926 -> 0x3d51450 901 rmp (0.8.14) _ZN3rmp6encode4uint10write_uint17heea0878d17249746E
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3end 324 -> 0x41d4150 324 rmp-serde (1.3.0) _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3e
+    _ZN10serde_core3ser5impls9format_u8 290 -> 0x4670410 290 serde_core (1.0.229) _ZN10serde_core3ser5impls9format_u817h7fe500942aa2084dE.llvm.17054185357153398158
+    _ZN3rmp6encode3str9write_str 532 -> 0x41c6610 532 rmp (0.8.14) _ZN3rmp6encode3str9write_str17h21a3aa8f05e6cd09E
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x43bd910 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+    _Unwind_Resume None -> 0x63f0a50 None no window
+0x50a26e0 1006 other-key _ZN10serde_core3ser5impls85_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$core..net..ip_addr..Ipv4Addr$GT$9serialize
+    _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVechE8grow_oneB7_ 91 -> 0x141e080 91 rustc 1.95.0 _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVechE8grow_oneB7_
+    _ZN3rmp6encode4uint10write_uint 1966 -> 0x57d00b0 405 rmp (0.8.15) _ZN3rmp6encode4uint10write_uint17h7ff1385da81ed9a9E
+    _ZN3rmp6encode15write_array_len 713 -> 0x57ceba0 735 rmp (0.8.14) _ZN3rmp6encode15write_array_len17h8c8a0d4422fbfa4aE
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN10serde_core3ser5impls9format_u8 290 -> 0x50a3340 290 serde_core (1.0.229) _ZN10serde_core3ser5impls9format_u817h7fe500942aa2084dE.llvm.17054185357153398158
+    _ZN3rmp6encode3str9write_str 1270 -> 0x57cf860 1201 rmp (0.8.14) _ZN3rmp6encode3str9write_str17he1ebbe7c18acdf3dE
+    _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3end 489 -> 0x5324f50 489 rmp-serde (1.3.0) _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3e
+    _Unwind_Resume None -> 0x63f0a50 None no window
+0x50a2c50 995 other-key _ZN10serde_core3ser5impls85_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$core..net..ip_addr..Ipv4Addr$GT$9serialize
+    _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVechE8grow_oneB7_ 91 -> 0x141e080 91 rustc 1.95.0 _RNvMs3_NtCslNYArtu3iFV_5alloc7raw_vecINtB5_6RawVechE8grow_oneB7_
+    _ZN3rmp6encode4uint10write_uint 926 -> 0x57cfd20 901 rmp (0.8.15) _ZN3rmp6encode4uint10write_uint17h27553f30274cedf5E
+    _rjem_sdallocx None -> 0x635de30 165 tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7) _rjem_sdallocx
+    _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3end 324 -> 0x5325140 324 rmp-serde (1.3.0) _ZN89_$LT$rmp_serde..encode..Tuple$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeTuple$GT$3e
+    _ZN10serde_core3ser5impls9format_u8 290 -> 0x50a3340 290 serde_core (1.0.229) _ZN10serde_core3ser5impls9format_u817h7fe500942aa2084dE.llvm.17054185357153398158
+    _ZN3rmp6encode3str9write_str 532 -> 0x57cf5d0 650 rmp (0.8.14) _ZN3rmp6encode3str9write_str17h3f249a222d9295f5E
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x5963a10 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+    _Unwind_Resume None -> 0x63f0a50 None no window
+0x537c680 992 other-key _ZN21transport_state_types1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GossipPriorityGasAuction$GT$9serialize
+    _ZN3rmp6encode13write_map_len 713 -> 0x57ce100 735 rmp (0.8.14) _ZN3rmp6encode13write_map_len17heb2fb4c9de3aa6e8E
+    _ZN3rmp6encode15write_array_len 713 -> 0x57ceba0 735 rmp (0.8.14) _ZN3rmp6encode15write_array_len17h8c8a0d4422fbfa4aE
+    _ZN3rmp6encode3str9write_str 1270 -> 0x57cf860 1201 rmp (0.8.14) _ZN3rmp6encode3str9write_str17he1ebbe7c18acdf3dE
+    _ZN21transport_state_types1_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GasAuction$GT$9serialize 782 -> 0x5a015b0 782 Serialize for GasAuction, MessagePack (0x5a015b0)
+    _ZN10serde_core3ser5impls85_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$core..net..ip_addr..Ipv4Addr$GT$9serialize 1006 -> 0x50a26e0 1006 serde_core Serialize for Ipv4Addr, MessagePack (0x50a26e0)
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow 233 -> 0x5963650 233 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h35abe1703db9747dE
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x5963a10 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x537cd00 795 other-key _ZN21transport_state_types1_104_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GossipPriorityGasAuction$GT$9serialize
+    _ZN21transport_state_types1_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GasAuction$GT$9serialize 959 -> 0x5a01ac0 959 Serialize for GasAuction, MessagePack (0x5a01ac0)
+    _ZN21transport_state_types1_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..NodeIp$GT$9serialize 250 -> 0x5a2fe40 250 same compiled body as node115-i3912-direct-ser-26a7700 (0x26a7700), but 1 of 4 callee/data referents differ: +0x52 0x25bdb00->0x50a2c50. Concrete type
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x5963a10 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x54a9a40 217 other-key _ZN21transport_state_types1_82_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..Sv$GT$9serialize
+    _ZN10serde_json3ser27format_escaped_str_contents 552 -> 0x50a3510 552 serde_json (1.0.154) _ZN10serde_json3ser27format_escaped_str_contents17ha5b3197297372e16E
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x5963a10 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x54a9b20 322 other-key _ZN21transport_state_types1_82_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..Sv$GT$9serialize
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x5963a10 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x5616e10 521 other-key _ZN21transport_state_types1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..BucketGuard$GT$9serialize
+    _ZN3rmp6encode4uint10write_uint 926 -> 0x57cfd20 901 rmp (0.8.15) _ZN3rmp6encode4uint10write_uint17h27553f30274cedf5E
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x5963a10 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x57d3b20 217 other-key _ZN21transport_state_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..Side$GT$9serialize
+    _ZN10serde_json3ser27format_escaped_str_contents 552 -> 0x50a3510 552 serde_json (1.0.154) _ZN10serde_json3ser27format_escaped_str_contents17ha5b3197297372e16E
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x5963a10 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x57d3c00 217 other-key _ZN21transport_state_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..Side$GT$9serialize
+    _ZN10serde_json3ser27format_escaped_str_contents 552 -> 0x50a3510 552 serde_json (1.0.154) _ZN10serde_json3ser27format_escaped_str_contents17ha5b3197297372e16E
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x5963a10 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x57d3ce0 322 other-key _ZN21transport_state_types1_84_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..Side$GT$9serialize
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x5963a10 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x5a015b0 782 other-key _ZN21transport_state_types1_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GasAuction$GT$9serialize
+    _ZN3rmp6encode13write_map_len 713 -> 0x57ce100 735 rmp (0.8.14) _ZN3rmp6encode13write_map_len17heb2fb4c9de3aa6e8E
+    _ZN3rmp6encode15write_array_len 713 -> 0x57ceba0 735 rmp (0.8.14) _ZN3rmp6encode15write_array_len17h8c8a0d4422fbfa4aE
+    _ZN3rmp6encode3str9write_str 1270 -> 0x57cf860 1201 rmp (0.8.14) _ZN3rmp6encode3str9write_str17he1ebbe7c18acdf3dE
+    _ZN21transport_state_types1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..BucketGuard$GT$9serialize 271 -> 0x5617020 271 ABCI Exchange BucketGuard named MessagePack serializer (last_bucket, bucket_millis), copy 0x5617020
+    _ZN3rmp6encode4uint10write_uint 1966 -> 0x57d00b0 405 rmp (0.8.15) _ZN3rmp6encode4uint10write_uint17h7ff1385da81ed9a9E
+    _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field 133 -> 0x5aae2c0 133 rmp-serde (1.3.0) _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17h9fbdfb101473c6
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow 233 -> 0x5963650 233 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$11finish_grow17h35abe1703db9747dE
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x5963a10 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x5a01ac0 959 other-key _ZN21transport_state_types1_90_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..GasAuction$GT$9serialize
+    _ZN21transport_state_types1_91_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..BucketGuard$GT$9serialize 521 -> 0x5616e10 521 Serialize for BucketGuard, owned MessagePack writer (0x5616e10)
+    _ZN3rmp6encode4uint10write_uint 926 -> 0x57cfd20 901 rmp (0.8.15) _ZN3rmp6encode4uint10write_uint17h27553f30274cedf5E
+    _ZN3rmp6encode3str9write_str 532 -> 0x57cf5d0 650 rmp (0.8.14) _ZN3rmp6encode3str9write_str17h3f249a222d9295f5E
+    _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field 133 -> 0x5aaf470 133 rmp-serde (1.3.0) _ZN93_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStruct$GT$15serialize_field17hfd5a8864db4e07
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x5963a10 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E
+0x5a2fe40 250 other-key _ZN21transport_state_types1_86_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$transport_state_types..NodeIp$GT$9serialize
+    _ZN10serde_core3ser5impls85_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$core..net..ip_addr..Ipv4Addr$GT$9serialize 995 -> 0x50a2c50 995 serde_core Serialize for Ipv4Addr, MessagePack (0x50a2c50)
+    _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle 142 -> 0x5963a10 142 alloc (rustc-1.95.0-sysroot) _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h2a920b82417006b9E

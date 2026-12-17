@@ -1,0 +1,526 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "key": "token_to_genesis",
+      "start": 81433824,
+      "end": 81434057,
+      "symbol": "_ZN5probe16token_to_genesis17h92cabae678d634c4E",
+      "collector_symbol": ".text._ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h2de6697fa34840baE",
+      "collector_size": 1119,
+      "unwind": {
+        "fde": 15868268,
+        "cie": 13266648,
+        "start": 81433824,
+        "end": 81434057,
+        "lsda": null,
+        "source_fde": "1c000000a001000000000000e900000000410e10440e60830202e20e10410e08",
+        "native_fde": "1c00000098b227006c73e803e900000000410e10440e60830202e20e10410e08",
+        "cie_bytes": "1400000000000000017a5200017810011b0c070890010000"
+      },
+      "target_body_sha256": "188139169eb2fdc7ec47a120873670c770bafa507ef40878a1f338c2594acddd",
+      "source_body_sha256": "9c335668c49fe346a9ee856cd12194f884d08c58ad03ab6559c7b6c8e03dfad0",
+      "source_offset": 0,
+      "relocations": [
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 233,
+        "raw_equal_bytes": 230,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 229,
+        "equal_non_relocation_bytes": 229,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          220,
+          221,
+          222
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "stride": 96,
+      "caller": {
+        "exchange_calls": {
+          "0x5480950": "0x5480b5b",
+          "0x5481900": "0x5481b0b"
+        },
+        "parent": "0x5aefeb0",
+        "key_va": "0x454320",
+        "instructions": [
+          "5af00fb jne 0x5af027a",
+          "5af0101 cmp byte ptr [r15 + 0xb], 1",
+          "5af0106 jne 0x5af0126",
+          "5af0108 lea rsi, [rip - 0x569bdef]",
+          "5af010f mov edx, 0x10",
+          "5af0114 mov rdi, r15",
+          "5af0117 call 0x57cf860",
+          "5af011c cmp rax, 2",
+          "5af0120 jne 0x5af0295",
+          "5af0126 lea rsi, [r14 + 0x4f0]",
+          "5af012d mov rdi, rsp",
+          "5af0130 mov rdx, r15",
+          "5af0133 call 0x4da94e0"
+        ]
+      },
+      "layout": {
+        "collector": "0x52b0aa0",
+        "size": 2320,
+        "sha256": "806b735f182a3e3feabeade5fdc9df09e013b6057ad1369405f95931b6c482b4",
+        "deque": [
+          "rax, [rbx + 0x60]",
+          "r12, [rbx + 8]"
+        ],
+        "tree": "0x5139a50",
+        "tree_call": "0x52b0cb8",
+        "leaf": [
+          "5139c11 lea rax, [rdx + rcx*8]",
+          "5139c15 add rax, 8",
+          "5139c19 imul rcx, rcx, 0x58",
+          "5139c1d add rdx, rcx",
+          "5139c20 add rdx, 0x60"
+        ],
+        "slots_0_1_10": [
+          [
+            8,
+            96
+          ],
+          [
+            16,
+            184
+          ],
+          [
+            88,
+            976
+          ]
+        ],
+        "column_widths": [
+          8,
+          88
+        ]
+      }
+    },
+    {
+      "key": "token_to_max_supply",
+      "start": 81435840,
+      "end": 81436058,
+      "symbol": "_ZN5probe19token_to_max_supply17h3efa7d7d84b81057E",
+      "collector_symbol": ".text._ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h7ec9e3102d8e290fE",
+      "collector_size": 1100,
+      "unwind": {
+        "fde": 15868540,
+        "cie": 13266648,
+        "start": 81435840,
+        "end": 81436058,
+        "lsda": null,
+        "source_fde": "1c000000c001000000000000da00000000410e10440e60830202d30e10410e08",
+        "native_fde": "1c000000a8b327003c7ae803da00000000410e10440e60830202d30e10410e08",
+        "cie_bytes": "1400000000000000017a5200017810011b0c070890010000"
+      },
+      "target_body_sha256": "87d931b5399256808bcc47b19f95516ad0ea1d3d898cf772485aecf3c0031f49",
+      "source_body_sha256": "821aacea994eb3733adee30da506cde605bc1d9ebf40447f67c6d73e1028d1f9",
+      "source_offset": 233,
+      "relocations": [
+        {
+          "offset": 205,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 218,
+        "raw_equal_bytes": 215,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 214,
+        "equal_non_relocation_bytes": 214,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          205,
+          206,
+          207
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "stride": 16,
+      "caller": {
+        "exchange_calls": {
+          "0x5480950": "0x5480b5b",
+          "0x5481900": "0x5481b0b"
+        },
+        "parent": "0x5aefeb0",
+        "key_va": "0x93e94b",
+        "instructions": [
+          "5af013c jne 0x5af0012",
+          "5af0142 cmp byte ptr [r15 + 0xb], 1",
+          "5af0147 jne 0x5af0167",
+          "5af0149 lea rsi, [rip - 0x51b1805]",
+          "5af0150 mov edx, 0x13",
+          "5af0155 mov rdi, r15",
+          "5af0158 call 0x57cf860",
+          "5af015d cmp rax, 2",
+          "5af0161 jne 0x5af0295",
+          "5af0167 lea rsi, [r14 + 0x510]",
+          "5af016e mov rdi, rsp",
+          "5af0171 mov rdx, r15",
+          "5af0174 call 0x4da9cc0"
+        ]
+      },
+      "layout": {
+        "collector": "0x52ece40",
+        "size": 1321,
+        "sha256": "4ff4c1d883becc6b9f8a837182c4c1fdd1732e61ac98c97c1205b64276ca03c7",
+        "deque": [
+          "rax, [r13 + 0x10]",
+          "rbx, [r13 + 8]"
+        ],
+        "tree": "0x51347f0",
+        "tree_call": "0x52ed038",
+        "leaf": [
+          "51349b1 lea rax, [rdx + rcx*8]",
+          "51349b5 add rax, 8",
+          "51349b9 lea rdx, [rdx + rcx*8 + 0x60]"
+        ],
+        "slots_0_1_10": [
+          [
+            8,
+            96
+          ],
+          [
+            16,
+            104
+          ],
+          [
+            88,
+            176
+          ]
+        ],
+        "column_widths": [
+          8,
+          8
+        ]
+      }
+    },
+    {
+      "key": "validator_to_profile",
+      "start": 81436544,
+      "end": 81436763,
+      "symbol": "_ZN5probe20validator_to_profile17h7907973f61ec993eE",
+      "collector_symbol": ".text._ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h931a5d90971070abE",
+      "collector_size": 1133,
+      "unwind": {
+        "fde": 15868636,
+        "cie": 13266648,
+        "start": 81436544,
+        "end": 81436763,
+        "lsda": null,
+        "source_fde": "1c0000000002000000000000db00000000410e10440e60830202d40e10410e08",
+        "native_fde": "1c00000008b427009c7ce803db00000000410e10440e60830202d40e10410e08",
+        "cie_bytes": "1400000000000000017a5200017810011b0c070890010000"
+      },
+      "target_body_sha256": "4fff466840376c829663bfd5e20578a49cc7be68884ace31af99dd62035343db",
+      "source_body_sha256": "179b86362ed78af6fb6754f78cccaebeb08f477de1fa55ff7fe5d9cb00b00c7e",
+      "source_offset": 451,
+      "relocations": [
+        {
+          "offset": 206,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 219,
+        "raw_equal_bytes": 216,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 215,
+        "equal_non_relocation_bytes": 215,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          206,
+          207,
+          208
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "stride": 112,
+      "caller": {
+        "exchange_calls": {
+          "0x5480950": "0x5480f4c",
+          "0x5481900": "0x5481efc"
+        },
+        "parent": "0x56751e0",
+        "key_va": "0x9293d2",
+        "instructions": [
+          "56753a3 jne 0x56756b1",
+          "56753a9 cmp byte ptr [r14 + 0xb], 1",
+          "56753ae jne 0x56753ce",
+          "56753b0 lea rsi, [rip - 0x4d4bfe5]",
+          "56753b7 mov edx, 0x14",
+          "56753bc mov rdi, r14",
+          "56753bf call 0x57cf860",
+          "56753c4 cmp rax, 2",
+          "56753c8 jne 0x567569f",
+          "56753ce lea rsi, [r15 + 0xd0]",
+          "56753d5 mov rdi, rsp",
+          "56753d8 mov rdx, r14",
+          "56753db call 0x4da9f80"
+        ]
+      },
+      "layout": {
+        "collector": "0x52be510",
+        "size": 2320,
+        "sha256": "24f423832b012b50421d34f12012fa8fbc975b4bd1f15c1712e6b45f6536d10f",
+        "deque": [
+          "rax, [rbx + 0x70]",
+          "r12, [rbx + 0x18]"
+        ],
+        "tree": "0x5135280",
+        "tree_call": "0x52be728",
+        "leaf": [
+          "5135441 lea rax, [rcx + rcx*4]",
+          "5135445 lea rax, [rdx + rax*4]",
+          "5135449 add rax, 0x3d0",
+          "513544f imul rcx, rcx, 0x58",
+          "5135453 add rdx, rcx",
+          "5135456 add rdx, 8"
+        ],
+        "slots_0_1_10": [
+          [
+            976,
+            8
+          ],
+          [
+            996,
+            96
+          ],
+          [
+            1176,
+            888
+          ]
+        ],
+        "column_widths": [
+          20,
+          88
+        ]
+      }
+    },
+    {
+      "key": "code_to_referrer",
+      "start": 81436768,
+      "end": 81437001,
+      "symbol": "_ZN5probe16code_to_referrer17he44466aeeb3f04aeE",
+      "collector_symbol": ".text._ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h2c57f34b489c0e24E",
+      "collector_size": 1126,
+      "unwind": {
+        "fde": 15868668,
+        "cie": 13266648,
+        "start": 81436768,
+        "end": 81437001,
+        "lsda": null,
+        "source_fde": "1c0000008001000000000000e900000000410e10440e60830202e20e10410e08",
+        "native_fde": "1c00000028b427005c7de803e900000000410e10440e60830202e20e10410e08",
+        "cie_bytes": "1400000000000000017a5200017810011b0c070890010000"
+      },
+      "target_body_sha256": "d3f390dadd7c78f7f38b9bca7a46ca43bead1d8c584a7c89283c034905c26abf",
+      "source_body_sha256": "f29a883286cec6456a10836c79a88ebfa096e68bd2f2b120dc102e89443d1fc5",
+      "source_offset": 670,
+      "relocations": [
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 233,
+        "raw_equal_bytes": 230,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 229,
+        "equal_non_relocation_bytes": 229,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          220,
+          221,
+          222
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "stride": 48,
+      "caller": {
+        "exchange_calls": {
+          "0x5480950": "0x5480b7a",
+          "0x5481900": "0x5481b2a"
+        },
+        "parent": "0x56795d0",
+        "key_va": "0x450f00",
+        "instructions": [
+          "5679a27 jne 0x5679b5d",
+          "5679a2d cmp byte ptr [r14 + 0xb], 1",
+          "5679a32 jne 0x5679a52",
+          "5679a34 lea rsi, [rip - 0x5228b3b]",
+          "5679a3b mov edx, 0x10",
+          "5679a40 mov rdi, r14",
+          "5679a43 call 0x57cf860",
+          "5679a48 cmp rax, 2",
+          "5679a4c jne 0x5679b4f",
+          "5679a52 lea rsi, [r15 + 0x118]",
+          "5679a59 mov rdi, rsp",
+          "5679a5c mov rdx, r14",
+          "5679a5f call 0x4daa060"
+        ]
+      },
+      "layout": {
+        "collector": "0x52d1910",
+        "size": 1629,
+        "sha256": "82914c59bd50053e7fab82dd308e3b9a29bd00235adfe3cd6e022ca350c57dc3",
+        "deque": [
+          "rax, [rbp + 0x30]",
+          "rbx, [rbp + 0x18]"
+        ],
+        "tree": "0x51391c0",
+        "tree_call": "0x52d1b28",
+        "leaf": [
+          "5139381 lea rax, [rcx + rcx*2]",
+          "5139385 lea rax, [rdx + rax*8]",
+          "5139389 add rax, 8",
+          "513938d lea rcx, [rcx + rcx*4]",
+          "5139391 lea rdx, [rdx + rcx*4 + 0x110]"
+        ],
+        "slots_0_1_10": [
+          [
+            8,
+            272
+          ],
+          [
+            32,
+            292
+          ],
+          [
+            248,
+            472
+          ]
+        ],
+        "column_widths": [
+          24,
+          20
+        ]
+      }
+    },
+    {
+      "key": "reserve_accumulators",
+      "start": 81437008,
+      "end": 81437241,
+      "symbol": "_ZN5probe20reserve_accumulators17hcb7872ee3affa688E",
+      "collector_symbol": ".text._ZN102_$LT$$RF$mut$u20$rmp_serde..encode..Serializer$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..Serializer$GT$11collect_seq17h760eee2a6a65ab37E",
+      "collector_size": 1121,
+      "unwind": {
+        "fde": 15868700,
+        "cie": 13266648,
+        "start": 81437008,
+        "end": 81437241,
+        "lsda": null,
+        "source_fde": "1c000000e001000000000000e900000000410e10440e60830202e20e10410e08",
+        "native_fde": "1c00000048b427002c7ee803e900000000410e10440e60830202e20e10410e08",
+        "cie_bytes": "1400000000000000017a5200017810011b0c070890010000"
+      },
+      "target_body_sha256": "1de9105063357cca1a1af1abd6daf4b1d510abe4d1002b241a6b759368ef12ef",
+      "source_body_sha256": "f1cd96516375485ac1be4fa56983ebcc3abbda9379d84e0c6e32e4576e6568c5",
+      "source_offset": 903,
+      "relocations": [
+        {
+          "offset": 220,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 233,
+        "raw_equal_bytes": 230,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 229,
+        "equal_non_relocation_bytes": 229,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          220,
+          221,
+          222
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "stride": 80,
+      "caller": {
+        "exchange_calls": {
+          "0x5480950": "0x5481328",
+          "0x5481900": "0x54822d8"
+        },
+        "parent": "0x5676f80",
+        "key_va": "0x92982c",
+        "instructions": [
+          "5676f8b cmp byte ptr [rsi + 0xb], 0",
+          "5676f8f je 0x5676fb1",
+          "5676f91 lea rsi, [rip - 0x4d4d76c]",
+          "5676f98 mov edx, 0x14",
+          "5676f9d mov r15, rdi",
+          "5676fa0 mov rdi, rbx",
+          "5676fa3 call 0x57cf860",
+          "5676fa8 mov rdi, r15",
+          "5676fab cmp rax, 2",
+          "5676faf jne 0x5676fc1",
+          "5676fb1 mov rsi, r14",
+          "5676fb4 mov rdx, rbx",
+          "5676fb7 pop rbx",
+          "5676fb8 pop r14",
+          "5676fba pop r15",
+          "5676fbc jmp 0x4daa150"
+        ]
+      },
+      "layout": {
+        "collector": "0x52ca490",
+        "size": 2320,
+        "sha256": "502b5a27cefeaad11476acd094383adb0885e95d984aa3e4129c9dca6c5a8366",
+        "deque": [
+          "rax, [rbx + 0x50]",
+          "r12, [rbx + 8]"
+        ],
+        "tree": "0x51362c0",
+        "tree_call": "0x52ca6a8",
+        "leaf": [
+          "5136481 lea rax, [rdx + rcx*8]",
+          "5136485 add rax, 8",
+          "5136489 lea rcx, [rcx + rcx*8]",
+          "513648d lea rdx, [rdx + rcx*8 + 0x60]"
+        ],
+        "slots_0_1_10": [
+          [
+            8,
+            96
+          ],
+          [
+            16,
+            168
+          ],
+          [
+            88,
+            816
+          ]
+        ],
+        "column_widths": [
+          8,
+          72
+        ]
+      }
+    }
+  ]
+}

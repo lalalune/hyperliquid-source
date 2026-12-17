@@ -1,0 +1,112 @@
+$ python3 census.py --verify --rebuild
+0x4525870   525 B raw-equal   501 relocations   6 exchange: small map of at most 100 entries, else error 0x158 (outcome template deploy)
+0x4525a80   226 B raw-equal   202 relocations   6 exchange: list of at most 10 templates, else error 0x158 (outcome template deploy)
+0x4545a30   152 B raw-equal   136 relocations   4 foundation [rust-alloc]: LinkedList<Vec<48-byte row>>::push_back (rayon collect caller)
+0x46a69d0   196 B raw-equal   162 relocations   9 assets: Debug text of a signed perp notional: Ntli(value, Perp)
+0x46aa470   246 B raw-equal   210 relocations   9 assets: spot pair name: PURR/USDC, @index or hash-sign index
+0x483c4a0   279 B raw-equal   279 relocations   0 consensus: field name reader: dry_run, latency_ema_jail_threshold
+0x54a8780   117 B raw-equal   110 relocations   2 exchange: parallel scan of a state into a sorted small map (state with rows at +0x14e0)
+0x54a8800   117 B raw-equal   110 relocations   2 exchange: parallel scan of a state into a sorted small map (state with rows at +0x970)
+0x55cf460   354 B raw-equal   330 relocations   7 exchange: true when more than 183 days have passed since a time (stake requirement caller)
+0x59442e0   225 B raw-equal   209 relocations   5 orderbook: collect resting orders that no longer reduce the position
+0x59450b0   171 B raw-equal   164 relocations   2 foundation [rust-core]: drop glue of a key with a deque-or-tree small map of 32-byte rows
+functions 11, bytes 2608, raw-equal 2413, differences outside relocation fields 0
+clean rebuild gives all 11 bodies
+warning: unexpected `cfg` condition value: `bench`
+   --> /home/user/w/assets-p02/src/node115-base/vendor/chrono-0.4.38/src/lib.rs:504:13
+    |
+504 | #![cfg_attr(feature = "bench", feature(test))] // lib stability features as per RFC #507
+    |             ^^^^^^^^^^^^^^^^^
+    |
+    = note: expected values for `feature` are: `__internal_bench`, `alloc`, `android-tzdata`, `arbitrary`, `clock`, `default`, `iana-time-zone`, `js-sys`, `libc`, `now`, `oldtime`, `pure-rust-locales`, `rkyv`, `rkyv-16`, `rkyv-32`, `rkyv-64`, `rkyv-validation`, `serde`, `std`, `unstable-locales`, `wasm-bindgen`, `wasmbind`, `winapi`, and `windows-targets`
+    = help: consider adding `bench` as a feature in `Cargo.toml`
+    = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+    = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `mipsel`
+  --> /home/user/w/assets-p02/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:48:5
+   |
+48 |     target_arch = "mipsel",
+   |     ^^^^^^^^^^^^^^--------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"mips64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+   = note: `#[warn(unexpected_cfgs)]` on by default
+
+warning: unexpected `cfg` condition value: `powerpc64le`
+  --> /home/user/w/assets-p02/src/node115-risk-spot-keyed-refresh/vendor/tikv-jemallocator-0.6.0/src/lib.rs:57:5
+   |
+57 |     target_arch = "powerpc64le",
+   |     ^^^^^^^^^^^^^^-------------
+   |                   |
+   |                   help: there is a expected value with a similar name: `"powerpc64"`
+   |
+   = note: expected values for `target_arch` are: `aarch64`, `amdgpu`, `arm`, `arm64ec`, `avr`, `bpf`, `csky`, `hexagon`, `loongarch32`, `loongarch64`, `m68k`, `mips`, `mips32r6`, `mips64`, `mips64r6`, `msp430`, `nvptx64`, `powerpc`, `powerpc64`, `riscv32`, `riscv64`, `s390x`, `sparc`, `sparc64`, `wasm32`, `wasm64`, `x86`, `x86_64`, and `xtensa`
+   = note: see <https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html> for more information about checking conditional configuration
+
+$ python3 census.py --operands
+0x4525870
+  +0xdc _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x128 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x14b _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x19f .text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9ab69978c5 | 0x3904070 function of 938 B
+  +0x1ba _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x1c7 .text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9ab69978c5 | 0x3904070 function of 938 B
+0x4525a80
+  +0x41 .text._ZN4core3ptr48drop_in_place$LT$hl_i3908_p02a_one..Template$GT$17h65d8e222052cf546E | 0x3d93810 function of 644 B
+  +0x79 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0xb1 .text._ZN4core3ptr48drop_in_place$LT$hl_i3908_p02a_one..Template$GT$17h65d8e222052cf546E | 0x3d93810 function of 644 B
+  +0xd0 _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0xd8 _Unwind_Resume | 0x63f0a50 .plt b'\xff%"\xd7\x0f\x00h\x01\x00\x00\x00\xe9\xd0\xff\xff\xff\xff%\x1a\xd7\x0f\x00h\x02'
+  +0xde _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup | 0x64df4c0 .got -> 0x1680cab
+0x4545a30
+  +0x1d _rjem_malloc | 0x64df480 .got -> 0x6355830
+  +0x6f _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error | 0x64df490 .got -> 0x141e251
+  +0x8c _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x94 _Unwind_Resume | 0x63f0a50 .plt b'\xff%"\xd7\x0f\x00h\x01\x00\x00\x00\xe9\xd0\xff\xff\xff\xff%\x1a\xd7\x0f\x00h\x02'
+0x46a69d0
+  +0xd .Lanon.3e46f5a0111f9687fe9227730ca136aa.6 | 0x45a098 .rodata b'NtliINFO\x00\x00\x00%EaTxhelpmdod'
+  +0x33 _ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17hf512d0a93a95b7d2E | 0x46dd7f0 function of 19 B
+  +0x47 _RNvXse_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impxNtB9_7Display3fmt | 0x64e0bc8 .got -> 0x1689590
+  +0x5a .Lanon.3e46f5a0111f9687fe9227730ca136aa.7 | 0x433a2e .rodata b'\xc0\x01(\xc0\x00/home/ubuntu/hl/cod'
+  +0x6b _RNvNtCsgEmfK2I1SDS_4core3fmt5write | 0x64df6f0 .got -> 0x1680500
+  +0x79 .data.rel.ro._ZN16hl_i3908_p02a_l15names4KIND17ha37f67ac30cf8489E | 0x6493628 .data.rel.ro -> 0x45a0d0
+  +0x8a .Lanon.3e46f5a0111f9687fe9227730ca136aa.8 | 0x43df9a .rodata b'\x02, \xc0\x00l1/src/exchange/imp'
+  +0x9b _RNvNtCsgEmfK2I1SDS_4core3fmt5write | 0x64df6f0 .got -> 0x1680500
+  +0xa6 .rodata..Lanon.3e46f5a0111f9687fe9227730ca136aa.9 | 0x7db4be .rodata b')UsdcBigSpotNtlUsdcNtlUs'
+0x46aa470
+  +0x1e .Lanon.3c75caf0984fdbdfacea3253bb706936.3 | 0x45a1d0 .rodata b'@\x00\x00\x00file\x00\x00\xc8BI128REALspec'
+  +0x2a _RNvXsk_NtCsgEmfK2I1SDS_4core3fmtcNtB5_7Display3fmt | 0x64dfee8 .got -> 0x168a370
+  +0x41 _rjem_malloc | 0x64df480 .got -> 0x6355830
+  +0x8a .Lanon.3c75caf0984fdbdfacea3253bb706936.1 | 0x45a124 .rodata b'#\x00\x00\x00    livelrchSizepmmu'
+  +0x96 _RNvXsk_NtCsgEmfK2I1SDS_4core3fmtcNtB5_7Display3fmt | 0x64dfee8 .got -> 0x168a370
+  +0xac _RNvXsi_NtNtNtCsgEmfK2I1SDS_4core3fmt3num3impjNtB9_7Display3fmt | 0x64df6c8 .got -> 0x1689420
+  +0xb8 .Lanon.3c75caf0984fdbdfacea3253bb706936.2 | 0x433517 .rodata b'\xc0\xc0\x00\x11duplicate field `\xc0\x01`'
+  +0xc8 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner | 0x64df6e8 .got -> 0x141e3a0
+  +0xf2 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error | 0x64df498 .got -> 0x141e264
+0x483c4a0
+0x54a8780
+  +0x5b .text._ZN16hl_i3908_p02a_l16orders6gather17h8ebae108cf42a5f5E | 0x5b335f0 function of 929 B
+  +0x66 .text._ZN16hl_i3908_p02a_l16orders6settle17he344ba80c293df5aE | 0x4dbf360 function of 275 B
+0x54a8800
+  +0x5b .text._ZN16hl_i3908_p02a_l16orders6gather17h8ebae108cf42a5f5E | 0x5b339a0 function of 929 B
+  +0x66 .text._ZN16hl_i3908_p02a_l16orders6settle17he344ba80c293df5aE | 0x4dbf360 function of 275 B
+0x55cf460
+  +0x2c .LCPI0_0 | 0x459a90 .rodata b'\x00\x00\x00\x00P(nAPeerFull\xf2\xff\xff\xff\xff\x7f\x00\x00'
+  +0x32 _ZN17hl_i3908_p02a_one4time22duration_from_secs_f6417h8d40cb8698a870acE | 0x64e0f70 .got -> 0x15ed960
+  +0x8f _ZN6chrono5naive4time9NaiveTime22overflowing_add_signed17h4f7f2b6533c94f71E | 0x64e0f78 .got -> 0x162a9a0
+  +0xfa _ZN6chrono5naive4date9NaiveDate8add_days17h5e630800b988ff5fE | 0x64e0aa0 .got -> 0x16290d0
+  +0x124 anon.6200e613c7462dfcb9a8b76c8f15cebd.6.llvm.3138015664985990252 | 0x4679d0 .rodata b'\xde\xd6\xff\x7f\x7fQ\x01\x00\xff\xc9\x9a;\x88\x9b\x10\x01\xa6\x9b\x10\x01t\x9b\x10\x01'
+  +0x12b anon.6200e613c7462dfcb9a8b76c8f15cebd.6.llvm.3138015664985990252 | 0x4679d0 .rodata b'\xde\xd6\xff\x7f\x7fQ\x01\x00\xff\xc9\x9a;\x88\x9b\x10\x01\xa6\x9b\x10\x01t\x9b\x10\x01'
+  +0x132 anon.6200e613c7462dfcb9a8b76c8f15cebd.6.llvm.3138015664985990252 | 0x4679d0 .rodata b'\xde\xd6\xff\x7f\x7fQ\x01\x00\xff\xc9\x9a;\x88\x9b\x10\x01\xa6\x9b\x10\x01t\x9b\x10\x01'
+0x59442e0
+  +0x1a _ZN8indexmap3map25IndexMap$LT$K$C$V$C$S$GT$12get_index_of17ha4b84bf6e039d129E.llvm.1405503 | 0x4ef4010 function of 319 B
+  +0x89 _ZN16hl_i3908_p02a_l16orders8position17hbc276515684435adE | 0x64e4e80 .got -> 0x44895f0
+  +0xae _ZN5alloc7raw_vec19RawVec$LT$T$C$A$GT$8grow_one17h0f6e240db7a3f9b1E | 0x64e5048 .got -> 0x43bbcd0
+  +0xd1 anon.17df575ad8d47bf2a363a86a7b66519b.8.llvm.14055034469412047392 | 0x649e918 .data.rel.ro -> 0x449ca9
+  +0xdd _RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check | 0x64df620 .got -> 0x1680cbf
+0x59450b0
+  +0x1e _rjem_sdallocx | 0x64df4a0 .got -> 0x635de30
+  +0x97 .text._ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_next17h9ab69978c5 | 0x51df460 function of 938 B

@@ -1,0 +1,31 @@
+Initial candidate compilation: exit 1. The forbid(unsafe_code) lint rejects no_mangle exports; changed to deny(unsafe_op_in_unsafe_fn). No unsafe blocks were added. Exact final compile options are in measurements.json. Initial diagnostic excerpt:
+error: declaration of a `no_mangle` function
+  --> research/work-items/RE-001-i11390-r6w06-btree-bulk-layout/candidates.rs:9:9
+   |
+ 9 |         #[no_mangle]
+   |         ^^^^^^^^^^^^
+...
+16 | probe!(k16_v80, [u8; 16], [u64; 10]);
+   | ------------------------------------ in this macro invocation
+   |
+   = note: the linker's behavior with multiple libraries exporting duplicate symbol names is undefined and Rust cannot provide guarantees when you manually override them
+note: the lint level is defined here
+  --> research/work-items/RE-001-i11390-r6w06-btree-bulk-layout/candidates.rs:3:11
+   |
+ 3 | #![forbid(unsafe_code)]
+   |           ^^^^^^^^^^^
+   = note: this error originates in the macro `probe` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+error: declaration of a `no_mangle` function
+
+Initial replay: exit 1. Neighboring layouts were incorrectly assumed to put u16 fields at leaf-size minus two. Replaced that assumption with extraction of the capacity-comparison operand and retained raw compiled evidence. Original failure:
+Traceback (most recent call last):
+  File "/home/user/jobs/1/research/work-items/RE-001-i11390-r6w06-btree-bulk-layout/replay.py", line 169, in <module>
+    if __name__=='__main__': main()
+                             ^^^^^^
+  File "/home/user/jobs/1/research/work-items/RE-001-i11390-r6w06-btree-bulk-layout/replay.py", line 133, in main
+    assert all(cf.values()),(s.name,cf)
+           ^^^^^^^^^^^^^^^^
+AssertionError: ('k16_v80', {'leaf_alloc': ['0x2d2b4', '0x2d729'], 'internal_alloc': ['0x2d6d0', '0x2d770'], 'len_u16': [], 'parent_idx_u16': [], 'edges_u64': ['0x2d899', '0x2d909', '0x2d918', '0x2d927', '0x2d936', '0x2d945', '0x2d954', '0x2d963', '0x2d972', '0x2d9e7'], 'key_array': []})
+
+Final git diff --cached --check initially returned 2: raw disassembly lines for operand-free ret/nop/ud2 instructions had trailing spaces. The renderer now strips trailing spaces; replay also checks all three raw evidence files against fresh output. No instruction bytes changed.

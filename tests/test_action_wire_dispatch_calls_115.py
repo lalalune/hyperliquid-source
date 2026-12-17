@@ -42,7 +42,7 @@ class DispatcherCalls(unittest.TestCase):
         for i, (row, old) in enumerate(zip(self.rows, self.prev, strict=True)):
             current = live[row['start']]
             base = 'research/work-items/RE-005-i3912-action-'
-            chain = ['rmp-calls', 'enum-calls', 'dispatch-calls']
+            chain = ['rmp-fields', 'rmp-calls', 'enum-calls', 'dispatch-calls']
             for step, earlier in zip(chain, chain[1:]):
                 if current['evidence'] == f'{base}{step}/comparison.json':
                     current = current['prior_candidate']

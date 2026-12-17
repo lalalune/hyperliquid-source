@@ -1,0 +1,5 @@
+Resolved exploratory failures (original full traces retained under work/worker31-round7):
+1. inspect.py shadowed the Python standard module: AttributeError: partially initialized module capstone has no attribute Cs. Renamed scratch script scan_callers.py.
+2. first-replay.log: ValueError: complete vtable symbol. Selected complete STT_OBJECT candidate, excluding section-only duplicate.
+3. second-replay.log: ValueError: complete text object. Compiler emits a complete 33-byte section with STT_SECTION, not a sized STT_OBJECT; now checks actual section extent, offset and descriptor length.
+4. third-replay.log: PASS, two fresh builds and all controls. No target mismatch was waived.

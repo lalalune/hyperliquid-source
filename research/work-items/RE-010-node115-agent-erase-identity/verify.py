@@ -11,6 +11,8 @@ import tempfile
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(HERE.parent / "RE-010-node115-agent-erase-partial"))
+from erase_links import prove_links, unwind, verify_archive
 from byte_progress import compare, digest, require
 from elf_index import sections
 from fde_extents import eh_frame_records
@@ -125,6 +127,7 @@ def target():
     fde, = [r for r in eh_frame_records(data, secs)[1] if r["start"] == START]
     require(fde["end"] == END, "FDE changed")
     body = read(data, secs, START, END - START)
+    unwind(data, secs, 0x63f0a50)
     check(body, START, data, secs)
     return body, fde
 
@@ -147,11 +150,13 @@ def main():
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     captured, fde = target()
+    rows = [dict(offset=o, width=4, type=k, addend=-4, target_va=hex(v)) for o, k, v, _, _ in FIELDS]
     (ROOT / "work").mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
         body = build(Path(tmp) / "first")
         require(body == build(Path(tmp) / "second"), "build drift")
-    rows = [dict(offset=o, width=4, type=k, addend=-4, target_va=hex(v)) for o, k, v, _, _ in FIELDS]
+        links = prove_links(HERE, Path(tmp) / "first", Path(tmp) / "second",
+                            body, rows, SYMBOL, CARGO, partial=False)
     result = compare(body, captured, rows)
     require(result["relocation_qualified"], "non-relocation difference")
     rejected = 0
@@ -171,11 +176,7 @@ def main():
                   rustc=subprocess.check_output(["rustc", "+1.95.0", "--version"], text=True).strip(),
                   relocations=rows, target_body_sha256=digest(captured), source_body_sha256=digest(body),
                   comparison=result, rejected_mutations=rejected)
-    for name, value in [("records.json", (json.dumps(report, indent=2) + "\n").encode()), ("body.bin", body)]:
-        path = HERE / name
-        if args.write:
-            path.write_bytes(value)
-        require(path.read_bytes() == value, "drift in " + name)
+    verify_archive(HERE, body, captured, report, links, variant="identity", write=args.write)
     print(json.dumps([result["bytes"], result["equal_non_relocation_bytes"], result["non_relocation_bytes"]]))
 
 

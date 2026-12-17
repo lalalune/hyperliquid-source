@@ -10,9 +10,16 @@ mod bucket_guards;
 mod clocks;
 mod funding_error;
 mod hil;
+mod hyperliquidity;
 mod initial_balance;
+mod oh;
 mod pmi;
+mod reserve_accumulators;
+mod ring_maps;
 mod risk_settings;
+mod signature_trackers;
+mod spot_twap;
+mod vtg;
 
 use std::{collections::BTreeMap, fmt};
 
@@ -139,6 +146,27 @@ impl Node115RootReport {
         height: u64,
         nodes: &BTreeMap<u64, &[u8]>,
     ) -> Result<Self, FragmentError> {
+        Self::inspect(image, height, nodes, &BTreeMap::new())
+    }
+
+    /// Inspect Address sets and ordered maps with borrowed allocation images.
+    /// Stored pointer words are opaque keys in this table. This never reads
+    /// process memory. Missing bytes or unsupported nonempty map layouts
+    /// leave only the affected capture unavailable.
+    pub fn from_compact_exchange_with_allocations(
+        image: &[u8],
+        height: u64,
+        allocations: &BTreeMap<u64, &[u8]>,
+    ) -> Result<Self, FragmentError> {
+        Self::inspect(image, height, allocations, allocations)
+    }
+
+    fn inspect(
+        image: &[u8],
+        height: u64,
+        nodes: &BTreeMap<u64, &[u8]>,
+        allocations: &BTreeMap<u64, &[u8]>,
+    ) -> Result<Self, FragmentError> {
         let mut slots = std::array::from_fn(|_| None);
         // The checked compact decoder validates extent, height and tags
         // before any additional offset is read from this image.
@@ -154,6 +182,13 @@ impl Node115RootReport {
             .chain(hil::rows(image))
             .chain(auctions::rows(image))
             .chain(address_sets::rows(image, nodes))
+            .chain(ring_maps::rows(image, allocations))
+            .chain(signature_trackers::rows(image, allocations))
+            .chain(vtg::rows(image, allocations))
+            .chain(hyperliquidity::rows(image, allocations))
+            .chain(oh::rows(image, allocations))
+            .chain(reserve_accumulators::rows(image, allocations))
+            .chain(spot_twap::rows(image, allocations))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.
@@ -222,4 +257,64 @@ fn optional(value: Option<ReductionNode>) -> ReductionNode {
         value: ReductionNode::Leaf(blake3_hash(&marker.to_le_bytes())),
     });
     ReductionNode::Nested(rows)
+}
+
+/// The native runners create a destination on its first visit. A child
+/// receiving no visits is omitted. One visit writing zero bytes creates
+/// an actual empty-input leaf.
+struct Stream(Option<node115_abci::abci_hash::Blake3Hasher>);
+
+impl Stream {
+    fn new() -> Self {
+        Self(None)
+    }
+    fn append(&mut self, bytes: &[u8]) {
+        self.0
+            .get_or_insert_with(node115_abci::abci_hash::Blake3Hasher::new)
+            .update(bytes);
+    }
+    fn word(&mut self, value: u64) {
+        self.append(&value.to_le_bytes());
+    }
+    fn finish(self) -> Option<ReductionNode> {
+        self.0.map(|s| ReductionNode::Leaf(s.finalize()))
+    }
+}
+
+fn group(children: impl IntoIterator<Item = Option<ReductionNode>>) -> ReductionNode {
+    ReductionNode::Nested(
+        children
+            .into_iter()
+            .enumerate()
+            .filter_map(|(i, v)| {
+                Some(ReductionRow {
+                    index: i as u64,
+                    value: v?,
+                })
+            })
+            .collect(),
+    )
+}
+
+fn word_leaf(n: u64) -> ReductionNode {
+    ReductionNode::Leaf(blake3_hash(&n.to_le_bytes()))
+}
+
+fn with_unit(value: Option<ReductionNode>) -> Option<ReductionNode> {
+    Some(group([
+        Some(value?),
+        Some(ReductionNode::Leaf(blake3_hash(&[]))),
+    ]))
+}
+
+impl Stream {
+    fn time(&mut self, b: &[u8]) {
+        use node115_abci::abci_hash::signature_tracker::PackedDateTime;
+        let time = PackedDateTime {
+            date: i32::from_le_bytes(b[..4].try_into().unwrap()),
+            secs: u32::from_le_bytes(b[4..8].try_into().unwrap()),
+            frac: u32::from_le_bytes(b[8..12].try_into().unwrap()),
+        };
+        self.append(&time.leaf_bytes());
+    }
 }

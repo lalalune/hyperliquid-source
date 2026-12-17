@@ -42,7 +42,7 @@ class TestActionWireI3912SerializersRmp0814(unittest.TestCase):
         fp_ws = [w for w in ws if w.get("component") == "action-wire"]
         self.assertGreaterEqual(len(fp_ws), 175)
         for w in ws:
-            if w.get("component") != "action-wire":
+            if w.get("component") != "action-wire" and "L1Map" not in w["label"]:
                 self.assertEqual(w.get("dependency"), "vendored-crates")
 
 

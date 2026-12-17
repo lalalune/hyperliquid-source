@@ -1,0 +1,9 @@
+PASS #115 join/helper: 2 complete FDEs, 1777 bytes, 23 LSDA rows, 37 calls classified, 7 RELATIVE slots, 20 controls
+Static ownership only; no captured execution, no byte identity claim, original trial comparisons unchanged; no catalogue ownership claim.
+PASS #115 pending-job drop: 334 bytes, 98 instructions, 14 direct CFG edges, 3 LSDA rows, all 5 calls assigned; 15 corruption/boundary controls
+One dynamic drop call has local cleanup; normal tail-free and unwind free resolve to the same RELATIVE target. Join job/callback/drop association checked.
+Static-only; dynamic vtable targets, allocator internals and all five mark-collect extent mismatches remain unresolved.
+PASS node #115 7 FDEs, 12 direct edges, 2 address-taken callbacks, 4 identical 88-byte closure constructions, 4 complete closure copies, 9 negative/boundary controls
+Global registry GOT relocation: ['0x64e4e70', '0x8', '0x5bbc210']
+No target execution; no normalization; original extent mismatches remain open.
+RE-007-node115-risk-mark-collect: 0/5 complete FDEs relocation-qualified (0 raw-equal), 4059 target bytes, 0 raw-equal bytes, 0 non-relocation differences, 5 unmatched, 0 negative controls rejected

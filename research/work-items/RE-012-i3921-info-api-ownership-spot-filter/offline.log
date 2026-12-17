@@ -1,0 +1,18 @@
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301; complete FDE 0x294cc60..0x294cea8: 584 bytes, 141 instructions
+94 source/layout anchors, all direct CFG edges, 2 caller xrefs, 2 call targets; 12 mutations rejected
+rustc 1.95.0 (59807616e 2026-04-14)
+Two fresh model object builds identical: 67e454c35589453e5224b30660ddb3b68d19c178baf321852e4164117f89ec2a
+
+running 7 tests
+test tests::empty_capacity_and_niche_stop ... ok
+test tests::ieee_boundaries_and_independent_bit_oracle ... ok
+test tests::ignored_fields_and_low_bit ... ok
+test tests::offsets_and_shape ... ok
+test tests::ordered_releases_and_no_release_of_kept_name ... ok
+test tests::ring_wrap_drop_and_move_preserve_every_word ... ok
+test tests::tree_callback_has_same_filter_and_transfer ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+7 source mutations rejected; 968 IEEE/presence combinations plus ownership, wrap, niche, and callback controls passed
+No target execution; no compiler-byte identity claim; tree traversal and allocator remain opaque callbacks.

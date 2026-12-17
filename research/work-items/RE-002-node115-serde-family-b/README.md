@@ -27,8 +27,8 @@ The `PriorityTracker` readers use the thread-local hash keys of std. The object
 loads the offset from the GOT, the linked node has it as an immediate. The
 field is recorded with the named psABI relaxation `gottpoff-ie-le`.
 
-65 windows, 302,798 bytes, of which 284,186 are equal before the target fills
-any field. All come from the MessagePack build in [builds.txt](builds.txt).
+75 windows, 341,184 bytes, of which 319,491 are equal before the target fills
+any field. All come from the 3 builds listed in [builds.txt](builds.txt).
 
 ## Definitions recovered
 

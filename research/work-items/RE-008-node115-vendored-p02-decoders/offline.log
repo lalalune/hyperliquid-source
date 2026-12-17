@@ -1,18 +1,15 @@
 census.py --write CARGO_TARGET_DIR/release/deps
-('consensus', '') 3 1692
-('foundation', '') 80 82574
-('foundation', 'rust-alloc') 53 41419
-('foundation', 'rust-core') 108 23222
-('foundation', 'vendored-crates') 116 173695
-('l1-shared', '') 2 2816
-windows 362 bytes 325418 {}
+('foundation', '') 79 82040
+('foundation', 'rust-alloc') 49 39815
+('foundation', 'rust-core') 89 16260
+('foundation', 'vendored-crates') 112 146131
+windows 329 bytes 284246 {}
 census.py --verify --rebuild CARGO_TARGET_DIR/release/deps
-verified 362 windows 325418 bytes 303543 raw-equal
+verified 329 windows 284246 bytes 264990 raw-equal
 0x17b0ce0 549 raw-equal 510 foundation vendored-crates 
 0x17b3490 656 raw-equal 614 foundation vendored-crates 
 0x17b4900 656 raw-equal 614 foundation vendored-crates 
 0x17b9fd0 607 raw-equal 567 foundation vendored-crates 
-0x18012a0 1408 raw-equal 1314 l1-shared - struct Context with 13 elements
 0x1816c80 323 raw-equal 292 foundation vendored-crates 
 0x1818280 363 raw-equal 335 foundation vendored-crates 
 0x1819b30 417 raw-equal 390 foundation vendored-crates 
@@ -28,19 +25,16 @@ verified 362 windows 325418 bytes 303543 raw-equal
 0x1824e80 524 raw-equal 478 foundation vendored-crates 
 0x18253a0 265 raw-equal 242 foundation vendored-crates 
 0x1825f80 339 raw-equal 309 foundation vendored-crates 
-0x1863df0 564 raw-equal 518 consensus - struct GossipPriorityGasAuction with 3 elements
 0x18777a0 589 raw-equal 520 foundation - struct UniqueKeyState with 2 elements
 0x187bf30 167 raw-equal 159 foundation rust-core 
 0x18821f0 155 raw-equal 124 foundation rust-core 
 0x18842a0 167 raw-equal 159 foundation rust-core 
 0x1884dc0 134 raw-equal 115 foundation rust-core 
 0x1884e50 131 raw-equal 112 foundation rust-core 
-0x1886430 192 raw-equal 170 foundation rust-core 
 0x1886540 131 raw-equal 112 foundation rust-core 
 0x1889a20 131 raw-equal 112 foundation rust-core 
 0x188d190 263 raw-equal 248 foundation rust-core 
 0x188e370 132 raw-equal 114 foundation rust-core 
-0x188e900 169 raw-equal 155 foundation rust-core 
 0x188e9b0 193 raw-equal 175 foundation rust-core 
 0x18900b0 228 raw-equal 192 foundation rust-core 
 0x1891360 240 raw-equal 226 foundation rust-core 
@@ -67,7 +61,6 @@ verified 362 windows 325418 bytes 303543 raw-equal
 0x1b75380 3276 raw-equal 3113 foundation vendored-crates 
 0x1c35ed0 2778 raw-equal 2627 foundation vendored-crates 
 0x1c564d0 136 raw-equal 128 foundation rust-core 
-0x1c58d50 178 raw-equal 150 foundation rust-core 
 0x1c5a7e0 161 raw-equal 142 foundation rust-core 
 0x1cebc20 2169 raw-equal 2022 foundation rust-alloc 
 0x1cf7290 2596 raw-equal 2402 foundation rust-alloc 
@@ -91,10 +84,7 @@ verified 362 windows 325418 bytes 303543 raw-equal
 0x242cb90 167 raw-equal 159 foundation rust-core 
 0x242dc10 349 raw-equal 324 foundation rust-core 
 0x242dd70 349 raw-equal 324 foundation rust-core 
-0x242dfc0 388 raw-equal 363 foundation rust-core 
-0x242e150 388 raw-equal 363 foundation rust-core 
 0x2432880 414 raw-equal 369 foundation rust-core 
-0x2438de0 129 raw-equal 102 foundation rust-core 
 0x246e490 252 raw-equal 240 foundation rust-alloc 
 0x24b3510 151 raw-equal 125 foundation rust-core 
 0x24b51a0 270 raw-equal 239 foundation rust-core 
@@ -124,7 +114,6 @@ verified 362 windows 325418 bytes 303543 raw-equal
 0x27e1340 798 raw-equal 727 foundation - 
 0x27e1d00 764 raw-equal 701 foundation - 
 0x27e6a60 893 raw-equal 826 foundation - 
-0x27ec330 534 raw-equal 487 foundation - 
 0x27f1590 764 raw-equal 701 foundation - 
 0x27f1b00 798 raw-equal 727 foundation - 
 0x27f29c0 798 raw-equal 727 foundation - 
@@ -140,9 +129,6 @@ verified 362 windows 325418 bytes 303543 raw-equal
 0x2aa5560 136 raw-equal 112 foundation rust-core 
 0x2c904b0 136 raw-equal 112 foundation rust-core 
 0x2de7aa0 136 raw-equal 112 foundation rust-core 
-0x2f49330 6891 raw-equal 6494 foundation vendored-crates struct Slab with 3 elements
-0x2f74830 6891 raw-equal 6501 foundation vendored-crates struct Slab with 3 elements
-0x2f85670 1408 raw-equal 1313 l1-shared - struct Context with 13 elements
 0x2f99de0 323 raw-equal 293 foundation vendored-crates 
 0x2f9a860 339 raw-equal 308 foundation vendored-crates 
 0x2f9b720 613 raw-equal 549 foundation vendored-crates 
@@ -155,7 +141,6 @@ verified 362 windows 325418 bytes 303543 raw-equal
 0x2fa3070 417 raw-equal 390 foundation vendored-crates 
 0x2fa3a10 363 raw-equal 335 foundation vendored-crates 
 0x2fa5210 339 raw-equal 309 foundation vendored-crates 
-0x2feb170 564 raw-equal 519 consensus - struct GossipPriorityGasAuction with 3 elements
 0x2ffec10 589 raw-equal 521 foundation - struct UniqueKeyState with 2 elements
 0x3003ab0 167 raw-equal 159 foundation rust-core 
 0x300b980 167 raw-equal 159 foundation rust-core 
@@ -221,16 +206,12 @@ verified 362 windows 325418 bytes 303543 raw-equal
 0x387f690 376 raw-equal 343 foundation rust-alloc 
 0x3881260 376 raw-equal 343 foundation rust-alloc 
 0x3883940 389 raw-equal 348 foundation rust-alloc 
-0x388fce0 401 raw-equal 357 foundation rust-alloc 
 0x3893770 401 raw-equal 357 foundation rust-alloc 
-0x3894400 401 raw-equal 357 foundation rust-alloc 
 0x38eb630 167 raw-equal 159 foundation rust-core 
 0x38ecd30 167 raw-equal 159 foundation rust-core 
 0x38ee8c0 167 raw-equal 159 foundation rust-core 
 0x38ef150 349 raw-equal 324 foundation rust-core 
 0x38ef2b0 349 raw-equal 325 foundation rust-core 
-0x38ef560 388 raw-equal 363 foundation rust-core 
-0x38ef6f0 388 raw-equal 363 foundation rust-core 
 0x38f1a00 184 raw-equal 154 foundation rust-core 
 0x3931890 252 raw-equal 240 foundation rust-alloc 
 0x3933320 247 raw-equal 211 foundation rust-alloc 
@@ -248,18 +229,12 @@ verified 362 windows 325418 bytes 303543 raw-equal
 0x3f30760 184 raw-equal 153 foundation rust-core 
 0x3f31530 136 raw-equal 113 foundation rust-core 
 0x42313f0 167 raw-equal 159 foundation rust-core 
-0x42ae450 2336 raw-equal 2271 foundation rust-core 
-0x4362650 413 raw-equal 389 foundation rust-core 
-0x452fdd0 103 raw-equal 91 foundation rust-core 
 0x45315a0 184 raw-equal 153 foundation rust-core 
 0x4533cb0 151 raw-equal 125 foundation rust-core 
-0x4533ed0 103 raw-equal 87 foundation rust-core 
 0x45909b0 406 raw-equal 346 foundation rust-alloc 
 0x478a3b0 656 raw-equal 613 foundation vendored-crates 
 0x478cb90 656 raw-equal 613 foundation vendored-crates 
 0x478ede0 607 raw-equal 568 foundation vendored-crates 
-0x47ad9e0 6891 raw-equal 6501 foundation vendored-crates struct Slab with 3 elements
-0x47bdd50 6891 raw-equal 6496 foundation vendored-crates struct Slab with 3 elements
 0x47ec8b0 339 raw-equal 307 foundation vendored-crates 
 0x47ed9e0 339 raw-equal 307 foundation vendored-crates 
 0x47edef0 265 raw-equal 241 foundation vendored-crates 
@@ -269,19 +244,16 @@ verified 362 windows 325418 bytes 303543 raw-equal
 0x47f3fb0 339 raw-equal 307 foundation vendored-crates 
 0x47f4790 339 raw-equal 307 foundation vendored-crates 
 0x47f9500 323 raw-equal 292 foundation vendored-crates 
-0x4837f70 564 raw-equal 516 consensus - struct GossipPriorityGasAuction with 3 elements
 0x484be20 589 raw-equal 520 foundation - struct UniqueKeyState with 2 elements
 0x4850c30 167 raw-equal 159 foundation rust-core 
 0x4856c40 155 raw-equal 124 foundation rust-core 
 0x4858ca0 167 raw-equal 159 foundation rust-core 
 0x48597c0 134 raw-equal 115 foundation rust-core 
 0x4859850 131 raw-equal 112 foundation rust-core 
-0x485ad90 192 raw-equal 170 foundation rust-core 
 0x485aea0 131 raw-equal 112 foundation rust-core 
 0x485e320 131 raw-equal 112 foundation rust-core 
 0x4861a40 263 raw-equal 248 foundation rust-core 
 0x4862c50 132 raw-equal 114 foundation rust-core 
-0x48631e0 169 raw-equal 155 foundation rust-core 
 0x48648c0 228 raw-equal 192 foundation rust-core 
 0x4865ba0 240 raw-equal 226 foundation rust-core 
 0x4868880 136 raw-equal 114 foundation rust-core 
@@ -307,25 +279,18 @@ verified 362 windows 325418 bytes 303543 raw-equal
 0x4be0ef0 2675 raw-equal 2497 foundation vendored-crates 
 0x4c23c30 715 raw-equal 665 foundation vendored-crates 
 0x4c2bda0 136 raw-equal 128 foundation rust-core 
-0x4c2e200 178 raw-equal 150 foundation rust-core 
 0x4c2fe30 161 raw-equal 142 foundation rust-core 
 0x4cb6b80 2596 raw-equal 2403 foundation rust-alloc 
 0x4ce5ef0 2735 raw-equal 2628 foundation rust-alloc 
 0x4d5c260 686 raw-equal 674 foundation rust-alloc 
 0x4def5f0 136 raw-equal 114 foundation rust-core 
-0x4df9790 343 raw-equal 296 foundation rust-core 
 0x4e14a30 177 raw-equal 162 foundation vendored-crates 
 0x4e14e00 177 raw-equal 162 foundation vendored-crates 
-0x5153b80 401 raw-equal 357 foundation rust-alloc 
 0x5156500 376 raw-equal 343 foundation rust-alloc 
 0x5159040 376 raw-equal 343 foundation rust-alloc 
 0x515fb50 389 raw-equal 348 foundation rust-alloc 
-0x516b940 401 raw-equal 357 foundation rust-alloc 
 0x516fd80 401 raw-equal 357 foundation rust-alloc 
-0x51b6dc0 388 raw-equal 363 foundation rust-core 
-0x51b6f50 388 raw-equal 363 foundation rust-core 
 0x51bbef0 414 raw-equal 369 foundation rust-core 
-0x51c5470 129 raw-equal 102 foundation rust-core 
 0x5246090 252 raw-equal 240 foundation rust-alloc 
 0x562b610 136 raw-equal 117 foundation rust-core 
 0x57dbc50 103 raw-equal 93 foundation rust-core 

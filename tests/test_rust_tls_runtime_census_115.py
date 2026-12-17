@@ -77,6 +77,48 @@ class RustTlsRuntimeCensus115Tests(unittest.TestCase):
         self.assertTrue(all('dependency' in r for r in rows))
         self.assertTrue(all(r['relocation_qualified'] for r in rows))
 
+    def test_write_sampling_recomparison_and_corruptions(self):
+        peer = PACKET.parent / self.mod.WRITE_SAMPLING_PEER
+        packet = json.loads((peer / 'records.json').read_text())
+        row = next(r for r in packet['records'] if r['start'] == 0x47837f0)
+        owned = self.mod.owned_bodies(ROOT, self.mod.WINDOW_PREFIX)
+        source = bytes.fromhex((peer / 'rebuilt.hex').read_text())[1007:1138]
+        data = (ROOT / self.mod.TARGET).read_bytes()
+        self.assertEqual(hashlib.sha256(data).hexdigest(), self.mod.NODE115_SHA256)
+        text = next(s for s in self.mod.sections(data) if s['name'] == '.text')
+        off = text['offset'] + row['start'] - text['address']
+        target = data[off:off + 131]
+        check = self.mod.write_sampling_recomparison
+        self.assertTrue(check(owned, packet, row, source, target))
+        # Neither a stale observation nor an altered source/target (including
+        # a masked byte) may turn into an ignored overlap.
+        for side in ('source', 'target'):
+            for offset in range(131):
+                with self.subTest(side=side, offset=offset):
+                    mutated = bytearray(source if side == 'source' else target)
+                    mutated[offset] ^= 1
+                    self.assertFalse(check(owned, packet, row,
+                                           bytes(mutated) if side == 'source' else source,
+                                           bytes(mutated) if side == 'target' else target))
+        for key, value in [('start', row['start'] + 1), ('end', row['end'] - 1),
+                           ('source_offset', 0), ('source_body_sha256', '0' * 64),
+                           ('target_body_sha256', '0' * 64), ('id', 'new-credit'),
+                           ('relocations', []), ('comparison', {'relocation_qualified': True})]:
+            with self.subTest(field=key):
+                bad = copy.deepcopy(row)
+                bad[key] = value
+                self.assertFalse(check(owned, packet, bad, source, target))
+        self.assertFalse(check(owned, dict(packet, target_sha256='0' * 64), row, source, target))
+        self.assertFalse(check({}, packet, row, source, target))
+        for key, value in [('id', 'another-owner'), ('target', 'other-target'),
+                           ('end', row['end'] - 1), ('target_body_sha256', '0' * 64)]:
+            with self.subTest(owner_field=key):
+                bad = copy.deepcopy(owned)
+                bad[(row['start'], row['end'])][key] = value
+                self.assertFalse(check(bad, packet, row, source, target))
+        self.assertFalse(check(owned, packet, row, source[:-1], target))
+        self.assertFalse(check(owned, packet, row, source, target[:-1]))
+
     def test_negative_controls_symbol_and_license_gates(self):
         self.assertIsNone(self.mod.extract_defining_crate_ident('_ZN4core3ptr13drop_in_place17h0000000000000000E'))
         self.assertIsNone(self.mod.extract_defining_crate_ident('_ZN16rt_tokio_tls_net4main17h0000000000000000E'))

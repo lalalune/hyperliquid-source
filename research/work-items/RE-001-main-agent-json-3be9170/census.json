@@ -1,0 +1,732 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 62820720,
+      "end": 62821429,
+      "source_offset": 0,
+      "target_body_sha256": "3b7273f3c7d3159a7da15e9c52e0c90a1b0ec1c1f278708fdd8973c09e5378e1",
+      "source_body_sha256": "26d4cb6506d193a5220d59153bac8c0c9fba513f0b6261f91ec82266be30c330",
+      "target_fde": {
+        "fde": 15002920,
+        "cie": 13266648,
+        "start": 62820720,
+        "end": 62821429,
+        "lsda": null,
+        "cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+        "fde_hex": "4c000000547e1a0040a4d902c502000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f03860203cc010e38410e30420e28420e20420e18420e10410e08410e80010000"
+      },
+      "source_fde": {
+        "fde": 48456,
+        "cie": 44752,
+        "start": 187392,
+        "end": 188101,
+        "lsda": null,
+        "cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+        "fde_hex": "4c0000007c0e0000b01e0200c502000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f03860203cc010e38410e30420e28420e20420e18420e10410e08410e80010000"
+      },
+      "builds": 2,
+      "target_endpoints": {
+        "0x46576f0": [
+          "0x46576f0",
+          "0x46577ee"
+        ],
+        "0x4713ba0": [
+          "0x4713ba0",
+          "0x4713da8"
+        ],
+        "0x3ee7590": [
+          "0x3ee7590",
+          "0x3ee7694"
+        ],
+        "0x43bd910": [
+          "0x43bd910",
+          "0x43bd99e"
+        ],
+        "0x64df508": "memcpy",
+        "0x64e0b08": [
+          "0x5c54800",
+          "0x5c54879"
+        ],
+        "0x64df730": [
+          "0x1680e60",
+          "0x1680e72"
+        ],
+        "0x64df520": [
+          "0x1681da0",
+          "0x1681db9"
+        ],
+        "0x64df848": [
+          "0x1681e40",
+          "0x1681e59"
+        ],
+        "0x7ba88c": "v",
+        "0x7b9b35": "a",
+        "0x7db8e6": "internal error: entered unreachable code",
+        "0x6493ad0": {
+          "line": 664,
+          "column": 42,
+          "path_sha256": "eb8b79e3ef2fc38e2124a0bed5755274aade0fa8e4228502fca471d5ffb750b5"
+        },
+        "0x64787e0": {
+          "line": 2022,
+          "column": 9,
+          "path_sha256": "eb8b79e3ef2fc38e2124a0bed5755274aade0fa8e4228502fca471d5ffb750b5"
+        },
+        "0x64787c8": {
+          "line": 2032,
+          "column": 9,
+          "path_sha256": "eb8b79e3ef2fc38e2124a0bed5755274aade0fa8e4228502fca471d5ffb750b5"
+        }
+      },
+      "direct_call": "0x4660f4d",
+      "relocations": [
+        {
+          "offset": 92,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x7ba88c",
+          "probe": "v",
+          "probe_symbol_va": "0x1d275"
+        },
+        {
+          "offset": 108,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x46576f0",
+          "probe": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h0decbcdac1f65037E",
+          "probe_symbol_va": "0x2d3a0"
+        },
+        {
+          "offset": 134,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x7b9b35",
+          "probe": "a",
+          "probe_symbol_va": "0x1d276"
+        },
+        {
+          "offset": 147,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x4713ba0",
+          "probe": "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h0861d41b6784caf0E.llvm.1523339242683174820",
+          "probe_symbol_va": "0x2d9f0"
+        },
+        {
+          "offset": 251,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x3ee7590",
+          "probe": "_ZN17hl_l1s_maser_util13serialize_raw17ha5f8e9bf0040f6a5E",
+          "probe_symbol_va": "0x2e690"
+        },
+        {
+          "offset": 353,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df508",
+          "probe": "memcpy",
+          "probe_symbol_va": "0x0"
+        },
+        {
+          "offset": 429,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x43bd910",
+          "probe": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h048863374f3a9a29E",
+          "probe_symbol_va": "0x2e2d0"
+        },
+        {
+          "offset": 505,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64e0b08",
+          "probe": "_ZN10serde_json5error5Error6syntax17h8e5bee41b54ca1abE",
+          "probe_symbol_va": "0x376a0"
+        },
+        {
+          "offset": 537,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x43bd910",
+          "probe": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h048863374f3a9a29E",
+          "probe_symbol_va": "0x2e2d0"
+        },
+        {
+          "offset": 556,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x7db8e6",
+          "probe": "internal error: entered unreachable code",
+          "probe_symbol_va": "0x1d24d"
+        },
+        {
+          "offset": 563,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x6493ad0",
+          "probe": {
+            "line": 664,
+            "column": 42
+          },
+          "probe_symbol_va": "0xb3410"
+        },
+        {
+          "offset": 574,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df730",
+          "probe": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "probe_symbol_va": "0x293c0"
+        },
+        {
+          "offset": 598,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x43bd910",
+          "probe": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h048863374f3a9a29E",
+          "probe_symbol_va": "0x2e2d0"
+        },
+        {
+          "offset": 634,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x43bd910",
+          "probe": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h048863374f3a9a29E",
+          "probe_symbol_va": "0x2e2d0"
+        },
+        {
+          "offset": 670,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x43bd910",
+          "probe": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h048863374f3a9a29E",
+          "probe_symbol_va": "0x2e2d0"
+        },
+        {
+          "offset": 686,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x64787e0",
+          "probe": {
+            "line": 2022,
+            "column": 9
+          },
+          "probe_symbol_va": "0xb3440"
+        },
+        {
+          "offset": 692,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df520",
+          "probe": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "probe_symbol_va": "0x2a080"
+        },
+        {
+          "offset": 699,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x64787c8",
+          "probe": {
+            "line": 2032,
+            "column": 9
+          },
+          "probe_symbol_va": "0xb3428"
+        },
+        {
+          "offset": 705,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df848",
+          "probe": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "probe_symbol_va": "0x2a0a0"
+        }
+      ],
+      "comparison": {
+        "bytes": 709,
+        "raw_equal_bytes": 639,
+        "relocation_bytes": 76,
+        "non_relocation_bytes": 633,
+        "equal_non_relocation_bytes": 633,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          92,
+          93,
+          94,
+          95,
+          108,
+          109,
+          110,
+          111,
+          134,
+          135,
+          136,
+          137,
+          147,
+          148,
+          149,
+          150,
+          251,
+          252,
+          253,
+          353,
+          354,
+          355,
+          356,
+          429,
+          430,
+          431,
+          505,
+          506,
+          507,
+          508,
+          537,
+          538,
+          539,
+          556,
+          557,
+          558,
+          559,
+          563,
+          564,
+          565,
+          566,
+          574,
+          575,
+          576,
+          577,
+          598,
+          599,
+          600,
+          634,
+          635,
+          636,
+          670,
+          671,
+          672,
+          686,
+          687,
+          688,
+          689,
+          692,
+          693,
+          694,
+          695,
+          699,
+          700,
+          701,
+          702,
+          705,
+          706,
+          707,
+          708
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "cie_equal": true,
+      "fde_equal_after_pointers": true,
+      "byte_mutations_rejected": 709,
+      "extent_mutations_rejected": 2
+    },
+    {
+      "start": 62822832,
+      "end": 62823605,
+      "source_offset": 709,
+      "target_body_sha256": "9b8652e64c97446a3bf6848bcc45b735973c729c15479382996cdf0ac92f07cf",
+      "source_body_sha256": "720099bf717ca7ecd3d1d3ce7e607e0397e90b2f1eff2e9ce6522582b1927c7a",
+      "target_fde": {
+        "fde": 15003188,
+        "cie": 13266648,
+        "start": 62822832,
+        "end": 62823605,
+        "lsda": null,
+        "cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+        "fde_hex": "4c000000607f1a0074abd9020503000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f0386020326020e38410e30420e28420e20420e18420e10410e08410e80010000"
+      },
+      "source_fde": {
+        "fde": 48536,
+        "cie": 44752,
+        "start": 188112,
+        "end": 188885,
+        "lsda": null,
+        "cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+        "fde_hex": "4c000000cc0e0000302102000503000000410e10420e18420e20420e28420e30410e38440e800183078c068d058e048f0386020326020e38410e30420e28420e20420e18420e10410e08410e80010000"
+      },
+      "builds": 2,
+      "target_endpoints": {
+        "0x46576f0": [
+          "0x46576f0",
+          "0x46577ee"
+        ],
+        "0x4713ba0": [
+          "0x4713ba0",
+          "0x4713da8"
+        ],
+        "0x3ee7590": [
+          "0x3ee7590",
+          "0x3ee7694"
+        ],
+        "0x43bd910": [
+          "0x43bd910",
+          "0x43bd99e"
+        ],
+        "0x4663600": [
+          "0x4663600",
+          "0x4663742"
+        ],
+        "0x64df508": "memcpy",
+        "0x64e0b08": [
+          "0x5c54800",
+          "0x5c54879"
+        ],
+        "0x64df730": [
+          "0x1680e60",
+          "0x1680e72"
+        ],
+        "0x64df520": [
+          "0x1681da0",
+          "0x1681db9"
+        ],
+        "0x64df848": [
+          "0x1681e40",
+          "0x1681e59"
+        ],
+        "0x7ba88c": "v",
+        "0x7b9b35": "a",
+        "0x7db8e6": "internal error: entered unreachable code",
+        "0x6493ad0": {
+          "line": 664,
+          "column": 42,
+          "path_sha256": "eb8b79e3ef2fc38e2124a0bed5755274aade0fa8e4228502fca471d5ffb750b5"
+        },
+        "0x64787e0": {
+          "line": 2022,
+          "column": 9,
+          "path_sha256": "eb8b79e3ef2fc38e2124a0bed5755274aade0fa8e4228502fca471d5ffb750b5"
+        },
+        "0x64787c8": {
+          "line": 2032,
+          "column": 9,
+          "path_sha256": "eb8b79e3ef2fc38e2124a0bed5755274aade0fa8e4228502fca471d5ffb750b5"
+        },
+        "0x7b9b11": "n"
+      },
+      "direct_call": "0x4666d9f",
+      "relocations": [
+        {
+          "offset": 96,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x7b9b11",
+          "probe": "n",
+          "probe_symbol_va": "0x1d277"
+        },
+        {
+          "offset": 112,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x4663600",
+          "probe": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h71603c804cf71b23E",
+          "probe_symbol_va": "0x2d4a0"
+        },
+        {
+          "offset": 162,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x7ba88c",
+          "probe": "v",
+          "probe_symbol_va": "0x1d275"
+        },
+        {
+          "offset": 175,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x46576f0",
+          "probe": "_ZN10serde_core3ser12SerializeMap15serialize_entry17h0decbcdac1f65037E",
+          "probe_symbol_va": "0x2d3a0"
+        },
+        {
+          "offset": 203,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x7b9b35",
+          "probe": "a",
+          "probe_symbol_va": "0x1d276"
+        },
+        {
+          "offset": 216,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x4713ba0",
+          "probe": "_ZN88_$LT$serde_json..ser..Compound$LT$W$C$F$GT$$u20$as$u20$serde_core..ser..SerializeMap$GT$13serialize_key17h0861d41b6784caf0E.llvm.1523339242683174820",
+          "probe_symbol_va": "0x2d9f0"
+        },
+        {
+          "offset": 320,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x3ee7590",
+          "probe": "_ZN17hl_l1s_maser_util13serialize_raw17ha5f8e9bf0040f6a5E",
+          "probe_symbol_va": "0x2e690"
+        },
+        {
+          "offset": 422,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df508",
+          "probe": "memcpy",
+          "probe_symbol_va": "0x0"
+        },
+        {
+          "offset": 493,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x43bd910",
+          "probe": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h048863374f3a9a29E",
+          "probe_symbol_va": "0x2e2d0"
+        },
+        {
+          "offset": 523,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64e0b08",
+          "probe": "_ZN10serde_json5error5Error6syntax17h8e5bee41b54ca1abE",
+          "probe_symbol_va": "0x376a0"
+        },
+        {
+          "offset": 601,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x43bd910",
+          "probe": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h048863374f3a9a29E",
+          "probe_symbol_va": "0x2e2d0"
+        },
+        {
+          "offset": 620,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x7db8e6",
+          "probe": "internal error: entered unreachable code",
+          "probe_symbol_va": "0x1d24d"
+        },
+        {
+          "offset": 627,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x6493ad0",
+          "probe": {
+            "line": 664,
+            "column": 42
+          },
+          "probe_symbol_va": "0xb3410"
+        },
+        {
+          "offset": 638,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df730",
+          "probe": "_RNvNtCsgEmfK2I1SDS_4core9panicking5panic",
+          "probe_symbol_va": "0x293c0"
+        },
+        {
+          "offset": 662,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x43bd910",
+          "probe": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h048863374f3a9a29E",
+          "probe_symbol_va": "0x2e2d0"
+        },
+        {
+          "offset": 698,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x43bd910",
+          "probe": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h048863374f3a9a29E",
+          "probe_symbol_va": "0x2e2d0"
+        },
+        {
+          "offset": 734,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "target_va": "0x43bd910",
+          "probe": "_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle17h048863374f3a9a29E",
+          "probe_symbol_va": "0x2e2d0"
+        },
+        {
+          "offset": 750,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x64787e0",
+          "probe": {
+            "line": 2022,
+            "column": 9
+          },
+          "probe_symbol_va": "0xb3440"
+        },
+        {
+          "offset": 756,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df520",
+          "probe": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_add_overflow",
+          "probe_symbol_va": "0x2a080"
+        },
+        {
+          "offset": 763,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "target_va": "0x64787c8",
+          "probe": {
+            "line": 2032,
+            "column": 9
+          },
+          "probe_symbol_va": "0xb3428"
+        },
+        {
+          "offset": 769,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "target_va": "0x64df848",
+          "probe": "_RNvNtNtCsgEmfK2I1SDS_4core9panicking11panic_const24panic_const_sub_overflow",
+          "probe_symbol_va": "0x2a0a0"
+        }
+      ],
+      "comparison": {
+        "bytes": 773,
+        "raw_equal_bytes": 695,
+        "relocation_bytes": 84,
+        "non_relocation_bytes": 689,
+        "equal_non_relocation_bytes": 689,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          96,
+          97,
+          98,
+          99,
+          112,
+          113,
+          114,
+          115,
+          162,
+          163,
+          164,
+          165,
+          175,
+          176,
+          177,
+          178,
+          203,
+          204,
+          205,
+          206,
+          216,
+          217,
+          218,
+          219,
+          320,
+          321,
+          322,
+          422,
+          423,
+          424,
+          425,
+          493,
+          494,
+          495,
+          523,
+          524,
+          525,
+          526,
+          601,
+          602,
+          603,
+          620,
+          621,
+          622,
+          623,
+          627,
+          628,
+          629,
+          630,
+          638,
+          639,
+          640,
+          641,
+          662,
+          663,
+          664,
+          698,
+          699,
+          700,
+          734,
+          735,
+          736,
+          750,
+          751,
+          752,
+          753,
+          756,
+          757,
+          758,
+          759,
+          763,
+          764,
+          765,
+          766,
+          769,
+          770,
+          771,
+          772
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "cie_equal": true,
+      "fde_equal_after_pointers": true,
+      "byte_mutations_rejected": 773,
+      "extent_mutations_rejected": 2
+    }
+  ]
+}

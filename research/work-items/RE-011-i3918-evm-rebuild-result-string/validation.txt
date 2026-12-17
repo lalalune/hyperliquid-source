@@ -1,0 +1,32 @@
+Target: node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Static inspection only. Linux x86-64; rustc 1.95.0; build jobs <=2.
+
+PASS python3 -B research/work-items/RE-011-i3918-evm-rebuild-result-string/replay.py
+516 complete-output/capacity comparisons; 173/173 original instructions reached.
+Two optimized rlibs equal; 4 wrong Rust variants and target cutoff mutation rejected.
+7 synthetic >2^32 length/copy-count controls passed; no huge slice allocation.
+PASS same replay invoked with cwd=work; report byte-identical to saved report.json.
+PASS CARGO_BUILD_JOBS=2 cargo test --offline --locked --manifest-path src/node115-read-precompile-result/Cargo.toml --target-dir work/worker34/result-string/cargo
+PASS CARGO_BUILD_JOBS=2 cargo test --offline --locked --release --manifest-path src/node115-read-precompile-result/Cargo.toml --target-dir work/worker34/result-string/cargo
+Each profile: 3 crate tests passed; no doc tests.
+PASS cargo fmt --manifest-path src/node115-read-precompile-result/Cargo.toml -- --check
+PASS python3 -m unittest tests.test_evm_call_outcome_codec_115 tests.test_msgpack_write_str_cf5d0_115
+PASS python3 -B research/work-items/RE-011-i3918-evm-rebuild-result-envelope/replay.py
+PASS python3 -B research/work-items/RE-011-i3918-evm-rebuild-bytes-adapter/replay.py
+PASS python3 -B research/work-items/RE-011-i3918-evm-rebuild-binary-result/replay.py
+PASS make reproduce >work/worker34/result-string/reproduce.log 2>&1
+PASS initial make doctor verify >work/worker34/round9-doctor-verify.log 2>&1
+
+Development failures: prior envelope replay failed to compile a newly external
+module because its scratch builds copy only two files. The module is now inline;
+unchanged original replay passes. Auxiliary bounded fetch exited 124 while the
+original fetch succeeded; later successful fetch's duplicate branch creation
+exited 128, without changing the existing branch. No failure was bypassed.
+Full suite/catalogue are coordinator-owned, not claimed here.
+Final staged whitespace check found a trailing space on the ret disassembly row.
+The exporter now strips line-end whitespace without changing instruction bytes.
+Replay and cwd-independence comparison passed again. A concurrent make verify
+correctly rejected the observations digest during that edit; manifest regenerated,
+then final make doctor verify rerun on the frozen packet (logs under work/).
+Focused unittest total: 46 passed. Prior replay totals: envelope 2112, adapter
+2280, concrete binary result 1856; all passed unchanged.

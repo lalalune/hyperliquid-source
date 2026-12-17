@@ -23,6 +23,7 @@ locked action-dispatch harness dependencies.
 from __future__ import annotations
 
 import argparse
+import copy
 import hashlib
 import importlib.util
 import json
@@ -386,6 +387,38 @@ def build_all(img: X.Image) -> tuple[bytes, dict, list[str]]:
     return bytes(blob), doc, lines
 
 
+# Only these archived IndexMap hash / anonymous constant pairs acquired new ThinLTO
+# module numbers in the two #115 replays. All other symbol spellings remain literal.
+_RENUMBERED = {"16127630586317816639", "10906116128934448105",
+               "11919588648705376319", "13929986849370889798"}
+_LLVM_NAME = re.compile(r"(.+)\.llvm\.(0|[1-9][0-9]{0,19})")
+
+
+def verify_report(archived: bytes, fresh: dict) -> dict[str, str]:
+    """Bind every repeated relocation suffix in both directions, then compare the entire report."""
+    reference = json.loads(archived)
+    normalized = copy.deepcopy(fresh)
+    forward, reverse = {}, {}
+    for old, new in zip(reference["records"], normalized["records"], strict=True):
+        for prior, actual in zip(old["relocations"], new["relocations"], strict=True):
+            before = _LLVM_NAME.fullmatch(prior["symbol"])
+            if before is None:
+                continue  # Remains literal in the final comparison.
+            after = _LLVM_NAME.fullmatch(actual["symbol"])
+            if after is None or before[1] != after[1] or int(after[2]) >= 1 << 64:
+                raise ValueError("changed LLVM relocation symbol or malformed module suffix")
+            a, b = before[2], after[2]
+            # Include unchanged pairs, so renumbering cannot absorb a stable module.
+            if forward.setdefault(a, b) != b or reverse.setdefault(b, a) != a:
+                raise ValueError("inconsistent or colliding LLVM module suffix")
+            if a != b and a not in _RENUMBERED:
+                raise ValueError("unexpected LLVM module renumbering")
+            actual["symbol"] = prior["symbol"]
+    if (json.dumps(normalized, indent=2) + "\n").encode() != archived:
+        raise ValueError("records.json differs outside LLVM relocation suffixes")
+    return {a: b for a, b in forward.items() if a != b}
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--write", action="store_true")
@@ -405,8 +438,9 @@ def main() -> None:
 
     if not REBUILT.is_file() or REBUILT.read_text() != hex_text:
         raise SystemExit("rebuilt.hex mismatch vs fresh offline rustc 1.95.0 build")
-    if not RECORDS.is_file() or json.loads(RECORDS.read_text()) != doc:
-        raise SystemExit("records.json mismatch vs fresh offline rustc 1.95.0 build")
+    changed = verify_report(RECORDS.read_bytes(), doc)
+    if changed:
+        print("Verified LLVM relocation suffix pairs", changed)
     print(lines[-1])
 
 

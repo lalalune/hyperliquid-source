@@ -1,0 +1,32 @@
+python3 research/work-items/RE-012-node115-runtime-low-snapshot-cleanup/verify.py --record
+RE-012-node115-runtime-low-snapshot-cleanup a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14) two identical ELFs 239528b5cd86cde5c02769de1d2c8fb4981a4b33569b446853af649a71f11361
+0x2abf7d0 Batch 254 bytes, 226 raw equal, 226 equal outside relocations, 7 bindings, 508 mutations rejected
+0x2ca35b0 Batch 254 bytes, 226 raw equal, 226 equal outside relocations, 7 bindings, 508 mutations rejected
+0x230bbb0 Entry 60 bytes, 44 raw equal, 44 equal outside relocations, 4 bindings, 120 mutations rejected
+0x230af10 Record 297 bytes, 261 raw equal, 253 equal outside relocations, 11 bindings, 594 mutations rejected
+python3 -m unittest -v tests.test_node115_runtime_low_snapshot_cleanup
+test_corrupt_field_and_source (tests.test_node115_runtime_low_snapshot_cleanup.SnapshotCleanup.test_corrupt_field_and_source) ... ok
+test_links_and_frames (tests.test_node115_runtime_low_snapshot_cleanup.SnapshotCleanup.test_links_and_frames) ... ok
+test_redirect_to_other_valid_drop (tests.test_node115_runtime_low_snapshot_cleanup.SnapshotCleanup.test_redirect_to_other_valid_drop) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.270s
+
+OK
+CARGO_HOME=$(mktemp -d) CARGO_TARGET_DIR="$PWD/work/rtA" cargo +1.95.0 test --offline --locked --manifest-path research/work-items/RE-012-node115-runtime-low-snapshot-cleanup/Cargo.toml
+   Compiling runtime-cleanup v0.1.0 (research/work-items/RE-012-node115-runtime-low-snapshot-cleanup)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 27.33s
+     Running unittests probe.rs (work/rtA/debug/deps/runtime_cleanup-fbfc712929e2980c)
+
+running 3 tests
+test snapshot::tests::snapshot_record_ownership_layout ... ok
+test tests::native_stride_and_owned_fields ... ok
+test tests::empty_variants_and_nested_allocations ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+Negative control, Entries declared before EmptyA. Linked symbol sizes in hex from nm -CS
+000000000002ea00 00000000000000ee t core::ptr::drop_in_place<runtime_cleanup::Batch>
+000000000002eb20 000000000000003c t core::ptr::drop_in_place<runtime_cleanup::Entry>
+000000000002eb60 0000000000000129 t core::ptr::drop_in_place<runtime_cleanup::snapshot::Record>

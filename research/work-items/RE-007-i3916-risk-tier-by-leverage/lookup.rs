@@ -4,17 +4,7 @@
 #[path = "../../../src/clearinghouse/src/margin_tiers.rs"]
 pub mod margin_tiers;
 
-use margin_tiers::{Entries, TierRow, TierTable};
-
-impl DoubleEndedIterator for Entries<'_> {
-    #[inline(always)]
-    fn next_back(&mut self) -> Option<Self::Item> {
-        match self {
-            Self::Flat(rows) => rows.next_back().map(|(key, row)| (key, row)),
-            Self::Tree(rows) => rows.next_back(),
-        }
-    }
-}
+use margin_tiers::{TierRow, TierTable};
 
 impl<'a> TierTable<'a> {
     /// Return the highest lower bound whose row admits this leverage.
@@ -51,6 +41,23 @@ mod tests {
         TierTable {
             prefix: [0; 2],
             tiers,
+        }
+    }
+
+    #[test]
+    fn production_and_comparison_return_the_same_borrowed_row() {
+        for tiers in [
+            TierStorage::Flat((0..1024).map(|i| entry(i, (i % 255 + 1) as u8)).collect()),
+            TierStorage::Tree((0..1024).map(|i| entry(i, (i % 255 + 1) as u8)).collect()),
+            TierStorage::Flat(Default::default()),
+            TierStorage::Tree(Default::default()),
+        ] {
+            let table = table(&tiers);
+            for request in (0..=256).chain([u32::MAX]) {
+                let expected = table.tier_by_leverage(request).map(std::ptr::from_ref);
+                let actual = table.tier_for_leverage(request).map(std::ptr::from_ref);
+                assert_eq!(actual, expected, "request {request}");
+            }
         }
     }
 

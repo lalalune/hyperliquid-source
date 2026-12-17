@@ -321,7 +321,7 @@ mod tests {
         let spot = &mut SpotClearinghouse::default();
         let withdrawn = s.run(|ex, _| {
             let house = &mut ex.dex_registry.get_mut(Pdi(0)).unwrap().clearinghouse;
-            usd::class_transfer(house, spot, USER, "0.000001", false)
+            usd::class_transfer(house, spot, &Default::default(), USER, "0.000001", false)
         });
         assert_eq!(withdrawn, Err(0x34));
         s.run(|ex, _| perp_ledger::cancel(ex, &USER, 0, OrderId::Numeric(oid))).unwrap();

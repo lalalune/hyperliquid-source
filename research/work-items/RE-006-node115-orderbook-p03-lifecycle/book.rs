@@ -28,7 +28,7 @@ pub type User = [u8; 20];
 pub struct Linked { pub w18: u64, pub user: User, pub legs: Vec<[u64; 4]> }
 /// Tagged word pair at terms +0x20: code tests tag == 1 as a full word, so there are at least three variants. Names are inferred.
 pub enum Group { None, Peer(u64), Other(u64) }
-#[repr(C)] pub struct Links { pub w10: Option<u64>, pub group: Group, pub children: Vec<u64> }
+#[repr(C)] pub struct Links { pub parent: Option<u64>, pub group: Group, pub children: Vec<u64> }
 #[derive(Clone, Copy, PartialEq, Eq)]
 #[repr(u8)]
 pub enum Side { A = 0, B = 1 }
@@ -59,7 +59,7 @@ pub struct Bucket { pub hash: u64, pub key: u64, pub value: usize }
 pub struct OidMap { pub entries: Vec<Bucket>, pub table: [u64; 4], pub pad: [u64; 9] }
 impl OidMap {
     #[inline(never)]
-    pub fn index_of(&self, k: u64) -> Option<usize> { black_box((self, k)); black_box(None) }
+    pub fn index_of(&self, k: u64) -> Option<usize> { if black_box(k) == 99 { panic!() } black_box((self, k)); black_box(None) }
     #[inline]
     pub fn get(&self, k: u64) -> Option<&usize> { match self.index_of(k) { Some(i) => Some(&self.entries[i].value), None => None } }
 }
@@ -68,17 +68,17 @@ pub struct Book<M> { pub m: std::marker::PhantomData<M>, pub by_oid: OidMap, pub
 
 pub const fn same(a: usize, b: usize) { if a != b { panic!("layout") } }
 pub const LAY: () = {
-    same(size_of::<Waiting>(), 0xd8); same(size_of::<Book<Px>>(), 0x120); same(size_of::<BookOrder>(), 0x110);
-    same(std::mem::offset_of!(Book<Px>, users), 0xe8); same(std::mem::offset_of!(Book<Px>, slab), 0x80);
+    same(size_of::<Waiting>(), 0xd8); same(size_of::<Book<Perp>>(), 0x120); same(size_of::<BookOrder>(), 0x110);
+    same(std::mem::offset_of!(Book<Perp>, users), 0xe8); same(std::mem::offset_of!(Book<Perp>, slab), 0x80);
     same(std::mem::offset_of!(BookOrder, terms), 0x20); same(std::mem::offset_of!(BookOrder, user), 0xf8);
     same(size_of::<UserState>(), 0x58); same(size_of::<Terms>(), 0xb8);
     same(std::mem::offset_of!(UserState, waiting), 0x20);
 };
 
 #[inline(never)]
-pub fn dq_user(d: &VecDeque<(User, UserState)>, k: &User) -> Result<usize, usize> { black_box((d, k)); black_box(Ok(0)) }
+pub fn dq_user(d: &VecDeque<(User, UserState)>, k: &User) -> Result<usize, usize> { if black_box(d.len()) == 99 { panic!() } black_box((d, k)); black_box(Ok(0)) }
 #[inline(never)]
-pub fn dq_wait(d: &VecDeque<(u64, Waiting)>, k: &u64) -> Result<usize, usize> { black_box((d, k)); black_box(Ok(0)) }
+pub fn dq_wait(d: &VecDeque<(u64, Waiting)>, k: &u64) -> Result<usize, usize> { if black_box(d.len()) == 99 { panic!() } black_box((d, k)); black_box(Ok(0)) }
 impl L1Map<User, UserState> {
     #[inline]
     pub fn get(&self, k: &User) -> Option<&UserState> {
@@ -102,13 +102,16 @@ impl Waiting {
     pub fn terms(&self) -> &Terms { match self { Waiting::Trig(t) => &t.terms, Waiting::Child(t) => &t.terms } }
 }
 
+/// Book kinds (the by-reference cancel instances are reached from the perp loop 0x5901dd0) and exchange owners.
 pub trait Mk { const ID: u64; }
-pub struct Pm; pub struct Pl; pub struct Sm; pub struct Sl;
-impl Mk for Pm { const ID: u64 = 101; }
-impl Mk for Pl { const ID: u64 = 102; }
-impl Mk for Sm { const ID: u64 = 103; }
-impl Mk for Sl { const ID: u64 = 104; }
-pub type Px = Pm;
+pub struct Perp;
+pub struct Spot;
+pub struct M;
+pub struct L;
+impl Mk for (Perp, M) { const ID: u64 = 101; }
+impl Mk for (Perp, L) { const ID: u64 = 102; }
+impl Mk for (Spot, M) { const ID: u64 = 103; }
+impl Mk for (Spot, L) { const ID: u64 = 104; }
 pub struct Ev(pub Vec<u64>);
 pub struct Ex<M>(PhantomData<M>, pub [u64; 8]);
 #[derive(Clone, Copy)]
@@ -116,7 +119,27 @@ pub struct Ex<M>(PhantomData<M>, pub [u64; 8]);
 pub enum CancelErr { Missing = 0, Other = 1 }
 static LOG: LazyLock<String> = LazyLock::new(|| black_box(String::new()));
 
-impl<M: Mk> Book<M> {
+impl L1Map<User, UserState> {
+    #[inline]
+    pub fn get_mut(&mut self, k: &User) -> Option<&mut UserState> {
+        match self { L1Map::Small(d) => match dq_user(d, k) { Ok(i) => d.get_mut(i).map(|e| &mut e.1), Err(_) => None }, L1Map::Tree(m) => m.get_mut(k) }
+    }
+}
+impl L1Map<u64, Waiting> {
+    #[inline]
+    pub fn get_mut(&mut self, k: &u64) -> Option<&mut Waiting> {
+        match self { L1Map::Small(d) => match dq_wait(d, k) { Ok(i) => d.get_mut(i).map(|e| &mut e.1), Err(_) => None }, L1Map::Tree(m) => m.get_mut(k) }
+    }
+}
+impl Waiting {
+    #[inline]
+    pub fn terms_mut(&mut self) -> &mut Terms { match self { Waiting::Trig(t) => &mut t.terms, Waiting::Child(t) => &mut t.terms } }
+}
+impl<T> Slab<T> {
+    #[inline]
+    pub fn get_mut(&mut self, i: usize) -> Option<&mut T> { match self.entries.get_mut(i) { Some(Entry::Occupied(t)) => Some(t), _ => None } }
+}
+impl<K> Book<K> {
     #[inline(always)]
     pub fn find(&self, user: User, oid: u64) -> Option<(&Terms, bool)> {
         match self.by_oid.get(oid) {
@@ -124,19 +147,18 @@ impl<M: Mk> Book<M> {
             None => { let w = self.users.get(&user)?.waiting.get(&oid)?; Some((w.terms(), true)) }
         }
     }
-    #[inline(never)]
-    pub fn find_ref(&self, user: &User, oid: u64) -> Option<(&Terms, bool)> {
+    #[inline(always)]
+    pub fn find_mut(&mut self, user: User, oid: u64) -> Option<&mut Terms> {
         match self.by_oid.get(oid) {
-            Some(&i) => { let o = self.slab.get(i)?; if o.user == *user { Some((&o.terms, false)) } else { None } }
-            None => { let w = self.users.get(user)?.waiting.get(&oid)?; Some((w.terms(), true)) }
+            Some(&i) => { let o = self.slab.get_mut(i)?; if o.user == user { Some(&mut o.terms) } else { None } }
+            None => { let w = self.users.get_mut(&user)?.waiting.get_mut(&oid)?; Some(w.terms_mut()) }
         }
     }
+    /// Placeholder for 0x58e1400, 0x58e1f40, 0x58e2a80 and 0x58e36c0.
     #[inline(never)]
-    pub fn unlink(&mut self, oid: u64, user: &User, ex: &Ex<M>, ev: &mut Ev, why: u8) { if black_box(why) == 99 { panic!() } black_box((self, oid, user, ex, ev, M::ID)); }
-    #[inline(never)]
-    pub fn detach(&mut self, mut user: User, oid: u64) { black_box(&mut user); if black_box(oid) == 99 { panic!() } black_box((self, M::ID)); }
+    pub fn unlink<X>(&mut self, oid: u64, user: &User, ex: &Ex<X>, ev: &mut Ev, why: u8) where (K, X): Mk { if black_box(why) == 99 { panic!() } black_box((self, oid, user, ex, ev, <(K, X)>::ID)); }
 }
-macro_rules! book { ($(#[$a:meta])* $m:ident, $find:ident) => { impl Book<$m> {
+macro_rules! per_book { ($(#[$a:meta])* $k:ident, $find:ident, $classify:ident, $detach:ident, $unparent:ident, $pair:ident, $orphan:ident) => { impl Book<$k> {
     $(#[$a])*
     #[inline(never)]
     pub fn $find(&self, user: &User, oid: u64) -> Option<(&Terms, bool)> {
@@ -145,85 +167,102 @@ macro_rules! book { ($(#[$a:meta])* $m:ident, $find:ident) => { impl Book<$m> {
             None => { let w = self.users.get(user)?.waiting.get(&oid)?; Some((w.terms(), true)) }
         }
     }
+    $(#[$a])*
+    #[inline(never)]
+    pub fn $classify(&self, user: &User, oid: u64) -> Class {
+        let Some((t, _)) = self.find(*user, oid) else { return Class::Missing };
+        if self.users.get(user).is_some_and(|s| s.waiting.contains_key(&oid)) || !t.links.children.is_empty() || t.links.parent.is_some() || !matches!(t.links.group, Group::None) { Class::Linked } else { Class::Plain }
+    }
+    /// Clear the peer link of an order and of its peer.
+    $(#[$a])*
+    #[inline(never)]
+    fn $detach(&mut self, user: User, oid: u64) {
+        let Some(t) = self.find_mut(user, oid) else { return };
+        if let Group::Peer(p) = std::mem::replace(&mut t.links.group, Group::None) {
+            if let Some(t) = self.find_mut(user, p) { t.links.group = Group::None; }
+        }
+    }
+    /// Make two orders the peers of each other.
+    $(#[$a])*
+    #[inline(never)]
+    pub fn $pair(&mut self, user: User, x: u64, y: u64) {
+        if let Some(t) = self.find_mut(user, x) { t.links.group = Group::Peer(y); }
+        if let Some(t) = self.find_mut(user, y) { t.links.group = Group::Peer(x); }
+    }
+    /// Clear the parent link of every child order.
+    $(#[$a])*
+    #[inline(never)]
+    pub fn $orphan(&mut self, user: User, oid: u64) {
+        let Some(t) = self.find_mut(user, oid) else { return };
+        for &c in &t.links.children.to_vec() {
+            if let Some(t) = self.find_mut(user, c) { t.links.parent = None; }
+        }
+    }
+    /// Take the parent link of an order and remove the order from the child list of its parent.
+    $(#[$a])*
+    #[inline(never)]
+    pub fn $unparent(&mut self, user: User, oid: u64) {
+        let Some(t) = self.find_mut(user, oid) else { return };
+        let Some(p) = t.links.parent.take() else { return };
+        if let Some(t) = self.find_mut(user, p) { t.links.children.retain(|c| *c != oid); }
+    }
 } } }
-book!(Pm, find_t58ebea0);
-book!(#[target_feature(enable = "sse2")] Pl, find_t58ec190);
 /// How an order may be handled by the cancel path (names inferred).
 #[derive(Clone, Copy)]
 #[repr(u8)]
 pub enum Class { Missing = 0, Linked = 1, Plain = 2 }
-macro_rules! classify { ($(#[$a:meta])* $m:ident, $n:ident) => { impl Book<$m> {
-    $(#[$a])*
+per_book!(Perp, find_t58ebea0, classify_t58f7a30, detach_t58e6960, unparent_t58e4ec0, pair_t58e4300, orphan_t58e6260);
+per_book!(#[target_feature(enable = "sse2")] Spot, find_t58ec190, classify_t58f7f40, detach_t58e6f10, unparent_t58e5510, pair_t58e48e0, orphan_t58e5b60);
+macro_rules! cancel { ($k:ident, $x:ident, [$($r:tt)?], [$($v:tt)?], $uty:ty, $cancel:ident, $sib:ident, $detach:ident) => { impl Book<$k> {
+    /// Cancel an order after its child orders.
     #[inline(never)]
-    pub fn $n(&self, user: &User, oid: u64) -> Class {
-        let Some((t, _)) = self.find(*user, oid) else { return Class::Missing };
-        if self.users.get(user).is_some_and(|s| s.waiting.contains_key(&oid)) || !t.links.children.is_empty() || t.links.w10.is_some() || !matches!(t.links.group, Group::None) { Class::Linked } else { Class::Plain }
-    }
-} } }
-classify!(Pm, classify_t58f7a30);
-classify!(#[target_feature(enable = "sse2")] Pl, classify_t58f7f40);
-
-macro_rules! cancel_copy { ($m:ident, $cancel:ident, $sib:ident) => { impl Book<$m> {
-    #[inline(never)]
-    pub fn $cancel(&mut self, user: User, oid: u64, ex: &Ex<$m>, ev: &mut Ev, why: u8) -> Result<(), CancelErr> {
-        let Some((t, _)) = self.find(user, oid) else { return Err(CancelErr::Missing) };
+    pub fn $cancel(&mut self, user: $uty, oid: u64, ex: &Ex<$x>, ev: &mut Ev, why: u8) -> Result<(), CancelErr> {
+        let Some((t, _)) = self.find($($v)? user, oid) else { return Err(CancelErr::Missing) };
         for &c in &t.links.children.to_vec() { let _ = self.$cancel(user, c, ex, ev, why); }
-        self.unlink(oid, &user, ex, ev, why);
+        self.unlink(oid, as_ref(user.by_ref()), ex, ev, why);
         Ok(())
     }
+    /// Cancel the peer of an order unless the peer id is in the skip set.
     #[inline(never)]
-    fn $sib(&mut self, user: User, oid: u64, skip: &BTreeSet<u64>, ex: &Ex<$m>, ev: &mut Ev) {
+    fn $sib(&mut self, user: User, oid: u64, skip: &BTreeSet<u64>, ex: &Ex<$x>, ev: &mut Ev) {
         if let Some((t, _)) = self.find(user, oid) {
             if let Group::Peer(p) = t.links.group {
-                if skip.contains(&p) { let _ = LazyLock::force(&LOG); } else { self.detach(user, p); let _ = self.$cancel(user, p, ex, ev, 0xb); }
+                if skip.contains(&p) { let _ = LazyLock::force(&LOG); } else { unsafe { self.$detach(user, p) }; let _ = self.$cancel($($r)? user, p, ex, ev, 0xb); }
             }
         }
     }
 } } }
-macro_rules! cancel_ref { ($m:ident, $cancel:ident, $sib:ident) => { impl Book<$m> {
-    #[inline(never)]
-    pub fn $cancel(&mut self, user: &User, oid: u64, ex: &Ex<$m>, ev: &mut Ev, why: u8) -> Result<(), CancelErr> {
-        let Some((t, _)) = self.find(*user, oid) else { return Err(CancelErr::Missing) };
-        for &c in &t.links.children.to_vec() { let _ = self.$cancel(user, c, ex, ev, why); }
-        self.unlink(oid, user, ex, ev, why);
-        Ok(())
-    }
-    #[inline(never)]
-    fn $sib(&mut self, user: User, oid: u64, skip: &BTreeSet<u64>, ex: &Ex<$m>, ev: &mut Ev) {
-        if let Some((t, _)) = self.find(user, oid) {
-            if let Group::Peer(p) = t.links.group {
-                if skip.contains(&p) { let _ = LazyLock::force(&LOG); } else { self.detach(user, p); let _ = self.$cancel(&user, p, ex, ev, 0xb); }
-            }
-        }
-    }
-} } }
-cancel_copy!(Sm, cancel_t58e06e0, sib_t58f6920);
-cancel_copy!(Sl, cancel_t58e0b40, sib_t58f64d0);
-cancel_ref!(Pm, cancel_t58e0280, sib_t58f6080);
-cancel_ref!(Pl, cancel_t58e0fa0, sib_t58f5c30);
+pub trait ByRef { fn by_ref(&self) -> &User; }
+impl ByRef for User { #[inline(always)] fn by_ref(&self) -> &User { self } }
+impl ByRef for &User { #[inline(always)] fn by_ref(&self) -> &User { self } }
+#[inline(always)]
+pub fn as_ref(u: &User) -> &User { u }
+cancel!(Spot, M, [], [], User, cancel_t58e06e0, sib_t58f6920, detach_t58e6f10);
+cancel!(Spot, L, [], [], User, cancel_t58e0b40, sib_t58f64d0, detach_t58e6f10);
+cancel!(Perp, M, [&], [*], &User, cancel_t58e0280, sib_t58f6080, detach_t58e6960);
+cancel!(Perp, L, [&], [*], &User, cancel_t58e0fa0, sib_t58f5c30, detach_t58e6960);
 pub struct A0 { pub user: User, pub oid: u64, pub set: BTreeSet<u64> }
-macro_rules! drv { ($n:ident, $m:ident, $c:ident, $s:ident, $($r:tt)?) => {
+macro_rules! drv { ($n:ident, $k:ident, $x:ident, $c:ident, $s:ident, $f:ident, $y:ident, $u:ident, $p:ident, $o:ident, [$($r:tt)?]) => {
     #[inline(never)]
-    pub fn $n(b: &mut Book<$m>, a: &A0, ex: &Ex<$m>, ev: &mut Ev) { black_box(b.$c($($r)? a.user, a.oid, ex, ev, 2).is_ok()); let s = a.set.clone(); b.$s(a.user, a.oid, &s, ex, ev); black_box(1); }
+    pub fn $n(b: &mut Book<$k>, a: &A0, ex: &Ex<$x>, ev: &mut Ev) {
+        black_box(b.$c($($r)? a.user, a.oid, ex, ev, 2).is_ok());
+        let s = a.set.clone();
+        b.$s(a.user, a.oid, &s, ex, ev);
+        black_box(unsafe { b.$f(&a.user, a.oid) }.is_some());
+        black_box(unsafe { b.$y(&a.user, a.oid) } as u8);
+        unsafe { b.$u(a.user, a.oid); b.$p(a.user, a.oid, a.oid ^ 1); b.$o(a.user, a.oid); }
+    }
+    const _: () = { #[used] static KEEP: fn(&mut Book<$k>, &A0, &Ex<$x>, &mut Ev) = $n; };
 } }
-drv!(d1, Sm, cancel_t58e06e0, sib_t58f6920, );
-drv!(d2, Sl, cancel_t58e0b40, sib_t58f64d0, );
-drv!(d3, Pm, cancel_t58e0280, sib_t58f6080, &);
-drv!(d4, Pl, cancel_t58e0fa0, sib_t58f5c30, &);
-#[inline(never)]
-pub fn d5(b: &Book<Pm>, u: &User, o: u64) -> bool { black_box(b.classify_t58f7a30(u, o) as u8);black_box(b.find_t58ebea0(u, o)).is_some() }
-#[used]
-pub static KEEP: (fn(&mut Book<Sm>, &A0, &Ex<Sm>, &mut Ev), fn(&mut Book<Sl>, &A0, &Ex<Sl>, &mut Ev), fn(&mut Book<Pm>, &A0, &Ex<Pm>, &mut Ev), fn(&mut Book<Pl>, &A0, &Ex<Pl>, &mut Ev), fn(&Book<Pm>, &User, u64) -> bool) = (d1, d2, d3, d4, d5);
-
-/// Device: weight for the alloc::raw_vec codegen unit, so that at two units rustc merges the BTreeMap search units into the
-/// book unit and keeps RawVecInner::try_allocate_in apart.
-#[inline(never)]
-pub fn d6(b: &Book<Pl>, u: &User, o: u64) -> bool { unsafe { black_box(b.classify_t58f7f40(u, o) as u8); black_box(b.find_t58ec190(u, o)).is_some() } }
-#[used]
-pub static KEEP2: fn(&Book<Pl>, &User, u64) -> bool = d6;
+drv!(d1, Spot, M, cancel_t58e06e0, sib_t58f6920, find_t58ec190, classify_t58f7f40, unparent_t58e5510, pair_t58e48e0, orphan_t58e5b60, []);
+drv!(d2, Spot, L, cancel_t58e0b40, sib_t58f64d0, find_t58ec190, classify_t58f7f40, unparent_t58e5510, pair_t58e48e0, orphan_t58e5b60, []);
+drv!(d3, Perp, M, cancel_t58e0280, sib_t58f6080, find_t58ebea0, classify_t58f7a30, unparent_t58e4ec0, pair_t58e4300, orphan_t58e6260, [&]);
+drv!(d4, Perp, L, cancel_t58e0fa0, sib_t58f5c30, find_t58ebea0, classify_t58f7a30, unparent_t58e4ec0, pair_t58e4300, orphan_t58e6260, [&]);
+pub static KEEP: u64 = 1;
+/// Device: weight for the alloc::raw_vec codegen unit, see README.
 pub mod w {
     pub struct Wt<const N: usize>(pub [u64; N]);
     pub fn p<const N: usize>(v: &mut Vec<Wt<N>>, x: Wt<N>) { v.push(x) }
     macro_rules! weight { ($($n:literal)*) => { #[used] pub static WEIGHT: &[usize] = &[]; $( const _: () = { #[used] static S: fn(&mut Vec<Wt<$n>>, Wt<$n>) = p::<$n>; }; )* } }
-    weight!(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199);
+    weight!(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30 31 32 33 34 35 36 37 38 39 40 41 42 43 44 45 46 47 48 49 50 51 52 53 54 55 56 57 58 59 60 61 62 63 64 65 66 67 68 69 70 71 72 73 74 75 76 77 78 79 80 81 82 83 84 85 86 87 88 89 90 91 92 93 94 95 96 97 98 99 100 101 102 103 104 105 106 107 108 109 110 111 112 113 114 115 116 117 118 119 120 121 122 123 124 125 126 127 128 129 130 131 132 133 134 135 136 137 138 139 140 141 142 143 144 145 146 147 148 149 150 151 152 153 154 155 156 157 158 159 160 161 162 163 164 165 166 167 168 169 170 171 172 173 174 175 176 177 178 179 180 181 182 183 184 185 186 187 188 189 190 191 192 193 194 195 196 197 198 199 200 201 202 203 204 205 206 207 208 209 210 211 212 213 214 215 216 217 218 219 220 221 222 223 224 225 226 227 228 229 230 231 232 233 234 235 236 237 238 239 240 241 242 243 244 245 246 247 248 249 250 251 252 253 254 255 256 257 258 259 260 261 262 263 264 265 266 267 268 269 270 271 272 273 274 275 276 277 278 279 280 281 282 283 284 285 286 287 288 289 290 291 292 293 294 295 296 297 298 299 300 301 302 303 304 305 306 307 308 309 310 311 312 313 314 315 316 317 318 319 320 321 322 323 324 325 326 327 328 329 330 331 332 333 334 335 336 337 338 339 340 341 342 343 344 345 346 347 348 349 350 351 352 353 354 355 356 357 358 359 360 361 362 363 364 365 366 367 368 369 370 371 372 373 374 375 376 377 378 379 380 381 382 383 384 385 386 387 388 389 390 391 392 393 394 395 396 397 398 399 400 401 402 403 404 405 406 407 408 409 410 411 412 413 414 415 416 417 418 419 420 421 422 423 424 425 426 427 428 429 430 431 432 433 434 435 436 437 438 439 440 441 442 443 444 445 446 447 448 449 450 451 452 453 454 455 456 457 458 459 460 461 462 463 464 465 466 467 468 469 470 471 472 473 474 475 476 477 478 479 480 481 482 483 484 485 486 487 488 489 490 491 492 493 494 495 496 497 498 499);
 }

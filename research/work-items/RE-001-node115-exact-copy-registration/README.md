@@ -55,27 +55,27 @@ hold-out, shared callers named the right component in 1,880 of 2,657 first-party
 
 ## Result
 
-`strict.json` holds 795 exact copies, 215,607 bytes, 196,547 raw-equal. The search had 112,214 registered windows as input. It also found 93 functions (22,840 B) whose only registered twins are unmatched themselves (the source body differs outside operand fields). They are listed under `rejected` and not registered. Other packets registered 13 of the functions between the search and this registration; those were dropped.
+`strict.json` holds 823 exact copies, 222,966 bytes, 203,217 raw-equal. The search had 113,406 registered windows as input. It also found 90 functions (22,262 B) whose only registered twins are unmatched themselves (the source body differs outside operand fields). They are listed under `rejected` and not registered. Other packets registered 0 of the functions between the search and this registration; those were dropped.
 
 Shard `research/byte-windows/exact-copies.json`, ids `node115-xcopy-*`.
 
-41 of the windows have another owner than their source window. Rules: inherited 363, dependency 360, crate-location 1, callers 65, vtable 6.
+41 of the windows have another owner than their source window. Rules: inherited 371, dependency 377, crate-location 1, callers 68, vtable 6.
 
 | Owner (component/dependency) | Windows | Bytes |
 |---|---:|---:|
 | node-runtime | 92 | 33,366 |
+| foundation/rust-core | 115 | 25,410 |
 | foundation/vendored-crates | 120 | 24,718 |
-| foundation/rust-core | 103 | 24,484 |
 | action-wire | 72 | 17,940 |
+| foundation | 44 | 11,433 |
 | storage | 19 | 11,159 |
 | storage/rust-core | 29 | 9,904 |
+| bridge | 14 | 8,926 |
 | risk | 22 | 8,163 |
 | fees | 12 | 7,942 |
-| bridge | 12 | 7,512 |
-| foundation | 40 | 7,453 |
 | exchange | 26 | 7,380 |
 | l1-shared | 20 | 7,229 |
-| abci | 26 | 6,662 |
+| abci | 31 | 6,837 |
 | consensus | 31 | 6,130 |
 | foundation/rust-alloc | 17 | 5,419 |
 | dex-registry/vendored-crates | 4 | 3,496 |
@@ -84,11 +84,12 @@ Shard `research/byte-windows/exact-copies.json`, ids `node115-xcopy-*`.
 | orderbook | 8 | 2,718 |
 | foundation/rust-std | 15 | 2,582 |
 | action-dispatch | 8 | 2,490 |
-| exchange/rust-alloc | 5 | 1,928 |
+| exchange/rust-alloc | 6 | 1,959 |
 | serialization | 17 | 1,815 |
 | bridge/rust-alloc | 3 | 1,460 |
 | staking | 4 | 1,293 |
 | assets | 3 | 994 |
+| node-runtime/rust-core | 5 | 902 |
 | node-runtime/vendored-crates | 1 | 796 |
 | dex-registry | 1 | 777 |
 | risk/rust-alloc | 2 | 738 |
@@ -100,8 +101,8 @@ Shard `research/byte-windows/exact-copies.json`, ids `node115-xcopy-*`.
 | evm | 2 | 208 |
 | transport/rust-core | 3 | 149 |
 | action-wire/vendored-crates | 2 | 144 |
-| node-runtime/rust-core | 2 | 140 |
 | orderbook/rust-core | 1 | 104 |
+| exchange/rust-core | 1 | 71 |
 | abci/vendored-crates | 1 | 71 |
 | constants | 1 | 47 |
 | storage/vendored-crates | 2 | 24 |
@@ -109,7 +110,7 @@ Shard `research/byte-windows/exact-copies.json`, ids `node115-xcopy-*`.
 
 ### Copies whose callees or data differ
 
-`differing.json` holds 1,141 functions, 365,134 bytes, 334,359 raw-equal. They have the same
+`differing.json` holds 1,169 functions, 392,839 bytes, 359,965 raw-equal. They have the same
 instructions as a matched window, but at least one callee or data referent is not equivalent. They are other
 instantiations of the same code, or the same code over other names and tables. The project owner decided on
 2026-12-17 that one compiled body reused for such copies counts as raw-equal (#11355). `differing_fields` lists
@@ -127,33 +128,33 @@ drop glue (0x29ecd50 here). Both windows now count as vendored-crates, rayon-cor
 
 Shard `research/byte-windows/exact-copies-differing-callees.json`, ids `node115-dcopy-*`.
 
-66 of the windows have another owner than their source window. Rules: dependency 460, inherited 568, callers 107, vtable 3, own-type 3.
+66 of the windows have another owner than their source window. Rules: dependency 454, inherited 601, callers 108, vtable 3, own-type 3.
 
 | Owner (component/dependency) | Windows | Bytes |
 |---|---:|---:|
-| foundation/vendored-crates | 269 | 60,245 |
+| foundation/vendored-crates | 260 | 59,651 |
 | action-wire | 75 | 43,548 |
 | action-wire/vendored-crates | 11 | 38,676 |
-| bridge | 46 | 27,186 |
+| foundation | 106 | 31,564 |
+| bridge | 49 | 29,307 |
 | abci | 92 | 22,596 |
 | fees | 34 | 17,941 |
 | assets | 53 | 16,591 |
-| l1-shared | 29 | 14,639 |
+| l1-shared | 27 | 14,507 |
 | risk | 30 | 14,134 |
 | node-runtime | 34 | 10,882 |
 | exchange | 38 | 10,022 |
 | dex-registry | 21 | 9,477 |
 | consensus | 49 | 8,342 |
-| foundation/rust-core | 57 | 7,559 |
+| foundation/rust-core | 59 | 7,657 |
 | storage/rust-core | 22 | 7,513 |
-| foundation | 77 | 7,186 |
 | evm-rpc/vendored-crates | 21 | 6,662 |
 | abci/rust-std | 4 | 6,226 |
 | dex-registry/vendored-crates | 11 | 6,075 |
+| orderbook | 14 | 4,275 |
 | storage | 29 | 3,654 |
 | abci/rust-core | 7 | 2,978 |
 | staking | 6 | 2,498 |
-| orderbook | 10 | 2,488 |
 | exchange/vendored-crates | 8 | 2,375 |
 | action-wire/rust-core | 17 | 2,263 |
 | foundation/rust-alloc | 7 | 1,878 |
@@ -171,8 +172,8 @@ Shard `research/byte-windows/exact-copies-differing-callees.json`, ids `node115-
 | transport/vendored-crates | 11 | 354 |
 | evm | 3 | 331 |
 | exchange/rust-core | 1 | 250 |
+| foundation/rust-std | 2 | 144 |
 | evm-rpc | 1 | 124 |
-| foundation/rust-std | 1 | 97 |
 | orderbook/vendored-crates | 4 | 52 |
 
 ## Limits

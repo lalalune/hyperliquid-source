@@ -1,0 +1,57 @@
+{
+  "head": "2b192d47d2b62599ba324001dde57666ade305d0",
+  "origin_main": "ac7137e7e36c2a28c2816aa10296253ba150bc97",
+  "make_doctor_verify": {
+    "exit_code": 0,
+    "log_sha256": "d89006abcfbe1d22204cb200f7b3edf926848436d7db214ff8b8ad97c5e79789",
+    "last_lines": [
+      "SHA-256 OK: artifacts/node/115/node_metadata.json",
+      "SHA-256 OK: artifacts/visor/captured/hl-visor",
+      "SHA-256 OK: artifacts/visor/captured/hl-visor.asc",
+      "Valid signature: artifacts/node/115/hl-node",
+      "Valid signature: artifacts/visor/captured/hl-visor",
+      "Pinned upstream binary, signature and public key match.",
+      "python3 tools/verify_imports.py",
+      "Verified 39 imported files and all pinned source repositories.",
+      "python3 tools/verify_packets.py",
+      "Verified 9660 evidence-packet manifests and 70595 entries (1 grandfathered rows reference no committed file)."
+    ]
+  },
+  "inputs": [
+    {
+      "path": "src/node115-db/src/rocks_db/wal_records.rs",
+      "sha256": "ffe80ff6a3beb7944fc5d463f9ec090eb7b13821fb7a10611eb4c59013ad0417",
+      "same_as_fetched_main": true
+    },
+    {
+      "path": "src/node115-db/src/rocks_db/checkpoint_transfer.rs",
+      "sha256": "ef5078e691149f1dcf6dccac3400aa4cdc134d39ca0729a9b5224d4fae8e10e2",
+      "same_as_fetched_main": true
+    },
+    {
+      "path": "src/node115-db/rocksdb-checkpoint/lib.rs",
+      "sha256": "ee9162b180523f17c0dcc083b97773993e5ff20dd67abb1649be1cbf0af38c16",
+      "same_as_fetched_main": true
+    },
+    {
+      "path": "src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/db/log_reader.cc",
+      "sha256": "54a1e471790a18be4d60775268edf83ad585c0acf4aa27a4435cd69d53d1558b",
+      "same_as_fetched_main": true
+    },
+    {
+      "path": "src/node115-db/vendor/librocksdb-sys-0.11.0+8.1.1/rocksdb/db/log_format.h",
+      "sha256": "7aaf22d0c9c3c6ea032b50870d88a1804673f0495927757dc865e469a0ff46b0",
+      "same_as_fetched_main": true
+    },
+    {
+      "path": "research/work-items/RE-009-wal-fragment-reader-115/native.tsv",
+      "sha256": "d64bacee7a9d86323ed44544c517f02033cb1e73066cc88eed39300ce79af97c",
+      "same_as_fetched_main": true
+    },
+    {
+      "path": "research/work-items/RE-009-checkpoint-flush-or-wal-115/native.tsv",
+      "sha256": "d36df2faf83110c7b249617b07acfbc16fd93f68d532fbc46067fe1526704bea",
+      "same_as_fetched_main": true
+    }
+  ]
+}

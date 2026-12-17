@@ -1,0 +1,42 @@
+RE-005 #3912 static comparison on Linux x86-64
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Python 3.12.3
+capstone 5.0.7
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+bash research/work-items/RE-005-finalize-50d5ce0/build.sh work/final-a
+    Finished `release` profile [optimized] target(s) in 30.10s
+bash research/work-items/RE-005-finalize-50d5ce0/build.sh work/final-b
+    Finished `release` profile [optimized] target(s) in 29.58s
+python3 -B research/work-items/RE-005-finalize-50d5ce0/census.py --builds work/final-a work/final-b
+two builds: identical object body, operands, helper records, CFI
+both alternative field addresses rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x50d5ce0 0x50d6191 object raw 1135 non-relocation equal 1117 placed 1201
+CFI 16 rows equal. Fill 00/ff stable. Rejected 21 shifted fields, two flipped endpoints and truncation.
+_ZN3rmp6encode13write_map_len build 291 eligible [('0x57cdfd0', 291)]
+_ZN3rmp6encode15write_array_len build 291 eligible [('0x57cee80', 291)]
+_ZN3rmp6encode3str9write_str build 532 eligible [('0x57cf5d0', 650)]
+_ZN3rmp6encode4uint10write_uint build 926 eligible [('0x57cfd20', 901)]
+_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle build 142 eligible [('0x5963a10', 142)]
+_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_field build 134 eligible [('0x526eb20', 134), ('0x526f0c0', 134), ('0x5271b50', 134)]
+2536ec42ceed6da74f9860efdb13d3deb78545b7c1bba50fb211b6b2031e16da  research/work-items/RE-005-finalize-50d5ce0/bodies.bin
+977c1b1e3a673654f994a4d29bae0726310fb7c65b178286ef80a57dd5e0c75d  research/work-items/RE-005-finalize-50d5ce0/object.bin
+69bd19649d26edf62a6c67e0b6d6c3d46b91f47f601bcf6eb4243a118bd76823  research/work-items/RE-005-finalize-50d5ce0/census.json
+
+python3 -B research/work-items/RE-005-finalize-50d5ce0/census.py
+20 changed VAs vs 0x46d6620 [('0x6a', '0x41c6610', '0x57cf5d0'), ('0x82', '0x41c6610', '0x57cf5d0'), ('0xe4', '0x3d51450', '0x57cfd20'), ('0x212', '0x3d4f9a0', '0x57cdfd0'), ('0x266', '0x7da78e', '0x91b702'), ('0x2a2', '0x3d50540', '0x57cee80'), ('0x2c1', '0x7da3d2', '0x91b6e1'), ('0x2d8', '0x4126980', '0x526eb20'), ('0x313', '0x43bd910', '0x5963a10'), ('0x337', '0x43bd910', '0x5963a10'), ('0x35b', '0x43bd910', '0x5963a10'), ('0x380', '0x43bd910', '0x5963a10'), ('0x3a4', '0x43bd910', '0x5963a10'), ('0x3c9', '0x43bd910', '0x5963a10'), ('0x3ed', '0x43bd910', '0x5963a10'), ('0x412', '0x43bd910', '0x5963a10'), ('0x433', '0x43bd910', '0x5963a10'), ('0x457', '0x43bd910', '0x5963a10'), ('0x47c', '0x43bd910', '0x5963a10'), ('0x4a0', '0x43bd910', '0x5963a10')]
+write_str 532 -> 650 directly and through serialize_field, literals equal
+both alternative field addresses rejected
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 0x50d5ce0 0x50d6191 object raw 1135 non-relocation equal 1117 placed 1201
+CFI 16 rows equal. Fill 00/ff stable. Rejected 21 shifted fields, two flipped endpoints and truncation.
+_ZN3rmp6encode13write_map_len build 291 eligible [('0x57cdfd0', 291)]
+_ZN3rmp6encode15write_array_len build 291 eligible [('0x57cee80', 291)]
+_ZN3rmp6encode3str9write_str build 532 eligible [('0x57cf5d0', 650)]
+_ZN3rmp6encode4uint10write_uint build 926 eligible [('0x57cfd20', 901)]
+_ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle build 142 eligible [('0x5963a10', 142)]
+_ZN100_$LT$rmp_serde..encode..Compound$LT$W$C$C$GT$$u20$as$u20$serde_core..ser..SerializeStructVariant$GT$15serialize_field build 134 eligible [('0x526eb20', 134), ('0x526f0c0', 134), ('0x5271b50', 134)]

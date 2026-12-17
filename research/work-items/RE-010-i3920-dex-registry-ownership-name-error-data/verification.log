@@ -1,0 +1,25 @@
+
+running 2 tests
+test tests::all_selector_values ... ok
+test tests::stable_borrowed_text ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+PASS: two fresh Rust builds; 162/162 data bytes (150 raw + 12 placed); 11 rejected controls; 2 Rust tests
+Static target only; no code identity or full component claim.
+
+make doctor verify: exit 0 (work/worker37-round5/doctor-verify.log)
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9951 evidence-packet manifests and 72233 entries (2651 grandfathered rows reference no committed file).
+
+make -j2 reproduce: exit 0 (work/worker37-round5/reproduce.log)
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+Pre-commit git fetch origin main: exit 0; origin/main 8e5c836fd428db0278924fae5cbf56552a7730f4.
+Latest relevant changes: transfer upper limits, destination limits, vote-event operand placement, validator-disabled-state integration. None compares this name-error data object. The three prior reference packets are unchanged.

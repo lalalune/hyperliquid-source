@@ -285,7 +285,8 @@ impl FeeState {
 /// Reasons this model refuses an input instead of approximating an unmapped branch.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum SelectionRefusal {
-    /// The existing state has an active trial (`0x54c3d64..0x54c3ee5` not modeled).
+    /// The existing state has an active trial; this date-free API cannot resolve it.
+    /// Use [`crate::daily_trial::select_daily_state`] with the native packed date.
     ActiveTrial,
 }
 

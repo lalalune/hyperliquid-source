@@ -1,0 +1,86 @@
+[package]
+name = "e2"
+version = "0.0.0"
+edition = "2021"
+[workspace]
+members = ["base", "vals", "mtop0", "mnest0", "mtop1", "mnest1", "mtop2", "mnest2", "mtop3", "mnest3", "mtop4", "mnest4", "mtop5", "mnest5", "mtop6", "mnest6", "mtop7", "mnest7", "mtop8", "mnest8", "mtop9", "mnest9", "mtop10", "mnest10", "mtop11", "mnest11", "mtop12", "mnest12", "mtop13", "mnest13", "mtop14", "mnest14", "mtop15", "mnest15", "mtop16", "mnest16", "mtop17", "mnest17", "mtop18", "mnest18", "mtop19", "mnest19", "stop0", "snest0", "stop1", "snest1", "stop2", "snest2", "stop3", "snest3", "stop4", "snest4", "stop5", "snest5", "stop6", "snest6", "stop7", "snest7", "stop8", "snest8", "stop9", "snest9", "stop10", "snest10", "stop11", "snest11", "stop12", "snest12", "stop13", "snest13", "stop14", "snest14", "stop15", "snest15", "stop16", "snest16"]
+[dependencies]
+tikv-jemallocator = "=0.6.0"
+mtop0 = { path = "mtop0" }
+mnest0 = { path = "mnest0" }
+mtop1 = { path = "mtop1" }
+mnest1 = { path = "mnest1" }
+mtop2 = { path = "mtop2" }
+mnest2 = { path = "mnest2" }
+mtop3 = { path = "mtop3" }
+mnest3 = { path = "mnest3" }
+mtop4 = { path = "mtop4" }
+mnest4 = { path = "mnest4" }
+mtop5 = { path = "mtop5" }
+mnest5 = { path = "mnest5" }
+mtop6 = { path = "mtop6" }
+mnest6 = { path = "mnest6" }
+mtop7 = { path = "mtop7" }
+mnest7 = { path = "mnest7" }
+mtop8 = { path = "mtop8" }
+mnest8 = { path = "mnest8" }
+mtop9 = { path = "mtop9" }
+mnest9 = { path = "mnest9" }
+mtop10 = { path = "mtop10" }
+mnest10 = { path = "mnest10" }
+mtop11 = { path = "mtop11" }
+mnest11 = { path = "mnest11" }
+mtop12 = { path = "mtop12" }
+mnest12 = { path = "mnest12" }
+mtop13 = { path = "mtop13" }
+mnest13 = { path = "mnest13" }
+mtop14 = { path = "mtop14" }
+mnest14 = { path = "mnest14" }
+mtop15 = { path = "mtop15" }
+mnest15 = { path = "mnest15" }
+mtop16 = { path = "mtop16" }
+mnest16 = { path = "mnest16" }
+mtop17 = { path = "mtop17" }
+mnest17 = { path = "mnest17" }
+mtop18 = { path = "mtop18" }
+mnest18 = { path = "mnest18" }
+mtop19 = { path = "mtop19" }
+mnest19 = { path = "mnest19" }
+stop0 = { path = "stop0" }
+snest0 = { path = "snest0" }
+stop1 = { path = "stop1" }
+snest1 = { path = "snest1" }
+stop2 = { path = "stop2" }
+snest2 = { path = "snest2" }
+stop3 = { path = "stop3" }
+snest3 = { path = "snest3" }
+stop4 = { path = "stop4" }
+snest4 = { path = "snest4" }
+stop5 = { path = "stop5" }
+snest5 = { path = "snest5" }
+stop6 = { path = "stop6" }
+snest6 = { path = "snest6" }
+stop7 = { path = "stop7" }
+snest7 = { path = "snest7" }
+stop8 = { path = "stop8" }
+snest8 = { path = "snest8" }
+stop9 = { path = "stop9" }
+snest9 = { path = "snest9" }
+stop10 = { path = "stop10" }
+snest10 = { path = "snest10" }
+stop11 = { path = "stop11" }
+snest11 = { path = "snest11" }
+stop12 = { path = "stop12" }
+snest12 = { path = "snest12" }
+stop13 = { path = "stop13" }
+snest13 = { path = "snest13" }
+stop14 = { path = "stop14" }
+snest14 = { path = "snest14" }
+stop15 = { path = "stop15" }
+snest15 = { path = "snest15" }
+stop16 = { path = "stop16" }
+snest16 = { path = "snest16" }
+[profile.release]
+opt-level = 3
+overflow-checks = true
+lto = "thin"

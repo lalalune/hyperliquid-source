@@ -1,0 +1,31 @@
+build-a exit 0
+
+running 4 tests
+test all_ring_heads_and_lengths ... ring oracle comparisons: 98428
+ok
+test duplicate_ring_selection_is_not_arbitrary ... ok
+test precedence_bounds_tail_keys_and_single_wrap ... ok
+test trees_and_mixed_storage ... tree/mixed oracle comparisons: 24150
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+build-b exit 0
+
+running 4 tests
+test all_ring_heads_and_lengths ... ring oracle comparisons: 98428
+ok
+test duplicate_ring_selection_is_not_arbitrary ... ok
+test precedence_bounds_tail_keys_and_single_wrap ... ok
+test trees_and_mixed_storage ... tree/mixed oracle comparisons: 24150
+ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+wrong-block-word exit 101
+wrong-related-key exit 101
+wrong-tree-value-stride exit 101
+wrong-tree-child exit 101
+renormalize-selected-head exit 101
+skip-blocking-gate exit 101
+PASS: full target authentication, selected FDEs/xrefs, prior static controls, new Rust checks and six rejected source mutations

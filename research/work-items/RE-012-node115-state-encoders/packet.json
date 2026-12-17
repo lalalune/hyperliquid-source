@@ -1,0 +1,68 @@
+{
+ "id": "transport-p01-enc",
+ "configurations": [
+  {
+   "name": "other-key",
+   "units": 16
+  },
+  {
+   "name": "same-key",
+   "units": 16,
+   "features": "same-key"
+  }
+ ],
+ "rules": [
+  {
+   "symbol": "transport_state_types..GossipPriorityGasAuction\\$GT\\$9serialize",
+   "label": "Serialize for GossipPriorityGasAuction {a, cw, pw}",
+   "component": "transport"
+  },
+  {
+   "symbol": "transport_state_types..GasAuction\\$GT\\$9serialize",
+   "label": "Serialize for GasAuction, MessagePack",
+   "component": "dex-registry"
+  },
+  {
+   "symbol": "transport_state_types..BucketGuard\\$GT\\$9serialize",
+   "label": "Serialize for BucketGuard, owned MessagePack writer",
+   "component": "foundation"
+  },
+  {
+   "symbol": "transport_state_types..NodeIp\\$GT\\$9serialize",
+   "label": "Serialize for NodeIp",
+   "component": "transport"
+  },
+  {
+   "symbol": "transport_state_types..Side\\$GT\\$9serialize",
+   "label": "Serialize for Side (A, B)",
+   "component": "orderbook"
+  },
+  {
+   "symbol": "transport_state_types..Sv\\$GT\\$9serialize",
+   "label": "Serialize for an unnamed unit enum with the names s and v",
+   "component": "action-wire"
+  },
+  {
+   "symbol": "^_ZN10serde_core3ser5impls.*ip_addr..Ipv4Addr",
+   "label": "serde_core Serialize for Ipv4Addr, MessagePack",
+   "component": "foundation",
+   "dependency": "vendored-crates"
+  }
+ ],
+ "withheld": {
+  "0x2415210": "registered first by research/byte-windows/exact-copies-differing-callees.json",
+  "0x26a6c80": "registered first by research/byte-windows/exact-copies-differing-callees.json",
+  "0x2edfcf0": "registered first by research/byte-windows/exact-copies-differing-callees.json",
+  "0x3d52960": "registered first by research/byte-windows/exact-copies-differing-callees.json",
+  "0x4220170": "registered first by research/byte-windows/exact-copies-differing-callees.json",
+  "0x422fee0": "registered first by research/byte-windows/exact-copies-differing-callees.json",
+  "0x5a2fe40": "registered first by research/byte-windows/exact-copies-differing-callees.json",
+  "0x54a9a40": "registered first by research/byte-windows/exact-copies-differing-callees.json",
+  "0x57d3b20": "registered first by research/byte-windows/exact-copies-differing-callees.json",
+  "0x57d3c00": "registered first by research/byte-windows/exact-copies-differing-callees.json",
+  "0x466f3b0": "registered first by research/byte-windows/harness-rematch-02.json",
+  "0x466f920": "registered first by research/byte-windows/harness-rematch-02.json",
+  "0x50a26e0": "registered first by research/byte-windows/harness-rematch-02.json",
+  "0x50a2c50": "registered first by research/byte-windows/harness-rematch-02.json"
+ }
+}

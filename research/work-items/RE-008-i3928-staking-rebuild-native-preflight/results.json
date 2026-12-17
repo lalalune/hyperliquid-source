@@ -1,0 +1,97 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "base": "2d65fbbc2",
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+    "python": "3.12.3",
+    "capstone": "5.0.7"
+  },
+  "functions": [
+    {
+      "start": "0x3c3d480",
+      "end": "0x3c3f412",
+      "bytes": 8082,
+      "sha256": "74118fa323cf9da3a0631dc6cf84989bb916f799685601d1bca0176fe1c457af",
+      "fde_offset": null
+    },
+    {
+      "start": "0x4554cb0",
+      "end": "0x4554e77",
+      "bytes": 455,
+      "sha256": "a8a7f7ea5382f8e464a6b4100d23ffa0beefe2755502273ed0f776c467693c6b",
+      "fde_offset": null
+    },
+    {
+      "start": "0x4554e80",
+      "end": "0x455504b",
+      "bytes": 459,
+      "sha256": "22a14902eeb013a28f316dbbdcfb6b085f22519f06c00a7769dbeb332febef5b",
+      "fde_offset": null
+    }
+  ],
+  "caller_edges": {
+    "0x3c3da8b": "0x4554e80",
+    "0x3c3dbcb": "0x4554cb0"
+  },
+  "input_sha256": {
+    "src/node115-validator-unregister/native_preflight.rs": "77aa37b90dbc0d7cbf9f4c10a19b3d7c7d53f9c5f45c945724475de6d00f40f4",
+    "research/work-items/RE-008-i3928-staking-rebuild-native-preflight/checks.rs": "fe6de16d320cd0270bb064c60ba6aba18662202b66fa06fdb9df157f56d16f93",
+    "research/work-items/RE-008-i3928-staking-rebuild-native-preflight/replay.py": "3286ca7f8c651c3a9468a9105a3eee188ac195693820999f015382d6c6d22701",
+    "research/work-items/RE-010-node115-validator-unregister-source/verify.py": "d8109b96e7ed23d9b469a02a1ab8333a7f77cc979e1ad4df9b3bcb350a9cc90f",
+    "research/work-items/RE-010-node115-validator-unregister-source/records.json": "967f013eb3a27c5e6024108d033b5c787369a4fce43582c5c52de007b9976837",
+    "research/work-items/RE-001-node115-registry-row-labels/verify.py": "3798c2fbd2844466ba4cd20877080be88b45ef0355036a55f721b1c103723079",
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2"
+  },
+  "test_binary_sha256": "616c5f0242fb65ff80e741ba0f392c0bd1dbf750aacf1d63b9494c7618c4e9ed",
+  "two_builds_equal": true,
+  "source_controls": [
+    "wrong-block-word",
+    "wrong-related-key",
+    "wrong-tree-value-stride",
+    "wrong-tree-child",
+    "renormalize-selected-head",
+    "skip-blocking-gate"
+  ],
+  "comparison": "safe snapshot implementation; no native ABI or byte identity claim; no masks",
+  "prior_static": {
+    "issue": 3928,
+    "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "selected_windows": 15,
+    "selected_bytes": 16351,
+    "selected_instructions": 3531,
+    "semantic_facts": 2168,
+    "semantic_corruptions_rejected": [
+      "different selected subtype",
+      "wrong blocking field",
+      "invert blocking gate",
+      "wrong blocked status",
+      "short validator key compare",
+      "wrong missing status",
+      "wrong relatedkey prefix",
+      "wrong relatedkey tail",
+      "wrong first map",
+      "wrong first removal helper",
+      "wrong validator removal helper",
+      "wrong timestamp key",
+      "wrong followup helper",
+      "wrong accepted status",
+      "wrong history collection",
+      "wrong history empty gate",
+      "first past end instead of last",
+      "wrong selected history field",
+      "wrong empty history key",
+      "wrong related set key",
+      "short related set comparison",
+      "wrong actual set insertion",
+      "wrong followup key",
+      "short followup comparison",
+      "wrong history write",
+      "wrong actionkey prefix write",
+      "wrong actionkey tail write",
+      "wrong actual followup insertion",
+      "wrong local95 cleanup arm"
+    ],
+    "scope": "selected static windows, not full component or runtime equivalence"
+  }
+}

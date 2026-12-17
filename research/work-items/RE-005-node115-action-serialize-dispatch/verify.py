@@ -1084,7 +1084,7 @@ def verify(build: Path | None) -> None:
     for w in pending['windows']:
         current = registry.get(w['id'], {})
         prefix = 'research/work-items/RE-005-i3912-action-'
-        chain = ['rmp-calls', 'enum-calls', 'dispatch-calls', 'dispatch-data']
+        chain = ['rmp-fields', 'rmp-calls', 'enum-calls', 'dispatch-calls', 'dispatch-data']
         for step, earlier in zip(chain, chain[1:]):
             if current.get('evidence') == f'{prefix}{step}/comparison.json':
                 prior = current['prior_candidate']

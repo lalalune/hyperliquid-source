@@ -50,6 +50,8 @@ if str(ROOT / "tools") not in sys.path:
     sys.path.insert(0, str(ROOT / "tools"))
 import byte_progress  # noqa: E402
 from elf_index import sections  # noqa: E402
+sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
+from moved import restore  # noqa: E402  (windows moved to other components since this packet was built)
 
 
 def _load_window_specs() -> dict[str, dict[int, tuple[str, str]]]:
@@ -262,6 +264,7 @@ def discover_prior_entries(
         if windows_override is not None
         else byte_progress.load_registry(ROOT, registry_path)["windows"]
     )
+    windows = restore(windows)
     ev_cache: dict[str, object] = {}
     foundation_by_id: dict[str, int] = {}
     prior_entries: list[dict] = []

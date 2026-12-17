@@ -1,0 +1,139 @@
+{
+  "bodies": [
+    {
+      "start": "0x446a860",
+      "end": "0x446a8d2",
+      "file_offset": "0x4469860",
+      "sha256": "1e057522a6910299661a97def51a63b472889b78e3f10786c5aa90c0719cde4f",
+      "fde": "0xebbfa8",
+      "cie": "0xca6ed8"
+    },
+    {
+      "start": "0x4469de0",
+      "end": "0x446a859",
+      "file_offset": "0x4468de0",
+      "sha256": "075254722549484e32dcc99542c716693d0e98c1fef5b6671e491aa5746f80b2",
+      "fde": "0x12a4db0",
+      "cie": "0x103d604"
+    },
+    {
+      "start": "0x446ab10",
+      "end": "0x446ad57",
+      "file_offset": "0x4469b10",
+      "sha256": "1a591da29cadb62aa8873ee89545191c0d38663b4e9860d67492ed16f089e0e4",
+      "fde": "0xebc038",
+      "cie": "0xca6ed8"
+    }
+  ],
+  "edges": [
+    {
+      "site": "0x446a224",
+      "slot": "0x64e5fe8",
+      "destination": "0x446ab10"
+    },
+    {
+      "site": "0x446a889",
+      "slot": "0x64df480",
+      "destination": "0x6355830"
+    },
+    {
+      "site": "0x446a8cc",
+      "slot": "0x64df498",
+      "destination": "0x141e264"
+    },
+    {
+      "site": "0x446a8a3",
+      "slot": "0x64df508",
+      "destination": "memcpy"
+    }
+  ],
+  "rows": [
+    {
+      "selector": 0,
+      "length": 53,
+      "signed_delta": -4830,
+      "string_va": "0x7d230a",
+      "file_offset": "0x7d230a",
+      "text": "Perp DEX name must be between 2 and 4 characters long",
+      "sha256": "b646de217ee9912f8c0a36067c41b256e0a71cb4468ad18d1b43a8ed1651d2d4"
+    },
+    {
+      "selector": 1,
+      "length": 25,
+      "signed_delta": -4777,
+      "string_va": "0x7d233f",
+      "file_offset": "0x7d233f",
+      "text": "cannot use canonical name",
+      "sha256": "53e9c0013bcc055d966829157d6f0b8d46c65be0a28750b781a91d9204eb2d59"
+    },
+    {
+      "selector": 2,
+      "length": 48,
+      "signed_delta": -4752,
+      "string_va": "0x7d2358",
+      "file_offset": "0x7d2358",
+      "text": "Perp DEX name only accepts lower case characters",
+      "sha256": "1fc667a591ac260dcdaebda7294936fe0a48ee7aab1fec2ae468dd42c15503e8"
+    }
+  ],
+  "length_va": "0x7d35d0",
+  "offset_va": "0x7d35e8",
+  "length_bytes": "350000000000000019000000000000003000000000000000",
+  "offset_bytes": "22edffff57edffff70edffff",
+  "string_bytes": [
+    "5065727020444558206e616d65206d757374206265206265747765656e203220616e6420342063686172616374657273206c6f6e67",
+    "63616e6e6f74207573652063616e6f6e6963616c206e616d65",
+    "5065727020444558206e616d65206f6e6c792061636365707473206c6f77657220636173652063686172616374657273"
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "source_sha256": "dc9d3ffafe083ff5432a3b938ed679e7af0f3ec6ed6ba8489e895410c93003fb",
+  "comparison": {
+    "data_bytes": 162,
+    "raw_nonrelocated_equal": 150,
+    "placed_relative_equal": 12,
+    "raw_relative_equal": 0,
+    "masks": [],
+    "relocations": [
+      {
+        "offset": 0,
+        "type": "R_X86_64_PC32",
+        "addend": 0,
+        "section": ".rodata..Lanon.598329425bdb2350c716bb862be352a8.0",
+        "length": 53
+      },
+      {
+        "offset": 4,
+        "type": "R_X86_64_PC32",
+        "addend": 4,
+        "section": ".rodata..Lanon.598329425bdb2350c716bb862be352a8.1",
+        "length": 25
+      },
+      {
+        "offset": 8,
+        "type": "R_X86_64_PC32",
+        "addend": 8,
+        "section": ".rodata..Lanon.598329425bdb2350c716bb862be352a8.2",
+        "length": 48
+      }
+    ],
+    "independent_string_anchors": [
+      "0x7d230a",
+      "0x7d233f",
+      "0x7d2358"
+    ]
+  },
+  "negative_controls": [
+    "length-entry",
+    "offset-entry",
+    "string-content",
+    "selector-guard",
+    "signed-load",
+    "output-tag",
+    "wrong-table-base",
+    "swapped-source-strings",
+    "truncated-source-table",
+    "short-FDE",
+    "whole-file-digest"
+  ]
+}

@@ -1,0 +1,23 @@
+10368 tree snapshot + unregister cases; 7 adapter boundary controls passed
+10368 tree snapshot + unregister cases; 7 adapter boundary controls passed
+FDE 0x3c36ba0..0x3c374dd: 2365 bytes; SHA256 7393c0327d70771185157c6ad56c6450897e7fedb469ab3bd375ba07ef6231d6; fully decoded
+FDE 0x3c3d480..0x3c3f412: 8082 bytes; SHA256 74118fa323cf9da3a0631dc6cf84989bb916f799685601d1bca0176fe1c457af; fully decoded
+59 raw instruction pins; 318 single-byte corruptions rejected; two caller edges checked
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Capstone 5.0.7
+Two fresh Rust object builds identical: 0369f6bdc67cc4f77724617d2dea6e2414f89f4e6cbe3543293f3962c5eb86ee bytes 1144
+10368 independent decoded-layout comparisons and unregister compositions; output SHA256 3bd044b1d45e402c526603d037f9eaecc621f80b6ea9495c970bd2d707938e5d
+Wrong preceding-key control: 9504 differences; wrong child-edge control: 9792 differences
+Actual Rust source mutation preceding-key: rejected; exit 0; output differs True
+Actual Rust source mutation wrong-edge: rejected; exit 101; output differs True
+Object relocations (compiler artifact only; no target equivalence claimed):
+Relocation section '.rela.eh_frame' at offset 0x1a0 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000020  0000000200000002 R_X86_64_PC32          0000000000000000 .text.recover_history_key + 0
+PASS: target read statically; only new Rust programs executed; no tracked files rewritten

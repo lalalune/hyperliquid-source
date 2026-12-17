@@ -1,0 +1,71 @@
+{
+ "landed": [],
+ "units_24": [
+  [
+   "Cargo.toml",
+   "[profile.release.package.net-utils]\ncodegen-units = 1",
+   "[profile.release.package.net-utils]\ncodegen-units = 24"
+  ]
+ ],
+ "early_return": [
+  [
+   "net-utils/src/tcp/asynchronous.rs",
+   "        let out = if decompress {",
+   "        if !decompress {\n            return Ok(body);\n        }\n        let out = if decompress {"
+  ]
+ ],
+ "print_time_inline": [
+  [
+   "net-utils/src/tcp/asynchronous.rs",
+   "                    now(),",
+   "                    chrono::Utc::now().naive_utc().format(\"%Y-%m-%dT%H:%M:%S%.3fZ\"),"
+  ]
+ ],
+ "program_static_inline": [
+  [
+   "net-utils/src/tcp/asynchronous.rs",
+   "                    program(),",
+   "                    PROGRAM.as_str(),"
+  ]
+ ],
+ "elapsed_by_reference": [
+  [
+   "net-utils/src/tcp/deadline.rs",
+   "        elapsed: since(start),",
+   "        elapsed: start.elapsed(),"
+  ]
+ ],
+ "add_saturating_only": [
+  [
+   "net-utils/src/tcp/asynchronous.rs",
+   "    let s = x.wrapping_add(a);\n    if s >= a { s } else { x.saturating_add(a) }",
+   "    x.checked_add(a).unwrap_or(usize::MAX)"
+  ]
+ ],
+ "add_operands_swapped": [
+  [
+   "net-utils/src/tcp/asynchronous.rs",
+   "read = add(count, read);",
+   "read = add(read, count);"
+  ]
+ ],
+ "chunk_bound_first": [
+  [
+   "net-utils/src/tcp/asynchronous.rs",
+   "stream.read_exact(&mut body[read..add(read, count)])",
+   "stream.read_exact(chunk)"
+  ],
+  [
+   "net-utils/src/tcp/asynchronous.rs",
+   "            deadline::transfer(stream.read_exact",
+   "            let chunk = &mut body[read..add(read, count)];\n            deadline::transfer(stream.read_exact"
+  ]
+ ],
+ "anyhow_macro": [
+  [
+   "net-utils/src/tcp/asynchronous.rs",
+   "anyhow::Error::msg(format!(",
+   "anyhow::anyhow!(format!("
+  ]
+ ]
+}

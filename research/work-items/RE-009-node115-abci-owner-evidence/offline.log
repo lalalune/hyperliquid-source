@@ -1,0 +1,39 @@
++ python3 -B research/work-items/RE-009-node115-abci-owner-evidence/evidence.py
+hl-node functions 972 bytes 852255
+  no-location                         666 functions  323916 bytes
+  library-only                        244 functions  306952 bytes
+  several-components                   20 functions  131729 bytes
+  one-component assets                 15 functions   19238 bytes
+  one-component l1-shared               3 functions   17479 bytes
+  one-component abci                    8 functions   16438 bytes
+  one-component evm                     1 functions   12999 bytes
+  one-component foundation              7 functions    8617 bytes
+  one-component orderbook               2 functions    7984 bytes
+  one-component dex-registry            3 functions    3801 bytes
+  one-component consensus               1 functions    1493 bytes
+  one-component node-runtime            1 functions     882 bytes
+  one-component risk                    1 functions     727 bytes
++ python3 -B research/work-items/RE-009-node115-abci-owner-evidence/detail.py 0x2ae41e0 0x2cde430
+== 0x2ae41e0 11142
+ locations [('l1/src/abci/state.rs', 102, 40), ('l1/src/abci/state.rs', 113, 9), ('node/src/hl_node.rs', 165, 47), ('node/src/hl_node.rs', 179, 21), ('node/src/hl_node.rs', 205, 88), ('node/src/hl_node.rs', 206, 71), ('node/src/hl_node.rs', 242, 13), ('node/src/hl_node.rs', 282, 107), ('node/src/hl_node.rs', 286, 55), ('node/src/hl_node.rs', 289, 25)]
+  caller 0x2ae1690 4386 None [('/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/current.rs', 50, 46), ('/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/current.rs', 53, 9), ('/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/handle.rs', 90, 25), ('/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/park.rs', 107, 28)]
+  caller 0x2b404b0 438 ('foundation', 'vendored-crates', 'tokio (1.44.2,1.45.1) _ZN5tokio7runtime9scheduler14current_thread7Cont') [('/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/scheduler/current_thread/mod.rs', 485, 20), ('/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/scheduler/current_thread/mod.rs', 491, 30), ('/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/scheduler/current_thread/mod.rs', 491, 50)]
+  first-party callees [('0x2600610', 'abci', 'ABCI state diagnostic message (0x2600610)'), ('0x2a8df90', 'abci', 'ABCI restore publisher live 1 (0x2a8df90)'), ('0x2ab0680', 'node-runtime', 'drop_in_place::<S245> (0x2ab0680)'), ('0x2ac9c40', 'node-runtime', 'Generated wallet result (0x2ac9c40)'), ('0x2ac9cb0', 'node-runtime', 'Action decode result (0x2ac9cb0)'), ('0x422ed40', 'abci', 'ABCI state writer write_value<T> (/dev/null skip, '), ('0x564a410', 'node-runtime', 'Wallet from Option<String> key, hl_node.rs:493-494'), ('0x564a680', 'abci', 'ABCI restore unwrap boundary (state.rs:102:40, hl_'), ('0x564cce0', 'node-runtime', 'Command, chain and key from the command line, hl_n')]
+== 0x2cde430 10657
+ locations [('l1/src/abci/state.rs', 102, 40), ('l1/src/abci/state.rs', 113, 9), ('node/src/hl_node.rs', 165, 47), ('node/src/hl_node.rs', 179, 21), ('node/src/hl_node.rs', 205, 88), ('node/src/hl_node.rs', 206, 71), ('node/src/hl_node.rs', 242, 13), ('node/src/hl_node.rs', 282, 107), ('node/src/hl_node.rs', 286, 55), ('node/src/hl_node.rs', 289, 25)]
+  caller 0x2ae1690 4386 None [('/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/current.rs', 50, 46), ('/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/context/current.rs', 53, 9), ('/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/handle.rs', 90, 25), ('/home/ubuntu/hl/code_Mainnet/z_vendor/tokio/src/runtime/park.rs', 107, 28)]
+  first-party callees [('0x2600610', 'abci', 'ABCI state diagnostic message (0x2600610)'), ('0x2c7cba0', 'abci', 'ABCI restore publisher live 2 (0x2c7cba0)'), ('0x2c96b90', 'node-runtime', 'drop_in_place::<S245> (0x2c96b90)'), ('0x2cac980', 'node-runtime', 'Generated wallet result (0x2cac980)'), ('0x2cac9f0', 'node-runtime', 'Action decode result (0x2cac9f0)'), ('0x422ed40', 'abci', 'ABCI state writer write_value<T> (/dev/null skip, '), ('0x564a410', 'node-runtime', 'Wallet from Option<String> key, hl_node.rs:493-494'), ('0x564a680', 'abci', 'ABCI restore unwrap boundary (state.rs:102:40, hl_')]
++ python3 tools/run_tests.py --only tests/test_abci_owner_evidence_115.py
+
+[1/1] test_abci_owner_evidence_115.py
+test_changed_owner_is_detected (test_abci_owner_evidence_115.OwnerEvidenceTests.test_changed_owner_is_detected) ... ok
+test_no_owner_without_private_location (test_abci_owner_evidence_115.OwnerEvidenceTests.test_no_owner_without_private_location) ... ok
+test_table_reproduces (test_abci_owner_evidence_115.OwnerEvidenceTests.test_table_reproduces) ... ok
+test_totals (test_abci_owner_evidence_115.OwnerEvidenceTests.test_totals) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 8.119s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.

@@ -1,0 +1,228 @@
+{
+  "build_flags": [
+    "--edition=2024",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "lto=thin",
+    "-C",
+    "codegen-units=16"
+  ],
+  "candidate": {
+    "comment": [
+      "rustc version 1.95.0 (59807616e 2026-04-14)",
+      "Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)",
+      "",
+      "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      ""
+    ],
+    "elf_type": "ET_DYN",
+    "fini_tag": 319532,
+    "flags": 8,
+    "flags1": 134217729,
+    "gmon": [
+      {
+        "addend": 0,
+        "bind": "STB_WEAK",
+        "name": "__gmon_start__",
+        "shndx": "SHN_UNDEF",
+        "slot": 330792,
+        "type": 6,
+        "value": 0
+      }
+    ],
+    "gmon_in_relro": true,
+    "init_tag": 319504,
+    "machine": "EM_X86_64",
+    "needed": [
+      "libgcc_s.so.1",
+      "libc.so.6"
+    ],
+    "relro": [
+      [
+        323696,
+        335872
+      ]
+    ],
+    "sections": {
+      ".fini": {
+        "flags": 6,
+        "offset": 315436,
+        "raw": "f30f1efa4883ec084883c408c3",
+        "size": 13,
+        "va": 319532
+      },
+      ".init": {
+        "flags": 6,
+        "offset": 315408,
+        "raw": "f30f1efa4883ec08488b05092c00004885c07402ffd04883c408c3",
+        "size": 27,
+        "va": 319504
+      }
+    },
+    "sha256": "228705129217f3da7f9eab6dfca9b8aaf8e1c7fb525aef79eeee580af8a7bc84"
+  },
+  "cc": "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+  "corruptions": {
+    "extent_and_tag_mutations_rejected": 6,
+    "relocation_mutations_rejected": 6,
+    "single_byte_mutations_rejected": 40
+  },
+  "held_out_fini": {
+    "bytes": 13,
+    "masks": [],
+    "raw_equal": true
+  },
+  "independent_settings_control": {
+    "fini": {
+      "bytes": 13,
+      "masks": [],
+      "raw_equal": true
+    },
+    "hardening": false,
+    "init": {
+      "normalized_equal": true,
+      "operand_only_mask": [
+        11,
+        12,
+        13,
+        14
+      ],
+      "raw_equal": false,
+      "unequal_offsets": [
+        11,
+        12,
+        13
+      ]
+    }
+  },
+  "init": {
+    "normalized_equal": true,
+    "operand_only_mask": [
+      11,
+      12,
+      13,
+      14
+    ],
+    "raw_equal": false,
+    "unequal_offsets": [
+      11,
+      12,
+      13
+    ]
+  },
+  "no_relro": {
+    "comment": [
+      "rustc version 1.95.0 (59807616e 2026-04-14)",
+      "Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)",
+      "",
+      "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      ""
+    ],
+    "elf_type": "ET_DYN",
+    "fini_tag": 319388,
+    "flags": 8,
+    "flags1": 134217729,
+    "gmon": [
+      {
+        "addend": 0,
+        "bind": "STB_WEAK",
+        "name": "__gmon_start__",
+        "shndx": "SHN_UNDEF",
+        "slot": 333144,
+        "type": 6,
+        "value": 0
+      }
+    ],
+    "gmon_in_relro": false,
+    "init_tag": 319360,
+    "machine": "EM_X86_64",
+    "needed": [
+      "libgcc_s.so.1",
+      "libc.so.6"
+    ],
+    "relro": [],
+    "sections": {
+      ".fini": {
+        "flags": 6,
+        "offset": 315292,
+        "raw": "f30f1efa4883ec084883c408c3",
+        "size": 13,
+        "va": 319388
+      },
+      ".init": {
+        "flags": 6,
+        "offset": 315264,
+        "raw": "f30f1efa4883ec08488b05c93500004885c07402ffd04883c408c3",
+        "size": 27,
+        "va": 319360
+      }
+    },
+    "sha256": "b358903ce9343ffd8123cbc02e4b7e2a07a5a57e15f5dacc4dce79cc4dcd71b6"
+  },
+  "python": "Python 3.12.3",
+  "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42",
+  "repeated_elf_equal": true,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "target": {
+    "comment": [
+      "rustc version 1.95.0 (59807616e 2026-04-14)",
+      "Linker: LLD 22.1.2 (/checkout/src/llvm-project/llvm 1cb4e3833c1919c2e6fb579a23ac0e2b22587b7e)",
+      "",
+      "GCC: (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+      "clang version 22.1.0-rc2",
+      ""
+    ],
+    "elf_type": "ET_DYN",
+    "fini_tag": 104794652,
+    "flags": 8,
+    "flags1": 134217729,
+    "gmon": [
+      {
+        "addend": 0,
+        "bind": "STB_WEAK",
+        "name": "__gmon_start__",
+        "shndx": "SHN_UNDEF",
+        "slot": 105772128,
+        "type": 6,
+        "value": 0
+      }
+    ],
+    "gmon_in_relro": true,
+    "init_tag": 104794624,
+    "machine": "EM_X86_64",
+    "needed": [
+      "libstdc++.so.6",
+      "libssl.so.3",
+      "libcrypto.so.3",
+      "libgcc_s.so.1",
+      "libm.so.6",
+      "libc.so.6",
+      "ld-linux-x86-64.so.2"
+    ],
+    "relro": [
+      [
+        104803232,
+        105836544
+      ]
+    ],
+    "sections": {
+      ".fini": {
+        "flags": 6,
+        "offset": 104790556,
+        "raw": "f30f1efa4883ec084883c408c3",
+        "size": 13,
+        "va": 104794652
+      },
+      ".init": {
+        "flags": 6,
+        "offset": 104790528,
+        "raw": "f30f1efa4883ec08488b0551ea0e004885c07402ffd04883c408c3",
+        "size": 27,
+        "va": 104794624
+      }
+    },
+    "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+  },
+  "target_digest": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+}

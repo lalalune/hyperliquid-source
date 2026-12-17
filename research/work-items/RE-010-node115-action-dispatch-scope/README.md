@@ -42,6 +42,16 @@ action routers, the three group routers and the three key selector routers. The 
 as the other two copies of the key selector router `0x2bdb5b0`. `0x2d3cc30`, `0x5921480` and `0x5921e20` are outside this
 list, yet decode the tag and call a group router.
 
+### Check against the owner packet
+
+[RE-001-node115-function-owners](../RE-001-node115-function-owners/README.md) was made separately and infers an owner for each function.
+Both packets read the same registry, so this is a comparison and not independent proof.
+
+- It files the `cvalidator` handlers `0x560fa10` and `0x560ff80` under `exchange`, because their only first-party Location is in
+  `l1/src/exchange/impl_user.rs`. The central copy `0x2c77640` has the same Location and was already registered there. After this
+  snapshot both windows (2,786 bytes) were moved to `exchange`, so `scope.tsv` still shows the older owner.
+- 44 of the 125 open `private` functions (31,738 bytes) are leads for `action-dispatch` there, by their callers alone. 12 are unknown.
+
 ## Method and controls
 
 [scope.py](scope.py) takes the entries from the [entry inventory](../RE-010-node115-action-entry-inventory/README.md) and the reference

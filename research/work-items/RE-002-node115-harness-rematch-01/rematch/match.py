@@ -13,7 +13,7 @@ def tail(p):
     return re.sub(r"^([A-Za-z0-9_-]+?)-\d+\.\d+\.\d+[^/]*/", r"\1/", s)
 
 
-COPY = re.compile(r".*?(?:registry/src/[^/]+/|z_vendor/|z_forks/)([\w-]+?)(?:-\d+\.\d+\.\d+[^/]*)?/")
+COPY = re.compile(r".*?(?:registry/src/[^/]+/|z_vendor/|z_forks/|/vendor/)([\w-]+?)(?:-\d+\.\d+\.\d+[^/]*)?/")
 
 
 def same_file(a, b):

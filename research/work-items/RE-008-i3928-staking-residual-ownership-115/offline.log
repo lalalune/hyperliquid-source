@@ -1,0 +1,19 @@
+$ python3 -B research/work-items/RE-008-i3928-staking-residual-ownership-115/verify.py
+abci             established     1 functions    6372 B
+assets           established     2 functions    2092 B
+consensus        established     2 functions    4621 B
+consensus        inferred        4 functions    7070 B
+dex-registry     established     2 functions    4399 B
+evm              established     6 functions   13411 B
+exchange         established     5 functions   22709 B
+exchange         inferred        3 functions    8001 B
+l1-shared        inferred        2 functions    2284 B
+node-runtime     established     1 functions    3586 B
+staking          established    20 functions   20580 B
+staking          inferred       12 functions   18561 B
+staking          open           19 functions   25498 B
+unassigned       named-only      9 functions    3893 B
+unassigned       open           63 functions   48980 B
+vendored-crates  established     1 functions    1444 B
+total 152 functions 193501 B
+negative controls rejected: absent token, absent call edge

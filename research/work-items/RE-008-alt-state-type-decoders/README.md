@@ -18,16 +18,34 @@ with its complete #115 unwind range.
 | `IndexedArtifactSerde` | node-runtime | 1 of 2 | 526 | 470 |
 | `HotfixArgs` | node-runtime | 2 of 2 | 3,192 | 2,957 |
 | `NodeArtifact` | node-runtime | 1 of 2 | 986 | 881 |
+| `JsonRpcError` | evm-rpc | 1 of 1 | 2,706 | 2,511 |
+| `FileSnapshotRequest` | storage | 1 of 1 | 4,576 | 4,253 |
+| `BugAlertAck` | node-runtime | 2 of 3 | 6,136 | 5,711 |
+| `LtHashes` | evm | 3 of 3 | 9,398 | 8,752 |
 | `SystemTxWire` | evm | 1 of 2 | 9,443 | 8,953 |
+| `Ignore` | node-runtime | 3 of 3 | 9,721 | 9,058 |
+| `LtHash` | evm | 3 of 3 | 9,829 | 9,123 |
+| `MultiSigVecData` | action-wire | 1 of 2 | 10,349 | 9,820 |
+| `ValidatorConfig` | consensus | 4 of 6 | 22,400 | 21,244 |
+| `ColdQuorumL1Hash` | abci | 3 of 3 | 13,030 | 12,216 |
 | `EvmArchiveBlock` | storage | 1 of 2 | 12,255 | 11,593 |
+| `GossipConfigInner` | transport | 1 of 3 | 1,176 | 1,071 |
+| `SignedIndexedUpload` | node-runtime | 3 of 4 | 15,225 | 14,305 |
+| `CStaking` | staking | 5 of 8 | 39,890 | 36,748 |
+| `BolePool` | exchange | 3 of 8 | 9,588 | 9,068 |
+| `Staking` | staking | 3 of 8 | 5,808 | 5,285 |
 | `L1ToEvmErc20Transfer` | evm | 4 of 8 | 36,682 | 35,023 |
-| **Total** | | **18** | **67,942** | **64,316** |
+| **Total** | | **54** | **227,774** | **213,481** |
 
-Types of the list without a matched decoder: `UnvalidatedString`, `InvalidRequest`, `JsonRpcError`, `FileSnapshotRequest`, `BugAlertAck`, `LtHashes`, `Ignore`, `LtHash`, `MultiSigVecData`, `ValidatorConfig`, `ColdQuorumL1Hash`, `GossipConfigInner`, `CSignerAction`, `EvmState`, `SignedIndexedUpload`, `CStaking`, `ValidatorL1VoteTracker`, `BolePool`, `Staking`, `AgentTracker`, `HyperEvm`.
-The windows use 11 distinct rebuilt bodies; a body is reused where #115 has copies that differ only in their callees.
+Types of the list without a matched decoder: `UnvalidatedString`, `InvalidRequest`, `CSignerAction`, `EvmState`, `ValidatorL1VoteTracker`, `AgentTracker`, `HyperEvm`.
+The windows use 39 distinct rebuilt bodies; a body is reused where #115 has copies that differ only in their callees.
 
 `census.json` has the symbol, build, relocations and operand check counts of every window; `offline.log` has the raw
 output of the commands below.
+
+`JsonRpcError` is the node's own type, not a jsonrpsee one: #115 names it next to `struct variant JsonRpcResult::Error`,
+`struct JsonRpcResponse`, the `eth_sendRawTransaction` method and the `rpc.hyperliquid.xyz/evm` URLs, so it is attributed
+to evm-rpc. `InvalidRequest` is the jsonrpsee-types 0.26 record (next to `struct Request` and `a string "2.0"`).
 
 ## What the evidence proves
 
@@ -46,8 +64,18 @@ It does not prove that the node builds from these definitions, nor anything abou
 
 - `harness/artifacts`: artifact metadata records, read through `serde_json::from_value`.
 - `harness/evm`: EVM state, archive block, transfers and system transactions, read through `rmp_serde`.
+- `harness/state`: staking, tracker, pool, configuration and hash records, read through `rmp_serde` (default and
+  `full`) and through `serde_json::from_str` (`json`). The feature `io-drop-value` adds two never-inlined generic users
+  of the drop of `std::io::Error`, implemented for a `serde_json` reader type. With them rustc passes the error by
+  value and inlines the drop of `ErrorCode` the way the second band of #115 JSON readers (0x40..., 0x158...) does.
+- `harness/misc`: bug alert records, the file snapshot request, the JSON-RPC response of the node's EVM RPC client and
+  the jsonrpsee `InvalidRequest`, one feature per group. `misc-alerts-4` is the `alerts` build with 4 codegen units.
+- `harness/state/serde_bytes`: the `src/`, `Cargo.toml` and license files of serde_bytes 0.11.19 as published on
+  crates.io (crate SHA-256 `a5d440709e79d88e51ac01c4b72fc6cb7314017bb7da9eeff678aa94c10e3ea8`), unmodified, MIT or
+  Apache-2.0; no other copy is vendored in the repository.
 - `build.sh`: the offline build. `census.py`: comparison, registration and recheck.
 
+Builds use the release profile of each harness (16 codegen units, ThinLTO) unless stated.
 All crates come from copies vendored in this repository; the lock files contain no registry entries.
 The harness crates are MIT. The target is never executed.
 
@@ -57,9 +85,17 @@ The harness crates are MIT. The target is never executed.
 P=research/work-items/RE-008-alt-state-type-decoders
 $P/build.sh artifacts work/b/artifacts
 $P/build.sh evm work/b/evm
-python3 $P/census.py --verify \
-  artifacts=work/b/artifacts/x86_64-unknown-linux-gnu/release/deps \
-  evm=work/b/evm/x86_64-unknown-linux-gnu/release/deps
+$P/build.sh state work/b/rmp-full --features full
+$P/build.sh state work/b/json --features json
+$P/build.sh state work/b/json-value --features json,io-drop-value
+$P/build.sh misc work/b/misc-snapshot --features snapshot
+$P/build.sh misc work/b/misc-rpc --features rpc
+$P/build.sh misc work/b/misc-alerts --features alerts
+CARGO_PROFILE_RELEASE_CODEGEN_UNITS=4 $P/build.sh misc work/b/misc-alerts-4 --features alerts
+$P/build.sh misc work/b/misc-alerts-json --features alerts-json,io-drop-value
+d=x86_64-unknown-linux-gnu/release/deps
+python3 $P/census.py --verify $(for b in artifacts evm rmp-full json json-value misc-snapshot misc-rpc misc-alerts \
+  misc-alerts-4 misc-alerts-json; do printf '%s=work/b/%s/%s ' $b $b $d; done)
 python3 $P/census.py --verify        # saved bodies only
 python3 -m unittest tests.test_alt_state_type_decoders_115
 ```
@@ -67,14 +103,31 @@ python3 -m unittest tests.test_alt_state_type_decoders_115
 ## Functions that do not match yet
 
 The three `EvmState` sequence decoders (0x183af40, 0x2fc0cd0, 0x4813180) also match here; they were already registered in
-`fp-evm.json` and are not registered again. Sizes below are target versus rebuilt bytes.
+`fp-evm.json` and are not registered again. Sizes below are target versus rebuilt bytes; "equal length" means the
+extents agree and only the listed instructions differ.
 
 | Function | Target | Rebuilt | Observation |
 | --- | ---: | ---: | --- |
 | `IndexedArtifactSerde` 0x4e253d0 | 528 | 526 | landing pad drops a stack copy instead of the return slot; 1 to 64 codegen units give the same code |
 | `NodeArtifact` 0x4e249e0 | 1,012 | 986 | second copy; same difference class |
+| `UnvalidatedString` 0x17cfd40, 0x2f625f0, 0x47b85a0 | 966 | 773 | `deserialize_newtype_struct` of the nested `Unvalidated` newtypes; the target keeps one more error copy |
+| `InvalidRequest` 0x1f91a70 | 1,932 | 1,880 | jsonrpsee 0.26 `InvalidRequest`; the target calls `Id::deserialize` out of line |
+| `BugAlertAck` JSON 0x1596860 | 2,643 | 2,666 | two match arms in swapped block order |
+| `GossipConfigInner` 0x48d0280, 0x5261d90 | 8,702 and 5,670 | 9,468 and 6,254 | the target reads the `Option<u64>` and `bool` fields through out-of-line readers that the rebuild inlines |
+| `MultiSigVecData` 0x2fb79c0 | 1,149 | 1,113 | sequence form; the message-pack form 0x31fe860 matches |
+| `ValidatorConfig` 0x1835d70, 0x480e170 | 658 and 686 | 339 | the target inlines the hex decoding of `Hash32` |
+| `SignedIndexedUpload` 0x1573090 | 6,061 | not built | a different reader of the same record |
+| `CStaking` 0x1830030, 0x2fb5e50 | 6,200 | 6,192 | sequence form; 0x48099b0 (225 bytes) is a forwarding stub not yet rebuilt |
+| `Staking` 0x1989970 and copies, 0x1ea22a0, 0x408c260 | 9,999; 8,548; 8,764 | 10,087; 8,803 to 9,135 | the epoch default and the inlining of the `L1Map` drops differ between copies |
+| `BolePool` 0x1b1c130 and copies, 0x1f4fd20, 0x407eed0 | 16,670; 14,338; 14,386 | 16,698; 14,793 to 15,266 | the target inlines the `BTreeMap` drops of the pool maps and calls the sequence element readers out of line |
+| `AgentTracker` 0x315a860, 0x4a92560 | 13,730 | 13,730 | equal length; one `xor r14d, r14d` is scheduled three instructions earlier |
+| `AgentTracker` 0x2f94e10 | 3,055 | 3,055 | equal length; `rbx` and `rbp` swap for one field after the address read |
+| `AgentTracker` other copies | 3,026; 14,105; 11,662; 11,895 | 3,055; 13,730; 11,642 to 11,690 | not resolved |
+| `ValidatorL1VoteTracker` (8 functions) | 1,015; 8,184; 5,695; 5,678 | not built | needs `ValidatorL1VoteAction` with `Ord` for its `L1Map` key |
+| `CSignerAction` 0x2186290, 0x3ac0180, 0x218bdf0, 0x3aefe30, 0x5793fc0 | 2,742 and 3,561 | 4,365 | `VariantDeserializer::struct_variant` of one variant; the target calls the `CSigner` reader and the field visitor out of line |
 | `EvmState` 0x1a1d3e0, 0x4aeb2f0 | 5,321 | 5,316 | one extra landing-pad jump for `missing_field("block_hashes")`; 0x3197450 is a 5,433-byte variant |
 | `EvmArchiveBlock` 0x183e710 | 1,983 | 1,988 | the drop of `Vec<SystemTxWire>` is a call in the target |
 | `SystemTxWire` 0x183ae60 | 222 | 1,153 | the rebuilt code keeps more of the inner transaction decoder in one body |
 | `L1ToEvmErc20Transfer` 0x1844c50, 0x2fcb690 | 2,243 | 2,365 | `Token::visit_u8` is a call in the target |
+| `L1ToEvmErc20Transfer` 0x1e6cb10, 0x40cd750 | 6,306 and 6,352 | 6,315 and 6,361 | the target calls the 20-byte address reader through a different helper |
 | `HyperEvm` message form | 16,811 and 17,015 | 16,968 | sequence form 4,109 and 3,804 versus 234: `EvmState::visit_u8` is a call in the target |

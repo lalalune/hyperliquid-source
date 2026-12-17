@@ -23,6 +23,8 @@ use l1_shared::decimal_scaler::scale_usdc_w1;
 use node115_assets::PerpAsset;
 use node115_quantity_source::{Account, Context, Position, quantity};
 
+use crate::sub_accounts::SubAccounts;
+
 /// The tag words of router arms 40 and 51.
 const USD_SEND: u64 = 0x86 + 40;
 const CLASS_TRANSFER: u64 = 0x86 + 51;
@@ -42,11 +44,13 @@ const ACTIVATION_FEE: u64 = 1_000_000;
 /// The system address of the native token.
 pub(crate) const NATIVE_SYSTEM: Address = [0x22; 20];
 
-/// Move between the spot and the perpetual balance of one account. The outer
-/// error refuses the block, and the inner one is a #115 tag.
+/// Move between the spot and the perpetual balance of one account, which is the
+/// signer or a sub-account that the amount names. The outer error refuses the
+/// block, and the inner one is a #115 tag.
 pub(crate) fn class_transfer(
     house: &mut PerpDexClearinghouse,
     spot: &mut SpotClearinghouse,
+    sub_accounts: &SubAccounts,
     user: Address,
     amount: &str,
     to_perp: bool,
@@ -58,7 +62,13 @@ pub(crate) fn class_transfer(
     let strings = [(8, amount.as_bytes())];
     let action = ActionView { strings: &strings, ..ActionView::inline(&bytes) };
 
-    let mut accounts = AccountState { weight_ledger: Some(perp_side(house, user)?), ..Default::default() };
+    let mut who = vec![user];
+    who.extend(sub_accounts.addresses_of(&user));
+    let mut accounts = AccountState {
+        weight_ledger: Some(perp_side(house, &who)?),
+        sub_accounts: sub_accounts.lend(&who),
+        ..Default::default()
+    };
     // The price only scales a per-user counter that is not stored here.
     accounts.vaults.price = Some(0.0);
     accounts.rewards.spot = std::mem::take(spot);
@@ -71,31 +81,38 @@ pub(crate) fn class_transfer(
     });
 
     *spot = accounts.rewards.spot;
-    let moved = accounts.weight_ledger.and_then(|mut ledger| ledger.accounts.remove(&user));
-    if let Some(account) = moved {
-        house.funding.accounts.entry(user).or_default().cross_balance = account.base;
-    }
+    put_back(house, accounts.weight_ledger);
     tagged(result.map(drop))
 }
 
-/// The perpetual balance and the positions of `user`, and what `0x446bdd0`
+/// Take the balances that a handler has left in what [`perp_side`] gave it.
+pub(crate) fn put_back(house: &mut PerpDexClearinghouse, ledger: Option<Context>) {
+    for (user, account) in ledger.into_iter().flat_map(|ledger| ledger.accounts) {
+        house.funding.accounts.entry(user).or_default().cross_balance = account.base;
+    }
+}
+
+/// The perpetual balances and the positions of `users`, and what `0x446bdd0`
 /// takes off them: the margin of resting orders, at +0x48 of the user in the
 /// table at +0xa8.
-fn perp_side(house: &PerpDexClearinghouse, user: Address) -> Result<Context, String> {
-    let mut base = None;
-    if let Some(account) = house.funding.accounts.get(&user) {
+pub(crate) fn perp_side(house: &PerpDexClearinghouse, users: &[Address]) -> Result<Context, String> {
+    let mut accounts = BTreeMap::new();
+    for &user in users {
+        let Some(account) = house.funding.accounts.get(&user) else {
+            continue;
+        };
         let mut positions = Vec::new();
         for (&key, position) in account.positions.iter().filter(|(_, p)| p.size != 0) {
             let terms = house.margin.terms.get(&(user, PerpAsset(key)));
             let divisor = terms.ok_or("a position without a leverage")?.leverage;
             positions.push(Position { key, tag: position.margin_mode.into(), divisor, size: position.size });
         }
-        base = Some(Account { base: account.cross_balance, positions });
+        accounts.insert(user, Account { base: account.cross_balance, positions });
     }
-    let reserve = house.margin.leverage_index.get(&user).map(|state| state.aggregate);
+    let reserve = |&user| Some((user, house.margin.leverage_index.get(&user)?.aggregate));
     Ok(Context {
-        accounts: base.map(|account| (user, account)).into_iter().collect(),
-        reserves: reserve.map(|held| (user, held)).into_iter().collect(),
+        accounts,
+        reserves: users.iter().filter_map(reserve).collect(),
         oracles: house.oracle_prices.clone(),
         cap: house.margin.max_cross_leverage,
     })
@@ -122,20 +139,50 @@ pub(crate) fn admitted<'a, R>(
     token_decimals: BTreeMap<usize, u8>,
     then: impl FnOnce(&mut Admission<'_>, HandlerCall<'a>, &HandlerContext) -> Result<R, DispatchError>,
 ) -> Result<R, DispatchError> {
+    admitted_naming(accounts, action, (user, user), selector, market_count, token_decimals, then)
+}
+
+/// As [`admitted`], for an action of `user` that names the account `named`.
+pub(crate) fn admitted_naming<'a, R>(
+    accounts: &mut AccountState,
+    action: ActionView<'a>,
+    (user, named): (Address, Address),
+    selector: &SelectorState,
+    market_count: usize,
+    token_decimals: BTreeMap<usize, u8>,
+    then: impl FnOnce(&mut Admission<'_>, HandlerCall<'a>, &HandlerContext) -> Result<R, DispatchError>,
+) -> Result<R, DispatchError> {
     // Accounts have no class here, so each one passes the checks of it.
     let frozen = vec![None; token_decimals.len().max(1)];
+    let children = accounts.sub_accounts.children.values().flatten().map(|row| row.address);
     let context = HandlerContext {
-        transfer_classes: [(user, 0)].into(),
+        transfer_classes: children.chain([user, named]).map(|account| (account, 0)).collect(),
         token_decimals,
         ..Default::default()
     };
-    let mut state = TradingState {
+    let state = TradingState {
         users: [(user, None)].into(),
         dexes: vec![DexState { market_count, ..Default::default() }],
         // No token has a freeze set. `usdSend` looks at the first one.
         spot: SpotState { frozen, ..Default::default() },
         ..Default::default()
     };
+    handled(accounts, state, action, user, selector, &context, |gate, result| match result {
+        HandlerResult::Forwarded(call) => then(gate, call, &context),
+        _ => Err(DispatchError::InvalidRows),
+    })
+}
+
+/// Run an action in the dispatcher, then `then` on its result.
+pub(crate) fn handled<'a, R>(
+    accounts: &mut AccountState,
+    mut state: TradingState,
+    action: ActionView<'a>,
+    user: Address,
+    selector: &SelectorState,
+    context: &HandlerContext,
+    then: impl FnOnce(&mut Admission<'_>, HandlerResult<HandlerCall<'a>>) -> Result<R, DispatchError>,
+) -> Result<R, DispatchError> {
     let mut gate = Admission {
         overrides: Overrides::Tree(&BTreeMap::new()),
         aliases: AliasTable { rows: &[], controls: &[], buckets: &[], seeds: [0; 2] },
@@ -145,10 +192,8 @@ pub(crate) fn admitted<'a, R>(
         accounts,
     };
     let no_lookup = |address, _: &[u8]| Err(DispatchError::InvalidReference(address as usize));
-    match gate.handle(action, user, &context, no_lookup, |call| call)? {
-        HandlerResult::Forwarded(call) => then(&mut gate, call, &context),
-        _ => Err(DispatchError::InvalidRows),
-    }
+    let result = gate.handle(action, user, context, no_lookup, |call| call)?;
+    then(&mut gate, result)
 }
 
 /// The fields of a `usdSend`.
@@ -228,7 +273,7 @@ pub(crate) fn send(
 
 /// `0x446bdd0`, what can leave the perpetual balance of `user`.
 pub(crate) fn withdrawable(house: &PerpDexClearinghouse, user: Address) -> Result<u64, String> {
-    quantity(&perp_side(house, user)?, user).map_err(|e| format!("{e:?}"))
+    quantity(&perp_side(house, &[user])?, user).map_err(|e| format!("{e:?}"))
 }
 
 /// `0x2bfad60`. An account is new if it has no row in the perpetual or the spot

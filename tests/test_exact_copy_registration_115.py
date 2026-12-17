@@ -28,14 +28,19 @@ class ExactCopyRegistration115(unittest.TestCase):
 
     def test_registry_matches_records(self):
         registry = search.load_registry(ROOT)
-        node = [w for w in registry['windows'] if w['target'] == 'node115']
-        by_id = {w['id']: w for w in node}
+        # Owners as these records were written; later moves are listed in RE-001-node115-function-owners.
+        sys.path.append(str(ROOT / 'research/work-items/RE-001-node115-function-owners'))
+        from moved import restore
+        node = restore([w for w in registry['windows'] if w['target'] == 'node115'])
+        # A packet that identifies a copied function supersedes its entry and keeps it as prior_candidate.
+        entries = [c for w in node for c in (w, w.get('prior_candidate') or {}) if 'id' in c]
+        by_id = {w['id']: w for w in entries if w['id'].startswith(tuple(search.PREFIX.values()))}
         for group in GROUPS:
             path = PACKET / f'{group}.json'
             rel = path.relative_to(ROOT).as_posix()
             self.assertEqual(registry['evidence_sha256'][rel], hashlib.sha256(path.read_bytes()).hexdigest())
             records = json.loads(path.read_text())['records']
-            mine = [w for w in node if w['id'].startswith(search.PREFIX[group])]
+            mine = [i for i in by_id if i.startswith(search.PREFIX[group])]
             self.assertEqual(len(mine), len(records))
             for i, r in enumerate(records):
                 w = by_id[f"{search.PREFIX[group]}{r['start']:x}"]

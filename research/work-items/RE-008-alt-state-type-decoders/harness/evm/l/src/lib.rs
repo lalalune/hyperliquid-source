@@ -154,8 +154,32 @@ mod node;
 #[cfg(not(feature = "wire-only"))]
 pub use node::*;
 
+#[cfg(not(feature = "json"))]
 #[inline(never)]
 fn use_it<'a, T: Deserialize<'a>>(b: &'a [u8]) { let _ = std::hint::black_box(rmp_serde::from_slice::<T>(b)); }
+#[cfg(feature = "json")]
+fn use_it<'a, T: Deserialize<'a>>(b: &'a [u8]) { let _ = std::hint::black_box(serde_json::from_str::<T>(std::str::from_utf8(b).unwrap_or(""))); }
+
+/// More readers of the same field types. Whether a nested decoder stays a function of its own depends on them.
+#[derive(Deserialize)]
+pub struct Nested { pub a: EvmState, pub b: EvmState, pub c: Token, pub d: Token, pub e: Vec<SystemTxWire>, pub f: Vec<SystemTxWire>, pub g: EvmBlock, pub h: BuildBlockContext }
+
+/// More users of the drop of `io::Error`; #115 has copies of the JSON readers with and without its inlining.
+#[cfg(feature = "io-drop-value")]
+pub trait DropsIoError {
+    fn one<T>(&mut self, p: *mut std::io::Error);
+    fn two<T>(&mut self, p: *mut [std::io::Error; 2]);
+}
+/// Implemented for a serde_json type so that rustc places the functions in the codegen unit of the serde_json code.
+#[cfg(feature = "io-drop-value")]
+type Reader = serde_json::Deserializer<serde_json::de::StrRead<'static>>;
+#[cfg(feature = "io-drop-value")]
+impl DropsIoError for Reader {
+    #[inline(never)]
+    fn one<T>(&mut self, p: *mut std::io::Error) { std::hint::black_box(size_of::<T>()); unsafe { std::ptr::drop_in_place(p) } }
+    #[inline(never)]
+    fn two<T>(&mut self, p: *mut [std::io::Error; 2]) { std::hint::black_box(size_of::<T>()); unsafe { std::ptr::drop_in_place(p) } }
+}
 /// Wire records only.
 fn wire_records(b: &[u8]) {
     let mut de = rmp_serde::Deserializer::from_read_ref(b);
@@ -172,6 +196,11 @@ pub fn exercise_all(b: &[u8]) { wire_records(b); }
 #[cfg(not(feature = "wire-only"))]
 #[inline(never)]
 pub fn exercise_all(b: &[u8]) {
+    #[cfg(feature = "io-drop-value")]
+    std::hint::black_box([<Reader as DropsIoError>::one::<u8> as *const (), <Reader as DropsIoError>::two::<u8> as *const ()]);
+    #[cfg(feature = "nested")]
+    use_it::<Nested>(b);
+    #[cfg(not(feature = "json"))]
     state::exercise_all(b);
     wire_records(b);
     use_it::<VecDeque<L1ToEvmErc20Transfer>>(b);

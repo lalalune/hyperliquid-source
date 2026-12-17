@@ -1,0 +1,25 @@
+rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 capstone 5.0.7
+python3 -B research/work-items/RE-009-node115-abci-history-iterator-cleanup/verify.py
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+verified calls {'0x2dd0277': ['0x2dd0070', 'e8842e5aff', '0x2373100'], '0x2dd0297': ['0x2dd0070', 'e884bd6aff', '0x247c020'], '0x237336e': ['0x2373100', 'e85de41000', '0x24817d0'], '0x237338a': ['0x2373100', 'e841e41000', '0x24817d0'], '0x2373301': ['0x2373100', 'e8da650c00', '0x24398e0'], '0x23733f1': ['0x2373100', 'e8ea640c00', '0x24398e0']}
+0x24817d0 123 raw 99 outside RELA 99 / 99 fields 6
+0x24398e0 216 raw 195 outside RELA 192 / 192 fields 6
+0x24344c0 98 raw 92 outside RELA 86 / 86 fields 3
+0x247c020 206 raw 182 outside RELA 182 / 182 fields 6
+0x2428250 139 raw 136 outside RELA 135 / 135 fields 1
+0x2443690 938 raw 906 outside RELA 906 / 906 fields 8
+0x2447f90 938 raw 906 outside RELA 906 / 906 fields 8
+collect extent mismatch 706 / 819
+64-byte value rejected [118]
+opcode and displacement mutations detected, two builds, CFI and LSDA verified
+bodies.bin 095f8955ad0ea44803eb8b07e0b4b6ea0172265a67087e445f9538e4ba507fc3
+compiled.json 94c778674e24fbb765700f559e9ef5cc4f81c2891592a489afbe4ab68dff4618
+exit 0

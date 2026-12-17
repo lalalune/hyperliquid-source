@@ -1,0 +1,15 @@
+Exploratory checks, not successful validation:
+1. Structural comparison initially treated Capstone's two-byte padding as
+   "xchg ax, ax" only. Capstone emits "nop"; comparison failed in group region.
+   Corrected neutral-padding recognition, then all regions compared.
+2. Two-build equality initially failed at executable equality (objects equal).
+   Compiler diagnostic paths contained distinct temporary source directories.
+   Added --remap-path-prefix for each directory; both full objects/executables
+   then compare byte-for-byte.
+3. The key-last-word mutant failed to compile when raw-pointer slicing relied
+   on an implicit autoref. It was replaced with explicit (&*row_key)/(&*key)
+   references. The authored baseline had already built and passed its cases.
+4. A redundant timeout 60 git fetch origin main returned 124 without output.
+   The original required fetch succeeded and created the new branch at 120f09890.
+5. Two resumed final fetch attempts failed with exit 128: unable to create
+   .git/shallow.lock (file exists). No lock removed or history rewritten.

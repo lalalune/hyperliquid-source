@@ -78,3 +78,18 @@ python3 tools/byte_window_overlaps.py
 
 Runtime logs: [Offline comparisons, controls and tests](offline.log).
 The captured node was read as data only.
+
+## Production iterator integration
+
+At `b659f4b9ef` the production margin table already implements reverse
+iteration. A second implementation in the comparison was incompatible with
+the shared type. The comparison now consumes the production iterator. An
+additional test checks that `tier_for_leverage` and the independent loop
+return the very same borrowed row, or both miss, for each request from 0
+through 256 and for `u32::MAX` in both representations, populated and empty.
+
+Two clean release builds retained the exact 895-byte comparison body, CFI,
+call bindings, and 879 equal non-relocation bytes. Only the Rust symbol hash
+changed in the exported record. The original record is retained in
+`records-before-integration.json` alongside the original offline log.
+This does not extend the counted window.

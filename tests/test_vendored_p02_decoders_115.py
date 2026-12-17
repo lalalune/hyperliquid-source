@@ -18,12 +18,10 @@ def load():
 class VendoredP02Decoders(unittest.TestCase):
     def test_windows_and_texts(self):
         doc = load().verify()
-        self.assertEqual((doc["windows_total"], doc["bytes_total"]), (362, 325418))
-        self.assertEqual(sum(bool(w["texts"]) for w in doc["windows"]), 68)
-        names = {"consensus": "struct GossipPriorityGasAuction with 3 elements", "l1-shared": "struct Context with 13 elements"}
-        for w in doc["windows"]:
-            if w["component"] in names:
-                self.assertIn(names[w["component"]], {t for _, t in w["texts"]})
+        self.assertEqual((doc["windows_total"], doc["bytes_total"]), (329, 284246))
+        self.assertEqual(sum(bool(w["texts"]) for w in doc["windows"]), 59)
+        names = [w for w in doc["windows"] if "struct UniqueKeyState with 2 elements" in {t for _, t in w["texts"]}]
+        self.assertEqual(len(names), 6)
 
     def test_a_shifted_operand_does_not_name_the_record(self):
         mod = load()

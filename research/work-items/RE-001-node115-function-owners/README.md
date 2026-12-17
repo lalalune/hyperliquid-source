@@ -170,7 +170,7 @@ none of them, 233 have only a lead towards one claimant, and 251 stay open. `dou
 
 ## Windows under a questionable owner
 
-Nothing was moved. `proposed-moves.tsv` lists each window with its evidence.
+The tables move nothing; `proposed-moves.tsv` lists each window with its evidence. The review under *Moves made after review* acted on the first two kinds.
 
 | Kind | Windows |
 | --- | ---: |
@@ -203,6 +203,27 @@ Nothing was moved. `proposed-moves.tsv` lists each window with its evidence.
 parts of the exchange state, but by the rejected rule above that is not enough to give them to exchange.
 
 `gaps.tsv` lists the `.text` ranges that no frame record covers. No owner is given for them.
+
+## Moves made after review
+
+The 89 windows whose own source file or type path names another component (`other component, source file` and `other component, type table` above) were
+reviewed one by one. `move-review.tsv` gives the verdict and the reason for each.
+
+- 83 hold. 74 changed owner here, all with their component field and label; ids, extents, sources and evidence are unchanged. The other 9 (NoVoter and
+  Round, consensus to l1-shared) had already been moved by RE-008-node115-consensus-owner-corrections. Two of the 74 are alloy `LogData` functions: they are filed
+  under foundation with the `vendored-crates` tag, like the two other LogData windows.
+- 6 do not hold, and the type table was wrong for them. `Mempool` is the l1 EVM mempool held by `BuildBlockContext`, not `node/src/consensus/mempool.rs`, so its
+  three decoders stay with evm. `ErrDurGuard` is decoded from Exchange and Oracle in l1, which the node crate cannot be part of; its three decoders stay with foundation.
+- 4 moves rest only on Locations of one file, which an inlined callee could also bring: `0x38c2580` (evm/hash.rs), `0x3915d30` (evm_db.rs), `0x3c43150`
+  (perp_meta.rs) and `0x446bf60` (oracle.rs). For three of them the windows next to them in address order are registered to the new owner, which supports the
+  move without proving it. `0x3915d30` has mixed neighbours.
+
+`moved-windows.tsv` lists every window this packet moved with its old component, dependency tag and label. Packets built before a move select their
+inputs by component. `moved.py` `restore()` gives them the registry as they saw it, so their replays still reproduce. These scripts and tests call it:
+`RE-001-i3925-vaults-relocations`, `RE-004-node115-assets-mapped-inventory`, `RE-006-i3915-orderbook-relocations-wave1`, `RE-007-i3916-risk-relocations`,
+`RE-007-node115-dex-registry-cgu-unwind-identity`, `RE-001-i3928-staking-relocations`, `RE-009-i3910-storage-relocations-wave4`,
+`RE-009-i3923-abci-relocations-wave2-115`, `RE-009-i3928-staking-relocations-wave2-115`, and the tests of the alt state decoders, the exact-copy registration and
+the order-book FDE rebuild. The staking identity batch 17 test now expects exchange for its one moved window.
 
 ## What this does not show
 

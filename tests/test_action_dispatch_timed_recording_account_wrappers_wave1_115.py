@@ -36,9 +36,48 @@ class TimedRecordingAccountWrappersWave1Test(unittest.TestCase):
         img = X.load_image()
         blob, doc, _ = mod.build_all(img)
         self.assertEqual((PACKET / "rebuilt.hex").read_text(), blob.hex() + "\n")
-        self.assertEqual(json.loads((PACKET / "records.json").read_text()), doc)
+        mod.verify_report((PACKET / "records.json").read_bytes(), doc)
         self.assertEqual(len(doc["records"]), 52)
         self.assertEqual(sum(r["size"] for r in doc["records"]), 102748)
+
+    def test_relocation_suffix_mapping(self) -> None:
+        mod = load_verify()
+        archived = (PACKET / "records.json").read_bytes()
+        fresh = json.loads(archived)
+        self.assertEqual(mod.verify_report(archived, fresh), {})
+        fields = [rel for row in fresh["records"] for rel in row["relocations"]]
+        old = "16127630586317816639"
+        new = "10626539269407320459"
+        group = [r for r in fields if r["symbol"].endswith(".llvm." + old)]
+        self.assertEqual(len(group), 104)
+        for rel in group:
+            rel["symbol"] = rel["symbol"].removesuffix(old) + new
+        self.assertEqual(mod.verify_report(archived, fresh), {old: new})
+        self.assertTrue(all(r["symbol"].endswith(new) for r in group))
+
+        def reject(field, key, value):
+            original = field[key]
+            field[key] = value
+            try:
+                with self.assertRaises(ValueError):
+                    mod.verify_report(archived, fresh)
+            finally:
+                field[key] = original
+
+        r = group[0]
+        reject(r, "symbol", r["symbol"].removesuffix(new) + old)
+        reject(r, "symbol", "another_helper.llvm." + new)
+        reject(r, "symbol", r["symbol"] + ".1")
+        reject(r, "symbol", r["symbol"].removesuffix(new) + str(1 << 64))
+        reject(r, "target_va", r["target_va"] + 1)
+        reject(r, "offset", r["offset"] + 1)
+        reject(r, "addend", 0)
+        reject(r, "width", 8)
+        reject(fresh["records"][0], "symbol", "wrong_wrapper.llvm." + new)
+        for rel in group:
+            rel["symbol"] = rel["symbol"].removesuffix(new) + "7858585649275580724"
+        with self.assertRaisesRegex(ValueError, "colliding"):
+            mod.verify_report(archived, fresh)
 
     def test_negative_corruption_controls_rejected(self) -> None:
         mod = load_verify()

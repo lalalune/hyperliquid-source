@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Select, register and recheck the family-A record decoders of node #115.
 
-census.py --write STATE_OBJDIR WIRES_OBJDIR   compare both builds with the starts listed in plan.json
+census.py --write OBJDIR...                    compare builds (state, second, wires) with the starts in plan.json
 census.py --register                          write this packet's own registry shard
-census.py --verify [--rebuild STATE_OBJDIR WIRES_OBJDIR]
+census.py --verify [--rebuild OBJDIR...]
 """
 import argparse, collections, hashlib, importlib.util, json, re, struct, sys
 from pathlib import Path
@@ -23,20 +23,25 @@ def wanted():
     return plan, {int(a, 16): (r['type'], r['component']) for r in plan['records'] for a in r['starts']}
 
 
+def names(plan, kind):
+    """Symbol names accepted for a record: its own, and wrappers whose reader inlines it (plan 'also')."""
+    return [kind] + next(r.get('also', []) for r in plan['records'] if r['type'] == kind)
+
+
 def pairs(t, dirs):
     """{start: [(object, function, symbol)]}: equal outside relocated fields, and the symbol names the claimed record."""
-    want = wanted()[1]
+    plan, want = wanted()
     sizes = {t.fde[a] - a for a in want}
     out = collections.defaultdict(list)
-    for d, crate in zip(dirs, CRATES):
+    for d in dirs:
         rows = []
-        for p in base.objects(d, crate):
+        for p in [p for crate in CRATES for p in base.objects(d, crate)]:
             o = base.Obj(p)
             rows += [(o, f) for f in o.funcs if len(f[1]) in sizes and all(k in base.PC + base.GOT for _, k, _, _ in f[2])]
         for (o, f), name in zip(rows, base.demangle([f[0] for _, f in rows])):
             masked = {x + i for x, *_ in f[2] for i in range(4)}
             for a, (kind, _) in want.items():
-                if t.fde[a] - a != len(f[1]) or not re.search(r'\b' + kind + r'\b', name):
+                if t.fde[a] - a != len(f[1]) or not any(re.search(r'\b' + n + r'\b', name) for n in names(plan, kind)):
                     continue
                 b = t.read(a, len(f[1]))
                 if all(x == y or i in masked for i, (x, y) in enumerate(zip(f[1], b))):
@@ -132,10 +137,10 @@ def verify(dirs=None):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser()
-    p.add_argument('--write', nargs=2)
+    p.add_argument('--write', nargs='+')
     p.add_argument('--register', action='store_true')
     p.add_argument('--verify', action='store_true')
-    p.add_argument('--rebuild', nargs=2)
+    p.add_argument('--rebuild', nargs='+')
     a = p.parse_args()
     if a.write:
         write(a.write)

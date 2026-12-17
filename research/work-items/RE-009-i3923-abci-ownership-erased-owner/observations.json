@@ -1,0 +1,114 @@
+{
+  "target": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": {
+    "fde": 19204240,
+    "cie": 17028612,
+    "start": 63898112,
+    "end": 63898247,
+    "lsda": 3148808
+  },
+  "body_sha256": "7ef4dc888368a86e66104ba3157acd6fe579ef5a4dd256272f6bcfc444db6c4c",
+  "capstone": "5.0.7",
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "release_got": "0x64df4a0",
+  "release_target": "0x635de30",
+  "release_slot_file_value": 0,
+  "release_relocation": {
+    "r_offset": 105772192,
+    "r_info": 8,
+    "r_info_sym": 0,
+    "r_info_type": 8,
+    "r_addend": 104193584
+  },
+  "caller_site": "0x3c2f31b",
+  "caller_offsets": [
+    "0x2758",
+    "0x2760"
+  ],
+  "lsda_bytes": "ffff0108180552001d6a0000",
+  "lsda_rows": [
+    [
+      24,
+      5,
+      82,
+      0
+    ],
+    [
+      29,
+      106,
+      0,
+      0
+    ]
+  ],
+  "builds": [
+    {
+      "source": "owner.rs",
+      "length": 104,
+      "sha256": "b198fb4df720a2b07e45e51459258c936b5a71e98d5adffda657cfb43108a722",
+      "status": "extent-mismatch",
+      "relocations": [
+        {
+          "offset": 72,
+          "type": 9,
+          "symbol": "release",
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "type": 4,
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "type": 4,
+          "symbol": "_Unwind_Resume",
+          "addend": -4
+        }
+      ],
+      "normal_prefix_bytes": 82,
+      "unmasked_prefix_equal": 78,
+      "nonrelocation_corruptions_rejected": 78,
+      "edge_corruptions_rejected": 2
+    },
+    {
+      "source": "boxed.rs",
+      "length": 104,
+      "sha256": "b198fb4df720a2b07e45e51459258c936b5a71e98d5adffda657cfb43108a722",
+      "status": "extent-mismatch",
+      "relocations": [
+        {
+          "offset": 72,
+          "type": 9,
+          "symbol": "release",
+          "addend": -4
+        },
+        {
+          "offset": 92,
+          "type": 4,
+          "symbol": "",
+          "addend": -4
+        },
+        {
+          "offset": 100,
+          "type": 4,
+          "symbol": "_Unwind_Resume",
+          "addend": -4
+        }
+      ],
+      "normal_prefix_bytes": 82,
+      "unmasked_prefix_equal": 78,
+      "nonrelocation_corruptions_rejected": 78,
+      "edge_corruptions_rejected": 2
+    }
+  ],
+  "rust_tests": "\nrunning 3 tests\ntest tests::absent_does_not_read_vtable ... ok\ntest tests::allocation_boundaries_and_unwind_order ... ok\ntest tests::zero_sized_still_drops_but_never_releases ... ok\n\ntest result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n\n",
+  "caller_replay": "{\"status\": \"PASS\", \"cleanup_calls\": 29, \"copied_objects\": 10, \"instruction_mutants_rejected\": 140, \"lsda_mutants_rejected\": 29, \"boundary_controls\": 8}",
+  "boundary_controls": 6,
+  "dependencies": {
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2",
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "research/work-items/RE-009-i3923-abci-ownership-unwind-staging/replay.py": "1f941b30cc6341b3d85f7d47e4a5515d14f519d60607a25817ec619070147259",
+    "research/work-items/RE-009-i3923-abci-ownership-unwind-staging/observations.json": "5dec9844489b9a2472108e74974529456c115ce5fbc1ccb63267ac750373416f"
+  }
+}

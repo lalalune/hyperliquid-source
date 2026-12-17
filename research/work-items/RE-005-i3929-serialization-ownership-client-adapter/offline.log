@@ -1,0 +1,35 @@
+$ git rev-parse HEAD
+b2ebe0cd1d76501f989f9c9251794657670d54b6
+exit=0
+$ rustc --version --verbose
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+exit=0
+$ python3 -B research/work-items/RE-005-i3929-serialization-ownership-client-adapter/replay.py
+PASS: 74/74 raw-equal bytes, no masks; two identical objects; 16384 Rust boundary cases; 77 rejected controls
+exit=0
+$ git diff --check
+exit=0
+$ (cd research/work-items/RE-005-i3929-serialization-ownership-client-adapter && python3 -B replay.py)
+PASS: 74/74 raw-equal bytes, no masks; two identical objects; 16384 Rust boundary cases; 77 rejected controls
+exit=0
+$ make doctor verify > work/worker3-final-doctor-verify.log 2>&1
+exit=0 (completed earlier in this session)
+log_sha256=b6265605c3ad071ad45f4c78b6c8f403c8b55efa907146cc74b4ff25ae5e6fe3
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10455 evidence-packet manifests and 75534 entries (1 grandfathered rows reference no committed file).

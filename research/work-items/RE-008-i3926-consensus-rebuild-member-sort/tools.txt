@@ -1,0 +1,23 @@
+Authorized checkout: /home/user/jobs/2 on bx_4hs5n969
+Source base: c30b4f3c9aab35aa563c994d3ffc338a6955d6de
+Final fetched main: b2e0fbe83da214435193396931804cbf71e77480
+make doctor verify: exit 0 (work/worker10-doctor-verify.log)
+make reproduce: exit 0 (work/worker10-member-sort-reproduce.log)
+Initial final verify: exit 2; verify_packets: Packet file digest mismatch: ../../../src/node115-execution-order/lib.rs
+Resolution: restored unchanged lib.rs; moved new implementation/tests into this packet.
+Final make verify: exit 0 (work/worker10-member-sort-final-verify.log)
+Final focused replay: exit 0; static checks normal/-O; 21 existing crate tests and 4 new packet tests, each debug/release; Clippy -D warnings passed.
+Final full suite/catalogue: coordinator-owned, not run here.
+Final git fetch origin main: exit 0, updated 42a0081a4 to b2e0fbe83.
+Concurrent bounded fetch retry: timeout 30 git fetch origin main exited 124 with empty output; original fetch subsequently completed successfully.
+No captured binary execution; no normalization masks; 0/1 raw equal comparison, unequal full extents 340 source/326 target.
+Python 3.12.3
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+Capstone 5.0.7; pyelftools 0.33
+Verified 9658 evidence-packet manifests and 70591 entries (1 grandfathered rows reference no committed file).

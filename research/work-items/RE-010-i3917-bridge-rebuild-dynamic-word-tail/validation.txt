@@ -1,0 +1,12 @@
+PASS node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: complete 279-byte target helper, 78 instructions, 5 helper/data references
+PASS two fresh builds: 330 bytes; extent mismatch vs 279, retained without aligned credit
+PASS 4128 independent byte-stream fixtures, 4128 second appends, 9 length-width controls, 256 composed withdrawals, 22 static rejection controls
+Static-only captured artifact; authored Rust tests only; no signing, emulation, or gates.
+make doctor verify > work/worker32-doctor-verify.log 2>&1: exit 0 (baseline)
+make reproduce > work/worker32-tail-reproduce.log 2>&1: exit 0
+CARGO_TARGET_DIR="$PWD/work/worker32/tail-tests" CARGO_BUILD_JOBS=2 cargo +1.95.0 test --offline --locked --manifest-path src/node115-bridge-word-flatten/Cargo.toml -- --test-threads=2: exit 0, 3 tests passed
+Intermediate make verify failed: Packet file digest mismatch: src/node115-bridge-word-flatten/src/lib.rs
+Resolution: restore lib.rs exactly; retain independent implementation in this new packet; no prior manifest edited.
+Final make verify > work/worker32-tail-final-verify.log 2>&1: exit 0; 9666 manifests and 70650 entries verified (1 preexisting grandfathered entry).
+Final no-argument replay.py > work/worker32-tail-final-replay.log 2>&1: exit 0; tracked files unchanged.
+git diff --cached --check: exit 0.

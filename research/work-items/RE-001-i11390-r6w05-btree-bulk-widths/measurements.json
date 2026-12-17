@@ -1,0 +1,2987 @@
+{
+  "coordinate_system": "ELF virtual address",
+  "layout_observations": {
+    "capacity": 11,
+    "edges": 1072,
+    "internal_allocation": 1168,
+    "key_base": 704,
+    "key_stride": 32,
+    "leaf_allocation": 1072,
+    "length": 1066,
+    "parent": 1056,
+    "parent_index": 1064,
+    "value_base": 0,
+    "value_stride": 64
+  },
+  "negative_controls": [
+    {
+      "mutation_va": "0x1cfc9b0",
+      "rejected": true
+    },
+    {
+      "mutation_va": "0x1cfc9d5",
+      "rejected": true
+    },
+    {
+      "mutation_va": "0x1cfcba1",
+      "rejected": true
+    },
+    {
+      "mutation_va": "0x1cfcbc8",
+      "rejected": true
+    },
+    {
+      "mutation": "truncate final ud2",
+      "rejected": true
+    }
+  ],
+  "one_level_reference_comparison": [
+    {
+      "changed_referents": [
+        {
+          "first": "0x1c5d3b0",
+          "first_fde_length": 91,
+          "first_fields": [
+            {
+              "kind": "external-control",
+              "offset": 23,
+              "size": 4,
+              "target": "0x2826ac0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 52,
+              "size": 4,
+              "target": "0x1c560a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 73,
+              "size": 4,
+              "target": "0x1c560a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 81,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 87,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "first_sha256": "544910d6f2503dcda4477075de2f5de206f128fc1771170b32c41e812c30342a",
+          "kind": "external-control",
+          "normalized_equal": true,
+          "offset": 3519,
+          "other": "0x1c5c640",
+          "other_fde_length": 91,
+          "other_fields": [
+            {
+              "kind": "external-control",
+              "offset": 23,
+              "size": 4,
+              "target": "0x2826ac0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 52,
+              "size": 4,
+              "target": "0x1c560a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 73,
+              "size": 4,
+              "target": "0x1c560a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 81,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 87,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "other_sha256": "d14d8b35dd974102abf08c2602b5f23060868664dd09207dadcbfbb79314fe6f",
+          "raw_equal": false
+        }
+      ],
+      "sibling": "0x1d3caf0"
+    },
+    {
+      "changed_referents": [
+        {
+          "first": "0x24444f0",
+          "first_fde_length": 938,
+          "first_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 233,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 302,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 499,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 904,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 911,
+              "size": 4,
+              "target": "0x642fba8"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 917,
+              "size": 4,
+              "target": "0x64df830"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 926,
+              "size": 4,
+              "target": "0x642fc20"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 932,
+              "size": 4,
+              "target": "0x64df830"
+            }
+          ],
+          "first_sha256": "94584c72bd9cab520c0e7205e4aecdf29e9a2a8204833b7521d82b26c4ea1570",
+          "kind": "external-control",
+          "normalized_equal": true,
+          "offset": 919,
+          "other": "0x51dfbc0",
+          "other_fde_length": 938,
+          "other_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 233,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 302,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 499,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 904,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 911,
+              "size": 4,
+              "target": "0x64a36e8"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 917,
+              "size": 4,
+              "target": "0x64df830"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 926,
+              "size": 4,
+              "target": "0x64a37a8"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 932,
+              "size": 4,
+              "target": "0x64df830"
+            }
+          ],
+          "other_sha256": "2b86fe6b41da478b54b4bce0c2248eaaf5a77f0ebecf1f6c98ebea0ab8bc4231",
+          "raw_equal": false
+        },
+        {
+          "first": "0x2448aa0",
+          "first_fde_length": 938,
+          "first_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 229,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 298,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 499,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 904,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 911,
+              "size": 4,
+              "target": "0x642fba8"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 917,
+              "size": 4,
+              "target": "0x64df830"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 926,
+              "size": 4,
+              "target": "0x642fc20"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 932,
+              "size": 4,
+              "target": "0x64df830"
+            }
+          ],
+          "first_sha256": "14d3d25749bd9a1545ae8b02ceae06568036e479006b7172cff3cdf3418d41b8",
+          "kind": "external-control",
+          "normalized_equal": true,
+          "offset": 1127,
+          "other": "0x51dda90",
+          "other_fde_length": 938,
+          "other_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 229,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 298,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 499,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 904,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 911,
+              "size": 4,
+              "target": "0x64a36e8"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 917,
+              "size": 4,
+              "target": "0x64df830"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 926,
+              "size": 4,
+              "target": "0x64a37a8"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 932,
+              "size": 4,
+              "target": "0x64df830"
+            }
+          ],
+          "other_sha256": "b6920c3adf7c4ce66354e0bcb2a854b39c80a124c5107899bc33d23bc2fbb1c9",
+          "raw_equal": false
+        },
+        {
+          "first": "0x2826ac0",
+          "first_fde_length": 192,
+          "first_fields": [
+            {
+              "kind": "external-control",
+              "offset": 62,
+              "size": 4,
+              "target": "0x277ab00"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 104,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 141,
+              "size": 4,
+              "target": "0x277ab00"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 174,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 182,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 188,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "first_sha256": "16db76594ddfb037ac66a0136111afbf2cdca255bc0d07ecf967977279355962",
+          "kind": "external-control",
+          "normalized_equal": true,
+          "offset": 2275,
+          "other": "0x59d3350",
+          "other_fde_length": 192,
+          "other_fields": [
+            {
+              "kind": "external-control",
+              "offset": 62,
+              "size": 4,
+              "target": "0x594d6e0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 104,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 141,
+              "size": 4,
+              "target": "0x594d6e0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 174,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 182,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 188,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "other_sha256": "70f237d72cdb623ab2ef6353fc9550f0351ecc395e12358797c2542fa807f324",
+          "raw_equal": false
+        },
+        {
+          "first": "0x5cd6a8",
+          "kind": "rip-memory",
+          "offset": 3265,
+          "other": "0x913338"
+        },
+        {
+          "first": "0x641fa70",
+          "kind": "rip-memory",
+          "offset": 3272,
+          "other": "0x649a468"
+        },
+        {
+          "first": "0x5cd888",
+          "kind": "rip-memory",
+          "offset": 3308,
+          "other": "0x913518"
+        },
+        {
+          "first": "0x641fbd8",
+          "kind": "rip-memory",
+          "offset": 3315,
+          "other": "0x649a5d0"
+        },
+        {
+          "first": "0x641fae8",
+          "kind": "rip-memory",
+          "offset": 3358,
+          "other": "0x649a4e0"
+        },
+        {
+          "first": "0x641fb00",
+          "kind": "rip-memory",
+          "offset": 3396,
+          "other": "0x649a4f8"
+        },
+        {
+          "first": "0x26aa660",
+          "first_fde_length": 171,
+          "first_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 98,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 151,
+              "size": 4,
+              "target": "0x2448aa0"
+            }
+          ],
+          "first_sha256": "786591428901f2184e06d8c76b63c0ffdfd255f7acd9a89b85fe20c9b6a97688",
+          "kind": "external-control",
+          "normalized_equal": true,
+          "offset": 3461,
+          "other": "0x4de9140",
+          "other_fde_length": 171,
+          "other_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 98,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 151,
+              "size": 4,
+              "target": "0x51dda90"
+            }
+          ],
+          "other_sha256": "8f03f0eb25597fdaa1bd37c5e09a991a41e1e21b340d34eb57edfb17fb725a8e",
+          "raw_equal": false
+        },
+        {
+          "first": "0x1c560a0",
+          "first_fde_length": 362,
+          "first_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 99,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 151,
+              "size": 4,
+              "target": "0x24444f0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 274,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 311,
+              "size": 4,
+              "target": "0x2448aa0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 344,
+              "size": 4,
+              "target": "0x1c54b20"
+            },
+            {
+              "kind": "external-control",
+              "offset": 352,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 358,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "first_sha256": "45852186f583718a29c6c4acdcd291506e45ea6d67b564f1563a7f4b4d5cfff6",
+          "kind": "external-control",
+          "normalized_equal": true,
+          "offset": 3485,
+          "other": "0x4c2ba80",
+          "other_fde_length": 362,
+          "other_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 99,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 151,
+              "size": 4,
+              "target": "0x51dfbc0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 274,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 311,
+              "size": 4,
+              "target": "0x51dda90"
+            },
+            {
+              "kind": "external-control",
+              "offset": 344,
+              "size": 4,
+              "target": "0x4c2a280"
+            },
+            {
+              "kind": "external-control",
+              "offset": 352,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 358,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "other_sha256": "f65024750a8bcd0c7f380a53762e83009eb537859c34ec08f9d5e8cec6432fee",
+          "raw_equal": false
+        },
+        {
+          "first": "0x1c560a0",
+          "first_fde_length": 362,
+          "first_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 99,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 151,
+              "size": 4,
+              "target": "0x24444f0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 274,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 311,
+              "size": 4,
+              "target": "0x2448aa0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 344,
+              "size": 4,
+              "target": "0x1c54b20"
+            },
+            {
+              "kind": "external-control",
+              "offset": 352,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 358,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "first_sha256": "45852186f583718a29c6c4acdcd291506e45ea6d67b564f1563a7f4b4d5cfff6",
+          "kind": "external-control",
+          "normalized_equal": true,
+          "offset": 3506,
+          "other": "0x4c2ba80",
+          "other_fde_length": 362,
+          "other_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 99,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 151,
+              "size": 4,
+              "target": "0x51dfbc0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 274,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 311,
+              "size": 4,
+              "target": "0x51dda90"
+            },
+            {
+              "kind": "external-control",
+              "offset": 344,
+              "size": 4,
+              "target": "0x4c2a280"
+            },
+            {
+              "kind": "external-control",
+              "offset": 352,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 358,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "other_sha256": "f65024750a8bcd0c7f380a53762e83009eb537859c34ec08f9d5e8cec6432fee",
+          "raw_equal": false
+        },
+        {
+          "first": "0x1c5d3b0",
+          "first_fde_length": 91,
+          "first_fields": [
+            {
+              "kind": "external-control",
+              "offset": 23,
+              "size": 4,
+              "target": "0x2826ac0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 52,
+              "size": 4,
+              "target": "0x1c560a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 73,
+              "size": 4,
+              "target": "0x1c560a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 81,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 87,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "first_sha256": "544910d6f2503dcda4477075de2f5de206f128fc1771170b32c41e812c30342a",
+          "kind": "external-control",
+          "normalized_equal": true,
+          "offset": 3519,
+          "other": "0x4c329a0",
+          "other_fde_length": 91,
+          "other_fields": [
+            {
+              "kind": "external-control",
+              "offset": 23,
+              "size": 4,
+              "target": "0x59d3350"
+            },
+            {
+              "kind": "external-control",
+              "offset": 52,
+              "size": 4,
+              "target": "0x4c2ba80"
+            },
+            {
+              "kind": "external-control",
+              "offset": 73,
+              "size": 4,
+              "target": "0x4c2ba80"
+            },
+            {
+              "kind": "external-control",
+              "offset": 81,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 87,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "other_sha256": "92463189e93cf3c9c31d871b02313611d909a0572c8140e59a621ce970142e37",
+          "raw_equal": false
+        }
+      ],
+      "sibling": "0x4cccd80"
+    },
+    {
+      "changed_referents": [
+        {
+          "first": "0x24444f0",
+          "first_fde_length": 938,
+          "first_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 233,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 302,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 499,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 904,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 911,
+              "size": 4,
+              "target": "0x642fba8"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 917,
+              "size": 4,
+              "target": "0x64df830"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 926,
+              "size": 4,
+              "target": "0x642fc20"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 932,
+              "size": 4,
+              "target": "0x64df830"
+            }
+          ],
+          "first_sha256": "94584c72bd9cab520c0e7205e4aecdf29e9a2a8204833b7521d82b26c4ea1570",
+          "kind": "external-control",
+          "normalized_equal": true,
+          "offset": 919,
+          "other": "0x51dfbc0",
+          "other_fde_length": 938,
+          "other_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 233,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 302,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 499,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 904,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 911,
+              "size": 4,
+              "target": "0x64a36e8"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 917,
+              "size": 4,
+              "target": "0x64df830"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 926,
+              "size": 4,
+              "target": "0x64a37a8"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 932,
+              "size": 4,
+              "target": "0x64df830"
+            }
+          ],
+          "other_sha256": "2b86fe6b41da478b54b4bce0c2248eaaf5a77f0ebecf1f6c98ebea0ab8bc4231",
+          "raw_equal": false
+        },
+        {
+          "first": "0x2448aa0",
+          "first_fde_length": 938,
+          "first_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 229,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 298,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 499,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 904,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 911,
+              "size": 4,
+              "target": "0x642fba8"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 917,
+              "size": 4,
+              "target": "0x64df830"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 926,
+              "size": 4,
+              "target": "0x642fc20"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 932,
+              "size": 4,
+              "target": "0x64df830"
+            }
+          ],
+          "first_sha256": "14d3d25749bd9a1545ae8b02ceae06568036e479006b7172cff3cdf3418d41b8",
+          "kind": "external-control",
+          "normalized_equal": true,
+          "offset": 1127,
+          "other": "0x51dda90",
+          "other_fde_length": 938,
+          "other_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 229,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 298,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 499,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 904,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 911,
+              "size": 4,
+              "target": "0x64a36e8"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 917,
+              "size": 4,
+              "target": "0x64df830"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 926,
+              "size": 4,
+              "target": "0x64a37a8"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 932,
+              "size": 4,
+              "target": "0x64df830"
+            }
+          ],
+          "other_sha256": "b6920c3adf7c4ce66354e0bcb2a854b39c80a124c5107899bc33d23bc2fbb1c9",
+          "raw_equal": false
+        },
+        {
+          "first": "0x2826ac0",
+          "first_fde_length": 192,
+          "first_fields": [
+            {
+              "kind": "external-control",
+              "offset": 62,
+              "size": 4,
+              "target": "0x277ab00"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 104,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 141,
+              "size": 4,
+              "target": "0x277ab00"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 174,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 182,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 188,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "first_sha256": "16db76594ddfb037ac66a0136111afbf2cdca255bc0d07ecf967977279355962",
+          "kind": "external-control",
+          "normalized_equal": true,
+          "offset": 2275,
+          "other": "0x59d3350",
+          "other_fde_length": 192,
+          "other_fields": [
+            {
+              "kind": "external-control",
+              "offset": 62,
+              "size": 4,
+              "target": "0x594d6e0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 104,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 141,
+              "size": 4,
+              "target": "0x594d6e0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 174,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 182,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 188,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "other_sha256": "70f237d72cdb623ab2ef6353fc9550f0351ecc395e12358797c2542fa807f324",
+          "raw_equal": false
+        },
+        {
+          "first": "0x5cd6a8",
+          "kind": "rip-memory",
+          "offset": 3265,
+          "other": "0x913338"
+        },
+        {
+          "first": "0x641fa70",
+          "kind": "rip-memory",
+          "offset": 3272,
+          "other": "0x649a468"
+        },
+        {
+          "first": "0x5cd888",
+          "kind": "rip-memory",
+          "offset": 3308,
+          "other": "0x913518"
+        },
+        {
+          "first": "0x641fbd8",
+          "kind": "rip-memory",
+          "offset": 3315,
+          "other": "0x649a5d0"
+        },
+        {
+          "first": "0x641fae8",
+          "kind": "rip-memory",
+          "offset": 3358,
+          "other": "0x649a4e0"
+        },
+        {
+          "first": "0x641fb00",
+          "kind": "rip-memory",
+          "offset": 3396,
+          "other": "0x649a4f8"
+        },
+        {
+          "first": "0x26aa660",
+          "first_fde_length": 171,
+          "first_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 98,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 151,
+              "size": 4,
+              "target": "0x2448aa0"
+            }
+          ],
+          "first_sha256": "786591428901f2184e06d8c76b63c0ffdfd255f7acd9a89b85fe20c9b6a97688",
+          "kind": "external-control",
+          "normalized_equal": true,
+          "offset": 3461,
+          "other": "0x4de9140",
+          "other_fde_length": 171,
+          "other_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 98,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 151,
+              "size": 4,
+              "target": "0x51dda90"
+            }
+          ],
+          "other_sha256": "8f03f0eb25597fdaa1bd37c5e09a991a41e1e21b340d34eb57edfb17fb725a8e",
+          "raw_equal": false
+        },
+        {
+          "first": "0x1c560a0",
+          "first_fde_length": 362,
+          "first_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 99,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 151,
+              "size": 4,
+              "target": "0x24444f0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 274,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 311,
+              "size": 4,
+              "target": "0x2448aa0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 344,
+              "size": 4,
+              "target": "0x1c54b20"
+            },
+            {
+              "kind": "external-control",
+              "offset": 352,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 358,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "first_sha256": "45852186f583718a29c6c4acdcd291506e45ea6d67b564f1563a7f4b4d5cfff6",
+          "kind": "external-control",
+          "normalized_equal": true,
+          "offset": 3485,
+          "other": "0x4c2ba80",
+          "other_fde_length": 362,
+          "other_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 99,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 151,
+              "size": 4,
+              "target": "0x51dfbc0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 274,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 311,
+              "size": 4,
+              "target": "0x51dda90"
+            },
+            {
+              "kind": "external-control",
+              "offset": 344,
+              "size": 4,
+              "target": "0x4c2a280"
+            },
+            {
+              "kind": "external-control",
+              "offset": 352,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 358,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "other_sha256": "f65024750a8bcd0c7f380a53762e83009eb537859c34ec08f9d5e8cec6432fee",
+          "raw_equal": false
+        },
+        {
+          "first": "0x1c560a0",
+          "first_fde_length": 362,
+          "first_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 99,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 151,
+              "size": 4,
+              "target": "0x24444f0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 274,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 311,
+              "size": 4,
+              "target": "0x2448aa0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 344,
+              "size": 4,
+              "target": "0x1c54b20"
+            },
+            {
+              "kind": "external-control",
+              "offset": 352,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 358,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "first_sha256": "45852186f583718a29c6c4acdcd291506e45ea6d67b564f1563a7f4b4d5cfff6",
+          "kind": "external-control",
+          "normalized_equal": true,
+          "offset": 3506,
+          "other": "0x4c2ba80",
+          "other_fde_length": 362,
+          "other_fields": [
+            {
+              "kind": "rip-memory",
+              "offset": 99,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 151,
+              "size": 4,
+              "target": "0x51dfbc0"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 274,
+              "size": 4,
+              "target": "0x64df4a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 311,
+              "size": 4,
+              "target": "0x51dda90"
+            },
+            {
+              "kind": "external-control",
+              "offset": 344,
+              "size": 4,
+              "target": "0x4c2a280"
+            },
+            {
+              "kind": "external-control",
+              "offset": 352,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 358,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "other_sha256": "f65024750a8bcd0c7f380a53762e83009eb537859c34ec08f9d5e8cec6432fee",
+          "raw_equal": false
+        },
+        {
+          "first": "0x1c5d3b0",
+          "first_fde_length": 91,
+          "first_fields": [
+            {
+              "kind": "external-control",
+              "offset": 23,
+              "size": 4,
+              "target": "0x2826ac0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 52,
+              "size": 4,
+              "target": "0x1c560a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 73,
+              "size": 4,
+              "target": "0x1c560a0"
+            },
+            {
+              "kind": "external-control",
+              "offset": 81,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 87,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "first_sha256": "544910d6f2503dcda4477075de2f5de206f128fc1771170b32c41e812c30342a",
+          "kind": "external-control",
+          "normalized_equal": true,
+          "offset": 3519,
+          "other": "0x4c31a90",
+          "other_fde_length": 91,
+          "other_fields": [
+            {
+              "kind": "external-control",
+              "offset": 23,
+              "size": 4,
+              "target": "0x59d3350"
+            },
+            {
+              "kind": "external-control",
+              "offset": 52,
+              "size": 4,
+              "target": "0x4c2ba80"
+            },
+            {
+              "kind": "external-control",
+              "offset": 73,
+              "size": 4,
+              "target": "0x4c2ba80"
+            },
+            {
+              "kind": "external-control",
+              "offset": 81,
+              "size": 4,
+              "target": "0x63f0a50"
+            },
+            {
+              "kind": "rip-memory",
+              "offset": 87,
+              "size": 4,
+              "target": "0x64df4c0"
+            }
+          ],
+          "other_sha256": "5b67753c74172a2ab434a685f721bdf8a9ac5325286c7bf7b75af6164c5af221",
+          "raw_equal": false
+        }
+      ],
+      "sibling": "0x4d12930"
+    }
+  ],
+  "probes": [
+    {
+      "extent_equal": false,
+      "length": 2589,
+      "raw_equal": false,
+      "sha256": "51b26703561c7f8fc2d8283f3fc06cdc0ed678505d25823303eec3285c7a7621",
+      "symbol": "width_probe::k24v64::collect::h4bd5b7bdc6094b58",
+      "target_length": 3539
+    },
+    {
+      "extent_equal": false,
+      "length": 3727,
+      "raw_equal": false,
+      "sha256": "7ba3c9d9f8fdc1e8c534fce2e235db3733cfe68d05cb00bc6116f585bd8591ca",
+      "symbol": "width_probe::k24v64::insert::haede30f67e3f29f7",
+      "target_length": 3539
+    },
+    {
+      "extent_equal": false,
+      "length": 3052,
+      "raw_equal": false,
+      "sha256": "87c963f6d27860a716140942fb7a62ce9984ce63ff266f857dd6361a68c3318c",
+      "symbol": "width_probe::k24v64::split::h4b7b72ba004e5900",
+      "target_length": 3539
+    },
+    {
+      "extent_equal": false,
+      "length": 2605,
+      "raw_equal": false,
+      "sha256": "d61d0e7ac22495a62747b8eaba720b2f23ab6f77a058855a7fb7e1cce04e21a2",
+      "symbol": "width_probe::k32v56::collect::he7359c6b5c746aca",
+      "target_length": 3539
+    },
+    {
+      "extent_equal": false,
+      "length": 3718,
+      "raw_equal": false,
+      "sha256": "c205c29c6165cfc62e7aae501600c8d044f2fbedfabcb45f9e2c4f3ebaf0d2b9",
+      "symbol": "width_probe::k32v56::insert::h25eb6f805a8eb414",
+      "target_length": 3539
+    },
+    {
+      "extent_equal": false,
+      "length": 3068,
+      "raw_equal": false,
+      "sha256": "17f1141e84cdc034456a1e6a18af74a60041cbb378d408025c217393da0b87cf",
+      "symbol": "width_probe::k32v56::split::hf3ce06cadf426f61",
+      "target_length": 3539
+    },
+    {
+      "extent_equal": false,
+      "length": 2563,
+      "raw_equal": false,
+      "sha256": "4be5b7c518c710642bfe637950e0b184ca1fa5ca14b77213fec554901ef3a6ae",
+      "symbol": "width_probe::k32v64::collect::hc6bcca0a35cf3c1b",
+      "target_length": 3539
+    },
+    {
+      "extent_equal": false,
+      "length": 3819,
+      "raw_equal": false,
+      "sha256": "a10ce567f9303e8e3215900a2cdc8ab7e71c28a8eae0ad8d60042c6a860498f1",
+      "symbol": "width_probe::k32v64::insert::h508c4a4fd2786af7",
+      "target_length": 3539
+    },
+    {
+      "extent_equal": false,
+      "length": 3036,
+      "raw_equal": false,
+      "sha256": "38b90cd7928905fc56bdbff6e7d4a324048cca6981ca88db31c8df37720d5698",
+      "symbol": "width_probe::k32v64::split::h5873c30ca832be3e",
+      "target_length": 3539
+    },
+    {
+      "extent_equal": false,
+      "length": 2749,
+      "raw_equal": false,
+      "sha256": "0e7a36ea309573f1c60af44a32fa716424c1b7dd7ae1ed6ab45dffa1005b653d",
+      "symbol": "width_probe::k32v72::collect::h84994574ae3e02c6",
+      "target_length": 3539
+    },
+    {
+      "extent_equal": false,
+      "length": 3906,
+      "raw_equal": false,
+      "sha256": "86cdeb8a8d198a79127e9e2a719e9e29c9e991e1ac3c8f8e745c38296f464478",
+      "symbol": "width_probe::k32v72::insert::h7ba42eb268f27352",
+      "target_length": 3539
+    },
+    {
+      "extent_equal": false,
+      "length": 3180,
+      "raw_equal": false,
+      "sha256": "449e182117f6a8c83bf718c900aea49a173497342b125d1edb1224eac43aa400",
+      "symbol": "width_probe::k32v72::split::h82873499bd546979",
+      "target_length": 3539
+    },
+    {
+      "extent_equal": false,
+      "length": 2588,
+      "raw_equal": false,
+      "sha256": "7af7220ae7448c475a296513449e35760c64b40346d013cc67bb9e50208063ef",
+      "symbol": "width_probe::k40v64::collect::h98d453a2b051df81",
+      "target_length": 3539
+    },
+    {
+      "extent_equal": false,
+      "length": 4155,
+      "raw_equal": false,
+      "sha256": "5c6ef7b3d3d8c32a2a7c1721aad3519a671e824a1c224e3a33b5a88b2e021b0a",
+      "symbol": "width_probe::k40v64::insert::h955cb7d3429dde00",
+      "target_length": 3539
+    },
+    {
+      "extent_equal": false,
+      "length": 3116,
+      "raw_equal": false,
+      "sha256": "a21f11d148495830816045e57989ac0affbc4ca8baa527ef7075ce5ee01e92f0",
+      "symbol": "width_probe::k40v64::split::he1ec47a6853aa35a",
+      "target_length": 3539
+    }
+  ],
+  "siblings": [
+    {
+      "calls": [
+        {
+          "offset": 883,
+          "operand": "qword ptr [rip + 0x47e2cd7]"
+        },
+        {
+          "offset": 918,
+          "operand": "0x24444f0"
+        },
+        {
+          "offset": 1077,
+          "operand": "qword ptr [rip + 0x47e2c15]"
+        },
+        {
+          "offset": 1126,
+          "operand": "0x2448aa0"
+        },
+        {
+          "offset": 1552,
+          "operand": "qword ptr [rip + 0x47e2a1a]"
+        },
+        {
+          "offset": 1648,
+          "operand": "qword ptr [rip + 0x47e29ba]"
+        },
+        {
+          "offset": 1701,
+          "operand": "qword ptr [rip + 0x47e2985]"
+        },
+        {
+          "offset": 2274,
+          "operand": "0x2826ac0"
+        },
+        {
+          "offset": 2463,
+          "operand": "qword ptr [rip + 0x47e2773]"
+        },
+        {
+          "offset": 2498,
+          "operand": "qword ptr [rip + 0x47e2750]"
+        },
+        {
+          "offset": 2556,
+          "operand": "r13"
+        },
+        {
+          "offset": 2593,
+          "operand": "r13"
+        },
+        {
+          "offset": 3041,
+          "operand": "qword ptr [rip + 0x47e2531]"
+        },
+        {
+          "offset": 3077,
+          "operand": "qword ptr [rip + 0x47e24ad]"
+        },
+        {
+          "offset": 3281,
+          "operand": "qword ptr [rip + 0x47e2609]"
+        },
+        {
+          "offset": 3297,
+          "operand": "qword ptr [rip + 0x47e2359]"
+        },
+        {
+          "offset": 3324,
+          "operand": "qword ptr [rip + 0x47e25de]"
+        },
+        {
+          "offset": 3340,
+          "operand": "qword ptr [rip + 0x47e232e]"
+        },
+        {
+          "offset": 3367,
+          "operand": "qword ptr [rip + 0x47e25b3]"
+        },
+        {
+          "offset": 3385,
+          "operand": "qword ptr [rip + 0x47e2301]"
+        },
+        {
+          "offset": 3400,
+          "operand": "qword ptr [rip + 0x47e2692]"
+        },
+        {
+          "offset": 3418,
+          "operand": "qword ptr [rip + 0x47e22f0]"
+        },
+        {
+          "offset": 3460,
+          "operand": "0x26aa660"
+        },
+        {
+          "offset": 3467,
+          "operand": "qword ptr [rip + 0x47e22df]"
+        },
+        {
+          "offset": 3484,
+          "operand": "0x1c560a0"
+        },
+        {
+          "offset": 3491,
+          "operand": "qword ptr [rip + 0x47e22c7]"
+        },
+        {
+          "offset": 3505,
+          "operand": "0x1c560a0"
+        },
+        {
+          "offset": 3518,
+          "operand": "0x1c5d3b0"
+        },
+        {
+          "offset": 3526,
+          "operand": "0x63f0a50"
+        },
+        {
+          "offset": 3531,
+          "operand": "qword ptr [rip + 0x47e229f]"
+        }
+      ],
+      "end": "0x1cfd223",
+      "fde_length": 3539,
+      "fields": [
+        {
+          "kind": "rip-memory",
+          "offset": 885,
+          "size": 4,
+          "target": "0x64df4a0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 919,
+          "size": 4,
+          "target": "0x24444f0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 1079,
+          "size": 4,
+          "target": "0x64df4a0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 1127,
+          "size": 4,
+          "target": "0x2448aa0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 1554,
+          "size": 4,
+          "target": "0x64df480"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 1650,
+          "size": 4,
+          "target": "0x64df480"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 1703,
+          "size": 4,
+          "target": "0x64df480"
+        },
+        {
+          "kind": "external-control",
+          "offset": 2275,
+          "size": 4,
+          "target": "0x2826ac0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 2465,
+          "size": 4,
+          "target": "0x64df568"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 2500,
+          "size": 4,
+          "target": "0x64df568"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 2552,
+          "size": 4,
+          "target": "0x64df508"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3043,
+          "size": 4,
+          "target": "0x64df568"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3079,
+          "size": 4,
+          "target": "0x64df508"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3265,
+          "size": 4,
+          "target": "0x5cd6a8"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3272,
+          "size": 4,
+          "target": "0x641fa70"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3283,
+          "size": 4,
+          "target": "0x64df730"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3299,
+          "size": 4,
+          "target": "0x64df490"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3308,
+          "size": 4,
+          "target": "0x5cd888"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3315,
+          "size": 4,
+          "target": "0x641fbd8"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3326,
+          "size": 4,
+          "target": "0x64df730"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3342,
+          "size": 4,
+          "target": "0x64df490"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3351,
+          "size": 4,
+          "target": "0x4585c0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3358,
+          "size": 4,
+          "target": "0x641fae8"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3369,
+          "size": 4,
+          "target": "0x64df730"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3387,
+          "size": 4,
+          "target": "0x64df490"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3396,
+          "size": 4,
+          "target": "0x641fb00"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3402,
+          "size": 4,
+          "target": "0x64df830"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3420,
+          "size": 4,
+          "target": "0x64df4a0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3461,
+          "size": 4,
+          "target": "0x26aa660"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3469,
+          "size": 4,
+          "target": "0x64df4c0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3485,
+          "size": 4,
+          "target": "0x1c560a0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3493,
+          "size": 4,
+          "target": "0x64df4c0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3506,
+          "size": 4,
+          "target": "0x1c560a0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3519,
+          "size": 4,
+          "target": "0x1c5d3b0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3527,
+          "size": 4,
+          "target": "0x63f0a50"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3533,
+          "size": 4,
+          "target": "0x64df4c0"
+        }
+      ],
+      "normalized_equal_bytes_to_first": 3539,
+      "normalized_sha256": "f39db60d1b496d1e338c97cf30ad8ba338eaa2968db59db734edbe0d47c7219c",
+      "raw_equal_bytes_to_first": 3539,
+      "sha256": "a39be29934656c7000d9aa1ebb35331700226903b3c3f79c9752d9846a86e959",
+      "start": "0x1cfc450"
+    },
+    {
+      "calls": [
+        {
+          "offset": 883,
+          "operand": "qword ptr [rip + 0x47a2637]"
+        },
+        {
+          "offset": 918,
+          "operand": "0x24444f0"
+        },
+        {
+          "offset": 1077,
+          "operand": "qword ptr [rip + 0x47a2575]"
+        },
+        {
+          "offset": 1126,
+          "operand": "0x2448aa0"
+        },
+        {
+          "offset": 1552,
+          "operand": "qword ptr [rip + 0x47a237a]"
+        },
+        {
+          "offset": 1648,
+          "operand": "qword ptr [rip + 0x47a231a]"
+        },
+        {
+          "offset": 1701,
+          "operand": "qword ptr [rip + 0x47a22e5]"
+        },
+        {
+          "offset": 2274,
+          "operand": "0x2826ac0"
+        },
+        {
+          "offset": 2463,
+          "operand": "qword ptr [rip + 0x47a20d3]"
+        },
+        {
+          "offset": 2498,
+          "operand": "qword ptr [rip + 0x47a20b0]"
+        },
+        {
+          "offset": 2556,
+          "operand": "r13"
+        },
+        {
+          "offset": 2593,
+          "operand": "r13"
+        },
+        {
+          "offset": 3041,
+          "operand": "qword ptr [rip + 0x47a1e91]"
+        },
+        {
+          "offset": 3077,
+          "operand": "qword ptr [rip + 0x47a1e0d]"
+        },
+        {
+          "offset": 3281,
+          "operand": "qword ptr [rip + 0x47a1f69]"
+        },
+        {
+          "offset": 3297,
+          "operand": "qword ptr [rip + 0x47a1cb9]"
+        },
+        {
+          "offset": 3324,
+          "operand": "qword ptr [rip + 0x47a1f3e]"
+        },
+        {
+          "offset": 3340,
+          "operand": "qword ptr [rip + 0x47a1c8e]"
+        },
+        {
+          "offset": 3367,
+          "operand": "qword ptr [rip + 0x47a1f13]"
+        },
+        {
+          "offset": 3385,
+          "operand": "qword ptr [rip + 0x47a1c61]"
+        },
+        {
+          "offset": 3400,
+          "operand": "qword ptr [rip + 0x47a1ff2]"
+        },
+        {
+          "offset": 3418,
+          "operand": "qword ptr [rip + 0x47a1c50]"
+        },
+        {
+          "offset": 3460,
+          "operand": "0x26aa660"
+        },
+        {
+          "offset": 3467,
+          "operand": "qword ptr [rip + 0x47a1c3f]"
+        },
+        {
+          "offset": 3484,
+          "operand": "0x1c560a0"
+        },
+        {
+          "offset": 3491,
+          "operand": "qword ptr [rip + 0x47a1c27]"
+        },
+        {
+          "offset": 3505,
+          "operand": "0x1c560a0"
+        },
+        {
+          "offset": 3518,
+          "operand": "0x1c5c640"
+        },
+        {
+          "offset": 3526,
+          "operand": "0x63f0a50"
+        },
+        {
+          "offset": 3531,
+          "operand": "qword ptr [rip + 0x47a1bff]"
+        }
+      ],
+      "end": "0x1d3d8c3",
+      "fde_length": 3539,
+      "fields": [
+        {
+          "kind": "rip-memory",
+          "offset": 885,
+          "size": 4,
+          "target": "0x64df4a0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 919,
+          "size": 4,
+          "target": "0x24444f0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 1079,
+          "size": 4,
+          "target": "0x64df4a0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 1127,
+          "size": 4,
+          "target": "0x2448aa0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 1554,
+          "size": 4,
+          "target": "0x64df480"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 1650,
+          "size": 4,
+          "target": "0x64df480"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 1703,
+          "size": 4,
+          "target": "0x64df480"
+        },
+        {
+          "kind": "external-control",
+          "offset": 2275,
+          "size": 4,
+          "target": "0x2826ac0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 2465,
+          "size": 4,
+          "target": "0x64df568"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 2500,
+          "size": 4,
+          "target": "0x64df568"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 2552,
+          "size": 4,
+          "target": "0x64df508"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3043,
+          "size": 4,
+          "target": "0x64df568"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3079,
+          "size": 4,
+          "target": "0x64df508"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3265,
+          "size": 4,
+          "target": "0x5cd6a8"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3272,
+          "size": 4,
+          "target": "0x641fa70"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3283,
+          "size": 4,
+          "target": "0x64df730"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3299,
+          "size": 4,
+          "target": "0x64df490"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3308,
+          "size": 4,
+          "target": "0x5cd888"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3315,
+          "size": 4,
+          "target": "0x641fbd8"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3326,
+          "size": 4,
+          "target": "0x64df730"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3342,
+          "size": 4,
+          "target": "0x64df490"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3351,
+          "size": 4,
+          "target": "0x4585c0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3358,
+          "size": 4,
+          "target": "0x641fae8"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3369,
+          "size": 4,
+          "target": "0x64df730"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3387,
+          "size": 4,
+          "target": "0x64df490"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3396,
+          "size": 4,
+          "target": "0x641fb00"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3402,
+          "size": 4,
+          "target": "0x64df830"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3420,
+          "size": 4,
+          "target": "0x64df4a0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3461,
+          "size": 4,
+          "target": "0x26aa660"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3469,
+          "size": 4,
+          "target": "0x64df4c0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3485,
+          "size": 4,
+          "target": "0x1c560a0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3493,
+          "size": 4,
+          "target": "0x64df4c0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3506,
+          "size": 4,
+          "target": "0x1c560a0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3519,
+          "size": 4,
+          "target": "0x1c5c640"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3527,
+          "size": 4,
+          "target": "0x63f0a50"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3533,
+          "size": 4,
+          "target": "0x64df4c0"
+        }
+      ],
+      "normalized_equal_bytes_to_first": 3539,
+      "normalized_sha256": "f39db60d1b496d1e338c97cf30ad8ba338eaa2968db59db734edbe0d47c7219c",
+      "raw_equal_bytes_to_first": 3431,
+      "sha256": "1881da85893b1552a8bac5d4b0579ed70dc2e504e29baf7123297423643b4afa",
+      "start": "0x1d3caf0"
+    },
+    {
+      "calls": [
+        {
+          "offset": 883,
+          "operand": "qword ptr [rip + 0x18123a7]"
+        },
+        {
+          "offset": 918,
+          "operand": "0x51dfbc0"
+        },
+        {
+          "offset": 1077,
+          "operand": "qword ptr [rip + 0x18122e5]"
+        },
+        {
+          "offset": 1126,
+          "operand": "0x51dda90"
+        },
+        {
+          "offset": 1552,
+          "operand": "qword ptr [rip + 0x18120ea]"
+        },
+        {
+          "offset": 1648,
+          "operand": "qword ptr [rip + 0x181208a]"
+        },
+        {
+          "offset": 1701,
+          "operand": "qword ptr [rip + 0x1812055]"
+        },
+        {
+          "offset": 2274,
+          "operand": "0x59d3350"
+        },
+        {
+          "offset": 2463,
+          "operand": "qword ptr [rip + 0x1811e43]"
+        },
+        {
+          "offset": 2498,
+          "operand": "qword ptr [rip + 0x1811e20]"
+        },
+        {
+          "offset": 2556,
+          "operand": "r13"
+        },
+        {
+          "offset": 2593,
+          "operand": "r13"
+        },
+        {
+          "offset": 3041,
+          "operand": "qword ptr [rip + 0x1811c01]"
+        },
+        {
+          "offset": 3077,
+          "operand": "qword ptr [rip + 0x1811b7d]"
+        },
+        {
+          "offset": 3281,
+          "operand": "qword ptr [rip + 0x1811cd9]"
+        },
+        {
+          "offset": 3297,
+          "operand": "qword ptr [rip + 0x1811a29]"
+        },
+        {
+          "offset": 3324,
+          "operand": "qword ptr [rip + 0x1811cae]"
+        },
+        {
+          "offset": 3340,
+          "operand": "qword ptr [rip + 0x18119fe]"
+        },
+        {
+          "offset": 3367,
+          "operand": "qword ptr [rip + 0x1811c83]"
+        },
+        {
+          "offset": 3385,
+          "operand": "qword ptr [rip + 0x18119d1]"
+        },
+        {
+          "offset": 3400,
+          "operand": "qword ptr [rip + 0x1811d62]"
+        },
+        {
+          "offset": 3418,
+          "operand": "qword ptr [rip + 0x18119c0]"
+        },
+        {
+          "offset": 3460,
+          "operand": "0x4de9140"
+        },
+        {
+          "offset": 3467,
+          "operand": "qword ptr [rip + 0x18119af]"
+        },
+        {
+          "offset": 3484,
+          "operand": "0x4c2ba80"
+        },
+        {
+          "offset": 3491,
+          "operand": "qword ptr [rip + 0x1811997]"
+        },
+        {
+          "offset": 3505,
+          "operand": "0x4c2ba80"
+        },
+        {
+          "offset": 3518,
+          "operand": "0x4c329a0"
+        },
+        {
+          "offset": 3526,
+          "operand": "0x63f0a50"
+        },
+        {
+          "offset": 3531,
+          "operand": "qword ptr [rip + 0x181196f]"
+        }
+      ],
+      "end": "0x4ccdb53",
+      "fde_length": 3539,
+      "fields": [
+        {
+          "kind": "rip-memory",
+          "offset": 885,
+          "size": 4,
+          "target": "0x64df4a0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 919,
+          "size": 4,
+          "target": "0x51dfbc0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 1079,
+          "size": 4,
+          "target": "0x64df4a0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 1127,
+          "size": 4,
+          "target": "0x51dda90"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 1554,
+          "size": 4,
+          "target": "0x64df480"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 1650,
+          "size": 4,
+          "target": "0x64df480"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 1703,
+          "size": 4,
+          "target": "0x64df480"
+        },
+        {
+          "kind": "external-control",
+          "offset": 2275,
+          "size": 4,
+          "target": "0x59d3350"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 2465,
+          "size": 4,
+          "target": "0x64df568"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 2500,
+          "size": 4,
+          "target": "0x64df568"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 2552,
+          "size": 4,
+          "target": "0x64df508"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3043,
+          "size": 4,
+          "target": "0x64df568"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3079,
+          "size": 4,
+          "target": "0x64df508"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3265,
+          "size": 4,
+          "target": "0x913338"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3272,
+          "size": 4,
+          "target": "0x649a468"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3283,
+          "size": 4,
+          "target": "0x64df730"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3299,
+          "size": 4,
+          "target": "0x64df490"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3308,
+          "size": 4,
+          "target": "0x913518"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3315,
+          "size": 4,
+          "target": "0x649a5d0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3326,
+          "size": 4,
+          "target": "0x64df730"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3342,
+          "size": 4,
+          "target": "0x64df490"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3351,
+          "size": 4,
+          "target": "0x4585c0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3358,
+          "size": 4,
+          "target": "0x649a4e0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3369,
+          "size": 4,
+          "target": "0x64df730"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3387,
+          "size": 4,
+          "target": "0x64df490"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3396,
+          "size": 4,
+          "target": "0x649a4f8"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3402,
+          "size": 4,
+          "target": "0x64df830"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3420,
+          "size": 4,
+          "target": "0x64df4a0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3461,
+          "size": 4,
+          "target": "0x4de9140"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3469,
+          "size": 4,
+          "target": "0x64df4c0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3485,
+          "size": 4,
+          "target": "0x4c2ba80"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3493,
+          "size": 4,
+          "target": "0x64df4c0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3506,
+          "size": 4,
+          "target": "0x4c2ba80"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3519,
+          "size": 4,
+          "target": "0x4c329a0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3527,
+          "size": 4,
+          "target": "0x63f0a50"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3533,
+          "size": 4,
+          "target": "0x64df4c0"
+        }
+      ],
+      "normalized_equal_bytes_to_first": 3539,
+      "normalized_sha256": "f39db60d1b496d1e338c97cf30ad8ba338eaa2968db59db734edbe0d47c7219c",
+      "raw_equal_bytes_to_first": 3405,
+      "sha256": "71c5183f723b707be90321a28e685fee1d7b0a9215955b0d4021a7c318bc42ce",
+      "start": "0x4cccd80"
+    },
+    {
+      "calls": [
+        {
+          "offset": 883,
+          "operand": "qword ptr [rip + 0x17cc7f7]"
+        },
+        {
+          "offset": 918,
+          "operand": "0x51dfbc0"
+        },
+        {
+          "offset": 1077,
+          "operand": "qword ptr [rip + 0x17cc735]"
+        },
+        {
+          "offset": 1126,
+          "operand": "0x51dda90"
+        },
+        {
+          "offset": 1552,
+          "operand": "qword ptr [rip + 0x17cc53a]"
+        },
+        {
+          "offset": 1648,
+          "operand": "qword ptr [rip + 0x17cc4da]"
+        },
+        {
+          "offset": 1701,
+          "operand": "qword ptr [rip + 0x17cc4a5]"
+        },
+        {
+          "offset": 2274,
+          "operand": "0x59d3350"
+        },
+        {
+          "offset": 2463,
+          "operand": "qword ptr [rip + 0x17cc293]"
+        },
+        {
+          "offset": 2498,
+          "operand": "qword ptr [rip + 0x17cc270]"
+        },
+        {
+          "offset": 2556,
+          "operand": "r13"
+        },
+        {
+          "offset": 2593,
+          "operand": "r13"
+        },
+        {
+          "offset": 3041,
+          "operand": "qword ptr [rip + 0x17cc051]"
+        },
+        {
+          "offset": 3077,
+          "operand": "qword ptr [rip + 0x17cbfcd]"
+        },
+        {
+          "offset": 3281,
+          "operand": "qword ptr [rip + 0x17cc129]"
+        },
+        {
+          "offset": 3297,
+          "operand": "qword ptr [rip + 0x17cbe79]"
+        },
+        {
+          "offset": 3324,
+          "operand": "qword ptr [rip + 0x17cc0fe]"
+        },
+        {
+          "offset": 3340,
+          "operand": "qword ptr [rip + 0x17cbe4e]"
+        },
+        {
+          "offset": 3367,
+          "operand": "qword ptr [rip + 0x17cc0d3]"
+        },
+        {
+          "offset": 3385,
+          "operand": "qword ptr [rip + 0x17cbe21]"
+        },
+        {
+          "offset": 3400,
+          "operand": "qword ptr [rip + 0x17cc1b2]"
+        },
+        {
+          "offset": 3418,
+          "operand": "qword ptr [rip + 0x17cbe10]"
+        },
+        {
+          "offset": 3460,
+          "operand": "0x4de9140"
+        },
+        {
+          "offset": 3467,
+          "operand": "qword ptr [rip + 0x17cbdff]"
+        },
+        {
+          "offset": 3484,
+          "operand": "0x4c2ba80"
+        },
+        {
+          "offset": 3491,
+          "operand": "qword ptr [rip + 0x17cbde7]"
+        },
+        {
+          "offset": 3505,
+          "operand": "0x4c2ba80"
+        },
+        {
+          "offset": 3518,
+          "operand": "0x4c31a90"
+        },
+        {
+          "offset": 3526,
+          "operand": "0x63f0a50"
+        },
+        {
+          "offset": 3531,
+          "operand": "qword ptr [rip + 0x17cbdbf]"
+        }
+      ],
+      "end": "0x4d13703",
+      "fde_length": 3539,
+      "fields": [
+        {
+          "kind": "rip-memory",
+          "offset": 885,
+          "size": 4,
+          "target": "0x64df4a0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 919,
+          "size": 4,
+          "target": "0x51dfbc0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 1079,
+          "size": 4,
+          "target": "0x64df4a0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 1127,
+          "size": 4,
+          "target": "0x51dda90"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 1554,
+          "size": 4,
+          "target": "0x64df480"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 1650,
+          "size": 4,
+          "target": "0x64df480"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 1703,
+          "size": 4,
+          "target": "0x64df480"
+        },
+        {
+          "kind": "external-control",
+          "offset": 2275,
+          "size": 4,
+          "target": "0x59d3350"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 2465,
+          "size": 4,
+          "target": "0x64df568"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 2500,
+          "size": 4,
+          "target": "0x64df568"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 2552,
+          "size": 4,
+          "target": "0x64df508"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3043,
+          "size": 4,
+          "target": "0x64df568"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3079,
+          "size": 4,
+          "target": "0x64df508"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3265,
+          "size": 4,
+          "target": "0x913338"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3272,
+          "size": 4,
+          "target": "0x649a468"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3283,
+          "size": 4,
+          "target": "0x64df730"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3299,
+          "size": 4,
+          "target": "0x64df490"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3308,
+          "size": 4,
+          "target": "0x913518"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3315,
+          "size": 4,
+          "target": "0x649a5d0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3326,
+          "size": 4,
+          "target": "0x64df730"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3342,
+          "size": 4,
+          "target": "0x64df490"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3351,
+          "size": 4,
+          "target": "0x4585c0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3358,
+          "size": 4,
+          "target": "0x649a4e0"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3369,
+          "size": 4,
+          "target": "0x64df730"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3387,
+          "size": 4,
+          "target": "0x64df490"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3396,
+          "size": 4,
+          "target": "0x649a4f8"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3402,
+          "size": 4,
+          "target": "0x64df830"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3420,
+          "size": 4,
+          "target": "0x64df4a0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3461,
+          "size": 4,
+          "target": "0x4de9140"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3469,
+          "size": 4,
+          "target": "0x64df4c0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3485,
+          "size": 4,
+          "target": "0x4c2ba80"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3493,
+          "size": 4,
+          "target": "0x64df4c0"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3506,
+          "size": 4,
+          "target": "0x4c2ba80"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3519,
+          "size": 4,
+          "target": "0x4c31a90"
+        },
+        {
+          "kind": "external-control",
+          "offset": 3527,
+          "size": 4,
+          "target": "0x63f0a50"
+        },
+        {
+          "kind": "rip-memory",
+          "offset": 3533,
+          "size": 4,
+          "target": "0x64df4c0"
+        }
+      ],
+      "normalized_equal_bytes_to_first": 3539,
+      "normalized_sha256": "f39db60d1b496d1e338c97cf30ad8ba338eaa2968db59db734edbe0d47c7219c",
+      "raw_equal_bytes_to_first": 3406,
+      "sha256": "935ebd231bec65f6a0b71d3dcb3ce15ca3d68aba280b5e8b49ea85d4df8c1a34",
+      "start": "0x4d12930"
+    }
+  ],
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "tools": {
+    "capstone": "5.0.7",
+    "objdump": "GNU objdump (GNU Binutils for Ubuntu) 2.42",
+    "pyelftools": "0.33",
+    "python": "3.12.3",
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2"
+  }
+}

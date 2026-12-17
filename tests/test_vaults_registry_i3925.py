@@ -93,6 +93,27 @@ def test_upsert_is_idempotent():
         assert vreg.upsert_windows([{"id": "a", "v": 1}]) == (1, 0)
         assert _shard_windows(root) == [{"id": "a", "v": 1}]
 
+def test_overlaps_refuses_empty_or_inverted_window():
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        _setup(root, inline=[
+            {"id": "wide", "target": "node115", "start": 0, "end": 100},
+            {"id": "empty", "target": "node115", "start": 50, "end": 50},
+        ])
+        try:
+            vreg.overlaps()
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("empty window reported as an overlap")
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        _setup(root, inline=[
+            {"id": "wide", "target": "node115", "start": 0, "end": 100},
+            {"id": "real", "target": "node115", "start": 50, "end": 60},
+        ])
+        assert vreg.overlaps() == [((0, 100, "wide"), (50, 60, "real"))]
+
 
 def main():
     tests = [(name, fn) for name, fn in sorted(globals().items())

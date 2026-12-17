@@ -1,0 +1,76 @@
+0x5a55220 55                             push rbp
+0x5a55221 4157                           push r15
+0x5a55223 4156                           push r14
+0x5a55225 4155                           push r13
+0x5a55227 4154                           push r12
+0x5a55229 53                             push rbx
+0x5a5522a 50                             push rax
+0x5a5522b 4c8b27                         mov r12, qword ptr [rdi]
+0x5a5522e 4d85e4                         test r12, r12
+0x5a55231 0f8891000000                   js 0x5a552c8
+0x5a55237 49be0000000000000080           movabs r14, 0x8000000000000000
+0x5a55241 488b5f08                       mov rbx, qword ptr [rdi + 8]
+0x5a55245 4c8b6f10                       mov r13, qword ptr [rdi + 0x10]
+0x5a55249 49ffc5                         inc r13
+0x5a5524c 488b2d4da2a800                 mov rbp, qword ptr [rip + 0xa8a24d]
+0x5a55253 4989df                         mov r15, rbx
+0x5a55256 eb17                           jmp 0x5a5526f
+0x5a55258 0f1f840000000000               nop dword ptr [rax + rax]
+0x5a55260 4c8dbf28010000                 lea r15, [rdi + 0x128]
+0x5a55267 49ffcd                         dec r13
+0x5a5526a e8c1910c00                     call 0x5b1e430
+0x5a5526f 4983fd01                       cmp r13, 1
+0x5a55273 742e                           je 0x5a552a3
+0x5a55275 4c89ff                         mov rdi, r15
+0x5a55278 498bb7a8000000                 mov rsi, qword ptr [r15 + 0xa8]
+0x5a5527f 4c39f6                         cmp rsi, r14
+0x5a55282 74dc                           je 0x5a55260
+0x5a55284 4885f6                         test rsi, rsi
+0x5a55287 74d7                           je 0x5a55260
+0x5a55289 488b87b0000000                 mov rax, qword ptr [rdi + 0xb0]
+0x5a55290 48c1e605                       shl rsi, 5
+0x5a55294 4989ff                         mov r15, rdi
+0x5a55297 4889c7                         mov rdi, rax
+0x5a5529a 31d2                           xor edx, edx
+0x5a5529c ffd5                           call rbp
+0x5a5529e 4c89ff                         mov rdi, r15
+0x5a552a1 ebbd                           jmp 0x5a55260
+0x5a552a3 4d85e4                         test r12, r12
+0x5a552a6 7420                           je 0x5a552c8
+0x5a552a8 4969f428010000                 imul rsi, r12, 0x128
+0x5a552af 4889df                         mov rdi, rbx
+0x5a552b2 31d2                           xor edx, edx
+0x5a552b4 4883c408                       add rsp, 8
+0x5a552b8 5b                             pop rbx
+0x5a552b9 415c                           pop r12
+0x5a552bb 415d                           pop r13
+0x5a552bd 415e                           pop r14
+0x5a552bf 415f                           pop r15
+0x5a552c1 5d                             pop rbp
+0x5a552c2 ff25d8a1a800                   jmp qword ptr [rip + 0xa8a1d8]
+0x5a552c8 4883c408                       add rsp, 8
+0x5a552cc 5b                             pop rbx
+0x5a552cd 415c                           pop r12
+0x5a552cf 415d                           pop r13
+0x5a552d1 415e                           pop r14
+0x5a552d3 415f                           pop r15
+0x5a552d5 5d                             pop rbp
+0x5a552d6 c3                             ret
+0x5a552d7 4989c6                         mov r14, rax
+0x5a552da 660f1f440000                   nop word ptr [rax + rax]
+0x5a552e0 49ffcd                         dec r13
+0x5a552e3 7414                           je 0x5a552f9
+0x5a552e5 498daf28010000                 lea rbp, [r15 + 0x128]
+0x5a552ec 4c89ff                         mov rdi, r15
+0x5a552ef e8dc9d0c00                     call 0x5b1f0d0
+0x5a552f4 4989ef                         mov r15, rbp
+0x5a552f7 ebe7                           jmp 0x5a552e0
+0x5a552f9 4d85e4                         test r12, r12
+0x5a552fc 7412                           je 0x5a55310
+0x5a552fe 4969f428010000                 imul rsi, r12, 0x128
+0x5a55305 4889df                         mov rdi, rbx
+0x5a55308 31d2                           xor edx, edx
+0x5a5530a ff1590a1a800                   call qword ptr [rip + 0xa8a190]
+0x5a55310 4c89f7                         mov rdi, r14
+0x5a55313 e838b79900                     call 0x63f0a50
+0x5a55318 ff15a2a1a800                   call qword ptr [rip + 0xa8a1a2]

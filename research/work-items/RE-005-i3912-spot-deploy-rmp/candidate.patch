@@ -1,0 +1,46 @@
+--- a/src/node115-alt-trading-action-serialize/src/deploy.rs
++++ b/src/node115-alt-trading-action-serialize/src/deploy.rs
+@@ -214,7 +214,7 @@
+     pub enum SpotDeployAction {
+         RegisterToken(TokenSpec),
+         RegisterToken2 {
+-            spec: TokenSpec,
++            spec: Unvalidated<TokenSpec>,
+             max_gas: Unvalidated<u64>,
+             #[serde(skip_serializing_if = "Option::is_none")]
+             full_name: Option<UnvalidatedString>,
+--- a/src/node115-alt-trading-action-serialize/src/lib.rs
++++ b/src/node115-alt-trading-action-serialize/src/lib.rs
+@@ -337,7 +337,7 @@
+         };
+         assert_eq!(
+             json(&Action::SpotDeploy(SpotDeployAction::RegisterToken2 {
+-                spec: spec(),
++                spec: Unvalidated(spec()),
+                 max_gas: Unvalidated(9),
+                 full_name: None,
+             })),
+--- a/src/node115-alt-trading-action-serialize/src/payloads.rs
++++ b/src/node115-alt-trading-action-serialize/src/payloads.rs
+@@ -112,6 +112,9 @@
+ }
+
+ pub mod cancel {
++    #[derive(Serialize)]
++    pub struct Token(pub u64);
++
+     use super::*;
+
+     #[derive(Serialize)]
+--- a/src/node115-alt-trading-action-serialize/src/vote_global.rs
++++ b/src/node115-alt-trading-action-serialize/src/vote_global.rs
+@@ -21,8 +21,7 @@
+ pub struct AssetWire(pub u32);
+ #[derive(Serialize)]
+ pub struct PerpCoin(pub String);
+-#[derive(Serialize)]
+-pub struct Token(pub u64);
++pub use crate::payloads::cancel::Token;
+ #[derive(Serialize)]
+ pub struct TokenName(pub String);
+ #[derive(Serialize)]

@@ -1,0 +1,19 @@
+Reference: b659f4b9efc79b7f76fd80ae79360d08b696bdea
+Python 3.12.3; Capstone 5.0.7; pyelftools 0.33; GNU objdump 2.42
+Command: python3 research/work-items/RE-012-i3927-node-runtime-ownership-exhaustion-stack/replay.py --write
+PASS: two stack receivers bound to 80-byte owner; 130 instruction witnesses; 141 corruption/boundary controls rejected; five FDEs authenticated
+Command: python3 research/work-items/RE-012-i3927-node-runtime-ownership-exhaustion-stack/replay.py
+PASS: two stack receivers bound to 80-byte owner; 130 instruction witnesses; 141 corruption/boundary controls rejected; five FDEs authenticated
+Command: make doctor verify > work/w11-doctor-verify.log 2>&1
+make doctor: passed; analysis_ready=true; exact_rebuild_ready=false
+make verify: FAILED (make exit 2)
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+Full suite/catalogue deferred to coordinator as assigned. No target execution.
+git diff --check: passed

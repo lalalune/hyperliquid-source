@@ -153,7 +153,7 @@ class ActionDeserializers(unittest.TestCase):
         for window in self.windows:
             record = by_start[window['start']]
             if packet.own(record['symbol']):
-                self.assertEqual((window['component'], 'dependency' in window), ('action-wire', False))
+                self.assertEqual((window['component'], 'dependency' in window), ('foundation' if packet.l1map(record['symbol']) else 'action-wire', False))
                 continue
             self.assertEqual(window['dependency'], 'vendored-crates')
             tied = packet.types(record) or record['start'] in reached

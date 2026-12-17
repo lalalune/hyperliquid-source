@@ -1,0 +1,139 @@
+bash "$p/build.sh" work/v4a && bash "$p/build.sh" work/v4b
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+2f74169c1c21e5ab06be8633028ebb3f4175937e10040a4100f2bac10385305b  research/work-items/RE-005-i3912-node-ip-owned/driver.rs
+d2cecea2dc5a0487bc46c8f8c6d1feec0f9b562ccabad8f9f13c725a5c4f07e7  research/work-items/RE-005-i3912-node-ip-owned/profile.rs
+profile 16 CGUs
+1006 Ipv4Addr
+316 Ipv4Addr
+995 Ipv4Addr
+976 CValidatorAction
+1579 CValidatorAction
+1124 CValidatorProfile
+630 CValidatorProfile
+200 TestnetReassessFeesAction
+828 VoteAbciDigestAction
+250 NodeIp
+1288 CValidatorAction
+1346 CValidatorAction
+834 CValidatorProfile
+shared 16 CGUs
+1006 Ipv4Addr
+316 Ipv4Addr
+995 Ipv4Addr
+976 CValidatorAction
+1579 CValidatorAction
+630 CValidatorProfile
+940 CValidatorProfile
+200 TestnetReassessFeesAction
+828 VoteAbciDigestAction
+250 NodeIp
+1288 CValidatorAction
+1346 CValidatorAction
+834 CValidatorProfile
+original 16 CGUs
+1006 Ipv4Addr
+316 Ipv4Addr
+995 Ipv4Addr
+200 TestnetReassessFeesAction
+831 VoteAbciDigestAction
+250 NodeIp
+1288 CValidatorAction
+1346 CValidatorAction
+976 CValidatorAction
+1579 CValidatorAction
+614 CValidatorProfile
+1064 CValidatorProfile
+834 CValidatorProfile
+flat 16 CGUs
+1006 Ipv4Addr
+316 Ipv4Addr
+995 Ipv4Addr
+976 CValidatorAction
+1124 CValidatorProfile
+630 CValidatorProfile
+203 TestnetReassessFeesAction
+831 VoteAbciDigestAction
+250 NodeIp
+1288 CValidatorAction
+1346 CValidatorAction
+834 CValidatorProfile
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+f17b5f422a7f375a1df4103ab8d36f2288fc09847639c4483c27530ae64caa4a  research/work-items/RE-010-i3912-action-serializers-rmp0814/harness/Cargo.lock
+2f74169c1c21e5ab06be8633028ebb3f4175937e10040a4100f2bac10385305b  research/work-items/RE-005-i3912-node-ip-owned/driver.rs
+d2cecea2dc5a0487bc46c8f8c6d1feec0f9b562ccabad8f9f13c725a5c4f07e7  research/work-items/RE-005-i3912-node-ip-owned/profile.rs
+profile 16 CGUs
+1006 Ipv4Addr
+316 Ipv4Addr
+995 Ipv4Addr
+976 CValidatorAction
+1579 CValidatorAction
+1124 CValidatorProfile
+630 CValidatorProfile
+200 TestnetReassessFeesAction
+828 VoteAbciDigestAction
+250 NodeIp
+1288 CValidatorAction
+1346 CValidatorAction
+834 CValidatorProfile
+shared 16 CGUs
+1006 Ipv4Addr
+316 Ipv4Addr
+995 Ipv4Addr
+976 CValidatorAction
+1579 CValidatorAction
+630 CValidatorProfile
+940 CValidatorProfile
+200 TestnetReassessFeesAction
+828 VoteAbciDigestAction
+250 NodeIp
+1288 CValidatorAction
+1346 CValidatorAction
+834 CValidatorProfile
+original 16 CGUs
+1006 Ipv4Addr
+316 Ipv4Addr
+995 Ipv4Addr
+200 TestnetReassessFeesAction
+831 VoteAbciDigestAction
+250 NodeIp
+1288 CValidatorAction
+1346 CValidatorAction
+976 CValidatorAction
+1579 CValidatorAction
+614 CValidatorProfile
+1064 CValidatorProfile
+834 CValidatorProfile
+flat 16 CGUs
+1006 Ipv4Addr
+316 Ipv4Addr
+995 Ipv4Addr
+976 CValidatorAction
+1124 CValidatorProfile
+630 CValidatorProfile
+203 TestnetReassessFeesAction
+831 VoteAbciDigestAction
+250 NodeIp
+1288 CValidatorAction
+1346 CValidatorAction
+834 CValidatorProfile
+python3 -B "$p/census.py" --builds work/v4a work/v4b
+RE-005 #3912 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Two builds identical 5593 adc438cd7663d346d39c89e6c2f939bb69d917af61b23eaa88d9cdefbe0409ca
+CValidatorProfile 0x4226b30 548/630 raw, 546 non-relocation flips, 21 destination changes and short extent rejected, CFI OK
+CValidatorProfile 0x4227790 1056/1124 raw, 1044 non-relocation flips, 20 destination changes and short extent rejected, CFI OK
+NodeIp 0x422fee0 238/250 raw, 234 non-relocation flips, 4 destination changes and short extent rejected, CFI OK
+CValidatorAction 0x44b2ac0 1451/1579 raw, 1451 non-relocation flips, 32 destination changes and short extent rejected, CFI OK
+CValidatorAction 0x44b3e20 840/976 raw, 840 non-relocation flips, 34 destination changes and short extent rejected, CFI OK
+VoteAbciDigestAction 0x44c4cb0 780/831 raw, 779 non-relocation flips, 13 destination changes and short extent rejected, CFI OK
+TestnetReassessFeesAction 0x46d7060 191/203 raw, 191 non-relocation flips, 3 destination changes and short extent rejected, CFI OK
+0x422fee0 vs 0x26a7700 via [82]: compiled helper agrees at 0x466f920 (995 B), rejects 0x25bdb00 (974 B)
+0x44b2ac0 vs 0x28bf450 via [707]: compiled helper agrees at 0x4227790 (1124 B), rejects 0x2770770 (940 B)
+0x44b2ac0 vs 0x5384ee0 via [707]: compiled helper agrees at 0x4227790 (1124 B), rejects 0x51a9130 (940 B)
+0x44b3e20 vs 0x28c0310 via [757, 223]: compiled helper agrees at 0x466f3b0 (1006 B), rejects 0x25bd680 (1139 B)
+0x44c4cb0 vs 0x29aba80 via [106]: compiled helper agrees at 0x41c6610 (532 B), rejects 0x25e8bf0 (650 B)
+0x44c4cb0 vs 0x5924fd0 via [106]: compiled helper agrees at 0x41c6610 (532 B), rejects 0x57cf5d0 (650 B)
+Helper gaps (VA, compiled, target) [('0x2eabb50', 558, 398), ('0x3d51450', 926, 901), ('0x3d517e0', 1966, 626), ('0x41c6110', 1261, 1270), ('0x4309320', 107, 169)]
+Variant sizes {'profile': {'NodeIp': [250], 'VoteAbciDigestAction': [828], 'TestnetReassessFeesAction': [200], 'CValidatorAction': [976, 1288, 1346, 1579], 'CValidatorProfile': [630, 834, 1124], 'Ipv4Addr': [316, 995, 1006]}, 'shared': {'NodeIp': [250], 'VoteAbciDigestAction': [828], 'TestnetReassessFeesAction': [200], 'CValidatorAction': [976, 1288, 1346, 1579], 'CValidatorProfile': [630, 834, 940], 'Ipv4Addr': [316, 995, 1006]}, 'original': {'NodeIp': [250], 'VoteAbciDigestAction': [831], 'TestnetReassessFeesAction': [200], 'CValidatorAction': [976, 1288, 1346, 1579], 'CValidatorProfile': [614, 834, 1064], 'Ipv4Addr': [316, 995, 1006]}, 'flat': {'NodeIp': [250], 'VoteAbciDigestAction': [831], 'TestnetReassessFeesAction': [203], 'CValidatorAction': [976, 1288, 1346], 'CValidatorProfile': [630, 834, 1124], 'Ipv4Addr': [316, 995, 1006]}}

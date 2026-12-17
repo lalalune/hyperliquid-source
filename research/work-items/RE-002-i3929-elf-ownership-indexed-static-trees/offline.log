@@ -1,0 +1,31 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "object_sha256": "b8b2d4d019e2415f1aa5f1972ca59f1b68c9a46328a5530f7291aa18e412f175",
+  "data_bytes": 1896,
+  "string_bytes": 381,
+  "relocations": 96,
+  "relocation_kinds": {
+    "cb": 6,
+    "h": 38,
+    "n": 7,
+    "s": 45
+  },
+  "unique_target_bytes": 2277,
+  "nodes": 45,
+  "descriptors": 6,
+  "arrays": 13,
+  "external_functions": 44,
+  "controls": [
+    "named tag",
+    "child count",
+    "tag padding",
+    "mid-record child link",
+    "missing relocation",
+    "truncated last field",
+    "name content",
+    "callback FDE plus one",
+    "Rust branch constructor off by one"
+  ]
+}
+PASS: two fresh Rust object builds identical; complete selected data and symbolic relocation comparison; captured target never executed

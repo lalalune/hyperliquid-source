@@ -1,0 +1,12 @@
+make doctor verify: PASS (baseline; full log in ignored work/w3-doctor-verify.log)
+Final origin/main: c1446297623ca83e9641faea3c001daa96dc109e
+git diff --name-only HEAD origin/main -- target, provenance, residual/twin seeds: empty
+Second replay: candidate hashes, lengths and constant sites identical to saved first build.
+k40v48_a8 [40, 48, 8, 8] [3811]
+k48v40_a8 [48, 40, 8, 8] [3742]
+k32v56_a8 [32, 56, 8, 8] [3746]
+k40v56_a8 [40, 56, 8, 8] [3859]
+k40v48_a4 [40, 48, 4, 4] [3811]
+k40v48_drop [40, 48, 8, 8] [4655]
+PASS: digest, FDE extents, instruction checks, corruption/shift controls, six serial builds
+Manifest: generated for all six authored/evidence files; independently checked with sha256sum -c.

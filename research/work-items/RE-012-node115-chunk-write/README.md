@@ -195,3 +195,10 @@ and the frame calls. The original selector comparison bytes still agree.
 - Test results: [Offline checks](validation.txt) cover 45 default tests and 109 tests with all features in each of debug and release. The [earlier broad run](../RE-012-node115-admission-diagnostics/validation.txt) had failures in 79 of 1,793 files and predates this change.
 - Proof of change: Four stalled-writer checks reproduced the bare error before the fix. All four now pass. Both build pairs reproduce the 10 functions and reject 1,198 changed instruction bytes, 55 redirects and four switch mutations.
 - Runtime logs: [Excerpts](validation.txt) include synthetic clocks, local in-memory and loopback tests and static comparison output. No captured execution, public networking, credentials or chain activity.
+
+## Update: 0x5ab5be0 matched
+
+The [write poll packet](../RE-012-node115-tcp-write-polls/README.md) rebuilds the
+4,348-byte inner frame writer 0x5ab5be0 with an equal LSDA call-site table and placed
+relocation fields. Its window `node115-fp-chunk-write-5ab5be0` now uses that body and keeps
+the 3,819-byte rebuild above as `prior_candidate`. The client poll 0x5ab2e60 remains unequal.

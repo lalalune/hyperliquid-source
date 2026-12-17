@@ -1,0 +1,24 @@
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.py --build ../../tmp/vendored-crates-p13/b/ry-1
+built codegen-units 16 objects 55
+built codegen-units 1 objects 40
+built codegen-units 2 objects 41
+built codegen-units 4 objects 43
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.py --build ../../tmp/vendored-crates-p13/b/ry-2
+built codegen-units 16 objects 55
+built codegen-units 1 objects 40
+built codegen-units 2 objects 41
+built codegen-units 4 objects 43
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.py --write ../../tmp/vendored-crates-p13/b/ry-1 ../../tmp/vendored-crates-p13/b/ry-2
+2 identical builds; excluded {'harness or sysroot symbol': 11}
+verified {"fdes": 87, "bytes": 60658, "raw_equal_bytes": 54864, "shapes": 34, "by_crate": {"alloc": [2, 313], "core": [2, 120], "crossbeam_epoch": [2, 142], "rayon": [4, 808], "rayon_core": [71, 56359], "std": [6, 2916]}}
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.py --write ../../tmp/vendored-crates-p13/b/ry-1 ../../tmp/vendored-crates-p13/b/ry-2
+2 identical builds; excluded {'harness or sysroot symbol': 2}
+verified {"fdes": 74, "bytes": 56490, "raw_equal_bytes": 51194, "shapes": 29, "by_crate": {"alloc": [2, 313], "core": [2, 120], "rayon_core": [70, 56057]}}
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.py --write ../../tmp/vendored-crates-p13/b/ry-1 ../../tmp/vendored-crates-p13/b/ry-2
+2 identical builds; excluded {'harness or sysroot symbol': 2}
+verified {"fdes": 73, "bytes": 56338, "raw_equal_bytes": 51058, "shapes": 28, "by_crate": {"alloc": [1, 161], "core": [2, 120], "rayon_core": [70, 56057]}}
+$ python3 -B research/work-items/RE-002-node115-part-vendored-crates-13-rayon/census.py --write ../../tmp/vendored-crates-p13/b/ry-1 ../../tmp/vendored-crates-p13/b/ry-2
+2 identical builds; excluded {'harness or sysroot symbol': 1}
+verified {"fdes": 73, "bytes": 56338, "raw_equal_bytes": 51058, "shapes": 28, "by_crate": {"alloc": [1, 161], "core": [2, 120], "rayon_core": [70, 56057]}}

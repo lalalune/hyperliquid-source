@@ -1,0 +1,117 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "bounds": [
+    "0x4ecdf60",
+    "0x4ecdf81"
+  ],
+  "target_hex": "f30f6f06660f7405742458fb660fd7c8488d573831c081f9ffff0000480f44c2c3",
+  "target_body_sha256": "cee5bf5e2016bf91259bf40cc81c50644c15e1293b594472fbb6030b3f617e6e",
+  "source_hex": "f30f6f06660f740500000000660fd7c8488d573831c081f9ffff0000480f44c2c3",
+  "source_body_sha256": "fd85b4eda3458936c38a2765b571cb252deda8640b22978a53b120a8a28899b3",
+  "raw_equal_positions": 29,
+  "body_length": 33,
+  "outside_pc32_equal_positions": 29,
+  "instruction_count": 8,
+  "calls": 0,
+  "branches": 0,
+  "source_relocation": {
+    "offset": 8,
+    "type": "R_X86_64_PC32",
+    "addend": -4,
+    "symbol": ".LCPI0_0",
+    "section": ".rodata.cst16",
+    "constant_hex": "6d5dcbd62c50eb637841a657711b8bb9"
+  },
+  "target_data_va": "0x4503e0",
+  "table_slot": "0x649e460",
+  "table_relocation_type": 8,
+  "table_addend": "0x4ecdf60",
+  "incoming_edges": [
+    {
+      "va": "0x5ab415f",
+      "hex": "e88ca041ff",
+      "instruction": "call 0x4ece1f0"
+    },
+    {
+      "va": "0x4ece214",
+      "hex": "e817030000",
+      "instruction": "call 0x4ece530"
+    },
+    {
+      "va": "0x4ece535",
+      "hex": "488d050cff5c01",
+      "instruction": "lea rax, [rip + 0x15cff0c]"
+    }
+  ],
+  "incoming_fdes": [
+    [
+      "0x5ab3b90",
+      "0x5ab4386"
+    ],
+    [
+      "0x4ece1f0",
+      "0x4ece223"
+    ],
+    [
+      "0x4ece530",
+      "0x4ece5db"
+    ]
+  ],
+  "static_boundary_cases": 36756,
+  "corruption_controls": 86,
+  "two_object_builds_equal": true,
+  "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "capstone": "5.0.7",
+  "build_flags": [
+    "rustc",
+    "+1.95.0",
+    "--crate-type=lib",
+    "--emit=obj",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "panic=abort"
+  ],
+  "instructions": [
+    {
+      "va": "0x4ecdf60",
+      "hex": "f30f6f06",
+      "asm": "movdqu xmm0, xmmword ptr [rsi]"
+    },
+    {
+      "va": "0x4ecdf64",
+      "hex": "660f7405742458fb",
+      "asm": "pcmpeqb xmm0, xmmword ptr [rip - 0x4a7db8c]"
+    },
+    {
+      "va": "0x4ecdf6c",
+      "hex": "660fd7c8",
+      "asm": "pmovmskb ecx, xmm0"
+    },
+    {
+      "va": "0x4ecdf70",
+      "hex": "488d5738",
+      "asm": "lea rdx, [rdi + 0x38]"
+    },
+    {
+      "va": "0x4ecdf74",
+      "hex": "31c0",
+      "asm": "xor eax, eax"
+    },
+    {
+      "va": "0x4ecdf76",
+      "hex": "81f9ffff0000",
+      "asm": "cmp ecx, 0xffff"
+    },
+    {
+      "va": "0x4ecdf7c",
+      "hex": "480f44c2",
+      "asm": "cmove rax, rdx"
+    },
+    {
+      "va": "0x4ecdf80",
+      "hex": "c3",
+      "asm": "ret "
+    }
+  ]
+}

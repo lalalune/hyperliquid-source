@@ -6,7 +6,7 @@ use std::num::NonZeroU64;
 use votes::SideMap;
 
 /// The two kinds of market a book can trade.
-pub trait Market { type Asset: serde::de::DeserializeOwned; type Sz: serde::de::DeserializeOwned + Default; type Px: serde::de::DeserializeOwned + Ord; }
+pub trait Market { type Asset: serde::de::DeserializeOwned + Copy; type Sz: serde::de::DeserializeOwned + Copy + Default; type Px: serde::de::DeserializeOwned + Copy + Ord; }
 pub struct PerpMarket;
 impl Market for PerpMarket { type Asset = Perp; type Sz = Sz; type Px = Px; }
 pub struct SpotMarket;
@@ -63,7 +63,7 @@ impl Market for SpotMarket { type Asset = Spot; type Sz = spot_qty::Sz; type Px 
 #[derive(De)] #[serde(from = "UserStateSerde<M>")] #[serde(bound(deserialize = "M: Market"))] pub struct BookUserState<M: Market> { b: BTreeSet<BookOrderKey>, r: BTreeSet<Oid>, u: L1Map<Oid, UntriggeredOrder<M>>, v: L1Map<Oid, TriggerOrder<M>> }
 impl<M: Market> From<UserStateSerde<M>> for BookUserState<M> { fn from(s: UserStateSerde<M>) -> Self { BookUserState { b: s.book_order_keys, r: s.reduce_only_oids, u: s.U, v: s.untriggered_orders } } }
 #[derive(De)] #[serde(bound(deserialize = "M: Market"))] pub struct Book<M: Market> {
-    pub halfs: SideMap<Half<M>>, pub oid_to_key: FastSeqMap<Oid, BookOrderKey>, #[serde(default)] pub cloid_tracker: Option<CloidTracker>, pub bod: BookOrders<M>, pub asset: M::Asset,
+    pub halfs: SideMap<Half<M>>, pub oid_to_key: FastSeqMap<Oid, BookOrderKey>, #[serde(default)] pub cloid_tracker: CloidTracker, pub bod: BookOrders<M>, pub asset: M::Asset,
     pub user_states: L1Map<User, BookUserState<M>>, pub last_trade_px: Option<M::Px>, pub total_sz: M::Sz,
 }
 #[derive(De)] #[serde(bound(deserialize = "M: Market"))] pub struct Books<M: Market>(pub Vec<Book<M>>);

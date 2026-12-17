@@ -1,0 +1,43 @@
+Reference HEAD b659f4b9efc79b7f76fd80ae79360d08b696bdea; assigned Linux checkout.
+No fetch, pull, network, captured target execution or emulation.
+
+make doctor verify > work/worker36-doctor-verify.log 2>&1
+  doctor passed; verify failed exit 2:
+  verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+
+python3 -B research/work-items/RE-008-i3928-staking-rebuild-direct-tree-edge/replay.py
+  passed, then repeated independently with identical comparison.json and original.tsv.
+  Each invocation: two compiler builds agree, 4 positive Rust tests pass;
+  backward-arm negative test exits 101 and altered compiler edge is rejected.
+  1,363 nonrelocation mutations, 7 redirected operands, 7 wrong addends,
+  8 Location changes and 1 wrapper-symbol substitution rejected.
+  Target is authenticated SHA-256 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301.
+
+cmp research/work-items/RE-008-i3928-staking-rebuild-direct-tree-edge/comparison.json work/worker36-direct-tree-edge/comparison.json
+cmp research/work-items/RE-008-i3928-staking-rebuild-direct-tree-edge/original.tsv work/worker36-direct-tree-edge/original.tsv
+  passed.
+
+make doctor > work/worker36-final-doctor.log 2>&1
+  passed.
+make verify > work/worker36-final-verify.log 2>&1
+  failed exit 2 on the same existing clearinghouse packet digest mismatch.
+  No unrelated file or packet was changed to hide this failure.
+
+Prior retirement drift check:
+  Git blobs from 131d096a extracted unchanged into work/worker36-drift.
+  First replay failed its 1.95.0 assertion under the default toolchain.
+  RUSTUP_TOOLCHAIN=1.95.0 replay passed: 17 static and 6 compiled source
+  mutations rejected, two builds identical, original.tsv identical, all
+  previous result fields identical except relocated input_sha256 path.
+  Old commit and raw evidence remain unchanged; no duplicate credit.
+
+Exploratory source probes and first negative test:
+  direct/inline caller 1088 bytes; thresholds 0/25/50 -> 708, 75/100/150 -> 822.
+  Preserving borrowed search ABI plus threshold75 -> 838-byte caller and
+  553-byte actual tree callee, both matching outside genuine relocations.
+  Search remains 285 vs 283; error drop remains opaque 11 vs 842.
+  Initial backwards-arm mutation survived old boolean tests. New direct-arm
+  ordered test rejects it. Final replay treats a surviving mutant as failure.
+
+No inventory/literal reinterpretation; make reproduce not applicable.
+Full suite/catalogue assigned to coordinator. No coverage or gate changes.

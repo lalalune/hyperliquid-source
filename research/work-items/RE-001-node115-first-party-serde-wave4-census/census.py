@@ -47,7 +47,9 @@ MIN_BYTES = 16
 sys.path.insert(0, str(ROOT / 'tools'))
 from elf_index import sections  # noqa: E402
 from fde_extents import fde_extents  # noqa: E402
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
+sys.path.insert(0, str(HERE.parent / 'RE-001-node115-first-party-serde-wave3-census/peer-reports'))
+from visitor_reports import VisitorReports  # noqa: E402
 
 DEFAULT_DEPS = ROOT / 'work/target/thinlto-surge/x86_64-unknown-linux-gnu/release/deps'
 
@@ -168,21 +170,28 @@ def _parse_int(v):
     return None
 
 
-def collect_peer_intervals():
-    intervals = []
+def collect_peer_intervals(*, generating=False):
+    registry = load_registry(ROOT)
+    intervals = [(w['start'], w['end']) for w in registry['windows']
+                 if w['target'] == 'node115' and not w['id'].startswith(WINDOW_PREFIX)]
+    # A new compiler candidate cannot inherit the current owner's exception.
+    peers = None if generating else VisitorReports(
+        ROOT, HERE, registry, WINDOW_PREFIX, load_node115_sections_and_rela, verify_slice_table_at)
     for pat in ('*/records.json', '*/census.json'):
         for rec_file in sorted((ROOT / 'research/work-items').glob(pat)):
             if rec_file.parent.resolve() == HERE.resolve():
                 continue
             try:
-                d = json.loads(rec_file.read_text())
+                raw = rec_file.read_bytes()
+                d = json.loads(raw)
             except Exception:
                 continue
             rows = d if isinstance(d, list) else d.get('windows', d.get('records', []))
             if not isinstance(rows, list):
                 continue
-            for r in rows:
-                if not isinstance(r, dict):
+            repeated = peers.repeats(rec_file, raw, d) if peers else set()
+            for index, r in enumerate(rows):
+                if index in repeated or not isinstance(r, dict):
                     continue
                 v = _parse_int(r.get('start_va', r.get('start', r.get('vaddr'))))
                 if v is None:
@@ -234,13 +243,7 @@ def generate(deps: Path = DEFAULT_DEPS):
             off = text['offset'] + f['start'] - text['address']
             by_len.setdefault(n, []).append((f['start'], data[off:off + n]))
 
-    registry = json.loads((ROOT / 'research/byte-windows.json').read_text())
-    taken = [
-        (w['start'], w['end'])
-        for w in registry['windows']
-        if w['target'] == 'node115' and not w['id'].startswith(WINDOW_PREFIX)
-    ]
-    taken.extend(collect_peer_intervals())
+    taken = collect_peer_intervals(generating=True)
     merged, m_starts = _build_merged(taken)
 
     meta = json.loads((HERE / 'family_meta.json').read_text())
