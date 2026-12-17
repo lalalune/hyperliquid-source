@@ -169,6 +169,10 @@ pub fn batch_asset_key(
     let Some(pair) = batch_pair(record) else {
         return Ok(None);
     };
+    pair_asset_key(pair, pairs, links).map(Some)
+}
+
+fn pair_asset_key(pair: u64, pairs: &[[u64; 2]], links: AssetLinks) -> Result<String, Stop> {
     let [base, _] = *pairs.get(pair as usize).ok_or(Stop::PairIndex)?;
     const OFFSET: u64 = 100_000_000;
     let mut index = pair;
@@ -180,11 +184,11 @@ pub fn batch_asset_key(
         let side = u64::from(base != first);
         index = value.saturating_mul(10).saturating_add(OFFSET + side);
     }
-    Ok(Some(match index {
+    Ok(match index {
         0 => "PURR/USDC".into(),
         1..OFFSET => format!("@{index}"),
         _ => format!("#{}", index - OFFSET),
-    }))
+    })
 }
 
 fn batch_pair(record: &[u8; 64]) -> Option<u64> {
@@ -578,5 +582,83 @@ impl SideTwoStore {
             },
         };
         Ok((effect, next))
+    }
+}
+
+/// Side-two fields of the tag-4 journal entry at 0x2d32d53.
+/// The stored context and the account passed by the caller are distinct.
+#[derive(Debug, PartialEq)]
+pub struct TerminalEntry {
+    pub asset: String,
+    pub scalars: SideTwoScalars,
+    pub timestamp_ms: u64,
+    pub context: [u8; 20],
+    pub flags: [u8; 3],
+    pub key: u64,
+    pub clock: [u8; 12],
+    pub account: [u8; 20],
+}
+
+impl TerminalEntry {
+    /// Project active bytes only. Skip the native string descriptor,
+    /// inactive payloads, padding and the unused tail of the union.
+    pub fn write_fields(&self, dst: &mut [u8; 712]) {
+        let q = &self.scalars;
+        let mut word = |i, v: u64| dst[i..i + 8].copy_from_slice(&v.to_le_bytes());
+        word(0, 4);
+        word(8, u64::from(q.price.is_some()));
+        if let Some(price) = q.price {
+            word(16, price.to_bits());
+        }
+        word(64, q.amount.to_bits());
+        word(72, q.additional_amount.to_bits());
+        word(80, q.fixed_eight.to_bits());
+        word(88, q.interval);
+        word(96, self.timestamp_ms);
+        word(128, (1 << 63) + 2);
+        word(152, self.key);
+        dst[56] = 2;
+        dst[104..124].copy_from_slice(&self.context);
+        dst[124..127].copy_from_slice(&self.flags);
+        dst[160..172].copy_from_slice(&self.clock);
+        dst[172..192].copy_from_slice(&self.account);
+    }
+}
+
+impl SideTwoStore {
+    /// Continue scheduling through the side-two call at 0x2d32c50.
+    /// Empty or singleton links, successful allocation and outer cleanup
+    /// assumed. A conversion stop after removal leaves the deletion in place.
+    pub fn process_quantities(
+        &mut self,
+        event: SideTwoEvent<'_>,
+        pairs: &[[u64; 2]],
+        tokens: &[Decimals],
+        links: AssetLinks,
+        times: [[u8; 12]; 3],
+        heap: &mut Vec<[u8; 40]>,
+    ) -> Result<(QuantityEffect, QuantityContinuation, Option<TerminalEntry>), Stop> {
+        let key = event.key;
+        let account = event.account;
+        let clock = times[1];
+        let (effect, next) = self.schedule_quantities(event, pairs, tokens, times, heap)?;
+        let entry = match &next {
+            QuantityContinuation::TreeRemoval(Ok(r)) | QuantityContinuation::RingRemoval(Ok(r)) => {
+                let v = &r.value;
+                let pair = u64::from_le_bytes(v[..8].try_into().unwrap());
+                Some(TerminalEntry {
+                    asset: pair_asset_key(pair, pairs, links)?,
+                    scalars: side_two_scalars(v[..64].try_into().unwrap(), pairs, tokens)?,
+                    timestamp_ms: u64::from_le_bytes(v[40..48].try_into().unwrap()),
+                    context: v[84..].try_into().unwrap(),
+                    flags: [v[34], v[32], v[33]],
+                    key,
+                    clock,
+                    account,
+                })
+            }
+            _ => None,
+        };
+        Ok((effect, next, entry))
     }
 }
