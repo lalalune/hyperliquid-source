@@ -102,38 +102,38 @@ show the current measurements and the registry’s recorded gate decisions.
 <!-- BEGIN SWARM TRACKER -->
 ## Live completion tracker
 
-Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-17 03:15 UTC on [`0183120b00`](https://github.com/lalalune/hyperliquid-source/commit/0183120b006e66d29007eebb0728218d24b5c5a1). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
+Updated hourly from `research/progress.json` and `research/catalogue/byte-coverage.json` at 2026-12-17 04:16 UTC on [`eb244ff2c9`](https://github.com/lalalune/hyperliquid-source/commit/eb244ff2c9485b5d614876c8dacfecece1245883). History: [tracker packet](research/work-items/RE-001-node115-swarm-progress-tracker/history.tsv).
 
 - **Acceptance gates: 69/92 (75.00%).** The open gate of every component is `identity`. 0/23 components are complete.
-- **Byte identity of #115 `.text`: 29,758,641/83,719,936 bytes raw-equal (35.545%)**, +401 bytes since the previous update. Compared bytes: 30,222,311 (36.099%).
-- Unwind starts with a comparison window: 78,891/135,313 (58.30%). Commits on `main` in the last hour: 633.
+- **Byte identity of #115 `.text`: 29,988,292/83,719,936 bytes raw-equal (35.820%)**, +229,651 bytes since the previous update. Compared bytes: 30,483,022 (36.411%).
+- Unwind starts with a comparison window: 79,076/135,313 (58.44%). Commits on `main` in the last hour: 768.
 
 Byte figures include open-source dependency windows; see the generated tables below for the first-party split. A raw-equal percentage over registered windows is not a full-component denominator.
 
 | Component | Gates | Gate % | Compared bytes | Raw-equal bytes | Raw-equal % | Raw-equal windows |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| foundation | 3/4 | 75% | 417,728 | 407,587 | 97.57% | 155/712 |
-| serialization | 3/4 | 75% | 14,164 | 13,034 | 92.02% | 5/61 |
+| foundation | 3/4 | 75% | 578,306 | 547,696 | 94.71% | 157/791 |
+| serialization | 3/4 | 75% | 14,253 | 13,123 | 92.07% | 6/62 |
 | storage | 3/4 | 75% | 24,575 | 21,981 | 89.44% | 3/69 |
-| transport | 3/4 | 75% | 21,869 | 19,367 | 88.56% | 2/74 |
-| consensus | 3/4 | 75% | 94,166 | 84,820 | 90.07% | 0/264 |
+| transport | 3/4 | 75% | 22,461 | 20,257 | 90.19% | 30/79 |
+| consensus | 3/4 | 75% | 101,979 | 92,361 | 90.57% | 0/278 |
 | node-runtime | 3/4 | 75% | 23,255 | 20,247 | 87.07% | 2/111 |
-| abci | 3/4 | 75% | 36,486 | 31,863 | 87.33% | 0/139 |
-| action-wire | 3/4 | 75% | 225,532 | 215,316 | 95.47% | 1/668 |
-| action-dispatch | 3/4 | 75% | 169,107 | 160,572 | 94.95% | 0/173 |
+| abci | 3/4 | 75% | 36,858 | 32,418 | 87.95% | 40/143 |
+| action-wire | 3/4 | 75% | 284,077 | 264,257 | 93.02% | 1/676 |
+| action-dispatch | 3/4 | 75% | 180,126 | 171,237 | 95.07% | 8/181 |
 | exchange | 3/4 | 75% | 55,010 | 50,345 | 91.52% | 127/283 |
 | orderbook | 3/4 | 75% | 111,830 | 100,047 | 89.46% | 0/421 |
-| risk | 3/4 | 75% | 113,262 | 103,040 | 90.97% | 0/513 |
+| risk | 3/4 | 75% | 114,281 | 103,982 | 90.99% | 0/516 |
 | assets | 3/4 | 75% | 53,119 | 48,128 | 90.60% | 3/249 |
 | fees | 3/4 | 75% | 35,138 | 32,069 | 91.27% | 73/149 |
-| vaults | 3/4 | 75% | 27,806 | 27,063 | 97.33% | 109/129 |
-| bridge | 3/4 | 75% | 45,628 | 44,598 | 97.74% | 121/139 |
-| evm | 3/4 | 75% | 38,693 | 35,044 | 90.57% | 0/154 |
+| vaults | 3/4 | 75% | 27,806 | 27,085 | 97.41% | 111/129 |
+| bridge | 3/4 | 75% | 46,994 | 45,964 | 97.81% | 123/141 |
+| evm | 3/4 | 75% | 42,979 | 39,035 | 90.82% | 1/158 |
 | staking | 3/4 | 75% | 124,790 | 118,029 | 94.58% | 24/417 |
-| dex-registry | 3/4 | 75% | 129,284 | 120,618 | 93.30% | 0/292 |
+| dex-registry | 3/4 | 75% | 135,086 | 126,089 | 93.34% | 0/310 |
 | l1-shared | 3/4 | 75% | 12,166 | 10,678 | 87.77% | 2/79 |
 | info-api | 3/4 | 75% | 45,593 | 44,825 | 98.32% | 41/168 |
-| evm-rpc | 3/4 | 75% | 12,804 | 11,770 | 91.92% | 0/22 |
+| evm-rpc | 3/4 | 75% | 14,404 | 13,146 | 91.27% | 2/24 |
 | constants | 3/4 | 75% | 32,845 | 32,264 | 98.23% | 24/53 |
 
 <!-- END SWARM TRACKER -->
