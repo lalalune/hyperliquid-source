@@ -4,7 +4,11 @@
 - Target release and full SHA-256: Linux x86-64 node #115 `artifacts/node/115/hl-node`,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 - Source commit / reference commit: base `08278252b00094d0dbca16969c9971b8c3ad688a` (origin/main when
-  the trace began). No reference source was used.
+  the trace began). No reference source was used. Revised at
+  `915180926b5a0cb401a0cbf1a5bbe83cf34076b1` after review of `f885be1b3`: the Rust replay gave every
+  entry a distinct one-address set, so it never ran the empty-set inputs #115 ran on. It now replays
+  every record with empty sets as well, and two more Rust mutations are listed. The #115 records
+  (`oracle.tsv`) are unchanged.
 - Claim status:
   - Observation: the static anchors and FDE extents in [`validation.txt`](validation.txt) and the
     records in [`oracle.tsv`](oracle.tsv). Each record comes from running `0x2da2f60`, or one of
@@ -95,9 +99,11 @@ anchors decoded from their bytes, the three strings, jump-table entry 6, the fiv
   - insertion-sort star rank 15 -> 14: 3/22.
 - **Twins:** copies 2 and 3 must give the same records as copy 1.
 - **Digest:** `verify.py` refuses an input with another digest.
-- **Rust:** `mutate.py` changes one rule at a time in a scratch copy of the crate. All 5 mutations
+- **Rust:** `mutate.py` changes one rule at a time in a scratch copy of the crate. All 7 mutations
   fail the replay: the last or the first repeated entry kept, the raw tag order, hip3Star tags
-  first, and hip3Star tags in descending order.
+  first, hip3Star tags in descending order, entries with empty sets dropped, and repeated actions
+  accepted when their sets are equal. The last two pass a replay that uses only the marker sets;
+  the empty-set pass fails them at `single-star` and `dup-outer`.
 
 ## Reproduce
 
@@ -113,9 +119,13 @@ from decoded `(action, addresses)` entries in any order and returns
 `SubDeployerTableError::DuplicateKey` ("duplicate key") when an action repeats. The order comes
 from the existing `Ord` of `Hip3DeployAction` (`0ef4c7c8e`), which equals the rank order above.
 
-`src/dex-registry/tests/sub_deployer_table_decode_emulated.rs` replays all 22 records. For each one
-it checks the rejection and its text, or the table order with each action's address set (the
-record's position marker), and that `SubDeployers::encode_msgpack` writes the elements in that order.
+`src/dex-registry/tests/sub_deployer_table_decode_emulated.rs` replays all 22 records twice. The
+first pass gives every entry an empty address set, the inputs #115 ran on: repeated actions then
+have equal sets, and every kept entry has an empty set. The second pass gives each entry its input
+position as the one address of its set, standing for the marker #115 carried in the height word, so
+each set is followed to its place. For each record both passes check the rejection and its text, or
+the table order with each action's address set, and that `SubDeployers::encode_msgpack` writes the
+elements in that order.
 
 ## Results and limitations
 

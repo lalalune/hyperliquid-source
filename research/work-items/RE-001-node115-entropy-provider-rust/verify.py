@@ -136,13 +136,16 @@ def mutants():
     for name, (old, new, meaning) in MUTANTS.items():
         need(original.count(old) == 1, 'mutant anchor %s occurs %d times' % (name, original.count(old)))
         (SCRATCH / 'src/lib.rs').write_text(original.replace(old, new))
+        # One test thread: with parallel tests, libtest's `test X ... FAILED`
+        # and another test's println! can share a line, which dropped rows.
         out = run(['cargo', TOOLCHAIN, 'test', '--offline', '--locked', '--no-fail-fast',
                    '--test', 'target_vectors', '--test', 'reseed_composition', '--',
-                   '--exact', '--nocapture', *REPLAYS], SCRATCH, check=False)
+                   '--exact', '--nocapture', '--test-threads=1', *REPLAYS], SCRATCH, check=False)
         text = out.stdout + out.stderr
         need('running 2 tests' in text and 'running 1 test\n' in text,
              'mutant %s did not build and run:\n%s' % (name, text[-3000:]))
-        rows = sorted(set(re.findall(r'^MISMATCH (\S+) ', text, re.M)))
+        # Unanchored: each test's first MISMATCH follows `test X ... ` on its line.
+        rows = sorted(set(re.findall(r'MISMATCH (\S+) ', text)))
         need(out.returncode != 0 and rows, 'mutant %s was not detected' % name)
         results[name] = {'models': meaning, 'failing_rows': rows}
     shutil.rmtree(SCRATCH)
