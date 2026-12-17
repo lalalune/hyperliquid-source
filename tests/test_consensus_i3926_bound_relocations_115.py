@@ -72,7 +72,8 @@ class ConsensusBoundRelocationsTest(unittest.TestCase):
         comp = json.loads((PACKET_DIR / "comparison.json").read_text(encoding="utf-8"))
         by_id = {r["id"]: r for r in comp["records"]}
 
-        bw = json.loads((ROOT / "research" / "byte-windows.json").read_text(encoding="utf-8"))
+        bw = byte_progress.load_registry(ROOT)
+        bw.pop("shards", None)
         components = json.loads((ROOT / "research" / "components.json").read_text(encoding="utf-8"))["components"]
         bw["evidence_sha256"][f"{PACKET_REL}/placed.bin"] = _sha256(PACKET_DIR / "placed.bin")
         bw["evidence_sha256"][f"{PACKET_REL}/comparison.json"] = _sha256(PACKET_DIR / "comparison.json")
