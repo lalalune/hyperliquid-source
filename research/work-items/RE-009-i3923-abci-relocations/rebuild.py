@@ -375,6 +375,20 @@ def unwrap_original_window(w: dict) -> dict:
     return cur
 
 
+def archive_bytes(comparison: dict) -> bytes:
+    """Bind the delta to the original archive when only the Python runtime differs."""
+    live = (json.dumps(comparison, indent=2) + "\n").encode()
+    path = PACKET_DIR / "comparison.json"
+    if path.exists():
+        original = path.read_bytes()
+        if sha256_bytes(original) == "ca484b653b8efe5a4da83fe8e21783e40332b28b151d8d59ca9525a2138283c2":
+            report = json.loads(original)
+            report["environment"]["python"] = comparison["environment"]["python"]
+            if (json.dumps(report, indent=2) + "\n").encode() == live:
+                return original
+    return live
+
+
 def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, dict]:
     blob, secs, rela_rel, got_by_sym, got_by_target_va, plt_by_sym = parse_target(root)
     text, rodata, dr = secs[".text"], secs[".rodata"], secs[".data.rel.ro"]
@@ -537,9 +551,15 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
     for w in wins:
         if w["component"] != "abci" or w.get("dependency"):
             continue
-        cur = w
-        while "prior_candidate" in cur and cur.get("evidence", "").startswith(PACKET_REL):
-            cur = cur["prior_candidate"]
+        # Newer placements retain only the replaced candidate fields.
+        # Keep the window identity and bounds when replaying the old object.
+        cur = dict(w)
+        while "prior_candidate" in cur and cur["evidence"].split("/")[-2] not in ELIGIBLE_ABCI_PACKETS:
+            prior = cur.pop("prior_candidate")
+            for key in ("id", "target", "component", "start", "end", "target_body_sha256"):
+                if key in prior and prior[key] != w[key]:
+                    raise ValueError(f"prior candidate changes {key} for {w['id']}")
+            cur.update(prior)
         ev_name = cur.get("evidence", "").split("/")[-2]
         if ev_name in ELIGIBLE_ABCI_PACKETS:
             raw_abci_windows.append(cur)
@@ -999,7 +1019,7 @@ def run_placement(root: Path, registry_path: Path) -> tuple[bytes, bytes, dict, 
         },
         "records": records,
     }
-    comp_bytes = (json.dumps(comparison, indent=2) + "\n").encode("utf-8")
+    comp_bytes = archive_bytes(comparison)
     delta = {
         "batch": "RE-009-i3923-abci-relocations",
         "issue": 3923,
@@ -1058,6 +1078,7 @@ def main() -> int:
     )
 
     if args.write:
+        delta["evidence_sha256"][f"{PACKET_REL}/comparison.json"] = sha256_bytes(comp_text.encode())
         (PACKET_DIR / "placed.bin").write_bytes(placed_raw)
         (PACKET_DIR / "rejected.bin").write_bytes(rejected_raw)
         (PACKET_DIR / "comparison.json").write_text(comp_text, encoding="utf-8")
@@ -1079,9 +1100,10 @@ def main() -> int:
             raise SystemExit("CHECK FAIL: placed.bin differs from rebuilt output")
         if (PACKET_DIR / "rejected.bin").read_bytes() != rejected_raw:
             raise SystemExit("CHECK FAIL: rejected.bin differs from rebuilt output")
-        if (PACKET_DIR / "comparison.json").read_text(encoding="utf-8") != comp_text:
+        stored = (PACKET_DIR / "comparison.json").read_bytes()
+        if stored not in (comp_text.encode(), archive_bytes(comparison)):
             raise SystemExit("CHECK FAIL: comparison.json differs from rebuilt output")
-        print(f"CHECK PASS: {summary_line}")
+        print(f"CHECK PASS: {summary_line} (replay Python {platform.python_version()})")
     else:
         print(summary_line)
 

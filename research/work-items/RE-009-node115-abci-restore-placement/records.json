@@ -1,0 +1,130 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "start": 90482304,
+  "end": 90482405,
+  "fde": "0x13673dc",
+  "source_sha256": "b0f0229e60f34464e99e31b1ee61d7966bf6c3891d2e1405423b4eb77df8ad8b",
+  "relocations": [
+    {
+      "offset": 8,
+      "kind": 2,
+      "addend": -4,
+      "width": 4,
+      "role": "reader_site"
+    },
+    {
+      "offset": 13,
+      "kind": 4,
+      "addend": -4,
+      "width": 4,
+      "role": "reader"
+    },
+    {
+      "offset": 38,
+      "kind": 2,
+      "addend": -4,
+      "width": 4,
+      "role": "message"
+    },
+    {
+      "offset": 45,
+      "kind": 2,
+      "addend": -4,
+      "width": 4,
+      "role": "debug"
+    },
+    {
+      "offset": 52,
+      "kind": 2,
+      "addend": -4,
+      "width": 4,
+      "role": "unwrap_site"
+    },
+    {
+      "offset": 68,
+      "kind": 9,
+      "addend": -4,
+      "width": 4,
+      "role": "unwrap_failed"
+    },
+    {
+      "offset": 91,
+      "kind": 4,
+      "addend": -4,
+      "width": 4,
+      "role": "resume"
+    },
+    {
+      "offset": 97,
+      "kind": 9,
+      "addend": -4,
+      "width": 4,
+      "role": "panic_in_cleanup"
+    }
+  ],
+  "bindings": {
+    "message": 9611058,
+    "debug": 105557344,
+    "unwrap_failed": 105772704,
+    "resume": 104794704,
+    "panic_in_cleanup": 105772224,
+    "reader_site": 105342936,
+    "reader": 69395472,
+    "unwrap_site": 105558080
+  },
+  "resolved": {
+    "unwrap_failed": 23596080,
+    "panic_in_cleanup": 23596203,
+    "drop": 90373024,
+    "fmt": 21327936
+  },
+  "unplaced": {
+    "bytes": 101,
+    "raw_equal_bytes": 76,
+    "relocation_bytes": 32,
+    "non_relocation_bytes": 69,
+    "equal_non_relocation_bytes": 69,
+    "raw_equal": false,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [
+      8,
+      9,
+      10,
+      13,
+      14,
+      15,
+      16,
+      38,
+      40,
+      41,
+      45,
+      46,
+      47,
+      52,
+      53,
+      54,
+      68,
+      69,
+      70,
+      91,
+      92,
+      93,
+      97,
+      98,
+      99
+    ],
+    "non_relocation_difference_offsets": []
+  },
+  "linked_sha256": "770e0a15a881fa120ffe90315b85e4c8651e1af9c138710ff4543f632a8098b9",
+  "placed": {
+    "bytes": 101,
+    "raw_equal_bytes": 101,
+    "relocation_bytes": 0,
+    "non_relocation_bytes": 101,
+    "equal_non_relocation_bytes": 101,
+    "raw_equal": true,
+    "relocation_qualified": true,
+    "raw_difference_offsets": [],
+    "non_relocation_difference_offsets": []
+  }
+}

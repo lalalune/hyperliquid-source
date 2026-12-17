@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 use crate::state::ACTION_SUCCESS_CODE;
 
 mod prepare;
-pub use prepare::{CheckedAction, IndexedStatus, prepare_action_group};
+pub use prepare::{CheckedAction, IndexedStatus, prepare_action_group, prepare_action_groups};
 
 pub type Address = [u8; 20];
 

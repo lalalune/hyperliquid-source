@@ -65,3 +65,37 @@ fn unwind_releases_written_and_unconsumed_rows() {
     assert!(result.is_err());
     assert_eq!(Rc::strong_count(&token), 1);
 }
+
+#[test]
+fn iterator_returns_each_borrow_and_consumes_only_the_failed_group() {
+    use node115_abci::actions::prepare_action_groups;
+    let empty = vec![];
+    let batch = vec![3, 5];
+    let token = Rc::new(());
+    let calls = Cell::new(0);
+    let groups = vec![
+        (&empty, vec![]),
+        (&batch, vec![Some(token.clone())]),
+        (&batch, vec![Some(token.clone()), None]),
+    ];
+    let mut mapped = prepare_action_groups(groups, |_| {
+        calls.set(calls.get() + 1);
+        None
+    });
+    let (first, rows) = mapped.next().unwrap();
+    assert!(std::ptr::eq(first, &empty) && rows.is_empty());
+    assert_eq!(Rc::strong_count(&token), 3);
+    let failed = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| mapped.next()));
+    assert!(failed.is_err());
+    assert_eq!(Rc::strong_count(&token), 2);
+    assert_eq!(calls.get(), 0);
+    let (last, rows) = mapped.next().unwrap();
+    assert!(std::ptr::eq(last, &batch));
+    assert_eq!(rows.len(), 2);
+    assert!(std::ptr::eq(rows[1].action, &batch[1]));
+    assert_eq!(rows[1].status.index, 1);
+    assert_eq!(calls.get(), 1);
+    assert!(mapped.next().is_none());
+    drop(rows);
+    assert_eq!(Rc::strong_count(&token), 1);
+}
