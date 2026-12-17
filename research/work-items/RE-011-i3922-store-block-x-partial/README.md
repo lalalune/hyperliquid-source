@@ -58,3 +58,12 @@
 Rebuild check: python3 research/work-items/RE-011-i3922-store-block-x-partial/verify.py --rebuild (cargo +1.95.0, offline crate cache).
 The candidate symbol is mybin::block_x::{{closure}}.
 harness/mybin also carries the sibling callers and drop-glue sinks needed to keep the instantiation and inlining shape.
+
+## Source-form variants (negative results)
+
+`python3 variants.py` rebuilds nine forms of the `block_x` body and records each body length and
+normalized diff against the #115 body (raw output in `offline.log`). The extra 0x378-byte header
+argument copy is still there in every variant. The best result stays at 11 lines (1481 vs 1465 B), from
+the committed `let Some(Block { header, .. }) = ... else` form and from the equivalent
+`let header = match .. { Some(Block { header, .. }) => header, .. }` form. Match arms, if-let,
+whole-block bindings, `map_or` and `map(|b| b.header)` are all worse (117 to 229 lines). Status stays PARTIAL.

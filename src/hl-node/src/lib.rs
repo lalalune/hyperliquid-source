@@ -13,6 +13,7 @@ pub mod funding;
 pub mod gossip;
 pub mod http_server;
 pub mod info_request;
+pub mod l1_validators;
 pub mod l4_snapshot;
 mod ledgers;
 pub mod leverage;

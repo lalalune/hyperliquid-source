@@ -63,7 +63,7 @@ report are stubs.
 - `0x44d6680` also appends the time and event to a ring at Bridge2 `+0x60`. Its reader is not known and the ring is
   not modelled. It may be what removes old votes.
 - After a credited deposit the handlers call `0x2c00e90`, which credits the user's account. That step is not
-  reconstructed here, and `hl-node` blocks do not run these actions yet.
+  reconstructed here. See RE-011-node115-bridge-deposit-credit, which also runs both actions in `hl-node` blocks.
 - The scenarios stay below 65 map entries, where the native maps are flat. The tree form was not run.
 
 ## Reproduce
@@ -76,4 +76,4 @@ cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml
 
 ## Next
 
-Reconstruct `0x2c00e90`, then run both actions in `hl-node` blocks.
+Done in RE-011-node115-bridge-deposit-credit.

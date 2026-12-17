@@ -25,6 +25,9 @@ class ExchangeBodies(unittest.TestCase):
     def test_bole_order(self):
         self.check("RE-010-node115-exchange-bole-order", [0x2c80670, 0x5a31270], 1946, 973)
 
+    def test_validator_action(self):
+        self.check("RE-010-node115-exchange-validator-action", [0x54ccef0, 0x54cd440], 2718)
+
 
 if __name__ == "__main__":
     unittest.main()

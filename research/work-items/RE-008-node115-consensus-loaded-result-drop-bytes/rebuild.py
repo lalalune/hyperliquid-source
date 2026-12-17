@@ -214,7 +214,7 @@ def build():
     doc = dict(target_sha256=TARGET_SHA256, component="consensus", toolchain=version,
                build="cargo +1.95.0 build --release --offline --locked; lto=thin, overflow-checks, "
                      "codegen-units 5 for the messages crate and 4 for node; messages/src/lib.rs is the types file of "
-                     "RE-008-node115-consensus-identity-batch-16 plus one user line, anyhow 1.0.105, global allocator "
+                     "RE-008-node115-consensus-identity-batch-16 plus one user line, anyhow 1.0.86 (src/node115-base/vendor), global allocator "
                      "SizedAlloc over tikv-jemallocator 0.6.0 symbols in node, -Wl,--emit-relocs link argument",
                records=records)
     (HERE / "records.json").write_text(json.dumps(doc, indent=1) + "\n")
