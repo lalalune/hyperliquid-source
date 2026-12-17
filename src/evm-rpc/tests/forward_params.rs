@@ -56,3 +56,26 @@ fn named_and_positional_values_share_the_forward_poll() {
         ]
     );
 }
+
+#[test]
+fn missing_data_tracks_only_the_outer_request_in_a_batch() {
+    let mut rpc = server();
+    rpc.backend
+        .queue_forward_body(r#"{"error":[-32000,"peer"]}"#)
+        .unwrap();
+    let (_, out) = rpc.handle_http_body(
+        br#"[
+        0,
+        {"id":1,"method":"eth_sendRawTransaction","params":[ ]},
+        {"id":2,"method":"eth_sendRawTransaction","params":[]},
+        {"id":3,"method":"eth_sendRawTransaction"},
+        {"id":4,"method":"eth_sendRawTransaction","params":{"params":[],"bytes":[]}}
+    ]"#,
+    );
+    assert_eq!(out.matches("No more params").count(), 2);
+    for id in [2, 3] {
+        assert!(out.contains(&format!(r#""id":{id},"error":{{"code":-32602,"message":"Invalid params","data":"No more params"}}"#)));
+    }
+    assert!(out.contains(r#""id":4,"error":{"code":-32000,"message":"peer"}"#));
+    assert_eq!(rpc.backend.forwarded_raw_txs, [Vec::<u8>::new()]);
+}
