@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**371 active Rust implementation areas · 369 top-level Cargo manifests · 10018 #115 research work items.**
+**371 active Rust implementation areas · 369 top-level Cargo manifests · 10019 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 62,923,638/83,719,936 | 75.15968% |
-| Target .text bytes raw-equal | 60,419,912/83,719,936 | 72.16909% |
-| Target .text bytes relocation-qualified | 62,786,171/83,719,936 | 74.99548% |
-| Whole-ELF bytes compared | 62,923,638/105,896,032 | 59.42020% |
-| Whole-ELF bytes raw-equal | 60,419,912/105,896,032 | 57.05588% |
+| Target .text bytes compared | 62,930,466/83,719,936 | 75.16784% |
+| Target .text bytes raw-equal | 60,426,708/83,719,936 | 72.17720% |
+| Target .text bytes relocation-qualified | 62,792,999/83,719,936 | 75.00364% |
+| Whole-ELF bytes compared | 62,930,466/105,896,032 | 59.42665% |
+| Whole-ELF bytes raw-equal | 60,426,708/105,896,032 | 57.06230% |
 | First-party .text bytes compared | 16,894,861/83,719,936 | 20.18021% |
-| Indexed unwind starts with a comparison window at the same address | 120,998/135,313 | 89.42082% |
+| Indexed unwind starts with a comparison window at the same address | 121,013/135,313 | 89.43191% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
 | Active `src/` Rust areas registered in `components.json` | 371/371 | 100.00% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,890/10,018 | 98.72% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,891/10,019 | 98.72% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -79,7 +79,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,145,497/6,270,653 (98.00%) | 5,534/9,619 (57.53%) | 9,578/9,619 (99.57%) |
+| node115 | rust-alloc | 6,152,293/6,277,481 (98.01%) | 5,546/9,634 (57.57%) | 9,593/9,634 (99.57%) |
 | node115 | rust-core | 6,695,267/6,872,778 (97.42%) | 9,806/18,921 (51.83%) | 18,774/18,921 (99.22%) |
 | node115 | rust-std | 503,654/523,522 (96.20%) | 609/1,273 (47.84%) | 1,264/1,273 (99.29%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 62,923,638/83,719,936 bytes (75.15968%). Raw-equal positions: 60,419,912/83,719,936 (72.16909%). Whole ELF reproduced: no.
+Compared .text: 62,930,466/83,719,936 bytes (75.16784%). Raw-equal positions: 60,426,708/83,719,936 (72.17720%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 120,998 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 121,013 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -22882,6 +22882,21 @@ Of 135,313 node #115 unwind-index entries, 120,998 start at the address of a com
 | [<alloc::vec::into_iter::IntoIter<(alt_state_decode::rows::ReadPrecompileInput, alt_state_decode::rows::ReadPrecompileResult)> as core::ops::drop::Drop>::drop (0x59cfab0)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x59cfab0..0x59cfbc2` | sysroot and published-crate rebuild | 255/274 (93.07%) |
 | [<alloc::vec::into_iter::IntoIter<(alt_state_decode::votes::VoteGlobalAction, alt_state_decode::ValueState<alt_state_decode::User, alt_state_decode::User, alt_state_decode::Signatur (0x59d1e30)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x59d1e30..0x59d1f22` | sysroot and published-crate rebuild | 211/242 (87.19%) |
 | [<alloc::vec::Vec<(alt_state_decode::rows::ReadPrecompileInput, alt_state_decode::rows::ReadPrecompileResult)> as core::ops::drop::Drop>::drop (0x5b4b7f0)](../research/work-items/RE-008-node115-vendored-p02-decoders/census.json) | `0x5b4b7f0..0x5b4b8aa` | sysroot and published-crate rebuild | 173/186 (93.01%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x1d655e0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x1d655e0..0x1d6571d` | sysroot-crate rebuild | 313/317 (98.74%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x1d659b0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x1d659b0..0x1d65b20` | sysroot-crate rebuild | 360/368 (97.83%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x1d65bc0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x1d65bc0..0x1d65d12` | sysroot-crate rebuild | 338/338 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x1d65ea0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x1d65ea0..0x1d65fb5` | sysroot-crate rebuild | 277/277 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x1d665c0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x1d665c0..0x1d66712` | sysroot-crate rebuild | 338/338 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque binary_search_by inside L1Map::entry [layout-equivalent stand-in types] (0x24c9470)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x24c9470..0x24c9757` | sysroot-crate rebuild | 743/743 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque binary_search_by inside L1Map::entry [layout-equivalent stand-in types] (0x24cc730)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x24cc730..0x24cc976` | sysroot-crate rebuild | 582/582 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque binary_search_by inside L1Map::entry [layout-equivalent stand-in types] (0x24cce40)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x24cce40..0x24cd147` | sysroot-crate rebuild | 755/775 (97.42%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque binary_search_by inside L1Map::entry [layout-equivalent stand-in types] (0x24cd150)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x24cd150..0x24cd449` | sysroot-crate rebuild | 761/761 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x35bde50)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x35bde50..0x35bdfa2` | sysroot-crate rebuild | 338/338 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x35bf5a0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x35bf5a0..0x35bf6b5` | sysroot-crate rebuild | 277/277 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x4d38430)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x4d38430..0x4d38582` | sysroot-crate rebuild | 338/338 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x4d38690)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x4d38690..0x4d387a5` | sysroot-crate rebuild | 277/277 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap search_tree [layout-equivalent stand-in types] (0x4d389a0)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x4d389a0..0x4d38af2` | sysroot-crate rebuild | 338/338 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque binary_search_by inside L1Map::entry [layout-equivalent stand-in types] (0x57fa110)](../research/work-items/RE-002-node115-btree-search-keys/records.json) | `0x57fa110..0x57fa409` | sysroot-crate rebuild | 761/761 (100.00%) |
 | [alloc (rustc-1.95.0-sysroot) <btree_map::IntoIter<K,V> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x393bc90)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x393bc90..0x393bd0a` | sysroot-crate rebuild | 98/122 (80.33%) |
 | [alloc (rustc-1.95.0-sysroot) <vec::IntoIter<(K,V)> as Drop>::drop for a probe row layout [stand-in types; owner unknown] (0x3d61f60)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3d61f60..0x3d61fe4` | sysroot-crate rebuild | 124/132 (93.94%) |
 | [alloc (rustc-1.95.0-sysroot) Vec<row>::from_iter(vec_deque::IntoIter<row>) for a probe row layout [stand-in types; owner unknown] (0x3daa640)](../research/work-items/RE-002-node115-alloc-ring-row-units/records.json) | `0x3daa640..0x3daaa1d` | sysroot-crate rebuild | 961/989 (97.17%) |
