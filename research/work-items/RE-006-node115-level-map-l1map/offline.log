@@ -90,3 +90,16 @@ $ diff <(sed -n 1,322p src/node115-base/src/l1_map.rs) <(tail -n +3 research/wor
 39a39
 >         idx: usize,
 (exit 1)
+
+$ python3 research/work-items/RE-006-node115-level-map-l1map/variants.py   (2026-12-17; each variant = variant/ plus one edit, fresh temp target dir)
+none 0x4dc42f0 954 B structural 8 exact 58 | 0x4da5f90 568 B structural 84 exact 84
+swap_arms 0x4dc42f0 954 B structural 8 exact 58 | 0x4da5f90 568 B structural 84 exact 84
+unwrap 0x4dc42f0 954 B structural 8 exact 58 | 0x4da5f90 568 B structural 84 exact 84
+btree_swap 0x4dc42f0 954 B structural 8 exact 58 | 0x4da5f90 568 B structural 84 exact 84
+cond_order 0x4dc42f0 970 B structural 18 exact 66 | 0x4da5f90 568 B structural 84 exact 84
+into_swap 0x4dc42f0 954 B structural 8 exact 58 | 0x4da5f90 568 B structural 84 exact 84
+occ_decl 0x4dc42f0 954 B structural 8 exact 58 | 0x4da5f90 568 B structural 84 exact 84
+ord_swap 0x4dc42f0 954 B structural 8 exact 58 | 0x4da5f90 568 B structural 84 exact 84
+ord_with 0x4dc42f0 954 B structural 8 exact 58 | 0x4da5f90 568 B structural 84 exact 84
+im_index 0x4dc42f0 954 B structural 8 exact 58 | 0x4da5f90 568 B structural 84 exact 84
+cgu256 0x4dc42f0 954 B structural 8 exact 58 | 0x4da5f90 568 B structural 84 exact 84

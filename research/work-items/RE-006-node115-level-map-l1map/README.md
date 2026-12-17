@@ -14,6 +14,7 @@
 python3 research/work-items/RE-006-node115-level-map-l1map/check.py           # static, uses bodies.bin
 python3 research/work-items/RE-006-node115-level-map-l1map/check.py --build   # cargo +1.95.0, rebuilds both probes
 python3 research/work-items/RE-006-node115-level-map-l1map/check.py --diff variant 0x4dc42f0
+python3 research/work-items/RE-006-node115-level-map-l1map/variants.py         # one-edit variants, cargo
 python3 -m unittest tests.test_level_map_l1map_115 -v
 (cd research/work-items/RE-006-node115-level-map-l1map && sha256sum -c MANIFEST.sha256)
 ```
@@ -87,7 +88,10 @@ Same cargo setup except `edition = "2024"` (the copied module uses let-chains).
   `or_default`, and why its `or_default` falls through to the tree arm. Unchanged by: swapping
   the `Ok`/`Err` or btree match arms, `unwrap` for `expect`, declaring `OccupiedEntry::Large`
   first, swapping the `or_default` arms, `insert` for `insert_entry(..).into_mut()`, `map[idx]` for
-  `get_mut(idx).expect(..)`, and `codegen-units = 256` (exploratory, not logged here).
+  `get_mut(idx).expect(..)`, and `codegen-units = 256` for the probe package: each of these
+  one-edit variants of `variant/` (`variants.py`, output in `offline.log`) gives the same 8 / 84
+  structural lines. Testing `rows.len() >= ENTRY_LIMIT` before `position.is_err()`
+  (`cond_order`) makes `entry` 970 B, the target size, but 18 structural lines off (worse).
 - The other ring-append callees `0x4dce580` (554 B), `0x4e188f0` (431 B) and `0x4dbe910` (1,215 B):
   in an exploratory scan (not logged here) no probe priority-map `entry`/`insert`/`remove` body for
   `PriorityKey {priority: u32, oid: u64}` came close; they stay unidentified.

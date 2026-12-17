@@ -49,7 +49,10 @@ def obj_functions(path, pattern):
 
 LAYOUTS = [(0, x) for x in (0x98, 0xa8, 0xb0, 0xc8, 0xd0, 0xe0, 0xf8, 0x110, 0x128, 0x130, 0x150, 0x158, 0x178,
                              0x210, 0x250, 0x278, 0x288, 0x2b8, 0x2c8, 0x3e0, 0x510)] + \
-          [(8, 0x268), (8, 0x3e8), (0x10, 0x148), (0x10, 0x160), (0x10, 0x168), (0x18, 0xc8), (0x20, 0x198)]
+          [(8, 0x268), (8, 0x3e8), (0x10, 0x148), (0x10, 0x160), (0x10, 0x168), (0x18, 0xc8), (0x20, 0x198)] + \
+          [(0, 0x88), (0, 0x90), (0, 0xa0), (0, 0x120), (0, 0x180), (8, 0x38), (8, 0x68), (0x30, 0x78), (0x38, 0x48)]
+
+INTO_ITER_SIZES = [0x98, 0xa8, 0xb0, 0xd0, 0xf0, 0x110, 0x128, 0x130, 0x150, 0x178, 0x190, 0x1b0, 0x2b8, 0x2c8, 0x3e0]
 
 
 def generate():
@@ -64,6 +67,8 @@ def generate():
              "    black_box(f);", "}", "", "pub fn run() {"]
     for f, size in LAYOUTS:
         lines.append("    keep::<Vec<E<%d, %d>>>(); // drop field offset %#x, element size %#x" % (f // 8, (size - f - 8) // 8, f, size))
+    for size in INTO_ITER_SIZES:
+        lines.append("    keep::<std::vec::IntoIter<E<0, %d>>>(); // IntoIter drop, element size %#x" % ((size - 8) // 8, size))
     lines += ["}", "", "HASH[global_allocator]", "static GLOBAL: tikv_jemallocator::Jemalloc = tikv_jemallocator::Jemalloc;", "",
               "fn main() {", "    run();", "}"]
     text = "\n".join(lines).replace("HASH", chr(35)).replace("Q", chr(34)) + "\n"
@@ -76,14 +81,14 @@ def build():
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--locked"], cwd=HERE / "harness", env=env, check=True)
     objs = glob.glob(str(tgt / "release/deps/hl_vecdrop_bin-*.hl_vecdrop_bin.*-cgu.0.rcgu.o"))
     assert len(objs) == 1, objs
-    fns = obj_functions(objs[0], r"drop_in_place.*Vec.*hl_vecdrop_bin..E")
+    fns = obj_functions(objs[0], r"drop_in_place.*(vec..Vec|into_iter..IntoIter).*hl_vecdrop_bin..E")
     def key(nm):
         p, n = map(int, re.search(r"E\$LT\$(\d+)_usize\$C\$(\d+)_usize", nm).groups())
-        return (8 * p, 8 * p + 8 + 8 * n)
+        return ("into_iter" if "IntoIter" in nm else "vec", 8 * p, 8 * p + 8 + 8 * n)
     blob, recs = b"", []
     for nm in sorted(fns, key=key):
         body, rels = fns[nm]
-        recs.append({"symbol": nm, "field_offset": key(nm)[0], "element_size": key(nm)[1], "offset": len(blob), "length": len(body),
+        recs.append({"symbol": nm, "kind": key(nm)[0], "field_offset": key(nm)[1], "element_size": key(nm)[2], "offset": len(blob), "length": len(body),
                      "body_sha256": hashlib.sha256(body).hexdigest(), "relocations": rels})
         blob += body
     (HERE / "bodies.bin").write_bytes(blob)
@@ -111,14 +116,13 @@ def match(register):
     def dest(va, r):
         P = va + r["offset"]; v, = struct.unpack("<i", rd(P, 4)); return P + v - r["addend"]
     records, rejected = [], {}
-    ref = next(b for b in bodies if b["field_offset"] == 0)  # same relocation geometry as the canonical window
+    ref = next(b for b in bodies if b["kind"] == "vec" and b["field_offset"] == 0 and b["length"] == canon["end"] - canon["start"])  # canonical geometry
     binding = {}
     for r in ref["relocations"]:
         if "hl_vecdrop_bin..D" not in r["symbol"]:
             assert binding.setdefault(r["symbol"], dest(canon["start"], r)) == dest(canon["start"], r)
     for b in bodies:
         src = blob[b["offset"]:b["offset"] + b["length"]]; n = b["length"]
-        assert n == canon["end"] - canon["start"]
         for s, e in fdes:
             if e - s != n or overlaps(s, e): continue
             res = compare(src, rd(s, n), b["relocations"])
@@ -136,7 +140,7 @@ def match(register):
                 rejected[hex(s)] = "relocation destination check"; continue
             comp = {k: res[k] for k in ("bytes", "raw_equal_bytes", "relocation_bytes", "non_relocation_bytes",
                                         "equal_non_relocation_bytes", "raw_equal", "relocation_qualified")}
-            records.append({"id": PREFIX + "%x" % s, "start": s, "end": e, "element_size": b["element_size"], "field_offset": b["field_offset"],
+            records.append({"id": PREFIX + "%x" % s, "start": s, "end": e, "kind": b["kind"], "element_size": b["element_size"], "field_offset": b["field_offset"],
                             "body": b["symbol"], "source_offset": b["offset"], "source_body_sha256": b["body_sha256"],
                             "target_body_sha256": hashlib.sha256(rd(s, n)).hexdigest(), "comparison": comp,
                             "relocations": [{k: r[k] for k in ("offset", "kind", "width", "addend")} for r in b["relocations"]],
@@ -144,7 +148,7 @@ def match(register):
     records.sort(key=lambda r: r["start"])
     summary = {"windows": len(records), "bytes": sum(r["end"] - r["start"] for r in records),
                "raw_equal_bytes": sum(r["comparison"]["raw_equal_bytes"] for r in records),
-               "element_sizes": len({r["element_size"] for r in records}), "rejected_on_destination": len(rejected)}
+               "layouts": len({(r["kind"], r["field_offset"], r["element_size"]) for r in records}), "compiled_layouts": len(bodies), "rejected_on_destination": len(rejected)}
     out = {"schema_version": 1, "work_item": "RE-001", "target": ELF, "target_sha256": SHA, "canonical": CANON,
            "summary": summary, "records": records, "rejected": rejected, "captured_binary_executed": False}
     (HERE / "windows.json").write_text(json.dumps(out, indent=1) + "\n")
@@ -152,7 +156,8 @@ def match(register):
         ev = str(HERE / "windows.json"); ws = []
         for i, r in enumerate(records):
             so, n = r["source_offset"], r["end"] - r["start"]
-            label = ("core (rustc 1.95.0) drop_in_place::<Vec<T>>, element size %#x, align 8, out-of-line drop of the field at offset %#x "
+            what = "drop_in_place::<Vec<T>>" if r["kind"] == "vec" else "drop of alloc::vec::IntoIter<T>"
+            label = ("core (rustc 1.95.0) " + what + ", element size %#x, align 8, out-of-line drop of the field at offset %#x "
                      "[layout-equivalent representative E<%d, %d>; element drop callee unverified]") % (
                          r["element_size"], r["field_offset"], r["field_offset"] // 8, (r["element_size"] - r["field_offset"] - 8) // 8)
             ws.append({"id": r["id"], "label": label, "component": "foundation", "dependency": "rust-core",

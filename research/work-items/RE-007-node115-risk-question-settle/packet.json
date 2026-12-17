@@ -1,0 +1,14 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-question-settle",
+ "windows": [
+  {
+   "id": "node115-risk-question-settle-3c08e50",
+   "function": "settle",
+   "start": "0x3c08e50",
+   "role": "Result<Option<u64>, RiskError>: outcome id -> question id in the u64 map at +0x48 (unknown: Ok(None)), question in the 0x78-bucket map at +0xd8 (else 0x193/8); settling the fallback outcome (+0x30) is refused, px 0.0 gives Ok(None), px other than 1.0 is refused, and px 1.0 needs the fallback plus the question outcome set (BTreeSet at +0x38) to collect to exactly 2 ids, giving Ok(Some(fallback))",
+   "attribution": "Strings 'cannot settle fallback outcome', 'question outcomes must be settled to exactly 0 or 1', 'cannot settle to 1 until all other outcomes are settled to 0' and the book maps and RiskError niche (Static 0x191, Sub 0x193, Ok 0x1a2) shared with the registered risk windows 0x3c0a5b0/0x3c09af0/0x3c0c7c0. Placement next to the risk book functions is the only risk attribution."
+  }
+ ]
+}

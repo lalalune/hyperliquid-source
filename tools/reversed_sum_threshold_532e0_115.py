@@ -135,6 +135,12 @@ def check(holder, global_pair=()):
     if flag:
         elements = reverse_in_place(elements)
         flag_after = 0
+        # The reversal is in place and the flag byte is cleared
+        # before the sum runs, so apply both to the holder: a
+        # second check on the same holder must see the reversed
+        # range with the flag already clear, not reverse again.
+        holder.range_pair = elements
+        holder.flag = 0
     return elements, flag_after, evaluate_range(elements)
 
 
