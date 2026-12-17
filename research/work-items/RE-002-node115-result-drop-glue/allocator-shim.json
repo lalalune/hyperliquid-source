@@ -1,0 +1,21 @@
+{
+  "purpose": "offline compile-only recovery for absent x86_64-linux-gnu-gcc",
+  "source_allocator": "tikv-jemallocator 0.6.0 unchanged; declarations copied from vendored tikv-jemalloc-sys",
+  "native_code": false,
+  "prefixed_cfg": true,
+  "stub": "tikv-jemalloc-sys-decls",
+  "manifests": {
+    "bridge": {
+      "manifest_sha256_before": "063400f9ed98401a95dba3c526a4197fc88a2c667b72707ddbfa2c1baef6a6a3",
+      "manifest_sha256_after": "ccbe8fe68da1a3749390f6e511bbe72c1019b9ebb7dddf5fdc09825343a2c54a"
+    },
+    "hyperevm": {
+      "manifest_sha256_before": "d7508119a75be4c924e5f52ea5167a54e2ad12c8b865da387c14bc089ced2387",
+      "manifest_sha256_after": "a2171dd3736dbbd93d726f973130c96a36ec93f9c43e123fa0324c54c50085b7"
+    }
+  },
+  "copied_source_sha256": {
+    "lib.rs": "faecbb28f20b71dad7eacddc06394411a2e6651470b13f68272313b399911587",
+    "env.rs": "f18ac8850319e9a50473e5acf2c8d6668d9b73a8f580fcd526b1c675993e16ae"
+  }
+}
