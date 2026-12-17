@@ -1,5 +1,7 @@
 //! Validator profile output of a selected #115 epoch.
 mod growth;
+mod release;
+pub use release::visit_releases;
 use super::{
     profile_insert::{insert, Outcome},
     project_members,
