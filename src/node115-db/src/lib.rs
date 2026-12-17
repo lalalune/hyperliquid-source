@@ -8,6 +8,7 @@ pub mod contract_value;
 pub mod db_hub;
 pub mod owned_db_home;
 pub mod rocks_db;
+pub mod snapshot;
 
 pub use node115_block_handle_codec as block_handle_codec;
 pub use node115_checkpoint_discovery as checkpoint_discovery;
