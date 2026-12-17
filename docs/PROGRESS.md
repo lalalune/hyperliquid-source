@@ -13,16 +13,16 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 31,689 | 82 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 26,281 | 90 |
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 111,955 | 302 |
-| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 27,362 | 125 |
+| [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 26,838 | 124 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 71,846 | 537 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 295,255 | 686 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 190,001 | 213 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 57,396 | 290 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 121,691 | 450 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 120,336 | 550 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 119,374 | 548 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 59,658 | 273 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 40,714 | 160 |
-| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 27,806 | 129 |
+| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 31,526 | 134 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 50,224 | 144 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 58,507 | 189 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 127,759 | 425 |
@@ -77,9 +77,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 31,513,697/83,719,936 bytes (37.64181%). Raw-equal positions: 30,969,471/83,719,936 (36.99175%). Whole ELF reproduced: no.
+Compared .text: 31,515,931/83,719,936 bytes (37.64448%). Raw-equal positions: 30,971,651/83,719,936 (36.99436%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 81,716 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 81,718 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -5295,8 +5295,6 @@ Of 135,313 node #115 unwind-index entries, 81,716 start at the address of a comp
 | [Maintenance margin from inclusive tier range](../research/work-items/RE-007-node115-margin-consumers/records.json) | `0x38b54b0..0x38b55f3` | first-party clean-room rebuild | 288/323 (89.16%) |
 | [Margin table leverage comparison, search for a > b (own tiers)](../research/work-items/RE-007-alt-margin-table-compare/comparison.json) | `0x37c1b60..0x37c1d41` | first-party clean-room rebuild | 453/481 (94.18%) |
 | [Margin table leverage comparison, search for a < b (own tiers)](../research/work-items/RE-007-alt-margin-table-compare/comparison.json) | `0x37c0890..0x37c0a71` | first-party clean-room rebuild | 452/481 (93.97%) |
-| [Leverage limit comparison fold, right rows, any higher](../research/work-items/RE-007-node115-margin-comparison/records.json) | `0x37c0bf0..0x37c0dd1` | first-party clean-room rebuild | 452/481 (93.97%) |
-| [Leverage limit comparison fold, right rows, any lower](../research/work-items/RE-007-node115-margin-comparison/records.json) | `0x37c0de0..0x37c0fc1` | first-party clean-room rebuild | 452/481 (93.97%) |
 | [serde Visitor::expecting (enum TransactionWire) (0x22f5c20)](../research/work-items/RE-005-node115-bincode-fork-residual-reloc-placements/linked-comparison.json) | `0x22f5c20..0x22f5c39` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum TransactionWire) (0x44dc0f0)](../research/work-items/RE-005-node115-bincode-fork-residual-reloc-placements/linked-comparison.json) | `0x44dc0f0..0x44dc109` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum TransactionWire) (0x5b09810)](../research/work-items/RE-005-node115-bincode-fork-residual-reloc-placements/linked-comparison.json) | `0x5b09810..0x5b09829` | first-party clean-room rebuild | 25/25 (100.00%) |
@@ -6066,6 +6064,11 @@ Of 135,313 node #115 unwind-index entries, 81,716 start at the address of a comp
 | [vaults Visitor::expecting(struct VoteGlobalVaultModification) (0x4d9c8a0)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9c8a0..0x4d9c8b9` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [vaults Visitor::expecting(struct SubAccountModifyAction) (0x4d9c920)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4d9c920..0x4d9c939` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [vaults Visitor::expecting(tuple struct Share) (0x4e39840)](../research/work-items/RE-001-i3925-vaults-relocations/comparison.json) | `0x4e39840..0x4e39859` | first-party clean-room rebuild | 25/25 (100.00%) |
+| [vaults SubAccountTracker::new_sub_account_user (RE-007 i3925-b1 reconstruction; lead l1/src/sub_account.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json) | `0x366aca0..0x366af57` | first-party clean-room rebuild | 648/695 (93.24%) |
+| [vaults SubAccountTracker::validate_name (RE-007 i3925-b1 reconstruction; lead l1/src/sub_account.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json) | `0x366b350..0x366b4f9` | first-party clean-room rebuild | 385/425 (90.59%) |
+| [vaults Vault::equity (RE-007 i3925-b1 reconstruction; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json) | `0x44aad40..0x44ab017` | first-party clean-room rebuild | 695/727 (95.60%) |
+| [vaults Vault::lockup_until (RE-007 i3925-b1 reconstruction; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-1/windows.json) | `0x44acdc0..0x44ad02c` | first-party clean-room rebuild | 597/620 (96.29%) |
+| [vaults Vault::new (RE-007 i3925-b2 reconstruction; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-2/windows.json) | `0x44ae320..0x44ae805` | first-party clean-room rebuild | 1,200/1,253 (95.77%) |
 | [bzip2-sys 0.1.13+1.0.8: fallbackSort.isra.0](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x63152c0..0x6315ed1` | linked public C source build | 3,089/3,089 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8: mainSort.isra.0](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x6315ee0..0x6317e09` | linked public C source build | 7,977/7,977 (100.00%) |
 | [bzip2-sys 0.1.13+1.0.8: BZ2_blockSort](../research/work-items/RE-002-node115-bzip2-sort-error-link/linked-comparison.json) | `0x6317e10..0x6317f31` | linked public C source build | 289/289 (100.00%) |
@@ -81817,6 +81820,5 @@ Of 135,313 node #115 unwind-index entries, 81,716 start at the address of a comp
 | [slots[idx].key -> ids -> rows; other side of the row (u64 +0x18 or +0x38) indexes a 0x158-byte token vec; single-entry px vec and 1e8 room check; Result<(px, NonZero room), u8 code> (0x3c06980)](../research/work-items/RE-007-node115-risk-book-counter/records.json) | `0x3c06980..0x3c06b46` | first-party clean-room rebuild | 418/454 (92.07%) |
 | [u8 status of slots[idx].key: 1 if in the BTreeSet<u64> at +0x210, else 0 if missing from the embedded book ids map, else 2 if the rows map has the id, else 1 (0x3c0f670)](../research/work-items/RE-007-node115-risk-book-status/records.json) | `0x3c0f670..0x3c0f83e` | first-party clean-room rebuild | 426/462 (92.21%) |
 | [Visor time-lock directory, visor_time_lock.rs:146 (0x5a69c10)](../research/work-items/RE-012-node115-node-time-lock-directory/records.json) | `0x5a69c10..0x5a69e57` | first-party clean-room rebuild | 504/583 (86.45%) |
-| [Visor-state save thread, node.rs:914 (0x5a39630)](../research/work-items/RE-012-node115-visor-state-save-thread/records.json) | `0x5a39630..0x5a3983c` | first-party clean-room rebuild | 441/524 (84.16%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
