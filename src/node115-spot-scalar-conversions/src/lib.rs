@@ -748,15 +748,50 @@ pub enum SideTwoAccounts {
 }
 
 impl SideTwoAccounts {
-    /// Entry at 0x2dba200 followed by or_default at 0x2423d30.
-    /// Even a subsequent quantity miss leaves a newly inserted account.
-    pub fn account(&mut self, key: [u8; 20]) -> &mut SideTwoStore {
-        let empty = || SideTwoStore::Ring(SideTwoRing::new());
+    fn demote_small_tree(&mut self) {
         if let Self::Tree(tree) = self {
             if tree.len() < 32 {
                 *self = Self::Ring(std::mem::take(tree).into_iter().collect());
             }
         }
+    }
+
+    /// Second-store branch of 0x2d2d020, after the first store returned
+    /// tag two. This lookup never inserts a vacant account. Only a
+    /// successful final removal reaches the outer erase at 0x2d2d743.
+    pub fn remove_quantity(&mut self, account: [u8; 20], key: u64) -> Result<RemovedQuantity, u16> {
+        let removed = match self {
+            Self::Ring(rows) => {
+                let index = rows
+                    .binary_search_by_key(&account, |row| row.0)
+                    .map_err(|_| 212u16)?;
+                let removed = rows[index].1.remove_quantity(key)?;
+                if removed.cleanup_account {
+                    rows.remove(index);
+                }
+                removed
+            }
+            Self::Tree(tree) => {
+                let mut entry = match tree.entry(account) {
+                    std::collections::btree_map::Entry::Occupied(entry) => entry,
+                    _ => return Err(212),
+                };
+                let removed = entry.get_mut().remove_quantity(key)?;
+                if removed.cleanup_account {
+                    entry.remove();
+                    self.demote_small_tree();
+                }
+                removed
+            }
+        };
+        Ok(removed)
+    }
+
+    /// Entry at 0x2dba200 followed by or_default at 0x2423d30.
+    /// Even a subsequent quantity miss leaves a newly inserted account.
+    pub fn account(&mut self, key: [u8; 20]) -> &mut SideTwoStore {
+        let empty = || SideTwoStore::Ring(SideTwoRing::new());
+        self.demote_small_tree();
         let mut index = 0;
         if let Self::Ring(rows) = self {
             match rows.binary_search_by_key(&key, |row| row.0) {
