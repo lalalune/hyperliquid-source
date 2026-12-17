@@ -1,6 +1,7 @@
 use super::*;
 use chrono::TimeDelta;
 use std::{
+    cell::Cell,
     net::{Ipv4Addr, Ipv6Addr},
     panic::{AssertUnwindSafe, catch_unwind},
     sync::Barrier,
@@ -10,21 +11,25 @@ fn ip(last: u8) -> IpAddr {
     Ipv4Addr::new(192, 0, 2, last).into()
 }
 
-// Production reads `utc_now()` inside the gate check. Tests keep their own
-// timeline in the registry's FlushGate and hand the production path a gate
-// that reproduces that decision: a fresh gate sweeps, a just-used one does not.
+// Feed the UTC read, leaving the actual gate in place even on rejection.
+thread_local! {
+    static NEXT_SAMPLE: Cell<Option<NaiveDateTime>> = const { Cell::new(None) };
+}
+
+pub(super) fn utc_now() -> NaiveDateTime {
+    NEXT_SAMPLE
+        .take()
+        .unwrap_or_else(node115_base::time::utc_now)
+}
+
 fn acquire_at(
     r: &mut Registry,
     ip: IpAddr,
     now: NaiveDateTime,
 ) -> Result<OwnedSemaphorePermit, TryAcquireError> {
-    let replacement = FlushGate::with_interval(1e12).unwrap();
-    let mut timeline = std::mem::replace(&mut r.cadence, replacement);
-    if !timeline.tick(&now) {
-        assert!(r.cadence.tick(&utc_now()));
-    }
+    assert!(NEXT_SAMPLE.replace(Some(now)).is_none());
     let result = r.acquire(&ip);
-    r.cadence = timeline;
+    assert!(NEXT_SAMPLE.take().is_none());
     result
 }
 
@@ -287,4 +292,31 @@ fn profile_observers_match_the_constructor_and_compute_closure() {
         expected("profiled_mutex/gossip_rpc_ip_semaphore/compute/prune", 0.5)
     );
     assert!(per_ip.profile.enabled);
+}
+
+#[test]
+fn exhausted_ip_still_advances_the_sweep_deadline() {
+    let mut registry = Registry::new(1);
+    let start = NaiveDateTime::default();
+    let period = TimeDelta::seconds(60);
+    let step = TimeDelta::nanoseconds(1);
+    let held = acquire_at(&mut registry, ip(1), start).unwrap();
+    drop(acquire_at(&mut registry, ip(2), start).unwrap());
+
+    // #115 sweeps at 0x4784abd before testing local exhaustion at 0x4784b14.
+    let sweep = start + period + step;
+    for (now, retained) in [(start + period, true), (sweep, false)] {
+        assert!(matches!(
+            acquire_at(&mut registry, ip(1), now),
+            Err(TryAcquireError::NoPermits)
+        ));
+        assert_eq!(registry.map.get(&ip(2)).is_some(), retained);
+    }
+
+    // Rejection commits the new deadline even after the permit returns.
+    drop(held);
+    drop(acquire_at(&mut registry, ip(2), sweep + period).unwrap());
+    assert!(registry.map.get(&ip(1)).is_some());
+    drop(acquire_at(&mut registry, ip(2), sweep + period + step).unwrap());
+    assert!(registry.map.get(&ip(1)).is_none());
 }
