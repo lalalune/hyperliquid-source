@@ -1,4 +1,4 @@
-# RE-004 (`#3908` Batch 18): node #115 spot leg value, token market and totals merge FDEs
+# RE-004 (`#3908` Batch 18): node #115 spot leg value and totals merge FDEs
 
 - **Component ID**: `assets` (GitHub issue `#3908`, `RE-004`)
 - **Target**: Linux x86-64 `hl-node` #115, `artifacts/node/115/hl-node`, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
@@ -8,17 +8,16 @@
 
 ## Bounded question
 
-Can two dossier FDEs that read both the token rows (`spot_meta.rs:119:33`) and the spot pairs (`spot_meta.rs:590:25`), and one that reports a quantity overflow (`qtys/mod.rs:834:1`), be reproduced from independently authored Rust?
+Can a dossier FDE that reads both the token rows (`spot_meta.rs:119:33`) and the spot pairs (`spot_meta.rs:590:25`), and one that reports a quantity overflow (`qtys/mod.rs:834:1`), be reproduced from independently authored Rust?
 
 ## Result
 
-3 complete first-party FDEs / 1,666 B, 0 non-relocation differences, from 3 distinct compiled bodies.
+2 complete first-party FDEs / 1,105 B, 0 non-relocation differences, from 2 distinct compiled bodies. A third one prepared here, `0x420e860`, was registered first by `RE-004-node115-spot-quote-lookup`, so it was removed from this packet.
 
 | FDE | Bytes | Raw-equal | Reloc sites | Attribution | Reconstruction |
 | --- | ---: | ---: | ---: | --- | --- |
 | `0x3bec100..0x3bec31f` | 543 | 504 | 11 | first-party | `merged`: by-value merge of two totals records |
 | `0x3d1a320..0x3d1a552` | 562 | 493 | 18 | first-party | `shown_leg`: signed amount of one spot pair in display units, with the name of the token it is in |
-| `0x420e860..0x420ea91` | 561 | 534 | 7 | first-party | `found`: market values of a token, looked up by its first spot against token 0 |
 
 ## Observed semantics
 
@@ -34,13 +33,7 @@ Can two dossier FDEs that read both the token rows (`spot_meta.rs:119:33`) and t
 - Otherwise, if exactly one of "the amount is negative" and the flag holds, the value is the amount divided by the power of ten (table `0x7cab68`) selected by the byte at `+0x49` of the second token's row. The token is the second of the pair.
 - Otherwise the token is the first of the pair. A price of 0 gives the value 0. Any other price sends the magnitude through `0x4217e60` with its last flag clear; the result is scaled by the first token's power of ten and gets the sign of the amount. If `0x4217e60` gives nothing, there is no value.
 - The string comes from the function in GOT slot `0x64e5050` (`0x421b2e0`), called with the chosen token.
-
-`0x420e860` takes a map from a spot number to a 0x48-byte record, a source that holds an optional token and the spot metadata, and a quote token.
-
-- It finds the token's first spot whose second token is 0, and its first spot whose second token is the given quote. If the token or either spot is missing, the result is empty.
-- The first spot is the map key. The map is a ring of 80-byte entries searched by `0x4551e90`, or a B-tree walked inline.
-- The result is the second spot, the `u64` at `+0x38` of the record divided by 100, and the `f64` values at `+0x10` and `+0x40`.
-- In `0x3d1a320` and `0x420e860` a missing token row panics at `spot_meta.rs:119:33` and a missing spot pair at `spot_meta.rs:590:25`.
+- A missing token row panics at `spot_meta.rs:119:33` and a missing spot pair at `spot_meta.rs:590:25`.
 
 ## Modelling assumptions
 
@@ -53,7 +46,7 @@ Can two dossier FDEs that read both the token rows (`spot_meta.rs:119:33`) and t
 
 ## Limitations
 
-Relocation targets are not placed: calls, GOT slots, constants and `Location` pointers are masked. The power-of-ten table, the `1e8` and sign constants and the panic locations were read separately from the target. The callees `0x421b2e0`, `0x4217e60`, `0x47172c0`, `0x3ed2180`, `0x4551e90`, `0x4205f50` and `0x4524e40` are boundaries here, not models. Nothing here was executed from the captured binary.
+Relocation targets are not placed: calls, GOT slots, constants and `Location` pointers are masked. The power-of-ten table, the `1e8` and sign constants and the panic locations were read separately from the target. The callees `0x421b2e0`, `0x4217e60`, `0x47172c0`, `0x3ed2180`, `0x4205f50` and `0x4524e40` are boundaries here, not models. Nothing here was executed from the captured binary.
 
 Attempted, not matched, and not claimed:
 

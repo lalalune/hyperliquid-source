@@ -1,4 +1,4 @@
-"""RE-004 (#3908 Batch 18): node #115 `assets` spot leg value, token market and totals merge FDE byte matches."""
+"""RE-004 (#3908 Batch 18): node #115 `assets` spot leg value and totals merge FDE byte matches."""
 import bisect
 import hashlib
 import importlib.util
@@ -33,8 +33,8 @@ class AssetsI3908B18LegMarketAndTotalsTest(unittest.TestCase):
 
     def test_verifier_passes(self):
         n, total, raw = self.census.verify(quiet=True)
-        self.assertEqual(n, 3)
-        self.assertEqual(total, 1666)
+        self.assertEqual(n, 2)
+        self.assertEqual(total, 1105)
         self.assertEqual(n, self.doc['summary']['windows'])
         self.assertEqual(total, self.doc['summary']['bytes'])
         self.assertEqual(raw, self.doc['summary']['raw_equal_bytes'])

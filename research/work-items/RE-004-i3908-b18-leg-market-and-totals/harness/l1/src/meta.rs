@@ -59,12 +59,6 @@ impl SpotMeta {
         &self.spot_infos[spot]
     }
 
-    /// First spot of `base` whose quote token is `quote`.
-    #[inline]
-    pub fn find_spot(&self, base: usize, quote: usize) -> Option<usize> {
-        self.token(base).spots.iter().copied().find(|&spot| self.spot(spot).tokens[1] == quote)
-    }
-
     /// Boundary for the GOT slot `0x64e5050` (`0x421b2e0`, body not modelled).
     #[inline(never)]
     pub fn token_name(token: usize, meta: &SpotMeta) -> String {

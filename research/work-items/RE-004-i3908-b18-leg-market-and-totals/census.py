@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""RE-004 i3908 Batch 18: node #115 `assets` spot leg value, token market and totals merge FDE byte matches.
+"""RE-004 i3908 Batch 18: node #115 `assets` spot leg value and totals merge FDE byte matches.
 
-Targets 3 first-party FDEs (1,666 B, 3 distinct bodies), built from
+Targets 2 first-party FDEs (1,105 B, 2 distinct bodies), built from
 `#![forbid(unsafe_code)]` independently authored Rust with `rustc 1.95.0` ThinLTO.
 
 Usage:
@@ -56,9 +56,6 @@ TARGET_SPECS = [
     (0x3d1a320, 'shown_leg_3d1a320',
      'leg::shown_leg (RE-004 i3908-b18 reconstruction; lead l1/src/spot_meta.rs)',
      'l1/src/spot_meta.rs:590:25', None),
-    (0x420e860, 'found_420e860',
-     'market::found (RE-004 i3908-b18 reconstruction; lead l1/src/spot_meta.rs)',
-     'l1/src/spot_meta.rs:119:33', None),
 ]
 
 sys.path.insert(0, str(ROOT / 'tools'))
