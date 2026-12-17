@@ -76,6 +76,7 @@ def verify(t,h,heap,i,n=120):
                     assert unpack_from('<10Q',node,80*j)==(5,ptr,5,0,4,0,0,0,0,quota)
         links=children
 
+repair=run_path(str(here.parent/'rotate/oracle.py'))['repair']
 passed=skips=splits=0
 for i,(user,old) in enumerate(data[:120]):
     if i in internal: continue
@@ -83,11 +84,12 @@ for i,(user,old) in enumerate(data[:120]):
         line=next(lines)
         code=deepcopy(trees[1])
         leaf=next((keys for _,keys in code.levels[0] if i in keys),None)
-        if leaf is None or len(leaf)-1<=r[0x35a2720].operands[1].imm:
+        assert leaf is not None
+        leaf.remove(i)
+        if len(leaf)<=r[0x35a2720].operands[1].imm and not repair(code,leaf,12):
             assert line=='skip'
             skips+=1
             continue
-        leaf.remove(i)
         data[120]=(user,name)
         code.add(120)
         h,*parts=line.split()
@@ -97,6 +99,6 @@ for i,(user,old) in enumerate(data[:120]):
             verify(t,bytes.fromhex(h),heap,i)
         assert not heap
         passed+=1
-assert next(lines,None) is None and splits and skips
+assert next(lines,None) is None and splits and not skips
 print('accepted and alias controls',passed,'including split and missing storage controls',splits,
       'unsupported atomic',skips,'snapshot hash',sha256(out.encode()).hexdigest())

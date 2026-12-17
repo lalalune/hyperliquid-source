@@ -11,7 +11,12 @@ def repair(tree, source, limit):
             left, right = [keys for _, keys in group[cut:cut+2]]
             ordered = sorted(left + right + [parent[cut]], key=tree.key)
             if len(ordered) < limit:
-                return None
+                if len(parent) == 1 or (len(tree.levels) > 2 and len(parent) == 5):
+                    return None
+                del parent[cut]
+                del tree.levels[0][start+cut+1]
+                left[:] = ordered
+                return 'merge-left' if slot else 'merge-right'
             pivot = len(ordered) - 6 if slot else 5
             left[:], parent[cut], right[:] = ordered[:pivot], ordered[pivot], ordered[pivot+1:]
             return 'left' if slot else 'right'

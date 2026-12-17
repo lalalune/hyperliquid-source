@@ -101,10 +101,17 @@ pub fn modify(
     let n = len(node);
     let mut rows_left = CODE.unpack(node)?;
     rows_left.remove(i);
-    if n == 5 && !repair(&view, &mut changed, id, &mut rows_left)? {
-        return Ok(NeedsStorageOrTree);
+    let mut retired = None;
+    if n == 5 {
+        match repair(&view, &mut changed, id, &mut rows_left)? {
+            Repair::Cascade => return Ok(NeedsStorageOrTree),
+            Repair::Merged(right) => retired = Some(right),
+            Repair::Rotated => (),
+        }
     }
-    changed.insert(id, rewrite(node, &rows_left));
+    if retired != Some(id) {
+        changed.insert(id, rewrite(node, &rows_left));
+    }
     for (&id, updated) in &changed {
         view.insert(id, updated);
     }
@@ -129,6 +136,10 @@ pub fn modify(
     }
     validate(&ids, &view)?;
     drop(view);
+    // Keep the retired ID reserved through storage validation.
+    if let Some(right) = retired {
+        memory.remove(&right);
+    }
     memory.extend(changed);
     write.apply(&mut header, memory);
     b[..32].copy_from_slice(&header);
@@ -156,6 +167,12 @@ fn rewrite(original: &[u8], items: &[Vec<u8>]) -> Vec<u8> {
     node
 }
 
+enum Repair {
+    Rotated,
+    Merged(u64),
+    Cascade,
+}
+
 // The parent slot selects the left sibling except at the first edge.
 // 35a27a9 and 35a2be3 count the removed row in the capacity check.
 fn repair(
@@ -163,18 +180,44 @@ fn repair(
     changed: &mut BTreeMap<u64, Vec<u8>>,
     id: u64,
     leaf: &mut Vec<Vec<u8>>,
-) -> Result<bool, SnapshotError> {
+) -> Result<Repair, SnapshotError> {
     let parent = word(view[&id], 0)?;
     let slot = view[&id][0x1ec] as usize;
     let branch = changed.get(&parent).map_or(view[&parent], Vec::as_slice);
     let other = if slot == 0 { 1 } else { slot - 1 };
     let sibling = word(branch, CODE.leaf + 8 * other)?;
     let mut donor = CODE.unpack(view[&sibling])?;
-    if leaf.len() + 1 + donor.len() < 12 {
-        return Ok(false);
-    }
     let mut keys = CODE.unpack(branch)?;
-    let separator = &mut keys[slot.min(other)];
+    let cut = slot.min(other);
+    if leaf.len() + 1 + donor.len() < 12 {
+        if keys.len() == 1 || (word(branch, 0)? != 0 && keys.len() == 5) {
+            return Ok(Repair::Cascade);
+        }
+        // 35a27d4..35a2b6c retains the left allocation. Pull the
+        // separator down and close the right edge in the parent.
+        let middle = keys.remove(cut);
+        let mut compact = rewrite(branch, &keys);
+        for j in cut + 1..=keys.len() {
+            let child = word(&compact, CODE.leaf + 8 * (j + 1))?;
+            put(&mut compact, CODE.leaf + 8 * j, child);
+            let mut shifted = view[&child].to_vec();
+            shifted[0x1ec] = j as u8;
+            changed.insert(child, shifted);
+        }
+        changed.insert(parent, compact);
+        let right = if slot == 0 {
+            leaf.push(middle);
+            leaf.append(&mut donor);
+            sibling
+        } else {
+            donor.push(middle);
+            donor.append(leaf);
+            changed.insert(sibling, rewrite(view[&sibling], &donor));
+            id
+        };
+        return Ok(Repair::Merged(right));
+    }
+    let separator = &mut keys[cut];
     if slot == 0 {
         leaf.push(core::mem::replace(separator, donor.remove(0)));
     } else {
@@ -182,5 +225,5 @@ fn repair(
     }
     changed.insert(parent, rewrite(branch, &keys));
     changed.insert(sibling, rewrite(view[&sibling], &donor));
-    Ok(true)
+    Ok(Repair::Rotated)
 }

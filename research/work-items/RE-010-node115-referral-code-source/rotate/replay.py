@@ -38,7 +38,7 @@ builder = (here.parent/'modify-trees/probe.rs').read_text().split('        if i 
 probe = (here.parent/'replace-separator/probe.rs').read_text()
 data = prior['data']
 original = [((157*i%2111).to_bytes(20,'big'), f'p{827*i%2111:04}'.encode()) for i in range(2000)]
-for n in [65,68,139,144,297]:
+for n in [65,68,139,144,297] + globals().get('extra_sizes', []):
     data[:] = original
     trees = [prior['Index'](side) for side in range(2)]
     for k in range(64,n):
