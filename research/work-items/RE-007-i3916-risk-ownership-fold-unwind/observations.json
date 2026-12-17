@@ -1,0 +1,97 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "reader_sha256": "1982a5e1f3c22e877b520dff91ce606d8ef4ba2b0bb35a95694059f56b5e937f",
+  "fde_va": "0x111a3e4",
+  "start": "0x24e5d00",
+  "end": "0x24e5f87",
+  "body_sha256": "1e87c4377ab6e631b9b0b832bd6c307e4e55281c842a9813797d3538ac79c929",
+  "lsda_va": "0x222a00",
+  "lsda_hex": "ffff011dcc0211db04009e030bbb04009d040dd90400ac040dd70400b9044e0000",
+  "rows": [
+    {
+      "start": 38690380,
+      "end": 38690397,
+      "landing": 38690651,
+      "action": 0
+    },
+    {
+      "start": 38690462,
+      "end": 38690473,
+      "landing": 38690619,
+      "action": 0
+    },
+    {
+      "start": 38690589,
+      "end": 38690602,
+      "landing": 38690649,
+      "action": 0
+    },
+    {
+      "start": 38690604,
+      "end": 38690617,
+      "landing": 38690647,
+      "action": 0
+    },
+    {
+      "start": 38690617,
+      "end": 38690695,
+      "landing": 0,
+      "action": 0
+    }
+  ],
+  "calls": [
+    {
+      "site": "0x24e5e57",
+      "slot": "0x64e5f70",
+      "target": "0x44d9060",
+      "landing": "0x24e5f5b"
+    },
+    {
+      "site": "0x24e5ea3",
+      "slot": "0x64e4d28",
+      "target": "0x59621c0",
+      "landing": "0x24e5f3b"
+    },
+    {
+      "site": "0x24e5f24",
+      "slot": "0x64df620",
+      "target": "0x1680cbf",
+      "landing": "0x24e5f59"
+    },
+    {
+      "site": "0x24e5f33",
+      "slot": "0x64df620",
+      "target": "0x1680cbf",
+      "landing": "0x24e5f57"
+    },
+    {
+      "site": "0x24e5f79",
+      "slot": "0x64df4a0",
+      "target": "0x635de30",
+      "landing": "0x0"
+    },
+    {
+      "site": "0x24e5f82",
+      "slot": "0x0",
+      "target": "0x63f0a50",
+      "landing": "0x0"
+    }
+  ],
+  "controls": [
+    "merged distinct bounds landing pads",
+    "truncated LSDA",
+    "wrong encoding",
+    "landing not instruction boundary",
+    "FDE shortened",
+    "wrong grow capacity slot",
+    "wrong grow pointer slot",
+    "wrong panic landing edge",
+    "wrong allocation byte stride",
+    "non-FDE 0x24e5d01",
+    "non-FDE 0x24e5f87"
+  ],
+  "instructions": 165,
+  "tools": {
+    "capstone": "5.0.7"
+  }
+}
