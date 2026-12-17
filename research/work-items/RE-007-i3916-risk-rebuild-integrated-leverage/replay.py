@@ -39,7 +39,8 @@ spec2=importlib.util.spec_from_file_location('semantic',semantic_path)
 semantic=importlib.util.module_from_spec(spec2);spec2.loader.exec_module(semantic)
 cfg=semantic.validate(node)
 # Preserve and rebuild the baseline source, without modifying old packets.
-base_source=run(['git','show',BASE+':src/clearinghouse/src/margin_tiers.rs'])
+base_source=(semantic_path.parent/'baseline-margin-tiers.rs').read_text()
+assert v.sha(base_source.encode())=='6756aa4831d7d0bb1e6b24e341e86ce11ae09bde0492fe1fdb5bf59bec806b4b'
 (W/'baseline.rs').write_text(base_source)
 run(flags+[W/'baseline.rs','-o',W/'baseline.o'])
 baseline=extract(W/'baseline.o')[0]

@@ -72,10 +72,20 @@ def main():
     flags = ['rustc', '+1.95.0', '--edition=2021', '--crate-type=lib', '-C', 'opt-level=3', '-C', 'overflow-checks=on', '-C', 'codegen-units=16', '--emit=obj', str(HERE.relative_to(ROOT)/'probe.rs')]
     ROOT.joinpath('work').mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=ROOT/'work', prefix='risk-leverage-') as td:
+        # Rebuild the archived 882-byte mismatch at its original relative paths.
+        # The current integrated module is exercised in the sibling packet.
+        mirror = Path(td) / 'original'
+        old_probe = mirror / HERE.relative_to(ROOT) / 'probe.rs'
+        old_module = mirror / 'src/clearinghouse/src/margin_tiers.rs'
+        old_probe.parent.mkdir(parents=True)
+        old_module.parent.mkdir(parents=True)
+        old_probe.write_bytes((HERE / 'probe.rs').read_bytes())
+        old_module.write_bytes((HERE / 'baseline-margin-tiers.rs').read_bytes())
+        require(digest(old_module.read_bytes()) == '6756aa4831d7d0bb1e6b24e341e86ce11ae09bde0492fe1fdb5bf59bec806b4b', 'baseline identity')
         objects = []
         for n in range(2):
             path = Path(td)/f'probe{n}.o'
-            subprocess.run(flags+['-o',str(path)],cwd=ROOT,check=True,capture_output=True)
+            subprocess.run(flags+['-o',str(path)],cwd=mirror,check=True,capture_output=True)
             objects.append(path.read_bytes())
         require(objects[0] == objects[1], 'two fresh compiler objects identical')
         obj = ELFFile(io.BytesIO(objects[0])); syms = obj.get_section_by_name('.symtab')
@@ -109,7 +119,7 @@ def main():
         run=subprocess.run([str(tests)],cwd=ROOT,check=True,capture_output=True,text=True)
         print(run.stdout.strip())
     require(len(source)==882 and len(target)==895,'honest unequal complete extents')
-    results={'target_sha256':SHA,'target_start':hex(START),'target_end':hex(END), 'target_body_sha256':digest(target),'source_length':len(source),'source_body_sha256':digest(source),'source_file_sha256':digest((ROOT/'src/clearinghouse/src/margin_tiers.rs').read_bytes()),'comparison':'extent-mismatch; no truncation, normalization or byte-identity credit','two_builds_equal':True,'flags':flags,'relocations':relocations,'cfg_edges':cfg,'negative_controls_rejected':controls,'caller_range':['0x447ff6c','0x447ff9a'],'caller_fde':[hex(0x447fe90),hex(fdes[0x447fe90]['end'])], 'whole_functions':{'raw_equal':0,'normalized_only':0,'extent_mismatch':1,'total':1},'normalization_masks':[],'compiler':subprocess.check_output(['rustc','+1.95.0','-vV'],text=True).strip(),'capstone':capstone.__version__}
+    results={'target_sha256':SHA,'target_start':hex(START),'target_end':hex(END), 'target_body_sha256':digest(target),'source_length':len(source),'source_body_sha256':digest(source),'source_file_sha256':digest((HERE/'baseline-margin-tiers.rs').read_bytes()),'comparison':'extent-mismatch; no truncation, normalization or byte-identity credit','two_builds_equal':True,'flags':flags,'relocations':relocations,'cfg_edges':cfg,'negative_controls_rejected':controls,'caller_range':['0x447ff6c','0x447ff9a'],'caller_fde':[hex(0x447fe90),hex(fdes[0x447fe90]['end'])], 'whole_functions':{'raw_equal':0,'normalized_only':0,'extent_mismatch':1,'total':1},'normalization_masks':[],'compiler':subprocess.check_output(['rustc','+1.95.0','-vV'],text=True).strip(),'capstone':capstone.__version__}
     disasm='\n'.join(f'{label}\n'+ '\n'.join(f'{i.address:08x} {i.bytes.hex():30} {i.mnemonic} {i.op_str}'.rstrip() for i in decode(b,a)) for label,b,a in [('target',target,START),('compiler',source,0),('caller',caller,0x447ff6c)])+'\n'
     generated={'comparison.json':json.dumps(results,indent=2)+'\n','instructions.txt':disasm,'source.hex':source.hex()+'\n'}
     if '--record' in sys.argv:

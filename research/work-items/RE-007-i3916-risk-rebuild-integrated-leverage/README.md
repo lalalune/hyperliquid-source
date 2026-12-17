@@ -7,17 +7,15 @@ New MIT change: `src/clearinghouse/src/margin_tiers.rs`, existing risk crate.
 
 ## Gap and result
 
-The current integrated `tier_for_leverage` used reverse `find`, compiling to
-882 bytes. The older standalone `risk-tier-by-leverage` packet already had
-a matching 895-byte loop, but its probe now duplicates `DoubleEndedIterator`
-implemented by the integrated module and its manifest references a stale
-module hash. The `risk-rebuild-leverage-tier` packet intentionally records the
-882-byte mismatch. Neither former packet is edited or relabelled here.
+At the baseline commit the integrated `tier_for_leverage` used reverse
+`find` and compiled to 882 bytes. The older standalone loop already matched
+895 bytes. Commit `bb18b2a301` reconciled the two iterator implementations.
+The prior comparison record and baseline mismatch are kept intact.
 
 This increment transfers the already established loop to the actual integrated
 method, and validates that method rather than another standalone substitute.
 It resolves integration/code-generation drift, not a newly discovered rule.
-The baseline is freshly compiled from Git and retains its 882-byte mismatch;
+The baseline is rebuilt from a hash-verified copy of the Git source and retains its 882-byte mismatch;
 two fresh candidate builds produce the complete 895-byte target body, with
 879/895 raw bytes equal and 879/879 outside the four recorded disp32 operands.
 Zero fully raw-equal bodies; one relocation-qualified body; zero new unique
