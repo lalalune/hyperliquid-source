@@ -182,6 +182,8 @@ def parse_length_prefix(buf):
     Raises ValueError on a malformed varint (model guard; the binary's
     failure path here is not pinned by this window).
     """
+    if len(buf) == 0:
+        raise ValueError("empty buffer has no length prefix")
     first = buf[0]
     if first < 0x80:
         return first, 1
@@ -192,7 +194,10 @@ def parse_length_prefix(buf):
         value |= (byte & 0x7F) << shift
         shift += 7
         if byte < 0x80:
-            return value, i + 1
+            # The varint result is a dword: bits a fifth byte
+            # contributes above bit 31 wrap out, they do not
+            # widen the length past 2**32 - 1.
+            return value & MASK32, i + 1
     raise ValueError("varint exceeds the 5-byte bound or runs past the buffer")
 
 
