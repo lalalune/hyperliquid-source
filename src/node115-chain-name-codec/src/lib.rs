@@ -180,3 +180,35 @@ impl From<&str> for JsonChain {
         }
     }
 }
+
+impl JsonChain {
+    /// Finish a slice-reader visit using the raw input through the closing
+    /// quote. Columns count bytes since the last LF, including escape bytes.
+    #[must_use]
+    pub fn with_reader_position(self, consumed: &[u8]) -> Self {
+        let Self::Error(error) = self else {
+            return self;
+        };
+        if error.line != 0 {
+            return Self::Error(error);
+        }
+        let (line, column) = reader_position(consumed);
+        Self::Error(alloc::boxed::Box::new(JsonChainError {
+            line,
+            column,
+            ..*error
+        }))
+    }
+}
+
+fn reader_position(consumed: &[u8]) -> (usize, usize) {
+    let mut line = 1;
+    let mut start = 0;
+    for (index, &byte) in consumed.iter().enumerate() {
+        if byte == b'\n' {
+            line += 1;
+            start = index + 1;
+        }
+    }
+    (line, consumed.len() - start)
+}
