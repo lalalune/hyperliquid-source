@@ -274,4 +274,6 @@ The original byte at each site is asserted before patching.
 - No progress gate is requested.
 
 Next question: interpret the create-vault body `0x44ae320`, which reaches the same move core with `r9d = 1`,
-to see whether it records a `vaultCreate` or a `vaultDeposit`, and through which sink.
+to see whether it records a `vaultCreate` or a `vaultDeposit`, and through which sink. Answered by
+`RE-010-node115-vault-create-ledger-event`: `Vault::new` drops the move core's `vaultDeposit`, and the recording
+create body `0x559ac10` records a `vaultCreate` through `0x51fb310`.

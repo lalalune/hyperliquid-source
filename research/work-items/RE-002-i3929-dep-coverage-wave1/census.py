@@ -463,6 +463,14 @@ def verify(rebuild: bool = False):
     text, loc_by_va, _, fde_by_start = load_node115_elf(data)
     t_va, t_off = text["address"], text["offset"]
     occupied = load_occupied_intervals()
+    registered = {}
+    for w in load_registry(ROOT)["windows"]:
+        if w.get("target") == "node115":
+            registered.setdefault(w["id"], (w["start"], w["end"]))
+    held = {}
+    for wid, ext in registered.items():
+        held.setdefault(ext, set()).add(wid)
+    superseded = 0
 
     rebuilt_shas = None
     if rebuild:
@@ -493,7 +501,12 @@ def verify(rebuild: bool = False):
         assert s >= prev_end, f"overlap at {hex(s)}"
         prev_end = e
         assert fde_by_start.get(s) == e, f"not exact FDE at {hex(s)}"
-        assert not overlaps_any(occupied, s, e), f"occupied overlap at {hex(s)}"
+        if r["id"] in registered:
+            assert registered[r["id"]] == (s, e), f"registered extent differs for {r['id']}"
+            assert not overlaps_any(occupied, s, e), f"occupied overlap at {hex(s)}"
+        else:
+            assert held.get((s, e)), f"record {r['id']} is neither registered nor superseded"
+            superseded += 1
         assert r["dependency"] == "vendored-crates" and r["component"] == "foundation"
         assert classify_symbol(r["source_symbol"]) is not None
         body = bodies[r["source_offset"]:r["source_offset"] + r["source_body_len"]]
@@ -511,7 +524,7 @@ def verify(rebuild: bool = False):
         total_b += r["bytes"]
         raw_b += res["raw_equal_bytes"]
     assert total_b == doc["total_bytes"] and raw_b == doc["raw_equal_bytes"]
-    print(f"VERIFIED: {len(recs)} FDEs, {total_b:,} B ({raw_b:,} raw-equal), 0 overlaps, 0 first-party leaks.")
+    print(f"VERIFIED: {len(recs)} FDEs, {total_b:,} B ({raw_b:,} raw-equal), 0 overlaps, 0 first-party leaks; {superseded} superseded by same-extent windows.")
 
 
 def main():

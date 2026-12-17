@@ -28,13 +28,21 @@ use action_dispatch::accounts::builder_fee;
 use action_dispatch::builder_approval::{self, Status};
 use action_dispatch::selection::DispatchError;
 use chrono::{DateTime, Datelike, Timelike};
+use clearinghouse::spot_clearinghouse::SpotClearinghouse;
 use dex_registry::registry::Pdi;
 use global_constants::ChainName;
 use node115_assets::qtys::NoopOverflowSink;
 use node115_consensus::{RecoveryContext, verification_primitives};
 use node115_orderbook::matching::CancelError;
 use node115_orderbook::Books;
+use node115_staking::StakingChain;
+use node115_staking::jailing::JailingTime;
+use node115_staking::withdrawal_queue::{
+    TAG_INSUFFICIENT_WITHDRAW_BALANCE, TAG_LONG_TERM_STAKING_LOCKED, WithdrawalQueueState,
+};
 
+use crate::class_transfer;
+use crate::engine::chain_to_staking_chain;
 use crate::ledgers::{Ledgers, put, take};
 use crate::perp_ledger::{self, PerpLedger};
 
@@ -48,6 +56,14 @@ const MAX_FEE_TEXT: usize = 100;
 /// `0x55f43a0` wants this balance of a builder, in units of 10^-6 USD.
 const MIN_BUILDER_BALANCE: i64 = 100_000_000;
 const TAG_BUILDER_BALANCE: u16 = 0x138;
+/// `0x2c16460` and `0x2c3d2e0` refuse this amount and more.
+const STAKING_LIMIT: u64 = 0x0ccc_cccc_cccc_cccc;
+const TAG_STAKING_LIMIT: u16 = 0x154;
+const TAG_NO_NATIVE_TOKEN: u16 = 0x10a;
+const TAG_NOTHING_TO_WITHDRAW: u16 = 0x31;
+const TAG_NOTHING_TO_DEPOSIT: u16 = 0x30;
+const TAG_SPOT_BALANCE: u16 = 0x2d;
+const TAG_OVERFLOW: u16 = 0xc3;
 
 /// What became of one action, in block order.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -76,6 +92,9 @@ enum Step {
     Order(Batch),
     /// The fee, or the tag of a text that is not one.
     ApproveBuilder { builder: Address, fee: Result<u64, u16> },
+    Withdraw { wei: u64 },
+    Deposit { wei: u64 },
+    ClassTransfer { amount: String, to_perp: bool },
 }
 
 #[derive(Debug)]
@@ -88,6 +107,7 @@ struct Planned {
 /// A block payload that this engine can execute in full.
 #[derive(Debug)]
 pub(crate) struct Plan {
+    chain: StakingChain,
     time_ms: u64,
     actions: Vec<Planned>,
 }
@@ -151,6 +171,26 @@ pub(crate) fn plan(
         let step = match (name, OrderAction::decode(record.action)) {
             ("noop", _) => Step::Noop,
             ("approveBuilderFee", _) => approval(&body).ok_or_else(|| refuse("malformed"))?,
+            // Its payout needs the begin-block work.
+            ("cWithdraw", _) if ledgers.begin_block.bucket_millis != 0 => {
+                match body.user_signed().map(|signed| signed.action) {
+                    Some(UserAction::CWithdraw { wei, .. }) => Step::Withdraw { wei },
+                    _ => return Err(refuse("malformed")),
+                }
+            }
+            ("cDeposit", _) => match body.user_signed().map(|signed| signed.action) {
+                Some(UserAction::CDeposit { wei, .. }) => Step::Deposit { wei },
+                _ => return Err(refuse("malformed")),
+            },
+            // #115 panics without a DEX.
+            ("usdClassTransfer", _) if !ledgers.perps.markets.is_empty() => {
+                match body.user_signed().map(|signed| signed.action) {
+                    Some(UserAction::UsdClassTransfer { amount, to_perp, .. }) => {
+                        Step::ClassTransfer { amount: amount.to_owned(), to_perp }
+                    }
+                    _ => return Err(refuse("malformed")),
+                }
+            }
             (_, Some(OrderAction::Cancel { cancels, f: false })) => Step::Cancel(
                 cancels.iter().map(|c| (c.asset, OrderId::Numeric(c.oid))).collect(),
             ),
@@ -190,7 +230,7 @@ pub(crate) fn plan(
             step,
         });
     }
-    Ok(Some(Plan { time_ms, actions }))
+    Ok(Some(Plan { chain: chain_to_staking_chain(chain), time_ms, actions }))
 }
 
 fn approval(action: &NamedAction<'_>) -> Option<Step> {
@@ -216,10 +256,21 @@ impl Plan {
         // 0x5483850 moves the clock only for a later block time.
         ledgers.replay.time_ms = ledgers.replay.time_ms.max(self.time_ms);
         let clock = clock(ledgers.replay.time_ms).expect("block times are checked in `plan`");
-        let Ledgers { books, perps, replay, builder_approvals, .. } = ledgers;
+        let now = staking_time(ledgers.replay.time_ms).expect("block times are checked in `plan`");
+        begin_block(ledgers, self.time_ms, now);
+        let native_token = native_token(&ledgers.spot);
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, .. } = ledgers;
         perps.with_exchange(books, |ex, perps, books| {
             let time_ms = replay.time_ms;
-            let mut state = State { time_ms, replay, books, perps, ex, approvals: builder_approvals };
+            let mut state = State {
+                time_ms,
+                replay,
+                books,
+                perps,
+                ex,
+                approvals: builder_approvals,
+                staking: Staking { chain: self.chain, now, native_token, withdrawals, spot },
+            };
             let run = |(index, action): (usize, Planned)| {
                 action.run(clock, &mut state).map_err(|reason| format!("action {index}: {reason}"))
             };
@@ -237,6 +288,107 @@ struct State<'a> {
     perps: &'a PerpLedger,
     ex: &'a mut Exchange,
     approvals: &'a mut builder_approval::Users,
+    staking: Staking<'a>,
+}
+
+struct Staking<'a> {
+    chain: StakingChain,
+    now: JailingTime,
+    native_token: Option<usize>,
+    withdrawals: &'a mut WithdrawalQueueState,
+    spot: &'a mut SpotClearinghouse,
+}
+
+/// The block clock in the form of the staking queue.
+fn staking_time(time_ms: u64) -> Option<JailingTime> {
+    let at = DateTime::from_timestamp_millis(time_ms.try_into().ok()?)?;
+    Some(JailingTime::new(at.num_days_from_ce(), at.num_seconds_from_midnight(), at.nanosecond()))
+}
+
+/// The state has a native token from the registration of this name
+/// (`0x2c51f41`), which a second token cannot have.
+fn native_token(spot: &SpotClearinghouse) -> Option<usize> {
+    spot.tokens.iter().position(|token| token.name == "HYPE")
+}
+
+/// `0x5483850` does this work before the actions of the first block in each
+/// period. Staking withdrawals that are due go to the spot balance
+/// (`0x54bc780`). Its other parts act on state that is not kept here.
+fn begin_block(ledgers: &mut Ledgers, time_ms: u64, now: JailingTime) {
+    let guard = &mut ledgers.begin_block;
+    let Some(bucket) = time_ms.checked_div(guard.bucket_millis) else {
+        return;
+    };
+    if bucket <= guard.last_bucket {
+        return;
+    }
+    guard.last_bucket = bucket;
+    let Some(token) = native_token(&ledgers.spot) else {
+        return;
+    };
+    for paid in ledgers.withdrawals.drain_mature_withdrawals(now) {
+        let balances = ledgers.spot.user_states.entry(paid.user).or_default();
+        // `0x3bfa910`. `0x3bf61d0` finds no price without a spot pair, and the
+        // entry value then stays as it is.
+        let _saturated = balances
+            .entry(token)
+            .or_default()
+            .apply_delta(token, false, paid.wei, false, |_| None)
+            .expect("a credit saturates");
+    }
+}
+
+impl Staking<'_> {
+    /// `0x2c16460` and `0x2c697a0`. There are no delegations here, and nothing
+    /// that requires a stake.
+    fn withdraw(&mut self, user: Address, wei: u64) -> Result<(), u16> {
+        if wei >= STAKING_LIMIT {
+            return Err(TAG_STAKING_LIMIT);
+        }
+        if self.native_token.is_none() {
+            return Err(TAG_NO_NATIVE_TOKEN);
+        }
+        if wei == 0 {
+            return Err(TAG_NOTHING_TO_WITHDRAW);
+        }
+        let queue = &mut *self.withdrawals;
+        let locked = queue.long_term_lockups.get(&user).is_some_and(|until| self.now < *until);
+        let balance = queue.user_balances.get(&user).copied().unwrap_or(0);
+        // `0x3c3bda0` compares the balance before the queue counts its rows.
+        if !locked && wei > balance.saturating_sub(queue.pending_wei(&user)) {
+            queue.long_term_lockups.remove(&user);
+            return Err(TAG_INSUFFICIENT_WITHDRAW_BALANCE);
+        }
+        queue.queue_withdrawal(self.chain, self.now, user, wei).map(drop).map_err(|e| e.native_tag())
+    }
+
+    /// `0x2c17820` and `0x2c3d2e0`. Accounts have no class here, so nothing is
+    /// prepared before it.
+    fn deposit(&mut self, user: Address, wei: u64) -> Result<(), u16> {
+        // `0x245b670` asks for the token before the amount is read.
+        let token = self.native_token.ok_or(TAG_NO_NATIVE_TOKEN)?;
+        if wei >= STAKING_LIMIT {
+            return Err(TAG_STAKING_LIMIT);
+        }
+        if wei == 0 {
+            return Err(TAG_NOTHING_TO_DEPOSIT);
+        }
+        let balance = self.spot.user_states.get_mut(&user).and_then(|rows| rows.get_mut(&token));
+        let balance = balance.ok_or(TAG_SPOT_BALANCE)?;
+        let held = balance.hold.checked_add(wei).filter(|&held| held <= balance.total);
+        let held = held.ok_or(TAG_SPOT_BALANCE)?;
+        let queue = &mut *self.withdrawals;
+        let staked = queue.user_balances.entry(user).or_default();
+        if queue.long_term_lockups.get(&user).is_some_and(|until| self.now < *until) {
+            return Err(TAG_LONG_TERM_STAKING_LOCKED);
+        }
+        queue.long_term_lockups.remove(&user);
+        *staked = staked.checked_add(wei).ok_or(TAG_OVERFLOW)?;
+        // The debit takes the amount from the total and from the hold. As for
+        // payouts, there is no price.
+        balance.hold = held;
+        balance.apply_delta(token, true, wei, false, |_| None).map(drop).map_err(|_| TAG_SPOT_BALANCE)
+    }
 }
 
 impl Planned {
@@ -246,7 +398,11 @@ impl Planned {
             Err(tag) => return Ok(ActionResult::Rejected(tag)),
         };
         let weight = match &self.step {
-            Step::Noop | Step::ApproveBuilder { .. } => ActionWeight::ONE,
+            Step::Noop
+            | Step::ApproveBuilder { .. }
+            | Step::Withdraw { .. }
+            | Step::Deposit { .. }
+            | Step::ClassTransfer { .. } => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
         };
@@ -275,6 +431,17 @@ impl Planned {
             ),
             Step::ApproveBuilder { fee: Err(tag), .. } => ActionResult::Rejected(tag),
             Step::ApproveBuilder { builder, fee: Ok(fee) } => state.approve(signer, builder, fee)?,
+            Step::Withdraw { wei } => {
+                state.staking.withdraw(signer, wei).map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
+            Step::Deposit { wei } => {
+                state.staking.deposit(signer, wei).map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
+            Step::ClassTransfer { amount, to_perp } => {
+                let dex = state.ex.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
+                class_transfer::run(&mut dex.clearinghouse, state.staking.spot, signer, &amount, to_perp)?
+                    .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
+            }
             Step::Order(batch) => {
                 perp_ledger::place(state.ex, state.perps, signer, state.time_ms, &batch)?
                     .map_or_else(ActionResult::Rejected, ActionResult::Placed)
@@ -383,5 +550,56 @@ impl ReplayLedger {
             })
             .collect();
         Ok(Self { time_ms, counters: ReplayCounters { attempts, admitted }, rings, usage })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use clearinghouse::spot_clearinghouse::SpotBalance;
+
+    const USER: Address = [7; 20];
+
+    /// `total` and `hold` of token 1, and what is staked, after the operation.
+    fn staking(
+        until: u32,
+        operation: impl FnOnce(&mut Staking<'_>) -> Result<(), u16>,
+    ) -> (Result<(), u16>, [u64; 3], bool) {
+        let at = |seconds| JailingTime::new(1, seconds, 0);
+        let mut withdrawals = WithdrawalQueueState::default();
+        withdrawals.user_balances.insert(USER, 10);
+        withdrawals.long_term_lockups.insert(USER, at(until));
+        let mut spot = SpotClearinghouse::default();
+        let balance = SpotBalance { total: 10, hold: 3, entry_ntl: 0 };
+        spot.user_states.entry(USER).or_default().insert(1, balance);
+        let result = operation(&mut Staking {
+            chain: StakingChain::Testnet,
+            now: at(50),
+            native_token: Some(1),
+            withdrawals: &mut withdrawals,
+            spot: &mut spot,
+        });
+        let left = spot.user_balance(&USER, 1);
+        let state = [left.total, left.hold, withdrawals.user_balances[&USER]];
+        (result, state, withdrawals.long_term_lockups.contains_key(&USER))
+    }
+
+    #[test]
+    fn a_deposit_leaves_what_is_on_hold() {
+        assert_eq!(staking(0, |s| s.deposit(USER, 7)), (Ok(()), [3, 3, 17], false));
+        // The balance is read before the lock, which then stays.
+        assert_eq!(staking(0, |s| s.deposit(USER, 8)), (Err(0x2d), [10, 3, 10], true));
+    }
+
+    #[test]
+    fn a_lock_stops_both_ways_until_its_time() {
+        let same = [10, 3, 10];
+        assert_eq!(staking(51, |s| s.deposit(USER, 7)), (Err(0x141), same, true));
+        assert_eq!(staking(51, |s| s.withdraw(USER, 10)), (Err(0x141), same, true));
+        // The lock comes before the balance here.
+        assert_eq!(staking(51, |s| s.withdraw(USER, 11)), (Err(0x141), same, true));
+        assert_eq!(staking(50, |s| s.deposit(USER, 7)), (Ok(()), [3, 3, 17], false));
+        assert_eq!(staking(50, |s| s.withdraw(USER, 10)), (Ok(()), same, false));
+        assert_eq!(staking(50, |s| s.withdraw(USER, 11)), (Err(0x142), same, false));
     }
 }

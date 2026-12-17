@@ -104,7 +104,8 @@ def masked_hits(data, body, relocs):
 
 def object_relocated_functions(obj):
     """Yield (symbol, body, relocs) for each section holding exactly one FUNC symbol at offset 0 with the
-    section size; relocs carry symbol names and, for .rodata targets, the referenced bytes (up to 32)."""
+    section size; relocs carry symbol names and, for .rodata targets, the referenced bytes
+    (to the end of the referenced symbol when it has a size, else up to 32 bytes of its section)."""
     shoff, = struct.unpack_from("<Q", obj, 40)
     entsize, count, shstrndx = struct.unpack_from("<HHH", obj, 58)
     sh = [struct.unpack_from("<IIQQQQIIQQ", obj, shoff + i * entsize) for i in range(count)]
@@ -136,7 +137,7 @@ def object_relocated_functions(obj):
         relocs = []
         for off, kind, si, addend in sorted(rela.get(shndx, [])):
             assert kind in (2, 4, 9, 41, 42), ("unexpected relocation kind", kind)
-            tname, _, tshndx, tvalue, _ = syms[si]
+            tname, _, tshndx, tvalue, tsize = syms[si]
             ref = None
             tsec = cstr(shn[4], sh[tshndx][0]) if 0 < tshndx < count else ""
             if not tname:
@@ -144,7 +145,8 @@ def object_relocated_functions(obj):
             if tsec.startswith(".rodata") and kind == 2:
                 ts = sh[tshndx]
                 at = tvalue + addend + 4
-                ref = obj[ts[4] + at:ts[4] + min(ts[5], at + 32)].hex()
+                stop = tvalue + tsize if tsize else at + 32
+                ref = obj[ts[4] + at:ts[4] + min(ts[5], stop)].hex()
             relocs.append({"offset": off, "kind": kind, "width": 4, "addend": addend, "symbol": tname,
                            "rodata_bytes": ref})
         yield name, body, relocs

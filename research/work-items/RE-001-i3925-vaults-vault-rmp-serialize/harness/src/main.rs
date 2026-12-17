@@ -76,7 +76,7 @@ pub struct ParentData { pub child_addresses: BTreeSet<H160> }
 pub enum VaultRelationship { Normal, Child, Parent(ParentData) }
 
 #[derive(Serialize, Clone, Copy)]
-pub enum S { U, D }
+pub enum S { D, U }
 
 #[derive(Serialize)]
 pub struct Vault {

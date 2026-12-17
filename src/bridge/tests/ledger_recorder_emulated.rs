@@ -13,8 +13,9 @@
 use std::collections::HashMap;
 
 use bridge::finalized_withdrawal::{
-    vote_eth_finalized_withdrawal, BlockLine, Clock, ExchangeView, LedgerDelta, LedgerRecord,
-    LedgerRecorder, LedgerSink, LineWriter, RecorderMode, RecordingLedger, WITHDRAW_DELTA_TAG,
+    vote_eth_finalized_withdrawal, BlockLine, Clock, EventsLine, ExchangeView, LedgerDelta,
+    LedgerRecord, LedgerRecorder, LedgerSink, LineWriter, RecorderMode, RecordingLedger,
+    WITHDRAW_DELTA_TAG,
 };
 
 const ORACLE: &str = include_str!(
@@ -114,6 +115,10 @@ impl LineWriter for Lines {
             hex(&line.block_time),
             lanes(line.record)
         ));
+    }
+
+    fn events_line(&mut self, _local_time: &Clock, _line: &EventsLine<'_>) {
+        panic!("the recorder rows never drain");
     }
 }
 

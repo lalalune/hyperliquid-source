@@ -1,5 +1,12 @@
 # RE-012 (#3921): `abci_state_info_handler.rs:53:22` async triplet `0x2968810` / `0x2968b40` / `0x2968e70`
 
+> **Status, superseded:** the four outer shells `0x2968470`, `0x2968810`, `0x2968b40` and `0x2968e70` are matched outside their
+> relocation fields and registered by `research/work-items/RE-015-node115-info-api-identity-batch-4`, commit `df19ff3c57`. That
+> packet explains the residue left here: the forwarded 16-byte context is an integer plus a pointer read after the
+> name check without rebinding, so SLP cannot join it with `self`, and the `+0x43` flag comes from a generic zero-sized argument.
+> The diff counts below are this packet history and are kept as partial and negative evidence; they claim no window.
+
+
 - Component ID: `info-api` (`info_server/src/abci_state_info_handler.rs`)
 - Target: Linux x86-64 hl-node #115, SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - Toolchain recorded in target `.comment`: `rustc 1.95.0 (59807616e 2026-04-14)`, `LLD 22.1.2`
@@ -43,7 +50,7 @@
 
 ## Sibling outer `0x2968470` on the same harness (run 4, partial)
 
-Observations from the ELF: `0x2968470` (FDE `0x2968470..0x2968801`, 913 B, **not registered**) has the same state-0 shape as
+Observations from the ELF: `0x2968470` (FDE `0x2968470..0x2968801`, 913 B, not registered at the time of run 4) has the same state-0 shape as
 `0x2968810` with one extra `u32` capture at `+0x40`, a 128-byte result whose pending check is a 16-byte compare against tag 2, and
 an error exit that writes tag 1 plus the `u16` code `0x158`. It boxes a `0x50`-byte inner future whose vtable `0x6443410` points
 (R_X86_64_RELATIVE at `0x6443428`) to the poll `0x29832c0`, which is **already registered** (wave-2 `wa_str8_r128u128`, a

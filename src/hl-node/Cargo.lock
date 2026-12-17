@@ -109,6 +109,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "cfg-if"
+version = "1.0.5"
+
+[[package]]
 name = "chrono"
 version = "0.4.38"
 dependencies = [
@@ -236,6 +240,9 @@ dependencies = [
  "node115-abci-checkpoint-replay-fixture",
  "node115-abstraction-kind-decoder",
  "node115-adjacent-last",
+ "node115-alt-chain-fields",
+ "node115-alt-trading-action-serialize",
+ "node115-alt-trading-first-party",
  "node115-asset-metadata-encoder",
  "node115-assets",
  "node115-base",
@@ -249,6 +256,7 @@ dependencies = [
  "node115-context-encoder",
  "node115-db",
  "node115-decimal96-normalize",
+ "node115-entropy-provider",
  "node115-evm-rpc-field-identifier-expecting",
  "node115-evm-scaled-precompile-selector",
  "node115-exchange-freeze-prelude",
@@ -279,6 +287,7 @@ dependencies = [
  "node115-noop-preimage",
  "node115-octet-record-encoder",
  "node115-orderbook",
+ "node115-overflow-event",
  "node115-packed-date-difference",
  "node115-packed-millis",
  "node115-peer-queue",
@@ -288,9 +297,11 @@ dependencies = [
  "node115-position-integer",
  "node115-quantity-change",
  "node115-quantity-preparation",
+ "node115-quantity-source",
  "node115-raw-hex-decoder",
  "node115-raw-response-translation",
  "node115-raw-threshold",
+ "node115-read-admission",
  "node115-replay-completed-payload",
  "node115-replay-forward-frame",
  "node115-ring-span",
@@ -316,8 +327,10 @@ dependencies = [
  "node115-u64-key-hash",
  "node115-user-admission-prefix",
  "node115-varint-size-state",
+ "node115-vaults-field-visitors",
  "node115-weighted-fastfold",
  "node115-wrapped-u64-search",
+ "ntl_share_l1",
  "serde",
  "serde_json",
  "vaults",
@@ -344,6 +357,17 @@ version = "0.1.0"
 dependencies = [
  "node115-agent-erase-state",
  "node115-daycount-date",
+]
+
+[[package]]
+name = "libc"
+version = "0.2.191"
+
+[[package]]
+name = "lock_api"
+version = "0.4.14"
+dependencies = [
+ "scopeguard",
 ]
 
 [[package]]
@@ -471,6 +495,22 @@ version = "0.1.0"
 dependencies = [
  "node115-daycount-date",
 ]
+
+[[package]]
+name = "node115-alt-chain-fields"
+version = "0.1.0"
+
+[[package]]
+name = "node115-alt-trading-action-serialize"
+version = "0.1.0"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "node115-alt-trading-first-party"
+version = "0.1.0"
 
 [[package]]
 name = "node115-asset-metadata-encoder"
@@ -845,6 +885,13 @@ version = "0.1.0"
 [[package]]
 name = "node115-elf-build-id"
 version = "0.1.0"
+
+[[package]]
+name = "node115-entropy-provider"
+version = "0.1.0"
+dependencies = [
+ "node115-rng-buffer-selection",
+]
 
 [[package]]
 name = "node115-event-context-id"
@@ -1392,6 +1439,13 @@ name = "node115-outcome-record-msgpack"
 version = "0.1.0"
 
 [[package]]
+name = "node115-overflow-event"
+version = "0.1.0"
+dependencies = [
+ "parking_lot",
+]
+
+[[package]]
 name = "node115-owned-cstring"
 version = "0.1.0"
 
@@ -1532,6 +1586,10 @@ dependencies = [
 
 [[package]]
 name = "node115-raw-threshold"
+version = "0.1.0"
+
+[[package]]
+name = "node115-read-admission"
 version = "0.1.0"
 
 [[package]]
@@ -1991,6 +2049,10 @@ name = "node115-vault-weight-update"
 version = "0.1.0"
 
 [[package]]
+name = "node115-vaults-field-visitors"
+version = "0.1.0"
+
+[[package]]
 name = "node115-vote-choice-weight"
 version = "0.1.0"
 
@@ -2015,10 +2077,38 @@ name = "node115-write-progress"
 version = "0.1.0"
 
 [[package]]
+name = "ntl_share_l1"
+version = "0.0.0"
+dependencies = [
+ "ntl_share_qtys",
+]
+
+[[package]]
+name = "ntl_share_qtys"
+version = "0.0.0"
+
+[[package]]
 name = "num-traits"
 version = "0.2.19"
 dependencies = [
  "autocfg",
+]
+
+[[package]]
+name = "parking_lot"
+version = "0.12.3"
+dependencies = [
+ "lock_api",
+ "parking_lot_core",
+]
+
+[[package]]
+name = "parking_lot_core"
+version = "0.9.12"
+dependencies = [
+ "cfg-if",
+ "libc",
+ "smallvec",
 ]
 
 [[package]]
@@ -2058,6 +2148,10 @@ dependencies = [
  "arrayvec",
  "num-traits",
 ]
+
+[[package]]
+name = "scopeguard"
+version = "1.2.0"
 
 [[package]]
 name = "secp256k1"
@@ -2111,6 +2205,10 @@ dependencies = [
 [[package]]
 name = "shlex"
 version = "2.0.1"
+
+[[package]]
+name = "smallvec"
+version = "1.16.6"
 
 [[package]]
 name = "snap"

@@ -1,0 +1,68 @@
+RE-008 consensus UnboundedSender + Arc drop glue 0x5a56e20 compiled-byte packet, raw log
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-008-node115-consensus-sender-arc-drop-bytes/rebuild.py --build
+    Finished `release` profile [optimized] target(s) in 0.05s
+    Finished `release` profile [optimized] target(s) in 0.02s
+    Finished `release` profile [optimized] target(s) in 0.03s
+    Finished `release` profile [optimized] target(s) in 0.02s
+{"bytes": 222, "equal_non_relocation_bytes": 194, "non_relocation_bytes": 194, "raw_equal_bytes": 200, "relocation_bytes": 28, "relocation_qualified": true}
+$ python3 -B research/work-items/RE-008-node115-consensus-sender-arc-drop-bytes/rebuild.py
+{"bytes": 222, "equal_non_relocation_bytes": 194, "non_relocation_bytes": 194, "raw_equal_bytes": 200, "relocation_bytes": 28, "relocation_qualified": true}
+$ python3 -B - (print records.json controls, callers, relocation destinations)
+0x5a56e20 0x5a56efe _ZN4core3ptr39drop_in_place$LT$sender_arc_drop..P$GT$17h406b6482c9b3bf3dE
+ fde [{"start": 94727712, "end": 94727934, "lsda": 4094080, "section": ".text"}]
+ callers ['0x5a3adb7', '0x5a3ae00', '0x5a3ae39', '0x5a4e89d', '0x5a4ea12', '0x5a5ba87', '0x5a5bab8', '0x5a5c34b', '0x5a5c380', '0x5a5c3a5', '0x5a5c3d2', '0x5a7aa57', '0x5a7aea2', '0x5a7b135', '0x5a7d237', '0x5a7e1e6', '0x5a7e27e', '0x5a7e33d']
+ control {"name": "codegen-units=2", "source_length": 137, "same_length": false, "relocation_qualified": null}
+ control {"name": "codegen-units=8", "source_length": 238, "same_length": false, "relocation_qualified": null}
+ control {"name": "codegen-units=16", "source_length": 238, "same_length": false, "relocation_qualified": null}
+ reloc +29 source _ZN5tokio4sync4mpsc4list11Tx$LT$T$GT$5close17heeb170e2c0a3e56dE target direct 0x581c500
+ reloc +124 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h8e59a80a39fdc822E target slot 0x64e6f00 RELATIVE addend 0x5a8d900
+ reloc +152 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h9229dce9249a1164E target slot 0x64e6eb0 RELATIVE addend 0x5a8c0f0
+ reloc +181 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h8e59a80a39fdc822E target slot 0x64e6f00 RELATIVE addend 0x5a8d900
+ reloc +204 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h9229dce9249a1164E target slot 0x64e6eb0 RELATIVE addend 0x5a8c0f0
+ reloc +212 source _Unwind_Resume target direct 0x63f0a50
+ reloc +218 source _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup target slot 0x64df4c0 RELATIVE addend 0x1680cab
+$ python3 -B research/work-items/RE-008-node115-consensus-sender-arc-drop-bytes/rebuild.py --attribution
+caller 0x5a3adb7 fde 0x5a3ad30 0x5a3ae4c []
+caller 0x5a3ae00 fde 0x5a3ad30 0x5a3ae4c []
+caller 0x5a3ae39 fde 0x5a3ad30 0x5a3ae4c []
+caller 0x5a4e89d fde 0x5a4e800 0x5a4ea96 []
+caller 0x5a4ea12 fde 0x5a4e800 0x5a4ea96 []
+caller 0x5a5ba87 fde 0x5a5ba50 0x5a5bacb []
+caller 0x5a5bab8 fde 0x5a5ba50 0x5a5bacb []
+caller 0x5a5c34b fde 0x5a5c2e0 0x5a5c3e5 []
+caller 0x5a5c380 fde 0x5a5c2e0 0x5a5c3e5 []
+caller 0x5a5c3a5 fde 0x5a5c2e0 0x5a5c3e5 []
+caller 0x5a5c3d2 fde 0x5a5c2e0 0x5a5c3e5 []
+caller 0x5a7aa57 fde 0x5a79730 0x5a7b155 ['consensus/rpc.rs:197', 'consensus/rpc.rs:218', 'consensus/rpc.rs:230', 'consensus/server.rs:481']
+caller 0x5a7aea2 fde 0x5a79730 0x5a7b155 ['consensus/rpc.rs:197', 'consensus/rpc.rs:218', 'consensus/rpc.rs:230', 'consensus/server.rs:481']
+caller 0x5a7b135 fde 0x5a79730 0x5a7b155 ['consensus/rpc.rs:197', 'consensus/rpc.rs:218', 'consensus/rpc.rs:230', 'consensus/server.rs:481']
+caller 0x5a7d237 fde 0x5a7c7d0 0x5a7d380 []
+caller 0x5a7e1e6 fde 0x5a7dce0 0x5a7e357 ['consensus/server.rs:193', 'consensus/server.rs:200']
+caller 0x5a7e27e fde 0x5a7dce0 0x5a7e357 ['consensus/server.rs:193', 'consensus/server.rs:200']
+caller 0x5a7e33d fde 0x5a7dce0 0x5a7e357 ['consensus/server.rs:193', 'consensus/server.rs:200']
+$ python3 - (capstone: mov esi immediates, calls and 0x800 offsets in the first 0x100 bytes of the drop_slow targets and Tx::close)
+  | import sys, capstone
+  | sys.path.insert(0, "tools")
+  | from elf_index import sections
+  | import x4_drain_reachability_static as x4
+  | B = open("artifacts/node/115/hl-node", "rb").read()
+  | _, fdes, _ = x4.fde_extents(B)
+  | def rd(va, n):
+  |     for s in sections(B):
+  |         if s["address"] and s["address"] <= va < s["address"] + s["size"]:
+  |             return B[s["offset"] + va - s["address"]:][:n]
+  | md = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_64)
+  | for a in (0x5a8c0f0, 0x5a8d900, 0x581c500):
+  |     f = [e for e in fdes if e["start"] == a][0]
+  |     n = min(f["end"] - a, 0x100)
+  |     hits = [f"{i.address:x}: {i.mnemonic} {i.op_str}" for i in md.disasm(rd(a, n), a)
+  |             if (i.mnemonic == "mov" and i.op_str.startswith("esi, ")) or i.mnemonic == "call" or "0x800]" in i.op_str]
+  |     print(hex(a), "fde_end", hex(f["end"]), "scanned", n, hits[:6])
+0x5a8c0f0 fde_end 0x5a8c10e scanned 30 ['5a8c100: mov esi, 0x18']
+0x5a8d900 fde_end 0x5a8da16 scanned 256 ['5a8d939: call 0x5818e00', '5a8d947: call 0x5a4c620', '5a8d967: mov esi, 0x820', '5a8d96e: call r14', '5a8d98c: call qword ptr [rax + 0x18]', '5a8d99c: mov esi, 0x200']
+0x581c500 fde_end 0x581c6bb scanned 256 ['581c523: sub rdx, qword ptr [rcx + 0x800]', '581c574: cmp qword ptr [rcx + 0x800], r15', '581c590: mov r13, qword ptr [r14 + 0x800]', '581c5a6: call r12', '581c5b9: mov qword ptr [rax + 0x800], r13', '581c5e5: mov rax, qword ptr [rax + 0x800]']
+$ overlaps.py   (registry overlap check over research/byte-windows.json and shards; prints nothing when clean)

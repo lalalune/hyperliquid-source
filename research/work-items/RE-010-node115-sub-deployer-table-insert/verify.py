@@ -367,7 +367,9 @@ def check_static(image, failures):
         if got != want:
             failures.append('anchor %#x: %s != %#x' % (va, got, want))
     for va, text in STRINGS:
-        if bytes(blob[image.offset(va):image.offset(va) + len(text)]) != text:
+        got = bytes(blob[image.offset(va):image.offset(va) + len(text)])
+        print('string %#x %2d B %r' % (va, len(text), got.decode('latin-1')))
+        if got != text:
             failures.append('string at %#x differs' % va)
     at = image.offset(BODY_TABLE + 4 * 11)
     body = BODY_TABLE + int.from_bytes(blob[at:at + 4], 'little', signed=True)

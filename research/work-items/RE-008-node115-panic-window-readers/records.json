@@ -45,13 +45,16 @@
   }
  },
  "controls": {
+  "callback_state_load_0x450_to_0x458_at_0x544503a": "rejected: 0x544503a: mov r14, qword ptr [r14 + 0x458] != mov r14, qword ptr [r14 + 0x450]",
   "digest_flip": "rejected: artifact SHA-256 mismatch",
+  "exchange_key_byte_changed_at_0x458fcf": "rejected: 0x54809cb -> 0x458fc8 is not b'exchange'",
   "extra_save_reader_call_at_0x4fcb10d": "changed: references",
   "flag_offset_0xb20_to_0xb40_at_0x4fcb5b0": "changed: census",
   "landing_pad_of_row_0x4fcae3e_zeroed": "rejected: call 0x4fcae48 row ('none', 0, ())",
   "landing_pad_release_nopped_0x4fcb095": "rejected: 0x4fcb095: nop  != lock cmpxchg qword ptr [rdx], rcx",
   "save_sleep_5_to_6_at_0x5a39720": "rejected: 0x5a39720: mov r14d, 6 != mov r14d, 5",
-  "set_hook_message_planted_in_comment": "changed: panic_hook_setter_message_present"
+  "set_hook_message_planted_in_comment": "changed: panic_hook_setter_message_present",
+  "snapshot_copy_length_0x810_to_0x800_at_0x5445058": "rejected: 0x5445058: mov edx, 0x800 != mov edx, 0x810"
  },
  "gossip_handler_strings": [
   "closing gossip stream",
@@ -400,6 +403,10 @@
   "witness_instructions": 7
  },
  "slots": {
+  "0x64df508": [
+   "GLOB_DAT",
+   "memcpy"
+  ],
   "0x64e0fd8": [
    "RELATIVE",
    "0x5bb1a60"
@@ -424,6 +431,70 @@
    "JUMP_SLOT",
    "_Unwind_Resume"
   ]
+ },
+ "snapshot_read": {
+  "builder": "0x5444fa0",
+  "context": "runner+0x6b0; state = [ctx+0x450] = [runner+0xb00]",
+  "copied_state_ranges": [
+   [
+    "0x1200",
+    "0x1a10"
+   ],
+   [
+    "0x1b08",
+    "0x2318"
+   ],
+   [
+    "0x2410",
+    "0x2c20"
+   ]
+  ],
+  "copy_allocation": "0x1830",
+  "dispatch_sites": [
+   "0x4fc2450",
+   "0x4fc2577"
+  ],
+  "encoder_chain": [
+   "0x4e48ee0",
+   "0x4e36140",
+   "0x4e4b860",
+   "0x5480950"
+  ],
+  "encoder_keys": {
+   "ctx": "key at 0x5480aa0",
+   "exchange": "map header 0x3b at 0x54809f6",
+   "locus": "map header 0x11 at 0x5480a58"
+  },
+  "height_reads": [
+   "0x4e36158",
+   "0x59ebf7c",
+   "0x5445041"
+  ],
+  "inline_builder": "0x59ebeb0",
+  "literal_leas": {
+   "0x54809cb": [
+    "0x458fc8",
+    "exchange"
+   ],
+   "0x5480a2d": [
+    "0x929584",
+    "locus"
+   ],
+   "0x5480aa0": [
+    "0x92936a",
+    "ctx"
+   ],
+   "0x59ea8ff": [
+    "0x5669160",
+    null
+   ]
+  },
+  "record_allocation": "0xb0",
+  "record_height_offset": "0xa8",
+  "register_flows": 15,
+  "scheduled_callback": "0x5669160",
+  "scheduler": "0x59ea8a0",
+  "witness_instructions": 83
  },
  "writer_guard": {
   "engine_pointer_arg": "r15+0x6b0 in rcx at 0x4fcae48",

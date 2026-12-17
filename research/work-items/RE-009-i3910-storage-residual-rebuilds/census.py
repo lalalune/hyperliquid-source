@@ -47,6 +47,7 @@ LEGACY_HASH = re.compile(r"17h[0-9a-f]{16}E")
 
 CRATE_RULES = [
     ("_ZN6anyhow", ("vendored-crates:anyhow", "anyhow", "1.0.86", "MIT OR Apache-2.0")),
+    ("_ZN4core3ptr271drop_in_place$LT$tokio..runtime..task..harness..poll_future..", ("vendored-crates:tokio", "tokio", "1.53.1", "MIT")),
     ("_ZN42_$LT$$RF$T$u20$as$u20$core..fmt..Debug$GT$3fmt", ("rust-core", "core", "rustc-1.95.0-sysroot", "MIT OR Apache-2.0")),
     ("_ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt", ("rust-core", "core", "rustc-1.95.0-sysroot", "MIT OR Apache-2.0")),
 ]
@@ -67,8 +68,14 @@ def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+TOKIO_GUARD_PREFIX = "_ZN4core3ptr271drop_in_place$LT$tokio..runtime..task..harness..poll_future.."
+GENERIC_OVER_PROBE_TYPE = (TOKIO_GUARD_PREFIX,)
+
+
 def classify_symbol(sym: str):
-    if not sym.startswith("_ZN") or "hl_resid_probe" in sym:
+    if not sym.startswith("_ZN"):
+        return None
+    if "hl_resid_probe" in sym and not sym.startswith(GENERIC_OVER_PROBE_TYPE):
         return None
     for prefix, meta in CRATE_RULES:
         if sym.startswith(prefix):

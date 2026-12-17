@@ -1,0 +1,47 @@
+$ CARGO_TARGET_DIR=work/lpa cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-tcp-reports/lz4-poll/Cargo.toml --release --offline --locked
+    Finished `release` profile [optimized] target(s) in 12.20s
+$ CARGO_TARGET_DIR=work/lpb cargo +1.95.0 build --manifest-path research/work-items/RE-012-node115-tcp-reports/lz4-poll/Cargo.toml --release --offline --locked
+    Finished `release` profile [optimized] target(s) in 11.73s
+$ python3 -B research/work-items/RE-012-node115-tcp-reports/lz4-poll/replay.py work/lpa work/lpb
+RE-012 #3911 lz4 poll a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3
+target 0x4784e90 size 1828 instructions 388 call-sites 20
+prior rebuild size 652 instructions 146 changed-lines 472 stackless 462
+work/lpa size 1794 instructions 384 changed-lines 110 stackless 10 same-mnemonics False prefix 13 call-sites 20
+  --- target
+  +++ rebuilt
+  @@ -7 +7 @@
+  -sub rsp,0x118
+  +sub rsp,0x128
+  @@ -246,4 +245,0 @@
+  -mov rax,QWORD PTR [rsp+N]
+  -mov QWORD PTR [rsp+N],rax
+  -movdqu xmm0,XMMWORD PTR [rsp+N]
+  -movdqa XMMWORD PTR [rsp+N],xmm0
+  @@ -256,0 +253 @@
+  +mov rcx,QWORD PTR [rsp+N]
+  @@ -272 +268,0 @@
+  -mov rcx,QWORD PTR [rsp+N]
+  @@ -300 +296 @@
+  -add rsp,0x118
+  +add rsp,0x128
+work/lpb size 1794 instructions 384 changed-lines 110 stackless 10 same-mnemonics False prefix 13 call-sites 20
+  --- target
+  +++ rebuilt
+  @@ -7 +7 @@
+  -sub rsp,0x118
+  +sub rsp,0x128
+  @@ -246,4 +245,0 @@
+  -mov rax,QWORD PTR [rsp+N]
+  -mov QWORD PTR [rsp+N],rax
+  -movdqu xmm0,XMMWORD PTR [rsp+N]
+  -movdqa XMMWORD PTR [rsp+N],xmm0
+  @@ -256,0 +253 @@
+  +mov rcx,QWORD PTR [rsp+N]
+  @@ -272 +268,0 @@
+  -mov rcx,QWORD PTR [rsp+N]
+  @@ -300 +296 @@
+  -add rsp,0x118
+  +add rsp,0x128
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+LLVM version: 22.1.2
+GNU objdump (GNU Binutils for Ubuntu) 2.42

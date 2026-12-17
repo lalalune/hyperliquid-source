@@ -30,6 +30,11 @@ PERMISSIVE_VENDOR_LICENSES = frozenset({
     'CC0-1.0',
     'BSD-3-Clause',
     'Zlib',
+    'Apache-2.0',
+    'Apache-2.0/MIT',  # legacy Cargo spelling of OR
+    'BSD-3-Clause AND BSD-2-Clause',
+    'ISC',
+    'MIT/Apache-2.0/BSD-3-Clause',
 })
 LICENSE_FILE_TOKENS = ('license', 'copying', 'unlicense')
 
@@ -172,6 +177,8 @@ def build_bom(repo_root: Path) -> dict:
             f.name
             for f in m.parent.iterdir()
             if f.is_file() and any(tok in f.name.lower() for tok in LICENSE_FILE_TOKENS)
+        ) or sorted(  # REUSE layout: LICENSES/<SPDX id>.txt
+            f.relative_to(m.parent).as_posix() for f in m.parent.glob('LICENSES/*.txt')
         )
 
         if is_vendored:

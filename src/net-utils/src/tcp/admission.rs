@@ -10,7 +10,8 @@
 //! 2. An IPv4 peer other than exactly 127.0.0.1 (`cmp r15d, 0x100007f` at
 //!    0x2afa760) must make 0x4f0e050, called with the label
 //!    `server_is_node_ip` (17 bytes at 0x93b5c1), return a nonzero AL.
-//!    Otherwise it is closed (`je 0x2afa657` at 0x2afa7d8).
+//!    Otherwise it is closed (`je 0x2afa657` at 0x2afa7d8). The call
+//!    computes [`server_is_node_ip`] over the node-IP table.
 //! 3. The builder locks the shared registry and takes the count for
 //!    (peer address, listener port) through the entry helpers 0x2db50f0 and
 //!    0x2423f70. A vacant entry is inserted with 0 (`mov qword ptr
@@ -51,6 +52,15 @@
 //! key exists (`cmp rcx, 1; adc rcx, -1` at 0x2af97bb) and never removes it.
 //! Dropping a suspended connection future skips the decrement, so release is
 //! explicit and there is no drop guard.
+//!
+//! On #115 only `run-validator` reaches the constructor arm that binds these
+//! listeners and spawns this server: the runtime builder kind is the
+//! immediate 1 (`mov esi, 1` at 0x2ae16cc), so `block_on` always takes the
+//! arm with shaper 0x2ae41e0, and its `run-validator` entry (mode byte 1)
+//! takes the non-2 arm of constructor 0x2af0660, while `run-non-validator`
+//! (mode byte 2) takes the 80-instruction arm that only awaits 0x2af45f0.
+//! Constructor 0x2cbbbe0 sits on the unreachable current-thread arm
+//! (research/work-items/RE-012-node115-server-is-node-ip).
 //!
 //! The registry map is an `l1_map` (0x2423f70 panics with "Out of bounds
 //! access" at 0x5ee15f). Its key order is not compared; only the counts are
@@ -153,6 +163,25 @@ pub fn admit_network_peer(
     }
 }
 
+/// One node-IP table entry as #115 stores it: a 20-byte key followed by the
+/// IPv4 value, 24 bytes per entry.
+pub type NodeIpEntry = ([u8; 20], Ipv4Addr);
+
+/// The predicate behind the `server_is_node_ip` call. The closure 0x4fc4e60,
+/// reached through the lock-tracking wrapper 0x4f0e050, read-locks the table
+/// at object+0x6a8 and answers whether any entry's IPv4 value equals `peer`
+/// (`cmp dword ptr [rcx + 0x14], ebp` at 0x4fc5200 for the flat form,
+/// `cmp dword ptr [rdx], ebp` at 0x4fc51f1 on the tree iterator's value).
+/// The key is never compared, the four octets are compared as stored, and an
+/// empty table answers false. The closure's lock timing and statistics do not
+/// feed the answer.
+pub fn server_is_node_ip<'a>(
+    table: impl IntoIterator<Item = &'a NodeIpEntry>,
+    peer: Ipv4Addr,
+) -> bool {
+    table.into_iter().any(|(_, ip)| *ip == peer)
+}
+
 /// Admit one connection accepted on the `consensus external tx` listener
 /// that requested `listener_port` (arm 0 of 0x2afa140, builder 0x29f7780).
 /// There is no family test and no `server_is_node_ip` gate: only the count
@@ -172,6 +201,9 @@ pub fn admit_external_tx_peer(
         Admission::ClosedOverLimit
     }
 }
+
+#[cfg(test)]
+mod node_ip_vectors;
 
 #[cfg(test)]
 mod target_vectors;

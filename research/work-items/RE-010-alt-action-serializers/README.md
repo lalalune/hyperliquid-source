@@ -8,16 +8,31 @@ original ELF virtual addresses. The captured node was only read, never executed.
 
 The node serializes its `Action` enum through eleven compiled copies: two compact JSON,
 three indented JSON and six MessagePack. One independent Rust description of the payload
-types, `src/node115-alt-trading-action-serialize`, compiles to bodies equal to 2,453 whole
-`.text` functions (1,084,764 bytes) outside their relocation fields.
+types, `src/node115-alt-trading-action-serialize`, compiles to bodies equal to 2,502 whole
+`.text` functions (1,094,818 bytes) outside their relocation fields.
 
 | Source of the body | Functions | Bytes |
 | --- | ---: | ---: |
-| `Serialize` of a payload type written here | 791 | 453,026 |
-| generic of serde, serde_json 1.0.140 or rmp-serde 1.3.0 | 1,662 | 631,738 |
+| `Serialize` of a payload type written here | 818 | 457,367 |
+| generic of serde, serde_json 1.0.140 or rmp-serde 1.3.0 | 1,684 | 637,451 |
 
-Raw equality is 990,348 of 1,084,764 bytes. Other packets already hold some of these
-functions. This packet registers the 1,508 that no other packet holds, 719,312 bytes.
+Raw equality is 999,036 of 1,094,818 bytes. Other packets already hold some of these
+functions. This packet registers the 1,505 that no other packet holds, 713,621 bytes.
+
+### Correction of the first record
+
+The first record listed 2,453 functions as the result of one source. They came from two: the build directory
+still held objects of the previous version (`931325e41`), and `rebuild.py` searched those too. A clean build of
+the recorded source and harness matched 2,093. Three changes followed:
+
+- `rebuild.py --build` now requires a new or empty directory. Two clean builds give the same record.
+- The harness writes compact JSON through the library crate and also directly. The two sources had differed in
+  this, and the target has both copies. This restores 320 of the 362 matches that only the old objects had.
+- Five enums had their variants in the wrong order (below). Correcting them adds 28 functions, 9,068 bytes.
+
+The other 42 (24,917 bytes) are no longer counted. They are MessagePack bodies, mostly of payloads, that this
+source compiles with another block layout. The old source still matches them, but no single source here
+matches both sets. Registered windows went from 1,500 to 1,505 and registered bytes down by 2,835.
 
 ## What counts as a match
 
@@ -30,11 +45,11 @@ not identify a function. `rebuild.py` also checks what each operand refers to:
   table, or an accepted caller that calls it at that place.
 - A library generic makes no claim about a type and needs 128 or more bytes of code.
 
-4,689 operands are checked this way. The other 21,166 are only recorded: calls, panic
+4,826 operands are checked this way. The other 21,393 are only recorded: calls, panic
 locations and vtables. Some callees do not match yet, for example the address writer.
 
-This rejects 207 functions that equal one of the bodies outside relocations. 0x518f830, for
-example, equals `Cancel {a, o}` but writes other keys. Another 413 are left out
+This rejects 197 functions that equal one of the bodies outside relocations. 0x518f830, for
+example, equals `Cancel {a, o}` but writes other keys. Another 416 are left out
 because nothing identifies them.
 
 ## What the code shows about the source
@@ -52,6 +67,11 @@ These choices were tested by compiling both ways. Only the stated one gives the 
   from that crate, and the helpers for buffered content call it through the GOT.
 - The program also writes a displayed value as JSON. This keeps the string writer of
   serde_json a shared function. The harness does the same for that reason only.
+
+- Variant order follows the name arrays that the target passes to its own `Deserialize` code. `MarginMode` is
+  `normal`, `noCross`, `strictIsolated` (array at 0x643e188; the decoder at 0x2868990 writes 0, 1 and 2).
+  `Hip3CrossMarginTradingMode`, `Side`, `TemplateRole` and `LiquidateRequest` were also reversed or swapped.
+  The names on the wire did not change, only the numbers in memory.
 
 No optimization setting other than the build below is needed.
 
@@ -92,12 +112,14 @@ rustc 1.95.0, `opt-level=3`, overflow checks, ThinLTO, `codegen-units=16`.
 ```sh
 P=research/work-items/RE-010-alt-action-serializers
 python3 $P/rebuild.py                      # replay bodies.bin
-python3 $P/rebuild.py --build work/action  # compile again and require the same result
+python3 $P/rebuild.py --build work/action  # compile in a new directory and require the same result
 python3 tests/test_alt_action_serializers_115.py
 cargo +1.95.0 test --offline --locked --manifest-path src/node115-alt-trading-action-serialize/Cargo.toml
 ```
 
-The tests reject changed code, shortened bounds, other literals and other jump tables.
+The tests reject changed code, shortened bounds, other literals and other jump tables. They also compare the
+five enum orders with the target's name arrays. The harness is
+not vendored: it needs the 22 crates.io packages of its lock in the Cargo cache.
 [offline.log](offline.log) has the output.
 
 ## Evidence

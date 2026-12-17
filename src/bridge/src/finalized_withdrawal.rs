@@ -138,7 +138,12 @@ pub const LOCAL_TIME_SHIFT_NANOS: i64 = 100_000_000;
 /// One update as `0x51fb310` lays it out at `rsp+0x1c0` (0xf8 bytes): users
 /// at +0x00, the delta at +0x18, the hash at +0xc8 and the block time at
 /// +0xe8. The event-line serializer `0x51cb290` writes `time` (+0xe8),
-/// `hash` (+0xc8) and `inner` (+0x00).
+/// `hash` (+0xc8) and `inner` (+0x00). `inner` is variant 3,
+/// `LedgerUpdate { users, delta }`, of the 8-variant enum that `0x51cbc40`
+/// serializes (`CDeposit`, `Delegation`, `CWithdrawal`, `LedgerUpdate`,
+/// `ValidatorRewards`, `Funding`, `GossipPriorityAuctionRestart`,
+/// `CreateSubAccount`). A non-negative first word (the users capacity)
+/// selects it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct LedgerRecord {
     pub users: Vec<[u8; 20]>,
@@ -158,13 +163,28 @@ pub struct BlockLine<'a> {
     pub block_time: Clock,
 }
 
-/// The line writers that `0x51ca4e0` calls with the recorder (state
-/// +0xf58) as receiver. Their file handling is outside this model.
+/// The line the end-of-block drain `0x51fd0d0` builds for a buffer
+/// (`0x51fde9b..0x51fe08e`). The serializer `0x51cd590` writes `local_time`
+/// (+0x20), `block_time` (+0x2c), `block_number` (+0x18) and `events` (the
+/// taken vector at +0x00).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct EventsLine<'a> {
+    pub events: &'a [LedgerRecord],
+    pub block_number: u64,
+    pub local_time: Clock,
+    pub block_time: Clock,
+}
+
+/// The line writers called with the recorder (state +0xf58) as receiver:
+/// two by `0x51ca4e0` and one by the drain `0x51fd0d0`. Their file handling
+/// is outside this model.
 pub trait LineWriter {
     /// `0x4e3c5a0`, given the collector's clock reading.
     fn event_line(&mut self, now: &Clock, record: &LedgerRecord);
     /// `0x4e3be20`, given `local_time` and the block line.
     fn block_line(&mut self, local_time: &Clock, line: &BlockLine<'_>);
+    /// `0x4e3d4a0`, given `local_time` and the drained buffer's line.
+    fn events_line(&mut self, local_time: &Clock, line: &EventsLine<'_>);
 }
 
 /// The word at recorder +0xb0 (state +0x1008), with its niche in a vector
@@ -197,11 +217,13 @@ pub struct RecordingLedger<W, C> {
     /// without a clock read.
     pub recorder: Option<LedgerRecorder<W>>,
     /// The u64 at state +0x1310 (`self+0xb50`), the block line's
-    /// `block_number`.
+    /// `block_number`. `0x5483f50` stores the state height (+0x28) plus one,
+    /// `u64::MAX` on wrap, here and at +0x28 (`0x5483fd3..0x5484024`).
     pub block_number: u64,
     /// The `Option<NaiveDateTime>` at state +0x1318 (`self+0xb58`), the
     /// block line's `block_time`. It is `None` when its date word is 0
-    /// (`0x51ca582`).
+    /// (`0x51ca582`). `0x5483f50` stores the block's 12 time bytes here
+    /// (`0x548402b..0x5484039`).
     pub block_time: Option<Clock>,
     /// The byte at state +0x1328 (`self+0xb68`). If it is nonzero, the block
     /// line's `local_time` is 0.1 s later (`0x51ca5a3`).
@@ -248,6 +270,45 @@ impl<W: LineWriter, C: FnMut() -> Clock> LedgerSink for RecordingLedger<W, C> {
                 recorder.writer.block_line(&local_time, &line);
             }
         }
+    }
+}
+
+impl<W: LineWriter, C: FnMut() -> Clock> RecordingLedger<W, C> {
+    /// This recorder's step of the end-of-block drain `0x51fd0d0` (slot
+    /// `0x64ebc78`, called by `0x5486720` at `0x5488eab` with RDI = state
+    /// +0x7c0). Without a block time nothing is drained (`0x51fd0e1`). A
+    /// `None` recorder (`0x51fdea0`) or a non-buffer mode (`0x51fdead`) is
+    /// skipped. Otherwise the vector is taken and left empty
+    /// (`0x51fdedb..0x51fdef1`), the clock is read once, shifted by 0.1 s if
+    /// the shift byte is set, and `0x4e3d4a0` receives one line with every
+    /// buffered record, even when there is none. The records are then
+    /// dropped (`0x5b1be90` each) and the vector freed. The drain's EDX flag
+    /// only adds writer sync calls, which this model omits.
+    pub fn drain_block(&mut self) {
+        let Some(block_time) = self.block_time else {
+            return;
+        };
+        let Some(recorder) = self.recorder.as_mut() else {
+            return;
+        };
+        let RecorderMode::Buffer(records) = &mut recorder.mode else {
+            return;
+        };
+        let events = std::mem::take(records);
+        let now = (self.clock)();
+        let local_time = if self.shift == 0 {
+            now
+        } else {
+            shifted_local_time(now)
+        };
+        let block_number = self.block_number;
+        let line = EventsLine {
+            events: &events,
+            block_number,
+            local_time,
+            block_time,
+        };
+        recorder.writer.events_line(&local_time, &line);
     }
 }
 

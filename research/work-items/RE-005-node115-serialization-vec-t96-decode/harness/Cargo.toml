@@ -1,0 +1,13 @@
+[workspace]
+members = ["bincode_fork", "types96", "app96"]
+resolver = "2"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+overflow-checks = true
+codegen-units = 16
+
+[profile.release-cgu1]
+inherits = "release"
+codegen-units = 1

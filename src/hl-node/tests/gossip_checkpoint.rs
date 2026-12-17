@@ -737,7 +737,7 @@ fn mode_two_keeps_the_selected_connection_through_restore() {
         root_node_ips: vec![Ipv4Addr::new(192, 0, 2, 9)],
         try_new_peers: false,
         chain: Chain::Testnet,
-        reserved_peer_ips: vec![],
+        reserved_peer_ips: Default::default(),
         n_gossip_peers: 8,
         split_client_blocks: true,
     });

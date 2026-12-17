@@ -1,9 +1,10 @@
-# RE-010 #3924: Does the #115 quantity text from 9.26e77 up match `quantity_text`?
+# RE-010 #3924: Does the #115 quantity text on the SSE shift loop of `0x167de30` match `quantity_text`?
 
 - Component ID: `action-dispatch` (issue #3924, task RE-010). This covers the
   quantity text helper `0x44a61d0` that the filled order item writes for
   `totalSz` and `avgPx`, for the binary64 values whose exact formatting runs
-  the SSE shift loop of `Big32x40::mul_pow2` `0x167de30`.
+  the SSE shift loop of `Big32x40::mul_pow2` `0x167de30`: values from
+  2^259 + 1 ulp up, and values up to 2^-290 whose Grisu attempt gives up.
 - Target release and full SHA-256: Linux x86-64 node #115,
   `artifacts/node/115/hl-node`,
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
@@ -12,28 +13,48 @@
   The labels of the `core` functions come from the RE-002 source matches
   cited below.
 - Claim status: `verify.py` re-derives the observations from the ELF: FDE
-  bounds, the six refused instructions, the loop gate, the calls into
-  `0x167de30` and the slots. It interprets `0x44a61d0` with
-  `tools/x86_115.py` on 315 values and decodes the three refused register
+  bounds, the six refused instructions, the loop gate, every instruction
+  that names the `mul_pow2` slot, the Dragon sign branches and k estimate,
+  the Grisu exits and the slots. It interprets `0x44a61d0` with
+  `tools/x86_115.py` on 335 values and decodes the three refused register
   forms locally. Inferences are marked. Unknowns are listed under Results.
-- Scope included: the helper's text for 315 values from 2^259 to `f64::MAX`
-  (both signs), the vector loop boundary, a scalar-path consistency run, a
-  shared-decoder run and six corruption controls, and a Rust test of
-  `quantity_text` against all 315 texts.
-- Scope excluded: the JSON writer around the helper, values below 2^259
-  (covered by the 80 texts of
-  [RE-010-node115-order-cancel-replies](../RE-010-node115-order-cancel-replies/README.md)),
-  and any change to `tools/x86_115.py`.
+- Scope included: the helper's text for 335 values (315 from 2^259 to
+  `f64::MAX` and 20 below 1, both signs), the loop boundary on both
+  exponent paths, a scalar-path consistency run, a shared-decoder run and
+  six corruption controls, and a Rust test of `quantity_text` against all
+  335 texts.
+- Scope excluded: the JSON writer around the helper, values above 2^-290 and
+  up to 2^259 (inferred not to reach the loop; see
+  [Values below 1](#values-below-1)), and any change to `tools/x86_115.py`.
 
 [RE-010-node115-order-cancel-replies](../RE-010-node115-order-cancel-replies/README.md)
 emulated the helper up to `1e77`. Larger values stopped at `movss xmm1, xmm3`
 (`0x167df48`), so `quantity_text` relied on an inference for them. This
 packet removes that limit.
 
+## Correction after the round-2 review
+
+The first version of this packet said that the loop first runs at
+2^259 + 1 ulp, that the 80 texts of the earlier packet cover all values
+below 2^259, and that five calls reach `0x167de30`. Two reviewers ran this
+packet's own `emulate()` on values below 1 and showed otherwise. Their
+results reproduce on #115:
+
+- `0x1683960` has a sixth call into `0x167de30`, at `0x1683ae5` (return
+  `0x1683aeb`). It runs when the binary exponent is negative.
+- Values below 1 whose Grisu attempt gives up, subnormals included, reach
+  the vector loop through `0x1685dbd`. With the shared decoder alone they
+  stop at `0x167df48`. None of the 80 earlier texts is such a value.
+
+This version adds the call site, 20 rows below 1 and the static checks
+behind them. The boundary at 2^259 + 1 ulp now holds only for values of
+1 and above. The Rust model was not changed: it already gives `0.0` for
+these values.
+
 ## Reproduce
 
 From the repository root on Linux x86-64, with Python 3.12.3, Capstone 5.0.7
-and rustc 1.95.0 (59807616e 2026-04-14). The verifier runs in about 70 s.
+and rustc 1.95.0 (59807616e 2026-04-14). The verifier runs in about 90 s.
 
 ```sh
 p=research/work-items/RE-010-node115-quantity-text-bignum
@@ -54,6 +75,7 @@ All addresses are linked ELF virtual addresses. FDE ranges are half-open.
 | --- | --- |
 | `0x44a61d0..0x44a6312` | quantity helper: `{:.10}` through slot `0x64df6e8`, then the trim rules |
 | `0x167bc20..0x167c039` | `float_to_decimal_common_exact` ([RE-002-node115-binary64-exact-format-source](../RE-002-node115-binary64-exact-format-source/README.md)) |
+| `0x1682ee0..0x16832e8` | Grisu `format_exact_opt`, slot `0x64e1e70` ([RE-002-node115-grisu-render-kernels](../RE-002-node115-grisu-render-kernels/README.md)) |
 | `0x1683960..0x16848e3` | called once by `0x167bc20` through slot `0x64e1e80` |
 | `0x1685bd0..0x1686057` | Dragon scaling body ([RE-002-node115-dragon-powers-source](../RE-002-node115-dragon-powers-source/README.md)) |
 | `0x167de30..0x167e026` | `Big32x40::mul_pow2` ([RE-002-node115-big32-shift-source](../RE-002-node115-big32-shift-source/README.md)) |
@@ -106,25 +128,45 @@ interpreter. `tools/x86_115.py` is unchanged.
 
 ### Calls into `mul_pow2`
 
-Slot `0x64e1eb8` holds RELATIVE `0x167de30`. Every run makes the same five
-calls through it, once each:
+Slot `0x64e1eb8` holds RELATIVE `0x167de30`. In `0x1683960` and
+`0x1685bd0`, exactly four instructions name it: the calls at `0x1683abb`,
+`0x1683ae5` and `0x1685dbd`, and the `r14` load at `0x1683eaf`. The 315
+rows from 2^259 up make five calls through it, once each. The 17 rows below
+1 that reach `0x1683960` make two, at `0x1683ae5` and `0x1685dbd`:
 
-| Call | Form | Caller | Calls in the vector loop |
-| --- | --- | --- | ---: |
-| `0x1683abb` | `call qword ptr [rip -> 0x64e1eb8]` | `0x1683960` | 0 |
-| `0x1683ebe` | `call r14` | `0x1683960` | 312, from 2^259 + 1 ulp |
-| `0x1683ee2` | `call r14` | `0x1683960` | 312, from 2^259 + 1 ulp |
-| `0x1683f06` | `call r14` | `0x1683960` | 312, from 2^259 + 1 ulp |
-| `0x1685dbd` | `call qword ptr [rip -> 0x64e1eb8]` | `0x1685bd0` | 256, from `1e111` |
+| Call | Form | Caller | Rows | Calls in the vector loop |
+| --- | --- | --- | ---: | ---: |
+| `0x1683abb` | `call qword ptr [rip -> 0x64e1eb8]` | `0x1683960` | 315 | 0 |
+| `0x1683ae5` | `call qword ptr [rip -> 0x64e1eb8]` | `0x1683960` | 17 | 0 |
+| `0x1683ebe` | `call r14` | `0x1683960` | 315 | 312, from 2^259 + 1 ulp |
+| `0x1683ee2` | `call r14` | `0x1683960` | 315 | 312, from 2^259 + 1 ulp |
+| `0x1683f06` | `call r14` | `0x1683960` | 315 | 312, from 2^259 + 1 ulp |
+| `0x1685dbd` | `call qword ptr [rip -> 0x64e1eb8]` | `0x1685bd0` | 332 | 270: 256 from `1e111`, 14 below 1 |
 
 `r14` is loaded from the slot at `0x1683eaf`. No other instruction between
 that load and `0x1683f06` names `r14`.
 
+The sign branches of `0x1683960`, read from the bytes:
+
+- `test rsi, rsi; js 0x1683ad8` at `0x1683aaf` tests the binary exponent.
+  If it is not negative, `0x1683abb` shifts the bignum at `rbp-0x108`. If
+  it is negative, `neg esi` and `0x1683ae5` shift the bignum at `rbp-0x1b0`.
+- `test si, si` on k (`0x1683ac4`, `0x1683aee`) then selects the argument of
+  the call through slot `0x64e1f50` (`0x1685bd0`) at `0x1683b01`:
+  `rbp-0x1b0` with k if k is not negative, else `rbp-0x108` with `-k`.
+- k is computed at `0x16839ba..0x16839ea`: `bsr` of the mantissa minus 1
+  gives its bit count, and `((exp + nbits) * 0x4d104d42) >> 32` gives k.
+  With the mantissa and exponent of the RE-002 `decode` rule (an
+  inference), the emulated shift at `0x1685dbd` equals |k| on all 332 rows
+  that reach it.
+
 Inference, from the RE-002 source matches and the arguments seen in the
-runs: `0x1683960` is the Dragon exact formatter. `0x1683abb` shifts the
-mantissa by the binary exponent. The three `r14` calls shift the scale by 1,
-2 and 3 bits (scale times 2, 4 and 8). `0x1685dbd` is the power-of-two half
-of the 10^k scaling, with shift k.
+runs: `0x1683960` is the Dragon exact formatter, `rbp-0x108` holds the
+mantissa and `rbp-0x1b0` the scale. `0x1683abb` shifts the mantissa by the
+binary exponent and `0x1683ae5` shifts the scale, 1, by its negation. The
+three `r14` calls shift the scale by 1, 2 and 3 bits (scale times 2, 4 and
+8). `0x1685dbd` is the power-of-two half of the 10^|k| scaling: it shifts
+5^k times the scale when k >= 0, and 5^-k times the mantissa when k < 0.
 
 ### Vectors
 
@@ -138,7 +180,7 @@ of the 10^k scaling, with shift k.
 - The helper must return `rdi`. Afterwards the only live block must be the
   returned `String` buffer, with its capacity as size.
 
-`quantity-text.tsv` lists 315 rows. `rounds` counts the vector loop rounds of
+`quantity-text.tsv` lists 335 rows. `rounds` counts the vector loop rounds of
 each run.
 
 | Rows | Values |
@@ -149,34 +191,98 @@ each run.
 | 24 | bit patterns from SHA-256, with exponents from 2^259 to 2^1023 |
 | 2 | `f64::MAX` and its predecessor |
 | 4 | `-1e78`, -(2^259 + 1 ulp), `-1e300`, `-f64::MAX` |
+| 6 | `v0-*`: five values below 1 from the review, two of them subnormal, and the predecessor of the first |
+| 9 | `5e-87`, `5e-88`, `5e-96`, `5e-100`, `5e-200`, `5e-300`, `5e-308`, `5e-320`, `5e-323` |
+| 2 | `1e-300` and `5e-324` |
+| 3 | `-5e-88`, `-5e-323` and the negative of the first subnormal `v0-*` row |
 
 The vectors show:
 
-- The vector loop first runs at bit pattern `0x5020000000000001`, the
-  successor of 2^259 (about 9.2634e77). At that value the call at `0x1685dbd`
-  shifts by 78 instead of 77, and the three scale shifts work on nine
-  digits. 2^259 itself, `1e77` and `9e77` do not reach the loop.
-- 312 rows reach the loop, with 2,240 rounds in all. The loop runs with
-  every bit count from 1 to 31 and with 9 to 32 digits.
+- From 1 up, the vector loop first runs at bit pattern
+  `0x5020000000000001`, the successor of 2^259 (about 9.2634e77). At that
+  value the call at `0x1685dbd` shifts by 78 instead of 77, and the three
+  scale shifts work on nine digits. 2^259 itself, `1e77` and `9e77` do not
+  reach the loop.
+- 326 rows reach the loop, with 2,265 rounds in all: 312 rows from
+  2^259 + 1 ulp up (2,240 rounds) and 14 rows below 1 (25 rounds). The loop
+  runs with every bit count from 1 to 31 and with 9 to 32 digits.
 - For every row, the number of rounds equals the sum of
   `floor((digits - 1) / 8)` over the calls that pass the gate.
 - Every text equals Python's correctly rounded `'%.10f'` with the helper's
   trim rules. Large values are integers, so each text is the exact decimal
   value followed by `.0`. For example, `1e78` gives
   `1000000000000000008493621433689702976148869924598760615894999102702796905906176.0`.
-- Negative values give the same digits after a `-`.
+  Every row below 1 gives `0.0`.
+- Negative values give the same digits after a `-`, and `0.0` below 1.
+
+### Values below 1
+
+`0x1682ee0` (Grisu) is tried first. Its bytes have two ways to give up:
+
+- `and r13, rax` at `0x1682fb7` masks the fraction bits (vfrac). If they are
+  zero, `je 0x1682fde` leads to `cmp r15, 0xa; ja 0x1682ff2` and the only
+  None store of the function, `mov qword ptr [rax], 0` at `0x1682ff6`.
+- Otherwise the result comes from `possibly_round` `0x1686300` (RE-002 name),
+  called at `0x1683246`.
+
+`verify.py` records which of these instructions each run executes:
+
+| Rows | Grisu exit | `0x1685dbd` shift, digits | Rounds |
+| --- | --- | --- | ---: |
+| `v0-1.1008e-88` (`2dac0794d9d40e96`), `v0-4.75e-88` | vfrac == 0 | 88, 9 | 1 |
+| `v0-4.35e-308` (`001f48593f5930ef`) | vfrac == 0 | 308, 25 | 3 |
+| `v0-sub-2.92e-310` (`000035ba0d41e3e5`) and its negative | vfrac == 0 | 310, 24 | 2 |
+| `v0-sub-8.89e-310` (`0000a3af39f3d8f1`) | vfrac == 0 | 309, 24 | 2 |
+| `5e-87` | `possibly_round` | 87, 8 | 0 |
+| `5e-88` and its negative, `5e-100` | `possibly_round` | 88 or 100, 9 | 1 |
+| `5e-96` | `possibly_round` | 96, 9 | 0 |
+| `5e-200`, `5e-300`, `5e-323` and its negative | `possibly_round` | 200 to 323, 17 to 24 | 2 |
+| `5e-308` | `possibly_round` | 308, 25 | 3 |
+| `5e-320` | `possibly_round` | 320, 24 | 0 |
+| `below-v0-1.1008e-88` (`2dac0794d9d40e95`), `1e-300`, `5e-324` | Grisu result | no call | 0 |
+
+All 17 rows that reach `0x1683960` take the negative-exponent branch: their
+first call is `0x1683ae5` on the one-digit scale, then `0x1685dbd` with
+shift -k. None makes the three `r14` calls.
+
+- `5e-87` and `5e-88` bracket the digit gate on this path: 8 digits at shift
+  87 skip the vector loop, 9 digits at shift 88 run one round.
+- `5e-96` and `5e-320` reach 9 and 24 digits, but their shifts are multiples
+  of 32. The bit count is 0, so the bit-shift loop does not run.
+- `below-v0-1.1008e-88`, one ulp below `v0-1.1008e-88`, makes no Dragon
+  call.
+
+Inference: k <= -88 exactly when `exp + nbits <= -290` (from the constant at
+`0x16839d6`, checked by `verify.py`). For binary64 that means values up to
+2^-290 (about 5.05e-88), by the RE-002 `decode` rule. A normal mantissa
+times 5^88 is at least 2^257, so every such value that reaches Dragon has
+at least 9 digits at `0x1685dbd`, and subnormals have more. Above 2^-290 and
+below 1, k >= -87, so the mantissa product stays below 2^256 (at most 8
+digits). Below 1 the `r14` calls need a value of roughly 1e-10 or more
+(`0.5` and `5.0` make them on 2 digits, `5e-11` makes none). At that size
+the scale 2^-exp has at most 3 digits. So below 1, a value reaches the loop
+when Grisu gives up, the value is at most 2^-290, and k is not a multiple
+of 32. This is derived from the source structure and the 20 rows, not from
+an exhaustive run. The review found more vfrac == 0 values by search; this
+packet does not repeat that search.
+
+The digits these rows compute lie below the 10^-10 limit, so the helper
+prints `0.0` whatever the loop computes. The texts of the 14 loop rows below
+1 therefore show that the path is reached and returns. They do not show the
+loop's arithmetic. Under each of the six controls below, all 14 keep their
+texts and round counts.
 
 Consistency checks:
 
 - With the `jb` at `0x167df18` replaced by `jmp 0x167dfa0; nop`
-  (`e98300000090`), all 315 texts are unchanged and no vector round runs.
+  (`e98300000090`), all 335 texts are unchanged and no vector round runs.
   The locally decoded vector loop therefore gives the same digits as the
   scalar loop that the shared decoder handles.
-- Without the local forms, the 312 loop rows stop at `0x167df48` with
-  "movss between registers". The other 3 rows give the same texts.
+- Without the local forms, the 326 loop rows stop at `0x167df48` with
+  "movss between registers". The other 9 rows give the same texts.
 
-The six controls each run 16 loop rows, and every control changes or stops
-all 16:
+The six controls each run 16 loop rows from 2^259 + 1 ulp up, and every
+control changes or stops all 16:
 
 - Target bytes: `movss xmm1, xmm2` at `0x167df48`, `psrld xmm4, xmm0` at
   `0x167df6b` and `pslld xmm3, xmm1` at `0x167df7b`.
@@ -191,9 +297,12 @@ all 16:
 `src/action-dispatch/tests/quantity_text_bignum.rs` (MIT) reads
 `quantity-text.tsv`:
 
-- `quantity_text` must give all 315 texts, and 312 rows must have vector
+- `quantity_text` must give all 335 texts, and 326 rows must have vector
   rounds.
 - `quantity_text(-f64::MAX)` must equal the `max` text with a `-`.
+- The 20 rows below 1 (14 with vector rounds) must all give `0.0`. For the
+  3 negative rows, `{:.10}` gives `-0.0000000000`, so their text depends on
+  the `-0.0` rule.
 - Three other renderers must each miss at least one loop row: shortest
   Display padded with `.0`, the untrimmed `{:.10}` and `{:e}`. The `1e78`
   row differs from the shortest digits after the 17th character.
@@ -206,27 +315,39 @@ change was needed.
 Change types: non-ui
 
 Test results: on base `38ea2d5be`, `verify.py` passed with 315 rows, 312
-loop rows, both consistency checks and 6 of 6 controls rejected
-(`verify.log`). The `quantity_text_bignum` test passed 2 tests. The
-`replies` (8) and `order_statuses` (4) tests still pass.
+loop rows, both consistency checks and 6 of 6 controls rejected. The
+`quantity_text_bignum` test passed 2 tests. The `replies` (8) and
+`order_statuses` (4) tests still passed. After the round-2 correction, on
+base `099b828aa`, `verify.py` passed with 335 rows, 326 loop rows, both
+consistency checks and 6 of 6 controls rejected (`verify.log`), and
+`quantity_text_bignum` passed 3 tests.
 
 Proof of change: before this packet, values from 2^259 + 1 ulp up had no
-target-derived text, and the shared decoder stops on all 312 loop rows. The
-controls show that the texts depend on the vector loop's target bytes and
-on the local semantics.
+target-derived text, and the shared decoder stops on all 312 of those loop
+rows. The controls show that their texts depend on the vector loop's target
+bytes and on the local semantics. The 14 loop rows below 1 also stop the
+shared decoder at `0x167df48`. Before the correction they had no
+target-derived text.
 
 Runtime logs: `verify.log` is the complete offline output. The node and
 visor were not executed. No network, keys or chain actions were used.
 
-- Counts: 6 locally decoded instructions in 3 forms, 5 call sites into
-  `0x167de30`, 315 rows (312 on the vector path, 2,240 rounds), 31 of 31
+- Counts: 6 locally decoded instructions in 3 forms, 6 call sites into
+  `0x167de30`, 335 rows (326 on the vector path, 2,265 rounds), 31 of 31
   bit counts, 2 consistency checks and 6 controls.
 - Limit: the rows are samples. They cover every decimal power from `1e78`
   to `1e308` and every bit count of the loop, not every bit pattern.
+- Limit: the 14 loop rows below 1 print `0.0` whatever the loop computes,
+  so they do not test its arithmetic.
+- Limit: the bound 2^-290 and the claim that no value from there up to
+  2^259 reaches the loop are inferred from the k estimate and the RE-002
+  source structure. No exhaustive run was made.
 - Limit: only register forms without REX are decoded locally. All six
   refused instructions have that form.
-- Unknown: whether any value below 2^259 reaches the vector loop. None of
-  the 80 texts of the earlier packet does, including `5e-324` and `1e-300`.
+- Answered after the round-2 review: values below 2^259 do reach the
+  vector loop. None of the 80 texts of the earlier packet does, including
+  `5e-324` and `1e-300`, but values up to 2^-290 whose Grisu attempt gives
+  up do.
 - No progress gate is requested.
 
 Next question: which `0x2c28f20` paths store order item tags 2 and 3
