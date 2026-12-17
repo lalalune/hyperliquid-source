@@ -1,3 +1,4 @@
+use crate::token_stamp::Timestamp;
 use crate::{ack_document::foundation_ack_document, bug_ack::BugAlertAck};
 use serde::Deserialize;
 use serde_json::de::StrRead;
@@ -35,5 +36,39 @@ pub fn decode_ack_file(path: &Path, bytes: &[u8]) -> Result<Vec<BugAlertAck>, De
     } else {
         let text = std::str::from_utf8(bytes).map_err(DecodeError::Text)?;
         foundation_ack_document(StrRead::new(text)).map_err(DecodeError::Json)
+    }
+}
+
+/// Critical-message tracker text records (#115 0x151b008). Sequence order
+/// follows the two parser calls, independently of the in-memory field order.
+#[derive(Debug, Deserialize, PartialEq, Eq)]
+struct Ignore {
+    until: Timestamp,
+    required_matches: Vec<String>,
+}
+
+#[derive(Debug, Deserialize, PartialEq, Eq)]
+pub struct CritMsgIgnores(Vec<Ignore>);
+
+impl CritMsgIgnores {
+    /// Compare against the entire formatted buffer at 0x1507f10.
+    pub fn matches(&self, now: &Timestamp, text: &str) -> bool {
+        // The packed date is signed. Seconds and subseconds are unsigned.
+        fn key(stamp: &Timestamp) -> (i32, u32, u32) {
+            let &[date, seconds, nanos] = stamp.0.as_chunks::<4>().0 else {
+                unreachable!()
+            };
+            (
+                i32::from_le_bytes(date),
+                u32::from_le_bytes(seconds),
+                u32::from_le_bytes(nanos),
+            )
+        }
+
+        let sample = key(now);
+        self.0.iter().any(|rule| {
+            sample < key(&rule.until)
+                && rule.required_matches.iter().all(|part| text.contains(part))
+        })
     }
 }
