@@ -7,6 +7,7 @@
 //! of the verified node #115 serialization micro-crates.
 
 pub mod abci;
+pub mod batch;
 mod calendar;
 pub mod config;
 pub mod de;
