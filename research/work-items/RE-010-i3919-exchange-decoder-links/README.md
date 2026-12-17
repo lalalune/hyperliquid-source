@@ -3,9 +3,10 @@
 Target: Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`. Addresses are ELF virtual addresses.
 Partial: 43 already registered MessagePack decoders (281,788 B) gain operands. No extent is added and no gate changes.
-40 are registered to exchange. Three (`0x19fd1b0`, `0x3072f70`, `0x4b0cef0`, 10,521 B each) were moved to
+37 are registered to exchange. Three (`0x19fd1b0`, `0x3072f70`, `0x4b0cef0`, 10,521 B each) were moved to
 dex-registry by [RE-001-node115-function-owners](../RE-001-node115-function-owners/README.md) while this packet was
-prepared. They keep that owner here.
+prepared, and three `FeeRateMap` decoders (`0x2766800`, `0x36a54a0`, `0x54979e0`) were moved to fees in `1b62bf633d`.
+Registration keeps whatever owner and label the registry holds; only the comparison fields are replaced.
 
 ## Result
 
