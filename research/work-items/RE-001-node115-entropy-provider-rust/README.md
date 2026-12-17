@@ -5,7 +5,7 @@
   `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - Source commit / reference commit: base `38ea2d5bebba9dffb179aef42ad7de3485052142`
   (provider model); adapter and composition on `a8f757224`
-- Claim status: observation. The compiled Rust model reproduces all 47
+- Claim status: observation. The compiled Rust model reproduces all 53
   interpreted provider rows. The adapter maps them to `EntropyOutcome`. 82 of
   the 94 reseed entropy requests reproduce their target state with the outcome
   derived through the provider, and every compiled mutant fails its rows. This
@@ -36,7 +36,7 @@ cargo +1.95.0 clippy --offline --locked --all-targets --manifest-path src/node11
 `verify.py` first runs the `verify.py` of both emulation packets. They
 authenticate the ELF digest and re-derive `vectors.tsv` and the policy
 crate's `target_emulation.tsv` from the target bytes. It then runs the crate
-tests in debug and release and builds thirteen source mutants in
+tests in debug and release and builds fifteen source mutants in
 `work/entropy-provider-mutant/`. Each mutant runs the three replay tests on
 one test thread, and every `MISMATCH` row is collected wherever it starts on
 its line.
@@ -50,7 +50,7 @@ entropy is used.
 Provider facts come from the emulation packet. It interprets the complete
 FDE, executing 196 of 202 instructions; the other six are alignment NOPs.
 Its eight `R_X86_64_GLOB_DAT` slots are hooks that return scripted results.
-Its `vectors.tsv` (SHA-256 `71def4b4…061b4f`) has 47 rows, each with the
+Its `vectors.tsv` (SHA-256 `e1641987…22165b`) has 53 rows, each with the
 request length, both cache words before and after, the JSON import script,
 the status, the buffer and the event trace. The trace records the call
 arguments, errno reads, mutex calls and every store to the cache words
@@ -117,7 +117,7 @@ method observes the two cache stores.
 `EntropyOutcome::Unavailable` otherwise. It lives in this crate and uses
 `node115-rng-buffer-selection` as a path dependency; that crate is unchanged.
 
-`tests/target_vectors.rs` replays all 47 rows with a scripted `Os` that
+`tests/target_vectors.rs` replays all 53 rows with a scripted `Os` that
 mirrors the emulator's hooks. It covers result order, `[result, errno]`
 entries setting the errno cell (initially `0x5eed`), and the counter fill
 pattern `0x5a + 7n` over `min(result, len)` bytes. It reproduces the same
@@ -125,9 +125,17 @@ event text, including the probe's pointer `0x1`. The race descriptor is read
 from the row's `other-thread:FD=` event. Status, both caches, the buffer and
 the whole trace must match exactly. An unscripted call, a leftover script
 entry or a write past the request also fails a row. The same harness drives
-`entropy_outcome` over the 43 rows of length 32. Status 0 must yield the
+`entropy_outcome` over the 49 rows of length 32. Status 0 must yield the
 row's buffer as the seed, every other status must yield `Unavailable`, and
 the caches and trace must still match.
+
+The `getrandom` and `read` results are full-width `isize` values. Six rows
+script results outside the `i32` range (`2^32 + 32`, `-2^32 - 1`, `2^31`
+and `-2^32`): `g-above-u32`, `g-below-i32`, `f-above-u32`, `f-below-i32`,
+`p-above-i32` and `p-below-i32-enosys`. They were added after review
+finding 1, which showed that a model truncating either result to `i32`
+passed every earlier row. The `fill-result-i32` and `probe-result-i32`
+mutants now fail them.
 
 `tests/reseed_composition.rs` replays the policy crate's 127 reseed rows. For
 each entropy request, the supplied premise is replaced by `entropy_outcome`
@@ -142,7 +150,7 @@ import script reaches them, and they keep their premise.
 
 Results (`verification.json`):
 
-- 47/47 provider rows, 43/43 adapter rows and 115/115 composed reseed rows
+- 53/53 provider rows, 49/49 adapter rows and 115/115 composed reseed rows
   match (82 entropy requests plus 33 word and refill rows), in debug and
   release.
 - 8/8 tests pass; Clippy with `-D warnings` and rustfmt are clean.
@@ -164,15 +172,17 @@ Negative controls:
 | `probe-eperm-available` | compiled mutant | `p-eperm`, `adapter/p-eperm` |
 | `probe-nonpositive-unavailable` | compiled mutant | `p-errno0`, `adapter/p-errno0` |
 | `errno-0-not-floored` | compiled mutant | `f-errno0`, `g-errno0`, `i-random-errno0`, `i-urandom-errno0`, and their adapter rows |
-| `overcount-clamped` | compiled mutant | `f-overcount`, `g-overcount`, `g-split-overcount`, and their adapter rows |
+| `overcount-clamped` | compiled mutant | `f-overcount`, `g-overcount`, `g-split-overcount`, `f-above-u32`, `g-above-u32`, and their adapter rows |
 | `has-cache-only-1` | compiled mutant | `g-cache-2`, `adapter/g-cache-2` |
 | `zero-length-early-return` | compiled mutant | `p-len0`, `p-len0-enosys` |
 | `no-recheck-under-lock` | compiled mutant | `i-race`, `adapter/i-race` |
 | `fd-cache-full-width` | compiled mutant | `f-fd-upper-bits`, `adapter/f-fd-upper-bits` |
 | `poll-eagain-not-retried` | compiled mutant | `i-poll-eagain`, `adapter/i-poll-eagain` |
 | `poll-failure-keeps-fd` | compiled mutant | `i-poll-enomem`, `i-poll-errno0`, and their adapter rows |
-| `adapter-nonzero-status-seed` | compiled mutant | the 20 nonzero adapter rows and the 14 reachable failure premises |
-| `adapter-seed-discarded` | compiled mutant | the 23 status-0 adapter rows and the 68 `ok` premises |
+| `fill-result-i32` | compiled mutant | `f-above-u32`, `f-below-i32`, `g-above-u32`, `g-below-i32`, and their adapter rows |
+| `probe-result-i32` | compiled mutant | `p-above-i32`, `p-below-i32-enosys`, and their adapter rows |
+| `adapter-nonzero-status-seed` | compiled mutant | the 24 nonzero adapter rows and the 14 reachable failure premises |
+| `adapter-seed-discarded` | compiled mutant | the 25 status-0 adapter rows and the 68 `ok` premises |
 
 The errno remap stands in for a model that treats one errno like another. The
 model uses errno only in comparisons with 1, 4, 11, 38 and `<= 0`, and as a
