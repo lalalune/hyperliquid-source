@@ -1,0 +1,309 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "role": "history_record_entry",
+      "symbol": "_ZN5probe16Tracker$LT$V$GT$6record17h0e9ea9b5b5b3510bE",
+      "start": 69253568,
+      "end": 69254044,
+      "target_body_sha256": "35620655901cc56ed30c1b2c045230244f742a17f36ccfe053f9b57799410b98",
+      "source_offset": 0,
+      "source_length": 476,
+      "source_body_sha256": "27bf05213ac212ce0cf5d87a8ae454d0508e08edb8e9daaccdef59ccb626f4a3",
+      "relocations": [
+        {
+          "offset": 77,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 211,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 320,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 385,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 400,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 424,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 430,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 439,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 445,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 458,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 466,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 472,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "links": [
+        {
+          "offset": 77,
+          "kind": 4,
+          "instruction": "0x420ba0c",
+          "source_symbol": ".text._ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17h4348a5a5758f2e18E",
+          "effective_va": "0x3920a30",
+          "window": "node115-w4-thinlto-rust-alloc-3920a30"
+        },
+        {
+          "offset": 93,
+          "kind": 4,
+          "instruction": "0x420ba1c",
+          "source_symbol": ".text._ZN91_$LT$alloc..collections..vec_deque..VecDeque$LT$T$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone17h0f8e5e2e64b46b28E",
+          "effective_va": "0x457f2f0",
+          "window": "node115-rsc-457f2f0"
+        },
+        {
+          "offset": 211,
+          "kind": 4,
+          "instruction": "0x420ba92",
+          "source_symbol": ".text._ZN96_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..clone..Clone$GT$5clone13clone_subtree17h8e72c8885b994f13E",
+          "effective_va": "0x391c6a0",
+          "window": "node115-coll-w12-391c6a0"
+        },
+        {
+          "offset": 320,
+          "kind": 4,
+          "instruction": "0x420baff",
+          "source_symbol": ".text._ZN5probe12map_or_deque23MapOrDeque$LT$K$C$V$GT$6insert17hfd164b5f0cc4838dE",
+          "effective_va": "0x3cdba10",
+          "open_callee_body_bytes": 1279
+        },
+        {
+          "offset": 337,
+          "kind": 4,
+          "instruction": "0x420bb10",
+          "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$probe..entry..Entry$GT$17heb20dcae5051024eE",
+          "effective_va": "0x4233cd0",
+          "open_callee_body_bytes": 314
+        },
+        {
+          "offset": 385,
+          "kind": 4,
+          "instruction": "0x420bb40",
+          "source_symbol": ".text._ZN5probe12map_or_deque23MapOrDeque$LT$K$C$V$GT$9pop_first17h02d4aa8833fe069cE",
+          "effective_va": "0x3ceb5a0",
+          "open_callee_body_bytes": 724
+        },
+        {
+          "offset": 400,
+          "kind": 4,
+          "instruction": "0x420bb4f",
+          "source_symbol": ".text._ZN4core3ptr40drop_in_place$LT$probe..entry..Entry$GT$17heb20dcae5051024eE",
+          "effective_va": "0x4233cd0",
+          "open_callee_body_bytes": 314
+        },
+        {
+          "offset": 424,
+          "kind": 2,
+          "instruction": "0x420bb65",
+          "source_symbol": ".data.rel.ro..Lanon.e20f53a0f66b1713f0a1015268e34358.44",
+          "effective_va": "0x646f278",
+          "location": {
+            "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs",
+            "line": 306,
+            "column": 46
+          }
+        },
+        {
+          "offset": 430,
+          "kind": 9,
+          "instruction": "0x420bb6c",
+          "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "effective_va": "0x64df830",
+          "destination": "0x1680c10"
+        },
+        {
+          "offset": 439,
+          "kind": 2,
+          "instruction": "0x420bb74",
+          "source_symbol": ".data.rel.ro..Lanon.e20f53a0f66b1713f0a1015268e34358.44",
+          "effective_va": "0x646f278",
+          "location": {
+            "file": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/alloc/src/collections/btree/map.rs",
+            "line": 306,
+            "column": 46
+          }
+        },
+        {
+          "offset": 445,
+          "kind": 9,
+          "instruction": "0x420bb7b",
+          "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+          "effective_va": "0x64df830",
+          "destination": "0x1680c10"
+        },
+        {
+          "offset": 458,
+          "kind": 4,
+          "instruction": "0x420bb89",
+          "source_symbol": ".text._ZN4core3ptr42drop_in_place$LT$probe..entry..AddrSet$GT$17hc08f5b8833ea58adE",
+          "effective_va": "0x4231680",
+          "window": "node115-w20-unattributed-b-4231680"
+        },
+        {
+          "offset": 466,
+          "kind": 4,
+          "instruction": "0x420bb91",
+          "source_symbol": "_Unwind_Resume",
+          "effective_va": "0x63f0a50",
+          "plt_stub": {
+            "symbol": "_Unwind_Resume",
+            "got_slot": "0x64ee178"
+          }
+        },
+        {
+          "offset": 472,
+          "kind": 9,
+          "instruction": "0x420bb96",
+          "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "effective_va": "0x64df4c0",
+          "destination": "0x1680cab"
+        }
+      ],
+      "comparison": {
+        "bytes": 476,
+        "raw_equal_bytes": 424,
+        "relocation_bytes": 56,
+        "non_relocation_bytes": 420,
+        "equal_non_relocation_bytes": 420,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          77,
+          78,
+          79,
+          80,
+          93,
+          94,
+          95,
+          211,
+          212,
+          213,
+          214,
+          320,
+          321,
+          322,
+          323,
+          337,
+          338,
+          339,
+          385,
+          386,
+          387,
+          388,
+          400,
+          401,
+          402,
+          424,
+          425,
+          426,
+          427,
+          430,
+          431,
+          432,
+          433,
+          439,
+          440,
+          441,
+          442,
+          445,
+          446,
+          447,
+          448,
+          458,
+          459,
+          460,
+          466,
+          467,
+          468,
+          469,
+          472,
+          473,
+          474,
+          475
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "call_sites": [
+        "0x3c12923"
+      ],
+      "controls": [
+        {
+          "control": "codegen-units=16",
+          "body_bytes": 649
+        },
+        {
+          "control": "AddrSet with derived Clone",
+          "body_bytes": 495,
+          "relocation_qualified": false
+        },
+        {
+          "control": "HeightMap newtype removed (plain BTreeMap<u64, u64> field)",
+          "body_bytes": 476,
+          "relocation_qualified": false
+        }
+      ]
+    }
+  ]
+}
