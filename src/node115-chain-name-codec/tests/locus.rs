@@ -106,3 +106,30 @@ fn unsupported_exit_preserves_entry_state() {
     );
     assert_eq!((at, depth), (0, Some(255)));
 }
+
+#[test]
+fn map_scanner_retains_peek_error_after_closing_brace() {
+    let (mut at, mut first, mut depth) = (1, true, Some(2));
+    let input = b"{ \"chn\":\"Local\",\n }!";
+    assert_eq!(
+        next_map_key(input, &mut at, &mut first, &mut depth),
+        Some(Ok(true))
+    );
+    assert_eq!((at, first, depth), (2, false, Some(2)));
+    at += br#""chn""#.len(); // Resume after the decoded key.
+    read_locus_chain(ChainSite::Map(None), input, &mut at, &mut depth)
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        next_map_key(input, &mut at, &mut first, &mut depth),
+        Some(Err(LocusError {
+            diagnostic: Diagnostic::Syntax(21),
+            line: 2,
+            column: 2
+        }))
+    );
+    assert_eq!((&input[at..], depth), (&b"!"[..], Some(3)));
+    let (mut at, mut first, mut depth) = (0, true, Some(255));
+    assert_eq!(next_map_key(b" ?", &mut at, &mut first, &mut depth), None);
+    assert_eq!((at, first, depth), (0, true, Some(255)));
+}

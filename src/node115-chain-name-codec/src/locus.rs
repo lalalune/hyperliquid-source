@@ -248,3 +248,52 @@ pub fn read_locus_chain(
     (*cursor, *remaining) = (at, depth);
     Some(result)
 }
+
+/// Inspect the next Locus map entry. On success leave the opening quote
+/// (true) or closing brace (false) for the corresponding reader. Start
+/// with first=true and the budget inside the map. Syntax failures finish
+/// the container, preserving the scanner's peek position.
+pub fn next_map_key(
+    input: &[u8],
+    cursor: &mut usize,
+    first: &mut bool,
+    remaining: &mut Option<u8>,
+) -> Option<Result<bool, LocusError>> {
+    if *cursor > input.len() {
+        return None;
+    }
+    let mut at = skip(input, *cursor);
+    let mut initial = *first;
+    let result = match input.get(at) {
+        None => Err(3),
+        Some(b'}') => Ok(false),
+        Some(byte) if initial => {
+            initial = false;
+            if *byte == b'"' {
+                Ok(true)
+            } else {
+                Err(17)
+            }
+        }
+        Some(b',') => {
+            at = skip(input, at + 1);
+            match input.get(at) {
+                None => Err(5),
+                Some(b'"') => Ok(true),
+                Some(b'}') => Err(21),
+                _ => Err(17),
+            }
+        }
+        Some(_) => Err(8),
+    };
+    let outcome = match result {
+        Ok(has_key) => Ok(has_key),
+        Err(code) => {
+            let (line, column) = reader_position(&input[..at + usize::from(at < input.len())]);
+            let error = LocusError::syntax(code, line, column);
+            finish_locus(Container::Map, input, &mut at, remaining, Err(error))?.map(|_| false)
+        }
+    };
+    (*cursor, *first) = (at, initial);
+    Some(outcome)
+}
