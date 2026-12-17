@@ -23,6 +23,7 @@ impl<T> Default for UnvalidatedVec<T> { fn default() -> Self { Self(UnvalidatedC
 #[derive(Deserialize)] pub struct UnvalidatedSet<T: Ord>(pub UnvalidatedCollection<BTreeSet<T>>);
 #[derive(Deserialize)] #[serde(bound(deserialize = "K: Deserialize<'de> + Ord, V: Deserialize<'de>"))] pub struct UnvalidatedMap<K, V>(pub UnvalidatedCollection<L1Map<K, V>>);
 #[derive(Deserialize)] pub struct SideMap<T>(pub [T; 2]);
+impl<K, V> Default for UnvalidatedMap<K, V> { fn default() -> Self { Self(UnvalidatedCollection(L1Map::default())) } }
 #[derive(Deserialize)] pub struct Rows(pub L1Map<String, String>);
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub struct H128(pub [u8; 16]);
