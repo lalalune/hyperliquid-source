@@ -319,6 +319,11 @@ def cases():
             yield text.encode(), 0, depth
     for text in ("[K,1]", '[K,"1"]', "[K,{}]", "[K,null]", "[K, x]"):
         yield text.replace("K", KQ.decode()).encode(), 0, 2
+    # The tuple's guard (0x1ddf478) also precedes its first has-next (call 0x1dbe700, return 0x1ddf4be), so
+    # an opened tuple that ends or closes at once still reports the guard at depths 0 and 1.
+    for text in ("[", "[ ", "[]", "[ ]"):
+        for depth in (0, 1):
+            yield text.encode(), 0, depth
     full =[esc('[ "0x~u0061' + KEY[1:].decode() + '" , [ 5 , 18446744073709551615 ] ]x'),
             b"[" + KQ + b",[1,22,333]]", b" [" + KQ + b"\t,\n[]\r] "]
     for text in full:
