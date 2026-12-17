@@ -34,7 +34,15 @@ def scan_list(nodes, root):
     mn = None
     mx = None
     cur = start
+    seen = set()
     while True:
+        # A cycle that never returns to the root sentinel never
+        # terminates in the binary; raise instead of looping
+        # forever (the same model safety guard as the other
+        # list-sum models).
+        if cur in seen:
+            raise ValueError("non-terminating chain: node revisited")
+        seen.add(cur)
         node = nodes[cur]
         # Flag is the single byte at +0x3d; the pair at
         # +0x658/+0x660 are qwords (unsigned minimum).
