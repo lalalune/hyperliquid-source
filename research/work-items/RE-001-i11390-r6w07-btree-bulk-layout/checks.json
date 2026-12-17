@@ -1,0 +1,34 @@
+{
+  "base_commit": "9228a69fadf2d3badc918016d2f1c26ffce01662",
+  "latest_fetched_main": "c1446297623ca83e9641faea3c001daa96dc109e",
+  "latest_main_relevant_input_diff": "empty",
+  "commands": [
+    {
+      "command": "make doctor > work/w7-doctor.log 2>&1",
+      "exit": 0
+    },
+    {
+      "command": "make verify > work/w7-verify.log 2>&1",
+      "exit": 0
+    },
+    {
+      "command": "make reproduce > work/w7-reproduce.log 2>&1",
+      "exit": 0
+    },
+    {
+      "command": "python3 -B research/work-items/RE-001-i11390-r6w07-btree-bulk-layout/replay.py",
+      "exit": 0
+    }
+  ],
+  "log_sha256": {
+    "work/w7-doctor.log": "081c2e05caa7b36035a8918da9654d8e13f3f8b7e0e5f8cf7079445412f6115d",
+    "work/w7-verify.log": "a4555ff7e4f41ab2158849fb8a7608b349b8b36048f76ac286ab84d34671103c",
+    "work/w7-reproduce.log": "8df90fc43ec45df589cd9c1f2d1b192e53acdec5ff861ebaa259582102ac20af"
+  },
+  "limitations": [
+    "Ghidra unavailable; unused",
+    "No compiled source/target body match",
+    "No target execution",
+    "Coordinator owns full suite/catalogue checks"
+  ]
+}
