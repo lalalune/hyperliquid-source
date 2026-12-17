@@ -119,3 +119,11 @@ candidate still fails exact identity and that negative result is preserved.
 Next: establish the original code-generation conditions or independently
 certify the differing tree CFG, then close panic/unwind integration. No
 whole-risk, account-margin or whole-node completion credit is requested.
+
+## Historical input
+
+The archived module in `baseline-margin-tiers.rs` is byte-identical to
+`src/clearinghouse/src/margin_tiers.rs` at `b659f4b9ef`. This replay builds the
+original 882-byte mismatch from that input. The adjacent
+`RE-007-i3916-risk-rebuild-integrated-leverage` comparison tests the current
+production code. The raw baseline and its negative finding remain unchanged.

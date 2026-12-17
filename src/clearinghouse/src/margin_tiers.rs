@@ -68,11 +68,13 @@ impl<'a> TierTable<'a> {
     /// Neither monotonic leverage nor a nonempty table is required here.
     #[inline(never)]
     pub fn tier_for_leverage(&self, requested: u32) -> Option<&'a TierRow> {
-        self.tiers
-            .entries()
-            .rev()
-            .find(|(_, row)| requested <= u32::from(row.leverage.get()))
-            .map(|(_, row)| row)
+        let mut rows = self.tiers.entries();
+        while let Some((_, tier)) = rows.next_back() {
+            if u32::from(tier.leverage.get()) >= requested {
+                return Some(tier);
+            }
+        }
+        None
     }
 
     /// Returns the stored value by reference. An empty table panics at the
