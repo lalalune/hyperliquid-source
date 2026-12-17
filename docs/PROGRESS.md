@@ -22,12 +22,12 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 133,878 | 583 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 95,551 | 399 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 49,782 | 171 |
-| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 60,986 | 176 |
+| [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 64,576 | 178 |
 | [Bridge and withdrawals](COMPONENTS.md#bridge) | 3/4 | 75% | 71,243 | 174 |
 | [HyperEVM execution](COMPONENTS.md#evm) | 3/4 | 75% | 67,447 | 205 |
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 489,466 | 487 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 202,333 | 399 |
-| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 29,866 | 119 |
+| [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 30,298 | 120 |
 | [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 88,225 | 333 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 63,340 | 215 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 34,338 | 60 |
@@ -72,9 +72,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,723,383/83,719,936 bytes (43.86456%). Raw-equal positions: 35,949,725/83,719,936 (42.94046%). Whole ELF reproduced: no.
+Compared .text: 36,727,405/83,719,936 bytes (43.86937%). Raw-equal positions: 35,953,471/83,719,936 (42.94493%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 91,201 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 91,204 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -91298,5 +91298,8 @@ Of 135,313 node #115 unwind-index entries, 91,201 start at the address of a comp
 | [tokio (1.53.1) _ZN4core3ptr271drop_in_place$LT$tokio..runtime..task..harness..poll_future..$u7b$$u7b$closure$u7](../research/work-items/RE-009-i3910-storage-residual-rebuilds/census.json) | `0x2ab9190..0x2ab9292` | published-crate rebuild | 207/258 (80.23%) |
 | [Cached small-vault summaries reply](../research/work-items/RE-015-node115-info-api-identity-batch-6/records.json) | `0x2969340..0x29698c1` | first-party clean-room rebuild | 1,241/1,409 (88.08%) |
 | [serde-derived rmp-serde Serialize of a 0x20-byte 2-field struct (rebuilt as TaggedName): array or map length 2, then key t with the +0x18 u64-like field (write_uint 0x3d517e0, read after the key write) and key n with the String at +0x0 (write_str 0x41c6110) (0x3c057a0)](../research/work-items/RE-007-node115-risk-question-rmp/records.json) | `0x3c057a0..0x3c058b0` | first-party clean-room rebuild | 246/272 (90.44%) |
+| [Spot token freeze-privilege user toggle: tag check, 1000-user cap, BTreeSet<[u8;20]> insert/remove](../research/work-items/RE-010-node115-token-freeze-identity/records.json) | `0x3c4a580..0x3c4a730` | first-party reconstruction, rustc 1.95.0 cargo release (thin LTO, lib crate at 256 CGUs, overflow checks) with tikv-jemallocator global allocator | 407/432 (94.21%) |
+| [vaults max_withdrawable (RE-007 i3925-b5 reconstruction; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-5/windows.json) | `0x44abfb0..0x44ac60e` | first-party clean-room rebuild | 1,504/1,630 (92.27%) |
+| [vaults max_distributable (RE-007 i3925-b6 reconstruction; lead l1/src/vault/mod.rs)](../research/work-items/RE-007-node115-vaults-identity-batch-6/windows.json) | `0x44ac610..0x44acdb8` | first-party clean-room rebuild | 1,835/1,960 (93.62%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
