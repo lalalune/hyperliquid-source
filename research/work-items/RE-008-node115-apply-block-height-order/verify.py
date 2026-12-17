@@ -16,6 +16,7 @@ import argparse
 import importlib.util
 import json
 import sys
+from collections import deque
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -68,15 +69,22 @@ WITNESS = [
     (0x5618624, "mov", "rsi, qword ptr [rsi + 0x20]"),
     (0x5618630, "call", "0x5a04e40"),
     # --- SERIAL wrapper 0x59ec200 ----------------------------------------------------------------------------------
+    (0x59EC24F, "mov", "rax, qword ptr [rcx + 0x30]"),          # [env+0x30]
+    (0x59EC253, "mov", "qword ptr [rsp + 0xc0], rax"),          #   spilled to [rsp+0xc0]
     (0x59EC27F, "mov", "r13, qword ptr [rcx + 0x50]"),          # r13 = engine
     (0x59EC29B, "lea", "rdi, [rsp + 0x2c0]"),                    # apply output buffer (local stack)
     (0x59EC2A8, "call", "0x56185e0"),                            # apply
-    (0x59EC2AD, "lea", "rbp, [r13 + 0x450]"),                    # rbp = &engine.record_slot
     (0x59EC2B4, "mov", "rax, qword ptr [r13 + 0x450]"),          # read live record pointer, post-apply
     (0x59EC2BB, "mov", "rbx, qword ptr [rax + 0x28]"),           # read height
-    (0x59EC521, "lea", "rbp, [r13 + 0x450]"),                    # reload &engine.record_slot
-    (0x59ECD2D, "mov", "qword ptr [rbp + 0x70], rcx"),           # in-place engine write, post-apply only
+    (0x59ECC4D, "mov", "r13, qword ptr [rsp + 0xc0]"),          # r13 = [env+0x30] (r13 no longer the engine)
+    (0x59ECC63, "lea", "r12, [r13 + 8]"),                        # copy source = [env+0x30]+8
+    (0x59ECC67, "lea", "rbp, [rsp + 0x48]"),                     # copy destination = stack rsp+0x48
+    (0x59ECD28, "mov", "rcx, qword ptr [r12 + 0x70]"),
+    (0x59ECD2D, "mov", "qword ptr [rbp + 0x70], rcx"),           # staging copy into the stack (not the engine)
     (0x59ECD72, "movups", "xmmword ptr [rbp], xmm0"),
+    (0x59ECD76, "mov", "rcx, r13"),
+    (0x59ECD79, "movabs", "r13, 0x8000000000000000"),
+    (0x59ECD83, "mov", "qword ptr [rcx], r13"),                  # source Option set to the 0x8000000000000000 niche
     # --- RAYON closure 0x5443930 ------------------------------------------------------------------------------------
     (0x5443987, "mov", "rbp, qword ptr [rsi + 0x50]"),          # rbp = engine
     (0x54439A2, "lea", "rdi, [rsp + 0x2b8]"),                    # apply output buffer (local stack)
@@ -159,6 +167,111 @@ def straight_line(img, fn, lo, hi):
                 require(t[0] == 'direct' and lo < t[1] <= hi, f"jmp at {i.address:#x} leaves [{lo:#x},{hi:#x}] -> {t}")
 
 
+NORETURN = {L.UNWIND_RESUME, *L.PANIC, *L.NOUNWIND, *L.ALLOC_FAIL}
+CALLER_SAVED = ("rax", "rcx", "rdx", "rsi", "rdi", "r8", "r9", "r10", "r11")
+
+
+class CFG:
+    """Instruction-level CFG of one FDE: fall-through, direct jumps and branches, and call -> landing-pad edges from
+    the LSDA call-site table. Calls fall through unless the target is a known non-returning function (panic,
+    allocation failure, _Unwind_Resume). ret, ud2, hlt and jumps that leave the FDE end a path."""
+
+    def __init__(self, img, fn):
+        f = img.func(fn)
+        require(img.decoded_to_end(fn), f"linear decode stops early in {fn:#x}")
+        ins = img.insns(fn)
+        self.fn = fn
+        self.ins = {i.address: i for i in ins}
+        order = [i.address for i in ins]
+        rows = img.lsda_rows(f) or []
+        self.succ = {a: [] for a in order}
+        for k, i in enumerate(ins):
+            a, m = i.address, i.mnemonic
+            nxt = order[k + 1] if k + 1 < len(order) else None
+            if m in ("ret", "ud2", "hlt", "int3"):
+                continue
+            if m == "jmp":
+                t = img.control_target(i)
+                require(t[0] != "reg", f"indirect jmp at {a:#x}")
+                if t[0] == "direct" and f["start"] <= t[1] < f["end"]:
+                    require(t[1] in self.ins, f"jmp into an instruction at {a:#x}")
+                    self.succ[a].append(t[1])
+                continue
+            if m.startswith("j") or m.startswith("loop"):
+                t = img.control_target(i)
+                require(t[0] == "direct" and t[1] in self.ins, f"branch at {a:#x} leaves the FDE")
+                self.succ[a].append(t[1])
+            noreturn = m == "call" and img.control_target(i)[:2] in {("direct", t) for t in NORETURN}
+            if nxt is not None and not noreturn:
+                self.succ[a].append(nxt)
+            if m == "call":
+                for st, en, lp, _, _ in rows:
+                    if lp and st <= a + i.size - 1 < en:
+                        require(lp in self.ins, f"landing pad {lp:#x} is not an instruction")
+                        self.succ[a].append(lp)
+        self.pred = {a: [] for a in order}
+        for a, ss in self.succ.items():
+            for s in ss:
+                self.pred[s].append(a)
+
+    def reach(self, start, avoid=frozenset()):
+        if start in avoid:
+            return set()
+        seen, todo = {start}, deque([start])
+        while todo:
+            for s in self.succ[todo.popleft()]:
+                if s not in seen and s not in avoid:
+                    seen.add(s)
+                    todo.append(s)
+        return seen
+
+    def dominates(self, a, b):
+        return b in self.reach(self.fn) and b not in self.reach(self.fn, {a})
+
+
+def writes(i):
+    out = {L.REG64.get(i.reg_name(r), i.reg_name(r)) for r in i.regs_access()[1]}
+    if i.mnemonic == "call":
+        out |= set(CALLER_SAVED)
+    return out - {"rflags", "rip"}
+
+
+def reaching_defs(cfg, reg, at):
+    """Instructions whose write of `reg` reaches `at` ('entry' if some path from the FDE entry has none)."""
+    found, seen, todo = set(), set(), deque(cfg.pred[at])
+    while todo:
+        p = todo.popleft()
+        if p in seen:
+            continue
+        seen.add(p)
+        if reg in writes(cfg.ins[p]):
+            found.add(p)
+            continue
+        if p == cfg.fn:
+            found.add("entry")
+        todo.extend(cfg.pred[p])
+    return found
+
+
+def serial_staging(img):
+    """The serial wrapper's 0x78-byte store block 0x59ecd28..0x59ecd72 writes a stack buffer, not the engine."""
+    ser = CFG(img, SERIAL)
+    defs = {reg: reaching_defs(ser, reg, va) for reg, va in
+            (("rbp", 0x59ECD2D), ("r12", 0x59ECD28), ("r13", 0x59ECC63), ("rcx", 0x59ECD83))}
+    want = {"rbp": {0x59ECC67}, "r12": {0x59ECC63}, "r13": {0x59ECC4D}, "rcx": {0x59ECD76}}
+    require(defs == want, f"serial staging reaching definitions {({k: sorted(map(str, v)) for k, v in defs.items()})}")
+    require(ser.dominates(0x59ECC67, 0x59ECD2D), "0x59ecc67 does not dominate 0x59ecd2d")
+    # No store in the wrapper goes through a +0x450 displacement from a non-stack base (no slot write at all).
+    slot = [h(i.address) for i in img.insns(SERIAL) if i.operands and i.operands[0].type == X86_OP_MEM
+            and i.mnemonic not in ("cmp", "test", "lea", "call", "jmp", "push", "nop", "bt")
+            and i.operands[0].mem.disp == 0x450 and i.operands[0].mem.base not in (0, X86_REG_RIP, X86_REG_RSP)]
+    require(not slot, f"serial wrapper stores through +0x450: {slot}")
+    return {"rbp_reaching_definitions_at_0x59ecd2d": [h(a) for a in sorted(defs["rbp"])],
+            "copy_destination": "rbp = rsp+0x48 (0x59ecc67, dominates the block): a stack buffer, 0x78 bytes",
+            "copy_source": "r12 = [rsp+0xc0]+8, [rsp+0xc0] = [env+0x30] (0x59ec24f, 0x59ec253, 0x59ecc4d, 0x59ecc63)",
+            "after_copy": "0x59ecd83 stores 0x8000000000000000 through rcx = the old r13 = [env+0x30]"}
+
+
 def call_target(img, va):
     t = img.control_target(ins_at(img, va))
     require(t[0] == 'direct', f"{va:#x} is not a direct call")
@@ -204,10 +317,8 @@ def analyse(img):
     require(edges["serial->bridge@0x59ec2a8"] == h(BRIDGE) and edges["bridge->apply@0x5618630"] == h(APPLY), "serial path")
     require(edges["rayon->bridge@0x54439ad"] == h(BRIDGE), "rayon path")
 
-    # The in-place engine write in the serial wrapper (store block through rbp = &engine.record_slot) is reached only
-    # after the apply call returns: both its first and last store sit above the apply call site.
-    install = [0x59ECD2D, 0x59ECD72]
-    require(all(fde_of(img, a) == SERIAL and a > 0x59EC2A8 for a in install), "install precedes apply return")
+    # The serial wrapper's store block 0x59ecd28..0x59ecd72 targets a stack buffer (review fix, finding 3/6).
+    staging = serial_staging(img)
 
     return {
         "target_sha256": L.PIN,
@@ -225,7 +336,7 @@ def analyse(img):
         "staking_dispatch_arg_record_slot": {"lea_&record_slot": h(0x5A04F5F), "passed_rsi_at": h(0x5A055A8),
                                              "staking_loads_record": h(0x54897FB)},
         "edges": edges,
-        "serial_install_stores_post_apply": [h(a) for a in install],
+        "serial_staging": staging,
         "apply_call_sites": {"serial_0x59ec200": h(0x59EC2A8), "rayon_0x5443930": h(0x54439AD)},
     }
 
@@ -252,6 +363,8 @@ def controls(img, base):
         "apply_staking_call_retargeted_at_0x5a055b0": patched([(0x5A055B1, rel_bad.to_bytes(4, 'little'))]),
         "layout_a_call_nopped_at_0x5a05fc9": patched([(0x5A05FC9, b"\x90" * 5)]),
         "staking_first_edge_retargeted_at_0x5489ea6": patched([(0x5489EA7, ((0x5A04E40 - (0x5489EA6 + 5)) & 0xFFFFFFFF).to_bytes(4, 'little'))]),
+        "staging_base_nopped_at_0x59ecc67": patched([(0x59ECC67, b"\x90" * 5)]),
+        "rbp_redefined_in_staging_loop_at_0x59ecd1e": patched([(0x59ECD1E, b"\x48\x89\xc5\x90")]),
     }
     out = {}
     for name, d in cases.items():

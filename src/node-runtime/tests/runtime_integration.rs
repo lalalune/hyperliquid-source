@@ -64,6 +64,7 @@ fn cli_parsing_and_node115_validators() {
     let prof = parse_args(&[
         "--chain=Testnet",
         "change-validator-profile",
+        "--abci-state-fln=state.rmp",
         "--node-ip",
         "10.20.30.40",
         "--disable-delegations",
@@ -75,8 +76,11 @@ fn cli_parsing_and_node115_validators() {
     assert_eq!(
         prof.command,
         Command::ChangeValidatorProfile {
+            abci_state_fln: "state.rmp".into(),
             node_ip: Some(Ipv4Addr::new(10, 20, 30, 40)),
+            name: None,
             description: None,
+            unjailed: false,
             disable_delegations: Some(false),
             commission_bps: Some(500),
             signer: None,
@@ -88,6 +92,7 @@ fn cli_parsing_and_node115_validators() {
         "--chain",
         "Mainnet",
         "change-validator-profile",
+        "--abci-state-fln=state.rmp",
         "--node-ip",
         "999.1.1.1",
     ])
@@ -98,6 +103,7 @@ fn cli_parsing_and_node115_validators() {
         "--chain",
         "Mainnet",
         "change-validator-profile",
+        "--abci-state-fln=state.rmp",
         "--disable-delegations",
         "True",
     ])

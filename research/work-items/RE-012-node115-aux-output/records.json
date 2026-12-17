@@ -1,0 +1,1749 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "slots": {
+    "0x64e7428": "0x51cf360",
+    "0x64e0f98": "0x1546700",
+    "0x64e0fa0": "0x1546000",
+    "0x64e0f88": "0x64ffe50",
+    "0x64df6b8": "0x1680e80",
+    "0x64df6e8": "0x141e3a0",
+    "0x64e1058": "0x154aa00",
+    "0x64ebc10": "0x5a8e530",
+    "0x64df480": "0x6355830",
+    "0x64df4a0": "0x635de30",
+    "0x64e0918": "0x64f06c0"
+  },
+  "direct": {
+    "0x51d04b1": "0x57c4420",
+    "0x51d04c0": "0x4e33ef0",
+    "0x51d04e1": "0x57c5cf0",
+    "0x51d04f9": "0x5b57a00",
+    "0x5b57a26": "0x57c58d0",
+    "0x5b57a3b": "0x57c6110"
+  },
+  "fdes": {
+    "0x1546000": {
+      "end": "0x1546373",
+      "size": 883,
+      "sha256": "7483d92207c95dd05a7eeff7b5199b3c72f5d390ebd83900eb954006f9019059",
+      "file_offset": 22302720,
+      "visited": 0
+    },
+    "0x1546700": {
+      "end": "0x1546a6a",
+      "size": 874,
+      "sha256": "ea471466000d2cfe90a277a4fc1390a5fa42071fb30e7369d94a7079e54762b3",
+      "file_offset": 22304512,
+      "visited": 0
+    },
+    "0x154aa00": {
+      "end": "0x154abe3",
+      "size": 483,
+      "sha256": "9e799ad31776b216243ac235e4706126a63213f774bc347429e67309378faa8f",
+      "file_offset": 22321664,
+      "visited": 82
+    },
+    "0x1680e80": {
+      "end": "0x1680eac",
+      "size": 44,
+      "sha256": "28fc3434a04bb9e49d5a0164306a5c31abf6bce26425d99d27031ac1c9beb2e3",
+      "file_offset": 23592576,
+      "visited": 0
+    },
+    "0x4e33ef0": {
+      "end": "0x4e342a5",
+      "size": 949,
+      "sha256": "32a24e3f78903ddda834b8912a1cbf0733889fae92dcfd2773ed068d3c00d783",
+      "file_offset": 81997552,
+      "visited": 0
+    },
+    "0x51cf360": {
+      "end": "0x51d0f70",
+      "size": 7184,
+      "sha256": "df61191b135be90414b94836bce7d4474eef92cd6e95913d99b8a3ab265c83be",
+      "file_offset": 85779296,
+      "visited": 930
+    },
+    "0x57c4420": {
+      "end": "0x57c461c",
+      "size": 508,
+      "sha256": "81d552b736b4d5b5a7fe05450d62d9531017c54996ed9e7d75fd1b5360205476",
+      "file_offset": 92025888,
+      "visited": 0
+    },
+    "0x57c58d0": {
+      "end": "0x57c5cf0",
+      "size": 1056,
+      "sha256": "d5c907f9db0ce573ffebc806b1ca5382104c7843290e53bf0073444cd79feef6",
+      "file_offset": 92031184,
+      "visited": 0
+    },
+    "0x57c5cf0": {
+      "end": "0x57c6110",
+      "size": 1056,
+      "sha256": "2f710dbf381fac5d72d4f53238a7337a72ae295c6850d1fd3711458300c45ef3",
+      "file_offset": 92032240,
+      "visited": 0
+    },
+    "0x57c6110": {
+      "end": "0x57c6530",
+      "size": 1056,
+      "sha256": "821d02fc81cf2b12ac6e7ad6087dbff8ab1bba42565f17e9f052dcc4977d62cc",
+      "file_offset": 92033296,
+      "visited": 0
+    },
+    "0x5b57a00": {
+      "end": "0x5b57b46",
+      "size": 326,
+      "sha256": "d656eae6b27d44023d820cb4534feca0093d3a88ca8c933ea352f5bbdc8dfbc6",
+      "file_offset": 95775232,
+      "visited": 53
+    }
+  },
+  "config": "0x64f0210",
+  "templates": {
+    "0x4415a7": "c00a5f73747265616d696e6700",
+    "0x44aec9": "c0095f62795f626c6f636b00",
+    "0x91fd5f": "63616e6e6f742073657420626f74682062617463685f62795f626c6f636b20616e642073747265616d5f776974685f626c6f636b5f696e666f"
+  },
+  "controls": {
+    "0x51cf3e9": {
+      "old": 1,
+      "new": 0,
+      "flags": 256,
+      "changes": {
+        "flush": [
+          1,
+          0
+        ]
+      }
+    },
+    "0x51cf3fc": {
+      "old": 133,
+      "new": 132,
+      "flags": 514,
+      "changes": {
+        "bucket": [
+          1,
+          null
+        ],
+        "clearing": [
+          [
+            "",
+            "dex_user_clearinghouse_states",
+            0
+          ],
+          null
+        ],
+        "columns": [
+          [],
+          null
+        ],
+        "error": [
+          null,
+          "cannot set both batch_by_block and stream_with_block_info"
+        ],
+        "evm": [
+          [
+            "evm_block_and_receipts",
+            1
+          ],
+          null
+        ],
+        "names": [
+          [
+            "node_trades_by_block",
+            "evm_block_and_receipts",
+            "dex_user_clearinghouse_states"
+          ],
+          null
+        ],
+        "samplers": [
+          [
+            false,
+            false
+          ],
+          null
+        ],
+        "writers": [
+          [
+            [
+              0,
+              "node_trades_by_block",
+              1,
+              0
+            ]
+          ],
+          null
+        ]
+      }
+    },
+    "0x51cf4d3": {
+      "old": 132,
+      "new": 133,
+      "flags": 0,
+      "changes": {
+        "names": [
+          [
+            "evm_block_and_receipts"
+          ],
+          [
+            "node_fills",
+            "node_twap_statuses",
+            "evm_block_and_receipts"
+          ]
+        ],
+        "writers": [
+          [],
+          [
+            [
+              1,
+              "node_fills",
+              1,
+              9223372036854775808
+            ],
+            [
+              3,
+              "node_twap_statuses",
+              1,
+              9223372036854775808
+            ]
+          ]
+        ]
+      }
+    },
+    "0x51cf3f8": {
+      "old": 1,
+      "new": 2,
+      "flags": 518,
+      "changes": {
+        "names": [
+          [
+            "node_trades_by_block",
+            "node_fills_by_block",
+            "node_twap_statuses_by_block",
+            "evm_block_and_receipts",
+            "dex_user_clearinghouse_states"
+          ],
+          [
+            "node_trades_streaming",
+            "node_fills_streaming",
+            "node_twap_statuses_streaming",
+            "evm_block_and_receipts",
+            "dex_user_clearinghouse_states"
+          ]
+        ],
+        "writers": [
+          [
+            [
+              0,
+              "node_trades_by_block",
+              1,
+              0
+            ],
+            [
+              1,
+              "node_fills_by_block",
+              1,
+              0
+            ],
+            [
+              3,
+              "node_twap_statuses_by_block",
+              1,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              "node_trades_streaming",
+              1,
+              9223372036854775810
+            ],
+            [
+              1,
+              "node_fills_streaming",
+              1,
+              9223372036854775810
+            ],
+            [
+              3,
+              "node_twap_statuses_streaming",
+              1,
+              9223372036854775810
+            ]
+          ]
+        ]
+      }
+    },
+    "0x51d0494": {
+      "old": 132,
+      "new": 133,
+      "flags": 0,
+      "changes": {
+        "columns": [
+          [],
+          [
+            23,
+            21,
+            22
+          ]
+        ]
+      }
+    },
+    "0x51d06df": {
+      "old": 133,
+      "new": 132,
+      "flags": 128,
+      "changes": {
+        "columns": [
+          [],
+          [
+            23,
+            21,
+            22
+          ]
+        ]
+      }
+    },
+    "0x51d085b": {
+      "old": 116,
+      "new": 117,
+      "flags": 0,
+      "changes": {
+        "samplers": [
+          [
+            false,
+            false
+          ],
+          [
+            true,
+            true
+          ]
+        ]
+      }
+    },
+    "0x51d08d8": {
+      "old": 117,
+      "new": 116,
+      "flags": 2,
+      "changes": {
+        "clearing": [
+          [
+            "",
+            "dex_user_clearinghouse_states",
+            0
+          ],
+          null
+        ],
+        "names": [
+          [
+            "node_trades",
+            "evm_block_and_receipts",
+            "dex_user_clearinghouse_states"
+          ],
+          [
+            "node_trades",
+            "evm_block_and_receipts"
+          ]
+        ]
+      }
+    },
+    "0x51d0a85": {
+      "old": 149,
+      "new": 148,
+      "flags": 0,
+      "changes": {
+        "bucket": [
+          1,
+          0
+        ]
+      }
+    },
+    "0x154aa1f": {
+      "old": 5,
+      "new": 4,
+      "flags": 0,
+      "changes": {
+        "bucket": [
+          1,
+          0
+        ]
+      }
+    },
+    "0x154aa24": {
+      "old": 18,
+      "new": 17,
+      "flags": 8,
+      "changes": {
+        "bucket": [
+          1,
+          0
+        ]
+      }
+    },
+    "0x154aa2c": {
+      "old": 3,
+      "new": 4,
+      "flags": 8,
+      "changes": {
+        "bucket": [
+          1,
+          0
+        ]
+      }
+    },
+    "0x51cf6b2": {
+      "old": 1,
+      "new": 0,
+      "flags": 254,
+      "changes": {
+        "writers": [
+          [
+            [
+              0,
+              "node_trades",
+              1,
+              9223372036854775808
+            ],
+            [
+              1,
+              "node_fills",
+              1,
+              9223372036854775808
+            ],
+            [
+              2,
+              "node_raw_book_diffs",
+              1,
+              9223372036854775808
+            ],
+            [
+              3,
+              "node_twap_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              4,
+              "node_order_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              5,
+              "misc_events",
+              1,
+              9223372036854775808
+            ],
+            [
+              6,
+              "hip3_oracle_updates",
+              1,
+              9223372036854775808
+            ],
+            [
+              7,
+              "system_and_core_writer_actions",
+              1,
+              9223372036854775808
+            ]
+          ],
+          [
+            [
+              0,
+              "node_trades",
+              0,
+              9223372036854775808
+            ],
+            [
+              1,
+              "node_fills",
+              1,
+              9223372036854775808
+            ],
+            [
+              2,
+              "node_raw_book_diffs",
+              1,
+              9223372036854775808
+            ],
+            [
+              3,
+              "node_twap_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              4,
+              "node_order_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              5,
+              "misc_events",
+              1,
+              9223372036854775808
+            ],
+            [
+              6,
+              "hip3_oracle_updates",
+              1,
+              9223372036854775808
+            ],
+            [
+              7,
+              "system_and_core_writer_actions",
+              1,
+              9223372036854775808
+            ]
+          ]
+        ]
+      }
+    },
+    "0x51cf8f9": {
+      "old": 1,
+      "new": 0,
+      "flags": 254,
+      "changes": {
+        "writers": [
+          [
+            [
+              0,
+              "node_trades",
+              1,
+              9223372036854775808
+            ],
+            [
+              1,
+              "node_fills",
+              1,
+              9223372036854775808
+            ],
+            [
+              2,
+              "node_raw_book_diffs",
+              1,
+              9223372036854775808
+            ],
+            [
+              3,
+              "node_twap_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              4,
+              "node_order_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              5,
+              "misc_events",
+              1,
+              9223372036854775808
+            ],
+            [
+              6,
+              "hip3_oracle_updates",
+              1,
+              9223372036854775808
+            ],
+            [
+              7,
+              "system_and_core_writer_actions",
+              1,
+              9223372036854775808
+            ]
+          ],
+          [
+            [
+              0,
+              "node_trades",
+              1,
+              9223372036854775808
+            ],
+            [
+              1,
+              "node_fills",
+              0,
+              9223372036854775808
+            ],
+            [
+              2,
+              "node_raw_book_diffs",
+              1,
+              9223372036854775808
+            ],
+            [
+              3,
+              "node_twap_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              4,
+              "node_order_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              5,
+              "misc_events",
+              1,
+              9223372036854775808
+            ],
+            [
+              6,
+              "hip3_oracle_updates",
+              1,
+              9223372036854775808
+            ],
+            [
+              7,
+              "system_and_core_writer_actions",
+              1,
+              9223372036854775808
+            ]
+          ]
+        ]
+      }
+    },
+    "0x51cfb9d": {
+      "old": 1,
+      "new": 0,
+      "flags": 254,
+      "changes": {
+        "writers": [
+          [
+            [
+              0,
+              "node_trades",
+              1,
+              9223372036854775808
+            ],
+            [
+              1,
+              "node_fills",
+              1,
+              9223372036854775808
+            ],
+            [
+              2,
+              "node_raw_book_diffs",
+              1,
+              9223372036854775808
+            ],
+            [
+              3,
+              "node_twap_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              4,
+              "node_order_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              5,
+              "misc_events",
+              1,
+              9223372036854775808
+            ],
+            [
+              6,
+              "hip3_oracle_updates",
+              1,
+              9223372036854775808
+            ],
+            [
+              7,
+              "system_and_core_writer_actions",
+              1,
+              9223372036854775808
+            ]
+          ],
+          [
+            [
+              0,
+              "node_trades",
+              1,
+              9223372036854775808
+            ],
+            [
+              1,
+              "node_fills",
+              1,
+              9223372036854775808
+            ],
+            [
+              2,
+              "node_raw_book_diffs",
+              0,
+              9223372036854775808
+            ],
+            [
+              3,
+              "node_twap_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              4,
+              "node_order_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              5,
+              "misc_events",
+              1,
+              9223372036854775808
+            ],
+            [
+              6,
+              "hip3_oracle_updates",
+              1,
+              9223372036854775808
+            ],
+            [
+              7,
+              "system_and_core_writer_actions",
+              1,
+              9223372036854775808
+            ]
+          ]
+        ]
+      }
+    },
+    "0x51cfd82": {
+      "old": 1,
+      "new": 0,
+      "flags": 254,
+      "changes": {
+        "writers": [
+          [
+            [
+              0,
+              "node_trades",
+              1,
+              9223372036854775808
+            ],
+            [
+              1,
+              "node_fills",
+              1,
+              9223372036854775808
+            ],
+            [
+              2,
+              "node_raw_book_diffs",
+              1,
+              9223372036854775808
+            ],
+            [
+              3,
+              "node_twap_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              4,
+              "node_order_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              5,
+              "misc_events",
+              1,
+              9223372036854775808
+            ],
+            [
+              6,
+              "hip3_oracle_updates",
+              1,
+              9223372036854775808
+            ],
+            [
+              7,
+              "system_and_core_writer_actions",
+              1,
+              9223372036854775808
+            ]
+          ],
+          [
+            [
+              0,
+              "node_trades",
+              1,
+              9223372036854775808
+            ],
+            [
+              1,
+              "node_fills",
+              1,
+              9223372036854775808
+            ],
+            [
+              2,
+              "node_raw_book_diffs",
+              1,
+              9223372036854775808
+            ],
+            [
+              3,
+              "node_twap_statuses",
+              0,
+              9223372036854775808
+            ],
+            [
+              4,
+              "node_order_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              5,
+              "misc_events",
+              1,
+              9223372036854775808
+            ],
+            [
+              6,
+              "hip3_oracle_updates",
+              1,
+              9223372036854775808
+            ],
+            [
+              7,
+              "system_and_core_writer_actions",
+              1,
+              9223372036854775808
+            ]
+          ]
+        ]
+      }
+    },
+    "0x51cffba": {
+      "old": 1,
+      "new": 0,
+      "flags": 254,
+      "changes": {
+        "writers": [
+          [
+            [
+              0,
+              "node_trades",
+              1,
+              9223372036854775808
+            ],
+            [
+              1,
+              "node_fills",
+              1,
+              9223372036854775808
+            ],
+            [
+              2,
+              "node_raw_book_diffs",
+              1,
+              9223372036854775808
+            ],
+            [
+              3,
+              "node_twap_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              4,
+              "node_order_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              5,
+              "misc_events",
+              1,
+              9223372036854775808
+            ],
+            [
+              6,
+              "hip3_oracle_updates",
+              1,
+              9223372036854775808
+            ],
+            [
+              7,
+              "system_and_core_writer_actions",
+              1,
+              9223372036854775808
+            ]
+          ],
+          [
+            [
+              0,
+              "node_trades",
+              1,
+              9223372036854775808
+            ],
+            [
+              1,
+              "node_fills",
+              1,
+              9223372036854775808
+            ],
+            [
+              2,
+              "node_raw_book_diffs",
+              1,
+              9223372036854775808
+            ],
+            [
+              3,
+              "node_twap_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              4,
+              "node_order_statuses",
+              0,
+              9223372036854775808
+            ],
+            [
+              5,
+              "misc_events",
+              1,
+              9223372036854775808
+            ],
+            [
+              6,
+              "hip3_oracle_updates",
+              1,
+              9223372036854775808
+            ],
+            [
+              7,
+              "system_and_core_writer_actions",
+              1,
+              9223372036854775808
+            ]
+          ]
+        ]
+      }
+    },
+    "0x51d01eb": {
+      "old": 1,
+      "new": 0,
+      "flags": 254,
+      "changes": {
+        "writers": [
+          [
+            [
+              0,
+              "node_trades",
+              1,
+              9223372036854775808
+            ],
+            [
+              1,
+              "node_fills",
+              1,
+              9223372036854775808
+            ],
+            [
+              2,
+              "node_raw_book_diffs",
+              1,
+              9223372036854775808
+            ],
+            [
+              3,
+              "node_twap_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              4,
+              "node_order_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              5,
+              "misc_events",
+              1,
+              9223372036854775808
+            ],
+            [
+              6,
+              "hip3_oracle_updates",
+              1,
+              9223372036854775808
+            ],
+            [
+              7,
+              "system_and_core_writer_actions",
+              1,
+              9223372036854775808
+            ]
+          ],
+          [
+            [
+              0,
+              "node_trades",
+              1,
+              9223372036854775808
+            ],
+            [
+              1,
+              "node_fills",
+              1,
+              9223372036854775808
+            ],
+            [
+              2,
+              "node_raw_book_diffs",
+              1,
+              9223372036854775808
+            ],
+            [
+              3,
+              "node_twap_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              4,
+              "node_order_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              5,
+              "misc_events",
+              0,
+              9223372036854775808
+            ],
+            [
+              6,
+              "hip3_oracle_updates",
+              1,
+              9223372036854775808
+            ],
+            [
+              7,
+              "system_and_core_writer_actions",
+              1,
+              9223372036854775808
+            ]
+          ]
+        ]
+      }
+    },
+    "0x51d0419": {
+      "old": 1,
+      "new": 0,
+      "flags": 254,
+      "changes": {
+        "writers": [
+          [
+            [
+              0,
+              "node_trades",
+              1,
+              9223372036854775808
+            ],
+            [
+              1,
+              "node_fills",
+              1,
+              9223372036854775808
+            ],
+            [
+              2,
+              "node_raw_book_diffs",
+              1,
+              9223372036854775808
+            ],
+            [
+              3,
+              "node_twap_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              4,
+              "node_order_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              5,
+              "misc_events",
+              1,
+              9223372036854775808
+            ],
+            [
+              6,
+              "hip3_oracle_updates",
+              1,
+              9223372036854775808
+            ],
+            [
+              7,
+              "system_and_core_writer_actions",
+              1,
+              9223372036854775808
+            ]
+          ],
+          [
+            [
+              0,
+              "node_trades",
+              1,
+              9223372036854775808
+            ],
+            [
+              1,
+              "node_fills",
+              1,
+              9223372036854775808
+            ],
+            [
+              2,
+              "node_raw_book_diffs",
+              1,
+              9223372036854775808
+            ],
+            [
+              3,
+              "node_twap_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              4,
+              "node_order_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              5,
+              "misc_events",
+              1,
+              9223372036854775808
+            ],
+            [
+              6,
+              "hip3_oracle_updates",
+              0,
+              9223372036854775808
+            ],
+            [
+              7,
+              "system_and_core_writer_actions",
+              1,
+              9223372036854775808
+            ]
+          ]
+        ]
+      }
+    },
+    "0x51d0677": {
+      "old": 1,
+      "new": 0,
+      "flags": 254,
+      "changes": {
+        "writers": [
+          [
+            [
+              0,
+              "node_trades",
+              1,
+              9223372036854775808
+            ],
+            [
+              1,
+              "node_fills",
+              1,
+              9223372036854775808
+            ],
+            [
+              2,
+              "node_raw_book_diffs",
+              1,
+              9223372036854775808
+            ],
+            [
+              3,
+              "node_twap_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              4,
+              "node_order_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              5,
+              "misc_events",
+              1,
+              9223372036854775808
+            ],
+            [
+              6,
+              "hip3_oracle_updates",
+              1,
+              9223372036854775808
+            ],
+            [
+              7,
+              "system_and_core_writer_actions",
+              1,
+              9223372036854775808
+            ]
+          ],
+          [
+            [
+              0,
+              "node_trades",
+              1,
+              9223372036854775808
+            ],
+            [
+              1,
+              "node_fills",
+              1,
+              9223372036854775808
+            ],
+            [
+              2,
+              "node_raw_book_diffs",
+              1,
+              9223372036854775808
+            ],
+            [
+              3,
+              "node_twap_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              4,
+              "node_order_statuses",
+              1,
+              9223372036854775808
+            ],
+            [
+              5,
+              "misc_events",
+              1,
+              9223372036854775808
+            ],
+            [
+              6,
+              "hip3_oracle_updates",
+              1,
+              9223372036854775808
+            ],
+            [
+              7,
+              "system_and_core_writer_actions",
+              0,
+              9223372036854775808
+            ]
+          ]
+        ]
+      }
+    },
+    "0x51d071b": {
+      "old": 1,
+      "new": 0,
+      "flags": 254,
+      "changes": {
+        "evm": [
+          [
+            "evm_block_and_receipts",
+            1
+          ],
+          [
+            "evm_block_and_receipts",
+            0
+          ]
+        ]
+      }
+    },
+    "0x5b57a88": {
+      "old": 1,
+      "new": 0,
+      "flags": 2048,
+      "changes": {
+        "evm": [
+          [
+            "evm_block_and_receipts",
+            1
+          ],
+          [
+            "evm_block_and_receipts",
+            0
+          ]
+        ]
+      }
+    }
+  },
+  "matrix": {
+    "counts": {
+      "accepted": 6144,
+      "conflict": 2048,
+      "rpc": 3072,
+      "clearing": 4608,
+      "samplers": 3072,
+      "bucket": 3072
+    },
+    "sha256": "1adcb8b78580e3e9eb87ba230c1ea394763c6c8e2e6f0c308fa860ac0638b0b9",
+    "sample": {
+      "0x0": {
+        "names": [
+          "evm_block_and_receipts"
+        ],
+        "writers": [],
+        "evm": [
+          "evm_block_and_receipts",
+          1
+        ],
+        "columns": [],
+        "clearing": null,
+        "samplers": [
+          false,
+          false
+        ],
+        "flush": 1,
+        "bucket": 1
+      },
+      "0x5": {
+        "names": [
+          "node_fills",
+          "node_twap_statuses",
+          "evm_block_and_receipts",
+          "dex_user_clearinghouse_states"
+        ],
+        "writers": [
+          [
+            1,
+            "node_fills",
+            1,
+            9223372036854775808
+          ],
+          [
+            3,
+            "node_twap_statuses",
+            1,
+            9223372036854775808
+          ]
+        ],
+        "evm": [
+          "evm_block_and_receipts",
+          1
+        ],
+        "columns": [],
+        "clearing": [
+          "6163636f756e74",
+          "dex_user_clearinghouse_states",
+          0
+        ],
+        "samplers": [
+          true,
+          true
+        ],
+        "flush": 1,
+        "bucket": 1
+      },
+      "0x100": {
+        "names": [
+          "evm_block_and_receipts"
+        ],
+        "writers": [],
+        "evm": [
+          "evm_block_and_receipts",
+          1
+        ],
+        "columns": [],
+        "clearing": null,
+        "samplers": [
+          false,
+          false
+        ],
+        "flush": 1,
+        "bucket": 1
+      },
+      "0x9ff": {
+        "names": [
+          "node_trades",
+          "node_fills",
+          "node_twap_statuses",
+          "node_raw_book_diffs",
+          "node_order_statuses",
+          "misc_events",
+          "hip3_oracle_updates",
+          "system_and_core_writer_actions",
+          "evm_block_and_receipts",
+          "dex_user_clearinghouse_states"
+        ],
+        "writers": [
+          [
+            0,
+            "node_trades",
+            1,
+            9223372036854775808
+          ],
+          [
+            1,
+            "node_fills",
+            1,
+            9223372036854775808
+          ],
+          [
+            2,
+            "node_raw_book_diffs",
+            1,
+            9223372036854775808
+          ],
+          [
+            3,
+            "node_twap_statuses",
+            1,
+            9223372036854775808
+          ],
+          [
+            4,
+            "node_order_statuses",
+            1,
+            9223372036854775808
+          ],
+          [
+            5,
+            "misc_events",
+            1,
+            9223372036854775808
+          ],
+          [
+            6,
+            "hip3_oracle_updates",
+            1,
+            9223372036854775808
+          ],
+          [
+            7,
+            "system_and_core_writer_actions",
+            1,
+            9223372036854775808
+          ]
+        ],
+        "evm": [
+          "evm_block_and_receipts",
+          1
+        ],
+        "columns": [
+          23,
+          21,
+          22
+        ],
+        "clearing": [
+          "66616c7365",
+          "dex_user_clearinghouse_states",
+          0
+        ],
+        "samplers": [
+          true,
+          true
+        ],
+        "flush": 1,
+        "bucket": 0
+      },
+      "0x11ff": {
+        "names": [
+          "node_trades",
+          "node_fills",
+          "node_twap_statuses",
+          "node_raw_book_diffs",
+          "node_order_statuses",
+          "misc_events",
+          "hip3_oracle_updates",
+          "system_and_core_writer_actions",
+          "evm_block_and_receipts",
+          "dex_user_clearinghouse_states"
+        ],
+        "writers": [
+          [
+            0,
+            "node_trades",
+            1,
+            9223372036854775808
+          ],
+          [
+            1,
+            "node_fills",
+            1,
+            9223372036854775808
+          ],
+          [
+            2,
+            "node_raw_book_diffs",
+            1,
+            9223372036854775808
+          ],
+          [
+            3,
+            "node_twap_statuses",
+            1,
+            9223372036854775808
+          ],
+          [
+            4,
+            "node_order_statuses",
+            1,
+            9223372036854775808
+          ],
+          [
+            5,
+            "misc_events",
+            1,
+            9223372036854775808
+          ],
+          [
+            6,
+            "hip3_oracle_updates",
+            1,
+            9223372036854775808
+          ],
+          [
+            7,
+            "system_and_core_writer_actions",
+            1,
+            9223372036854775808
+          ]
+        ],
+        "evm": [
+          "evm_block_and_receipts",
+          1
+        ],
+        "columns": [],
+        "clearing": [
+          "66616c7365",
+          "dex_user_clearinghouse_states",
+          0
+        ],
+        "samplers": [
+          true,
+          true
+        ],
+        "flush": 1,
+        "bucket": 0
+      },
+      "0x1bff": {
+        "names": [
+          "node_trades_by_block",
+          "node_fills_by_block",
+          "node_twap_statuses_by_block",
+          "node_raw_book_diffs_by_block",
+          "node_order_statuses_by_block",
+          "misc_events_by_block",
+          "hip3_oracle_updates_by_block",
+          "system_and_core_writer_actions_by_block",
+          "evm_block_and_receipts",
+          "dex_user_clearinghouse_states"
+        ],
+        "writers": [
+          [
+            0,
+            "node_trades_by_block",
+            1,
+            0
+          ],
+          [
+            1,
+            "node_fills_by_block",
+            1,
+            0
+          ],
+          [
+            2,
+            "node_raw_book_diffs_by_block",
+            1,
+            0
+          ],
+          [
+            3,
+            "node_twap_statuses_by_block",
+            1,
+            0
+          ],
+          [
+            4,
+            "node_order_statuses_by_block",
+            1,
+            0
+          ],
+          [
+            5,
+            "misc_events_by_block",
+            1,
+            0
+          ],
+          [
+            6,
+            "hip3_oracle_updates_by_block",
+            1,
+            0
+          ],
+          [
+            7,
+            "system_and_core_writer_actions_by_block",
+            1,
+            0
+          ]
+        ],
+        "evm": [
+          "evm_block_and_receipts",
+          1
+        ],
+        "columns": [
+          23,
+          21,
+          22
+        ],
+        "clearing": [
+          "66616c7365",
+          "dex_user_clearinghouse_states",
+          0
+        ],
+        "samplers": [
+          true,
+          true
+        ],
+        "flush": 1,
+        "bucket": 0
+      },
+      "0x1dff": {
+        "names": [
+          "node_trades_streaming",
+          "node_fills_streaming",
+          "node_twap_statuses_streaming",
+          "node_raw_book_diffs_streaming",
+          "node_order_statuses_streaming",
+          "misc_events_streaming",
+          "hip3_oracle_updates_streaming",
+          "system_and_core_writer_actions_streaming",
+          "evm_block_and_receipts",
+          "dex_user_clearinghouse_states"
+        ],
+        "writers": [
+          [
+            0,
+            "node_trades_streaming",
+            1,
+            9223372036854775810
+          ],
+          [
+            1,
+            "node_fills_streaming",
+            1,
+            9223372036854775810
+          ],
+          [
+            2,
+            "node_raw_book_diffs_streaming",
+            1,
+            9223372036854775810
+          ],
+          [
+            3,
+            "node_twap_statuses_streaming",
+            1,
+            9223372036854775810
+          ],
+          [
+            4,
+            "node_order_statuses_streaming",
+            1,
+            9223372036854775810
+          ],
+          [
+            5,
+            "misc_events_streaming",
+            1,
+            9223372036854775810
+          ],
+          [
+            6,
+            "hip3_oracle_updates_streaming",
+            1,
+            9223372036854775810
+          ],
+          [
+            7,
+            "system_and_core_writer_actions_streaming",
+            1,
+            9223372036854775810
+          ]
+        ],
+        "evm": [
+          "evm_block_and_receipts",
+          1
+        ],
+        "columns": [
+          23,
+          21,
+          22
+        ],
+        "clearing": [
+          "66616c7365",
+          "dex_user_clearinghouse_states",
+          0
+        ],
+        "samplers": [
+          true,
+          true
+        ],
+        "flush": 1,
+        "bucket": 0
+      },
+      "0x1fff": {
+        "error": "cannot set both batch_by_block and stream_with_block_info",
+        "flush": 1
+      }
+    },
+    "tsv": "1864b5744e892e8ac4c86de2d7c385908f027c8f7f3caf1579164cc210a5dcc5"
+  },
+  "configured": {
+    "None": [],
+    "[]": [],
+    "[0]": [],
+    "[2]": [
+      5
+    ],
+    "[3]": [
+      18
+    ],
+    "[2, 3]": [
+      5,
+      18
+    ],
+    "[1, 2, 3, 4]": [
+      5,
+      18
+    ]
+  },
+  "steps": 3314355,
+  "visited": 1065
+}
