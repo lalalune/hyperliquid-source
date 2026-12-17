@@ -1,0 +1,174 @@
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+  [ 9] .rela.dyn         RELA            0000000000006be8 006be8 163cc8 18   A  4   0  8
+  [12] .rodata           PROGBITS        0000000000430400 430400 76e640 00 AMS  0   0 128
+  [15] .text             PROGBITS        0000000001419300 1418300 4fd7700 00  AX  0   0 256
+004f5810 0000000000000050 0015f0e8 FDE cie=0039672c pc=0000000002d36860..0000000002d3764c
+00000000064e4f88  0000000000000008 R_X86_64_RELATIVE                         5962310
+00000000064df508  0000000700000006 R_X86_64_GLOB_DAT      0000000000000000 memcpy@GLIBC_2.14 + 0
+1036a6eed4c5da4775740816afb4963b2bca86a554d40d94891ae7d456dc784b  src/node115-spot-scalar-conversions/src/lib.rs
+377d29331859b4e87f09cef7b9907d2d4c52280f0c83ec27ca27ea785d5bb48d  src/node115-spot-scalar-conversions/src/indexed.rs
+7c928e766fd33bb5e17df3b3489a10e91219f20767c02b9f93f077e72069751b  src/node115-spot-scalar-conversions/Cargo.lock
+rustc 1.95.0 (59807616e 2026-04-14)
+2487cc5480e507cd7bda22409196395a3632e85524815918bde6f8ca2e36a033  src/node115-u64-key-hash/lib.rs
+7e01a56ac395756a3b98139cf3d0329d87989a49e19dbef422fd83f16791e95e  research/work-items/RE-014-u64-key-hash-115/target-smoke.tsv
+opt=0
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+0x2d36879 4c8da280000000 lea r12, [rdx + 0x80]
+0x2d368f0 4c8b6a68 mov r13, qword ptr [rdx + 0x68]
+0x2d368f4 488b4270 mov rax, qword ptr [rdx + 0x70]
+0x2d368f8 4889442410 mov qword ptr [rsp + 0x10], rax
+0x2d36a3c 418b4560 mov eax, dword ptr [r13 + 0x60]
+0x2d36a40 8944240c mov dword ptr [rsp + 0xc], eax
+0x2d36a44 418b4564 mov eax, dword ptr [r13 + 0x64]
+0x2d36a48 4889442420 mov qword ptr [rsp + 0x20], rax
+0x2d36a4d 418b5d68 mov ebx, dword ptr [r13 + 0x68]
+0x2d36a84 e807e65aff call 0x22e5090
+0x2d36a89 0fb7842410020000 movzx eax, word ptr [rsp + 0x210]
+0x2d36a91 3da2010000 cmp eax, 0x1a2
+0x2d36a96 0f85db010000 jne 0x2d36c77
+0x2d36a9c 488b8c2418020000 mov rcx, qword ptr [rsp + 0x218]
+0x2d36aa4 0fb6842420020000 movzx eax, byte ptr [rsp + 0x220]
+0x2d36b0c 498b6d48 mov rbp, qword ptr [r13 + 0x48]
+0x2d36b10 4889ea mov rdx, rbp
+0x2d36b13 48ffc2 inc rdx
+0x2d36b16 48c7c6ffffffff mov rsi, 0xffffffffffffffff
+0x2d36b1d 480f45f2 cmovne rsi, rdx
+0x2d36b21 49897548 mov qword ptr [r13 + 0x48], rsi
+0x2d36b25 3c02 cmp al, 2
+0x2d36b27 0f8510020000 jne 0x2d36d3d
+0x2d36e35 488dbc2490000000 lea rdi, [rsp + 0x90]
+0x2d36e3d 488d742430 lea rsi, [rsp + 0x30]
+0x2d36e42 e8699ed4ff call 0x2a80cb0
+0x2d36e47 418b442410 mov eax, dword ptr [r12 + 0x10]
+0x2d36e4c 898424cc020000 mov dword ptr [rsp + 0x2cc], eax
+0x2d36e53 410f100424 movups xmm0, xmmword ptr [r12]
+0x2d36e58 0f118424bc020000 movups xmmword ptr [rsp + 0x2bc], xmm0
+0x2d36e60 8b44240c mov eax, dword ptr [rsp + 0xc]
+0x2d36e64 898424b0020000 mov dword ptr [rsp + 0x2b0], eax
+0x2d36e6b 488b442420 mov rax, qword ptr [rsp + 0x20]
+0x2d36e70 898424b4020000 mov dword ptr [rsp + 0x2b4], eax
+0x2d36e77 899c24b8020000 mov dword ptr [rsp + 0x2b8], ebx
+0x2d36e7e 0f10842490000000 movups xmm0, xmmword ptr [rsp + 0x90]
+0x2d36e86 0f108c24a0000000 movups xmm1, xmmword ptr [rsp + 0xa0]
+0x2d36e8e 0f109424b0000000 movups xmm2, xmmword ptr [rsp + 0xb0]
+0x2d36e96 0f109c24c0000000 movups xmm3, xmmword ptr [rsp + 0xc0]
+0x2d36e9e 0f11842418020000 movups xmmword ptr [rsp + 0x218], xmm0
+0x2d36ea6 0f118c2428020000 movups xmmword ptr [rsp + 0x228], xmm1
+0x2d36eae 0f11942438020000 movups xmmword ptr [rsp + 0x238], xmm2
+0x2d36eb6 0f119c2448020000 movups xmmword ptr [rsp + 0x248], xmm3
+0x2d36ebe 0f108424d0000000 movups xmm0, xmmword ptr [rsp + 0xd0]
+0x2d36ec6 0f11842458020000 movups xmmword ptr [rsp + 0x258], xmm0
+0x2d36ece 0f108424e0000000 movups xmm0, xmmword ptr [rsp + 0xe0]
+0x2d36ed6 0f11842468020000 movups xmmword ptr [rsp + 0x268], xmm0
+0x2d36ede 0f108424f0000000 movups xmm0, xmmword ptr [rsp + 0xf0]
+0x2d36ee6 0f11842478020000 movups xmmword ptr [rsp + 0x278], xmm0
+0x2d36eee 488b842400010000 mov rax, qword ptr [rsp + 0x100]
+0x2d36ef6 4889842488020000 mov qword ptr [rsp + 0x288], rax
+0x2d36efe 48b80000000000000080 movabs rax, 0x8000000000000000
+0x2d36f08 4883c004 add rax, 4
+0x2d36f0c 4889842490020000 mov qword ptr [rsp + 0x290], rax
+0x2d36f14 4889ac24a8020000 mov qword ptr [rsp + 0x2a8], rbp
+0x2d36f1c 48c784241002000004000000 mov qword ptr [rsp + 0x210], 4
+0x2d36f28 4c8b7c2410 mov r15, qword ptr [rsp + 0x10]
+0x2d36f2d 498b5f10 mov rbx, qword ptr [r15 + 0x10]
+0x2d36f31 493b1f cmp rbx, qword ptr [r15]
+0x2d36f34 7509 jne 0x2d36f3f
+0x2d36f36 4c89ff mov rdi, r15
+0x2d36f39 ff1549e07a03 call qword ptr [rip + 0x37ae049]
+0x2d36f3f 4983c638 add r14, 0x38
+0x2d36f43 4869fbc8020000 imul rdi, rbx, 0x2c8
+0x2d36f4a 49037f08 add rdi, qword ptr [r15 + 8]
+0x2d36f4e 488db42410020000 lea rsi, [rsp + 0x210]
+0x2d36f56 bac8020000 mov edx, 0x2c8
+0x2d36f5b ff15a7857a03 call qword ptr [rip + 0x37a85a7]
+0x2d36f61 48ffc3 inc rbx
+0x2d36f64 49895f10 mov qword ptr [r15 + 0x10], rbx
+matched 2048 entries 1819 shift failures 1819 wrap failures 482 11eae568d76087332edbfdd6b0634b9d13d2ca03dfdfd814d26a8c59894806d5
+opt=3
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+0x2d36879 4c8da280000000 lea r12, [rdx + 0x80]
+0x2d368f0 4c8b6a68 mov r13, qword ptr [rdx + 0x68]
+0x2d368f4 488b4270 mov rax, qword ptr [rdx + 0x70]
+0x2d368f8 4889442410 mov qword ptr [rsp + 0x10], rax
+0x2d36a3c 418b4560 mov eax, dword ptr [r13 + 0x60]
+0x2d36a40 8944240c mov dword ptr [rsp + 0xc], eax
+0x2d36a44 418b4564 mov eax, dword ptr [r13 + 0x64]
+0x2d36a48 4889442420 mov qword ptr [rsp + 0x20], rax
+0x2d36a4d 418b5d68 mov ebx, dword ptr [r13 + 0x68]
+0x2d36a84 e807e65aff call 0x22e5090
+0x2d36a89 0fb7842410020000 movzx eax, word ptr [rsp + 0x210]
+0x2d36a91 3da2010000 cmp eax, 0x1a2
+0x2d36a96 0f85db010000 jne 0x2d36c77
+0x2d36a9c 488b8c2418020000 mov rcx, qword ptr [rsp + 0x218]
+0x2d36aa4 0fb6842420020000 movzx eax, byte ptr [rsp + 0x220]
+0x2d36b0c 498b6d48 mov rbp, qword ptr [r13 + 0x48]
+0x2d36b10 4889ea mov rdx, rbp
+0x2d36b13 48ffc2 inc rdx
+0x2d36b16 48c7c6ffffffff mov rsi, 0xffffffffffffffff
+0x2d36b1d 480f45f2 cmovne rsi, rdx
+0x2d36b21 49897548 mov qword ptr [r13 + 0x48], rsi
+0x2d36b25 3c02 cmp al, 2
+0x2d36b27 0f8510020000 jne 0x2d36d3d
+0x2d36e35 488dbc2490000000 lea rdi, [rsp + 0x90]
+0x2d36e3d 488d742430 lea rsi, [rsp + 0x30]
+0x2d36e42 e8699ed4ff call 0x2a80cb0
+0x2d36e47 418b442410 mov eax, dword ptr [r12 + 0x10]
+0x2d36e4c 898424cc020000 mov dword ptr [rsp + 0x2cc], eax
+0x2d36e53 410f100424 movups xmm0, xmmword ptr [r12]
+0x2d36e58 0f118424bc020000 movups xmmword ptr [rsp + 0x2bc], xmm0
+0x2d36e60 8b44240c mov eax, dword ptr [rsp + 0xc]
+0x2d36e64 898424b0020000 mov dword ptr [rsp + 0x2b0], eax
+0x2d36e6b 488b442420 mov rax, qword ptr [rsp + 0x20]
+0x2d36e70 898424b4020000 mov dword ptr [rsp + 0x2b4], eax
+0x2d36e77 899c24b8020000 mov dword ptr [rsp + 0x2b8], ebx
+0x2d36e7e 0f10842490000000 movups xmm0, xmmword ptr [rsp + 0x90]
+0x2d36e86 0f108c24a0000000 movups xmm1, xmmword ptr [rsp + 0xa0]
+0x2d36e8e 0f109424b0000000 movups xmm2, xmmword ptr [rsp + 0xb0]
+0x2d36e96 0f109c24c0000000 movups xmm3, xmmword ptr [rsp + 0xc0]
+0x2d36e9e 0f11842418020000 movups xmmword ptr [rsp + 0x218], xmm0
+0x2d36ea6 0f118c2428020000 movups xmmword ptr [rsp + 0x228], xmm1
+0x2d36eae 0f11942438020000 movups xmmword ptr [rsp + 0x238], xmm2
+0x2d36eb6 0f119c2448020000 movups xmmword ptr [rsp + 0x248], xmm3
+0x2d36ebe 0f108424d0000000 movups xmm0, xmmword ptr [rsp + 0xd0]
+0x2d36ec6 0f11842458020000 movups xmmword ptr [rsp + 0x258], xmm0
+0x2d36ece 0f108424e0000000 movups xmm0, xmmword ptr [rsp + 0xe0]
+0x2d36ed6 0f11842468020000 movups xmmword ptr [rsp + 0x268], xmm0
+0x2d36ede 0f108424f0000000 movups xmm0, xmmword ptr [rsp + 0xf0]
+0x2d36ee6 0f11842478020000 movups xmmword ptr [rsp + 0x278], xmm0
+0x2d36eee 488b842400010000 mov rax, qword ptr [rsp + 0x100]
+0x2d36ef6 4889842488020000 mov qword ptr [rsp + 0x288], rax
+0x2d36efe 48b80000000000000080 movabs rax, 0x8000000000000000
+0x2d36f08 4883c004 add rax, 4
+0x2d36f0c 4889842490020000 mov qword ptr [rsp + 0x290], rax
+0x2d36f14 4889ac24a8020000 mov qword ptr [rsp + 0x2a8], rbp
+0x2d36f1c 48c784241002000004000000 mov qword ptr [rsp + 0x210], 4
+0x2d36f28 4c8b7c2410 mov r15, qword ptr [rsp + 0x10]
+0x2d36f2d 498b5f10 mov rbx, qword ptr [r15 + 0x10]
+0x2d36f31 493b1f cmp rbx, qword ptr [r15]
+0x2d36f34 7509 jne 0x2d36f3f
+0x2d36f36 4c89ff mov rdi, r15
+0x2d36f39 ff1549e07a03 call qword ptr [rip + 0x37ae049]
+0x2d36f3f 4983c638 add r14, 0x38
+0x2d36f43 4869fbc8020000 imul rdi, rbx, 0x2c8
+0x2d36f4a 49037f08 add rdi, qword ptr [r15 + 8]
+0x2d36f4e 488db42410020000 lea rsi, [rsp + 0x210]
+0x2d36f56 bac8020000 mov edx, 0x2c8
+0x2d36f5b ff15a7857a03 call qword ptr [rip + 0x37a85a7]
+0x2d36f61 48ffc3 inc rbx
+0x2d36f64 49895f10 mov qword ptr [r15 + 0x10], rbx
+matched 2048 entries 1819 shift failures 1819 wrap failures 482 11eae568d76087332edbfdd6b0634b9d13d2ca03dfdfd814d26a8c59894806d5
+matched 9696 rounding mismatch on positive results 2794 unrotated mismatch 9695 input/output sha256 46a3821a4535c429585c2c4e4ea4eb6f80566c288aff9dc3ce8fdd32a762b757 495248749511ce56eccbe2c8e5d2615574996c2f54170b13121be9f0d6cba6e4
+matched 9696 rounding mismatch on positive results 2794 unrotated mismatch 9695 input/output sha256 46a3821a4535c429585c2c4e4ea4eb6f80566c288aff9dc3ce8fdd32a762b757 495248749511ce56eccbe2c8e5d2615574996c2f54170b13121be9f0d6cba6e4
+matched 4100 linear stride mismatches 660 input/output sha256 6cf7bc46c2cf263802a17ecee43a0e314f19df3973353a4191ae4a5b4c0fad1f 7a9107c175f88dea4eb76b1da29601edec0c5bd72bcb2d48311b90c1431b840d
+matched 4100 linear stride mismatches 660 input/output sha256 6cf7bc46c2cf263802a17ecee43a0e314f19df3973353a4191ae4a5b4c0fad1f 7a9107c175f88dea4eb76b1da29601edec0c5bd72bcb2d48311b90c1431b840d
+matched 5004 of 5004 061bc0179230780840d0d0b44dcd23fc2d5c52714737fb2925a03234b9ad8859
+matched 5004 of 5004 061bc0179230780840d0d0b44dcd23fc2d5c52714737fb2925a03234b9ad8859
+matched 42326 of 42326 3940f9d21dca9c4cc49160ed3d0d9632828efdc2f2660a95428ecb29b4279e01
+matched 42326 of 42326 3940f9d21dca9c4cc49160ed3d0d9632828efdc2f2660a95428ecb29b4279e01
+matched 4614 of 4614 including ['skip', 'skip', 'pair', 'token', 'token', 'scale']
+matched 4614 of 4614 including ['skip', 'skip', 'pair', 'token', 'token', 'scale']
+matched binary64 words 50360 of 50360
+matched binary64 words 50360 of 50360
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

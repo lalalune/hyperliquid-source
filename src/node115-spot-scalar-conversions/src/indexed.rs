@@ -140,3 +140,82 @@ pub fn batch_output(
         flags: [record[58], record[56], record[57]],
     }))
 }
+
+/// Projected tag-4 entry at 0x2d36f5b. Rust owns the key independently.
+#[derive(Debug, PartialEq)]
+pub struct BatchEntry {
+    pub sequence: u64,
+    pub clock: [u32; 3],
+    pub output: BatchOutput,
+}
+
+impl BatchEntry {
+    /// Overlay known fixed-width fields on a diagnostic snapshot. Excludes
+    /// the string descriptor, inactive payloads, padding and unused tail.
+    /// This is not an owned native entry.
+    pub fn write_fields(&self, dst: &mut [u8; 712]) {
+        let value = &self.output;
+        let q = &value.scalars;
+        for (offset, word) in [
+            (0, 4u64),
+            (8, u64::from(q.second_present)),
+            (16, q.second_price.to_bits()),
+            (48, q.first_price.to_bits()),
+            (64, q.amount.to_bits()),
+            (88, q.interval),
+            (96, value.timestamp_ms),
+            (128, (1 << 63) | 4),
+            (152, self.sequence),
+        ] {
+            dst[offset..offset + 8].copy_from_slice(&word.to_le_bytes());
+        }
+        dst[56] = q.side;
+        dst[72..88].copy_from_slice(&value.reserved);
+        dst[104..124].copy_from_slice(&value.context);
+        dst[124..127].copy_from_slice(&value.flags);
+        for (chunk, word) in dst[160..172].chunks_exact_mut(4).zip(self.clock) {
+            chunk.copy_from_slice(&word.to_le_bytes());
+        }
+        dst[172..192].copy_from_slice(&value.context);
+    }
+}
+
+/// State reached via argument three +104 (counter at +72) and +112 (vector).
+#[derive(Default, Debug)]
+pub struct BatchJournal {
+    pub sequence: u64,
+    pub entries: Vec<BatchEntry>,
+}
+
+impl BatchJournal {
+    /// Returns the appended index on the scalar path. Other tags leave
+    /// state alone. Side 2 consumes a sequence number before diverging
+    /// into a separate handler whose effects are outside this projection.
+    pub fn append(
+        &mut self,
+        record: &[u8; 64],
+        pairs: &[[u64; 2]],
+        decimals: &[super::Decimals],
+        tokens: &LinkTable<'_, 2>,
+        sides: &LinkTable<'_, 3>,
+        clock: [u32; 3],
+        context: [u8; 20],
+    ) -> Result<Option<usize>, BatchError> {
+        if record[..2] != 0x1a2u16.to_le_bytes() {
+            return Ok(None);
+        }
+        let sequence = self.sequence;
+        self.sequence = sequence.saturating_add(1);
+        let Some(output) = batch_output(record, pairs, decimals, tokens, sides, clock, context)?
+        else {
+            return Ok(None);
+        };
+        let index = self.entries.len();
+        self.entries.push(BatchEntry {
+            sequence,
+            clock,
+            output,
+        });
+        Ok(Some(index))
+    }
+}
