@@ -1,5 +1,5 @@
-"""Compare node #115 SerializeMap::serialize_entry::<str, Nonce> (serde_json Vec<u8> writer, PrettyFormatter,
-value a derived u64 newtype) at 0x506b0f0 with a rustc 1.95.0 candidate.
+"""Compare node #115 SerializeMap::serialize_entry::<str, V> (serde_json Vec<u8> writer, PrettyFormatter)
+for V a derived u64 newtype (0x506b0f0) and a transparent u32 newtype (0x5086250) with a rustc 1.95.0 candidate.
 
 Static only: the pinned ELF is read as data; the candidate is built offline with cargo +1.95.0 (ThinLTO, 2 CGUs).
 The proof routine is shared with RE-005-node115-tagged-serializer-struct/check.py.
@@ -14,8 +14,8 @@ spec = importlib.util.spec_from_file_location("ts_check", ROOT / "research/work-
 TS = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(TS)
 E = TS.E
-TARGET = (0x506b0f0, 0x506b1eb)
-SIBLINGS = [(0x5095a00, 251), (0x5086250, 251)]
+TARGETS = [(0x506b0f0, 0x506b1eb), (0x5086250, 0x508634b)]
+SIBLINGS = [(0x5095a00, 251)]
 
 
 def build(td):
@@ -93,18 +93,19 @@ def main():
     TS.FDES = {x["start"]: x["end"] for x in fde_extents.fde_extents(E.BLOB)[1]}
     frames_t = E.sh("readelf", "--debug-dump=frames-interp", str(E.ELF))
     records, bodies = [], bytearray()
-    lo, hi = TARGET
-    t = E.rd(lo, hi - lo)
     with tempfile.TemporaryDirectory() as td:
         syms = build(td)
         ent = sorted((s, v[1]) for s, v in syms.items() if "SerializeMap15serialize_entry" in s)
         print("candidate SerializeMap::serialize_entry instances:", len(ent))
-        hits = [s for s, n in ent if n == len(t) and not TS.masked(syms[s][0], s, t)[2]]
-        print("instances equal to %#x outside relocations: %d" % (lo, len(hits)))
-        (sym,) = hits
-        TS.prove(syms, sym, lo, hi, frames_t, records, bodies)
+        for lo, hi in TARGETS:
+            t = E.rd(lo, hi - lo)
+            hits = [s for s, n in ent if n == len(t) and not TS.masked(syms[s][0], s, t)[2]]
+            print("instances equal to %#x outside relocations: %d" % (lo, len(hits)))
+            (sym,) = hits
+            TS.prove(syms, sym, lo, hi, frames_t, records, bodies)
+        sym = records[0]["symbol"]
         for va, n in SIBLINGS:
-            E.compare("NOT CREDITED: sibling %#x (%d B) vs the same candidate" % (va, n), E.rd(va, n), E.secbytes(syms[sym][0], ".text." + sym))
+            E.compare("NOT CREDITED: sibling %#x (%d B) vs the 0x506b0f0 candidate" % (va, n), E.rd(va, n), E.secbytes(syms[sym][0], ".text." + sym))
     if "--write" in sys.argv:
         (HERE / "bodies.bin").write_bytes(bodies)
         (HERE / "records.json").write_text(json.dumps(dict(target_sha256=E.SHA, records=records), indent=1) + "\n")

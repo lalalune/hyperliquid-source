@@ -15,9 +15,9 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 191,440 | 638 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 87,385 | 374 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 591,023 | 1,631 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 877,083 | 1,582 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 877,765 | 1,583 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 244,640 | 350 |
-| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 114,315 | 403 |
+| [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 114,587 | 404 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 143,377 | 476 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 160,521 | 597 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 133,665 | 400 |
@@ -45,10 +45,10 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
 | node115 | rust-alloc | 5,378,337/5,457,463 (98.55%) | 5,500/8,491 (64.77%) | 8,301/8,491 (97.76%) |
-| node115 | rust-core | 5,556,318/5,643,755 (98.45%) | 9,440/14,601 (64.65%) | 14,305/14,601 (97.97%) |
+| node115 | rust-core | 5,556,938/5,644,455 (98.45%) | 9,440/14,621 (64.56%) | 14,325/14,621 (97.98%) |
 | node115 | rust-std | 473,448/489,957 (96.63%) | 593/1,159 (51.16%) | 1,150/1,159 (99.22%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 14,521,616/15,000,656 (96.81%) | 36,402/49,148 (74.07%) | 48,641/49,148 (98.97%) |
+| node115 | vendored-crates | 14,522,061/15,001,153 (96.81%) | 36,402/49,151 (74.06%) | 48,644/49,151 (98.97%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 41,308,719/83,719,936 bytes (49.34156%). Raw-equal positions: 40,220,764/83,719,936 (48.04204%). Whole ELF reproduced: no.
+Compared .text: 41,310,870/83,719,936 bytes (49.34413%). Raw-equal positions: 40,222,689/83,719,936 (48.04434%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 98,307 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 98,332 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -6668,6 +6668,7 @@ Of 135,313 node #115 unwind-index entries, 98,307 start at the address of a comp
 | [Vec<(u64, Val32)>::dedup_by last-wins CGU 2 (exchange #3919, 0x5b2e5b0)](../research/work-items/RE-010-i3919-exchange-dedup-s22-wave5/comparison.json) | `0x5b2e5b0..0x5b2e730` | first-party clean-room rebuild | 384/384 (100.00%) |
 | [<Vec<S22> as Clone>::clone cgu=16 (exchange #3919, 0x5b48af0)](../research/work-items/RE-010-i3919-exchange-dedup-s22-wave5/comparison.json) | `0x5b48af0..0x5b48bad` | first-party clean-room rebuild | 189/189 (100.00%) |
 | [<Vec<S22> as Clone>::clone cgu=1 (exchange #3919, 0x2321e30)](../research/work-items/RE-010-i3919-exchange-dedup-s22-wave5/comparison.json) | `0x2321e30..0x2321ece` | first-party clean-room rebuild | 158/158 (100.00%) |
+| [exchange L1Map<u64, 32-B value> row builder: sort, dedup last-wins, Small/Large (0x4dc00f0)](../research/work-items/RE-010-i3919-exchange-l1map-from-rows/bindings.json) | `0x4dc00f0..0x4dc0200` | first-party clean-room rebuild | 242/272 (88.97%) |
 | [l1/fees binary64 descending window scan (0x36e1b10)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36e1b10..0x36e1b81` | Rust 1.95.0 first-party fees rebuild with placed references | 113/113 (100.00%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x23c4af0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x23c4af0..0x23c4bd2` | first-party clean-room rebuild | 202/226 (89.38%) |
 | [l1/fees BaseFeeRates fields (4f) RMP visit_str (0x36695a0)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x36695a0..0x3669682` | first-party clean-room rebuild | 202/226 (89.38%) |
@@ -89447,7 +89448,8 @@ Of 135,313 node #115 unwind-index entries, 98,307 start at the address of a comp
 | [tokio 1.53.1 mpsc::list::Tx::push, one-pointer item (0x581b4b0)](../research/work-items/RE-012-node115-channel-forwarder-inlined/records.json) | `0x581b4b0..0x581b6ad` | vendored-crate rebuild | 488/509 (95.87%) |
 | [tokio 1.53.1 mpsc receive poll, timed one-pointer item (0x2cddeb0)](../research/work-items/RE-012-node115-channel-forwarder-inlined/records.json) | `0x2cddeb0..0x2cde0d0` | vendored-crate rebuild | 479/544 (88.05%) |
 | [tokio 1.53.1 mpsc receive poll, timed two-pointer item (0x2ce0f40)](../research/work-items/RE-012-node115-channel-forwarder-inlined/records.json) | `0x2ce0f40..0x2ce1160` | vendored-crate rebuild | 478/544 (87.87%) |
-| [serde_core (1.0.229) SerializeMap::serialize_entry::<str, derived u64 newtype> on serde_json Compound<&mut Vec<u8>, PrettyFormatter> (called from action-wire pretty serializers) (0x506b0f0)](../research/work-items/RE-005-node115-pretty-newtype-entry/records.json) | `0x506b0f0..0x506b1eb` | serde 1.0.229 + serde_json 1.0.154 + itoa 1.0.11 generic code instantiated by a first-party MIT stand-in crate, rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 2 CGUs, tikv-jemallocator 0.6.0 | 222/251 (88.45%) |
+| [serde_core (1.0.229) SerializeMap::serialize_entry::<str, derived u64 newtype> on serde_json Compound<&mut Vec<u8>, PrettyFormatter> (callers include action-wire pretty serializers) (0x506b0f0)](../research/work-items/RE-005-node115-pretty-newtype-entry/records.json) | `0x506b0f0..0x506b1eb` | serde 1.0.229 + serde_json 1.0.154 + itoa 1.0.11 generic code instantiated by a first-party MIT stand-in crate, rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 2 CGUs, tikv-jemallocator 0.6.0 | 222/251 (88.45%) |
+| [serde_core (1.0.229) SerializeMap::serialize_entry::<str, transparent u32 newtype (or Cell/AtomicU32: same bytes)> on serde_json Compound<&mut Vec<u8>, PrettyFormatter> (callers include action-wire pretty serializers) (0x5086250)](../research/work-items/RE-005-node115-pretty-newtype-entry/records.json) | `0x5086250..0x508634b` | serde 1.0.229 + serde_json 1.0.154 + itoa 1.0.11 generic code instantiated by a first-party MIT stand-in crate, rustc 1.95.0, ThinLTO, opt-level 3, overflow checks, 2 CGUs, tikv-jemallocator 0.6.0 | 223/251 (88.84%) |
 | [compiler-builtins unsigned128 to binary64](../research/work-items/RE-004-node115-u128-binary64/records.json) | `0x63f00d0..0x63f0154` | published-artifact | 132/132 (100.00%) |
 | [Rust 1.95.0 compiler-builtins __floattidf](../research/work-items/RE-002-node115-compiler-runtime-source-cohort/build-results.json) | `0x63f0160..0x63f0208` | licensed-source build | 168/168 (100.00%) |
 | [Rust 1.95.0 _RNvNtNtNtNtNtCs7Mp4AFc2blE_17compiler_builtins4math9libm_math4arch3x863fma12fma_fallback](../research/work-items/RE-002-node115-public-rust-dependency-recovery/fma/fallback.json) | `0x63f0230..0x63f0679` | placed Rust sysroot source build | 1,097/1,097 (100.00%) |
@@ -98408,5 +98410,28 @@ Of 135,313 node #115 unwind-index entries, 98,307 start at the address of a comp
 | [serde_core unmatched same-extent candidate: _ZN10serde_core2de7Visitor9visit_u6417h7a3debafce4f70e1E](../research/work-items/RE-002-i3929-harness-same-extent-wave3/census.json) | `0x3bc9340..0x3bc93b5` | published-crate rebuild | 97/117 (82.91%) |
 | [action-wire evmRawTx arm serializer (rmp, 0x44b0e30)](../research/work-items/RE-005-i3912-tagged-arm-evm-raw-tx/records.json) | `0x44b0e30..0x44b0f84` | first-party clean-room rebuild | 308/340 (90.59%) |
 | [Vec<(usize, &Item)>::from_iter(items.iter().filter(|it| [toks[it.tok].id, toks[it.tok].key].contains(q)).map(|it| (it.tok, it))): slice iterator over 0x120-byte items {cur, end, &Vec<Tok 32 B>, &u64}, token index at item +0x110, words +0 and +8 compared; first hit allocates 4 x 16 B (__rust_alloc 0x40), later pushes grow through RawVec reserve; bounds check l1/src/spot_meta.rs:590:25 (RE-004 reconstruction; names inferred)](../research/work-items/RE-004-node115-token-pair-filter-collect/README.md) | `0x5b85800..0x5b859f5` | first-party clean-room rebuild | 473/501 (94.41%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x1425710)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x1425710..0x1425733` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x14473c0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x14473c0..0x14473e3` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x1472b60)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x1472b60..0x1472b83` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x152c6e0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x152c6e0..0x152c703` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x15acce0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x15acce0..0x15acd03` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x15bf410)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x15bf410..0x15bf433` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x16a81c0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x16a81c0..0x16a81e3` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x16ba2c0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x16ba2c0..0x16ba2e3` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x16cf220)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x16cf220..0x16cf243` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x16df2b0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x16df2b0..0x16df2d3` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x16e70e0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x16e70e0..0x16e7103` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x16f42e0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x16f42e0..0x16f4303` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x171aed0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x171aed0..0x171aef3` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x17334e0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x17334e0..0x1733503` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x1767430)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x1767430..0x1767453` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x177de90)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x177de90..0x177deb3` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x1789b60)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x1789b60..0x1789b83` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x1792400)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x1792400..0x1792423` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x17b0520)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x17b0520..0x17b0543` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<Option<tracing::span::Inner>> (0x2abc010)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x2abc010..0x2abc033` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 31/35 (88.57%) |
+| [Worker build, drop_in_place<tracing::span::Span> (0x43558f0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x43558f0..0x435596b` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 109/123 (88.62%) |
+| [Worker build, drop_in_place<tracing::span::Span> (0x5bcc3b0)](../research/work-items/RE-001-node115-worker-span-cleanup/records.json) | `0x5bcc3b0..0x5bcc42b` | Rust 1.95.0 ThinLTO worker rebuild, unplaced ET_REL section | 113/123 (91.87%) |
+| [action-wire subAccountTransfer arm serializer (rmp, 0x46d5940)](../research/work-items/RE-005-i3912-tagged-arm-sub-account-transfer/records.json) | `0x46d5940..0x46d5bea` | first-party clean-room rebuild | 618/682 (90.62%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
