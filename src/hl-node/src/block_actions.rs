@@ -46,6 +46,7 @@ use node115_staking::withdrawal_queue::{
 use crate::agents::Agents;
 use crate::engine::chain_to_staking_chain;
 use crate::ledgers::{AccountSettings, Ledgers, put, take};
+use crate::leverage;
 use crate::perp_ledger::{self, PerpLedger};
 use crate::spot_send::{self, TokenIds};
 use crate::usd;
@@ -108,6 +109,7 @@ enum Step {
     DisplayName(String),
     DustingOptOut(bool),
     ApproveAgent { agent: Address, name: Option<String> },
+    Leverage(leverage::Request),
 }
 
 #[derive(Debug)]
@@ -250,6 +252,13 @@ pub(crate) fn plan(
                     _ => return Err(refuse("malformed")),
                 }
             }
+            // #115 panics without a DEX.
+            ("updateLeverage", _) if !ledgers.perps.markets.is_empty() => match body.l1_action() {
+                Some(L1Action::UpdateUserLeverage { asset, is_cross, leverage }) if leverage != 0 => {
+                    Step::Leverage(leverage::Request { asset, is_cross, leverage })
+                }
+                _ => return Err(refuse("malformed")),
+            },
             (_, Some(OrderAction::Cancel { cancels, f: false })) => Step::Cancel(
                 cancels.iter().map(|c| (c.asset, OrderId::Numeric(c.oid))).collect(),
             ),
@@ -532,7 +541,8 @@ impl Planned {
             | Step::BigBlocks(_)
             | Step::DisplayName(_)
             | Step::DustingOptOut(_)
-            | Step::ApproveAgent { .. } => ActionWeight::ONE,
+            | Step::ApproveAgent { .. }
+            | Step::Leverage(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
         };
@@ -604,6 +614,8 @@ impl Planned {
                     .approve(state.chain, state.time_ms, signer, (agent, has_account), name.as_deref())?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
+            Step::Leverage(request) => leverage::update(state.ex, signer, request)?
+                .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied),
             // `0x2ceb570`
             Step::DustingOptOut(out) => {
                 let users = &mut state.staking.spot.spot_dusting_opted_out_users;

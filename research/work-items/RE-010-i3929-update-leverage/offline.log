@@ -1,0 +1,130 @@
+$ python3 research/work-items/RE-010-i3929-update-leverage/check.py
+36 anchors match, and each rejects a changed byte
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/hl-node/Cargo.toml --lib --test leverage --test perp_orders
+running 39 tests
+test block_actions::tests::a_deposit_leaves_what_is_on_hold ... ok
+test agents::tests::the_stored_form_does_not_depend_on_the_order_of_owners ... ok
+test agents::tests::named_agents_are_listed_in_the_order_of_their_approval ... ok
+test agents::tests::a_replaced_key_waits_for_its_removal_across_a_restart ... ok
+test block_actions::tests::a_display_name_belongs_to_one_user ... ok
+test block_actions::tests::a_lock_stops_both_ways_until_its_time ... ok
+test block_actions::tests::a_replaced_agent_acts_for_six_more_seconds ... ok
+test block_actions::tests::agents_expire_when_the_hour_changes ... ok
+test block_actions::tests::an_expired_action_of_an_agent_is_charged_to_the_owner ... ok
+test block_actions::tests::big_blocks_are_switched_for_one_user_and_back ... ok
+test block_actions::tests::an_agent_acts_for_its_owner_from_the_next_block ... ok
+test http_server::fee_history::tests::required_inputs_precede_empty_success_and_optional_checks ... ok
+test block_actions::tests::approvals_are_refused_with_the_tags_of_node_115 ... ok
+test http_server::rpc_params::tests::admitted_transactions_end_in_the_chain_specific_forward_failure ... ok
+test http_server::rpc_params::tests::malformed_transactions_stop_before_chain_selection ... ok
+test l4_snapshot::tests::decimals_keep_one_zero_and_lose_the_sign_of_zero ... ok
+test http_server::fee_history::tests::positive_count_checks_percentiles_then_range ... ok
+test leverage::tests::a_stored_leverage_is_not_zero ... ok
+test http_server::fee_history_rpc_tests::fee_history_requests_reach_empty_invalid_and_historical_branches ... ok
+test http_server::spot_meta_tests::spot_meta_without_imported_market_data_returns_the_wire_object ... ok
+test http_server::tests::gas_price_without_an_evm_header_uses_the_rpc_floor ... ok
+test leverage::tests::an_isolated_order_ignores_the_leverage_of_a_cross_market ... ok
+test http_server::rpc_params::tests::each_log_filter_position_has_its_own_thousand_item_limit ... ok
+test spot_send::tests::a_token_is_named_with_its_identifier ... ok
+test leverage::tests::an_account_without_a_perpetual_balance_gets_a_row ... ok
+test usd::tests::each_send_is_later_than_the_last ... ok
+test spot_send::tests::a_send_leaves_what_is_on_hold ... ok
+test spot_send::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... ok
+test perp_ledger::tests::the_margin_of_resting_orders_cannot_leave ... ok
+test block_actions::tests::the_dusting_switch_refuses_to_stay_where_it_is ... ok
+test usd::tests::the_checks_come_in_the_order_of_node_115 ... ok
+test leverage::tests::resting_orders_hold_the_margin_of_the_new_leverage ... ok
+test leverage::tests::the_leverage_sets_the_margin_of_later_orders ... ok
+test usd::tests::only_new_accounts_have_a_fee ... ok
+test perp_ledger::tests::cancelled_orders_return_their_margin ... ok
+test leverage::tests::requests_are_refused_with_the_tags_of_node_115 ... ok
+test peer_loopback::tests::loopback_batches_cover_the_inclusive_limit_without_repeating_a_height ... ok
+test ledgers::tests::only_the_canonical_bytes_decode ... ok
+test result: ok. 39 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+running 1 test
+test the_choice_of_an_account_survives_a_restart ... ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+running 7 tests
+test orders_rest_until_the_margin_is_used_up ... ok
+test a_block_that_would_trade_changes_nothing ... ok
+test a_snapshot_of_a_checkpoint_has_the_json_of_node_115 ... ok
+test each_order_is_checked_on_its_own_and_an_invalid_batch_as_a_whole ... ok
+test a_snapshot_that_would_be_wrong_is_not_written ... ok
+test restarts_between_blocks_do_not_change_the_results ... ok
+test open_orders_are_answered_in_the_json_of_node_115 ... ok
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+Deliberate faults, each put in the source alone and then taken out:
+FAULT: margin_mode: (!self.is_cross).into(), -> margin_mode: self.is_cross.into(),
+test the_choice_of_an_account_survives_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+FAULT: tiers.first().map_or( -> tiers.last().map_or(
+test leverage::tests::an_account_without_a_perpetual_balance_gets_a_row ... FAILED
+test leverage::tests::requests_are_refused_with_the_tags_of_node_115 ... FAILED
+test leverage::tests::resting_orders_hold_the_margin_of_the_new_leverage ... FAILED
+test result: FAILED. 36 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
+FAULT: MAX_WITHOUT_TIERS: u8 = 3 -> MAX_WITHOUT_TIERS: u8 = 50
+test leverage::tests::requests_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 38 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.50s
+FAULT: if request.leverage > largest.into() -> if request.leverage >= largest.into()
+test leverage::tests::an_account_without_a_perpetual_balance_gets_a_row ... FAILED
+test leverage::tests::requests_are_refused_with_the_tags_of_node_115 ... FAILED
+test leverage::tests::resting_orders_hold_the_margin_of_the_new_leverage ... FAILED
+test result: FAILED. 36 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.49s
+test the_choice_of_an_account_survives_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+FAULT: copy_from_slice(&request.asset.to_le_bytes()) -> copy_from_slice(&0u32.to_le_bytes())
+test leverage::tests::requests_are_refused_with_the_tags_of_node_115 ... FAILED
+test leverage::tests::an_isolated_order_ignores_the_leverage_of_a_cross_market ... FAILED
+test leverage::tests::the_leverage_sets_the_margin_of_later_orders ... FAILED
+test result: FAILED. 36 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+test the_choice_of_an_account_survives_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: let markets = house.perp_meta.universe.len(); -> let markets = 10_000;
+test leverage::tests::requests_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 38 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.53s
+test the_choice_of_an_account_survives_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+FAULT: Err(DispatchError::AssetOutOfRange(_)) => return Ok(Err(TAG_NO_MARKET)), -> Err(DispatchError::AssetOutOfRange(_)) => return Ok(Err(0x195)),
+test leverage::tests::requests_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 38 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+test the_choice_of_an_account_survives_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+FAULT: &user, asset.0, leverage) -> &user, asset.0, 20)
+test leverage::tests::resting_orders_hold_the_margin_of_the_new_leverage ... FAILED
+test result: FAILED. 38 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+FAULT: house.margin.terms.insert((user, PerpAsset(asset)), terms); -> house.margin.terms.insert((user, PerpAsset(asset)), exchange::margin_acceptance::PositionTerms { leverage: 20, ..terms });
+test leverage::tests::an_isolated_order_ignores_the_leverage_of_a_cross_market ... FAILED
+test leverage::tests::the_leverage_sets_the_margin_of_later_orders ... FAILED
+test result: FAILED. 37 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.57s
+FAULT: house.margin.max_cross_leverage = u8::MAX; -> 
+test leverage::tests::an_isolated_order_ignores_the_leverage_of_a_cross_market ... FAILED
+test result: FAILED. 38 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.52s
+FAULT: is_cross: position.margin_mode == 0, -> is_cross: true,
+test leverage::tests::the_leverage_sets_the_margin_of_later_orders ... FAILED
+test result: FAILED. 38 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.58s
+test the_choice_of_an_account_survives_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+FAULT: if leverage == 0 { return Err("a leverage of zero".into()); } -> 
+test leverage::tests::a_stored_leverage_is_not_zero ... FAILED
+test result: FAILED. 38 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.54s
+FAULT: is_cross, leverage }) if leverage != 0 => -> is_cross, leverage }) =>
+test the_choice_of_an_account_survives_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+FAULT: ("updateLeverage", _) if !ledgers.perps.markets.is_empty() => -> ("updateLeverage", _) =>
+test the_choice_of_an_account_survives_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+FAULT: out.perps.decode_leverages(input)?; -> let _ = crate::perp_ledger::PerpLedger::default().decode_leverages(input)?;
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... FAILED
+test result: FAILED. 38 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.60s
+test the_choice_of_an_account_survives_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
+FAULT: self.perps.encode_leverages(), -> 
+test ledgers::tests::only_the_canonical_bytes_decode ... FAILED
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... FAILED
+test result: FAILED. 37 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test the_choice_of_an_account_survives_a_restart ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+16 of 16 faults fail a test
