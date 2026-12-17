@@ -1,3 +1,4 @@
+import os
 import hashlib
 import importlib.util
 import json
@@ -83,6 +84,50 @@ class TestNode115StakingJailing(unittest.TestCase):
         tampered["windows"][0]["sha256"] = "f" * 64
         with self.assertRaises(ValueError):
             mod.verify_packet(TARGET, tampered)
+
+
+
+class Node115StakingJailingExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-008-node115-staking-jailing', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _D(dict):
+            pass
+        class _S(str):
+            pass
+        class _Img:
+            sections = []
+        tool._exact_tables()
+        with self.assertRaisesRegex(ValueError, 'must be an exact bool'):
+            tool.require(1, _S('msg'))
+        with self.assertRaisesRegex(ValueError, 'must be exact text'):
+            tool.require(True, _S('msg'))
+        with self.assertRaisesRegex(ValueError, 'must be an exact Path'):
+            tool.generate_records('target')
+        with self.assertRaisesRegex(ValueError, 'must be an exact Path'):
+            tool.verify_packet('target', {})
+        with self.assertRaisesRegex(ValueError, 'must be an exact dict'):
+            tool.verify_packet(__import__('pathlib').Path('x'), _D({'facts': []}))
+        with self.assertRaisesRegex(ValueError, 'must be an exact object'):
+            tool.check_facts(1, {}, {'facts': []}, object())
+        with self.assertRaisesRegex(ValueError, 'must be an exact dict'):
+            tool.check_facts(object(), _D(), {'facts': []}, object())
+        with self.assertRaisesRegex(ValueError, 'must be an exact object'):
+            tool.Overlay(1, 0x1000, b'X')
+        with self.assertRaisesRegex(ValueError, 'must be an exact integer'):
+            tool.Overlay(_Img(), True, b'X')
+        with self.assertRaises(ValueError):
+            tool.Overlay(_Img(), 0x1000, _B(b'X'))
+        self.assertIsNone(tool.require(True, 'msg'))
+        self.assertIsNone(tool.check_facts(object(), {}, {'facts': []}, object()))
+
 
 
 if __name__ == "__main__":
