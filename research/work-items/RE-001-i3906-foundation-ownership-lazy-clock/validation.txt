@@ -1,0 +1,57 @@
+RE-001 #3906 / foundation / static-only Linux x86-64
+Target SHA-256: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Base: 1adeb7f9141e8f00ffc700769619bc631a1c700f
+
+make doctor verify > work/worker1-doctor-verify.log 2>&1
+Exit 0. Doctor analysis_ready=true; exact_rebuild_ready=false.
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9654 evidence-packet manifests and 70560 entries (1 grandfathered rows reference no committed file).
+
+make reproduce > work/worker1-reproduce.log 2>&1
+Exit 0.
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+The checks above preceded the new packet manifest. Its contents are checked
+separately by sha256sum -c; final full-suite/catalogue work belongs to coordinator.
+No Rust build or captured binary execution; no gate changes.
+
+Initial git pull --ff-only origin main failed:
+fatal: fetch-pack: invalid index-pack output
+
+Freshness checks:
+timeout 180 git fetch origin main: exit 124, no diagnostic output.
+timeout -k 5s 30s git fetch origin main: exit 0.
+From https://github.com/lalalune/hyperliquid-source
+ * branch                main       -> FETCH_HEAD
+   8409173c6..55f8b548f  main       -> origin/main
+git fetch exit=0
+Latest checked origin/main: 55f8b548f8d71afa0c7d58ad8c2fdf5098bb1cd9
+Precommit HEAD: 8409173c6cb66551396240d752e8c47772b1df9b
+The original baseline-to-origin/main diff contains no changed packet paths
+matching foundation, clock, crit, or time, and no change to bole_rate115.py,
+fde_extents.py, elf_index.py, or the seed catalogue. The SystemClock test
+addition concerns different C++ dependency addresses (0x5fcc660 etc.).
+
+Final focused checks (exit 0 each):
+python3 research/work-items/RE-001-i3906-foundation-ownership-lazy-clock/check.py --census
+python3 research/work-items/RE-001-i3906-foundation-ownership-lazy-clock/check.py
+{"status": "pass", "fdes": 7, "anchors": 18, "rejected_controls": 420, "census": true}
+{"status": "pass", "fdes": 7, "anchors": 18, "rejected_controls": 420, "census": false}
+
+Initial git diff --cached --check rejected four trailing spaces in exported
+ret lines. Export formatting was corrected; instructions/bytes are unchanged.
+Post-format focused replay (exit 0):
+{"status": "pass", "fdes": 7, "anchors": 18, "rejected_controls": 420, "census": false}
