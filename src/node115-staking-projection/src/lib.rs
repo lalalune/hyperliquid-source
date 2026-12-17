@@ -1,7 +1,9 @@
 //! Selected node #115 staking projection: ring and tree reduction.
-//! Node address resolution and append/allocation are caller-supplied boundaries.
+//! Node address resolution and allocation are caller-supplied boundaries.
 #![no_std]
 #![forbid(unsafe_code)]
+
+pub mod profiles;
 
 /// The yielded row's first 24 bytes have no assigned meaning here.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
