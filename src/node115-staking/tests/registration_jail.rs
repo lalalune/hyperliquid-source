@@ -16,7 +16,7 @@ fn register(s: &mut ValidatorLifecycleState, id: u8, skip: bool) -> Result<(), u
     };
     s.register_validator_with_jail_flag(
         StakingChain::Mainnet,
-        JailingTime::new(1, 1, 0),
+        JailingTime::new(719_164, 1, 0),
         [id; 20],
         profile,
         0,
@@ -44,7 +44,7 @@ fn registration_jail_blocks_another_protected_rotation() {
         assert_eq!(s.jailed_signers.len(), 1);
         let before = s.clone();
         let result = s.patch_profile(
-            JailingTime::new(1, 2, 0),
+            JailingTime::new(719_164, 2, 0),
             [2; 20],
             ValidatorProfilePatch {
                 signer: Some([9; 20]),

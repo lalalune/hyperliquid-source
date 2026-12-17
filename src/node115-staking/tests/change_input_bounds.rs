@@ -13,7 +13,7 @@ fn profile() -> ValidatorProfileInput {
 
 #[test]
 fn change_preflight_tags_and_precedence() {
-    let now = JailingTime::new(1, 1, 0);
+    let now = JailingTime::new(719_164, 1, 0);
     let mut state = ValidatorLifecycleState {
         permissionless: true,
         ..Default::default()

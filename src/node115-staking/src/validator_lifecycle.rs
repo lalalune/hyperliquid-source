@@ -213,6 +213,8 @@ pub fn validate_validator_profile(
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct RegisteredValidator {
     pub profile: ValidatorProfileInput,
+    /// First timestamp in the +0x288 map value, independent of profile edits.
+    pub registered_at: JailingTime,
     pub last_signer_or_ip_change: JailingTime,
     pub total_delegated: u64,
 }
@@ -373,7 +375,9 @@ impl ValidatorLifecycleState {
             validator,
             RegisteredValidator {
                 profile,
-                last_signer_or_ip_change: now,
+                registered_at: now,
+                // 0x3c3d9c0 initializes row +0xc to packed 1970-001 at midnight.
+                last_signer_or_ip_change: JailingTime::new(719_163, 0, 0),
                 total_delegated: initial_wei,
             },
         );
@@ -521,7 +525,7 @@ mod tests {
 
     fn t(days: i32, secs: u32) -> JailingTime {
         JailingTime {
-            major: days,
+            major: 719_163 + days,
             seconds: secs,
             nanos: 0,
         }
@@ -609,6 +613,7 @@ mod tests {
             })
         );
 
+        st.change_profile(t(1, 0), addr(1), good_profile(100)).unwrap();
         // Changing IP before 600s cooldown fails with 0x135
         let mut moved = good_profile(100);
         moved.node_ip = [1, 1, 1, 1];

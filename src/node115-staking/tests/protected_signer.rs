@@ -3,7 +3,7 @@ use node115_staking::{
     TAG_VALIDATOR_RECENT_SIGNER_OR_IP_CHANGE, ValidatorLifecycleState, ValidatorProfileInput,
 };
 
-const NOW: JailingTime = JailingTime::new(1, 100, 0);
+const NOW: JailingTime = JailingTime::new(719_164, 100, 0);
 
 fn address(byte: u8) -> Address {
     let mut address = [0x41; 20];
@@ -97,6 +97,7 @@ fn unchanged_signer_bypasses_protection_and_other_failures_keep_their_order() {
         TAG_VALIDATOR_IP_ALREADY_USED
     );
     assert_eq!(s, before);
+    s.validators.get_mut(&address(1)).unwrap().last_signer_or_ip_change = NOW;
     s.per_validator_change_cooldown_secs = 200;
     let before = s.clone();
     assert_eq!(rotate(&mut s, 1, 21), Err(TAG_INVALID_INPUT));

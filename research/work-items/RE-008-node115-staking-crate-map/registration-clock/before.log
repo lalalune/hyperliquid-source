@@ -1,0 +1,22 @@
+   Compiling node115-staking v0.1.0 (src/node115-staking)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running tests/supplied_cooldown.rs (src/node115-staking/target/debug/deps/supplied_cooldown-15fbbabcc08fea3d)
+
+running 1 test
+test registration_does_not_spend_the_first_change ... FAILED
+
+failures:
+
+---- registration_does_not_spend_the_first_change stdout ----
+
+thread 'registration_does_not_spend_the_first_change' (44880) panicked at tests/supplied_cooldown.rs:71:49:
+called `Result::unwrap()` on an `Err` value: ValidatorSignerOrIpChangedRecently
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    registration_does_not_spend_the_first_change
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 1 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test supplied_cooldown`

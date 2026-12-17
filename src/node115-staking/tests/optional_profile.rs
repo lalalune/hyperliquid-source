@@ -24,12 +24,15 @@ fn state() -> ValidatorLifecycleState {
     state
         .register_validator(
             StakingChain::Mainnet,
-            JailingTime::new(1, 5, 0),
+            JailingTime::new(719_164, 5, 0),
             OWNER,
             profile(),
             0,
             0,
         )
+        .unwrap();
+    state
+        .change_profile(JailingTime::new(719_164, 5, 0), OWNER, profile())
         .unwrap();
     state
 }
@@ -63,7 +66,7 @@ fn all_field_masks_preserve_omissions_and_gate_both_timestamp_writes() {
             patch.disable_delegations = Some(true);
             row.profile.disable_delegations = true;
         }
-        let early = JailingTime::new(1, 14, 999_999_999);
+        let early = JailingTime::new(719_164, 14, 999_999_999);
         if mask & 3 == 0 {
             s.patch_profile(early, OWNER, patch).unwrap();
         } else {
@@ -75,7 +78,7 @@ fn all_field_masks_preserve_omissions_and_gate_both_timestamp_writes() {
                 "mask {mask}"
             );
             assert_eq!(s, state());
-            let at = JailingTime::new(1, 15, 0);
+            let at = JailingTime::new(719_164, 15, 0);
             s.patch_profile(at, OWNER, patch).unwrap();
             row.last_signer_or_ip_change = at;
             expected.last_global_signer_or_ip_change = Some(at);
@@ -99,7 +102,7 @@ fn inherited_invalid_name_skips_input_bound_but_reaches_profile_validation() {
             ..Default::default()
         };
         assert_eq!(
-            s.patch_profile(JailingTime::new(1, 6, 0), OWNER, patch)
+            s.patch_profile(JailingTime::new(719_164, 6, 0), OWNER, patch)
                 .unwrap_err()
                 .native_tag(),
             tag
