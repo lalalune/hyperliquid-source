@@ -14,10 +14,10 @@
   pinned by
   `research/work-items/RE-005-node115-wave20-rmp-serde-a-census/harness/Cargo.lock`.
 - Claim status: **observation** for the byte comparisons, arm table,
-  relocation bindings, call sites, codegen-unit placements and noop vectors.
-  **Inference** for the payload type shapes and for the reading of the
-  `0x41b1ac0` and `0x46d72c0` build contexts, all noted below. **Unresolved** for the 86
-  payload serializers and `0x46d72c0`.
+  relocation bindings, call sites, the rebuilds' codegen-unit placements and
+  build profiles, and noop vectors. **Inference** for the payload type shapes
+  and for the reading of the `0x41b1ac0` and `0x46d72c0` build contexts, all
+  noted below. **Unresolved** for the 86 payload serializers and `0x46d72c0`.
 - Scope included: the complete FDEs `0x36b1600..0x36b3f7d` (10,621 B),
   `0x36ab7f0..0x36ab90c` (284 B), `0x471c040..0x471c15b` (283 B, with its
   LSDA) and `0x41b1ac0..0x41b1b9b` (219 B), plus the 92-entry jump table at
@@ -36,6 +36,7 @@ bash research/work-items/RE-005-node115-action-serialize-dispatch/build.sh work/
 python3 research/work-items/RE-005-node115-action-serialize-dispatch/verify.py --build-dir work/re005-action-serialize/build
 python3 research/work-items/RE-005-node115-action-serialize-dispatch/verify.py   # committed packet only, about 4 s
 python3 research/work-items/RE-005-node115-action-serialize-dispatch/crosscheck.py   # tables on main, about 5 s
+bash research/work-items/RE-005-node115-action-serialize-dispatch/cgu_sweep.sh work/re005-action-serialize/build   # diagnostic, about 15 min
 ```
 
 `build.sh` checks that `render(arms.tsv)` equals `action_serialize.rs`. It
@@ -190,15 +191,43 @@ static: a second caller of `serialize_entry::<str, str>` and a caller of
 `rmp::encode::write_str::<Vec<u8>>`. Node #115 has 47 and several hundred
 direct callers of those two. Compiled after `action_serialize.rs` with five
 codegen units, both builds emit the 219 B body. The other three FDEs are
-taken only from the 16-CGU builds.
+taken only from the 16-CGU builds. The 5-CGU entry context is a codegen
+configuration that reproduces this one body. It is not shown to be node
+#115's build context, and it does not reproduce the functions around
+`0x41b1ac0` (next table).
 
-`verify.py --build-dir` prints where rustc put the relevant functions. In
-the 16-CGU build `serialize_entry` is in `cgu.07`, both `write_str`
+Build profiles (observation). `records.json` `build_profiles` lists every
+compiled instance, with its size and codegen unit, of ten functions in each
+committed build: the four FDEs above, the rest of the noop path and
+`0x46d72c0`. `verify.py --build-dir` re-derives the profiles from all four
+builds. "match" means relocation-qualified against node #115.
+
+| Function | Node #115 | 16 CGUs (`1`, `2`) | 5 CGUs (`ctx-1`, `ctx-2`) |
+| --- | ---: | --- | --- |
+| `0x36b1600` `Action::serialize` | 10,621 B | match | match |
+| `0x36ab7f0` `ValidatorL1StreamAction::serialize` | 284 B | match | 575 B |
+| `0x471c040` `serialize_unit_struct` (caller of `0x41b1ac0`) | 283 B | match | 241 B |
+| `0x41b1ac0` `serialize_entry::<str, str>` | 219 B | 222 B | match |
+| `0x41c6110` `write_str` on the serializer (callee) | 1,270 B | match | 1,271 B |
+| `0x41c6610` `write_str` on the `Vec<u8>` buffer (callee) | 532 B | match | 536 B |
+| `0x3d4f6d0` `write_map_len` | 713 B | match | 672 B |
+| `0x41aba50` `MaybeUnknownLengthCompound::end` | 438 B | match | 457 B |
+| `0x43bd910` `do_reserve_and_handle` | 142 B | match | match |
+| `0x46d72c0` `ReassessFeesAction::serialize` | 201 B | 198 B | 198 B |
+
+So `0x41b1ac0` comes from a build that reproduces neither its caller
+`0x471c040` nor either `write_str` callee. The other three FDEs come from
+builds that give 222 B for `0x41b1ac0`. The two committed builds are not
+consistent with each other, and neither is shown to be node #115's
+arrangement.
+
+`verify.py --build-dir` also prints where rustc put the relevant functions.
+In the 16-CGU build `serialize_entry` is in `cgu.07`, both `write_str`
 instances in `cgu.03` and `do_reserve_and_handle` in `cgu.04`. In the
 entry-context build `serialize_entry` and both `write_str` instances are in
-`cgu.2`, with `do_reserve_and_handle` in `cgu.1`. Node #115 groups them
-the same way. Registry windows from `0x41a8190` to `0x41c6830` carry symbol
-labels in mangled-name order:
+`cgu.2`, with `do_reserve_and_handle` in `cgu.1`. Unproven inference: node
+#115 groups them the same way. Registry windows from `0x41a8190` to
+`0x41c6830` carry symbol labels in mangled-name order:
 
 - `_ZN102_…rmp_serde..encode..Serializer` (`0x41a8190`);
 - `_ZN108_…MaybeUnknownLengthCompound` (`0x41aba50`);
@@ -212,23 +241,35 @@ with `finish_grow` `0x43bd550` in a separate `alloc::raw_vec` run.
 Inference: rustc emits a codegen unit's upstream generic items in
 symbol-name order, so each run is one codegen unit.
 
-A diagnostic sweep compiled the same composed source with other CGU counts.
-Those builds are not committed evidence:
+`cgu_sweep.sh` compiles the same composed source with the entry-context
+flags at 1-16 and 32 codegen units and writes the same ten-function profile
+to `cgu_sweep.tsv`. The sweep builds are deleted after profiling, so the
+table is diagnostic; the verifier checks that the 5-unit rows equal the
+committed `ctx` profile. Sizes are node #115's where a build matches:
 
-| CGUs | `serialize_entry` | Placement |
-| ---: | ---: | --- |
-| 2 | 198 B | with `write_str` and `do_reserve_and_handle` |
-| 3 | 188 B | with `write_str` (562 B and 1,146 B, not the target's 532 B and 1,270 B) |
-| 4, 6, 7, 8, 9, 12, 16 | 222 B | apart from `write_str` |
-| 5 | 219 B, relocation-qualified | with `write_str`, apart from `do_reserve_and_handle` |
+| CGUs | `serialize_entry` (219 B) | caller `0x471c040` (283 B) | `write_str` (1,270 B, 532 B) | `serialize_entry` shares a CGU with both `write_str` |
+| ---: | --- | --- | --- | --- |
+| 1 | 200 B | 384 B | 789 B, 384 B | yes (one CGU) |
+| 2 | 198 B | 372 B | 783 B, 384 B | yes |
+| 3 | 188 B | 415 B | 1,146 B, 562 B | yes |
+| 4 | 222 B | match | 1,184 B, 650 B | no |
+| 5 | match | 241 B | 1,271 B, 536 B | yes |
+| 6 | 222 B | 456 B | match, match | no |
+| 7, 8 | 222 B | 456 B, 437 B | 1,271 B, match | no |
+| 9-16, 32 | 222 B | match | match, match | no |
+
+`serialize_entry` is reproduced only at 5 codegen units, and no tested
+build reproduces it together with its caller `0x471c040` or either
+`write_str` callee. At 10-16 and 32 units every other profiled function
+except `0x46d72c0` matches.
 
 Inference: the reload goes away when the optimizer treats the `write_str`
 callee as not capturing the compound. In 16-CGU IR dumps
 (`-print-after=function-attrs`), `write_str::<Vec<u8>>` gains
 `captures(none)` on its writer only in its own module after the thin link.
 `serialize_entry`'s module imports it without that attribute. Sharing the
-codegen unit is necessary in this sweep but not sufficient, as the 3-CGU
-build shows.
+codegen unit is necessary in this sweep but not sufficient: 1, 2 and 3
+units share it and give 200, 198 and 188 B.
 
 Exploratory builds of an earlier rendering of this source showed that
 `-Ccodegen-units` 16, 32, 64 and 256 reproduce all three FDEs, while 1, 2,
@@ -363,10 +404,13 @@ sharing per copy.
   12 and 16 codegen units gave 80, 177 or 198 B. With the payload moved to
   its own module or into `action`, 8, 16 and 32 units gave 195, 198 or
   341 B.
-- For noop, every function on the path to the Keccak helper is now
-  byte-matched: `0x36aa9a0 -> 0x36b1600 -> 0x471c040 -> {0x3d4f6d0,
-  0x41b1ac0 -> 0x41c6110, 0x41aba50}`. `0x41c6110`, `0x3d4f6d0` and
-  `0x41aba50` are matched by other packets.
+- For noop, every function on the path to the Keccak helper is
+  byte-matched by some build: `0x36aa9a0 -> 0x36b1600 -> 0x471c040 ->
+  {0x3d4f6d0, 0x41b1ac0 -> 0x41c6110, 0x41aba50}`. No single tested build
+  reproduces them all: `0x41b1ac0` comes only from the 5-CGU entry-context
+  build, which gives 241 B for `0x471c040` and 1,271 B for `0x41c6110`.
+  `0x41c6110`, `0x3d4f6d0` and `0x41aba50` are also matched by other
+  packets.
 - Payload side: two of the 86 `call` targets are matched by other packets.
   `MultiSig` (arm 52, `0x3c26bf0`) is in `RE-005-i3912-multisig-tagged-rmp`;
   `ScheduleCancel` (arm 18, `0x44c4360`) is in

@@ -33,6 +33,9 @@ registry: 0x36ab7f0 already registered as node115-fp-i3912-tagged-arm-validator-
 windows.json: 3 pending rows
 main build placement: serialize_entry cgu.07; write_str cgu.03,cgu.03; do_reserve_and_handle cgu.04
 entry-context build placement: serialize_entry cgu.2; write_str cgu.2,cgu.2; do_reserve_and_handle cgu.1
+main build reproduces 8/10 profiled functions; not: 0x41b1ac0 (222 B vs 219 B), 0x46d72c0 (198 B vs 201 B)
+entry-context build reproduces 3/10 profiled functions; not: 0x36ab7f0 (575 B vs 284 B), 0x471c040 (241 B vs 283 B), 0x41c6110 (536/1271 B vs 1270 B), 0x41c6610 (536/1271 B vs 532 B), 0x3d4f6d0 (672 B vs 713 B), 0x41aba50 (457 B vs 438 B), 0x46d72c0 (198 B vs 201 B)
+cgu_sweep.tsv: serialize_entry 0x41b1ac0 is reproduced only at [5] codegen units; no build at 1-16 or 32 units reproduces it together with its caller 0x471c040 or either write_str callee (0x41c6110, 0x41c6610); 6 mutated profiles and sweep rows claiming one rejected
 unmatched 0x46d72c0 (201 B): the 198 B rebuild equals 2 other FDE(s) outside its call fields: 0x2917f90 (called from 0x2bcf696 in 0x2bce570), 0x53cd190 (called from 0x4d85526 in 0x4d84400); one flipped byte matches none
 noop vectors: 16 preimages from the rebuilt arm-0 encoding 81a474797065a46e6f6f70 match RE-005-node115-action-signing/noop.tsv connection ids and EIP-712 digests; 48 corrupted preimages rejected
 [exit 0]
@@ -43,6 +46,31 @@ arm table re-derived from node #115: 92 arms {'unit-struct': 3, 'call': 86, 'nic
 negative controls rejected: 1260 non-relocation byte flips, 481 +8 relocation shifts, 4 extent truncations, 372 literal mutations, 1 Location mutation, 91 jump-table swaps, 1 arm-table swap
 registry: 0x36ab7f0 already registered as node115-fp-i3912-tagged-arm-validator-l1-stream-36ab7f0 (same extent and digest)
 windows.json: 3 pending rows
+main build reproduces 8/10 profiled functions; not: 0x41b1ac0 (222 B vs 219 B), 0x46d72c0 (198 B vs 201 B)
+entry-context build reproduces 3/10 profiled functions; not: 0x36ab7f0 (575 B vs 284 B), 0x471c040 (241 B vs 283 B), 0x41c6110 (536/1271 B vs 1270 B), 0x41c6610 (536/1271 B vs 532 B), 0x3d4f6d0 (672 B vs 713 B), 0x41aba50 (457 B vs 438 B), 0x46d72c0 (198 B vs 201 B)
+cgu_sweep.tsv: serialize_entry 0x41b1ac0 is reproduced only at [5] codegen units; no build at 1-16 or 32 units reproduces it together with its caller 0x471c040 or either write_str callee (0x41c6110, 0x41c6610); 6 mutated profiles and sweep rows claiming one rejected
 unmatched 0x46d72c0 (201 B): the 198 B rebuild equals 2 other FDE(s) outside its call fields: 0x2917f90 (called from 0x2bcf696 in 0x2bce570), 0x53cd190 (called from 0x4d85526 in 0x4d84400); one flipped byte matches none
 noop vectors: 16 preimages from the rebuilt arm-0 encoding 81a474797065a46e6f6f70 match RE-005-node115-action-signing/noop.tsv connection ids and EIP-712 digests; 48 corrupted preimages rejected
+[exit 0]
+
+$ bash research/work-items/RE-005-node115-action-serialize-dispatch/cgu_sweep.sh work/re005-action-serialize/build
+rustc 1.95.0 (59807616e 2026-04-14)
+codegen units 1 profiled
+codegen units 2 profiled
+codegen units 3 profiled
+codegen units 4 profiled
+codegen units 5 profiled
+codegen units 6 profiled
+codegen units 7 profiled
+codegen units 8 profiled
+codegen units 9 profiled
+codegen units 10 profiled
+codegen units 11 profiled
+codegen units 12 profiled
+codegen units 13 profiled
+codegen units 14 profiled
+codegen units 15 profiled
+codegen units 16 profiled
+codegen units 32 profiled
+cgu_sweep.tsv rewritten from work/re005-action-serialize/build/cgu_sweep.tsv
 [exit 0]

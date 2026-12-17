@@ -7,6 +7,7 @@ Static reads of the pinned ELF only; nothing here executes the node.
   python3 verify.py --build-dir DIR    also re-extract the four rebuilds made by build.sh DIR
   python3 verify.py --generate --build-dir DIR
                                        rewrite records.json and rebuilt.bin from DIR/{1,2,ctx-1,ctx-2}
+  python3 verify.py --profile N DIR    print the cgu_sweep.tsv rows of one build (cgu_sweep.sh)
 """
 from __future__ import annotations
 
@@ -126,6 +127,24 @@ UNMATCHED = [
              '(called by 0x471c040); in the 16-CGU build it re-checks the compound state after the '
              'known-length key write; the entry-context build reproduces it (record 4)'},
 ]
+# Functions profiled in every build (size, codegen unit, relocation-qualified or not): the packet's four
+# FDEs, the other functions on the noop path (0x471c040 -> write_map_len, serialize_entry -> write_str x2,
+# MaybeUnknownLengthCompound::end; write_str 0x41c6610 -> do_reserve_and_handle) and ReassessFees.
+PROFILE = [
+    ('Action::serialize', DISPATCH, ('..action..Action$GT$9serialize17h',)),
+    ('ValidatorL1StreamAction::serialize', 0x36AB7F0, ('..action..ValidatorL1StreamAction$GT$9serialize17h',)),
+    ('TaggedSerializer::serialize_unit_struct', UNIT_STRUCT, SPECS[2]['symbol']),
+    ('SerializeMap::serialize_entry::<str, str>', 0x41B1AC0, ('SerializeMap15serialize_entry',)),
+    ('rmp::encode::write_str (serializer)', 0x41C6110, ('3rmp6encode3str9write_str17h',)),
+    ('rmp::encode::write_str (Vec<u8> buffer)', 0x41C6610, ('3rmp6encode3str9write_str17h',)),
+    ('rmp::encode::write_map_len', 0x3D4F6D0, ('3rmp6encode13write_map_len17h',)),
+    ('MaybeUnknownLengthCompound::end', 0x41ABA50, ('MaybeUnknownLengthCompound', 'SerializeMap$GT$3end17h')),
+    ('RawVec::do_reserve_and_handle', 0x43BD910, ('21do_reserve_and_handle17h',)),
+    ('ReassessFeesAction::serialize', 0x46D72C0, UNMATCHED[0]['symbol']),
+]
+ENTRY, ENTRY_CALLER, ENTRY_CALLEES = '0x41b1ac0', '0x471c040', ('0x41c6110', '0x41c6610')
+SWEEP_CGUS = list(range(1, 17)) + [32]
+SWEEP_COLUMNS = ['codegen_units', 'start_va', 'function', 'target_bytes', 'compiled', 'matched']
 
 
 def sha(data: bytes) -> str:
@@ -550,6 +569,75 @@ def cgu_placement(funcs: list[dict]) -> dict:
                       for f in funcs if v in f['symbol']) for k, v in parts.items()}
 
 
+def build_profile(node: Node, funcs: list[dict]) -> list[dict]:
+    """Every compiled instance of each PROFILE function: size and codegen unit, and whether any instance
+    is relocation-qualified against the node #115 FDE."""
+    text = node.by_name['.text']
+    shift = text['offset'] - text['address']
+    out = []
+    for name, start, parts in PROFILE:
+        end = node.frames[start]['end']
+        tbody = node.data[start + shift:end + shift]
+        hits = sorted((f for f in funcs if all(p in f['symbol'] for p in parts)),
+                      key=lambda f: (len(f['body']), f['object']))
+        require(all(f['object'].startswith('re005_action_serialize.re005_action_serialize.') for f in hits),
+                f'{name}: instance outside the comparison crate')
+        matched = any(len(f['body']) == len(tbody) and
+                      byte_progress.compare(f['body'], tbody, plain(f['relocs']))['relocation_qualified']
+                      for f in hits)
+        out.append({'start_va': hex(start), 'function': name, 'target_bytes': end - start,
+                    'compiled': [{'bytes': len(f['body']),
+                                  'cgu': 'cgu.' + re.search(r'-cgu\.(\d+)\.', f['object']).group(1)} for f in hits],
+                    'matched': matched})
+    return out
+
+
+def profile_rows(profile: list[dict], cgus: int) -> list[dict]:
+    return [{'codegen_units': str(cgus), 'start_va': p['start_va'], 'function': p['function'],
+             'target_bytes': str(p['target_bytes']),
+             'compiled': ','.join(f'{c["bytes"]}@{c["cgu"]}' for c in p['compiled']) or '-',
+             'matched': 'yes' if p['matched'] else 'no'} for p in profile]
+
+
+def check_profiles(doc: dict) -> dict:
+    """The committed builds: which noop-path functions each one reproduces."""
+    profiles = doc['build_profiles']
+    require(sorted(profiles) == sorted(BUILDS), 'build profiles')
+    every = [hex(start) for _, start, _ in PROFILE]
+    hit = {}
+    for name, prof in profiles.items():
+        require([p['start_va'] for p in prof] == every and all(p['compiled'] for p in prof), f'{name} profile rows')
+        hit[name] = {p['start_va'] for p in prof if p['matched']}
+    for spec in SPECS:  # each claimed record comes from a build that reproduces it
+        require(hex(spec['start']) in hit[spec.get('build', 'main')], f'{spec["id"]} not matched in its build')
+    # 16 CGUs: everything except serialize_entry (222 B) and ReassessFees (198 B).
+    require(hit['main'] == set(every) - {ENTRY, hex(UNMATCHED[0]['start'])}, 'main build profile')
+    # 5 CGUs: serialize_entry, but neither its caller 0x471c040 nor either write_str callee.
+    require(ENTRY in hit['entry-context'] and not hit['entry-context'] & {ENTRY_CALLER, *ENTRY_CALLEES},
+            'entry-context build profile')
+    return hit
+
+
+def check_sweep(doc: dict, rows: list[dict]) -> list[int]:
+    """cgu_sweep.tsv: the entry-context source at 1-16 and 32 codegen units (cgu_sweep.sh)."""
+    by = {}
+    for r in rows:
+        require(list(r) == SWEEP_COLUMNS, 'sweep columns')
+        by.setdefault(int(r['codegen_units']), []).append(r)
+    require(sorted(by) == SWEEP_CGUS, 'sweep codegen-unit counts')
+    every = [hex(start) for _, start, _ in PROFILE]
+    entry_hits = []
+    for n, rs in sorted(by.items()):
+        require([r['start_va'] for r in rs] == every, f'sweep rows at {n} codegen units')
+        hit = {r['start_va'] for r in rs if r['matched'] == 'yes'}
+        if ENTRY in hit:
+            entry_hits.append(n)
+        # No tested build reproduces serialize_entry together with its caller or a write_str callee.
+        require(not (ENTRY in hit and hit & {ENTRY_CALLER, *ENTRY_CALLEES}), f'sweep row {n}: consistent build')
+    require(by[5] == profile_rows(doc['build_profiles']['entry-context'], 5), 'sweep row 5 is not the entry-context build')
+    return entry_hits
+
+
 def same_shape_fdes(node: Node, body: bytes, offsets: list[int]) -> list[dict]:
     """node #115 FDEs of len(body) equal to body outside the rel32 call fields at offsets."""
     from capstone import CS_ARCH_X86, CS_MODE_64, Cs
@@ -636,6 +724,10 @@ def generate(build: Path) -> None:
             entry.update(compiled_hex=fn['body'].hex(), compiled_call_offsets=offsets,
                          same_shape_fdes=same_shape_fdes(node, fn['body'], offsets))
         unmatched.append(entry)
+    profiles = {}
+    for name, (f1, f2) in funcs.items():
+        profiles[name] = build_profile(node, f1)
+        require(build_profile(node, f2) == profiles[name], f'{name} rebuilds profile differently')
     (PACKET / 'rebuilt.bin').write_bytes(bytes(rebuilt))
     write_tsv(PACKET / 'vectors.tsv', VECTOR_COLUMNS, noop_vectors(tables['rows']))
     doc = {
@@ -645,7 +737,7 @@ def generate(build: Path) -> None:
         'entry_context': entry_context_header(),
         'rebuilt_sha256': sha(bytes(rebuilt)), 'rebuilt_bytes': len(rebuilt),
         'arm_kinds': tables['kinds'], 'jump_table': jump, 'records': records, 'unmatched': unmatched,
-        'summary': summary(records)}
+        'build_profiles': profiles, 'summary': summary(records)}
     (PACKET / 'records.json').write_text(json.dumps(doc, indent=2) + '\n', encoding='utf-8')
     (PACKET / 'windows.json').write_text(json.dumps(registry_windows(doc), indent=2) + '\n', encoding='utf-8')
     print(f'generated records.json and rebuilt.bin ({len(rebuilt)} B) from {build}')
@@ -821,12 +913,28 @@ def verify(build: Path | None) -> None:
             bad[next(k for k in range(len(body)) if all(not o <= k < o + 4 for o in u['compiled_call_offsets']))] ^= 1
             require(not same_shape_fdes(node, bytes(bad), u['compiled_call_offsets']), 'flipped shape accepted')
             same_shape.append((u, found))
+    hit = check_profiles(doc)
+    sweep = read_tsv(PACKET / 'cgu_sweep.tsv')
+    entry_hits = check_sweep(doc, sweep)
+    # Controls: a profile or sweep row claiming that serialize_entry's caller also matches is rejected.
+    for va in (ENTRY_CALLER, *ENTRY_CALLEES):
+        bad = json.loads(json.dumps(doc))
+        next(p for p in bad['build_profiles']['entry-context'] if p['start_va'] == va)['matched'] = True
+        bad_rows = [dict(r, matched='yes') if (r['codegen_units'], r['start_va']) == ('5', va) else r for r in sweep]
+        for fn, args in ((check_profiles, (bad,)), (check_sweep, (bad, bad_rows))):
+            try:
+                fn(*args)
+            except AssertionError:
+                counts['profiles'] = counts.get('profiles', 0) + 1
+            else:
+                raise AssertionError(f'{fn.__name__} accepted a consistent build with {va}')
     placement = {}
     if build is not None:
         for name, reps in BUILDS.items():
             for rep in reps:
                 funcs = build_functions(build / rep)
                 placement.setdefault(name, cgu_placement(funcs))
+                require(build_profile(node, funcs) == doc['build_profiles'][name], f'rebuild {rep} profile differs')
                 for spec, rec in zip(SPECS, doc['records']):
                     if spec.get('build', 'main') != name:
                         continue
@@ -868,6 +976,14 @@ def verify(build: Path | None) -> None:
     print(f'windows.json: {len(SPECS) - len(registered)} pending rows')
     for name, where in placement.items():
         print(f'{name} build placement: ' + '; '.join(f'{k} {",".join(v)}' for k, v in where.items()))
+    for name, prof in doc['build_profiles'].items():
+        print(f'{name} build reproduces {len(hit[name])}/{len(prof)} profiled functions; not: ' + ', '.join(
+            f'{p["start_va"]} ({"/".join(str(c["bytes"]) for c in p["compiled"])} B vs {p["target_bytes"]} B)'
+            for p in prof if not p['matched']))
+    print(f'cgu_sweep.tsv: serialize_entry {ENTRY} is reproduced only at {entry_hits} codegen units; no build at '
+          f'{SWEEP_CGUS[0]}-{SWEEP_CGUS[-2]} or {SWEEP_CGUS[-1]} units reproduces it together with its caller '
+          f'{ENTRY_CALLER} or either write_str callee ({", ".join(ENTRY_CALLEES)}); '
+          f'{counts["profiles"]} mutated profiles and sweep rows claiming one rejected')
     for u, found in same_shape:
         print(f'unmatched {u["start_va"]} ({u["target_bytes"]} B): the {u["compiled_bytes"]} B rebuild equals '
               f'{len(found)} other FDE(s) outside its call fields: ' + ', '.join(
@@ -882,7 +998,13 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--generate', action='store_true')
     ap.add_argument('--build-dir', type=Path)
+    ap.add_argument('--profile', nargs=2, metavar=('CGUS', 'BUILD'),
+                    help='print the cgu_sweep.tsv rows of one build directory (used by cgu_sweep.sh)')
     args = ap.parse_args()
+    if args.profile:
+        rows = profile_rows(build_profile(Node(), build_functions(Path(args.profile[1]))), int(args.profile[0]))
+        print('\n'.join('\t'.join(r[c] for c in SWEEP_COLUMNS) for r in rows))
+        return
     if args.generate:
         require(args.build_dir is not None, '--generate needs --build-dir')
         generate(args.build_dir)
