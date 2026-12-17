@@ -42,11 +42,10 @@ Only the canonical form is read: an action that leaves out the key is refused wi
 
 ## Limits
 
-- Nobody can act for a vault. A block with an action that names a vault (`vaultAddress`)
-  is still refused, see
-  [`RE-010-i11358-vault-address`](../RE-010-i11358-vault-address/README.md). So a vault holds USDC, but no orders or positions, and
-  its value changes only with what it is sent. A withdrawal never has to close anything.
-  `hl-node` refuses the block if a vault has a position or margin for orders.
+- The leader trades for a vault since
+  [`RE-010-i11358-vault-address`](../RE-010-i11358-vault-address/README.md). But a
+  withdrawal never closes anything here: `hl-node` refuses the block if a vault action
+  finds a position or margin for orders in the vault.
 - No vault is the parent of another. `NetChildVaultPositionsAction` is refused.
 - The price of the collateral and the fee routes belong to the state of trades. Without it
   a block with any of these actions is refused.
