@@ -608,6 +608,47 @@ impl ParsedCommand {
         let artifacts = GossipArtifacts::load(chain, verified)?;
         Ok(Some(NonValidatorStartup { chain, artifacts }))
     }
+
+    /// Mode 2 with local writer effects. The caller supplies the resolved
+    /// home, environment and store operations. A later root error can
+    /// leave hourly files behind. The caller controls the bind operation.
+    #[cfg(unix)]
+    pub async fn start_non_validator_with_output<L, F, E, R>(
+        self,
+        home: &str,
+        verified: impl FnOnce(
+            node_runtime::Chain,
+        ) -> Result<node_runtime::GossipArtifact, node_runtime::NodeError>,
+        bind: impl FnOnce(std::net::SocketAddr) -> F,
+        setting: impl FnOnce(&std::path::Path) -> Result<Option<bool>, E>,
+        visit: impl FnMut(&'static str),
+        aws: global_constants::AwsName,
+        clock: impl FnMut() -> chrono::NaiveDateTime,
+        draw: impl FnMut() -> u32,
+        open_rpc: impl FnOnce([u8; 3]) -> R,
+        contains_bucket: impl FnOnce(ChainName) -> bool,
+    ) -> Result<
+        Option<(NonValidatorGossip<L>, node_runtime::aux::AuxOutput<R>)>,
+        node_runtime::NodeError,
+    >
+    where
+        F: Future<Output = L>,
+    {
+        let Some(startup) = self.prepare_non_validator(verified)? else {
+            return Ok(None);
+        };
+        let settings = self.output_settings.expect("run output settings");
+        let directory = std::path::Path::new(home).join("hyperliquid_data");
+        startup
+            .bind_then_resolve(&directory, bind, setting, visit, || {
+                // 0x2aebb5c inserts zero at setter +0x18 before the writer flags.
+                node_runtime::aux::AuxOutput::open(
+                    settings, home, aws, false, clock, draw, open_rpc, contains_bucket,
+                )
+            })
+            .await
+            .map(Some)
+    }
 }
 
 /// Owned inputs for the next stage of mode-2 startup. The artifact
@@ -644,8 +685,24 @@ impl NonValidatorStartup {
         directory: &std::path::Path,
         bind: impl FnOnce(std::net::SocketAddr) -> F,
         setting: impl FnOnce(&std::path::Path) -> Result<Option<bool>, E>,
-        mut visit: impl FnMut(&'static str),
+        visit: impl FnMut(&'static str),
     ) -> Result<NonValidatorGossip<L>, node_runtime::NodeError>
+    where
+        F: Future<Output = L>,
+    {
+        self.bind_then_resolve(directory, bind, setting, visit, || ())
+            .await
+            .map(|(ready, ())| ready)
+    }
+
+    async fn bind_then_resolve<L, F, E, A>(
+        self,
+        directory: &std::path::Path,
+        bind: impl FnOnce(std::net::SocketAddr) -> F,
+        setting: impl FnOnce(&std::path::Path) -> Result<Option<bool>, E>,
+        mut visit: impl FnMut(&'static str),
+        open_output: impl FnOnce() -> A,
+    ) -> Result<(NonValidatorGossip<L>, A), node_runtime::NodeError>
     where
         F: Future<Output = L>,
     {
@@ -657,15 +714,18 @@ impl NonValidatorStartup {
             visit(node_runtime::VISOR_TIME_LOCK_DIR);
             visit(node_runtime::PUBLISHER_VISOR_TIME_LOCK_DIR);
         }
+        // 0x2aec025 retains the setter result at +0xb30 across 0x2aec151.
+        let output = open_output();
         // The mode-2 arm writes an absent vector at 0x2af06fd. An empty
         // supplied vector would take a different path at 0x5644ffc.
         let gossip =
             node_runtime::gossip_config::GossipStartup::resolve(directory, self.chain, None)?;
-        Ok(NonValidatorGossip {
+        let ready = NonValidatorGossip {
             listener,
             artifacts: self.artifacts,
             gossip,
-        })
+        };
+        Ok((ready, output))
     }
 }
 
