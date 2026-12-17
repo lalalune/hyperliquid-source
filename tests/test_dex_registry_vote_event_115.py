@@ -119,6 +119,18 @@ class DexRegistryVoteEvent115Tests(unittest.TestCase):
         self.assertEqual(node[offset], 0xE8)
         displacement = int.from_bytes(node[offset + 1:offset + 5], "little", signed=True)
         self.assertEqual(site + 5 + displacement, 0x5631820)
+    def test_only_lower_vote_instance_belongs_to_this_packet(self):
+        # The other instance is independently registered by action-dispatch.
+        # Only the lower caller may use this packet's evidence or body.
+        reg = byte_progress.load_registry(ROOT)
+        base = PACKET.relative_to(ROOT).as_posix()
+        owned = [w for w in reg["windows"] if w.get("evidence") == f"{base}/records.json"
+                 or w["source"]["path"] == f"{base}/bodies.bin"]
+        self.assertEqual([(w["start"], w["end"]) for w in owned], [(0x2C02DD0, 0x2C03083)])
+        self.assertFalse(any(w["component"] == "dex-registry" and
+                             w["start"] < 0x54F2DC3 and w["end"] > 0x54F2B10
+                             for w in reg["windows"]))
+
 
 if __name__ == "__main__":
     unittest.main()
