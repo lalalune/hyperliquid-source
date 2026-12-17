@@ -1,0 +1,45 @@
+RE-008 consensus async move block future drop glue 0x5a5c2e0 compiled-byte packet, raw log
+$ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 -B research/work-items/RE-008-node115-consensus-async-block-future-drop-bytes/rebuild.py --build
+    Finished `release` profile [optimized] target(s) in 3.23s
+    Finished `release` profile [optimized] target(s) in 2.92s
+    Finished `release` profile [optimized] target(s) in 3.96s
+    Finished `release` profile [optimized] target(s) in 20.80s
+{"bytes": 261, "equal_non_relocation_bytes": 201, "non_relocation_bytes": 201, "raw_equal_bytes": 224, "relocation_bytes": 60, "relocation_qualified": true}
+$ python3 -B research/work-items/RE-008-node115-consensus-async-block-future-drop-bytes/rebuild.py
+{"bytes": 261, "equal_non_relocation_bytes": 201, "non_relocation_bytes": 201, "raw_equal_bytes": 224, "relocation_bytes": 60, "relocation_qualified": true}
+$ python3 -B - (print records.json controls, callers, relocation destinations)
+0x5a5c2e0 0x5a5c3e5 _ZN4core3ptr80drop_in_place$LT$async_block_future_drop..outer..$u7b$$u7b$closure$u7d$$u7d$$GT$17h81b44010a2e08d57E
+ fde [{"start": 94749408, "end": 94749669, "lsda": 4096204, "section": ".text"}]
+ callers ['0x5a42d7f', '0x5a46a2f', '0x5a46f4f', '0x5a7bfa1', '0x5a7c356', '0x5a7c373', '0x5a7c486', '0x5a98f1d']
+ control {"name": "codegen-units=4", "source_length": 261, "same_length": true, "relocation_qualified": true}
+ control {"name": "codegen-units=1", "source_length": 512, "same_length": false, "relocation_qualified": null}
+ control {"name": "feature asyncfn: outer as an async fn", "source_length": 266, "same_length": false, "relocation_qualified": null}
+ reloc +31 source _ZN4core3ptr80drop_in_place$LT$async_block_future_drop..inner..$u7b$$u7b$closure$u7d$$u7d$$GT$17hd129576c517277e5E target direct 0x5a59800
+ reloc +39 source _ZN4core3ptr47drop_in_place$LT$async_block_future_drop..S$GT$17haaf90dcc5baf01deE target direct 0x5a4e6a0
+ reloc +59 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h02e0cdd22e2d9480E target slot 0x64e7208 RELATIVE addend 0x5a8c110
+ reloc +69 source _ZN4core3ptr47drop_in_place$LT$async_block_future_drop..S$GT$17haaf90dcc5baf01deE target direct 0x5a4e6a0
+ reloc +89 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h02e0cdd22e2d9480E target slot 0x64e7208 RELATIVE addend 0x5a8c110
+ reloc +108 source _ZN4core3ptr47drop_in_place$LT$async_block_future_drop..P$GT$17hfee772eb09ad8088E target direct 0x5a56e20
+ reloc +149 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h02e0cdd22e2d9480E target slot 0x64e7208 RELATIVE addend 0x5a8c110
+ reloc +161 source _ZN4core3ptr47drop_in_place$LT$async_block_future_drop..P$GT$17hfee772eb09ad8088E target direct 0x5a56e20
+ reloc +186 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h02e0cdd22e2d9480E target slot 0x64e7208 RELATIVE addend 0x5a8c110
+ reloc +198 source _ZN4core3ptr47drop_in_place$LT$async_block_future_drop..P$GT$17hfee772eb09ad8088E target direct 0x5a56e20
+ reloc +211 source _ZN4core3ptr47drop_in_place$LT$async_block_future_drop..S$GT$17haaf90dcc5baf01deE target direct 0x5a4e6a0
+ reloc +231 source _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h02e0cdd22e2d9480E target slot 0x64e7208 RELATIVE addend 0x5a8c110
+ reloc +243 source _ZN4core3ptr47drop_in_place$LT$async_block_future_drop..P$GT$17hfee772eb09ad8088E target direct 0x5a56e20
+ reloc +251 source _Unwind_Resume target direct 0x63f0a50
+ reloc +257 source _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup target slot 0x64df4c0 RELATIVE addend 0x1680cab
+$ python3 -B research/work-items/RE-008-node115-consensus-async-block-future-drop-bytes/rebuild.py --attribution
+caller 0x5a42d7f fde 0x5a42d10 0x5a42db9 []
+caller 0x5a46a2f fde 0x5a46a00 0x5a46b65 []
+caller 0x5a46f4f fde 0x5a46f20 0x5a47085 []
+caller 0x5a7bfa1 fde 0x5a7b2c0 0x5a7c4cc ['consensus/server.rs:142', 'consensus/server.rs:405', 'consensus/server.rs:481']
+caller 0x5a7c356 fde 0x5a7b2c0 0x5a7c4cc ['consensus/server.rs:142', 'consensus/server.rs:405', 'consensus/server.rs:481']
+caller 0x5a7c373 fde 0x5a7b2c0 0x5a7c4cc ['consensus/server.rs:142', 'consensus/server.rs:405', 'consensus/server.rs:481']
+caller 0x5a7c486 fde 0x5a7b2c0 0x5a7c4cc ['consensus/server.rs:142', 'consensus/server.rs:405', 'consensus/server.rs:481']
+caller 0x5a98f1d fde 0x5a98ea0 0x5a99034 []
+$ overlaps.py   (registry overlap check over research/byte-windows.json and shards; prints nothing when clean)

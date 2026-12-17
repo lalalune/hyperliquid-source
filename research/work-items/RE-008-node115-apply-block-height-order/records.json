@@ -1,0 +1,85 @@
+{
+ "apply_body": "0x5a04e40",
+ "apply_call_sites": {
+  "rayon_0x5443930": "0x54439ad",
+  "serial_0x59ec200": "0x59ec2a8"
+ },
+ "apply_site_order": [
+  "0x5a055b0",
+  "0x5a05fc9",
+  "0x5a06028",
+  "0x5a06064"
+ ],
+ "apply_site_roles": {
+  "0x5a055b0": "call 0x54897e0 (action dispatch -> staking writer)",
+  "0x5a05fc9": "call 0x5a07ec0 (layout-A step)",
+  "0x5a06028": "store NEW height to output buffer [rax+0x28], rax=[rsp+0x1b0]=out ptr",
+  "0x5a06064": "store NEW consensus_time to output buffer [rax+0x60] (+0x60/+0x68)"
+ },
+ "controls": {
+  "apply_staking_call_retargeted_at_0x5a055b0": "rejected: 0x5a055b0: call 0x5a04e40 != call 0x54897e0",
+  "digest_flip": "rejected: artifact SHA-256 mismatch",
+  "height_store_disp_0x28_to_0x20_at_0x5a06028": "rejected: 0x5a06028: mov qword ptr [rax + 0x20], rcx != mov qword ptr [rax + 0x28], rcx",
+  "layout_a_call_nopped_at_0x5a05fc9": "rejected: 0x5a05fc9: nop  != call 0x5a07ec0",
+  "out_ptr_load_slot_changed_at_0x5a06001": "rejected: 0x5a06001: mov rax, qword ptr [rax + rdi*4 + 1] != mov rax, qword ptr [rsp + 0x1b0]",
+  "staking_first_edge_retargeted_at_0x5489ea6": "rejected: 0x5489ea6: call 0x5a04e40 != call 0x5605ee0"
+ },
+ "dispatch_call_rows_not_catch": {
+  "0x5a055b0": [
+   "cleanup",
+   "0x5a063db"
+  ],
+  "0x5a05fc9": [
+   "cleanup",
+   "0x5a0658b"
+  ]
+ },
+ "edges": {
+  "apply->staking@0x5a055b0": "0x54897e0",
+  "bridge->apply@0x5618630": "0x5a04e40",
+  "rayon->bridge@0x54439ad": "0x56185e0",
+  "serial->bridge@0x59ec2a8": "0x56185e0",
+  "staking->0x5605ee0@0x5489ea6": "0x5605ee0"
+ },
+ "layout_a_consensus_time_stores": [
+  [
+   "0x5a083ee",
+   "0x60",
+   "rbx"
+  ],
+  [
+   "0x5a08506",
+   "0x60",
+   "rbx"
+  ]
+ ],
+ "live_record_reads_readonly": [
+  "0x5a04ebb",
+  "0x5a04ed7",
+  "0x5a07ed7",
+  "0x5a07ede"
+ ],
+ "record_offset_stores_in_apply": [
+  [
+   "0x5a06028",
+   "0x28",
+   "rax"
+  ],
+  [
+   "0x5a06064",
+   "0x60",
+   "rax"
+  ]
+ ],
+ "serial_install_stores_post_apply": [
+  "0x59ecd2d",
+  "0x59ecd72"
+ ],
+ "staking_dispatch_arg_record_slot": {
+  "lea_&record_slot": "0x5a04f5f",
+  "passed_rsi_at": "0x5a055a8",
+  "staking_loads_record": "0x54897fb"
+ },
+ "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "witness_instructions": 40
+}

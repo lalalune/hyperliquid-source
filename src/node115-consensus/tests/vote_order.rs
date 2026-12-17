@@ -23,9 +23,11 @@ fn header(key: u8, round: u64) -> PendingBlockHeader {
     }
 }
 fn vote(state: &mut HotStuffVoteState, round: u64) -> TryVoteOutcome<()> {
+    vote_in(state, &mut RoundState::new([1; 20], round))
+}
+fn vote_in(state: &mut HotStuffVoteState, rounds: &mut RoundState) -> TryVoteOutcome<()> {
     state.try_vote(
-        &RoundState::new([1; 20], round),
-        round,
+        rounds,
         &std::collections::BTreeSet::from([[1; 20]]),
         &Leader,
     )
@@ -70,11 +72,12 @@ fn failed_first_match_never_falls_through() {
                 .load_pending_ring(&[other.clone(), first.clone()], 1, 2)
                 .unwrap();
         }
+        let mut rounds = RoundState::new([1; 20], u64::MAX);
         assert_eq!(
-            vote(&mut state, u64::MAX),
+            vote_in(&mut state, &mut rounds),
             TryVoteOutcome::MissingTxBatch([6; 32])
         );
-        assert_eq!(state.last_voted_round, 0);
+        assert_eq!(rounds.last_voted_round, 0);
     }
 }
 #[test]

@@ -1,0 +1,95 @@
+{
+ "target": "artifacts/node/115/hl-node",
+ "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+ "source": "bodies.bin",
+ "records": [
+  {
+   "start": 57754032,
+   "end": 57754506,
+   "va": "0x37141b0",
+   "symbol": "l1_two_level_contains",
+   "source_offset": 0,
+   "source_body_sha256": "7ac73c35ac07e06fc8605dd950d9a8fd5af80ae4d0059b2c55bca3fbf7bbf398",
+   "target_body_sha256": "3bcb3970f9d2a7d59c35964845e9cc15c2b0bc64965d95b18d206dcaf1d6824f",
+   "relocations": [
+    {
+     "offset": 188,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 253,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 281,
+     "width": 4,
+     "type": 4,
+     "addend": -4
+    },
+    {
+     "offset": 330,
+     "width": 4,
+     "type": 9,
+     "addend": -4
+    }
+   ],
+   "destinations": [
+    {
+     "offset": 188,
+     "type": "R_X86_64_PLT32",
+     "target": "0x4551810",
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by",
+     "callee_bytes": 283
+    },
+    {
+     "offset": 253,
+     "type": "R_X86_64_PLT32",
+     "target": "0x4559a60",
+     "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16binary_search_by",
+     "callee_bytes": 455
+    },
+    {
+     "offset": 281,
+     "type": "R_X86_64_PLT32",
+     "target": "0x36dae30",
+     "symbol": "_ZN4core3ptr39drop_in_place$LT$node115_l1c..Error$GT$",
+     "callee_bytes": 842
+    },
+    {
+     "offset": 330,
+     "type": "R_X86_64_GOTPCREL",
+     "target": "0x64dfb50",
+     "symbol": "GOT slot for memcmp"
+    }
+   ],
+   "bytes": 474,
+   "raw_equal_bytes": 460,
+   "relocation_bytes": 16,
+   "non_relocation_bytes": 458,
+   "equal_non_relocation_bytes": 458,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "raw_difference_offsets": [
+    188,
+    189,
+    190,
+    253,
+    254,
+    255,
+    281,
+    282,
+    283,
+    284,
+    330,
+    331,
+    332,
+    333
+   ],
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}
