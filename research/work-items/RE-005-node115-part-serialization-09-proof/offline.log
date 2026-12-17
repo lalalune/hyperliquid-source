@@ -1,0 +1,160 @@
+RE-005 #3907 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 elftools 0.32
+FDE 4fbad90..4fbb008 141 instructions 4a5b944abd869caae825297d31713122eb729fb397707c4f5b447178f3a3a2b9
+FDE 5824840..5824b5b 195 instructions b6e022d43edcdff560d395a9eff26aae32df752863550d674cfdb449abfb4f4f
+FDE 5962770..59627d4 27 instructions 436267fe0b8d58157fde8875848e4f539e40277fe82360a5fae6486cd2c7fec6
+FDE 5963650..5963739 74 instructions 2f2072b8150471eda3ff36a70d029b609d17a224f93abbabb08ef5dc22659896
+58249d4 via 64e5028 -> 5962770
+59636cb via 64df588 -> 635a7a0
+rejected mutated default capacity 26215
+4fbaec1 488d15c89fe4ff lea rdx, [rip - 0x1b6038]
+4fbaec8 488d7c2448 lea rdi, [rsp + 0x48]
+4fbaecd 4c89fe mov rsi, r15
+4fbaed0 e86b998600 call 0x5824840
+5824851 4989d6 mov r14, rdx
+5824854 4989f7 mov r15, rsi
+5824857 4889fb mov rbx, rdi
+582485a 488d7c2418 lea rdi, [rsp + 0x18]
+582485f e8ecc9ffff call 0x5821250
+5824864 0fb6442418 movzx eax, byte ptr [rsp + 0x18]
+5824869 3c12 cmp al, 0x12
+5824878 b928000000 mov ecx, 0x28
+582487d 4c89e0 mov rax, r12
+5824880 48f7e1 mul rcx
+5824883 7013 jo 0x5824898
+5824885 49034720 add rax, qword ptr [r15 + 0x20]
+5824889 720d jb 0x5824898
+582488b 498b4f08 mov rcx, qword ptr [r15 + 8]
+582488f 49894720 mov qword ptr [r15 + 0x20], rax
+5824893 4839c8 cmp rax, rcx
+5824896 762f jbe 0x58248c7
+58248c7 4981fc66660000 cmp r12, 0x6666
+58248ce bd66660000 mov ebp, 0x6666
+58248d3 490f42ec cmovb rbp, r12
+58248d7 4d85e4 test r12, r12
+58248da 0f84ff000000 je 0x58249df
+58248e0 8d04ed00000000 lea eax, [rbp*8]
+58248e7 4c8d2c80 lea r13, [rax + rax*4]
+58248eb 4c89ef mov rdi, r13
+58248ee ff158cabcb00 call qword ptr [rip + 0xcbab8c]
+58248f4 4885c0 test rax, rax
+58248f7 0f84b5010000 je 0x5824ab2
+58248fd 48892c24 mov qword ptr [rsp], rbp
+5824901 4889442408 mov qword ptr [rsp + 8], rax
+5824906 48c744241000000000 mov qword ptr [rsp + 0x10], 0
+5824920 488b442408 mov rax, qword ptr [rsp + 8]
+5824925 488d0cad00000000 lea rcx, [rbp*4]
+582492d 4801e9 add rcx, rbp
+5824930 488b942480000000 mov rdx, qword ptr [rsp + 0x80]
+5824938 488954c820 mov qword ptr [rax + rcx*8 + 0x20], rdx
+582493d 0f28442460 movaps xmm0, xmmword ptr [rsp + 0x60]
+5824942 0f284c2470 movaps xmm1, xmmword ptr [rsp + 0x70]
+5824947 0f114cc810 movups xmmword ptr [rax + rcx*8 + 0x10], xmm1
+582494c 0f1104c8 movups xmmword ptr [rax + rcx*8], xmm0
+5824950 48ffc5 inc rbp
+5824953 48896c2410 mov qword ptr [rsp + 0x10], rbp
+5824958 49ffcc dec r12
+582495b 0f8498000000 je 0x58249f9
+5824985 41ffd6 call r14
+5824988 4c8b6c2438 mov r13, qword ptr [rsp + 0x38]
+582498d 0f10442418 movups xmm0, xmmword ptr [rsp + 0x18]
+5824992 0f104c2428 movups xmm1, xmmword ptr [rsp + 0x28]
+5824997 0f29442440 movaps xmmword ptr [rsp + 0x40], xmm0
+582499c 0f294c2450 movaps xmmword ptr [rsp + 0x50], xmm1
+58249a1 4d85ed test r13, r13
+58249a4 7472 je 0x5824a18
+58249c2 488b6c2410 mov rbp, qword ptr [rsp + 0x10]
+58249c7 483b2c24 cmp rbp, qword ptr [rsp]
+58249cb 0f854fffffff jne 0x5824920
+58249d1 4889e7 mov rdi, rsp
+58249d4 ff154e06cc00 call qword ptr [rip + 0xcc064e]
+58249da e941ffffff jmp 0x5824920
+58249df 48c7042400000000 mov qword ptr [rsp], 0
+58249e7 48c744240808000000 mov qword ptr [rsp + 8], 8
+58249f0 48c744241000000000 mov qword ptr [rsp + 0x10], 0
+58249f9 488b442410 mov rax, qword ptr [rsp + 0x10]
+58249fe 48894318 mov qword ptr [rbx + 0x18], rax
+5824a02 488b0424 mov rax, qword ptr [rsp]
+5824a06 48894308 mov qword ptr [rbx + 8], rax
+5824a0a 488b442408 mov rax, qword ptr [rsp + 8]
+5824a0f 48894310 mov qword ptr [rbx + 0x10], rax
+5824a13 c60312 mov byte ptr [rbx], 0x12
+5824a16 eb76 jmp 0x5824a8e
+596277a 488b37 mov rsi, qword ptr [rdi]
+596277d 488d0436 lea rax, [rsi + rsi]
+5962781 4883f805 cmp rax, 5
+5962785 41be04000000 mov r14d, 4
+596278b 4c0f43f0 cmovae r14, rax
+596278f 488b5708 mov rdx, qword ptr [rdi + 8]
+5962793 4889e7 mov rdi, rsp
+5962796 41b808000000 mov r8d, 8
+596279c 41b928000000 mov r9d, 0x28
+59627a2 4c89f1 mov rcx, r14
+59627a5 e8a60e0000 call 0x5963650
+59627aa 833c2401 cmp dword ptr [rsp], 1
+59627ae 7414 je 0x59627c4
+59627b0 488b442408 mov rax, qword ptr [rsp + 8]
+59627b5 48894308 mov qword ptr [rbx + 8], rax
+59627b9 4c8933 mov qword ptr [rbx], r14
+5963658 4c89c8 mov rax, r9
+596365b 4d89c7 mov r15, r8
+596365e 4989d0 mov r8, rdx
+5963661 4889fb mov rbx, rdi
+5963664 48f7e1 mul rcx
+5963667 4989c6 mov r14, rax
+596366a 0f90c0 seto al
+596366d 48b90000000000000080 movabs rcx, 0x8000000000000000
+5963677 4c29f9 sub rcx, r15
+596367a 4939ce cmp r14, rcx
+596367d 0f97c1 seta cl
+5963680 08c1 or cl, al
+5963682 41bc01000000 mov r12d, 1
+5963688 740d je 0x5963697
+5963697 4885f6 test rsi, rsi
+596369a 7437 je 0x59636d3
+596369c 4983ff11 cmp r15, 0x11
+59636a0 0f92c0 setb al
+59636a3 4d39f7 cmp r15, r14
+59636a6 0f96c1 setbe cl
+59636a9 84c8 test al, cl
+59636ab 7518 jne 0x59636c5
+59636c5 4c89c7 mov rdi, r8
+59636c8 4c89f6 mov rsi, r14
+59636cb ff15b7beb700 call qword ptr [rip + 0xb7beb7]
+59636d1 eb34 jmp 0x5963707
+5963707 4885c0 test rax, rax
+596370a 750e jne 0x596371a
+596370c 4c897b08 mov qword ptr [rbx + 8], r15
+5963710 b810000000 mov eax, 0x10
+5963715 eb0f jmp 0x5963726
+5963717 4c89f8 mov rax, r15
+596371a 48894308 mov qword ptr [rbx + 8], rax
+596371e b810000000 mov eax, 0x10
+5963723 4531e4 xor r12d, r12d
+5963726 4c893403 mov qword ptr [rbx + rax], r14
+596372a 4c8923 mov qword ptr [rbx], r12
+rustc 1.95.0 (59807616e 2026-04-14)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
+     Running unittests lib.rs (src/node115-attachment-reader/target/debug/deps/node115_attachment_reader-cd39555c91b3c4c4)
+
+running 5 tests
+test tests::equal_ids_preserve_both_rows_and_wire_order ... ok
+test tests::each_nested_failure_keeps_its_native_cursor_and_charge ... ok
+test tests::invalid_length_preserves_scalar_fast_and_slow_error_distinction ... ok
+test tests::exact_budget_and_unlimited_preserve_trailing_input ... ok
+test tests::precharge_overflow_and_late_blob_limit_have_different_commits ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/capacity.rs (src/node115-attachment-reader/target/debug/deps/capacity-4e4d0c797c35e6f1)
+
+running 2 tests
+test truncated_first_row_beyond_initial_capacity ... ok
+test returned_capacity_across_two_growths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+   Doc-tests node115_attachment_reader
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

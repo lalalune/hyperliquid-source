@@ -70,3 +70,35 @@ mod tests {
         );
     }
 }
+
+#[derive(Serialize)]
+pub struct DepositVote {
+    pub user: Address,
+    pub usd: u64,
+}
+
+#[test]
+fn same_payload_has_distinct_tracker_keys() {
+    let deposit = DepositVote {
+        user: Address([0xab; 20]),
+        usd: 42,
+    };
+    let withdrawal = WithdrawalVote {
+        destination: Address([0xab; 20]),
+        usd: 42,
+    };
+    assert_eq!(std::mem::offset_of!(DepositVote, usd), 0);
+    assert_eq!(std::mem::offset_of!(DepositVote, user), 8);
+    let json = serde_json::to_string_pretty(&deposit).unwrap();
+    assert_eq!(
+        json,
+        format!(
+            "{{\n  \"user\": \"0x{}\",\n  \"usd\": 42\n}}",
+            "ab".repeat(20)
+        )
+    );
+    assert_eq!(
+        serde_json::to_string_pretty(&withdrawal).unwrap(),
+        json.replace("\"user\"", "\"destination\"")
+    );
+}

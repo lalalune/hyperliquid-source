@@ -626,3 +626,536 @@ Ran 2 tests in 5.513s
 OK
 
 Isolated unittest discovery: 5 files attempted; 0 failed.
+Deposit extension on 662eb72ee7, replayed against dba82df53c
+python3 -B research/work-items/RE-011-i3917-bridge-withdrawal-json/verify.py --write
+RE-011-i3917-bridge-withdrawal-json a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Capstone 5.0.7
+cargo +1.95.0 rustc --offline --locked --release --bin votebin -- -Csave-temps
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_json v1.0.152 (work/tmpbnz1qsfz/serde_json)
+   Compiling itoa v1.0.19 (src/node-runtime/vendor/itoa-1.0.19)
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling withdrawal_json v0.1.0 (work/tmpbnz1qsfz)
+    Finished `release` profile [optimized] target(s) in 10.39s
+cargo +1.95.0 rustc --offline --locked --release --bin votebin -- -Csave-temps
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling serde_json v1.0.152 (work/tmp4ldjq90g/serde_json)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling itoa v1.0.19 (src/node-runtime/vendor/itoa-1.0.19)
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling withdrawal_json v0.1.0 (work/tmp4ldjq90g)
+    Finished `release` profile [optimized] target(s) in 7.75s
+0x1680e60 0x1680e72 rust-core node115-std-1680e60
+0x1681da0 0x1681db9 rust-core node115-std-1681da0
+0x1681e40 0x1681e59 rust-core node115-crypto-overflow-1681e40
+0x3ee7590 0x3ee7694 vendored-crates node115-re008-hex-3ee7590
+0x43bd910 0x43bd99e rust-alloc node115-coll-w12-43bd910
+0x4648c20 0x4648d22 vendored-crates node115-w20-serde-json-b-4648c20
+0x4713ba0 0x4713da8 vendored-crates node115-w5-thinlto-vendored-crates-4713ba0
+0x44d5f70..0x44d6233 overlaps: 1
+Two clean builds agree. Rejected 707 source flips, 18 redirects, 18 omissions, 18 shifted addends, 10 caller redirects, other body and swapped key.
+{'bytes': 707, 'raw_equal_bytes': 642, 'relocation_bytes': 72, 'non_relocation_bytes': 635, 'equal_non_relocation_bytes': 635, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [87, 88, 89, 90, 100, 101, 102, 201, 202, 203, 204, 222, 223, 224, 225, 238, 239, 240, 373, 374, 376, 445, 446, 447, 448, 529, 530, 531, 532, 565, 566, 567, 568, 584, 585, 586, 587, 591, 592, 593, 594, 602, 603, 605, 629, 630, 631, 632, 669, 670, 671, 684, 685, 686, 687, 690, 691, 693, 697, 698, 699, 700, 703, 704, 706], 'non_relocation_difference_offsets': []}
+0x1680e60 0x1680e72 rust-core node115-std-1680e60
+0x1681da0 0x1681db9 rust-core node115-std-1681da0
+0x1681e40 0x1681e59 rust-core node115-crypto-overflow-1681e40
+0x3ee7590 0x3ee7694 vendored-crates node115-re008-hex-3ee7590
+0x43bd910 0x43bd99e rust-alloc node115-coll-w12-43bd910
+0x4648c20 0x4648d22 vendored-crates node115-w20-serde-json-b-4648c20
+0x4713ba0 0x4713da8 vendored-crates node115-w5-thinlto-vendored-crates-4713ba0
+0x44d3d10..0x44d3fd3 overlaps: 0
+Two clean builds agree. Rejected 707 source flips, 18 redirects, 18 omissions, 18 shifted addends, 9 caller redirects, other body and swapped key.
+{'bytes': 707, 'raw_equal_bytes': 641, 'relocation_bytes': 72, 'non_relocation_bytes': 635, 'equal_non_relocation_bytes': 635, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [87, 88, 89, 90, 100, 101, 102, 201, 202, 203, 204, 222, 223, 224, 225, 238, 239, 240, 373, 374, 376, 445, 446, 447, 448, 529, 530, 531, 532, 565, 566, 567, 568, 584, 585, 586, 587, 591, 592, 593, 594, 602, 603, 605, 629, 630, 631, 632, 668, 669, 670, 671, 684, 685, 686, 687, 690, 691, 693, 697, 698, 699, 700, 703, 704, 706], 'non_relocation_difference_offsets': []}
+python3 -B research/work-items/RE-011-i3917-bridge-withdrawal-json/verify.py
+RE-011-i3917-bridge-withdrawal-json a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14) Capstone 5.0.7
+cargo +1.95.0 rustc --offline --locked --release --bin votebin -- -Csave-temps
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling serde_json v1.0.152 (work/tmp2dlhmrhb/serde_json)
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling itoa v1.0.19 (src/node-runtime/vendor/itoa-1.0.19)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling withdrawal_json v0.1.0 (work/tmp2dlhmrhb)
+    Finished `release` profile [optimized] target(s) in 11.34s
+cargo +1.95.0 rustc --offline --locked --release --bin votebin -- -Csave-temps
+   Compiling proc-macro2 v1.0.107 (src/node-runtime/vendor/proc-macro2-1.0.107)
+   Compiling quote v1.0.47 (src/node-runtime/vendor/quote-1.0.47)
+   Compiling unicode-ident v1.0.27 (src/node-runtime/vendor/unicode-ident-1.0.27)
+   Compiling serde_core v1.0.229 (src/node-runtime/vendor/serde_core-1.0.229)
+   Compiling zmij v1.0.23 (src/node-runtime/vendor/zmij-1.0.23)
+   Compiling serde_json v1.0.152 (work/tmpvot_5_n6/serde_json)
+   Compiling serde v1.0.229 (src/node-runtime/vendor/serde-1.0.229)
+   Compiling itoa v1.0.19 (src/node-runtime/vendor/itoa-1.0.19)
+   Compiling memchr v2.8.3 (src/node-runtime/vendor/memchr-2.8.3)
+   Compiling syn v3.0.10 (src/node-runtime/vendor/syn-3.0.10)
+   Compiling serde_derive v1.0.229 (src/node-runtime/vendor/serde_derive-1.0.229)
+   Compiling withdrawal_json v0.1.0 (work/tmpvot_5_n6)
+    Finished `release` profile [optimized] target(s) in 9.75s
+0x1680e60 0x1680e72 rust-core node115-std-1680e60
+0x1681da0 0x1681db9 rust-core node115-std-1681da0
+0x1681e40 0x1681e59 rust-core node115-crypto-overflow-1681e40
+0x3ee7590 0x3ee7694 vendored-crates node115-re008-hex-3ee7590
+0x43bd910 0x43bd99e rust-alloc node115-coll-w12-43bd910
+0x4648c20 0x4648d22 vendored-crates node115-w20-serde-json-b-4648c20
+0x4713ba0 0x4713da8 vendored-crates node115-w5-thinlto-vendored-crates-4713ba0
+0x44d5f70..0x44d6233 overlaps: 1
+Two clean builds agree. Rejected 707 source flips, 18 redirects, 18 omissions, 18 shifted addends, 10 caller redirects, other body and swapped key.
+{'bytes': 707, 'raw_equal_bytes': 642, 'relocation_bytes': 72, 'non_relocation_bytes': 635, 'equal_non_relocation_bytes': 635, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [87, 88, 89, 90, 100, 101, 102, 201, 202, 203, 204, 222, 223, 224, 225, 238, 239, 240, 373, 374, 376, 445, 446, 447, 448, 529, 530, 531, 532, 565, 566, 567, 568, 584, 585, 586, 587, 591, 592, 593, 594, 602, 603, 605, 629, 630, 631, 632, 669, 670, 671, 684, 685, 686, 687, 690, 691, 693, 697, 698, 699, 700, 703, 704, 706], 'non_relocation_difference_offsets': []}
+0x1680e60 0x1680e72 rust-core node115-std-1680e60
+0x1681da0 0x1681db9 rust-core node115-std-1681da0
+0x1681e40 0x1681e59 rust-core node115-crypto-overflow-1681e40
+0x3ee7590 0x3ee7694 vendored-crates node115-re008-hex-3ee7590
+0x43bd910 0x43bd99e rust-alloc node115-coll-w12-43bd910
+0x4648c20 0x4648d22 vendored-crates node115-w20-serde-json-b-4648c20
+0x4713ba0 0x4713da8 vendored-crates node115-w5-thinlto-vendored-crates-4713ba0
+0x44d3d10..0x44d3fd3 overlaps: 1
+Two clean builds agree. Rejected 707 source flips, 18 redirects, 18 omissions, 18 shifted addends, 9 caller redirects, other body and swapped key.
+{'bytes': 707, 'raw_equal_bytes': 641, 'relocation_bytes': 72, 'non_relocation_bytes': 635, 'equal_non_relocation_bytes': 635, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [87, 88, 89, 90, 100, 101, 102, 201, 202, 203, 204, 222, 223, 224, 225, 238, 239, 240, 373, 374, 376, 445, 446, 447, 448, 529, 530, 531, 532, 565, 566, 567, 568, 584, 585, 586, 587, 591, 592, 593, 594, 602, 603, 605, 629, 630, 631, 632, 668, 669, 670, 671, 684, 685, 686, 687, 690, 691, 693, 697, 698, 699, 700, 703, 704, 706], 'non_relocation_difference_offsets': []}
+set -e
+d=research/work-items/RE-011-i3917-bridge-withdrawal-json
+export CARGO_TARGET_DIR="$PWD/work/withdrawal-json-tests"
+cargo +1.95.0 test --offline --locked --manifest-path "$d/Cargo.toml"
+cargo +1.95.0 test --offline --locked --manifest-path src/bridge/Cargo.toml
+python3 -B -m unittest tests.test_bridge_closure_115 -v
+   Compiling withdrawal_json v0.1.0 (research/work-items/RE-011-i3917-bridge-withdrawal-json)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.23s
+     Running unittests lib.rs (work/withdrawal-json-tests/debug/deps/withdrawal_json-5cda0d1c8597d50c)
+
+running 3 tests
+test tests::layout_and_zero_vote ... ok
+test same_payload_has_distinct_tracker_keys ... ok
+test tests::nested_max_and_leading_zero ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running unittests main.rs (work/withdrawal-json-tests/debug/deps/votebin-707e7f9274fbe0a0)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests withdrawal_json
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+warning: unused import: `read_aws_name_fallback`
+ --> src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+   Compiling node115-bridge-request-abi v0.1.0 (src/node115-bridge-request-abi)
+   Compiling bridge v0.1.0 (src/bridge)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 8.14s
+     Running unittests src/lib.rs (work/withdrawal-json-tests/debug/deps/bridge-7ec383ebc982520c)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/agent_builder.rs (work/withdrawal-json-tests/debug/deps/agent_builder-65f04b7f04481209)
+
+running 3 tests
+test caller_tests_nonzero_without_assuming_the_producers_tag_range ... ok
+test native_layout_and_chain_selection ... ok
+test missing_registry_entry_panics_before_encoding - should panic ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/bridge_request_abi_emulated.rs (work/withdrawal-json-tests/debug/deps/bridge_request_abi_emulated-bf68f158b54aa95f)
+
+running 2 tests
+test all_8_bridge_request_tags_match_interpreted_node115_inner_hash ... ok
+test to_agent_payload_matches_interpreted_node115_across_all_4_chains ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/deposit_votes_emulated.rs (work/withdrawal-json-tests/debug/deps/deposit_votes_emulated-4453881edb6ed853)
+
+running 2 tests
+test every_interpreted_vote_is_reproduced ... ok
+test a_voter_has_a_bounded_number_of_open_reports ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.64s
+
+     Running tests/epoch_finalization.rs (work/withdrawal-json-tests/debug/deps/epoch_finalization-6c3bccaaa070548d)
+
+running 3 tests
+test reweight_before_insert_and_overflow ... ok
+test errors_precede_request_miss ... ok
+test last_key_wins_and_exact_two_thirds_stays_pending ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finalization_replay.rs (work/withdrawal-json-tests/debug/deps/finalization_replay-5e56a216f8ffaea3)
+
+running 2 tests
+test membership_change_cannot_itself_finalize ... ok
+test absent_after_removal_returns_lookup_error ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finalize_members.rs (work/withdrawal-json-tests/debug/deps/finalize_members-1cac308d70b39b6f)
+
+running 4 tests
+test epoch_set_compares_members_and_epoch ... ok
+test insertion_order_does_not_matter ... ok
+test row_layout ... ok
+test every_row_and_field_counts ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/finalize_set.rs (work/withdrawal-json-tests/debug/deps/finalize_set-edac2a263a398e27)
+
+running 7 tests
+test active_and_older_epochs_are_accepted_without_a_vote ... ok
+test signer_failure_precedes_every_other_check ... ok
+test decision_advances_the_epoch_then_prunes ... ok
+test set_check_precedes_the_recorded_lookup ... ok
+test lookup_failure_is_returned_unchanged ... ok
+test undecided_vote_keeps_the_epoch ... ok
+test members_and_epoch_must_both_match ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finalize_vote.rs (work/withdrawal-json-tests/debug/deps/finalize_vote-3e9f274d50507e60)
+
+running 7 tests
+test action_layout_matches_native_input ... ok
+test keys_order_by_address_before_word ... ok
+test undecided_vote_changes_no_other_table ... ok
+test amount_gate_precedes_signer_lookup ... ok
+test decision_supplies_the_key_and_hash_for_later_steps ... ok
+test signer_failure_precedes_pending_lookup ... ok
+test every_request_field_must_match_before_a_vote ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finalized_withdrawal.rs (work/withdrawal-json-tests/debug/deps/finalized_withdrawal-9721104c764be996)
+
+running 8 tests
+test conversions_match_independent_f64_expectations ... ok
+test amount_gate_precedes_the_state_step ... ok
+test composed_with_the_vote_model_only_the_deciding_vote_records ... ok
+test errors_are_forwarded_whole_before_the_decision_flag ... ok
+test only_flag_value_one_is_a_decision ... ok
+test panic_text_uses_the_display_form ... ok
+test decision_records_one_withdraw_delta_from_native_lanes ... ok
+test missing_perp_dex_panics_on_a_decision - should panic ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/finalized_withdrawal_emulated.rs (work/withdrawal-json-tests/debug/deps/finalized_withdrawal_emulated-fdb481d51aa304ef)
+
+running 2 tests
+test comparison_detects_single_field_changes ... ok
+test model_matches_all_three_interpreted_instantiations ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/finished_flat.rs (work/withdrawal-json-tests/debug/deps/finished_flat-1da74472e7fe23a9)
+
+running 7 tests
+test full_hit_precedes_conversion_and_growth_only_on_miss ... ok
+test prune_compares_signed_then_unsigned_words_in_both_forms ... ok
+test present_return_replaces_wrapped_value_and_preserves_caller_payload ... ok
+test prune_wrapped_ring_preserves_head_on_every_retention_mask ... ok
+test prune_demotes_only_below_32_into_an_exactly_full_ring ... ok
+test promote_wrapped_rows_and_exchange_tree_values ... ok
+test full_ring_every_head_and_insertion_rank ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.87s
+
+     Running tests/fresh_finalization.rs (work/withdrawal-json-tests/debug/deps/fresh_finalization-90e3e113170ac1ef)
+
+running 2 tests
+test quorum_promotes_then_replay_misses ... ok
+test gates_and_post_decision_panic ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/hard_quorum.rs (work/withdrawal-json-tests/debug/deps/hard_quorum-86f8b9a19d31a68a)
+
+running 4 tests
+test missing_key_leaves_the_tracker_alone ... ok
+test no_voter_gives_an_empty_set ... ok
+test open_or_unvoted_entries_are_still_removed ... ok
+test reports_only_the_selected_value ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/integration.rs (work/withdrawal-json-tests/debug/deps/integration-7c4cf3d3b729d0fe)
+
+running 7 tests
+test all_8_bridge_request_tags_encode_exact_abi_layouts ... ok
+test bridge_withdrawal_mutation_boundary_and_corruption_cases ... ok
+test canonical_arbitrum_contracts_and_bridge2_balance_guard ... ok
+test parameter_changes_keep_two_independent_zero_extended_words ... ok
+test request_withdrawal_tag5_matches_micro_crate_and_synthetic_keccak_vector ... ok
+test eth_event_all_variants_msgpack_boundaries_and_empty_abi_arrays ... ok
+test eth_event_wire_and_mutation_state_join_cleanly ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/invalidation_messages.rs (work/withdrawal-json-tests/debug/deps/invalidation_messages-9e37eb38ab793ead)
+
+running 1 test
+test invalidation_messages_are_individual_fixed_words_in_input_order ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ledger_drain_freeze_flag_emulated.rs (work/withdrawal-json-tests/debug/deps/ledger_drain_freeze_flag_emulated-0e0996d22b89e151)
+
+running 2 tests
+test drain_and_collector_receive_box_offset_0x7c0 ... ok
+test freeze_flag_matches_every_interpreted_row ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ledger_recorder_constructor_emulated.rs (work/withdrawal-json-tests/debug/deps/ledger_recorder_constructor_emulated-70d43115d28b4a10)
+
+running 3 tests
+test misc_events_rows_cover_every_mode_and_the_absent_recorder ... ok
+test recorder_slots_match_the_interpreted_constructor ... ok
+test recording_ledger_new_matches_the_misc_events_slot_and_shift ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/ledger_recorder_drain_emulated.rs (work/withdrawal-json-tests/debug/deps/ledger_recorder_drain_emulated-edb7b48c6d03a63f)
+
+running 2 tests
+test drained_records_are_the_collector_rows_in_order ... ok
+test drain_block_matches_the_interpreted_drain ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/ledger_recorder_emulated.rs (work/withdrawal-json-tests/debug/deps/ledger_recorder_emulated-a83140b14705efd4)
+
+running 3 tests
+test composed_with_the_action_body_the_recorder_receives_the_withdraw_record ... ok
+test model_matches_the_interpreted_collector_and_recorder ... ok
+test shifted_local_time_follows_the_clock_rows ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/quorum_rules.rs (work/withdrawal-json-tests/debug/deps/quorum_rules-0d74889cdaa87b9a)
+
+running 4 tests
+test both_forms_iterate_in_key_order ... ok
+test only_the_ordinary_rule_counts_without_hard_voters ... ok
+test the_hard_rule_can_still_fail ... ok
+test both_map_forms_give_the_same_voters ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/raw_signature_tracker.rs (work/withdrawal-json-tests/debug/deps/raw_signature_tracker-e0d4acbc2c45935d)
+
+running 8 tests
+test an_already_quorate_set_records_without_deciding ... ok
+test guards_before_the_entry_leave_state_untouched ... ok
+test decided_entries_reject_other_values_and_accept_late_votes ... ok
+test finalized_withdrawal_vote_runs_followups_once ... ok
+test repeated_votes_and_split_values_do_not_combine ... ok
+test handoff_with_zero_tag_reaches_no_voter ... ok
+test decision_needs_a_strict_two_thirds_stake_crossing ... ok
+test outstanding_vote_limit_applies_only_to_new_pairs ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/serialize.rs (work/withdrawal-json-tests/debug/deps/serialize-3b348e876375841c)
+
+running 1 test
+test every_state_writer_failure_stops_at_the_observed_call ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/small_map.rs (work/withdrawal-json-tests/debug/deps/small_map-9845b227e5460262)
+
+running 10 tests
+test a_flat_entry_names_the_sorted_place ... ok
+test insert_and_entry_promote_replace_and_shrink ... ok
+test one_row_below_the_limit_stays_flat ... ok
+test a_small_tree_turns_flat_before_the_lookup ... ok
+test flat_rows_keep_their_order ... ok
+test a_full_flat_map_grows_only_for_a_new_key ... ok
+test retain_filters_flat_and_tree_and_flattens_small_tree ... ok
+test a_tree_turns_flat_below_32_rows ... ok
+test a_missing_flat_key_changes_nothing ... ok
+test a_missing_key_also_turns_a_small_tree_flat ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/state_machine.rs (work/withdrawal-json-tests/debug/deps/state_machine-7173d0d69cde7ee5)
+
+running 6 tests
+test a_finished_deposit_is_credited_once ... ok
+test bridge2_field_offsets_match_node115_serializer_layout ... ok
+test quorum_strict_two_thirds_and_u128_overflow_boundaries ... ok
+test validator_epoch_crossing_after_reweight ... ok
+test validator_set_signing_finalization_and_pruning_match_node115 ... ok
+test withdrawal_request_signing_adversarial_errors_and_finalization ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/tracker_field.rs (work/withdrawal-json-tests/debug/deps/tracker_field-d5230629bce80a37)
+
+running 1 test
+test outlined_tracker_key_and_map_results_are_distinct ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/uint_field.rs (work/withdrawal-json-tests/debug/deps/uint_field-222e1cdb3991807b)
+
+running 1 test
+test scalar_fields_short_circuit_only_on_key_failure ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/validator_set_votes_emulated.rs (work/withdrawal-json-tests/debug/deps/validator_set_votes_emulated-63b2adda3e330508)
+
+running 3 tests
+test update_validator_set_inner_hashes_match_0x4526230 ... ok
+test every_interpreted_validator_set_step_is_reproduced ... ok
+test a_voter_has_a_bounded_number_of_open_validator_set_rounds ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.74s
+
+     Running tests/validator_tuple.rs (work/withdrawal-json-tests/debug/deps/validator_tuple-531b72c33086d533)
+
+running 1 test
+test validator_update_keeps_the_three_array_lengths_and_odd_tails_independent ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/vote_decision.rs (work/withdrawal-json-tests/debug/deps/vote_decision-1388259c041cbfb7)
+
+running 3 tests
+test decision_releases_both_maps_once_in_order ... ok
+test decision_returns_the_recorded_value_not_the_submitted_one ... ok
+test undecided_vote_reports_nothing_and_releases_nothing ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal.rs (work/withdrawal-json-tests/debug/deps/withdrawal-e9fee4ddb690010d)
+
+running 3 tests
+test zero_and_positive_debits_force_the_cell ... ok
+test debit_precedes_mode_initialization_even_if_initialization_panics ... ok
+test underflow_keeps_insertion_and_duplicate_skips_debit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/withdrawal_entry.rs (work/withdrawal-json-tests/debug/deps/withdrawal_entry-2b87f43b3e04cb9d)
+
+running 2 tests
+test amount_gate_precedes_lookup ... ok
+test helper_error_keeps_full_image_including_overlap_at_96 ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_followups.rs (work/withdrawal-json-tests/debug/deps/withdrawal_followups-80986352eb33622e)
+
+running 1 test
+test ordered_effects_of_one_decision ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_lookup.rs (work/withdrawal-json-tests/debug/deps/withdrawal_lookup-0ae2c278e9e09ed6)
+
+running 2 tests
+test earlier_errors_win_over_empty_map ... ok
+test fresh_request_requires_both_keys_but_preserves_independent_prefix ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_return.rs (work/withdrawal-json-tests/debug/deps/withdrawal_return-07a419c697d7e1c1)
+
+running 2 tests
+test sentinel_returns_absent_without_touching_payload_or_calling_followups ... ok
+test every_single_bit_neighbor_forwards_key_and_last_two_lanes ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_rows.rs (work/withdrawal-json-tests/debug/deps/withdrawal_rows-09794698cfbf2626)
+
+running 2 tests
+test sentinel_width_and_post_removal_order ... ok
+test all_small_ring_splits_and_removal_positions ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/withdrawal_selection.rs (work/withdrawal-json-tests/debug/deps/withdrawal_selection-277eae2d6714b488)
+
+running 8 tests
+test both_wrapped_lookups_feed_finished_update ... ok
+test payload_is_rootless_only_on_selection ... ok
+test release_both_spans_before_backing_even_on_miss_or_skip ... ok
+test cleanup_stops_at_tall_tree_after_prior_calls ... ok
+test discarded_handles_release_each_leaf_once_and_ignore_null_metadata ... ok
+test skip_miss_and_stops_keep_outer_removal ... ok
+test selected_second_tree_checks_root_before_length_and_cleanup ... ok
+test drain_child_edges_and_final_ancestor_chain ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/withdrawal_signing.rs (work/withdrawal-json-tests/debug/deps/withdrawal_signing-5e557f6100603027)
+
+running 1 test
+test withdrawal_recovery_before_membership ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/withdrawal_tree_lookup.rs (work/withdrawal-json-tests/debug/deps/withdrawal_tree_lookup-74b527b284099199)
+
+running 6 tests
+test last_child_and_address_precedence ... ok
+test enclosing_cleanup_respects_selected_stops_and_null_roots ... ok
+test null_empty_and_corrupt_paths ... ok
+test separator_hits_and_both_sides_of_every_edge ... ok
+test drain_separator_and_final_spine ... ok
+test all_eleven_value_offsets ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/withdrawal_votes_emulated.rs (work/withdrawal-json-tests/debug/deps/withdrawal_votes_emulated-595069e26e7bd849)
+
+running 2 tests
+test every_interpreted_step_is_reproduced ... ok
+test a_voter_has_a_bounded_number_of_open_reports ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.82s
+
+   Doc-tests bridge
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_manifest_integrity (tests.test_bridge_closure_115.TestBridgeClosure115.test_manifest_integrity) ... ok
+test_verify_self_test_passes (tests.test_bridge_closure_115.TestBridgeClosure115.test_verify_self_test_passes) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.907s
+
+OK

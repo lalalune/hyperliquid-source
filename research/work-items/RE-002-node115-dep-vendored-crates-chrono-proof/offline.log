@@ -1,0 +1,70 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+inventory and provenance agree on 19 unversioned paths
+0x1681de0 attempt to negate with overflow
+0x1681e40 attempt to subtract with overflow
+0x1681da0 attempt to add with overflow
+0x1681e20 attempt to shift right with overflow
+0x2bdf8f0 -> checked_sub_signed 0x2be3e33 0x2be3f02 0x2be3f8f 0x2be4272 0x2be42ff
+0x2be3e23 lea rdi, [rsp + 0x130]
+0x2be3e2b lea rbx, [rsp + 0x60]
+0x2be3e30 mov rsi, rbx
+0x2be3e33 call qword ptr [rip + 0x38fd437]
+0x2be3e39 mov eax, dword ptr [rsp + 0x130]
+0x2be3e40 test eax, eax
+0x2be3e42 je 0x2be3e5e
+0x2be3e44 cmp eax, 0xf64019
+0x2be3e49 jle 0x2be3e5e
+0x2be3e4b mov rcx, qword ptr [rsp + 0x134]
+0x2be3e53 mov dword ptr [rsp + 0x60], eax
+0x2be3e57 mov qword ptr [rsp + 0x64], rcx
+0x2be3e5c jmp 0x2be3e6d
+0x2be3e5e mov dword ptr [rsp + 0x60], 0
+control: rejected caller displacement redirected to valid from_yof slot
+six formatter FDEs -> from_yof at +126d +149f +16c5 +1919
+rustc 1.95.0 (59807616e 2026-04-14)
+chrono 0.4.38 a21f936df1771bf62b77f047b726c4625ff2e8aa607c01ec06e5a05bd8463401
+on_or_after edi, 0xf6401a setge caller signed lower bound 0xf6401a
+strictly_after edi, 0xf6401b setge caller signed lower bound 0xf6401a
+  +0x52 -> 0x64e0f78 NaiveTime22overflowing_add_signed -> 0x162a9a0
+  +0xc5 -> 0x64e0aa0 NaiveDate8add_days -> 0x16290d0
+  +0x100 -> 0x6405638 object=('src/time_delta.rs', 475, 27) node=('src/time_delta.rs', 475, 27)
+  +0x106 -> 0x64e00c0 panic_const_neg_overflow -> 0x1681de0
+  +0x10d -> 0x6405650 object=('src/naive/time/mod.rs', 670, 16) node=('src/naive/time/mod.rs', 670, 16)
+  +0x113 -> 0x64e00c0 panic_const_neg_overflow -> 0x1681de0
+  +0x11a -> 0x6405620 object=('src/time_delta.rs', 473, 26) node=('src/time_delta.rs', 473, 26)
+  +0x120 -> 0x64df848 panic_const_sub_overflow -> 0x1681e40
+0x162a160 292 raw equal 260 outside fields 260
+  +0x5c -> 0x46c7c2 400 equal bytes d4998d79b18634a4227880dc249c5744dc4e028a3829363494a6a3a2e1cc82f4
+  +0xe0 -> 0x46c7c2 400 equal bytes d4998d79b18634a4227880dc249c5744dc4e028a3829363494a6a3a2e1cc82f4
+  +0xf7 -> 0x64058c0 object=('src/naive/isoweek.rs', 42, 23) node=('src/naive/isoweek.rs', 42, 23)
+  +0xfd -> 0x64df520 panic_const_add_overflow -> 0x1681da0
+  +0x104 -> 0x6405908 object=('src/naive/isoweek.rs', 45, 53) node=('src/naive/isoweek.rs', 45, 53)
+  +0x10a -> 0x64df848 panic_const_sub_overflow -> 0x1681e40
+  +0x111 -> 0x64058d8 object=('src/naive/internals.rs', 102, 15) node=('src/naive/internals.rs', 102, 15)
+  +0x117 -> 0x64e0820 panic_const_shr_overflow -> 0x1681e20
+  +0x11e -> 0x64058f0 object=('src/naive/isoweek.rs', 51, 18) node=('src/naive/isoweek.rs', 51, 18)
+  +0x124 -> 0x64df520 panic_const_add_overflow -> 0x1681da0
+0x162ab10 296 raw equal 256 outside fields 256
+chrono 0.4.41 c469d952047f47f91b68d1cba3f10d63c11d73e4636f24f08daf0278abf01c4d
+on_or_after edi, 0xf6401a setge caller signed lower bound 0xf6401a
+strictly_after edi, 0xf6401b setge caller signed lower bound 0xf6401a
+  +0x52 -> 0x64e0f78 NaiveTime22overflowing_add_signed -> 0x162a9a0
+  +0xc5 -> 0x64e0aa0 NaiveDate8add_days -> 0x16290d0
+  +0x100 -> 0x6405638 object=('src/time_delta.rs', 500, 27) node=('src/time_delta.rs', 475, 27)
+  +0x106 -> 0x64e00c0 panic_const_neg_overflow -> 0x1681de0
+  +0x10d -> 0x6405650 object=('src/naive/time/mod.rs', 670, 16) node=('src/naive/time/mod.rs', 670, 16)
+  +0x113 -> 0x64e00c0 panic_const_neg_overflow -> 0x1681de0
+  +0x11a -> 0x6405620 object=('src/time_delta.rs', 498, 26) node=('src/time_delta.rs', 473, 26)
+  +0x120 -> 0x64df848 panic_const_sub_overflow -> 0x1681e40
+0x162a160 292 raw equal 260 outside fields 260
+  +0x5c -> 0x46c7c2 400 equal bytes d4998d79b18634a4227880dc249c5744dc4e028a3829363494a6a3a2e1cc82f4
+  +0xe0 -> 0x46c7c2 400 equal bytes d4998d79b18634a4227880dc249c5744dc4e028a3829363494a6a3a2e1cc82f4
+  +0xf7 -> 0x64058c0 object=('src/naive/isoweek.rs', 42, 23) node=('src/naive/isoweek.rs', 42, 23)
+  +0xfd -> 0x64df520 panic_const_add_overflow -> 0x1681da0
+  +0x104 -> 0x6405908 object=('src/naive/isoweek.rs', 45, 53) node=('src/naive/isoweek.rs', 45, 53)
+  +0x10a -> 0x64df848 panic_const_sub_overflow -> 0x1681e40
+  +0x111 -> 0x64058d8 object=('src/naive/internals.rs', 102, 15) node=('src/naive/internals.rs', 102, 15)
+  +0x117 -> 0x64e0820 panic_const_shr_overflow -> 0x1681e20
+  +0x11e -> 0x64058f0 object=('src/naive/isoweek.rs', 51, 18) node=('src/naive/isoweek.rs', 51, 18)
+  +0x124 -> 0x64df520 panic_const_add_overflow -> 0x1681da0
+0x162ab10 296 raw equal 256 outside fields 256

@@ -1,0 +1,125 @@
+RE-001 #3906 python3 -B research/work-items/RE-001-node115-part-foundation-09-proof/verify.py
+3.12.3 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+#115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Cargo.toml e9a9b87376a68ad37a0f74c9f3db1619331284046fa92c730867734b5fa63d74
+Cargo.lock 96cf6481d43553308eb181db5200d1756fc449c779b22afa2118988cbf2c8db9
+src/lib.rs 3a59549638012f41e32a8564a0f3902542c59f322e32f9a73feca5a4291f7986
+src/dispatch.rs 552b12fc418c166c0bc9e9e5d62d2ece2a5578f0c6e586c2c5258d07dfd6dbd3
+tests/dispatch.rs 28ed1a00a4df5843bad1dab16d13c01765f53db935925d1cbb9bcd8d277b7471
+FDE 0x15689d0 0x1568b1b 331 94 e72baa43eb767a5aed7276b1ac3a596b58c96fd5cc2191d62e824eaf41bd588c
+FDE 0x16815e0 0x16817d7 503 143 3ff2fdb7228f89579b15327cfe53871b0d275e0c54668dfeca9b349800836de0
+01568a5d 807c244009             cmp byte ptr [rsp + 0x40], 9
+01568a62 41bc01000000           mov r12d, 1
+01568a68 7519                   jne 0x1568a83
+01568a6a 488b542450             mov rdx, qword ptr [rsp + 0x50]
+01568a6f 488b742448             mov rsi, qword ptr [rsp + 0x48]
+01568a74 4889e7                 mov rdi, rsp
+01568a77 ff152b72f704           call qword ptr [rip + 0x4f7722b]
+01568a7d 803c2400               cmp byte ptr [rsp], 0
+01568a81 7433                   je 0x1568ab6
+R_X86_64_RELATIVE 0x64dfca8 -> 0x16815e0
+016815e0 4157                   push r15
+016815e2 4156                   push r14
+016815e4 53                     push rbx
+016815e5 4889f8                 mov rax, rdi
+016815e8 31ff                   xor edi, edi
+016815ea 4889d1                 mov rcx, rdx
+016815ed 4883e90f               sub rcx, 0xf
+016815f1 480f43f9               cmovae rdi, rcx
+016815f5 4885d2                 test rdx, rdx
+016815f8 0f84a9010000           je 0x16817a7
+016815fe 4c8d4607               lea r8, [rsi + 7]
+01681602 4983e0f8               and r8, 0xfffffffffffffff8
+01681606 4929f0                 sub r8, rsi
+01681609 31c9                   xor ecx, ecx
+0168160b 4c8d15d5d5defe         lea r10, [rip - 0x1212a2b]
+01681612 49bb8080808080808080   movabs r11, 0x8080808080808080
+0168161c eb11                   jmp 0x168162f
+01681620 49ffc6                 inc r14
+01681623 4c89f1                 mov rcx, r14
+01681626 4839d1                 cmp rcx, rdx
+01681629 0f8378010000           jae 0x16817a7
+0168162f 0fb61c0e               movzx ebx, byte ptr [rsi + rcx]
+01681633 84db                   test bl, bl
+01681635 7859                   js 0x1681690
+01681637 4589c1                 mov r9d, r8d
+0168163a 4129c9                 sub r9d, ecx
+0168163d 41f6c107               test r9b, 7
+01681641 7411                   je 0x1681654
+01681643 48ffc1                 inc rcx
+01681646 ebde                   jmp 0x1681626
+01681650 4883c110               add rcx, 0x10
+01681654 4839f9                 cmp rcx, rdi
+01681657 730e                   jae 0x1681667
+01681659 4c8b4c0e08             mov r9, qword ptr [rsi + rcx + 8]
+0168165e 4c0b0c0e               or r9, qword ptr [rsi + rcx]
+01681662 4d85d9                 test r9, r11
+01681665 74e9                   je 0x1681650
+01681667 4839d1                 cmp rcx, rdx
+0168166a 73ba                   jae 0x1681626
+01681670 803c0e00               cmp byte ptr [rsi + rcx], 0
+01681674 78b0                   js 0x1681626
+01681676 48ffc1                 inc rcx
+01681679 4839ca                 cmp rdx, rcx
+0168167c 75f2                   jne 0x1681670
+0168167e e924010000             jmp 0x16817a7
+01681690 460fb63413             movzx r14d, byte ptr [rbx + r10]
+two identical objects 008e1793f99382e706c46cc3d9299e6d43218fe7912d6f5e8a9b7f4c943215a2
+first_lead 192 bytes, PC32 +0xac -> WIDTHS -4
+00000000 4889f8                 mov rax, rdi
+00000003 31c9                   xor ecx, ecx
+00000005 4885d2                 test rdx, rdx
+00000008 0f8493000000           je 0xa1
+0000000e 48bff0ffffffffffff7f   movabs rdi, 0x7ffffffffffffff0
+00000018 49b88080808080808080   movabs r8, 0x8080808080808080
+00000022 eb14                   jmp 0x38
+00000030 48ffc1                 inc rcx
+00000033 4839d1                 cmp rcx, rdx
+00000036 7369                   jae 0xa1
+00000038 440fb60c0e             movzx r9d, byte ptr [rsi + rcx]
+0000003d 4584c9                 test r9b, r9b
+00000040 7867                   js 0xa9
+00000042 4c8d0c0e               lea r9, [rsi + rcx]
+00000046 41f6c107               test r9b, 7
+0000004a 75e4                   jne 0x30
+0000004c 4989d2                 mov r10, rdx
+0000004f 4929ca                 sub r10, rcx
+00000052 4921fa                 and r10, rdi
+00000055 742b                   je 0x82
+00000057 4d01d1                 add r9, r10
+0000005a 4901ca                 add r10, rcx
+00000060 4c8b5c0e08             mov r11, qword ptr [rsi + rcx + 8]
+00000065 4c0b1c0e               or r11, qword ptr [rsi + rcx]
+00000069 4d85c3                 test r11, r8
+0000006c 7514                   jne 0x82
+0000006e 4c8d1c0e               lea r11, [rsi + rcx]
+00000072 4883c110               add rcx, 0x10
+00000076 4983c310               add r11, 0x10
+0000007a 4d39cb                 cmp r11, r9
+0000007d 75e1                   jne 0x60
+0000007f 4c89d1                 mov rcx, r10
+00000082 4839d1                 cmp rcx, rdx
+00000085 73ac                   jae 0x33
+00000090 803c0e00               cmp byte ptr [rsi + rcx], 0
+00000094 789d                   js 0x33
+00000096 48ffc1                 inc rcx
+00000099 4839ca                 cmp rdx, rcx
+0000009c 75f2                   jne 0x90
+0000009e 4889d1                 mov rcx, rdx
+000000a1 488908                 mov qword ptr [rax], rcx
+000000a4 c6400800               mov byte ptr [rax + 8], 0
+000000a8 c3                     ret
+000000a9 488d1500000000         lea rdx, [rip]
+000000b0 410fb61411             movzx edx, byte ptr [r9 + rdx]
+000000b5 488908                 mov qword ptr [rax], rcx
+000000b8 c6400801               mov byte ptr [rax + 8], 1
+000000bc 885009                 mov byte ptr [rax + 9], dl
+000000bf c3                     ret
+width table 0x46ebe7 256/256 02b189407fa32e9604226dec547e4849ffaa560a3bf60c7e2cf4d48db5aa2f90
+rejected F5 width 0 -> 4: width table differs
+PASS paired loads, mask, zero advances by 16, mixed falls back
+rejected cleared low mask byte for 7f*8 80 7f*7
+  left: (16, None)
+ right: (8, Some(0))
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 2 filtered out

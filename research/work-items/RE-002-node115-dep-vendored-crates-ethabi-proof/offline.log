@@ -1,0 +1,35 @@
+RE-002 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+FDE 0xcc56e4 [0x169df80,0x169e1c4)
+FDE 0xcc574c [0x169e1d0,0x169e342)
+0x169e2b3 call 0x169df80
+FDE 0xcc5798 [0x169e5a0,0x169e649)
+0x169e60e jmp 0x169df80
+_ZN6ethabi7encoder19encode_token_append17ha89d318457485650E
+reference 6236d18e02838341a5fdb784486cefb602afc8e02ca845f293471151446fc0d5
+target 2acb49b0d64014571ced9d3198dfba61a4acf3f965cb8c08970e4b5c4b0c313e
+580 bytes, raw differing 52 13 fields, 528 fixed bytes agree, CFG instructions 147
+tags 0..6 0x169e02c 0x169e082 0x169dfb3 0x169dfd4 0x169dfd4 0x169e139 0x169dfb3
++0x026 type=2 -> 0x47b754
++0x050 type=4 -> 0x169de60
++0x07e type=9 -> 0x64e2160
++0x0db type=9 -> 0x64e2160
++0x1a1 type=9 -> 0x64df508
++0x1b3 type=9 -> 0x64e2160
++0x1cb type=9 -> 0x64e2160
++0x204 type=2 -> 0x6408e00
++0x211 type=9 -> 0x64df570
++0x222 type=2 -> 0x169d4d0
++0x22e type=2 -> 0x445ac1
++0x235 type=2 -> 0x6408e18
++0x240 type=9 -> 0x64df6b8
+0x6408e00 => 0x441145
+0x6408e18 => 0x441145
+0x64df570 => 0x16817e0
+0x64df6b8 => 0x1680e80
+0x64e2160 => 0x169c890
+0x64df508 => memcpy
+/home/ubuntu/hl/code_Mainnet/z_vendor/ethabi/src/encoder.rs 43 49
+/home/ubuntu/hl/code_Mainnet/z_vendor/ethabi/src/encoder.rs 176 14
+rejected code+0x18: body
+rejected code+0x7e: destination
+rejected table+0x0: switch destination

@@ -137,3 +137,20 @@ pub fn decode_into(handle: &mut BlockHandle, input: &mut InputSlice<'_>) -> Deco
     *handle = BlockHandle { offset, size };
     DecodeStatus::ok()
 }
+
+/// Return the bytes of BlockHandle::ToString(bool). With hex disabled the
+/// result is binary and may contain embedded zeros or invalid UTF-8.
+pub fn to_string_bytes(handle: BlockHandle, hex: bool) -> alloc::vec::Vec<u8> {
+    let encoded = encode(handle);
+    if !hex {
+        return encoded;
+    }
+
+    const DIGITS: &[u8; 16] = b"0123456789ABCDEF";
+    let mut output = alloc::vec::Vec::with_capacity(encoded.len() * 2);
+    for byte in encoded {
+        output.push(DIGITS[usize::from(byte >> 4)]);
+        output.push(DIGITS[usize::from(byte & 15)]);
+    }
+    output
+}

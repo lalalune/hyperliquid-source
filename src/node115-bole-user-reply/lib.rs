@@ -1,9 +1,12 @@
 //! Node #115 BOLE user reply (0x38e5d00, read address 0x...0811): the gas charges, the check order, the two
-//! 1e14 pair computations and the four reply words. The input parse, the token store search, the user map lookup
+//! 1e14 pair computations and the four reply words. The input parse, the token store search, the user tree lookup
 //! and the bytes constructor are not implemented here; their results are inputs.
 //! Evidence: research/work-items/RE-004-bole-user-reply-115. Role names below are inference.
 #![no_std]
 #![forbid(unsafe_code)]
+
+extern crate alloc;
+use alloc::collections::VecDeque;
 
 /// 1e14, the divisor and the bound on the high word of a product. The bytes show it as an immediate.
 pub const E14: u64 = 100_000_000_000_000;
@@ -126,6 +129,21 @@ pub enum Outcome {
 /// Applies the checks in the order the bytes show: first charge, parse, token >= count,
 /// token found, entry found, pairs and reply, whole charge.
 pub fn evaluate(i: &Inputs) -> Outcome {
+    evaluate_with(i, || i.entry_found.then_some([i.v0, i.v8, i.v10, i.v18]))
+}
+
+/// Resolve the per-user ring at 0x38e6162 after the initial checks. The deque
+/// replaces entry_found and v0..v18. Entries must have unique token indices
+/// sorted in ascending order across both slices. An absent user has an empty ring.
+/// See research/work-items/RE-011-node115-part-evm-05-proof.
+pub fn evaluate_ring(i: &Inputs, entries: &VecDeque<(u64, [u64; 4])>) -> Outcome {
+    evaluate_with(i, || {
+        let index = entries.binary_search_by(|row| row.0.cmp(&i.token)).ok()?;
+        entries.get(index).map(|row| row.1)
+    })
+}
+
+fn evaluate_with(i: &Inputs, lookup: impl FnOnce() -> Option<[u64; 4]>) -> Outcome {
     let Some(first) = first_charge(i.input_len, i.gas_limit) else {
         return Outcome::OutOfGas;
     };
@@ -135,10 +153,13 @@ pub fn evaluate(i: &Inputs) -> Outcome {
     if i.token >= i.count {
         return Outcome::Code(CODE_TOKEN_RANGE);
     }
-    if !i.token_found || !i.entry_found {
+    if !i.token_found {
         return Outcome::Code(CODE_MISSING);
     }
-    let words = reply_words(i.v0, i.v8, i.v10, i.v18, i.f58, i.f78);
+    let Some([v0, v8, v10, v18]) = lookup() else {
+        return Outcome::Code(CODE_MISSING);
+    };
+    let words = reply_words(v0, v8, v10, v18, i.f58, i.f78);
     match whole_charge(first, i.reply_len, i.gas_limit) {
         Some(total_gas) => Outcome::Reply { total_gas, words },
         None => Outcome::OutOfGas,

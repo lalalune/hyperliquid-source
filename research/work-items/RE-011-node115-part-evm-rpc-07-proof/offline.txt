@@ -1,0 +1,40 @@
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+0x3d48716 e805f6ffff call 0x3d47d20
+target 411 f0e2fe83e9d6268d41a2c15c6423e09fbfcfa6ab5441e0008d0804e992409d91 object 415 28b7764c20dab17043554da4be6f9aa9f67fe96a75811e23039cdc0d3c176d37
+mapped instructions 106 branches 7 call relocations 14
+CFI rows 16 16 equal recovery states 106 (7, 128, [(3, 'OFFSET', -56), (6, 'OFFSET', -16), (12, 'OFFSET', -48), (13, 'OFFSET', -40), (14, 'OFFSET', -32), (15, 'OFFSET', -24), (16, 'OFFSET', -8)])
+target LSDA ffff011600ee010000ee0117da0200ba0210ef0200ca025100000000 [(0, 238, 0), (238, 261, 346), (314, 330, 367), (330, 411, 0)]
+source LSDA ffff011b00e7010000e70117de0200fe01400000be0210f30200ce0251000000 [(0, 231, 0), (231, 254, 350), (254, 318, 0), (318, 334, 371), (334, 415, 0)]
+12 matching call routes including 2 cleanup edges; target gap vs source zero at both normal frees
+0x3d47d35 790b jns 0x3d47d42 -
+0x3d47d3c ff1556777902 call qword ptr [rip + 0x2797756] -
+0x3d47d4f 742b je 0x3d47d7c -
+0x3d47d58 ff1522777902 call qword ptr [rip + 0x2797722] -
+0x3d47d74 ff158e777902 call qword ptr [rip + 0x279778e] -
+0x3d47d9a ff15e0767902 call qword ptr [rip + 0x27976e0] -
+0x3d47da3 0f84b1000000 je 0x3d47e5a -
+0x3d47e13 ba02000000 mov edx, 2 => 0x3d47e7a
+0x3d47e20 e8fb690500 call 0x3d9e820 => 0x3d47e7a
+0x3d47e28 740e je 0x3d47e38 -
+0x3d47e32 ff1568767902 call qword ptr [rip + 0x2797668] -
+0x3d47e42 ff1558767902 call qword ptr [rip + 0x2797658] -
+0x3d47e64 ff152e767902 call qword ptr [rip + 0x279762e] => 0x3d47e8f
+0x3d47e74 ff151e767902 call qword ptr [rip + 0x279761e] -
+0x3d47e7a 4989c6 mov r14, rax -
+0x3d47e7d 488d7c2418 lea rdi, [rsp + 0x18] -
+0x3d47e82 e8f9c60000 call 0x3d54580 -
+0x3d47e87 4c89f7 mov rdi, r14 -
+0x3d47e8a e8c18b6a02 call 0x63f0a50 -
+0x3d47e8f 4989c6 mov r14, rax -
+0x3d47e92 48837c240800 cmp qword ptr [rsp + 8], 0 -
+0x3d47e98 7508 jne 0x3d47ea2 -
+0x3d47e9a 4c89f7 mov rdi, r14 -
+0x3d47e9d e8ae8b6a02 call 0x63f0a50 -
+0x3d47ea2 488b3c24 mov rdi, qword ptr [rsp] -
+0x3d47ea6 488b742408 mov rsi, qword ptr [rsp + 8] -
+0x3d47eab 31d2 xor edx, edx -
+0x3d47ead ff15ed757902 call qword ptr [rip + 0x27975ed] -
+0x3d47eb3 4c89f7 mov rdi, r14 -
+0x3d47eb6 e8958b6a02 call 0x63f0a50 -
+REJECT redirected concat cleanup cleanup destination mismatch
