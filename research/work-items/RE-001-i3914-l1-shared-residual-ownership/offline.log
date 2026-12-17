@@ -1,13 +1,13 @@
 $ python3 research/work-items/RE-001-i3914-l1-shared-residual-ownership/verify.py --order
-Checked 153 functions, 201 anchors.
+Checked 153 functions, 216 anchors.
   abci: 1 functions, 2239 bytes
   abci/own-location: 1 functions, 2239 bytes
-  assets: 6 functions, 5197 bytes
-  assets/named-string: 5 functions, 3854 bytes
-  assets/own-location: 1 functions, 1343 bytes
-  dependency: 9 functions, 8086 bytes
+  assets: 9 functions, 9904 bytes
+  assets/named-string: 6 functions, 5600 bytes
+  assets/own-location: 3 functions, 4304 bytes
+  dependency: 17 functions, 16863 bytes
   dependency/library-callees: 1 functions, 392 bytes
-  dependency/library-location: 4 functions, 6731 bytes
+  dependency/library-location: 12 functions, 15508 bytes
   dependency/library-strings: 1 functions, 915 bytes
   dependency/library-thunk: 3 functions, 48 bytes
   exchange: 4 functions, 82986 bytes
@@ -15,10 +15,10 @@ Checked 153 functions, 201 anchors.
   exchange/own-location: 3 functions, 36217 bytes
   foundation: 2 functions, 1411 bytes
   foundation/own-location: 2 functions, 1411 bytes
-  l1-shared: 53 functions, 104275 bytes
+  l1-shared: 54 functions, 115937 bytes
   l1-shared/field-names: 1 functions, 524 bytes
   l1-shared/file-bracket: 15 functions, 18952 bytes
-  l1-shared/named-string: 1 functions, 380 bytes
+  l1-shared/named-string: 2 functions, 12042 bytes
   l1-shared/own-location: 10 functions, 38828 bytes
   l1-shared/prior-packet: 10 functions, 10108 bytes
   l1-shared/same-code-copy: 5 functions, 13397 bytes
@@ -29,11 +29,11 @@ Checked 153 functions, 201 anchors.
   risk/own-location: 1 functions, 1276 bytes
   staking: 4 functions, 1871 bytes
   staking/field-names: 4 functions, 1871 bytes
-  unresolved: 73 functions, 120637 bytes
+  unresolved: 61 functions, 95491 bytes
   unresolved/caller-only: 1 functions, 572 bytes
   unresolved/field-names: 5 functions, 3545 bytes
   unresolved/inlined-location: 8 functions, 51060 bytes
-  unresolved/none: 59 functions, 65460 bytes
+  unresolved/none: 47 functions, 40314 bytes
   hold-out, Locations used <= 2: 54 same file, 4 other
   hold-out, Locations used <= 5: 75 same file, 6 other
   hold-out, Locations used <= 12: 101 same file, 10 other
