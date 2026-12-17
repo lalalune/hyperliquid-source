@@ -84,5 +84,38 @@ class U32TwinSearchStaticTest(unittest.TestCase):
             self.assertIsNone(info['triple'])
 
 
+class ExactShapeTests(unittest.TestCase):
+    def test_inexact_shapes_refused(self):
+        m = u
+        class LyingBytes(bytes): pass
+        class AliasStr(str): pass
+        class AliasDict(dict): pass
+        class AliasList(list): pass
+        for make in (lambda: m._sha256(LyingBytes(b'x')),
+                     lambda: m._section_bytes(AliasList([]), b'x', 0, 1),
+                     lambda: m._section_bytes([], LyingBytes(b'x'), 0, 1),
+                     lambda: m._section_bytes([], b'x', True, 1),
+                     lambda: m._decode([], b'x', 0, 1.0),
+                     lambda: m._check_pins(AliasDict({}), {}, 'x'),
+                     lambda: m._check_pins({}, AliasDict({}), 'x'),
+                     lambda: m._check_pins({}, {}, AliasStr('x')),
+                     lambda: m._check_calls({}, AliasDict({}), 'x'),
+                     lambda: m._branch_sites(LyingBytes(b'x'), [], 0x1000),
+                     lambda: m._branch_sites(b'x', AliasList([]), 0x1000),
+                     lambda: m._branch_sites(b'x', [], True),
+                     lambda: m._slot_reads(AliasDict({}), 0x10),
+                     lambda: m._slot_reads({}, True),
+                     lambda: m.analyze(LyingBytes(b'x')),
+                     lambda: m._frames('x'),
+                     lambda: m._u32_twin_export(LyingBytes(b'x')),
+                     lambda: m.generate(b'x', 1)):
+            with self.assertRaises((TypeError, ValueError)):
+                make()
+        self.assertEqual(len(m._sha256(b'x')), 64)
+        m._check_pins({}, {}, 'x'); m._check_calls({}, {}, 'x')
+        self.assertEqual(m._slot_reads({}, 0x10), [])
+        self.assertEqual(m._branch_sites(b'x', [], 0x1000), (set(), set()))
+
+
 if __name__ == '__main__':
     unittest.main()
