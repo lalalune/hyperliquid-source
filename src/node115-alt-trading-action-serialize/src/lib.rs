@@ -337,7 +337,7 @@ mod tests {
         };
         assert_eq!(
             json(&Action::SpotDeploy(SpotDeployAction::RegisterToken2 {
-                spec: spec(),
+                spec: Unvalidated(spec()),
                 max_gas: Unvalidated(9),
                 full_name: None,
             })),
