@@ -240,9 +240,32 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
     assert!(reg
         .authorize_hip3_action(pdi1, Hip3DeployAction::DisableDex, &deployer)
         .is_ok());
+    // A deployer transition cannot forge the validator-disabled state.
+    assert_eq!(
+        reg.set_disabled_state(pdi1, &deployer, DisabledState::ValidatorDisabled, false),
+        Err(RegistryError::UnauthorizedDeployer)
+    );
+    assert_eq!(
+        reg.authorize_hip3_action(pdi1, Hip3DeployAction::SetOracle, &oracle_sub),
+        Err(RegistryError::DexDisabled(DisabledState::UserDisabled))
+    );
     // Validator override transitions to ValidatorDisabled regardless of caller.
     assert_eq!(
         reg.set_disabled_state(pdi1, &stranger, DisabledState::ValidatorDisabled, true),
         Ok(DisabledState::UserDisabled)
+    );
+    // Nor can the deployer undo a validator disable, by re-enabling the
+    // DEX or by downgrading it to the user-disabled state.
+    assert_eq!(
+        reg.set_disabled_state(pdi1, &deployer, DisabledState::Na, false),
+        Err(RegistryError::UnauthorizedDeployer)
+    );
+    assert_eq!(
+        reg.set_disabled_state(pdi1, &deployer, DisabledState::UserDisabled, false),
+        Err(RegistryError::UnauthorizedDeployer)
+    );
+    assert_eq!(
+        reg.authorize_hip3_action(pdi1, Hip3DeployAction::SetOracle, &oracle_sub),
+        Err(RegistryError::DexDisabled(DisabledState::ValidatorDisabled))
     );
 }

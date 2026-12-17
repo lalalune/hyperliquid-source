@@ -208,6 +208,17 @@ impl<C> DexRegistry<C> {
                 {
                     return Err(RegistryError::UnauthorizedDeployer);
                 }
+                // The validator-disabled state is the validators' to set
+                // and to lift: a deployer/sub-deployer transition may
+                // neither enter it (forging a validator disable) nor
+                // leave it (undoing one by re-enabling or downgrading
+                // to UserDisabled).
+                if !is_validator_override
+                    && (new_state == DisabledState::ValidatorDisabled
+                        || state.disabled_state == DisabledState::ValidatorDisabled)
+                {
+                    return Err(RegistryError::UnauthorizedDeployer);
+                }
                 let prev = state.disabled_state;
                 state.disabled_state = new_state;
                 Ok(prev)
