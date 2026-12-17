@@ -2,11 +2,19 @@
   "schema_version": 1,
   "work_item": "RE-005-node115-action-serialize-dispatch",
   "target": "node115",
-  "note": "Entries for research/byte-windows.json; the swarm relay refuses that 101 MB file.",
+  "note": "Pending entries for research/byte-windows.json, not merged by this packet. already_registered lists records whose extent and digest the registry already holds.",
   "evidence_sha256": {
-    "research/work-items/RE-005-node115-action-serialize-dispatch/records.json": "e5440405b8961913401c552744a3f25ba7e804f2a5312f0a43c55b9564494604",
-    "research/work-items/RE-005-node115-action-serialize-dispatch/rebuilt.bin": "5c305a734eee604616589056e054acbfaa939be99229d44f4ca56245d48f8b09"
+    "research/work-items/RE-005-node115-action-serialize-dispatch/records.json": "cd13a2dcaa5334b4b12093d1f30fca67b310262d3de1043bd99fc074c9d78e9b",
+    "research/work-items/RE-005-node115-action-serialize-dispatch/rebuilt.bin": "c088d6c1f300ee5c28474ec39a7a8f3ab8d7c40fe90ec15a9a3e5fc737e93764"
   },
+  "already_registered": [
+    {
+      "record": "node115-fp-re005-validator-l1-stream-36ab7f0",
+      "registered_id": "node115-fp-i3912-tagged-arm-validator-l1-stream-36ab7f0",
+      "start": 57325552,
+      "end": 57325836
+    }
+  ],
   "windows": [
     {
       "id": "node115-fp-re005-action-serialize-36b1600",
@@ -35,32 +43,6 @@
       }
     },
     {
-      "id": "node115-fp-re005-validator-l1-stream-36ab7f0",
-      "label": "action-wire ValidatorL1StreamAction tagged MessagePack Serialize::serialize (0x36ab7f0)",
-      "component": "action-wire",
-      "target": "node115",
-      "start": 57325552,
-      "end": 57325836,
-      "target_body_sha256": "d84dd56a888282985d0cb19a7a49e57f9310e1e4acb748fb5469296c16bcb821",
-      "source": {
-        "path": "research/work-items/RE-005-node115-action-serialize-dispatch/rebuilt.bin",
-        "encoding": "binary",
-        "offset": 10621,
-        "body_sha256": "c7860dbf98db4f5d5ec68c9dc009818abdd5bd49ab35d97bd051938f3d7e0dea"
-      },
-      "source_kind": "first-party clean-room rebuild",
-      "boundary_basis": "Exact node #115 .text FDE (no LSDA) matched by independent rustc 1.95.0 ThinLTO rebuild (two deterministic builds) with verified rodata literal, jump-table and callee bindings",
-      "evidence": "research/work-items/RE-005-node115-action-serialize-dispatch/records.json",
-      "relocations": {
-        "path": "research/work-items/RE-005-node115-action-serialize-dispatch/records.json",
-        "pointer": [
-          "records",
-          1,
-          "relocations"
-        ]
-      }
-    },
-    {
       "id": "node115-re005-serde-tagged-unit-struct-471c040",
       "label": "serde (1.0.229) TaggedSerializer<&mut rmp_serde::Serializer>::serialize_unit_struct (0x471c040)",
       "component": "foundation",
@@ -83,6 +65,33 @@
         "pointer": [
           "records",
           2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-re005-serde-serialize-entry-str-str-41b1ac0",
+      "label": "serde_core (1.0.229) SerializeMap::serialize_entry::<str, str> for rmp_serde (1.3.0) MaybeUnknownLengthCompound (0x41b1ac0)",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "target": "node115",
+      "start": 68885184,
+      "end": 68885403,
+      "target_body_sha256": "f88019573df136bad5e3504cea1438fe77ef22bbe47e3b12257b38a064a3b055",
+      "source": {
+        "path": "research/work-items/RE-005-node115-action-serialize-dispatch/rebuilt.bin",
+        "encoding": "binary",
+        "offset": 11188,
+        "body_sha256": "ff6816182332640827050d705fd83c06baceefdea75b4a46365bbd2652f5da9b"
+      },
+      "source_kind": "published-crate rebuild",
+      "boundary_basis": "Exact node #115 .text FDE (no LSDA) matched by rustc 1.95.0 ThinLTO rebuild of unmodified crates.io serde 1.0.229/rmp-serde 1.3.0/rmp 0.8.14 generic code in the RE-005 entry-context build (5 codegen units, two deterministic builds), with verified callee, GOT and panic-location bindings",
+      "evidence": "research/work-items/RE-005-node115-action-serialize-dispatch/records.json",
+      "relocations": {
+        "path": "research/work-items/RE-005-node115-action-serialize-dispatch/records.json",
+        "pointer": [
+          "records",
+          3,
           "relocations"
         ]
       }

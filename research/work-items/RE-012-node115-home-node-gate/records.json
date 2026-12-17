@@ -1,0 +1,129 @@
+{
+ "target": {
+  "start": "0x4faca70",
+  "end": "0x4facd09",
+  "bytes": 665,
+  "body_sha256": "a4334b5c017d5ed20c5b94ef3c14d3f7433064e301c62b61c758e82cf73e2448"
+ },
+ "model": {
+  "bytes": 665,
+  "body_sha256": "e73964605395ce0050f0a009fde0131c054d50d21b20e8300dcc032732cf10f0",
+  "raw_equal": false
+ },
+ "facts": {
+  "0x91995c": "CONFIGURATION ERROR",
+  "0x44aca3": "node/src/node.rs",
+  "0x432e72": "\u00c0\u0018 Home node is disabled: \u00c0\u0000",
+  "0x649f978": "Location len 16 line 971 col 25",
+  "0x649f990": "Location len 16 line 991 col 37",
+  "0x4facba5": "call 0x5138730",
+  "0x4facbe3": "call 0x4f32560",
+  "0x4facbeb": "call 0x5138730"
+ },
+ "comparison": {
+  "target_instructions": 139,
+  "model_instructions": 141,
+  "aligned_equal_instructions": 122,
+  "target_multiset_equal": false,
+  "residual_hunks": [
+   {
+    "op": "delete",
+    "model": [
+     "mov rcx, qword ptr [rbx + 0x1c10]",
+     "xor edx, edx",
+     "mov rsi, rax"
+    ],
+    "target": []
+   },
+   {
+    "op": "delete",
+    "model": [
+     "setne dil"
+    ],
+    "target": []
+   },
+   {
+    "op": "replace",
+    "model": [
+     "mov rsi, qword ptr [rbx + 0x1c18]",
+     "mov dl, dil",
+     "mov qword ptr [rsp + 0x18], rdx",
+     "mov qword ptr [rsp + 0x20], 0",
+     "mov qword ptr [rsp + 0x28], rax",
+     "mov qword ptr [rsp + 0x30], rcx",
+     "mov qword ptr [rsp + 0x38], rdx"
+    ],
+    "target": [
+     "movdqu xmm0, xmmword ptr [rbx + 0x1c10]",
+     "mov ecx, 1",
+     "jmp T",
+     "pxor xmm0, xmm0",
+     "xor ecx, ecx",
+     "mov qword ptr [rsp + 0x38], rcx"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "mov qword ptr [rsp + 0x50], rcx",
+     "mov qword ptr [rsp + 0x58], rsi",
+     "lea rdi, [rsp + 0x18]"
+    ],
+    "target": [
+     "movq qword ptr [rsp + 0x50], xmm0",
+     "mov qword ptr [rsp + 0x58], rcx",
+     "mov qword ptr [rsp + 0x60], 0",
+     "mov qword ptr [rsp + 0x68], rax",
+     "movdqu xmmword ptr [rsp + 0x70], xmm0",
+     "lea rdi, [rsp + 0x38]"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "lea r15, [rsp + 0x60]"
+    ],
+    "target": [
+     "lea r15, [rsp + 0x20]"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "lea r12, [rsp + 0x18]"
+    ],
+    "target": [
+     "lea r12, [rsp + 0x38]"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "nop dword ptr [rax]"
+    ],
+    "target": [
+     "nop word ptr cs:[rax + rax]"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "mov dword ptr [rsp + 0x70], ecx"
+    ],
+    "target": [
+     "mov dword ptr [rsp + 0x30], ecx"
+    ]
+   },
+   {
+    "op": "replace",
+    "model": [
+     "movdqa xmmword ptr [rsp + 0x60], xmm0"
+    ],
+    "target": [
+     "movdqa xmmword ptr [rsp + 0x20], xmm0"
+    ]
+   }
+  ]
+ },
+ "controls_rejected": 4
+}

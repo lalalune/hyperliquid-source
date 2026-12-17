@@ -642,6 +642,30 @@
    "patch": "bb",
    "rejected": "census of O+0xd2/0x1 (outer +0xd2 = clone +0x42): ['store 0x2af4c3d [0xd2/1] <- r15b']",
    "va": "0x2af4c3f"
+  },
+  {
+   "mutation": "record image +0x10 stores xmm2 instead of xmm1",
+   "patch": "94",
+   "rejected": "frame slot rsp+0x410/0x10 at 0x2ad8601 (record image +0x10): ['store 0x2ad856a [0x410/16] <- xmm2'] roots []",
+   "va": "0x2ad856c"
+  },
+  {
+   "mutation": "record image +0x10 loads F+0x548 instead of F+0x148",
+   "patch": "05",
+   "rejected": "reaching xmm1 at 0x2ad856a (record image +0x10 is the load of F+0x148): ['0x2ad8553 movups xmm1, xmmword ptr [rbx + 0x548]'] roots []",
+   "va": "0x2ad8557"
+  },
+  {
+   "mutation": "record image +0x0 stores xmm3 instead of xmm0",
+   "patch": "9c",
+   "rejected": "frame slot rsp+0x400/0x10 at 0x2ad8601 (record image +0x0): ['store 0x2ad85c2 [0x400/16] <- xmm3'] roots []",
+   "va": "0x2ad85c4"
+  },
+  {
+   "mutation": "record image +0x60 loads F+0x598 instead of F+0x198",
+   "patch": "05",
+   "rejected": "reaching xmm1 at 0x2ad85a9 (record image +0x60 is the load of F+0x198): ['0x2ad85a2 movups xmm1, xmmword ptr [rbx + 0x598]'] roots []",
+   "va": "0x2ad85a6"
   }
  ],
  "digest_0x508_0x4e8": [
@@ -1420,14 +1444,10 @@
     "read": "0x2ad8540"
    },
    {
-    "calls_passed_under_A2": [],
-    "construction_value_reaches": false,
-    "field": "F+0x138/0x80",
-    "last_writers": [
-     "memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78"
-    ],
-    "meaning": "hash record read",
-    "read": "0x2ad854c"
+    "at": "0x2ad8540",
+    "insn": "0x2ad8540 mov rax, qword ptr [rbx + 0x260]",
+    "meaning": "height load",
+    "reads": "F+0x260/0x8"
    },
    {
     "meaning": "height spill",
@@ -1517,12 +1537,50 @@
     "use_insn": "0x2ad852c mov qword ptr [rsp + 0x3f8], rax"
    },
    {
+    "at": "0x2ad8534",
+    "insn": "0x2ad8534 movups xmm0, xmmword ptr [r14]",
+    "meaning": "vector cap/ptr load",
+    "reads": "F+0x120/0x10"
+   },
+   {
+    "at": "0x2ad8528",
+    "insn": "0x2ad8528 mov rax, qword ptr [r14 + 0x10]",
+    "meaning": "vector len load",
+    "reads": "F+0x130/0x8"
+   },
+   {
     "meaning": "record image +0x0",
     "slot": "rsp+0x400/0x10",
     "use": "0x2ad8601",
     "writers": [
      "store 0x2ad85c2 [0x400/16] <- xmm0"
     ]
+   },
+   {
+    "defs": [
+     "0x2ad854c movups xmm0, xmmword ptr [rbx + 0x138]"
+    ],
+    "meaning": "record image +0x0 is the load of F+0x138",
+    "reg": "xmm0",
+    "role": "stored value",
+    "use": "0x2ad85c2",
+    "use_insn": "0x2ad85c2 movups xmmword ptr [rsp + 0x400], xmm0"
+   },
+   {
+    "at": "0x2ad854c",
+    "insn": "0x2ad854c movups xmm0, xmmword ptr [rbx + 0x138]",
+    "meaning": "record image +0x0 source",
+    "reads": "F+0x138/0x10"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x138/0x10",
+    "last_writers": [
+     "memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78"
+    ],
+    "meaning": "F+0x138 at its load = response image",
+    "read": "0x2ad854c"
    },
    {
     "meaning": "record image +0x10",
@@ -1533,12 +1591,64 @@
     ]
    },
    {
+    "defs": [
+     "0x2ad8553 movups xmm1, xmmword ptr [rbx + 0x148]"
+    ],
+    "meaning": "record image +0x10 is the load of F+0x148",
+    "reg": "xmm1",
+    "role": "stored value",
+    "use": "0x2ad856a",
+    "use_insn": "0x2ad856a movups xmmword ptr [rsp + 0x410], xmm1"
+   },
+   {
+    "at": "0x2ad8553",
+    "insn": "0x2ad8553 movups xmm1, xmmword ptr [rbx + 0x148]",
+    "meaning": "record image +0x10 source",
+    "reads": "F+0x148/0x10"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x148/0x10",
+    "last_writers": [
+     "memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78"
+    ],
+    "meaning": "F+0x148 at its load = response image",
+    "read": "0x2ad8553"
+   },
+   {
     "meaning": "record image +0x20",
     "slot": "rsp+0x420/0x10",
     "use": "0x2ad8601",
     "writers": [
      "store 0x2ad8572 [0x420/16] <- xmm2"
     ]
+   },
+   {
+    "defs": [
+     "0x2ad855a movdqu xmm2, xmmword ptr [rbx + 0x158]"
+    ],
+    "meaning": "record image +0x20 is the load of F+0x158",
+    "reg": "xmm2",
+    "role": "stored value",
+    "use": "0x2ad8572",
+    "use_insn": "0x2ad8572 movdqu xmmword ptr [rsp + 0x420], xmm2"
+   },
+   {
+    "at": "0x2ad855a",
+    "insn": "0x2ad855a movdqu xmm2, xmmword ptr [rbx + 0x158]",
+    "meaning": "record image +0x20 source",
+    "reads": "F+0x158/0x10"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x158/0x10",
+    "last_writers": [
+     "memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78"
+    ],
+    "meaning": "F+0x158 at its load = response image",
+    "read": "0x2ad855a"
    },
    {
     "meaning": "record image +0x30",
@@ -1549,12 +1659,64 @@
     ]
    },
    {
+    "defs": [
+     "0x2ad8562 movupd xmm3, xmmword ptr [rbx + 0x168]"
+    ],
+    "meaning": "record image +0x30 is the load of F+0x168",
+    "reg": "xmm3",
+    "role": "stored value",
+    "use": "0x2ad857b",
+    "use_insn": "0x2ad857b movupd xmmword ptr [rsp + 0x430], xmm3"
+   },
+   {
+    "at": "0x2ad8562",
+    "insn": "0x2ad8562 movupd xmm3, xmmword ptr [rbx + 0x168]",
+    "meaning": "record image +0x30 source",
+    "reads": "F+0x168/0x10"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x168/0x10",
+    "last_writers": [
+     "memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78"
+    ],
+    "meaning": "F+0x168 at its load = response image",
+    "read": "0x2ad8562"
+   },
+   {
     "meaning": "record image +0x40",
     "slot": "rsp+0x440/0x10",
     "use": "0x2ad8601",
     "writers": [
      "store 0x2ad858b [0x440/16] <- xmm1"
     ]
+   },
+   {
+    "defs": [
+     "0x2ad8584 movups xmm1, xmmword ptr [rbx + 0x178]"
+    ],
+    "meaning": "record image +0x40 is the load of F+0x178",
+    "reg": "xmm1",
+    "role": "stored value",
+    "use": "0x2ad858b",
+    "use_insn": "0x2ad858b movups xmmword ptr [rsp + 0x440], xmm1"
+   },
+   {
+    "at": "0x2ad8584",
+    "insn": "0x2ad8584 movups xmm1, xmmword ptr [rbx + 0x178]",
+    "meaning": "record image +0x40 source",
+    "reads": "F+0x178/0x10"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x178/0x10",
+    "last_writers": [
+     "memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78"
+    ],
+    "meaning": "F+0x178 at its load = response image",
+    "read": "0x2ad8584"
    },
    {
     "meaning": "record image +0x50",
@@ -1565,6 +1727,32 @@
     ]
    },
    {
+    "defs": [
+     "0x2ad8593 movups xmm1, xmmword ptr [rbx + 0x188]"
+    ],
+    "meaning": "record image +0x50 is the load of F+0x188",
+    "reg": "xmm1",
+    "role": "stored value",
+    "use": "0x2ad859a",
+    "use_insn": "0x2ad859a movups xmmword ptr [rsp + 0x450], xmm1"
+   },
+   {
+    "at": "0x2ad8593",
+    "insn": "0x2ad8593 movups xmm1, xmmword ptr [rbx + 0x188]",
+    "meaning": "record image +0x50 source",
+    "reads": "F+0x188/0x10"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x188/0x10",
+    "last_writers": [
+     "memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78"
+    ],
+    "meaning": "F+0x188 at its load = response image",
+    "read": "0x2ad8593"
+   },
+   {
     "meaning": "record image +0x60",
     "slot": "rsp+0x460/0x10",
     "use": "0x2ad8601",
@@ -1573,12 +1761,64 @@
     ]
    },
    {
+    "defs": [
+     "0x2ad85a2 movups xmm1, xmmword ptr [rbx + 0x198]"
+    ],
+    "meaning": "record image +0x60 is the load of F+0x198",
+    "reg": "xmm1",
+    "role": "stored value",
+    "use": "0x2ad85a9",
+    "use_insn": "0x2ad85a9 movups xmmword ptr [rsp + 0x460], xmm1"
+   },
+   {
+    "at": "0x2ad85a2",
+    "insn": "0x2ad85a2 movups xmm1, xmmword ptr [rbx + 0x198]",
+    "meaning": "record image +0x60 source",
+    "reads": "F+0x198/0x10"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x198/0x10",
+    "last_writers": [
+     "memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78"
+    ],
+    "meaning": "F+0x198 at its load = response image",
+    "read": "0x2ad85a2"
+   },
+   {
     "meaning": "record image +0x70",
     "slot": "rsp+0x470/0x10",
     "use": "0x2ad8601",
     "writers": [
      "store 0x2ad85b9 [0x470/16] <- xmm1"
     ]
+   },
+   {
+    "defs": [
+     "0x2ad85b1 movdqu xmm1, xmmword ptr [rbx + 0x1a8]"
+    ],
+    "meaning": "record image +0x70 is the load of F+0x1a8",
+    "reg": "xmm1",
+    "role": "stored value",
+    "use": "0x2ad85b9",
+    "use_insn": "0x2ad85b9 movdqu xmmword ptr [rsp + 0x470], xmm1"
+   },
+   {
+    "at": "0x2ad85b1",
+    "insn": "0x2ad85b1 movdqu xmm1, xmmword ptr [rbx + 0x1a8]",
+    "meaning": "record image +0x70 source",
+    "reads": "F+0x1a8/0x10"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x1a8/0x10",
+    "last_writers": [
+     "memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78"
+    ],
+    "meaning": "F+0x1a8 at its load = response image",
+    "read": "0x2ad85b1"
    },
    {
     "meaning": "record image copy",
@@ -1762,6 +2002,22 @@
     "use_insn": "0x2ad86c0 movups xmmword ptr [rbx + 0x468], xmm0"
    },
    {
+    "at": "0x2ad86b9",
+    "insn": "0x2ad86b9 movups xmm0, xmmword ptr [rbx + 0x318]",
+    "meaning": "hash record +0x0 source",
+    "reads": "F+0x318/0x10"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x318/0x10",
+    "last_writers": [
+     "memcpy 0x2ad861d dst+0x268 n 0x130 src SP+0x12f0"
+    ],
+    "meaning": "F+0x318 at its load",
+    "read": "0x2ad86b9"
+   },
+   {
     "defs": [
      "0x2ad86c7 movups xmm0, xmmword ptr [rbx + 0x328]"
     ],
@@ -1770,6 +2026,22 @@
     "role": "stored value",
     "use": "0x2ad86ce",
     "use_insn": "0x2ad86ce movups xmmword ptr [rbx + 0x478], xmm0"
+   },
+   {
+    "at": "0x2ad86c7",
+    "insn": "0x2ad86c7 movups xmm0, xmmword ptr [rbx + 0x328]",
+    "meaning": "hash record +0x10 source",
+    "reads": "F+0x328/0x10"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x328/0x10",
+    "last_writers": [
+     "memcpy 0x2ad861d dst+0x268 n 0x130 src SP+0x12f0"
+    ],
+    "meaning": "F+0x328 at its load",
+    "read": "0x2ad86c7"
    },
    {
     "defs": [
@@ -1782,6 +2054,22 @@
     "use_insn": "0x2ad86dc movups xmmword ptr [rbx + 0x488], xmm0"
    },
    {
+    "at": "0x2ad86d5",
+    "insn": "0x2ad86d5 movups xmm0, xmmword ptr [rbx + 0x338]",
+    "meaning": "hash record +0x20 source",
+    "reads": "F+0x338/0x10"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x338/0x10",
+    "last_writers": [
+     "memcpy 0x2ad861d dst+0x268 n 0x130 src SP+0x12f0"
+    ],
+    "meaning": "F+0x338 at its load",
+    "read": "0x2ad86d5"
+   },
+   {
     "defs": [
      "0x2ad86e3 movups xmm0, xmmword ptr [rbx + 0x348]"
     ],
@@ -1790,6 +2078,22 @@
     "role": "stored value",
     "use": "0x2ad86ea",
     "use_insn": "0x2ad86ea movups xmmword ptr [rbx + 0x498], xmm0"
+   },
+   {
+    "at": "0x2ad86e3",
+    "insn": "0x2ad86e3 movups xmm0, xmmword ptr [rbx + 0x348]",
+    "meaning": "hash record +0x30 source",
+    "reads": "F+0x348/0x10"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x348/0x10",
+    "last_writers": [
+     "memcpy 0x2ad861d dst+0x268 n 0x130 src SP+0x12f0"
+    ],
+    "meaning": "F+0x348 at its load",
+    "read": "0x2ad86e3"
    },
    {
     "defs": [
@@ -1802,6 +2106,22 @@
     "use_insn": "0x2ad86f8 movups xmmword ptr [rbx + 0x4a8], xmm0"
    },
    {
+    "at": "0x2ad86f1",
+    "insn": "0x2ad86f1 movups xmm0, xmmword ptr [rbx + 0x358]",
+    "meaning": "hash record +0x40 source",
+    "reads": "F+0x358/0x10"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x358/0x10",
+    "last_writers": [
+     "memcpy 0x2ad861d dst+0x268 n 0x130 src SP+0x12f0"
+    ],
+    "meaning": "F+0x358 at its load",
+    "read": "0x2ad86f1"
+   },
+   {
     "defs": [
      "0x2ad86ff movups xmm0, xmmword ptr [rbx + 0x368]"
     ],
@@ -1810,6 +2130,22 @@
     "role": "stored value",
     "use": "0x2ad8706",
     "use_insn": "0x2ad8706 movups xmmword ptr [rbx + 0x4b8], xmm0"
+   },
+   {
+    "at": "0x2ad86ff",
+    "insn": "0x2ad86ff movups xmm0, xmmword ptr [rbx + 0x368]",
+    "meaning": "hash record +0x50 source",
+    "reads": "F+0x368/0x10"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x368/0x10",
+    "last_writers": [
+     "memcpy 0x2ad861d dst+0x268 n 0x130 src SP+0x12f0"
+    ],
+    "meaning": "F+0x368 at its load",
+    "read": "0x2ad86ff"
    },
    {
     "defs": [
@@ -1822,6 +2158,22 @@
     "use_insn": "0x2ad8714 movups xmmword ptr [rbx + 0x4c8], xmm0"
    },
    {
+    "at": "0x2ad870d",
+    "insn": "0x2ad870d movups xmm0, xmmword ptr [rbx + 0x378]",
+    "meaning": "hash record +0x60 source",
+    "reads": "F+0x378/0x10"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x378/0x10",
+    "last_writers": [
+     "memcpy 0x2ad861d dst+0x268 n 0x130 src SP+0x12f0"
+    ],
+    "meaning": "F+0x378 at its load",
+    "read": "0x2ad870d"
+   },
+   {
     "defs": [
      "0x2ad871b movdqu xmm0, xmmword ptr [rbx + 0x388]"
     ],
@@ -1830,6 +2182,22 @@
     "role": "stored value",
     "use": "0x2ad8723",
     "use_insn": "0x2ad8723 movdqu xmmword ptr [rbx + 0x4d8], xmm0"
+   },
+   {
+    "at": "0x2ad871b",
+    "insn": "0x2ad871b movdqu xmm0, xmmword ptr [rbx + 0x388]",
+    "meaning": "hash record +0x70 source",
+    "reads": "F+0x388/0x10"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x388/0x10",
+    "last_writers": [
+     "memcpy 0x2ad861d dst+0x268 n 0x130 src SP+0x12f0"
+    ],
+    "meaning": "F+0x388 at its load",
+    "read": "0x2ad871b"
    }
   ],
   "result_tag": [
@@ -1948,6 +2316,28 @@
     "role": "stored value",
     "use": "0x2ad86ab",
     "use_insn": "0x2ad86ab mov qword ptr [rbx + 0x458], rax"
+   },
+   {
+    "at": "0x2ad8696",
+    "insn": "0x2ad8696 movups xmm0, xmmword ptr [rbx + 0x300]",
+    "meaning": "vector cap/ptr source",
+    "reads": "F+0x300/0x10"
+   },
+   {
+    "at": "0x2ad86a4",
+    "insn": "0x2ad86a4 mov rax, qword ptr [rbx + 0x310]",
+    "meaning": "vector len source",
+    "reads": "F+0x310/0x8"
+   },
+   {
+    "calls_passed_under_A2": [],
+    "construction_value_reaches": false,
+    "field": "F+0x310/0x8",
+    "last_writers": [
+     "memcpy 0x2ad861d dst+0x268 n 0x130 src SP+0x12f0"
+    ],
+    "meaning": "F+0x310 at its load",
+    "read": "0x2ad86a4"
    },
    {
     "all_store_and_memcpy_writers": [

@@ -24,13 +24,15 @@ import bisect
 import hashlib
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
+sys.path.insert(0, str(ROOT / 'tools'))
+import byte_progress
+
 HERE = Path(__file__).resolve().parent
 REGISTRY = ROOT / 'research/byte-windows.json'
-sys.path.insert(0, str(ROOT / 'tools'))
-from byte_progress import load_registry  # noqa: E402
 TARGET_SHA256 = 'a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301'
 W20_PREFIX = 'node115-w20-'
 
@@ -145,7 +147,98 @@ def serialize(registry):
     return json.dumps(registry, separators=(',', ':')) + '\n'
 
 
+SERDE_PEERS = 'research/work-items/RE-002-node115-deps-wave-serde/'
+SERDE_3929 = 'research/work-items/RE-002-i3929-wave20-serde-peer-relocations/'
+
+
+def check_retained(placed, pending, prior_hash):
+    """Reopen just the prior unresolved i32 fields, preserving every resolved byte."""
+    prior = bytearray(placed)
+    for field in pending:
+        offset = field['offset']
+        assert field['width'] == 4 and 0 <= offset <= len(placed)-4
+        prior[offset:offset+4] = bytes(4)
+    assert sha(prior) == prior_hash, 'earlier peer operand changed'
+
+
+def serde_references(merged, evidence):
+    """Replay the exact peer choices retained in upstream 6a3d52584b."""
+    rows = [dict(w) for w in merged]
+    place_references(rows, evidence, 'RE-002-node115-deps-wave-serde',
+                     'Rust Serde and sysroot peer references',
+                     'Complete .text FDE. Disjoint compiler matches predict PC32, PLT32 and GOTPCREL fields.',
+                     (1995, 772615, 27),
+                     ('128e7b3eb98ae2f9c8cebcafff714e5542fde011abe07e5c99ca625d143a0da8',
+                      'be4e016186df1596093a3c2385c4c9cdc8ded7b835d598e90cdf147f8fe5a896',
+                      '2a31f80213af61d7aaa6241248e43e69da48c4cf1f1f5674717817331a4f02c5'))
+    by_id = {w['id']: w for w in rows}
+    reports = {SERDE_PEERS + 'comparison.json': json.loads((ROOT / SERDE_PEERS / 'comparison.json').read_bytes())}
+    report, source = SERDE_3929 + 'comparison.json', SERDE_3929 + 'placed.bin'
+    raw, data = (ROOT / report).read_bytes(), (ROOT / source).read_bytes()
+    assert sha(raw) == '58bf87eec56a0c02f00e64bff2c747badb4933f5b4bf1ac26806f5db371e7b3b'
+    assert sha(data) == '68d6ae2a7c686e6bea2fd8172409d6f11bf2d0b129c58ef6bc810fbc076eb536'
+    evidence.update({report: sha(raw), source: sha(data)})
+    reports[report] = json.loads(raw)
+    # The two packets share many proposals. Only these 23 #3929 records
+    # were active in upstream, including eight refinements of earlier peers.
+    for i in (283, 287, 289, 294, 329, 345, 593, 717, 1110, 1167, 1236, 1239,
+              1245, 1305, 1415, 1416, 1418, 1419, 1441, 1481, 1490, 1755, 1818):
+        r = reports[report]['records'][i]
+        w = by_id[r['id']]
+        assert all(w[k] == r[k] for k in ('start', 'end', 'target_body_sha256'))
+        n, off = r['end']-r['start'], r['source_offset']
+        body = data[off:off+n]
+        assert sha(body) == r['source_body_sha256']
+        assert (r['source_body_sha256'] == w['target_body_sha256']) == (not r['relocations'])
+        if w['evidence'] in reports:
+            index, = w['prior_candidate']['pointer']
+            prior = reports[w['evidence']]['records'][index]
+            assert prior['id'] == r['id'] and prior['unlinked_sha256'] == r['unlinked_sha256']
+            check_retained(body, prior['relocations'], prior['source_body_sha256'])
+        else:
+            assert w['source']['body_sha256'] == r['unlinked_sha256']
+            w['prior_candidate'] = {k: w[k] for k in ('evidence', 'source', 'relocations')}
+        w.update(source=dict(path=source, encoding='binary', offset=off, length=n,
+                             body_sha256=r['source_body_sha256']), evidence=report)
+        if r['relocations']:
+            w['relocations'] = dict(path=report, pointer=['records', i, 'relocations'])
+        else:
+            w.pop('relocations')
+    return {w['id']: w for w in rows if w['evidence'] in reports}, reports
+
+
 def apply_placements(merged, evidence):
+    peers, reports = serde_references(merged, evidence)
+    originals = {w['id']: dict(w) for w in merged if w['id'] in peers}
+    apply_linked(merged, evidence)
+    archives = {}
+    for i, w in enumerate(merged):
+        uid = w['id']
+        if uid not in peers:
+            continue
+        peer = peers[uid]
+        if w == originals[uid] or not peer.get('relocations'):
+            # Preserve existing exact selections even when a second
+            # compiler reconstruction independently reaches the same body.
+            if w != originals[uid]:
+                assert w['source']['body_sha256'] == peer['source']['body_sha256'] == w['target_body_sha256']
+            merged[i] = peer
+            continue
+        src = w['source']
+        assert w['relocations'] is None and src['body_sha256'] == peer['target_body_sha256']
+        path, off = src['path'], src['offset']
+        if path not in archives:
+            archives[path] = (ROOT / path).read_bytes()
+            assert sha(archives[path]) == evidence[path]
+        placed = archives[path][off:off+src['length']]
+        assert sha(placed) == src['body_sha256']
+        r = reports[peer['evidence']]['records'][peer['relocations']['pointer'][1]]
+        assert r['id'] == uid and r['unlinked_sha256'] == originals[uid]['source']['body_sha256']
+        check_retained(placed, r['relocations'], peer['source']['body_sha256'])
+        w['prior_candidate'] = peer
+
+
+def apply_linked(merged, evidence):
     """Reproduce source placements after the original priority merge."""
     for name, count, size in (('alloc-drop', 1356, 271954), ('alloc-panic', 415, 70236),
                               ('num-fmt', 137, 50066), ('mono', 509, 360139),
@@ -201,9 +294,19 @@ def apply_placements(merged, evidence):
                      ('853c44fb3d9de783cd8fc16f288805f12b9ee5514032aec975744578303f3d46',
                       'a98783457cb53dd89cb1a3847e969d1451fe7430105181bb00bc4e5ab7f6e9d1',
                       '0619d12f145c7c545bb09079084265b62c07fa1f76931ad89d54a2b337359ffb'))
+    place_packet(merged, evidence, 'sysroot-generics', 179, 117261)
+    place_packet(merged, evidence, 'sysroot-deque', 233, 90124)
+    place_packet(merged, evidence, 'sysroot-drift', 137, 36048)
+    place_packet(merged, evidence, 'sysroot-enums', 174, 45241)
+    place_packet(merged, evidence, 'sysroot-glue', 304, 37997)
+    place_packet(merged, evidence, 'sysroot-format', 21, 6792)
+    place_packet(merged, evidence, 'sysroot-maps', 28, 12221)
+    place_packet(merged, evidence, 'sysroot-owned', 112, 31507)
+    place_packet(merged, evidence, 'sysroot-teardown', 80, 19032)
     place_packet(merged, evidence, 'tokio-peer', 53, 17495)
     place_packet(merged, evidence, 'tokio-cell', 25, 20701)
     place_packet(merged, evidence, 'tokio-runtime-cores', 12, 2048)
+    place_packet(merged, evidence, 'tokio-connect-drops', 11, 2818)
     place_packet(merged, evidence, 'json-content', 2, 2478)
     place_packet(merged, evidence, 'tokio-output', 7, 15529)
     place_packet(merged, evidence, 'json-variant-ends', 17, 7031)
@@ -217,13 +320,18 @@ def apply_placements(merged, evidence):
     place_packet(merged, evidence, 'json-container-lookahead', 2, 3948)
     place_packet(merged, evidence, 'json-primitive-visitors', 5, 1884)
     place_packet(merged, evidence, 'json-string-visitors', 1, 1408)
-    place_references(merged, evidence, 'RE-002-node115-deps-wave-serde',
-                     'Rust Serde and sysroot peer references',
-                     'Complete .text FDE. Disjoint compiler matches predict PC32, PLT32 and GOTPCREL fields.',
-                     (1995, 772615, 27),
-                     ('128e7b3eb98ae2f9c8cebcafff714e5542fde011abe07e5c99ca625d143a0da8',
-                      'be4e016186df1596093a3c2385c4c9cdc8ded7b835d598e90cdf147f8fe5a896',
-                      '2a31f80213af61d7aaa6241248e43e69da48c4cf1f1f5674717817331a4f02c5'))
+    place_packet(merged, evidence, 'json-access-visitors', 214, 33009)
+    place_packet(merged, evidence, 'json-option-visitors', 18, 6291)
+    place_packet(merged, evidence, 'json-map-entry-payloads', 184, 62734)
+    place_packet(merged, evidence, 'json-map-entry-specializations', 110, 70200)
+    place_packet(merged, evidence, 'json-map-entry-integers', 34, 13279)
+    place_packet(merged, evidence, 'json-struct-fields', 199, 40096)
+    place_packet(merged, evidence, 'json-field-adapters', 330, 18150)
+    place_packet(merged, evidence, 'json-adjacent-fields', 52, 2860)
+    place_packet(merged, evidence, 'json-variant-fields', 65, 6215)
+    place_packet(merged, evidence, 'json-map-access-writers', 24, 7980)
+    place_packet(merged, evidence, 'json-reader-payloads', 11, 3063)
+    place_packet(merged, evidence, 'json-sequence-tuples', 26, 14969)
 
 
 def place_references(merged, evidence, name, kind, basis, expected, digests):
@@ -257,6 +365,70 @@ def place_references(merged, evidence, name, kind, basis, expected, digests):
         size += n
         full += not r['relocations']
     assert (count, size, full) == expected
+
+
+JSON_PROBES = {
+    'json-access-visitors': (
+        'Rust JSON access visitors',
+        'Independent reader helpers and whole-body payload trials resolve map and sequence access.',
+        '9c70a6986964811fe8f63f5535848ff4fc52a66db3e4151cecdf8cb11491f07a',
+        '4c2935d9606c642ea89082c48a30876e130aa7d5aa12bcc072bd1cb949189d15'),
+    'json-option-visitors': (
+        'Rust JSON option visitors',
+        'Separate reader paths and whole-body trials constrain option error and payload calls.',
+        'e0baec48527f7427be8bfe45c73f42062c043354d40f91fd2daf791eeb9a0dd4',
+        '11faebf8cf727f5c043c388dbbb7202d20a7866dca02ee1ed6ac377c91be3daa'),
+    'json-map-entry-payloads': (
+        'Rust JSON map entry payloads',
+        'Linked string and key writers constrain reserve families for whole-body payload trials.',
+        '61ee75b73a6b954c1fdf79ead4a0e90053a96cdb114a6ef013cb868608c1bec6',
+        '7cad850f6ca83a750827eb0393552a998f312541cda8211dfdb14aff35f80a0d'),
+    'json-map-entry-specializations': (
+        'Rust JSON map entry specializations',
+        'Writer references and overflow positions constrain whole-body payload trials.',
+        '3ac860c0e404dd218553aa0fdbc0d95260d8e69a9552526b7c3a211170455b14',
+        '1813b8973c81e2ef834419e8109166389bb674ad8e91f24678d8a95990db076d'),
+    'json-map-entry-integers': (
+        'Rust JSON map entry integers',
+        'Decimal tables and separate writer methods constrain integer and sequence calls.',
+        'e4098a62d293b5e9f28b53f3edd5ecb1b1b4e3f4363d020ef13414b9698b59d6',
+        '0d1a9e3f7f0c71b964b163296a06b95abb5f050fd8d5e88e179a00d212d7500d'),
+    'json-struct-fields': (
+        'Rust JSON struct fields',
+        'Separate key references and writer paths constrain whole-body key and payload trials.',
+        'e16421abd02c4b5c427a69dfeaa6321d840a7f48f86b19bf3c13d2cd50c9d953',
+        '9f0f5b3fa12f1a0d4f3518183dfeb96340556b1210025484f19f8a5b504b8d4a'),
+    'json-field-adapters': (
+        'Rust JSON field adapters',
+        'Separate key references and matching reserve calls constrain field adapter trials.',
+        '32bc4d47dc47d9c1a66c78daf2e5e993c5b7638028ad42fd68294faa8d5cd6f6',
+        'a5ed90abcab635cccf0fefab63f6ab325fffe3bcb3efe82321541afe19f61e70'),
+    'json-adjacent-fields': (
+        'Rust JSON adjacent fields',
+        'Caller string positions and compiler widths constrain key and payload trials.',
+        'aa973baf6a8906e4ef19bf4ea8dd485693ed30abaf9ca5db7fec54bfccbb1a0a',
+        '4c425a20bd1e7d46541abbdb67810c42d47c1367affcffc165555751e4f56f87'),
+    'json-variant-fields': (
+        'Rust JSON variant fields',
+        'Independent variant panic references and writer paths constrain field and payload trials.',
+        '68273c94fd342d9c9e66ba066710ca3421ec08c24e2d74057cbc646bfe805e10',
+        '877940b6acc45aeacbe496fe6166132f9df14d9dd14bc68a0015f07124782cc3'),
+    'json-map-access-writers': (
+        'Rust JSON map access writers',
+        'Disjoint string and key writers identify reserve methods for whole-body payload trials.',
+        '795956aeaff9bc591cc539a8b32c07e0f89775cce5dc306e901dfba1c3cb90e1',
+        'b3fd74422a4ecddd6be57561b1eb1d6371266f670ecbb577762c3788bc55af15'),
+    'json-reader-payloads': (
+        'Rust JSON reader payloads',
+        'Disjoint reader paths constrain payload calls while location data retains a line mismatch.',
+        'cd03731475d3803a208f669971eb4ab83d0992906eae462f8225c7b6a1f204bd',
+        '4ad94a0736ec98743258427560201912cb47019ce4c54bdce9d3074bc56f19fd'),
+    'json-sequence-tuples': (
+        'Rust JSON sequence and tuple readers',
+        'Separate formatter and reader paths constrain candidate vtables, payloads and cleanup calls.',
+        'f43a48720452471e331e6f11b10815c0d85f672f4e745f16ed507e02c7fd1162',
+        '5a3f5ef92ad9a1211e9559964ed98e1d024698fb27902e3663dab7a5f615d9a5'),
+}
 
 
 def place_packet(merged, evidence, name, count, expected_bytes):
@@ -447,6 +619,39 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         else:
             kind = 'Rust hashbrown lookup and cleanup'
             basis = 'Disjoint caller and descriptor references constrain lookup and cleanup.'
+    sysroot = {
+        'sysroot-generics': ('Rust 1.95.0 Wave 20 sysroot generics', 'sysroot-mono',
+            '468eb627b5cdd9e180b15218d20259e1e4259a7069af499bda26a8612498a36a',
+            'acc63a9ef006de099fc624e343cbd3d62fb82e429b9e950cded6c71fa84ee5bf'),
+        'sysroot-deque': ('Rust 1.95.0 Wave 20 VecDeque methods', 'unattributed-b',
+            'a776a9d64d702d5c7f4e51b21a730028efe13b69720ee1cdf014a26ea57faf8a',
+            '02e19e8ef2342a454c3e5daecd3cfebf15ab17d50e4318eed73a54c048e362e6'),
+        'sysroot-drift': ('Rust 1.95.0 Wave 20 drift wrappers', 'unattributed-b',
+            '8762c004e4a3f98c756faf5f013b0c85cfcdf5d7c19ccbbf69961c2adcda3e65',
+            '2c0edf96112dd1c33ecb3877f4c4fcf863046645315454d082d24b22ac06a3b3'),
+        'sysroot-enums': ('Rust 1.95.0 Wave 20 map and deque destructors', 'unattributed-b',
+            '0993755f6dba5aa11eaa35af3697d6cc7b4512d1d898a2e7ffd482657400593e',
+            'bdc0359bc486df8178e41d0bb16f5326d16e53309fdd8f3ffee621744bed0b8d'),
+        'sysroot-glue': ('Rust 1.95.0 Wave 20 cleanup layouts', 'unattributed-b',
+            '223a79b234bd796135e4e8852adbb42453fea4357cc58ae9a389789a8f6bd685',
+            'db475c0ed75857ce8413c5e75b31f8c237d93d4dda5701bf9456de152313e840'),
+        'sysroot-maps': ('Rust 1.95.0 Wave 20 map and hex methods', 'unattributed-a',
+            'feb9536aeea0ef55125eae0ca5f80e92f4e436e58000ef1ca3b4db7d9c97d691',
+            '1e261268a326c869cbee2dc7aed1e8e356f7b7bf19ff162ac05e6e28faf1b7cf'),
+        'sysroot-owned': ('Rust 1.95.0 Wave 20 owned-value cleanup and sorting', 'unattributed-a',
+            '88738b48fa4bfcd5d73a829c78ece842f9d4775321efda8eb6715e2a91e31c6d',
+            '60b4da6b1affb4ccc12544fca6c48dde18b4a4c925d8fed6c180ec544ab42df9'),
+        'sysroot-teardown': ('Rust 1.95.0 Wave 20 teardown callers', 'unattributed-a',
+            '1bf8b268615f20c600d32f18e8057914a64e5debb41b3c2bf52abc2580dc4ab8',
+            '3215be6b3fad11110aa936612f1dbc075276a87457b9cdda0244fe0a21c19bc0'),
+        'sysroot-format': ('Rust 1.95.0 Wave 20 Debug methods', 'unattributed-b',
+            'e7004791af26773de5e2cedcbdb1ffeeb231b62abced6ee50f35fc44c0449d85',
+            '9d541b230b05de8b72ba4a7dacf69dfb2053b580d091acc65174e97089815f2b'),
+    }.get(name)
+    if sysroot:
+        kind, prefix, report_sha, archive_sha = sysroot
+        packet = f"research/work-items/RE-002-node115-hashbrown-wave20-{name.removeprefix('sysroot-')}-link/"
+        basis = 'Compiler and registered helper candidates with whole-body trials. Layout attribution only.'
     if name == 'btree-splits':
         packet = 'research/work-items/RE-002-node115-hashbrown-collection-splits-link/'
         kind = 'Rust BTreeMap recursive insertions'
@@ -467,6 +672,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-indexmap-hash-calls-link/'
         kind = 'Rust IndexMap hash calls'
         basis = 'Independent SipHash uses identify the hash calls.'
+    if name == 'tokio-connect-drops':
+        packet = 'research/work-items/RE-002-node115-tokio-connect-drops-link/'
+        kind = 'Rust Tokio connect and scheduler cleanups'
+        basis = 'Separate runtime references and cleanup calls constrain the drop helpers.'
     if name == 'tokio-runtime-cores':
         packet = 'research/work-items/RE-002-node115-tokio-runtime-cores-link/'
         kind = 'Rust Tokio runtime cores'
@@ -523,6 +732,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         packet = 'research/work-items/RE-002-node115-json-primitive-visitors-link/'
         kind = 'Rust JSON primitive visitors'
         basis = 'Out-of-group parser references constrain float and integer visitor operands.'
+    if name in JSON_PROBES:
+        packet = f'research/work-items/RE-002-node115-{name}-link/'
+        kind, basis, report_sha, code_sha = JSON_PROBES[name]
     if name == 'json-string-visitors':
         packet = 'research/work-items/RE-002-node115-json-string-visitors-link/'
         kind = 'Rust JSON string visitors'
@@ -563,7 +775,10 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     raw, code = (ROOT / report).read_bytes(), (ROOT / archive).read_bytes()
     doc = json.loads(raw)
     assert doc['target_sha256'] == TARGET_SHA256
-    if name == 'btree-splits':
+    if sysroot:
+        assert sha(raw) == report_sha and sha(code) == archive_sha
+        prior = {r['id']: r for r in doc['prior_substitutions']}
+    elif name == 'btree-splits':
         assert sha(raw) == '186ec13fe5543ce12f3f25ecef69bbab8c1f2dd8c304e3c60a4a83be7615f090'
         assert sha(code) == '11b74b76691fdfbed42cab7ef07a62b6284e9f37d6b98d2a7d182df5e264e354'
     elif name == 'hashbrown-reserve':
@@ -591,6 +806,9 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     elif name == 'indexmap-hash-calls':
         assert sha(raw) == '3dfbb7f69c1bb23ee3d1e68a77e4ff5a3ea2d5ba9ab67211a2ca5a8a1c632cc3'
         assert sha(code) == 'a385e719cd70467a4d34b58681405eea6ca45adfd13899642281f7a5bfe73a9d'
+    elif name == 'tokio-connect-drops':
+        assert sha(raw) == 'a4c5a6e2a7145d4fcd550692fe95bf0172251b5b89f7ae980f556c6b52e86253'
+        assert sha(code) == 'f3fc4f80154a865137a0a04b86177d1b3ffea9322aafbe45a81d19dc6091d7dc'
     elif name == 'tokio-runtime-cores':
         assert sha(raw) == 'eebc700c2b8b0bf2b21c2eaad29cb586a89e15b23f7278b6da8217b46a1d0b71'
         assert sha(code) == 'bad747298613aa25219464f6efffed374aad9a5547747064de1fc543a407da67'
@@ -633,6 +851,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
     elif name == 'json-primitive-visitors':
         assert sha(raw) == '5f9040c2726f1515ebb5638fb9c0340ba319bb2fe62d8184a44f71fd5d287ac9'
         assert sha(code) == '0e4f2b21ab448ca77d422ba4131850fef8086e1a09f7baeda640511f46149340'
+    elif name in JSON_PROBES:
+        assert sha(raw) == report_sha and sha(code) == code_sha
     elif name == 'json-string-visitors':
         assert sha(raw) == '8b4a896a956986ed08cf4cf5b82370f7a326050f88cac11a3e87c4e5af83233a'
         assert sha(code) == '9a58bd3b6911aca2720cb1790028a30b9fd15fa67f0bca3becd62835b5df5be3'
@@ -781,11 +1001,11 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert uid.startswith(('node115-w20-vendored-deps-', 'node115-w20-unattributed-a-'))
         elif name == 'json-variant-ends':
             assert uid.startswith('node115-w20-serde-json-b-')
-        elif name in ('tokio-channel-cleanup', 'tokio-channel-guards'):
+        elif name in ('tokio-channel-cleanup', 'tokio-channel-guards', 'tokio-connect-drops'):
             assert uid.startswith('node115-w20-unattributed-a-')
         elif name in ('json-container-lookahead', 'json-string-visitors'):
             assert uid.startswith('node115-w20-serde-json-a-')
-        elif name == 'json-primitive-visitors':
+        elif name == 'json-primitive-visitors' or name in JSON_PROBES:
             assert uid.startswith(('node115-w20-serde-json-a-', 'node115-w20-serde-json-b-'))
         elif name == 'json-position-errors':
             assert uid == 'node115-w20-serde-json-b-2cf8390'
@@ -799,6 +1019,8 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert uid.startswith('node115-w20-vendored-deps-') and rec['length'] == 58
         elif name == 'tokio-harness':
             assert uid == 'node115-w20-vendored-deps-5ce13c0' and rec['length'] == 58
+        elif sysroot:
+            assert uid.startswith(f'node115-w20-{prefix}-') and rec['census_id'] == uid
         elif not (indexmap or hashbrown):
             assert uid.startswith(('node115-w20-unattributed-a-', 'node115-w20-unattributed-b-'))
         seen.add(uid)
@@ -813,6 +1035,20 @@ def place_packet(merged, evidence, name, count, expected_bytes):
                 assert rec['group'] == 'prior' and len(rec['fields']) == 5 and rec['anchor'] != w['start']
             assert w['dependency'] == 'vendored-crates' and w['label'].startswith(label)
             assert rec['control_mismatches'] > 0
+            original = rec['unlinked_sha256']
+        elif sysroot:
+            assert w['dependency'] == rec['dependency']
+            if w['dependency'] == 'vendored-crates':
+                if name == 'sysroot-maps':
+                    assert w['label'].startswith(('hashbrown (', 'const-hex ('))
+                else:
+                    assert name == 'sysroot-teardown' and uid.endswith('-15c86f0') and w['label'].startswith('hyper (0.14.29) ')
+            else:
+                assert w['dependency'] in ('rust-core', 'rust-alloc')
+            assert rec['target_body_sha256'] == w['target_body_sha256'] and rec['control_mismatches'] > 0
+            assert (uid in prior) == (w['evidence'] == peers + 'comparison.json')
+            if uid in prior:
+                assert w['relocations'] and w['source']['body_sha256'] == prior[uid]['source_body_sha256']
             original = rec['unlinked_sha256']
         elif name == 'btree-splits':
             assert w['dependency'] == rec['dependency'] == 'rust-alloc'
@@ -829,13 +1065,14 @@ def place_packet(merged, evidence, name, count, expected_bytes):
             assert rec['fields'] and all(f['basis'] == 'direct' for f in rec['fields'])
             assert rec['direct_raw_equal_bytes'] == rec['length'] == 363
             original = rec['unlinked_sha256']
-        elif name in ('json-variant-ends', 'json-parser-terminators', 'json-position-errors',
-                       'json-container-lookahead', 'json-primitive-visitors', 'json-string-visitors'):
+        elif name in JSON_PROBES or name in (
+                'json-variant-ends', 'json-parser-terminators', 'json-position-errors',
+                'json-container-lookahead', 'json-primitive-visitors', 'json-string-visitors'):
             assert w['dependency'] == rec['dependency'] == 'vendored-crates'
             assert w['start'] == rec['start'] and w['end'] == rec['end']
             assert rec['wrong_binding_mismatches'] > 0 and rec['source_corruptions'] == rec['length']
             original = rec['source_sha256']
-        elif name == 'tokio-runtime-cores':
+        elif name in ('tokio-runtime-cores', 'tokio-connect-drops'):
             assert w['dependency'] == rec['dependency'] and w['start'] == rec['start']
             assert rec['status'] == 'upgrade' and rec['prior_sha256'] == w['source']['body_sha256']
             assert rec['builds'] and all(b['controls'] for b in rec['builds'])
@@ -883,7 +1120,7 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert size == w['end'] - w['start'] and 0 <= offset <= len(code) - size
         assert sha(code[offset:offset + size]) == rec['sha256'] == w['target_body_sha256']
         if w['evidence'] == peers + 'comparison.json':
-            assert name in ('tokio-peer', 'tokio-cell', 'tokio-runtime-cores', 'json-content', 'tokio-channel-guards')
+            assert sysroot or name in ('tokio-connect-drops', 'tokio-peer', 'tokio-cell', 'tokio-runtime-cores', 'json-content', 'tokio-channel-guards')
             if name == 'tokio-channel-guards':
                 assert w['source']['body_sha256'] == rec['previous']['sha256']
                 assert w['relocations'] is not None
@@ -949,28 +1186,81 @@ def place_packet(merged, evidence, name, count, expected_bytes):
         assert sum(by_id[uid]['source']['length'] for uid in seen) == 8893
 
 
+def apply_sharded(root, index, merged, evidence):
+    """Upgrade existing Wave-20 rows in place, preserving shard and inline order."""
+    pending = {w['id']: w for w in merged}
+    byte_progress.require(len(pending) == len(merged), 'Duplicate Wave-20 merge ID')
+    updates = {}
+
+    def place(rows):
+        changed = False
+        for i, row in enumerate(rows):
+            uid = row['id']
+            if not uid.startswith(W20_PREFIX):
+                continue
+            byte_progress.require(uid in pending, 'Unknown or repeated Wave-20 ID ' + uid)
+            replacement = pending.pop(uid)
+            byte_progress.require(all(row[k] == replacement[k] for k in
+                                      ('target', 'start', 'end', 'target_body_sha256')),
+                                  'Changed Wave-20 target ' + uid)
+            if row != replacement:
+                rows[i] = replacement
+                changed = True
+        return changed
+
+    # Preflight all IDs and targets before modifying any file. Never write
+    # the materialized windows back to the index alongside the shard list.
+    for rel in index['shards']:
+        path = root / rel
+        byte_progress.require(path.resolve().parent == root / 'research/byte-windows'
+                              and not path.is_symlink(), 'Unsafe shard path ' + rel)
+        shard = json.loads(path.read_bytes(), object_pairs_hook=byte_progress.unique_object)
+        if place(shard['windows']):
+            updates[path] = serialize(shard)
+    place(index.get('windows', []))
+    byte_progress.require(not pending, 'Missing Wave-20 registrations')
+    index['evidence_sha256'].update(evidence)
+    updates[root / 'research/byte-windows.json'] = serialize(index)
+    with tempfile.TemporaryDirectory(dir=root / 'research') as tmp:
+        staged = {}
+        for path, text in updates.items():
+            if path.read_text() != text:
+                staged[path] = Path(tmp) / str(len(staged))
+                staged[path].write_text(text)
+        for path, replacement in staged.items():
+            replacement.replace(path)
+
+
 def main(argv):
-    raw = json.loads(REGISTRY.read_text())
-    registry = load_registry(ROOT) if raw.get('shards') else raw
+    registry = byte_progress.load_registry(ROOT)
+    index = json.loads(REGISTRY.read_bytes(), object_pairs_hook=byte_progress.unique_object)
     baseline, merged, skipped, per_packet, evidence = plan(registry)
     doc = records_doc(merged, skipped, per_packet, evidence)
     text = json.dumps(doc, indent=1) + '\n'
     apply_placements(merged, evidence)
     if '--verify' in argv:
         assert (HERE / 'records.json').read_text() == text, 'records.json differs from recomputation'
-        registered = sorted((w for w in registry['windows'] if w['id'].startswith(W20_PREFIX)), key=lambda w: w['id'])
-        assert registered == sorted(merged, key=lambda w: w['id']), 'registered Wave-20 windows differ from the merge plan'
+        registered = [w for w in registry['windows'] if w['id'].startswith(W20_PREFIX)]
+        if index.get('shards'):
+            # The shard layout groups dependencies. records.json still pins merge order.
+            registered.sort(key=lambda w: w['id'])
+            merged.sort(key=lambda w: w['id'])
+        else:
+            assert registry['windows'][:len(baseline)] == baseline, 'baseline windows not preserved in order'
+        assert registered == merged, 'registered Wave-20 windows differ from the merge plan'
         for path, digest in evidence.items():
             assert registry['evidence_sha256'].get(path) == digest, 'unpinned evidence ' + path
         print(f"VERIFY OK: {len(merged)} merged / {doc['totals']['merged_bytes']} B, "
               f"{len(skipped)} skipped / {doc['totals']['skipped_bytes']} B")
         return
-    (HERE / 'records.json').write_text(text)
     if '--apply' in argv:
-        assert not raw.get('shards'), '--apply predates the sharded registry'
-        registry['windows'] = baseline + merged
-        registry['evidence_sha256'].update(evidence)
-        REGISTRY.write_text(serialize(registry))
+        if index.get('shards'):
+            apply_sharded(ROOT, index, merged, evidence)
+        else:
+            registry['windows'] = baseline + merged
+            registry['evidence_sha256'].update(evidence)
+            REGISTRY.write_text(serialize(registry))
+    (HERE / 'records.json').write_text(text)
     for p in per_packet:
         print(json.dumps(p))
     print(json.dumps(doc['totals']))

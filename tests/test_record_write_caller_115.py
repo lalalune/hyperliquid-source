@@ -115,6 +115,13 @@ def test_varint_round_trip():
     assert varint_encode(300) == b"\xac\x02"
 
 
+def test_varint_decode_wraps_at_dword_width():
+    # Callee 0x61bd4f0 accumulates into a dword: fifth-byte bits
+    # above bit 31 wrap instead of widening the decoded length.
+    assert varint_decode(bytes([0xFF, 0xFF, 0xFF, 0xFF, 0x7F]), 0) == (
+        0xFFFFFFFF, 5)
+    assert varint_decode(bytes([0x80, 0x80, 0x80, 0x80, 0x10]), 0) == (0, 5)
+
 def test_status_move_and_build():
     src = Status(4, 0, "Invalid column family specified in write batch")
     dst = Status(0, 0, None)

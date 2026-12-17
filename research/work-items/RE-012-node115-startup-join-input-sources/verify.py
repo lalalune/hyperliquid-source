@@ -845,6 +845,16 @@ def x_pieces(f, resume, use, pieces, what):
     return [x_hop(f, resume, use, lo, n, [writer], False, f'{what} [{h(lo)},{h(lo + n)})') for lo, n, writer in pieces]
 
 
+def load_hop(f, a, space, lo, n, what):
+    """The instruction at a reads exactly [space+lo, +n): one memory operand, not written, at that address."""
+    i = f.insns[a]
+    mems = [op for op in i.operands if op.type == x86.X86_OP_MEM]
+    need(len(mems) == 1 and not stores(i), f'load at {h(a)} ({what}): {text(i)} is not a single memory read')
+    av = f.addr_vals(f.state[a], i, mems[0])
+    need(av == frozenset([(space, lo)]) and mems[0].size == n, f'load at {h(a)} ({what}): {text(i)} reads {vals(av)}/{mems[0].size}')
+    return {'at': h(a), 'insn': text(i), 'reads': f'{space}+{h(lo)}/{h(n)}', 'meaning': what}
+
+
 def census_hop(f, space, lo, n, expect, what):
     got = sorted(fmt(e) for e in f.census(space, lo, n))
     need(got == sorted(expect), f'census of {space}+{h(lo)}/{h(n)} ({what}): {got}')
@@ -1017,7 +1027,7 @@ def peer_response(f, resume, elf, leaf):
         x_hop(f, resume, 0x2ad8534, 0x120, 0x10, ['memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78'], False, 'vector cap/ptr read via r14=F+0x120'),
         x_hop(f, resume, 0x2ad8528, 0x130, 8, ['memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78'], False, 'vector len read via r14=F+0x120'),
         x_hop(f, resume, 0x2ad8540, 0x260, 8, ['memcpy 0x2ad84cb dst+0x1c8 n 0xa0 src F+0x120'], False, 'height read'),
-        x_hop(f, resume, 0x2ad854c, 0x138, 0x80, ['memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78'], False, 'hash record read'),
+        load_hop(f, 0x2ad8540, 'F', 0x260, 8, 'height load'),
         slot_hop(f, 0x2ad85fc, 0x20, 8, ['store 0x2ad8547 [0x20/8] <- rax'], 'height spill'),
         reg_hop(f, 0x2ad8547, 'rax', ['0x2ad8540 mov rax, qword ptr [rbx + 0x260]'], 'height = F+0x260'),
         reg_hop(f, 0x2ad86b2, 'r14', ['0x2ad7387 mov r14, qword ptr [rbx + 0x3a0]', '0x2ad85fc mov r14, qword ptr [rsp + 0x20]'],
@@ -1028,23 +1038,53 @@ def peer_response(f, resume, elf, leaf):
         slot_hop(f, 0x2ad8601, 0x3f8, 8, ['store 0x2ad852c [0x3f8/8] <- rax'], 'vector image len'),
         reg_hop(f, 0x2ad8538, 'xmm0', ['0x2ad8534 movups xmm0, xmmword ptr [r14]'], 'vector cap/ptr from F+0x120'),
         reg_hop(f, 0x2ad852c, 'rax', ['0x2ad8528 mov rax, qword ptr [r14 + 0x10]'], 'vector len from F+0x130'),
-    ] + [slot_hop(f, 0x2ad8601, 0x400 + 0x10 * k, 0x10, [f'store {h(a)} [{h(0x400 + 0x10 * k)}/16] <- {src}'],
-                  f'record image +{h(0x10 * k)}')
-         for k, (a, src) in enumerate(((0x2ad85c2, 'xmm0'), (0x2ad856a, 'xmm1'), (0x2ad8572, 'xmm2'), (0x2ad857b, 'xmm3'),
-                                       (0x2ad858b, 'xmm1'), (0x2ad859a, 'xmm1'), (0x2ad85a9, 'xmm1'), (0x2ad85b9, 'xmm1')))] + [
+        load_hop(f, 0x2ad8534, 'F', 0x120, 0x10, 'vector cap/ptr load'),
+        load_hop(f, 0x2ad8528, 'F', 0x130, 8, 'vector len load'),
+    ]
+    # The record image rsp+0x400..+0x480: each 16-byte frame store is bound to the register it writes,
+    # that register to its single load, the load to its exact future address, and that address to the
+    # response image memcpy 0x2ad8456 at the load itself (review of 2651988aa, finding on +0x468/+0x508).
+    for k, (st, reg, ld, insn) in enumerate((
+            (0x2ad85c2, 'xmm0', 0x2ad854c, 'movups xmm0, xmmword ptr [rbx + 0x138]'),
+            (0x2ad856a, 'xmm1', 0x2ad8553, 'movups xmm1, xmmword ptr [rbx + 0x148]'),
+            (0x2ad8572, 'xmm2', 0x2ad855a, 'movdqu xmm2, xmmword ptr [rbx + 0x158]'),
+            (0x2ad857b, 'xmm3', 0x2ad8562, 'movupd xmm3, xmmword ptr [rbx + 0x168]'),
+            (0x2ad858b, 'xmm1', 0x2ad8584, 'movups xmm1, xmmword ptr [rbx + 0x178]'),
+            (0x2ad859a, 'xmm1', 0x2ad8593, 'movups xmm1, xmmword ptr [rbx + 0x188]'),
+            (0x2ad85a9, 'xmm1', 0x2ad85a2, 'movups xmm1, xmmword ptr [rbx + 0x198]'),
+            (0x2ad85b9, 'xmm1', 0x2ad85b1, 'movdqu xmm1, xmmword ptr [rbx + 0x1a8]'))):
+        sp, fo = 0x400 + 0x10 * k, 0x138 + 0x10 * k
+        rec['future_fields'] += [
+            slot_hop(f, 0x2ad8601, sp, 0x10, [f'store {h(st)} [{h(sp)}/16] <- {reg}'], f'record image +{h(0x10 * k)}'),
+            reg_hop(f, st, reg, [f'{h(ld)} {insn}'], f'record image +{h(0x10 * k)} is the load of F+{h(fo)}'),
+            load_hop(f, ld, 'F', fo, 0x10, f'record image +{h(0x10 * k)} source'),
+            x_hop(f, resume, ld, fo, 0x10, ['memcpy 0x2ad8456 dst+0x88 n 0x138 src SP+0xd78'], False,
+                  f'F+{h(fo)} at its load = response image'),
+        ]
+    rec['future_fields'] += [
         slot_hop(f, 0x2ad861d, 0x12f0, 0x130, ['memcpy 0x2ad8601 dst+0x12f0 n 0x130 src SP+0x350'], 'record image copy'),
         x_hop(f, resume, 0x2ad8696, 0x300, 0x98, ['memcpy 0x2ad861d dst+0x268 n 0x130 src SP+0x12f0'], False, 'vector and record read'),
     ] + x_pieces(f, resume, 0x2ad9eed, [(0x468 + 0x10 * k, 0x10, f'store {h(a)} [{h(0x468 + 0x10 * k)}/16] <- xmm0') for k, a in enumerate(
         (0x2ad86c0, 0x2ad86ce, 0x2ad86dc, 0x2ad86ea, 0x2ad86f8, 0x2ad8706, 0x2ad8714, 0x2ad8723))], 'join-window read of the hash record')
-    # record +0x18..+0x98 (8x16 bytes) is copied from F+0x318..+0x398 into F+0x468..+0x4e8; the last pair is movdqu
-    rec['record_copy'] = [reg_hop(f, a, 'xmm0', [f'{h(s)} {m} xmm0, xmmword ptr [rbx + {h(0x318 + 0x10 * k)}]'], f'+{h(0x468 + 0x10 * k)}')
-                          for k, (a, s, m) in enumerate(((0x2ad86c0, 0x2ad86b9, 'movups'), (0x2ad86ce, 0x2ad86c7, 'movups'),
-                                                         (0x2ad86dc, 0x2ad86d5, 'movups'), (0x2ad86ea, 0x2ad86e3, 'movups'),
-                                                         (0x2ad86f8, 0x2ad86f1, 'movups'), (0x2ad8706, 0x2ad86ff, 'movups'),
-                                                         (0x2ad8714, 0x2ad870d, 'movups'), (0x2ad8723, 0x2ad871b, 'movdqu')))]
+    # record +0x18..+0x98 (8x16 bytes) is copied from F+0x318..+0x398 into F+0x468..+0x4e8; the last pair is movdqu.
+    # Each load is pinned to its exact future address and that address to the 0x2ad861d image copy at the load.
+    rec['record_copy'] = []
+    for k, (a, s, m) in enumerate(((0x2ad86c0, 0x2ad86b9, 'movups'), (0x2ad86ce, 0x2ad86c7, 'movups'),
+                                   (0x2ad86dc, 0x2ad86d5, 'movups'), (0x2ad86ea, 0x2ad86e3, 'movups'),
+                                   (0x2ad86f8, 0x2ad86f1, 'movups'), (0x2ad8706, 0x2ad86ff, 'movups'),
+                                   (0x2ad8714, 0x2ad870d, 'movups'), (0x2ad8723, 0x2ad871b, 'movdqu'))):
+        src = 0x318 + 0x10 * k
+        rec['record_copy'] += [
+            reg_hop(f, a, 'xmm0', [f'{h(s)} {m} xmm0, xmmword ptr [rbx + {h(src)}]'], f'+{h(0x468 + 0x10 * k)}'),
+            load_hop(f, s, 'F', src, 0x10, f'hash record +{h(0x10 * k)} source'),
+            x_hop(f, resume, s, src, 0x10, ['memcpy 0x2ad861d dst+0x268 n 0x130 src SP+0x12f0'], False, f'F+{h(src)} at its load'),
+        ]
     rec['vector_copy'] = [
         reg_hop(f, 0x2ad869d, 'xmm0', ['0x2ad8696 movups xmm0, xmmword ptr [rbx + 0x300]'], '+0x448 = vector cap/ptr'),
         reg_hop(f, 0x2ad86ab, 'rax', ['0x2ad86a4 mov rax, qword ptr [rbx + 0x310]'], '+0x458 = vector len'),
+        load_hop(f, 0x2ad8696, 'F', 0x300, 0x10, 'vector cap/ptr source'),
+        load_hop(f, 0x2ad86a4, 'F', 0x310, 8, 'vector len source'),
+        x_hop(f, resume, 0x2ad86a4, 0x310, 8, ['memcpy 0x2ad861d dst+0x268 n 0x130 src SP+0x12f0'], False, 'F+0x310 at its load'),
         census_hop(f, 'F', 0x448, 0x18, ['store 0x2ad869d [0x448/16] <- xmm0', 'store 0x2ad86ab [0x458/8] <- rax'], 'vector field writers'),
     ] + x_pieces(f, resume, 0x2ad8ee1, [(0x448, 0x10, 'store 0x2ad869d [0x448/16] <- xmm0'), (0x458, 8, 'store 0x2ad86ab [0x458/8] <- rax')],
                  'vector read at the spawn')
@@ -1324,6 +1364,12 @@ CONTROLS = [  # (VA, replacement bytes, substring of the expected rejection, wha
     (0x2ad8f50, '93', 'cross-poll writers of F+0x578', '+0x578 stores rdx instead of rcx'),
     (0x2ad71b4, '53', 'reaching rcx at 0x2ad71b3', '+0x57 stores dl instead of cl'),
     (0x2af4c3f, 'bb', 'census of O+0xd2', 'clone +0x42 stores r15b instead of r14b'),
+    # Record-image controls (review of 2651988aa, +0x468/+0x508 provenance): D1/D3 change the stored register,
+    # D2/D4 the address a load reads; D4's range F+0x198 feeds both digest windows (+0x58 and +0x60).
+    (0x2ad856c, '94', 'frame slot rsp+0x410', 'record image +0x10 stores xmm2 instead of xmm1'),
+    (0x2ad8557, '05', 'reaching xmm1 at 0x2ad856a', 'record image +0x10 loads F+0x548 instead of F+0x148'),
+    (0x2ad85c4, '9c', 'frame slot rsp+0x400', 'record image +0x0 stores xmm3 instead of xmm0'),
+    (0x2ad85a6, '05', 'reaching xmm1 at 0x2ad85a9', 'record image +0x60 loads F+0x598 instead of F+0x198'),
 ]
 
 

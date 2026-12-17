@@ -104,7 +104,9 @@ def varint_encode(value):
 
 def varint_decode(buf, pos=0):
     """Varint decoder 0x61bd4f0: returns (value, next_pos). The
-    short form is a single byte; the long form is LEB128."""
+    short form is a single byte; the long form is LEB128
+    accumulated at dword width, so fifth-byte bits above
+    bit 31 wrap."""
     if buf[pos] & 0x80:
         value = 0
         shift = 0
@@ -115,7 +117,7 @@ def varint_decode(buf, pos=0):
             if not byte & 0x80:
                 break
             shift += 7
-        return value, pos
+        return value & U32_MAX, pos
     return buf[pos], pos + 1
 
 

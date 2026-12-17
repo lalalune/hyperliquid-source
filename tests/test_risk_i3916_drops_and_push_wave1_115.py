@@ -102,7 +102,7 @@ class TestRiskDropsAndPushWave1115(unittest.TestCase):
                 "relocations": (
                     None if not rem else {
                         "path": "research/work-items/RE-007-i3916-risk-drops-and-push-wave1/comparison.json",
-                        "pointer": ["records", idx, "remaining_relocations"],
+                        "pointer": ["records", idx, "relocations"],
                     }
                 ),
             })

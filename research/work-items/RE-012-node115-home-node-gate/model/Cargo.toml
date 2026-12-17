@@ -1,0 +1,7 @@
+[workspace]
+members = ["l1", "node", "hl"]
+resolver = "2"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
