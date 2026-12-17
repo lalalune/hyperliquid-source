@@ -13,8 +13,8 @@ The earlier root-history-tree-retention-rank packet described traversal, and
 Neither is new coverage here. The raw-history-retention crate had a logical
 BTreeMap policy and leaf/storage operations, but no resumable borrowed cursor
 accepting the native 72-byte descriptor and 456/552-byte node images. This change
-adds that operation in `src/node115-raw-history-retention/reverse_cursor.rs` and
-exports it from the existing crate. It can supply actual key/value locations to
+adds that operation in `src/node115-raw-history-retention/reverse_cursor.rs`,
+compiled directly by the packet harness. The crate export remains pending. It can supply actual key/value locations to
 the retention rank walk without converting the tree into another BTreeMap.
 It does not repeat or restore the prior cascading-insert implementation.
 
@@ -90,16 +90,20 @@ packet, the new Rust source and a symlink to the authenticated target.
 
 ## Validation and limits
 
-Passed: `make doctor verify`, `make reproduce`, no-argument replay, two isolated
+Passed: baseline `make doctor verify`, `make reproduce`, no-argument replay, two isolated
 path replays, the existing crate's locked offline Cargo tests with two jobs,
 manifest checks and `git diff --check`. Initial development controls caught an
 incorrect fixture total and a verifier assumption about the six-byte conditional
 tail branch; both were corrected without weakening controls. Full suite and
-catalogue verification remain with the coordinator.
+catalogue verification remain with the coordinator. Final `make verify` initially
+rejected the new `lib.rs` export because an older packet pins that file. The
+export was removed; no prior manifest was changed. The new module is therefore
+validated through the standalone packet harness, not exposed by the library.
 
 No native execution, emulation, network, signing, allocator failure test, new
 crate, generated-file edit or full identity claim. This safe adapter is not
 layout-identical Rust codegen: compiler-to-target byte comparison is not measured
 for this implementation. Allocator/panic bodies, LSDA identity, complete
-retention publication and whole-ELF identity remain open. Next: join this cursor
+retention publication and whole-ELF identity remain open. Library export requires
+a coordinated update of prior source manifests and is not part of this increment. Next: join this cursor
 to a separately validated native-layout split/publication implementation.

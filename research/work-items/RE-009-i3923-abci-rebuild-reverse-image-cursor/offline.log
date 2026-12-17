@@ -80,3 +80,6 @@ commit-date: 2026-04-14
 host: x86_64-unknown-linux-gnu
 release: 1.95.0
 LLVM version: 22.1.2
+
+Final make verify initially FAILED: Packet file digest mismatch: src/node115-raw-history-retention/lib.rs.
+The sole authored export line was removed to preserve prior evidence; new Rust module remains directly compiled by packet tests.
