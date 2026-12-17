@@ -151,6 +151,96 @@
   },
   "static_config_got_fdes": 188
  },
+ "once_call_sites_noreturn_cfg": {
+  "got_consumer_fdes_without_force_site": 0,
+  "noreturn_callees": [
+   "0x141e251",
+   "0x141e264",
+   "0x1565e50",
+   "0x1565ec0",
+   "0x15d6070",
+   "0x15e0f2a",
+   "0x1680bd0",
+   "0x1680c10",
+   "0x1680c30",
+   "0x1680cab",
+   "0x1680cbf",
+   "0x1680e60",
+   "0x1680e80",
+   "0x1681da0",
+   "0x1681dc0",
+   "0x1681e40",
+   "0x1681e60",
+   "0x1681e80",
+   "0x5c9b050"
+  ],
+  "per_vtable": {
+   "0x63fc070": {
+    "STATIC_CONFIG": 6
+   },
+   "0x63fd6d8": {
+    "STATIC_CONFIG": 5
+   },
+   "0x63fdbb0": {
+    "STATIC_CONFIG": 2
+   },
+   "0x63fe308": {
+    "STATIC_CONFIG": 5
+   },
+   "0x6408970": {
+    "STATIC_CONFIG": 5
+   },
+   "0x640f288": {
+    "STATIC_CONFIG": 1
+   },
+   "0x6411220": {
+    "STATIC_CONFIG": 154
+   },
+   "0x6446f68": {
+    "STATIC_CONFIG": 2
+   },
+   "0x644da30": {
+    "STATIC_CONFIG": 4
+   },
+   "0x646ea50": {
+    "STATIC_CONFIG": 9
+   },
+   "0x6476b20": {
+    "other_static:0x64fd9a8": 138
+   },
+   "0x6497540": {
+    "STATIC_CONFIG": 1
+   },
+   "0x64aa700": {
+    "STATIC_CONFIG": 1
+   },
+   "0x64b66f8": {
+    "STATIC_CONFIG": 5
+   },
+   "0x64b8050": {
+    "STATIC_CONFIG": 7
+   }
+  },
+  "proven_fdes_inside_got_consumers": 188,
+  "proven_fdes_total": 188,
+  "proven_static_config_fdes_per_vtable": {
+   "0x63fc070": 6,
+   "0x63fd6d8": 3,
+   "0x63fdbb0": 2,
+   "0x63fe308": 4,
+   "0x6408970": 5,
+   "0x640f288": 1,
+   "0x6411220": 144,
+   "0x6446f68": 1,
+   "0x644da30": 3,
+   "0x646ea50": 8,
+   "0x6476b20": 0,
+   "0x6497540": 1,
+   "0x64aa700": 1,
+   "0x64b66f8": 5,
+   "0x64b8050": 7
+  }
+ },
  "only_location_differs": true,
  "reference_pair": {
   "call_mut": "0x1774bf0",

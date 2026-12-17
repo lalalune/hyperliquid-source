@@ -257,6 +257,156 @@ def once_sites(img: Image, vtables: list[int]) -> dict:
     }
 
 
+def noreturn(img: Image, t: int, memo: dict) -> bool:
+    """True when the FDE starting at t has no ret and every jmp stays inside it or reaches another noreturn FDE."""
+    if t in memo:
+        return memo[t]
+    memo[t] = False
+    if not img.in_text(t) or t not in img.by_start:
+        return False
+    f = img.by_start[t]
+    res = True
+    for x in img.disasm(f):
+        if x.mnemonic == "ret" or (x.mnemonic == "jmp" and not x.op_str.startswith("0x")):
+            res = False
+            break
+        if x.mnemonic == "jmp":
+            a = int(x.op_str, 16)
+            if not f["start"] <= a < f["end"] and not noreturn(img, a, memo):
+                res = False
+                break
+    memo[t] = res
+    return res
+
+
+def callee(img: Image, x) -> int | None:
+    t = rip_target(x)
+    if t is not None and x.op_str.startswith("qword ptr"):
+        return img.relative.get(t)
+    if x.op_str.startswith("0x"):
+        return int(x.op_str, 16)
+    return None
+
+
+def cfg_defs_nr(img: Image, ins: list, idx: int, reg: str, memo: dict, depth: int = 0) -> set:
+    """cfg_defs with calls to noreturn callees (resolved through .rela.dyn GOT slots) ending their block.
+
+    Labels: ("GOT_SC",), ("entry",), ("call",) or ("def", index) for any other writer."""
+    addr_idx = {x.address: k for k, x in enumerate(ins)}
+    preds = collections.defaultdict(list)
+    for k, x in enumerate(ins):
+        if x.mnemonic.startswith("j") and x.op_str.startswith("0x"):
+            t = int(x.op_str, 16)
+            if t in addr_idx:
+                preds[addr_idx[t]].append(k)
+        dead = x.mnemonic == "call" and (lambda c: c is not None and noreturn(img, c, memo))(callee(img, x))
+        if k + 1 < len(ins) and x.mnemonic not in ("jmp", "ret", "ud2") and not x.mnemonic.startswith("int") and not dead:
+            preds[k + 1].append(k)
+    out, seen, stack = set(), set(), [(k, reg) for k in preds[idx]]
+    while stack:
+        k, r = stack.pop()
+        if (k, r) in seen:
+            continue
+        seen.add((k, r))
+        y = ins[k]
+        dst = y.op_str.split(",")[0].strip()
+        if y.mnemonic == "call" and r not in CALLEE_SAVED:
+            out.add(("call",))
+            continue
+        if dst == r and (y.mnemonic in WRITERS or y.mnemonic.startswith("cmov")):
+            src = y.op_str.split(",", 1)[1].strip() if "," in y.op_str else ""
+            if y.mnemonic == "mov" and rip_target(y) == GOT_STATIC_CONFIG:
+                out.add(("GOT_SC",))
+            elif y.mnemonic == "mov" and re.fullmatch(r"r\w+", src) and depth < 4:
+                out.update(cfg_defs_nr(img, ins, k, src, memo, depth + 1))
+            else:
+                out.add(("def", k))
+            if not y.mnemonic.startswith("cmov"):
+                continue
+        if not preds[k]:
+            out.add(("entry",))
+        stack.extend((p, r) for p in preds[k])
+    if not preds[idx]:
+        out.add(("entry",))
+    return out
+
+
+def classify_nr(img: Image, ins: list, k: int, memo: dict) -> str:
+    """Class of the Once::call receiver rdi at ins[k]: every reaching definition must be STATIC_CONFIG+0x50,
+    either lea rdi,[rip+STATIC_CONFIG+0x50] or (add R,0x50 / lea R,[B+0x50]) whose base only reaches GOT_SC."""
+    kinds = set()
+    for d in cfg_defs_nr(img, ins, k, "rdi", memo):
+        if d[0] != "def":
+            kinds.add("unresolved")
+            continue
+        y = ins[d[1]]
+        t = rip_target(y)
+        m = re.fullmatch(r"(\w+), (?:0x50|\[(\w+) \+ 0x50\])", y.op_str)
+        if y.mnemonic == "lea" and t is not None:
+            kinds.add("STATIC_CONFIG" if t == STATIC_CONFIG + 0x50 else "other_static:" + hex(t))
+        elif m and y.mnemonic in ("add", "lea") and "rip" not in y.op_str and (y.mnemonic == "lea") == (m.group(2) is not None):
+            base = m.group(2) or m.group(1)
+            kinds.add("STATIC_CONFIG" if cfg_defs_nr(img, ins, d[1], base, memo) == {("GOT_SC",)} else "unresolved")
+        else:
+            kinds.add("unresolved")
+    return kinds.pop() if len(kinds) == 1 else "unresolved"
+
+
+def vtable_arg(ins: list, k: int) -> int | None:
+    """rip-relative lea that reaches rcx at ins[k], following up to 4 register-to-register movs."""
+    reg, idx = "rcx", k
+    for _ in range(5):
+        y = reg_source(ins, idx, reg)
+        if y is None:
+            return None
+        if y.mnemonic == "lea":
+            return rip_target(y)
+        src = y.op_str.split(",", 1)[1].strip() if "," in y.op_str else ""
+        if y.mnemonic != "mov" or not re.fullmatch(r"r\w+", src):
+            return None
+        reg, idx = src, ins.index(y)
+    return None
+
+
+def once_sites_nr(img: Image, vtables: list[int]) -> dict:
+    """Second pass: every Once::call site whose rcx is one of the force vtables, classified by classify_nr."""
+    t0, base = img.text["offset"], img.text["address"]
+    seg = img.data[t0:t0 + img.text["size"]]
+    want = set(vtables)
+    fdes, sc_fdes = set(), set()
+    for m in re.finditer(rb"[\x48\x4c][\x8b\x8d][\x05\x0d\x15\x1d\x25\x2d\x35\x3d]", seg):
+        i = m.start()
+        t = base + i + 7 + struct.unpack_from("<i", seg, i + 3)[0]
+        if seg[i + 1] == 0x8D and t in want:
+            fdes.add(img.fde_of(base + i)["start"])
+        elif seg[i + 1] == 0x8B and t == GOT_STATIC_CONFIG:
+            sc_fdes.add(img.fde_of(base + i)["start"])
+    memo: dict = {}
+    per_vt = {vt: collections.Counter() for vt in vtables}
+    proven = collections.defaultdict(set)
+    for fs in sorted(fdes):
+        ins = img.disasm(img.by_start[fs])
+        for k, x in enumerate(ins):
+            if x.mnemonic != "call" or rip_target(x) != GOT_ONCE_CALL:
+                continue
+            vt = vtable_arg(ins, k)
+            if vt not in want:
+                continue
+            cls = classify_nr(img, ins, k, memo)
+            per_vt[vt][cls] += 1
+            if cls == "STATIC_CONFIG":
+                proven[vt].add(fs)
+    allp = set().union(*proven.values()) if proven else set()
+    return {
+        "per_vtable": {hex(vt): dict(sorted(per_vt[vt].items())) for vt in vtables},
+        "proven_static_config_fdes_per_vtable": {hex(vt): len(proven[vt]) for vt in vtables},
+        "proven_fdes_total": len(allp),
+        "proven_fdes_inside_got_consumers": len(allp & sc_fdes),
+        "got_consumer_fdes_without_force_site": len(sc_fdes - allp),
+        "noreturn_callees": sorted(hex(t) for t, r in memo.items() if r),
+    }
+
+
 def lazy_words(img: Image, base: int) -> list[str]:
     out = []
     for o in range(0, 0x58, 8):
@@ -283,6 +433,7 @@ def summarise(img: Image) -> dict:
         "distinct_locations": [list(x) for x in sorted(locs)],
         "only_location_differs": all(r["in_constants_cgu"] or r["call_mut_differing_targets"] == r["call_once_differing_targets"] == [r["location"]["va"]] for r in rows),
         "once_call_sites": s,
+        "once_call_sites_noreturn_cfg": once_sites_nr(img, a["vtables"]),
         "lazy_lock_words": {hex(b): lazy_words(img, b) for b in (STATIC_CONFIG, OTHER_LAZY)},
         "rows": rows,
     }
