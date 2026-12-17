@@ -2,25 +2,26 @@
   "task": "RE-006",
   "issue": 3915,
   "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
-  "fdes": 16,
-  "fde_bytes": 45743,
+  "fdes": 25,
+  "fde_bytes": 133950,
   "counts": {
-    "calls": 26,
+    "calls": 32,
     "slot_calls": 0,
-    "insns": 165,
-    "census": 5,
-    "paths": 8,
-    "reaching": 91,
+    "insns": 249,
+    "census": 9,
+    "paths": 11,
+    "reaching": 119,
     "import_calls": 2,
-    "frame_slots": 10,
+    "frame_slots": 14,
     "incoming": 2,
-    "dominators": 2,
+    "dominators": 3,
     "regions": 9,
     "guards": 4,
     "literals": 10,
     "reciprocals": 1,
     "str_slots": 2,
-    "unreachable": 17
+    "unreachable": 21,
+    "scoped_slots": 2
   },
   "incoming": [
     [
@@ -376,6 +377,44 @@
       "label": "shared insert: an extra record store before the copy (0x58df45e mov [rsp+0x50], rax)",
       "rejected_by": [
         "frame_slots: frame slot writes shared insert 0x2b8 record frame [rsp+0x40, rsp+0x2f8)"
+      ]
+    },
+    {
+      "label": "section (d): SSE store over the asset spill inside its region (0x59049a6 movups [rsp+0x6f0], xmm0)",
+      "rejected_by": [
+        "scoped_slots: scoped reaching insert_order: asset spill [rsp+0x6f0] at the reload for [rsp+0x60]"
+      ]
+    },
+    {
+      "label": "section (d): an unreviewed frame pointer below the asset spill inside its region (0x59049c3 lea rax, [rsp+0x6e8])",
+      "rejected_by": [
+        "scoped_slots: scoped region pointers insert_order: asset spill [rsp+0x6f0] at the reload for [rsp+0x60]"
+      ]
+    },
+    {
+      "label": "section (d): RSI clobbered before size modify 0x5904d05 (0x5904cf0 mov rsi, [rsp+0x10])",
+      "rejected_by": [
+        "reaching: reaching insert_order: RSI at size modify 0x5904d05"
+      ]
+    },
+    {
+      "label": "section (d): a second record +0x28 store in size modify 0x5192060 (0x51920e1 mov [rsp+0x38], rcx)",
+      "rejected_by": [
+        "insns: instruction size modify 0x5192060: oid to record +0x30",
+        "reaching: reaching size modify 0x5192060: record +0x28 at the record copy",
+        "frame_slots: frame slot writes size modify 0x5192060 record +0x28"
+      ]
+    },
+    {
+      "label": "section (d): the second fill copy overwritten before the RSI load (0x59031ba mov [rsp+0xe68], r14)",
+      "rejected_by": [
+        "paths: path stack write insert_order: second fill copy +0x248 unchanged to the RSI load (no overflow) 0x59031ba"
+      ]
+    },
+    {
+      "label": "section (d): the CGU-A 0x2c8 copy storing RDX at record +0x28 (0x25da27c mov [rsp+0x38], rdx)",
+      "rejected_by": [
+        "insns: instruction size modify 0x25da200: RSI to record +0x28"
       ]
     }
   ],

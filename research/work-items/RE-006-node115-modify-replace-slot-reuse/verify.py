@@ -491,6 +491,69 @@ def check_reaching(ctx, packet):
         require(got == row['definitions'], f'reaching {label}')
 
 
+def def_use_region(ctx, fde, defs, use):
+    """Instructions on some path from one of `defs` to `use`, both ends included."""
+    succ = cfg_successors(ctx, fde)
+    pred = collections.defaultdict(list)
+    for a, out in succ.items():
+        for s in out:
+            pred[s].append(a)
+    fwd, work = set(), list(defs)
+    while work:
+        a = work.pop()
+        if a in fwd:
+            continue
+        fwd.add(a)
+        if a != use:
+            work.extend(succ[a])
+    bwd, work = set(), [use]
+    while work:
+        a = work.pop()
+        if a in bwd:
+            continue
+        bwd.add(a)
+        if a not in defs:
+            work.extend(pred[a])
+    return fwd & bwd
+
+
+def check_scoped_slots(ctx, packet):
+    """Slot reaching definitions whose pointer review is scoped to the definition-use region.
+
+    As for a `reaching` slot row, the explicit stores that reach `use` on every path
+    must be exactly `definitions` (insns facts). Instead of a whole-FDE census, every
+    RSP-based pointer below the slot's end that is materialized on some path from a
+    definition to the use must be reviewed by name, and the region may hold no string
+    instruction. Pointers materialized elsewhere in the body are not reviewed: the row
+    assumes that no callee in the region writes the slot through a pointer taken
+    outside it (README, assumptions).
+    """
+    pinned = {(int(r['fde'], 16), int(r['address'], 16)) for r in packet['insns']}
+    for row in packet['scoped_slots']:
+        label, fde, use = row['label'], int(row['fde'], 16), int(row['use'], 16)
+        require((fde, use) in pinned, f'scoped use not pinned {label}')
+        require(row['definitions'] and all((fde, int(d, 16)) in pinned for d in row['definitions']),
+                f'scoped definition not pinned {label}')
+        lo = int(row['slot'][0], 16)
+        hi = lo + row['slot'][1]
+        got = reaching_definitions(ctx, fde, use, slot=(lo, hi))
+        require(got == row['definitions'], f'scoped reaching {label}')
+        _, by_addr = ctx.decode(fde)
+        region = sorted(def_use_region(ctx, fde, {int(d, 16) for d in got}, use))
+        low = []
+        for a in region:
+            ins = by_addr[a]
+            require(not is_string_op(ins), f'scoped string op {label} {a:#x}')
+            if ins.mnemonic == 'lea':
+                for op in ins.operands:
+                    if op.type == X86_OP_MEM and op.mem.base == X86_REG_RSP and op.mem.disp < hi:
+                        low.append(f'{a:#x}:rsp+{op.mem.disp:#x}')
+            elif ins.mnemonic == 'mov' and ins.op_str.endswith(', rsp'):
+                low.append(f'{a:#x}:rsp')
+        require(len(region) == row['region_insns'], f'scoped region size {label}')
+        require(low == list(row['reviewed_region_pointers']), f'scoped region pointers {label}')
+
+
 def check_reciprocals(ctx, packet):
     """movabs/mul/shr sequences that implement exact unsigned division for all u64.
 
@@ -1004,7 +1067,7 @@ def check_unreachable(ctx, packet):
 
 FAMILIES = ('fdes', 'calls', 'slot_calls', 'insns', 'census', 'paths', 'reaching', 'import_calls',
             'frame_slots', 'incoming', 'dominators', 'regions', 'guards', 'literals', 'reciprocals',
-            'str_slots', 'unreachable')
+            'str_slots', 'unreachable', 'scoped_slots')
 
 
 def families(ctx, packet, relocs, text, reach, hashes=True):
@@ -1026,6 +1089,7 @@ def families(ctx, packet, relocs, text, reach, hashes=True):
         'reciprocals': lambda: check_reciprocals(ctx, packet),
         'str_slots': lambda: check_str_slots(ctx, packet, relocs),
         'unreachable': lambda: check_unreachable(ctx, packet),
+        'scoped_slots': lambda: check_scoped_slots(ctx, packet),
     }
     return [(name, run[name]) for name in FAMILIES]
 

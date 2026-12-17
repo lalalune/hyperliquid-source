@@ -34,7 +34,7 @@ fn modification(px: u64) -> LevelDiffEvent {
         px: Px(px),
         old_sz: Sz(10),
         new_sz: Sz(6),
-        timestamp: 2,
+        asset: ASSET,
     }
 }
 
@@ -64,7 +64,7 @@ fn present_level_bypasses_sign_check_even_on_total_borrow() {
     queue.level.total_sz = Sz(13);
 
     assert_eq!(
-        queue.modify_order_sz(&mut slab, slot, Sz(6), 2, &mut total, &mut diffs, &mut sink),
+        queue.modify_order_sz(&mut slab, slot, Sz(6), ASSET, &mut total, &mut diffs, &mut sink),
         Ok(true)
     );
     assert_eq!(slab.get(slot).unwrap().sz, Sz(6));
@@ -82,7 +82,7 @@ fn absent_level_checks_sign_after_record_diff_and_total() {
         let mut diffs = Vec::new();
         let mut sink = RecordingOverflowSink::default();
         let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-            rec.modify_sz(Sz(6), 2, &mut total, None, &mut diffs, &mut sink)
+            rec.modify_sz(Sz(6), ASSET, &mut total, None, &mut diffs, &mut sink)
         }));
         if px == SIGN {
             assert!(result.is_err());
@@ -102,7 +102,7 @@ fn unchanged_size_skips_sign_check_and_arithmetic_without_level() {
     let mut total = Sz(1);
     let mut diffs = Vec::new();
     let mut sink = RecordingOverflowSink::default();
-    assert!(!rec.modify_sz(Sz(10), 2, &mut total, None, &mut diffs, &mut sink));
+    assert!(!rec.modify_sz(Sz(10), ASSET, &mut total, None, &mut diffs, &mut sink));
     assert_eq!(rec, order(SIGN));
     assert_eq!(total, Sz(1));
     assert!(diffs.is_empty());

@@ -282,8 +282,8 @@ impl<W: LineWriter, C: FnMut() -> Clock> RecordingLedger<W, C> {
     /// (`0x51fdedb..0x51fdef1`), the clock is read once, shifted by 0.1 s if
     /// the shift byte is set, and `0x4e3d4a0` receives one line with every
     /// buffered record, even when there is none. The records are then
-    /// dropped (`0x5b1be90` each) and the vector freed. The drain's EDX flag
-    /// only adds writer sync calls, which this model omits.
+    /// dropped (`0x5b1be90` each) and the vector freed. The drain's EDX flag,
+    /// [`freeze_block`], only adds writer sync calls, which this model omits.
     pub fn drain_block(&mut self) {
         let Some(block_time) = self.block_time else {
             return;
@@ -309,6 +309,29 @@ impl<W: LineWriter, C: FnMut() -> Clock> RecordingLedger<W, C> {
             block_time,
         };
         recorder.writer.events_line(&local_time, &line);
+    }
+}
+
+/// `0x5489204`: `0x5486720` panics with this message (Location `0x64aa278`,
+/// `l1/src/exchange/exchange.rs:607:17`) when the freeze height is set and
+/// below the block height.
+pub const FREEZE_HEIGHT_ASSERTION: &str =
+    "assertion failed: freeze_height >= self.locus.context.height()";
+
+/// The EDX flag that `0x5486720` passes to the drain `0x51fd0d0`
+/// (`0x5488e79..0x5488e9a`). The freeze height is the `Option<u64>` at box
+/// `+0x1c58`/`+0x1c60`, which the freeze setter `0x54c9b80` writes. The
+/// height is the u64 at box `+0x28`. The drain's `self` is box `+0x7c0`, so
+/// these are `self-0x7c0+...` in the drain's terms. The flag is set only on
+/// the freeze block. A freeze height below the height fails the assertion at
+/// `0x5488e8d`, after the collector `0x51fa7a0` and before the drain. When the
+/// flag is set, `0x5486720` stores 1 to the global byte `0x64ffe51` after the
+/// drain (`0x5488ecd`). The log sink `0x150b310` reads that byte.
+pub fn freeze_block(freeze_height: Option<u64>, height: u64) -> Result<bool, &'static str> {
+    match freeze_height {
+        Some(freeze) if freeze < height => Err(FREEZE_HEIGHT_ASSERTION),
+        Some(freeze) => Ok(freeze == height),
+        None => Ok(false),
     }
 }
 

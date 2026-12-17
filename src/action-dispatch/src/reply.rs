@@ -277,6 +277,45 @@ pub fn position_tpsl_items(
     items
 }
 
+/// Error word of a TP/SL group without a first order: a `normalTpsl` group
+/// with no row or a first row of tag 2 (`0x2c2991b` perp, `0x2c29d7a` spot)
+/// and a `positionTpsl` group with no row (`0x2c2a267`, `0x2c2a852`). The
+/// consumer stores the same word for an empty batch (`0x2c292bc`).
+pub const EMPTY_TPSL_GROUP: u16 = 0x6e;
+
+/// Items of a `normalTpsl` group (grouping 1). `parent` is `None` when the
+/// group yields no row, else the parent's placement: its status and whether it
+/// rests (payload byte +0x51), or its error. A failed parent is the only item
+/// and no child is placed (`jne 0x2c2b007` at `0x2c2a54f` perp,
+/// `jne 0x2c2b36c` at `0x2c2ab2d` spot). A placed parent continues as
+/// [`normal_tpsl_items`].
+///
+/// Evidence: `research/work-items/RE-010-node115-order-waiting-statuses`.
+pub fn normal_tpsl_group(
+    parent: Option<Result<(OrderStatus, bool), u16>>,
+    children: impl IntoIterator<Item = Result<(), u16>>,
+) -> Vec<Result<OrderStatus, u16>> {
+    match parent {
+        None => vec![Err(EMPTY_TPSL_GROUP)],
+        Some(Err(error)) => vec![Err(error)],
+        Some(Ok((parent, rests))) => normal_tpsl_items(parent, rests, children),
+    }
+}
+
+/// Items of a `positionTpsl` group (grouping 2) with `rows` rows:
+/// [`EMPTY_TPSL_GROUP`] alone when it has none, else [`position_tpsl_items`].
+/// A first row of tag 2 ends the loop before any placement, so the items are
+/// empty.
+pub fn position_tpsl_group(
+    rows: usize,
+    placements: impl IntoIterator<Item = Result<(), u16>>,
+) -> Vec<Result<OrderStatus, u16>> {
+    if rows == 0 {
+        return vec![Err(EMPTY_TPSL_GROUP)];
+    }
+    position_tpsl_items(placements)
+}
+
 impl OrderStatus {
     /// The writers' tag choice: tag 0 when the placement has a fill summary
     /// (`totalSz`, `avgPx`), otherwise tag 1 with the order ID alone. Both

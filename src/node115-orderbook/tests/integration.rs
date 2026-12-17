@@ -595,10 +595,10 @@ fn priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115() {
 
     // 6. Modify size (`0x25da200`): no-op on identical size; updates totals & emits diff on change.
     assert!(!queue
-        .modify_order_sz(&mut slab, s104, Sz(8), 6, &mut book_total, &mut diffs, &mut sink)
+        .modify_order_sz(&mut slab, s104, Sz(8), asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap());
     assert!(queue
-        .modify_order_sz(&mut slab, s104, Sz(18), 7, &mut book_total, &mut diffs, &mut sink)
+        .modify_order_sz(&mut slab, s104, Sz(18), asset, &mut book_total, &mut diffs, &mut sink)
         .unwrap());
     assert_eq!(book_total, Sz(60));
     assert_eq!(queue.level.total_sz, Sz(60));
@@ -611,7 +611,7 @@ fn priority_level_queue_splicing_modify_sz_diff_and_layout_match_node115() {
             px: Px(1_000),
             old_sz: Sz(8),
             new_sz: Sz(18),
-            timestamp: 7,
+            asset,
         })
     );
 

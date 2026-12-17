@@ -77,10 +77,12 @@ publication packet).
 The independent model is `load_or_rebuild` in
 [cache.rs](../../../src/node115-db/checkpoint-hash/cache.rs). Any read or decode error
 rebuilds all three records, a decoded file supplies all three, and the save status is
-diagnostic only. That is the decision recorded here. No byte comparison is claimed. Edge
-case not tested: the native reader tests is_file before reading. The model's caller passes
-the result of reading the path instead. A directory fails either way and is rebuilt, but a
-FIFO would block a plain read, whereas the native reports `missing file`.
+diagnostic only. That is the decision recorded here. No byte comparison is claimed. The
+native reader tests is_file before reading. The model's caller passes the result of reading
+the path instead. A directory fails either way and is rebuilt; the test
+`directory_at_lt_hashes_json_is_rebuilt` in
+[tests/cache.rs](../../../src/node115-db/checkpoint-hash/tests/cache.rs) checks this. Not
+tested: a FIFO would block a plain read, whereas the native reports `missing file`.
 
 ## Results and limitations
 
@@ -88,6 +90,9 @@ FIFO would block a plain read, whereas the native reports `missing file`.
   the Location are checked. 233 one-bit mutations were rejected; 3 were equivalent REX.B
   encodings on RIP-relative operands. The negative inventory found 0 hits in 5 bodies,
   and the positive control 4 of 4 in the restore.
+- `cargo +1.95.0 test --offline --test cache` in src/node115-db/checkpoint-hash: 7 passed,
+  including the directory case. A control that hands the model valid stale bytes instead
+  of the failed read fails that test (no rebuild).
 - No progress gate is requested. For mode one this settles the admission decision after
   the restore, but not byte identity, the open itself or the table rebuild.
 
