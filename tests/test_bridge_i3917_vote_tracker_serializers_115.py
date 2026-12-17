@@ -125,11 +125,22 @@ class TestBridgeI3917VoteTrackerSerializers115(unittest.TestCase):
 
     def test_registered_windows(self):
         reg = dict((w["id"], w) for w in load_registry(ROOT)["windows"])
+        # RE-011 relocations wave 1 re-points some of these windows at its own placed.bin; it
+        # snapshots the replaced source in previous.json, which must be this packet build.
+        wave1 = ROOT / "research/work-items/RE-011-i3917-bridge-relocations-wave1"
+        prev = dict((p["id"], p) for p in json.loads((wave1 / "previous.json").read_text())) if (wave1 / "previous.json").exists() else dict()
+        rel = PACKET.relative_to(ROOT).as_posix()
         for name, (start, end, wid, _own) in FUNCS.items():
             w = reg[wid]
             self.assertEqual((w["start"], w["end"], w["component"]), (start, end, "bridge"))
-            self.assertEqual(w["relocations"]["pointer"], ["probe", name, "relocations"])
             self.assertNotIn("dependency", w)
+            if w["relocations"]["path"] == rel + "/records.json":
+                self.assertEqual(w["relocations"]["pointer"], ["probe", name, "relocations"])
+                continue
+            p = prev[wid]
+            self.assertEqual(p["source_path"], rel + "/" + name + ".o.bin", wid)
+            self.assertEqual(p["source_body_sha256"], hashlib.sha256((PACKET / (name + ".o.bin")).read_bytes()).hexdigest(), wid)
+            self.assertEqual((p["start"], p["end"]), (start, end), wid)
 
 
 if __name__ == "__main__":
