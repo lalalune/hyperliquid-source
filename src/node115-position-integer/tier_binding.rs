@@ -33,7 +33,7 @@ pub enum Stop {
 }
 
 impl Snapshot<'_> {
-    fn descriptor(&self, key: u32) -> Result<[u64; 4], Stop> {
+    pub fn descriptor(&self, key: u32) -> Result<[u64; 4], Stop> {
         if key < 50 {
             return Ok(self.globals.ok_or(Stop::Initialize)?[key as usize]);
         }
