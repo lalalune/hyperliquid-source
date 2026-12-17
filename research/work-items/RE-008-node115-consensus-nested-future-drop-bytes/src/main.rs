@@ -6,6 +6,10 @@
 //! OuterG { f: t, inner } and then a 40-byte local held across the yield; T = F, a 0x4d8-byte stand-in whose fields
 //! sit in UnsafeCell so F has no niche (with a niche rustc moves F to offset 0 of x2's future).
 //! 0x5a486d0: the future of async fn y3<T>(four u64, T, two u64, bool), same body as y, dropped on its own.
+//! 0x5a44a60: the future of async fn y4<F>(F, five u64, bool), y2's shape but awaiting a 1-byte ready future and
+//! not holding the bool across it, dropped on its own.
+//! 0x5b133d0: drop of Box<Bg>, Bg a 0x2a00-byte stand-in whose drop stays out of line (in the target the boxed
+//! value is a future, drop 0x5b0aa00).
 use std::hint::black_box;
 use std::sync::Arc;
 use std::collections::{BTreeMap, HashMap};
@@ -56,8 +60,13 @@ pub async fn x<T>(p: (&'static u64, u64), t: T) -> usize { let (a, b) = (*p.0, p
 pub async fn y2<T>(t: T, k1: u64, k2: u64, k3: u64, k4: u64, k5: u64, c: bool) -> usize { let o = OuterG { f: t, inner: mi(1) }; let z = [k1 ^ 1, k2 ^ 2, k3 ^ 3, k4 ^ 4, k5 ^ 5]; tokio::task::yield_now().await; eatq(o) + c as usize + black_box(z)[4] as usize }
 pub async fn x2<T>(p: (&'static u64, u64), t: T) -> usize { let (a, b) = (*p.0, p.1); y2(t, a, b, a, b, a, a == 1).await }
 pub async fn y3<T>(a: u64, a2: u64, a3: u64, a4: u64, t: T, k: u64, q: u64, b: bool) -> usize { let o = OuterG { f: t, inner: mi(k + q + a + a2 + a3 + a4) }; tokio::task::yield_now().await; eatq(o) + b as usize }
+pub async fn y4<T>(t: T, k1: u64, k2: u64, k3: u64, k4: u64, k5: u64, c: bool) -> usize { let o = OuterG { f: t, inner: mi(1 + c as u64) }; let z = [k1 ^ 1, k2 ^ 2, k3 ^ 3, k4 ^ 4, k5 ^ 5]; std::future::ready(()).await; eatq(o) + 0 + black_box(z)[4] as usize }
+pub struct Bg { pub a: F, pub g: G, pub g2: G, pub g3: G, pub e: E, pub e2: E, pub pad: [u64; 1149] }
+#[inline(never)] pub fn eatb(b: Box<Bg>) -> usize { let r = black_box(&b) as *const Box<Bg> as usize; if black_box(r) == 7 { panic!("b") } r }
 static NN: u64 = 5;
 fn main() {
+    let nb = black_box(7u64); black_box(eatb(Box::new(Bg { a: mf(nb), g: mg(nb), g2: mg(nb), g3: mg(nb), e: me(nb), e2: me(nb), pad: [nb; 1149] })));
+    let n4 = black_box(6u64); black_box(eatx(y4(mf(n4), n4, n4, n4, n4, n4, n4 == 1))); black_box(rt_poll(y4(mf(n4), n4, n4, n4, n4, n4, n4 == 2)));
     let n3 = black_box(4u64); black_box(eatx(y3(n3, n3, n3, n3, fut([n3; 11]), n3, n3, n3 == 1))); black_box(rt_poll(y3(n3, n3, n3, n3, fut([n3; 11]), n3, n3, n3 == 2)));
     let nn = black_box(3u64); black_box(eatx(x((&NN, nn), fut([nn; 11])))); black_box(eatx(x2((&NN, nn), mf(nn))));
     black_box(rt_poll(x((&NN, nn), fut([nn; 11])))); black_box(rt_poll(x2((&NN, nn), mf(nn))));

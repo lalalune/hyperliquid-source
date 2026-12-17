@@ -362,6 +362,7 @@ fn info_api_server_from_live_node_engine_snapshot_and_new_mit_crates() {
                 reduce_only: false,
                 timestamp: 1_700_000_010,
                 cloid: None,
+                builder: None,
             },
             &mut risk,
             &mut sink,

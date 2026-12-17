@@ -6,14 +6,14 @@ use crate::{
     perp_match_size::MakerStatus, trading::OrderError, Address,
 };
 use action_dispatch::accounts::AccountState;
-use action_wire::user::orders::Builder;
+use action_wire::user::orders::{Builder, BuilderShare};
 use node115_assets::{
     qtys::{OverflowSink, Szi},
     PerpAsset, Px, Sz,
 };
 use node115_orderbook::{
     level_change_record::{self, Input, Record, Route},
-    OrderRecord,
+    slab::OrderBuilder, OrderRecord,
 };
 use std::collections::{BTreeMap, BTreeSet};
 use OrderError::InvalidLayout;
@@ -163,6 +163,7 @@ impl<U> MatchProgress<U> {
 pub struct MatchContext<'a, A = AccountState> {
     pub accounts: &'a mut A,
     pub mode: u8,
+    /// Explicit spot inputs. Perpetual matching reads the two live orders.
     pub maker: Option<&'a Builder>,
     pub taker: Option<&'a Builder>,
     pub time: ExchangeTime,
@@ -173,6 +174,18 @@ pub struct PerpMatchStep {
     pub maker: MakerStatus,
     pub taker_error: Option<OrderError>,
     pub fill: Option<(PerpFill, SettledPerpFill)>,
+}
+
+fn fill_builder(record: &OrderBuilder) -> Builder {
+    Builder {
+        builder: record.recipient,
+        fee: record.fee,
+        shares: record
+            .shares
+            .iter()
+            .map(|&(builder, share)| BuilderShare { builder, share })
+            .collect(),
+    }
 }
 
 impl Exchange {
@@ -216,6 +229,10 @@ impl Exchange {
         {
             return Err(InvalidLayout);
         }
+        // 0x23f5664 and 0x23f5752 test separate presence markers, including
+        // on retries. The slot and the incoming order own their respective terms.
+        let maker_builder = maker.builder.as_ref().map(fill_builder);
+        let taker_builder = entry.pending.builder.as_ref().map(fill_builder);
         let decision =
             self.decide_perp_match(asset, maker.user, context.accounts, |ex, accounts| {
                 ex.prepare_perp_match(
@@ -225,8 +242,8 @@ impl Exchange {
                     MatchFees {
                         accounts,
                         mode: context.mode,
-                        maker: context.maker,
-                        taker: context.taker,
+                        maker: maker_builder.as_ref(),
+                        taker: taker_builder.as_ref(),
                     },
                     context.time,
                 )

@@ -95,6 +95,7 @@ fn insert_at(ex: &mut Exchange, asset: SpotAsset, oid: u64, side: Side, price: u
                 reduce_only: false,
                 timestamp: 0,
                 cloid: None,
+                builder: None,
             },
             &mut UnboundedRiskOracle::default(),
             &mut NoopOverflowSink,
@@ -607,6 +608,7 @@ fn spot_shortfall_snapshots_all_calls_before_the_first_cancellation() {
             .book_mut(SpotAsset(0))
             .append_resting(
                 &InsertOrderRequest {
+                    builder: None,
                     oid,
                     user,
                     side: Side::Bid,
@@ -711,6 +713,7 @@ fn spot_shortfall_releases_holds_before_the_market_can_reject() {
     ] {
         book.append_resting(
             &InsertOrderRequest {
+                builder: None,
                 oid,
                 user,
                 side,
@@ -814,6 +817,7 @@ fn spot_status_preserves_removed_terms_and_distinguishes_twap_closure() {
     let book = ex.spot_orders.book_mut(asset);
     book.append_resting(
         &InsertOrderRequest {
+            builder: None,
             user,
             oid: 15,
             side: Side::Ask,
@@ -1742,6 +1746,7 @@ fn spot_match_clips_only_when_current_maker_exceeds_capacity() {
     let mut pending = SpotBookOrder {
         asset,
         order: InsertOrderRequest {
+            builder: None,
             oid: 12,
             user: ctx.user,
             side: Side::Bid,
@@ -2072,6 +2077,7 @@ fn spot_fill_snapshots_both_users_and_reserves_only_the_filled_amount() {
         priority: 3_000_000,
         market: false,
         order: InsertOrderRequest {
+            builder: None,
             user: ctx.user,
             oid: 22,
             cloid: Some([0x22; 16]),
@@ -2159,6 +2165,7 @@ fn spot_fill_updates_slot_and_level_before_deferred_removal() {
         priority: 0,
         market: false,
         order: InsertOrderRequest {
+            builder: None,
             user: ctx.user,
             oid: 22,
             cloid: None,
@@ -2305,6 +2312,7 @@ fn spot_sweep_crosses_fifo_until_the_next_price_gate_or_capacity() {
             priority: 0,
             market: false,
             order: InsertOrderRequest {
+                builder: None,
                 user: ctx.user,
                 oid: 77,
                 side: Side::Bid,
@@ -2443,6 +2451,7 @@ fn spot_maker_removal_protects_scheduled_peers_and_releases_only_removed_orders(
     for oid in 1..=8 {
         book.append_resting(
             &InsertOrderRequest {
+                builder: None,
                 oid,
                 user,
                 side: Side::Ask,

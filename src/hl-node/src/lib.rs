@@ -12,6 +12,7 @@ pub mod http_server;
 pub mod info_request;
 pub mod l4_snapshot;
 mod ledgers;
+pub mod leverage;
 pub mod loopback_sync;
 #[cfg(unix)]
 pub mod offline;

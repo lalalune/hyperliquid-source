@@ -1,20 +1,24 @@
-RE-008 consensus nested async fn future drop glues 0x5a48650, 0x5a44740 and 0x5a486d0 compiled-byte packet, raw log
+RE-008 consensus nested async fn future drop glues 0x5a48650, 0x5a44740, 0x5a486d0, 0x5a44a60 and boxed future drop 0x5b133d0 compiled-byte packet, raw log
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
 $ sha256sum artifacts/node/115/hl-node
 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
 $ python3 -B research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/rebuild.py --build
+    Finished `release` profile [optimized] target(s) in 0.03s
     Finished `release` profile [optimized] target(s) in 0.02s
     Finished `release` profile [optimized] target(s) in 0.02s
-    Finished `release` profile [optimized] target(s) in 0.01s
 {"bytes": 115, "equal_non_relocation_bytes": 99, "non_relocation_bytes": 99, "raw_equal_bytes": 102, "relocation_bytes": 16, "relocation_qualified": true}
-{"bytes": 97, "equal_non_relocation_bytes": 81, "non_relocation_bytes": 81, "raw_equal_bytes": 85, "relocation_bytes": 16, "relocation_qualified": true}
+{"bytes": 97, "equal_non_relocation_bytes": 81, "non_relocation_bytes": 81, "raw_equal_bytes": 84, "relocation_bytes": 16, "relocation_qualified": true}
 {"bytes": 80, "equal_non_relocation_bytes": 68, "non_relocation_bytes": 68, "raw_equal_bytes": 71, "relocation_bytes": 12, "relocation_qualified": true}
+{"bytes": 64, "equal_non_relocation_bytes": 52, "non_relocation_bytes": 52, "raw_equal_bytes": 54, "relocation_bytes": 12, "relocation_qualified": true}
+{"bytes": 62, "equal_non_relocation_bytes": 46, "non_relocation_bytes": 46, "raw_equal_bytes": 51, "relocation_bytes": 16, "relocation_qualified": true}
 $ python3 -B research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/rebuild.py
 {"bytes": 115, "equal_non_relocation_bytes": 99, "non_relocation_bytes": 99, "raw_equal_bytes": 102, "relocation_bytes": 16, "relocation_qualified": true}
-{"bytes": 97, "equal_non_relocation_bytes": 81, "non_relocation_bytes": 81, "raw_equal_bytes": 85, "relocation_bytes": 16, "relocation_qualified": true}
+{"bytes": 97, "equal_non_relocation_bytes": 81, "non_relocation_bytes": 81, "raw_equal_bytes": 84, "relocation_bytes": 16, "relocation_qualified": true}
 {"bytes": 80, "equal_non_relocation_bytes": 68, "non_relocation_bytes": 68, "raw_equal_bytes": 71, "relocation_bytes": 12, "relocation_qualified": true}
-$ python3 -B - (print records.json controls, callers, relocation destinations, control copy sizes of the x drop symbol)
+{"bytes": 64, "equal_non_relocation_bytes": 52, "non_relocation_bytes": 52, "raw_equal_bytes": 54, "relocation_bytes": 12, "relocation_qualified": true}
+{"bytes": 62, "equal_non_relocation_bytes": 46, "non_relocation_bytes": 46, "raw_equal_bytes": 51, "relocation_bytes": 16, "relocation_qualified": true}
+$ python3 -B research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/print_records.py
 0x5a48650 0x5a486c3 _ZN4core3ptr131drop_in_place$LT$nested_future_drop..x$LT$nested_future_drop..fut..$u7b$$u7b$closure$u7d$$u7d$$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h9040faebf88e1da5E
  fde [{"start": 94668368, "end": 94668483, "lsda": 4087820, "section": ".text"}]
  callers ['0x59f9858']
@@ -41,17 +45,43 @@ $ python3 -B - (print records.json controls, callers, relocation destinations, c
  reloc +28 source _ZN4core3ptr107drop_in_place$LT$nested_future_drop..Outer2$LT$nested_future_drop..fut..$u7b$$u7b$closure$u7d$$u7d$$GT$$GT$17h6868e790bf226b40E target direct 0x5a411d0
  reloc +59 source _ZN4core3ptr73drop_in_place$LT$nested_future_drop..big..$u7b$$u7b$closure$u7d$$u7d$$GT$17h71fe910144e361e9E target direct 0x5a3a2c0
  reloc +76 source _Unwind_Resume target direct 0x63f0a50
+0x5a44a60 0x5a44aa0 _ZN4core3ptr101drop_in_place$LT$nested_future_drop..y4$LT$nested_future_drop..F$GT$..$u7b$$u7b$closure$u7d$$u7d$$GT$17h3bab357ce6b534ccE
+ fde [{"start": 94653024, "end": 94653088, "lsda": 4085700, "section": ".text"}]
+ callers ['0x5a78ffe']
+ control codegen-units=4 present True length 64 qualified True
+ control codegen-units=16 present True length 64 qualified True
+ reloc +28 source _ZN4core3ptr46drop_in_place$LT$nested_future_drop..Outer$GT$17ha0a502f70fc467a9E target direct 0x5a41a80
+ reloc +43 source _ZN4core3ptr42drop_in_place$LT$nested_future_drop..F$GT$17h9e6f2f86ec41c40bE target direct 0x5a5b3b0
+ reloc +60 source _Unwind_Resume target direct 0x63f0a50
+0x5b133d0 0x5b1340e _ZN4core3ptr68drop_in_place$LT$alloc..boxed..Box$LT$nested_future_drop..Bg$GT$$GT$17haee9095f100444a9E
+ fde [{"start": 95499216, "end": 95499278, "lsda": 4137440, "section": ".text"}]
+ callers ['0x594eb4c', '0x5a44f6c', '0x5a5999d', '0x5a7af41', '0x5a7af9c', '0x5b15b7c', '0x5b3150e', '0x5b31521']
+ control codegen-units=4 present True length 62 qualified True
+ control codegen-units=16 present True length 62 qualified True
+ reloc +8 source _ZN4core3ptr43drop_in_place$LT$nested_future_drop..Bg$GT$17h8acf53784539de88E target direct 0x5b0aa00
+ reloc +31 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +50 source _rjem_sdallocx target slot 0x64df4a0 dyn [{'type': 8, 'addend': 104193584}]
+ reloc +58 source _Unwind_Resume target direct 0x63f0a50
  cgu4 copy size 97 uture_drop..x$LT$nested_future_drop 17hbdf2821c40739884E
  cgu4 copy size 115 uture_drop..x$LT$nested_future_drop 17hbdf2821c40739884E
- cgu4 copy size 115 uture_drop..x$LT$nested_future_drop .2322165980147780493
+ cgu4 copy size 115 uture_drop..x$LT$nested_future_drop 13592663698897413401
  cgu16 copy size 115 uture_drop..x$LT$nested_future_drop 17h15be93165fca2438E
  cgu16 copy size 97 uture_drop..x$LT$nested_future_drop 17h15be93165fca2438E
- cgu16 copy size 97 uture_drop..x$LT$nested_future_drop m.134784389478260233
- cgu16 copy size 97 uture_drop..x$LT$nested_future_drop 13804209905681549943
+ cgu16 copy size 97 uture_drop..x$LT$nested_future_drop 10564788639432758734
+ cgu16 copy size 97 uture_drop..x$LT$nested_future_drop 14913922427422601122
 $ python3 -B research/work-items/RE-008-node115-consensus-nested-future-drop-bytes/rebuild.py --attribution
 caller 0x59f9858 fde 0x59f73d0 0x59f988b ['consensus/network.rs:206', 'consensus/network.rs:207', 'consensus/network.rs:215', 'consensus/rpc.rs:244', 'consensus/rpc.rs:263']
 caller 0x5a79013 fde 0x5a77350 0x5a7903b ['consensus/server.rs:653', 'consensus/server.rs:690']
 caller 0x59f9840 fde 0x59f73d0 0x59f988b ['consensus/network.rs:206', 'consensus/network.rs:207', 'consensus/network.rs:215', 'consensus/rpc.rs:244', 'consensus/rpc.rs:263']
+caller 0x5a78ffe fde 0x5a77350 0x5a7903b ['consensus/server.rs:653', 'consensus/server.rs:690']
+caller 0x594eb4c fde 0x594ea90 0x594eb7c []
+caller 0x5a44f6c fde 0x5a44eb0 0x5a44f9c []
+caller 0x5a5999d fde 0x5a59800 0x5a59a36 []
+caller 0x5a7af41 fde 0x5a79730 0x5a7b155 ['consensus/rpc.rs:197', 'consensus/rpc.rs:218', 'consensus/rpc.rs:230', 'consensus/server.rs:481']
+caller 0x5a7af9c fde 0x5a79730 0x5a7b155 ['consensus/rpc.rs:197', 'consensus/rpc.rs:218', 'consensus/rpc.rs:230', 'consensus/server.rs:481']
+caller 0x5b15b7c fde 0x5b15ac0 0x5b15bac []
+caller 0x5b3150e fde 0x5b311b0 0x5b315ae []
+caller 0x5b31521 fde 0x5b311b0 0x5b315ae []
 $ overlaps.py   (registry overlap check over research/byte-windows.json and shards; prints nothing when clean)
 $ python3 -m pytest -q tests/test_node115_consensus_nested_future_drop_bytes.py
-3 passed in 6.12s
+3 passed in 9.23s

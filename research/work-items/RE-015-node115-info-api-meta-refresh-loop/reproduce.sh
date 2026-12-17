@@ -9,7 +9,8 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 echo "node $(sha256sum "$root/artifacts/node/115/hl-node" | cut -d' ' -f1)"
 echo "rustc $(rustc +1.95.0 --version)"
-for v in final query_before_sleep arc_new_inside_store scope_inline_never nounwind_drops async_fn; do
+for v in final query_before_sleep arc_new_inside_store scope_inline_never nounwind_drops async_fn \
+         impl_future_query match_sleep cgu256 diag_no_branch_fold; do
     rm -rf "$work/h"
     cp -r "$here/harness" "$work/h"
     sed -i "s#../../../../../src/net-utils#$root/src/net-utils#" "$work/h/myinner/Cargo.toml"
@@ -19,5 +20,5 @@ for v in final query_before_sleep arc_new_inside_store scope_inline_never nounwi
     [ "$v" = async_fn ] && sym=14meta_loop_body28_
     echo "== $v"
     python3 "$here/compare.py" 0x2a6a7e0 0x2a6ab14 "$work/t/release/mybin" "$sym" "$work/$v.diff"
-    if [ "$v" = final ]; then cat "$work/final.diff"; fi
+    if [ "$v" = final ] || [ "$v" = diag_no_branch_fold ]; then cat "$work/$v.diff"; fi
 done

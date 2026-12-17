@@ -1,0 +1,146 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "rustc": "1.95.0",
+  "records": [
+    {
+      "name": "twapid_deserialize_a",
+      "start": 47365712,
+      "end": 47365729,
+      "source_offset": 0,
+      "source_body_sha256": "58d1ad0ae506d0d30b9e2fde6087388da0b58f047cfa719ec165237799ab2be1",
+      "target_body_sha256": "4a22f7211433298963fa5fdfbb36b9e448f0160b34ee5b04bda3ae1f2cd85e01",
+      "target_hex": "488d15f4ad8efdb906000000e9af4da9fe",
+      "relocations": [
+        {
+          "offset": 3,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 13,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 3,
+          "kind": 2,
+          "symbol": "anon",
+          "address": "0x616c4b",
+          "key": "TwapId"
+        },
+        {
+          "offset": 13,
+          "kind": 4,
+          "symbol": "_ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$26deserialize_newtype_struct",
+          "address": "0x17c0c10",
+          "callee_window": "node115-w20-rmp-serde-a-17c0c10"
+        }
+      ],
+      "comparison": {
+        "bytes": 17,
+        "raw_equal_bytes": 9,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 9,
+        "equal_non_relocation_bytes": 9,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          3,
+          4,
+          5,
+          6,
+          13,
+          14,
+          15,
+          16
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 9,
+        "linked operand": 8,
+        "source symbol": 2
+      },
+      "direct_callers": [
+        "0x1a54f11"
+      ],
+      "caller_windows": [
+        "node115-alt-decode5-1a54380"
+      ]
+    },
+    {
+      "name": "twapid_deserialize_b",
+      "start": 59549952,
+      "end": 59549969,
+      "source_offset": 17,
+      "source_body_sha256": "58d1ad0ae506d0d30b9e2fde6087388da0b58f047cfa719ec165237799ab2be1",
+      "target_body_sha256": "7ebe715acbf67529232f262a566f10a7b36f7eb61e6be8844f2521e586770ef9",
+      "target_hex": "488d15156cedfcb906000000e92f4868ff",
+      "relocations": [
+        {
+          "offset": 3,
+          "kind": 2,
+          "addend": -4,
+          "width": 4
+        },
+        {
+          "offset": 13,
+          "kind": 4,
+          "addend": -4,
+          "width": 4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 3,
+          "kind": 2,
+          "symbol": "anon",
+          "address": "0x7a151c",
+          "key": "TwapId"
+        },
+        {
+          "offset": 13,
+          "kind": 4,
+          "symbol": "_ZN105_$LT$$RF$mut$u20$rmp_serde..decode..Deserializer$LT$R$C$C$GT$$u20$as$u20$serde_core..de..Deserializer$GT$26deserialize_newtype_struct",
+          "address": "0x2f4f140",
+          "callee_window": "node115-w20-rmp-serde-a-2f4f140"
+        }
+      ],
+      "comparison": {
+        "bytes": 17,
+        "raw_equal_bytes": 9,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 9,
+        "equal_non_relocation_bytes": 9,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          3,
+          4,
+          5,
+          6,
+          13,
+          14,
+          15,
+          16
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "corruptions_rejected": {
+        "instruction mismatch": 9,
+        "linked operand": 8,
+        "source symbol": 2
+      },
+      "direct_callers": [
+        "0x3249df1"
+      ],
+      "caller_windows": [
+        "node115-alt-decode5-3249260"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 //! Clean-room reconstruction of the node #115 consensus QC error type, limited to what its
-//! drop glue (0x59539d0) and the QC check (0x595fd20) show: a one-byte tag, 45 variants
-//! (0x00..=0x2c, Ok(()) of Result<(), QcError> takes the niche 0x2e), and owned strings only in
+//! drop glue (0x59539d0) and the QC check (0x595fd20) show: a one-byte tag, 46 variants
+//! (0x00..=0x2d, Ok(()) of Result<(), QcError> takes the niche 0x2e), and owned strings only in
 //! tags 0x10 (two), 0x13 and 0x20. Variant names other than those observed are placeholders.
 use std::hint::black_box;
 

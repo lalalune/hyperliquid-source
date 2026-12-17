@@ -11,6 +11,16 @@ use node115_tif_name_codec::Tif;
 /// Stable slab slot index for a resting order.
 pub type SlabIndex = usize;
 
+/// Logical #115 slab +0x78 descriptor. 0x23f5664 tests the high-bit sentinel
+/// for absence. A zero fee and empty shares can both be present.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct OrderBuilder {
+    pub recipient: UserAddress,
+    pub fee: u64,
+    /// (Recipient, share) pairs in placement order.
+    pub shares: Vec<(UserAddress, u64)>,
+}
+
 /// Resting order record stored inside `OrderSlab` (logical projection of the `0x110`-byte
 /// `#115` slab entry, with explicit prev/next doubly-linked list links and order fields).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -26,6 +36,7 @@ pub struct OrderRecord {
     /// Time in force, absent as tag 5 (`+0x10d`, read at `0x23dba9a`).
     pub tif: Option<Tif>,
     pub cloid: Option<[u8; 16]>,
+    pub builder: Option<OrderBuilder>,
     pub prev: Option<SlabIndex>,
     pub next: Option<SlabIndex>,
     /// Peer link (`+0x20/+0x28` in `RE-006-book-peer-links-115`).

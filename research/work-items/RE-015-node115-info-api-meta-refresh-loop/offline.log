@@ -32,3 +32,23 @@ _ZN11info_server9meta_loop28_$u7b$$u7b$closure$u7d$$u7d$17h67104806c003333dE 192
 _ZN11info_server9meta_loop28_$u7b$$u7b$closure$u7d$$u7d$17h67104806c003333dE 192 196 diff=28
 == async_fn
 _ZN11info_server14meta_loop_body28_$u7b$$u7b$closure$u7d$$u7d$17h22d2bd6704172914E 192 194 diff=72
+== impl_future_query
+_ZN11info_server9meta_loop28_$u7b$$u7b$closure$u7d$$u7d$17h67104806c003333dE 192 191 diff=17
+== match_sleep
+_ZN11info_server9meta_loop28_$u7b$$u7b$closure$u7d$$u7d$17h67104806c003333dE 192 191 diff=17
+== cgu256
+_ZN11info_server9meta_loop28_$u7b$$u7b$closure$u7d$$u7d$17hc0beae07f760b50cE 192 192 diff=20
+== diag_no_branch_fold
+_ZN11info_server9meta_loop28_$u7b$$u7b$closure$u7d$$u7d$17h67104806c003333dE 192 193 diff=9
+15,18d14
+< mov    r14,rax
+< mov    rdi,r15
+< call T
+< jmp T
+153a150
+> mov    r14,rax
+169a167,170
+> jmp T
+> mov    r14,rax
+> mov    rdi,r15
+> call T

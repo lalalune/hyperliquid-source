@@ -26,6 +26,22 @@
    "start": "0x29f9d30",
    "role": "rayon bridge helper for the per-asset mark collection: sequential leaf calls consume_iter 0x24e5d00 then ListVecFolder::complete 0x229ba90; split path joins through 0x2951bf0 / in_worker_cross 0x295cf20 (extent mismatch: built size differs from 808 B)",
    "attribution": "Only e8 caller of 0x24e5d00 (call site 0x29f9d9f, calls.py); 0x229ba90 and 0x295cf20 are registered by other packets as ListVecFolder::complete and Registry::in_worker_cross."
+  },
+  {
+   "id": "node115-risk-mark-collect-join-2951bf0",
+   "function": "rayon_core 1.12 join_context::{closure} for the mark-collection helper (both halves call bridge_producer_consumer::helper 0x29f9d30)",
+   "symbol": [
+    "_RNCINvNtCs",
+    "12join_context",
+    "24bridge_producer_consumer6helper",
+    "17FilterMapConsumer"
+   ],
+   "exclude": [
+    ".llvm."
+   ],
+   "start": "0x2951bf0",
+   "role": "rayon join_context closure of the per-asset mark collection: runs the left half through helper 0x29f9d30, then the right half inline or via the stolen job (extent mismatch: built size differs from 1618 B)",
+   "attribution": "Direct calls to helper 0x29f9d30 at 0x2951da8 and 0x2951f82; called from helper 0x29f9d30 (0x29f9eb7) and from 0x2a15e17 and 0x2a177e9 (calls.py). The build emits this instance twice (a second copy with an .llvm. suffix); the window compares the unsuffixed copy."
   }
  ]
 }

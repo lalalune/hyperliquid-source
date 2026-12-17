@@ -924,6 +924,120 @@ pub mod bbo {
     pub fn drive(env: &Env, flag: bool, x: &X) { let r = ob_bbo_t469f430(env, flag, x); core::hint::black_box(&r); }
 }
 
+/// Near miss for 0x46a6370 (1260 B, book/mod.rs): average fill price of one book side for a notional
+/// budget. Walks the side's SmallMap levels in key order (btree Iter::next 0x37c5dd0 out of line),
+/// sums each level's linked order sizes in the order slab (0x110-B slots, tag 2 = vacant) with the
+/// qtys alert sink (GOT 0x64e4ea8 -> 0x4524e40) on overflow, forces the lazy static at 0x64f01c0
+/// when a level is empty, and returns (notional + px * rest) / (filled + rest) once the budget
+/// is reached. Cell fields only stop LLVM from hoisting the per-level slab and budget loads,
+/// which the target reloads (modelling device, not a source claim).
+pub mod vwap {
+    use core::num::{NonZeroI64, NonZeroU64};
+    use std::panic::Location;
+    use std::sync::LazyLock;
+    use crate::SmallMap;
+    use crate::bbo::large_next;
+
+    #[repr(C)]
+    pub struct Level { pub head: Option<usize>, pub _r: [u64; 14] }
+    #[repr(C)]
+    pub struct Order { pub _a: u64, pub next: Option<usize>, pub _b: [u64; 24], pub sz: u64, pub _c: [u64; 5] }
+    #[repr(C, u32)]
+    pub enum Slot { A(Order), B(Order), Vacant }
+    #[repr(C)]
+    pub struct Bk { pub _a: [u64; 15], pub cell: core::cell::Cell<u64>, pub orders: Vec<Slot>, pub _b: [u64; 8] }
+    #[repr(C)]
+    pub struct Req { pub budget: u64, pub cell: core::cell::Cell<u64> }
+
+    unsafe extern "Rust" {
+        #[link_name = "ob_qty_alert_ext"]
+        safe fn alert(kind: u32, loc: &'static Location<'static>);
+        #[link_name = "ob_vwap_initial_ext"]
+        safe fn initial() -> [u64; 3];
+    }
+    static FLAG: LazyLock<[u64; 3]> = LazyLock::new(|| initial());
+
+    #[inline]
+    fn sz_add(a: u64, b: u64) -> u64 {
+        match a.checked_add(b) { Some(v) => v, None => { alert(0, Location::caller()); a.saturating_add(b) } }
+    }
+    #[inline]
+    fn ntl_add(a: u64, b: u64) -> u64 {
+        match a.checked_add(b) { Some(v) => v, None => { alert(0, Location::caller()); a.saturating_add(b) } }
+    }
+    #[inline]
+    fn cmp_add(a: u64, b: u64) -> u64 {
+        match a.checked_add(b) { Some(v) => v, None => { alert(0, Location::caller()); a.saturating_add(b) } }
+    }
+    #[inline]
+    fn cmp_sub(a: u64, b: u64) -> u64 {
+        match a.checked_sub(b) { Some(v) => v, None => { alert(0, Location::caller()); a.saturating_sub(b) } }
+    }
+
+    pub enum Iter<'a, K2, V> {
+        Large(std::collections::btree_map::Iter<'a, K2, V>),
+        Small(std::collections::vec_deque::Iter<'a, (K2, V)>),
+    }
+    impl<'a, V> Iterator for Iter<'a, NonZeroI64, V> {
+        type Item = (&'a NonZeroI64, &'a V);
+        fn next(&mut self) -> Option<(&'a NonZeroI64, &'a V)> {
+            match self {
+                Iter::Large(it) => large_next(it),
+                Iter::Small(it) => it.next().map(|(k, v)| (k, v)),
+            }
+        }
+    }
+    fn iter<V>(m: &SmallMap<NonZeroI64, V>) -> Iter<'_, NonZeroI64, V> {
+        match m {
+            SmallMap::Small(d) => Iter::Small(d.iter()),
+            SmallMap::Large(m) => Iter::Large(m.iter()),
+        }
+    }
+
+    #[inline]
+    fn level_sz(orders: &[Slot], lvl: &Level) -> Option<u64> {
+        let mut sz = 0;
+        let mut cur = lvl.head;
+        while let Some(i) = cur {
+            let Some(Slot::A(o) | Slot::B(o)) = orders.get(i) else { break };
+            cur = o.next;
+            sz = sz_add(sz, o.sz);
+        }
+        if sz == 0 {
+            LazyLock::force(&FLAG);
+            return None;
+        }
+        Some(sz)
+    }
+
+    #[inline]
+    fn mul_ntl(px: u64, sz: u64) -> Option<u64> {
+        let (n, o) = px.overflowing_mul(sz);
+        if o | (n >= i64::MAX as u64) { None } else { Some(n) }
+    }
+    pub fn ob_vwap_t46a6370(book: &Bk, req: &Req, levels: &SmallMap<NonZeroI64, Level>) -> Option<NonZeroU64> {
+        let mut ntl = 0u64;
+        let mut filled = 0u64;
+        for (k, lvl) in iter(levels) {
+            let px = k.unsigned_abs();
+            let sz = level_sz(&book.orders[..], lvl)?;
+            let n = mul_ntl(px.get(), sz)?;
+            if cmp_add(ntl, n) >= req.budget {
+                let q = cmp_sub(req.budget, ntl) / px;
+                let v = mul_ntl(px.get(), q)?;
+                let a = ntl_add(ntl, v);
+                let b = sz_add(q, filled);
+                let q = a.checked_div(b)?;
+                if q == 0 { return None; }
+                return NonZeroU64::new(q);
+            }
+            ntl = ntl_add(ntl, n);
+            filled = sz_add(filled, sz);
+        }
+        None
+    }
+}
+
 pub static KEEP: (
     fn(&ExL, usize, &[u8; 20], bool) -> Result<(), L1Err>,
     fn(&ExM, usize, &[u8; 20], bool) -> Result<(), L1Err>,
@@ -938,6 +1052,7 @@ pub static KEEP: (
     fn(&mut sweep::Env, usize, u64) -> bool,
     fn(&mut ordnew::Out, ordnew::Args),
     fn(&bbo::Env, bool, &bbo::X),
+    fn(&vwap::Bk, &vwap::Req, &SmallMap<core::num::NonZeroI64, vwap::Level>) -> Option<core::num::NonZeroU64>,
 ) = (
     ExL::ob_cancel_user_books_t55c7b00,
     ExM::ob_cancel_user_books_t55c7e10,
@@ -952,4 +1067,5 @@ pub static KEEP: (
     sweep::ob_sweep_t3d987f0,
     ordnew::ob_ordnew_t2415580,
     bbo::drive,
+    vwap::ob_vwap_t46a6370,
 );
