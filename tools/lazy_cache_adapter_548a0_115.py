@@ -19,6 +19,14 @@ and keeps the published record. Both paths release and resume.
 
 RECORD_SIZE = 0x30
 KEY_SIZE = 25
+MASK64 = (1 << 64) - 1
+
+
+def _is_null_pointer(value):
+    """A pointer qword is null as None, 0, or 2**64 wrapping to 0;
+    opaque non-integer tokens stay live."""
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
 
 
 def _bytes_like(value, name):
@@ -110,7 +118,7 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     if slot is None or out is None:
         raise ValueError("null slot or out")
     events.append(("acquire",))
-    if slot.record is not None:
+    if not _is_null_pointer(slot.record):
         out.write_dword(0x00, 11)
         out.write_word(0x04, 0)
         out.write_qword(0x08, 0)
@@ -120,8 +128,13 @@ def cache_ensure(out, slot, g, x, y, notifier, events, *, allocate=None):
     # Validate both before the key copy or allocation so a refused
     # spelling leaves the slot untouched.
     x = _bytes_like(x, "X")
-    if len(x) < KEY_SIZE:
-        raise ValueError("X shorter than the 25-byte key")
+    # The builder copies X[0..31] into the record, so an X of
+    # 25..31 bytes satisfies the key copy but is refused by the
+    # builder -- after the key copy and allocation have already
+    # mutated the slot. Refuse it here, before either, like every
+    # other refused fresh-path spelling.
+    if len(x) < 32:
+        raise ValueError("X shorter than the 32-byte record blob")
     if len(y) != 1:
         raise ValueError("Y must hold exactly one qword")
     _qword(y[0], "[Y]")
@@ -161,7 +174,7 @@ def cleanup(record, events):
     """The cleanup routine 0x61bcda6. An owned, unpublished
     allocation is freed first. Pass None for release only. Either way unwinding
     resumes afterwards."""
-    _unwind(record is not None, events)
+    _unwind(not _is_null_pointer(record), events)
 
 
 def _unwind(owns_allocation, events):
