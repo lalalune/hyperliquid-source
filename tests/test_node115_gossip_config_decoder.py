@@ -27,5 +27,31 @@ class GossipConfigDecoderTests(unittest.TestCase):
                     )
 
 
+
+class Node115GossipConfigDecoderExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-012-node115-gossip-config-decoder', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        class _B(bytes):
+            pass
+        class _S(str):
+            pass
+        tool._exact_tables()
+        with self.assertRaises(ValueError):
+            tool.require(1, _S('msg'))
+        with self.assertRaisesRegex(ValueError, 'must be exact bytes'):
+            tool.digest(_B(b'abcd'))
+        with self.assertRaisesRegex(ValueError, 'must be an exact Path'):
+            tool.package_report(_S('/nonexistent'))
+        self.assertIsNone(tool.require(True, 'msg'))
+        self.assertEqual(tool.digest(b'abcd'), tool.digest(b'abcd'))
+
+
+
 if __name__ == "__main__":
     unittest.main()
