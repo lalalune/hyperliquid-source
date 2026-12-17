@@ -276,6 +276,27 @@ impl SpotMeta {
         Self { universe, tokens }
     }
 
+    /// Multiply then floor by the token scale (#115 `0x434f660`).
+    /// Token zero bypasses metadata and uses divisor one. On initial product
+    /// overflow, truncate `amount` before multiplying; a second overflow is None.
+    /// This is deliberately different from widening the initial product.
+    pub fn token_mul_floor(
+        &self, amount: u64, token: Token, multiplier: u64,
+    ) -> Result<Option<u64>, MetaError> {
+        let scale = if token.0 == 0 {
+            1
+        } else {
+            let missing = MetaError::SpotTokenOutOfBounds {
+                token: token.0, len: self.tokens.len(),
+            };
+            let index = usize::try_from(token.0).map_err(|_| missing)?;
+            self.tokens.get(index).ok_or(missing)?.wei_per_sz()?
+        };
+        let divisor = core::num::NonZeroU64::new(scale).expect("power of ten is nonzero");
+        let (fits, product) = crate::scaled_product::token_mul_floor(amount, multiplier, divisor);
+        Ok((fits != 0).then_some(product))
+    }
+
     /// Decimal-scaled product at #115 `0x3c201e0`. The scale uses the
     /// quote token's own wei/size decimals, not the base token's precision.
     /// Metadata is checked even when either operand is zero. Native metadata

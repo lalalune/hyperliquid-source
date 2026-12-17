@@ -1,0 +1,33 @@
+Base: b659f4b9efc79b7f76fd80ae79360d08b696bdea
+Command: make doctor verify > work/worker5-doctor-verify.log 2>&1
+Doctor passed; verify failed (exit 2). Raw final output:
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+Initial development replay: tests exited 101 before comparison; fixture flags expected 0 for size 7/alignment 8, corrected to 3.
+Original terminal failure:
+  File "/home/user/jobs/1/research/work-items/RE-009-i3910-storage-ownership-parent352-rust/replay.py", line 43, in main
+    print(label,opt,run([str(exe),'--test-threads=1']).strip())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jobs/1/research/work-items/RE-009-i3910-storage-ownership-parent352-rust/replay.py", line 11, in run
+    def run(args): return subprocess.check_output(args,stderr=subprocess.STDOUT,text=True)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 466, in check_output
+    return run(*popenargs, stdout=PIPE, timeout=timeout, check=True,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['/home/user/jobs/1/work/parent352-97dkny4y/a/test0', '--test-threads=1']' returned non-zero exit status 101.
+Final focused commands PASS:
+python3 -B research/work-items/RE-009-i3910-storage-ownership-parent352-rust/replay.py
+(cd work && python3 -B ../research/work-items/RE-009-i3910-storage-ownership-parent352-rust/replay.py)
+Both produced: PASS: two identical objects; four five-test runs; seven compiled mutations rejected
