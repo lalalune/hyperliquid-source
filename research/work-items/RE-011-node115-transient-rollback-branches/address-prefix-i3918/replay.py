@@ -31,12 +31,15 @@ def decode(data):
     return code
 
 
-def stores(code, bits, seen):
+def stores(code, bits, seen, *, slot=False):
     # Pointer bases and byte offsets are distinct from symbolic u64 values.
     reg = {"rdi": 1000, "rsi": 2000, "rbx": "saved"}
     mem = {(1000, 8): "a", (1008, 8): "b", (1016, 4): "tail32",
            (2000, 8): "lo", (2008, 8): "hi", (2016, 8): 3000,
            (2024, 8): "acc", (2032, 1): bits, (3000, 8): "seed"}
+    if slot:
+        del mem[1016, 4]
+        mem[1016, 8], mem[1024, 8] = "c", "d"
     out = {}
     stack = []
     pc = 0
@@ -133,10 +136,10 @@ def stores(code, bits, seen):
     raise AssertionError("missing return")
 
 
-def compare(data):
+def compare(data, *, slot=False):
     code = decode(data)
     seen = set()
-    states = [stores(code, n, seen) for n in range(129)]
+    states = [stores(code, n, seen, slot=slot) for n in range(129)]
     assert seen == set(code)
     print("covered instructions", len(seen), "states SHA256", r.digest(repr(states).encode()))
     for n in (0, 1, 64, 65, 128):
