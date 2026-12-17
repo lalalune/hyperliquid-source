@@ -4,7 +4,8 @@ Builds the cumulative withdraw_match source of variants.py to LLVM IR with the
 parent flags, inserts llvm.lifetime.start/end calls for the alloca that
 receives the cwithdraw result, lowers each probe with an llc from the same
 LLVM major as rustc, and compares both inner routers with the variants.py
-shape measure. Writes lifetime.json. Requires llc (LLVM_LLC, llc-MAJOR or
+shape measure. The last probe also routes the SendToEvmWithData Disabled fold
+into the send fold reply-tag phi. Writes lifetime.json. Requires llc (LLVM_LLC, llc-MAJOR or
 /usr/lib/llvm-MAJOR/bin/llc). This is an inference tool, not a source rebuild.
 """
 from hashlib import sha256
@@ -47,6 +48,32 @@ def find_llc(major):
     raise SystemExit("no llc for LLVM " + major)
 
 
+def label_of(lines, i):
+    while not re.match(r"^[^;\s].*:", lines[i]):
+        i -= 1
+    return i, lines[i].split(":")[0].strip()
+
+
+def join_disabled(lines):
+    """Send the Disabled fold (tag 0x92 at reply+16, tag 15) into the send fold reply-tag phi."""
+    i = [k for k, l in enumerate(lines) if "store i16 146" in l]
+    require(len(i) == 1, "one disabled store")
+    i = i[0]
+    _, disabled = label_of(lines, i)
+    tail = lines[i + 1].strip().startswith("store i8 15") and lines[i + 2].strip().startswith("br label")
+    require(tail, "disabled tail")
+    k = [k for k, l in enumerate(lines) if "send_to_evm_with_data" in l and l.lstrip().startswith("call")]
+    require(len(k) == 1, "one send call")
+    p = next(j for j in range(k[0], k[0] + 30) if "phi i8" in lines[j])
+    head, merge = label_of(lines, p)
+    lines[p] += ", [ 15, %" + disabled + " ]"
+    if "; preds = " in lines[head]:
+        lines[head] += ", %" + disabled
+    lines[i + 1] = ""
+    lines[i + 2] = "  br label %" + merge
+    return dict(disabled=disabled, merge=merge)
+
+
 def patch(fn, mode):
     """Insert markers for the cwithdraw sret alloca in one router body."""
     lines = fn.split("\n")
@@ -56,7 +83,7 @@ def patch(fn, mode):
     slot = re.search(r"dereferenceable\(112\) (%[\w.]+), ptr", lines[i]).group(1)
     require(not any("lifetime" in l and slot + ")" in l for l in lines), "slot already marked")
     join = None
-    if mode == "start_end_at_join":
+    if mode.startswith("start_end_at_join"):
         j = next(k for k in range(i, i + 40) if lines[k].strip().startswith("br label"))
         join = lines[j].split("%")[-1].strip()
         k = [k for k, l in enumerate(lines) if l.startswith(join + ":")]
@@ -64,6 +91,8 @@ def patch(fn, mode):
         lines.insert(k[0] + 1, "  call void @llvm.lifetime.end.p0(ptr nonnull %s)" % slot)
     if mode != "none":
         lines.insert(i, "  call void @llvm.lifetime.start.p0(ptr nonnull %s)" % slot)
+    if mode.endswith("disabled_phi"):
+        join = dict(withdraw_end=join, **join_disabled(lines))
     return "\n".join(lines), slot, join
 
 
@@ -86,7 +115,7 @@ def main():
         args = ["rustc", "--extern", "slots=" + str(lib)] + list(verify.FLAGS)
         subprocess.run(args + [temp / "roots.rs", "--crate-type=bin", "--emit=llvm-ir", "-o", ll], check=True)
         ir = ll.read_text()
-        for mode in ("none", "start_only", "start_end_at_join"):
+        for mode in ("none", "start_only", "start_end_at_join", "start_end_at_join_disabled_phi"):
             parts = re.split(r"(?m)^(?=define )", ir)
             notes = dict()
             for n, part in enumerate(parts):
