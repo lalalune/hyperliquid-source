@@ -18,7 +18,7 @@ use dex_registry::registry::Pdi;
 use exchange::action_dispatch::accounts::AccountState;
 use exchange::action_dispatch::schedule_cancel::Volume;
 use exchange::action_dispatch::sub_accounts;
-use exchange::action_dispatch::vault::FeeRoutes;
+use exchange::action_dispatch::vault::{self, FeeRoutes};
 use exchange::action_dispatch::withdraw::FeeShares;
 use exchange::orchestrator::{Exchange, PerpDexClearinghouse};
 use exchange::perp_fill_margin::PerpFill;
@@ -411,6 +411,11 @@ impl Live {
     /// The fees of the schedule, and those of users.
     pub fn fees(&mut self) -> &mut sub_accounts::SubAccounts {
         &mut self.accounts.sub_accounts
+    }
+
+    /// The price, the fees and the sum of the changes of balances, but no vault.
+    pub fn vaults(&mut self) -> &mut vault::State {
+        &mut self.accounts.vaults
     }
 
     /// Match an order, then rest what is left of it if it may. The outer error

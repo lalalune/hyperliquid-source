@@ -48,6 +48,7 @@ use crate::schedule_cancel::{self, Tracker};
 use crate::trades::Trading;
 use crate::spot_send::TokenIds;
 use crate::sub_accounts::SubAccounts;
+use crate::user_vaults::Vaults;
 use crate::validators;
 
 type Address = [u8; 20];
@@ -117,6 +118,7 @@ pub(crate) struct Ledgers {
     /// `bridge2_withdraw_fee` of the main DEX, at +0x4c0, in 10^-6 USD.
     pub withdraw_fee: Option<u64>,
     pub sub_accounts: SubAccounts,
+    pub vaults: Vaults,
 }
 
 pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
@@ -375,6 +377,7 @@ impl Ledgers {
             l1_validators: L1Validators::default(),
             withdraw_fee: None,
             sub_accounts: SubAccounts::default(),
+            vaults: Vaults::default(),
         }
     }
 
@@ -490,6 +493,7 @@ impl Ledgers {
             withdraw_fee,
             FeeTiers::encode(self.perps.trading.as_ref().and_then(|trading| trading.fee_tiers.as_ref())),
             self.sub_accounts.encode(),
+            self.vaults.encode(),
         ];
         while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
             sections.pop();
@@ -637,6 +641,9 @@ impl Ledgers {
         if !input.is_empty() {
             out.sub_accounts = SubAccounts::decode(input)?;
         }
+        if !input.is_empty() {
+            out.vaults = Vaults::decode(input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -778,6 +785,7 @@ mod tests {
         l.l1_validators = L1Validators::sample();
         l.withdraw_fee = Some(1_000_000);
         l.sub_accounts = SubAccounts::sample();
+        l.vaults = Vaults::sample();
         l
     }
 
@@ -883,7 +891,12 @@ mod tests {
 
     /// The state before sub-accounts were stored.
     fn without_sub_accounts() -> Ledgers {
-        Ledgers { sub_accounts: SubAccounts::default(), ..full() }
+        Ledgers { sub_accounts: SubAccounts::default(), ..without_vaults() }
+    }
+
+    /// The state before vaults were stored.
+    fn without_vaults() -> Ledgers {
+        Ledgers { vaults: Vaults::default(), ..full() }
     }
 
     /// The state before the leverage of accounts was stored.
@@ -983,6 +996,7 @@ mod tests {
         assert_eq!(after.l1_validators, before.l1_validators);
         assert_eq!(after.withdraw_fee, before.withdraw_fee);
         assert_eq!(after.sub_accounts, before.sub_accounts);
+        assert_eq!(after.vaults, before.vaults);
         assert_eq!(after.usd_sends, before.usd_sends);
         assert_eq!(after.token_ids, before.token_ids);
         assert_eq!(after.settings, before.settings);
@@ -1028,6 +1042,7 @@ mod tests {
             without_withdraw_fee(),
             without_fee_tiers(),
             without_sub_accounts(),
+            without_vaults(),
         ]
         .map(|ledgers| ledgers.encode());
         assert!(earlier.iter().chain([&bytes]).is_sorted_by(|a, b| a.len() < b.len()));

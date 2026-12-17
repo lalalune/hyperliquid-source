@@ -1,0 +1,338 @@
+//! Vaults that users lead: `createVault`, `vaultTransfer`, `vaultModify` and
+//! `vaultDistribute`.
+//!
+//! The handlers (`0x2c3d6a0`, `0x2c3f5e0`, `0x2bde430`, `0x2bddac0`) are those of
+//! the reconstructed #115 dispatcher. This module lends them the state of the
+//! accounts, takes the result back and stores the vaults. Evidence:
+//! `research/work-items/RE-010-i11358-vaults`.
+//!
+//! An action that a leader makes for a vault is refused before it gets here. So a
+//! vault holds only money, and is never the parent of another one.
+
+use std::collections::{BTreeMap, BTreeSet};
+
+use action_wire::Address;
+use clearinghouse::spot_clearinghouse::SpotClearinghouse;
+use exchange::action_dispatch::accounts::AccountState;
+use exchange::action_dispatch::checks::{DexState, SpotState, TradingState};
+use exchange::action_dispatch::selection::{
+    ActionView, DispatchError, HandlerArgs, HandlerContext, HandlerResult, SelectorState,
+};
+use exchange::action_dispatch::set_referrer::Moment;
+use exchange::action_dispatch::vault::{CloseOrder, Equity, RestingOrder, Vault, WithdrawalBook};
+use global_constants::ChainName;
+use l1_shared::chain_ext::ChainKind;
+use node115_quantity_source::Context;
+use vaults::address::{CreateVaultRequest, caller_address};
+use vaults::deposit::DepositorRecord;
+
+use crate::ledgers::{put, take};
+use crate::sub_accounts::moment;
+use crate::trades::{Venue, main_dex};
+use crate::usd;
+
+/// The tag words of router arms 7, 42, 43 and 44.
+const CREATE: u64 = 0x86 + 7;
+const DISTRIBUTE: u64 = 0x86 + 42;
+const MODIFY: u64 = 0x86 + 43;
+const TRANSFER: u64 = 0x86 + 44;
+
+const TAG_DUPLICATE: u16 = 0;
+const TAG_UNKNOWN: u16 = 7;
+const TAG_AMOUNT: u16 = 0x154;
+
+#[derive(Debug, Default)]
+pub struct Vaults {
+    rows: BTreeMap<Address, Vault>,
+    /// Time of the last `vaultTransfer` of anyone, at +0x42a0.
+    last_transfer: Option<Moment>,
+}
+
+/// What the actions change. An error of one is a #115 tag.
+#[derive(Debug, PartialEq)]
+pub(crate) enum Request {
+    Create { name: String, description: String, initial_usd: u64, nonce: u64, max_usdc_fee: Option<u64> },
+    Distribute { vault: Address, usd: u64 },
+    Modify { vault: Address, allow_deposits: bool, always_close_on_withdraw: bool },
+    Transfer { vault: Address, is_deposit: bool, usd: u64 },
+}
+
+/// The book of a vault, for which nobody places orders.
+struct NoOrders;
+
+impl WithdrawalBook for NoOrders {
+    fn orders(&self, _: Address) -> Vec<RestingOrder> {
+        Vec::new()
+    }
+
+    fn cancel(&mut self, _: Address, _: RestingOrder, _: u8, _: &mut Context) -> u8 {
+        unreachable!("there are no orders")
+    }
+
+    fn finish_cancellations(&mut self, _: &mut Context) {}
+
+    fn market(&self, _: u64) -> ((u64, u64), &[u8]) {
+        unreachable!("there are no positions")
+    }
+
+    fn insert(&mut self, _: CloseOrder, _: &mut Context, _: &mut BTreeMap<Address, Equity>) {
+        unreachable!("there are no positions")
+    }
+}
+
+impl Vaults {
+    pub fn get(&self, address: &Address) -> Option<&Vault> {
+        self.rows.get(address)
+    }
+
+    /// Run an action of `user`. The outer error refuses the block. The answer is
+    /// the address of a new vault.
+    pub(crate) fn run(
+        &mut self,
+        venue: &mut Venue,
+        spot: &mut SpotClearinghouse,
+        chain: ChainName,
+        user: Address,
+        now_ms: u64,
+        request: &Request,
+    ) -> Result<Result<Option<Address>, u16>, String> {
+        let mut bytes = [0; 0x58];
+        let mut word = |at: usize, value: u64| bytes[at..at + 8].copy_from_slice(&value.to_le_bytes());
+        let mut strings = Vec::new();
+        let vault = match request {
+            Request::Create { name, description, initial_usd, nonce, max_usdc_fee } => {
+                word(0, CREATE);
+                word(8, max_usdc_fee.is_some().into());
+                word(0x10, max_usdc_fee.unwrap_or(0));
+                word(0x28, name.len() as u64);
+                word(0x40, description.len() as u64);
+                word(0x48, *initial_usd);
+                word(0x50, *nonce);
+                strings.extend([(0x18, name.as_bytes()), (0x30, description.as_bytes())]);
+                let request = CreateVaultRequest {
+                    name: name.clone(),
+                    description: description.clone(),
+                    initial_usd: *initial_usd,
+                    nonce: *nonce,
+                    max_usdc_fee: *max_usdc_fee,
+                };
+                // The handler refuses a request without an address.
+                caller_address(&user, &request).unwrap_or(user)
+            }
+            Request::Distribute { vault, usd } => {
+                word(0, DISTRIBUTE);
+                word(8, *usd);
+                bytes[0x10..0x24].copy_from_slice(vault);
+                *vault
+            }
+            Request::Modify { vault, allow_deposits, always_close_on_withdraw } => {
+                word(0, MODIFY);
+                bytes[8..10].copy_from_slice(&[(*allow_deposits).into(), (*always_close_on_withdraw).into()]);
+                bytes[0xa..0x1e].copy_from_slice(vault);
+                *vault
+            }
+            Request::Transfer { vault, is_deposit, usd } => {
+                word(0, TRANSFER);
+                word(8, *usd);
+                bytes[0x10..0x24].copy_from_slice(vault);
+                bytes[0x24] = (*is_deposit).into();
+                *vault
+            }
+        };
+        let action = ActionView { strings: &strings, ..ActionView::inline(&bytes) };
+
+        // Everyone whose balance a handler may change.
+        let mut who = BTreeSet::from([user, vault]);
+        if let Some(row) = self.rows.get(&vault) {
+            who.insert(row.leader);
+            who.extend(row.entries.keys());
+        }
+        if let Some(routes) = &venue.live.vaults().fee_routes {
+            who.extend(routes.rates.iter().map(|row| row.0));
+            who.insert(routes.remainder);
+        }
+        let who: Vec<_> = who.into_iter().collect();
+        let money = usd::perp_side(main_dex(&mut venue.ex)?, &who)?;
+        let trades = money.accounts.get(&vault).is_some_and(|account| !account.positions.is_empty());
+        if trades || money.reserves.get(&vault).is_some_and(|&held| held != 0) {
+            return Err("a vault with positions or orders is not implemented".into());
+        }
+
+        let state = TradingState {
+            users: [(user, None)].into(),
+            dexes: vec![DexState::default()],
+            spot: SpotState { frozen: vec![None], ..Default::default() },
+            ..Default::default()
+        };
+        let mut accounts = AccountState { weight_ledger: Some(money), ..Default::default() };
+        accounts.rewards.spot = std::mem::take(spot);
+        accounts.vaults = std::mem::take(venue.live.vaults());
+        accounts.vaults.rows = std::mem::take(&mut self.rows);
+        accounts.vaults.last_transfer = self.last_transfer;
+        let context = HandlerContext {
+            // Accounts have no class here.
+            transfer_classes: [(user, 0)].into(),
+            now: Some(moment(now_ms).ok_or("block time out of range")?),
+            mode_b9a: mode(chain),
+            ..Default::default()
+        };
+        let selector = SelectorState::default();
+        let result = usd::handled(&mut accounts, state, action, user, &selector, &context, |gate, result| match result {
+            HandlerResult::VaultCreated(address) => Ok(Some(address)),
+            HandlerResult::Success => Ok(None),
+            HandlerResult::Forwarded(call) => match call.arguments {
+                HandlerArgs::VaultWithdrawal(pending) => {
+                    gate.finish_vault_withdrawal(pending, &mut NoOrders).map(|()| None)
+                }
+                _ => Err(DispatchError::InvalidRows),
+            },
+            _ => Err(DispatchError::InvalidRows),
+        });
+
+        *spot = accounts.rewards.spot;
+        self.rows = std::mem::take(&mut accounts.vaults.rows);
+        self.last_transfer = accounts.vaults.last_transfer;
+        *venue.live.vaults() = accounts.vaults;
+        usd::put_back(main_dex(&mut venue.ex)?, accounts.weight_ledger);
+        usd::tagged(result.map_err(|error| match error {
+            DispatchError::DuplicateVault(_) => DispatchError::Rejected(TAG_DUPLICATE),
+            DispatchError::UnknownVault(_) => DispatchError::Rejected(TAG_UNKNOWN),
+            DispatchError::Overflow(_) => DispatchError::Rejected(TAG_AMOUNT),
+            other => other,
+        }))
+    }
+}
+
+/// The byte at +0xb9a.
+fn mode(chain: ChainName) -> u8 {
+    (match chain {
+        ChainName::Local => ChainKind::Local,
+        ChainName::Sandbox => ChainKind::Sandbox,
+        ChainName::Testnet => ChainKind::Testnet,
+        ChainName::Mainnet => ChainKind::Mainnet,
+    }) as u8
+}
+
+type Time = (i32, (u32, u32));
+/// Weight, what was deposited, the net of it, and two times.
+type Entry = (u64, (u64, (i64, ([u8; 12], [u8; 12]))));
+/// Closed, allows deposits, closes positions on a withdrawal.
+type Flags = (bool, (bool, bool));
+type Row = ((Address, (String, String)), ((Option<Time>, (u64, u32)), (Flags, Vec<(Address, Entry)>)));
+
+fn parts(at: Moment) -> Time {
+    let (days, seconds, nanos) = at.parts();
+    (days, (seconds, nanos))
+}
+
+fn at((days, (seconds, nanos)): Time) -> Result<Moment, String> {
+    Moment::new(days, seconds, nanos).ok_or_else(|| "a time of a vault is out of range".into())
+}
+
+impl Vaults {
+    /// Only zeros if there is nothing to store.
+    pub(crate) fn encode(&self) -> Vec<u8> {
+        let entry = |row: &DepositorRecord| {
+            (row.weight.to_bits(), (row.deposited_u64, (row.net_i64, (row.mid, row.timestamp_aux))))
+        };
+        let row = |row: &Vault| -> Row {
+            let flags = (row.closed, (row.allow_deposits, row.always_close_on_withdraw));
+            let entries = row.entries.iter().map(|(user, row)| (*user, entry(row))).collect();
+            let terms = (row.created.map(parts), (row.commission.to_bits(), row.lockup_seconds));
+            ((row.leader, (row.name.clone(), row.description.clone())), (terms, (flags, entries)))
+        };
+        let rows: Vec<(Address, Row)> = self.rows.iter().map(|(key, value)| (*key, row(value))).collect();
+        let mut out = Vec::new();
+        put(&mut out, (rows, self.last_transfer.map(parts)));
+        out
+    }
+
+    pub(crate) fn decode(input: &mut &[u8]) -> Result<Self, String> {
+        let (rows, last): (Vec<(Address, Row)>, Option<Time>) = take(input)?;
+        let mut out = Self { last_transfer: last.map(at).transpose()?, ..Default::default() };
+        for (address, ((leader, (name, description)), (terms, (flags, entries)))) in rows {
+            let (created, (commission, lockup_seconds)) = terms;
+            let (closed, (allow_deposits, always_close_on_withdraw)) = flags;
+            let entry = |(user, (weight, (deposited_u64, (net_i64, (mid, timestamp_aux)))))| {
+                (user, DepositorRecord { weight: f64::from_bits(weight), deposited_u64, net_i64, mid, timestamp_aux })
+            };
+            let row = Vault {
+                address,
+                leader,
+                name,
+                description,
+                created: created.map(at).transpose()?,
+                commission: f64::from_bits(commission),
+                lockup_seconds,
+                entries: entries.into_iter().map(entry).collect(),
+                closed,
+                allow_deposits,
+                always_close_on_withdraw,
+                ..Default::default()
+            };
+            out.rows.insert(address, row);
+        }
+        Ok(out)
+    }
+}
+
+/// Weights are floats, so the comparison is that of the stored form.
+impl PartialEq for Vaults {
+    fn eq(&self, other: &Self) -> bool {
+        self.encode() == other.encode()
+    }
+}
+
+/// The address that a `createVault` of `user` gives.
+#[cfg(test)]
+pub(crate) fn new_address(user: Address, request: &Request) -> Address {
+    let Request::Create { name, description, initial_usd, nonce, max_usdc_fee } = request else {
+        panic!("not a creation");
+    };
+    let (name, description) = (name.clone(), description.clone());
+    let (initial_usd, nonce, max_usdc_fee) = (*initial_usd, *nonce, *max_usdc_fee);
+    caller_address(&user, &CreateVaultRequest { name, description, initial_usd, nonce, max_usdc_fee }).unwrap()
+}
+
+#[cfg(test)]
+impl Vaults {
+    pub(crate) fn sample() -> Self {
+        let mut out = Self::default();
+        out.insert([155; 20], [156; 20], "name", false);
+        out.insert([157; 20], [158; 20], "", true);
+        let row = out.rows.get_mut(&[155; 20]).unwrap();
+        row.description = "description".into();
+        row.created = moment(150);
+        row.commission = 0.25;
+        row.lockup_seconds = 20;
+        row.always_close_on_withdraw = true;
+        let record = |n: u8| DepositorRecord {
+            weight: 1.0 / f64::from(n),
+            deposited_u64: n.into(),
+            net_i64: -i64::from(n),
+            mid: [n; 12],
+            timestamp_aux: [n + 1; 12],
+        };
+        row.entries = [([159; 20], record(3)), ([156; 20], record(5))].into();
+        out.set_last_transfer(160);
+        out
+    }
+
+    pub(crate) fn insert(&mut self, address: Address, leader: Address, name: &str, closed: bool) {
+        let row = Vault { address, leader, name: name.into(), closed, allow_deposits: true, ..Default::default() };
+        self.rows.insert(address, row);
+    }
+
+    /// Another leader, which has no part of the vault.
+    pub(crate) fn lead(&mut self, vault: Address, leader: Address) {
+        self.rows.get_mut(&vault).unwrap().leader = leader;
+    }
+
+    pub(crate) fn set_last_transfer(&mut self, ms: u64) {
+        self.last_transfer = moment(ms);
+    }
+
+    pub(crate) fn last_transfer_is(&self, ms: u64) -> bool {
+        self.last_transfer == moment(ms)
+    }
+}

@@ -212,7 +212,7 @@ impl SubAccounts {
     }
 }
 
-fn moment(ms: u64) -> Option<Moment> {
+pub(crate) fn moment(ms: u64) -> Option<Moment> {
     let days = i32::try_from(ms / 86_400_000 + 719_163).ok()?;
     Moment::new(days, (ms / 1000 % 86_400) as u32, (ms % 1000 * 1_000_000) as u32)
 }

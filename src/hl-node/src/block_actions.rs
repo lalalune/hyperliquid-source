@@ -61,6 +61,7 @@ use crate::spot_send::{self, TokenIds};
 use crate::schedule_cancel::{self, Tracker};
 use crate::signers;
 use crate::sub_accounts::{self, SubAccounts};
+use crate::user_vaults::{self, Vaults};
 use crate::usd;
 use crate::withdraw3;
 use crate::withdrawal_votes;
@@ -98,6 +99,8 @@ pub enum ActionResult {
     Applied,
     /// The address of the new sub-account.
     SubAccountCreated(Address),
+    /// The address of the new vault.
+    VaultCreated(Address),
     /// One entry per requested order. A failed row does not stop the others.
     Cancelled(Vec<Result<u64, CancelError>>),
     /// One order ID or rejection per order, in the order of the action.
@@ -138,6 +141,7 @@ enum Step {
     DepositVote(l1_validators::Request),
     WithdrawalVote(withdrawal_votes::Request),
     SubAccount(sub_accounts::Request),
+    Vault(user_vaults::Request),
 }
 
 #[derive(Debug)]
@@ -369,6 +373,27 @@ pub(crate) fn plan(
                 }
                 _ => return Err(refuse("malformed")),
             },
+            // The price and who gets the fee are part of the state of trades.
+            ("createVault" | "vaultDistribute" | "vaultModify" | "vaultTransfer", _)
+                if ledgers.perps.trading.is_some() =>
+            {
+                Step::Vault(match body.l1_action() {
+                    Some(L1Action::CreateVault { name, description, initial_usd, nonce, max_usdc_fee }) => {
+                        let (name, description) = (name.to_owned(), description.to_owned());
+                        user_vaults::Request::Create { name, description, initial_usd, nonce, max_usdc_fee }
+                    }
+                    Some(L1Action::VaultDistribute { vault_address: vault, usd }) => {
+                        user_vaults::Request::Distribute { vault, usd }
+                    }
+                    Some(L1Action::VaultModify { vault_address: vault, allow_deposits, always_close_on_withdraw }) => {
+                        user_vaults::Request::Modify { vault, allow_deposits, always_close_on_withdraw }
+                    }
+                    Some(L1Action::VaultTransfer { vault_address: vault, is_deposit, usd }) => {
+                        user_vaults::Request::Transfer { vault, is_deposit, usd }
+                    }
+                    _ => return Err(refuse("malformed")),
+                })
+            }
             (_, Some(OrderAction::Cancel { cancels, f: false })) => Step::Cancel(
                 cancels.iter().map(|c| (c.asset, OrderId::Numeric(c.oid))).collect(),
             ),
@@ -474,7 +499,7 @@ impl Plan {
             .map(|action| (action.signer.and_then(|signer| account(ledgers, signer, action.known_user)), action))
             .collect();
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, scheduled_cancels, bridge, l1_validators, sub_accounts, vaults, .. } = ledgers;
         perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             if let Some(funding) = perps.trading.as_ref().and_then(|trading| trading.funding.as_ref()) {
@@ -499,6 +524,7 @@ impl Plan {
                 bridge,
                 l1_validators,
                 sub_accounts,
+                vaults,
                 chain: self.chain,
                 staking: Staking {
                     chain: chain_to_staking_chain(self.chain),
@@ -566,6 +592,7 @@ struct State<'a> {
     bridge: &'a mut Bridge2State,
     l1_validators: &'a mut L1Validators,
     sub_accounts: &'a mut SubAccounts,
+    vaults: &'a mut Vaults,
     chain: ChainName,
     staking: Staking<'a>,
 }
@@ -768,6 +795,7 @@ impl Planned {
             | Step::Signer(_)
             | Step::DepositVote(_)
             | Step::SubAccount(_)
+            | Step::Vault(_)
             | Step::WithdrawalVote(_) => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
@@ -836,6 +864,14 @@ impl Planned {
                     Ok(Some(address)) => ActionResult::SubAccountCreated(address),
                 }
             }
+            Step::Vault(request) => {
+                let spot = &mut *state.staking.spot;
+                match state.vaults.run(state.venue, spot, state.chain, signer, state.time_ms, &request)? {
+                    Err(tag) => ActionResult::Rejected(tag),
+                    Ok(None) => ActionResult::Applied,
+                    Ok(Some(address)) => ActionResult::VaultCreated(address),
+                }
+            }
             Step::ClassTransfer { amount, to_perp } => {
                 let dex = state.venue.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 usd::class_transfer(&mut dex.clearinghouse, state.staking.spot, state.sub_accounts, signer, &amount, to_perp)?
@@ -864,7 +900,7 @@ impl Planned {
                 let dex = state.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 let Staking { spot, native_token, .. } = &mut state.staking;
                 let unpaid = state.l1_validators.unpaid.contains(&signer);
-                spot_send::send(&dex.clearinghouse, spot, state.token_ids, *native_token, (signer, unpaid), &request)?
+                spot_send::send(&dex.clearinghouse, spot, state.token_ids, state.vaults, *native_token, (signer, unpaid), &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             // `0x2c1d590`
@@ -1604,6 +1640,213 @@ mod tests {
         assert_eq!(rates(&ledgers, &first), Some((0.25, 0.5)));
         stored(&mut ledgers, OWNER, START + 20 * DAY + 60_000, [Step::Noop]);
         assert_eq!((rates(&ledgers, &OWNER), rates(&ledgers, &first)), (Some((0.5, 1.0)), Some((0.5, 1.0))));
+    }
+
+    const VAULTS: &str = include_str!("../../../research/work-items/RE-010-i11358-vaults/vectors.tsv");
+    const LEADER: Address = [0xa9; 20];
+    const FOLLOWER: Address = [0xaa; 20];
+    /// A row of the vectors that gets past the checks that they cover.
+    const PASSED: u16 = 0x1a2;
+
+    fn vault_rows<const N: usize>(kind: &str) -> Vec<([&'static str; N], u16)> {
+        let rows = VAULTS.lines().map(|line| line.split('\t').collect::<Vec<_>>());
+        rows.filter(|row| row[0] == kind)
+            .map(|row| (std::array::from_fn(|i| row[1 + i]), u16::from_str_radix(row[1 + N], 16).unwrap()))
+            .collect()
+    }
+
+    fn create_vault(name: &str, initial_usd: u64, max_usdc_fee: Option<u64>) -> user_vaults::Request {
+        let (name, description) = (name.into(), "description".into());
+        user_vaults::Request::Create { name, description, initial_usd, nonce: 1, max_usdc_fee }
+    }
+
+    #[test]
+    fn the_fields_of_vault_actions_reach_their_handlers() {
+        let mut ledgers = traded();
+        let vault_address = [0xc7; 20];
+        let actions = [
+            L1Action::CreateVault { name: "abc", description: "de", initial_usd: 5, nonce: 6, max_usdc_fee: Some(7) },
+            L1Action::CreateVault { name: "abc", description: "de", initial_usd: 5, nonce: 6, max_usdc_fee: None },
+            L1Action::VaultDistribute { vault_address, usd: 8 },
+            L1Action::VaultModify { vault_address, allow_deposits: true, always_close_on_withdraw: false },
+            L1Action::VaultTransfer { vault_address, is_deposit: true, usd: 9 },
+        ];
+        let bodies = actions.map(|action| action.encode(ContainerMode::Map).unwrap());
+        let mut signature = [1; 65];
+        signature[64] = 27;
+        let sign = |action| SignedAction {
+            signature,
+            vault_address: None,
+            action,
+            is_frontend: false,
+            nonce: START,
+            expires_after: None,
+        };
+        let payload = encode_payload(START, &bodies.each_ref().map(|body| sign(&body[..]))).unwrap();
+        let read = plan(&payload, ChainName::Testnet, &ledgers).unwrap().unwrap().actions;
+        let (vault, create) = (vault_address, |max_usdc_fee| user_vaults::Request::Create {
+            name: "abc".into(),
+            description: "de".into(),
+            initial_usd: 5,
+            nonce: 6,
+            max_usdc_fee,
+        });
+        let expected = [
+            create(Some(7)),
+            create(None),
+            user_vaults::Request::Distribute { vault, usd: 8 },
+            user_vaults::Request::Modify { vault, allow_deposits: true, always_close_on_withdraw: false },
+            user_vaults::Request::Transfer { vault, is_deposit: true, usd: 9 },
+        ];
+        assert_eq!(read.len(), expected.len());
+        for (action, expected) in read.iter().zip(&expected) {
+            assert!(matches!(&action.step, Step::Vault(request) if request == expected), "{action:?}");
+        }
+        ledgers.perps.trading = None;
+        let error = plan(&payload, ChainName::Testnet, &ledgers).unwrap_err();
+        assert_eq!(error, "action 0: createVault is not implemented");
+    }
+
+    #[test]
+    fn vaults_are_created_after_the_checks_of_node_115() {
+        let rows = vault_rows::<6>("create");
+        assert_eq!(rows.len(), 8);
+        for (row, tag) in rows {
+            let [available, initial, most]: [u64; 3] = std::array::from_fn(|i| row[i].parse().unwrap());
+            let mut ledgers = traded();
+            ledgers.perps.balances.insert(LEADER, available as i64);
+            for (at, name) in (1..).zip(row[4].split(',').filter(|name| !name.is_empty())) {
+                ledgers.vaults.insert([at; 20], OWNER, name, false);
+            }
+            let request = create_vault(row[3], initial, Some(most));
+            if row[5] == "1" {
+                let key = user_vaults::new_address(LEADER, &request);
+                ledgers.vaults.insert(key, OWNER, "known", false);
+            }
+            let result = stored(&mut ledgers, LEADER, START, [Step::Vault(request)]).remove(0);
+            if tag == PASSED {
+                // Each of these deposits is less than 100 USD.
+                assert_eq!(result, ActionResult::Rejected(1), "{row:?}");
+            } else {
+                assert_eq!(result, ActionResult::Rejected(tag), "{row:?}");
+            }
+        }
+    }
+
+    #[test]
+    fn vault_transfers_are_checked_in_the_order_of_node_115() {
+        let vault = [0xc0; 20];
+        let time = |text: &str| {
+            let (seconds, nanos) = text.split_once('.').unwrap();
+            START + seconds.parse::<u64>().unwrap() * 1_000 + nanos.parse::<u64>().unwrap() / 1_000_000
+        };
+        let rows = vault_rows::<6>("transfer");
+        assert_eq!(rows.len(), 14);
+        for (row, tag) in rows {
+            let mut ledgers = traded();
+            ledgers.perps.balances.extend([(LEADER, 1_000_000_000), (vault, 100_000_000)]);
+            ledgers.vaults.set_last_transfer(time(row[0]));
+            if row[5] != "none" {
+                ledgers.vaults.insert(vault, OWNER, "", row[5] == "closed");
+            }
+            if row[4] == "1" {
+                ledgers.vaults.insert(LEADER, OWNER, "", false);
+            }
+            let (usd, is_deposit) = (row[2].parse().unwrap(), row[3] == "1");
+            let request = user_vaults::Request::Transfer { vault, is_deposit, usd };
+            let now = time(row[1]);
+            let result = stored(&mut ledgers, LEADER, now, [Step::Vault(request)]).remove(0);
+            if tag != PASSED {
+                assert_eq!(result, ActionResult::Rejected(tag), "{row:?}");
+            } else if is_deposit {
+                // Its leader has nothing in the vault, which is less than 5%.
+                assert_eq!(result, ActionResult::Rejected(2), "{row:?}");
+            } else {
+                // The signer has no part of the vault.
+                assert_eq!(result, ActionResult::Rejected(0xb), "{row:?}");
+            }
+            assert_eq!(ledgers.vaults.last_transfer_is(now), tag != 0x1f, "{row:?}");
+        }
+    }
+
+    #[test]
+    fn the_leader_changes_the_flags_of_a_vault() {
+        let vault = [0xc0; 20];
+        // An action here has both flags.
+        let rows: Vec<_> = vault_rows::<4>("modify").into_iter().filter(|(row, _)| !row.contains(&"2")).collect();
+        assert_eq!(rows.len(), 6);
+        for (row, tag) in rows {
+            let [known, leads, allow_deposits, always_close_on_withdraw] = row.map(|text| text == "1");
+            let mut ledgers = traded();
+            if known {
+                ledgers.vaults.insert(vault, if leads { OWNER } else { USER }, "", false);
+            }
+            let request = user_vaults::Request::Modify { vault, allow_deposits, always_close_on_withdraw };
+            let result = stored(&mut ledgers, OWNER, START, [Step::Vault(request)]).remove(0);
+            let applied = tag == PASSED;
+            assert_eq!(result, if applied { APPLIED } else { ActionResult::Rejected(tag) }, "{row:?}");
+            if let Some(row) = ledgers.vaults.get(&vault) {
+                let flags = if applied { (allow_deposits, always_close_on_withdraw) } else { (true, false) };
+                assert_eq!((row.allow_deposits, row.always_close_on_withdraw), flags);
+            }
+        }
+    }
+
+    #[test]
+    fn a_vault_lives_from_its_creation_to_its_last_distribution() {
+        let mut ledgers = traded();
+        ledgers.perps.balances.extend([(LEADER, 11_000_000_000), (FOLLOWER, 1_000_000_000)]);
+        ledgers.perps.balances.extend([([6; 20], 1), ([9; 20], 2)]);
+        ledgers.perps.trading.as_mut().unwrap().terms.fee_shares = vec![([6; 20], 0.25)];
+        let rejected = ActionResult::Rejected;
+        let request = create_vault("My vault", 100_000_000, Some(10_000_000_000));
+        let vault = user_vaults::new_address(LEADER, &request);
+        let move_usd = |is_deposit, usd| Step::Vault(user_vaults::Request::Transfer { vault, is_deposit, usd });
+        let distribute = |usd| Step::Vault(user_vaults::Request::Distribute { vault, usd });
+        let balances = |ledgers: &Ledgers| [LEADER, FOLLOWER, vault].map(|who| ledgers.perps.balances[&who]);
+
+        // It costs 10,000 USD, which go to the fee routes, here a quarter and the rest.
+        let created = stored(&mut ledgers, LEADER, START, [Step::Vault(request)]);
+        assert_eq!(created, [ActionResult::VaultCreated(vault)]);
+        assert_eq!(balances(&ledgers), [900_000_000, 1_000_000_000, 100_000_000]);
+        assert_eq!((ledgers.perps.balances[&[6; 20]], ledgers.perps.balances[&[9; 20]]), (2_500_000_001, 7_500_000_002));
+        // Its address is that of an account.
+        let again = create_vault("My vault", 100_000_000, Some(10_000_000_000));
+        ledgers.perps.balances.insert(LEADER, 11_000_000_000);
+        assert_eq!(stored(&mut ledgers, LEADER, START + 500, [Step::Vault(again)]), [rejected(0x1e)]);
+        ledgers.perps.balances.insert(LEADER, 900_000_000);
+
+        // Three quarters of the vault.
+        assert_eq!(stored(&mut ledgers, FOLLOWER, START + 1_000, [move_usd(true, 300_000_000)]), [APPLIED]);
+        assert_eq!(balances(&ledgers), [900_000_000, 700_000_000, 400_000_000]);
+        assert_eq!(stored(&mut ledgers, FOLLOWER, START + 20_999, [move_usd(false, 1)]), [rejected(0xc)]);
+        // The vault doubles, and half of the part of 600 USD leaves it. Half of
+        // what was paid in is 150 USD, so the leader gets 10% of the other 150 USD.
+        ledgers.perps.balances.insert(vault, 800_000_000);
+        assert_eq!(stored(&mut ledgers, FOLLOWER, START + 21_500, [move_usd(false, 300_000_000)]), [APPLIED]);
+        assert_eq!(balances(&ledgers), [915_000_000, 985_000_000, 500_000_000]);
+        // A leader without a part of the vault gets the commission too: 10% of
+        // what a third of the part has gained, 50 USD.
+        let mut other = Ledgers::decode(ChainName::Testnet, &ledgers.encode()).unwrap();
+        other.vaults.lead(vault, OWNER);
+        let before = other.perps.balances[&OWNER];
+        assert_eq!(stored(&mut other, FOLLOWER, START + 22_000, [move_usd(false, 100_000_000)]), [APPLIED]);
+        assert_ne!(before, 0);
+        assert_eq!(other.perps.balances[&OWNER] - before, 5_000_000);
+
+        // 250 USD have to stay, as the leader has 40% and keeps 100 USD.
+        assert_eq!(stored(&mut ledgers, FOLLOWER, START + 22_000, [distribute(100_000_000)]), [rejected(0x11)]);
+        let too_much = [distribute(250_000_001), distribute(9_999_999)];
+        assert_eq!(stored(&mut ledgers, LEADER, START + 22_000, too_much), [rejected(0x12), rejected(0x13)]);
+        // Of 60 USD, 30 USD are profit, with 3 USD for the leader.
+        assert_eq!(stored(&mut ledgers, LEADER, START + 23_000, [distribute(100_000_000)]), [APPLIED]);
+        assert_eq!(balances(&ledgers), [958_000_000, 1_042_000_000, 400_000_000]);
+
+        // 0 is everything, and closes the vault: 160 USD, 240 USD less 10% of 120 USD.
+        assert_eq!(stored(&mut ledgers, LEADER, START + 24_000, [distribute(0)]), [APPLIED]);
+        assert_eq!(balances(&ledgers), [1_130_000_000, 1_270_000_000, 0]);
+        let results = stored(&mut ledgers, LEADER, START + 25_000, [distribute(0), move_usd(true, 5_000_000)]);
+        assert_eq!(results, [rejected(8), rejected(8)]);
     }
 
     fn open(ledgers: &Ledgers) -> Vec<(Address, u64)> {
