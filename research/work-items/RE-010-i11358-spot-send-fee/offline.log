@@ -1,0 +1,7 @@
+# Target: node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+$ python3 research/work-items/RE-010-i11358-spot-send-fee/check.py
+19 anchors match, and each rejects a changed byte
+
+# The whole hl-node suite on Linux x86-64 (bx_qdbnz7gh, -j4, rustc 1.95.0), with this change:
+$ cargo +1.95.0 test -j4 --offline --locked --no-fail-fast --manifest-path src/hl-node/Cargo.toml
+exit 0; hl-node 395 passed 0 failed 0 ignored
