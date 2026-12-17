@@ -12,6 +12,7 @@ pub mod raw_signature_tracker;
 pub mod machine;
 pub mod request;
 pub mod state;
+pub mod tracker_field;
 
 pub use machine::{
     has_bridge_quorum, has_bridge_quorum_for_voters, Bridge2State, BridgeMachineError, BridgeTime,
