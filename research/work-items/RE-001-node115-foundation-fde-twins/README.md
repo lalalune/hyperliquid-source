@@ -1,6 +1,6 @@
 # RE-001: Foundation FDE twins in node #115
 
-- Component ID: foundation (window attribution inherited from each canonical window; 1,012 of 1,067 carry the canonical's public `dependency` tag)
+- Component ID: foundation (window attribution inherited from each canonical window; 1,007 of 1,061 carry the canonical's public `dependency` tag)
 - Target release and full SHA-256: Linux x86-64 hl-node #115, `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
 - Claim status: observation (byte comparison) plus explicit unresolved relocation identity
 - Registry: windows are written to the shard `research/byte-windows/fde-twins-foundation.json`, listed in `research/byte-windows.json`.
@@ -32,25 +32,25 @@ A candidate is accepted only if all of the following hold:
 
 | Metric | Value |
 | --- | ---: |
-| Accepted twins | 1,067 |
-| Bytes compared | 347,566 |
-| Raw-equal bytes | 319,776 |
-| Raw-equal whole windows | 14 |
-| Canonical windows reused | 214 |
-| Relocation fields | 7,379 |
-| Fields resolving to the canonical's own destination | 4,172 |
-| Twins whose every destination equals the canonical (includes the 14 without relocations) | 91 |
+| Accepted twins | 1,061 |
+| Bytes compared | 274,193 |
+| Raw-equal bytes | 251,395 |
+| Raw-equal whole windows | 13 |
+| Canonical windows reused | 212 |
+| Relocation fields | 6,024 |
+| Fields resolving to the canonical's own destination | 3,677 |
+| Twins whose every destination equals the canonical (includes the 13 without relocations) | 90 |
 | Rejected trials: non-relocation byte difference | 12,106 |
-| Length range (bytes) | 25 to 14,641 |
+| Length range (bytes) | 25 to 2,427 |
 
 Normalization mask: only the 4-byte relocation fields listed per record in `windows.json`. The test re-reads every target body, rechecks its SHA-256, recompares it and flips one unmasked byte per twin, which must fail.
 
 ## Limitations
 
-- 3,207 relocation fields reach a different destination than the canonical. These twins are distinct monomorphizations that share machine code. Their callee/data identity is **unverified**, and each registry label says so. They count as relocation-qualified bytes, not as recovered source for the different callee.
+- 2,347 relocation fields reach a different destination than the canonical. These twins are distinct monomorphizations that share machine code. Their callee/data identity is **unverified**, and each registry label says so. They count as relocation-qualified bytes, not as recovered source for the different callee.
 - Component and dependency attribution is inherited from the canonical window. Caller-based ownership of each twin is not established, and a shared generic helper counted here is not foundation completion.
 - No gate is requested. The foundation `identity` gate remains false.
 
 ## Next question
 
-For the 976 twins with differing destinations, resolve each differing destination to a registered window, or record it as an unregistered FDE, so that relocation identity can be upgraded from section-level to function-level.
+For the 971 twins with differing destinations, resolve each differing destination to a registered window, or record it as an unregistered FDE, so that relocation identity can be upgraded from section-level to function-level.
