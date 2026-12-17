@@ -1,0 +1,64 @@
+PASS: 3 complete indexed FDEs, direct CFG targets, 16 semantic anchors; 61 byte controls
+rustc 1.95.0 (59807616e 2026-04-14)
+GNU objdump (GNU Binutils for Ubuntu) 2.42
+capstone 5.0.7
+
+running 2 tests
+test frozen_wire_boundaries ... ok
+test absolute_and_first_key_lengths ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 2 tests
+test absolute_and_first_key_lengths ... ok
+test frozen_wire_boundaries ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.35s
+     Running unittests src/lib.rs (work/worker06/db-target/debug/deps/node115_db-1dbc482c3780eafd)
+
+running 13 tests
+test db_home::maintenance::retry::tests::all_stop_points_preserve_attempt_and_delay_order ... ok
+test rocks_db::current::tests::manifest_read_error_after_progress_is_terminal ... ok
+test owned_db_home::build_mode::tests::build_mode_includes_program_name_and_skips_long_flags ... ok
+test db_home::restore::temporary_path_preserves_the_complete_first_name_across_both_failures ... ok
+test db_home::restore::limited_display::tests::byte_budget_applies_across_writes_and_marks_exact_exhaustion ... ok
+test db_home::restore::sidecar_recheck_reports_the_source_before_creating_the_destination ... ok
+test db_home::exact::tests::only_scan_failure_rechecks_before_drop ... ok
+test db_home::restore::limited_display::tests::propagates_output_and_suffix_write_errors ... ok
+test db_home::maintenance::retry::tests::only_exhaustion_formats_the_last_error_before_the_caller_discards_it ... ok
+test rocks_db::current::tests::interrupted_manifest_reads_preserve_the_remaining_limit ... ok
+test owned_db_home::singleton::tests::strict_registration_and_release_use_the_stored_name ... ok
+test db_home::maintenance::retry::tests::directory_symlink_is_removed_without_following_it ... ok
+test rocks_db::batch_flush_failure::failed_batch_flush_keeps_live_values_consistent_with_completed_file_writes ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/sst_index_value.rs (work/worker06/db-target/debug/deps/sst_index_value-109fa8891d4c1819)
+
+running 3 tests
+test distinguishes_missing_absolute_delta_and_key_inputs ... ok
+test preserves_reference_varint32_first_key_width ... ok
+test reads_published_absolute_and_delta_rows_with_and_without_first_key ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+REJECTED delta-add
+REJECTED logical-sign
+REJECTED zigzag-shift
+REJECTED omit-key-length
+REJECTED encode-current-offset
+
+make doctor verify: exit 0
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 9654 evidence-packet manifests and 70560 entries (1 grandfathered rows reference no committed file).
+Freshness: timeout 45 git fetch origin main returned 124; no diagnostics.
+rustfmt --edition 2024 --check src/node115-db/src/block_reader/index_value.rs: initial import-wrap failure corrected; final exit 0.
