@@ -191,7 +191,30 @@ def test_int_subclass_flag_and_field_rejected():
         assert calls == ["scan"]
 
 
+def test_noncallable_prologue_refuses_before_scan():
+    # A non-callable prologue was discovered only after the scan
+    # ran, landing its mutations first. It must refuse up front;
+    # a non-callable scan refuses on the arm that calls it, while
+    # the zero-flag arm never consults the scan.
+    calls = []
+    try:
+        dispatch({0x10: 0x1000}, "ARG", 1,
+                 lambda obj: calls.append("scan"), None)
+        raise AssertionError("non-callable prologue did not raise")
+    except ValueError:
+        pass
+    assert calls == []
+    try:
+        dispatch({0x10: 0x1000}, "ARG", 1, None, lambda *a: "P")
+        raise AssertionError("non-callable scan did not raise")
+    except ValueError:
+        pass
+    assert dispatch({0x10: 0x1000}, "ARG", 0, None,
+                    lambda obj, delta, arg2, arg: arg2) == 0x1368
+
+
 if __name__ == "__main__":
     main()
     test_fields_read_at_qword_width_before_scan()
     test_int_subclass_flag_and_field_rejected()
+    test_noncallable_prologue_refuses_before_scan()
