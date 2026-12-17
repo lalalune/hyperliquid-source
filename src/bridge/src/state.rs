@@ -379,6 +379,28 @@ impl WithdrawalRows {
         key: &crate::BridgeRequestKey,
         storage: &[[u8; 96]],
     ) -> Result<bool, WithdrawalSelectionStop> {
+        self.select_flat(key, storage, None)
+    }
+
+    /// As take_selected, including normal flat cleanup. Supply backing
+    /// even for an odd tag. Each callback receives the opaque address word
+    /// and byte count sent to GOT 0x64df4a0. No pointer is dereferenced.
+    /// A tree stop during cleanup retains previously emitted calls.
+    pub fn take_with_cleanup(
+        &mut self,
+        key: &crate::BridgeRequestKey,
+        storage: &[[u8; 96]],
+        mut release: impl FnMut(u64, u64),
+    ) -> Result<bool, WithdrawalSelectionStop> {
+        self.select_flat(key, storage, Some(&mut release))
+    }
+
+    fn select_flat(
+        &mut self,
+        key: &crate::BridgeRequestKey,
+        storage: &[[u8; 96]],
+        release: Option<&mut dyn FnMut(u64, u64)>,
+    ) -> Result<bool, WithdrawalSelectionStop> {
         use WithdrawalSelectionStop::*;
         let Some(value) = self.take(key) else {
             return Ok(false);
@@ -387,7 +409,8 @@ impl WithdrawalRows {
             WithdrawalSide::At80 => (0, 40),
             WithdrawalSide::AtB8 => (32, 0),
         };
-        if value[tag] & 1 != 0 {
+        let skip = value[tag] & 1 != 0;
+        if skip && release.is_none() {
             return Ok(false);
         }
         let word = |bytes: &[u8], start: usize| {
@@ -403,33 +426,71 @@ impl WithdrawalRows {
         if capacity != storage.len() as u64 || head >= storage.len().max(1) || len > storage.len() {
             return Err(InvalidStorage);
         }
-        let mut lo = 0;
-        let mut hi = len;
-        while lo < hi {
-            let mid = (lo + hi) / 2;
-            let slot = &storage[(head + mid) % storage.len()];
-            let order = match self.side {
-                WithdrawalSide::At80 => slot[8..28]
-                    .cmp(&value[16..36])
-                    .then_with(|| word(slot, 0).cmp(&word(&value, 8))),
-                WithdrawalSide::AtB8 => slot[..32].cmp(&value[33..65]),
-            };
-            match order {
-                std::cmp::Ordering::Less => lo = mid + 1,
-                std::cmp::Ordering::Greater => hi = mid,
-                std::cmp::Ordering::Equal => {
-                    if word(slot, 64) == TREE {
-                        return Err(Tree);
+        let lookup = || {
+            if skip {
+                return Ok(false);
+            }
+            let mut lo = 0;
+            let mut hi = len;
+            while lo < hi {
+                let mid = (lo + hi) / 2;
+                let slot = &storage[(head + mid) % storage.len()];
+                let order = match self.side {
+                    WithdrawalSide::At80 => slot[8..28]
+                        .cmp(&value[16..36])
+                        .then_with(|| word(slot, 0).cmp(&word(&value, 8))),
+                    WithdrawalSide::AtB8 => slot[..32].cmp(&value[33..65]),
+                };
+                match order {
+                    std::cmp::Ordering::Less => lo = mid + 1,
+                    std::cmp::Ordering::Greater => hi = mid,
+                    std::cmp::Ordering::Equal => {
+                        if word(slot, 64) == TREE {
+                            return Err(Tree);
+                        }
+                        return if word(slot, 88) == 0 {
+                            Ok(true)
+                        } else {
+                            Err(Nonempty)
+                        };
                     }
-                    return if word(slot, 88) == 0 {
-                        Ok(true)
-                    } else {
-                        Err(Nonempty)
-                    };
                 }
             }
+            Ok(false)
+        };
+        let selected = lookup()?;
+        if let Some(release) = release {
+            // The second successful search drops a zero-root temporary.
+            // No storage changed between the two searches.
+            lookup()?;
+            let emit = |image: &[u8], start, stride: u64, release: &mut dyn FnMut(u64, u64)| {
+                let count = word(image, start);
+                if count == TREE {
+                    return Err(Tree);
+                }
+                if count != 0 {
+                    release(word(image, start + 8), count.wrapping_mul(stride));
+                }
+                Ok(())
+            };
+            for i in 0..len {
+                let row = &storage[(head + i) % storage.len()];
+                match self.side {
+                    WithdrawalSide::At80 => {
+                        emit(row, 32, 104, release)?;
+                        emit(row, 64, 72, release)?;
+                    }
+                    WithdrawalSide::AtB8 => {
+                        emit(row, 32, 32, release)?;
+                        if word(row, 64) == TREE {
+                            return Err(Tree);
+                        }
+                    }
+                }
+            }
+            emit(&value, descriptor, 96, release)?;
         }
-        Ok(false)
+        Ok(selected)
     }
 }
 

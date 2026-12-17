@@ -118,3 +118,62 @@ fn payload_is_rootless_only_on_selection() {
         );
     }
 }
+
+#[test]
+fn release_both_spans_before_backing_even_on_miss_or_skip() {
+    for side in [At80, AtB8] {
+        for mode in 0..3 {
+            let mut slots = [[0; 96]; 3];
+            for (index, slot) in slots.iter_mut().enumerate() {
+                slot[32] = 2;
+                slot[40] = 10 + index as u8;
+                slot[64] = 3;
+                slot[72] = 20 + index as u8;
+            }
+            slots[0][8] = 4;
+            slots[2][8] = mode;
+            let mut rows = outer(side, |v| {
+                v[if side == At80 { 48 } else { 8 }] = 99;
+                if mode == 2 {
+                    v[if side == At80 { 0 } else { 32 }] = 1;
+                }
+            });
+            let mut calls = vec![];
+            assert_eq!(
+                rows.take_with_cleanup(&key(), &slots, |p, n| calls.push((p, n))),
+                Ok(mode == 0)
+            );
+            let expected = match side {
+                At80 => vec![(12, 208), (22, 216), (10, 208), (20, 216), (99, 288)],
+                AtB8 => vec![(12, 64), (10, 64), (99, 288)],
+            };
+            assert_eq!(calls, expected);
+            assert_eq!(
+                rows.take_with_cleanup(&key(), &slots, |_, _| panic!()),
+                Ok(false)
+            );
+        }
+    }
+}
+
+#[test]
+fn cleanup_stops_at_first_tree_after_prior_calls() {
+    for side in [At80, AtB8] {
+        let mut slots = [[0; 96]; 3];
+        slots[2][32] = 1;
+        slots[2][40] = 9;
+        slots[0][8] = 1;
+        slots[0][71] = 128;
+        let mut calls = vec![];
+        assert_eq!(
+            outer(side, |_| {}).take_with_cleanup(&key(), &slots, |p, n| calls.push((p, n))),
+            Err(Tree)
+        );
+        assert_eq!(calls, [(9, if side == At80 { 104 } else { 32 })]);
+        let empty = |v: &mut [u8; 72]| v.fill(0);
+        assert_eq!(
+            outer(side, empty).take_with_cleanup(&key(), &[], |_, _| panic!()),
+            Ok(false)
+        );
+    }
+}
