@@ -1,0 +1,1106 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "start": 40267040,
+      "end": 40267458,
+      "source_offset": 0,
+      "symbol": "<deps_alloy_serde::rpc::JsonStorageKey as serde_core::de::Deserialize>::deserialize::<&mut serde_json::de::Deserializer<serde_json::read::StrRead>>",
+      "source_body_sha256": "7d0d03c6ffecd15e3c9947c2735d20b6446dd7edb4110aa7948334f4c3502190",
+      "target_body_sha256": "99fef5a867d8c4feb474b6327fadf1b025a289aabd97a02cccc2864efee54940",
+      "fde": 17982032,
+      "cie": 17028612,
+      "lsda": 2269984,
+      "sites": [
+        [
+          0,
+          83,
+          0,
+          0
+        ],
+        [
+          83,
+          13,
+          391,
+          0
+        ],
+        [
+          188,
+          5,
+          370,
+          0
+        ],
+        [
+          209,
+          13,
+          391,
+          0
+        ],
+        [
+          302,
+          5,
+          368,
+          0
+        ],
+        [
+          323,
+          17,
+          391,
+          0
+        ],
+        [
+          340,
+          54,
+          0,
+          0
+        ],
+        [
+          394,
+          10,
+          412,
+          1
+        ],
+        [
+          404,
+          14,
+          0,
+          0
+        ]
+      ],
+      "filters": {
+        "1": [
+          -1
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 14,
+          "kind": 4,
+          "addend": -4,
+          "reference": 30853744,
+          "destination": 30853744,
+          "symbol": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::__deserialize_content_v1::<serde::private::de::content::ContentVisitor>"
+        },
+        {
+          "offset": 92,
+          "kind": 4,
+          "addend": -4,
+          "reference": 35453216,
+          "destination": 35453216,
+          "symbol": "<serde::private::de::content::ContentRefDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_any::<<alloy_primitives::bits::fixed::FixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<32>>"
+        },
+        {
+          "offset": 138,
+          "kind": 9,
+          "addend": -4,
+          "reference": 105772192,
+          "destination": 104193584,
+          "symbol": "_rjem_je_sdallocx"
+        },
+        {
+          "offset": 189,
+          "kind": 4,
+          "addend": -4,
+          "reference": 40559904,
+          "destination": 40559904,
+          "symbol": "core::ptr::drop_in_place::<std::io::error::Error>"
+        },
+        {
+          "offset": 205,
+          "kind": 9,
+          "addend": -4,
+          "reference": 105772192,
+          "destination": 104193584,
+          "symbol": "_rjem_je_sdallocx"
+        },
+        {
+          "offset": 218,
+          "kind": 4,
+          "addend": -4,
+          "reference": 35454480,
+          "destination": 35454480,
+          "symbol": "<serde::private::de::content::ContentRefDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_any::<ruint::support::serde::HrVisitor<256, 4>>"
+        },
+        {
+          "offset": 264,
+          "kind": 9,
+          "addend": -4,
+          "reference": 105772192,
+          "destination": 104193584,
+          "symbol": "_rjem_je_sdallocx"
+        },
+        {
+          "offset": 303,
+          "kind": 4,
+          "addend": -4,
+          "reference": 40559904,
+          "destination": 40559904,
+          "symbol": "core::ptr::drop_in_place::<std::io::error::Error>"
+        },
+        {
+          "offset": 319,
+          "kind": 9,
+          "addend": -4,
+          "reference": 105772192,
+          "destination": 104193584,
+          "symbol": "_rjem_je_sdallocx"
+        },
+        {
+          "offset": 326,
+          "kind": 2,
+          "addend": -4,
+          "reference": 6241547,
+          "destination": 6241547,
+          "literal": "data did not match any variant of untagged enum JsonStorageKey"
+        },
+        {
+          "offset": 336,
+          "kind": 4,
+          "addend": -4,
+          "reference": 48440016,
+          "destination": 48440016,
+          "symbol": "<serde_json::error::Error as serde_core::de::Error>::custom::<&str>"
+        },
+        {
+          "offset": 353,
+          "kind": 4,
+          "addend": -4,
+          "reference": 40573696,
+          "destination": 40573696,
+          "symbol": "core::ptr::drop_in_place::<serde_core::private::content::Content>"
+        },
+        {
+          "offset": 385,
+          "kind": 9,
+          "addend": -4,
+          "reference": 105772192,
+          "destination": 104193584,
+          "symbol": "_rjem_je_sdallocx"
+        },
+        {
+          "offset": 400,
+          "kind": 4,
+          "addend": -4,
+          "reference": 40573696,
+          "destination": 40573696,
+          "symbol": "core::ptr::drop_in_place::<serde_core::private::content::Content>"
+        },
+        {
+          "offset": 408,
+          "kind": 4,
+          "addend": -4,
+          "reference": 104794704,
+          "destination": 104794704,
+          "symbol": "_Unwind_Resume"
+        },
+        {
+          "offset": 414,
+          "kind": 9,
+          "addend": -4,
+          "reference": 105772224,
+          "destination": 23596203,
+          "symbol": "core::panicking::panic_in_cleanup"
+        }
+      ],
+      "bytes": 418,
+      "raw_equal_bytes": 359,
+      "relocation_bytes": 64,
+      "non_relocation_bytes": 354,
+      "equal_non_relocation_bytes": 354,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        14,
+        15,
+        16,
+        17,
+        92,
+        93,
+        94,
+        95,
+        138,
+        139,
+        140,
+        141,
+        189,
+        190,
+        191,
+        205,
+        206,
+        207,
+        208,
+        218,
+        219,
+        220,
+        221,
+        264,
+        265,
+        266,
+        267,
+        303,
+        304,
+        305,
+        319,
+        320,
+        321,
+        322,
+        326,
+        327,
+        328,
+        329,
+        336,
+        337,
+        338,
+        353,
+        354,
+        355,
+        385,
+        386,
+        387,
+        388,
+        400,
+        401,
+        402,
+        408,
+        409,
+        410,
+        411,
+        414,
+        415,
+        416,
+        417
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ],
+  "children": [
+    {
+      "start": 30853744,
+      "end": 30855420,
+      "source_offset": 0,
+      "symbol": "<&mut serde_json::de::Deserializer<serde_json::read::StrRead> as serde_core::de::Deserializer>::__deserialize_content_v1::<serde::private::de::content::ContentVisitor>",
+      "source_body_sha256": "96b167bc6f9fa71dee1331540a590cbabc75279d4eb1d820033e59caac51dca2",
+      "target_body_sha256": "d88e6cb39d70c3bfd15706cd08d780be09a92054ba8a16b0ed1c1774561da166",
+      "fde": 17491672,
+      "cie": 17028612,
+      "lsda": 1863408,
+      "sites": [
+        [
+          0,
+          253,
+          0,
+          0
+        ],
+        [
+          253,
+          8,
+          1649,
+          0
+        ],
+        [
+          315,
+          8,
+          1577,
+          0
+        ],
+        [
+          323,
+          608,
+          0,
+          0
+        ],
+        [
+          931,
+          8,
+          1634,
+          0
+        ],
+        [
+          989,
+          8,
+          1575,
+          0
+        ],
+        [
+          997,
+          534,
+          0,
+          0
+        ],
+        [
+          1531,
+          13,
+          1619,
+          0
+        ],
+        [
+          1546,
+          13,
+          1604,
+          0
+        ],
+        [
+          1559,
+          48,
+          0,
+          0
+        ],
+        [
+          1607,
+          55,
+          1670,
+          1
+        ],
+        [
+          1662,
+          14,
+          0,
+          0
+        ]
+      ],
+      "filters": {
+        "1": [
+          -1
+        ]
+      },
+      "relocations": [
+        {
+          "offset": 120,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 146,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 223,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 257,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 319,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 368,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 430,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 901,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 935,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 993,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1009,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1061,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1111,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1196,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1236,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1370,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1397,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1456,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1470,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1495,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1501,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1508,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1514,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1521,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1527,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1534,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1540,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1549,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1555,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1571,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1592,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1600,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1613,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1628,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1643,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1658,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1666,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1672,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bytes": 1676,
+      "raw_equal_bytes": 1548,
+      "relocation_bytes": 152,
+      "non_relocation_bytes": 1524,
+      "equal_non_relocation_bytes": 1524,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        120,
+        121,
+        146,
+        147,
+        148,
+        149,
+        223,
+        224,
+        225,
+        257,
+        258,
+        319,
+        320,
+        321,
+        368,
+        369,
+        430,
+        431,
+        901,
+        902,
+        903,
+        935,
+        936,
+        993,
+        994,
+        995,
+        1009,
+        1010,
+        1011,
+        1012,
+        1061,
+        1062,
+        1063,
+        1064,
+        1111,
+        1112,
+        1196,
+        1197,
+        1198,
+        1236,
+        1237,
+        1238,
+        1239,
+        1370,
+        1371,
+        1372,
+        1373,
+        1397,
+        1398,
+        1399,
+        1400,
+        1456,
+        1457,
+        1470,
+        1471,
+        1472,
+        1495,
+        1496,
+        1497,
+        1498,
+        1501,
+        1502,
+        1503,
+        1504,
+        1508,
+        1509,
+        1510,
+        1511,
+        1514,
+        1515,
+        1516,
+        1517,
+        1521,
+        1522,
+        1523,
+        1524,
+        1527,
+        1528,
+        1529,
+        1530,
+        1534,
+        1535,
+        1536,
+        1537,
+        1540,
+        1541,
+        1542,
+        1543,
+        1549,
+        1550,
+        1551,
+        1552,
+        1555,
+        1556,
+        1557,
+        1558,
+        1571,
+        1572,
+        1573,
+        1574,
+        1592,
+        1593,
+        1594,
+        1595,
+        1600,
+        1601,
+        1602,
+        1603,
+        1613,
+        1614,
+        1615,
+        1628,
+        1629,
+        1630,
+        1643,
+        1644,
+        1645,
+        1658,
+        1659,
+        1660,
+        1666,
+        1667,
+        1668,
+        1669,
+        1672,
+        1673,
+        1674,
+        1675
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "start": 35453216,
+      "end": 35453956,
+      "source_offset": 0,
+      "symbol": "<serde::private::de::content::ContentRefDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_any::<<alloy_primitives::bits::fixed::FixedBytes<_> as serde_core::de::Deserialize>::deserialize::FixedVisitor<32>>",
+      "source_body_sha256": "5aab4a0492bf5926c7340e08e160a30c9f9a8844e2b8f996921a29c3d0b92b28",
+      "target_body_sha256": "abb7ff16819ac9d3e7fc3c770bdd13529c4c342c95b426b3eecb3a90b8e269ef",
+      "fde": 13561156,
+      "cie": 13266648,
+      "lsda": null,
+      "sites": null,
+      "filters": null,
+      "relocations": [
+        {
+          "offset": 17,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 190,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 429,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 465,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 482,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 634,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 650,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 702,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 712,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 730,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 736,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bytes": 740,
+      "raw_equal_bytes": 696,
+      "relocation_bytes": 48,
+      "non_relocation_bytes": 692,
+      "equal_non_relocation_bytes": 692,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        17,
+        18,
+        19,
+        20,
+        110,
+        111,
+        112,
+        190,
+        191,
+        192,
+        193,
+        429,
+        430,
+        431,
+        432,
+        465,
+        466,
+        467,
+        482,
+        483,
+        484,
+        634,
+        635,
+        636,
+        637,
+        650,
+        651,
+        652,
+        653,
+        702,
+        703,
+        704,
+        705,
+        712,
+        713,
+        714,
+        730,
+        731,
+        732,
+        733,
+        736,
+        737,
+        738,
+        739
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "start": 35454480,
+      "end": 35455176,
+      "source_offset": 0,
+      "symbol": "<serde::private::de::content::ContentRefDeserializer<serde_json::error::Error> as serde_core::de::Deserializer>::deserialize_any::<ruint::support::serde::HrVisitor<256, 4>>",
+      "source_body_sha256": "45e171d7e1ffc73e472e4526107db05aceef8dd14b37e7a1e0cf2ce8f9ed5fcb",
+      "target_body_sha256": "3337631207634ec581e521b552984de755d1f8951283529714ea577024784533",
+      "fde": 13561268,
+      "cie": 13266648,
+      "lsda": null,
+      "sites": null,
+      "filters": null,
+      "relocations": [
+        {
+          "offset": 18,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 132,
+          "kind": 2,
+          "addend": -2
+        },
+        {
+          "offset": 160,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 315,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 321,
+          "kind": 2,
+          "addend": -2
+        },
+        {
+          "offset": 416,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 600,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 616,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 662,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 678,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bytes": 696,
+      "raw_equal_bytes": 654,
+      "relocation_bytes": 44,
+      "non_relocation_bytes": 652,
+      "equal_non_relocation_bytes": 652,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        18,
+        19,
+        20,
+        21,
+        121,
+        122,
+        123,
+        124,
+        132,
+        133,
+        134,
+        135,
+        160,
+        161,
+        162,
+        315,
+        316,
+        317,
+        318,
+        321,
+        322,
+        323,
+        324,
+        416,
+        417,
+        418,
+        600,
+        601,
+        602,
+        603,
+        616,
+        617,
+        618,
+        619,
+        662,
+        663,
+        664,
+        665,
+        678,
+        679,
+        680,
+        681
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "start": 40559904,
+      "end": 40560110,
+      "source_offset": 0,
+      "symbol": "core::ptr::drop_in_place::<std::io::error::Error>",
+      "source_body_sha256": "6c14f86eba60f472ef9f3b164da6b18562d845810ef9028d9f42dff7d95bc52f",
+      "target_body_sha256": "4f1f60d72ef4e8c4b1ef8b82bf1160cad0ed9de9fea9c54adbb6132d992b03d9",
+      "fde": 18014124,
+      "cie": 17028612,
+      "lsda": 2285236,
+      "sites": [
+        [
+          59,
+          5,
+          135,
+          0
+        ],
+        [
+          64,
+          142,
+          0,
+          0
+        ]
+      ],
+      "filters": {},
+      "relocations": [
+        {
+          "offset": 104,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 131,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 178,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 194,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bytes": 206,
+      "raw_equal_bytes": 186,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 186,
+      "equal_non_relocation_bytes": 186,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        104,
+        105,
+        106,
+        107,
+        131,
+        132,
+        133,
+        134,
+        178,
+        179,
+        180,
+        181,
+        194,
+        195,
+        196,
+        197,
+        202,
+        203,
+        204,
+        205
+      ],
+      "non_relocation_difference_offsets": []
+    },
+    {
+      "start": 48440016,
+      "end": 48440139,
+      "source_offset": 0,
+      "symbol": "<serde_json::error::Error as serde_core::de::Error>::custom::<&str>",
+      "source_body_sha256": "4da4a9268ac24ae5fb46a3826596979da5c6eab424306dffed5c25c3413e15c3",
+      "target_body_sha256": "aad1981293e1d4f3d74bf09179dbd21b747cf5bc15cb67156c06806796ddef34",
+      "fde": 14255616,
+      "cie": 13266648,
+      "lsda": null,
+      "sites": null,
+      "filters": null,
+      "relocations": [
+        {
+          "offset": 24,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 38,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 61,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 95,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bytes": 123,
+      "raw_equal_bytes": 103,
+      "relocation_bytes": 20,
+      "non_relocation_bytes": 103,
+      "equal_non_relocation_bytes": 103,
+      "raw_equal": false,
+      "relocation_qualified": true,
+      "raw_difference_offsets": [
+        24,
+        25,
+        26,
+        27,
+        38,
+        39,
+        40,
+        41,
+        61,
+        62,
+        63,
+        64,
+        95,
+        96,
+        97,
+        98,
+        119,
+        120,
+        121,
+        122
+      ],
+      "non_relocation_difference_offsets": []
+    }
+  ],
+  "callers": [
+    32829965,
+    32831187
+  ]
+}
