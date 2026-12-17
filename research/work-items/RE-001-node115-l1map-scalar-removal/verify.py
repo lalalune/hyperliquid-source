@@ -29,7 +29,32 @@ EDGES = {
 }
 
 
-def extract(directory):
+SEARCH = re.compile(r'_ZN5alloc11collections9vec_deque21VecDeque\$LT\$T\$C\$A\$GT\$'
+                    r'16binary_search_by17h[0-9a-f]{16}E')
+
+
+def search_section(owner, row, saved):
+    """Bind the recorded section role to one of two proven aliases in the fresh object."""
+    section, called = row['section'], row['symbol']
+    # Build.functions includes only offset-zero FUNCs covering the complete section.
+    names = [name for name, sec, offset in owner.symbols
+             if sec == section and offset == 0 and name in owner.functions]
+    code = bytes.fromhex(row['code'])
+    require(len(names) == len(set(names)) == 2 and called in names
+            and section in ('.text.' + name for name in names)
+            and len(code) == 289 and not row['relocations']
+            and all(SEARCH.fullmatch(name) and owner.functions[name] == (code, []) for name in names),
+            'unproven search aliases')
+    other, = [name for name in names if name != called]
+    # The ELF section can follow either alias. Match called to called and
+    # alternate to alternate without merging their hashes or rewriting any edge.
+    label = called if saved['section'] == '.text.' + saved['symbol'] else other
+    if section != '.text.' + label:
+        print('Search section alias', section, 'compared as', label)
+    return '.text.' + label
+
+
+def extract(directory, reference=None):
     """Follow the root's actual post-ThinLTO object references within each build."""
     result = {}
     for units in (4, 8, 16):
@@ -65,6 +90,10 @@ def extract(directory):
             row['lsda'] = owner.data[cleanup].hex()
             row['children'] = [function(r['symbol'].removeprefix('.text.'))
                                for r in row['relocations'][:-1]]
+            if reference is not None:
+                search = row['children'][1]
+                owner, = objects[search['symbol']]
+                search['section'] = search_section(owner, search, reference['8']['children'][1])
     return result
 
 
@@ -266,9 +295,9 @@ def run(objects=None, emit=False):
     require(objects is not None or not emit, 'fresh objects required for emission')
     source = HERE / 'compiler.json'
     if objects is not None:
-        compiler = {m: extract(objects / m) for m in LAYOUTS}
+        saved = None if emit else json.loads(source.read_bytes())
+        compiler = {m: extract(objects / m, saved[m] if saved else None) for m in LAYOUTS}
         if not emit:
-            saved = json.loads(source.read_bytes())
             mapping = check_symbols(compiler, saved)
             if mapping:
                 print('Checkout-dependent local identifiers', mapping)

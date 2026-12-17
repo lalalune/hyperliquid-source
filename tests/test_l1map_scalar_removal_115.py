@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 import runpy
 import struct
+from types import SimpleNamespace
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -143,6 +144,31 @@ class ScalarRemoval(unittest.TestCase):
         child['code'] = 'ff' + child['code'][2:]
         with self.assertRaisesRegex(ValueError, 'compiler export'):
             V['check_symbols'](fresh, self.compiler)
+
+    def test_search_section_requires_two_local_full_body_aliases(self):
+        ref = self.compiler['scalar']['8']['children'][1]
+        called = ref['symbol']
+        alternate = ref['section'].removeprefix('.text.')
+        code = bytes.fromhex(ref['code'])
+        direct = dict(ref, section='.text.' + called)
+
+        def owner(alias=alternate, body=code, sec=direct['section'], offset=0):
+            return SimpleNamespace(symbols=[(called, direct['section'], 0), (alias, sec, offset)],
+                                   functions={called: (code, []), alias: (body, [])})
+
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(V['search_section'](owner(), direct, ref), ref['section'])
+            self.assertEqual(V['search_section'](owner(), direct, direct), direct['section'])
+        # The usual compiler comparison alone must continue rejecting a collapsed name.
+        collapsed = json.loads(json.dumps(self.compiler))
+        collapsed['scalar']['8']['children'][1] = direct
+        with self.assertRaisesRegex(ValueError, 'non-bijective'):
+            V['check_symbols'](collapsed, self.compiler)
+        for obj in (owner(alias=called), owner(alias=alternate[:-2] + 'zE'),
+                    owner(alias=alternate.replace('binary_search_by', 'binary_search_at')),
+                    owner(body=code[:-1]), owner(sec=ref['section']), owner(offset=1)):
+            with self.assertRaisesRegex(ValueError, 'unproven search aliases'):
+                V['search_section'](obj, direct, ref)
 
     def test_checkout_replay_keeps_child_roles_and_tree_hashes(self):
         text = (P / 'compiler.json').read_text()

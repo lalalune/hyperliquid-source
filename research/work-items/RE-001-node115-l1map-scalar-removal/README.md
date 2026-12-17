@@ -144,3 +144,21 @@ normalized for this source-root check.
 To repeat the path test, run the commands above in a second checkout at
 a different absolute path and use the same toolchain. Suffix values
 depend on the path. The two root identities must stay distinct.
+
+### Shared ring-search section on a fresh checkout
+
+Replaying the submitted objects at two fresh source roots exposed a
+[failed comparison](search-alias.log). In one scalar build the CGU8 ELF
+section used the called search symbol as its label. In the archived
+build the label was the other search symbol. Comparing the label as an
+independent function collapsed two identities despite identical code.
+
+For fresh replay the verifier requires two distinct full-section
+`VecDeque::binary_search_by` FUNC symbols with the same zero offset,
+289 bytes and no relocations. It associates the called symbol with the
+called symbol and the alternate with the alternate. Only the CGU8
+search section label can switch roles for comparison. The original
+15-identifier bijection still applies. The commands above replay the
+check at either root. The export path preserves the actual ELF label.
+The archived compiler report, code, target records, six root operands
+and unresolved iterator discrepancy are unchanged.
