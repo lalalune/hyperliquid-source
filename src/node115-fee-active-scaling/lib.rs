@@ -979,3 +979,35 @@ impl FillVolume<'_> {
         Ok(())
     }
 }
+
+extern crate alloc;
+use alloc::collections::VecDeque;
+
+/// Compact volume rows at the two fill call sites. The key is signed
+/// even though FillVolume transports its raw 32 bits.
+#[repr(C)]
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct VolumeRow {
+    pub key: i32,
+    pub words: [u64; 2],
+}
+
+/// Shared search at 0x4551c20. Requires strictly increasing logical keys.
+pub fn volume_search(rows: &VecDeque<VolumeRow>, key: &i32) -> Result<usize, usize> {
+    rows.binary_search_by(|row| row.key.cmp(key))
+}
+
+/// Return the selected words, or None at the promotion boundary before
+/// any insertion. A hit at length 64 still uses the compact representation.
+pub fn compact_volume(rows: &mut VecDeque<VolumeRow>, bits: u32) -> Option<&mut [u64; 2]> {
+    let key = bits as i32;
+    let index = match volume_search(rows, &key) {
+        Ok(found) => found,
+        Err(_) if rows.len() >= 64 => return None,
+        Err(slot) => {
+            rows.insert(slot, VolumeRow { key, words: [0; 2] });
+            slot
+        }
+    };
+    Some(&mut rows[index].words)
+}
