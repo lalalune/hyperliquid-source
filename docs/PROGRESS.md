@@ -8,7 +8,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,939,181 | 4,753 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,949,630 | 4,761 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 56,539 | 168 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 61,504 | 126 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 77,037 | 176 |
@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 5,698,108/5,800,724 (98.23%) | 5,515/9,166 (60.17%) | 9,013/9,166 (98.33%) |
+| node115 | rust-alloc | 5,702,959/5,805,820 (98.23%) | 5,520/9,176 (60.16%) | 9,023/9,176 (98.33%) |
 | node115 | rust-core | 5,942,168/6,067,582 (97.93%) | 9,555/16,193 (59.01%) | 15,928/16,193 (98.36%) |
 | node115 | rust-std | 480,589/498,641 (96.38%) | 595/1,423 (41.81%) | 1,414/1,423 (99.37%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -75,9 +75,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 54,205,898/83,719,936 bytes (64.74670%). Raw-equal positions: 52,236,330/83,719,936 (62.39414%). Whole ELF reproduced: no.
+Compared .text: 54,221,443/83,719,936 bytes (64.76527%). Raw-equal positions: 52,251,192/83,719,936 (62.41189%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 110,242 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 110,260 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -105900,6 +105900,24 @@ Of 135,313 node #115 unwind-index entries, 110,242 start at the address of a com
 | [gossip config file field visitor visit_bytes (0x5473200)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x5473200..0x547352a` | function of the linked src/hl-node executable | 806/810 (99.51%) |
 | [&T Display (0x5c3ed40)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x5c3ed40..0x5c3edc9` | function of the linked src/hl-node executable | 114/137 (83.21%) |
 | [arrayvec CapacityError Debug (0x5c45d20)](../research/work-items/RE-002-node115-integrated-node-windows/records.json) | `0x5c45d20..0x5c45d5a` | function of the linked src/hl-node executable | 46/58 (79.31%) |
+| [alloc (rustc-1.95.0-sysroot) from_iter for L1Map Wave 4 row layout [stand-in types; caller not shown to be L1Map] (0x234da80)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x234da80..0x234dd31` | sysroot-crate rebuild | 638/689 (92.60%) |
+| [alloc (rustc-1.95.0-sysroot) from_iter for L1Map Wave 4 row layout [stand-in types; caller not shown to be L1Map] (0x234fb30)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x234fb30..0x234fdd8` | sysroot-crate rebuild | 634/680 (93.24%) |
+| [alloc (rustc-1.95.0-sysroot) from_iter for L1Map Wave 4 row layout [stand-in types; caller not shown to be L1Map] (0x235fc00)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x235fc00..0x235fea8` | sysroot-crate rebuild | 633/680 (93.09%) |
+| [alloc (rustc-1.95.0-sysroot) binary_search_by for L1Map Wave 4 row layout [stand-in types; caller not shown to be L1Map] (0x24c9d70)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x24c9d70..0x24c9eb0` | sysroot-crate rebuild | 320/320 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) binary_search_by for L1Map Wave 4 row layout [stand-in types; caller not shown to be L1Map] (0x24ccbe0)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x24ccbe0..0x24ccd20` | sysroot-crate rebuild | 320/320 (100.00%) |
+| [base l1_map L1Map::insert_direct (direct-match form, stand-in types) (0x2dbdb20)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x2dbdb20..0x2dbdf7e` | first-party clean-room rebuild | 1,062/1,118 (94.99%) |
+| [base l1_map L1Map::insert_direct (direct-match form, stand-in types) (0x2dc53e0)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x2dc53e0..0x2dc588f` | first-party clean-room rebuild | 1,147/1,199 (95.66%) |
+| [base l1_map L1Map::insert_direct (direct-match form, stand-in types) (0x2dc6100)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x2dc6100..0x2dc6606` | first-party clean-room rebuild | 1,230/1,286 (95.65%) |
+| [base l1_map L1Map::insert_direct (direct-match form, stand-in types) (0x3cdf1a0)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x3cdf1a0..0x3cdf6a6` | first-party clean-room rebuild | 1,234/1,286 (95.96%) |
+| [alloc (rustc-1.95.0-sysroot) from_iter for L1Map Wave 4 row layout [stand-in types; caller not shown to be L1Map] (0x3dac1e0)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x3dac1e0..0x3dac4d1` | sysroot-crate rebuild | 699/753 (92.83%) |
+| [base l1_map L1Map::insert_direct (direct-match form, stand-in types) (0x4dd2240)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x4dd2240..0x4dd26ef` | first-party clean-room rebuild | 1,154/1,199 (96.25%) |
+| [base l1_map L1Map::insert_direct (direct-match form, stand-in types) (0x4dd59a0)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x4dd59a0..0x4dd6145` | first-party clean-room rebuild | 1,878/1,957 (95.96%) |
+| [base l1_map L1Map::insert_direct (direct-match form, stand-in types) (0x4dd8450)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x4dd8450..0x4dd8956` | first-party clean-room rebuild | 1,237/1,286 (96.19%) |
+| [base l1_map L1Map::insert_direct (direct-match form, stand-in types) (0x4dd9bd0)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x4dd9bd0..0x4dda02e` | first-party clean-room rebuild | 1,069/1,118 (95.62%) |
+| [alloc (rustc-1.95.0-sysroot) binary_search_by for L1Map Wave 4 row layout [stand-in types; caller not shown to be L1Map] (0x57f6400)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x57f6400..0x57f6540` | sysroot-crate rebuild | 320/320 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) binary_search_by for L1Map Wave 4 row layout [stand-in types; caller not shown to be L1Map] (0x57f6ed0)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x57f6ed0..0x57f7015` | sysroot-crate rebuild | 325/325 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) binary_search_by for L1Map Wave 4 row layout [stand-in types; caller not shown to be L1Map] (0x57f8750)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x57f8750..0x57f8890` | sysroot-crate rebuild | 320/320 (100.00%) |
+| [alloc (rustc-1.95.0-sysroot) from_iter for L1Map Wave 4 row layout [stand-in types; caller not shown to be L1Map] (0x5b7ea20)](../research/work-items/RE-001-node115-foundation-l1map-insert-wave4/records.json) | `0x5b7ea20..0x5b7ecd1` | sysroot-crate rebuild | 642/689 (93.18%) |
 | [Rows drop, 16-byte stride, BTreeMap tail 0x246fde0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x22f9950..0x22f9977` | rustc 1.95.0 ThinLTO object, unplaced | 32/39 (82.05%) |
 | [Rows drop, 16-byte stride, BTreeMap tail 0x246fde0 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x22f9980..0x22f99a7` | rustc 1.95.0 ThinLTO object, unplaced | 32/39 (82.05%) |
 | [Rows drop, 12-byte stride, BTreeMap tail 0x2476790 (layout representative)](../research/work-items/RE-001-node115-upper-l1map-drop-variants/tail-bindings/paired-objects/records.json) | `0x22fa500..0x22fa52b` | rustc 1.95.0 ThinLTO object, unplaced | 36/43 (83.72%) |
