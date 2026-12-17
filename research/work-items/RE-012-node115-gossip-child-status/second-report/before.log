@@ -1,0 +1,14 @@
+error[E0433]: cannot find `ChildPeerReportCache` in `peer_report`
+  --> tests/child_peers_report.rs:61:48
+   |
+61 |     let mut cache = node_runtime::peer_report::ChildPeerReportCache::default();
+   |                                                ^^^^^^^^^^^^^^^^^^^^ could not find `ChildPeerReportCache` in `peer_report`
+
+error[E0433]: cannot find `ChildPeerReportCache` in `peer_report`
+  --> tests/child_peers_report.rs:97:48
+   |
+97 |     let mut cache = node_runtime::peer_report::ChildPeerReportCache::default();
+   |                                                ^^^^^^^^^^^^^^^^^^^^ could not find `ChildPeerReportCache` in `peer_report`
+
+For more information about this error, try `rustc --explain E0433`.
+error: could not compile `node-runtime` (test "child_peers_report") due to 2 previous errors
