@@ -13,20 +13,20 @@
   },
   "ownership_reconciliation": {
     "components_count": 23,
-    "src_top_level_dirs": 350,
-    "src_cargo_top_level_dirs": 350,
+    "src_top_level_dirs": 351,
+    "src_cargo_top_level_dirs": 351,
     "src_bare_rs_dirs": 0,
-    "registered_src_dirs": 350,
+    "registered_src_dirs": 351,
     "unlisted_src_dirs": [],
     "missing_component_src_paths": []
   },
   "manifest_inventory": {
-    "total_cargo_manifests": 639,
-    "top_level_manifests": 350,
-    "nested_subcrate_manifests": 69,
+    "total_cargo_manifests": 641,
+    "top_level_manifests": 351,
+    "nested_subcrate_manifests": 70,
     "vendored_manifests": 220,
     "first_party_license_counts": {
-      "MIT": 413
+      "MIT": 415
     },
     "vendored_license_counts": {
       "(MIT OR Apache-2.0) AND Unicode-3.0": 1,
@@ -60,9 +60,9 @@
     "vendored_non_permissive_licenses": []
   },
   "hl_node_workspace": {
-    "cargo_toml_sha256": "6d05299ed2c3697c29ec34983e539e52888aac8dfe3f8f7caac2e883341aa470",
-    "cargo_lock_sha256": "5b0e92772ef13465f8bc8928f919fb8223c2a831998f7d4deec510723910fe32",
-    "direct_dependencies_count": 113,
+    "cargo_toml_sha256": "cf697b83a6de86743e2a940bfa3d6d612d3fd4ec7db1d4a33e269986b3d03277",
+    "cargo_lock_sha256": "47027dd82b980438a3dd34f384b83ab79cd86b7a1bc20bc526a9df357489ad49",
+    "direct_dependencies_count": 115,
     "patched_crates_io_count": 29,
     "lock_packages_total": 369,
     "lock_external_sources": [],
@@ -70,7 +70,7 @@
     "lock_nested_first_party_count": 16,
     "lock_vendored_third_party_count": 34,
     "lock_unresolved_packages": [],
-    "unlinked_top_level_crates_count": 31,
+    "unlinked_top_level_crates_count": 32,
     "unlinked_top_level_crates": [
       {
         "path": "src/node115-alt-chain-visitors",
@@ -154,6 +154,13 @@
       {
         "path": "src/node115-risk-margin-table",
         "name": "node115-risk-margin-table",
+        "components": [
+          "risk"
+        ]
+      },
+      {
+        "path": "src/node115-risk-mark-collect",
+        "name": "recon",
         "components": [
           "risk"
         ]
@@ -3537,6 +3544,33 @@
     },
     {
       "manifest": "src/node115-risk-margin-table/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "tikv-jemallocator",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": "=0.6.0"
+    },
+    {
+      "manifest": "src/node115-risk-mark-collect/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "rayon",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": "=1.10.0"
+    },
+    {
+      "manifest": "src/node115-risk-mark-collect/Cargo.toml",
+      "section": "dependencies",
+      "dependency": "rayon-core",
+      "optional": false,
+      "patched_in_hl_node": false,
+      "patched_in_manifest": true,
+      "spec": "=1.12.1"
+    },
+    {
+      "manifest": "src/node115-risk-mark-collect/Cargo.toml",
       "section": "dependencies",
       "dependency": "tikv-jemallocator",
       "optional": false,

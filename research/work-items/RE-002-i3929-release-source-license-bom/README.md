@@ -12,13 +12,13 @@ Measured directly from the live tree by [audit.py](audit.py) and recorded in [bo
 
 | Audit dimension | Measured result | Status / remaining gap |
 | --- | ---: | --- |
-| Top-level `src/` areas owned in `research/components.json` | **350 / 350** (23 components) | **Closed** (0 unlisted, 0 missing; down from 27/138 unlisted in Nov 6/12 audit) |
-| Total Cargo manifests under `src/` | **639** (350 top-level, 69 nested, 220 vendored) | **Closed**: every `src/` directory has a `Cargo.toml` (24 did not at the last snapshot) |
+| Top-level `src/` areas owned in `research/components.json` | **351 / 351** (23 components) | **Closed** (0 unlisted, 0 missing; down from 27/138 unlisted in Nov 6/12 audit) |
+| Total Cargo manifests under `src/` | **641** (351 top-level, 70 nested, 220 vendored) | **Closed**: every `src/` directory has a `Cargo.toml` (24 did not at the last snapshot) |
 | `src/hl-node/Cargo.lock` locked packages | **369** (319 top-level + 16 nested + 34 vendored) | **0** external registry/git `source` entries; **0** unresolved packages |
 | Vendored third-party crates under `src/` | **220** (34 in `hl-node/Cargo.lock`; the others for optional features, nested crates and rebuild crates that it does not link) | **220 / 220** permissive SPDX + bundled license file (`LICENSE*`/`COPYING`/`UNLICENSE`) |
-| First-party manifests with explicit `package.license` | **413 / 413** (`MIT`) | **Closed** (a missing field fails the audit). Six more manifests are workspace roots without a package |
-| Top-level `Cargo.toml` crates outside `hl-node/Cargo.lock` | **31** | Registered in `components.json`, not yet linked into `hl-node` |
-| External crates.io specifiers with no vendored patch | **0** of 85 | **Closed**: every first-party lock, top-level and nested, has 0 external sources |
+| First-party manifests with explicit `package.license` | **415 / 415** (`MIT`) | **Closed** (a missing field fails the audit). Six more manifests are workspace roots without a package |
+| Top-level `Cargo.toml` crates outside `hl-node/Cargo.lock` | **32** | Registered in `components.json`, not yet linked into `hl-node` |
+| External crates.io specifiers with no vendored patch | **0** of 88 | **Closed**: every first-party lock, top-level and nested, has 0 external sources |
 | Production `include_bytes!` / `include_str!` or `artifacts/node\|visor` refs | **0 / 0** | Zero proprietary binary transplantation in production code (2 test reads of `node_metadata.json` only; modules declared under `#[cfg(test)]` count as tests) |
 | First-party `#![forbid(unsafe_code)]` vs prod `unsafe` files | **268** forbid / **20** prod `unsafe` files | Explicit unsafe leaf inventory recorded in `bom.json` |
 | `src/hl-node/Dockerfile` base images | **2 / 2** `@sha256:` pinned | **0** forbidden download tokens (`curl`, `wget`, `binaries.hyperliquid`, `hyperliquid-dex`) |
@@ -56,7 +56,7 @@ the package license, so it does not check bundled C sources.
 
 1. **Duplicate-key-safe JSON parsing** (`_unique_object` hook) and SHA-256 authentication of `provenance/artifacts.json` against target #115 (`a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`) and repo-root `LICENSE` (`3fd138dbb1142f2c6feed00884cd52ff337ba90f1ab88df69e5b37529056309e`).
 2. **Negative & corruption controls** (`audit.py --self-test` and `tests/test_audit_i8595_source_license_bom_115.py`): rejects injected external `Cargo.lock` source, unlisted `src/` directory, missing vendored license file, non-permissive vendored license, first-party manifest without a license, production `include_bytes!` transplantation, and unpinned Dockerfile `FROM` image (7/7 fail closed). An eighth control checks that the filter which exempts `#[test]` functions still audits a production function that follows one.
-3. **Limits:** This packet establishes the live SBOM and enumerates exact remaining source/dependency gaps (31 unlinked top-level crates). The license field states the project's own terms for project-authored source; a text scan of the 62 edited crates found no third-party notice, which does not prove authorship. The packet does not claim full-node network compatibility, component identity gate closure, or byte equivalence with `artifacts/node/115/hl-node`. No captured binary was executed.
+3. **Limits:** This packet establishes the live SBOM and enumerates exact remaining source/dependency gaps (32 unlinked top-level crates). The license field states the project's own terms for project-authored source; a text scan of the 62 edited crates found no third-party notice, which does not prove authorship. The packet does not claim full-node network compatibility, component identity gate closure, or byte equivalence with `artifacts/node/115/hl-node`. No captured binary was executed.
 
 ## Offline replay
 

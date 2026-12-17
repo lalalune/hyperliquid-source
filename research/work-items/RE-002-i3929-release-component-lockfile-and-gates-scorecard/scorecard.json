@@ -41,7 +41,7 @@
           "identity": false
         },
         "passed_gates": 3,
-        "evidence_count": 63,
+        "evidence_count": 66,
         "total_function_windows": null
       },
       "storage": {
@@ -475,9 +475,9 @@
     ]
   },
   "all_top_level_src_locks": {
-    "top_level_cargo_crates": 350,
-    "with_lockfile": 350,
-    "zero_external_sources": 350,
+    "top_level_cargo_crates": 351,
+    "with_lockfile": 351,
+    "zero_external_sources": 351,
     "without_lockfile_count": 0,
     "without_lockfile": [],
     "with_external_sources_count": 0,
@@ -782,6 +782,8 @@
     "node115-risk-indexmap-get-or-err",
     "node115-risk-indexmap-lookups",
     "node115-risk-margin-table",
+    "node115-risk-mark-collect",
+    "node115-risk-mark-collect/px",
     "node115-risk-newtype-de",
     "node115-risk-ntl-share",
     "node115-risk-ntl-share/bin",
@@ -1187,6 +1189,7 @@
     "node115-risk-indexmap-get-or-err",
     "node115-risk-indexmap-lookups",
     "node115-risk-margin-table",
+    "node115-risk-mark-collect",
     "node115-risk-newtype-de",
     "node115-risk-ntl-share",
     "node115-risk-ntl-value-readers",
@@ -1308,7 +1311,7 @@
       "id": "RR-01",
       "name": "First-party implementation",
       "status": "open",
-      "summary": "69/92 component gates passed (23/23 mapped, 23/23 built, 23/23 behavior, 0/23 identity); 350/350 src/ dirs owned in research/components.json."
+      "summary": "69/92 component gates passed (23/23 mapped, 23/23 built, 23/23 behavior, 0/23 identity); 351/351 src/ dirs owned in research/components.json."
     },
     {
       "id": "RR-02",
@@ -1332,7 +1335,7 @@
       "id": "RR-05",
       "name": "Source and license closure",
       "status": "partial",
-      "summary": "SBOM verified (RE-002-i3929-release-source-license-bom): every vendored crate carries permissive SPDX + bundled license files, 0 production include_bytes!/proprietary binary refs; 413/419 first-party Cargo.toml manifests declare a license. Unlinked crates and private forks still block closure."
+      "summary": "SBOM verified (RE-002-i3929-release-source-license-bom): every vendored crate carries permissive SPDX + bundled license files, 0 production include_bytes!/proprietary binary refs; 415/421 first-party Cargo.toml manifests declare a license. Unlinked crates and private forks still block closure."
     },
     {
       "id": "RR-06",
