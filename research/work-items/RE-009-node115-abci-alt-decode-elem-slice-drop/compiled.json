@@ -1,0 +1,134 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "records": [
+    {
+      "role": "elem_slice_drop",
+      "symbol": "_ZN3app10drop_slice17h74a7489730893c9aE",
+      "start": 95741200,
+      "end": 95741316,
+      "target_body_sha256": "dfa4f31754911ec28fd7f55e90a4a796fb4d70aa306f984b74c7c5161c156601",
+      "source_offset": 0,
+      "source_length": 116,
+      "source_body_sha256": "2d952e9d739930825ed7f95cfc3ebce5e4e7ab8010484fa6d75b1ce62de0fb07",
+      "relocations": [
+        {
+          "offset": 46,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 112,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "comparison": {
+        "bytes": 116,
+        "raw_equal_bytes": 102,
+        "relocation_bytes": 16,
+        "non_relocation_bytes": 100,
+        "equal_non_relocation_bytes": 100,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          46,
+          47,
+          48,
+          49,
+          93,
+          94,
+          95,
+          96,
+          106,
+          107,
+          108,
+          112,
+          113,
+          114
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "links": [
+        {
+          "offset": 46,
+          "kind": 4,
+          "instruction": "0x5b4e53d",
+          "source_symbol": ".text._ZN4core3ptr373drop_in_place$LT$$LP$core..result..Result$LT$alloc..collections..vec_deque..VecDeque$LT$$u5b$u64$u3b$$u20$12$u5d$$GT$$C$alloc..collections..btree..map..BTreeMap$LT$u64$C$u32$GT$$GT$$C$core..result..Result$LT$alloc..collections..vec_deque..VecDeque$LT$$u5b$u64$u3b$$u20$12$u5d$$GT$$C$alloc..collections..btree..map..BTreeMap$LT$$u5b$u64$u3b$$u20$4$u5d$$C$u32$GT$$GT$$RP$$GT$17hb347a194f6a04684E",
+          "effective_va": "0x5b0d830",
+          "destination": "0x5b0d830"
+        },
+        {
+          "offset": 93,
+          "kind": 4,
+          "instruction": "0x5b4e56c",
+          "source_symbol": ".text._ZN4core3ptr373drop_in_place$LT$$LP$core..result..Result$LT$alloc..collections..vec_deque..VecDeque$LT$$u5b$u64$u3b$$u20$12$u5d$$GT$$C$alloc..collections..btree..map..BTreeMap$LT$u64$C$u32$GT$$GT$$C$core..result..Result$LT$alloc..collections..vec_deque..VecDeque$LT$$u5b$u64$u3b$$u20$12$u5d$$GT$$C$alloc..collections..btree..map..BTreeMap$LT$$u5b$u64$u3b$$u20$4$u5d$$C$u32$GT$$GT$$RP$$GT$17hb347a194f6a04684E",
+          "effective_va": "0x5b0d830",
+          "destination": "0x5b0d830"
+        },
+        {
+          "offset": 106,
+          "kind": 4,
+          "instruction": "0x5b4e579",
+          "source_symbol": "_Unwind_Resume",
+          "effective_va": "0x63f0a50",
+          "destination": "0x63f0a50"
+        },
+        {
+          "offset": 112,
+          "kind": 9,
+          "instruction": "0x5b4e57e",
+          "source_symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "effective_va": "0x64df4c0",
+          "destination": "0x1680cab"
+        }
+      ],
+      "call_sites": [
+        "0x49e0b63",
+        "0x49e19f8",
+        "0x4a76e53",
+        "0x4a77ce8"
+      ],
+      "caller_windows": [
+        "node115-alt-decode3-49dfdd0",
+        "node115-alt-decode3-49dfdd0",
+        "node115-alt-decode3-4a760c0",
+        "node115-alt-decode3-4a760c0"
+      ]
+    }
+  ],
+  "census": {
+    "elem_slice_drop": [
+      "0x5b4e510"
+    ]
+  },
+  "controls": [
+    {
+      "control": "element without the trailing 32-byte Copy field (stride 0x48)",
+      "body_bytes": [
+        116
+      ],
+      "relocation_qualified": false
+    },
+    {
+      "control": "slice starting at element 1",
+      "body_bytes": [
+        132
+      ],
+      "relocation_qualified": false
+    }
+  ]
+}
