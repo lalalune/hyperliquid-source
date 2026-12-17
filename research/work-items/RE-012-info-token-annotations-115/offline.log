@@ -1,0 +1,35 @@
++ rustc +1.95.0 -vV
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
++ cargo +1.95.0 -V
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
++ python3 -c 'import platform,capstone,elftools;print(platform.python_version(),capstone.__version__,elftools.__version__)'
+3.12.3 5.0.7 0.33
++ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
++ rustfmt +1.95.0 --edition 2021 --check research/work-items/RE-012-info-token-annotations-115/notes.rs
++ for d in work/i15a work/i15b
++ sha256sum work/i15a/reader/notes.notes.e8a494c243cc6601-cgu.0.rcgu.o work/i15a/reader/notes.notes.e8a494c243cc6601-cgu.1.rcgu.o
+40acefcda0c7d8a0f5174524eb9faa6d81786e185d033a34868b7dbfccb447b1  work/i15a/reader/notes.notes.e8a494c243cc6601-cgu.0.rcgu.o
+06b5e3fb2f02cf679102a15e39a2f6193ce3d0b2c9556d3952483d92531112e7  work/i15a/reader/notes.notes.e8a494c243cc6601-cgu.1.rcgu.o
++ python3 -B research/work-items/RE-012-info-token-annotations-115/compare.py work/i15a
+0x2ddd210 99 99 2 91 True
+0x231a970 512 516 2 graph only False
+0x2cfa3f0 564 564 11 522 True
++ for d in work/i15a work/i15b
++ sha256sum work/i15b/reader/notes.notes.e8a494c243cc6601-cgu.0.rcgu.o work/i15b/reader/notes.notes.e8a494c243cc6601-cgu.1.rcgu.o
+40acefcda0c7d8a0f5174524eb9faa6d81786e185d033a34868b7dbfccb447b1  work/i15b/reader/notes.notes.e8a494c243cc6601-cgu.0.rcgu.o
+06b5e3fb2f02cf679102a15e39a2f6193ce3d0b2c9556d3952483d92531112e7  work/i15b/reader/notes.notes.e8a494c243cc6601-cgu.1.rcgu.o
++ python3 -B research/work-items/RE-012-info-token-annotations-115/compare.py work/i15b
+0x2ddd210 99 99 2 91 True
+0x231a970 512 516 2 graph only False
+0x2cfa3f0 564 564 11 522 True
++ sha256sum research/work-items/RE-012-info-token-annotations-115/notes.rs research/work-items/RE-012-info-token-annotations-115/compare.py research/work-items/RE-012-info-token-annotations-115/comparison.json
+d915650981ca21575ba18e045e537c3b1de6d4e7492ced8b9c77459e10310f2e  research/work-items/RE-012-info-token-annotations-115/notes.rs
+d95ad9135658aad7409df81fa3181d71363a4fd06ad6a9cd16b12171bc589aec  research/work-items/RE-012-info-token-annotations-115/compare.py
+7255625e8547f977e575a1dda4fda5f73f276f20c13d29e8659a808c021db07a  research/work-items/RE-012-info-token-annotations-115/comparison.json

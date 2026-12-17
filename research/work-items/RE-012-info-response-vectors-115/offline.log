@@ -1,0 +1,54 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+3.12.3 5.0.7 0.33
+python3 -B research/work-items/RE-012-info-response-vectors-115/census.py work/n9c
+census.json 2e5b4f35ad2e69190b550e86a4599e8b0faf9faf0ab6b53088ff4c6a2db1a051
+bodies.bin 995c5943d5e0935123a1fc67e5a5bc4bbb214ece1d9b78aab8236d8975da0f2a
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+records 5 unplaced equal 673 fields 17 placed equal 741
+0x29ef790 spotMeta cleanup SpotMeta 231 4 247
+0x29e8250 spotDeployState cleanup Timed<Deployment> 94 2 102
+0x29e3e60 spotDeployState cleanup Deployment 94 2 102
+0x2ac7ee0 spotDeployState cleanup Vec<Row> 93 2 101
+0x2311400 spotDeployState cleanup Row 161 7 189
+peers 11 unplaced equal 1212 fields 22 placed equal 1300
+0x29e4a60 exchangeStatus cleanup Status 113 2 121
+0x29f1d40 exchangeStatus cleanup Status 113 2 121
+0x29e7670 leadingVaults cleanup Timed<Vec<Leading>> 117 2 125
+0x29e8ff0 extraAgents cleanup Timed<Vec<Agent>> 113 2 121
+0x29f13e0 spotDeployState cleanup Deployment 94 2 102
+0x2315400 spotDeployState cleanup Vec<Row> 93 2 101
+0x29e84b0 exchangeStatus cleanup Timed<Status> 113 2 121
+0x29e2e40 leadingVaults cleanup Vec<Leading> 116 2 124
+0x29ef560 leadingVaults cleanup Vec<Leading> 116 2 124
+0x29e57c0 extraAgents cleanup Vec<Agent> 112 2 120
+0x29f2d40 extraAgents cleanup Vec<Agent> 112 2 120
+Wrong layout differences {'0x29e8250': {'role': 'Deployment', 'differences': [14, 18, 55]}, '0x29e4a60': {'role': 'Timed<Status>', 'differences': [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46]}}
+python3 -B research/work-items/RE-012-info-response-vectors-115/census.py work/n9d
+census.json 2e5b4f35ad2e69190b550e86a4599e8b0faf9faf0ab6b53088ff4c6a2db1a051
+bodies.bin 995c5943d5e0935123a1fc67e5a5bc4bbb214ece1d9b78aab8236d8975da0f2a
+node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+records 5 unplaced equal 673 fields 17 placed equal 741
+0x29ef790 spotMeta cleanup SpotMeta 231 4 247
+0x29e8250 spotDeployState cleanup Timed<Deployment> 94 2 102
+0x29e3e60 spotDeployState cleanup Deployment 94 2 102
+0x2ac7ee0 spotDeployState cleanup Vec<Row> 93 2 101
+0x2311400 spotDeployState cleanup Row 161 7 189
+peers 11 unplaced equal 1212 fields 22 placed equal 1300
+0x29e4a60 exchangeStatus cleanup Status 113 2 121
+0x29f1d40 exchangeStatus cleanup Status 113 2 121
+0x29e7670 leadingVaults cleanup Timed<Vec<Leading>> 117 2 125
+0x29e8ff0 extraAgents cleanup Timed<Vec<Agent>> 113 2 121
+0x29f13e0 spotDeployState cleanup Deployment 94 2 102
+0x2315400 spotDeployState cleanup Vec<Row> 93 2 101
+0x29e84b0 exchangeStatus cleanup Timed<Status> 113 2 121
+0x29e2e40 leadingVaults cleanup Vec<Leading> 116 2 124
+0x29ef560 leadingVaults cleanup Vec<Leading> 116 2 124
+0x29e57c0 extraAgents cleanup Vec<Agent> 112 2 120
+0x29f2d40 extraAgents cleanup Vec<Agent> 112 2 120
+Wrong layout differences {'0x29e8250': {'role': 'Deployment', 'differences': [14, 18, 55]}, '0x29e4a60': {'role': 'Timed<Status>', 'differences': [11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46]}}

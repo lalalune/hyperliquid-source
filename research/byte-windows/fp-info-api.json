@@ -13104,6 +13104,190 @@
           "relocations"
         ]
       }
+    },
+    {
+      "id": "node115-info-response-vectors-29e3e60",
+      "component": "info-api",
+      "label": "spotDeployState cleanup Deployment",
+      "target": "node115",
+      "start": 43925088,
+      "end": 43925190,
+      "target_body_sha256": "f600074c798e3cea7467fcfb8f90092ea2e2239e639b03642c811e3d05a25e9c",
+      "evidence": "research/work-items/RE-012-info-response-vectors-115/census.json",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 FDE, decoded cleanup calls, rustc 1.95.0 symbol and CFI",
+      "source": {
+        "path": "research/work-items/RE-012-info-response-vectors-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 349,
+        "body_sha256": "f600074c798e3cea7467fcfb8f90092ea2e2239e639b03642c811e3d05a25e9c"
+      }
+    },
+    {
+      "id": "node115-info-response-vectors-2ac7ee0",
+      "component": "info-api",
+      "label": "spotDeployState cleanup Vec<Row>",
+      "target": "node115",
+      "start": 44859104,
+      "end": 44859205,
+      "target_body_sha256": "ddeef196fc52ecf9401cb2e00dd09c8db149905d6a936c80f72c311273f1e095",
+      "evidence": "research/work-items/RE-012-info-response-vectors-115/census.json",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 FDE, decoded cleanup calls, rustc 1.95.0 symbol and CFI",
+      "source": {
+        "path": "research/work-items/RE-012-info-response-vectors-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 451,
+        "body_sha256": "ddeef196fc52ecf9401cb2e00dd09c8db149905d6a936c80f72c311273f1e095"
+      }
+    },
+    {
+      "id": "node115-info-response-vectors-2311400",
+      "component": "info-api",
+      "label": "spotDeployState cleanup Row",
+      "target": "node115",
+      "start": 36770816,
+      "end": 36771005,
+      "target_body_sha256": "75fc83c4a75f7f6b219bae2e31540107af248349ce85161b89cab6a0cf4da48a",
+      "evidence": "research/work-items/RE-012-info-response-vectors-115/census.json",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Complete #115 FDE, decoded cleanup calls, rustc 1.95.0 symbol and CFI",
+      "source": {
+        "path": "research/work-items/RE-012-info-response-vectors-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 552,
+        "body_sha256": "75fc83c4a75f7f6b219bae2e31540107af248349ce85161b89cab6a0cf4da48a"
+      }
+    },
+    {
+      "id": "node115-info-meta-by-name-297b760",
+      "component": "info-api",
+      "label": "Meta request by DEX name",
+      "target": "node115",
+      "start": 43497312,
+      "end": 43497653,
+      "target_body_sha256": "544d69c190741803924366ea9106b4c9574d5b159aeb49800bdcad5f8a9928ae",
+      "evidence": "research/work-items/RE-012-info-meta-by-name-115/census.json",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Full #115 FDE, meta poll path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-meta-by-name-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "35e0ad10f63657bfc29f8cc7f547065c29417c3bd0591f9d09593e58962376d1"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-meta-by-name-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-meta-by-name-2f18a60",
+      "component": "info-api",
+      "label": "Project markets and margin tables for meta",
+      "target": "node115",
+      "start": 49384032,
+      "end": 49384448,
+      "target_body_sha256": "9fea76d6962ad0824bdec35b479e035e0a7d82a5e0d97683da67f90b5bbf607e",
+      "evidence": "research/work-items/RE-012-info-meta-by-name-115/census.json",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Full #115 FDE, meta poll path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-meta-by-name-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 341,
+        "body_sha256": "e1c5aef258daecd25a248c5bcd6b8e1095b7826542c39096d55cfba1497648f5"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-meta-by-name-115/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-meta-by-name-2eed5f0",
+      "component": "info-api",
+      "label": "Build the meta margin table map",
+      "target": "node115",
+      "start": 49206768,
+      "end": 49207111,
+      "target_body_sha256": "917b6f0759df08653093259746a218db149f214ec93d973224dd7729877fb8e4",
+      "evidence": "research/work-items/RE-012-info-meta-by-name-115/census.json",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Full #115 FDE, meta poll path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-meta-by-name-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 757,
+        "body_sha256": "84b8879d8ef00e87e6000faac93fb19453ab0046d8fe40c83ae0c8d8a1cbbf43"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-meta-by-name-115/census.json",
+        "pointer": [
+          "records",
+          2,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-margin-rows-2eec2d0",
+      "component": "info-api",
+      "label": "Project keyed margin tables for meta",
+      "target": "node115",
+      "start": 49201872,
+      "end": 49203547,
+      "target_body_sha256": "c7be8a7266d0bd75e230c7f7aa78c676a0fc9f6ce7e8f8460ebeb7e8917675fa",
+      "evidence": "research/work-items/RE-012-info-margin-rows-115/census.json",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Full #115 FDE, meta margin map call path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-margin-rows-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 0,
+        "body_sha256": "90fe453630fe0cb7d33740316af63a18c91a105839daf7995c7799a232ce8174"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-margin-rows-115/census.json",
+        "pointer": [
+          "records",
+          0,
+          "relocations"
+        ]
+      }
+    },
+    {
+      "id": "node115-info-margin-rows-2ee67a0",
+      "component": "info-api",
+      "label": "Collect scaled lower bounds and leverage bytes",
+      "target": "node115",
+      "start": 49178528,
+      "end": 49179882,
+      "target_body_sha256": "71f3fa505d587d4dd319c429786c18f932756ee910f4338dfc7ce0374e30cf58",
+      "evidence": "research/work-items/RE-012-info-margin-rows-115/census.json",
+      "source_kind": "first-party clean-room rebuild",
+      "boundary_basis": "Full #115 FDE, meta margin map call path, rustc 1.95.0 symbol, CFI and LSDA",
+      "source": {
+        "path": "research/work-items/RE-012-info-margin-rows-115/bodies.bin",
+        "encoding": "binary",
+        "offset": 1675,
+        "body_sha256": "39b53ae64460a4bbd98edc4c048f325161028aa351cac044f7c5b1e480fdc9fd"
+      },
+      "relocations": {
+        "path": "research/work-items/RE-012-info-margin-rows-115/census.json",
+        "pointer": [
+          "records",
+          1,
+          "relocations"
+        ]
+      }
     }
   ]
 }

@@ -1,0 +1,13 @@
+[package]
+name="timing"
+version="0.1.0"
+edition="2021"
+[lib]
+crate-type=["staticlib"]
+[dependencies]
+parking_lot="=0.12.5"
+tikv-jemallocator="=0.6.0"
+[profile.release]
+overflow-checks=true
+lto="thin"
+codegen-units=16
