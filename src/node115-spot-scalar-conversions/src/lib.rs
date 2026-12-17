@@ -191,3 +191,68 @@ fn batch_pair(record: &[u8; 64]) -> Option<u64> {
     (record[..2] == 0x1a2u16.to_le_bytes() && record[16] != 2)
         .then(|| u64::from_le_bytes(record[24..32].try_into().unwrap()))
 }
+
+/// Numeric fields returned by 0x2a81550. When +0 is zero the +8
+/// payload is inactive. No price is then read from the metadata.
+#[derive(Debug, PartialEq)]
+pub struct SideTwoScalars {
+    pub price: Option<f64>,
+    pub amount: f64,
+    pub additional_amount: f64,
+    pub fixed_eight: f64,
+    pub interval: u64,
+}
+
+/// Project the first 64 bytes of the converter argument. Assumes stable
+/// metadata and successful key construction. Quantities at +8 and +48
+/// each require the base exponent only when nonzero.
+pub fn side_two_scalars(
+    input: &[u8; 64],
+    pairs: &[[u64; 2]],
+    tokens: &[Decimals],
+) -> Result<SideTwoScalars, Stop> {
+    let word = |offset: usize| u64::from_le_bytes(input[offset..offset + 8].try_into().unwrap());
+    let [base, quote] = *pairs.get(word(0) as usize).ok_or(Stop::PairIndex)?;
+    let token = |index: u64| tokens.get(index as usize).ok_or(Stop::TokenIndex);
+    let quantity = |value: u64| -> Result<f64, Stop> {
+        if value == 0 {
+            return Ok(0.0);
+        }
+        Ok(value as f64 / divisor(token(base)?.field_48))
+    };
+    let amount = quantity(word(8))?;
+    let additional_amount = quantity(word(48))?;
+    let interval = interval(f64::from_bits(word(16)));
+    let price = match word(24) {
+        0 => None,
+        value => {
+            let exponent = token(quote)?
+                .field_49
+                .checked_sub(token(base)?.field_48)
+                .ok_or(Stop::DecimalScale)?;
+            Some(value as f64 / divisor(exponent))
+        }
+    };
+    Ok(SideTwoScalars {
+        price,
+        amount,
+        additional_amount,
+        fixed_eight: word(56) as f64 / 100_000_000.0,
+        interval,
+    })
+}
+
+/// Tag 418 with side 2 reaches 0x2d2e170, which supplies two zero
+/// quantities at +48 and +56. Timestamp +40 is unused by this projection.
+pub fn batch_side_two(
+    record: &[u8; 64],
+    pairs: &[[u64; 2]],
+    tokens: &[Decimals],
+) -> Result<Option<SideTwoScalars>, Stop> {
+    if record[..2] != 0x1a2u16.to_le_bytes() || record[16] != 2 {
+        return Ok(None);
+    }
+    let mut input = [0; 64];
+    input[..40].copy_from_slice(&record[24..]);
+    side_two_scalars(&input, pairs, tokens).map(Some)
+}
