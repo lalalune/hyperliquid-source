@@ -50,3 +50,29 @@ class PdiRangeEvidenceTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class CaseTableIntegrityTests(unittest.TestCase):
+    """verify_cases alone, without the materialized binary."""
+
+    def _rows(self):
+        rows = ["start\tend\tbase\tindex\tresult\tvalue"]
+        rows += [f"0\t100\t0\t{index}\tok\t{index}"
+                 for index in range(subject.EXPECTED_CASES)]
+        return rows
+
+    def test_duplicate_row_cannot_replace_a_distinct_case(self):
+        rows = self._rows()
+        self.assertEqual(
+            subject.verify_cases("\n".join(rows) + "\n"),
+            subject.EXPECTED_CASES)
+        rows[-1] = rows[1]
+        with self.assertRaisesRegex(ValueError, "duplicate case row"):
+            subject.verify_cases("\n".join(rows) + "\n")
+
+    def test_extra_column_is_rejected(self):
+        rows = self._rows()
+        rows[1] += "\tEXTRA"
+        with self.assertRaisesRegex(ValueError, "malformed case row"):
+            subject.verify_cases("\n".join(rows) + "\n")
