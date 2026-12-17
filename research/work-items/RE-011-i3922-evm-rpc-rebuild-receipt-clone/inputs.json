@@ -1,0 +1,135 @@
+{
+  "base": "d5b5674f36e497e62eba497860bcba06577a1536",
+  "component_record": {
+    "id": "evm-rpc",
+    "name": "EVM JSON-RPC",
+    "patterns": [
+      "evm_rpc/*"
+    ],
+    "depends_on": [
+      "evm",
+      "storage"
+    ],
+    "scope": "JSON-RPC routing, EVM reads and transaction forwarding",
+    "first_task": "Map method dispatch and wire errors against the captured release.",
+    "artifact": "node115",
+    "implementation_paths": [
+      "src/evm-rpc",
+      "src/node115-block-number-text",
+      "src/node115-fee-history-reward",
+      "src/node115-raw-hex-decoder",
+      "src/node115-raw-response-translation",
+      "src/node115-rpc-store-fifo",
+      "src/node115-storage-key-builder",
+      "src/node115-evm-rpc-field-identifier-expecting",
+      "src/node115-evm-rpc-expensive-call-limiter"
+    ]
+  },
+  "seed_record": {
+    "binary_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "status": "No inferred reference-address seeds. Use node115 work-item records and its authenticated FDE index.",
+    "items": []
+  },
+  "registered_intersections": [],
+  "prior_receipt_record": {
+    "bytes": 354,
+    "calls_and_tail_jumps": [
+      {
+        "addend": "0x141e264",
+        "bytes": "ff15c7451904",
+        "disassembly": "call   QWORD PTR [rip+0x41945c7]        # 64df498 <__register_atfork@plt+0xed908>",
+        "relocation_file_offset": "0x1349a0",
+        "relocation_info": "0x8",
+        "site": "0x234aecb",
+        "slot": "0x64df498"
+      },
+      {
+        "addend": "0x6355830",
+        "bytes": "ff158c451904",
+        "disassembly": "call   QWORD PTR [rip+0x419458c]        # 64df480 <__register_atfork@plt+0xed8f0>",
+        "relocation_file_offset": "0x134958",
+        "relocation_info": "0x8",
+        "site": "0x234aeee",
+        "slot": "0x64df480"
+      },
+      {
+        "addend": "0x63577f0",
+        "bytes": "ff157a461904",
+        "disassembly": "call   QWORD PTR [rip+0x419467a]        # 64df590 <__register_atfork@plt+0xeda00>",
+        "relocation_file_offset": "0x134c58",
+        "relocation_info": "0x8",
+        "site": "0x234af10",
+        "slot": "0x64df590"
+      },
+      {
+        "bytes": "e89568fdff",
+        "direct_target": "0x23217f0",
+        "disassembly": "call   23217f0 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a26c40>",
+        "site": "0x234af56",
+        "target_fde": {
+          "cie": 17028612,
+          "end": 36837927,
+          "fde": 17789444,
+          "lsda": 2159756,
+          "start": 36837360
+        }
+      },
+      {
+        "addend": "0x141e264",
+        "bytes": "ff15c6441904",
+        "disassembly": "call   QWORD PTR [rip+0x41944c6]        # 64df498 <__register_atfork@plt+0xed908>",
+        "relocation_file_offset": "0x1349a0",
+        "relocation_info": "0x8",
+        "site": "0x234afcc",
+        "slot": "0x64df498"
+      },
+      {
+        "bytes": "e87ca0fcff",
+        "direct_target": "0x2315060",
+        "disassembly": "call   2315060 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a333d0>",
+        "site": "0x234afdf",
+        "target_fde": {
+          "cie": 17028612,
+          "end": 36786464,
+          "fde": 17784784,
+          "lsda": 2157284,
+          "start": 36786272
+        }
+      },
+      {
+        "bytes": "e8645a0a04",
+        "direct_target": "0x63f0a50",
+        "disassembly": "call   63f0a50 <_Unwind_Resume@plt>",
+        "site": "0x234afe7",
+        "target_fde": null
+      },
+      {
+        "addend": "0x1680cab",
+        "bytes": "ff15ce441904",
+        "disassembly": "call   QWORD PTR [rip+0x41944ce]        # 64df4c0 <__register_atfork@plt+0xed930>",
+        "relocation_file_offset": "0x134a18",
+        "relocation_info": "0x8",
+        "site": "0x234afec",
+        "slot": "0x64df4c0"
+      }
+    ],
+    "enclosing_fde": {
+      "cie": 17028612,
+      "end": 37007346,
+      "fde": 17803204,
+      "lsda": 2168508,
+      "start": 37006992
+    },
+    "end": "0x234aff2",
+    "file_offset": "0x2349e90",
+    "instructions": 90,
+    "returns": [
+      "0x234afc3"
+    ],
+    "role": "receipt_clone",
+    "scope": "The fee-history reward input constructor zips 336-byte transaction rows with 40-byte receipt rows to the shorter count, derives a tag-selected 128-bit cap minus a zero-extended base fee with floor zero and conditional 128-bit priority cap, and pairs it with checked differences of cumulative 64-bit gas values. The caller initializes the previous cumulative value to zero and absent base fee to zero. Raw prefix and field offsets only; no transaction variant-name inference, percentile selection, allocator equivalence, target execution or emulation.",
+    "sha256": "262b8b086c8b8f2063a06f290c06cebac59acbcdd513b95d715b8b71c3530772",
+    "start": "0x234ae90"
+  },
+  "dependency_policy": "No registered source modified. Candidate is packet-local and has only Rust std dependency. Nested payload is modeled, not recovered."
+}

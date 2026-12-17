@@ -1,0 +1,200 @@
+{
+  "comparisons": 480,
+  "rust_optimization_levels": [
+    0,
+    3
+  ],
+  "compiled_candidate": {
+    "relocations": [
+      {
+        "offset": 132,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "reserve"
+      },
+      {
+        "offset": 176,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "reserve"
+      },
+      {
+        "offset": 223,
+        "kind": 9,
+        "addend": -4,
+        "symbol": "reserve"
+      }
+    ],
+    "length": 242,
+    "sha256": "e62c9699ff63f8f1a46992faf4b70aec354617bfb58309a79aa8a173efb62b45",
+    "hex": "554157415653504889f8488b1e0fb62b488b7220483b7210744e488b4a1840882c3148ffc6488972200fb65b01483b72107461488b4a18881c3148ffc648897220483b7210747c488b4a18c604310048ffc64889722048c700080000004883c4085b415e415f5dc3488d7a104989d6ba01000000b90100000041b8010000004989c7ff15000000004c89f84c89f2498b7620eb86488d7a104989d6ba01000000b90100000041b8010000004989c7ff15000000004c89f84c89f2498b7620e970ffffff488d7a104889d3ba01000000b90100000041b8010000004989c6ff15000000004c89f04889da488b7320e955ffffff",
+    "comparison": "extent-mismatch",
+    "target_length": 248,
+    "normalization": "none"
+  },
+  "controls": [
+    {
+      "va": "0x2cd8288",
+      "old": 116,
+      "new": 117,
+      "case": [
+        1,
+        0,
+        7,
+        0,
+        0,
+        1
+      ],
+      "detected": true,
+      "reason": "writer overrun"
+    },
+    {
+      "va": "0x2cd82a4",
+      "old": 116,
+      "new": 117,
+      "case": [
+        1,
+        0,
+        7,
+        1,
+        0,
+        1
+      ],
+      "detected": true,
+      "reason": "writer overrun"
+    },
+    {
+      "va": "0x2cd82b3",
+      "old": 116,
+      "new": 117,
+      "case": [
+        1,
+        0,
+        7,
+        2,
+        0,
+        1
+      ],
+      "detected": true,
+      "reason": "writer overrun"
+    },
+    {
+      "va": "0x2cd82b8",
+      "old": 0,
+      "new": 1,
+      "case": [
+        1,
+        0,
+        7,
+        0,
+        0,
+        1
+      ],
+      "detected": true,
+      "reason": "changed result"
+    },
+    {
+      "va": "0x2cd829c",
+      "old": 1,
+      "new": 0,
+      "case": [
+        1,
+        0,
+        7,
+        0,
+        0,
+        1
+      ],
+      "detected": true,
+      "reason": "changed result"
+    },
+    {
+      "va": "0x231e093",
+      "old": 8,
+      "new": 7,
+      "case": [
+        1,
+        0,
+        0,
+        0,
+        0,
+        1
+      ],
+      "detected": true,
+      "reason": "changed result"
+    }
+  ],
+  "writer_instruction_addresses": [
+    "0x2cd8270",
+    "0x2cd8271",
+    "0x2cd8273",
+    "0x2cd8275",
+    "0x2cd8276",
+    "0x2cd8277",
+    "0x2cd827a",
+    "0x2cd827d",
+    "0x2cd8280",
+    "0x2cd8284",
+    "0x2cd8288",
+    "0x2cd828a",
+    "0x2cd828e",
+    "0x2cd8292",
+    "0x2cd8295",
+    "0x2cd8299",
+    "0x2cd829d",
+    "0x2cd82a1",
+    "0x2cd82a4",
+    "0x2cd82a6",
+    "0x2cd82a9",
+    "0x2cd82ac",
+    "0x2cd82b0",
+    "0x2cd82b3",
+    "0x2cd82b5",
+    "0x2cd82b9",
+    "0x2cd82bc",
+    "0x2cd82c0",
+    "0x2cd82c7",
+    "0x2cd82cb",
+    "0x2cd82cc",
+    "0x2cd82ce",
+    "0x2cd82d0",
+    "0x2cd82d1",
+    "0x2cd82d2",
+    "0x2cd82d6",
+    "0x2cd82d9",
+    "0x2cd82de",
+    "0x2cd82e3",
+    "0x2cd82e9",
+    "0x2cd82ec",
+    "0x2cd82f1",
+    "0x2cd82f4",
+    "0x2cd82f7",
+    "0x2cd82fb",
+    "0x2cd82fd",
+    "0x2cd8301",
+    "0x2cd8304",
+    "0x2cd8309",
+    "0x2cd830e",
+    "0x2cd8314",
+    "0x2cd8317",
+    "0x2cd831c",
+    "0x2cd831f",
+    "0x2cd8322",
+    "0x2cd8326",
+    "0x2cd832a",
+    "0x2cd832e",
+    "0x2cd8333",
+    "0x2cd8337",
+    "0x2cd833a",
+    "0x2cd833f",
+    "0x2cd8344",
+    "0x2cd834a",
+    "0x2cd834d",
+    "0x2cd8350",
+    "0x2cd8355",
+    "0x2cd8358",
+    "0x2cd835b",
+    "0x2cd835f",
+    "0x2cd8363"
+  ]
+}

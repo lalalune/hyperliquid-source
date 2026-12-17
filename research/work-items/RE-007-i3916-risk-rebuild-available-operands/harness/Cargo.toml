@@ -1,0 +1,23 @@
+[package]
+name = "folds"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace]
+members = ["book", "margin", "rows"]
+
+[profile.release]
+opt-level = 3
+codegen-units = 256
+lto = "thin"
+overflow-checks = true
+
+[profile.release.package.rows]
+codegen-units = 4
+
+[dependencies]
+book = { path = "book" }
+margin = { path = "margin" }
+rows = { path = "rows" }
