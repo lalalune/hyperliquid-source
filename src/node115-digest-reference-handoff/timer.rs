@@ -454,3 +454,44 @@ impl PendingStorage {
         Some(None)
     }
 }
+
+/// Fields at tracker +0x60, +0x80 and +0x90 on the 0x5afa3b0 path.
+/// Keep the last field as a word: a match overwrites both bytes.
+pub struct PendingProducer {
+    pub pending: PendingStorage,
+    pub watermark: u64,
+    pub match_word: u16,
+}
+
+impl PendingProducer {
+    /// Consume the already produced 0x68-byte rows from 0x5373e40.
+    /// Supply state +0x10 and +0x60 sampled for this pass. Only the key
+    /// and stop marker are read. Assumes valid descriptors, normal prefix
+    /// processing and no intervening mutations. Returns rows consumed.
+    pub fn apply_rows(
+        &mut self,
+        tracker: &mut TrackerProjection,
+        state_key: u64,
+        now: Clock,
+        rows: &[[u8; 104]],
+    ) -> Option<usize> {
+        for (index, row) in rows.iter().enumerate() {
+            if u64::from_le_bytes(row[8..16].try_into().unwrap()) == 0x8000_0000_0000_0001 {
+                return Some(index);
+            }
+            let key = u64::from_le_bytes(row[..8].try_into().unwrap());
+            // Commit the watermark only after local validation succeeds.
+            self.pending.upsert(key, now)?;
+            self.watermark = self.watermark.max(key);
+            if key == state_key {
+                self.match_word = 1;
+            }
+            // 0x5afa4e1 uses this row's key even when the maximum is higher.
+            // Only the >= suffix replaces tracker +0x18. The removed
+            // prefix's auxiliary return vector is discarded by the caller.
+            let cutoff = key.saturating_sub(50_000);
+            tracker.heights = tracker.heights.split_off(&cutoff);
+        }
+        Some(rows.len())
+    }
+}

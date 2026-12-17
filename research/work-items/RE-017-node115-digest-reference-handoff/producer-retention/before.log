@@ -1,0 +1,15 @@
+   Compiling node115-digest-reference-handoff v0.1.0 (src/node115-digest-reference-handoff)
+error[E0422]: cannot find struct, variant or union type `PendingProducer` in this scope
+  --> tests/producer.rs:12:21
+   |
+12 |     let mut state = PendingProducer {
+   |                     ^^^^^^^^^^^^^^^ not found in this scope
+
+error[E0422]: cannot find struct, variant or union type `PendingProducer` in this scope
+  --> tests/producer.rs:60:21
+   |
+60 |     let mut state = PendingProducer {
+   |                     ^^^^^^^^^^^^^^^ not found in this scope
+
+For more information about this error, try `rustc --explain E0422`.
+error: could not compile `node115-digest-reference-handoff` (test "producer") due to 2 previous errors
