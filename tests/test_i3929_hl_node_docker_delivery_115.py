@@ -54,6 +54,8 @@ class HlNodeDockerDelivery115Tests(unittest.TestCase):
         good_df = (ROOT / "src/hl-node/Dockerfile").read_text(encoding="utf-8")
         self.assertEqual(self.mod.check_dockerfile_text(good_df), [])
 
+        # Removing third-party notice collection must fail
+        self.assertTrue(self.mod.check_dockerfile_text(good_df.replace("collect-notices.sh", "true")))
         # Removing --offline must fail
         self.assertTrue(self.mod.check_dockerfile_text(good_df.replace("--offline", "")))
         # Removing @sha256 digest pin must fail
