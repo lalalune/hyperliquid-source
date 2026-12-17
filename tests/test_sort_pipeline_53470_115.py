@@ -255,3 +255,37 @@ def test_native_width_exactness():
         else:
             raise AssertionError("accepted non-exact spelling")
     assert c.data == [(1, 0), (2, 1)]
+
+def test_held_value_written_back_when_key_raises():
+    # unguarded_linear_insert holds the value while shifting the
+    # prefix up: a key callee raising after the shift must not
+    # lose the held element to a duplicate of the shifted one.
+    c = SsoList([1, 9, 5])
+    def key(elem):
+        if elem == 1:
+            raise RuntimeError("key down")
+        return elem
+    try:
+        unguarded_linear_insert(c, 2, key, lambda a, b: 0)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("raising key swallowed")
+    assert sorted(c.data) == [1, 5, 9], c.data
+    # adjust_heap holds the value while sifting children up: a
+    # key callee raising on the push-up compare likewise leaves
+    # a permutation, not a duplicate.
+    c = SsoList([1, 9, 8])
+    seen = {}
+    def key2(elem):
+        seen[elem] = seen.get(elem, 0) + 1
+        if elem == 9 and seen[elem] == 2:
+            raise RuntimeError("key down")
+        return elem
+    try:
+        adjust_heap(c, 0, 0, 3, 1, key2, lambda a, b: 0)
+    except RuntimeError:
+        pass
+    else:
+        raise AssertionError("raising key swallowed")
+    assert sorted(c.data) == [1, 8, 9], c.data
