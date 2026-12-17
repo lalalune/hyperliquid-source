@@ -1,0 +1,29 @@
+test_complete_fdes_and_local_callees (__main__.L1PairDropVariants.test_complete_fdes_and_local_callees) ... ok
+test_pins (__main__.L1PairDropVariants.test_pins) ... ok
+test_recompare_bindings_and_negative_control (__main__.L1PairDropVariants.test_recompare_bindings_and_negative_control) ... FAIL
+test_registered_canonicals_reproduced (__main__.L1PairDropVariants.test_registered_canonicals_reproduced) ... ok
+
+======================================================================
+FAIL: test_recompare_bindings_and_negative_control (__main__.L1PairDropVariants.test_recompare_bindings_and_negative_control)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_foundation_l1pair_drop_variants_115.py", line 73, in test_recompare_bindings_and_negative_control
+    self.assertEqual(w['relocations']['pointer'], ['records', i, 'relocations'])
+AssertionError: Lists differ: ['records', 87, 'relocations'] != ['records', 3, 'relocations']
+
+First differing element 1:
+87
+3
+
+- ['records', 87, 'relocations']
+?             ^^
+
++ ['records', 3, 'relocations']
+?             ^
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.424s
+
+FAILED (failures=1)
+exit=1

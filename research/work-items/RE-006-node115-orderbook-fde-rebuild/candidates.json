@@ -1083,5 +1083,38 @@
    "size": 315,
    "attribution": "orderbook:l1/src/books.rs:14:16"
   }
+ ],
+ "extension_basis": "Scope extension (run 2026-12-17 n): complete .eh_frame .text FDEs outside the 180 that have no window and directly call (call rel32) a matched window of this packet; attribution = the called candidate",
+ "extension_fdes": [
+  {
+   "start": "0x22f5f50",
+   "end": "0x22f5fe7",
+   "size": 151,
+   "attribution": "orderbook:caller of 0x22eea60 (l1/src/book/book/mod.rs:1148:79)"
+  },
+  {
+   "start": "0x22f5ff0",
+   "end": "0x22f6087",
+   "size": 151,
+   "attribution": "orderbook:caller of 0x22eef90 (l1/src/book/book/mod.rs:1148:79)"
+  },
+  {
+   "start": "0x2c31910",
+   "end": "0x2c31ad6",
+   "size": 454,
+   "attribution": "orderbook:caller of perp cursor (l1/src/books.rs:19:47)"
+  },
+  {
+   "start": "0x55739e0",
+   "end": "0x5573ba6",
+   "size": 454,
+   "attribution": "orderbook:caller of perp cursor (l1/src/books.rs:19:47)"
+  },
+  {
+   "start": "0x5573810",
+   "end": "0x55739d6",
+   "size": 454,
+   "attribution": "orderbook:caller of perp cursor (l1/src/books.rs:19:47)"
+  }
  ]
 }

@@ -1,0 +1,17 @@
+test_negative_control_rejects_unmasked_mutation (test_first_party_wave8_consolidation_115.FirstPartyWave8Consolidation115Tests.test_negative_control_rejects_unmasked_mutation) ... ok
+test_packet_verifies_and_manifest (test_first_party_wave8_consolidation_115.FirstPartyWave8Consolidation115Tests.test_packet_verifies_and_manifest) ... ok
+test_registered_first_party_windows_and_zero_overlap (test_first_party_wave8_consolidation_115.FirstPartyWave8Consolidation115Tests.test_registered_first_party_windows_and_zero_overlap) ... FAIL
+
+======================================================================
+FAIL: test_registered_first_party_windows_and_zero_overlap (test_first_party_wave8_consolidation_115.FirstPartyWave8Consolidation115Tests.test_registered_first_party_windows_and_zero_overlap)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_first_party_wave8_consolidation_115.py", line 39, in test_registered_first_party_windows_and_zero_overlap
+    self.assertEqual(len(reg_rows), self.census['summary']['total_windows'])
+AssertionError: 0 != 128
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.964s
+
+FAILED (failures=1)
+VERIFIED RE-001-node115-first-party-wave8-consolidation: 128 windows, 45,862 bytes across 12 components (1 raw-equal, 0 relaxed)

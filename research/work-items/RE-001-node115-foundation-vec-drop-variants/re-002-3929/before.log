@@ -1,0 +1,40 @@
+RE-002 #3929 Linux x86-64 #115 base ee19c82bc912c867409143c5312c06d13ab6e748
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ python3 tests/test_foundation_vec_drop_variants_115.py -v
+test_complete_fdes_and_drop_callees (__main__.VecDropVariants.test_complete_fdes_and_drop_callees) ... ok
+test_pins (__main__.VecDropVariants.test_pins) ... ok
+test_recompare_destinations_and_negative_control (__main__.VecDropVariants.test_recompare_destinations_and_negative_control) ... FAIL
+
+======================================================================
+FAIL: test_recompare_destinations_and_negative_control (__main__.VecDropVariants.test_recompare_destinations_and_negative_control)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_foundation_vec_drop_variants_115.py", line 64, in test_recompare_destinations_and_negative_control
+    self.assertEqual(w["relocations"]["pointer"], ["records", i, "relocations"])
+AssertionError: Lists differ: ['records', 66, 'relocations'] != ['records', 17, 'relocations']
+
+First differing element 1:
+66
+17
+
+- ['records', 66, 'relocations']
+?             ^^
+
++ ['records', 17, 'relocations']
+?             ^^
+
+
+----------------------------------------------------------------------
+Ran 3 tests in 1.447s
+
+FAILED (failures=1)
+$ cargo +stable -V
+cargo 1.97.1 (c980f4866 2026-06-30)
+$ rustc +stable -V
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+$ cargo +stable check --locked --offline --release --manifest-path research/work-items/RE-001-node115-foundation-vec-drop-variants/harness/Cargo.toml --target-dir work/3929/target
+error: no matching package named `tikv-jemallocator` found
+location searched: crates.io index
+required by package `hl_vecdrop_bin v0.0.0 (research/work-items/RE-001-node115-foundation-vec-drop-variants/harness/bin)`
+note: offline mode (via `--offline`) can sometimes cause surprising resolution failures
+help: if this error is too confusing you may wish to retry without `--offline`

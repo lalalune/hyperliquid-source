@@ -1,0 +1,58 @@
+d1ce1d9dd913a017f1460667586853ba13dc5524
+Linux x86_64
+Python 3.12.3
+d781c8aaf102835667054e8f30f7e450b592edfbcdfc294984baaff81c04b04c  tests/test_foundation_dequemap_variants_115.py
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+7bff62c67419906964f1b9fa977f38bc785ee759fa10664b167959a51bcd2d5f  research/work-items/RE-001-node115-foundation-dequemap-variants/bodies.bin
+596b17048291896e1652027f36bceba8a76614760d6c28be21e3273ca382e1d8  research/work-items/RE-001-node115-foundation-dequemap-variants/bodies.json
+a56ef33a643ce147af1865a8cd9e32649153d98bae2b96c5ce6c082b816b9ff0  research/work-items/RE-001-node115-foundation-dequemap-variants/windows.json
+7d815e7cf13b2bdb8185ae5fcca64b1a39a6b73899bc089b3bfaafde2219d469  research/work-items/RE-001-i3906-foundation-relocations-wave3/specs.json
+46f7e50b979b68e7f9c87d9e07ae56905e53215ecae9c329b6fc567eea14c087  research/work-items/RE-001-i3906-foundation-relocations-wave3/comparison.json
+a752ecc5f7d3388aff64c4f430c27ab57e48f16fd88c67233261b9c365067a6e  research/work-items/RE-001-i3906-foundation-relocations-wave3/placed.bin
+test_complete_fdes_and_local_callees (__main__.DequemapVariants.test_complete_fdes_and_local_callees) ... ok
+test_pins (__main__.DequemapVariants.test_pins) ... ok
+test_recompare_bindings_and_negative_control (__main__.DequemapVariants.test_recompare_bindings_and_negative_control) ... ok
+test_registered_canonicals_reproduced (__main__.DequemapVariants.test_registered_canonicals_reproduced) ... ok
+test_wave3_placements (__main__.DequemapVariants.test_wave3_placements) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.381s
+
+OK
+VA original_index placed_index original_equal placed_equal length fields_replayed
+0x1da04d0 10 88 92 104 110 3
+object 41574156534c8b374c89f048f7d8710e4883c7085b415e415fe9000000004989ffe8000000004d85f67419498b7f0849c1e6034b8d34f631d25b415e415fff25000000005b415e415fc34889c34d85f67414498b7f0849c1e6034b8d34f631d2ff15000000004889dfe800000000
+placed 41574156534c8b374c89f048f7d8710e4883c7085b415e415fe9000000004989ffe8000000004d85f67419498b7f0849c1e6034b8d34f631d25b415e415fff258cef73045b415e415fc34889c34d85f67414498b7f0849c1e6034b8d34f631d2ff156aef73044889dfe812056504
+target 41574156534c8b374c89f048f7d8710e4883c7085b415e415fe932196d004989ffe8aaab75004d85f67419498b7f0849c1e6034b8d34f631d25b415e415fff258cef73045b415e415fc34889c34d85f67414498b7f0849c1e6034b8d34f631d2ff156aef73044889dfe812056504
+0x1da8fc0 12 94 92 104 110 3
+0x2931060 14 404 88 108 108 5
+0x2a94180 15 430 88 108 108 5
+0x2a986d0 16 436 90 110 110 5
+0x2ac8520 18 464 88 108 108 5
+0x2c82cd0 19 467 88 108 108 5
+0x2c86bd0 20 474 90 110 110 5
+0x2c8d9e0 22 486 90 102 110 3
+0x2c93b30 23 499 90 102 110 3
+0x2cab470 24 511 88 108 108 5
+0x2dd8580 25 574 88 108 108 5
+0x2ddb250 26 580 90 110 110 5
+0x2ddcb80 27 585 88 108 108 5
+0x2e05e50 28 653 88 108 108 5
+0x36d7c20 35 704 90 108 108 5
+0x38f3320 36 719 90 108 108 5
+0x3d57030 40 818 89 108 108 5
+0x3d8b680 41 825 89 108 108 5
+0x3f332f0 44 840 90 108 108 5
+0x4532170 48 859 89 108 108 5
+0x485d600 51 923 92 104 110 3
+0x486d6f0 53 924 92 104 110 3
+0x5629800 60 1048 94 103 110 3
+0x562e940 61 1051 94 103 110 3
+0x5b136d0 66 1102 93 102 110 3
+0x5b198a0 67 1106 93 102 110 3
+totals 2433 2872 2942 115
+node115-dequemap-variant-1da04d0 original pointer 88 rejected {'pat[63 chars]iants/windows.json', 'pointer': ['records', 88, 'relocations']} != {'pat[63 chars]iants/windows.json
+node115-dequemap-variant-1da04d0 placed pointer 10 rejected {'pat[64 chars]e3/comparison.json', 'pointer': ['records', 10, 'relocations']} != {'pat[64 chars]e3/comparison.json
+node115-dequemap-variant-1da04d0 original offset 22631 rejected {'pat[109 chars]et': 22631, 'length': 110, 'body_sha256': '4f1[58 chars]291'} != {'pat[109 chars]et': 110, 'length'
+node115-dequemap-variant-1da04d0 placed offset 110 rejected {'pat[107 chars]et': 110, 'length': 110, 'body_sha256': '03e7e[56 chars]b20'} != {'pat[107 chars]et': 22631, 'lengt
+node115-dequemap-variant-2931060 placed extra_mask 14 rejected 'relocations' unexpectedly found in {'id': 'node115-dequemap-variant-2931060', 'label': 'core (rustc 1.95.0) drop_i

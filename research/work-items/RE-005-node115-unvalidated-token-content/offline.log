@@ -1,0 +1,41 @@
+$ python3 research/work-items/RE-005-node115-unvalidated-token-content/check.py --write
+ELF a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc rustc 1.95.0 (59807616e 2026-04-14)
+main.rs sha256 da588845a55c667a0a5b5b54495eb67fb8650aca36d0df2fda7fcce65917fdda
+candidate Unvalidated<T>::serialize instances: 1 sizes [253]
+instances equal to 0x50ba9f0 outside relocations: 1
+== _ZN20aw_unvalidated_token11unvalidated1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$aw_unvalidated_token..unvalidated..Unvalidated$LT$T$GT$$GT$9serialize17ha4e730143d10d325E.llvm.14393391396406093042 0x50ba9f0: target 253 B / 64 ins, candidate 253 B / 64 ins, equal normalized ins: 64 with relative jump targets, 64 with jump targets masked
+== 0x50ba9f0..0x50baaed proof: 211/253 bytes raw-equal; 11 relocation fields (44 bytes); outside them 209/209 equal
+  +0x18 GOTPCREL GOT slot 0x64df480 RELATIVE -> 0x6355830 (candidate import _rjem_malloc)
+  +0x49 PC32 to 0x916164: 5-byte string constant 'Token' equal (candidate anon.0a29e47f1de966332df4a4d73b83ae2b.50.llvm.5025635029456575643)
+  +0x64 GOTPCREL GOT slot 0x64df480 RELATIVE -> 0x6355830 (candidate import _rjem_malloc)
+  +0x91 PC32 to 0x91b781: 11-byte string constant 'Unvalidated' equal (candidate anon.8c300edfe3355a87b31c24270284e065.12.llvm.14393391396406093042)
+  +0xb9 GOTPCREL GOT slot 0x64df490 RELATIVE -> 0x141e251 (candidate import _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error), candidate body equal outside relocations
+  +0xcb GOTPCREL GOT slot 0x64df490 RELATIVE -> 0x141e251 (candidate import _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error), candidate body equal outside relocations
+  +0xd8 PLT32 to 0x50f0be0: candidate callee _ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$ (1005 B) equals the target bytes there outside relocations; registered window node115-deps-wave-codec-50f0be0
+  +0xe0 GOTPCREL GOT slot 0x64df4c0 RELATIVE -> 0x1680cab (candidate import _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup), candidate body equal outside relocations
+  +0xeb PLT32 to 0x50f0be0: candidate callee _ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$ (1005 B) equals the target bytes there outside relocations; registered window node115-deps-wave-codec-50f0be0
+  +0xf3 PLT32 to 0x63f0a50: PLT stub 0x63f0a50 jmp [GOT 0x64ee178] JUMP_SLOT _Unwind_Resume (same external symbol as the candidate)
+  +0xf9 GOTPCREL GOT slot 0x64df4c0 RELATIVE -> 0x1680cab (candidate import _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup), candidate body equal outside relocations
+  CFI: target FDE 9 rows equal to a candidate FDE: LOC CFA rbx r14 ra | +0 rsp+8 u u c-8 | +2 rsp+16 u u c-8 | +3 rsp+24 u u c-8 | +4 rsp+32 c-24 c-16 c-8 | +a9 rsp+24 c-24 c-16 c-8 | +aa rsp+16 c-24 c-16 c-8 | +ac rsp+8 c-24 c-16 c-8 | +ad rsp+32 c-24 c-16 c-8
+  LSDA at 0x38bb88: 5 call sites equal; whole LSDA 40 bytes raw-equal (ff9b21011dad0110e40100bf0110d10100d40108de0101e70108f70101ef010e00007f0000000000)
+instances equal to 0x469a670 outside relocations: 1
+== _ZN20aw_unvalidated_token11unvalidated1_112_$LT$impl$u20$serde_core..ser..Serialize$u20$for$u20$aw_unvalidated_token..unvalidated..Unvalidated$LT$T$GT$$GT$9serialize17ha4e730143d10d325E.llvm.14393391396406093042 0x469a670: target 253 B / 64 ins, candidate 253 B / 64 ins, equal normalized ins: 64 with relative jump targets, 64 with jump targets masked
+== 0x469a670..0x469a76d proof: 211/253 bytes raw-equal; 11 relocation fields (44 bytes); outside them 209/209 equal
+  +0x18 GOTPCREL GOT slot 0x64df480 RELATIVE -> 0x6355830 (candidate import _rjem_malloc)
+  +0x49 PC32 to 0x7c8235: 5-byte string constant 'Token' equal (candidate anon.0a29e47f1de966332df4a4d73b83ae2b.50.llvm.5025635029456575643)
+  +0x64 GOTPCREL GOT slot 0x64df480 RELATIVE -> 0x6355830 (candidate import _rjem_malloc)
+  +0x91 PC32 to 0x7db279: 11-byte string constant 'Unvalidated' equal (candidate anon.8c300edfe3355a87b31c24270284e065.12.llvm.14393391396406093042)
+  +0xb9 GOTPCREL GOT slot 0x64df490 RELATIVE -> 0x141e251 (candidate import _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error), candidate body equal outside relocations
+  +0xcb GOTPCREL GOT slot 0x64df490 RELATIVE -> 0x141e251 (candidate import _RNvNtCslNYArtu3iFV_5alloc5alloc18handle_alloc_error), candidate body equal outside relocations
+  +0xd8 PLT32 to 0x46ecd10: candidate callee _ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$ (1005 B) equals the target bytes there outside relocations; registered window node115-deps-wave-codec-46ecd10
+  +0xe0 GOTPCREL GOT slot 0x64df4c0 RELATIVE -> 0x1680cab (candidate import _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup), candidate body equal outside relocations
+  +0xeb PLT32 to 0x46ecd10: candidate callee _ZN4core3ptr58drop_in_place$LT$serde..private..ser..content..Content$GT$ (1005 B) equals the target bytes there outside relocations; registered window node115-deps-wave-codec-46ecd10
+  +0xf3 PLT32 to 0x63f0a50: PLT stub 0x63f0a50 jmp [GOT 0x64ee178] JUMP_SLOT _Unwind_Resume (same external symbol as the candidate)
+  +0xf9 GOTPCREL GOT slot 0x64df4c0 RELATIVE -> 0x1680cab (candidate import _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup), candidate body equal outside relocations
+  CFI: target FDE 9 rows equal to a candidate FDE: LOC CFA rbx r14 ra | +0 rsp+8 u u c-8 | +2 rsp+16 u u c-8 | +3 rsp+24 u u c-8 | +4 rsp+32 c-24 c-16 c-8 | +a9 rsp+24 c-24 c-16 c-8 | +aa rsp+16 c-24 c-16 c-8 | +ac rsp+8 c-24 c-16 c-8 | +ad rsp+32 c-24 c-16 c-8
+  LSDA at 0x346970: 5 call sites equal; whole LSDA 40 bytes raw-equal (ff9b21011dad0110e40100bf0110d10100d40108de0101e70108f70101ef010e00007f0000000000)
+RE-010 window node115-alt-action-serialize-50ac7d0 (serde/rmp-serde generic instance, caller not established (_Z): rel32 calls at ['0x22'] reach ['0x50ba9f0']
+RE-010 window node115-alt-action-serialize-50b0260 (serde/rmp-serde generic instance, caller not established (_Z): rel32 calls at ['0x1d'] reach ['0x50ba9f0']
+RE-010 window node115-alt-action-serialize-467afe0 (serde/rmp-serde generic instance, caller not established (_Z): rel32 calls at ['0x1d'] reach ['0x469a670']
+TOTAL 2 functions, 506 bytes, all equal outside relocations

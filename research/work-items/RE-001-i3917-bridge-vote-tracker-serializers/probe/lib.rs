@@ -40,6 +40,15 @@ use serde::Serialize;
 #[derive(Serialize)]
 pub struct WithdrawalVote { pub destination: primitive_types::H160, pub usd: u64 }
 
+/// Vote value of the tracker 0x3685970: field names user and usd come from the target.
+#[derive(Serialize)]
+pub struct DepositVote { pub user: primitive_types::H160, pub usd: u64 }
+
+/// Two-float hsc of the tracker 0x3685970: field names q and i come from the target; the Rust name is ours.
+#[derive(Serialize)]
+pub struct HardQuorumPolicy { pub q: f64, pub i: f64 }
+
+pub type Ds = VoteTrackerInner<HardQuorumPolicy, ([u8; 32], [u8; 32]), DepositVote, [u8; 32], [u8; 20], ()>;
 pub type Ws = VoteTrackerInner<NoopHardQuorumPolicy, [u8; 32], WithdrawalVote, [u8; 32], [u8; 20], ()>;
 pub type Wf = VoteTrackerInner<NoopHardQuorumPolicy, [u8; 32], primitive_types::H256, [u8; 32], [u8; 20], ()>;
 pub type Vs = VoteTrackerInner<NoopHardQuorumPolicy, u64, (), [u8; 32], [u8; 20], Sig>;

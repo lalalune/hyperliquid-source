@@ -8,6 +8,7 @@ publish = false
 [lib]
 name = "vote_maps"
 [dependencies]
+base-types = { path = "../RE-001-node115-alt-vote-ordering/base-types" }
 tikv-jemallocator = "=0.6.0"
 [profile.release]
 lto = "thin"

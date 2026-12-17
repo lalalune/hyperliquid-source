@@ -204,7 +204,7 @@ L1Map<[u8; 20], L1Map<[u8; 32], [u64; 8]>>::entry (ka20_vmap) | ['0x3cd5840', '0
     0x3b9 4 0x63f0a50  - _Unwind_Resume
     0x3d4 4 0x63f0a50  - _Unwind_Resume
 L1Map<[u8; 32], (L1Map<u64, [u64; 3]>, [u64; 5])>::entry (ka32_vm72) | ['0x3cc8af0', '0x3cc8ea9'] | 953 14 0 902 | 64 True | ['T'] | ['0x36c9236']
-    0xaf 4 0x3dc99a0  - _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
+    0xaf 4 0x3dc99a0  ['node115-upper-l1map-rowdrop-3dc99a0'] _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
     0xc6 4 0x3934c80  ['node115-rsc-3934c80'] _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$
     0xf9 4 0x4559a60  ['node115-foundation-map-search-4559a60'] _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
     0x142 4 0x387a450  ['node115-dex-decode10-387a450'] _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
@@ -263,7 +263,7 @@ L1Map<NonZeroI64, R128>::entry (knz_vr128) | ['0x4dc52b0', '0x4dc567a'] | 970 10
     0x3ab 4 0x63f0a50  - _Unwind_Resume
     0x3c6 4 0x63f0a50  - _Unwind_Resume
 L1Map<u64, (L1Map<u64, [u32; 2]>, [u64; 16])>::entry (k64_vm160) | ['0x4dc31d0', '0x4dc3589'] | 953 10 0 919 | 40 True | ['T'] | ['0x55c13c6', '0x55c1836']
-    0xb0 4 0x5ba51e0  - _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
+    0xb0 4 0x5ba51e0  ['node115-upper-l1map-rowdrop-5ba51e0'] _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
     0x116 4 0x5255470  - _ZN99_$LT$alloc..collections..btree..map..IntoIter$LT$K$C$V$
     0x149 4 0x57f7950  ['node115-foundation-map-search-57f7950'] _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
     0x197 4 0x5168770  - _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
@@ -312,6 +312,22 @@ L1Map<[u8; 16], u64>::entry (ka16_v64) | ['0x3cd39b0', '0x3cd3dcf'] | 1055 8 0 1
     0x287 4 0x390cf80  ['node115-w20-sysroot-mono-390cf80'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
     0x3fb 4 0x63f0a50  - _Unwind_Resume
     0x41b 4 0x63f0a50  - _Unwind_Resume
+L1Map<[u8; 20], V104>::entry (ka20_vv104) | ['0x3cd5240', '0x3cd5832'] | 1522 15 0 1464 | 56 True | ['T'] | ['0x44755ea', '0x44758c6']
+    0xc6 4 0x3dc2870  - _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..sp
+    0x139 4 0x390cbd0  ['node115-w20-sysroot-mono-390cbd0'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x154 9 0x64df4a0  - _rjem_sdallocx
+    0x18a 4 0x390cbd0  ['node115-w20-sysroot-mono-390cbd0'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x1cb 4 0x455b5e0  ['node115-alt-l1map-rows-455b5e0'] _ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$16bin
+    0x21c 4 0x387cf80  - _ZN136_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V
+    0x321 9 0x64df4a0  - _rjem_sdallocx
+    0x36c 9 0x64df4a0  - _rjem_sdallocx
+    0x3b7 4 0x390cbd0  ['node115-w20-sysroot-mono-390cbd0'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x3d8 9 0x64df4a0  - _rjem_sdallocx
+    0x40d 4 0x390cbd0  ['node115-w20-sysroot-mono-390cbd0'] _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$1
+    0x450 9 0x64dfb50  - memcmp
+    0x578 9 0x64df4a0  - _rjem_sdallocx
+    0x5cf 4 0x63f0a50  - _Unwind_Resume
+    0x5ee 4 0x63f0a50  - _Unwind_Resume
 callee _ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17h9355c5805bef61ffE of 0x3cc9c90 | ['0x3dd33c0', '0x3dd3672'] | 690 16 0 627 | 76 True | ['T'] | ['0x3c19da9', '0x3cc9d53']
     0x36 9 0x64df498  - _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
     0x4c 9 0x64df480  - _rjem_malloc
@@ -352,25 +368,7 @@ callee _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$a
     0xb9 4 0x38f3520  - _ZN4core3ptr259drop_in_place$LT$$LT$alloc..collections..btre
     0xc1 4 0x63f0a50  - _Unwind_Resume
     0xc7 9 0x64df4c0  - _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
-total_bytes 28285
+total_bytes 29807
 
 $ overlaps.py   (node115 window overlap check after registering the ka16_v64 window 0x3cd39b0; no output = no overlaps)
 exit status 0
-$ objdump -d -M intel --no-show-raw-insn --start-address=0x390cf80 --stop-address=0x390d32a artifacts/node/115/hl-node | grep (WORD|QWORD) PTR [reg+0xb0|0x110|0x112|0x118]   (leaf node layout of dying_next 0x390cf80 called by 0x3cd39b0)
-  2 QWORD PTR [r14+0x118]
-  2 QWORD PTR [r14+0xb0]
-  14 QWORD PTR [rax+0x118]
-  7 QWORD PTR [rcx+0x118]
-  2 QWORD PTR [rdi+0x118]
-  1 QWORD PTR [rdi+0xb0]
-  1 WORD PTR [r15+0x112]
-  1 WORD PTR [rdi+0x110]
-  2 WORD PTR [rdi+0x112]
-$ objdump -d -M intel --no-show-raw-insn --start-address=0x3cd3bca --stop-address=0x3cd3be3 artifacts/node/115/hl-node   (row-buffer free in 0x3cd39b0)
- 3cd3bca:	test   rax,rax
- 3cd3bcd:	je     3cd3c46 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x20747ea>
- 3cd3bcf:	mov    rdi,QWORD PTR [rbp+0x0]
- 3cd3bd3:	shl    rax,0x3
- 3cd3bd7:	lea    rsi,[rax+rax*2]
- 3cd3bdb:	xor    edx,edx
- 3cd3bdd:	call   QWORD PTR [rip+0x280b8bd]        # 64df4a0 <__register_atfork@plt+0xed910>

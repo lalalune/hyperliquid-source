@@ -22,8 +22,35 @@ scan, describe_calls = ops.functions, ops.describe
 describe_constant, check_bytes = rows.constant, rows.check_constant
 
 
+def strip_crates(symbol, crates):
+    """Drop the path-dependent hashes of these crates and the ThinLTO promotion suffix.
+
+    A back-reference is a byte offset into the name, so it moves with the length of a hash. Here it counts only the
+    bytes that are neither in a dropped hash nor in another back-reference.
+    """
+    symbol = re.sub(r'\.llvm\.\d+', '', symbol)
+    digits = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    parts = re.compile(rf'(?P<hash>Cs[0-9A-Za-z]+_(?=\d+(?:{crates})))|B(?P<at>[0-9A-Za-z]{{0,3}})_')
+    spans = [m.span() for m in parts.finditer(symbol)]
+
+    def replace(match):
+        if match['hash']:
+            return ''
+        offset = 2
+        if match['at']:
+            value = 0
+            for digit in match['at']:
+                value = value*62+digits.index(digit)
+            offset = value+3
+        if offset >= match.start():
+            return match[0]
+        return f'B{offset-sum(b-a for a, b in spans if b <= offset)}_'
+
+    return parts.sub(replace, symbol)
+
+
 def portable(symbol):
-    return re.sub(r'\.llvm\.\d+', '', re.sub(r'Cs[0-9A-Za-z]+_(?=\d+vote_ordering)', '', symbol))
+    return strip_crates(symbol, 'vote_ordering|base_types')
 
 
 def functions(directory):

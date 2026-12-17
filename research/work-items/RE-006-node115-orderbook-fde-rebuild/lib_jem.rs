@@ -1181,9 +1181,9 @@ pub mod topord {
     #[inline(never)]
     fn ob_first_opposite_t22eef90(book: &Book<B>, side: Side) -> BookOrder<B> { first_opposite(book, side) }
     #[inline(never)]
-    pub fn ob_top_orders_a(book: &Book<A>) -> Pair<BookOrder<A>> { top_orders(book, ob_first_opposite_t22eea60) }
+    pub fn ob_top_orders_t22f5f50(book: &Book<A>) -> Pair<BookOrder<A>> { top_orders(book, ob_first_opposite_t22eea60) }
     #[inline(never)]
-    pub fn ob_top_orders_b(book: &Book<B>) -> Pair<BookOrder<B>> { top_orders(book, ob_first_opposite_t22eef90) }
+    pub fn ob_top_orders_t22f5ff0(book: &Book<B>) -> Pair<BookOrder<B>> { top_orders(book, ob_first_opposite_t22eef90) }
 }
 
 /// Timed order-cancel step (0x2c6ad70; same shape in ExL 0x55f77c0 and ExM 0x55f8530, not built
@@ -1561,8 +1561,8 @@ pub static KEEP: (
     ordnew::ob_ordnew_t2415580,
     bbo::drive,
     vwap::ob_vwap_t46a6370,
-    topord::ob_top_orders_a,
-    topord::ob_top_orders_b,
+    topord::ob_top_orders_t22f5f50,
+    topord::ob_top_orders_t22f5ff0,
     act::cancel_drive,
     act::drop_err,
     plc::place_drive,

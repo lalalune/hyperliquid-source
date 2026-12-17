@@ -36,9 +36,9 @@ ROLE = ("Per-asset user entry is default: fields +0x10 and +0x30 zero and the tw
 TARGET_DIRECT = [(0x448b997, 0x420adb0, "PerpMeta default leverage (assets lane window), sret out, asset, meta")]
 TARGET_GOT = []
 TARGET_LOCATIONS = []
-NOTE = ("Rebuild is one byte shorter with the same call and comparisons: the target makes the early false "
-        "return the fall-through block, loads the tag before the leverage and tests the variant with and/cmp "
-        "instead of test. Extent mismatch only: no byte comparison or credit.")
+NOTE = ("Rebuild is one byte shorter with the same call, block order and loads: the remaining difference is "
+        "the variant test after the leverage compare (target: and/cmp 1 and xor 1 on the tag byte; build: "
+        "test and not). Extent mismatch only: no byte comparison or credit.")
 
 
 def target_image():

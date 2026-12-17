@@ -1,16 +1,16 @@
 //! Vote and outcome types of `src/node115-alt-trading-action-serialize`, without serde and with derived ordering.
 //!
 //! Field and variant order are the ones of the serializers. The README lists the types that only the ordering shows.
+pub use base_types::{Address, NodeIp};
 use crate::l1_map::L1Map;
 use std::collections::BTreeSet;
-use std::net::Ipv4Addr;
 use std::num::NonZeroU64;
 
-macro_rules! newtype { ($($name:ident $inner:ty),*) => {$( #[derive(PartialEq, Eq, PartialOrd, Ord)] pub struct $name(pub $inner); )*}; }
-newtype!(Text String, DecimalString String, Index u64, H160 [u8; 20], Hash [u8; 32], Address H160);
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+macro_rules! newtype { ($($name:ident $inner:ty),*) => {$( #[derive(Clone, PartialEq, Eq, PartialOrd, Ord)] pub struct $name(pub $inner); )*}; }
+newtype!(Text String, DecimalString String, Index u64, Hash [u8; 32]);
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Plain<T>(pub T);
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum BoleOperation {
     Borrow,
     Supply,
@@ -19,34 +19,30 @@ pub enum BoleOperation {
 }
 
 /// Collection from outside whose limits are checked after decoding.
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct UnvalidatedCollection<T>(pub T);
 
 /// Value from outside that is checked after decoding.
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Unvalidated<T>(pub T);
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct UnvalidatedString(pub UnvalidatedCollection<String>);
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct UnvalidatedVec<T>(pub UnvalidatedCollection<Vec<T>>);
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct UnvalidatedMap<K: Ord, V: Ord>(pub UnvalidatedCollection<L1Map<K, V>>);
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct CValidator(pub Address);
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct CSigner(pub Address);
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
-pub enum NodeIp {
-    Ip(Ipv4Addr),
-}
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct CValidatorProfile {
     pub node_ip: NodeIp,
     pub name: UnvalidatedString,
@@ -56,7 +52,7 @@ pub struct CValidatorProfile {
     pub signer: CSigner,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum CValidatorAction {
     Register {
         profile: Unvalidated<CValidatorProfile>,
@@ -76,17 +72,17 @@ pub enum CValidatorAction {
 }
 
 /// One value for each side: names of an outcome, or the tokens of a spot pair.
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct SideMap<T = Text>(pub [T; 2]);
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct OutcomeArgs {
     pub quote_token: Index,
     pub name_and_description: (Text, Text),
     pub side_names: SideMap,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct OutcomeSettlement {
     pub outcome: Index,
     pub settle_fraction: Text,
@@ -95,7 +91,7 @@ pub struct OutcomeSettlement {
     pub side_names: SideMap,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum HintKind {
     DateTime,
     Date,
@@ -106,14 +102,14 @@ pub enum HintKind {
     UDecimal,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum UnvalidatedTemplateRole {
     StandaloneOutcome { side_names: SideMap },
     Question,
     QuestionOutcome { parent: Text },
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Template {
     pub id: Text,
     pub role: UnvalidatedTemplateRole,
@@ -121,20 +117,20 @@ pub struct Template {
     pub keyword_to_hint: UnvalidatedCollection<L1Map<Text, HintKind>>,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct TemplateInstance {
     pub id: Text,
     pub keyword_to_value: UnvalidatedCollection<L1Map<Text, Text>>,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct PricedTemplateInstance {
     pub id: Text,
     pub keyword_to_value: UnvalidatedCollection<L1Map<Text, Text>>,
     pub deployer_fee_scale: Text,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum SubDeployerVariant {
     RegisterAndAssociateNamedOutcomeFromTemplate,
     RegisterQuestionFromTemplate,
@@ -143,14 +139,14 @@ pub enum SubDeployerVariant {
     SettleQuestion,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct SetSubDeployerInput {
     pub variant: SubDeployerVariant,
     pub user: Address,
     pub allowed: bool,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct RegisterTokensAndQuestion {
     pub quote_token: Index,
     pub question_name_and_description: (Text, Text),
@@ -158,20 +154,20 @@ pub struct RegisterTokensAndQuestion {
     pub named_outcomes: UnvalidatedCollection<Vec<(Text, Text)>>,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct SettleQuestion2 {
     pub question: Index,
     pub outcome_settlements: UnvalidatedCollection<BTreeSet<OutcomeSettlement>>,
     pub name_and_description: (Text, Text),
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct RegisterTemplateGroup {
     pub question_template: Template,
     pub named_outcome_templates: UnvalidatedCollection<Vec<Template>>,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum OutcomeDeployOperation {
     RegisterTokensAndStandaloneOutcome(OutcomeArgs),
     RegisterTokensAndQuestion(RegisterTokensAndQuestion),
@@ -203,42 +199,42 @@ pub enum OutcomeDeployOperation {
     SetSubDeployers(UnvalidatedCollection<Vec<SetSubDeployerInput>>),
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct User(pub Address);
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Broadcaster(pub Address);
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct AssetWire(pub u32);
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct PerpCoin(pub String);
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Token(pub u64);
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct TokenName(pub String);
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct DurationString(pub DecimalString);
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct MaxLeverage(pub u8);
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct MarginTableId(pub u32);
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Title(pub String);
 /// Whole number that the target keeps apart from plain `u64`; what it counts is unknown.
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Quantity(pub u64);
 
 type Count = Option<Unvalidated<u64>>;
 type Decimal = Unvalidated<DecimalString>;
 type Duration = Unvalidated<DurationString>;
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum GasAuctionName {
     H,
     R,
     S,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct GasAuctionChangeParams {
     pub d: Option<NonZeroU64>,
     pub s: Option<Unvalidated<u64>>,
@@ -246,13 +242,13 @@ pub struct GasAuctionChangeParams {
     pub m: Unvalidated<u64>,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum GasAuctionChange {
     E,
     D(GasAuctionChangeParams),
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum SignatureTrackerName {
     D,
     V,
@@ -260,21 +256,21 @@ pub enum SignatureTrackerName {
     A,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Hip3BackstopLiquidatorMode {
     E,
     X,
     D,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ReferenceOracleMode {
     E,
     A,
     D,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct UnvalidatedReferenceOracleConfigChange {
     pub m: Option<ReferenceOracleMode>,
     pub n: Count,
@@ -283,25 +279,25 @@ pub struct UnvalidatedReferenceOracleConfigChange {
     pub c: Option<bool>,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct RawMarginTier {
     pub lower_bound: u64,
     pub max_leverage: MaxLeverage,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct RawMarginTable {
     pub description: Text,
     pub margin_tiers: UnvalidatedCollection<Vec<RawMarginTier>>,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Side {
     D,
     U,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct VaultChange {
     pub v: Address,
     pub n: Option<DecimalString>,
@@ -314,14 +310,14 @@ pub struct VaultChange {
     pub s: Option<Side>,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum MarginMode {
     Normal,
     NoCross,
     StrictIsolated,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct RegisterAsset {
     pub coin: Text,
     pub sz_decimals: u8,
@@ -330,7 +326,7 @@ pub struct RegisterAsset {
     pub margin_mode: MarginMode,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum SetUsdcEvmContract {
     Account { a: Address },
     Flag(bool),
@@ -340,26 +336,26 @@ pub enum SetUsdcEvmContract {
     Other(bool),
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Hip3CrossMarginTradingMode {
     Disabled,
     ReduceOnly,
     Enabled,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum GossipPriorityGasAuctionChange {
     D,
     E { n: NonZeroU64, p: GasAuctionParams },
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum SetGossipPriority {
     G(GossipPriorityGasAuctionChange),
     P { g: u64 },
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct GasAuctionParams {
     pub d: Option<NonZeroU64>,
     pub s: Option<u64>,
@@ -368,7 +364,7 @@ pub struct GasAuctionParams {
 }
 
 #[allow(non_snake_case)]
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct TokenChange {
     pub d: Option<Text>,
     pub D: Option<Text>,
@@ -381,7 +377,7 @@ pub struct TokenChange {
     pub A: Option<Text>,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum ValidatorL1VoteAction {
     D(Text),
     Q(User, bool),
@@ -398,13 +394,13 @@ pub enum ValidatorL1VoteAction {
     },
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Counter {
     B,
     C { i: u64, a: u64 },
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Mode {
     E,
     N,
@@ -413,16 +409,16 @@ pub enum Mode {
 }
 
 /// The target compiles `kkk` and `mmm` separately around one `Mode` serializer.
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct OtherMode(pub Mode);
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct Window {
     pub n: Plain<u64>,
     pub m: NonZeroU64,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct RateCurve {
     pub min_rate: Text,
     pub max_rate: Text,
@@ -431,7 +427,7 @@ pub struct RateCurve {
 }
 
 #[allow(non_snake_case)]
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum SetBole {
     E(bool),
     Reserve {
@@ -485,31 +481,31 @@ pub enum SetBole {
     },
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub struct BoleAmount {
     pub operation: BoleOperation,
     pub token: Index,
     pub amount: Option<DecimalString>,
 }
 
-#[derive(PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub enum VoteGlobalAction {
     A_(Title),
-    B_(u64),
+    B_(Unvalidated<u64>),
     C_(L1Map<Text, u64>),
     D_(Text),
-    E_(u64),
+    E_(Unvalidated<u64>),
     F_(Text),
     G_(RawMarginTable),
     H_(L1Map<Text, u32>),
     J_(L1Map<Text, u8>),
     K_(bool),
     L_(BTreeSet<u32>),
-    M_(u64),
+    M_(Unvalidated<u64>),
     N_(L1Map<Text, bool>),
-    O_(NonZeroU64),
+    O_(Unvalidated<NonZeroU64>),
     P_(L1Map<Text, bool>),
-    Q_(u64),
+    Q_(Unvalidated<u64>),
     R_(L1Map<Hash, bool>),
     S_(L1Map<Address, bool>),
     T_,
@@ -525,7 +521,7 @@ pub enum VoteGlobalAction {
     D(User, bool),
     E(bool),
     F(GasAuctionName, GasAuctionChange),
-    G(u64),
+    G(Unvalidated<u64>),
     H(VaultChange),
     I {
         a: AssetWire,
@@ -552,7 +548,7 @@ pub enum VoteGlobalAction {
         c: CValidator,
     },
     P,
-    Q(Option<u64>),
+    Q(Option<Unvalidated<u64>>),
     R {
         o: Unvalidated<u64>,
         d: Decimal,
@@ -563,12 +559,12 @@ pub enum VoteGlobalAction {
     },
     T(Quantity),
     W(Index),
-    X(u64),
+    X(Unvalidated<u64>),
     Y(bool),
     Z(CValidator, bool),
     Aa_(NodeIp, bool),
-    Bb_(NonZeroU64),
-    Cc_(u64),
+    Bb_(Unvalidated<NonZeroU64>),
+    Cc_(Unvalidated<u64>),
     Dd_(Unvalidated<PerpCoin>, Count),
     Ee_(bool),
     Ff_(Option<Text>),
@@ -581,7 +577,7 @@ pub enum VoteGlobalAction {
         e: bool,
     },
     Ii_(bool),
-    Jj_(u8),
+    Jj_(Unvalidated<u8>),
     Kk_(Quantity),
     Mm_(Quantity),
     Nn_ {
@@ -688,7 +684,7 @@ pub enum VoteGlobalAction {
     },
     Mmm_(OtherMode),
     Nnn_(Option<Quantity>),
-    Ooo_(NonZeroU64),
+    Ooo_(Unvalidated<NonZeroU64>),
     Ppp_(L1Map<PerpCoin, Option<Text>>),
     Qqq_(Option<Window>),
     Rrr_(bool),
