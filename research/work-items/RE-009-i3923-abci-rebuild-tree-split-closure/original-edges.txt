@@ -1,0 +1,30 @@
+ELF virtual addresses; selected instructions around the five resolved relocation fields.
+0x4ca3fe4 0fb78ec2010000 movzx ecx, word ptr [rsi + 0x1c2]
+0x4ca3feb 01c1 add ecx, eax
+0x4ca3fed ffc1 inc ecx
+0x4ca3fef 83f90c cmp ecx, 0xc
+0x4ca3ff2 731c jae 0x4ca4010
+0x4ca3ff4 4c89ff mov rdi, r15
+0x4ca3ff7 e844f1ffff call 0x4ca3140
+0x4ca3ffc 4889c5 mov rbp, rax
+0x4ca4147 4c89642440 mov qword ptr [rsp + 0x40], r12
+0x4ca414c 48896c2448 mov qword ptr [rsp + 0x48], rbp
+0x4ca4151 4c89642450 mov qword ptr [rsp + 0x50], r12
+0x4ca4156 4c89ff mov rdi, r15
+0x4ca4159 e8e2efffff call 0x4ca3140
+0x4ca415e 4989c5 mov r13, rax
+0x4ca44fa 4881c498000000 add rsp, 0x98
+0x4ca4501 5b pop rbx
+0x4ca4502 415c pop r12
+0x4ca4504 415d pop r13
+0x4ca4506 415e pop r14
+0x4ca4508 415f pop r15
+0x4ca450a 5d pop rbp
+0x4ca450b c3 ret
+0x4ca450c 488d3dabefc6fb lea rdi, [rip - 0x4391055]
+0x4ca4513 488d1586607f01 lea rdx, [rip + 0x17f6086]
+0x4ca451a be27000000 mov esi, 0x27
+0x4ca454a ff15e0b18301 call qword ptr [rip + 0x183b1e0]
+0x4ca4550 488d3de1edc6fb lea rdi, [rip - 0x439121f]
+0x4ca4557 488d15f25e7f01 lea rdx, [rip + 0x17f5ef2]
+0x4ca455e be19000000 mov esi, 0x19
