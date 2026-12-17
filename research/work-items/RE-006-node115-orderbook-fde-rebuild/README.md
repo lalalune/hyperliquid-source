@@ -354,9 +354,19 @@ by its `_t<address>` suffix.
   survives because the uninlined `Cell` calls after it have unwind edges that drop it, and the
   common store tail appears, but after the decrement. A generic out-of-line helper over
   `X: HasDepth` that calls `ex.depth()` again after `f(ex)` also keeps the local (969 B, 151
-  lines; copy after the decrement, not split into slices). Inference: the original keeps the
-  response local alive across a MIR call or drop that LLVM later removes; which one is unknown.
-  `variants.py perpreq_variants.json` reruns all 18 spellings. No window is claimed.
+  lines; copy after the decrement, not split into slices). Returning a wrapper of the response
+  (`Option<Resp>` or `Result<Resp, ()>`, niche-packed into the 0x60-byte layout) also keeps the
+  local, because it is moved into a variant field; wrapping it before the decrement
+  (`let res = Some(out); depth -1; res`) reproduces the target order (common store tail, then
+  the decrement) at 919 B / 124 lines with `Failed(Fail)` (130 with `Failed(head, tail)`).
+  Still different: stack slots (the target reuses the request slot for the 32-byte slice and the
+  owned slot for the 48-byte slice; frame 0x168 vs 0x198) and the Result niche test (the target
+  loads word 0 as a scalar, `neg`/`jno`, and reuses it as the failure's first word; ours tests
+  it in memory and copies it inside a 16-byte vector). The sibling `0x2c3cb80` returns the same
+  response inside a 0x80-byte wrapper at +0x10 with the same tail-then-decrement order. Inference:
+  `0x2c3cf30` returns a niche-packed wrapper of the response; its type is unknown (the caller
+  `0x2c3a010` passes its own return slot through). `variants.py perpreq_variants.json` reruns
+  all 29 spellings. No window is claimed.
 - Unmatched, localized only: `0x46a6370` (1260 B, `l1/src/book/book/mod.rs`) computes an
   average fill price of one book side for a notional budget. Observed: it walks the side's
   SmallMap levels in key order (VecDeque of 0x88-B entries or BTreeMap, `Iter::next`
