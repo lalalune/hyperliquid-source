@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 539,062 | 546 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 360,217 | 429 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 276,838 | 613 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 216,161 | 650 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 217,059 | 651 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 365,464 | 466 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 172,681 | 243 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 132,932 | 224 |
@@ -71,13 +71,12 @@ Both complete source and target extents are authenticated. These candidates have
 | node115: rayon join_context closure of the per-asset mark collection: runs the left half through helper 0x29f9d30, then the right half inline or via the stolen job (extent mismatch: built size differs from 1618 B) (0x2951bf0) | risk | 1,618 | 1,218 | Unmatched; no aligned-byte comparison |
 | node115: rayon StackJob execute (SpinLatch, cross-registry path) that runs join closure 0x2951bf0 of the per-asset mark collection (extent mismatch: built size differs from 554 B) (0x2a15d80) | risk | 554 | 543 | Unmatched; no aligned-byte comparison |
 | node115: rayon StackJob execute (LockLatch, cold path from a non-worker thread) that runs join closure 0x2951bf0 of the per-asset mark collection (extent mismatch: built size differs from 432 B) (0x2a17750) | risk | 432 | 690 | Unmatched; no aligned-byte comparison |
-| node115: UserState initial-margin shortfall: balance plus notional minus notional/leverage for cross positions and underwater isolated positions, returning max(0, -total) (extent mismatch: built size differs from 898 B) (0x3bebd70) | risk | 898 | 1,447 | Unmatched; no aligned-byte comparison |
 
 ## Full target coverage
 
-Compared .text: 54,830,991/83,719,936 bytes (65.49335%). Raw-equal positions: 52,825,906/83,719,936 (63.09836%). Whole ELF reproduced: no.
+Compared .text: 54,831,889/83,719,936 bytes (65.49442%). Raw-equal positions: 52,826,736/83,719,936 (63.09935%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 111,288 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 111,289 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -110625,6 +110624,7 @@ Of 135,313 node #115 unwind-index entries, 111,288 start at the address of a com
 | [Consensus bincode_fork Vec<(ConsensusTxHash, Tx)> decoder (0x5824840)](../research/work-items/RE-008-i3926-consensus-bincode-vec-decoders-115/records.json) | `0x5824840..0x5824b5b` | first-party clean-room rebuild | 745/795 (93.71%) |
 | [Consensus bincode_fork Vec<Arc<Block>> decoder (0x5824c60)](../research/work-items/RE-008-i3926-consensus-bincode-vec-decoders-115/records.json) | `0x5824c60..0x5824f18` | first-party clean-room rebuild | 646/696 (92.82%) |
 | [Result<(), ActionError>: outcome deploy rate limit. Err(0x191, "too many outcomes deployed today") when (+0x188).saturating_sub(+0x178) < n; Ok for the zero address; else looks the deployer up in the L1Map<Address, 0x50-byte record> at +0x140 (sorted VecDeque path through VecDeque::binary_search_by 0x4554ae0, BTreeMap path inlined with memcmp) and returns Err(0x191, "too many outcomes deployed today for deployer") when (+0x190).saturating_sub(record+0x38, else 0) < n; Ok tag 0x1a2 (0x3c0a180)](../research/work-items/RE-010-node115-exchange-outcome-deploy-limit/records.json) | `0x3c0a180..0x3c0a35c` | first-party clean-room rebuild | 461/476 (96.85%) |
+| [UserState::initial_shortfall: cross and underwater isolated initial-margin shortfall fold (0x3bebd70)](../research/work-items/RE-007-i3916-risk-initial-shortfall/records.json) | `0x3bebd70..0x3bec0f2` | rustc 1.95.0 post-ThinLTO object (zero-registry offline) | 830/898 (92.43%) |
 | [SpotClearinghouse hold reservation (raise hold_wei while hold+wei fits total_wei) (0x3bf4b00)](../research/work-items/RE-007-node115-risk-spot-hold-reserve/records.json) | `0x3bf4b00..0x3bf4c25` | first-party clean-room rebuild | 270/293 (92.15%) |
 | [SpotClearinghouse keyed refresh (rebuild the u32-keyed map at +0x4d0, then a parallel sweep over user states) (0x3bfa110)](../research/work-items/RE-007-node115-risk-spot-keyed-refresh/records.json) | `0x3bfa110..0x3bfa26e` | first-party clean-room rebuild | 332/350 (94.86%) |
 | [alloc (rustc 1.95.0) VecDeque<(u64, 32-byte row)>::partition_point(|(k, _)| k <= key) instantiated by the margin-table range (0x4550ee0)](../research/work-items/RE-007-node115-risk-margin-table/records.json) | `0x4550ee0..0x4550fc4` | first-party clean-room rebuild | 228/228 (100.00%) |

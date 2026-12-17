@@ -1,0 +1,27 @@
+[package]
+name = "node115-risk-initial-shortfall"
+version = "0.0.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "risk_initial_shortfall"
+path = "src/main.rs"
+
+[workspace]
+members = ["book", "margin", "rows"]
+
+[profile.release]
+opt-level = 3
+codegen-units = 256
+lto = "thin"
+overflow-checks = true
+
+[profile.release.package.rows]
+codegen-units = 4
+
+[dependencies]
+book = { path = "book" }
+margin = { path = "margin" }
+rows = { path = "rows" }
