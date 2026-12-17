@@ -1,0 +1,16 @@
+$ rustc +1.95.0 --version
+rustc 1.95.0 (59807616e 2026-04-14)
+$ python3 verify.py   (two clean builds, compare, byte and symbol controls, call sites, element strings; archives must match)
+0x518a360 214 bytes, 198 / 198 outside 4 operands, {'instruction mismatch': 198, 'linked operand': 16, 'source symbol': 4}
+  call sites ['0x508640a'] in ['node115-w20-serde-json-b-5086350']
+   entry 0x5094fe0 calls 0x51899c0, which loads 'filledtotalSzavgPx'
+0x518a710 214 bytes, 198 / 198 outside 4 operands, {'instruction mismatch': 198, 'linked operand': 16, 'source symbol': 4}
+  call sites ['0x5088caa'] in ['node115-w20-serde-json-b-5088bf0']
+   entry 0x507b950 calls 0x51837d0, which loads 'successstatus'
+0x518a440 484 bytes, 460 / 460 outside 6 operands, {'instruction mismatch': 460, 'linked operand': 24, 'source symbol': 6}
+  call sites ['0x52a7e5b', '0x52b2af8', '0x52b2b29', '0x52b2c2d', '0x52b2c5b'] in ['unregistered FDE 0x52a7b90', 'node115-w20-rmp-serde-c-52b2a30', 'node115-w20-rmp-serde-c-52b2a30', 'node115-w20-rmp-serde-c-52b2a30', 'node115-w20-rmp-serde-c-52b2a30']
+two builds agree; 3 records, 912 bytes
+exit=0
+$ nm -C work/exchange115/order-statuses/a/release/deps/ostat.*.rcgu.o | grep -c "Serialize for ostat::(OrderData|CancelData)>::serialize" defined   (negative result: only the serde_json instances stay out of line; the rmp-serde ones, node 115 0x518a280 and 0x518a630, are built into Compound::serialize_field in this probe)
+      1 0000000000000000 T ostat::_::<impl serde_core::ser::Serialize for ostat::CancelData>::serialize
+      1 0000000000000000 T ostat::_::<impl serde_core::ser::Serialize for ostat::OrderData>::serialize
