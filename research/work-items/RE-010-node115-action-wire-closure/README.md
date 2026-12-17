@@ -11,7 +11,7 @@
 | # | Observed `#115` Source File | Locations | Location FDEs | Binary-Backed Semantics Closed in `src/action-wire` |
 | --- | --- | ---: | ---: | --- |
 | 1 | `l1/src/action/rmp_signable.rs` | 3 (L14:55 ×3) | 3 (`0x36aa9a0`, `0x3c267e0`, `0x421bb70`; `3,430 B`) | `rmp_signable::{connection_id_preimage, connection_id}` (`msgpack || be64(nonce) || (0x00 \| 0x01 || vault) || opt(0x00 || be64(expires))` -> Keccak-256) |
-| 2 | `l1/src/action/user_outcome.rs` | 4 (L55:56 ×2, L59:26 ×2) | 3 (`0x283b5b0`, `0x567c830`, `0x567d220`; `7,623 B`) | `rmp_signable::check_user_outcome_entry` (disabled `0x92` -> blocked `0x193`/subcode `7` -> missing user `0x15`) |
+| 2 | `l1/src/action/user_outcome.rs` | 4 (L55:56 ×2, L59:26 ×2) | 3 (`0x283b5b0`, `0x567c830`, `0x567d220`; `7,623 B`) | `rmp_signable::check_user_outcome_entry` (disabled `0x92` -> blocked `0x193`/subcode `7` -> [vault key hit](../RE-010-i3912-user-outcome-vault-lookup/README.md) `0x15`) |
 | 3 | `l1/src/action/vault_transfer.rs` | 2 (L27:18 ×2) | 3 (`0x283c6b0`, `0x532f980`, `0x532fa40`; `552 B`) | `rmp_signable::fold_action_result` (`0x1a2 -> 0x0e`, else `0x0f` + `0x70`-byte payload copy) |
 | 4 | `l1/src/action/vote_global.rs` | 2 (L1504:40 ×2) | 3 (`0x28cd7a0`, `0x538cd30`, `0x5397b50`; `135,006 B`) | `variants::VOTE_GLOBAL_NICHE_INDEX` (index `20`, niche tag `< 0x86`) + Location witness `0x28d467a` |
 | 5 | `l1/src/action/withdraw3.rs` | 2 (L17:22 ×2) | 3 (`0x246cd10`, `0x59da3e0`, `0x59da4a0`; `552 B`) | `rmp_signable::fold_action_result` (`0x1a2 -> 0x0e`, else `0x0f` + `0x70`-byte payload copy) |

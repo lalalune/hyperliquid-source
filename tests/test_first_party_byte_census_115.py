@@ -42,7 +42,14 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', components)
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
-        self.assertEqual(len(fp_rows), 5327)
+        self.assertEqual(len(fp_rows), 5332)
+        risk = {
+            'node115-risk-first-tier-38b4e20': (0x38b4e20, 346, 330),
+            'node115-risk-oracle-notional-4485840': (0x4485840, 351, 341),
+            'node115-risk-margin-resolver-3c43150': (0x3c43150, 420, 381),
+        }
+        self.assertEqual({r['id']: (r['start'], r['bytes'], r['raw_equal_bytes'])
+                          for r in fp_rows if r['id'] in risk}, risk)
         orderbook = ROOT / 'research/work-items/RE-006-node115-orderbook-fde-rebuild/windows.json'
         rebuilt_ids = {w['id'] for w in json.loads(orderbook.read_text())['windows']}
         for packet in ('RE-011-node115-evm-scaled-precompile-selector-identity',
@@ -64,6 +71,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertIn('net_utils..tcp..asynchronous..RegistryKey', endpoint['symbol'])
         self.assertEqual(endpoint['sha256'], ep['target_body_sha256'])
         rebuilt_ids.add(ep['id'])
+        rebuilt_ids.update(risk)
         bridge = ROOT / 'research/work-items/RE-001-i3917-bridge-abi-and-state-serialize/records.json'
         rebuilt_ids.update(w['id'] for w in json.loads(bridge.read_text())['records']
                            if not w.get('dependency'))
@@ -85,8 +93,8 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertIn('node115-fp-held-identity-154cd10', {r['id'] for r in fp_rows})
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
-        self.assertEqual(len(dep_rows), 73145)
-        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5327)
+        self.assertEqual(len(dep_rows), 73148)
+        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5332)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),
