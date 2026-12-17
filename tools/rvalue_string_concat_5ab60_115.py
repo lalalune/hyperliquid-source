@@ -20,12 +20,10 @@ Path choice, exactly as the branch structure pins it:
   On the insert path the routine performs no such check itself;
   length handling there lives inside _M_replace and is not modelled.
 
-After-states on the append path: a heap lhs is stolen into the
-result and reset to an empty SSO string; an SSO lhs keeps its
-appended bytes (the result is a byte copy, so no double ownership
-arises). On the insert path the rhs is move-constructed into the
-result and is left moved-from; the lhs is untouched.
-In every path the result is SSO exactly when total <= 15.
+After _M_append, the result takes the returned string's representation.
+Both the heap transfer and the inline copy reset lhs to empty SSO.
+On insert, rhs moves into the result and lhs stays untouched.
+The imported library's growth policy is a separate model assumption.
 """
 
 MAX_SIZE = 0x3FFFFFFFFFFFFFFF
@@ -90,32 +88,21 @@ def concat(lhs, rhs):
     lhs_bytes = _bytes_like(lhs["bytes"], "lhs bytes")
     rhs_bytes = _bytes_like(rhs["bytes"], "rhs bytes")
     total = len(lhs_bytes) + len(rhs_bytes)
-    result_bytes = lhs_bytes + rhs_bytes
     lhs_capacity = capacity(lhs)
-    # A heap result carries a real capacity: the insert path
-    # move-constructs rhs (its buffer and capacity survive), the
-    # append path steals lhs's buffer, after _M_append has grown it
-    # when the total does not fit (see _grown_capacity).
-    # rhs capacity stays unread when lhs alone already fits, as the
-    # pinned path choice short-circuits there.
     if total > lhs_capacity:
         rhs_capacity = capacity(rhs)
         if total <= rhs_capacity:
-            result = {"bytes": result_bytes,
-                      "capacity": 0 if total <= SSO_CAPACITY
-                      else rhs_capacity,
-                      "sso": total <= SSO_CAPACITY}
+            result = make_string(lhs_bytes + rhs_bytes,
+                                 0 if rhs["sso"] else rhs_capacity, rhs["sso"])
             return result, "insert", dict(lhs), "moved_from"
-    result = {"bytes": result_bytes,
-              "capacity": 0 if total <= SSO_CAPACITY
-              else _grown_capacity(lhs_capacity, total),
-              "sso": total <= SSO_CAPACITY}
     if total > MAX_SIZE:
         raise LengthError("basic_string::append")
+
+    # 0x5d5abd5 tests the pointer returned by _M_append. A short heap
+    # string keeps its allocation. Both copy paths join at 0x5d5abe9.
     if lhs["sso"] and total <= SSO_CAPACITY:
-        lhs_after = {"bytes": result_bytes, "capacity": 0, "sso": True}
-    elif lhs["sso"]:
-        lhs_after = empty_sso()
+        result = make_string(lhs_bytes + rhs_bytes)
     else:
-        lhs_after = empty_sso()
-    return result, "append", lhs_after, dict(rhs)
+        cap = _grown_capacity(lhs_capacity, total)
+        result = make_string(lhs_bytes + rhs_bytes, cap, False)
+    return result, "append", empty_sso(), dict(rhs)
