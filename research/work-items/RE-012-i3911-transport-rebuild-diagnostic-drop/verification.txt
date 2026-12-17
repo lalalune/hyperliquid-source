@@ -1,0 +1,16 @@
+running 1 test
+test tests::boundaries_and_unwind ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+PASS: 72 target / 73 source bytes, 22 role-normalized instructions; 72 target corruptions and 4 relocation redirects rejected
+Two identical offline objects; target digest, FDE, LSDA and producer chains checked. Extent mismatch; no identity credit.
+
+Command: python3 -B research/work-items/RE-012-i3911-transport-rebuild-diagnostic-drop/replay.py
+make doctor: PASS; make verify: FAIL (pre-existing packet digest mismatch)
+
+verify_packets: Packet file digest mismatch: src/clearinghouse/src/margin_tiers.rs
+make: *** [Makefile:14: verify] Error 1
+
+Python Python 3.12.3
+Capstone 5.0.7; pyelftools 0.33
+GNU objdump (GNU Binutils for Ubuntu) 2.42
