@@ -438,3 +438,88 @@ fn cascade_rejects_an_absent_internal_pivot_before_mutation() {
         })
     ));
 }
+
+/// Bulk construction at 0x3577680 for the sorted run from a position ring.
+/// Build the collection prefix (including its unchanged active count) and
+/// append successful zero-filled allocations in target order. This bounded
+/// path needs at most one internal level. Tags 2 and 3 are iterator markers.
+pub fn bulk_from_sorted(rows: &[(u64, [u8; 64])], active: u64) -> Option<Vec<u8>> {
+    if !(1..=64).contains(&rows.len())
+        || rows.windows(2).any(|w| w[0].0 >= w[1].0)
+        || rows
+            .iter()
+            .any(|(_, row)| !matches!(&row[..4], [0 | 1, 0, 0, 0]))
+    {
+        return None;
+    }
+    let first = 40;
+    let mut image = vec![0; first + CHILDREN];
+    let mut leaf = first;
+    let mut root = first;
+    let mut separators = 0;
+    let mut used = 0;
+    for &(key, row) in rows {
+        let (node, slot) = if used == CAPACITY {
+            if root == first {
+                root = image.len();
+                image.resize(root + INTERNAL, 0);
+                link_child(&mut image, root, 0, first);
+            }
+            leaf = image.len();
+            image.resize(leaf + CHILDREN, 0);
+            separators += 1;
+            link_child(&mut image, root, separators, leaf);
+            used = 0;
+            (root, separators - 1)
+        } else {
+            used += 1;
+            (leaf, used - 1)
+        };
+        let k = node + KEYS + slot * 8;
+        image[k..k + 8].copy_from_slice(&key.to_le_bytes());
+        let pos = node + slot * 64;
+        image[pos..pos + 64].copy_from_slice(&row);
+        set_count(&mut image, node, slot + 1);
+    }
+    // Rotate through the final separator, preserving inactive left slots.
+    let minimum = CAPACITY / 2;
+    if separators != 0 && used < minimum {
+        let left = word(&image, root + CHILDREN + (separators - 1) * 8)? as usize;
+        let take = minimum - used;
+        let pivot = CAPACITY - take;
+        for (base, stride) in [(KEYS, 8), (0, 64)] {
+            let dst = leaf + base;
+            let src = left + base + pivot * stride;
+            let mid = root + base + (separators - 1) * stride;
+            image.copy_within(dst..dst + used * stride, dst + take * stride);
+            image.copy_within(src + stride..src + take * stride, dst);
+            image.copy_within(mid..mid + stride, dst + (take - 1) * stride);
+            image.copy_within(src..src + stride, mid);
+        }
+        set_count(&mut image, left, pivot);
+        set_count(&mut image, leaf, minimum);
+    }
+    image[..8].copy_from_slice(&(1u64 << 63).to_le_bytes());
+    image[8..16].copy_from_slice(&root.to_le_bytes());
+    image[16] = u8::from(root != first);
+    image[24..32].copy_from_slice(&rows.len().to_le_bytes());
+    image[32..40].copy_from_slice(&active.to_le_bytes());
+    Some(image)
+}
+
+#[cfg(test)]
+#[test]
+fn bulk_requires_a_nonempty_sorted_live_run() {
+    let a = (1, [0; 64]);
+    let mut marker = a;
+    marker.1[0] = 3;
+    for rows in [&[][..], &[a, a], &[(2, a.1), a], &[marker], &[a; 65]] {
+        assert!(bulk_from_sorted(rows, 0).is_none());
+    }
+    let rows: Vec<_> = (0..64).map(|i| (i, a.1)).collect();
+    let mut image = bulk_from_sorted(&rows, 7).unwrap();
+    for i in 0..64 {
+        assert_eq!(upsert(&mut image, 8, i, [1; 64]), Ok(Some(a.1)));
+    }
+    assert_eq!(word(&image, 32), Some(7));
+}
