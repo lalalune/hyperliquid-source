@@ -1,0 +1,45 @@
+{
+  "base_commit": "c12acbcf5ea6d31ba3992ce2cf40fe5e6ac8f177",
+  "refreshed_origin_main": "0950eb3690130d187e3066a11819e5fa925b8080",
+  "refresh_command": "git fetch origin main",
+  "unchanged_against_origin_main": [
+    "artifacts/node/115/hl-node",
+    "research/work-items/RE-002-node115-libstdcxx-abi",
+    "research/work-items/RE-002-node115-versioned-imports"
+  ],
+  "baseline_checks": [
+    {
+      "command": "make doctor > work/w46-doctor.log 2>&1",
+      "exit_code": 0,
+      "log_sha256": "081c2e05caa7b36035a8918da9654d8e13f3f8b7e0e5f8cf7079445412f6115d",
+      "log_bytes": 2219,
+      "tail": [
+        "    \"started\": false",
+        "  },",
+        "  \"captured_binaries_executed\": false",
+        "}"
+      ]
+    },
+    {
+      "command": "make verify > work/w46-verify.log 2>&1",
+      "exit_code": 0,
+      "log_sha256": "f7ae77e57a80b5dee8adf5d3e633784cbed3ccba8b00aab7fb7dc6b2440d372e",
+      "log_bytes": 689,
+      "tail": [
+        "python3 tools/verify_imports.py",
+        "Verified 39 imported files and all pinned source repositories.",
+        "python3 tools/verify_packets.py",
+        "Verified 9657 evidence-packet manifests and 70576 entries (1 grandfathered rows reference no committed file)."
+      ]
+    }
+  ],
+  "focused_check": {
+    "command": "python3 research/work-items/RE-001-i11363-w46-elf-verneed-rebuild/replay.py",
+    "exit_code": 0
+  },
+  "not_run": {
+    "full_suite_catalogue": "Coordinator responsibility per assignment",
+    "make reproduce": "No inventory or literal analysis interpreted or changed"
+  },
+  "network": "Only git fetch origin main; no target execution"
+}
