@@ -1,0 +1,13 @@
+
+running 3 tests
+test tests::pivot_exhaustive ... ok
+test tests::ring_slices_exhaustive ... ok
+test tests::selector_layout_and_ownership ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+Target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301; FDE 0x26994a0..0x269974b: 683 bytes / 180 instructions; 61 anchors; 11 mutations rejected
+rustc 1.95.0 (59807616e 2026-04-14)
+3 Rust tests passed; 4 semantic mutants rejected with exit 101; collector is explicitly stubbed
+Two fresh objects identical; complete source symbol 625 bytes / target 683; no masks, no identity claim
+Static target inspection only; original node never executed
