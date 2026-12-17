@@ -38,13 +38,34 @@ pub fn collect(
     assets: &Assets<'_>,
     tiers: &Snapshot<'_>,
 ) -> Result<Batch, Stop> {
+    let mut rows = spans.into_iter().flatten();
+    collect_from(
+        |_| {
+            Ok(rows.next().map(|row| {
+                let key = u64::from_le_bytes(row[..8].try_into().unwrap());
+                (key, row[8..68].try_into().unwrap())
+            }))
+        },
+        view,
+        assets,
+        tiers,
+    )
+}
+
+/// Both loops pull exactly one key/value pair per producer attempt.
+/// The callback receives true only after the first retained response.
+pub fn collect_from<E: From<Stop>>(
+    mut next: impl FnMut(bool) -> Result<Option<(u64, [u8; 60])>, E>,
+    view: View<'_>,
+    assets: &Assets<'_>,
+    tiers: &Snapshot<'_>,
+) -> Result<Batch, E> {
     let mut batch = Batch {
         capacity: 0,
         rows: Vec::new(),
     };
-    for row in spans.into_iter().flatten() {
-        let key = u64::from_le_bytes(row[..8].try_into().unwrap());
-        let position: &[u8; 60] = row[8..68].try_into().unwrap();
+    while let Some((key, value)) = next(!batch.rows.is_empty())? {
+        let position = &value;
         if position[16..24] == [0; 8] {
             continue;
         }
