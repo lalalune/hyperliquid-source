@@ -31,6 +31,7 @@ import struct
 import sys
 from collections import Counter
 from pathlib import Path
+from types import MappingProxyType
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from artifacts import ROOT, check, manifest_item  # noqa: E402
@@ -50,7 +51,7 @@ COMPACT = 0x51addb0
 HASHES_FRAMER = 0x50e5fc0
 QUORUM_FRAMER = 0x50e6fe0
 
-FIXED = {
+FIXED = MappingProxyType({
     # framer 0x50e50b0
     0x50e50ed: 'c6005b',            # mov byte [rax], '['
     0x50e5112: 'e84987eeff',        # call 0x4fcd860 (time)
@@ -82,8 +83,8 @@ FIXED = {
     0x4e3ff5c: 'e84f512a00',        # visor_abci_states: call 0x50e50b0
     0x4e3a8dc: 'e8dfb62a00',        # abci_hashes (#6034): call 0x50e5fc0
     0x4e3a15c: 'e87fce2a00',        # abci_digest_quorum (#6033): call 0x50e6fe0
-}
-RELOCATIONS = {0x64df6f0: 0x1680500, 0x64e1158: 0x1628bc0, 0x64e1160: 0x162a760}
+})
+RELOCATIONS = MappingProxyType({0x64df6f0: 0x1680500, 0x64e1158: 0x1628bc0, 0x64e1160: 0x162a760})
 
 
 def fixed(data, va, expect):
@@ -124,6 +125,17 @@ def extents(fdes):
 
 
 def bind(data, fdes):
+    # The image is the captured binary and the FDEs its frame extents:
+    # a mutable image could change under the checks, and a torn FDE
+    # record would crash inside the frame lookup instead of being
+    # refused as changed evidence.
+    if type(data) is not bytes:
+        raise ValueError('image is not exact bytes')
+    if type(fdes) not in (list, tuple):
+        raise ValueError('fdes is not a list or tuple of records')
+    for fde in fdes:
+        if type(fde) is not dict or type(fde.get('start')) is not int or type(fde.get('end')) is not int:
+            raise ValueError('fde record is not an exact start/end record')
     for va, expect in FIXED.items():
         fixed(data, va, expect)
     rel = relative_relocations(data)
@@ -153,6 +165,13 @@ def bind(data, fdes):
         if by_fn.get(bare) != 'other' or TIME_WRITER in callees(code, base, *find(bare)):
             raise ValueError('bare framer changed')
     time_calls = direct_call_sites(code, base, TIME_WRITER)
+    # Pin the census this packet reports: 96 line-writer call sites in
+    # 96 functions (21 time-framed, 39 bracket-no-time, 36 other) and
+    # 27 direct calls to the time writer. Without this a missing or
+    # extra caller passed bind and silently rewrote the packet.
+    if (len(sites), len(fns), dict(sorted(classes.items())), len(time_calls)) != \
+            (96, 96, {'bracket_no_time': 39, 'other': 36, 'time_framed': 21}, 27):
+        raise ValueError('line-writer census changed')
 
     return {
         'target': RELATIVE,
