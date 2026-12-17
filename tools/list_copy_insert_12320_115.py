@@ -167,7 +167,19 @@ class ListCopyInsert:
         temp = []          # temp list nodes, in link order
         copied = 0
         cur = first
+        seen = set()
         while True:
+            if cur in seen:
+                # Model-side guard promised above: next pointers
+                # are deterministic, so revisiting a source node
+                # before reaching last means the chain cycles and
+                # would allocate forever. Clean up like the
+                # allocation-failure landing pad and raise.
+                for built in temp:
+                    self.free(built, NODE)
+                raise ListCopyInsertError(
+                    "source chain cycles before reaching last")
+            seen.add(cur)
             try:
                 node = self.alloc(NODE)
             except Exception:
