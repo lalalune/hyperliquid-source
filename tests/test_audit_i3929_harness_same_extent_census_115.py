@@ -46,6 +46,29 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
         for digest, rel in entries:
             self.assertEqual(_sha((PACKET / rel).read_bytes()), digest, rel)
 
+    def test_named_peer_evidence_preserves_failed_candidates(self):
+        registry = byte_progress.load_registry(ROOT)
+        text = next(s for s in self.mod.sections(self.target) if s["name"] == ".text")
+
+        def replay():
+            return self.mod.reviewed_peers(registry, self.doc, self.bodies, self.target, text)
+
+        checked = replay()
+        self.assertEqual(len(checked), 31)
+        original = {r["start"]: r for r in self.doc["records"]}
+        changed = [r for r in checked.values() if r["source_body_sha256"] != original[r["start"]]["source_body_sha256"]]
+        self.assertEqual((len(changed), len({r["start"] for r in changed})), (23, 20))
+        self.assertTrue(all(not original[r["start"]]["relocation_qualified"] for r in changed))
+        owner, = [w for w in registry["windows"] if w["id"] == "node115-i3929-hse-176bce0"]
+        owner["source"]["body_sha256"] = "0" * 64
+        with self.assertRaises(AssertionError):
+            replay()
+        owner["source"]["body_sha256"] = original[owner["start"]]["source_body_sha256"]
+        path = "research/work-items/RE-002-node115-deps-wave-alloy-serde/bodies.bin"
+        registry["evidence_sha256"][path] = "0" * 64
+        with self.assertRaises(AssertionError):
+            replay()
+
     def test_counts_match_log(self):
         d = self.doc
         self.assertEqual((d["window_count"], d["total_bytes"]), (1482, 370491))

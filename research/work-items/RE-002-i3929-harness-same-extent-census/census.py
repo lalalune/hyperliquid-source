@@ -179,7 +179,68 @@ def check_location_proof(data: bytes, text: dict, loc_by_va: dict, start: int, r
     return sorted(set(locs))
 
 
-def load_occupied_intervals():
+def reviewed_peers(registry, doc, bodies, data, text):
+    """Replay the specific compiler comparisons listed for the original census."""
+    pins = registry["evidence_sha256"]
+
+    def pinned(path):
+        raw = (ROOT / path).read_bytes()
+        assert sha(raw) == pins[path], path
+        return raw
+
+    assert sha(bodies) == pins[f"{PACKET_REL}/bodies.bin"]
+    assert doc == json.loads(pinned(f"{PACKET_REL}/census.json"))
+    owners = {w["id"]: w for w in registry["windows"] if w["id"].startswith(WINDOW_PREFIX)}
+    originals = {w["start"]: w for w in doc["records"]}
+    checked = {}
+    lines = ["packet\tindex\tstart\tend\ttarget_sha256\thse_sha256\tpeer_sha256\t"
+             "hse_equal\tpeer_equal\thse_non_relocation_differences"]
+    for packet, indices in (
+        ("RE-001-node115-foundation-worker", (22, 25)),
+        ("RE-001-node115-foundation-handoff", (2,)),
+        ("RE-002-node115-deps-wave-alloy-serde", (
+            2, 3, 14, 18, 20, 139, 141, 156, 168, 172, 173, 184,
+            191, 196, 197, 198, 199, 200, 201, 213, 244, 249, 250, 256)),
+        ("RE-009-node115-archive-value-ownership", (14, 28, 31, 34)),
+    ):
+        directory = f"research/work-items/{packet}/"
+        binary = packet == "RE-002-node115-deps-wave-alloy-serde"
+        path = directory + ("census.json" if binary else "records.json")
+        peer = json.loads(pinned(path))
+        assert peer["target_sha256"] == TARGET_SHA256
+        source = pinned(directory + "bodies.bin") if binary else bytes.fromhex(
+            pinned(directory + "rebuilt.hex").decode("ascii"))
+        for index in indices:
+            row = peer["records"][index]
+            start, end = row["start"], row["end"]
+            original = originals[start]
+            assert end == original["end"]
+            offset = text["offset"] + start - text["address"]
+            target = data[offset:offset + end - start]
+            assert sha(target) == original["target_body_sha256"] == row["target_body_sha256"]
+            off, pos = original["source_offset"], row["source_offset"]
+            old = bodies[off:off + end - start]
+            new = source[pos:pos + end - start]
+            assert sha(old) == original["source_body_sha256"] and sha(new) == row["source_body_sha256"]
+            before = compare(old, target, original["relocations"])
+            after = compare(new, target, row["relocations"])
+            assert after["relocation_qualified"] and after["raw_equal_bytes"] == row.get("comparison", row)["raw_equal_bytes"]
+            failures = before["non_relocation_difference_offsets"]
+            assert failures == [i for i, (a, b) in enumerate(zip(old, new)) if a != b]
+            lines.append("\t".join(map(str, (packet, index, hex(start), hex(end), sha(target), sha(old), sha(new),
+                                             before["raw_equal_bytes"], after["raw_equal_bytes"],
+                                             ",".join(map(str, failures)) or "-"))))
+            # No exemption for new windows, new evidence or a changed owner.
+            owner = owners.get(original["id"])
+            if owner is not None:
+                assert owner["target"] == "node115" and (owner["start"], owner["end"]) == (start, end)
+                assert owner["target_body_sha256"] == sha(target) and owner["source"]["body_sha256"] == sha(old)
+                checked[ROOT / path, index] = row
+    assert lines == (HERE / "peer-comparisons.tsv").read_text().splitlines()
+    return checked
+
+
+def load_occupied_intervals(checked=None):
     intervals = []
     bw = json.loads((ROOT / "research/byte-windows.json").read_text())
     placements = own_placements(ROOT, bw, WINDOW_PREFIX)
@@ -208,7 +269,9 @@ def load_occupied_intervals():
             rows = d
         if not rows:
             continue
-        for w in rows:
+        for index, w in enumerate(rows):
+            if checked and checked.get((p, index)) == w:
+                continue
             if is_target_disassembly(w):
                 continue
             s = w.get("start", w.get("start_va"))
@@ -447,9 +510,11 @@ def verify():
     assert sha(bodies) == doc["bodies_sha256"]
     text, loc_by_va, _, fde_by_start = load_node115_elf(data)
     t_va, t_off = text["address"], text["offset"]
-    occupied = load_occupied_intervals()
+    registry = load_registry(ROOT)
+    checked = reviewed_peers(registry, doc, bodies, data, text)
+    occupied = load_occupied_intervals(checked)
     registered, held = {}, {}
-    for w in load_registry(ROOT)["windows"]:
+    for w in registry["windows"]:
         if w.get("target") == "node115":
             registered.setdefault(w["id"], (w["start"], w["end"]))
             held.setdefault((w["start"], w["end"]), set()).add(w["id"])

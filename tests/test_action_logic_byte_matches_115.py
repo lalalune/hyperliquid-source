@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+import copy
 import hashlib
 import json
+import runpy
 import subprocess
 import sys
 import unittest
@@ -34,6 +36,34 @@ class TestActionLogicByteMatches115(unittest.TestCase):
         self.assertIn("17/17 relocation-qualified, 3426 B (3082 raw-equal, 1 100%-raw", proc.stdout)
         self.assertIn("l1-shared 7w/2023B, action-wire 10w/1403B", proc.stdout)
         self.assertIn("5/5 negative controls rejected", proc.stdout)
+
+    def test_nonce_cross_check_has_one_owner_and_no_second_claim(self) -> None:
+        verify = runpy.run_path(str(PACKET_DIR / "verify.py"))
+        claims = verify["_nonce_claims"]
+        windows = json.loads((PACKET_DIR / "records.json").read_bytes())["windows"]
+        nonce = PACKET_DIR.parent / "RE-010-node115-l1-shared-nonce-set-byte-matches"
+        doc = json.loads((nonce / "records.json").read_bytes())
+        registry = verify["bp"].load_registry(REPO)["windows"]
+        owners = [w for w in registry if w["start"] == 0x4227D30]
+        self.assertEqual(len(owners), 1)
+        wrong_source = copy.deepcopy(owners[0])
+        wrong_source.get("prior_candidate", wrong_source)["source"]["body_sha256"] = "0" * 64
+        for bad in ([], owners * 2, [wrong_source]):
+            with self.assertRaisesRegex(AssertionError, "unverified nonce decoder"):
+                claims(doc, windows, bad)
+        for key in ("id", "start", "target_body_sha256", "source_body_sha256", "relocations"):
+            damaged = copy.deepcopy(doc)
+            damaged["sibling"][key] = [] if key == "relocations" else 0
+            with self.subTest(key=key), self.assertRaisesRegex(AssertionError, "unverified nonce decoder"):
+                claims(damaged, windows, registry)
+        doc["records"].append(copy.deepcopy(doc["sibling"]))
+        doc["sibling"]["nested"] = {"start": 0x4227D31, "size": 8}
+        intervals = []
+        verify["_collect_json_intervals"](claims(doc, windows, registry), intervals)
+        self.assertCountEqual(intervals, [
+            (0x2923C30, 0x2923D91), (0x5B07C50, 0x5B07DB1),
+            (0x4227D30, 0x4227E81), (0x4227D31, 0x4227D39),
+        ])
 
     def test_records_attribution_and_licenses(self) -> None:
         records = json.loads((PACKET_DIR / "records.json").read_text(encoding="utf-8"))
