@@ -133,8 +133,7 @@ def names_only(window):
 
 
 def main(root):
-    frozen = HERE / 'previous.json'
-    registry = json.loads((frozen if frozen.exists() else ROOT / 'research/byte-windows.json').read_text())
+    registry = json.loads((HERE / 'previous.json').read_text())
     wanted = collections.defaultdict(list)
     for window in registry['windows']:
         if window['component'] in COMPONENTS and not window.get('dependency') and window.get('relocations') \
