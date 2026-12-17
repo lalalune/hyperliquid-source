@@ -19,7 +19,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 206,980 | 244 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 73,642 | 330 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 130,037 | 464 |
-| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 132,853 | 577 |
+| [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 133,538 | 578 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 88,955 | 344 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 49,782 | 171 |
 | [Vaults and subaccounts](COMPONENTS.md#vaults) | 3/4 | 75% | 48,278 | 155 |
@@ -73,9 +73,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 36,320,551/83,719,936 bytes (43.38340%). Raw-equal positions: 35,578,050/83,719,936 (42.49651%). Whole ELF reproduced: no.
+Compared .text: 36,321,236/83,719,936 bytes (43.38421%). Raw-equal positions: 35,578,668/83,719,936 (42.49725%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 90,133 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 90,134 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -8922,6 +8922,7 @@ Of 135,313 node #115 unwind-index entries, 90,133 start at the address of a comp
 | [Oracle prices as decimals, Vec::from_iter](../research/work-items/RE-007-node115-oracle-decimal/records.json) | `0x5b99870..0x5b99c7e` | first-party clean-room rebuild | 953/1,038 (91.81%) |
 | [#115 oracle and book prices of one asset as decimals, View::prices](../research/work-items/RE-007-node115-asset-decimals/records.json) | `0x22e4810..0x22e4c7f` | first-party clean-room rebuild | 1,037/1,135 (91.37%) |
 | [#115 oracle and book prices of one asset as decimals, View::prices](../research/work-items/RE-007-node115-asset-decimals/records.json) | `0x5361cb0..0x536211f` | first-party clean-room rebuild | 1,040/1,135 (91.63%) |
+| [#115 unset rows, one per oracle kind, Vec::from_iter](../research/work-items/RE-007-node115-oracle-kind-rows/records.json) | `0x3db4e40..0x3db50ed` | first-party clean-room rebuild | 618/685 (90.22%) |
 | [serde Visitor::expecting (enum TransactionWire) (0x22f5c20)](../research/work-items/RE-005-node115-bincode-fork-residual-reloc-placements/linked-comparison.json) | `0x22f5c20..0x22f5c39` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum TransactionWire) (0x44dc0f0)](../research/work-items/RE-005-node115-bincode-fork-residual-reloc-placements/linked-comparison.json) | `0x44dc0f0..0x44dc109` | first-party clean-room rebuild | 25/25 (100.00%) |
 | [serde Visitor::expecting (enum TransactionWire) (0x5b09810)](../research/work-items/RE-005-node115-bincode-fork-residual-reloc-placements/linked-comparison.json) | `0x5b09810..0x5b09829` | first-party clean-room rebuild | 25/25 (100.00%) |
