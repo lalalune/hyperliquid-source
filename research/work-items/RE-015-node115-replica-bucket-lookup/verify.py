@@ -185,10 +185,28 @@ def data_bytes(e: Elf, va: int, syms) -> tuple[bytes, list[dict]]:
     return bytes(raw), ptrs
 
 
+EMIT_RELOCS = "-C link-arg=-Wl,--emit-relocs"
+
+
+def text_relocations(data: bytes, va: int, n: int) -> list[dict]:
+    """Linker-emitted .rela.text records (--emit-relocs) whose field lies in [va, va+n)."""
+    elf = ELFFile(io.BytesIO(data))
+    sec = elf.get_section_by_name(".rela.text")
+    require(sec is not None, "harness link has no .rela.text (build without --emit-relocs?)")
+    symtab = elf.get_section(sec["sh_link"])
+    rows = []
+    for r in sec.iter_relocations():
+        off = r["r_offset"]
+        if va <= off < va + n:
+            rows.append(dict(offset=off - va, width=4, kind=r["r_info_type"], addend=r["r_addend"],
+                             symbol=symtab.get_symbol(r["r_info_sym"]).name))
+    return sorted(rows, key=lambda x: x["offset"])
+
+
 def build() -> None:
     harness = HERE / "harness"
     tdir = Path(os.environ.get("RE015_BUCKET_TARGET_DIR", Path(tempfile.gettempdir()) / "re015-replica-bucket-target"))
-    env = dict(os.environ, CARGO_TARGET_DIR=str(tdir))
+    env = dict(os.environ, CARGO_TARGET_DIR=str(tdir), RUSTFLAGS=EMIT_RELOCS)
     subprocess.run(["cargo", "+1.95.0", "build", "--release", "--offline", "--locked", "-q"], cwd=harness, env=env, check=True)
     data = (tdir / "release" / "app").read_bytes()
     e = Elf(data)
@@ -215,6 +233,8 @@ def build() -> None:
             o.update(d)
             o.pop("target")
         out[key] = dict(symbol=name, size=n, sha256=sha(code), operands=ops)
+        if key == "fn":
+            out[key]["relocations"] = text_relocations(data, va, n)
     (HERE / "ours.bin").write_bytes(blobs["fn"])
     (HERE / "ours.json").write_text(json.dumps(out, indent=1) + "\n")
     print("build: fn", out["fn"]["symbol"], out["fn"]["size"], "B sha256", out["fn"]["sha256"])
@@ -321,7 +341,7 @@ def check_data(node: Elf, o: dict, nd: dict, force_text: str) -> str:
     return "data %s %s: %s" % (nd["section"], hex(va), what)
 
 
-def analyze() -> tuple[dict, bytes]:
+def analyze() -> dict:
     data = (ROOT / TARGET_REL).read_bytes()
     require(sha(data) == TARGET_SHA256, "target sha256 mismatch")
     node = Elf(data)
@@ -337,7 +357,6 @@ def analyze() -> tuple[dict, bytes]:
     labels = registry_labels()
     force_text = (ROOT / FORCE_RECORDS).read_text()
     rows = []
-    linked = bytearray(ours)
     for o, n in zip(oo, no):
         nd = describe(node, n["target"], FN_VA, FN_END)
         require(nd["region"] == o["region"], "operand +%d region %s != ours %s" % (o["off"], nd["region"], o["region"]))
@@ -354,34 +373,38 @@ def analyze() -> tuple[dict, bytes]:
             sym = node.plt_symbol(n["target"])
             require(sym == o["symbol"], "PLT symbol %r != ours %r" % (sym, o["symbol"]))
             how = "PLT %s -> %s" % (hex(n["target"]), sym)
-        ins_end = FN_VA + n["field"] + 4
-        linked[n["field"]:n["field"] + 4] = struct.pack("<i", n["target"] - ins_end)
         rows.append(dict(off=o["off"], field=o["field"], mnem=o["mnem"], region=o["region"], ours_symbol=o.get("symbol"), node_target=hex(n["target"]), check=how))
-    require(bytes(linked) == code, "placed bytes differ from node")
+    relocs = [dict(offset=r["offset"], width=r["width"], kind=r["kind"], addend=r["addend"], symbol=r["symbol"])
+              for r in ours_meta["fn"]["relocations"]]
+    external = sorted(o["field"] for o in oo if o["region"] != "internal")
+    require([r["offset"] for r in relocs] == external,
+            "harness .rela.text fields %s != external operand fields %s" % ([r["offset"] for r in relocs], external))
+    cmp = byte_progress.compare(ours, code, relocs)
+    require(cmp["relocation_qualified"], "non-relocation bytes differ: %s" % cmp["non_relocation_difference_offsets"])
     rec = dict(
         target=TARGET_REL, target_sha256=TARGET_SHA256,
         function=dict(start=hex(FN_VA), end=hex(FN_END), size=FN_END - FN_VA, node_sha256=sha(code),
                       ours_symbol=ours_meta["fn"]["symbol"], ours_sha256=sha(ours), masked_equal=True,
-                      operands=len(rows), linked_sha256=sha(bytes(linked)), linked_equals_node=True),
+                      operands=len(rows), relocation_fields=len(relocs), raw_equal_bytes=cmp["raw_equal_bytes"],
+                      relocation_qualified=True),
+        relocations=relocs,
         operands=rows,
     )
-    return rec, bytes(linked)
+    return rec
 
 
 def main() -> None:
     if "--build" in sys.argv:
         build()
-    rec, linked = analyze()
+    rec = analyze()
     text = json.dumps(rec, indent=1) + NL
     if "--check" in sys.argv:
         require((HERE / "records.json").read_text() == text, "records.json drift")
-        require((HERE / "linked.bin").read_bytes() == linked, "linked.bin drift")
-        print("check: records.json and linked.bin reproduce")
+        print("check: records.json reproduces")
     else:
         (HERE / "records.json").write_text(text)
-        (HERE / "linked.bin").write_bytes(linked)
     f = rec["function"]
-    print("fn %s..%s %d B masked_equal=%s operands=%d linked_equals_node=%s" % (f["start"], f["end"], f["size"], f["masked_equal"], f["operands"], f["linked_equals_node"]))
+    print("fn %s..%s %d B masked_equal=%s operands=%d relocation_fields=%d raw_equal_bytes=%d relocation_qualified=%s" % (f["start"], f["end"], f["size"], f["masked_equal"], f["operands"], f["relocation_fields"], f["raw_equal_bytes"], f["relocation_qualified"]))
     for r in rec["operands"]:
         print("  +%d %s %s: %s" % (r["off"], r["mnem"], r["region"], r["check"]))
 
