@@ -1,6 +1,8 @@
-//! #115 open-order cap 0x2a82220 (914 B) with the compact user volume fold
-//! inlined. Threshold: 1000 + min(scaled / 500_000_000, 4000), flat 10_000
-//! for the eight predicate addresses. The fold helpers repeat
+//! #115 open-order caps: 0x2a82220 (914 B, count lookup 0x2a8a770 out of line)
+//! and 0x5495210 / 0x5495680 (1121 B each, count lookup inlined; state
+//! layouts differ only in the perp list +0x7c8 / +0x1338 and the count map
+//! +0x968 / +0x14d8). Threshold: 1000 + min(scaled / 500_000_000, 4000),
+//! flat 10_000 for the eight predicate addresses. The fold helpers repeat
 //! `volume_fold.rs`; the maps implement only the lookup contract.
 use std::collections::HashMap;
 use std::sync::LazyLock;
@@ -145,18 +147,38 @@ impl std::borrow::Borrow<Address> for SpotKey {
 }
 
 #[repr(C)]
+#[derive(Default)]
 pub struct OpenRow {
     before: [u64; 4],
     pub count: u64,
+    after: [u64; 3],
 }
 
-/// Stand-in for the open-order count lookup 0x2a8a770 (an index map at
-/// state +0x968 with a lazy default row). Only its call contract matters here.
-#[inline(never)]
-fn open_row<'a>(maps: &'a VolumeMaps<116>, user: &Address) -> &'a OpenRow {
-    static EMPTY_ROW: OpenRow = OpenRow { before: [0; 4], count: 0 };
-    std::hint::black_box((maps, user));
-    std::hint::black_box(&EMPTY_ROW)
+/// Lazy default count row, reached through the GOT slot 0x64e71a8 (Once state +0x40).
+pub static COUNT_DEFAULT: LazyLock<OpenRow> = LazyLock::new(OpenRow::default);
+
+#[repr(align(4))]
+pub struct CountKey(pub Address);
+
+/// Stand-in for the count index map; `get` stands for 0x4ef4480.
+pub struct CountMap {
+    rows: HashMap<Address, OpenRow>,
+}
+
+impl CountMap {
+    #[inline(never)]
+    fn get(&self, key: &CountKey) -> Option<&OpenRow> {
+        std::hint::black_box(key);
+        self.rows.get(&key.0)
+    }
+}
+
+/// The count map sits 50 words after the perp list in both layouts.
+#[repr(C)]
+pub struct CapState<const GAP: usize> {
+    pub maps: VolumeMaps<GAP>,
+    mid: [u64; 50],
+    pub counts: CountMap,
 }
 
 #[repr(C)]
@@ -233,12 +255,34 @@ pub fn is_privileged(user: &Address) -> bool {
     FLAT_CAP_USERS.contains(user)
 }
 
-/// Open-order cap 0x2a82220 (914 B). The mutable borrow of the actor keeps
-/// rustc MIR jump threading from duplicating the count lookup per variant,
-/// which the target does not do; with a shared borrow the build is 994 B.
-pub fn check_open_order_cap(maps: &VolumeMaps<116>, actor: &mut Actor) -> Result<(), OrderError> {
+impl CountMap {
+    pub fn new(rows: HashMap<Address, OpenRow>) -> Self {
+        Self { rows }
+    }
+}
+
+impl<const GAP: usize> CapState<GAP> {
+    pub fn new(maps: VolumeMaps<GAP>, counts: CountMap) -> Self {
+        Self { maps, mid: [0; 50], counts }
+    }
+}
+
+impl OpenRow {
+    pub fn with_count(count: u64) -> Self {
+        Self { count, ..Self::default() }
+    }
+}
+
+/// Shared body. The mutable borrow of the actor keeps rustc MIR jump threading
+/// from duplicating the count lookup per actor variant, which the target does
+/// not do. The block-scoped key lets its stack slot be reused (+0x30).
+#[inline(always)]
+fn cap<const GAP: usize>(state: &CapState<GAP>, actor: &mut Actor) -> Result<(), OrderError> {
     let user = *actor.address();
-    let count = open_row(maps, &user).count;
+    let count = {
+        let key = CountKey(user);
+        state.counts.get(&key).unwrap_or(&COUNT_DEFAULT).count
+    };
     if count < 1000 || matches!(actor, Actor::Agent(a) if a.exempt) || user == [0xff; 20] {
         return Ok(());
     }
@@ -252,13 +296,53 @@ pub fn check_open_order_cap(maps: &VolumeMaps<116>, actor: &mut Actor) -> Result
         10_000
     } else {
         let spot_key = SpotKey(user);
-        let (scaled, _) = fold(maps, &user, &spot_key);
+        let (scaled, _) = fold(&state.maps, &user, &spot_key);
         1000 + (scaled / 500_000_000).min(4000)
     };
     if count >= limit { return Err(OrderError::TooManyOpenOrders); }
     Ok(())
 }
 
+/// Open-order cap 0x5495210 (perp list +0x7c8, count map +0x968).
+pub fn cap_compact(state: &CapState<116>, actor: &mut Actor) -> Result<(), OrderError> {
+    cap(state, actor)
+}
+
+/// Open-order cap 0x5495680 (perp list +0x1338, count map +0x14d8).
+pub fn cap_extended(state: &CapState<482>, actor: &mut Actor) -> Result<(), OrderError> {
+    cap(state, actor)
+}
+
+/// Count lookup 0x2a8a770: the same lookup as in `cap`, kept out of line.
+#[inline(never)]
+fn open_row<'a>(state: &'a CapState<116>, user: &Address) -> &'a OpenRow {
+    let key = CountKey(*user);
+    state.counts.get(&key).unwrap_or(&COUNT_DEFAULT)
+}
+
+/// Open-order cap 0x2a82220 (914 B) calling the out-of-line count lookup.
+pub fn check_open_order_cap(state: &CapState<116>, actor: &mut Actor) -> Result<(), OrderError> {
+    let user = *actor.address();
+    let count = open_row(state, &user).count;
+    if count < 1000 || matches!(actor, Actor::Agent(a) if a.exempt) || user == [0xff; 20] {
+        return Ok(());
+    }
+    let blocked = match actor {
+        Actor::Other(_) => true,
+        Actor::Agent(a) => a.restricted,
+        Actor::Direct { order, .. } => order.reduce_only || order.side != 2,
+    };
+    if blocked { return Err(OrderError::TooManyOpenOrders); }
+    let limit = if is_privileged(&user) {
+        10_000
+    } else {
+        let spot_key = SpotKey(user);
+        let (scaled, _) = fold(&state.maps, &user, &spot_key);
+        1000 + (scaled / 500_000_000).min(4000)
+    };
+    if count >= limit { return Err(OrderError::TooManyOpenOrders); }
+    Ok(())
+}
 
 #[cfg(test)]
 mod tests {
@@ -273,13 +357,13 @@ mod tests {
         assert_eq!(offset_of!(Order, side), 0x19);
         assert_eq!(offset_of!(Order, reduce_only), 0x31);
         assert_eq!(offset_of!(OpenRow, count), 0x20);
+        assert_eq!(size_of::<OpenRow>(), 0x40);
         assert_eq!(size_of::<Actor>(), 0x20);
-        assert_eq!(offset_of!(VolumeMaps<116>, perps), 0x7c0);
-    }
-
-    #[test]
-    fn result_size() {
         assert_eq!(size_of::<Result<(), OrderError>>(), 24);
+        assert_eq!(offset_of!(CapState<116>, counts), 0x968);
+        assert_eq!(offset_of!(CapState<482>, counts), 0x14d8);
+        assert_eq!(offset_of!(CapState<116>, maps) + offset_of!(VolumeMaps<116>, perps), 0x7c0);
+        assert_eq!(offset_of!(VolumeMaps<482>, perps), 0x1330);
     }
 
     #[test]
@@ -290,10 +374,32 @@ mod tests {
         assert!(!is_privileged(&[0xff; 20]));
     }
 
+    fn state(user: Address, count: u64, scaled: u64) -> CapState<116> {
+        let mut spot = HashMap::new();
+        let mut row = SpotVolume::default();
+        row.scaled = scaled;
+        spot.insert(user, row);
+        let mut rows = HashMap::new();
+        rows.insert(user, OpenRow::with_count(count));
+        CapState::new(VolumeMaps::new(spot, vec![]), CountMap::new(rows))
+    }
+
     #[test]
-    fn below_floor_passes() {
-        let maps = VolumeMaps::new(HashMap::new(), vec![]);
-        let mut actor = Actor::Other([1; 20]);
-        assert!(check_open_order_cap(&maps, &mut actor).is_ok());
+    fn thresholds() {
+        let user = [7; 20];
+        let other = Actor::Other(user);
+        let mut a = Actor::Other(user);
+        assert!(check_open_order_cap(&state(user, 999, 0), &mut a).is_ok());
+        assert!(cap_compact(&state(user, 999, 0), &mut a).is_ok());
+        assert!(cap_compact(&state(user, 1000, 0), &mut a).is_err());
+        let order = Order { before: [0; 0x19], side: 2, mid: [0; 0x17], reduce_only: false };
+        let mut d = Actor::Direct { address: user, order: &order };
+        assert!(cap_compact(&state(user, 1000, 0), &mut d).is_err());
+        assert!(cap_compact(&state(user, 1000, 500_000_000), &mut d).is_ok());
+        assert!(check_open_order_cap(&state(user, 5000, u64::MAX), &mut d).is_err());
+        assert!(check_open_order_cap(&state(user, 4999, u64::MAX), &mut d).is_ok());
+        let mut ff = Actor::Other([0xff; 20]);
+        assert!(cap_compact(&state([0xff; 20], 10_000, 0), &mut ff).is_ok());
+        let _ = other;
     }
 }
