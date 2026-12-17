@@ -133,6 +133,11 @@ is claimed, and no progress gate or shared inventory is changed.
 - `RE-010-node115-exchange-annotation` and `RE-010-node115-dex-disable-precedence`:
   different semantic projections of the direct dispatcher family.
 - `RE-001-node115-loc-edge-55b92a2`: prior clearinghouse error-edge evidence.
+- Final fetch also adds `RE-010-i3920-dex-registry-ownership-annotation-state-projection`.
+  Its README was reviewed directly from origin/main: it independently traces
+  registry and annotation-store receivers in both copies, but explicitly leaves
+  original module ownership unresolved. Those selected-path projections are
+  prior work, not new claims of this packet.
 
 These relevant prior records and parser files have no differences between the
 working baseline and the fetched origin/main used for review. The next needed
