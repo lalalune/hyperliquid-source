@@ -130,6 +130,7 @@ fn failure(error: &SetBoleError) -> String {
     match error {
         SetBoleError::AmountOutOfRange(value) => format!("340:{value}"),
         SetBoleError::NoReserve => "241:0".into(),
+        SetBoleError::IndexTooLow => "241:11".into(),
         SetBoleError::Vote(ReserveVoteError::Rejected) => "241:12".into(),
         SetBoleError::Vote(error) => error.status().unwrap().to_string(),
     }
@@ -186,7 +187,7 @@ fn reserves() -> BTreeMap<u64, Reserve> {
 
 #[test]
 fn votes_match_the_target() {
-    let ((meta, token_spots), reserves) = (spot_meta(), reserves());
+    let ((meta, token_spots), mut reserves) = (spot_meta(), reserves());
     let prices = BTreeMap::new();
     let spot = SpotView {
         meta: &meta,
@@ -199,7 +200,7 @@ fn votes_match_the_target() {
         // Flags start as the opposite of the value voted for.
         let flag = f[1] == "0";
         let mut after = settings(flag);
-        let result = vote(f[0], f[1]).apply(&mut after, &spot, &reserves);
+        let result = vote(f[0], f[1]).apply(&mut after, &spot, &mut reserves, &mut BTreeMap::new());
         assert_eq!(
             writes(&after, flag),
             if f[0] == "5" { "-" } else { f[3] },

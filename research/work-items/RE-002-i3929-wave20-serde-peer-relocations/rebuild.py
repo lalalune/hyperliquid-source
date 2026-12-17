@@ -215,6 +215,19 @@ def rebuild(registry_file):
     rel_reg = str(registry_file.resolve().relative_to(ROOT.resolve()))
     doc = load_registry(ROOT, rel_reg)
     registry = {w["start"]: w for w in doc["windows"] if w["target"] == "node115"}
+    # Replay the original witness partition even after the independent
+    # deps-wave-serde placements supersede some of its compiler inputs.
+    archive = "research/work-items/RE-002-node115-deps-wave-serde/previous.json"
+    if archive in doc["evidence_sha256"]:
+        sha = "be4e016186df1596093a3c2385c4c9cdc8ded7b835d598e90cdf147f8fe5a896"
+        require(doc["evidence_sha256"][archive] == sha, "Serde input archive")
+        for i, original in enumerate(json.loads(pinned(ROOT / archive, sha))):
+            current = registry[original["start"]]
+            require(current.get("prior_candidate") == dict(path=archive, pointer=[i])
+                    and all(current[k] == original[k] for k in (
+                        "id", "end", "target", "component", "dependency", "target_body_sha256")),
+                    "Serde placement provenance")
+            registry[original["start"]] = original
     node = pinned(ROOT / "artifacts/node/115/hl-node", NODE)
     secs = peer["sections"](node)
     frames = {f["start"]: f for f in peer["fde_extents"](node)[1] if f["section"] == ".text"}

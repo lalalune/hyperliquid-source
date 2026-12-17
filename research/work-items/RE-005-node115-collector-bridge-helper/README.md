@@ -4,7 +4,7 @@ Linux x86-64 node #115, `artifacts/node/115/hl-node`, SHA-256
 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`.
 Follows the [collector source-shape packet](../RE-005-node115-recovery-collector-shape/README.md),
 which reproduces the collector 0x3713300 with rayon 1.10.0 up to one swapped
-store pair. This packet compares the three rayon functions that sit around it.
+store pair. This packet compares the eight rayon functions that sit around it.
 
 ## Reproduce from repository root
 
@@ -37,6 +37,11 @@ It then compares, for each function:
 | 0x3ebdd10..0x3ebdf64 | `rayon::iter::plumbing::bridge_producer_consumer::helper` (collect instance) | 596 | 552/552, 11 fields | 16/16 rows | none in either |
 | 0x3657d50..0x3657e80 | `<CollectReducer as Reducer<CollectResult<T>>>::reduce` | 304 | 260/260, 11 fields | 12/12 rows | 48 bytes raw-equal |
 | 0x36d1860..0x36d18e0 | `drop_in_place::<CollectResult<Result<Address, Error>>>` | 128 | 112/112, 4 fields | 8/8 rows | 24 bytes raw-equal |
+| 0x37bd9c0..0x37bda40 | `<CollectResult<T> as Drop>::drop` (same Item; non-promoted `&mut self` copy, calls 0x36dae30 per initialized element) | 128 | 112/112, 4 fields | 8/8 rows | 24 bytes raw-equal |
+| 0x36d45c0..0x36d46d1 | `drop_in_place::<UnsafeCell<JobResult<CollectResult<Item>>>>` | 273 | 245/245, 7 fields | 12/12 rows | 4 call sites, raw-equal |
+| 0x3d14070..0x3d14181 | `drop_in_place::<StackJob<SpinLatch, join_context::call_b<CollectResult<Item>, helper ...>, ...>>` | 273 | 245/245, 7 fields | 12/12 rows | 4 call sites, raw-equal |
+| 0x3cff390..0x3cff557 | `drop_in_place::<StackJob<SpinLatch, Registry::in_worker_cross<join_context<helper ...>> closure, ...>>` | 455 | 407/407, 12 fields | 18/18 rows | 8 call sites, raw-equal |
+| 0x3f30f00..0x3f310d7 | `drop_in_place::<StackJob<LatchRef<LockLatch>, Registry::in_worker_cold<join_context<helper ...>> closure, ...>>` | 471 | 423/423, 12 fields | 18/18 rows | 8 call sites, raw-equal |
 
 Relocation destinations (observed in the target):
 
@@ -75,7 +80,7 @@ compared here.
 
 ## Limits
 
-Two windows are registered in `research/byte-windows.json` as `vendored-crates` dependency windows allocated to action-wire: `node115-aw-rayon-collect-3ebdd10` and `node115-aw-rayon-collect-3657d50` (source `bodies.bin`, relocation records in `records.json`). The drop at 0x36d1860 is already registered as `node115-action-wire-recovery-36d1860` and is not registered again. Dependency windows do not count as first-party bytes, and no gate changes. Callee bodies that differ in size
+Two windows are registered in `research/byte-windows.json` as `vendored-crates` dependency windows allocated to action-wire: `node115-aw-rayon-collect-3ebdd10` and `node115-aw-rayon-collect-3657d50` (source `bodies.bin`, relocation records in `records.json`). The drop at 0x36d1860 is already registered as `node115-action-wire-recovery-36d1860` and is not registered again. A third window, `node115-aw-rayon-collect-37bd9c0` (128 B, `<CollectResult<T> as Drop>::drop` at 0x37bd9c0), was added later; that extent was not registered before. Its two calls go to 0x36dae30, the error drop glue matched in RE-005-node115-error-drop-glue; this rayon candidate only has a stand-in there, so that callee is not claimed here. Dependency windows do not count as first-party bytes, and no gate changes. Callee bodies that differ in size The four JobResult/StackJob drops (0x36d45c0, 0x3d14070, 0x3cff390, 0x3f30f00, 1,472 B) were added after the candidate gained tikv-jemallocator 0.6.0 as the global allocator in its own module: #115 inlines the jemalloc `sdallocx` path for their `Box<dyn Any + Send>` panic payloads. They are registered as `node115-aw-rayon-collect-36d45c0`, `-3d14070`, `-3cff390` and `-3f30f00`; none of these extents was registered before. The four earlier targets still match with the allocator present. The jemalloc callee 0x635de30 (165 B in #115, 152 B here) is not claimed. check.py now accepts a unique long prefix when readelf truncates a relocation-section name.
 (`call_once` 17 vs 19, `global_registry` 242 vs 366, `in_worker` 215 vs 227) are
 not compared and earn nothing. The candidate FDE is chosen by its range length
 within the defining object. The `Signed`, `Context` and dispatcher types are
@@ -89,7 +94,7 @@ Test results: `python3 -B check.py` on Linux x86-64, rustc and cargo 1.95.0
 (59807616e), GNU binutils readelf/objdump; output is check.log. A second run
 reproduces it byte for byte.
 
-Proof of change: three #115 functions (1,028 bytes) match a reproducible rayon
+Proof of change: eight #115 functions (2,628 bytes) match a reproducible rayon
 build outside relocation fields, with every relocation destination listed
 and identical CFI and LSDA.
 

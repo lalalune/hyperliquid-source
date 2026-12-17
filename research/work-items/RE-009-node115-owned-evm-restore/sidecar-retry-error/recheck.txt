@@ -1,0 +1,130 @@
+RE-009 #3910 Linux x86-64 #115
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+a35b8a47574cab6dd443e524cb670c3620955c90
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+cargo 1.97.1 (c980f4866 2026-06-30)
+37fb4c6eb45446a0c482886624e7f4be932358fa31ba281dccbcd91cc7d74fc8  src/node115-db/src/db_home/restore.rs
+dfa111571aede15d921b1e48694fb04a1a3dad7f606ffdb858dfb9413de2d511  src/node115-db/tests/restore.rs
+794e01e1fb799cca3d6b077e69935ec011fe472ab385698cb87fe37beffcd2c1  src/node115-db/Cargo.lock
+
+baseline
+running 4 tests
+test exhausted_sidecar_reports_the_schedule_and_only_the_last_error ... FAILED
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+
+failures:
+
+---- exhausted_sidecar_reports_the_schedule_and_only_the_last_error stdout ----
+
+thread 'exhausted_sidecar_reports_the_schedule_and_only_the_last_error' (425830) panicked at tests/restore.rs:252:5:
+assertion `left == right` failed
+  left: "No such file or directory (os error 2)"
+ right: "sleep_retry retried copy_file for sleep times [Duration(1.0), Duration(5.0), Duration(30.0)] last err No such file or directory (os error 2)"
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    exhausted_sidecar_reports_the_schedule_and_only_the_last_error
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test restore`
+
+prior
+running 4 tests
+test exhausted_sidecar_reports_the_schedule_and_only_the_last_error ... FAILED
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+
+failures:
+
+---- exhausted_sidecar_reports_the_schedule_and_only_the_last_error stdout ----
+
+thread 'exhausted_sidecar_reports_the_schedule_and_only_the_last_error' (426160) panicked at tests/restore.rs:260:10:
+the final copy error must remain inspectable
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    exhausted_sidecar_reports_the_schedule_and_only_the_last_error
+
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.02s
+
+error: test failed, to rerun pass `--test restore`
+
+corrected
+running 4 tests
+test exhausted_sidecar_reports_the_schedule_and_only_the_last_error ... ok
+test failed_sidecar_follows_marker_and_prevents_height_write ... ok
+test marker_recheck_after_copy_and_missing_sidecar ... ok
+test sidecar_retries_only_the_file_and_stops_on_success ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 4 filtered out; finished in 0.02s
+
+
+display
+running 1 test
+test exhausted_sidecar_reports_the_schedule_and_only_the_last_error ... sleep_retry retried copy_file for sleep times [Duration(1.0), Duration(5.0), Duration(30.0)] last err No such file or directory (os error 2)
+outer=None source=Some(2) kind=NotFound
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 7 filtered out; finished in 0.00s
+
+
+debug
+     Running tests/file_publication.rs (work/w6/review3910/fresh/target/debug/deps/file_publication-b3505a4576b252ef)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/restore.rs (work/w6/review3910/fresh/target/debug/deps/restore-53e0310f6bea57de)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/restore_publication.rs (work/w6/review3910/fresh/target/debug/deps/restore_publication-794921848098224e)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+release
+     Running tests/file_publication.rs (work/w6/review3910/fresh/target/release/deps/file_publication-000de6e368455fb8)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests/restore.rs (work/w6/review3910/fresh/target/release/deps/restore-941e8348b3d97be7)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests/restore_publication.rs (work/w6/review3910/fresh/target/release/deps/restore_publication-e527bc451023fb29)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+legacy
+     Running tests/base_proof.rs (target/debug/deps/base_proof-50deb5c14e6a97b4)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+publication mutations (+stable)
+M0 exit=0 passed=24 failed=[]
+M3 exit=101 passed=23 failed=['staging_returns_the_primary_when_both_preparations_fail']
+M4 exit=101 passed=23 failed=['a_non_utf8_parent_prepares_the_whole_path']
+M5 exit=101 passed=23 failed=['created_directories_use_mode_0777_under_the_umask']
+M8 exit=101 passed=23 failed=['a_failing_mv_is_an_error_and_keeps_the_staged_bytes']
+M9 exit=101 passed=23 failed=['a_touch_whose_parent_cannot_be_created_stages_nothing']
+mutations killed: 5/5
+
+publication verify.py (exit 1)
+    import capstone as cs
+ModuleNotFoundError: No module named 'capstone'
+direct byte checks
+13 FDE ranges, 137 instruction byte spans, 15 data spans match
+0x465a18 (1.0, 5.0, 30.0)
+0x459b50 (0.0001,)
+0x459298 (1e+16,)
+prior publication pins on corrected files
+src/node115-db/src/db_home/restore.rs: FAILED
+src/node115-db/tests/restore.rs: FAILED
+sha256sum: WARNING: 2 computed checksums did NOT match
+updated publication pins
+src/node115-db/src/db_home.rs: OK
+src/node115-db/src/db_home/publish.rs: OK
+src/node115-db/src/db_home/restore.rs: OK
+src/node115-db/tests/file_publication.rs: OK
+src/node115-db/tests/restore.rs: OK
+src/node115-db/tests/restore_publication.rs: OK
+README.md: OK
+base_proof.rs: OK
+records.json: OK
+validation.txt: OK
+verify.py: OK
+mutations.py: OK

@@ -1,0 +1,62 @@
+$ python3 -B research/work-items/RE-012-i3929-l4-snapshot-file/check.py
+26 anchors match, and each rejects a changed byte
+
+$ cargo +1.95.0 test --offline --locked (src/hl-node)
+131 0 (passed failed)
+test l4_snapshot::tests::decimals_keep_one_zero_and_lose_the_sign_of_zero ... ok
+test snapshot_switches_keep_presence_without_binding_suffix_values ... ok
+test snapshot_help_distinguishes_required_values_and_flags ... ok
+test same_connection_snapshot_replaces_existing_height_and_is_discoverable ... ok
+test checkpoint::override_snapshot_is_owned_and_preserves_failed_and_repeated_roots ... ok
+test a_snapshot_of_a_checkpoint_has_the_json_of_node_115 ... ok
+test a_snapshot_that_would_be_wrong_is_not_written ... ok
+test info_api_server_from_live_node_engine_snapshot_and_new_mit_crates ... ok
+
+Deliberate faults, each restored afterwards (last line: passed failed)
+FAULT: "B" } else { "A" } -> "A" } else { "B" }
+test a_snapshot_of_a_checkpoint_has_the_json_of_node_115 ... FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+error: test failed, to rerun pass `--test perp_orders`
+error: 1 target failed:
+130 1
+FAULT: POWERS[6 - usize::from(market.sz_decimals)] -> unit
+test a_snapshot_of_a_checkpoint_has_the_json_of_node_115 ... FAILED
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+error: test failed, to rerun pass `--test perp_orders`
+error: 1 target failed:
+130 1
+FAULT: {value:.10} -> {value:.8}
+test l4_snapshot::tests::decimals_keep_one_zero_and_lose_the_sign_of_zero ... FAILED
+test result: FAILED. 12 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+error: test failed, to rerun pass `--lib`
+error: 1 target failed:
+130 1
+FAULT: flags >> 2) -> flags >> 3)
+test ledgers::tests::only_the_canonical_bytes_decode ... FAILED
+test ledgers::tests::every_ledger_field_survives_a_round_trip ... FAILED
+test result: FAILED. 11 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+error: test failed, to rerun pass `--lib`
+test a_block_cancels_only_orders_of_the_signer ... FAILED
+test an_altered_signature_does_not_reach_the_order ... FAILED
+test blocks_that_cannot_be_executed_in_full_change_nothing ... FAILED
+test a_cancel_of_too_many_rows_uses_its_nonce_and_changes_nothing ... FAILED
+test result: FAILED. 1 passed; 4 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.67s
+error: test failed, to rerun pass `--test block_actions`
+test a_signed_cancel_reaches_a_follower_and_survives_its_kill ... FAILED
+test result: FAILED. 3 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 5.40s
+error: test failed, to rerun pass `--test loopback_processes`
+test a_restarted_node_trades_like_one_that_kept_running ... FAILED
+test altered_markets_are_refused ... FAILED
+test result: FAILED. 1 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+error: test failed, to rerun pass `--test market_restart`
+test orderbook_l2_all_mids_open_orders_trigger_persistence_and_spot_guards ... FAILED
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+error: test failed, to rerun pass `--test orderbook_and_spot_api`
+115 16
+FAULT:  && book.total_open_orders() != 0 ->  && false
+test a_snapshot_that_would_be_wrong_is_not_written ... FAILED
+ right: (Some(4), "error: compute-l4-snapshots failed: the book of asset 0 has no market name\n", None)
+test result: FAILED. 5 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+error: test failed, to rerun pass `--test perp_orders`
+error: 1 target failed:
+130 1

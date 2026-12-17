@@ -15,6 +15,12 @@
 //! The SLOAD handlers in slot `0x54` of the same tables, `0x2993ff0` and
 //! `0x2993bd0` ([`sload`]), call the same two loaders.
 //!
+//! Both drivers copy their table into a block that also holds one static price
+//! per opcode, chosen by spec byte ([`static_gas`]), and their dispatch loops
+//! (`0x22d9070`, and `0x29a3390` inline in the second driver) subtract that
+//! price before calling the handler ([`step`], [`dispatch`],
+//! [`dispatch_timed`], [`sload_step`], [`sstore_step`]).
+//!
 //! Journal undo follows the per-entry dispatcher `0x5be3400` (jump table
 //! `0x942248`, tags 2, 8 and 9) reached from the checkpoint revert `0x29710e0`.
 //! The twin handlers and the twin stores are instruction-identical apart from
@@ -693,6 +699,179 @@ pub fn sload<D: StorageDatabase + ?Sized>(
         let value = account.storage.get(key).map_or(ZERO, |slot| slot.present);
         Some((loaded, value))
     })
+}
+
+/// Raw out-of-gas status byte.
+pub const OUT_OF_GAS: u8 = 0x20;
+
+/// Static prices that both drivers write at instruction-table `+0x800` (one
+/// u16 per opcode, after the 256 handler pointers) for spec bytes from 7 up:
+/// rodata runs `0x601a48` (opcodes 0x00..=0x30), `0x601aac` (0x32..=0x39),
+/// `0x601ac8` (0x40..=0x4f) and `0x601af2` (0x55..=0xf0) and the builder
+/// immediates. [`static_gas`] overrides the ten spec-dependent opcodes.
+const STATIC_GAS: [u16; 256] = [
+    0, 3, 5, 3, 5, 5, 5, 5, 8, 8, 10, 5, 0, 0, 0, 0, // 0x00
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 5, 0, // 0x10
+    30, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0x20
+    2, 100, 2, 2, 2, 3, 2, 3, 2, 3, 2, 100, 100, 2, 3, 100, // 0x30
+    20, 2, 2, 2, 2, 2, 2, 5, 2, 3, 2, 2, 0, 0, 0, 0, // 0x40
+    2, 3, 3, 3, 100, 0, 8, 10, 2, 2, 2, 1, 100, 100, 3, 2, // 0x50
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, // 0x60
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, // 0x70
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, // 0x80
+    3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, // 0x90
+    375, 375, 375, 375, 375, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0xa0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0xb0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0xc0
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, // 0xd0
+    0, 0, 0, 0, 0, 0, 3, 3, 3, 0, 0, 0, 0, 0, 0, 0, // 0xe0
+    0, 100, 100, 0, 100, 0, 0, 0, 0, 0, 100, 0, 0, 0, 0, 5000, // 0xf0
+];
+
+/// Static price of `opcode` charged by the dispatch loop before its handler
+/// runs. The table builders (driver A `0x2962aa0` at `0x2962f18`, driver B
+/// `0x29a1290` at `0x29a14a1`) pick four price sets from the driver's spec
+/// byte (below 2, 2..=5, 6, from 7); `spec` is that byte, which driver A's
+/// frame initializer `0x29837a0` copies into interpreter `+0x1a9`. SLOAD
+/// (0x54) costs 50, 200, 800 or 100 here and SSTORE (0x55) 0: its whole
+/// price is charged by its handler.
+pub fn static_gas(spec: u8, opcode: u8) -> u16 {
+    let set = match spec {
+        0 | 1 => 0,
+        2..=5 => 1,
+        6 => 2,
+        _ => 3,
+    };
+    match opcode {
+        0x31 => [20, 400, 700, 100][set],
+        0x3b | 0x3c => [20, 700, 700, 100][set],
+        0x3f => [400, 400, 700, 100][set],
+        0x54 => [50, 200, 800, 100][set],
+        0xf1 | 0xf2 | 0xf4 | 0xfa => [40, 700, 700, 100][set],
+        0xff => [0, 5000, 5000, 5000][set],
+        _ => STATIC_GAS[usize::from(opcode)],
+    }
+}
+
+/// Halt routine `0x432cd90` (GOT `0x64e4e40`), which both loops call with a
+/// nonzero status when no action is pending (`+0x110` is 0x38): out of gas
+/// (0x20) also sets the gas word `+0x188` to zero before the gas block is
+/// copied into the frame result.
+pub fn halt(i: &mut Interpreter, status: u8) -> u8 {
+    if status == OUT_OF_GAS {
+        i.gas_remaining = 0;
+    }
+    status
+}
+
+/// One dispatch iteration for a fetched opcode (loop A `0x22d90e9..0x22d9106`,
+/// loop B `0x29a33a4..0x29a33bf`): the static price is subtracted from the gas
+/// word before the handler is called; a borrow halts with 0x20 without calling
+/// it (the native `sub` stores the wrapped word, which the halt then zeroes).
+/// A nonzero handler status halts; 0 continues. Handlers that set an action
+/// themselves are outside this model.
+pub fn step<H>(i: &mut Interpreter, opcode: u8, handler: H) -> u8
+where
+    H: FnOnce(&mut Interpreter) -> u8,
+{
+    let price = u64::from(static_gas(i.spec, opcode));
+    let Some(rest) = i.gas_remaining.checked_sub(price) else {
+        return halt(i, OUT_OF_GAS);
+    };
+    i.gas_remaining = rest;
+    match handler(i) {
+        0 => 0,
+        status => halt(i, status),
+    }
+}
+
+/// Dispatch loop B, inline in driver `0x29a1290` at `0x29a3390`: fetch the byte
+/// at the pc, advance it, and [`step`] until a nonzero status. The native loop
+/// has no bound check, so `code` must hold every opcode it reaches.
+pub fn dispatch<H>(i: &mut Interpreter, code: &[u8], pc: &mut usize, mut handler: H) -> u8
+where
+    H: FnMut(&mut Interpreter, u8) -> u8,
+{
+    loop {
+        let opcode = code[*pc];
+        *pc += 1;
+        let status = step(i, opcode, |i| handler(i, opcode));
+        if status != 0 {
+            return status;
+        }
+    }
+}
+
+/// Step counter `+0x18` and timeout flag `+0x20` of loop A's state block.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct Timer {
+    pub counter: u64,
+    pub expired: bool,
+}
+
+/// Dispatch loop A `0x22d9070` (eth_call). Before every fetch the counter is
+/// incremented; when its low ten bits are zero and the flag is clear, the
+/// deadline is read first (`clock`, the `clock_gettime` path
+/// `0x22d9147..0x22d9242`; that path is taken from the disassembly and is not
+/// in the executed vectors). A set flag halts with 0x20 without a fetch. The
+/// log hook `0x5adf700` that follows LOG0..LOG4 (opcodes 0xa0..=0xa4) and
+/// handlers that clear the running flag `+0x149` are outside this model.
+pub fn dispatch_timed<H, C>(
+    i: &mut Interpreter,
+    code: &[u8],
+    pc: &mut usize,
+    timer: &mut Timer,
+    mut clock: C,
+    mut handler: H,
+) -> u8
+where
+    H: FnMut(&mut Interpreter, u8) -> u8,
+    C: FnMut() -> bool,
+{
+    loop {
+        if timer.counter & 0x3ff == 0 && !timer.expired {
+            timer.expired = clock();
+        }
+        timer.counter = timer.counter.wrapping_add(1);
+        if timer.expired {
+            return halt(i, OUT_OF_GAS);
+        }
+        let opcode = code[*pc];
+        *pc += 1;
+        let status = step(i, opcode, |i| handler(i, opcode));
+        if status != 0 {
+            return status;
+        }
+    }
+}
+
+/// SLOAD as dispatched: static price for opcode 0x54, then [`sload`].
+pub fn sload_step<D: StorageDatabase + ?Sized>(
+    i: &mut Interpreter,
+    host: &mut Host,
+    database: &mut D,
+    p: &GasTable,
+) -> u8 {
+    step(i, 0x54, |i| sload(i, host, database, p) as u8)
+}
+
+/// SSTORE as dispatched: static price for opcode 0x55 (always 0), then
+/// [`execute`]. A native overflow panic is returned as the fault.
+pub fn sstore_step<D: StorageDatabase + ?Sized>(
+    i: &mut Interpreter,
+    host: &mut Host,
+    database: &mut D,
+    p: &GasTable,
+) -> Result<u8, Fault> {
+    let mut fault = None;
+    let status = step(i, 0x55, |i| match execute(i, host, database, p) {
+        Ok(status) => status as u8,
+        Err(f) => {
+            fault = Some(f);
+            0
+        }
+    });
+    fault.map_or(Ok(status), Err)
 }
 
 /// Address `0x...03`, exempt from touch undo when the flag is set.

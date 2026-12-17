@@ -1,0 +1,8 @@
+error[E0432]: unresolved import `node115_base::api_url::socket_url_suffix`
+ --> tests/api_url_socket.rs:1:5
+  |
+1 | use node115_base::api_url::socket_url_suffix;
+  |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ no `socket_url_suffix` in `api_url`
+
+For more information about this error, try `rustc --explain E0432`.
+error: could not compile `node115-base` (test "api_url_socket") due to 1 previous error

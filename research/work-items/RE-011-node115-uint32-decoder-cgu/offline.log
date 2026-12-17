@@ -1,0 +1,246 @@
+$ RUSTC_BOOTSTRAP=1 cargo +1.95.0 rustc --release --locked --bin evm_identity_batch_3 -- -Zprint-mono-items=yes -Ccodegen-units=5 | grep (decoder, tuple valid_token, failure helper)
+MONO_ITEM fn <(alloy_sol_types::sol_data::Uint<32>,) as alloy_sol_types::SolType>::valid_token @@ cgu.3[Internal]
+MONO_ITEM fn alloy_sol_types::Error::type_check_fail_token::<(alloy_sol_types::sol_data::Uint<32>,)> @@ cgu.4[External]
+MONO_ITEM fn asset_input::decode_asset @@ cgu.3[External]
+$ RUSTC_BOOTSTRAP=1 cargo +1.95.0 rustc --release --locked --bin evm_identity_batch_3 -- -Zprint-mono-items=yes  | grep (decoder, tuple valid_token, failure helper)
+MONO_ITEM fn <(alloy_sol_types::sol_data::Uint<32>,) as alloy_sol_types::SolType>::valid_token @@ cgu.1[Internal]
+MONO_ITEM fn alloy_sol_types::Error::type_check_fail_token::<(alloy_sol_types::sol_data::Uint<32>,)> @@ cgu.1[Internal]
+MONO_ITEM fn asset_input::decode_asset @@ cgu.1[External]
+$ python3 -B verify.py --rebuild
+rebuild: identical to builds.json
+{
+ "call_sites": [
+  "0x38e0171",
+  "0x38e2410",
+  "0x38e365f",
+  "0x38e50e3",
+  "0x38e6db7",
+  "0x38e7765",
+  "0x38e821b",
+  "0x38e8eb5",
+  "0x38e9450"
+ ],
+ "cgu5": {
+  "control": {
+   "bindings": [
+    "0x38f9750",
+    "0x38f9750",
+    "0x454f90",
+    "0x3897b10"
+   ],
+   "matches": true,
+   "size": 348
+  },
+  "tuple": {
+   "bindings": [
+    "0x38f9750",
+    "0x38f9750",
+    "0x454f90",
+    "0x3897b10"
+   ],
+   "matches": false,
+   "matches_without_sret_move_at": [
+    [
+     252,
+     [
+      234,
+      239,
+      286,
+      347
+     ]
+    ]
+   ],
+   "size": 351
+  }
+ },
+ "default": {
+  "control": {
+   "bindings": [
+    "0x38f9750",
+    "0x38f9750",
+    "0x454f90",
+    "0x3897b10"
+   ],
+   "matches": true,
+   "size": 348
+  },
+  "tuple": {
+   "matches": false,
+   "size": 392
+  }
+ },
+ "helper_type_name": "(uint32)",
+ "target": {
+  "size": 348,
+  "start": "0x3896ec0"
+ }
+}
+exit=0
+
+== Scratch probes (work/u32 = batch-3 harness copy plus probe functions; not rebuilt by verify.py) ==
+Compared with work/cmp.py: built size, then line count of diff between normalized target and build listings.
+$ cargo build --release (decoder at crate root, tuple abi_decode_params_validate, default CGUs)
+built 221 target 348   (diff 60)  tuple valid_token outlined: lives in cgu.1[External], decoder in cgu.0
+$ same, tuple abi_decode_sequence_validate as the only (uint32) tuple user
+built 221 target 348   (diff 60)
+$ main crate codegen-units = 1 (profile override)
+u32_p (tuple params) built 218 (diff 84); u32_c (non-tuple) built 389 (diff 87)
+decode_asset (sequence, single caller) built 389 (diff 87); u32_c built 389 (diff 87)
+$ separate path crate abi32 (one CGU)
+decode_params32 (tuple params) built 392 (diff 89); decode_nt32 (non-tuple) built 392 (diff 89)
+decode_uint32 (abi::decode::<(WordToken,)> + Uint valid_token + fail::<(Uint<32>,)>) built 321 (diff 131)
+$ non-tuple <Uint<32>>::abi_decode_validate at crate root, default CGUs
+u32_c built 348 target 348 (diff 0)
+$ explicit codegen-units sweep, placements (D decoder, S tuple valid_token, E failure helper)
+decoder alone in its module: k=3,4 D=S=E; k=5 D=S, E separate; k=6 S=E; k=7..12 all separate
+decoder + Arguments impls in the module: k=3 D=S=E; k=4,6 S=E; k=5,7..10 all separate
+decoder + impls + decode<A> in the module: k=def D=S=E; k=4,6 S=E; k=5,13..16 all separate
+all read code in the module: k=def,3,6 S=E (not D); k=4,5,7,8,16 all separate
+
+== Failure helper 0x3897b10 ==
+$ objdump -d -Mintel --no-show-raw-insn --start-address=0x3897b10 --stop-address=0x3897bf7 artifacts/node/115/hl-node
+ 3897b10:	push   r15
+ 3897b12:	push   r14
+ 3897b14:	push   rbx
+ 3897b15:	mov    r15,rsi
+ 3897b18:	mov    r14,rdi
+ 3897b1b:	mov    edi,0x20
+ 3897b20:	call   QWORD PTR [rip+0x2c4795a]        # 64df480 
+ 3897b26:	test   rax,rax
+ 3897b29:	je     3897bb8 
+ 3897b2f:	mov    rbx,rax
+ 3897b32:	mov    edi,0x20
+ 3897b37:	call   QWORD PTR [rip+0x2c47943]        # 64df480 
+ 3897b3d:	test   rax,rax
+ 3897b40:	je     3897bc8 
+ 3897b46:	mov    QWORD PTR [rax],0x20
+ 3897b4d:	movups xmm0,XMMWORD PTR [r15]
+ 3897b51:	movups xmm1,XMMWORD PTR [r15+0x10]
+ 3897b56:	movups XMMWORD PTR [rbx+0x10],xmm1
+ 3897b5a:	movups XMMWORD PTR [rbx],xmm0
+ 3897b5d:	mov    esi,0x20
+ 3897b62:	mov    rdi,rax
+ 3897b65:	xor    edx,edx
+ 3897b67:	call   QWORD PTR [rip+0x2c47933]        # 64df4a0 
+ 3897b6d:	lea    rdi,[r14+0x20]
+ 3897b71:	mov    edx,0x20
+ 3897b76:	mov    rsi,rbx
+ 3897b79:	call   4592620 
+ 3897b7e:	movabs rax,0x8000000000000000
+ 3897b88:	mov    QWORD PTR [r14+0x8],rax
+ 3897b8c:	lea    rax,[rip+0xfffffffffcf0739d]        # 79ef30 
+ 3897b93:	mov    QWORD PTR [r14+0x10],rax
+ 3897b97:	mov    QWORD PTR [r14+0x18],0x8
+ 3897b9f:	mov    BYTE PTR [r14],0x0
+ 3897ba3:	mov    esi,0x20
+ 3897ba8:	mov    rdi,rbx
+ 3897bab:	xor    edx,edx
+ 3897bad:	pop    rbx
+ 3897bae:	pop    r14
+ 3897bb0:	pop    r15
+ 3897bb2:	jmp    QWORD PTR [rip+0x2c478e8]        # 64df4a0 
+ 3897bb8:	mov    edi,0x1
+ 3897bbd:	mov    esi,0x20
+ 3897bc2:	call   QWORD PTR [rip+0x2c478d0]        # 64df498 
+ 3897bc8:	mov    edi,0x8
+ 3897bcd:	mov    esi,0x20
+ 3897bd2:	call   QWORD PTR [rip+0x2c478c0]        # 64df498 
+ 3897bd8:	ud2
+ 3897bda:	jmp    3897bdc 
+ 3897bdc:	mov    r14,rax
+ 3897bdf:	mov    esi,0x20
+ 3897be4:	mov    rdi,rbx
+ 3897be7:	xor    edx,edx
+ 3897be9:	call   QWORD PTR [rip+0x2c478b1]        # 64df4a0 
+ 3897bef:	mov    rdi,r14
+ 3897bf2:	call   63f0a50 
+$ (harness, cargo rustc --release --bin evm_identity_batch_3 -- -Csave-temps -Ccodegen-units=5) objdump -dr --disassemble=<tuple type_check_fail_token instance> cgu.4.rcgu.o
+   0:	push   r15
+   2:	push   r14
+   4:	push   rbx
+   5:	mov    r15,rsi
+   8:	mov    r14,rdi
+   b:	mov    edi,0x20
+  10:	call   QWORD PTR [rip+0x0]        # 16 
+			12: R_X86_64_GOTPCREL	_rjem_malloc-0x4
+  16:	test   rax,rax
+  19:	je     dc 
+  1f:	mov    rbx,rax
+  22:	mov    edi,0x20
+  27:	call   QWORD PTR [rip+0x0]        # 2d 
+			29: R_X86_64_GOTPCREL	_rjem_malloc-0x4
+  2d:	test   rax,rax
+  30:	je     ec 
+  36:	mov    QWORD PTR [rax],0x20
+  3d:	movups xmm0,XMMWORD PTR [r15]
+  41:	movups xmm1,XMMWORD PTR [r15+0x10]
+  46:	movups XMMWORD PTR [rbx+0x10],xmm1
+  4a:	movups XMMWORD PTR [rbx],xmm0
+  4d:	mov    esi,0x20
+  52:	mov    rdi,rax
+  55:	xor    edx,edx
+  57:	call   QWORD PTR [rip+0x0]        # 5d 
+			59: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+  5d:	mov    edi,0x40
+  62:	call   QWORD PTR [rip+0x0]        # 68 
+			64: R_X86_64_GOTPCREL	_rjem_malloc-0x4
+  68:	test   rax,rax
+  6b:	je     fe 
+  71:	mov    r15,rax
+  74:	mov    esi,0x20
+  79:	mov    ecx,0x40
+  7e:	mov    rdi,rbx
+  81:	mov    rdx,rax
+  84:	call   QWORD PTR [rip+0x0]        # 8a 
+			86: R_X86_64_GOTPCREL	_ZN9const_hex13encode_uninit5lower17h25ae393208d1ce76E-0x4
+  8a:	movabs rax,0x8000000000000000
+  94:	mov    QWORD PTR [r14+0x8],rax
+  98:	lea    rax,[rip+0x0]        # 9f 
+			9b: R_X86_64_PC32	.rodata..Lanon.1904fe2a41313a770a7c59943641b4fc.0-0x4
+  9f:	mov    QWORD PTR [r14+0x10],rax
+  a3:	mov    QWORD PTR [r14+0x18],0x8
+  ab:	mov    QWORD PTR [r14+0x20],0x40
+  b3:	mov    QWORD PTR [r14+0x28],r15
+  b7:	mov    QWORD PTR [r14+0x30],0x40
+  bf:	mov    BYTE PTR [r14],0x0
+  c3:	mov    esi,0x20
+  c8:	mov    rdi,rbx
+  cb:	xor    edx,edx
+  cd:	call   QWORD PTR [rip+0x0]        # d3 
+			cf: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+  d3:	mov    rax,r14
+  d6:	pop    rbx
+  d7:	pop    r14
+  d9:	pop    r15
+  db:	ret
+  dc:	mov    edi,0x1
+  e1:	mov    esi,0x20
+  e6:	call   QWORD PTR [rip+0x0]        # ec 
+			e8: R_X86_64_GOTPCREL	_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x4
+  ec:	mov    edi,0x8
+  f1:	mov    esi,0x20
+  f6:	call   QWORD PTR [rip+0x0]        # fc 
+			f8: R_X86_64_GOTPCREL	_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x4
+  fc:	jmp    10e 
+  fe:	mov    edi,0x1
+ 103:	mov    esi,0x40
+ 108:	call   QWORD PTR [rip+0x0]        # 10e 
+			10a: R_X86_64_GOTPCREL	_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error-0x4
+ 10e:	ud2
+ 110:	mov    r14,rax
+ 113:	mov    esi,0x40
+ 118:	mov    rdi,r15
+ 11b:	xor    edx,edx
+ 11d:	call   QWORD PTR [rip+0x0]        # 123 
+			11f: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+ 123:	jmp    12a 
+ 125:	jmp    127 
+ 127:	mov    r14,rax
+ 12a:	mov    esi,0x20
+ 12f:	mov    rdi,rbx
+ 132:	xor    edx,edx
+ 134:	call   QWORD PTR [rip+0x0]        # 13a 
+			136: R_X86_64_GOTPCREL	_rjem_sdallocx-0x4
+ 13a:	mov    rdi,r14
+ 13d:	call   142 
+			13e: R_X86_64_PLT32	_Unwind_Resume-0x4

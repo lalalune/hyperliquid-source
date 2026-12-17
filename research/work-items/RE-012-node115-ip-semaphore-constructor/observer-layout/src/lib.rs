@@ -73,3 +73,9 @@ impl Observer {
         self
     }
 }
+
+/// The sampler 0x1562120: remainder of a full-width thread-local draw.
+#[inline(never)]
+pub fn sample_one_in(divisor: std::num::NonZeroUsize) -> bool {
+    rand::random::<usize>() % divisor.get() == 0
+}

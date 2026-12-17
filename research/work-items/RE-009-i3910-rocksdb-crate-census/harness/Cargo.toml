@@ -1,0 +1,16 @@
+[package]
+name = "hl_rocks_probe"
+version = "0.1.0"
+edition = "2024"
+license = "MIT"
+publish = false
+
+[dependencies]
+rocksdb = "=0.21.0"
+tikv-jemallocator = "=0.6.0"
+
+[profile.release]
+lto = "thin"
+overflow-checks = true
+
+[workspace]

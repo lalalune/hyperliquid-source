@@ -1,0 +1,45 @@
+$ python3 research/work-items/RE-009-node115-abci-quoted-duration-copies/dupes.py
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+node115-fp-abci-state-diagnostic-quoted-duration-5615f60 0x5615f60 575 source 2c397e52dadd8f41fbf996d37e2040ced3e40bab95c22e2a982a699453326b4c relocation fields 18
+relocation-qualified FDEs of this size: ['0x15ea310', '0x46dd3a0', '0x5615f60']
+of those, every relocation at the same destination: ['0x15ea310', '0x46dd3a0', '0x5615f60']
+references to 0x5615f60 [('lea', '0x5829d37', '0x5829d20')]
+references to 0x15ea310 [('relative_pointer', '0x63fe770', None)]
+references to 0x46dd3a0 [('lea', '0x41ca397', '0x41ca380')]
+other registered windows overlapping the copies: []
+0x15ea310 {'bytes': 575, 'raw_equal_bytes': 509, 'relocation_bytes': 72, 'non_relocation_bytes': 503, 'equal_non_relocation_bytes': 503, 'raw_equal': False, 'relocation_qualified': True}
+0x15ea310 18 relocation destinations equal to 0x5615f60
+0x46dd3a0 {'bytes': 575, 'raw_equal_bytes': 503, 'relocation_bytes': 72, 'non_relocation_bytes': 503, 'equal_non_relocation_bytes': 503, 'raw_equal': False, 'relocation_qualified': True}
+0x46dd3a0 18 relocation destinations equal to 0x5615f60
+compiled.json 2cfd18a8f2f8453f9db1fb9d69efa4ea35080a5c766460c037256fb36d65011f
+$ python3 -m pytest -q tests/test_abci_quoted_duration_copies_115.py
+1 passed in 1.46s
+$ python3 research/work-items/RE-009-node115-abci-quoted-duration-copies/controls.py node115-fp-abci-history-record-entry-420b9c0 0x2754c70
+77 4 0x3920a30 0x245d570    ['node115-w4-thinlto-rust-alloc-245d570'] 1029 1029
+93 4 0x457f2f0 0x24f81b0    ['node115-rsc-24f81b0'] 920 920
+211 4 0x391c6a0 0x245e760    ['node115-coll-w12-245e760'] 968 968
+320 4 0x3cdba10 0x2dbe650     1279 1279
+337 4 0x4233cd0 0x2782c30     314 216
+385 4 0x3ceb5a0 0x2dd0070     724 724
+400 4 0x4233cd0 0x2782c30     314 216
+424 2 0x646f278 0x64304c0 gotsame 0x4449e9 0x4449e9   
+430 9 0x64df830 0x64df830 same 0x1680c10 0x1680c10   
+439 2 0x646f278 0x64304c0 gotsame 0x4449e9 0x4449e9   
+445 9 0x64df830 0x64df830 same 0x1680c10 0x1680c10   
+458 4 0x4231680 0x2779400     171 43
+466 4 0x63f0a50 0x63f0a50 same     
+472 9 0x64df4c0 0x64df4c0 same 0x1680cab 0x1680cab   
+$ python3 research/work-items/RE-009-node115-abci-quoted-duration-copies/controls.py node115-fp-abci-restore-boxed-state-drop-3d13b10 0x5641090
+8 4 0x3d14c80 0x5642360     3627 3451
+31 9 0x64df4a0 0x64df4a0 same 0x635de30 0x635de30   
+50 9 0x64df4a0 0x64df4a0 same 0x635de30 0x635de30   
+58 4 0x63f0a50 0x63f0a50 same     
+$ python3 research/work-items/RE-009-node115-abci-quoted-duration-copies/controls.py node115-fp-abci-state-diagnostic-quoted-duration-2772a90 0x14d3480
+38 2 0x458ea8 0x459bb0      
+85 2 0x46e7c4 0x46e7c4 same     
+113 4 0x24a7ad0 0x15eb2a0    ['node115-w20-unattributed-a-15eb2a0'] 127 419
+140 2 0x46e7c5 0x46e7c5 same     
+206 2 0x64078f8 0x64078f8 same     
+226 4 0x24a7ad0 0x15eb2a0    ['node115-w20-unattributed-a-15eb2a0'] 127 419
+251 2 0x46e7c2 0x46e7c2 same     
+274 2 0x46e84d 0x46e84d same     

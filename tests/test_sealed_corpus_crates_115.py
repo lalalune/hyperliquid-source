@@ -101,7 +101,7 @@ class SealedCorpusCrates(unittest.TestCase):
                 changed = changed.replace('b[0] as i32', 'b[0]')
             (crate / 'lib.rs').write_text(changed)
         env = dict(os.environ, CARGO_TARGET_DIR=str(self.root / 'target'))
-        command = [*CARGO, 'test', '--offline', '--locked', '--manifest-path',
+        command = [*CARGO, 'test', '--offline', '--locked', '--no-fail-fast', '--manifest-path',
                    str(crate / 'Cargo.toml')]
         built = subprocess.run([*command, '--no-run'], env=env, capture_output=True, text=True)
         self.assertEqual(built.returncode, 0, built.stderr)

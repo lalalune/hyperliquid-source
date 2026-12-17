@@ -44,6 +44,24 @@ class FoundationFdeTwins(unittest.TestCase):
         b = w['source'].get('offset', 0)
         return data[b:b + w['end'] - w['start']]
 
+    def unlinked(self, w, source):
+        # A later placement may promote the canonical row; twins reuse its archived compiler bytes.
+        while w['source'] != source and 'prior_candidate' in w:
+            prior = w['prior_candidate']
+            if 'path' in prior:
+                path = prior['path']
+                data = (ROOT / path).read_bytes()
+                self.assertEqual(self.pinned[path], sha256(data).hexdigest())
+                old = json.loads(data)
+                for key in prior['pointer']:
+                    old = old[key]
+            else:
+                old = {k: v for k, v in w.items() if k != 'prior_candidate'} | prior
+            for key in ('id', 'start', 'end', 'target_body_sha256'):
+                self.assertEqual(old[key], w[key])
+            w = old
+        return w
+
     def test_identity_and_pin(self):
         self.assertEqual(sha256(self.elf).hexdigest(), TARGET)
         self.assertEqual(self.doc['target_sha256'], TARGET)
@@ -70,7 +88,8 @@ class FoundationFdeTwins(unittest.TestCase):
         self.assertEqual(len(self.doc['records']), self.doc['summary']['twins'])
         total = 0
         for i, r in enumerate(self.doc['records']):
-            w, c = self.reg[r['id']], self.reg[r['canonical']]
+            w = self.reg[r['id']]
+            c = self.unlinked(self.reg[r['canonical']], w['source'])
             self.assertEqual(w['source'], c['source'])
             if r['relocations']:
                 self.assertEqual(w['relocations']['pointer'], ['records', i, 'relocations'])

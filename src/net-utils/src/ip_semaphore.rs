@@ -233,18 +233,24 @@ impl Profile {
         let wait = elapsed_secs(acquired, start);
         let result = Registry::acquire_locked(state, ip);
         let held = elapsed_secs(Instant::now(), acquired);
-        let timed = (result, wait, held);
         #[cfg(feature = "tokio-permits")]
-        self.finish_sample(_allow_sample, sample_one_in);
-        timed
+        return self.finish_sample(_allow_sample, sample_one_in, (result, wait, held));
+        #[cfg(not(feature = "tokio-permits"))]
+        (result, wait, held)
     }
 
     #[cfg(feature = "tokio-permits")]
-    fn finish_sample(&self, allow: bool, draw: impl FnOnce(std::num::NonZeroUsize) -> bool) {
+    fn finish_sample<T>(
+        &self,
+        allow: bool,
+        draw: impl FnOnce(std::num::NonZeroUsize) -> bool,
+        timed: T,
+    ) -> T {
         if allow && self.enabled {
             // At 0x4784c35 the RNG advances even though the return is ignored.
             let _ = draw(std::num::NonZeroUsize::new(50).unwrap());
         }
+        timed
     }
 }
 
@@ -284,7 +290,7 @@ impl PerIp {
         }
     }
 
-    fn timed_lock(&self) -> (parking_lot::MutexGuard<'_, Registry>, Instant, f64) {
+    fn timed_lock(&self) -> (RegistryGuard<'_>, Instant, f64) {
         let start = Instant::now();
         let state = self.lock_registry();
         let acquired = Instant::now();
@@ -324,12 +330,25 @@ impl PerIp {
     }
 }
 
+// In #115 the sampler 0x1562120 lives in another crate and is called
+// through a GOT slot; the comparison crate supplies it from its own crate.
+#[cfg(all(node115_observer_layout, feature = "tokio-permits"))]
+pub(crate) use super::observer::sample_one_in;
+
 // 0x1562120 uses the remainder of a full-width thread-local draw.
-#[cfg(any(feature = "tokio-permits", feature = "tcp-reports"))]
+#[cfg(all(
+    not(node115_observer_layout),
+    any(feature = "tokio-permits", feature = "tcp-reports")
+))]
 #[inline(never)]
 pub(crate) fn sample_one_in(divisor: std::num::NonZeroUsize) -> bool {
     rand::random::<usize>() % divisor.get() == 0
 }
+
+#[cfg(feature = "tokio-permits")]
+type RegistryGuard<'a> = parking_lot::MutexGuard<'a, Registry>;
+#[cfg(not(feature = "tokio-permits"))]
+type RegistryGuard<'a> = std::sync::MutexGuard<'a, Registry>;
 
 #[derive(Debug)]
 #[repr(C)]
@@ -349,7 +368,7 @@ impl Registry {
     }
 
     fn acquire_locked(
-        mut state: parking_lot::MutexGuard<'_, Self>,
+        mut state: RegistryGuard<'_>,
         ip: &IpAddr,
     ) -> Result<OwnedSemaphorePermit, TryAcquireError> {
         state.acquire(ip)

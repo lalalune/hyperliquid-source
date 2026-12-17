@@ -39,7 +39,9 @@ class CollectionReferences(unittest.TestCase):
         live = {w["start"]: w for w in db["windows"] if w["target"] == "node115"}
         # Replay the original predictions for the deque and tree candidates,
         # including failures later resolved by whole-function comparisons.
-        for name, count, peers in (("deque", 159, 132), ("drop", 270, 45)):
+        for name, count, peers in (
+                ("deque", 159, 132), ("drop", 270, 45), ("vec", 214, 165),
+                ("clone", 85, 55), ("edit", 100, 48), ("balance", 20, 10)):
             packet = PACKET.parent / f"RE-002-node115-hashbrown-collections-{name}-link"
             claim = packet / "linked-comparison.json"
             rows = json.loads((ROOT / claim).read_bytes())["records"]
@@ -58,6 +60,11 @@ class CollectionReferences(unittest.TestCase):
                     self.assertEqual(w[key], prior[key])
                 if prior["evidence"] == str(PACKET / "comparison.json"):
                     restored += 1
+                elif prior["evidence"].endswith("RE-002-node115-btree-strides/linked-comparison.json"):
+                    self.assertEqual(name, "edit")
+                    self.assertIn(a, (0x35B4B90, 0x4D1BA20))
+                    self.assertTrue(prior["relocations"])
+                    self.assertEqual(prior["prior_candidate"]["source"]["body_sha256"], row["unlinked_sha256"])
                 else:
                     self.assertEqual(prior["source"]["body_sha256"], row["unlinked_sha256"])
                 live[a] = prior

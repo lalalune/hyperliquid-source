@@ -81,6 +81,16 @@ def sha256_bytes(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def load_original_window(w: dict) -> dict:
+    cur = w
+    while isinstance(cur.get("prior_candidate"), dict) and "source" in cur["prior_candidate"]:
+        pc = cur["prior_candidate"]
+        cur = {**cur, **pc}
+        if "prior_candidate" not in pc:
+            cur.pop("prior_candidate", None)
+    return cur
+
+
 def load_source_bytes(window: dict, repo_root: Path) -> bytearray:
     src = window["source"]
     path = repo_root / src["path"]
@@ -124,7 +134,7 @@ def build_packet(repo_root: Path = REPO_ROOT) -> tuple[dict, bytes]:
 
     ev_cache: dict[str, dict] = {}
     for wid in WINDOW_IDS:
-        w = win_by_id[wid]
+        w = load_original_window(win_by_id[wid])
         if w.get("component") != "node-runtime":
             raise ValueError(f"{wid} component mismatch: {w.get('component')}")
         ev_rel = w["evidence"]

@@ -50,10 +50,12 @@ def test(crate, work):
 
 def run(work, jobs):
     todo = [(name, crate) for name, _, locks in crates() for crate in locks]
+    # A path can belong to several components; build it once, or the runs share a directory.
+    unique = sorted({crate for _, crate in todo})
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-        results = list(pool.map(lambda item: test(item[1], work), todo))
-    rows = ['\t'.join(map(str, (name, crate, registry_packages(crate), *result)))
-            for (name, crate), result in zip(todo, results)]
+        results = dict(zip(unique, pool.map(lambda crate: test(crate, work), unique)))
+    rows = ['\t'.join(map(str, (name, crate, registry_packages(crate), *results[crate])))
+            for name, crate in todo]
     TABLE.write_text('\n'.join([HEADER, *rows]) + '\n')
 
 

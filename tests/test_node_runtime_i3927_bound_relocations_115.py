@@ -72,11 +72,14 @@ class NodeRuntimeI3927BoundRelocations115Tests(unittest.TestCase):
         comp_bytes = (json.dumps(report, indent=2) + "\n").encode("utf-8")
 
         bw = byte_progress.load_registry(ROOT)
+        bw.pop("shards", None)
         components = json.loads((ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
 
         rec_by_id = {r["id"]: r for r in report["windows"]}
         new_windows = []
         for w in bw["windows"]:
+            if w.get("component") != "node-runtime":
+                continue
             rec = rec_by_id.get(w["id"])
             if rec is None:
                 new_windows.append(w)
@@ -92,7 +95,16 @@ class NodeRuntimeI3927BoundRelocations115Tests(unittest.TestCase):
             }
             nw["relocations"] = None
             new_windows.append(nw)
+        needed_ev = set()
+        for w in new_windows:
+            if w.get("evidence"):
+                needed_ev.add(w["evidence"])
+            if isinstance(w.get("source"), dict) and w["source"].get("path"):
+                needed_ev.add(w["source"]["path"])
+            if isinstance(w.get("relocations"), dict) and w["relocations"].get("path"):
+                needed_ev.add(w["relocations"]["path"])
         bw["windows"] = new_windows
+        bw["evidence_sha256"] = {k: v for k, v in bw["evidence_sha256"].items() if k in needed_ev}
         bw["evidence_sha256"][f"{PACKET_REL}/comparison.json"] = hashlib.sha256(comp_bytes).hexdigest()
         bw["evidence_sha256"][f"{PACKET_REL}/placed.bin"] = hashlib.sha256(placed_blob).hexdigest()
 

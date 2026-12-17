@@ -224,11 +224,15 @@ def extract_from_target_dir(target_dir: Path) -> dict[str, tuple[bytes, list[dic
 
 def run_rustc_hash_version_control(target: TargetElf) -> dict:
     """Compile ReadSite hash_one directly with rustc-hash 2.1.0 (match) and 2.1.1 (control)."""
-    cargo_src = Path.home() / ".cargo/registry/src"
-    v210 = sorted(cargo_src.glob("index.crates.io-*/rustc-hash-2.1.0/src/lib.rs"))
-    v211 = sorted(cargo_src.glob("index.crates.io-*/rustc-hash-2.1.1/src/lib.rs"))
+    import os
+    cargo_roots = []
+    if os.environ.get("CARGO_HOME"):
+        cargo_roots.append(Path(os.environ["CARGO_HOME"]) / "registry/src")
+    cargo_roots.append(Path.home() / ".cargo/registry/src")
+    v210 = sorted(p for r in cargo_roots if r.is_dir() for p in r.glob("index.crates.io-*/rustc-hash-2.1.0/src/lib.rs"))
+    v211 = sorted(p for r in cargo_roots if r.is_dir() for p in r.glob("index.crates.io-*/rustc-hash-2.1.1/src/lib.rs"))
     if not v210 or not v211:
-        raise FileNotFoundError("Expected cached rustc-hash-2.1.0 and rustc-hash-2.1.1 in ~/.cargo/registry/src")
+        raise FileNotFoundError("Expected cached rustc-hash-2.1.0 and rustc-hash-2.1.1 in CARGO_HOME/registry/src")
 
     tgt = target.read_text(0x477E2B0, 0x477E5B2)
     probe_rs = """
@@ -335,7 +339,7 @@ def run_negative_controls(target: TargetElf, records: list[dict], bodies: bytes)
                 shift_rejected += 1
 
     # Verify sibling ScopeGuard FDEs are already registered and excluded from delta
-    reg = json.loads((REPO_ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+    reg = bp.load_registry(REPO_ROOT)
     by_start = {w["start"]: w["id"] for w in reg["windows"]}
     siblings_present = all(by_start.get(va) == wid for va, wid in ALREADY_REGISTERED_SIBLINGS.items())
     version_ctrl = run_rustc_hash_version_control(target)

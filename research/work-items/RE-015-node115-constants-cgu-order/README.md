@@ -7,7 +7,7 @@
 
 ## Result
 
-The earlier packets match the bytes of all 40 CGU functions but not their **placement**. The committed data-identity harness lays the 40 functions out in an order that only 31 of 40 node positions accept. This packet localizes the layout rule and changes the harness source so that one build **reproduces the node #115 function order of the CGU**. The 40 harness FDEs between the images of the first and last node CGU FDE (`0x45a70..0x4b330`) are exactly 40, and each compares relocation-equal to the node FDE at the same position. All 85 references between functions of the CGU resolve to the positional counterpart. Code (40/40) and data-block identity (3,984/3,984 B, 0 mismatches) are kept.
+The earlier packets match the bytes of all 40 CGU functions but not their **placement**. The committed data-identity harness lays the 40 functions out in an order that only 31 of 40 node positions accept. This packet localizes the layout rule and changes the harness source so that one build **reproduces the node #115 function order of the CGU**. The 40 harness FDEs between the images of the first and last node CGU FDE (`0x45a70..0x4b330`) are exactly 40, and each compares relocation-equal to the node FDE at the same position. All 85 references between functions of the CGU resolve to the positional counterpart. The offset of each function from the region start is the same as in the node (40/40), and the 39 padding gaps (333 B of `int3` fill) are byte-equal. The whole span `0x1772f80..0x1778ad7` (23,383 B = 23,050 B of functions + 333 B of padding) is therefore laid out identically relative to its start. Code (40/40) and data-block identity (3,984/3,984 B, 0 mismatches) are kept.
 
 | Build | CGU FDEs paired (reloc-qualified) | data mismatches (of 3,984 B) | positional equal | intra-CGU refs consistent | segments sorted | inversions, all / 36 non-shared |
 |---|---:|---:|---:|---:|---:|---:|
@@ -32,7 +32,7 @@ Inferred: each segment is one rustc codegen unit (rustc emits a CGU's items sort
 
 ## Not covered (identity gate stays open)
 
-- Absolute addresses. Only order and function-for-function equality are checked: inter-function padding and the CGU's position in the whole `.text` are not.
+- Absolute placement. Relative layout and padding inside the span are checked; the CGU's position in the whole `.text` and its neighbours are not.
 - The real identifier of `0x17783e0` (see 4). The crate that provides the derives is inferred from symbol order plus the `Matching variant not found` string, not from a crate path.
 - Consumer side (inference only): in the harness the `global_constants` Once closure/shim carry `.llvm.<n>` promoted names, so another module references them after ThinLTO import. In the node the Once vtable `0x6411220` is used from about 180 LEA sites across crates. That fits consumers that inline a `global_constants` accessor through ThinLTO import rather than instantiate `LazyLock::force` themselves. Not verified.
 - Sibling packets: `verify.py --siblings` re-derives the [unwind](../RE-015-node115-constants-cgu-unwind-identity/README.md) and [reference-census](../RE-015-node115-constants-cgu-reference-census/README.md) summaries on this build. Every summary key equals the committed value (offline.log). Those packets still pin the data-identity harness as their own source.

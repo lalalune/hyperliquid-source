@@ -22,6 +22,7 @@ use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
 use node115_fees::tiers::BuilderFeeRegistry;
 use node115_orderbook::matching::{Book, BookKind};
 use node115_orderbook::slab::OrderRecord;
+use node115_orderbook::tif_name_codec::Tif;
 use node115_orderbook::twap::{ActiveTwap, TwapEngine};
 use node115_orderbook::twap_advance::{Moment, Order as TwapOrder, QueueEntry};
 use node115_orderbook::Books;
@@ -141,8 +142,13 @@ fn side(flags: u8) -> Side {
     if flags & 1 != 0 { Side::Bid } else { Side::Ask }
 }
 
+const TIFS: [Tif; 5] =
+    [Tif::Alo, Tif::Ioc, Tif::Gtc, Tif::FrontendMarket, Tif::LiquidationMarket];
+
+/// The flags hold side, reduce-only, then 0 or the `tif` tag plus 1.
 fn order_row(order: &OrderRecord) -> OrderRow {
-    let flags = bits(&[order.side == Side::Bid, order.reduce_only]);
+    let flags = bits(&[order.side == Side::Bid, order.reduce_only])
+        | order.tif.map_or(0, |tif| tif.tag() + 1) << 2;
     (
         (order.oid, (order.user, flags)),
         ((order.limit_px.0, order.sz.0), (order.orig_sz.0, order.timestamp)),
@@ -165,6 +171,7 @@ fn order_record(row: OrderRow) -> OrderRecord {
         orig_sz: Sz(orig_sz),
         reduce_only: flags & 2 != 0,
         timestamp,
+        tif: TIFS.into_iter().find(|tif| tif.tag() + 1 == flags >> 2),
         cloid,
         prev: None,
         next: None,
@@ -564,7 +571,7 @@ mod tests {
                 peer_oid: (!set).then_some(17),
             });
         }
-        let order = |oid, side, px, cloid| OrderRecord {
+        let order = |oid, side, px, cloid: Option<_>| OrderRecord {
             oid,
             user: [0xd; 20],
             side,
@@ -573,6 +580,7 @@ mod tests {
             orig_sz: Sz(25),
             reduce_only: side == Side::Ask,
             timestamp: 26,
+            tif: cloid.map(|_| Tif::LiquidationMarket),
             cloid,
             prev: None,
             next: None,

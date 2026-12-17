@@ -22,8 +22,11 @@ class ExchangeThreeBodies(unittest.TestCase):
     def test_digest_gate(self):
         self.check("RE-010-node115-exchange-snapshot-gate", [0x5a6db30], 511)
 
-    def test_settle_outcome(self):
-        self.check("RE-010-node115-exchange-settle-outcome", [0x55d4150, 0x55d4420], 1412)
+    def test_prune_retain_callees(self):
+        self.check("RE-010-i3919-exchange-prune-retain-callees", [0x239afd0, 0x24c2af0, 0x2dcf770], 3208)
+
+    def test_outcome_deployer(self):
+        self.check("RE-010-node115-exchange-outcome-deployer", [0x420e470], 749)
 
     def check(self, name, starts, size):
         packet = ITEMS / name

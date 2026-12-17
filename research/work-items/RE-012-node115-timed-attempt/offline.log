@@ -1,21 +1,68 @@
 RE-012-node115-timed-attempt, 2026-12-17, Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
-Offline log; vendor warnings and machine paths omitted.
+Offline log; vendor warnings, timings and machine paths omitted. DIR is a fresh Cargo target directory.
 
 $ rustc +1.95.0 -V
 rustc 1.95.0 (59807616e 2026-04-14)
+exit status 0
 
 $ bash research/work-items/RE-012-node115-ip-semaphore-constructor/build.sh DIR
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+...
+...
     Finished `release` profile [optimized] target(s)
+exit status 0
 
 $ python3 research/work-items/RE-012-node115-timed-attempt/check.py DIR
 target 0x47849c0..0x4784cf9: 825 bytes, 197 instructions
-rebuild _ZN24ip_semaphore_constructor12ip_semaphore7Profile13timed_acquire17h6f5db858303f407bE: 818 bytes, 196 instructions
-rebuild body sha256 (unrelocated) d5699b11b46fde0273f311a68a8ff543104785117660124ab3fa2c722e443d82
-normalized lines only in target: 2, only in rebuild: 1
-  -call QWORD PTR [rip+X]
-  +call L
-  -call QWORD PTR [rip+X]
-same extent: no
+rebuild _ZN24ip_semaphore_constructor12ip_semaphore7Profile13timed_acquire17h42273ab6570055e7E: 825 bytes, 197 instructions
+rebuild body sha256 (unrelocated) 086e483394e24c5dd6a6d8af91da0310fa54352aee736c8dec2ee65703193b19
+normalized lines only in target: 0, only in rebuild: 0
+same extent: yes
+relocations masked: 30
+  +50 kind 4 _RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now -> 0x5c842e0
+  +80 kind 4 _RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now -> 0x5c842e0
+  +121 kind 4 _RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec -> 0x5c84210
+  +160 kind 2 .LCPI -> 0x451210
+  +168 kind 2 .LCPI -> 0x450170
+  +188 kind 2 .LCPI -> 0x458d50
+  +200 kind 2 .LCPI -> 0x459010
+  +219 kind 9 _ZN6chrono6offset3utc3Utc3now -> 0x1629690
+  +234 kind 9 _ZN12node115_base7cadence9FlushGate4tick -> 0x154ce40
+  +254 kind 4 _ZN24ip_semaphore_constructor12ip_semaphore5prune -> 0x476c260
+  +289 kind 4 _ZN12node115_base6l1_map18L1Map$LT$K$C$V$GT$5entry -> 0x476bf70
+  +303 kind 4 _ZN24ip_semaphore_constructor12ip_semaphore4slot14semaphore_slot -> 0x476fb90
+  +424 kind 9 _ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow -> 0x5ce88c0
+  +449 kind 4 _RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec3now -> 0x5c842e0
+  +485 kind 4 _RNvMNtNtNtNtCs_3std3sys3pal4unix4timeNtB2_8Timespec12sub_timespec -> 0x5c84210
+  +522 kind 2 .LCPI -> 0x451210
+  +530 kind 2 .LCPI -> 0x450170
+  +550 kind 2 .LCPI -> 0x458d50
+  +562 kind 2 .LCPI -> 0x459010
+  +631 kind 9 _ZN15observer_layout13sample_one_in -> 0x1562120
+  +688 kind 9 _ZN11parking_lot9raw_mutex8RawMutex9lock_slow -> 0x5bb59d0
+  +704 kind 9 _ZN11parking_lot9raw_mutex8RawMutex11unlock_slow -> 0x5bb5650
+  +724 kind 4 _ZN4core3ptr161drop_in_place$LT$$LP$core..result..Result$LT$tokio..syn -> 0x4783880
+  +732 kind 9 _RNvNtCs_4core9panicking16panic_in_cleanup -> 0x1680cab
+  +745 kind 4 _ZN4core3ptr141drop_in_place$LT$core..result..Result$LT$tokio..sync..s -> 0x4783760
+  +772 kind 9 _ZN11parking_lot9raw_mutex8RawMutex11unlock_slow -> 0x5bb5650
+  +780 kind 9 _RNvNtCs_4core9panicking16panic_in_cleanup -> 0x1680cab
+  +802 kind 4 _Unwind_Resume -> 0x63f0a50
+  +813 kind 9 _ZN11parking_lot9raw_mutex8RawMutex11unlock_slow -> 0x5bb5650
+  +821 kind 9 _RNvNtCs_4core9panicking16panic_in_cleanup -> 0x1680cab
+  pool 0x451210: 00003043000030450000000000000000
+  pool 0x450170: 00000000000030430000000000003045
+  pool 0x458d50: 0000000065cdcd41ffffffffffffef43
+  pool 0x459010: 000000000000f07f7265636569766564
+comparison: {"bytes": 825, "equal_non_relocation_bytes": 705, "non_relocation_bytes": 705, "raw_equal": false, "raw_equal_bytes": 705, "relocation_bytes": 120, "relocation_qualified": true}
+exit status 0
 
 $ python3 research/work-items/RE-012-node115-ip-semaphore-constructor/check.py DIR
 0x47710e0 Pool constructor: 1402/1402 unmatched
@@ -26,38 +73,147 @@ $ python3 research/work-items/RE-012-node115-ip-semaphore-constructor/check.py D
 0x47702e0 Mutex<Registry> drop: 112/112 relocation-qualified
 0x4770f40 global then per-IP acquisition (regression): 409/409 relocation-qualified
 0x4770650 observer drop through the comparison layout: 144/144 relocation-qualified
+exit status 0
 
 $ python3 research/work-items/RE-012-node115-lock-site-wrapper/check.py DIR
 0x4774c50 lock-site wrapper (LockId::track instance): 603/603 unmatched; residual pairs at [403, 473]
 caller 0x4770f40 binds the instance at [168]
+exit status 0
 
-$ (cd src/net-utils && cargo +1.95.0 test --offline --all-features)
-     Running unittests src/lib.rs
-test result: ok. 94 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
-     Running tests/lz4_block_bytes.rs
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
-     Running tests/rate_buckets.rs
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
-     Running tests/rate_config.rs
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
-     Running tests/stream_protocols.rs
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
-     Running tests/tcp_admission.rs
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
-     Running tests/tcp_bind_arguments.rs
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
-     Running tests/tcp_connection.rs
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
-     Running tests/tcp_greeting_write.rs
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
-     Running tests/tcp_polls.rs
-test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
-     Running tests/tcp_reports.rs
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
-     Running tests/tcp_selected_send.rs
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
-     Running tests/tcp_typed.rs
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
-     Running tests/transport_integration.rs
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; 
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --features tokio-permits --lib ip_semaphore -- --test-threads=1
+running 16 tests
+test ip_semaphore::cadence_tests::calendar_overflow_compares_against_the_literal_maximum ... ok
+test ip_semaphore::cadence_tests::nanosecond_rounding_preserves_the_strict_boundary_across_midnight ... ok
+test ip_semaphore::cadence_tests::unrepresentable_delay_uses_the_shared_conversion_before_capping ... ok
+test ip_semaphore::lock_tests::constructor_registers_distinct_named_locks_and_starts_disabled ... ok
+test ip_semaphore::lock_tests::post_unlock_draw_requires_both_flags_and_discards_the_decision ... ok
+test ip_semaphore::lock_tests::recursion_balances_on_unwind_and_the_global_permit_is_returned ... ok
+test ip_semaphore::lock_tests::tracked_acquisition_shares_the_order_graph_and_preserves_the_outer_stack ... ok
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... ok
+test ip_semaphore::tests::first_timestamp_strict_deadline_rollback_and_saturation ... ok
+test ip_semaphore::tests::global_precedence_lazy_local_validation_and_unwind_refund ... ok
+test ip_semaphore::tests::native_permits_have_independent_lifetimes_and_two_error_tags ... ok
+test ip_semaphore::tests::profile_observers_match_the_constructor_and_compute_closure ... ok
+test ip_semaphore::tests::sweep_across_tree_and_sorted_ring_thresholds ... ok
+test ip_semaphore::tests::sweep_precedes_lookup_and_preserves_live_owners ... ok
+test ip_semaphore::tests::wrapped_ring_and_tree_prune_only_the_exact_limit ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: there is a config with a similar name and value
+162 - #[cfg(features = "nightly")]
+162 + #[cfg(feature = "nightly")]
+...
+...
+...
+...
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+...
+    Finished `test` profile [unoptimized + debuginfo] target(s)
+exit status 0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --lib ip_semaphore -- --test-threads=1
+running 13 tests
+test ip_semaphore::cadence_tests::calendar_overflow_compares_against_the_literal_maximum ... ok
+test ip_semaphore::cadence_tests::nanosecond_rounding_preserves_the_strict_boundary_across_midnight ... ok
+test ip_semaphore::cadence_tests::unrepresentable_delay_uses_the_shared_conversion_before_capping ... ok
+test ip_semaphore::lock_tests::constructor_registers_distinct_named_locks_and_starts_disabled ... ok
+test ip_semaphore::lock_tests::recursion_balances_on_unwind_and_the_global_permit_is_returned ... ok
+test ip_semaphore::lock_tests::tracked_acquisition_shares_the_order_graph_and_preserves_the_outer_stack ... ok
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... ok
+test ip_semaphore::tests::first_timestamp_strict_deadline_rollback_and_saturation ... ok
+test ip_semaphore::tests::global_precedence_lazy_local_validation_and_unwind_refund ... ok
+test ip_semaphore::tests::profile_observers_match_the_constructor_and_compute_closure ... ok
+test ip_semaphore::tests::sweep_across_tree_and_sorted_ring_thresholds ... ok
+test ip_semaphore::tests::sweep_precedes_lookup_and_preserves_live_owners ... ok
+test ip_semaphore::tests::wrapped_ring_and_tree_prune_only_the_exact_limit ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 18 filtered out; finished
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+...
+    Finished `test` profile [unoptimized + debuginfo] target(s)
+exit status 0
+
+$ cargo +1.95.0 build --offline --locked --manifest-path src/net-utils/Cargo.toml --features tcp-reports
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: there is a config with a similar name and value
+162 - #[cfg(features = "nightly")]
+162 + #[cfg(feature = "nightly")]
+...
+...
+...
+...
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+...
+    Finished `dev` profile [unoptimized + debuginfo] target(s)
+exit status 0
+
+$ cargo +1.95.0 test --offline --locked --manifest-path src/net-utils/Cargo.toml --all-features --lib ip_semaphore -- --test-threads=1
+running 16 tests
+test ip_semaphore::cadence_tests::calendar_overflow_compares_against_the_literal_maximum ... ok
+test ip_semaphore::cadence_tests::nanosecond_rounding_preserves_the_strict_boundary_across_midnight ... ok
+test ip_semaphore::cadence_tests::unrepresentable_delay_uses_the_shared_conversion_before_capping ... ok
+test ip_semaphore::lock_tests::constructor_registers_distinct_named_locks_and_starts_disabled ... ok
+test ip_semaphore::lock_tests::post_unlock_draw_requires_both_flags_and_discards_the_decision ... ok
+test ip_semaphore::lock_tests::recursion_balances_on_unwind_and_the_global_permit_is_returned ... ok
+test ip_semaphore::lock_tests::tracked_acquisition_shares_the_order_graph_and_preserves_the_outer_stack ... ok
+test ip_semaphore::tests::competing_clones_share_limits_and_close_survives_refunds ... ok
+test ip_semaphore::tests::first_timestamp_strict_deadline_rollback_and_saturation ... ok
+test ip_semaphore::tests::global_precedence_lazy_local_validation_and_unwind_refund ... ok
+test ip_semaphore::tests::native_permits_have_independent_lifetimes_and_two_error_tags ... ok
+test ip_semaphore::tests::profile_observers_match_the_constructor_and_compute_closure ... ok
+test ip_semaphore::tests::sweep_across_tree_and_sorted_ring_thresholds ... ok
+test ip_semaphore::tests::sweep_precedes_lookup_and_preserves_live_owners ... ok
+test ip_semaphore::tests::wrapped_ring_and_tree_prune_only_the_exact_limit ... ok
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 79 filtered out; finished
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: there is a config with a similar name and value
+162 - #[cfg(features = "nightly")]
+162 + #[cfg(feature = "nightly")]
+...
+...
+...
+...
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+help: use `'_` for type paths
+...
+    Finished `test` profile [unoptimized + debuginfo] target(s)
+exit status 0

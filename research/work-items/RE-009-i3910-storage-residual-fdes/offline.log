@@ -1,0 +1,41 @@
+$ sha256sum artifacts/node/115/hl-node
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+$ git rev-parse HEAD  (registry state measured)
+813e942833273738a85a106411cd8ee761b72db4
+$ make fde-index  (work/index/node-115-fde.tsv)
+bb2dc2ed0f9871d854460d4ea04b8b9c8a7512b91e5b5dd5ee319f20ef566447
+$ python3 research/work-items/RE-009-i3910-storage-residual-fdes/residual.py --generate
+storage disjoint FDEs 113 (59,788 B); registered 82 (31,689 B); residual 31 (28,099 B)
+0x1695cd0    12 refs[0x16940b0] locs[-] got[0x14566a0=anyhow (1.0.86) _ZN6anyhow3fmt42_$LT$impl$u20$an]
+0x1696120   100 refs[0x1698c00 0x1698c00] locs[-] got[0x5c8afb0=std (rustc-1.95.0-sysroot) _RNvMs2_NtCsjrHSEGnQ3 ; 0x635de30=tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9]
+0x1698d10    23 refs[0x16940b0] locs[-] got[0x167fa70=rustc 1.95.0 _RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNt]
+0x23377f0   181 refs[0x25d3f20] locs[-] got[-]
+0x25d3f20  3467 refs[0x2adce40 0x2cc1120] locs[collections/btree/map.rs db/src/db_home.rs src/sync/once.rs] got[0x141e3a0=alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3i ; 0x1500a60=Storage is_dir (0x1500a60)]
+0x25f8440   585 refs[0x23377f0] locs[-] got[-]
+0x2698f40   394 refs[0x2b2be60] locs[-] got[0x5d35050=librocksdb-sys 0.11.0+8.1.1 rocksdb_pinnableslic ; 0x5d35010=librocksdb-sys 0.11.0+8.1.1 rocksdb_pinnableslic]
+0x2ab9190   258 refs[0x2b2be60] locs[-] got[0x5ca0d20=_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local ; 0x5ca0d20=_RNvNtNtNtNtCsjrHSEGnQ3l9_3std3sys12thread_local]
+0x2b2be60  1681 refs[-] locs[db/src/block_reader.rs runtime/blocking/task.rs runtime/task/core.rs runtime/task/state.rs] got[0x635de30=tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9 ; 0x1680e60=rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core9panicking]
+0x38b3ad0  1212 refs[0x3915d30 0x434b9f0] locs[alloc/src/string.rs db/src/db_hub.rs src/sync/once.rs] got[0x1680500=rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core3fmt5write ; 0x15020f0]
+0x3d4c7c0  1056 refs[0x38c2690] locs[db/src/db_hub.rs src/sync/once.rs] got[0x5c87d50=rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3 ; 0x6355830=tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9]
+0x3d4cbe0  1056 refs[0x38c2690] locs[db/src/db_hub.rs src/sync/once.rs] got[0x5c87d50=rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3 ; 0x6355830=tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9]
+0x3d4d000  1056 refs[0x38c2690] locs[db/src/db_hub.rs src/sync/once.rs] got[0x5c87d50=rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3 ; 0x6355830=tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9]
+0x41c6d50   585 refs[0x457dcf0] locs[-] got[-]
+0x4468e30  2960 refs[0x38c40f0 0x38c51f0 0x38c56f0] locs[collections/btree/map.rs db/src/db_home.rs src/sync/once.rs] got[0x141e3a0=alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3i ; 0x1500a60=Storage is_dir (0x1500a60)]
+0x4524660  1147 refs[0x37befd0] locs[db/src/owned_db_home.rs db/src/rocks_db.rs rocksdb/src/db_options.rs] got[0x5d34b20=librocksdb-sys 0.11.0+8.1.1 rocksdb_block_based_ ; 0x5d35250=librocksdb-sys 0.11.0+8.1.1 rocksdb_cache_create]
+0x457dcf0   181 refs[0x4468e30] locs[-] got[-]
+0x46dcf90     9 refs[0x3d525a0 0x3d525a0] locs[-] got[0x5ca7ea0=std (rustc-1.95.0-sysroot) _RNvXs6_NtNtCsjrHSEGn]
+0x4e33ef0   949 refs[0x51cf360] locs[alloc/src/string.rs db/src/db_hub.rs src/sync/once.rs] got[0x1680500=rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core3fmt5write ; 0x1680500=rustc 1.95.0 _RNvNtCsgEmfK2I1SDS_4core3fmt5write]
+0x50ede10   585 refs[0x5431b10] locs[-] got[-]
+0x5165970   370 refs[0x4e33ef0] locs[-] got[0x6355830=tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9 ; 0x635de30=tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9]
+0x5431b10   181 refs[0x59ffa30] locs[-] got[-]
+0x56161a0     9 refs[0x57d0ec0 0x57d0ec0] locs[-] got[0x5ca7ea0=std (rustc-1.95.0-sysroot) _RNvXs6_NtNtCsjrHSEGn]
+0x57c58d0  1056 refs[0x5b57a00] locs[db/src/db_hub.rs src/sync/once.rs] got[0x5c87d50=rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3 ; 0x6355830=tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9]
+0x57c5cf0  1056 refs[0x51cf360] locs[db/src/db_hub.rs src/sync/once.rs] got[0x5c87d50=rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3 ; 0x6355830=tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9]
+0x57c6110  1056 refs[0x5b57a00] locs[db/src/db_hub.rs src/sync/once.rs] got[0x5c87d50=rustc 1.95.0 _RNvMs0_NtNtNtNtCsjrHSEGnQ3l9_3std3 ; 0x6355830=tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9]
+0x57c6530  2948 refs[0x543e5b0] locs[db/src/owned_db_home.rs db/src/rocks_db.rs rocksdb/src/db_options.rs] got[0x5d34b20=librocksdb-sys 0.11.0+8.1.1 rocksdb_block_based_ ; 0x5d35250=librocksdb-sys 0.11.0+8.1.1 rocksdb_cache_create]
+0x59ffa30  3467 refs[0x56467d0] locs[collections/btree/map.rs db/src/db_home.rs src/sync/once.rs] got[0x141e3a0=alloc (rustc-1.95.0-sysroot) _RNvNvNtCslNYArtu3i ; 0x1500a60=Storage is_dir (0x1500a60)]
+0x5b0a510   153 refs[0x5b57a00 0x5b57a00] locs[-] got[0x635de30=tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9 ; 0x1697b60=Arc database release (0x1697b60)]
+0x5b0d4b0   153 refs[0x5b57a00] locs[-] got[0x635de30=tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9 ; 0x1697b60=Arc database release (0x1697b60)]
+0x5b27940   153 refs[0x5b57a00] locs[-] got[0x635de30=tikv-jemalloc-sys (0.6.1+5.3.0-1-ge13ca993e8ccb9 ; 0x1697b60=Arc database release (0x1697b60)]
+$ python3 research/work-items/RE-009-i3910-storage-residual-fdes/residual.py --check
+CHECKED: 31 residual storage FDEs (28,099 B); 0 of them are covered by windows registered since generation
