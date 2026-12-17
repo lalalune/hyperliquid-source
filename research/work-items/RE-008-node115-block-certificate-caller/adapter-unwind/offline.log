@@ -1,0 +1,187 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU readelf (GNU Binutils for Ubuntu) 2.42
+GNU objcopy (GNU Binutils for Ubuntu) 2.42
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 5.0.7
+
+Relocation section '.rela.text._ZN4core3ptr34drop_in_place$LT$adapter..Pair$GT$17h7c774bcfceb7ba5aE' at offset 0x570 contains 5 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000015  0000000d00000009 R_X86_64_GOTPCREL      0000000000000000 release_block - 4
+0000000000000033  0000000e00000009 R_X86_64_GOTPCREL      0000000000000000 release_list - 4
+0000000000000055  0000000e00000009 R_X86_64_GOTPCREL      0000000000000000 release_list - 4
+000000000000005d  0000000f00000004 R_X86_64_PLT32         0000000000000000 _Unwind_Resume - 4
+0000000000000063  0000001000000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup - 4
+
+Relocation section '.rela.text._ZN55_$LT$adapter..List$u20$as$u20$core..ops..drop..Drop$GT$4drop17hea0001ae5e3b5f26E' at offset 0x5e8 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000000000b  0000000e00000009 R_X86_64_GOTPCREL      0000000000000000 release_list - 4
+
+Relocation section '.rela.text._ZN56_$LT$adapter..Block$u20$as$u20$core..ops..drop..Drop$GT$4drop17hcc964941d5c0418aE' at offset 0x600 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000000000b  0000000d00000009 R_X86_64_GOTPCREL      0000000000000000 release_block - 4
+
+Relocation section '.rela.text._ZN7adapter8validate17h130da148ae198019E' at offset 0x618 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000002  0000001300000009 R_X86_64_GOTPCREL      0000000000000000 check - 4
+
+Relocation section '.rela.text.adapt' at offset 0x630 contains 8 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+000000000000002a  0000000800000004 R_X86_64_PLT32         0000000000000000 .text._ZN7adapter8validate17h130da148ae198019E - 4
+0000000000000080  0000000d00000009 R_X86_64_GOTPCREL      0000000000000000 release_block - 4
+0000000000000094  0000000e00000009 R_X86_64_GOTPCREL      0000000000000000 release_list - 4
+00000000000000b8  0000000e00000009 R_X86_64_GOTPCREL      0000000000000000 release_list - 4
+00000000000000c0  0000001000000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup - 4
+00000000000000cd  0000000200000004 R_X86_64_PLT32         0000000000000000 .text._ZN4core3ptr34drop_in_place$LT$adapter..Pair$GT$17h7c774bcfceb7ba5aE - 4
+00000000000000d5  0000000f00000004 R_X86_64_PLT32         0000000000000000 _Unwind_Resume - 4
+00000000000000db  0000001000000009 R_X86_64_GOTPCREL      0000000000000000 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup - 4
+
+Relocation section '.rela.data.DW.ref.rust_eh_personality' at offset 0x6f0 contains 1 entry:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000000  0000001600000001 R_X86_64_64            0000000000000000 rust_eh_personality + 0
+
+Relocation section '.rela.eh_frame' at offset 0x708 contains 8 entries:
+    Offset             Info             Type               Symbol's Value  Symbol's Name + Addend
+0000000000000020  0000000600000002 R_X86_64_PC32          0000000000000000 .text._ZN55_$LT$adapter..List$u20$as$u20$core..ops..drop..Drop$GT$4drop17hea0001ae5e3b5f26E + 0
+0000000000000034  0000000700000002 R_X86_64_PC32          0000000000000000 .text._ZN56_$LT$adapter..Block$u20$as$u20$core..ops..drop..Drop$GT$4drop17hcc964941d5c0418aE + 0
+0000000000000048  0000000800000002 R_X86_64_PC32          0000000000000000 .text._ZN7adapter8validate17h130da148ae198019E + 0
+0000000000000067  0000001500000002 R_X86_64_PC32          0000000000000000 DW.ref.rust_eh_personality + 0
+000000000000007c  0000000200000002 R_X86_64_PC32          0000000000000000 .text._ZN4core3ptr34drop_in_place$LT$adapter..Pair$GT$17h7c774bcfceb7ba5aE + 0
+0000000000000085  0000000400000002 R_X86_64_PC32          0000000000000000 .gcc_except_table._ZN4core3ptr34drop_in_place$LT$adapter..Pair$GT$17h7c774bcfceb7ba5aE + 0
+00000000000000b8  0000000a00000002 R_X86_64_PC32          0000000000000000 .text.adapt + 0
+00000000000000c1  0000000b00000002 R_X86_64_PC32          0000000000000000 .gcc_except_table.adapt + 0
+
+Symbol table '.symtab' contains 23 entries:
+   Num:    Value          Size Type    Bind   Vis      Ndx Name
+     0: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT  UND
+     1: 0000000000000000     0 FILE    LOCAL  DEFAULT  ABS adapter.48eb709b71f7df4b-cgu.0
+     2: 0000000000000000     0 SECTION LOCAL  DEFAULT    3 .text._ZN4core3ptr34drop_in_place$LT$adapter..Pair$GT$17h7c774bcfceb7ba5aE
+     3: 0000000000000000   103 FUNC    LOCAL  DEFAULT    3 _ZN4core3ptr34drop_in_place$LT$adapter..Pair$GT$17h7c774bcfceb7ba5aE
+     4: 0000000000000000     0 SECTION LOCAL  DEFAULT    5 .gcc_except_table._ZN4core3ptr34drop_in_place$LT$adapter..Pair$GT$17h7c774bcfceb7ba5aE
+     5: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT    5 GCC_except_table0
+     6: 0000000000000000     0 SECTION LOCAL  DEFAULT    6 .text._ZN55_$LT$adapter..List$u20$as$u20$core..ops..drop..Drop$GT$4drop17hea0001ae5e3b5f26E
+     7: 0000000000000000     0 SECTION LOCAL  DEFAULT    8 .text._ZN56_$LT$adapter..Block$u20$as$u20$core..ops..drop..Drop$GT$4drop17hcc964941d5c0418aE
+     8: 0000000000000000     0 SECTION LOCAL  DEFAULT   10 .text._ZN7adapter8validate17h130da148ae198019E
+     9: 0000000000000000     6 FUNC    LOCAL  DEFAULT   10 _ZN7adapter8validate17h130da148ae198019E
+    10: 0000000000000000     0 SECTION LOCAL  DEFAULT   12 .text.adapt
+    11: 0000000000000000     0 SECTION LOCAL  DEFAULT   14 .gcc_except_table.adapt
+    12: 0000000000000000     0 NOTYPE  LOCAL  DEFAULT   14 GCC_except_table4
+    13: 0000000000000000     0 NOTYPE  GLOBAL DEFAULT  UND release_block
+    14: 0000000000000000     0 NOTYPE  GLOBAL DEFAULT  UND release_list
+    15: 0000000000000000     0 NOTYPE  GLOBAL DEFAULT  UND _Unwind_Resume
+    16: 0000000000000000     0 NOTYPE  GLOBAL DEFAULT  UND _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+    17: 0000000000000000    16 FUNC    GLOBAL DEFAULT    6 _ZN55_$LT$adapter..List$u20$as$u20$core..ops..drop..Drop$GT$4drop17hea0001ae5e3b5f26E
+    18: 0000000000000000    16 FUNC    GLOBAL DEFAULT    8 _ZN56_$LT$adapter..Block$u20$as$u20$core..ops..drop..Drop$GT$4drop17hcc964941d5c0418aE
+    19: 0000000000000000     0 NOTYPE  GLOBAL DEFAULT  UND check
+    20: 0000000000000000   223 FUNC    GLOBAL DEFAULT   12 adapt
+    21: 0000000000000000     8 OBJECT  WEAK   HIDDEN    16 DW.ref.rust_eh_personality
+    22: 0000000000000000     0 NOTYPE  GLOBAL DEFAULT  UND rust_eh_personality
+FDE 0x5b2b500 0x5b2b5df bf23fa9f086b2dd4c277e818cf36a4a7a0d634bf5da4df14aedff99ca7f0f08a
+0x5b2b500 4157 push r15
+0x5b2b502 4156 push r14
+0x5b2b504 53 push rbx
+0x5b2b505 4883ec60 sub rsp, 0x60
+0x5b2b509 4989d6 mov r14, rdx
+0x5b2b50c 4989f7 mov r15, rsi
+0x5b2b50f 4889fb mov rbx, rdi
+0x5b2b512 4889742408 mov qword ptr [rsp + 8], rsi
+0x5b2b517 4889542410 mov qword ptr [rsp + 0x10], rdx
+0x5b2b51c 488d7c2418 lea rdi, [rsp + 0x18]
+0x5b2b521 488d742408 lea rsi, [rsp + 8]
+0x5b2b526 4889ca mov rdx, rcx
+0x5b2b529 e8922748ff call 0x4fadcc0
+0x5b2b52e 807c24182e cmp byte ptr [rsp + 0x18], 0x2e
+0x5b2b533 750d jne 0x5b2b542
+0x5b2b535 4c897b08 mov qword ptr [rbx + 8], r15
+0x5b2b539 4c897310 mov qword ptr [rbx + 0x10], r14
+0x5b2b53d c6032e mov byte ptr [rbx], 0x2e
+0x5b2b540 eb56 jmp 0x5b2b598
+0x5b2b542 4c8d742410 lea r14, [rsp + 0x10]
+0x5b2b547 488b442458 mov rax, qword ptr [rsp + 0x58]
+0x5b2b54c 48894340 mov qword ptr [rbx + 0x40], rax
+0x5b2b550 0f10442418 movups xmm0, xmmword ptr [rsp + 0x18]
+0x5b2b555 0f104c2428 movups xmm1, xmmword ptr [rsp + 0x28]
+0x5b2b55a 0f10542438 movups xmm2, xmmword ptr [rsp + 0x38]
+0x5b2b55f 0f105c2448 movups xmm3, xmmword ptr [rsp + 0x48]
+0x5b2b564 0f115b30 movups xmmword ptr [rbx + 0x30], xmm3
+0x5b2b568 0f115320 movups xmmword ptr [rbx + 0x20], xmm2
+0x5b2b56c 0f114b10 movups xmmword ptr [rbx + 0x10], xmm1
+0x5b2b570 0f1103 movups xmmword ptr [rbx], xmm0
+0x5b2b573 f049ff0f lock dec qword ptr [r15]
+0x5b2b577 750b jne 0x5b2b584
+0x5b2b579 488d7c2408 lea rdi, [rsp + 8]
+0x5b2b57e ff15149a9b00 call qword ptr [rip + 0x9b9a14]
+0x5b2b584 488b442410 mov rax, qword ptr [rsp + 0x10]
+0x5b2b589 f048ff08 lock dec qword ptr [rax]
+0x5b2b58d 7509 jne 0x5b2b598
+0x5b2b58f 4c89f7 mov rdi, r14
+0x5b2b592 ff15089a9b00 call qword ptr [rip + 0x9b9a08]
+0x5b2b598 4889d8 mov rax, rbx
+0x5b2b59b 4883c460 add rsp, 0x60
+0x5b2b59f 5b pop rbx
+0x5b2b5a0 415e pop r14
+0x5b2b5a2 415f pop r15
+0x5b2b5a4 c3 ret
+0x5b2b5a5 4889c3 mov rbx, rax
+0x5b2b5a8 488b442410 mov rax, qword ptr [rsp + 0x10]
+0x5b2b5ad f048ff08 lock dec qword ptr [rax]
+0x5b2b5b1 751e jne 0x5b2b5d1
+0x5b2b5b3 4c89f7 mov rdi, r14
+0x5b2b5b6 ff15e4999b00 call qword ptr [rip + 0x9b99e4]
+0x5b2b5bc eb13 jmp 0x5b2b5d1
+0x5b2b5be ff15fc3e9b00 call qword ptr [rip + 0x9b3efc]
+0x5b2b5c4 4889c3 mov rbx, rax
+0x5b2b5c7 488d7c2408 lea rdi, [rsp + 8]
+0x5b2b5cc e84f00feff call 0x5b0b620
+0x5b2b5d1 4889df mov rdi, rbx
+0x5b2b5d4 e877548c00 call 0x63f0a50
+0x5b2b5d9 ff15e13e9b00 call qword ptr [rip + 0x9b3ee1]
+FDE 0x5b0b620 0x5b0b687 5bf43e0e9fc4909a1abdbcfee5dfae5fca0bc7429ed3789607c28d43a518d09c
+0x5b0b620 4156 push r14
+0x5b0b622 53 push rbx
+0x5b0b623 50 push rax
+0x5b0b624 4889fb mov rbx, rdi
+0x5b0b627 488b07 mov rax, qword ptr [rdi]
+0x5b0b62a f048ff08 lock dec qword ptr [rax]
+0x5b0b62e 7509 jne 0x5b0b639
+0x5b0b630 4889df mov rdi, rbx
+0x5b0b633 ff155f999d00 call qword ptr [rip + 0x9d995f]
+0x5b0b639 488b4308 mov rax, qword ptr [rbx + 8]
+0x5b0b63d f048ff08 lock dec qword ptr [rax]
+0x5b0b641 7514 jne 0x5b0b657
+0x5b0b643 4883c308 add rbx, 8
+0x5b0b647 4889df mov rdi, rbx
+0x5b0b64a 4883c408 add rsp, 8
+0x5b0b64e 5b pop rbx
+0x5b0b64f 415e pop r14
+0x5b0b651 ff2549999d00 jmp qword ptr [rip + 0x9d9949]
+0x5b0b657 4883c408 add rsp, 8
+0x5b0b65b 5b pop rbx
+0x5b0b65c 415e pop r14
+0x5b0b65e c3 ret
+0x5b0b65f 4989c6 mov r14, rax
+0x5b0b662 488b4308 mov rax, qword ptr [rbx + 8]
+0x5b0b666 f048ff08 lock dec qword ptr [rax]
+0x5b0b66a 750d jne 0x5b0b679
+0x5b0b66c 4883c308 add rbx, 8
+0x5b0b670 4889df mov rdi, rbx
+0x5b0b673 ff1527999d00 call qword ptr [rip + 0x9d9927]
+0x5b0b679 4c89f7 mov rdi, r14
+0x5b0b67c e8cf538e00 call 0x63f0a50
+0x5b0b681 ff15393e9d00 call qword ptr [rip + 0x9d3e39]
+0x4facdd8 e823e7b700
+0x4fad00c e8efe4b700
+0x64df4c0 8 0x1680cab
+0x64e4f98 8 0x5a8d7c0
+0x64e4fa0 8 0x5a8b3e0
+ff2522d70f00 00000000064ee178  0000000600000007 R_X86_64_JUMP_SLOT     0000000000000000 _Unwind_Resume@GCC_3.0 + 0
+FDE 0x13b9fd8 38000000d8c9370020157704df00000004bba203ff LSDA 0x3f42a4 ff9b2501201c12c40100790ba5010084012f0000b30109be0101c7010ad90101d1010e00007f000000000000
+certificate adapter raw differences [42, 43, 44, 45, 128, 129, 130, 148, 149, 150, 184, 185, 186, 192, 193, 194, 205, 207, 208, 213, 214, 215, 219, 220, 221] placed differences []
+FDE 0x13b3478 38000000785e3700a08175046700000004e7e403ff LSDA 0x3f1970 ff9b15011010093f001937000050096101590e00007f000000000000
+owner pair drop raw differences [21, 22, 23, 51, 52, 53, 85, 86, 87, 93, 94, 95, 99, 100, 101] placed differences []
+[{"label": "certificate adapter", "start": 95597824, "end": 95598047, "size": 223, "offset": 0, "dependency": null, "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "target_body_sha256": "bf23fa9f086b2dd4c277e818cf36a4a7a0d634bf5da4df14aedff99ca7f0f08a", "source": "adapt.hex", "source_sha256": "0b0e93fa413ccc3c7dba5f5503845a2381d4aef82796c373c170f39110df2f8c", "rust_sha256": "bfdbdb3204a24cce789e4ffc2565ed70b1f780e585cc3b22a4f215291eb0dcef", "raw_equal": 198, "placed_equal": 223, "lsda_equal": 44, "corruptions_rejected": 223, "relocations": [{"offset": 42, "label": "validate", "address": 83549376, "kind": "R_X86_64_PLT32", "addend": -4, "destination": 83549376}, {"offset": 128, "label": "release_block", "address": 105795480, "kind": "R_X86_64_GOTPCREL", "addend": -4, "destination": 94951360}, {"offset": 148, "label": "release_list", "address": 105795488, "kind": "R_X86_64_GOTPCREL", "addend": -4, "destination": 94942176}, {"offset": 184, "label": "release_list", "address": 105795488, "kind": "R_X86_64_GOTPCREL", "addend": -4, "destination": 94942176}, {"offset": 192, "label": "panic_in_cleanup", "address": 105772224, "kind": "R_X86_64_GOTPCREL", "addend": -4, "destination": 23596203}, {"offset": 205, "label": "drop_in_place", "address": 95467040, "kind": "R_X86_64_PLT32", "addend": -4, "destination": 95467040}, {"offset": 213, "label": "_Unwind_Resume", "address": 104794704, "kind": "R_X86_64_PLT32", "addend": -4, "destination": 104794704}, {"offset": 219, "label": "panic_in_cleanup", "address": 105772224, "kind": "R_X86_64_GOTPCREL", "addend": -4, "destination": 23596203}]}, {"label": "owner pair drop", "start": 95467040, "end": 95467143, "size": 103, "offset": 0, "dependency": "compiler drop glue", "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301", "target_body_sha256": "5bf43e0e9fc4909a1abdbcfee5dfae5fca0bc7429ed3789607c28d43a518d09c", "source": "drop_in_place.hex", "source_sha256": "972ad142a6f696c2b1c3b12f728a4ffb9f381f02c10a6e890e8c56af56295656", "rust_sha256": "bfdbdb3204a24cce789e4ffc2565ed70b1f780e585cc3b22a4f215291eb0dcef", "raw_equal": 88, "placed_equal": 103, "lsda_equal": 28, "corruptions_rejected": 103, "relocations": [{"offset": 21, "label": "release_block", "address": 105795480, "kind": "R_X86_64_GOTPCREL", "addend": -4, "destination": 94951360}, {"offset": 51, "label": "release_list", "address": 105795488, "kind": "R_X86_64_GOTPCREL", "addend": -4, "destination": 94942176}, {"offset": 85, "label": "release_list", "address": 105795488, "kind": "R_X86_64_GOTPCREL", "addend": -4, "destination": 94942176}, {"offset": 93, "label": "_Unwind_Resume", "address": 104794704, "kind": "R_X86_64_PLT32", "addend": -4, "destination": 104794704}, {"offset": 99, "label": "panic_in_cleanup", "address": 105772224, "kind": "R_X86_64_GOTPCREL", "addend": -4, "destination": 23596203}]}]
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
