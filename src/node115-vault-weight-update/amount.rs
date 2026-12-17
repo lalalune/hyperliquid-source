@@ -43,3 +43,50 @@ impl AmountStore<4> {
         }
     }
 }
+
+/// Returning diagnostic calls in the amount helper, distinct from child addition.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum AmountOverflow {
+    UnsignedSum,
+    SignedTotal,
+}
+
+/// Boundaries of the three address lookups in #115 0x44a9430.
+/// Each default accessor must check its lazy state even on a lookup hit.
+/// Use shared references for stable stores throughout a single call.
+pub trait AmountContext {
+    type Cell;
+
+    fn cell(&self, key: &[u8; 20]) -> Option<&Self::Cell>;
+    fn default_cell(&self) -> &Self::Cell;
+    /// Base conversion in the mode with both selector arguments set to one.
+    fn convert_base(&self, cell: &Self::Cell) -> i64;
+    fn balances(&self, key: &[u8; 20]) -> Option<&AmountStore<3>>;
+    fn default_balances(&self) -> &AmountStore<3>;
+    fn third(&self, key: &[u8; 20]) -> &AmountStore<4>;
+    /// Extra conversion with both selector arguments set to zero.
+    fn convert_extra(&self, store: &AmountStore<4>) -> (u8, u64);
+    fn report(&self, site: AmountOverflow);
+}
+
+/// Supply as the amount callback to [`crate::WeightChange::prepare_with_lookups`].
+pub fn lookup_amount(context: &impl AmountContext, key: [u8; 20]) -> i64 {
+    let cell = context.cell(&key).unwrap_or(context.default_cell());
+    let base = context.convert_base(cell);
+    let held = context
+        .balances(&key)
+        .unwrap_or(context.default_balances())
+        .held();
+    let extra = context
+        .third(&key)
+        .extra(|store| context.convert_extra(store));
+    let total = held.checked_add(extra).unwrap_or_else(|| {
+        context.report(AmountOverflow::UnsignedSum);
+        u64::MAX
+    });
+    // The quotient fits i64 even after unsigned saturation.
+    base.checked_add((total / 100) as i64).unwrap_or_else(|| {
+        context.report(AmountOverflow::SignedTotal);
+        i64::MAX
+    })
+}
