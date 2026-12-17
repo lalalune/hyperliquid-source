@@ -190,6 +190,20 @@ fn registry_pdi_lookup_name_index_and_deployer_authorization() {
     assert_eq!(reg.pdi_by_name("abc"), Some(Pdi(1)));
     assert_eq!(reg.pdi_by_name("missing"), None);
 
+    // The empty name is Main's wire name: a HIP-3 DEX under it would be
+    // shadowed by Main in pdi_by_name, so it is refused as a duplicate
+    // and nothing is registered.
+    let mut empty_named = hip3.clone();
+    if let DexMetadata::Hip3 { schema, .. } = &mut empty_named {
+        schema.name = String::new();
+    }
+    assert_eq!(
+        reg.register_hip3(empty_named, 300),
+        Err(RegistryError::DuplicateDexName(String::new()))
+    );
+    assert_eq!(reg.len(), 2);
+    assert_eq!(reg.pdi_by_name(""), Some(Pdi::MAIN));
+
     // Duplicate name rejected.
     assert_eq!(
         reg.register_hip3(hip3, 300),
