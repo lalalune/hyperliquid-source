@@ -6,9 +6,9 @@
  "canonical": "node115-fp-i3926-consensus-w1-2777090",
  "scope": "unregistered complete .text FDEs starting at or above the .text midpoint 0x3c04e80",
  "summary": {
-  "windows": 222,
-  "bytes": 9131,
-  "raw_equal_bytes": 7516,
+  "windows": 130,
+  "bytes": 5343,
+  "raw_equal_bytes": 4417,
   "row_sizes": [
    12,
    16,
@@ -17,25 +17,22 @@
    22,
    24,
    32,
-   33,
    48,
    56,
    62,
    64,
-   72,
-   96,
-   112
+   72
   ],
   "compiled_bodies": 256,
   "rejected_on_destination": 0,
-  "tail_call_fields": 222,
-  "tail_call_distinct_destinations": 37,
-  "tail_call_destinations_registered": 222,
-  "tail_call_destinations_registered_btree_label": 222
+  "tail_call_fields": 130,
+  "tail_call_distinct_destinations": 23,
+  "tail_call_destinations_registered": 130,
+  "tail_call_destinations_registered_btree_label": 130
  },
  "records": [
   {
-   "id": "node115-l1mapdrop-variant-3ced890",
+   "id": "node115-upper-l1mapdrop-3ced890",
    "start": 63887504,
    "end": 63887543,
    "row_size": 32,
@@ -90,227 +87,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-3cef160",
-   "start": 63893856,
-   "end": 63893895,
-   "row_size": 56,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$28$u5d$$C$$u5b$u8$u3b$$u20$28$u5d$$GT$$GT$17h1f510bedd4e54d02E",
-   "source_offset": 4594,
-   "source_body_sha256": "259c89098473ee188ad7ee272272d841c76946742919db84fde2f143ca772a2d",
-   "target_body_sha256": "fa57b51f9b936c0a10977f43f1adf878d544b05094c9844d471c82351febd83a",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha13aca8267363b5eE",
-     "va": "0x3932310",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3932310",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapAmj5_Ayj4_EECseNCoEMIFDjy_15hl_rsc_b_l2_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3cef3f0",
-   "start": 63894512,
-   "end": 63894555,
-   "row_size": 24,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$12$u5d$$C$$u5b$u8$u3b$$u20$12$u5d$$GT$$GT$17h551d2e35e8aad969E",
-   "source_offset": 1926,
-   "source_body_sha256": "ca208ad9b5910871f1574defe645f687a7e1a18c913372e989560ff9ace7ed1c",
-   "target_body_sha256": "7f4f4fbeb45587a242d3cbf392eb7bef5495d275c15b9ae5e48288034829b171",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha77ccaa7fd84b884E",
-     "va": "0x392ea10",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-392ea10",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj3_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3cef870",
-   "start": 63895664,
-   "end": 63895709,
-   "row_size": 33,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$16$u5d$$C$$u5b$u8$u3b$$u20$17$u5d$$GT$$GT$17h611a5e4961f9c854E",
-   "source_offset": 2726,
-   "source_body_sha256": "e6d53342a6adfbddc291abc4f45042a28d6743aa3debf9cc993c61536bf723be",
-   "target_body_sha256": "7868599253dd2df0b41c5c25a3a631ad61ea9e334e9e81620e77c1ed5abafa45",
-   "comparison": {
-    "bytes": 45,
-    "raw_equal_bytes": 37,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 37,
-    "equal_non_relocation_bytes": 37,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 40,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3ecb8e194423a2efE",
-     "va": "0x39310d0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-39310d0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapAhj20_bEECshOTsUpJKGLO_20hl_rsc4_btbulk_d_lib.llvm.4371661750653880163"
-     }
-    },
-    {
-     "offset": 40,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3cf01d0",
-   "start": 63898064,
-   "end": 63898107,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "73694c89505468169ccb9ea1824318c4b8bbf1c3966ffd5d26685bbfcc17acd9",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 35,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x3938130",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3938130",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3cf03e0",
+   "id": "node115-upper-l1mapdrop-3cf03e0",
    "start": 63898592,
    "end": 63898631,
    "row_size": 32,
@@ -365,7 +142,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-3cf04b0",
+   "id": "node115-upper-l1mapdrop-3cf04b0",
    "start": 63898800,
    "end": 63898843,
    "row_size": 21,
@@ -420,502 +197,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-3cf24f0",
-   "start": 63907056,
-   "end": 63907095,
-   "row_size": 56,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$28$u5d$$C$$u5b$u8$u3b$$u20$28$u5d$$GT$$GT$17h1f510bedd4e54d02E",
-   "source_offset": 4594,
-   "source_body_sha256": "259c89098473ee188ad7ee272272d841c76946742919db84fde2f143ca772a2d",
-   "target_body_sha256": "cba13d447b105243426de4e32d9ea75818a9f2b5bd39f28fd1e9d90afbd554f4",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha13aca8267363b5eE",
-     "va": "0x3932310",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3932310",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapAmj5_Ayj4_EECseNCoEMIFDjy_15hl_rsc_b_l2_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3cf46b0",
-   "start": 63915696,
-   "end": 63915735,
-   "row_size": 56,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$28$u5d$$C$$u5b$u8$u3b$$u20$28$u5d$$GT$$GT$17h1f510bedd4e54d02E",
-   "source_offset": 4594,
-   "source_body_sha256": "259c89098473ee188ad7ee272272d841c76946742919db84fde2f143ca772a2d",
-   "target_body_sha256": "bf93d91fa5a098012b205db054ff02ba7ccf3baa2d7474bca5562ac500d12dca",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha13aca8267363b5eE",
-     "va": "0x3933d10",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3933d10",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj0_EAyj7_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3cf7000",
-   "start": 63926272,
-   "end": 63926311,
-   "row_size": 64,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$u5b$u8$u3b$$u20$32$u5d$$GT$$GT$17h2a98ff044a25ee84E",
-   "source_offset": 5244,
-   "source_body_sha256": "f3727b10529d03ad6d46e1623322937282135760337bff75a90b718b09173b26",
-   "target_body_sha256": "429f19dbcb28f48b8d92be4022c13ef30f5da2d7229b9671391412c976c34928",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb626356986ee8a85E",
-     "va": "0x3936850",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3936850",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAoj0_EAoj4_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3cf72f0",
-   "start": 63927024,
-   "end": 63927063,
-   "row_size": 16,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr101drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$8$u5d$$C$$u5b$u8$u3b$$u20$8$u5d$$GT$$GT$17had628b7bafd28dccE",
-   "source_offset": 1232,
-   "source_body_sha256": "55e038478f41ba375a2d2ff0c1fd1fc744ddbb9bf104887e9057487a378ea18d",
-   "target_body_sha256": "ad0b31b507a575888bc592987974ced0ab0462fa8a3f89eccb66591fa8d82a73",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7ce4d5c6d2221800E",
-     "va": "0x3933a30",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3933a30",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapAyj1_AhB1H_EECsgn95GDUZa0s_11hl_n5rb_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3cfc200",
-   "start": 63947264,
-   "end": 63947303,
-   "row_size": 112,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$56$u5d$$C$$u5b$u8$u3b$$u20$56$u5d$$GT$$GT$17h2b4e2b13278977ddE",
-   "source_offset": 9068,
-   "source_body_sha256": "0abe571dd2cb911ce85616aeb871c296cb11a8ada84f4f38bf17b49a42478de2",
-   "target_body_sha256": "1c7bed48c5cdd19e1701bf03e0761d5bff8664c56f8be32fbdf723badd4c1420",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hc7a802d3dabfd3c2E",
-     "va": "0x392e1f0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-392e1f0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAyj1_EAyjd_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3cfc920",
-   "start": 63949088,
-   "end": 63949131,
-   "row_size": 96,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$48$u5d$$C$$u5b$u8$u3b$$u20$48$u5d$$GT$$GT$17h76510eaaf3c6e116E",
-   "source_offset": 7812,
-   "source_body_sha256": "ed079b531e2bab07c415fbfc5de713ae4bc508668ddc5174674f62f07a7473af",
-   "target_body_sha256": "90e74a86ca0cb356669d966535dda957f7e65263ec2d3a5b6277d24ae6381a74",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 35,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h06243d8f567b0219E",
-     "va": "0x392d320",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-392d320",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAyj1_EAyjb_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3d163e0",
-   "start": 64054240,
-   "end": 64054279,
-   "row_size": 16,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr101drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$8$u5d$$C$$u5b$u8$u3b$$u20$8$u5d$$GT$$GT$17had628b7bafd28dccE",
-   "source_offset": 1232,
-   "source_body_sha256": "55e038478f41ba375a2d2ff0c1fd1fc744ddbb9bf104887e9057487a378ea18d",
-   "target_body_sha256": "8b0e8e567664c0d7ea804e56c8126b5159343c7891ca7f239896eadb87ef3954",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7ce4d5c6d2221800E",
-     "va": "0x3935670",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3935670",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyB1I_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3d53fe0",
-   "start": 64307168,
-   "end": 64307211,
-   "row_size": 20,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$10$u5d$$C$$u5b$u8$u3b$$u20$10$u5d$$GT$$GT$17ha191328526ab917eE",
-   "source_offset": 1570,
-   "source_body_sha256": "0fe0100dd95dd51c5de407a5cdd3d58db5546ff914ddeb0f56693b4f5c9186b7",
-   "target_body_sha256": "34df8d873d475d9927b4b0f5010a0cb7aa2de0a8849cc4ebbf1d3dfb166b9fac",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 35,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd891cc94edfa670aE",
-     "va": "0x392ea10",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-392ea10",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj3_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3d545b0",
-   "start": 64308656,
-   "end": 64308701,
-   "row_size": 33,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$16$u5d$$C$$u5b$u8$u3b$$u20$17$u5d$$GT$$GT$17h611a5e4961f9c854E",
-   "source_offset": 2726,
-   "source_body_sha256": "e6d53342a6adfbddc291abc4f45042a28d6743aa3debf9cc993c61536bf723be",
-   "target_body_sha256": "a01a04f68d5b1cf98951533273d1e2bdb999e15aee4a5aad1cf12bf35b0618e1",
-   "comparison": {
-    "bytes": 45,
-    "raw_equal_bytes": 37,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 37,
-    "equal_non_relocation_bytes": 37,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 40,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3ecb8e194423a2efE",
-     "va": "0x39310d0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-39310d0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapAhj20_bEECshOTsUpJKGLO_20hl_rsc4_btbulk_d_lib.llvm.4371661750653880163"
-     }
-    },
-    {
-     "offset": 40,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3d54800",
+   "id": "node115-upper-l1mapdrop-3d54800",
    "start": 64309248,
    "end": 64309291,
    "row_size": 21,
@@ -970,227 +252,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-3d549f0",
-   "start": 64309744,
-   "end": 64309787,
-   "row_size": 96,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$48$u5d$$C$$u5b$u8$u3b$$u20$48$u5d$$GT$$GT$17h76510eaaf3c6e116E",
-   "source_offset": 7812,
-   "source_body_sha256": "ed079b531e2bab07c415fbfc5de713ae4bc508668ddc5174674f62f07a7473af",
-   "target_body_sha256": "64fb9cac6612c0297d0fce8bc916944998d347b7a7bbe9f660d70c68273cdae7",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 35,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h06243d8f567b0219E",
-     "va": "0x3932fd0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3932fd0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj15_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3d55520",
-   "start": 64312608,
-   "end": 64312647,
-   "row_size": 16,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr101drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$8$u5d$$C$$u5b$u8$u3b$$u20$8$u5d$$GT$$GT$17had628b7bafd28dccE",
-   "source_offset": 1232,
-   "source_body_sha256": "55e038478f41ba375a2d2ff0c1fd1fc744ddbb9bf104887e9057487a378ea18d",
-   "target_body_sha256": "1e0e92b34ed168020d7c4a2e8f0a6efac57eea5ad791c117a68b74f16945c7e1",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7ce4d5c6d2221800E",
-     "va": "0x3933a30",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3933a30",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapAyj1_AhB1H_EECsgn95GDUZa0s_11hl_n5rb_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3d81d80",
-   "start": 64494976,
-   "end": 64495019,
-   "row_size": 20,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$10$u5d$$C$$u5b$u8$u3b$$u20$10$u5d$$GT$$GT$17ha191328526ab917eE",
-   "source_offset": 1570,
-   "source_body_sha256": "0fe0100dd95dd51c5de407a5cdd3d58db5546ff914ddeb0f56693b4f5c9186b7",
-   "target_body_sha256": "9870abf806307accf949d7b279e98fdd363d04b8b5b18a3face0d4bc181ef09d",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 35,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd891cc94edfa670aE",
-     "va": "0x392ea10",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-392ea10",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj3_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3d839c0",
-   "start": 64502208,
-   "end": 64502253,
-   "row_size": 33,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$16$u5d$$C$$u5b$u8$u3b$$u20$17$u5d$$GT$$GT$17h611a5e4961f9c854E",
-   "source_offset": 2726,
-   "source_body_sha256": "e6d53342a6adfbddc291abc4f45042a28d6743aa3debf9cc993c61536bf723be",
-   "target_body_sha256": "a07ea5eb21f6fa7cd30bf7cd4b42fbdf5242b24003aab37819b257dea20c2182",
-   "comparison": {
-    "bytes": 45,
-    "raw_equal_bytes": 37,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 37,
-    "equal_non_relocation_bytes": 37,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 40,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3ecb8e194423a2efE",
-     "va": "0x39310d0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-39310d0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapAhj20_bEECshOTsUpJKGLO_20hl_rsc4_btbulk_d_lib.llvm.4371661750653880163"
-     }
-    },
-    {
-     "offset": 40,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3d84120",
+   "id": "node115-upper-l1mapdrop-3d84120",
    "start": 64504096,
    "end": 64504139,
    "row_size": 21,
@@ -1245,282 +307,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-3d845d0",
-   "start": 64505296,
-   "end": 64505339,
-   "row_size": 96,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$48$u5d$$C$$u5b$u8$u3b$$u20$48$u5d$$GT$$GT$17h76510eaaf3c6e116E",
-   "source_offset": 7812,
-   "source_body_sha256": "ed079b531e2bab07c415fbfc5de713ae4bc508668ddc5174674f62f07a7473af",
-   "target_body_sha256": "2a8be591809da5df2b07f5ad430fff8acb95b798cea38c6cb2c8b5d63cac14f7",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 35,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h06243d8f567b0219E",
-     "va": "0x3932fd0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3932fd0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj15_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3d86270",
-   "start": 64512624,
-   "end": 64512663,
-   "row_size": 16,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr101drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$8$u5d$$C$$u5b$u8$u3b$$u20$8$u5d$$GT$$GT$17had628b7bafd28dccE",
-   "source_offset": 1232,
-   "source_body_sha256": "55e038478f41ba375a2d2ff0c1fd1fc744ddbb9bf104887e9057487a378ea18d",
-   "target_body_sha256": "e31a06c550ad4b45cf94bf05b891dacd8707120d49cadb65c014a42804f71c19",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7ce4d5c6d2221800E",
-     "va": "0x39340c0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-39340c0",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3d87800",
-   "start": 64518144,
-   "end": 64518183,
-   "row_size": 16,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr101drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$8$u5d$$C$$u5b$u8$u3b$$u20$8$u5d$$GT$$GT$17had628b7bafd28dccE",
-   "source_offset": 1232,
-   "source_body_sha256": "55e038478f41ba375a2d2ff0c1fd1fc744ddbb9bf104887e9057487a378ea18d",
-   "target_body_sha256": "0a9a96c3622b98ec6fd2d2050ca070c7269a450bb9a083b58c986c12f4f8a638",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7ce4d5c6d2221800E",
-     "va": "0x3933a30",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3933a30",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapAyj1_AhB1H_EECsgn95GDUZa0s_11hl_n5rb_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3d95330",
-   "start": 64574256,
-   "end": 64574295,
-   "row_size": 16,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr101drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$8$u5d$$C$$u5b$u8$u3b$$u20$8$u5d$$GT$$GT$17had628b7bafd28dccE",
-   "source_offset": 1232,
-   "source_body_sha256": "55e038478f41ba375a2d2ff0c1fd1fc744ddbb9bf104887e9057487a378ea18d",
-   "target_body_sha256": "b76f96d6ce30acb6ae28bd208afd1e0d8436213f98a9a64eeaf1345d3f9a6fa7",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7ce4d5c6d2221800E",
-     "va": "0x39340c0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-39340c0",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3f1b090",
-   "start": 66171024,
-   "end": 66171067,
-   "row_size": 20,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$10$u5d$$C$$u5b$u8$u3b$$u20$10$u5d$$GT$$GT$17ha191328526ab917eE",
-   "source_offset": 1570,
-   "source_body_sha256": "0fe0100dd95dd51c5de407a5cdd3d58db5546ff914ddeb0f56693b4f5c9186b7",
-   "target_body_sha256": "84867d1bfa9978f6ad568879db33543a2313595173561728857e34c5c9760431",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 35,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd891cc94edfa670aE",
-     "va": "0x392ea10",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-392ea10",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj3_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3f1b200",
+   "id": "node115-upper-l1mapdrop-3f1b200",
    "start": 66171392,
    "end": 66171431,
    "row_size": 32,
@@ -1575,227 +362,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-3f1dcc0",
-   "start": 66182336,
-   "end": 66182375,
-   "row_size": 56,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$28$u5d$$C$$u5b$u8$u3b$$u20$28$u5d$$GT$$GT$17h1f510bedd4e54d02E",
-   "source_offset": 4594,
-   "source_body_sha256": "259c89098473ee188ad7ee272272d841c76946742919db84fde2f143ca772a2d",
-   "target_body_sha256": "b87da0a8502fa8388cf784ceb9146d216088584834821492874c084e303d829c",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha13aca8267363b5eE",
-     "va": "0x3932310",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3932310",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapAmj5_Ayj4_EECseNCoEMIFDjy_15hl_rsc_b_l2_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3f1ec10",
-   "start": 66186256,
-   "end": 66186299,
-   "row_size": 24,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$12$u5d$$C$$u5b$u8$u3b$$u20$12$u5d$$GT$$GT$17h551d2e35e8aad969E",
-   "source_offset": 1926,
-   "source_body_sha256": "ca208ad9b5910871f1574defe645f687a7e1a18c913372e989560ff9ace7ed1c",
-   "target_body_sha256": "52243e40dc260e5ce0ef0ed078f938c748b6ab1b7da2410508e6f5a3b9b039b3",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 35,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha77ccaa7fd84b884E",
-     "va": "0x392ea10",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-392ea10",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj3_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3f1f000",
-   "start": 66187264,
-   "end": 66187309,
-   "row_size": 33,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$16$u5d$$C$$u5b$u8$u3b$$u20$17$u5d$$GT$$GT$17h611a5e4961f9c854E",
-   "source_offset": 2726,
-   "source_body_sha256": "e6d53342a6adfbddc291abc4f45042a28d6743aa3debf9cc993c61536bf723be",
-   "target_body_sha256": "e15d51a28b805289d29a5e71d767355f28e61ae64563636e3e2ce28243d580d9",
-   "comparison": {
-    "bytes": 45,
-    "raw_equal_bytes": 37,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 37,
-    "equal_non_relocation_bytes": 37,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 40,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3ecb8e194423a2efE",
-     "va": "0x39310d0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-39310d0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapAhj20_bEECshOTsUpJKGLO_20hl_rsc4_btbulk_d_lib.llvm.4371661750653880163"
-     }
-    },
-    {
-     "offset": 40,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3f1fda0",
-   "start": 66190752,
-   "end": 66190795,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "be46fd163e9e388ea0cc7456290713044897fd587e6f0071af59b5c3d9f67374",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 35,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x3938130",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3938130",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3f209b0",
+   "id": "node115-upper-l1mapdrop-3f209b0",
    "start": 66193840,
    "end": 66193883,
    "row_size": 21,
@@ -1850,667 +417,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-3f21ae0",
-   "start": 66198240,
-   "end": 66198283,
-   "row_size": 24,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$12$u5d$$C$$u5b$u8$u3b$$u20$12$u5d$$GT$$GT$17h551d2e35e8aad969E",
-   "source_offset": 1926,
-   "source_body_sha256": "ca208ad9b5910871f1574defe645f687a7e1a18c913372e989560ff9ace7ed1c",
-   "target_body_sha256": "eca7753ac0090f0e63978cfd6eb3e42214dfc1bae216080d6e07c9717b839d8f",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 35,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha77ccaa7fd84b884E",
-     "va": "0x392f260",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-392f260",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3f21da0",
-   "start": 66198944,
-   "end": 66198987,
-   "row_size": 96,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$48$u5d$$C$$u5b$u8$u3b$$u20$48$u5d$$GT$$GT$17h76510eaaf3c6e116E",
-   "source_offset": 7812,
-   "source_body_sha256": "ed079b531e2bab07c415fbfc5de713ae4bc508668ddc5174674f62f07a7473af",
-   "target_body_sha256": "50f99997661277f83769ae7b2e87371fc9df2c73946150667e6867feaa24bfaf",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 35,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h06243d8f567b0219E",
-     "va": "0x3932fd0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3932fd0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj15_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3f237a0",
-   "start": 66205600,
-   "end": 66205639,
-   "row_size": 56,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$28$u5d$$C$$u5b$u8$u3b$$u20$28$u5d$$GT$$GT$17h1f510bedd4e54d02E",
-   "source_offset": 4594,
-   "source_body_sha256": "259c89098473ee188ad7ee272272d841c76946742919db84fde2f143ca772a2d",
-   "target_body_sha256": "fb931bbb4dd0624b66b5e4c7a702ab705aa8151ca19f70426595b74d9d911de5",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha13aca8267363b5eE",
-     "va": "0x3932310",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3932310",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapAmj5_Ayj4_EECseNCoEMIFDjy_15hl_rsc_b_l2_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3f267c0",
-   "start": 66217920,
-   "end": 66217959,
-   "row_size": 16,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr101drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$8$u5d$$C$$u5b$u8$u3b$$u20$8$u5d$$GT$$GT$17had628b7bafd28dccE",
-   "source_offset": 1232,
-   "source_body_sha256": "55e038478f41ba375a2d2ff0c1fd1fc744ddbb9bf104887e9057487a378ea18d",
-   "target_body_sha256": "7c27eda0f81f0262ab50d4f996edc91bc74ed105bb16dfcfebb46b162e8f641e",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7ce4d5c6d2221800E",
-     "va": "0x39340c0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-39340c0",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3f27370",
-   "start": 66220912,
-   "end": 66220951,
-   "row_size": 16,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr101drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$8$u5d$$C$$u5b$u8$u3b$$u20$8$u5d$$GT$$GT$17had628b7bafd28dccE",
-   "source_offset": 1232,
-   "source_body_sha256": "55e038478f41ba375a2d2ff0c1fd1fc744ddbb9bf104887e9057487a378ea18d",
-   "target_body_sha256": "cfe1fa19480f28b50181e4d6d712c18ea944b024e03d32ba792d4e6263b687e8",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7ce4d5c6d2221800E",
-     "va": "0x39340c0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-39340c0",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3f287f0",
-   "start": 66226160,
-   "end": 66226199,
-   "row_size": 56,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$28$u5d$$C$$u5b$u8$u3b$$u20$28$u5d$$GT$$GT$17h1f510bedd4e54d02E",
-   "source_offset": 4594,
-   "source_body_sha256": "259c89098473ee188ad7ee272272d841c76946742919db84fde2f143ca772a2d",
-   "target_body_sha256": "93cab1c8adb5557c4d247375ffc8f70b85aac4cd9e6b1f1ec61cbc6d462a95b7",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha13aca8267363b5eE",
-     "va": "0x3933d10",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3933d10",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj0_EAyj7_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3f2ac80",
-   "start": 66235520,
-   "end": 66235559,
-   "row_size": 64,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$u5b$u8$u3b$$u20$32$u5d$$GT$$GT$17h2a98ff044a25ee84E",
-   "source_offset": 5244,
-   "source_body_sha256": "f3727b10529d03ad6d46e1623322937282135760337bff75a90b718b09173b26",
-   "target_body_sha256": "a107264837df7b394feac061dad5ca4b7cdad95bda1dac00a861121616eb2036",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb626356986ee8a85E",
-     "va": "0x3936850",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3936850",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAoj0_EAoj4_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3f2b2f0",
-   "start": 66237168,
-   "end": 66237207,
-   "row_size": 16,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr101drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$8$u5d$$C$$u5b$u8$u3b$$u20$8$u5d$$GT$$GT$17had628b7bafd28dccE",
-   "source_offset": 1232,
-   "source_body_sha256": "55e038478f41ba375a2d2ff0c1fd1fc744ddbb9bf104887e9057487a378ea18d",
-   "target_body_sha256": "f4a382914c539e7b248cb82e6ef30acde230bf12dfe76365beb20737429e2b24",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7ce4d5c6d2221800E",
-     "va": "0x3933a30",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3933a30",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapAyj1_AhB1H_EECsgn95GDUZa0s_11hl_n5rb_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3f43790",
-   "start": 66336656,
-   "end": 66336695,
-   "row_size": 16,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr101drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$8$u5d$$C$$u5b$u8$u3b$$u20$8$u5d$$GT$$GT$17had628b7bafd28dccE",
-   "source_offset": 1232,
-   "source_body_sha256": "55e038478f41ba375a2d2ff0c1fd1fc744ddbb9bf104887e9057487a378ea18d",
-   "target_body_sha256": "c2fd843996ef83838ce3e9b38ef8964d494539f1c9c9b90df931c6cf0c4aeca5",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7ce4d5c6d2221800E",
-     "va": "0x39340c0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-39340c0",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3f438c0",
-   "start": 66336960,
-   "end": 66336999,
-   "row_size": 64,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$32$u5d$$C$$u5b$u8$u3b$$u20$32$u5d$$GT$$GT$17h2a98ff044a25ee84E",
-   "source_offset": 5244,
-   "source_body_sha256": "f3727b10529d03ad6d46e1623322937282135760337bff75a90b718b09173b26",
-   "target_body_sha256": "3106ec0d3ac1e69436a24602c811316fe340becaaf6d2b76b7711c45c6ff2f32",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb626356986ee8a85E",
-     "va": "0x3936850",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3936850",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAoj0_EAoj4_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3f46040",
-   "start": 66347072,
-   "end": 66347111,
-   "row_size": 16,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr101drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$8$u5d$$C$$u5b$u8$u3b$$u20$8$u5d$$GT$$GT$17had628b7bafd28dccE",
-   "source_offset": 1232,
-   "source_body_sha256": "55e038478f41ba375a2d2ff0c1fd1fc744ddbb9bf104887e9057487a378ea18d",
-   "target_body_sha256": "0c1fdeaccdececed4e229974f5259152cda0548c62cd16761c0ba6c91aa0ebdb",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7ce4d5c6d2221800E",
-     "va": "0x3935670",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3935670",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyB1I_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-3f464f0",
-   "start": 66348272,
-   "end": 66348315,
-   "row_size": 96,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$48$u5d$$C$$u5b$u8$u3b$$u20$48$u5d$$GT$$GT$17h76510eaaf3c6e116E",
-   "source_offset": 7812,
-   "source_body_sha256": "ed079b531e2bab07c415fbfc5de713ae4bc508668ddc5174674f62f07a7473af",
-   "target_body_sha256": "b6afa77099bf61dac629cc51852c38db3f2c83b9ef51e1253e6aae2ea5dfee1c",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 35,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h06243d8f567b0219E",
-     "va": "0x3932fd0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3932fd0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj15_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-42311a0",
+   "id": "node115-upper-l1mapdrop-42311a0",
    "start": 69407136,
    "end": 69407175,
    "row_size": 32,
@@ -2565,7 +472,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4355230",
+   "id": "node115-upper-l1mapdrop-4355230",
    "start": 70603312,
    "end": 70603351,
    "row_size": 64,
@@ -2620,337 +527,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-44de410",
-   "start": 72213520,
-   "end": 72213563,
-   "row_size": 24,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$12$u5d$$C$$u5b$u8$u3b$$u20$12$u5d$$GT$$GT$17h551d2e35e8aad969E",
-   "source_offset": 1926,
-   "source_body_sha256": "ca208ad9b5910871f1574defe645f687a7e1a18c913372e989560ff9ace7ed1c",
-   "target_body_sha256": "46d77590c1a9beec13108af5128efd12d752404ee98e9be3e1226f0fa1c86811",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha77ccaa7fd84b884E",
-     "va": "0x392f260",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-392f260",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-44de730",
-   "start": 72214320,
-   "end": 72214359,
-   "row_size": 56,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$28$u5d$$C$$u5b$u8$u3b$$u20$28$u5d$$GT$$GT$17h1f510bedd4e54d02E",
-   "source_offset": 4594,
-   "source_body_sha256": "259c89098473ee188ad7ee272272d841c76946742919db84fde2f143ca772a2d",
-   "target_body_sha256": "b20a3c9449b9b9f6d3f031b94c5d0abe32e34aeabeaf57199a75c56edb5f47bc",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha13aca8267363b5eE",
-     "va": "0x3932310",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3932310",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapAmj5_Ayj4_EECseNCoEMIFDjy_15hl_rsc_b_l2_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-44df040",
-   "start": 72216640,
-   "end": 72216679,
-   "row_size": 16,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr101drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$8$u5d$$C$$u5b$u8$u3b$$u20$8$u5d$$GT$$GT$17had628b7bafd28dccE",
-   "source_offset": 1232,
-   "source_body_sha256": "55e038478f41ba375a2d2ff0c1fd1fc744ddbb9bf104887e9057487a378ea18d",
-   "target_body_sha256": "97799589d6c90fba50a6bbe593d06be401fc832bc16129688d28c9479773988f",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7ce4d5c6d2221800E",
-     "va": "0x39340c0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-39340c0",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-44e4740",
-   "start": 72238912,
-   "end": 72238951,
-   "row_size": 16,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr101drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$8$u5d$$C$$u5b$u8$u3b$$u20$8$u5d$$GT$$GT$17had628b7bafd28dccE",
-   "source_offset": 1232,
-   "source_body_sha256": "55e038478f41ba375a2d2ff0c1fd1fc744ddbb9bf104887e9057487a378ea18d",
-   "target_body_sha256": "76d2c65f738ed140837b8bb57914d6332f88f33fb725491b8c57e835651f07e8",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7ce4d5c6d2221800E",
-     "va": "0x39340c0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-39340c0",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-452bc20",
-   "start": 72530976,
-   "end": 72531019,
-   "row_size": 20,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$10$u5d$$C$$u5b$u8$u3b$$u20$10$u5d$$GT$$GT$17ha191328526ab917eE",
-   "source_offset": 1570,
-   "source_body_sha256": "0fe0100dd95dd51c5de407a5cdd3d58db5546ff914ddeb0f56693b4f5c9186b7",
-   "target_body_sha256": "6b131b6fc85e295aff71013bc0997d9a3448555dfb595b502edbdbabf118cee8",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 35,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd891cc94edfa670aE",
-     "va": "0x392ea10",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-392ea10",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj3_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-452c6f0",
-   "start": 72533744,
-   "end": 72533789,
-   "row_size": 33,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$16$u5d$$C$$u5b$u8$u3b$$u20$17$u5d$$GT$$GT$17h611a5e4961f9c854E",
-   "source_offset": 2726,
-   "source_body_sha256": "e6d53342a6adfbddc291abc4f45042a28d6743aa3debf9cc993c61536bf723be",
-   "target_body_sha256": "c1f282255b26ddf6e8b60caea163d415e72a6b94e1fc75469bfee13328640b7a",
-   "comparison": {
-    "bytes": 45,
-    "raw_equal_bytes": 37,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 37,
-    "equal_non_relocation_bytes": 37,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 40,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3ecb8e194423a2efE",
-     "va": "0x39310d0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-39310d0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapAhj20_bEECshOTsUpJKGLO_20hl_rsc4_btbulk_d_lib.llvm.4371661750653880163"
-     }
-    },
-    {
-     "offset": 40,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-452cb90",
+   "id": "node115-upper-l1mapdrop-452cb90",
    "start": 72534928,
    "end": 72534971,
    "row_size": 21,
@@ -3005,227 +582,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-452cd80",
-   "start": 72535424,
-   "end": 72535467,
-   "row_size": 24,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$12$u5d$$C$$u5b$u8$u3b$$u20$12$u5d$$GT$$GT$17h551d2e35e8aad969E",
-   "source_offset": 1926,
-   "source_body_sha256": "ca208ad9b5910871f1574defe645f687a7e1a18c913372e989560ff9ace7ed1c",
-   "target_body_sha256": "b10a8698817df4eb6fc460bf2d30e9ccb70381ab4e2c4702827d3c0045421c77",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 35,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha77ccaa7fd84b884E",
-     "va": "0x392f260",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-392f260",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-452d1c0",
-   "start": 72536512,
-   "end": 72536555,
-   "row_size": 96,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$48$u5d$$C$$u5b$u8$u3b$$u20$48$u5d$$GT$$GT$17h76510eaaf3c6e116E",
-   "source_offset": 7812,
-   "source_body_sha256": "ed079b531e2bab07c415fbfc5de713ae4bc508668ddc5174674f62f07a7473af",
-   "target_body_sha256": "8f1695076df1a53d6b861ae6d2cb6b92593e9a1834b455eca46de6ab0a33bbde",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 35,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h06243d8f567b0219E",
-     "va": "0x3932fd0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3932fd0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj15_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-452e640",
-   "start": 72541760,
-   "end": 72541799,
-   "row_size": 16,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr101drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$8$u5d$$C$$u5b$u8$u3b$$u20$8$u5d$$GT$$GT$17had628b7bafd28dccE",
-   "source_offset": 1232,
-   "source_body_sha256": "55e038478f41ba375a2d2ff0c1fd1fc744ddbb9bf104887e9057487a378ea18d",
-   "target_body_sha256": "ee783351be077f1abe96fed3b9b6237bc2476dcb10d43f6ed5af7673ebefc590",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7ce4d5c6d2221800E",
-     "va": "0x3933a30",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3933a30",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapAyj1_AhB1H_EECsgn95GDUZa0s_11hl_n5rb_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-46e9990",
-   "start": 74357136,
-   "end": 74357181,
-   "row_size": 33,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$16$u5d$$C$$u5b$u8$u3b$$u20$17$u5d$$GT$$GT$17h611a5e4961f9c854E",
-   "source_offset": 2726,
-   "source_body_sha256": "e6d53342a6adfbddc291abc4f45042a28d6743aa3debf9cc993c61536bf723be",
-   "target_body_sha256": "1ed32cbb973b8c4fb744f835dd3bec319589ad09f4593fd89224b2c65628a92e",
-   "comparison": {
-    "bytes": 45,
-    "raw_equal_bytes": 37,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 37,
-    "equal_non_relocation_bytes": 37,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 40,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h3ecb8e194423a2efE",
-     "va": "0x39310d0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-39310d0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapAhj20_bEECshOTsUpJKGLO_20hl_rsc4_btbulk_d_lib.llvm.4371661750653880163"
-     }
-    },
-    {
-     "offset": 40,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-46e9cb0",
+   "id": "node115-upper-l1mapdrop-46e9cb0",
    "start": 74357936,
    "end": 74357979,
    "row_size": 21,
@@ -3280,7 +637,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-46eabb0",
+   "id": "node115-upper-l1mapdrop-46eabb0",
    "start": 74361776,
    "end": 74361815,
    "row_size": 32,
@@ -3335,62 +692,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-46eabe0",
-   "start": 74361824,
-   "end": 74361863,
-   "row_size": 16,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr101drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$8$u5d$$C$$u5b$u8$u3b$$u20$8$u5d$$GT$$GT$17had628b7bafd28dccE",
-   "source_offset": 1232,
-   "source_body_sha256": "55e038478f41ba375a2d2ff0c1fd1fc744ddbb9bf104887e9057487a378ea18d",
-   "target_body_sha256": "e7750c69adda52e40f2903fe4d990f0da146718facd83c5e8674fd1d05903fea",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 31,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h7ce4d5c6d2221800E",
-     "va": "0x3933a30",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-3933a30",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapAyj1_AhB1H_EECsgn95GDUZa0s_11hl_n5rb_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-484e710",
+   "id": "node115-upper-l1mapdrop-484e710",
    "start": 75818768,
    "end": 75818807,
    "row_size": 16,
@@ -3445,7 +747,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-484e740",
+   "id": "node115-upper-l1mapdrop-484e740",
    "start": 75818816,
    "end": 75818855,
    "row_size": 16,
@@ -3500,7 +802,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-484f010",
+   "id": "node115-upper-l1mapdrop-484f010",
    "start": 75821072,
    "end": 75821115,
    "row_size": 12,
@@ -3555,117 +857,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-484f820",
-   "start": 75823136,
-   "end": 75823175,
-   "row_size": 32,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$16$u5d$$C$$u5b$u8$u3b$$u20$16$u5d$$GT$$GT$17h8beb9d185d658126E",
-   "source_offset": 2648,
-   "source_body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d",
-   "target_body_sha256": "86a0145f69888fdd6df7f7e6a9f2fac9691baa1286fabb74f0719c812d2cd905",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb0ce9585c37a6aafE",
-     "va": "0x5246ec0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-5246ec0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapxAyj3_EECs6khKaRq0myl_15hl_rsc4_mde_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-484f850",
-   "start": 75823184,
-   "end": 75823227,
-   "row_size": 20,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$10$u5d$$C$$u5b$u8$u3b$$u20$10$u5d$$GT$$GT$17ha191328526ab917eE",
-   "source_offset": 1570,
-   "source_body_sha256": "0fe0100dd95dd51c5de407a5cdd3d58db5546ff914ddeb0f56693b4f5c9186b7",
-   "target_body_sha256": "472d1a5ee61edc00660e6af6057d573ae4d7365f006ca94a27f40737a88a987e",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd891cc94edfa670aE",
-     "va": "0x5247710",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-5247710",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj3_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-484fe90",
+   "id": "node115-upper-l1mapdrop-484fe90",
    "start": 75824784,
    "end": 75824823,
    "row_size": 16,
@@ -3720,172 +912,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-484fec0",
-   "start": 75824832,
-   "end": 75824871,
-   "row_size": 32,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$16$u5d$$C$$u5b$u8$u3b$$u20$16$u5d$$GT$$GT$17h8beb9d185d658126E",
-   "source_offset": 2648,
-   "source_body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d",
-   "target_body_sha256": "0be9c7a68a14c8510ac05f54d1afb1782332566f6e531bd58592922818656267",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb0ce9585c37a6aafE",
-     "va": "0x5246ec0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-5246ec0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapxAyj3_EECs6khKaRq0myl_15hl_rsc4_mde_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4850700",
-   "start": 75826944,
-   "end": 75826983,
-   "row_size": 56,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$28$u5d$$C$$u5b$u8$u3b$$u20$28$u5d$$GT$$GT$17h1f510bedd4e54d02E",
-   "source_offset": 4594,
-   "source_body_sha256": "259c89098473ee188ad7ee272272d841c76946742919db84fde2f143ca772a2d",
-   "target_body_sha256": "ad0b98862d344781147f72cf8c9a25142348811afff36b563ac4deb035682f84",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha13aca8267363b5eE",
-     "va": "0x5247df0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-5247df0",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4850730",
-   "start": 75826992,
-   "end": 75827035,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "2a880188ba81960ef264a11f2972c0b351fc9dbae86bb46cc721c239bd1afea0",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x52431f0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-52431f0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4852280",
+   "id": "node115-upper-l1mapdrop-4852280",
    "start": 75833984,
    "end": 75834027,
    "row_size": 24,
@@ -3940,7 +967,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4852720",
+   "id": "node115-upper-l1mapdrop-4852720",
    "start": 75835168,
    "end": 75835211,
    "row_size": 24,
@@ -3995,7 +1022,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4852950",
+   "id": "node115-upper-l1mapdrop-4852950",
    "start": 75835728,
    "end": 75835771,
    "row_size": 72,
@@ -4050,62 +1077,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4852980",
-   "start": 75835776,
-   "end": 75835819,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "64f9af7d38b1df488da696fd4d70984ecbbc4483a6f92663c614322b29a519a3",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x52431f0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-52431f0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4852f70",
+   "id": "node115-upper-l1mapdrop-4852f70",
    "start": 75837296,
    "end": 75837339,
    "row_size": 72,
@@ -4160,62 +1132,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4853ba0",
-   "start": 75840416,
-   "end": 75840455,
-   "row_size": 56,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$28$u5d$$C$$u5b$u8$u3b$$u20$28$u5d$$GT$$GT$17h1f510bedd4e54d02E",
-   "source_offset": 4594,
-   "source_body_sha256": "259c89098473ee188ad7ee272272d841c76946742919db84fde2f143ca772a2d",
-   "target_body_sha256": "e3015e29275d6e779a72ae99d828df4ae3da987b6c7c591384023ff5a37de482",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha13aca8267363b5eE",
-     "va": "0x5247df0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-5247df0",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4854060",
+   "id": "node115-upper-l1mapdrop-4854060",
    "start": 75841632,
    "end": 75841671,
    "row_size": 32,
@@ -4270,7 +1187,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-48573a0",
+   "id": "node115-upper-l1mapdrop-48573a0",
    "start": 75854752,
    "end": 75854791,
    "row_size": 56,
@@ -4325,7 +1242,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4857c00",
+   "id": "node115-upper-l1mapdrop-4857c00",
    "start": 75856896,
    "end": 75856942,
    "row_size": 22,
@@ -4380,117 +1297,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4858de0",
-   "start": 75861472,
-   "end": 75861511,
-   "row_size": 56,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$28$u5d$$C$$u5b$u8$u3b$$u20$28$u5d$$GT$$GT$17h1f510bedd4e54d02E",
-   "source_offset": 4594,
-   "source_body_sha256": "259c89098473ee188ad7ee272272d841c76946742919db84fde2f143ca772a2d",
-   "target_body_sha256": "687a7afbc799559992fd810ae0824d812525f335ad5a857ece3a0f2b62b35548",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha13aca8267363b5eE",
-     "va": "0x5247df0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-5247df0",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4858e10",
-   "start": 75861520,
-   "end": 75861563,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "9b6418dad44076eb463efd64dab88b1f68c8c0e000344dfbeafbf24018243345",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x52431f0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-52431f0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4859510",
+   "id": "node115-upper-l1mapdrop-4859510",
    "start": 75863312,
    "end": 75863351,
    "row_size": 16,
@@ -4545,7 +1352,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4859540",
+   "id": "node115-upper-l1mapdrop-4859540",
    "start": 75863360,
    "end": 75863403,
    "row_size": 48,
@@ -4600,62 +1407,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-48595e0",
-   "start": 75863520,
-   "end": 75863563,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "3a8f393806a41cc0bf88a7b737adaee28ee9b9f6e9ff44695cae9064478c718f",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x52431f0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-52431f0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4859e60",
+   "id": "node115-upper-l1mapdrop-4859e60",
    "start": 75865696,
    "end": 75865735,
    "row_size": 16,
@@ -4710,117 +1462,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-485b2a0",
-   "start": 75870880,
-   "end": 75870919,
-   "row_size": 56,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$28$u5d$$C$$u5b$u8$u3b$$u20$28$u5d$$GT$$GT$17h1f510bedd4e54d02E",
-   "source_offset": 4594,
-   "source_body_sha256": "259c89098473ee188ad7ee272272d841c76946742919db84fde2f143ca772a2d",
-   "target_body_sha256": "7b9a2f9ec9d92593d36cae8defe1eee0bc502eeb13dbf02fef0470370eab4015",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha13aca8267363b5eE",
-     "va": "0x5247df0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-5247df0",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-485c270",
-   "start": 75874928,
-   "end": 75874971,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "2eeee20dc22061fa92ed384514104b1ab8defcd6fe0a17f981cf4fefcd210ecf",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x52431f0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-52431f0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-485e080",
+   "id": "node115-upper-l1mapdrop-485e080",
    "start": 75882624,
    "end": 75882667,
    "row_size": 48,
@@ -4875,62 +1517,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4866150",
-   "start": 75915600,
-   "end": 75915643,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "da3d04f4a53956c41a086dd392774490d0cb809c3e9545c93212dfaa5baa2cc4",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x52431f0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-52431f0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4877a40",
+   "id": "node115-upper-l1mapdrop-4877a40",
    "start": 75987520,
    "end": 75987563,
    "row_size": 24,
@@ -4985,62 +1572,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-48788e0",
-   "start": 75991264,
-   "end": 75991307,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "1c8e96fd2154a3fdfe5a1aace0ffd3b24e55825a9cb579360b6a151744fcb218",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x52431f0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-52431f0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4878d30",
+   "id": "node115-upper-l1mapdrop-4878d30",
    "start": 75992368,
    "end": 75992407,
    "row_size": 32,
@@ -5095,7 +1627,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4878f50",
+   "id": "node115-upper-l1mapdrop-4878f50",
    "start": 75992912,
    "end": 75992951,
    "row_size": 16,
@@ -5150,7 +1682,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4879000",
+   "id": "node115-upper-l1mapdrop-4879000",
    "start": 75993088,
    "end": 75993131,
    "row_size": 72,
@@ -5205,7 +1737,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4879aa0",
+   "id": "node115-upper-l1mapdrop-4879aa0",
    "start": 75995808,
    "end": 75995847,
    "row_size": 32,
@@ -5260,7 +1792,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-487af00",
+   "id": "node115-upper-l1mapdrop-487af00",
    "start": 76001024,
    "end": 76001063,
    "row_size": 32,
@@ -5315,7 +1847,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-487bb20",
+   "id": "node115-upper-l1mapdrop-487bb20",
    "start": 76004128,
    "end": 76004171,
    "row_size": 48,
@@ -5370,7 +1902,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-487cc50",
+   "id": "node115-upper-l1mapdrop-487cc50",
    "start": 76008528,
    "end": 76008567,
    "row_size": 16,
@@ -5425,7 +1957,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-487dcd0",
+   "id": "node115-upper-l1mapdrop-487dcd0",
    "start": 76012752,
    "end": 76012795,
    "row_size": 24,
@@ -5480,7 +2012,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-487e1c0",
+   "id": "node115-upper-l1mapdrop-487e1c0",
    "start": 76014016,
    "end": 76014055,
    "row_size": 32,
@@ -5535,7 +2067,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-487e1f0",
+   "id": "node115-upper-l1mapdrop-487e1f0",
    "start": 76014064,
    "end": 76014107,
    "row_size": 72,
@@ -5590,7 +2122,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-487efc0",
+   "id": "node115-upper-l1mapdrop-487efc0",
    "start": 76017600,
    "end": 76017643,
    "row_size": 24,
@@ -5645,7 +2177,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-487f1d0",
+   "id": "node115-upper-l1mapdrop-487f1d0",
    "start": 76018128,
    "end": 76018171,
    "row_size": 48,
@@ -5700,7 +2232,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4c299f0",
+   "id": "node115-upper-l1mapdrop-4c299f0",
    "start": 79862256,
    "end": 79862299,
    "row_size": 12,
@@ -5755,62 +2287,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4c29b10",
-   "start": 79862544,
-   "end": 79862587,
-   "row_size": 20,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$10$u5d$$C$$u5b$u8$u3b$$u20$10$u5d$$GT$$GT$17ha191328526ab917eE",
-   "source_offset": 1570,
-   "source_body_sha256": "0fe0100dd95dd51c5de407a5cdd3d58db5546ff914ddeb0f56693b4f5c9186b7",
-   "target_body_sha256": "2652825d1f83a817f3de17f42c54ab66e460bfb3b355d22391e77a18dfdc226b",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd891cc94edfa670aE",
-     "va": "0x5247710",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-5247710",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj3_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4c29fc0",
+   "id": "node115-upper-l1mapdrop-4c29fc0",
    "start": 79863744,
    "end": 79863787,
    "row_size": 72,
@@ -5865,172 +2342,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4c2a540",
-   "start": 79865152,
-   "end": 79865195,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "1763c99890896bc3faf37f7084f6eb28c2bf1879798f8806e25c84dec116cca8",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x52431f0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-52431f0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4c2ac60",
-   "start": 79866976,
-   "end": 79867019,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "f1bbcdd730a1e9a2d1a6adbc280025e6197aa06c39f465d96bbd9c659d18c34e",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x52431f0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-52431f0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4c337a0",
-   "start": 79902624,
-   "end": 79902667,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "41ac5e18fc0e93c8ecc772e48591d2b35d4878bbea134947ba49805d4f6a6920",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x52431f0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-52431f0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4c33900",
+   "id": "node115-upper-l1mapdrop-4c33900",
    "start": 79902976,
    "end": 79903015,
    "row_size": 32,
@@ -6085,117 +2397,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4de75a0",
-   "start": 81687968,
-   "end": 81688007,
-   "row_size": 32,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$16$u5d$$C$$u5b$u8$u3b$$u20$16$u5d$$GT$$GT$17h8beb9d185d658126E",
-   "source_offset": 2648,
-   "source_body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d",
-   "target_body_sha256": "24cb969adb248f3132845972a0afbeef511bface57f6ebec6c0770d452ed14e7",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb0ce9585c37a6aafE",
-     "va": "0x5246ec0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-5246ec0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapxAyj3_EECs6khKaRq0myl_15hl_rsc4_mde_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4de75d0",
-   "start": 81688016,
-   "end": 81688059,
-   "row_size": 20,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$10$u5d$$C$$u5b$u8$u3b$$u20$10$u5d$$GT$$GT$17ha191328526ab917eE",
-   "source_offset": 1570,
-   "source_body_sha256": "0fe0100dd95dd51c5de407a5cdd3d58db5546ff914ddeb0f56693b4f5c9186b7",
-   "target_body_sha256": "6ab609c20f8549d9d4846cad83128f228ce7ee74709f7823a9f0599bb688630a",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd891cc94edfa670aE",
-     "va": "0x5247710",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-5247710",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj3_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4de7680",
+   "id": "node115-upper-l1mapdrop-4de7680",
    "start": 81688192,
    "end": 81688231,
    "row_size": 16,
@@ -6250,62 +2452,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4de7ae0",
-   "start": 81689312,
-   "end": 81689355,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "fb29bdcc88344598dfa40e91fc090e1e6e5c046486d677500d8ed236255e2260",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x52431f0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-52431f0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4de8680",
+   "id": "node115-upper-l1mapdrop-4de8680",
    "start": 81692288,
    "end": 81692331,
    "row_size": 24,
@@ -6360,7 +2507,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4de8910",
+   "id": "node115-upper-l1mapdrop-4de8910",
    "start": 81692944,
    "end": 81692987,
    "row_size": 72,
@@ -6415,7 +2562,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4de8ff0",
+   "id": "node115-upper-l1mapdrop-4de8ff0",
    "start": 81694704,
    "end": 81694743,
    "row_size": 32,
@@ -6470,7 +2617,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4deb1f0",
+   "id": "node115-upper-l1mapdrop-4deb1f0",
    "start": 81703408,
    "end": 81703447,
    "row_size": 56,
@@ -6525,7 +2672,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4debe80",
+   "id": "node115-upper-l1mapdrop-4debe80",
    "start": 81706624,
    "end": 81706667,
    "row_size": 48,
@@ -6580,7 +2727,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4df9680",
+   "id": "node115-upper-l1mapdrop-4df9680",
    "start": 81761920,
    "end": 81761959,
    "row_size": 32,
@@ -6635,7 +2782,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4dfd1b0",
+   "id": "node115-upper-l1mapdrop-4dfd1b0",
    "start": 81777072,
    "end": 81777115,
    "row_size": 24,
@@ -6690,7 +2837,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4dfdf80",
+   "id": "node115-upper-l1mapdrop-4dfdf80",
    "start": 81780608,
    "end": 81780651,
    "row_size": 24,
@@ -6745,7 +2892,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4dfdfb0",
+   "id": "node115-upper-l1mapdrop-4dfdfb0",
    "start": 81780656,
    "end": 81780699,
    "row_size": 48,
@@ -6800,7 +2947,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4e4d860",
+   "id": "node115-upper-l1mapdrop-4e4d860",
    "start": 82106464,
    "end": 82106503,
    "row_size": 16,
@@ -6855,7 +3002,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4e4daf0",
+   "id": "node115-upper-l1mapdrop-4e4daf0",
    "start": 82107120,
    "end": 82107159,
    "row_size": 16,
@@ -6910,7 +3057,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4e4db20",
+   "id": "node115-upper-l1mapdrop-4e4db20",
    "start": 82107168,
    "end": 82107207,
    "row_size": 16,
@@ -6965,117 +3112,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4e4dc80",
-   "start": 82107520,
-   "end": 82107559,
-   "row_size": 32,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$16$u5d$$C$$u5b$u8$u3b$$u20$16$u5d$$GT$$GT$17h8beb9d185d658126E",
-   "source_offset": 2648,
-   "source_body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d",
-   "target_body_sha256": "cfb3aecc2db510ccb32307a91afeac4e1a2d71f695d67b8a4cf8c6bb7fda5139",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb0ce9585c37a6aafE",
-     "va": "0x5246ec0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-5246ec0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapxAyj3_EECs6khKaRq0myl_15hl_rsc4_mde_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4e4dee0",
-   "start": 82108128,
-   "end": 82108167,
-   "row_size": 56,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$28$u5d$$C$$u5b$u8$u3b$$u20$28$u5d$$GT$$GT$17h1f510bedd4e54d02E",
-   "source_offset": 4594,
-   "source_body_sha256": "259c89098473ee188ad7ee272272d841c76946742919db84fde2f143ca772a2d",
-   "target_body_sha256": "bb8d9a8e6c9a1543873f1c7ca4ed082a8afa9e488f9b1577fb0afff751d36f6f",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha13aca8267363b5eE",
-     "va": "0x5247df0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-5247df0",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-4e4e610",
+   "id": "node115-upper-l1mapdrop-4e4e610",
    "start": 82109968,
    "end": 82110011,
    "row_size": 72,
@@ -7130,7 +3167,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4e4ea10",
+   "id": "node115-upper-l1mapdrop-4e4ea10",
    "start": 82110992,
    "end": 82111031,
    "row_size": 32,
@@ -7185,7 +3222,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4e4eb80",
+   "id": "node115-upper-l1mapdrop-4e4eb80",
    "start": 82111360,
    "end": 82111399,
    "row_size": 16,
@@ -7240,7 +3277,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4e4ebb0",
+   "id": "node115-upper-l1mapdrop-4e4ebb0",
    "start": 82111408,
    "end": 82111447,
    "row_size": 16,
@@ -7295,7 +3332,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4e514f0",
+   "id": "node115-upper-l1mapdrop-4e514f0",
    "start": 82121968,
    "end": 82122011,
    "row_size": 24,
@@ -7350,7 +3387,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4e518e0",
+   "id": "node115-upper-l1mapdrop-4e518e0",
    "start": 82122976,
    "end": 82123019,
    "row_size": 72,
@@ -7405,7 +3442,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-4e522a0",
+   "id": "node115-upper-l1mapdrop-4e522a0",
    "start": 82125472,
    "end": 82125511,
    "row_size": 32,
@@ -7460,117 +3497,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-50ee8a0",
-   "start": 84863136,
-   "end": 84863175,
-   "row_size": 32,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$16$u5d$$C$$u5b$u8$u3b$$u20$16$u5d$$GT$$GT$17h8beb9d185d658126E",
-   "source_offset": 2648,
-   "source_body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d",
-   "target_body_sha256": "037581c598faeab3568b5e3dc53433446dad6249f0b11d32306420f3e2db897f",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb0ce9585c37a6aafE",
-     "va": "0x5246ec0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-5246ec0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapxAyj3_EECs6khKaRq0myl_15hl_rsc4_mde_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-50ee8d0",
-   "start": 84863184,
-   "end": 84863227,
-   "row_size": 20,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$10$u5d$$C$$u5b$u8$u3b$$u20$10$u5d$$GT$$GT$17ha191328526ab917eE",
-   "source_offset": 1570,
-   "source_body_sha256": "0fe0100dd95dd51c5de407a5cdd3d58db5546ff914ddeb0f56693b4f5c9186b7",
-   "target_body_sha256": "0c6599effc7ea2c3cb72e583a0845aafadf269f51d4bfa21dd45e31077d81e25",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd891cc94edfa670aE",
-     "va": "0x5247710",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-5247710",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj3_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-50f2380",
+   "id": "node115-upper-l1mapdrop-50f2380",
    "start": 84878208,
    "end": 84878251,
    "row_size": 72,
@@ -7625,7 +3552,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-51af1d0",
+   "id": "node115-upper-l1mapdrop-51af1d0",
    "start": 85651920,
    "end": 85651963,
    "row_size": 12,
@@ -7680,117 +3607,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-51af950",
-   "start": 85653840,
-   "end": 85653883,
-   "row_size": 20,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$10$u5d$$C$$u5b$u8$u3b$$u20$10$u5d$$GT$$GT$17ha191328526ab917eE",
-   "source_offset": 1570,
-   "source_body_sha256": "0fe0100dd95dd51c5de407a5cdd3d58db5546ff914ddeb0f56693b4f5c9186b7",
-   "target_body_sha256": "52d07774a5bdc1d45bd0e8857e994c2f867c37db8679f2130cd0fab828e62c62",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd891cc94edfa670aE",
-     "va": "0x5247710",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-5247710",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj3_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-51afba0",
-   "start": 85654432,
-   "end": 85654471,
-   "row_size": 32,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$16$u5d$$C$$u5b$u8$u3b$$u20$16$u5d$$GT$$GT$17h8beb9d185d658126E",
-   "source_offset": 2648,
-   "source_body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d",
-   "target_body_sha256": "7497f017192306650d5b1b8cf2c2246b992e71daec28e0225f25c8095f9e2c75",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb0ce9585c37a6aafE",
-     "va": "0x5246ec0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-5246ec0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapxAyj3_EECs6khKaRq0myl_15hl_rsc4_mde_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-51b1410",
+   "id": "node115-upper-l1mapdrop-51b1410",
    "start": 85660688,
    "end": 85660731,
    "row_size": 72,
@@ -7845,172 +3662,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-51b5d70",
-   "start": 85679472,
-   "end": 85679515,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "7e2699a2a83ecf5224d2fd7868292d4419344b9c41f9a9acfb12d8be9ecb1029",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x52431f0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-52431f0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-51b7690",
-   "start": 85685904,
-   "end": 85685947,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "7754f8f063e4a78fa005c31315685fe830d4d26ac38e6bb11e6fcd3923b19ef7",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x52431f0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-52431f0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-51c4b90",
-   "start": 85740432,
-   "end": 85740475,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "f7abb57f225f7b4f33fdc9c577a17b7cec215e56fe5809af689d30de0c009630",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x52431f0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-52431f0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-51c4eb0",
+   "id": "node115-upper-l1mapdrop-51c4eb0",
    "start": 85741232,
    "end": 85741271,
    "row_size": 32,
@@ -8065,7 +3717,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-51c82a0",
+   "id": "node115-upper-l1mapdrop-51c82a0",
    "start": 85754528,
    "end": 85754571,
    "row_size": 72,
@@ -8120,7 +3772,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-525c270",
+   "id": "node115-upper-l1mapdrop-525c270",
    "start": 86360688,
    "end": 86360727,
    "row_size": 16,
@@ -8175,7 +3827,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-525c430",
+   "id": "node115-upper-l1mapdrop-525c430",
    "start": 86361136,
    "end": 86361175,
    "row_size": 16,
@@ -8230,7 +3882,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-53dc170",
+   "id": "node115-upper-l1mapdrop-53dc170",
    "start": 87933296,
    "end": 87933335,
    "row_size": 32,
@@ -8285,7 +3937,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-53dcf80",
+   "id": "node115-upper-l1mapdrop-53dcf80",
    "start": 87936896,
    "end": 87936935,
    "row_size": 16,
@@ -8340,7 +3992,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-56209a0",
+   "id": "node115-upper-l1mapdrop-56209a0",
    "start": 90311072,
    "end": 90311111,
    "row_size": 16,
@@ -8395,7 +4047,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-56209d0",
+   "id": "node115-upper-l1mapdrop-56209d0",
    "start": 90311120,
    "end": 90311159,
    "row_size": 16,
@@ -8450,117 +4102,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5621ad0",
-   "start": 90315472,
-   "end": 90315511,
-   "row_size": 32,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$16$u5d$$C$$u5b$u8$u3b$$u20$16$u5d$$GT$$GT$17h8beb9d185d658126E",
-   "source_offset": 2648,
-   "source_body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d",
-   "target_body_sha256": "15e55e5b435da573ddf9bc67a3e0cd7f2c1be82d4a23de5874ef45a4f036ccd5",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb0ce9585c37a6aafE",
-     "va": "0x5246ec0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-5246ec0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapxAyj3_EECs6khKaRq0myl_15hl_rsc4_mde_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-5621b00",
-   "start": 90315520,
-   "end": 90315563,
-   "row_size": 20,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$10$u5d$$C$$u5b$u8$u3b$$u20$10$u5d$$GT$$GT$17ha191328526ab917eE",
-   "source_offset": 1570,
-   "source_body_sha256": "0fe0100dd95dd51c5de407a5cdd3d58db5546ff914ddeb0f56693b4f5c9186b7",
-   "target_body_sha256": "3b1db21c655c6b24254048bab1b12889bc8d922c340a2f0f59e5db89e1b786a8",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd891cc94edfa670aE",
-     "va": "0x5247710",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-5247710",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj3_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-5621d30",
+   "id": "node115-upper-l1mapdrop-5621d30",
    "start": 90316080,
    "end": 90316119,
    "row_size": 16,
@@ -8615,62 +4157,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5622200",
-   "start": 90317312,
-   "end": 90317355,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "00785129abf021f1f4a1e3196e157660e5f179aa18f94198329d26e7757cf521",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x52431f0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-52431f0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-5623240",
+   "id": "node115-upper-l1mapdrop-5623240",
    "start": 90321472,
    "end": 90321515,
    "row_size": 24,
@@ -8725,7 +4212,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5624360",
+   "id": "node115-upper-l1mapdrop-5624360",
    "start": 90325856,
    "end": 90325899,
    "row_size": 21,
@@ -8780,7 +4267,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5624920",
+   "id": "node115-upper-l1mapdrop-5624920",
    "start": 90327328,
    "end": 90327367,
    "row_size": 32,
@@ -8835,7 +4322,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5626670",
+   "id": "node115-upper-l1mapdrop-5626670",
    "start": 90334832,
    "end": 90334871,
    "row_size": 56,
@@ -8890,7 +4377,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5626c10",
+   "id": "node115-upper-l1mapdrop-5626c10",
    "start": 90336272,
    "end": 90336311,
    "row_size": 16,
@@ -8945,62 +4432,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5627370",
-   "start": 90338160,
-   "end": 90338199,
-   "row_size": 56,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$28$u5d$$C$$u5b$u8$u3b$$u20$28$u5d$$GT$$GT$17h1f510bedd4e54d02E",
-   "source_offset": 4594,
-   "source_body_sha256": "259c89098473ee188ad7ee272272d841c76946742919db84fde2f143ca772a2d",
-   "target_body_sha256": "efdf17bb6a472aba3f4466c45cb1884f1d83738152c94017c53c43096a277136",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha13aca8267363b5eE",
-     "va": "0x5247df0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-5247df0",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-5627b80",
+   "id": "node115-upper-l1mapdrop-5627b80",
    "start": 90340224,
    "end": 90340263,
    "row_size": 16,
@@ -9055,7 +4487,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5627bb0",
+   "id": "node115-upper-l1mapdrop-5627bb0",
    "start": 90340272,
    "end": 90340315,
    "row_size": 48,
@@ -9110,62 +4542,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5628c70",
-   "start": 90344560,
-   "end": 90344599,
-   "row_size": 56,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$28$u5d$$C$$u5b$u8$u3b$$u20$28$u5d$$GT$$GT$17h1f510bedd4e54d02E",
-   "source_offset": 4594,
-   "source_body_sha256": "259c89098473ee188ad7ee272272d841c76946742919db84fde2f143ca772a2d",
-   "target_body_sha256": "ce749ddfc45e3d84fba1248d70cdd122428a2337878ed00220002f27e64c805b",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha13aca8267363b5eE",
-     "va": "0x5247df0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-5247df0",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-562a690",
+   "id": "node115-upper-l1mapdrop-562a690",
    "start": 90351248,
    "end": 90351287,
    "row_size": 32,
@@ -9220,7 +4597,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5638df0",
+   "id": "node115-upper-l1mapdrop-5638df0",
    "start": 90410480,
    "end": 90410523,
    "row_size": 24,
@@ -9275,7 +4652,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-563a5d0",
+   "id": "node115-upper-l1mapdrop-563a5d0",
    "start": 90416592,
    "end": 90416635,
    "row_size": 72,
@@ -9330,7 +4707,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-563d4e0",
+   "id": "node115-upper-l1mapdrop-563d4e0",
    "start": 90428640,
    "end": 90428679,
    "row_size": 32,
@@ -9385,7 +4762,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-563e620",
+   "id": "node115-upper-l1mapdrop-563e620",
    "start": 90433056,
    "end": 90433095,
    "row_size": 16,
@@ -9440,7 +4817,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-563f9f0",
+   "id": "node115-upper-l1mapdrop-563f9f0",
    "start": 90438128,
    "end": 90438171,
    "row_size": 48,
@@ -9495,7 +4872,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5641920",
+   "id": "node115-upper-l1mapdrop-5641920",
    "start": 90446112,
    "end": 90446155,
    "row_size": 24,
@@ -9550,7 +4927,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-56422a0",
+   "id": "node115-upper-l1mapdrop-56422a0",
    "start": 90448544,
    "end": 90448587,
    "row_size": 72,
@@ -9605,7 +4982,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5643ce0",
+   "id": "node115-upper-l1mapdrop-5643ce0",
    "start": 90455264,
    "end": 90455307,
    "row_size": 24,
@@ -9660,7 +5037,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5643f70",
+   "id": "node115-upper-l1mapdrop-5643f70",
    "start": 90455920,
    "end": 90455963,
    "row_size": 48,
@@ -9715,7 +5092,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-57d6fb0",
+   "id": "node115-upper-l1mapdrop-57d6fb0",
    "start": 92106672,
    "end": 92106715,
    "row_size": 12,
@@ -9770,62 +5147,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-57d70d0",
-   "start": 92106960,
-   "end": 92107003,
-   "row_size": 20,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$10$u5d$$C$$u5b$u8$u3b$$u20$10$u5d$$GT$$GT$17ha191328526ab917eE",
-   "source_offset": 1570,
-   "source_body_sha256": "0fe0100dd95dd51c5de407a5cdd3d58db5546ff914ddeb0f56693b4f5c9186b7",
-   "target_body_sha256": "efe319ec4a107fe3ef0c25d7b8ed38d761378fec463a2b4236246c326d6c0a94",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd891cc94edfa670aE",
-     "va": "0x5247710",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-5247710",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj3_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-57d7e50",
+   "id": "node115-upper-l1mapdrop-57d7e50",
    "start": 92110416,
    "end": 92110459,
    "row_size": 72,
@@ -9880,7 +5202,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-57e3150",
+   "id": "node115-upper-l1mapdrop-57e3150",
    "start": 92156240,
    "end": 92156279,
    "row_size": 32,
@@ -9935,7 +5257,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5945490",
+   "id": "node115-upper-l1mapdrop-5945490",
    "start": 93607056,
    "end": 93607095,
    "row_size": 16,
@@ -9990,7 +5312,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-59454c0",
+   "id": "node115-upper-l1mapdrop-59454c0",
    "start": 93607104,
    "end": 93607143,
    "row_size": 16,
@@ -10045,7 +5367,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-59458c0",
+   "id": "node115-upper-l1mapdrop-59458c0",
    "start": 93608128,
    "end": 93608171,
    "row_size": 12,
@@ -10100,7 +5422,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-59459b0",
+   "id": "node115-upper-l1mapdrop-59459b0",
    "start": 93608368,
    "end": 93608411,
    "row_size": 20,
@@ -10155,7 +5477,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-59473f0",
+   "id": "node115-upper-l1mapdrop-59473f0",
    "start": 93615088,
    "end": 93615131,
    "row_size": 24,
@@ -10210,7 +5532,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5947d60",
+   "id": "node115-upper-l1mapdrop-5947d60",
    "start": 93617504,
    "end": 93617547,
    "row_size": 72,
@@ -10265,7 +5587,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-594a920",
+   "id": "node115-upper-l1mapdrop-594a920",
    "start": 93628704,
    "end": 93628743,
    "row_size": 56,
@@ -10320,7 +5642,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-594acd0",
+   "id": "node115-upper-l1mapdrop-594acd0",
    "start": 93629648,
    "end": 93629687,
    "row_size": 16,
@@ -10375,7 +5697,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-594b350",
+   "id": "node115-upper-l1mapdrop-594b350",
    "start": 93631312,
    "end": 93631351,
    "row_size": 56,
@@ -10430,7 +5752,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-594cfb0",
+   "id": "node115-upper-l1mapdrop-594cfb0",
    "start": 93638576,
    "end": 93638615,
    "row_size": 16,
@@ -10485,7 +5807,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-594cfe0",
+   "id": "node115-upper-l1mapdrop-594cfe0",
    "start": 93638624,
    "end": 93638663,
    "row_size": 16,
@@ -10540,7 +5862,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-59554b0",
+   "id": "node115-upper-l1mapdrop-59554b0",
    "start": 93672624,
    "end": 93672663,
    "row_size": 32,
@@ -10595,7 +5917,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5957b90",
+   "id": "node115-upper-l1mapdrop-5957b90",
    "start": 93682576,
    "end": 93682619,
    "row_size": 48,
@@ -10650,62 +5972,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5a3bd00",
-   "start": 94616832,
-   "end": 94616871,
-   "row_size": 32,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$16$u5d$$C$$u5b$u8$u3b$$u20$16$u5d$$GT$$GT$17h8beb9d185d658126E",
-   "source_offset": 2648,
-   "source_body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d",
-   "target_body_sha256": "d974b747d6614b0e83a5b402f815a11cdda1e814bfdcc56d293509073457332b",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb0ce9585c37a6aafE",
-     "va": "0x5246ec0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-5246ec0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapxAyj3_EECs6khKaRq0myl_15hl_rsc4_mde_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-5a3c7f0",
+   "id": "node115-upper-l1mapdrop-5a3c7f0",
    "start": 94619632,
    "end": 94619671,
    "row_size": 16,
@@ -10760,62 +6027,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5a3cee0",
-   "start": 94621408,
-   "end": 94621451,
-   "row_size": 48,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$24$u5d$$C$$u5b$u8$u3b$$u20$24$u5d$$GT$$GT$17h2f1b61a437d866beE",
-   "source_offset": 3962,
-   "source_body_sha256": "6eb33c4bb22bf3e2a8a1f793deeab66e0218e2e849120aab122cfdb0a5ddc5d7",
-   "target_body_sha256": "d4a4ed844715802e3949adb60cb6a720ad7f978da1eea2b41d5f7c25b886f680",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h0ff8b200161ba686E",
-     "va": "0x52431f0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-52431f0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj1_EAyj5_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-5a3e1a0",
+   "id": "node115-upper-l1mapdrop-5a3e1a0",
    "start": 94626208,
    "end": 94626251,
    "row_size": 24,
@@ -10870,7 +6082,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5a3f4b0",
+   "id": "node115-upper-l1mapdrop-5a3f4b0",
    "start": 94631088,
    "end": 94631127,
    "row_size": 32,
@@ -10925,7 +6137,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5a41520",
+   "id": "node115-upper-l1mapdrop-5a41520",
    "start": 94639392,
    "end": 94639431,
    "row_size": 56,
@@ -10980,7 +6192,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5a42a20",
+   "id": "node115-upper-l1mapdrop-5a42a20",
    "start": 94644768,
    "end": 94644811,
    "row_size": 48,
@@ -11035,7 +6247,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5a47990",
+   "id": "node115-upper-l1mapdrop-5a47990",
    "start": 94665104,
    "end": 94665150,
    "row_size": 62,
@@ -11090,7 +6302,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5a59a40",
+   "id": "node115-upper-l1mapdrop-5a59a40",
    "start": 94739008,
    "end": 94739051,
    "row_size": 24,
@@ -11145,7 +6357,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5a5b8f0",
+   "id": "node115-upper-l1mapdrop-5a5b8f0",
    "start": 94746864,
    "end": 94746907,
    "row_size": 24,
@@ -11200,7 +6412,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5a5bf30",
+   "id": "node115-upper-l1mapdrop-5a5bf30",
    "start": 94748464,
    "end": 94748507,
    "row_size": 48,
@@ -11255,7 +6467,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5b0a0b0",
+   "id": "node115-upper-l1mapdrop-5b0a0b0",
    "start": 95461552,
    "end": 95461591,
    "row_size": 16,
@@ -11310,7 +6522,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5b0a0e0",
+   "id": "node115-upper-l1mapdrop-5b0a0e0",
    "start": 95461600,
    "end": 95461639,
    "row_size": 16,
@@ -11365,7 +6577,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5b0a820",
+   "id": "node115-upper-l1mapdrop-5b0a820",
    "start": 95463456,
    "end": 95463499,
    "row_size": 12,
@@ -11420,117 +6632,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5b0ad00",
-   "start": 95464704,
-   "end": 95464747,
-   "row_size": 20,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$10$u5d$$C$$u5b$u8$u3b$$u20$10$u5d$$GT$$GT$17ha191328526ab917eE",
-   "source_offset": 1570,
-   "source_body_sha256": "0fe0100dd95dd51c5de407a5cdd3d58db5546ff914ddeb0f56693b4f5c9186b7",
-   "target_body_sha256": "909f434d4d14b59887d0edb19fc2205c0f9bf58e091f3959be0036a9e0ea6cfa",
-   "comparison": {
-    "bytes": 43,
-    "raw_equal_bytes": 36,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 35,
-    "equal_non_relocation_bytes": 35,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 38,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hd891cc94edfa670aE",
-     "va": "0x5247710",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-5247710",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapTAmj3_EAyj1_EECs2LjLYb80gnb_15hl_rsc_b_h4_lib"
-     }
-    },
-    {
-     "offset": 38,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-5b0b5f0",
-   "start": 95466992,
-   "end": 95467031,
-   "row_size": 56,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$28$u5d$$C$$u5b$u8$u3b$$u20$28$u5d$$GT$$GT$17h1f510bedd4e54d02E",
-   "source_offset": 4594,
-   "source_body_sha256": "259c89098473ee188ad7ee272272d841c76946742919db84fde2f143ca772a2d",
-   "target_body_sha256": "47220cc7cbb5ae8d24928ec0313c234fd9c193d62ab7fbf59688ef17536b8c33",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha13aca8267363b5eE",
-     "va": "0x5247df0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-5247df0",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-5b0ca40",
+   "id": "node115-upper-l1mapdrop-5b0ca40",
    "start": 95472192,
    "end": 95472235,
    "row_size": 24,
@@ -11585,7 +6687,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5b0d480",
+   "id": "node115-upper-l1mapdrop-5b0d480",
    "start": 95474816,
    "end": 95474859,
    "row_size": 72,
@@ -11640,7 +6742,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5b101d0",
+   "id": "node115-upper-l1mapdrop-5b101d0",
    "start": 95486416,
    "end": 95486462,
    "row_size": 22,
@@ -11695,62 +6797,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5b11300",
-   "start": 95490816,
-   "end": 95490855,
-   "row_size": 56,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$28$u5d$$C$$u5b$u8$u3b$$u20$28$u5d$$GT$$GT$17h1f510bedd4e54d02E",
-   "source_offset": 4594,
-   "source_body_sha256": "259c89098473ee188ad7ee272272d841c76946742919db84fde2f143ca772a2d",
-   "target_body_sha256": "cc453fccd584e843c1297836e70dbec074318ae8318f7a8453fc1a79fc6e949a",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha13aca8267363b5eE",
-     "va": "0x5247df0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-5247df0",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-5b11b70",
+   "id": "node115-upper-l1mapdrop-5b11b70",
    "start": 95492976,
    "end": 95493015,
    "row_size": 16,
@@ -11805,7 +6852,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5b12020",
+   "id": "node115-upper-l1mapdrop-5b12020",
    "start": 95494176,
    "end": 95494215,
    "row_size": 16,
@@ -11860,62 +6907,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5b126e0",
-   "start": 95495904,
-   "end": 95495943,
-   "row_size": 56,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$28$u5d$$C$$u5b$u8$u3b$$u20$28$u5d$$GT$$GT$17h1f510bedd4e54d02E",
-   "source_offset": 4594,
-   "source_body_sha256": "259c89098473ee188ad7ee272272d841c76946742919db84fde2f143ca772a2d",
-   "target_body_sha256": "81a76f6bf777f478c201cfd866e7870e990bff3a4a658905e9a33a34549f82ab",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17ha13aca8267363b5eE",
-     "va": "0x5247df0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rust-vendor-w5-rust-alloc-5247df0",
-      "label": "alloc (rustc-1.95.0-sysroot) _ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop.."
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-5b20890",
+   "id": "node115-upper-l1mapdrop-5b20890",
    "start": 95553680,
    "end": 95553723,
    "row_size": 24,
@@ -11970,62 +6962,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5b221d0",
-   "start": 95560144,
-   "end": 95560183,
-   "row_size": 32,
-   "codegen_units": 16,
-   "body": "_ZN4core3ptr103drop_in_place$LT$hl_l1mapdrop_bin..L1Map$LT$$u5b$u8$u3b$$u20$16$u5d$$C$$u5b$u8$u3b$$u20$16$u5d$$GT$$GT$17h8beb9d185d658126E",
-   "source_offset": 2648,
-   "source_body_sha256": "8665d8ec2ad5b191f6ee094dc27d99398060915e13fac5fa338bde5f8015c93d",
-   "target_body_sha256": "d293d3265f1e429bc785d5b4b0cbf85b6ee2737ca16babdc981ebb00e0502d86",
-   "comparison": {
-    "bytes": 39,
-    "raw_equal_bytes": 32,
-    "relocation_bytes": 8,
-    "non_relocation_bytes": 31,
-    "equal_non_relocation_bytes": 31,
-    "raw_equal": false,
-    "relocation_qualified": true
-   },
-   "relocations": [
-    {
-     "offset": 16,
-     "kind": 4,
-     "width": 4,
-     "addend": -4
-    },
-    {
-     "offset": 34,
-     "kind": 9,
-     "width": 4,
-     "addend": -4
-    }
-   ],
-   "relocation_destinations": [
-    {
-     "offset": 16,
-     "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17hb0ce9585c37a6aafE",
-     "va": "0x5246ec0",
-     "canonical_va": null,
-     "same_as_canonical": null,
-     "registered_callee": {
-      "registered_window": "node115-rsc-5246ec0",
-      "label": "core (rustc-1.95.0-sysroot, std-only monomorphization; type arguments are a layout-equivalent representative) core::ptr::drop_in_place::<alloc::collections::btree::map::BTreeMap<..>> _RINvNtCsgEmfK2I1SDS_4core3ptr13drop_in_placeINtNtNtNtCslNYArtu3iFV_5alloc11collections5btree3map8BTreeMapxAyj3_EECs6khKaRq0myl_15hl_rsc4_mde_lib"
-     }
-    },
-    {
-     "offset": 34,
-     "symbol": "_rjem_sdallocx",
-     "va": "0x64df4a0",
-     "canonical_va": "0x64df4a0",
-     "same_as_canonical": true,
-     "registered_callee": null
-    }
-   ]
-  },
-  {
-   "id": "node115-l1mapdrop-variant-5b222c0",
+   "id": "node115-upper-l1mapdrop-5b222c0",
    "start": 95560384,
    "end": 95560423,
    "row_size": 32,
@@ -12080,7 +7017,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5b227b0",
+   "id": "node115-upper-l1mapdrop-5b227b0",
    "start": 95561648,
    "end": 95561691,
    "row_size": 72,
@@ -12135,7 +7072,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5b26100",
+   "id": "node115-upper-l1mapdrop-5b26100",
    "start": 95576320,
    "end": 95576363,
    "row_size": 48,
@@ -12190,7 +7127,7 @@
    ]
   },
   {
-   "id": "node115-l1mapdrop-variant-5b28450",
+   "id": "node115-upper-l1mapdrop-5b28450",
    "start": 95585360,
    "end": 95585399,
    "row_size": 32,

@@ -24,7 +24,7 @@ for r in doc['windows']:
         a, b = rd[off], wd[off]
         if a == b:
             continue
-        k = split.site_kind(a, b)
+        k = split.site_kind(a, b, (ref['start'], ref['end']), (w['start'], w['end']))
         extra = ''
         if k.startswith('code'):
             extra = 'fde_len %s %s' % (split.fde_len(a), split.fde_len(b))

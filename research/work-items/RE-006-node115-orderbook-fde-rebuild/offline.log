@@ -1247,3 +1247,620 @@ $ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py _
 variant=ff_whole: built 986 B, 86 changed lines
 variant=ff_rebuild: built 976 B, 86 changed lines
 variant=ff_rebuild_destr: built 976 B, 86 changed lines
+== run 2026-12-17 n: scope extension 0x22f5f50 / 0x22f5ff0 (origin/main @ 93e7caac37) ==
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 23 windows / 14686 B (13535 raw-equal), 19 unique bodies, 6 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 23/23 complete-FDE windows relocation-qualified, 14686 B (13535/14686 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x22f5ff0
+no built body named for 0x22f5ff0
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 3
+candidates 182 uncovered 110 (710304 B)
+0x22f5ff0 151 orderbook:caller of 0x22eef90 (l1/src/book/book/mod.rs:1148:79)
+0x2360700 307 orderbook:l1/src/books.rs:14:16
+0x2415580 635 orderbook:l1/src/books.rs:14:16
++ objdump -d -M intel --start-address=0x22f5f50 --stop-address=0x22f6087 artifacts/node/115/hl-node | grep call
+ 22f5f67:	call   22eea60 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a599d0>
+ 22f5f7c:	call   22eea60 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a599d0>
+ 22f5f9b:	call   r15
+ 22f5fb3:	call   r15
+ 22f5fc1:	call   r15
+ 22f5fda:	call   2312360 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a360d0>
+ 22f5fe2:	call   63f0a50 <_Unwind_Resume@plt>
+ 22f6007:	call   22eef90 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a594a0>
+ 22f601c:	call   22eef90 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a594a0>
+ 22f603b:	call   r15
+ 22f6053:	call   r15
+ 22f6061:	call   r15
+ 22f607a:	call   2312360 <_ZNKSt5ctypeIcE8do_widenEc@@Base-0x3a360d0>
+ 22f6082:	call   63f0a50 <_Unwind_Resume@plt>
+
+== run 2026-12-17 n (b): perp cancel 0x2c31910 / 0x55739e0 / 0x5573810 (origin/main @ 4131a87612) ==
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/callers.py
+0x22f5ff0 151 0x22eef90
+0x2c31910 454 0x2c68a80
+0x5573810 454 0x55e9dd0
+0x55739e0 454 0x55e9f00
+0x3c059f0 499 0x46deb90
+0x366ce20 990 0x3d987f0
+0x2703da0 1858 0x2c2de60
+0x2948700 2759 0x2c53550 0x2c55040
+0x5439240 2864 0x55c49c0 0x55c7b00
+0x5439d70 2864 0x55c46c0 0x55c7e10
+0x555d440 7297 0x55e9f00
+0x555f0d0 7297 0x55e9dd0
+0x2c26ca0 7431 0x2c68a80
+0x2c3f5e0 8487 0x2c68a80
+0x5594f60 8961 0x55e9dd0
+0x55988f0 8985 0x55e9f00
+0x23d4790 12076 0x22f5f50
+0x23f0a80 18899 0x25da200
+0x23ebea0 19413 0x25da3e0
+0x2bf2ed0 23556 0x2c3f390
+0x54d57b0 23748 0x5593ec0
+0x54cfa90 23828 0x559cb10
+0x538cd30 44573 0x55c46c0
+0x5397b50 44573 0x55c49c0
+0x28cd7a0 45860 0x2c53550
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 26 windows / 16048 B (14723 raw-equal), 21 unique bodies, 6 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 26/26 complete-FDE windows relocation-qualified, 16048 B (14723/16048 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x2c31910
+0x2c31910 target 454 B, built _ZN6ob_pie11perp_cancel9m_2c3191023ob_perp_cancel_t2c3191017h191c57e5e879f4fdE 454 B, 0 changed lines
+
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x55739e0
+0x55739e0 target 454 B, built _ZN6ob_pie11perp_cancel9m_55739e023ob_perp_cancel_t55739e017he42fd62a33c65838E 454 B, 0 changed lines
+
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x5573810
+0x5573810 target 454 B, built _ZN6ob_pie11perp_cancel9l_557381023ob_perp_cancel_t557381017hfba1efa18fe2a417E 454 B, 0 changed lines
+
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x22f5ff0
+no built body named for 0x22f5ff0
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py perpcancel_variants.json
+variant=committed: built 454 B, 0 changed lines
+variant=helper_inlined_in_arm: built 477 B, 97 changed lines
+variant=no_cold_path: built 450 B, 18 changed lines
+variant=asset_lt_10000_instead_of_dex_eq_0: built 454 B, 4 changed lines
+variant=flush_with_caller_ex: built 444 B, 54 changed lines
+variant=pattern_pending_first: built 454 B, 4 changed lines
+variant=dex_let_before_flush: built 454 B, 6 changed lines
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 3
+candidates 185 uncovered 110 (710304 B)
+0x22f5ff0 151 orderbook:caller of 0x22eef90 (l1/src/book/book/mod.rs:1148:79)
+0x2360700 307 orderbook:l1/src/books.rs:14:16
+0x2415580 635 orderbook:l1/src/books.rs:14:16
++ objdump -d -M intel --start-address=0x2c31910 (454 B) | grep -E call|cmp
+ 2c3193a:	call   2c68a80 
+ 2c3196b:	call   23cdb30 
+ 2c3198f:	cmp    rbx,QWORD PTR [rsp]
+ 2c31998:	call   QWORD PTR [rip+0x38b408a]        # 64e5a28 
+ 2c319b4:	call   QWORD PTR [rip+0x38adb4e]        # 64df508 
+ 2c319f2:	call   2419810 
+ 2c319fb:	cmp    bpl,0x2
+ 2c31a06:	cmp    r13,QWORD PTR [r15+0x7d0]
+ 2c31a1b:	call   44e0810 
+ 2c31a20:	cmp    r14,0x270f
+ 2c31a33:	cmp    r14,0x5f45a5f
+ 2c31a8b:	call   QWORD PTR [rip+0x38adc0f]        # 64df6a0 
+ 2c31a9b:	call   44e0810 
+ 2c31aa2:	call   QWORD PTR [rip+0x38ada18]        # 64df4c0 
+ 2c31ab0:	call   2429fd0 
+ 2c31ab7:	call   QWORD PTR [rip+0x38ada03]        # 64df4c0 
+ 2c31ac3:	call   2c86c40 
+ 2c31acb:	call   63f0a50 
+ 2c31ad0:	call   QWORD PTR [rip+0x38ad9ea]        # 64df4c0 
++ objdump -d -M intel --start-address=0x55739e0 (454 B) | grep -E call|cmp
+ 5573a0a:	call   55e9f00 
+ 5573a3b:	call   58e0280 
+ 5573a5f:	cmp    rbx,QWORD PTR [rsp]
+ 5573a68:	call   QWORD PTR [rip+0xf71fba]        # 64e5a28 
+ 5573a84:	call   QWORD PTR [rip+0xf6ba7e]        # 64df508 
+ 5573ac2:	call   593a7a0 
+ 5573acb:	cmp    bpl,0x2
+ 5573ad6:	cmp    r13,QWORD PTR [r15+0x7d0]
+ 5573aeb:	call   44e0810 
+ 5573af0:	cmp    r14,0x270f
+ 5573b03:	cmp    r14,0x5f45a5f
+ 5573b5b:	call   QWORD PTR [rip+0xf6bb3f]        # 64df6a0 
+ 5573b6b:	call   44e0810 
+ 5573b72:	call   QWORD PTR [rip+0xf6b948]        # 64df4c0 
+ 5573b80:	call   5947550 
+ 5573b87:	call   QWORD PTR [rip+0xf6b933]        # 64df4c0 
+ 5573b93:	call   56238f0 
+ 5573b9b:	call   63f0a50 
+ 5573ba0:	call   QWORD PTR [rip+0xf6b91a]        # 64df4c0 
++ objdump -d -M intel --start-address=0x5573810 (454 B) | grep -E call|cmp
+ 557383a:	call   55e9dd0 
+ 557386b:	call   58e0fa0 
+ 557388f:	cmp    rbx,QWORD PTR [rsp]
+ 5573898:	call   QWORD PTR [rip+0xf7218a]        # 64e5a28 
+ 55738b4:	call   QWORD PTR [rip+0xf6bc4e]        # 64df508 
+ 55738f2:	call   593b2f0 
+ 55738fb:	cmp    bpl,0x2
+ 5573906:	cmp    r13,QWORD PTR [r15+0x1340]
+ 557391b:	call   44e0810 
+ 5573920:	cmp    r14,0x270f
+ 5573933:	cmp    r14,0x5f45a5f
+ 557398b:	call   QWORD PTR [rip+0xf6bd0f]        # 64df6a0 
+ 557399b:	call   44e0810 
+ 55739a2:	call   QWORD PTR [rip+0xf6bb18]        # 64df4c0 
+ 55739b0:	call   5947550 
+ 55739b7:	call   QWORD PTR [rip+0xf6bb03]        # 64df4c0 
+ 55739c3:	call   56238f0 
+ 55739cb:	call   63f0a50 
+ 55739d0:	call   QWORD PTR [rip+0xf6baea]        # 64df4c0 
+
+== run 2026-12-17 n (c): rebased onto origin/main @ 199fd771c5 (other worker 0x2c3cf30 commits) ==
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 26/26 complete-FDE windows relocation-qualified, 16048 B (14723/16048 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py perpcancel_variants.json
+variant=committed: built 454 B, 0 changed lines
+variant=helper_inlined_in_arm: built 477 B, 97 changed lines
+variant=no_cold_path: built 450 B, 18 changed lines
+variant=asset_lt_10000_instead_of_dex_eq_0: built 454 B, 4 changed lines
+variant=flush_with_caller_ex: built 444 B, 54 changed lines
+variant=pattern_pending_first: built 454 B, 4 changed lines
+variant=dex_let_before_flush: built 454 B, 6 changed lines
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 2
+candidates 185 uncovered 102 (698899 B)
+0x22f5ff0 151 orderbook:caller of 0x22eef90 (l1/src/book/book/mod.rs:1148:79)
+0x2360700 307 orderbook:l1/src/books.rs:14:16
+
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py bbo_variants.json
+variant=base: built 975 B, 248 changed lines
+variant=cond_match: built 1015 B, 290 changed lines
+variant=cond_ifelse: built 1015 B, 290 changed lines
+variant=err_q: built 981 B, 239 changed lines
+variant=err_split: built 981 B, 239 changed lines
+variant=conv_match: built 1025 B, 293 changed lines
+variant=conv_and_then: built 976 B, 268 changed lines
+variant=res_map: built 973 B, 247 changed lines
+variant=res_map_q: built 981 B, 239 changed lines
+variant=res_match: built 973 B, 247 changed lines
+variant=res_match_q: built 981 B, 239 changed lines
+variant=res_map_tq: built 983 B, 244 changed lines
+variant=join_tuple: built 978 B, 243 changed lines
+variant=join_res: built 975 B, 248 changed lines
+variant=join_q_rev: built 977 B, 232 changed lines
+variant=join_q: built 983 B, 235 changed lines
+variant=join_split: built 983 B, 235 changed lines
+variant=k_andthen: built 978 B, 243 changed lines
+variant=k_okok_last: built 978 B, 243 changed lines
+variant=k_and_ok: built 978 B, 243 changed lines
+variant=k_ret_res: built 978 B, 243 changed lines
+variant=k_ok_wrap: built 981 B, 239 changed lines
+variant=u8_eq1: built 987 B, 247 changed lines
+variant=u8_sel_eq1: built 988 B, 245 changed lines
+variant=md_matches: built 987 B, 247 changed lines
+
+$ objdump -d --no-show-raw-insn -M intel --start-address=0x2bee760 --stop-address=0x2beecce artifacts/node/115/hl-node   (0x2bee760 localization, full FDE body)
+ 2bee760:	push   rbp
+ 2bee761:	push   r15
+ 2bee763:	push   r14
+ 2bee765:	push   r13
+ 2bee767:	push   r12
+ 2bee769:	push   rbx
+ 2bee76a:	sub    rsp,0xf8
+ 2bee771:	movabs rcx,0x346dc5d63886594b
+ 2bee77b:	mov    rax,rsi
+ 2bee77e:	mul    rcx
+ 2bee781:	mov    r14,rdx
+ 2bee784:	shr    r14,0xb
+ 2bee788:	cmp    r14,QWORD PTR [rdi+0x7d0]
+ 2bee78f:	jae    2beebd5 
+ 2bee795:	mov    r12,rsi
+ 2bee798:	mov    rbx,rdi
+ 2bee79b:	mov    r13,QWORD PTR [rdi+0x7c8]
+ 2bee7a2:	imul   r15,r14,0x510
+ 2bee7a9:	mov    WORD PTR [rsp+0x50],0x156
+ 2bee7b0:	lea    rdi,[rsp+0x50]
+ 2bee7b5:	call   44e0810 
+ 2bee7ba:	mov    rax,QWORD PTR [r13+r15*1+0x4c8]
+ 2bee7c2:	test   rax,rax
+ 2bee7c5:	je     2bee834 
+ 2bee7c7:	lea    rcx,[r15+r13*1]
+ 2bee7cb:	mov    rcx,QWORD PTR [rcx+0x4d0]
+ 2bee7d2:	mov    rdx,rcx
+ 2bee7d5:	mov    rsi,rax
+ 2bee7d8:	movzx  r8d,WORD PTR [rsi+0x62]
+ 2bee7dd:	mov    r9d,r8d
+ 2bee7e0:	shl    r9d,0x3
+ 2bee7e4:	mov    rdi,0xffffffffffffffff
+ 2bee7eb:	nop    DWORD PTR [rax+rax*1+0x0]
+ 2bee7f0:	test   r9,r9
+ 2bee7f3:	je     2bee820 
+ 2bee7f5:	cmp    r12,QWORD PTR [rsi+rdi*8+0x10]
+ 2bee7fa:	seta   r10b
+ 2bee7fe:	sbb    r10b,0x0
+ 2bee802:	inc    rdi
+ 2bee805:	add    r9,0xfffffffffffffff8
+ 2bee809:	cmp    r10b,0x1
+ 2bee80d:	je     2bee7f0 
+ 2bee80f:	movzx  r8d,r10b
+ 2bee813:	test   r8d,r8d
+ 2bee816:	je     2beea93 
+ 2bee81c:	jmp    2bee823 
+ 2bee81e:	xchg   ax,ax
+ 2bee820:	mov    rdi,r8
+ 2bee823:	sub    rdx,0x1
+ 2bee827:	jb     2beeac1 
+ 2bee82d:	mov    rsi,QWORD PTR [rsi+rdi*8+0x68]
+ 2bee832:	jmp    2bee7d8 
+ 2bee834:	xor    eax,eax
+ 2bee836:	lea    rcx,[r15+r13*1]
+ 2bee83a:	add    rcx,0x4c8
+ 2bee841:	mov    QWORD PTR [rsp+0x50],rcx
+ 2bee846:	mov    QWORD PTR [rsp+0x58],r12
+ 2bee84b:	mov    QWORD PTR [rsp+0x60],rax
+ 2bee850:	mov    QWORD PTR [rsp+0x68],0x0
+ 2bee859:	mov    QWORD PTR [rsp+0x70],rdx
+ 2bee85e:	lea    rdi,[rsp+0x10]
+ 2bee863:	lea    rsi,[rsp+0x50]
+ 2bee868:	call   26dbd40 
+ 2bee86d:	mov    QWORD PTR [rsp+0xd8],r15
+ 2bee875:	cmp    r14,QWORD PTR [rbx+0x3ad0]
+ 2bee87c:	jae    2beec03 
+ 2bee882:	imul   rax,r14,0x2710
+ 2bee889:	mov    r15,r12
+ 2bee88c:	sub    r15,rax
+ 2bee88f:	mov    r13,QWORD PTR [rbx+0x3ac8]
+ 2bee896:	mov    rbp,r14
+ 2bee899:	shl    rbp,0x9
+ 2bee89d:	mov    WORD PTR [rsp+0x50],0x156
+ 2bee8a4:	lea    rdi,[rsp+0x50]
+ 2bee8a9:	call   42320d0 
+ 2bee8ae:	mov    QWORD PTR [rsp+0x38],0x0
+ 2bee8b7:	mov    QWORD PTR [rsp+0x40],0x8
+ 2bee8c0:	mov    QWORD PTR [rsp+0x48],0x0
+ 2bee8c9:	cmp    r15,QWORD PTR [r13+rbp*1+0x10]
+ 2bee8ce:	jae    2beeb4d 
+ 2bee8d4:	mov    rax,r13
+ 2bee8d7:	add    rax,rbp
+ 2bee8da:	lea    rdi,[r15+r15*8]
+ 2bee8de:	shl    rdi,0x5
+ 2bee8e2:	add    rdi,QWORD PTR [rax+0x8]
+ 2bee8e6:	lea    rdx,[rsp+0x38]
+ 2bee8eb:	mov    rsi,rbx
+ 2bee8ee:	call   23e8000 
+ 2bee8f3:	lea    rdi,[rbp*1+0x188]
+ 2bee8fb:	add    rdi,r13
+ 2bee8fe:	lea    rcx,[rsp+0x38]
+ 2bee903:	mov    rsi,r12
+ 2bee906:	mov    rdx,rbx
+ 2bee909:	call   2d31e50 
+ 2bee90e:	mov    rax,QWORD PTR [rsp+0x48]
+ 2bee913:	mov    QWORD PTR [rsp+0x60],rax
+ 2bee918:	movups xmm0,XMMWORD PTR [rsp+0x38]
+ 2bee91d:	movaps XMMWORD PTR [rsp+0x50],xmm0
+ 2bee922:	lea    rdi,[rsp+0x50]
+ 2bee927:	mov    rsi,r14
+ 2bee92a:	mov    rdx,rbx
+ 2bee92d:	call   2419810 
+ 2bee932:	mov    eax,DWORD PTR [rip+0x39018a0]        # 64f01d8 
+ 2bee938:	test   eax,eax
+ 2bee93a:	mov    r15,QWORD PTR [rsp+0xd8]
+ 2bee942:	jne    2beeb5f 
+ 2bee948:	cmp    r14,QWORD PTR [rbx+0x7d0]
+ 2bee94f:	jae    2beeba7 
+ 2bee955:	add    r15,QWORD PTR [rbx+0x7c8]
+ 2bee95c:	mov    WORD PTR [rsp+0x50],0x156
+ 2bee963:	lea    rdi,[rsp+0x50]
+ 2bee968:	call   44e0810 
+ 2bee96d:	lea    rdi,[rsp+0xe0]
+ 2bee975:	mov    rsi,r15
+ 2bee978:	mov    rdx,r12
+ 2bee97b:	mov    rcx,rbx
+ 2bee97e:	call   QWORD PTR [rip+0x38f900c]        # 64e7990 
+ 2bee984:	mov    QWORD PTR [rsp+0xc0],0x0
+ 2bee990:	mov    QWORD PTR [rsp+0xc8],0x8
+ 2bee99c:	mov    QWORD PTR [rsp+0xd0],0x0
+ 2bee9a8:	cmp    DWORD PTR [rbx],0x1
+ 2bee9ab:	jne    2bee9cb 
+ 2bee9ad:	mov    rcx,QWORD PTR [rbx+0x8]
+ 2bee9b1:	mov    rdx,QWORD PTR [rbx+0x28]
+ 2bee9b5:	movzx  esi,BYTE PTR [rbx+0xb9a]
+ 2bee9bc:	lea    rdi,[rsp+0x10]
+ 2bee9c1:	xor    r8d,r8d
+ 2bee9c4:	call   421dc00 
+ 2bee9c9:	jmp    2bee9d8 
+ 2bee9cb:	xorps  xmm0,xmm0
+ 2bee9ce:	movaps XMMWORD PTR [rsp+0x20],xmm0
+ 2bee9d3:	movaps XMMWORD PTR [rsp+0x10],xmm0
+ 2bee9d8:	mov    r12,QWORD PTR [rsp+0xe8]
+ 2bee9e0:	mov    r13,QWORD PTR [rsp+0xf0]
+ 2bee9e8:	movaps xmm0,XMMWORD PTR [rsp+0x10]
+ 2bee9ed:	movaps xmm1,XMMWORD PTR [rsp+0x20]
+ 2bee9f2:	movups XMMWORD PTR [rsp+0x61],xmm1
+ 2bee9f7:	movups XMMWORD PTR [rsp+0x51],xmm0
+ 2bee9fc:	mov    BYTE PTR [rsp+0x50],0x1
+ 2beea01:	lea    rax,[rsp+0xc0]
+ 2beea09:	mov    QWORD PTR [rsp],rax
+ 2beea0d:	lea    rcx,[rsp+0x50]
+ 2beea12:	mov    rdi,r15
+ 2beea15:	mov    rsi,r12
+ 2beea18:	mov    rdx,r13
+ 2beea1b:	xor    r8d,r8d
+ 2beea1e:	mov    r9d,0x30003
+ 2beea24:	call   276d4d0 
+ 2beea29:	mov    rax,QWORD PTR [rsp+0xd0]
+ 2beea31:	mov    QWORD PTR [rsp+0x60],rax
+ 2beea36:	movups xmm0,XMMWORD PTR [rsp+0xc0]
+ 2beea3e:	movaps XMMWORD PTR [rsp+0x50],xmm0
+ 2beea43:	lea    rdi,[rsp+0x50]
+ 2beea48:	mov    rsi,r14
+ 2beea4b:	mov    rdx,rbx
+ 2beea4e:	call   2419810 
+ 2beea53:	test   r13,r13
+ 2beea56:	je     2beea74 
+ 2beea58:	mov    rbx,r12
+ 2beea5b:	nop    DWORD PTR [rax+rax*1+0x0]
+ 2beea60:	mov    rdi,rbx
+ 2beea63:	call   23007c0 
+ 2beea68:	add    rbx,0x278
+ 2beea6f:	dec    r13
+ 2beea72:	jne    2beea60 
+ 2beea74:	mov    rax,QWORD PTR [rsp+0xe0]
+ 2beea7c:	test   rax,rax
+ 2beea7f:	je     2beea93 
+ 2beea81:	imul   rsi,rax,0x278
+ 2beea88:	mov    rdi,r12
+ 2beea8b:	xor    edx,edx
+ 2beea8d:	call   QWORD PTR [rip+0x38f0a0d]        # 64df4a0 
+ 2beea93:	mov    eax,DWORD PTR [rip+0x390173f]        # 64f01d8 
+ 2beea99:	test   eax,eax
+ 2beea9b:	jne    2beeb0d 
+ 2beea9d:	add    rsp,0xf8
+ 2beeaa4:	pop    rbx
+ 2beeaa5:	pop    r12
+ 2beeaa7:	pop    r13
+ 2beeaa9:	pop    r14
+ 2beeaab:	pop    r15
+ 2beeaad:	pop    rbp
+ 2beeaae:	ret
+ 2beeaaf:	mov    rdx,rsi
+ 2beeab2:	sub    rcx,0x1
+ 2beeab6:	jb     2bee836 
+ 2beeabc:	mov    rax,QWORD PTR [rax+rdx*8+0x68]
+ 2beeac1:	movzx  esi,WORD PTR [rax+0x62]
+ 2beeac5:	mov    edi,esi
+ 2beeac7:	shl    edi,0x3
+ 2beeaca:	mov    rdx,0xffffffffffffffff
+ 2beead1:	data16 data16 data16 data16 data16 cs nop WORD PTR [rax+rax*1+0x0]
+ 2beeae0:	test   rdi,rdi
+ 2beeae3:	je     2beeaaf 
+ 2beeae5:	cmp    r12,QWORD PTR [rax+rdx*8+0x10]
+ 2beeaea:	seta   r8b
+ 2beeaee:	sbb    r8b,0x0
+ 2beeaf2:	inc    rdx
+ 2beeaf5:	add    rdi,0xfffffffffffffff8
+ 2beeaf9:	cmp    r8b,0x1
+ 2beeafd:	je     2beeae0 
+ 2beeaff:	movzx  esi,r8b
+ 2beeb03:	test   esi,esi
+ 2beeb05:	je     2bee86d 
+ 2beeb0b:	jmp    2beeab2 
+ 2beeb0d:	lea    rax,[rip+0x39016ac]        # 64f01c0 
+ 2beeb14:	mov    QWORD PTR [rsp+0x10],rax
+ 2beeb19:	lea    rax,[rsp+0x10]
+ 2beeb1e:	mov    QWORD PTR [rsp+0x50],rax
+ 2beeb23:	lea    rdi,[rip+0x39016ae]        # 64f01d8 
+ 2beeb2a:	lea    rcx,[rip+0x380f71f]        # 63fe250 
+ 2beeb31:	lea    r8,[rip+0x380f740]        # 63fe278 
+ 2beeb38:	lea    rdx,[rsp+0x50]
+ 2beeb3d:	mov    esi,0x1
+ 2beeb42:	call   QWORD PTR [rip+0x38f0ea8]        # 64df9f0 
+ 2beeb48:	jmp    2beea9d 
+ 2beeb4d:	lea    rdi,[rip+0x38489ec]        # 6437540 
+ 2beeb54:	call   QWORD PTR [rip+0x38f0cd6]        # 64df830 
+ 2beeb5a:	jmp    2beec2f 
+ 2beeb5f:	lea    rax,[rip+0x390165a]        # 64f01c0 
+ 2beeb66:	mov    QWORD PTR [rsp+0x10],rax
+ 2beeb6b:	lea    rax,[rsp+0x10]
+ 2beeb70:	mov    QWORD PTR [rsp+0x50],rax
+ 2beeb75:	lea    rdi,[rip+0x390165c]        # 64f01d8 
+ 2beeb7c:	lea    rcx,[rip+0x380f6cd]        # 63fe250 
+ 2beeb83:	lea    r8,[rip+0x380f6ee]        # 63fe278 
+ 2beeb8a:	lea    rdx,[rsp+0x50]
+ 2beeb8f:	mov    esi,0x1
+ 2beeb94:	call   QWORD PTR [rip+0x38f0e56]        # 64df9f0 
+ 2beeb9a:	cmp    r14,QWORD PTR [rbx+0x7d0]
+ 2beeba1:	jb     2bee955 
+ 2beeba7:	mov    WORD PTR [rsp+0x50],0x156
+ 2beebae:	lea    rdi,[rip+0xfffffffffdbe465d]        # 7d3212 
+ 2beebb5:	lea    rcx,[rip+0x389da3c]        # 648c5f8 
+ 2beebbc:	lea    r8,[rip+0x389cde5]        # 648b9a8 
+ 2beebc3:	lea    rdx,[rsp+0x50]
+ 2beebc8:	mov    esi,0x2b
+ 2beebcd:	call   QWORD PTR [rip+0x38f0acd]        # 64df6a0 
+ 2beebd3:	jmp    2beec2f 
+ 2beebd5:	mov    WORD PTR [rsp+0x50],0x156
+ 2beebdc:	lea    rdi,[rip+0xfffffffffdbe462f]        # 7d3212 
+ 2beebe3:	lea    rcx,[rip+0x389da0e]        # 648c5f8 
+ 2beebea:	lea    r8,[rip+0x389cdb7]        # 648b9a8 
+ 2beebf1:	lea    rdx,[rsp+0x50]
+ 2beebf6:	mov    esi,0x2b
+ 2beebfb:	call   QWORD PTR [rip+0x38f0a9f]        # 64df6a0 
+ 2beec01:	jmp    2beec2f 
+ 2beec03:	mov    WORD PTR [rsp+0x50],0x156
+ 2beec0a:	lea    rdi,[rip+0xfffffffffdbda9e9]        # 7c95fa 
+ 2beec11:	lea    rcx,[rip+0x3895528]        # 6484140 
+ 2beec18:	lea    r8,[rip+0x3895201]        # 6483e20 
+ 2beec1f:	lea    rdx,[rsp+0x50]
+ 2beec24:	mov    esi,0x2b
+ 2beec29:	call   QWORD PTR [rip+0x38f0a71]        # 64df6a0 
+ 2beec2f:	ud2
+ 2beec31:	mov    rbx,rax
+ 2beec34:	lea    rdi,[rsp+0xe0]
+ 2beec3c:	call   2c87910 
+ 2beec41:	mov    rdi,rbx
+ 2beec44:	call   63f0a50 <_Unwind_Resume@plt>
+ 2beec49:	mov    rbx,rax
+ 2beec4c:	lea    rdi,[rsp+0x50]
+ 2beec51:	call   44e0810 
+ 2beec56:	jmp    2beecc0 
+ 2beec58:	call   QWORD PTR [rip+0x38f0862]        # 64df4c0 
+ 2beec5e:	mov    rbx,rax
+ 2beec61:	lea    rdi,[rsp+0x50]
+ 2beec66:	call   42320d0 
+ 2beec6b:	jmp    2beecc0 
+ 2beec6d:	call   QWORD PTR [rip+0x38f084d]        # 64df4c0 
+ 2beec73:	mov    rbx,rax
+ 2beec76:	lea    rdi,[rsp+0xc0]
+ 2beec7e:	call   2c86c40 
+ 2beec83:	lea    rdi,[rsp+0xe0]
+ 2beec8b:	call   2c87910 
+ 2beec90:	mov    rdi,rbx
+ 2beec93:	call   63f0a50 <_Unwind_Resume@plt>
+ 2beec98:	call   QWORD PTR [rip+0x38f0822]        # 64df4c0 
+ 2beec9e:	mov    rbx,rax
+ 2beeca1:	lea    rdi,[rsp+0x50]
+ 2beeca6:	call   44e0810 
+ 2beecab:	jmp    2beecc0 
+ 2beecad:	call   QWORD PTR [rip+0x38f080d]        # 64df4c0 
+ 2beecb3:	mov    rbx,rax
+ 2beecb6:	lea    rdi,[rsp+0x38]
+ 2beecbb:	call   2c86c40 
+ 2beecc0:	mov    rdi,rbx
+ 2beecc3:	call   63f0a50 <_Unwind_Resume@plt>
+ 2beecc8:	call   QWORD PTR [rip+0x38f07f2]        # 64df4c0 
+
+$ objdump -d --no-show-raw-insn artifacts/node/115/hl-node | grep -E "(call|jmp) +2bee760 "   (direct call/jmp sites of 0x2bee760)
+ 28d2795:	call   2bee760 <_ZNKSt5ctypeIc
+ 2913f35:	call   2bee760 <_ZNKSt5ctypeIc
+ 2bf2e5b:	call   2bee760 <_ZNKSt5ctypeIc
+
+== run 19: owner-B top_orders caller 0x22f5ff0 built from its own body (origin/main @ 754d6ad17f) ==
+Device: #[target_feature(enable = "sse2")] on topord::ob_first_opposite_t22eef90 (MergeFunctions keeps B apart).
+$ python3 census.py --diff 0x22f5ff0
+0x22f5ff0 target 151 B, built _ZN6ob_jem6topord22ob_top_orders_t22f5ff017h2f745c17cb4e30aaE 151 B, 0 changed lines
+
+$ python3 census.py --diff 0x22eef90
+0x22eef90 target 1316 B, built _ZN6ob_jem6topord26ob_first_opposite_t22eef9017h1b06b15f11c9d426E 1316 B, 0 changed lines
+
+$ python3 census.py --generate
+GENERATED 27 windows / 16199 B (14855 raw-equal), 21 unique bodies, 5 unmatched attempts
+== run 2026-12-17 n (d): pair price context 0x3c059f0; act model renamed _dup_ after 9b960f4e72 registered 0x2c6ad70 (origin/main @ 8d64612fee) ==
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/callers.py
+0x22f5ff0 151 0x22eef90
+0x366ce20 990 0x3d987f0
+0x2703da0 1858 0x2c2de60
+0x2948700 2759 0x2c53550 0x2c55040
+0x5439240 2864 0x55c49c0 0x55c7b00
+0x5439d70 2864 0x55c46c0 0x55c7e10
+0x555d440 7297 0x55e9f00
+0x555f0d0 7297 0x55e9dd0
+0x2c26ca0 7431 0x2c68a80
+0x2c3f5e0 8487 0x2c68a80
+0x5594f60 8961 0x55e9dd0
+0x55988f0 8985 0x55e9f00
+0x23d4790 12076 0x22f5f50
+0x2c28f20 13643 0x2c31910
+0x5561980 14115 0x55739e0
+0x55650b0 14115 0x5573810
+0x23f0a80 18899 0x25da200
+0x23ebea0 19413 0x25da3e0
+0x2bf2ed0 23556 0x2c3f390
+0x54d57b0 23748 0x5593ec0
+0x54cfa90 23828 0x559cb10
+0x538cd30 44573 0x55c46c0
+0x5397b50 44573 0x55c49c0
+0x28cd7a0 45860 0x2c53550
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 27 windows / 16547 B (15197 raw-equal), 22 unique bodies, 5 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c6ad70 (1589 B, already registered elsewhere): built 1589 B, non-relocation differences 17
+$ python3 census.py --verify --rebuild
+PASS: 27/27 complete-FDE windows relocation-qualified, 16199 B (14855/16199 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 uncovered.py 0 | grep candidates
+candidates 185 uncovered 98 (693981 B)
+$ python3 tools/byte_window_overlaps.py (repo root; no output = no overlaps)
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 27/27 complete-FDE windows relocation-qualified, 16547 B (15197/16547 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x3c059f0
+0x3c059f0 target 499 B, built _ZN6ob_pie7pairctx20ob_pair_ctx_t3c059f017hceb0e4b8fd9b93d9E 499 B, 0 changed lines
+
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py pairctx_variants.json
+variant=committed: built 499 B, 0 changed lines
+variant=key_without_temporary: built 497 B, 66 changed lines
+variant=ctx_in_own_let: built 499 B, 28 changed lines
+variant=tail_question_marks_in_body: built 499 B, 16 changed lines
+variant=tail_ref_or_pattern: built 499 B, 8 changed lines
+variant=let_else_tuple_instead_of_zip: built 499 B, 18 changed lines
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 2
+candidates 186 uncovered 99 (694132 B)
+0x22f5ff0 151 orderbook:caller of 0x22eef90 (l1/src/book/book/mod.rs:1148:79)
+0x2360700 307 orderbook:l1/src/books.rs:14:16
++ objdump -d -M intel --start-address=0x3c059f0 (499 B) | grep call
+ 3c05a74:	call   47172c0 
+ 3c05a86:	call   3ed2280 
+ 3c05b86:	call   46deb90 
+ 3c05bc7:	call   QWORD PTR [rip+0x28d9c63]        # 64df830 
+ 3c05bdd:	call   QWORD PTR [rip+0x28d9a3d]        # 64df620 
+
+== run 2026-12-17 n (e): bodies.bin legacy order (offsets frozen by RE-006-i3915-orderbook-relocations-wave1) ==
++ git show 93e7caac37:research/work-items/RE-006-node115-orderbook-fde-rebuild/bodies.bin is a byte prefix of the regenerated bodies.bin
+old 11581 new 13139 prefix True
++ python3 -m pytest -q tests/test_orderbook_i3915_relocations_wave1_115.py (before the fix on origin/main @ 8d64612fee: 1 failed, RuntimeError Source body SHA mismatch for node115-re006-obfde-25da200)
+3 passed in 3.44s
+
+== run 2026-12-17 n (f): rebased onto origin/main @ 3bf43de249 (ea5e2716a7 adds 0x22f5ff0 / direct 0x22eef90) ==
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 28 windows / 16698 B (15329 raw-equal), 22 unique bodies, 5 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c6ad70 (1589 B, already registered elsewhere): built 1589 B, non-relocation differences 17
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 28/28 complete-FDE windows relocation-qualified, 16698 B (15329/16698 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 1
+candidates 186 uncovered 98 (693981 B)
+0x2360700 307 orderbook:l1/src/books.rs:14:16
+
+== run 2026-12-17 n (g): three-list sweep 0x366ce20 (origin/main @ 160c787018) ==
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 29 windows / 17688 B (16277 raw-equal), 23 unique bodies, 5 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c6ad70 (1589 B, already registered elsewhere): built 1589 B, non-relocation differences 17
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 29/29 complete-FDE windows relocation-qualified, 17688 B (16277/17688 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x366ce20
+0x366ce20 target 990 B, built _ZN6ob_jem5sweep21ob_sweep_all_t366ce2017h457030a230d96746E 990 B, 0 changed lines
+
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/variants.py sweepall_variants.json
+variant=committed: built 990 B, 0 changed lines
+variant=env_built_in_closure: built 183 B, 262 changed lines
++ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/uncovered.py 1
+candidates 187 uncovered 98 (693981 B)
+0x2360700 307 orderbook:l1/src/books.rs:14:16
++ readelf -rW artifacts/node/115/hl-node | grep 64df568
+00000000064df568  0000000800000006 R_X86_64_GLOB_DAT      0000000000000000 memmove@GLIBC_2.2.5 + 0
++ objdump -d -M intel --start-address=0x366ce20 (990 B) | grep call
+ 366cebd:	call   3d987f0 
+ 366cf4d:	call   3d987f0 
+ 366cfdd:	call   3d987f0 
+ 366d048:	call   3d987f0 
+ 366d0aa:	call   3d987f0 
+ 366d104:	call   3d987f0 
+ 366d16c:	call   QWORD PTR [rip+0x2e723f6]        # 64df568 
+ 366d183:	call   63f0a50 
+ 366d1a7:	call   QWORD PTR [rip+0x2e723bb]        # 64df568 
+ 366d1be:	call   63f0a50 
+ 366d1e2:	call   QWORD PTR [rip+0x2e72380]        # 64df568 
+ 366d1f9:	call   63f0a50 
+
+== run 19: 0x2c3cf30 extra Result drop users (origin/main @ ea5e2716a7) ==
+$ python3 variants.py perpreq_variants.json (rdrop1 rdrop2 rdrop4 lines; scratch run of the same entries)
+variant=rdrop1: built 976 B, 86 changed lines
+variant=rdrop2: built 976 B, 86 changed lines
+variant=rdrop4: built 976 B, 86 changed lines

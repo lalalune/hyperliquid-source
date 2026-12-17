@@ -1,0 +1,23 @@
+$ python3 research/work-items/RE-015-node115-constants-incoming-reference-census/census.py --write
+text FDEs 135313 prefilter FDEs 1161
+out-of-CGU FDEs referencing constants-private data/code 155 bytes 437973
+force-only (vtable 0x6411220 + Location 0x6411248) 141 bytes 416768
+force-only by registry owner {"action-wire": 1, "constants": 2, "evm-rpc": 2, "foundation": 2, "storage": 7, "unregistered": 127}
+other referencing FDEs 14
+  0x14bf120 5788 constants node115-fp-serde3-constants-14bf120 {"aws_table2": ["0x63f8788"]}
+  0x14c07c0 2785 constants node115-fp-env79-json-14c07c0 {"aws_table2": ["0x63f8788"]}
+  0x14c12b0 2556 constants node115-fp-env79-rmp-14c12b0 {"aws_table2": ["0x63f8788"]}
+  0x14c2a00 25 foundation node115-json-expected-literals-14c2a00 {"rodata_cgu": ["0x48210e"]}
+  0x14c2a20 25 foundation node115-json-expected-literals-14c2a20 {"rodata_cgu": ["0x481f78"]}
+  0x15474d0 89 constants node115-constants-scheduled-factor-15474d0 {"f64_table": ["0x4671d0"], "relro_cgu": ["0x6411220", "0x6411248"]}
+  0x1778c60 106 constants node115-fp-w4-1778c60 {"rodata_cgu": ["0x4820f4", "0x482133", "0x482138", "0x48213f", "0x482146"]}
+  0x26a1ab0 25 foundation node115-json-expected-literals-26a1ab0 {"rodata_cgu": ["0x48210e"]}
+  0x2e11b00 8506 unregistered - {"relro_cgu": ["0x6411208", "0x6411220", "0x6411248"], "rodata_cgu": ["0x481f69"]}
+  0x46ddb50 25 constants node115-fp-w3-exp-001-enum-chain-46ddb50 {"rodata_cgu": ["0x482104"]}
+  0x46ddf10 25 foundation node115-json-expected-literals-46ddf10 {"rodata_cgu": ["0x48210e"]}
+  0x57d1930 25 foundation node115-json-expected-literals-57d1930 {"rodata_cgu": ["0x48210e"]}
+  0x57d1bb0 25 constants node115-fp-w3-exp-001-enum-chain-57d1bb0 {"rodata_cgu": ["0x482104"]}
+  0x5a6dd30 1200 unregistered - {"cgu_got": ["0x64e2408"], "relro_cgu": ["0x6411220", "0x6411248"]}
+
+$ python3 tools/byte_window_overlaps.py
+exit 0 (no window is registered by this packet)

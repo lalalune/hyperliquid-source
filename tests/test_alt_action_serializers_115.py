@@ -157,8 +157,12 @@ class ActionSerializers(unittest.TestCase):
                     mock.patch.object(packet, 'load_registry', lambda root: dict(windows=[])):
                 packet.register(self.image, self.records)
             added = {w['start'] for w in json.loads(path.read_text())['windows']}
-        self.assertEqual(len(added), len(self.records) - len(vendored))
+        # Copies whose callees differ from their canonical (RE-005 reuse callee audit) stay out too.
+        withdrawn = packet.reuse_withdrawn() & set(r['start'] for r in self.records)
+        self.assertGreater(len(withdrawn), 0)
+        self.assertEqual(len(added), len(self.records) - len(vendored | withdrawn))
         self.assertFalse(added & vendored)
+        self.assertFalse(added & withdrawn)
 
 
 if __name__ == '__main__':

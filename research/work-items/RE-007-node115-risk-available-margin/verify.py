@@ -6,6 +6,7 @@ Usage: python3 verify.py [--write]
 """
 import argparse
 import json
+import re
 from pathlib import Path
 import struct
 import subprocess
@@ -67,6 +68,10 @@ LOCATIONS = [["l1/src/qtys/impl_ntl.rs", 70, 1], ["l1/src/qtys/mod.rs", 847, 1],
 STRINGS = [b"called `Result::unwrap()` on an `Err` value", b"internal error: entered unreachable code"]
 
 
+# ThinLTO promotes local symbols with a module-hash suffix that depends on the build environment;
+# only the stem is evidence, so the suffix is normalized.
+LLVM_SUFFIX = re.compile(r"\.llvm\.[0-9]+$")
+
 def section(blob, row):
     return blob[row["offset"]:row["offset"] + row["size"]]
 
@@ -94,7 +99,7 @@ def build():
                 if n.startswith(".text.") and marks:
                     rel = subprocess.check_output(["readelf", "-rW", str(other)], text=True)
                     block = rel.split("'.rela" + n + "'")[1].split("Relocation section")[0]
-                    callees = sorted({line.split()[4] for line in block.splitlines()[2:] if len(line.split()) > 4})
+                    callees = sorted({LLVM_SUFFIX.sub(".llvm.N", line.split()[4]) for line in block.splitlines()[2:] if len(line.split()) > 4})
                     require(marks[0] not in folds, "one body per extent record")
                     folds[marks[0]] = (section(blob, osecs[n]), callees)
         require(sorted(folds) == sorted(e["mark"] for e in EXTENTS), "every extent record built")

@@ -89,6 +89,19 @@ class ActionDeserializers(unittest.TestCase):
         self.rejects([caller, dict(record, symbol='other')], self.data, 'no accepted caller')
         self.rejects([dict(record, basis='code')], self.data, 'lacks evidence')
 
+    def test_an_untied_generic_cannot_name_a_type(self):
+        """A library caller that names no type calls many decoders of the same shape."""
+        reached = packet.reached(self.image, self.records)
+        by_start = {r['start']: r for r in self.records}
+        tied = lambda r: packet.own(r['symbol']) or packet.types(r) or r['start'] in reached
+        pairs = ((caller, by_start.get(self.image.operand(caller['start'], f['offset'])), k)
+                 for caller in self.records if not tied(caller)
+                 for k, f in enumerate(caller['relocations']) if f['kind'] == packet.PLT32)
+        caller, record, k = next(p for p in pairs if p[1] and packet.own(p[1]['symbol']))
+        named = dict(caller, refers=list(caller['refers']))
+        named['refers'][k] = ['symbol', record['symbol']]
+        self.rejects([named, dict(record, basis=caller['start'])], self.data, 'untied caller')
+
     def test_library_generic_needs_enough_code(self):
         record = self.record(lambda r: r['basis'] == 'code')
         fields = list(zip(record['relocations'], record['refers']))
@@ -119,6 +132,20 @@ class ActionDeserializers(unittest.TestCase):
             self.assertEqual(window, want[window['start']])
             path, key = window['relocations']['pointer'][0], window['relocations']['pointer'][1]
             self.assertEqual(self.document[path][key]['source_offset'], window['source']['offset'])
+
+    def test_copies_with_other_callees_are_not_registered(self):
+        other = packet.other_callees(self.records)
+        self.assertGreater(len(other), 0)
+        self.assertFalse(other & {w['start'] for w in self.windows})
+        # The audit of the first record judged many of the same pairs of copies.
+        table = json.loads((ROOT / 'research/work-items/RE-005-node115-reuse-callee-audit/table.json').read_text())
+        first, shared = packet.canonicals(self.records), 0
+        for row in table['rows']:
+            start = int(row['start'], 16)
+            if row['packet'] == PACKET.name and start in first and first[start]['start'] == int(row['canonical'], 16):
+                self.assertEqual(row['verdict'] in table['fail'], start in other, row['start'])
+                shared += 1
+        self.assertGreater(shared, 500)
 
     def test_library_generics_are_not_called_first_party(self):
         by_start = {r['start']: r for r in self.records}

@@ -453,6 +453,75 @@ fn send_asset_lookup_and_error_order() {
 }
 
 #[test]
+fn deployment_coin_headers_precede_market_resolution() {
+    let selector = SelectorState::default();
+    let state = state();
+    for (kind, header) in [(3, 0x10), (15, 0x28)] {
+        let mut data = bytes(68);
+        data[8] = kind;
+        // Poison the other kind's length to distinguish the two payload bases.
+        put(&mut data, if kind == 3 { 0x38 } else { 0x20 }, u64::MAX);
+        for len in [100, 101, u64::MAX] {
+            put(&mut data, header + 16, len);
+            let action = ActionView::inline(&data);
+            if len == 100 {
+                let result = selector.select(&action, &state, |target, payload| {
+                    assert_eq!(target, 0x2c4faf0);
+                    assert_eq!(payload, &data[header..]);
+                    Ok(10_001)
+                });
+                assert_eq!(result, Ok([Explicit(true)].into()));
+            } else {
+                assert_eq!(
+                    selector.select(&action, &state, unexpected),
+                    Err(Rejected(0x158))
+                );
+            }
+        }
+        let short = ActionView::inline(&data[..header + 23]);
+        assert_eq!(selector.select(&short, &state, unexpected), Err(Truncated));
+    }
+}
+
+#[test]
+fn deployment_map_headers_precede_dex_resolution() {
+    let selector = SelectorState::default();
+    let state = state();
+    for (kind, target) in [
+        (6, 0x2c66a20),
+        (7, 0x2c66fe0),
+        (8, 0x2c66730),
+        (9, 0x2c66730),
+        (10, 0x2c66730),
+        (12, 0x2c672c0),
+        (13, 0x2c66d00),
+    ] {
+        let mut data = bytes(68);
+        data[8] = kind;
+        put(&mut data, 0x20, u64::MAX);
+        for count in [1, 10_000] {
+            put(&mut data, 0x28, count);
+            let result = selector.select(&ActionView::inline(&data), &state, |va, payload| {
+                assert_eq!(va, target);
+                assert_eq!(payload, &data[0x10..]);
+                Err(Rejected(0x156))
+            });
+            assert_eq!(result, Err(Rejected(0x156)));
+        }
+        for (count, code) in [(10_001, 0x158), (u64::MAX, 0x158), (0, 0xf8)] {
+            put(&mut data, 0x28, count);
+            let action = ActionView::inline(&data);
+            assert_eq!(
+                selector.select(&action, &state, unexpected),
+                Err(Rejected(code))
+            );
+        }
+        let short = ActionView::inline(&data[..0x2f]);
+        assert_eq!(selector.select(&short, &state, unexpected), Err(Truncated));
+    }
+}
+
+#[test]
 fn deployment_subtable_and_class_conflict() {
     let s = state();
     let r = SelectorState::default();
@@ -468,6 +537,8 @@ fn deployment_subtable_and_class_conflict() {
         };
         if offset != 0 {
             put(&mut d, offset + 16, 4);
+        } else if matches!(kind, 6..=10 | 12 | 13) {
+            put(&mut d, 0x28, 1);
         }
         let a = ActionView {
             strings: &[(offset, b"abcd")],

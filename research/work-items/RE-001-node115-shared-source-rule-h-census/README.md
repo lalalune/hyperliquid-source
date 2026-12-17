@@ -77,3 +77,8 @@ It does not retire windows. Retirement belongs to the owning lanes, or to an own
     bash research/work-items/RE-001-node115-shared-source-rule-h-census/run.sh
 
 `census.json` depends on the live registry, so the counts move as the registry changes. `tests/test_shared_source_rule_h_census_115.py` checks the committed output for internal consistency and runs the binary-only spot check.
+
+
+## Later refinement
+
+This census compares destination addresses. A twin that has its own copy of a jump table (entries relative to the table base) or of a string literal at another address therefore counts as disagreeing, even though the contents are equal. [RE-001-node115-rule-h-cgu-copy-split](../RE-001-node115-rule-h-cgu-copy-split/README.md) decodes those cases and also separates callees that are CGU copies. Use its `different` verdict for retirement decisions. The bounds above remain the strict destination-equality counts.

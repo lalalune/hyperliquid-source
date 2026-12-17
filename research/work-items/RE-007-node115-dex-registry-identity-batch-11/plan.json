@@ -1,0 +1,17 @@
+{
+ "crate": "alt_state_decode",
+ "prefix": "node115-dex-decode11-",
+ "records": [
+  {"type": "MainOrHip3", "component": "dex-registry", "names": ["asset_to_recent_oi", "override_max_oi_per_second", "reset_recent_oi_bucket_guard", "assets_at_open_interest_cap", "hip3_backstop_liquidator_state", "MainOrHip3"]},
+  {"type": "Hip3Limits", "component": "dex-registry", "names": ["total_oi_cap2", "oi_sz_cap_per_perp", "max_transfer_ntl2", "max_n_users_with_positions", "Hip3Limits"]},
+  {"type": "Hip3Schema", "component": "dex-registry", "names": ["oracle_updater", "asset_to_oi_cap", "sub_deployers", "Hip3Schema"]},
+  {"type": "Hip3State", "component": "dex-registry", "names": ["last_settlement_time", "n_reserve_deployments_used", "disabled_state", "Hip3State"]},
+  {"type": "Hip3StarState", "component": "dex-registry", "names": ["Hip3StarState", "mes"]},
+  {"type": "Hip3BackstopLiquidatorState", "component": "dex-registry", "names": ["user_to_deposit", "Hip3BackstopLiquidatorState"]},
+  {"type": "Hip3DeployerFeeState", "component": "dex-registry", "names": ["Hip3DeployerFeeState", "lct"]},
+  {"type": "Hip3DeployerFee", "component": "dex-registry", "names": ["Hip3DeployerFee", "gm"]},
+  {"type": "Hip3ApprovedUserState", "component": "dex-registry", "names": ["Hip3ApprovedUserState"]},
+  {"type": "Hip3DeployAction", "component": "dex-registry", "names": ["registerAsset", "Hip3DeployAction", "hip3Star"]},
+  {"type": "DisabledState", "component": "dex-registry", "names": ["DisabledState", "UserDisabled"]}
+ ]
+}

@@ -26,6 +26,10 @@ All five targets are complete `.text` FDEs in `artifacts/node/115/hl-node` with 
    - 2 `.rela.dyn` `R_X86_64_RELATIVE` GOT slots (`0x64e4d08` -> `impl_serde::serialize::to_hex_raw`),
    - 40 `.text` FDE call targets (including `0x3d4f6d0`, `0x3d50270`, `0x41c6110`, `0x41fa1b0`, `0x419f340`, `0x3d2fb50`, `0x36b1600`, and the CGU-local `rmp`/`U256` writers).
 
+## Withdrawn 2026-12-17 (rule h)
+
+The three Signature rows are one compiled function (`compiled_symbol` hash 17h6a6253889d20024d, the same bytes at rebuilt.bin offsets 806, 1195, 1584), not three CGU builds. The copies at 0x46e1500 and 0x53d7120 call callees whose FDE sizes differ from the callees of 0x2dd2be0 (per-site table: research/work-items/RE-005-node115-reuse-callee-audit/table.json, rows 0x46e1500 and 0x53d7120, verdict fde-size-differs). Their windows (778 B) are withdrawn; 0x3c27530, 0x3d2fb50 and 0x2dd2be0 stay registered (1,195 B). The CGU 2 / CGU 3 labels in the table above are not supported by the build.
+
 ## Inferences & Limitations
 
 - Rust identifier names (`MultiSig`, `MultiSigPayload`, `Signature`, `Action`) are inferred from the observed `.rodata` wire keys (`signatureChainId`, `signatures`, `UnvalidatedCollection`, `payload`, `multiSigUser`, `outerSigner`, `action`, `r`, `s`, `v`) and call edges from `0x3c267e0`.

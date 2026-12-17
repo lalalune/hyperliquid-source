@@ -1264,6 +1264,93 @@
      "        Failed(Fail) = 0x1a2,"
     ]
    ]
+  ],
+  [
+   "rdrop1",
+   [
+    [
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Resp {",
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Option<Resp> {"
+    ],
+    [
+     "        d.set(d.get().saturating_sub(1));\n        out\n    }",
+     "        let res = Some(out);\n        d.set(d.get().saturating_sub(1));\n        res\n    }"
+    ],
+    [
+     "if let Resp::Done(_, p) = ob_perp_req_t2c3cf30(e, ex) {",
+     "if let Some(Resp::Done(_, p)) = ob_perp_req_t2c3cf30(e, ex) {"
+    ],
+    [
+     "        let out = r.map_or_else(|e| Resp::Failed(e.head, e.tail), |p| Resp::Done(wire_id(*env.asset), p));\n        let res = Some(out);",
+     "        let res = Some(match r { Err(e) => Resp::Failed(e.head, e.tail), Ok(p) => Resp::Done(wire_id(*env.asset), Pay { k: p.k, s: p.s }) });"
+    ],
+    [
+     "        Pad([u128; 6]) = 0,\n        Done(u32, Pay) = 0xc8,",
+     "        Pad([u64; 12]) = 0,\n        Done(u32, Pay) = 0xc8,"
+    ],
+    [
+     "    /// Local caller (keeps the request internal and out of line).\n",
+     "    #[inline(never)]\n    pub fn rdrop_0(r: Result<Pay, Fail>) { drop(core::hint::black_box(r)); }\n    /// Local caller (keeps the request internal and out of line).\n"
+    ]
+   ]
+  ],
+  [
+   "rdrop2",
+   [
+    [
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Resp {",
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Option<Resp> {"
+    ],
+    [
+     "        d.set(d.get().saturating_sub(1));\n        out\n    }",
+     "        let res = Some(out);\n        d.set(d.get().saturating_sub(1));\n        res\n    }"
+    ],
+    [
+     "if let Resp::Done(_, p) = ob_perp_req_t2c3cf30(e, ex) {",
+     "if let Some(Resp::Done(_, p)) = ob_perp_req_t2c3cf30(e, ex) {"
+    ],
+    [
+     "        let out = r.map_or_else(|e| Resp::Failed(e.head, e.tail), |p| Resp::Done(wire_id(*env.asset), p));\n        let res = Some(out);",
+     "        let res = Some(match r { Err(e) => Resp::Failed(e.head, e.tail), Ok(p) => Resp::Done(wire_id(*env.asset), Pay { k: p.k, s: p.s }) });"
+    ],
+    [
+     "        Pad([u128; 6]) = 0,\n        Done(u32, Pay) = 0xc8,",
+     "        Pad([u64; 12]) = 0,\n        Done(u32, Pay) = 0xc8,"
+    ],
+    [
+     "    /// Local caller (keeps the request internal and out of line).\n",
+     "    #[inline(never)]\n    pub fn rdrop_0(r: Result<Pay, Fail>) { drop(core::hint::black_box(r)); }\n    #[inline(never)]\n    pub fn rdrop_1(r: Result<Pay, Fail>) { drop(core::hint::black_box(r)); }\n    /// Local caller (keeps the request internal and out of line).\n"
+    ]
+   ]
+  ],
+  [
+   "rdrop4",
+   [
+    [
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Resp {",
+     "fn ob_perp_req_t2c3cf30(env: Env<'_>, ex: &ExM) -> Option<Resp> {"
+    ],
+    [
+     "        d.set(d.get().saturating_sub(1));\n        out\n    }",
+     "        let res = Some(out);\n        d.set(d.get().saturating_sub(1));\n        res\n    }"
+    ],
+    [
+     "if let Resp::Done(_, p) = ob_perp_req_t2c3cf30(e, ex) {",
+     "if let Some(Resp::Done(_, p)) = ob_perp_req_t2c3cf30(e, ex) {"
+    ],
+    [
+     "        let out = r.map_or_else(|e| Resp::Failed(e.head, e.tail), |p| Resp::Done(wire_id(*env.asset), p));\n        let res = Some(out);",
+     "        let res = Some(match r { Err(e) => Resp::Failed(e.head, e.tail), Ok(p) => Resp::Done(wire_id(*env.asset), Pay { k: p.k, s: p.s }) });"
+    ],
+    [
+     "        Pad([u128; 6]) = 0,\n        Done(u32, Pay) = 0xc8,",
+     "        Pad([u64; 12]) = 0,\n        Done(u32, Pay) = 0xc8,"
+    ],
+    [
+     "    /// Local caller (keeps the request internal and out of line).\n",
+     "    #[inline(never)]\n    pub fn rdrop_0(r: Result<Pay, Fail>) { drop(core::hint::black_box(r)); }\n    #[inline(never)]\n    pub fn rdrop_1(r: Result<Pay, Fail>) { drop(core::hint::black_box(r)); }\n    #[inline(never)]\n    pub fn rdrop_2(r: Result<Pay, Fail>) { drop(core::hint::black_box(r)); }\n    #[inline(never)]\n    pub fn rdrop_3(r: Result<Pay, Fail>) { drop(core::hint::black_box(r)); }\n    /// Local caller (keeps the request internal and out of line).\n"
+    ]
+   ]
   ]
  ]
 }

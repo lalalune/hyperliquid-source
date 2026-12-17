@@ -1380,6 +1380,11 @@ impl NodeEngine {
         LedgerMut { engine: self, get: |l| &l.l1_validators, get_mut: |l| &mut l.l1_validators }
     }
 
+    /// `bridge2_withdraw_fee` in 10^-6 USD. Blocks take no `withdraw3` without it.
+    pub fn withdraw_fee_mut(&mut self) -> LedgerMut<'_, Option<u64>> {
+        LedgerMut { engine: self, get: |l| &l.withdraw_fee, get_mut: |l| &mut l.withdraw_fee }
+    }
+
     pub fn l1_validators(&self) -> &L1Validators {
         &self.ledgers.l1_validators
     }
