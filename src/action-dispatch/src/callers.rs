@@ -1,6 +1,6 @@
 //! Normal returns of the #115 central router callers at 0x27048a0 and
-//! 0x2c69220. Inputs are decoded views. The caller supplies the operations
-//! behind the router, the preflight check and the reply conversion.
+//! 0x2c69220. Inputs are decoded views. append_handled connects the stream
+//! to local handlers. The wrapped caller still takes a preflight operation.
 
 use crate::{
     admission::MULTISIG_ARM_INDEX,
@@ -167,5 +167,75 @@ impl CallerState {
             }
         }
         self.dispatch(user, request.action, request.context.is_some(), route)
+    }
+}
+
+/// Keep typed payloads and the caller's conversion byte when a converter
+/// still needs arguments or the continuation owns the downstream reply.
+#[derive(Debug, PartialEq, Eq)]
+pub enum StreamReply<R> {
+    Success(crate::reply::SuccessReply),
+    Error(crate::reply::ErrorReply),
+    Unconverted {
+        result: Result<crate::selection::HandlerResult<R>, DispatchError>,
+        flag: u8,
+    },
+}
+
+impl<R> StreamReply<R> {
+    fn convert(
+        result: Result<crate::selection::HandlerResult<R>, DispatchError>,
+        flag: u8,
+    ) -> Self {
+        use crate::reply::{static_error_reply, SuccessReply};
+        match &result {
+            Ok(value) => {
+                if let Some(reply) = SuccessReply::from_result(value, flag) {
+                    return Self::Success(reply);
+                }
+            }
+            Err(DispatchError::Rejected(tag)) => {
+                if let Some(reply) = static_error_reply(*tag, flag) {
+                    return Self::Error(reply);
+                }
+            }
+            Err(_) => {}
+        }
+        Self::Unconverted { result, flag }
+    }
+}
+
+/// The expiry comparison floors exchange +0x60 to milliseconds. Handlers
+/// like 0x2c2cb40 read all three words, including the remaining nanoseconds.
+fn handler_time(clock: BlockClock) -> Option<crate::set_referrer::Moment> {
+    let y = (clock.date >> 13) - 1;
+    let ordinal = (clock.date >> 4) & 511;
+    let days = 365 * y + y.div_euclid(4) - y.div_euclid(100) + y.div_euclid(400) + ordinal;
+    if node115_daycount_date::node115_date_from_ce_days(days) != clock.date as u32 {
+        return None;
+    }
+    crate::set_referrer::Moment::new(days, clock.seconds, clock.nanos)
+}
+
+impl CallerState {
+    /// Run the decoded stream through shared admission, local handlers and
+    /// known reply converters. The block clock replaces any supplied now.
+    /// As in handle(), the continuation owns only the remaining handler work.
+    pub fn append_handled<'a, R>(
+        &mut self,
+        rows: impl IntoIterator<Item = StreamAction<'a>>,
+        output: &mut Vec<Receipt<'a, StreamReply<R>>>,
+        gate: &mut crate::selection::Admission<'_>,
+        mut context: crate::selection::HandlerContext,
+        mut lookup: impl FnMut(u64, &[u8]) -> Result<usize, DispatchError>,
+        mut continuation: impl FnMut(crate::selection::HandlerCall<'a>) -> R,
+    ) {
+        context.now = handler_time(self.clock);
+        self.append(
+            rows,
+            output,
+            |_, user, action| gate.handle(action, user, &context, &mut lookup, &mut continuation),
+            StreamReply::convert,
+        );
     }
 }
