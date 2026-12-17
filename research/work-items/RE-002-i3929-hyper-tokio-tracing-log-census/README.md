@@ -14,6 +14,14 @@ all relocation-qualified: 17 from crates.io `hyper 0.14.29` (`h1::Decoder::decod
 `Buffered::parse`, `WriteBuf::buffer` x2, `Encoder::encode`/`encode_and_end`, conn `State` helpers)
 and one `tokio 1.53.1` `oneshot::Receiver<T>` future poll (394 B, no Location).
 
+## Vendored hyper version
+
+`RE-002-node115-zforks-thinlto-byte-matches` records the vendored hyper as 0.14.32. The target
+Locations in these rows name hyper 0.14.29 statement lines instead (for example
+`proto/h1/io.rs:208,228,240,248` are `debug!`/`warn!`/`trace!` calls in 0.14.29 and blank or brace
+lines in 0.14.32; `io.rs:575,595` are `trace!` in 0.14.29). These rows are therefore labelled with the
+0.14.29 version that was built.
+
 ## Fork guard
 
 The target also links `z_forks/hyper-fork` (651 Location records). `z_forks/` is treated as
