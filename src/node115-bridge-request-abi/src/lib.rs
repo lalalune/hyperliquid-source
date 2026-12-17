@@ -183,3 +183,6 @@ pub use ring::{withdrawal_position, WithdrawalRow};
 
 mod quorum;
 pub use quorum::WithdrawalWeights;
+
+mod stake;
+pub use stake::{WithdrawalHistory, WithdrawalStakes};
