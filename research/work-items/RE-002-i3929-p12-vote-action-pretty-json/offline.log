@@ -1,0 +1,39 @@
+$ python3 research/work-items/RE-002-i3929-p12-vote-action-pretty-json/rebuild.py --build work/first --write
+{"units": 3, "compiled": 342, "accepted": 345, "called_by_vote_action": 121, "callees": 79, "conflicts": [["0x4dfe400", "0x50fc010"]]}
+{"units": 5, "compiled": 355, "accepted": 582, "called_by_vote_action": 121, "callees": 85, "conflicts": [["0x4dfe400", "0x50fc010"]]}
+{"checked_operands": 889, "recorded_operands": 5036, "by_code": 464, "functions": 603, "bytes": 269674, "raw_equal": 247442, "by_literals": 124, "by_caller": 15}
+registered functions, bytes: 82 71733
+$ python3 research/work-items/RE-002-i3929-p12-vote-action-pretty-json/rebuild.py --build work/second
+{"units": 3, "compiled": 342, "accepted": 345, "called_by_vote_action": 121, "callees": 79, "conflicts": [["0x4dfe400", "0x50fc010"]]}
+{"units": 5, "compiled": 355, "accepted": 582, "called_by_vote_action": 121, "callees": 85, "conflicts": [["0x4dfe400", "0x50fc010"]]}
+build equals the stored result
+{"checked_operands": 889, "recorded_operands": 5036, "by_code": 464, "functions": 603, "bytes": 269674, "raw_equal": 247442, "by_literals": 124, "by_caller": 15}
+$ python3 research/work-items/RE-002-i3929-p12-vote-action-pretty-json/summary.py
+{
+ "windows": 82,
+ "bytes": 71733,
+ "raw_equal_bytes": 66608,
+ "relocation_field_bytes": 5492,
+ "bytes foundation": 5395,
+ "windows foundation": 8,
+ "windows with every byte raw-equal": 0,
+ "bytes action-wire": 66338,
+ "windows action-wire": 74,
+ "distinct compiled bodies": 26
+}
+$ python3 research/work-items/RE-002-i3929-p12-vote-action-pretty-json/rebuild.py --write   (after rebasing onto main, which had registered 74 of the 82)
+{"checked_operands": 889, "recorded_operands": 5036, "by_code": 464, "functions": 603, "bytes": 269674, "raw_equal": 247442, "by_literals": 124, "by_caller": 15}
+registered functions, bytes: 8 7186
+$ python3 research/work-items/RE-002-i3929-p12-vote-action-pretty-json/summary.py
+{
+ "windows": 8,
+ "bytes": 7186,
+ "raw_equal_bytes": 6660,
+ "relocation_field_bytes": 560,
+ "bytes action-wire": 6954,
+ "windows action-wire": 7,
+ "windows with every byte raw-equal": 0,
+ "bytes foundation": 232,
+ "windows foundation": 1,
+ "distinct compiled bodies": 4
+}
