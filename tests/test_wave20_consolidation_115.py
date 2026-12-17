@@ -39,6 +39,7 @@ class Wave20Consolidation115(unittest.TestCase):
         path = 'research/work-items/RE-002-node115-collections-peer-relocations/previous.json'
         for kind, count, size in [('Rust Tokio task methods', 33, 7387),
                                   ('Rust Tokio task cells', 25, 8843),
+                                  ('Rust Tokio runtime cores', 12, 2048),
                                   ('Rust JSON content methods', 2, 391),
                                   ('Rust Tokio task results', 7, 2548),
                                   ('Rust JSON variant ends', 17, 7031),
@@ -72,7 +73,7 @@ class Wave20Consolidation115(unittest.TestCase):
                     self.assertNotIn('dependency', w)
                     self.assertIsNotNone(w['relocations'])
             promoted = [w for w in promoted if w['prior_candidate'].get('path') != archive]
-        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4072, 1170705))
+        self.assertEqual((len(promoted), sum(w['end'] - w['start'] for w in promoted)), (4077, 1171611))
         splits = [r for r in promoted if r['source_kind'] == 'Rust BTreeMap recursive insertions']
         self.assertCountEqual([(r['start'], r['end'] - r['start']) for r in splits],
                               [(0x1CA8E10, 2842), (0x4C7E0D0, 2842)])
