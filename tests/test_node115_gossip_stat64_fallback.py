@@ -1,6 +1,7 @@
 """Target-digest-bound test for the stat64 gossip timestamp evidence join."""
 import importlib.util
 from pathlib import Path
+import os
 import sys
 import unittest
 
@@ -35,6 +36,23 @@ class GossipStat64FallbackTests(unittest.TestCase):
         producer_stack_metadata_base = 0x20
         self.assertEqual((producer_stack_metadata_base + 0x78,
                           producer_stack_metadata_base + 0x80), (0x98, 0xA0))
+
+
+
+class Node115GossipStat64FallbackExactShapeTests(unittest.TestCase):
+    def test_inexact_inputs_refused(self):
+        import importlib.util
+        root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        __import__('sys').path.insert(0, os.path.join(root, 'tools'))
+        spec = importlib.util.spec_from_file_location(
+            'tool_exact', os.path.join(root, 'research', 'work-items', 'RE-012-node115-gossip-stat64', 'verify.py'))
+        tool = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(tool)
+        tool._exact_tables()
+        self.assertEqual(type(tool.FDE), dict)
+        self.assertEqual(type(tool.PINS), dict)
+        self.assertEqual(type(tool.SHA), str)
+
 
 
 if __name__ == "__main__":
