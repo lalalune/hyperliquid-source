@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 4,767,303/4,824,650 (98.81%) | 4,142/7,081 (58.49%) | 7,081/7,081 (100.00%) |
+| node115 | rust-alloc | 4,768,243/4,825,613 (98.81%) | 4,142/7,084 (58.47%) | 7,084/7,084 (100.00%) |
 | node115 | rust-core | 4,809,920/4,854,010 (99.09%) | 7,170/10,575 (67.80%) | 10,575/10,575 (100.00%) |
 | node115 | rust-std | 439,792/452,313 (97.23%) | 551/1,019 (54.07%) | 1,019/1,019 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -92,9 +92,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,206,073/83,719,936 bytes (36.07990%). Raw-equal positions: 29,739,968/83,719,936 (35.52316%). Whole ELF reproduced: no.
+Compared .text: 30,207,036/83,719,936 bytes (36.08105%). Raw-equal positions: 29,740,908/83,719,936 (35.52428%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 78,463 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 78,466 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -78580,5 +78580,8 @@ Of 135,313 node #115 unwind-index entries, 78,463 start at the address of a comp
 | [Signed size times local oracle mark (full asset key)](../research/work-items/RE-007-node115-oracle-notional/records.json) | `0x4485840..0x448599f` | first-party clean-room rebuild | 341/351 (97.15%) |
 | [evm-rpc transaction_by_hash poll (0x2a267a0)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-1/records.json) | `0x2a267a0..0x2a26d3c` | first-party clean-room rebuild | 1,314/1,436 (91.50%) |
 | [evm-rpc transaction_by_block_hash poll (0x2a29760)](../research/work-items/RE-011-node115-evm-rpc-identity-batch-1/records.json) | `0x2a29760..0x2a29d22` | first-party clean-room rebuild | 1,350/1,474 (91.59%) |
+| [UserOutcome caller vault lookup via BTreeMap search_tree](../research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json) | `0x1d65fc0..0x1d660b3` | sysroot-crate rebuild | 239/243 (98.35%) |
+| [UserOutcome caller vault lookup via BTreeMap search_tree](../research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json) | `0x4d38240..0x4d38333` | sysroot-crate rebuild | 239/243 (98.35%) |
+| [UserOutcome caller vault lookup via VecDeque binary_search_by](../research/work-items/RE-010-i3912-user-outcome-vault-lookup/records.json) | `0x57f8ff0..0x57f91cd` | sysroot-crate rebuild | 462/477 (96.86%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
