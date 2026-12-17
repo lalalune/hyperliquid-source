@@ -1,0 +1,1532 @@
+{
+  "schema_version": 1,
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "opt-level=3, overflow-checks=true, lto=thin, edition 2024 bin, tikv-jemallocator=0.6.0 global allocator, rocksdb 0.21.0 (librocksdb-sys 0.11.0+8.1.1) default features",
+  "component": "storage",
+  "dependency": "vendored-crates",
+  "window_prefix": "node115-i3910-rocks-",
+  "window_count": 9,
+  "raw_equal_windows": 0,
+  "tls_relaxed_windows": 0,
+  "location_proven_windows": 1,
+  "rejected_first_party_location": 0,
+  "total_bytes": 2423,
+  "raw_equal_bytes": 2029,
+  "unique_bodies": 7,
+  "bodies_sha256": "04bbc19b7310914bc7bfed6299b6f87d4ed60d8e96aff3a3c2451cf5417cd5ec",
+  "by_crate": {
+    "rocksdb": {
+      "windows": 9,
+      "bytes": 2423
+    }
+  },
+  "records": [
+    {
+      "id": "node115-i3910-rocks-2455f90",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:rocksdb",
+      "crate": "rocksdb",
+      "crate_version": "0.21.0",
+      "license": "Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 38100880,
+      "end": 38101172,
+      "bytes": 292,
+      "raw_equal": false,
+      "raw_equal_bytes": 252,
+      "relocation_qualified": true,
+      "target_body_sha256": "3fcd8d41dbe90d801c4228186937cc8ed1d7a63f4449b84c4b9f89e14652eb34",
+      "source_symbol": "_ZN7rocksdb8ffi_util8to_cpath17h30af7727c10abfbfE",
+      "source_body_sha256": "46bb0bf4a3fbdaaa4cfdc822a33d3300300591c68d311aff6e8bbe3ba40d40cd",
+      "source_offset": 0,
+      "source_body_len": 292,
+      "relocations": [
+        {
+          "offset": 31,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 135,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 151,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 194,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 280,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 31,
+          "symbol": "_RNvMNtCslNYArtu3iFV_5alloc6stringNtB2_6String15from_utf8_lossy",
+          "destination": 105772608,
+          "status": "consistent"
+        },
+        {
+          "offset": 55,
+          "symbol": "_RNvXs_NvMs_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtB9_7CString3newRShNtB4_11SpecNewImpl13spec_new_impl",
+          "destination": 105772824,
+          "status": "consistent"
+        },
+        {
+          "offset": 123,
+          "symbol": "_RNvXss_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtB5_8NulErrorNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+          "destination": 105772856,
+          "status": "consistent"
+        },
+        {
+          "offset": 135,
+          "symbol": "anon.f3416a64901337a46014c943a7b75b2e.13.llvm.12998861134895598893",
+          "destination": 4401509,
+          "status": "section-local"
+        },
+        {
+          "offset": 151,
+          "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+          "destination": 105772776,
+          "status": "consistent"
+        },
+        {
+          "offset": 194,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 215,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 254,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 280,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 288,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704,
+          "status": "consistent"
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3910-rocks-24560c0",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:rocksdb",
+      "crate": "rocksdb",
+      "crate_version": "0.21.0",
+      "license": "Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 38101184,
+      "end": 38101465,
+      "bytes": 281,
+      "raw_equal": false,
+      "raw_equal_bytes": 241,
+      "relocation_qualified": true,
+      "target_body_sha256": "af96b705e4893ed6fd302c2c1d998732522ce138bf983803e84e48f511b31ba7",
+      "source_symbol": "_ZN7rocksdb8ffi_util8to_cpath17hbe86c492c6bf35aeE",
+      "source_body_sha256": "becd8d6151779aa36121cc29d9655c642f2813a6092a334f90ad90023c5629aa",
+      "source_offset": 292,
+      "source_body_len": 281,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 44,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 112,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 124,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 183,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 243,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 269,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 277,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 20,
+          "symbol": "_RNvMNtCslNYArtu3iFV_5alloc6stringNtB2_6String15from_utf8_lossy",
+          "destination": 105772608,
+          "status": "consistent"
+        },
+        {
+          "offset": 44,
+          "symbol": "_RNvXs_NvMs_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtB9_7CString3newRShNtB4_11SpecNewImpl13spec_new_impl",
+          "destination": 105772824,
+          "status": "consistent"
+        },
+        {
+          "offset": 112,
+          "symbol": "_RNvXss_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtB5_8NulErrorNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+          "destination": 105772856,
+          "status": "consistent"
+        },
+        {
+          "offset": 124,
+          "symbol": "anon.f3416a64901337a46014c943a7b75b2e.13.llvm.12998861134895598893",
+          "destination": 4401509,
+          "status": "section-local"
+        },
+        {
+          "offset": 140,
+          "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+          "destination": 105772776,
+          "status": "consistent"
+        },
+        {
+          "offset": 183,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 204,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 243,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 269,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 277,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704,
+          "status": "consistent"
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3910-rocks-24561e0",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:rocksdb",
+      "crate": "rocksdb",
+      "crate_version": "0.21.0",
+      "license": "Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 38101472,
+      "end": 38101764,
+      "bytes": 292,
+      "raw_equal": false,
+      "raw_equal_bytes": 252,
+      "relocation_qualified": true,
+      "target_body_sha256": "1e356db4c5ed698b0291bdf829457293f5667c976295a081bd1e5815f2029614",
+      "source_symbol": "_ZN7rocksdb8ffi_util8to_cpath17h65c619f0d5de7127E",
+      "source_body_sha256": "4f4490225370f03d6e5c7e23250ffc811a2374e92936e14c4379d0b51e445b1c",
+      "source_offset": 573,
+      "source_body_len": 292,
+      "relocations": [
+        {
+          "offset": 31,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 55,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 123,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 135,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 151,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 194,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 215,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 280,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 31,
+          "symbol": "_RNvMNtCslNYArtu3iFV_5alloc6stringNtB2_6String15from_utf8_lossy",
+          "destination": 105772608,
+          "status": "consistent"
+        },
+        {
+          "offset": 55,
+          "symbol": "_RNvXs_NvMs_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtB9_7CString3newRShNtB4_11SpecNewImpl13spec_new_impl",
+          "destination": 105772824,
+          "status": "consistent"
+        },
+        {
+          "offset": 123,
+          "symbol": "_RNvXss_NtNtCslNYArtu3iFV_5alloc3ffi5c_strNtB5_8NulErrorNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+          "destination": 105772856,
+          "status": "consistent"
+        },
+        {
+          "offset": 135,
+          "symbol": "anon.f3416a64901337a46014c943a7b75b2e.13.llvm.12998861134895598893",
+          "destination": 4401509,
+          "status": "section-local"
+        },
+        {
+          "offset": 151,
+          "symbol": "_RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner",
+          "destination": 105772776,
+          "status": "consistent"
+        },
+        {
+          "offset": 194,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 215,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 254,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 280,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 288,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704,
+          "status": "consistent"
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3910-rocks-2a0e680",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:rocksdb",
+      "crate": "rocksdb",
+      "crate_version": "0.21.0",
+      "license": "Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 44099200,
+      "end": 44099570,
+      "bytes": 370,
+      "raw_equal": false,
+      "raw_equal_bytes": 298,
+      "relocation_qualified": true,
+      "target_body_sha256": "8ff760444b9a3b651148e64eefb670f11971cd02cd975e382f996600b1ed85eb",
+      "source_symbol": "_ZN7rocksdb2db54DBCommon$LT$T$C$rocksdb..db..DBWithThreadModeInner$GT$5write17hfea8b855d11effbcE",
+      "source_body_sha256": "70ac5d189a97ea054e3b62ec97cfb5f62f4af51163e47211ad3eaf8f5d848571",
+      "source_offset": 865,
+      "source_body_len": 370,
+      "relocations": [
+        {
+          "offset": 25,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 68,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 87,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 104,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 151,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 182,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 205,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 229,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 253,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 262,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 287,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 294,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 305,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 329,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 337,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 349,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 358,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 366,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 25,
+          "symbol": "rocksdb_writeoptions_create",
+          "destination": 105803632,
+          "status": "consistent"
+        },
+        {
+          "offset": 68,
+          "symbol": "rocksdb_write",
+          "destination": 105803640,
+          "status": "consistent"
+        },
+        {
+          "offset": 87,
+          "symbol": "strlen",
+          "destination": 105772696,
+          "status": "consistent"
+        },
+        {
+          "offset": 104,
+          "symbol": "_RNvMNtCslNYArtu3iFV_5alloc6stringNtB2_6String15from_utf8_lossy",
+          "destination": 105772608,
+          "status": "consistent"
+        },
+        {
+          "offset": 151,
+          "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+          "destination": 105772184,
+          "status": "consistent"
+        },
+        {
+          "offset": 182,
+          "symbol": "_rjem_malloc",
+          "destination": 105772160,
+          "status": "consistent"
+        },
+        {
+          "offset": 205,
+          "symbol": "memcpy",
+          "destination": 105772296,
+          "status": "consistent"
+        },
+        {
+          "offset": 229,
+          "symbol": "free",
+          "destination": 105783512,
+          "status": "consistent"
+        },
+        {
+          "offset": 253,
+          "symbol": "rocksdb_writebatch_destroy",
+          "destination": 105803648,
+          "status": "consistent"
+        },
+        {
+          "offset": 262,
+          "symbol": "rocksdb_writeoptions_destroy",
+          "destination": 105803656,
+          "status": "consistent"
+        },
+        {
+          "offset": 287,
+          "symbol": "anon.ddc3a9dd1d4479e948e12de8ecf130b1.14.llvm.18001684862445814877",
+          "destination": 9716751,
+          "status": "section-local"
+        },
+        {
+          "offset": 294,
+          "symbol": "anon.ddc3a9dd1d4479e948e12de8ecf130b1.15.llvm.18001684862445814877",
+          "destination": 105647896,
+          "status": "section-local"
+        },
+        {
+          "offset": 305,
+          "symbol": "_RINvNtCsjrHSEGnQ3l9_3std9panicking11begin_panicReEB4_",
+          "destination": 105778448,
+          "status": "consistent"
+        },
+        {
+          "offset": 329,
+          "symbol": "rocksdb_writebatch_destroy",
+          "destination": 105803648,
+          "status": "consistent"
+        },
+        {
+          "offset": 337,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704,
+          "status": "consistent"
+        },
+        {
+          "offset": 349,
+          "symbol": "rocksdb_writebatch_destroy",
+          "destination": 105803648,
+          "status": "consistent"
+        },
+        {
+          "offset": 358,
+          "symbol": "rocksdb_writeoptions_destroy",
+          "destination": 105803656,
+          "status": "consistent"
+        },
+        {
+          "offset": 366,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704,
+          "status": "consistent"
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/rocksdb/src/db_options.rs:3195"
+      ]
+    },
+    {
+      "id": "node115-i3910-rocks-2a98450",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:rocksdb",
+      "crate": "rocksdb",
+      "crate_version": "0.21.0",
+      "license": "Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 44663888,
+      "end": 44664173,
+      "bytes": 285,
+      "raw_equal": false,
+      "raw_equal_bytes": 226,
+      "relocation_qualified": true,
+      "target_body_sha256": "ca88cfea581feea8b4b0508f9573b03efc2824a54f2e9d0c4233666af3e66e75",
+      "source_symbol": "_ZN4core3ptr114drop_in_place$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..db..DBWithThreadModeInner$GT$$GT$17h2be1878d4facb784E",
+      "source_body_sha256": "ac377b0f4c4cc6108445e1d9a4e774ea3fb6dfe2bb4877aa34cdf198ec400937",
+      "source_offset": 1235,
+      "source_body_len": 285,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 133,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 161,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 201,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 267,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 20,
+          "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$5clear17hf92fe11168c43cdcE",
+          "destination": 96734208,
+          "status": "consistent"
+        },
+        {
+          "offset": 30,
+          "symbol": "rocksdb_close",
+          "destination": 105783544,
+          "status": "consistent"
+        },
+        {
+          "offset": 38,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h86575df3e48df8d0E",
+          "destination": 38244288,
+          "status": "local-copy"
+        },
+        {
+          "offset": 58,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 94,
+          "symbol": "_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$17hb9f7f1d05a1450baE.llvm.12117909743399017924",
+          "destination": 36756976,
+          "status": "local-copy"
+        },
+        {
+          "offset": 133,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 161,
+          "symbol": "rocksdb_close",
+          "destination": 105783544,
+          "status": "consistent"
+        },
+        {
+          "offset": 169,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h86575df3e48df8d0E",
+          "destination": 38244288,
+          "status": "local-copy"
+        },
+        {
+          "offset": 189,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 201,
+          "symbol": "",
+          "destination": 44838080,
+          "status": "section-local"
+        },
+        {
+          "offset": 209,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": 105772224,
+          "status": "consistent"
+        },
+        {
+          "offset": 237,
+          "symbol": "_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$17hb9f7f1d05a1450baE.llvm.12117909743399017924",
+          "destination": 36756976,
+          "status": "local-copy"
+        },
+        {
+          "offset": 267,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 275,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704,
+          "status": "consistent"
+        },
+        {
+          "offset": 281,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": 105772224,
+          "status": "consistent"
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3910-rocks-2c869b0",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:rocksdb",
+      "crate": "rocksdb",
+      "crate_version": "0.21.0",
+      "license": "Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 46688688,
+      "end": 46688973,
+      "bytes": 285,
+      "raw_equal": false,
+      "raw_equal_bytes": 226,
+      "relocation_qualified": true,
+      "target_body_sha256": "20c7ed8f599de53020f0fc9ebac5da8f665826abfa343cb228305ac1a5d4a3ed",
+      "source_symbol": "_ZN4core3ptr114drop_in_place$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..db..DBWithThreadModeInner$GT$$GT$17h2be1878d4facb784E",
+      "source_body_sha256": "ac377b0f4c4cc6108445e1d9a4e774ea3fb6dfe2bb4877aa34cdf198ec400937",
+      "source_offset": 1235,
+      "source_body_len": 285,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 133,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 161,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 201,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 267,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 20,
+          "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$5clear17hf92fe11168c43cdcE",
+          "destination": 96734208,
+          "status": "consistent"
+        },
+        {
+          "offset": 30,
+          "symbol": "rocksdb_close",
+          "destination": 105783544,
+          "status": "consistent"
+        },
+        {
+          "offset": 38,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h86575df3e48df8d0E",
+          "destination": 38244288,
+          "status": "local-copy"
+        },
+        {
+          "offset": 58,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 94,
+          "symbol": "_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$17hb9f7f1d05a1450baE.llvm.12117909743399017924",
+          "destination": 36756976,
+          "status": "local-copy"
+        },
+        {
+          "offset": 133,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 161,
+          "symbol": "rocksdb_close",
+          "destination": 105783544,
+          "status": "consistent"
+        },
+        {
+          "offset": 169,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h86575df3e48df8d0E",
+          "destination": 38244288,
+          "status": "local-copy"
+        },
+        {
+          "offset": 189,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 201,
+          "symbol": "",
+          "destination": 46819328,
+          "status": "section-local"
+        },
+        {
+          "offset": 209,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": 105772224,
+          "status": "consistent"
+        },
+        {
+          "offset": 237,
+          "symbol": "_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$17hb9f7f1d05a1450baE.llvm.12117909743399017924",
+          "destination": 36756976,
+          "status": "local-copy"
+        },
+        {
+          "offset": 267,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 275,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704,
+          "status": "consistent"
+        },
+        {
+          "offset": 281,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": 105772224,
+          "status": "consistent"
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3910-rocks-5a3e6f0",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:rocksdb",
+      "crate": "rocksdb",
+      "crate_version": "0.21.0",
+      "license": "Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 94627568,
+      "end": 94627853,
+      "bytes": 285,
+      "raw_equal": false,
+      "raw_equal_bytes": 238,
+      "relocation_qualified": true,
+      "target_body_sha256": "a54337ced6eba5ba95fe20f12682d774546b4e74f42893992546f38f879dc9a2",
+      "source_symbol": "_ZN4core3ptr114drop_in_place$LT$rocksdb..db..DBCommon$LT$rocksdb..db..SingleThreaded$C$rocksdb..db..DBWithThreadModeInner$GT$$GT$17h2be1878d4facb784E",
+      "source_body_sha256": "ac377b0f4c4cc6108445e1d9a4e774ea3fb6dfe2bb4877aa34cdf198ec400937",
+      "source_offset": 1235,
+      "source_body_len": 285,
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 38,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 58,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 133,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 161,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 169,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 201,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 237,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 267,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 281,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 20,
+          "symbol": "_ZN5alloc11collections5btree3map25BTreeMap$LT$K$C$V$C$A$GT$5clear17hf92fe11168c43cdcE",
+          "destination": 96734208,
+          "status": "consistent"
+        },
+        {
+          "offset": 30,
+          "symbol": "rocksdb_close",
+          "destination": 105783544,
+          "status": "consistent"
+        },
+        {
+          "offset": 38,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h86575df3e48df8d0E",
+          "destination": 86275248,
+          "status": "local-copy"
+        },
+        {
+          "offset": 58,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 94,
+          "symbol": "_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$17hb9f7f1d05a1450baE.llvm.12117909743399017924",
+          "destination": 95558256,
+          "status": "local-copy"
+        },
+        {
+          "offset": 133,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 161,
+          "symbol": "rocksdb_close",
+          "destination": 105783544,
+          "status": "consistent"
+        },
+        {
+          "offset": 169,
+          "symbol": "_ZN99_$LT$alloc..collections..btree..map..BTreeMap$LT$K$C$V$C$A$GT$$u20$as$u20$core..ops..drop..Drop$GT$4drop17h86575df3e48df8d0E",
+          "destination": 86275248,
+          "status": "local-copy"
+        },
+        {
+          "offset": 189,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 201,
+          "symbol": "",
+          "destination": 94730992,
+          "status": "section-local"
+        },
+        {
+          "offset": 209,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": 105772224,
+          "status": "consistent"
+        },
+        {
+          "offset": 237,
+          "symbol": "_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$17hb9f7f1d05a1450baE.llvm.12117909743399017924",
+          "destination": 95558256,
+          "status": "local-copy"
+        },
+        {
+          "offset": 267,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 275,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704,
+          "status": "consistent"
+        },
+        {
+          "offset": 281,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": 105772224,
+          "status": "consistent"
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3910-rocks-5a51180",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:rocksdb",
+      "crate": "rocksdb",
+      "crate_version": "0.21.0",
+      "license": "Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 94704000,
+      "end": 94704161,
+      "bytes": 161,
+      "raw_equal": false,
+      "raw_equal_bytes": 139,
+      "relocation_qualified": true,
+      "target_body_sha256": "2dda0dc3ccd154fafcb31dd93228c9eb430c873925f0547744e09db63a675eff",
+      "source_symbol": "_ZN4core3ptr62drop_in_place$LT$rocksdb..db_options..OptionsMustOutliveDB$GT$17hb9f7f1d05a1450baE",
+      "source_body_sha256": "ce7cadaa5d721c431481783b52dac860f1e2b6cda151d18577aacfa8495e5fe8",
+      "source_offset": 1520,
+      "source_body_len": 161,
+      "relocations": [
+        {
+          "offset": 28,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 53,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 94,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 135,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 143,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 151,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 28,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17h067e40f3a0f28e0bE",
+          "destination": 105783592,
+          "status": "consistent"
+        },
+        {
+          "offset": 53,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd07ba89abdc6ae6E",
+          "destination": 105783584,
+          "status": "consistent"
+        },
+        {
+          "offset": 94,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd07ba89abdc6ae6E",
+          "destination": 105783584,
+          "status": "consistent"
+        },
+        {
+          "offset": 135,
+          "symbol": "_ZN5alloc4sync16Arc$LT$T$C$A$GT$9drop_slow17hdd07ba89abdc6ae6E",
+          "destination": 105783584,
+          "status": "consistent"
+        },
+        {
+          "offset": 143,
+          "symbol": "_ZN4core3ptr100drop_in_place$LT$core..option..Option$LT$rocksdb..db_options..BlockBasedOptionsMustOutliveDB$GT$$GT$17h6ef3248990d89768E.llvm.12117909743399017924",
+          "destination": 94608368,
+          "status": "consistent"
+        },
+        {
+          "offset": 151,
+          "symbol": "_Unwind_Resume",
+          "destination": 104794704,
+          "status": "consistent"
+        },
+        {
+          "offset": 157,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+          "destination": 105772224,
+          "status": "consistent"
+        }
+      ],
+      "locations": []
+    },
+    {
+      "id": "node115-i3910-rocks-5c3f100",
+      "target": "node115",
+      "component": "storage",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:rocksdb",
+      "crate": "rocksdb",
+      "crate_version": "0.21.0",
+      "license": "Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 96727296,
+      "end": 96727468,
+      "bytes": 172,
+      "raw_equal": false,
+      "raw_equal_bytes": 157,
+      "relocation_qualified": true,
+      "target_body_sha256": "6e4613c6fc1616e7ba6610b403778d69d3cc7861d32eb6ec0608f43337ea9972",
+      "source_symbol": "_ZN4core3ptr260drop_in_place$LT$alloc..collections..btree..dedup_sorted_iter..DedupSortedIter$LT$alloc..string..String$C$rocksdb..column_family..ColumnFamily$C$alloc..vec..into_iter..IntoIter$LT$$LP$alloc..string..String$C$rocksdb..column_family..ColumnFamily$RP$$GT$$GT$$GT$17h729a1ac444e0f560E",
+      "source_body_sha256": "7c09ea9259ea5fd8e418e208a4a56ca85fe0ca63caaff4e0e34d8b8da8e16bd0",
+      "source_offset": 1681,
+      "source_body_len": 172,
+      "relocations": [
+        {
+          "offset": 32,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 39,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 104,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 168,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "bindings": [
+        {
+          "offset": 32,
+          "symbol": "rocksdb_column_family_handle_destroy",
+          "destination": 105783456,
+          "status": "consistent"
+        },
+        {
+          "offset": 39,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 104,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 149,
+          "symbol": "_rjem_sdallocx",
+          "destination": 105772192,
+          "status": "consistent"
+        },
+        {
+          "offset": 168,
+          "symbol": "rocksdb_column_family_handle_destroy",
+          "destination": 105783456,
+          "status": "consistent"
+        }
+      ],
+      "locations": []
+    }
+  ]
+}
