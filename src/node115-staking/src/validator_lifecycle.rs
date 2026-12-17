@@ -719,6 +719,27 @@ impl ValidatorLifecycleState {
         self.patch_profile_with_history(now, validator, patch, skip_jail, history)
     }
 
+    /// Publish a successful profile change to the delegation view. The
+    /// replacement at 0x3c3e9bc and the check at 0x3c35487 share the same
+    /// +0xd0 profile. The separate +0x288 runtime disable flag survives.
+    #[allow(clippy::too_many_arguments)]
+    pub fn submit_profile_change_live(
+        &mut self,
+        live: &mut crate::DelegationState,
+        chain: StakingChain,
+        now: JailingTime,
+        owner: Address,
+        patch: ValidatorProfilePatch,
+        skip_jail: bool,
+        history: &StakeHistory<StakeRow>,
+    ) -> Result<(), ValidatorLifecycleError> {
+        self.submit_profile_change(chain, now, owner, patch, skip_jail, Some(history))?;
+        if let Some(info) = live.validators.get_mut(&owner) {
+            info.profile_disabled = self.validators[&owner].profile.disable_delegations;
+        }
+        Ok(())
+    }
+
     /// Reconstructs `0x3c3dacd..0x3c3dadc` unregister zero-delegation check (`0x144`).
     pub fn unregister_validator(
         &mut self,
