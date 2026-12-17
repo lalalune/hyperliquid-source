@@ -19,12 +19,16 @@ use action_wire::replay::{
     ActionWeight, BlockClock, ExpiryUsage, ReplayAdmission, ReplayCounters,
 };
 use action_wire::user::orders::{OrderAction, OrderId};
-use action_wire::user::{ContainerMode, NamedAction, SignedAction, SignedActionError};
+use action_wire::user::{ContainerMode, NamedAction, SignedAction, SignedActionError, UserAction};
 use action_wire::{ActionContext, Address};
 use exchange::action_dispatch::order_batch::Batch;
 use exchange::orchestrator::Exchange;
 use exchange::trading::OrderError;
+use action_dispatch::accounts::builder_fee;
+use action_dispatch::builder_approval::{self, Status};
+use action_dispatch::selection::DispatchError;
 use chrono::{DateTime, Datelike, Timelike};
+use dex_registry::registry::Pdi;
 use global_constants::ChainName;
 use node115_assets::qtys::NoopOverflowSink;
 use node115_consensus::{RecoveryContext, verification_primitives};
@@ -39,6 +43,11 @@ const MAGIC: [u8; 8] = *b"HLNACT01";
 /// `0x2608ee0` and `0x250f370` refuse more rows than this.
 const MAX_CANCELS: usize = 10_000;
 const TAG_TOO_LONG: u16 = action_dispatch::limits::LENGTH_ERROR;
+/// `0x5533140` refuses a fee text of more bytes than this.
+const MAX_FEE_TEXT: usize = 100;
+/// `0x55f43a0` wants this balance of a builder, in units of 10^-6 USD.
+const MIN_BUILDER_BALANCE: i64 = 100_000_000;
+const TAG_BUILDER_BALANCE: u16 = 0x138;
 
 /// What became of one action, in block order.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -46,6 +55,8 @@ pub enum ActionResult {
     /// Not executed, with the #115 error tag.
     Rejected(u16),
     Noop,
+    /// Done, with nothing to report.
+    Applied,
     /// One entry per requested order. A failed row does not stop the others.
     Cancelled(Vec<Result<u64, CancelError>>),
     /// One order ID or rejection per order, in the order of the action.
@@ -63,6 +74,8 @@ enum Step {
     Noop,
     Cancel(Vec<(u32, OrderId)>),
     Order(Batch),
+    /// The fee, or the tag of a text that is not one.
+    ApproveBuilder { builder: Address, fee: Result<u64, u16> },
 }
 
 #[derive(Debug)]
@@ -137,6 +150,7 @@ pub(crate) fn plan(
         let name = body.variant().wire_name;
         let step = match (name, OrderAction::decode(record.action)) {
             ("noop", _) => Step::Noop,
+            ("approveBuilderFee", _) => approval(&body).ok_or_else(|| refuse("malformed"))?,
             (_, Some(OrderAction::Cancel { cancels, f: false })) => Step::Cancel(
                 cancels.iter().map(|c| (c.asset, OrderId::Numeric(c.oid))).collect(),
             ),
@@ -179,15 +193,33 @@ pub(crate) fn plan(
     Ok(Some(Plan { time_ms, actions }))
 }
 
+fn approval(action: &NamedAction<'_>) -> Option<Step> {
+    let UserAction::ApproveBuilderFee { max_fee_rate, builder, .. } = action.user_signed()?.action
+    else {
+        return None;
+    };
+    let fee = if max_fee_rate.len() > MAX_FEE_TEXT {
+        Err(TAG_TOO_LONG)
+    } else {
+        match builder_fee(max_fee_rate) {
+            Ok(fee) => Ok(fee),
+            Err(DispatchError::Rejected(tag)) => Err(tag),
+            Err(_) => return None,
+        }
+    };
+    Some(Step::ApproveBuilder { builder, fee })
+}
+
 impl Plan {
     /// After an error the ledgers are in an undefined state.
     pub(crate) fn run(self, ledgers: &mut Ledgers) -> Result<Vec<ActionResult>, String> {
         // 0x5483850 moves the clock only for a later block time.
         ledgers.replay.time_ms = ledgers.replay.time_ms.max(self.time_ms);
         let clock = clock(ledgers.replay.time_ms).expect("block times are checked in `plan`");
-        let Ledgers { books, perps, replay, .. } = ledgers;
+        let Ledgers { books, perps, replay, builder_approvals, .. } = ledgers;
         perps.with_exchange(books, |ex, perps, books| {
-            let mut state = State { time_ms: replay.time_ms, replay, books, perps, ex };
+            let time_ms = replay.time_ms;
+            let mut state = State { time_ms, replay, books, perps, ex, approvals: builder_approvals };
             let run = |(index, action): (usize, Planned)| {
                 action.run(clock, &mut state).map_err(|reason| format!("action {index}: {reason}"))
             };
@@ -204,6 +236,7 @@ struct State<'a> {
     books: &'a mut Books<u32>,
     perps: &'a PerpLedger,
     ex: &'a mut Exchange,
+    approvals: &'a mut builder_approval::Users,
 }
 
 impl Planned {
@@ -213,7 +246,7 @@ impl Planned {
             Err(tag) => return Ok(ActionResult::Rejected(tag)),
         };
         let weight = match &self.step {
-            Step::Noop => ActionWeight::ONE,
+            Step::Noop | Step::ApproveBuilder { .. } => ActionWeight::ONE,
             Step::Cancel(rows) => ActionWeight::from_count(rows.len() as u64),
             Step::Order(batch) => ActionWeight::from_count(batch.rows.len() as u64),
         };
@@ -240,6 +273,8 @@ impl Planned {
                     .map(|(asset, id)| state.cancel(&signer, asset, id))
                     .collect::<Result<_, _>>()?,
             ),
+            Step::ApproveBuilder { fee: Err(tag), .. } => ActionResult::Rejected(tag),
+            Step::ApproveBuilder { builder, fee: Ok(fee) } => state.approve(signer, builder, fee)?,
             Step::Order(batch) => {
                 perp_ledger::place(state.ex, state.perps, signer, state.time_ms, &batch)?
                     .map_or_else(ActionResult::Rejected, ActionResult::Placed)
@@ -249,6 +284,26 @@ impl Planned {
 }
 
 impl State<'_> {
+    /// `0x55f43a0`. A removal is not checked against the balance.
+    fn approve(&mut self, user: Address, builder: Address, fee: u64) -> Result<ActionResult, String> {
+        if fee != 0 {
+            if self.perps.markets.is_empty() {
+                // #115 panics without a DEX.
+                return Err("approving a builder needs a perpetual DEX".into());
+            }
+            let dex = self.ex.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
+            // The summary in #115 adds positions, and there are none here.
+            let account = dex.clearinghouse.funding.accounts.get(&builder);
+            if account.map_or(0, |account| account.cross_balance) < MIN_BUILDER_BALANCE {
+                return Ok(ActionResult::Rejected(TAG_BUILDER_BALANCE));
+            }
+        }
+        Ok(match builder_approval::approve(self.approvals, user, builder, fee) {
+            Status::Accepted => ActionResult::Applied,
+            refused => ActionResult::Rejected(refused as u16),
+        })
+    }
+
     fn cancel(
         &mut self,
         user: &Address,

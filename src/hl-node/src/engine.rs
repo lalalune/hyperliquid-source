@@ -62,6 +62,7 @@ use node115_base::runtime_utils::{
     ChainKind as BaseChainKind, ProductionGuard, QuorumPolicy, WalletAddress,
 };
 use node115_base::short_string::try_pack_short_string;
+use action_dispatch::builder_approval;
 use node115_consensus::commit::{
     CertifiedBlockNode, RegisterBlockOutcome, TwoChainCommitOutcome, TwoChainCommitStore,
     has_strict_two_thirds_quorum_u128,
@@ -70,9 +71,7 @@ use node115_db::db_home::{DbHome, DbHomeError, LoadLatestCheckpointError};
 use node115_db::rocks_db::{
     DbWriteBatchOp, PersistentShardKvStore, RocksDbShard, RocksDbTooLargeError, validate_tcp_rocksdb_size,
 };
-use node115_fees::lifecycle::{
-    FeeLifecycleError, approve_builder_fee_capped, is_zero_fee_system_address,
-};
+use node115_fees::lifecycle::is_zero_fee_system_address;
 use node115_fees::tiers::FeeSchedule;
 use node115_orderbook::Books;
 use node115_orderbook::impact_walk::{aggregate_l2_levels, impact_walk_levels};
@@ -1240,17 +1239,18 @@ impl NodeEngine {
             )
     }
 
-    /// Approve a builder fee enforcing node #115's 10-builder per-user cap (`0x3c1a510`, `0x13c`).
+    /// Set the largest fee `user` pays `builder`, in units of 0.001%, as `0x3c1a510` does.
+    /// The balance check of a signed approval is not made here.
     pub fn approve_builder_fee(
         &mut self,
         user: [u8; 20],
         builder: [u8; 20],
-        max_fee_rate: f64,
-    ) -> Result<(), FeeLifecycleError> {
-        let approved =
-            approve_builder_fee_capped(&mut self.ledgers.builder_fees, user, builder, max_fee_rate);
+        fee: u64,
+    ) -> builder_approval::Status {
+        let status =
+            builder_approval::approve(&mut self.ledgers.builder_approvals, user, builder, fee);
         self.refresh_state_root();
-        approved
+        status
     }
 
     /// Check whether `user` is one of node #115's zero-fee system addresses (`[0xff; 20]` / `[0xfe; 20]`).
@@ -1367,19 +1367,12 @@ impl NodeEngine {
             .map_or(0, |v| v.pending_count)
     }
 
-    pub fn approved_builders_for_user(&self, user: &[u8; 20]) -> Vec<([u8; 20], f64)> {
-        self.ledgers.builder_fees
-            .approvals
-            .iter()
-            .filter_map(|((u, b), &rate)| if u == user { Some((*b, rate)) } else { None })
-            .collect()
+    pub fn approved_builders_for_user(&self, user: &[u8; 20]) -> Vec<[u8; 20]> {
+        self.ledgers.builder_approvals.get(user).into_iter().flat_map(|fees| fees.keys().copied()).collect()
     }
 
-    pub fn approved_builder_fee(&self, user: &[u8; 20], builder: &[u8; 20]) -> Option<f64> {
-        self.ledgers.builder_fees
-            .approvals
-            .get(&(*user, *builder))
-            .copied()
+    pub fn approved_builder_fee(&self, user: &[u8; 20], builder: &[u8; 20]) -> Option<u64> {
+        self.ledgers.builder_approvals.get(user)?.get(builder).copied()
     }
 
     pub fn block_digest_at_height(&self, height: u64) -> Option<[u8; 32]> {
@@ -1625,10 +1618,11 @@ impl NodeEngine {
         }
 
         let mut builders = BTreeSet::new();
-        for (&(user, builder), &rate) in &self.ledgers.builder_fees.approvals {
-            let bps_tenths = (rate.max(0.0) * 100_000.0).round() as u64;
-            snap.max_builder_fees.insert((user, builder), bps_tenths);
-            builders.insert(builder);
+        for (&user, fees) in &self.ledgers.builder_approvals {
+            for (&builder, &fee) in fees {
+                snap.max_builder_fees.insert((user, builder), fee);
+                builders.insert(builder);
+            }
         }
         snap.approved_builders = builders.into_iter().collect();
 
@@ -1649,7 +1643,7 @@ impl NodeEngine {
             "evm_block_gas_limit": self.evm_block_gas_limit(),
             "spot_token_count": self.ledgers.spot.tokens.len(),
             "staking_users_count": self.ledgers.withdrawals.user_balances.len(),
-            "builder_approvals_count": self.ledgers.builder_fees.approvals.len(),
+            "builder_approvals_count": self.ledgers.builder_approvals.values().map(BTreeMap::len).sum::<usize>(),
             "user_nonces_count": self.ledgers.nonces.len(),
             "lt_hashes": {
                 "accounts": format_hex_32(&acc_cs),

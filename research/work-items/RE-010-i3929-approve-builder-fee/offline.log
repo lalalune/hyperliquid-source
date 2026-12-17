@@ -1,0 +1,58 @@
+$ python3 check.py
+32 anchors match, and each rejects a changed byte
+
+$ cargo test --test block_actions
+
+running 10 tests
+test an_altered_signature_does_not_reach_the_order ... ok
+test blocks_that_cannot_be_executed_in_full_change_nothing ... ok
+test an_approval_without_a_perpetual_dex_refuses_the_block ... ok
+test a_block_cancels_only_orders_of_the_signer ... ok
+test nonces_and_expiry_hold_across_a_restart ... ok
+test a_user_with_more_than_ten_approvals_can_only_remove ... ok
+test approvals_are_refused_with_the_tags_of_node_115 ... ok
+test a_signed_approval_sets_the_fee_that_info_reports ... ok
+test exchange_status_has_the_clock_of_the_blocks ... ok
+test a_cancel_of_too_many_rows_uses_its_nonce_and_changes_nothing ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+
+
+# Deliberate faults, one at a time, and the tests that then fail
+FAULT: MAX_FEE_TEXT: usize = 100 -> MAX_FEE_TEXT: usize = 101
+test approvals_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+FAULT: Err(TAG_TOO_LONG) -> Err(0x13b)
+test approvals_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
+FAULT: MIN_BUILDER_BALANCE: i64 = 100_000_000 -> MIN_BUILDER_BALANCE: i64 = 99_999_999
+test approvals_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+FAULT: MIN_BUILDER_BALANCE: i64 = 100_000_000 -> MIN_BUILDER_BALANCE: i64 = 100_000_001
+test a_signed_approval_sets_the_fee_that_info_reports ... FAILED
+test approvals_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 8 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+FAULT: map_or(0, |account| account.cross_balance) -> map_or(i64::MAX, |account| account.cross_balance)
+test approvals_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+FAULT:         if fee != 0 { ->         if fee != u64::MAX {
+test an_approval_without_a_perpetual_dex_refuses_the_block ... FAILED
+test approvals_are_refused_with_the_tags_of_node_115 ... FAILED
+test result: FAILED. 8 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+FAULT:             if self.perps.markets.is_empty() { ->             if false {
+test an_approval_without_a_perpetual_dex_refuses_the_block ... FAILED
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+FAULT: builder_approval::approve(self.approvals, user, builder, fee) -> builder_approval::approve(self.approvals, builder, user, fee)
+test a_user_with_more_than_ten_approvals_can_only_remove ... FAILED
+test approvals_are_refused_with_the_tags_of_node_115 ... FAILED
+test a_signed_approval_sets_the_fee_that_info_reports ... FAILED
+test result: FAILED. 7 passed; 3 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+FAULT: refused => ActionResult::Rejected(refused as u16) -> _ => ActionResult::Applied
+test a_user_with_more_than_ten_approvals_can_only_remove ... FAILED
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+FAULT: .map(|(user, fees)| (*user, rows(fees))) -> .map(|(user, fees)| (*user, rows(fees).into_iter().take(0).collect()))
+test a_signed_approval_sets_the_fee_that_info_reports ... FAILED
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+FAULT: eng.approved_builder_fee(user, builder).unwrap_or(0) -> (eng.approved_builder_fee(user, builder).unwrap_or(0) as f64 as u64)
+test a_signed_approval_sets_the_fee_that_info_reports ... FAILED
+test result: FAILED. 9 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
