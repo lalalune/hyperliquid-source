@@ -61,7 +61,8 @@ class Wave20Consolidation115(unittest.TestCase):
         # Recover the intermediate rows before checking the original peer proof.
         promoted = [w['prior_candidate'] if 'prior_candidate' in w['prior_candidate'] else w for w in promoted]
         dispatch = 'research/work-items/RE-001-node115-l1map-dispatch-references/previous.json'
-        for archive, count, size in [(path, 1245, 299808), (dispatch, 45, 16688)]:
+        serde = 'research/work-items/RE-002-node115-deps-wave-serde/previous.json'
+        for archive, count, size in [(path, 1245, 299808), (dispatch, 45, 16688), (serde, 1995, 772615)]:
             peers = [w for w in promoted if w['prior_candidate'].get('path') == archive]
             self.assertEqual((len(peers), sum(w['end'] - w['start'] for w in peers)), (count, size))
             archived = json.loads((ROOT / archive).read_bytes())

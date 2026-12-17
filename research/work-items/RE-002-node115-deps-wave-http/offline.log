@@ -1,0 +1,95 @@
+RE-002-node115-deps-wave-http
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+bash research/work-items/RE-002-node115-deps-wave-http/build.sh
+research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/harness/jem_abi.rs: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling fnv v1.0.7
+   Compiling itoa v1.0.18
+   Compiling bytes v1.10.1
+   Compiling http v0.2.12
+   Compiling reserve_probe v0.1.0 (research/work-items/RE-002-node115-deps-wave-http)
+    Finished `release` profile [optimized] target(s) in 23.14s
+     Running unittests main.rs (work/http-build.<temporary>/release/deps/reserve_probe-3cef57e5edc6ec91)
+
+running 1 test
+test growth ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Compiling reserve_probe v0.1.0 (research/work-items/RE-002-node115-deps-wave-http)
+    Finished `release` profile [optimized] target(s) in 8.27s
+0000000000146048 0000000000000902 t http::header::map::HeaderMap<T>::try_reserve_one
+0x156c580 reserve 840 -> 931
+0x17279c0 reserve 840 -> 931
+0x2acb330 reserve 841 -> 931
+0x2e633e0 reserve 842 -> 931
+0x2e80650 reserve 842 -> 931
+0x2edd430 reserve 842 -> 931
+0x1468a80 vec 164 -> 180
+0x153dd50 vec 164 -> 180
+0x171ef80 vec 164 -> 180
+0x23249b0 vec 164 -> 180
+0x2e6f660 vec 164 -> 180
+0x2e95090 vec 164 -> 180
+0x2eea900 vec 164 -> 180
+0x5b50a50 vec 167 -> 180
+0x5b26bd0 bucket 96 -> 102
+0020785af8f65a07572bdc0915d09cbdee9ba1060c616807184ce1197a517dc7 placed.bin
+d7d9809060b4ff9b6ee6d8e2322a0d9146e5443a0216ab221e863454b4b9f975 comparison.json
+bash research/work-items/RE-002-node115-deps-wave-http/build.sh
+research/work-items/RE-002-i3929-sysroot-btree-fromiter-census/harness/jem_abi.rs: OK
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+   Compiling bytes v1.10.1
+   Compiling itoa v1.0.18
+   Compiling fnv v1.0.7
+   Compiling http v0.2.12
+   Compiling reserve_probe v0.1.0 (research/work-items/RE-002-node115-deps-wave-http)
+    Finished `release` profile [optimized] target(s) in 15.58s
+     Running unittests main.rs (work/http-build.<temporary>/release/deps/reserve_probe-3cef57e5edc6ec91)
+
+running 1 test
+test growth ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+   Compiling reserve_probe v0.1.0 (research/work-items/RE-002-node115-deps-wave-http)
+    Finished `release` profile [optimized] target(s) in 8.65s
+0000000000146048 0000000000000902 t http::header::map::HeaderMap<T>::try_reserve_one
+0x156c580 reserve 840 -> 931
+0x17279c0 reserve 840 -> 931
+0x2acb330 reserve 841 -> 931
+0x2e633e0 reserve 842 -> 931
+0x2e80650 reserve 842 -> 931
+0x2edd430 reserve 842 -> 931
+0x1468a80 vec 164 -> 180
+0x153dd50 vec 164 -> 180
+0x171ef80 vec 164 -> 180
+0x23249b0 vec 164 -> 180
+0x2e6f660 vec 164 -> 180
+0x2e95090 vec 164 -> 180
+0x2eea900 vec 164 -> 180
+0x5b50a50 vec 167 -> 180
+0x5b26bd0 bucket 96 -> 102
+0020785af8f65a07572bdc0915d09cbdee9ba1060c616807184ce1197a517dc7 placed.bin
+d7d9809060b4ff9b6ee6d8e2322a0d9146e5443a0216ab221e863454b4b9f975 comparison.json
+python3 -B -m unittest discover -s tests -p test_deps_wave_http_115.py -v
+test_blind_plan (test_deps_wave_http_115.HeaderPlacement.test_blind_plan) ... ok
+test_exact_images (test_deps_wave_http_115.HeaderPlacement.test_exact_images) ... ok
+test_tls_and_call_mutations (test_deps_wave_http_115.HeaderPlacement.test_tls_and_call_mutations) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 8.587s
+
+OK
