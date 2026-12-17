@@ -1,6 +1,8 @@
 //! First conversion at the 64-row registration boundary.
 use super::*;
 mod branch;
+mod replace;
+pub use replace::modify;
 use alloc::vec;
 
 /// Root followed by six leaves in key order. IDs are opaque allocation keys.

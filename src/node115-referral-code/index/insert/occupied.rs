@@ -2,7 +2,7 @@
 use super::*;
 use crate::Status;
 
-fn string<'a>(
+pub(super) fn string<'a>(
     slot: &[u8],
     view: &Allocations<'a>,
 ) -> Result<(&'a str, Option<u64>), SnapshotError> {
