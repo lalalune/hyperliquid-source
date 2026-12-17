@@ -1,0 +1,123 @@
+Python 3.14.10
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+GNU c++filt (GNU Binutils) 2.47
+capstone 5.0.7
+Two separate locked offline release builds
+Build 1
+JEMALLOC_OVERRIDE SHA256
+7a348674d21c469b8c945597606f5df779e676ab391d6c33f5c9daa5da1c507e
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling zerocopy v0.8.66
+   Compiling serde_core v1.0.229
+   Compiling cfg-if v1.0.5
+   Compiling getrandom v0.2.17
+   Compiling syn v3.0.10
+   Compiling autocfg v1.5.1
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.16
+   Compiling serde v1.0.229
+   Compiling byteorder v1.5.0
+   Compiling cc v1.12.0
+   Compiling num-traits v0.2.19
+   Compiling serde_derive v1.0.229
+   Compiling ppv-lite86 v0.2.21
+   Compiling rand_core v0.6.4
+   Compiling crunchy v0.2.4
+   Compiling paste v1.0.15
+   Compiling rand_chacha v0.3.1
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling static_assertions v1.1.0
+   Compiling zmij v1.0.23
+   Compiling rand v0.8.8
+   Compiling serde_json v1.0.154
+   Compiling rustc-hex v2.1.0
+   Compiling equivalent v1.0.3
+   Compiling hex v0.4.3
+   Compiling hashbrown v0.17.2
+   Compiling uint v0.9.5
+   Compiling fixed-hash v0.8.0
+   Compiling rmp v0.8.14
+   Compiling indexmap v2.15.0
+   Compiling impl-serde v0.4.0
+   Compiling memchr v2.8.4
+   Compiling foldhash v0.2.0
+   Compiling itoa v1.0.19
+   Compiling primitive-types v0.12.2
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rmp-serde v1.3.0
+   Compiling hl_i3929_spw1_prim v0.1.0 (harness/crate_prim)
+    Finished `release` profile [optimized] target(s) in 23.65s
+Object count and SHA256 of sorted object manifest
+97
+75f24f22f2ada205224b909b86c4172f31e8c6a9ce7337600f087239b46fadc4  -
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 2 primitive-types readers, 334 equal-length FDEs
+2 previous HSE2 rows, 372 to 374 of 394 raw, 374/374 literals, 5 unresolved fields
+3 direct incoming calls, 4 displacement-only peers, two borrowed aliases rejected
+Rejected 374 corruptions, 5 missing operands, 5 reference changes and 4 shifted starts
+77aceacf71449d6fe29b5214797214cf6060e7ccd1728208e9e1e67ae22dc08f comparison.json
+b492b2f6253446c5b918b6cbe41f2f6f12e9962b5cf5c0cc63b2f3cf159c2e5a bodies.bin
+Build 2
+JEMALLOC_OVERRIDE SHA256
+7c6509770c67a254eb7f7c3c82c95c19bd6db1b55b3c1d6aa4824c21213772b6
+   Compiling libc v0.2.191
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling serde_core v1.0.229
+   Compiling zerocopy v0.8.66
+   Compiling cfg-if v1.0.5
+   Compiling getrandom v0.2.17
+   Compiling syn v3.0.10
+   Compiling shlex v2.0.1
+   Compiling autocfg v1.5.1
+   Compiling byteorder v1.5.0
+   Compiling find-msvc-tools v0.1.16
+   Compiling serde v1.0.229
+   Compiling cc v1.12.0
+   Compiling num-traits v0.2.19
+   Compiling ppv-lite86 v0.2.21
+   Compiling serde_derive v1.0.229
+   Compiling rand_core v0.6.4
+   Compiling crunchy v0.2.4
+   Compiling paste v1.0.15
+   Compiling rand_chacha v0.3.1
+   Compiling tikv-jemalloc-sys v0.6.1+5.3.0-1-ge13ca993e8ccb9ba9847cc330696e02839f328f7
+   Compiling static_assertions v1.1.0
+   Compiling zmij v1.0.23
+   Compiling rand v0.8.8
+   Compiling hex v0.4.3
+   Compiling hashbrown v0.17.2
+   Compiling rustc-hex v2.1.0
+   Compiling serde_json v1.0.154
+   Compiling equivalent v1.0.3
+   Compiling fixed-hash v0.8.0
+   Compiling uint v0.9.5
+   Compiling rmp v0.8.14
+   Compiling indexmap v2.15.0
+   Compiling impl-serde v0.4.0
+   Compiling foldhash v0.2.0
+   Compiling memchr v2.8.4
+   Compiling itoa v1.0.19
+   Compiling primitive-types v0.12.2
+   Compiling tikv-jemallocator v0.6.0
+   Compiling rmp-serde v1.3.0
+   Compiling hl_i3929_spw1_prim v0.1.0 (harness/crate_prim)
+    Finished `release` profile [optimized] target(s) in 19.43s
+Object count and SHA256 of sorted object manifest
+97
+75f24f22f2ada205224b909b86c4172f31e8c6a9ce7337600f087239b46fadc4  -
+node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 2 primitive-types readers, 334 equal-length FDEs
+2 previous HSE2 rows, 372 to 374 of 394 raw, 374/374 literals, 5 unresolved fields
+3 direct incoming calls, 4 displacement-only peers, two borrowed aliases rejected
+Rejected 374 corruptions, 5 missing operands, 5 reference changes and 4 shifted starts
+77aceacf71449d6fe29b5214797214cf6060e7ccd1728208e9e1e67ae22dc08f comparison.json
+b492b2f6253446c5b918b6cbe41f2f6f12e9962b5cf5c0cc63b2f3cf159c2e5a bodies.bin

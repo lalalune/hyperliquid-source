@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import argparse
 import copy
-import glob
 import hashlib
 import json
 import os
@@ -19,14 +18,12 @@ PACKET_DIR = Path(__file__).resolve().parent
 REPO_ROOT = PACKET_DIR.parents[2]
 BINARY_PATH = REPO_ROOT / "artifacts" / "node" / "115" / "hl-node"
 FDE_TSV = REPO_ROOT / "work" / "index" / "node-115-fde.tsv"
-BYTE_WINDOWS_JSON = REPO_ROOT / "research" / "byte-windows.json"
-WORK_ITEMS_DIR = REPO_ROOT / "research" / "work-items"
 RECORDS_PATH = PACKET_DIR / "records.json"
 BODIES_PATH = PACKET_DIR / "bodies.bin"
 
 sys.path.insert(0, str(REPO_ROOT / "tools"))
 sys.path.insert(0, str(REPO_ROOT / "research" / "work-items" / "RE-002-node115-std-census"))
-from byte_progress import compare  # noqa: E402
+from byte_progress import compare, load_registry  # noqa: E402
 from census import object_functions  # noqa: E402
 from elf_index import sections  # noqa: E402
 
@@ -384,63 +381,23 @@ def load_fde_map() -> dict[int, int]:
 
 
 def check_disjoint_against_repo(records: list[dict]) -> None:
-    """Verify internal disjointness and 0 overlap vs byte-windows.json & all sibling packets.
+    """Records must not overlap each other, and the registry must hold each one exactly once.
 
-    Wave-7 consolidation-safe: an exact (s, e) == (bs, be) match is permitted ONLY if
-    already consolidated as a `first-party clean-room rebuild` in byte-windows.json or
-    a `consolidation` sibling packet; dependency or partial overlaps are strictly forbidden.
+    research/byte-windows.json and its shards are the only place where coverage is claimed. Other
+    packets may describe or re-place the same function, so their JSON files are not scanned. A window
+    with another extent, or one tagged as a dependency, contradicts this packet and is rejected.
     """
     ours = sorted((r["start"], r["end"], r["id"]) for r in records)
     for (s1, e1, id1), (s2, e2, id2) in zip(ours, ours[1:]):
         if e1 > s2:
-            raise AssertionError(
-                f"Internal overlap: {id1} ({hex(s1)}..{hex(e1)}) vs {id2} ({hex(s2)}..{hex(e2)})"
-            )
+            raise AssertionError(f"Internal overlap: {id1} ({hex(s1)}..{hex(e1)}) vs {id2} ({hex(s2)}..{hex(e2)})")
 
-    bw = json.loads(BYTE_WINDOWS_JSON.read_text(encoding="utf-8"))
-    for w in bw.get("windows", []):
-        bs = _parse_int(w["start"])
-        be = _parse_int(w["end"])
-        sk = w.get("source_kind", "")
-        for s, e, wid in ours:
-            if max(s, bs) < min(e, be):
-                if (s, e) == (bs, be) and sk == "first-party clean-room rebuild":
-                    continue
-                raise AssertionError(
-                    f"Overlap vs byte-windows.json: {wid} ({hex(s)}..{hex(e)}) vs "
-                    f"{w.get('id')} ({hex(bs)}..{hex(be)}, source_kind={sk!r})"
-                )
-
-    for p_str in sorted(glob.glob(str(WORK_ITEMS_DIR / "*" / "*.json"))):
-        p = Path(p_str)
-        if p.parent == PACKET_DIR:
-            continue
-        is_consolidation = "consolidation" in p.parent.name
-        try:
-            d = json.loads(p.read_text(encoding="utf-8"))
-        except Exception:
-            continue
-        items = d if isinstance(d, list) else d.get("records", d.get("windows", d.get("matches", [])))
-        if not isinstance(items, list):
-            continue
-        for it in items:
-            if not isinstance(it, dict):
-                continue
-            rs = it.get("start", it.get("start_va", it.get("va")))
-            re_ = it.get("end", it.get("end_va"))
-            if rs is not None and re_ is None and it.get("size") is not None:
-                re_ = _parse_int(rs) + _parse_int(it["size"])
-            if rs is None or re_ is None:
-                continue
-            bs, be = _parse_int(rs), _parse_int(re_)
-            for s, e, wid in ours:
-                if max(s, bs) < min(e, be):
-                    if (s, e) == (bs, be) and is_consolidation:
-                        continue
-                    raise AssertionError(
-                        f"Overlap vs sibling packet {p.relative_to(REPO_ROOT)}: "
-                        f"{wid} ({hex(s)}..{hex(e)}) vs {hex(bs)}..{hex(be)}"
-                    )
+    windows = [w for w in load_registry(REPO_ROOT)["windows"] if w["target"] == "node115"]
+    for s, e, wid in ours:
+        hits = [w for w in windows if w["start"] < e and s < w["end"]]
+        if len(hits) != 1 or (hits[0]["start"], hits[0]["end"]) != (s, e) or "dependency" in hits[0]:
+            found = [(w["id"], hex(w["start"]), hex(w["end"]), w.get("dependency")) for w in hits]
+            raise AssertionError(f"{wid} ({hex(s)}..{hex(e)}) is not held by one first-party window: {found}")
 
 
 def rebuild_from_source(bin_data: bytes, text_sec: dict) -> tuple[bytes, list[dict]]:

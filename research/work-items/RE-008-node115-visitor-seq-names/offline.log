@@ -1,0 +1,25 @@
+census.py --write CARGO_TARGET_DIR/release/deps
+('foundation', '') 15 6072
+('l1-shared', '') 3 1572
+windows 18 bytes 7644 {}
+census.py --verify --rebuild CARGO_TARGET_DIR/release/deps
+verified 18 windows 7644 bytes 6953 raw-equal
+0x1834120 524 raw-equal 467 struct MultiSigSigners with 2 elements
+0x1876a50 428 raw-equal 393 struct UniqueKeyState with 2 elements
+0x1876ff0 370 raw-equal 335 struct UniqueKeyState with 2 elements
+0x18772c0 428 raw-equal 393 struct UniqueKeyState with 2 elements
+0x1877470 428 raw-equal 393 struct UniqueKeyState with 2 elements
+0x1877620 370 raw-equal 335 struct UniqueKeyState with 2 elements
+0x2fba3c0 524 raw-equal 467 struct MultiSigSigners with 2 elements
+0x2ffe2e0 370 raw-equal 336 struct UniqueKeyState with 2 elements
+0x2ffe460 428 raw-equal 394 struct UniqueKeyState with 2 elements
+0x2ffe8b0 428 raw-equal 394 struct UniqueKeyState with 2 elements
+0x2ffea60 428 raw-equal 394 struct UniqueKeyState with 2 elements
+0x2ffefb0 370 raw-equal 336 struct UniqueKeyState with 2 elements
+0x480c410 524 raw-equal 466 struct MultiSigSigners with 2 elements
+0x484baf0 370 raw-equal 335 struct UniqueKeyState with 2 elements
+0x484bc70 428 raw-equal 393 struct UniqueKeyState with 2 elements
+0x484c1c0 370 raw-equal 335 struct UniqueKeyState with 2 elements
+0x484c340 428 raw-equal 393 struct UniqueKeyState with 2 elements
+0x484c4f0 428 raw-equal 394 struct UniqueKeyState with 2 elements
+rustc 1.95.0 (59807616e 2026-04-14)

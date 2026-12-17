@@ -46,14 +46,48 @@ class TestStreamE2DebugByteMatches115(unittest.TestCase):
             peer = Path(tmp) / "research/work-items/peer/records.json"
             peer.parent.mkdir(parents=True)
             for packet in ([row], {"windows": [row]}, {"records": [row]},
-                           {"windows": {"named": row}}, {"windows": 1, "records": [row]}):
+                           {"windows": {"named": row}}, {"windows": 1, "records": [row]},
+                           {"windows": 1, "rows": [row]},
+                           {"windows": 1, "rows": [{"start": "0x10f", "size": 17}]}):
                 with self.subTest(packet=packet):
                     peer.write_text(json.dumps(packet), encoding="utf-8")
                     with self.assertRaisesRegex(AssertionError, "overlap.*peer"):
                         verifier.check_disjointness(own, {})
-            peer.write_text(json.dumps({"windows": 2, "records": [row]}), encoding="utf-8")
-            with self.assertRaisesRegex(ValueError, "window count"):
-                verifier.check_disjointness(own, {})
+            for packet in ({"windows": 2, "records": [row]}, {"windows": 0, "rows": [row]},
+                           {"windows": 1}, {"windows": 1, "rows": {}}):
+                peer.write_text(json.dumps(packet), encoding="utf-8")
+                with self.assertRaisesRegex(ValueError, "window count"):
+                    verifier.check_disjointness(own, {})
+
+    def test_high_rate_probe_is_the_same_compiler_body(self) -> None:
+        spec = importlib.util.spec_from_file_location("stream_e2_rates", VERIFY_PY)
+        v = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(v)
+        db = v.load_registry(REPO)
+        owners = {w["start"]: w for w in db["windows"] if w["target"] == "node115"}
+        local = {int(w["start_va"], 16): w for w in json.loads(RECORDS_PATH.read_bytes())["windows"]}
+        peer = PACKET.parent / "RE-001-node115-l1shared-high-rates" / "records.json"
+        raw = peer.read_bytes()
+        doc = json.loads(raw)
+        body = peer.with_name("bodies.bin").read_bytes()
+        self.assertEqual(len(doc["records"]), 4)
+        for i, r in enumerate(doc["records"]):
+            row, owner = local[r["start"]], owners[r["start"]]
+            offset = r["source_offset"]
+            code = body[offset:offset + row["size"]]
+
+            def matches(data=code, fields=row["relocation_offsets"], registration=owner, evidence=raw):
+                built = {row["compiled_section"]: (data, fields)}
+                return v.same_rate_body(row, built, peer, i, doc, evidence, registration, db)
+
+            with self.subTest(start=row["start_va"]):
+                self.assertTrue(matches())
+                self.assertFalse(matches(bytes([code[0] ^ 1]) + code[1:]))
+                self.assertFalse(matches(fields=row["relocation_offsets"][1:]))
+                self.assertFalse(matches(registration=dict(owner, target_body_sha256="0" * 64)))
+                self.assertFalse(matches(registration=dict(owner, id="different-owner")))
+                self.assertFalse(matches(registration=dict(owner, relocations={})))
+                self.assertFalse(matches(evidence=raw + b" "))
 
     def test_manifest_and_forbid_unsafe(self) -> None:
         src = (PACKET / "main.rs").read_text(encoding="utf-8")

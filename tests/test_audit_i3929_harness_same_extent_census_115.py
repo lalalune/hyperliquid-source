@@ -54,6 +54,20 @@ class HarnessSameExtentCensus115Tests(unittest.TestCase):
             return self.mod.reviewed_peers(registry, self.doc, self.bodies, self.target, text)
 
         checked = replay()
+        for address, slot in ((0x2689D40, 0), (0x38A8670, 1)):
+            owner, = [w for w in registry["windows"] if w["start"] == address]
+            previous = owner["prior_candidate"]
+            self.assertNotEqual(previous["source"]["body_sha256"], owner["source"]["body_sha256"])
+            for record in (owner, previous):
+                record["source"]["offset"] += 1
+                with self.assertRaises(AssertionError):
+                    replay()
+                record["source"]["offset"] -= 1
+            pointer = owner["relocations"]["pointer"]
+            pointer[1] = 1 - slot
+            with self.assertRaises(AssertionError):
+                replay()
+            pointer[1] = slot
         maintenance = PACKET.parent / "RE-009-node115-abci-maintenance-thread/compiled.json"
         hyper = PACKET.parent / "RE-002-node115-hashbrown-hyper-upgrades/prior-comparisons.json"
         comparisons = [checked.pop((hyper, i)) for i in range(39)]
