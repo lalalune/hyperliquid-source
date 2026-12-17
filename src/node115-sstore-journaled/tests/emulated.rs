@@ -3,7 +3,10 @@
 //! the folding reads `0x43c89a0` / `0x43c8f80`, the cache database `0x5441fe0`
 //! with its account constructors, the undo arms of `0x5be3400` and the SLOAD
 //! handlers `0x2993ff0` / `0x2993bd0`. Every state read and loader call the
-//! target code made is replayed in order, with its arguments.
+//! target code made is replayed in order, with its arguments. A value written
+//! `x<hex>` lies outside the pools and a cache call written `fault` touched the
+//! null page; the generator writes them only for the patched code of its
+//! code-byte controls, so that those controls reach these tests.
 use node115_sstore_journaled::*;
 use std::collections::{BTreeMap, VecDeque};
 
@@ -78,16 +81,27 @@ impl Pools {
     fn key(&self, s: &str) -> Word {
         self.keys[s.parse::<usize>().unwrap()]
     }
+    /// A pool index, or `x<64 hex digits>` (big-endian) outside the pool.
     fn word(&self, s: &str) -> Word {
-        self.words[s.parse::<usize>().unwrap()]
+        match s.strip_prefix('x') {
+            Some(hex) => parse_word(hex),
+            None => self.words[s.parse::<usize>().unwrap()],
+        }
     }
-    /// `<balance>/<code hash>/<nonce>` pool indexes.
+    /// `<balance>/<code hash>/<nonce>`: pool indexes, or `x<hex>` outside the
+    /// pools (the code hash as its 32 bytes, the nonce as a 64-bit number).
     fn info(&self, s: &str) -> AccountInfo {
         let f: Vec<&str> = s.split('/').collect();
         AccountInfo {
             balance: self.word(f[0]),
-            code_hash: self.hashes[f[1].parse::<usize>().unwrap()],
-            nonce: self.nonces[f[2].parse::<usize>().unwrap()],
+            code_hash: match f[1].strip_prefix('x') {
+                Some(hex) => parse_bytes::<32>(hex),
+                None => self.hashes[f[1].parse::<usize>().unwrap()],
+            },
+            nonce: match f[2].strip_prefix('x') {
+                Some(hex) => u64::from_str_radix(hex, 16).unwrap(),
+                None => self.nonces[f[2].parse::<usize>().unwrap()],
+            },
         }
     }
     /// A scripted raw read result: `M` absent, `E<sub>` error (payload
@@ -237,6 +251,10 @@ fn cache_database_matches_executed_0x5441fe0() {
                 assert!(db.as_mut().unwrap().accounts.insert(a, account).is_none());
             }
             "call" => {
+                assert_ne!(
+                    f[2], "fault",
+                    "{label}: {line}: the target code touched the null page; the model returns a value"
+                );
                 let db = db.as_mut().unwrap();
                 let (address, key) = (p.address(f[0]), p.key(f[1]));
                 if f[3] != "-" {
