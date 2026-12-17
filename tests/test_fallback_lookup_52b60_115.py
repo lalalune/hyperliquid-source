@@ -48,6 +48,18 @@ def test_pointer_slots_read_at_qword_width():
         raise AssertionError("wide-zero array did not raise")
     except ValueError:
         pass
+    # Wide-zero object pointer is the null object: a callee hit
+    # still returns (the object is never read there), and a
+    # callee miss raises the modelled ValueError, not a
+    # subscript TypeError.
+    assert fallback_lookup(1 << 64, "q", 0,
+                           lambda q, i: "hit") == "hit"
+    for null_obj in (0, 1 << 64):
+        try:
+            fallback_lookup(null_obj, "q", 0, lambda q, i: None)
+            raise AssertionError("wide-zero object did not raise")
+        except ValueError:
+            pass
 
 def main():
     calls = []
