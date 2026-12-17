@@ -1,0 +1,18 @@
+--- a/src/node115-alt-trading-action-serialize/src/types.rs
++++ b/src/node115-alt-trading-action-serialize/src/types.rs
+@@ -450,2 +449,0 @@
+-#[derive(Serialize)]
+-#[serde(rename_all = "camelCase")]
+@@ -454 +452,11 @@
+-    Px(Text),
++    Px(DecimalString),
++}
++
++impl Serialize for RetracementWire {
++    #[inline(always)]
++    fn serialize<S: Serializer>(&self, ser: S) -> Result<S::Ok, S::Error> {
++        match self {
++            Self::Pct(value) => ser.serialize_newtype_variant("RetracementWire", 0, "pct", value),
++            Self::Px(value) => ser.serialize_newtype_variant("RetracementWire", 1, "px", value),
++        }
++    }
