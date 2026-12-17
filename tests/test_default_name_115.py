@@ -260,6 +260,63 @@ def test_find_sites():
        "matcher neither flag -> other branch")
 
 
+def test_null_qword_presence_and_zero_length():
+    # Superseded scope per maintainer review of #11348: only raw
+    # qword presence/result checks and zero-length name cases.
+    # A null data pointer with nonzero length is NOT empty: the
+    # target dereferences it, so those paths must keep faulting.
+    check(m.SsoString(None, 0, b"") == m.SsoString(0, 0, b""),
+          "zero-length null _M_p spellings are equal")
+    check(m.SsoString(0, 0, b"") == m.SsoString(2 ** 64, 0, b""),
+          "zero-length wrapped null _M_p is equal")
+    check(m.map_find_name([m.MapEntry(b"a", (b"a", 1))], (None, 0), 7)
+          is None, "zero-length null key ptr misses the map")
+    check(m.matcher_wrapper_decision(0, 3, (None, 0), (2 ** 64, 0)),
+          "zero-length null candidate matches empty matcher name")
+    eq(m.resolver_host_decision(2 ** 64, False, b"r"),
+       ("assign_default", None), "wrapped null delegate assigns default")
+    kw = dict(kind_ac=1, kind_a8=0x15, holder_present=True,
+              wrapper_result=True, lookup_record=(b"custom", 6),
+              flag_ah=0x08, base_entry=None,
+              candidate_name=(b"custom", 6), arg5_present=True)
+    eq(m.twin_decision(True, **{**kw, "lookup_record": 0}),
+       (1, None, False), "null-qword lookup record returns 1")
+    eq(m.twin_decision(False, **{**kw, "lookup_record": 2 ** 64}),
+       (1, None, True), "wrapped null lookup record returns 1 cleared")
+    eq(m.twin_decision(True, **{**kw, "base_entry": 0}),
+       (0, (b"custom", 6), False), "null-qword base entry is absent")
+    eq(m.twin_decision(True, **{**kw, "base_entry": 2 ** 64}),
+       (0, (b"custom", 6), False), "wrapped null base entry is absent")
+    eq(m.twin_decision(True, **{**kw, "holder_present": 2 ** 64}),
+       (1, None, False), "wrapped null holder returns 1")
+    eq(m.twin_decision(True, **{**kw, "arg5_present": 2 ** 64,
+                                "base_entry": (b"x", 1)}),
+       (0, (b"custom", 6), False), "wrapped null arg5 skips base check")
+    # Lazy twin evaluation: inputs the target has not read yet must
+    # not be observable on early-return paths.
+    class Unread:
+        def __bool__(self):
+            raise AssertionError("unread input evaluated")
+    eq(m.twin_decision(False, **{**kw, "kind_ac": 99,
+                                 "holder_present": Unread(),
+                                 "arg5_present": Unread()}),
+       (0, None, False), "kind_ac early return reads neither holder nor arg5")
+    eq(m.twin_decision(True, **{**kw, "kind_a8": 0x10,
+                                "holder_present": Unread(),
+                                "arg5_present": Unread()}),
+       (1, None, False), "kind_a8 early return reads neither holder nor arg5")
+    # Nonzero-length null names keep faulting (no empty-string rule).
+    for fn in (lambda: m.create_host_decision(None, 15),
+               lambda: m.is_default_name(None, 7),
+               lambda: m.string_equal((None, 7), (b"nullptr", 7))):
+        try:
+            fn()
+        except TypeError:
+            check(True, "nonzero-length null name faults")
+        else:
+            check(False, "nonzero-length null name faults")
+
+
 def main():
     test_initializer()
     test_is_default_name()
@@ -271,6 +328,7 @@ def main():
     test_matcher_wrapper()
     test_release_host()
     test_find_sites()
+    test_null_qword_presence_and_zero_length()
     print("all %d tests passed" % CHECKS[0])
     return 0
 

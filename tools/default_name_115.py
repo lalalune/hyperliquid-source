@@ -77,6 +77,21 @@ TWIN_ENTRIES = (TWIN_A, TWIN_B)
 TWIN_HOLDER_OFFSETS = {TWIN_A: 0x630, TWIN_B: 0x90}
 
 
+def _is_null_qword(value):
+    """A raw pointer qword is null as None, 0, or any exact int
+    wrapping to 0 at qword width (2**64); opaque tokens stay live.
+    Only presence/result checks and zero-length name cases use this:
+    a null data pointer with nonzero length is never read as empty
+    (the target dereferences it), so those paths keep faulting."""
+    return value is None or (type(value) is int
+                             and value & 0xFFFFFFFFFFFFFFFF == 0)
+
+
+def _present(value):
+    """A ``(*ptr != 0)`` presence word: a null qword is absent."""
+    return bool(value) and not _is_null_qword(value)
+
+
 class SsoString:
     """A libstdc++ std::string in short-string form.
 
@@ -96,10 +111,18 @@ class SsoString:
         return self.buf[:self.length]
 
     def __eq__(self, other):
-        return (isinstance(other, SsoString)
-                and self.ptr == other.ptr
-                and self.length == other.length
-                and self.buf == other.buf)
+        if not isinstance(other, SsoString):
+            return False
+        if self.length != other.length or self.buf != other.buf:
+            return False
+        if self.length == 0:
+            # Zero-length only: null _M_p spellings name the same
+            # empty string. Nonzero length keeps the raw pointer.
+            return (_is_null_qword(self.ptr)
+                    == _is_null_qword(other.ptr)
+                    and (_is_null_qword(self.ptr)
+                         or self.ptr == other.ptr))
+        return self.ptr == other.ptr
 
     def __repr__(self):
         return "SsoString(ptr=%#x, len=%d, buf=%r)" % (
@@ -203,7 +226,9 @@ def map_find_name(entries, name, bucket_count):
     chain comparing the stored hash, then length, then memcmp.
     Returns the matched MapEntry, or None.
     """
-    name_bytes, name_len = bytes(name[0]), name[1]
+    # Zero-length key: length decides, the data pointer is not read.
+    name_bytes = b"" if name[1] == 0 else bytes(name[0])
+    name_len = name[1]
     if len(entries) <= MAP_LINEAR_LIMIT:
         for e in entries:
             if len(e.key) != name_len:
@@ -252,7 +277,7 @@ def resolver_host_decision(delegate_present, flag_byte_set,
     when the delegate is null, ("clear", None) when the flag is set,
     otherwise ("assign_resolver", resolver_name).
     """
-    if not delegate_present:
+    if not _present(delegate_present):
         return ("assign_default", None)
     if flag_byte_set:
         return ("clear", None)
@@ -282,11 +307,11 @@ def twin_decision(validator_result, kind_ac, kind_a8,
                           arg5_present, False)
     if not (1 <= kind_ac <= 3):
         return (0, None, False)
-    if not holder_present:
+    if not _present(holder_present):
         return _twin_tail(kind_a8, holder_present, lookup_record,
                           flag_ah, base_entry, candidate_name,
                           arg5_present, True)
-    if lookup_record is None:
+    if _is_null_qword(lookup_record):
         return _twin_tail(kind_a8, holder_present, lookup_record,
                           flag_ah, base_entry, candidate_name,
                           arg5_present, True)
@@ -302,21 +327,21 @@ def _twin_tail(kind_a8, holder_present, lookup_record, flag_ah,
     """The kind-0x15/0x16 tail shared by both twins (0x6086c1a)."""
     if not (0x15 <= kind_a8 <= 0x16):
         return (1, None, cleared)
-    if not holder_present:
+    if not _present(holder_present):
         return (1, None, cleared)
-    if arg5_present:
+    if _present(arg5_present):
         if flag_ah & 0x08:
-            if base_entry is not None:
+            if not _is_null_qword(base_entry):
                 return (1, None, cleared)
         elif not (flag_ah & 0x04):
             if not (flag_ah & 0x02):
                 return (1, None, cleared)
-            if base_entry is not None:
+            if not _is_null_qword(base_entry):
                 return (1, None, cleared)
         else:
-            if base_entry is not None:
+            if not _is_null_qword(base_entry):
                 return (1, None, cleared)
-    if lookup_record is None:
+    if _is_null_qword(lookup_record):
         return (1, None, cleared)
     rec_ptr, rec_len = lookup_record
     if rec_len == 0:
@@ -344,7 +369,8 @@ def matcher_wrapper_decision(matcher_code, kind, candidate,
     if kind == 2:
         return string_equal(candidate, (GLOBAL_TEXT, GLOBAL_LEN))
     if kind == 3:
-        cand_bytes, cand_len = bytes(candidate[0]), candidate[1]
+        cand_len = candidate[1]
+        cand_bytes = b"" if cand_len == 0 else bytes(candidate[0])
         if cand_len != GLOBAL_LEN:
             return _candidate_matches_matcher(candidate, matcher_name)
         if bytes(cand_bytes)[:cand_len] == GLOBAL_TEXT:
@@ -354,12 +380,13 @@ def matcher_wrapper_decision(matcher_code, kind, candidate,
 
 
 def _candidate_matches_matcher(candidate, matcher_name):
-    cand_bytes, cand_len = bytes(candidate[0]), candidate[1]
-    out_bytes, out_len = bytes(matcher_name[0]), matcher_name[1]
+    cand_len, out_len = candidate[1], matcher_name[1]
+    if cand_len == 0 and out_len == 0:
+        # Zero-length only: neither data pointer is read.
+        return True
+    cand_bytes, out_bytes = bytes(candidate[0]), bytes(matcher_name[0])
     if cand_len != out_len:
         return False
-    if cand_len == 0:
-        return True
     return bytes(cand_bytes)[:cand_len] == bytes(out_bytes)[:out_len]
 
 
