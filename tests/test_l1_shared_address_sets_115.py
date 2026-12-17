@@ -5,6 +5,7 @@ import runpy
 from pathlib import Path
 import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -45,16 +46,30 @@ class AddressSetIdentity115Tests(unittest.TestCase):
             self.assertTrue(w["comparison"]["relocation_qualified"])
 
     def test_unrecognized_layouts_rejected(self):
-        check = runpy.run_path(str(PACKET / "verify.py"))["verify_layout"]
+        verifier = runpy.run_path(str(PACKET / "verify.py"))
+        check = verifier["verify_layout"]
         saved = (PACKET / "body.bin").read_bytes()
         check(saved, saved)
-        for offset in (0, 0x89, 968 + 0xd6, len(saved) - 1):
+        (ROOT / "work").mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=ROOT / "work") as tmp:
+            linked = b"".join(verifier["build"](Path(tmp)))
+        check(linked, saved)
+        offsets = {0, 0x89, 968 + 0xd6, len(saved) - 1}
+        for i, (_, start, _, rodata) in enumerate(verifier["WINDOWS"]):
+            for field in verifier["rows_for"](start, rodata):
+                offsets.update(i * 968 + field["offset"] + byte for byte in range(field["width"]))
+        for candidate in (saved, linked):
+            for offset in sorted(offsets):
+                with self.subTest(layout=hashlib.sha256(candidate).hexdigest(), offset=offset):
+                    changed = bytearray(candidate)
+                    changed[offset] ^= 1
+                    with self.assertRaisesRegex(ValueError, "unrecognized probe layout"):
+                        check(changed, saved)
+        for offset in sorted(offsets):
             changed = bytearray(saved)
             changed[offset] ^= 1
-            with self.assertRaisesRegex(ValueError, "unrecognized probe layout"):
-                check(changed, saved)
             with self.assertRaisesRegex(ValueError, "archived probe drift"):
-                check(saved, changed)
+                check(linked, changed)
 
 
 if __name__ == "__main__":

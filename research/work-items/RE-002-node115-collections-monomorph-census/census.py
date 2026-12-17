@@ -264,6 +264,60 @@ def repeats_reader_model(row, model, owner, original):
             and fields == original['relocations'] and row['raw_equal'] == original['raw_equal_bytes'])
 
 
+# This packet freezes existing helper owners; it claims no new helper windows.
+HELPER_SNAPSHOT = 'RE-012-i3921-info-api-rebuild-time-helper/helpers.json'
+HELPER_SNAPSHOT_SHA256 = 'e11397c0e0b29c2e06d289187c414507676fe1e6dd23d905892a474da96b2030'
+
+
+def repeats_helper_snapshot(path, row, owner, original):
+    """Accept only the pinned snapshot of this census's exact linked owner."""
+    if (path != HERE.parent / HELPER_SNAPSHOT or not owner or not original
+            or row != {k: v for k, v in owner.items() if k != 'prior_candidate'}):
+        return False
+    payload = path.read_bytes()
+    if sha(payload) != HELPER_SNAPSHOT_SHA256 or row not in json.loads(payload):
+        return False
+    prior = owner.get('prior_candidate', {})
+    if (any(row.get(k) != original[k] or prior.get(k) != original[k]
+            for k in ('id', 'target', 'start', 'end', 'target_body_sha256'))
+            or prior.get('source', {}).get('body_sha256') != original['source_body_sha256']
+            or row.get('relocations') is not None):
+        return False
+    src = row['source']
+    body = (ROOT / src['path']).read_bytes()[src['offset']:src['offset'] + src['length']]
+    return (len(body) == src['length'] == original['end'] - original['start']
+            and sha(body) == src['body_sha256'] == original['target_body_sha256'])
+
+
+TARGET_OBSERVATIONS = 'RE-010-i3919-exchange-ownership-link-merge/observations.json'
+TARGET_OBSERVATIONS_SHA256 = '3a66e02010f993b30f728fc69a63fce027b150e46d79445fa6fc61fa55498180'
+
+
+def repeats_target_observation(path, row, original):
+    """Recognize one pinned target-only instruction export, not source evidence."""
+    if (path != HERE.parent / TARGET_OBSERVATIONS or not original
+            or set(row) != {'start', 'end', 'rows'} or original['target'] != 'node115'):
+        return False
+    payload = path.read_bytes()
+    if sha(payload) != TARGET_OBSERVATIONS_SHA256:
+        return False
+    doc = json.loads(payload)
+    if doc['target_sha256'] != TARGET_SHA256 or row not in doc['windows']:
+        return False
+    if (int(row['start'], 16), int(row['end'], 16)) != (original['start'], original['end']):
+        return False
+    body = bytearray()
+    for address, encoded, _ in row['rows']:
+        if int(address, 16) != original['start'] + len(body):
+            return False
+        instruction = bytes.fromhex(encoded)
+        if not instruction:
+            return False
+        body.extend(instruction)
+    return (len(body) == original['end'] - original['start']
+            and sha(body) == original['target_body_sha256'])
+
+
 def load_occupied_intervals(originals=None):
     intervals = []
     owned = {}
@@ -315,7 +369,13 @@ def load_occupied_intervals(originals=None):
                 digest = w.get('source_body_sha256', w.get('sha256', w.get('target_body_sha256')))
                 if (p, w.get('id'), s, e, digest) in placements:
                     continue
+                if originals is not None and repeats_target_observation(
+                        p, w, originals.get((s, e))):
+                    continue
                 owner = owned.get((s, e))
+                if originals is not None and repeats_helper_snapshot(
+                        p, w, owner, originals.get((s, e))):
+                    continue
                 if reader and owner and repeats_reader_model(
                         w, d['models'][w['model']], owner, originals.get((s, e))):
                     continue

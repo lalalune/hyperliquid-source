@@ -173,19 +173,25 @@ def measure(first, captured):
 
 
 def verify_layout(linked, archived):
-    # Only the two recorded link products are accepted. Check every affected
+    # Only the three recorded link products are accepted. Check every affected
     # rel32 as well as the full byte hashes, without changing either body.
     require(digest(archived) == "d579ccd76d19de7dc7199530de43621706178abe7dfcec7797e7e6045583680a",
             "archived probe drift")
     if linked == archived:
         return
-    require(digest(linked) == "4723ec0848a135cd35cca12b638077f8e8ab3b7ad98aa001be3ff69f6f502b18",
-            "unrecognized probe layout")
+    layout = digest(linked)
+    require(layout in (
+        "4723ec0848a135cd35cca12b638077f8e8ab3b7ad98aa001be3ff69f6f502b18",
+        "09ffa8d927df7dd8870fc969529a108435670f6ada5dbf8176734d5af054469f",
+    ), "unrecognized probe layout")
     origin = 0
     for name, start, end, rodata in WINDOWS:
         for field in rows_for(start, rodata):
             off = field["offset"]
-            delta = -19 if off in KEYS else -16 if off in MEMCMP + [0x3be, GOTCALL] else 0
+            if layout == "09ffa8d927df7dd8870fc969529a108435670f6ada5dbf8176734d5af054469f":
+                delta = -3 if off in KEYS else 0
+            else:
+                delta = -19 if off in KEYS else -16 if off in MEMCMP + [0x3be, GOTCALL] else 0
             require(dest(linked, 0, origin + off) - dest(archived, 0, origin + off) == delta,
                     "unexpected displacement in " + name)
         origin += end - start
@@ -206,14 +212,20 @@ def main():
         saved = (HERE / "body.bin").read_bytes()
         verify_layout(blob, saved)
         if blob != saved:
-            require(digest(report) == "d262574b8d9a7f4350153ac7af2a5d1c5a5ea2fb60dcd06a9c61775bf3d3b400",
+            reports = {
+                "4723ec0848a135cd35cca12b638077f8e8ab3b7ad98aa001be3ff69f6f502b18":
+                    "d262574b8d9a7f4350153ac7af2a5d1c5a5ea2fb60dcd06a9c61775bf3d3b400",
+                "09ffa8d927df7dd8870fc969529a108435670f6ada5dbf8176734d5af054469f":
+                    "1a5f6662e1d404ac48e6602223bb0f96c093bb9d878e08167069fb63f5f90b45",
+            }
+            require(digest(report) == reports[digest(blob)],
                     "linked comparison drift")
             # Recheck the archived candidate independently, including all
             # mutations, and retain its original record and body byte checks.
             bodies = [saved[i:i + 968] for i in range(0, len(saved), 968)]
             report, archived, prior = measure(bodies, captured)
             require(archived == saved and prior == summary, "archived comparison drift")
-            print("verified second linked layout", digest(blob))
+            print("verified recorded linked layout", digest(blob))
             blob = archived
     for name, value in [("records.json", report), ("body.bin", blob)]:
         path = HERE / name
