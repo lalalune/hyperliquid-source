@@ -3,6 +3,7 @@
 #![no_std]
 #![forbid(unsafe_code)]
 
+pub mod profile_insert;
 pub mod profiles;
 
 /// The yielded row's first 24 bytes have no assigned meaning here.
