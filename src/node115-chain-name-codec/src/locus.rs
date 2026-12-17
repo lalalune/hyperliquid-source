@@ -297,3 +297,73 @@ pub fn next_map_key(
     (*cursor, *first) = (at, initial);
     Some(outcome)
 }
+
+/// Partial Locus map state. Other field readers report successful reads
+/// in preceding (ctx through ust) and pdl before resuming this visitor.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct MapProgress {
+    pub first: bool,
+    pub preceding: [bool; 5],
+    pub chain: Option<ChainName>,
+    pub pdl: bool,
+}
+
+#[derive(Debug, Eq, PartialEq)]
+pub enum MapHandoff {
+    /// Key consumed, colon still pending. Tag 16 denotes an unknown field.
+    Field(u8),
+    /// End brace pending. The caller must validate fields after pdl.
+    Prefix(ChainName),
+}
+
+impl MapProgress {
+    /// Resume inside a map, consuming consecutive chain entries. Errors
+    /// finish the container once. Unsupported reads roll back this call.
+    pub fn resume(
+        &mut self,
+        input: &[u8],
+        cursor: &mut usize,
+        remaining: &mut Option<u8>,
+    ) -> Option<Result<MapHandoff, LocusError>> {
+        let (mut state, mut at, mut depth) = (*self, *cursor, *remaining);
+        let outcome = loop {
+            let error = match next_map_key(input, &mut at, &mut state.first, &mut depth)? {
+                Err(e) => break Err(e),
+                Ok(false) => match map_chain_prefix(state.preceding, state.chain, state.pdl) {
+                    Ok(name) => break Ok(MapHandoff::Prefix(name)),
+                    Err(message) => LocusError::message(message),
+                },
+                Ok(true) => {
+                    let (after, key) = super::quoted_text(input, at + 1, false)?;
+                    at = after;
+                    match key {
+                        Err(code) => {
+                            let (line, column) = reader_position(&input[..at]);
+                            LocusError::syntax(code, line, column)
+                        }
+                        Ok(key) => {
+                            let tag = super::locus_field(&mut [0; 2], &key)[1];
+                            if tag != 5 {
+                                break Ok(MapHandoff::Field(tag));
+                            }
+                            match read_locus_chain(
+                                ChainSite::Map(state.chain),
+                                input,
+                                &mut at,
+                                &mut depth,
+                            )? {
+                                Err(e) => break Err(e),
+                                Ok(name) => state.chain = Some(name),
+                            }
+                            continue;
+                        }
+                    }
+                }
+            };
+            break finish_locus(Container::Map, input, &mut at, &mut depth, Err(error))?
+                .map(MapHandoff::Prefix);
+        };
+        (*self, *cursor, *remaining) = (state, at, depth);
+        Some(outcome)
+    }
+}

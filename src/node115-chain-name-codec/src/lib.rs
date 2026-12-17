@@ -565,6 +565,65 @@ fn skip(input: &[u8], mut at: usize) -> usize {
     at
 }
 
+// Shared reader after consuming the opening quote. Syntax errors carry
+// the consumed position. Invalid UTF-8 stays outside this projection.
+fn quoted_text(
+    input: &[u8],
+    mut cursor: usize,
+    plain: bool,
+) -> Option<(usize, Result<alloc::borrow::Cow<'_, str>, usize>)> {
+    use alloc::borrow::Cow;
+    let mut start = cursor;
+    let mut scratch = alloc::vec::Vec::new();
+    loop {
+        match input.get(cursor) {
+            None => return Some((cursor, Err(4))),
+            Some(b'\\') => {
+                if plain {
+                    return None;
+                }
+                scratch.extend_from_slice(&input[start..cursor]);
+                cursor += 1;
+                let Some(&byte) = input.get(cursor) else {
+                    return Some((cursor, Err(4)));
+                };
+                cursor += 1;
+                let decoded = match byte {
+                    b'"' | b'/' | b'\\' => byte,
+                    b'b' => 8,
+                    b'f' => 12,
+                    b'n' => b'\n',
+                    b'r' => b'\r',
+                    b't' => b'\t',
+                    b'u' => {
+                        let scalar = match unicode_escape(input, &mut cursor) {
+                            Ok(value) => value,
+                            Err(code) => return Some((cursor, Err(code))),
+                        };
+                        scratch.extend_from_slice(scalar.encode_utf8(&mut [0; 4]).as_bytes());
+                        start = cursor;
+                        continue;
+                    }
+                    _ => return Some((cursor, Err(12))),
+                };
+                scratch.push(decoded);
+                start = cursor;
+            }
+            Some(b'"') => break,
+            Some(0..=31) => return Some((cursor + 1, Err(16))),
+            _ => cursor += 1,
+        }
+    }
+    let tail = &input[start..cursor];
+    let text = if scratch.is_empty() {
+        Cow::Borrowed(core::str::from_utf8(tail).ok()?)
+    } else {
+        scratch.extend_from_slice(tail);
+        Cow::Owned(alloc::string::String::from_utf8(scratch).ok()?)
+    };
+    Some((cursor + 1, Ok(text)))
+}
+
 fn read_name(input: &[u8], offset: usize, mut context: NameContext<'_>) -> Option<JsonValueRead> {
     let invalid = |cursor: usize, actual: core::fmt::Arguments<'_>| {
         let (line, column) = reader_position(&input[..cursor]);
@@ -697,56 +756,12 @@ fn read_name(input: &[u8], offset: usize, mut context: NameContext<'_>) -> Optio
         Some(b'"') => cursor += 1,
         _ => return syntax(cursor, 17, true),
     }
-    let mut start = cursor;
-    let mut scratch = alloc::vec::Vec::new();
-    loop {
-        match input.get(cursor) {
-            None => return syntax(cursor, 4, false),
-            Some(b'\\') => {
-                if matches!(context, NameContext::PlainKey) {
-                    return None;
-                }
-                scratch.extend_from_slice(&input[start..cursor]);
-                cursor += 1;
-                let Some(&byte) = input.get(cursor) else {
-                    return syntax(cursor, 4, false);
-                };
-                cursor += 1;
-                let decoded = match byte {
-                    b'"' | b'/' | b'\\' => byte,
-                    b'b' => 8,
-                    b'f' => 12,
-                    b'n' => b'\n',
-                    b'r' => b'\r',
-                    b't' => b'\t',
-                    b'u' => {
-                        let scalar = match unicode_escape(input, &mut cursor) {
-                            Ok(value) => value,
-                            Err(code) => return syntax(cursor, code, false),
-                        };
-                        scratch.extend_from_slice(scalar.encode_utf8(&mut [0; 4]).as_bytes());
-                        start = cursor;
-                        continue;
-                    }
-                    _ => return syntax(cursor, 12, false),
-                };
-                scratch.push(decoded);
-                start = cursor;
-            }
-            Some(b'"') => break,
-            Some(0..=31) => return syntax(cursor + 1, 16, false),
-            _ => cursor += 1,
-        }
-    }
-    let tail = &input[start..cursor];
-    let spelling = core::str::from_utf8(if scratch.is_empty() {
-        tail
-    } else {
-        scratch.extend_from_slice(tail);
-        &scratch
-    })
-    .ok()?;
-    cursor += 1;
+    let (after, text) = quoted_text(input, cursor, matches!(context, NameContext::PlainKey))?;
+    cursor = after;
+    let spelling = match &text {
+        Ok(s) => s.as_ref(),
+        Err(code) => return syntax(cursor, *code, false),
+    };
     if matches!(context, NameContext::Payload) {
         return invalid(cursor, format_args!("string {spelling:?}"));
     }
