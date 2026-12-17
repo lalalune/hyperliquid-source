@@ -1,0 +1,11 @@
+[package]
+name = "service-bracket"
+version = "0.1.0"
+license = "MIT"
+edition = "2021"
+publish = false
+[lib]
+path = "lib.rs"
+[profile.release]
+codegen-units = 1
+overflow-checks = true
