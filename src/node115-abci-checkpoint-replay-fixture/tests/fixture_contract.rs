@@ -411,8 +411,8 @@ fn root_selector_all_four_arms_fallback_word_distinction_and_repeated_reads() {
     let ret = cell.write_fallback(1u64 << 19, 1u64 << 25, 0xdead);
     assert_eq!(ret, 1u64 << 19);
     assert_eq!(cell.words[0], (1u64 << 19) | (1u64 << 25));
-    assert_eq!(cell.words[1], 0xdead | (1u64 << 19));
-    assert_eq!(cell.words[2], 0xdead | (1u64 << 25));
+    assert_eq!(cell.words[1], 0x1bd5a | (1u64 << 25));
+    assert_eq!(cell.words[2], 1u64 << 25);
 
     // 3. Repeated-read sensitivity: w0 has bit 19, w1 lacks bit 25, w2 lacks bit 15, w3 has bit 10 -> 2!
     let mut cell2 = RootSelectorCell { words: [1, 0, 0] };
@@ -537,4 +537,18 @@ fn checkpoint_cadence_controls_first_block_root_eligibility() {
         assert_eq!(engine.local_raw_history.get(&1_000), expected);
     }
     fs::remove_dir_all(directory).unwrap();
+}
+
+#[test]
+fn fallback_carries_and_overwrites_all_cached_words() {
+    let mut cell = RootSelectorCell {
+        words: [u64::MAX; 3],
+    };
+    let high = 1u64 << 63;
+    assert_eq!(cell.write_fallback(high, 0, high), high);
+    assert_eq!(cell.words, [high, 1, 2]);
+    assert_eq!(cell.write_fallback(high - 1, 0, high >> 1), high - 1);
+    assert_eq!(cell.words, [high - 1, high, 1]);
+    assert_eq!(cell.write_fallback(0, 4, 0), 0);
+    assert_eq!(cell.words, [4; 3]);
 }

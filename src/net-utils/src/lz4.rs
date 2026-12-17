@@ -40,52 +40,70 @@ pub fn max_compressed_len(input_len: usize) -> Option<usize> {
 /// Compress `input` into a 4-byte little-endian uncompressed-length prefix followed
 /// by an LZ4 block, using the exact node #115 dictionary/extension/sequence/literal
 /// micro-crates (`SmallTable` for `input.len() < 65535`, `LargeTable` otherwise).
+#[inline]
 pub fn compress_prepend_size(input: &[u8]) -> Result<Vec<u8>, Lz4Error> {
     let raw_len = u32::try_from(input.len()).map_err(|_| Lz4Error::InputTooLarge)?;
     let cap = max_compressed_len(input.len()).ok_or(Lz4Error::InputTooLarge)?;
     let mut out = vec![0u8; cap];
     out[..4].copy_from_slice(&raw_len.to_le_bytes());
 
-    let mut used = 4usize;
-    if input.len() <= 12 {
-        literal_encoder::encode(input, 0, input.len(), &mut out, &mut used)
-            .map_err(|_| Lz4Error::SinkOverflow)?;
-        out.truncate(used);
-        return Ok(out);
-    }
-
+    // 0x5ab5c9f..0x5ab5cba initializes the sink after the prefix.
+    let mut sink = BlockSink {
+        bytes: &mut out[4..],
+        used: 0,
+    };
+    // The writer allocates the zeroed dictionary before entering either
+    // compressor, including when a short block has only literals.
     if input.len() < 65_535 {
         compress_block(
             input,
-            &mut [0u16; 4096],
-            &mut out,
-            &mut used,
+            &mut sink,
+            &mut dictionary::<u16>(),
             small_probe,
             |bytes| small_bucket(bytes[..4].try_into().unwrap()),
         )?;
     } else {
         compress_block(
             input,
-            &mut [0u32; 4096],
-            &mut out,
-            &mut used,
+            &mut sink,
+            &mut dictionary::<u32>(),
             large_probe,
             |bytes| large_bucket(bytes[..8].try_into().unwrap()),
         )?;
     }
 
-    out.truncate(used);
+    let used = sink.used;
+    out.truncate(4 + used);
     Ok(out)
 }
 
+// Both calls (0x5ab5d26 and 0x5ab5e3f) receive a pointer to a
+// dictionary owner and a separate {data, capacity, cursor} record.
+fn dictionary<T: Default + Clone>() -> Box<[T; 4096]> {
+    vec![T::default(); 4096]
+        .try_into()
+        .unwrap_or_else(|_| unreachable!())
+}
+
+#[repr(C)]
+struct BlockSink<'a> {
+    bytes: &'a mut [u8],
+    used: usize,
+}
+
+#[inline(never)]
 fn compress_block<T: TryFrom<usize>>(
     input: &[u8],
-    table: &mut [T; 4096],
-    sink: &mut [u8],
-    used: &mut usize,
+    output: &mut BlockSink<'_>,
+    table: &mut Box<[T; 4096]>,
     probe: impl Fn(&mut [T; 4096], &[u8], usize, u64) -> Result<Probe, BeforeProbe>,
     bucket: impl Fn(&[u8]) -> usize,
 ) -> Result<(), Lz4Error> {
+    let BlockSink { bytes: sink, used } = output;
+    if input.len() <= 12 {
+        return literal_encoder::encode(input, 0, input.len(), sink, used)
+            .map_err(|_| Lz4Error::SinkOverflow);
+    }
     let limit = input.len() - 12;
     let mut anchor = 0;
     // The native first seed stores offset zero into an already zeroed table.
