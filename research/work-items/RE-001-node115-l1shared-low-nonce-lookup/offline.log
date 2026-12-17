@@ -1,0 +1,12 @@
+rustc 1.95.0 (59807616e 2026-04-14) a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 ['cargo', '+1.95.0', 'rustc', '--bin', 'nonce_lookup', '--offline', '--locked', '--release', '--', '-Ccodegen-units=4', '-Clink-arg=-Wl,--emit-relocs']
+linked .text dfa37f7a903f974bec1303d08c40003fbe754622693aa9c6a76fffb3321c07a8
+linked .text dfa37f7a903f974bec1303d08c40003fbe754622693aa9c6a76fffb3321c07a8
+{'bytes': 313, 'raw_equal_bytes': 286, 'relocation_bytes': 28, 'non_relocation_bytes': 285, 'equal_non_relocation_bytes': 285, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [37, 38, 39, 111, 112, 113, 114, 229, 230, 231, 232, 284, 285, 286, 287, 293, 294, 295, 296, 300, 301, 302, 303, 309, 310, 311, 312], 'non_relocation_difference_offsets': []} rejected 633
+NO CREDIT: two panic Location operands reference a different source path
+cargo +1.95.0 test --offline --locked (empty CARGO_HOME, probe/Cargo.toml)
+running 1 test
+test creates_only_missing_rows ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+test_partial (test_l1shared_low_nonce_lookup_115.LookupTests.test_partial) ... ok
