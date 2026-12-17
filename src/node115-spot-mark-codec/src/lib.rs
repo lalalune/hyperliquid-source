@@ -66,3 +66,52 @@ impl SpotMarkKind {
         output.extend_from_slice(bytes);
     }
 }
+
+/// Successful MessagePack writes at the three callers in RE-015-spot-mark-callers-115.
+/// The outer byte selects the payload interpretation of the following byte.
+/// The integer at offset eight is read only for the pair arm.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PriceKey {
+    Pair(u64, SpotMarkKind),
+    NativePx,
+    UsdtUsdcPx,
+}
+
+impl PriceKey {
+    /// Model serializer dispatch, including fallthroughs. This does not validate wire input.
+    pub const fn from_serializer_fields(outer: u8, inner: u8, number: u64) -> Self {
+        match (outer, inner) {
+            (1, tag) => Self::Pair(number, SpotMarkKind::from_serializer_tag(tag)),
+            (_, 1) => Self::NativePx,
+            _ => Self::UsdtUsdcPx,
+        }
+    }
+
+    pub fn append_msgpack(self, output: &mut alloc::vec::Vec<u8>) {
+        output.extend_from_slice(&[0x81, 0xa1]);
+        match self {
+            Self::Pair(number, kind) => {
+                output.extend_from_slice(&[b'p', 0x92]);
+                match number {
+                    0..=127 => output.push(number as u8),
+                    128..=255 => output.extend_from_slice(&[0xcc, number as u8]),
+                    256..=65535 => {
+                        output.push(0xcd);
+                        output.extend_from_slice(&(number as u16).to_be_bytes());
+                    }
+                    65536..=0xffff_ffff => {
+                        output.push(0xce);
+                        output.extend_from_slice(&(number as u32).to_be_bytes());
+                    }
+                    _ => {
+                        output.push(0xcf);
+                        output.extend_from_slice(&number.to_be_bytes());
+                    }
+                }
+                kind.append_msgpack_fixstr(output);
+            }
+            Self::NativePx => output.extend_from_slice(b"s\xa8nativePx"),
+            Self::UsdtUsdcPx => output.extend_from_slice(b"s\xaausdtUsdcPx"),
+        }
+    }
+}
