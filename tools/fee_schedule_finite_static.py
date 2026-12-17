@@ -220,6 +220,24 @@ def store_bases(asm):
     return sorted(bases)
 
 
+def _unique_fde(fs, span, label):
+    """The one FDE covering `span`, or refuse.
+
+    First-match order must not decide which frame record the
+    certificate cites when two FDEs claim the same range, and
+    a malformed row (missing/bool/string start or end) must
+    refuse as a failed requirement, not be silently skipped
+    while a duplicate hides in it.
+    """
+    for f in fs:
+        if type(f.get('start')) is not int \
+                or type(f.get('end')) is not int:
+            require(False, f'{label} FDE row is malformed')
+    matches = [f for f in fs if (f['start'], f['end']) == span]
+    require(len(matches) == 1, f'{label} FDE changed')
+    return matches[0]
+
+
 def analyze(data):
     require(len(data) == SIZE and hashlib.sha256(data).hexdigest() == SHA, 'expected pinned node115')
     return _analyze(data)
@@ -233,8 +251,7 @@ def _analyze(data):
                 'element predicate is not the non-finite test')
     gate_report = gate._analyze(data)
     _, fs, _ = gate.fde_extents(data)
-    fde = next((f for f in fs if (f['start'], f['end']) == CALLEE), None)
-    require(fde is not None, 'callee FDE changed')
+    fde = _unique_fde(fs, CALLEE, 'callee')
     raw = code(data, CALLEE[0], CALLEE[1]-CALLEE[0])
     require(hashlib.sha256(raw).hexdigest() == CALLEE_SHA, 'callee body changed')
     records = {}
