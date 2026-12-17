@@ -867,6 +867,13 @@ impl NodeEngine {
         self.ledgers.vaults.leading(leader)
     }
 
+    pub(crate) fn user_vault_equities(
+        &self,
+        user: &[u8; 20],
+    ) -> Result<Vec<info_api::response::extended::UserVaultEquityEntry>, &'static str> {
+        self.ledgers.vaults.equities(user, &self.ledgers.perps, &self.ledgers.spot)
+    }
+
     pub fn display_name(&self, user: &[u8; 20]) -> Option<&str> {
         self.ledgers.settings.names.get(user).map(String::as_str)
     }
@@ -2158,3 +2165,6 @@ impl ConsensusHook for StrictConsensusHook {
 
 #[cfg(test)]
 mod leading_vaults_tests;
+
+#[cfg(test)]
+mod user_vault_equities_tests;

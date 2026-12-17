@@ -1,0 +1,98 @@
+ISOLATION a exit 0
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 complete_FDE 0x2e505e0 23 body 0fb607488d0d76356003488b04c148ffc7488b4020ffe0
+0x2e505e0 0fb607 movzx eax, byte ptr [rdi]
+0x2e505e3 488d0d76356003 lea rcx, [rip + 0x3603576]
+0x2e505ea 488b04c1 mov rax, qword ptr [rcx + rax*8]
+0x2e505ee 48ffc7 inc rdi
+0x2e505f1 488b4020 mov rax, qword ptr [rax + 0x20]
+0x2e505f5 ffe0 jmp rax
+target_tag 0 InvalidStatusCode vtable 0x6453838 Display 0x2e50bc0
+target_tag 1 InvalidMethod vtable 0x64538b0 Display 0x2e50b80
+target_tag 2 InvalidUri vtable 0x6453928 Display 0x2e4fae0
+target_tag 3 InvalidUriParts vtable 0x64539a0 Display 0x2e4fb10
+target_tag 4 InvalidHeaderName vtable 0x6453a18 Display 0x2e54510
+target_tag 5 InvalidHeaderValue vtable 0x6453a90 Display 0x2e54da0
+target_tag 6 MaxSizeReached vtable 0x6453b08 Display 0x2e549d0
+PASS all seven target dispatch paths: selected Display, payload +1, unchanged formatter
+rustc rustc 1.95.0 (59807616e 2026-04-14)
+python Python 3.12.3
+binutils GNU objdump (GNU Binutils for Ubuntu) 2.42
+capstone 5.0.7
+pyelftools 0.33
+candidate_complete_symbol 23 body 0fb60748ffc7488b0d53020400488b04c1488b4020ffe0 raw_equal False
+candidate 0fb607 movzx eax, byte ptr [rdi]
+candidate 48ffc7 inc rdi
+candidate 488b0d53020400 mov rcx, qword ptr [rip + 0x40253]
+candidate 488b04c1 mov rax, qword ptr [rcx + rax*8]
+candidate 488b4020 mov rax, qword ptr [rax + 0x20]
+candidate ffe0 jmp rax
+PASS static dispatch semantics; byte identity NOT established; no byte masks
+running 2 tests
+test tests::all_tags_and_payload_boundaries ... ok
+test tests::callback_error_propagates ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+natural_enum_model pic complete_section 21 raw 0fb607488d0d000000004863048148ffc7ff640820 raw_equal False
+natural_enum_model static complete_section 20 raw 0fb607488b04c50000000048ffc7488b4020ffe0 raw_equal False
+compiled_alternative Debug_slot length 23 raw 0fb60748ffc7488b0d53020400488b04c1488b4018ffe0
+REJECTED Debug_slot
+compiled_alternative payload_plus_two length 24 raw 0fb6074883c702488b0d52020400488b04c1488b4020ffe0
+REJECTED payload_plus_two
+compiled_alternative swapped_status_method length 23 raw 0fb60748ffc7488b0d53020400488b04c1488b4020ffe0
+REJECTED swapped_status_method
+REJECTED target_wrong_vtable_slot
+REJECTED target_increment_wrong_argument
+REJECTED truncated_body
+REJECTED corrupt_table_entry
+REJECTED wrong_digest
+REJECTED wrong_FDE_extent
+PASS ownership/dispatch replay; callbacks modeled, target never executed; version unresolved
+ISOLATION different-absolute-path-b exit 0
+target a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 complete_FDE 0x2e505e0 23 body 0fb607488d0d76356003488b04c148ffc7488b4020ffe0
+0x2e505e0 0fb607 movzx eax, byte ptr [rdi]
+0x2e505e3 488d0d76356003 lea rcx, [rip + 0x3603576]
+0x2e505ea 488b04c1 mov rax, qword ptr [rcx + rax*8]
+0x2e505ee 48ffc7 inc rdi
+0x2e505f1 488b4020 mov rax, qword ptr [rax + 0x20]
+0x2e505f5 ffe0 jmp rax
+target_tag 0 InvalidStatusCode vtable 0x6453838 Display 0x2e50bc0
+target_tag 1 InvalidMethod vtable 0x64538b0 Display 0x2e50b80
+target_tag 2 InvalidUri vtable 0x6453928 Display 0x2e4fae0
+target_tag 3 InvalidUriParts vtable 0x64539a0 Display 0x2e4fb10
+target_tag 4 InvalidHeaderName vtable 0x6453a18 Display 0x2e54510
+target_tag 5 InvalidHeaderValue vtable 0x6453a90 Display 0x2e54da0
+target_tag 6 MaxSizeReached vtable 0x6453b08 Display 0x2e549d0
+PASS all seven target dispatch paths: selected Display, payload +1, unchanged formatter
+rustc rustc 1.95.0 (59807616e 2026-04-14)
+python Python 3.12.3
+binutils GNU objdump (GNU Binutils for Ubuntu) 2.42
+capstone 5.0.7
+pyelftools 0.33
+candidate_complete_symbol 23 body 0fb60748ffc7488b0d53020400488b04c1488b4020ffe0 raw_equal False
+candidate 0fb607 movzx eax, byte ptr [rdi]
+candidate 48ffc7 inc rdi
+candidate 488b0d53020400 mov rcx, qword ptr [rip + 0x40253]
+candidate 488b04c1 mov rax, qword ptr [rcx + rax*8]
+candidate 488b4020 mov rax, qword ptr [rax + 0x20]
+candidate ffe0 jmp rax
+PASS static dispatch semantics; byte identity NOT established; no byte masks
+running 2 tests
+test tests::all_tags_and_payload_boundaries ... ok
+test tests::callback_error_propagates ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+natural_enum_model pic complete_section 21 raw 0fb607488d0d000000004863048148ffc7ff640820 raw_equal False
+natural_enum_model static complete_section 20 raw 0fb607488b04c50000000048ffc7488b4020ffe0 raw_equal False
+compiled_alternative Debug_slot length 23 raw 0fb60748ffc7488b0d53020400488b04c1488b4018ffe0
+REJECTED Debug_slot
+compiled_alternative payload_plus_two length 24 raw 0fb6074883c702488b0d52020400488b04c1488b4020ffe0
+REJECTED payload_plus_two
+compiled_alternative swapped_status_method length 23 raw 0fb60748ffc7488b0d53020400488b04c1488b4020ffe0
+REJECTED swapped_status_method
+REJECTED target_wrong_vtable_slot
+REJECTED target_increment_wrong_argument
+REJECTED truncated_body
+REJECTED corrupt_table_entry
+REJECTED wrong_digest
+REJECTED wrong_FDE_extent
+PASS ownership/dispatch replay; callbacks modeled, target never executed; version unresolved

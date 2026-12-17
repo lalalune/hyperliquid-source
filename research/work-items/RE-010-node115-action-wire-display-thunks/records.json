@@ -1,0 +1,162 @@
+{
+ "schema_version": 1,
+ "packet": "RE-010-node115-action-wire-display-thunks",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "records": [
+  {
+   "id": "node115-action-wire-display-thunks-4228d60",
+   "label": "action-wire error Display argument formatter, write!(f, '{}', *self.0) for a reference to String (0x4228d60)",
+   "component": "action-wire",
+   "start": 69373280,
+   "end": 69373334,
+   "symbol": "_ZN56_$LT$display_thunks..S$u20$as$u20$core..fmt..Display$GT$3fmt17h5af137d91509ad63E",
+   "target_body_sha256": "eb3e7bd732b67ce8520a8390959c5d4ac2ede73c89eef5631f0da991b7ab0eeb",
+   "source_body_sha256": "c3aaf2f41bacbce0fa96eb72bd915d95c7f1f54f02f7448469e74d571238fb0f",
+   "comparison": {
+    "bytes": 54,
+    "raw_equal_bytes": 42,
+    "relocation_bytes": 12,
+    "equal_non_relocation_bytes": 42
+   },
+   "relocations": [
+    {
+     "offset": 15,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".text._RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+     "target": "0x41d5360"
+    },
+    {
+     "offset": 34,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".Lanon.d7d2a9f60872872138892b944d84a817.0",
+     "data": "c000",
+     "target": "0x43b857"
+    },
+    {
+     "offset": 45,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write",
+     "target": "0x64df6f0"
+    }
+   ],
+   "source_offset": 0
+  },
+  {
+   "id": "node115-action-wire-display-thunks-4228de0",
+   "label": "action-wire error Display argument formatter, write!(f, '{}', *self.0) for a reference to NonZeroU32 (0x4228de0)",
+   "component": "action-wire",
+   "start": 69373408,
+   "end": 69373462,
+   "symbol": "_ZN56_$LT$display_thunks..U$u20$as$u20$core..fmt..Display$GT$3fmt17h0cfbed6e348c2c23E",
+   "target_body_sha256": "27d6f5256db0f01382ddc65c6b5cf8eb646364c1a75e746cfa8bbf8d250fd8da",
+   "source_body_sha256": "c3aaf2f41bacbce0fa96eb72bd915d95c7f1f54f02f7448469e74d571238fb0f",
+   "comparison": {
+    "bytes": 54,
+    "raw_equal_bytes": 43,
+    "relocation_bytes": 12,
+    "equal_non_relocation_bytes": 42
+   },
+   "relocations": [
+    {
+     "offset": 15,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".text._ZN75_$LT$core..num..nonzero..NonZero$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17h911ead94c435df72E",
+     "target": "0x4304280"
+    },
+    {
+     "offset": 34,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".Lanon.d7d2a9f60872872138892b944d84a817.0",
+     "data": "c000",
+     "target": "0x43b857"
+    },
+    {
+     "offset": 45,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCsgEmfK2I1SDS_4core3fmt5write",
+     "target": "0x64df6f0"
+    }
+   ],
+   "source_offset": 54
+  },
+  {
+   "id": "node115-action-wire-display-thunks-41d5360",
+   "label": "alloc (rustc 1.95.0 sysroot) <String as core::fmt::Display>::fmt (0x41d5360)",
+   "component": "foundation",
+   "start": 69030752,
+   "end": 69030772,
+   "symbol": "_RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt",
+   "target_body_sha256": "0fdbea030f067612c27b7d6b5f059bf3cf7379f3c8eda8193d5ab81fd4bed30d",
+   "source_body_sha256": "f6343f71ce61024403d80a981d5b35359c2c30c76c74ece17baa31374d0c334b",
+   "comparison": {
+    "bytes": 20,
+    "raw_equal_bytes": 16,
+    "relocation_bytes": 4,
+    "equal_non_relocation_bytes": 16
+   },
+   "relocations": [
+    {
+     "offset": 16,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter3pad",
+     "target": "0x64df720"
+    }
+   ],
+   "dependency": "rust-alloc",
+   "source_offset": 108
+  },
+  {
+   "id": "node115-action-wire-display-thunks-4304280",
+   "label": "core (rustc 1.95.0 sysroot) <NonZero<u32> as core::fmt::Display>::fmt, local instance (0x4304280)",
+   "component": "foundation",
+   "start": 70271616,
+   "end": 70271862,
+   "symbol": "_ZN75_$LT$core..num..nonzero..NonZero$LT$T$GT$$u20$as$u20$core..fmt..Display$GT$3fmt17h911ead94c435df72E",
+   "target_body_sha256": "b0e34c88049e615a01c33c9e7359a604782a4bbeed430f890e8834d79c542f45",
+   "source_body_sha256": "cdfeed5b8983aeaa8b1dec3c8e659bff70f5afc0ca0cd78b9ff74bd0ed449af5",
+   "comparison": {
+    "bytes": 246,
+    "raw_equal_bytes": 238,
+    "relocation_bytes": 8,
+    "equal_non_relocation_bytes": 238
+   },
+   "relocations": [
+    {
+     "offset": 14,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": "anon.58baeeae7d5fe476157d296c9f08f803.147.llvm.5844774155465566772",
+     "target": "0x46ea12"
+    },
+    {
+     "offset": 228,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvMsa_NtCsgEmfK2I1SDS_4core3fmtNtB5_9Formatter12pad_integral",
+     "target": "0x64dfa00"
+    }
+   ],
+   "dependency": "rust-core",
+   "source_offset": 128
+  }
+ ]
+}

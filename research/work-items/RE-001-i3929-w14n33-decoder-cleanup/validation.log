@@ -1,0 +1,51 @@
+Focused regression:
+
+[1/1] test_bincode_fork_cross_cgu_identity_115.py
+test_records_schema_and_manifest (test_bincode_fork_cross_cgu_identity_115.TestBincodeForkCrossCguIdentity115.test_records_schema_and_manifest) ... ok
+test_verify_script_and_negative_controls (test_bincode_fork_cross_cgu_identity_115.TestBincodeForkCrossCguIdentity115.test_verify_script_and_negative_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 17.064s
+
+OK
+
+Isolated unittest discovery: 1 files attempted; 0 failed.
+
+Repository verification:
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 10842 evidence-packet manifests and 79520 entries (1 grandfathered rows reference no committed file).
+
+Static replay:
+{
+  "result": "PASS",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "full_fdes_inspected": 4,
+  "new_registered_bytes": 0,
+  "live_registry_overlaps": {
+    "0x232dae0": [],
+    "0x2325ab0": [],
+    "0x22fb580": [],
+    "0x22ff460": []
+  },
+  "rejected_controls": [
+    "target-byte",
+    "semantic-operand-0x2325ae0",
+    "semantic-operand-0x22ff478",
+    "semantic-operand-0x22ff467",
+    "semantic-operand-0x22ff49c",
+    "missing-unwind-cleanup",
+    "skip-second-member-on-unwind"
+  ]
+}

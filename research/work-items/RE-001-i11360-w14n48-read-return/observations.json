@@ -1,0 +1,80 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "fde": [
+    "0x5a60a50",
+    "0x5a61e38"
+  ],
+  "fde_sha256": "540390760e4360efd444c06270a6d20e97432861e5230991093cb886e5530f3f",
+  "release_slot": {
+    "slot": "0x64df4a0",
+    "relative_addend": "0x635de30"
+  },
+  "tools": {
+    "tools/x86_115.py": "9bcfa7339e2ba137e47f7be9172dc14fd22a135e5352e9647961a9e97b346a0f",
+    "tools/elf_index.py": "3d780f5cc46ff30bd643ca117c6185855b3367f718b4329a8e30adf8d13fea03",
+    "tools/fde_extents.py": "d0e245719151e784a0eba1c7dfe3e424362610797ce3b3c71516fc517da47bb2"
+  },
+  "windows": [
+    {
+      "start": "0x5a61239",
+      "end": "0x5a6127c",
+      "offset": "0x5a60239",
+      "sha256": "f66329dc76142cf96747843a0e1ffd2ac25bba048d3ea55b1e2fb76f033aeb2d",
+      "instructions": [
+        "5a61239 4c89442450 mov qword ptr [rsp + 0x50], r8",
+        "5a6123e 4c8dbb500e0000 lea r15, [rbx + 0xe50]",
+        "5a61245 488dbc24f0000000 lea rdi, [rsp + 0xf0]",
+        "5a6124d 4c89fe mov rsi, r15",
+        "5a61250 488b542440 mov rdx, qword ptr [rsp + 0x40]",
+        "5a61255 e836310500 call 0x5ab4390",
+        "5a6125a 48bd0000000000000080 movabs rbp, 0x8000000000000000",
+        "5a61264 4c8bb424f0000000 mov r14, qword ptr [rsp + 0xf0]",
+        "5a6126c 488d4501 lea rax, [rbp + 1]",
+        "5a61270 4939c6 cmp r14, rax",
+        "5a61273 7556 jne 0x5a612cb",
+        "5a61275 41c6042403 mov byte ptr [r12], 3",
+        "5a6127a b003 mov al, 3"
+      ]
+    },
+    {
+      "start": "0x5a612cb",
+      "end": "0x5a6130f",
+      "offset": "0x5a602cb",
+      "sha256": "b67d550a08f15e3d3cb3c7fc1b5bc310bd31a61cab398d8de3c3ae0e715a91d7",
+      "instructions": [
+        "5a612cb 4c89642430 mov qword ptr [rsp + 0x30], r12",
+        "5a612d0 4c897c2428 mov qword ptr [rsp + 0x28], r15",
+        "5a612d5 4c8bbc24f8000000 mov r15, qword ptr [rsp + 0xf8]",
+        "5a612dd 4c8ba42400010000 mov r12, qword ptr [rsp + 0x100]",
+        "5a612e5 0fb683980e0000 movzx eax, byte ptr [rbx + 0xe98]",
+        "5a612ec 83f805 cmp eax, 5",
+        "5a612ef 0f8413010000 je 0x5a61408",
+        "5a612f5 83f803 cmp eax, 3",
+        "5a612f8 750c jne 0x5a61306",
+        "5a612fa 488dbba00e0000 lea rdi, [rbx + 0xea0]",
+        "5a61301 e81a5efeff call 0x5a47120",
+        "5a61306 4939ee cmp r14, rbp",
+        "5a61309 0f8530010000 jne 0x5a6143f"
+      ]
+    },
+    {
+      "start": "0x5a61408",
+      "end": "0x5a6143f",
+      "offset": "0x5a60408",
+      "sha256": "13310d79a2e131e4c1f3c64cf4d00ad37f61d9460e6824ffc0ad10161f05f81f",
+      "instructions": [
+        "5a61408 488dbbd80e0000 lea rdi, [rbx + 0xed8]",
+        "5a6140f e8dc4efeff call 0x5a462f0",
+        "5a61414 488bb3b00e0000 mov rsi, qword ptr [rbx + 0xeb0]",
+        "5a6141b 4885f6 test rsi, rsi",
+        "5a6141e 740f je 0x5a6142f",
+        "5a61420 488bbbb80e0000 mov rdi, qword ptr [rbx + 0xeb8]",
+        "5a61427 31d2 xor edx, edx",
+        "5a61429 ff1571e0a700 call qword ptr [rip + 0xa7e071]",
+        "5a6142f c683990e000000 mov byte ptr [rbx + 0xe99], 0",
+        "5a61436 4939ee cmp r14, rbp",
+        "5a61439 0f84d0feffff je 0x5a6130f"
+      ]
+    }
+  ]
+}
