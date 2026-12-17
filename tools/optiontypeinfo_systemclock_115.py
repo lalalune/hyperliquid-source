@@ -39,9 +39,11 @@ _MASK64 = (1 << 64) - 1
 
 
 def _is_null_qword(value):
-    # Pointer qwords (Status state, shared_ptr obj/control blocks,
-    # std::function member/manager, destination slot and clock name)
-    # read an exact integer wrapping to zero as the same null as None.
+    # Pointer qwords the target actually tests (Status state,
+    # shared_ptr obj/control blocks, std::function managers and the
+    # second clock name) read an exact-int spelling wrapping to 0 as
+    # the same null as None; opaque tokens stay live. Required storage
+    # and inline members are not normalized.
     return value is None or (type(value) is int
                              and value & _MASK64 == 0)
 
@@ -161,9 +163,12 @@ def copy_record(out, src):
     members = ("+0x08", "+0x28", "+0x48", "+0x68", "+0x88")
     for m in members:
         out[m] = {"functor": None, "manager": None, "invoker": None}
-        src_member = src.get(m)
-        if (not _is_null_qword(src_member)
-                and not _is_null_qword(src_member.get("manager"))):
+        # Each source member is inline record storage, not a pointer the
+        # helper tests. Its manager qword is read directly at 0x5e332de,
+        # 0x5e3330e, 0x5e3334a, 0x5e33386 and 0x5e333c5; only that manager
+        # is null-tested (first at 0x5e332ee).
+        src_member = src[m]
+        if not _is_null_qword(src_member.get("manager")):
             manager(2)
             out[m] = dict(src_member)
     out["+0xa8"] = src["+0xa8"]
@@ -273,7 +278,8 @@ class SharedPtr:
 class Clock:
     """A SystemClock object as the create host sees it.
 
-    name_70: the name vtable slot 0x70 returns (or None).
+    name_70: the name vtable slot 0x70 returns; the default predicate
+        requires it to be valid for strlen, with no intervening null test.
     name_90: the name vtable slot 0x90 returns (or None).
     predicate_80: what vtable slot 0x80 returns for a name, or
         None when the slot equals the default implementation
@@ -348,11 +354,13 @@ def default_slot_0x80_predicate(clock, name_string):
     input equals the clock's slot-0x70 name (strlen + memcmp) or,
     failing that, its slot-0x90 name (null -> False; strlen +
     memcmp); otherwise False. The create host inlines exactly this
-    logic when the clock's slot 0x80 is this default.
+    logic when the clock's slot 0x80 is this default. Slot 0x70 is
+    called at 0x5d2e792 and its result goes directly to strlen at
+    0x5d2e79f; only the slot-0x90 result has a null test (0x5d2e7b9).
     """
     if len(name_string) == 0:
         return False
-    if not _is_null_qword(clock.name_70) and name_string == clock.name_70:
+    if name_string == clock.name_70:
         return True
     if not _is_null_qword(clock.name_90) and name_string == clock.name_90:
         return True
@@ -367,10 +375,9 @@ def default_slot_0x90_name():
 
 
 def _reset_slot(slot, selector_zero, dispose_fn):
-    # Both 0x5fd4c99 and 0x5fd494b zero all 16 bytes before
-    # checking the old control block. The slot itself is required.
-    if _is_null_qword(slot):
-        raise ValueError("missing shared_ptr destination")
+    # The destination is dereferenced unconditionally. Both 0x5fd4c99
+    # and 0x5fd494b zero all 16 bytes before the old-control tests at
+    # 0x5fd4c9c and 0x5fd4950 respectively.
     control = slot.control
     slot.obj = None
     slot.control = None

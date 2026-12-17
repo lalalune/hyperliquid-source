@@ -247,6 +247,10 @@ pub fn extract_l1_effects(
             && log.topics.first() == Some(&RECEIVED_TOPIC)
         {
             if let Ok(r) = decode_received(&log.topics, &log.data) {
+                // #115 0x421023b skips native conversion for a zero amount.
+                if r.amount == [0; 32] {
+                    continue;
+                }
                 out.push(L1Effect::HypeReceived { tx_index, user: r.user, amount: r.amount });
             }
         }

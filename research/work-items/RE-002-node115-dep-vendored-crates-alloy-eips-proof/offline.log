@@ -1,0 +1,36 @@
+RE-002 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x43eabc src/eip7840.rs 10 126:9 138:36 147:33 147:49 149:13
+0x43eafc src/eip1559/helpers.rs 10 125:13 129:21 129:40 130:27 138:17 138:37 139:23 24:13
+0x445b23 src/eip2718.rs 1 297:13
+0x448a4a src/eip4844/mod.rs 3 491:5
+caller 2a1fd20 call 2a2143a xor r9d, r9d | mov ecx, 8 | mov r10d, 2 | mov rbx, qword ptr [rbp] | cmp rbx, 1 | jne 0x2a21444 | mov rdx, qword ptr [r12 - 0x3d8] | mov rsi, qword ptr [r12 - 0x1b8] | mov rdi, qword ptr [r12 - 0x1b0] | push r9 | push r10 | call qword ptr [rip + 0x3abe420] | add rsp, 0x10 | xor r14d, r14d | test bl, bl | cmovne r14, rax
+caller 2a4bed0 call 2a4bff1 mov rax, qword ptr [rbx + 0xb00] | mov r13d, 0x5f5e100 | cmp dword ptr [rax + 0x3ef0], 1 | jne 0x2a4c00b | mov rdx, qword ptr [rax + 0x3ef8] | mov rsi, qword ptr [rax + 0x4118] | mov rdi, qword ptr [rax + 0x4120] | mov ecx, 8 | xor r8d, r8d | push 0 | push 2 | call qword ptr [rip + 0x3a93869] | add rsp, 0x10 | cmp rax, 0x5f5e101 | mov r13d, 0x5f5e100 | cmovae r13, rax
+caller 2a4bed0 call 2a4c120 mov rax, qword ptr [rbx + 0xb00] | mov r13d, 0x5f5e100 | cmp dword ptr [rax + 0x3ef0], 1 | jne 0x2a4c13a | mov rdx, qword ptr [rax + 0x3ef8] | mov rsi, qword ptr [rax + 0x4118] | mov rdi, qword ptr [rax + 0x4120] | mov ecx, 8 | xor r8d, r8d | push 0 | push 2 | call qword ptr [rip + 0x3a9373a] | add rsp, 0x10 | cmp rax, 0x5f5e101 | mov r13d, 0x5f5e100 | cmovae r13, rax
+caller 2a53630 call 2a53751 mov rax, qword ptr [rbx + 0xb00] | mov r13d, 0x5f5e100 | cmp dword ptr [rax + 0x3b40], 1 | jne 0x2a5376b | mov rdx, qword ptr [rax + 0x3b48] | mov rsi, qword ptr [rax + 0x3d68] | mov rdi, qword ptr [rax + 0x3d70] | mov ecx, 8 | xor r8d, r8d | push 0 | push 2 | call qword ptr [rip + 0x3a8c109] | add rsp, 0x10 | cmp rax, 0x5f5e101 | mov r13d, 0x5f5e100 | cmovae r13, rax
+caller 2a53630 call 2a53880 mov rax, qword ptr [rbx + 0xb00] | mov r13d, 0x5f5e100 | cmp dword ptr [rax + 0x3b40], 1 | jne 0x2a5389a | mov rdx, qword ptr [rax + 0x3b48] | mov rsi, qword ptr [rax + 0x3d68] | mov rdi, qword ptr [rax + 0x3d70] | mov ecx, 8 | xor r8d, r8d | push 0 | push 2 | call qword ptr [rip + 0x3a8bfda] | add rsp, 0x10 | cmp rax, 0x5f5e101 | mov r13d, 0x5f5e100 | cmovae r13, rax
+caller 41f9d50 call 41fa02c mov r14, qword ptr [rcx - 0x10] | jmp 0x41fa015 | xor r15d, r15d | xor eax, eax | mov rdi, qword ptr [rsp + 8] | mov rsi, qword ptr [rsp] | mov rdx, qword ptr [rsp + 0x40] | mov rcx, rbx | mov r8, r15 | push rax | push r14 | call qword ptr [rip + 0x22e582e] | add rsp, 0x10 | mov rdx, rax | mov eax, 1 | add rsp, 0x78
+caller 42131e0 call 4213204 cmp dword ptr [rdi], 1 | jne 0x421321f | push rax | mov rdx, qword ptr [rdi + 8] | mov rsi, qword ptr [rdi + 0x228] | mov rdi, qword ptr [rdi + 0x230] | mov ecx, 8 | xor r8d, r8d | push 0 | push 2 | call qword ptr [rip + 0x22cc656] | add rsp, 0x10 | cmp rax, 0x5f5e101 | mov ecx, 0x5f5e100 | cmovb rax, rcx | pop rcx | ret | mov eax, 0x5f5e100 | ret
+caller 433dc40 call 433e5c6 mov byte ptr [rsp + 0x433], 0 | mov ecx, 0x5f5e100 | cmp dword ptr [r15 + rax], 1 | jne 0x433e5df | mov rdx, qword ptr [r15 + rax + 8] | mov rsi, qword ptr [r15 + rax + 0x228] | mov rdi, qword ptr [r15 + rax + 0x230] | mov ecx, 8 | xor r8d, r8d | push 0 | push 2 | call qword ptr [rip + 0x21a1294] | add rsp, 0x10 | cmp rax, 0x5f5e101 | mov ecx, 0x5f5e100 | cmovae rcx, rax
+helper sha256 843975c0505fbe52f15d6572a4081af7f001525076e4be7a0ef305aa9849f064
+rustc 1.95.0 (59807616e 2026-04-14)
+FDE 0x143e6d0 33c74392f60151ae171b5ce750b2ce3f1b8e54e8ec468e1dbb2c84765e13def6 raw equal 490 of 558 masked 68
++052 call 64dfaf8 __udivti3 -> 0x63efec0
++107 call 64dfaf8 __udivti3 -> 0x63efec0
++131 lea 63f5490 location 125:13
++137 call 64df520 _add_overflow -> 0x1681da0
++1cb call 64dfaf8 __udivti3 -> 0x63efec0
++1e3 lea 63f5448 location 129:40
++1e9 call 64df848 _sub_overflow -> 0x1681e40
++1f0 lea 63f5400 location 138:37
++1f6 call 64df848 _sub_overflow -> 0x1681e40
++1fd lea 63f5478 location 130:27
++203 call 64df870 _mul_overflow -> 0x1681dc0
++20a lea 63f5418 location 139:23
++210 call 64df870 _mul_overflow -> 0x1681dc0
++217 lea 63f5460 location 129:21
++21d call 64df878 _div_by_zero -> 0x1681d60
++224 lea 63f5430 location 138:17
++22a call 64df878 _div_by_zero -> 0x1681d60
+instructions 154 local branches 13
+rejected corrupt body
+rejected corrupt call binding

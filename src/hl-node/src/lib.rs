@@ -5,6 +5,7 @@ pub mod agents;
 pub mod block_actions;
 mod bridge_ledger;
 mod checkpoint_dir;
+pub mod checkpoint_root;
 pub mod clearinghouse_state;
 pub mod cli;
 mod delegation;

@@ -1,0 +1,1327 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_symbol": "_ZN5probe15recovered_range17h9e3b0440b37e96a0E",
+  "build": [
+    "rustc",
+    "+1.95.0",
+    "--crate-type=lib",
+    "--edition=2021",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "overflow-checks=on",
+    "-C",
+    "codegen-units=16",
+    "-C",
+    "llvm-args=-simplifycfg-sink-common=false",
+    "--emit=obj",
+    "research/work-items/RE-007-i3916-risk-rebuild-range-abi/probe.rs"
+  ],
+  "compiler": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2\n",
+  "capstone": "5.0.7",
+  "input_sources": {
+    "research/work-items/RE-007-i3916-risk-rebuild-range-abi/probe.rs": "33a1f76b045f0d0304892d4c7232e38c858e2854c7eb0d7251cf1a959180fd23",
+    "src/clearinghouse/src/margin_tiers.rs": "0cfb3fbf9e6bc94cb6320bcadb9f26af9760a0efc4002e3ad2d9f32d39a65d07",
+    "research/work-items/RE-007-node115-margin-consumers/verify.py": "63a790c043504814bf9c8d3e82cc296fe3064fa6b0e622ef579196db932abe39"
+  },
+  "target_fde": {
+    "fde": 15030000,
+    "cie": 13266648,
+    "start": 63799504,
+    "end": 63799954,
+    "lsda": null
+  },
+  "source_length": 437,
+  "target_length": 450,
+  "full_comparison": "extent-mismatch",
+  "source_sha256": "78ffd64feb043c257e9191e8c78f2ea72ab2ed6a179cbd62187c019d9f36ac9a",
+  "target_sha256_body": "b8332f78b660b2e691168968bb52c36f87b136594b368ac2576a82d056332c6a",
+  "prefix_equal_bytes": 35,
+  "store_permutation": {
+    "source_start": 378,
+    "target_start": 391,
+    "length": 23,
+    "stores": [
+      "qword ptr [rbx + 0x10], rsi",
+      "qword ptr [rbx + 0x18], rax",
+      "qword ptr [rbx + 0x20], rcx",
+      "qword ptr [rbx + 8], rdx",
+      "qword ptr [rbx], 1"
+    ]
+  },
+  "suffix": {
+    "source_start": 87,
+    "target_start": 100,
+    "bytes": 350,
+    "raw_equal_bytes": 304,
+    "relocation_bytes": 28,
+    "non_relocation_bytes": 322,
+    "equal_non_relocation_bytes": 300,
+    "raw_equal": false,
+    "relocation_qualified": false,
+    "raw_difference_offsets": [
+      51,
+      52,
+      53,
+      54,
+      81,
+      82,
+      83,
+      135,
+      136,
+      137,
+      159,
+      160,
+      161,
+      181,
+      182,
+      183,
+      292,
+      293,
+      294,
+      295,
+      296,
+      297,
+      298,
+      299,
+      300,
+      301,
+      302,
+      303,
+      304,
+      305,
+      306,
+      307,
+      308,
+      309,
+      310,
+      311,
+      312,
+      313,
+      335,
+      336,
+      337,
+      338,
+      346,
+      347,
+      348,
+      349
+    ],
+    "non_relocation_difference_offsets": [
+      292,
+      293,
+      294,
+      295,
+      296,
+      297,
+      298,
+      299,
+      300,
+      301,
+      302,
+      303,
+      304,
+      305,
+      306,
+      307,
+      308,
+      309,
+      310,
+      311,
+      312,
+      313
+    ]
+  },
+  "source_guard": {
+    "body_entry": 87,
+    "empty_entry": 255,
+    "edges": [
+      [
+        38,
+        69,
+        "je",
+        9
+      ],
+      [
+        72,
+        87,
+        "je",
+        3
+      ],
+      [
+        72,
+        74,
+        "otherwise",
+        6
+      ],
+      [
+        81,
+        255,
+        "ja",
+        2
+      ],
+      [
+        81,
+        87,
+        "otherwise",
+        4
+      ],
+      [
+        38,
+        40,
+        "otherwise",
+        18
+      ],
+      [
+        43,
+        87,
+        "jne",
+        9
+      ],
+      [
+        43,
+        45,
+        "otherwise",
+        9
+      ],
+      [
+        48,
+        74,
+        "je",
+        3
+      ],
+      [
+        81,
+        255,
+        "ja",
+        1
+      ],
+      [
+        81,
+        87,
+        "otherwise",
+        2
+      ],
+      [
+        48,
+        50,
+        "otherwise",
+        6
+      ],
+      [
+        53,
+        87,
+        "jne",
+        3
+      ],
+      [
+        53,
+        55,
+        "otherwise",
+        3
+      ],
+      [
+        62,
+        87,
+        "jb",
+        1
+      ],
+      [
+        62,
+        64,
+        "otherwise",
+        2
+      ],
+      [
+        64,
+        255,
+        "always",
+        2
+      ]
+    ],
+    "accepted": [
+      [
+        0,
+        0,
+        -1
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        -1
+      ],
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        2,
+        -1
+      ],
+      [
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        1,
+        0,
+        -1
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        -1
+      ],
+      [
+        1,
+        2,
+        -1
+      ],
+      [
+        1,
+        2,
+        0
+      ],
+      [
+        1,
+        2,
+        1
+      ],
+      [
+        2,
+        0,
+        -1
+      ],
+      [
+        2,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        1
+      ],
+      [
+        2,
+        1,
+        -1
+      ],
+      [
+        2,
+        1,
+        0
+      ],
+      [
+        2,
+        1,
+        1
+      ],
+      [
+        2,
+        2,
+        -1
+      ],
+      [
+        2,
+        2,
+        0
+      ],
+      [
+        2,
+        2,
+        1
+      ]
+    ],
+    "rejected": [
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "guard_instructions": [
+      {
+        "offset": 35,
+        "hex": "4885ed",
+        "asm": "test rbp, rbp"
+      },
+      {
+        "offset": 38,
+        "hex": "741d",
+        "asm": "je 0x45"
+      },
+      {
+        "offset": 40,
+        "hex": "83fd01",
+        "asm": "cmp ebp, 1"
+      },
+      {
+        "offset": 43,
+        "hex": "752a",
+        "asm": "jne 0x57"
+      },
+      {
+        "offset": 45,
+        "hex": "4885c0",
+        "asm": "test rax, rax"
+      },
+      {
+        "offset": 48,
+        "hex": "7418",
+        "asm": "je 0x4a"
+      },
+      {
+        "offset": 50,
+        "hex": "83f801",
+        "asm": "cmp eax, 1"
+      },
+      {
+        "offset": 53,
+        "hex": "7520",
+        "asm": "jne 0x57"
+      },
+      {
+        "offset": 55,
+        "hex": "488b0e",
+        "asm": "mov rcx, qword ptr [rsi]"
+      },
+      {
+        "offset": 58,
+        "hex": "493b0c24",
+        "asm": "cmp rcx, qword ptr [r12]"
+      },
+      {
+        "offset": 62,
+        "hex": "7217",
+        "asm": "jb 0x57"
+      },
+      {
+        "offset": 64,
+        "hex": "e9ba000000",
+        "asm": "jmp 0xff"
+      },
+      {
+        "offset": 69,
+        "hex": "83f802",
+        "asm": "cmp eax, 2"
+      },
+      {
+        "offset": 72,
+        "hex": "740d",
+        "asm": "je 0x57"
+      },
+      {
+        "offset": 74,
+        "hex": "488b0e",
+        "asm": "mov rcx, qword ptr [rsi]"
+      },
+      {
+        "offset": 77,
+        "hex": "493b0c24",
+        "asm": "cmp rcx, qword ptr [r12]"
+      },
+      {
+        "offset": 81,
+        "hex": "0f87a8000000",
+        "asm": "ja 0xff"
+      }
+    ]
+  },
+  "target_guard": {
+    "body_entry": 100,
+    "empty_entry": 268,
+    "edges": [
+      [
+        39,
+        65,
+        "jne",
+        18
+      ],
+      [
+        68,
+        82,
+        "je",
+        6
+      ],
+      [
+        85,
+        100,
+        "je",
+        3
+      ],
+      [
+        85,
+        87,
+        "otherwise",
+        3
+      ],
+      [
+        94,
+        268,
+        "ja",
+        1
+      ],
+      [
+        94,
+        100,
+        "otherwise",
+        2
+      ],
+      [
+        68,
+        70,
+        "otherwise",
+        12
+      ],
+      [
+        73,
+        100,
+        "jne",
+        6
+      ],
+      [
+        73,
+        75,
+        "otherwise",
+        6
+      ],
+      [
+        78,
+        100,
+        "jne",
+        3
+      ],
+      [
+        78,
+        80,
+        "otherwise",
+        3
+      ],
+      [
+        80,
+        87,
+        "always",
+        3
+      ],
+      [
+        94,
+        268,
+        "ja",
+        1
+      ],
+      [
+        94,
+        100,
+        "otherwise",
+        2
+      ],
+      [
+        39,
+        41,
+        "otherwise",
+        9
+      ],
+      [
+        44,
+        87,
+        "je",
+        3
+      ],
+      [
+        94,
+        268,
+        "ja",
+        1
+      ],
+      [
+        94,
+        100,
+        "otherwise",
+        2
+      ],
+      [
+        44,
+        46,
+        "otherwise",
+        6
+      ],
+      [
+        49,
+        100,
+        "jne",
+        3
+      ],
+      [
+        49,
+        51,
+        "otherwise",
+        3
+      ],
+      [
+        58,
+        100,
+        "jb",
+        1
+      ],
+      [
+        58,
+        60,
+        "otherwise",
+        2
+      ],
+      [
+        60,
+        268,
+        "always",
+        2
+      ]
+    ],
+    "accepted": [
+      [
+        0,
+        0,
+        -1
+      ],
+      [
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        1,
+        -1
+      ],
+      [
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        2,
+        -1
+      ],
+      [
+        0,
+        2,
+        0
+      ],
+      [
+        0,
+        2,
+        1
+      ],
+      [
+        1,
+        0,
+        -1
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        1,
+        -1
+      ],
+      [
+        1,
+        2,
+        -1
+      ],
+      [
+        1,
+        2,
+        0
+      ],
+      [
+        1,
+        2,
+        1
+      ],
+      [
+        2,
+        0,
+        -1
+      ],
+      [
+        2,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        1
+      ],
+      [
+        2,
+        1,
+        -1
+      ],
+      [
+        2,
+        1,
+        0
+      ],
+      [
+        2,
+        1,
+        1
+      ],
+      [
+        2,
+        2,
+        -1
+      ],
+      [
+        2,
+        2,
+        0
+      ],
+      [
+        2,
+        2,
+        1
+      ]
+    ],
+    "rejected": [
+      [
+        0,
+        0,
+        1
+      ],
+      [
+        0,
+        1,
+        1
+      ],
+      [
+        1,
+        0,
+        1
+      ],
+      [
+        1,
+        1,
+        0
+      ],
+      [
+        1,
+        1,
+        1
+      ]
+    ],
+    "guard_instructions": [
+      {
+        "offset": 35,
+        "hex": "4883f801",
+        "asm": "cmp rax, 1"
+      },
+      {
+        "offset": 39,
+        "hex": "7518",
+        "asm": "jne 0x41"
+      },
+      {
+        "offset": 41,
+        "hex": "4885ed",
+        "asm": "test rbp, rbp"
+      },
+      {
+        "offset": 44,
+        "hex": "7429",
+        "asm": "je 0x57"
+      },
+      {
+        "offset": 46,
+        "hex": "83fd01",
+        "asm": "cmp ebp, 1"
+      },
+      {
+        "offset": 49,
+        "hex": "7531",
+        "asm": "jne 0x64"
+      },
+      {
+        "offset": 51,
+        "hex": "488b0e",
+        "asm": "mov rcx, qword ptr [rsi]"
+      },
+      {
+        "offset": 54,
+        "hex": "493b0c24",
+        "asm": "cmp rcx, qword ptr [r12]"
+      },
+      {
+        "offset": 58,
+        "hex": "7228",
+        "asm": "jb 0x64"
+      },
+      {
+        "offset": 60,
+        "hex": "e9cb000000",
+        "asm": "jmp 0x10c"
+      },
+      {
+        "offset": 65,
+        "hex": "4885ed",
+        "asm": "test rbp, rbp"
+      },
+      {
+        "offset": 68,
+        "hex": "740c",
+        "asm": "je 0x52"
+      },
+      {
+        "offset": 70,
+        "hex": "83fd01",
+        "asm": "cmp ebp, 1"
+      },
+      {
+        "offset": 73,
+        "hex": "7519",
+        "asm": "jne 0x64"
+      },
+      {
+        "offset": 75,
+        "hex": "4885c0",
+        "asm": "test rax, rax"
+      },
+      {
+        "offset": 78,
+        "hex": "7514",
+        "asm": "jne 0x64"
+      },
+      {
+        "offset": 80,
+        "hex": "eb05",
+        "asm": "jmp 0x57"
+      },
+      {
+        "offset": 82,
+        "hex": "83f802",
+        "asm": "cmp eax, 2"
+      },
+      {
+        "offset": 85,
+        "hex": "740d",
+        "asm": "je 0x64"
+      },
+      {
+        "offset": 87,
+        "hex": "488b0e",
+        "asm": "mov rcx, qword ptr [rsi]"
+      },
+      {
+        "offset": 90,
+        "hex": "493b0c24",
+        "asm": "cmp rcx, qword ptr [r12]"
+      },
+      {
+        "offset": 94,
+        "hex": "0f87a8000000",
+        "asm": "ja 0x10c"
+      }
+    ]
+  },
+  "relocations": [
+    {
+      "offset": 138,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E",
+      "target_offset": 151,
+      "target_destination": 56366240,
+      "role": "tree boundary search"
+    },
+    {
+      "offset": 168,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h654accb45a55860fE",
+      "target_offset": 181,
+      "target_destination": 72683232,
+      "role": "count through"
+    },
+    {
+      "offset": 222,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h1c9747bb8a9cb36cE",
+      "target_offset": 235,
+      "target_destination": 72683728,
+      "role": "count below"
+    },
+    {
+      "offset": 246,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17hcf72e22019faecadE",
+      "target_offset": 259,
+      "target_destination": 72683728,
+      "role": "count below"
+    },
+    {
+      "offset": 268,
+      "width": 4,
+      "kind": 4,
+      "addend": -4,
+      "symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17hc58199268e379ac9E",
+      "target_offset": 281,
+      "target_destination": 72683232,
+      "role": "count through"
+    },
+    {
+      "offset": 422,
+      "width": 4,
+      "kind": 2,
+      "addend": -4,
+      "symbol": "anon.a77b0b457922f7f88925859df4f2c52e.1.llvm.4722922591688241639",
+      "location_hex": "00000000000000004f00000000000000fc03000033000000",
+      "target_offset": 435,
+      "target_destination": 105402224,
+      "role": "deque range Location",
+      "path": "/rustc/59807616e1fa2540724bfbac14d7976d7e4a3860/library/core/src/slice/index.rs",
+      "line": 1020,
+      "column": 51,
+      "raw": "00000000000000004f00000000000000fc03000033000000"
+    },
+    {
+      "offset": 433,
+      "width": 4,
+      "kind": 9,
+      "addend": -4,
+      "symbol": "_RNvNtNtCsgEmfK2I1SDS_4core5slice5index16slice_index_fail",
+      "target_offset": 446,
+      "target_destination": 105772400,
+      "role": "slice bounds panic",
+      "relative_addend": 23599072,
+      "callee_fde": {
+        "fde": 13382076,
+        "cie": 13266648,
+        "start": 23599072,
+        "end": 23599272,
+        "lsda": null
+      }
+    }
+  ],
+  "helpers": [
+    {
+      "source_symbol": "_ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E",
+      "target_fde": {
+        "fde": 14541124,
+        "cie": 13266648,
+        "start": 56366240,
+        "end": 56367669,
+        "lsda": null
+      },
+      "bytes": 1429,
+      "sha256": "147f7c543063cd9de44cc13d9f0739d109b32ae7707fb0b81367d82e81cdb567",
+      "relocations": [
+        {
+          "offset": 97,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+        },
+        {
+          "offset": 113,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.dd40d823c5c5d4d7d02048788e736026.3"
+        },
+        {
+          "offset": 120,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.dd40d823c5c5d4d7d02048788e736026.4"
+        },
+        {
+          "offset": 131,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+        },
+        {
+          "offset": 138,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".rodata..Lanon.dd40d823c5c5d4d7d02048788e736026.0"
+        },
+        {
+          "offset": 145,
+          "width": 4,
+          "kind": 2,
+          "addend": -4,
+          "symbol": ".data.rel.ro..Lanon.dd40d823c5c5d4d7d02048788e736026.2"
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking9panic_fmt"
+        },
+        {
+          "offset": 247,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+        },
+        {
+          "offset": 270,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+        },
+        {
+          "offset": 397,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+        },
+        {
+          "offset": 431,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+        },
+        {
+          "offset": 451,
+          "width": 4,
+          "kind": 2,
+          "addend": 12,
+          "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+        },
+        {
+          "offset": 778,
+          "width": 4,
+          "kind": 2,
+          "addend": 28,
+          "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+        },
+        {
+          "offset": 956,
+          "width": 4,
+          "kind": 2,
+          "addend": 44,
+          "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+        },
+        {
+          "offset": 990,
+          "width": 4,
+          "kind": 2,
+          "addend": 44,
+          "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+        },
+        {
+          "offset": 1100,
+          "width": 4,
+          "kind": 2,
+          "addend": 44,
+          "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+        },
+        {
+          "offset": 1153,
+          "width": 4,
+          "kind": 2,
+          "addend": 44,
+          "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+        },
+        {
+          "offset": 1181,
+          "width": 4,
+          "kind": 2,
+          "addend": 44,
+          "symbol": ".rodata._ZN5alloc11collections5btree8navigate142_$LT$impl$u20$alloc..collections..btree..node..NodeRef$LT$BorrowType$C$K$C$V$C$alloc..collections..btree..node..marker..LeafOrInternal$GT$$GT$30find_leaf_edges_spanning_range17h0bb9d122ad3fe783E"
+        }
+      ],
+      "comparison": {
+        "bytes": 1429,
+        "raw_equal_bytes": 1357,
+        "relocation_bytes": 72,
+        "non_relocation_bytes": 1357,
+        "equal_non_relocation_bytes": 1357,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          97,
+          98,
+          99,
+          100,
+          113,
+          114,
+          115,
+          116,
+          120,
+          121,
+          122,
+          123,
+          131,
+          132,
+          133,
+          134,
+          138,
+          139,
+          140,
+          141,
+          145,
+          146,
+          147,
+          148,
+          156,
+          157,
+          158,
+          159,
+          247,
+          248,
+          249,
+          250,
+          270,
+          271,
+          272,
+          273,
+          397,
+          398,
+          399,
+          400,
+          431,
+          432,
+          433,
+          434,
+          451,
+          452,
+          453,
+          454,
+          778,
+          779,
+          780,
+          781,
+          956,
+          957,
+          958,
+          959,
+          990,
+          991,
+          992,
+          993,
+          1100,
+          1101,
+          1102,
+          1103,
+          1153,
+          1154,
+          1155,
+          1156,
+          1181,
+          1182,
+          1183,
+          1184
+        ],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "source_symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h654accb45a55860fE",
+      "target_fde": {
+        "fde": 15530732,
+        "cie": 13266648,
+        "start": 72683232,
+        "end": 72683460,
+        "lsda": null
+      },
+      "bytes": 228,
+      "sha256": "abc9154757cda13d6ece0c8ab302775315a91c2d764ffcf666a8cedf0a628eb8",
+      "relocations": [],
+      "comparison": {
+        "bytes": 228,
+        "raw_equal_bytes": 228,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 228,
+        "equal_non_relocation_bytes": 228,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "source_symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17h1c9747bb8a9cb36cE",
+      "target_fde": {
+        "fde": 15530772,
+        "cie": 13266648,
+        "start": 72683728,
+        "end": 72683954,
+        "lsda": null
+      },
+      "bytes": 226,
+      "sha256": "1c72125f3f61fa560d5bfff1366c23fe64bfd3adcc51401cb1f20e03c56605f1",
+      "relocations": [],
+      "comparison": {
+        "bytes": 226,
+        "raw_equal_bytes": 226,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 226,
+        "equal_non_relocation_bytes": 226,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "source_symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17hcf72e22019faecadE",
+      "target_fde": {
+        "fde": 15530772,
+        "cie": 13266648,
+        "start": 72683728,
+        "end": 72683954,
+        "lsda": null
+      },
+      "bytes": 226,
+      "sha256": "1c72125f3f61fa560d5bfff1366c23fe64bfd3adcc51401cb1f20e03c56605f1",
+      "relocations": [],
+      "comparison": {
+        "bytes": 226,
+        "raw_equal_bytes": 226,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 226,
+        "equal_non_relocation_bytes": 226,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      }
+    },
+    {
+      "source_symbol": "_ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$15partition_point17hc58199268e379ac9E",
+      "target_fde": {
+        "fde": 15530732,
+        "cie": 13266648,
+        "start": 72683232,
+        "end": 72683460,
+        "lsda": null
+      },
+      "bytes": 228,
+      "sha256": "abc9154757cda13d6ece0c8ab302775315a91c2d764ffcf666a8cedf0a628eb8",
+      "relocations": [],
+      "comparison": {
+        "bytes": 228,
+        "raw_equal_bytes": 228,
+        "relocation_bytes": 0,
+        "non_relocation_bytes": 228,
+        "equal_non_relocation_bytes": 228,
+        "raw_equal": true,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [],
+        "non_relocation_difference_offsets": []
+      }
+    }
+  ],
+  "callers": [
+    {
+      "fde": {
+        "fde": 18996356,
+        "cie": 17028612,
+        "start": 59462400,
+        "end": 59462825,
+        "lsda": 2948432
+      },
+      "pc": 59462445,
+      "hex": "e89e2d4200"
+    },
+    {
+      "fde": {
+        "fde": 18996416,
+        "cie": 17028612,
+        "start": 59462832,
+        "end": 59463155,
+        "lsda": 2948456
+      },
+      "pc": 59462877,
+      "hex": "e8ee2b4200"
+    }
+  ],
+  "negative_controls": [
+    "source guard 62",
+    "source guard 81",
+    "source wrong body boundary",
+    "target guard 58",
+    "target guard 94",
+    "target wrong body boundary",
+    "source byte 0",
+    "source byte 87",
+    "source byte 380",
+    "missing relocation",
+    "short source",
+    "short target",
+    "callee opcode 0x35c14a0",
+    "callee opcode 0x4550ee0",
+    "callee opcode 0x45510d0",
+    "through mapped to below"
+  ],
+  "limitations": [
+    "Full function remains unequal extent, 437 versus 450 bytes; no identity credit",
+    "The 27-state guard certificate assumes valid Bound tags and readable key values; it does not execute native code",
+    "Helper instruction matches reuse alloc recovery; internal helper relocations remain masked",
+    "Five independent output stores are permuted; byte differences are retained, never masked",
+    "Panic body, original Location reproduction, unwind tables and whole-ELF linking remain open",
+    "Disabling common-code sinking is a reconstruction option, not established original build provenance"
+  ]
+}

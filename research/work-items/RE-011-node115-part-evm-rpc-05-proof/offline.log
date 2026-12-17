@@ -1,0 +1,87 @@
+RE-011 #3922 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+FDE 0x1077a38 0x1700bd0 445 4110025406cfefbaaf3e6236a68e9d8f212d7024460e538fa5d60d635cd0e97f
+FDE 0x10784fc 0x1707010 1954 b903849f30c32d9a7eb967a61bd064afd4e4cc8d314b15744ccf31285bb07690
+FDE 0xcc8bbc 0x17006b0 775 f2720ba0e76fe67f12325e49fc53c335bb2049ea61da3815e06b5c7852b83d0c
+FDE 0xcc8b04 0x1700040 391 0f0a6e5198b3c70119cc805ab2e1e6bd9123cd124c71703ac58d3d7abc7b8827
+1700c1f call 0x1707010
+1707092 cmp esi, 0x7b
+1707095 jne 0x1707672
+1707681 call 0x17006b0
+1707686 jmp 0x1707628
+170762e call 0x173ed60
+17006de cmp ebx, 0x20
+17006e1 ja 0x1700790
+1700790 cmp r11d, 0x22
+17007c6 cmp dword ptr [rsp + 0x38], 2
+17007d0 je 0x17009a6
+17008ea cmp r11d, 0x2d
+170090d call 0x1700040
+1700952 add r10b, 0xd0
+1700956 cmp r10b, 0xa
+170095a jae 0x1700988
+1700975 call 0x1700040
+1700996 call 0x16ffc80
+17008e0 call 0x17009c0
+1700939 mov byte ptr [rsp], 0xa
+1700785 mov word ptr [rsp], 0
+1700863 mov word ptr [rsp], 0x100
+17008c3 mov byte ptr [rsp], 7
+17007e5 mov byte ptr [rsp], 5
+170093d jmp 0x17008c7
+0x17007c0 RELATIVE 0x64e08f8 -> 0x5c56b60
+0x17008ca RELATIVE 0x64e0900 -> 0x5c54bd0
+0x170094a RELATIVE 0x64e1350 -> 0x5c50d80
+0x17006f8 b'false' Bool(false)
+0x170086b b'null' Null
+0x17007f7 b'true' Bool(true)
+rustc 1.95.0 (59807616e 2026-04-14)
+work/base05 code 9 cases 8478 mismatches 8463 [(b'\x00', 'DecodeError(Collect(BeforeTypeError { cursor: 0 }))')]
+work/probe05 code 9 cases 8478 mismatches 0 []
+work/probe05 code 8 cases 8478 mismatches 7650 [(b'\t\n\r f\x00', 'DecodeError(Collect(Value(Syntax { code: 9, cursor: 6 })))')]
+
+running 28 tests
+............................
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+running 28 tests
+............................
+test result: ok. 28 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Checking node115-raw-response-translation v0.1.0 (/var/tmp/hl115/part-evm-rpc-05/tree/src/node115-raw-response-translation)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.86s
+Diff in /var/tmp/hl115/part-evm-rpc-05/tree/src/node115-raw-response-translation/lib.rs:338:
+Diff in /var/tmp/hl115/part-evm-rpc-05/tree/src/node115-raw-response-translation/lib.rs:370:
+4be7f7c25309de49ea20c126d34265d4653fc344f4b6372d41d3a4f01d4733bc  src/node115-raw-response-translation/Cargo.lock
+a9d61d401722223a426bfefdc76bda5370459d43c67cfda50bf79c3982184a76  src/node115-raw-response-translation/collect.rs
+451a426bf4e6bb5a5312abc34852183709a08c1a6e5a2ff7948f1017941b0e26  src/node115-raw-response-translation/lib.rs
+34a23ffad584e5b1307f2b378670d51a5d7afb3a61f26ff9a7ff3fc9ebbfad19  src/node115-raw-response-translation/member.rs
+b2baf200ee67f9a82ef55341b0af44e01c750b6c545b8db8439061651e5fdb73  src/node115-raw-response-translation/select.rs
+c0e5c2bd1e48f9f224f9d9296cc65bd809ea18a674b0f9d5678d6f217c3a2d83  src/node115-raw-response-translation/value.rs
+warning: unused import: `read_aws_name_fallback`
+ --> /var/tmp/hl115/part-evm-rpc-05/tree/src/global-constants/src/static_config.rs:3:23
+  |
+3 | use crate::aws_name::{read_aws_name_fallback, AwsName};
+  |                       ^^^^^^^^^^^^^^^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `global-constants` (lib) generated 1 warning (run `cargo fix --lib -p global-constants` to apply 1 suggestion)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
+     Running tests/forward_response.rs (work/rpc05/debug/deps/forward_response-254aab7a98c7a34e)
+
+running 2 tests
+test only_admitted_forwards_consume_completions ... ok
+test poll_distinguishes_peer_errors_from_invalid_responses ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

@@ -311,6 +311,16 @@ fn a_signed_cancel_reaches_a_follower_and_survives_its_kill() {
 
     // Both nodes begin with a checkpoint that has two orders.
     let mut engine = NodeEngine::open_or_restore(ChainName::Testnet, &seed.0.join("data")).unwrap();
+    // Asset 7 needs a real market descriptor for the openOrders serializer.
+    for asset in 0..=7 {
+        engine.perps_mut().markets.push(hl_node::perp_ledger::PerpMarket {
+            name: format!("COIN{asset}"),
+            sz_decimals: 2,
+            margin_table: 50,
+            oracle_px: 100,
+            mark_px: 100,
+        });
+    }
     engine.credit_spot_user_balance(user, 0, 0).unwrap();
     for oid in [1, 2] {
         let request = InsertOrderRequest {
@@ -345,8 +355,7 @@ fn a_signed_cancel_reaches_a_follower_and_survives_its_kill() {
     drop(engine);
 
     let orders = |node: &Node| {
-        // The book of asset 7 has no market, so `openOrders` cannot show it.
-        let query = format!(r#"{{"type":"webData2","user":"{}"}}"#, format_hex_20(&user));
+        let query = format!(r#"{{"type":"openOrders","user":"{}"}}"#, format_hex_20(&user));
         let reply = http_post(node.http, "/info", &query).unwrap();
         assert_eq!(reply.status_code, 200, "{}", reply.body);
         [1, 2].map(|oid| reply.body.contains(&format!("\"oid\":{oid}")))

@@ -1,0 +1,69 @@
+RE-004 #3913 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.12.3 Capstone 5.0.7 pyelftools 0.32
+419fcbbb778b34b3b2b9fcc9ff69846eaeb02fc8b66feb188bc5e1ea28481ff4 src/node115-fee-point-classifier/lib.rs
+0daf9e6ea8b6b0abf95efd992022594b944eb054fa2a70a732f835b1836e6dce src/node115-fee-point-classifier/selection.rs
+3e1c9af3b4db0a7e31633d3a3aebb3d3c29c84d1bb15161c0a408d1cb2d1773d src/node115-fee-point-classifier/tests/selection.rs
+FDE 0x1214820 0x3876290 0x3876b72 462 rows 44 internal jumps
+FDE 0xe6d294 0x3ebfdb0 0x3ec0251 242 rows 24 internal jumps
+FDE 0x12aa518 0x4524e40 0x4524fb1 83 rows 8 internal jumps
+3ebfe4d 490f447728 cmove rsi, qword ptr [r15 + 0x28]
+3ebfebe 4889ac24c0000000 mov qword ptr [rsp + 0xc0], rbp
+3ebfec6 4889b424c8000000 mov qword ptr [rsp + 0xc8], rsi
+3ebfece 4488ac24d0000000 mov byte ptr [rsp + 0xd0], r13b
+3ebfef2 488db42498000000 lea rsi, [rsp + 0x98]
+3ebfefa e891639bff call 0x3876290
+3876402 785d js 0x3876461
+3876514 4531d2 xor r10d, r10d
+387656a 0f88b1020000 js 0x3876821
+38768dc 41ba01000000 mov r10d, 1
+3876696 7865 js 0x38766fd
+38767ac 4531d2 xor r10d, r10d
+38766c2 0f834a020000 jae 0x3876912
+38769c1 41ba01000000 mov r10d, 1
+38766f5 0f1103 movups xmmword ptr [rbx], xmm0
+38766f8 e929040000 jmp 0x3876b26
+38769e7 498b0e mov rcx, qword ptr [r14]
+3876a03 4d8b6628 mov r12, qword ptr [r14 + 0x28]
+3876a07 4d8b6e30 mov r13, qword ptr [r14 + 0x30]
+3876a0b 410fb66e38 movzx ebp, byte ptr [r14 + 0x38]
+3876aaf 4c8913 mov qword ptr [rbx], r10
+3876ae6 48890b mov qword ptr [rbx], rcx
+3876a20 4883f902 cmp rcx, 2
+3876a24 0f94c0 sete al
+3876a27 4008e8 or al, bpl
+3876a2a a801 test al, 1
+3876a2c 4c8b742408 mov r14, qword ptr [rsp + 8]
+3876a31 0f84af000000 je 0x3876ae6
+3876a37 498b0424 mov rax, qword ptr [r12]
+3876a3b 0f1f440000 nop dword ptr [rax + rax]
+3876a40 31d2 xor edx, edx
+3876a42 4531c0 xor r8d, r8d
+3876a45 4939c5 cmp r13, rax
+3876a48 0f97c2 seta dl
+3876a4b 410f92c0 setb r8b
+3876a4f 40f6c501 test bpl, 1
+3876a53 440f45c2 cmovne r8d, edx
+3876a57 4180f801 cmp r8b, 1
+3876a5b 750a jne 0x3876a67
+3876a5d f04d0fb12c24 lock cmpxchg qword ptr [r12], r13
+3876a63 75db jne 0x3876a40
+3876a65 eb05 jmp 0x3876a6c
+3876a67 4c39e8 cmp rax, r13
+3876a6a 757a jne 0x3876ae6
+3ebff44 4883f802 cmp rax, 2
+3ebff48 400f94c7 sete dil
+3ebff4c 4008d7 or dil, dl
+3ebff4f 40f6c701 test dil, 1
+3ebff53 742e je 0x3ebff83
+3ebff55 488bbc2490000000 mov rdi, qword ptr [rsp + 0x90]
+3ebff5d 4c8b4500 mov r8, qword ptr [rbp]
+3ebff61 80fa01 cmp dl, 1
+3ebff64 0f8406ffffff je 0x3ebfe70
+3ebff6a 4939f0 cmp r8, rsi
+3ebff6d 7214 jb 0x3ebff83
+3ebfe70 41b501 mov r13b, 1
+3ebfe73 4939f0 cmp r8, rsi
+3ebfe76 0f8707010000 ja 0x3ebff83
+rustc 1.95.0 (59807616e 2026-04-14)
+1250 selection + bound comparisons, 6250 fresh stop comparisons, 0 mismatches
+corrupt branch 0x3876a6a 747a je 300 mismatches
