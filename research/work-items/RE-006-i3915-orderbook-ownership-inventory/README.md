@@ -14,20 +14,23 @@ The identity gate needs a fixed list of orderbook functions. Can one be recorded
 
 [inventory.tsv](inventory.tsv) has one row for each function in any of five sources: the registered orderbook
 windows, functions with an `l1/src/book/` or `l1/src/slab/` `Location`, functions with a `books.rs` `Location`, the
-old inventory, and the current work list for this component.
+old inventory, and the current work list for this component. Numbers are from the registry at the time of the last
+`--write` (see [offline.log](offline.log)).
 
 | Class | Functions | Bytes | Meaning |
 | --- | ---: | ---: | --- |
-| reviewed, first-party, orderbook | 691 | 319,737 | registered windows, all complete FDEs |
+| reviewed, first-party, orderbook | 832 | 860,668 | registered windows whose extent is a complete FDE |
 | core file | 20 | 177,045 | not compared; names a file in `l1/src/book/` |
-| calls core | 29 | 110,758 | not compared; calls a core-file function directly, so a lead for orderbook |
-| other file | 39 | 304,039 | not compared; names an `l1/src/exchange/impl_*` file, so a lead for exchange |
-| accessor file | 168 | 552,027 | not compared; names only files whose code is inlined everywhere |
-| no file | 304 | 310,024 | not compared; names no first-party file |
-| reviewed, other owner or library | 36 | 14,484 | in a source list, but not orderbook code |
+| calls core | 27 | 109,342 | not compared; calls a core-file function directly, so a lead for orderbook |
+| other file, exchange `impl_*` | 39 | 304,039 | not compared; names an `l1/src/exchange/impl_*` file, so a lead for exchange |
+| other file, other component | 30 | 233,214 | not compared; names a first-party file of another component (owner column), so not orderbook |
+| accessor file | 137 | 318,306 | not compared; names only files whose code is inlined everywhere |
+| no file | 297 | 305,480 | not compared; names no first-party file |
+| reviewed, other owner or library | 38 | 15,825 | in a source list, but not orderbook code |
 
-The accessor-file and no-file rows are open: 472 functions, 862,051 bytes. Until each has an owner, a total would be a guess.
-The first two rows, 711 functions (496,782 bytes), can be named today.
+The accessor-file and no-file rows are open: 434 functions, 623,786 bytes. Until each has an owner, a total would be a guess.
+The first three rows, 879 functions (1,147,055 bytes), can be named today; the 69 other-file rows (537,253 bytes) are
+leads for other components and stay out of any orderbook total.
 
 ## Why these rules and no others
 
@@ -36,6 +39,12 @@ The first two rows, 711 functions (496,782 bytes), can be named today.
 - **An exchange `impl_*` file is weaker.** The 15 reviewed references go to exchange, but `impl_trading.rs` and
   `impl_vault.rs` have no reviewed function at all. `research/components.json` assigns these files to exchange, also
   `impl_vault.rs`, which issue #3915 lists under vaults.
+- **A first-party file of another component excludes orderbook.** Of 1,038 reviewed windows that name a first-party
+  file outside `l1/src/book/` and outside the accessor files (`books.rs`, `clearinghouses.rs`, `spot_meta.rs`,
+  `perp_dex.rs`, `perp_meta.rs`, `asset/pdi.rs`, `qtys/*`), 0 are orderbook, 949 belong to that file’s component and
+  89 to a third one (`other_component_file_rule` in `records.json`). So these rows are leads for the named component
+  only; the owner column names it. The largest: three copies of a `vote_global.rs` body (135,006 B, action-wire) and
+  the begin-block body 0x2bdf8f0 (46,769 B; names `begin_block.rs`, `dex_registry.rs`, `oracle.rs`, `bucket_guard.rs`).
 - **`books.rs`, `clearinghouses.rs`, `spot_meta.rs`, `perp_dex.rs` and `qtys/*` name no owner.** `books.rs` appears in 47
   reviewed orderbook functions and in 18 others. `records.json` has the counts for every file.
 - **Callees help, on a small sample.** All 13 reviewed functions that call a core-file function directly, and name no
@@ -45,7 +54,7 @@ The first two rows, 711 functions (496,782 bytes), can be named today.
 
 ## The old inventory is out of date
 
-Of its 749 functions, 17 are now reviewed as library code or another component, and 156 registered orderbook windows are missing from it.
+Of its 749 functions, 19 are now reviewed as library code or another component, and 289 registered orderbook windows are missing from it.
 It also took 189 functions because their neighbours were orderbook code, a rule later found right in
 [43 of 184 cases](../RE-001-node115-neighbour-attribution-test/README.md). Use this table instead for any denominator.
 
@@ -68,3 +77,6 @@ class differs. It reports rows whose review state changed since the snapshot. Si
 ## Next
 
 Settle the accessor-file rows first, largest bytes first, by reading what each function does with the inlined access.
+Largest open: the order-batch bodies 0x55650b0, 0x5561980 and 0x2c28f20 (14,115 / 14,115 / 13,643 B), each called once
+from an action-dispatch window; the bodies 0x55556a0, 0x55581e0 and 0x2c22790 (about 11 KB). Callers alone decide nothing
+(see above), so each needs its code read.
