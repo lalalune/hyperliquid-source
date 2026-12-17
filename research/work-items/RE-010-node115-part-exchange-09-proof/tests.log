@@ -1,0 +1,82 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+   Compiling node115-funding-settlement-user v0.1.0 (/var/tmp/hl115/part-exchange-09/tree/src/node115-funding-settlement-user)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.68s
+     Running unittests lib.rs (src/node115-funding-settlement-user/target/debug/deps/node115_funding_settlement_user-45f61107b1988f66)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/compact.rs (src/node115-funding-settlement-user/target/debug/deps/compact-d337d8da24d8cde0)
+
+running 2 tests
+test late_bounds_fault_preserves_wrapped_prefix_and_suffix ... ok
+test wrapped_order_controls_saturation_and_largest ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (src/node115-funding-settlement-user/target/debug/deps/contract-f8795cedb9b3a2ea)
+
+running 4 tests
+test missing_time_checks_index_before_zero_size_without_writes ... ok
+test signed_minimum_notional_and_stable_largest_tie ... ok
+test sequential_total_saturation_is_not_wide_sum ... ok
+test independent_python_integer_and_binary64_reference ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+
+     Running tests/rates.rs (src/node115-funding-settlement-user/target/debug/deps/rates-c6d8904f95337c0a)
+
+running 2 tests
+test all_rate_splits_and_unsigned_insertion_points ... ok
+test independent_wraps_miss_zero_and_untimed_bounds ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_funding_settlement_user
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-funding-settlement-user v0.1.0 (/var/tmp/hl115/part-exchange-09/tree/src/node115-funding-settlement-user)
+    Finished `release` profile [optimized] target(s) in 2.68s
+     Running unittests lib.rs (src/node115-funding-settlement-user/target/release/deps/node115_funding_settlement_user-f1e3c85da057016e)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/compact.rs (src/node115-funding-settlement-user/target/release/deps/compact-c4a1ca848cce96f2)
+
+running 2 tests
+test late_bounds_fault_preserves_wrapped_prefix_and_suffix ... ok
+test wrapped_order_controls_saturation_and_largest ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/contract.rs (src/node115-funding-settlement-user/target/release/deps/contract-eba72d4ac30f9264)
+
+running 4 tests
+test missing_time_checks_index_before_zero_size_without_writes ... ok
+test sequential_total_saturation_is_not_wide_sum ... ok
+test signed_minimum_notional_and_stable_largest_tie ... ok
+test independent_python_integer_and_binary64_reference ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/rates.rs (src/node115-funding-settlement-user/target/release/deps/rates-e8f72217fce18f0f)
+
+running 2 tests
+test all_rate_splits_and_unsigned_insertion_points ... ok
+test independent_wraps_miss_zero_and_untimed_bounds ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_funding_settlement_user
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
