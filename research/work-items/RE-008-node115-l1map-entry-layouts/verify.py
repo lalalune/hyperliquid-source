@@ -236,7 +236,8 @@ def compare(data, fdes, by_start, built, start, hexname, label):
         else:
             assert r["kind"] == 4 and va in fdes, (hex(start), r, hex(va))
         assert seen.setdefault(r["symbol"], va) == va, (hex(start), r)
-        resolved.append({**r, "resolved_va": hex(va), "registered_windows": [w["id"] for w in by_start.get(va, [])]})
+        own = [w["id"] for w in by_start.get(va, []) if w["evidence"] != EVIDENCE]
+        resolved.append({**r, "resolved_va": hex(va), "registered_windows": own})
     lsda_equal = None
     if lsda_src is not None:
         lsda_off = va_off(data, fde["lsda"])
