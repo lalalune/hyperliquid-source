@@ -1,0 +1,219 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "source_files": {
+    "research/work-items/RE-007-node115-risk-exchange-vaults-logic-byte-matches/main.rs": "efdc5701803ad5702a694665186c91ced044c475942c6d63ca2bdb089fb4afcf",
+    "research/work-items/RE-007-node115-risk-exchange-vaults-logic-byte-matches/stubs.rs": "a538918ae8136516b06c176f17e94319ef613096a534ad32e2b754007421ddaf"
+  },
+  "tools": {
+    "rustc": "rustc 1.95.0 (59807616e 2026-04-14)\nbinary: rustc\ncommit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860\ncommit-date: 2026-04-14\nhost: x86_64-unknown-linux-gnu\nrelease: 1.95.0\nLLVM version: 22.1.2",
+    "python": "Python 3.12.3",
+    "pyelftools": "0.33",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42"
+  },
+  "compile_commands": [
+    [
+      "rustc",
+      "+1.95.0",
+      "--edition=2021",
+      "--crate-type=rlib",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "overflow-checks=yes",
+      "-C",
+      "embed-bitcode=no",
+      "-o",
+      "$BUILD/libstubs.rlib",
+      "research/work-items/RE-007-node115-risk-exchange-vaults-logic-byte-matches/stubs.rs"
+    ],
+    [
+      "rustc",
+      "+1.95.0",
+      "--edition=2021",
+      "--crate-type=bin",
+      "-C",
+      "opt-level=3",
+      "-C",
+      "overflow-checks=yes",
+      "-C",
+      "relocation-model=pie",
+      "-C",
+      "codegen-units=1",
+      "--extern",
+      "stubs=$BUILD/libstubs.rlib",
+      "--emit=obj",
+      "-o",
+      "$BUILD/main.o",
+      "research/work-items/RE-007-node115-risk-exchange-vaults-logic-byte-matches/main.rs"
+    ]
+  ],
+  "fde_normalization": "Zero only bytes [4,8) CIE back-reference and [8,12) relocated initial PC. Retain length, range, augmentation, instructions and padding. CIE compared raw.",
+  "records": [
+    {
+      "component": "vaults",
+      "target_va": "0x366af60",
+      "size": 213,
+      "symbol": "_ZN4main23vault_master_lookup_21317h831c78897a797f11E",
+      "target_body_file_offset": "0x3669f60",
+      "target_body_sha256": "7f6f683e63a7404d6e867964b0a260c0e316e52a0f5861157277e10ac94346a7",
+      "compiled_body_sha256": "8c3841d960be1a518c8afe82ef146b46d14692b37dbd727fcfadd81503dea980",
+      "body_raw_difference_offsets": [
+        107,
+        108,
+        109,
+        110,
+        121,
+        122,
+        123,
+        194,
+        195,
+        196,
+        197,
+        209,
+        210,
+        211,
+        212
+      ],
+      "body_relocations": [
+        {
+          "offset": 107,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 121,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 194,
+          "width": 4,
+          "type": 2,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking18panic_bounds_check"
+        }
+      ],
+      "body_normalized_equal": true,
+      "target_fde_section_offset": "0x156918",
+      "target_fde_file_offset": "0xdfd7f0",
+      "target_fde_va": "0xdfd7f0",
+      "target_cie_section_offset": "0x0",
+      "target_cie_file_offset": "0xca6ed8",
+      "target_cie_va": "0xca6ed8",
+      "object_cie_section_offset": "0x0",
+      "object_text_section": ".text._ZN4main23vault_master_lookup_21317h831c78897a797f11E",
+      "object_initial_pc_relocation": {
+        "type": 2,
+        "section_offset": 360,
+        "addend": 0
+      },
+      "object_fde_section_offset": "0x160",
+      "object_fde_file_offset": "0x1010",
+      "target_fde_hex": "3c0000001c69150068d78602d500000000420e10420e18420e20420e28410e3083068c058d048e038f0202ad0e28420e20420e18420e10420e08410e30000000",
+      "object_fde_hex": "3c0000006401000000000000d500000000420e10420e18420e20420e28410e3083068c058d048e038f0202ad0e28420e20420e18420e10420e08410e30000000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "cie_raw_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "object_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cfi_program_including_padding_equal": true,
+      "lsda": null,
+      "personality": null,
+      "negative_controls": [
+        "CFI byte flip rejected",
+        "range byte flip rejected"
+      ]
+    },
+    {
+      "component": "vaults",
+      "target_va": "0x366b040",
+      "size": 134,
+      "symbol": "_ZN4main24vault_is_sub_account_13417hd4ba038c6539b90eE",
+      "target_body_file_offset": "0x366a040",
+      "target_body_sha256": "ab4ede03d88d8f6db19dbf8cc7e7441298635d9a3d7fdbd6f861a3d177ff3ccd",
+      "compiled_body_sha256": "1b7380ebcf3f24e96df5eb7f11535195d4af3552de2cdcba6cb1b89197fe4f17",
+      "body_raw_difference_offsets": [
+        101,
+        102,
+        103,
+        104,
+        115,
+        116,
+        117
+      ],
+      "body_relocations": [
+        {
+          "offset": 101,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        },
+        {
+          "offset": 115,
+          "width": 4,
+          "type": 4,
+          "addend": -4,
+          "symbol": ""
+        }
+      ],
+      "body_normalized_equal": true,
+      "target_fde_section_offset": "0x156958",
+      "target_fde_file_offset": "0xdfd830",
+      "target_fde_va": "0xdfd830",
+      "target_cie_section_offset": "0x0",
+      "target_cie_file_offset": "0xca6ed8",
+      "target_cie_va": "0xca6ed8",
+      "object_cie_section_offset": "0x0",
+      "object_text_section": ".text._ZN4main24vault_is_sub_account_13417hd4ba038c6539b90eE",
+      "object_initial_pc_relocation": {
+        "type": 2,
+        "section_offset": 460,
+        "addend": 0
+      },
+      "object_fde_section_offset": "0x1c4",
+      "object_fde_file_offset": "0x1074",
+      "target_fde_hex": "280000005c69150008d88602860000000002440e10410e18410e2083038e027c0e18410e10420e08c3ce0000",
+      "object_fde_hex": "28000000c801000000000000860000000002440e10410e18410e2083038e027c0e18410e10420e08c3ce0000",
+      "fde_raw_difference_offsets": [
+        4,
+        5,
+        6,
+        8,
+        9,
+        10,
+        11
+      ],
+      "fde_normalized_equal": true,
+      "cie_raw_equal": true,
+      "target_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "object_cie_hex": "1400000000000000017a5200017810011b0c070890010000",
+      "cfi_program_including_padding_equal": true,
+      "lsda": null,
+      "personality": null,
+      "negative_controls": [
+        "CFI byte flip rejected",
+        "range byte flip rejected"
+      ]
+    }
+  ]
+}
