@@ -1,0 +1,64 @@
+RE-002 #3929 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+z_forks/reth-rpc-server-types/src/result.rs 0x43804f <- RELATIVE 0x64bee70 (43,143,18)
+FDE 0x13c8744 0x5bd84e0 0x5bd866a 394 instructions 101
+FDE 0x13c8a9c 0x5bdd2f0 0x5bdd670 896 instructions 202
+FDE 0x13c88a4 0x5bda990 0x5bdaabd 301 instructions 84
+E8 -> rpc_err ['0x5bdd40e'] formatter 0x64ec268 -> 0x5bd84e0 writer +24 -> 0x5bdbd40
+0x5bdd304 488b06 mov rax, qword ptr [rsi]
+0x5bdd307 4883f816 cmp rax, 0x16
+0x5bdd30b 745f je 0x5bdd36c
+0x5bdd36c 0f104308 movups xmm0, xmmword ptr [rbx + 8]
+0x5bdd370 0f104b18 movups xmm1, xmmword ptr [rbx + 0x18]
+0x5bdd374 0f294c2450 movaps xmmword ptr [rsp + 0x50], xmm1
+0x5bdd379 0f29442440 movaps xmmword ptr [rsp + 0x40], xmm0
+0x5bdd37e 48c744241000000000 mov qword ptr [rsp + 0x10], 0
+0x5bdd387 48c744241801000000 mov qword ptr [rsp + 0x18], 1
+0x5bdd390 48c744242000000000 mov qword ptr [rsp + 0x20], 0
+0x5bdd399 48c744243820000060 mov qword ptr [rsp + 0x38], 0x60000020
+0x5bdd3a2 488d442410 lea rax, [rsp + 0x10]
+0x5bdd3a7 4889442428 mov qword ptr [rsp + 0x28], rax
+0x5bdd3ac 488d05e51b8e00 lea rax, [rip + 0x8e1be5]
+0x5bdd3b3 4889442430 mov qword ptr [rsp + 0x30], rax
+0x5bdd3b8 488d7c2440 lea rdi, [rsp + 0x40]
+0x5bdd3bd 488d742428 lea rsi, [rsp + 0x28]
+0x5bdd3c2 ff15a0ee9000 call qword ptr [rip + 0x90eea0]
+0x5bdd3c8 84c0 test al, al
+0x5bdd3ca 0f8580010000 jne 0x5bdd550
+0x5bdd3d0 488b442420 mov rax, qword ptr [rsp + 0x20]
+0x5bdd3d5 48898424a0000000 mov qword ptr [rsp + 0xa0], rax
+0x5bdd3dd 0f10442410 movups xmm0, xmmword ptr [rsp + 0x10]
+0x5bdd3e2 0f29842490000000 movaps xmmword ptr [rsp + 0x90], xmm0
+0x5bdd3ea 488b4c2440 mov rcx, qword ptr [rsp + 0x40]
+0x5bdd3ef 4c8b442450 mov r8, qword ptr [rsp + 0x50]
+0x5bdd3f4 4885c9 test rcx, rcx
+0x5bdd3f7 7405 je 0x5bdd3fe
+0x5bdd3f9 488b4c2448 mov rcx, qword ptr [rsp + 0x48]
+0x5bdd3fe 488d942490000000 lea rdx, [rsp + 0x90]
+0x5bdd406 4c89f7 mov rdi, r14
+0x5bdd409 be03000000 mov esi, 3
+0x5bdd40e e87dd5ffff call 0x5bda990
+0x5bdd413 488b442440 mov rax, qword ptr [rsp + 0x40]
+0x5bdd418 4885c0 test rax, rax
+0x5bdd41b 7412 je 0x5bdd42f
+0x5bdd41d 488d7c2458 lea rdi, [rsp + 0x58]
+0x5bdd422 488b742448 mov rsi, qword ptr [rsp + 0x48]
+0x5bdd427 488b542450 mov rdx, qword ptr [rsp + 0x50]
+0x5bdd42c ff5020 call qword ptr [rax + 0x20]
+rustc 1.95.0 (59807616e 2026-04-14) rustc +1.95.0 --edition=2024 -O -Coverflow-checks=yes -Ccodegen-units=16 -Clto=thin -Csave-temps -Clink-arg=-Wl,--unresolved-symbols=ignore-all probe.rs -o p
+0x1b 2 b'execution reverted' 0x941379 -
+0x47 4 'decode' 0x5bd9010 -
+0x8f 4 'render' 0x5bd9580 -
+0xb4 2 b'revert: ' 0x459760 -
+0xc1 4 'trim' 0x5bd9aa0 -
+0xd9 2 'Display' 0x5bdb6b0 -
+0xe5 2 b'\x02: \xc0\x00' 0x430400 -
+0xf6 9 'fmt5write' 0x64df6f0 0x1680500
+0x10d 9 'release' 0x64df4a0 0x635de30
+0x13b 9 'release' 0x64df4a0 0x635de30
+0x15f 9 'release' 0x64df4a0 0x635de30
+0x17e 9 'release' 0x64df4a0 0x635de30
+0x186 4 '_Unwind_Resume' 0x63f0a50 -
+394 bytes raw unequal 38 normalized equal 342/342; 13/13 disp32 destinations checked
+rejected bit flip 0x5bdd409
+rejected bit flip body +0x20
+rejected bit flip binding +0x47

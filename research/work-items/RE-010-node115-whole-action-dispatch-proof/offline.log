@@ -1,0 +1,23 @@
+python3 -O research/work-items/RE-010-node115-whole-action-dispatch-proof/verify.py
+RE-010 #3924 node115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7 pyelftools 0.32
+rustc 1.95.0 (59807616e 2026-04-14)
+central tables=0x609f00,0x60a360 wrapper=0x2c04350 call=0x2c046b1 guard=0x2399250 inner_call=0x2bdbdc8 handler=0x2c33880 raw_diff=[30, 31, 32] placed=129/129
+timed tables=0x92688c,0x927b08 wrapper=0x54fb060 call=0x54fb6a3 guard=0x58c17e0 inner_call=0x55f9cc4 handler=0x5577ed0 raw_diff=[30, 31, 32, 33] placed=129/129
+timed target call e8ce66cbff
+timed source_sha256 86ff20bc247cbb8e5b5ee8bb370ec806ca983af77930bdf501c270292f026792 target_sha256 3b42404ebfe283936b23630a869eaf131c741150f00d1c5072d91e64d08a8d03
+relocations [{"offset": 30, "width": 4, "kind": 4, "symbol": ".text._ZN5guard10downstream17h1c3ff1f988043de1E", "addend": -4}]
+rejected recording destination
+rejected inverted condition
+recording tables=0x92671c,0x927c78 wrapper=0x553b0d0 call=0x553b713 guard=0x58c1870 inner_call=0x55fad94 handler=0x55774c0 raw_diff=[30, 31, 32, 33] placed=129/129
+switches+entries+guards (546, 720553)
+catalogue other credits [('action-wire', '-'), ('dex-registry', '-'), ('exchange', '-'), ('staking', '-')]
+catalogue exact (415, 462642) dispatch nondep (402, 450721) missing (131, 257911)
+registry other credits [('action-wire', '-'), ('dex-registry', '-'), ('exchange', '-'), ('staking', '-')]
+registry exact (415, 462642) dispatch nondep (402, 450721) missing (131, 257911)
+mapped (722, 859606)
+catalogue exact (586, 563223) dispatch nondep (538, 535834) missing (136, 296383)
+registry exact (586, 563223) dispatch nondep (538, 535834) missing (136, 296383)
+leads (16, 12953)
+catalogue exact (0, 0) dispatch nondep (0, 0) missing (16, 12953)
+registry exact (0, 0) dispatch nondep (0, 0) missing (16, 12953)
+outside mapped ['0x58c17e0']

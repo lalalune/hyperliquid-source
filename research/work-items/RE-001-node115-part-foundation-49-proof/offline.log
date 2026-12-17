@@ -1,0 +1,76 @@
+RE-001 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 capstone 5.0.7
+FDE 0xcb1bd0 [0x150d640,0x150d941) 58b12f392e13d76fd1e8ddf128ab5824590ad68ddfc52768a553120f7496d69d
+FDE 0x1051014 [0x155cd10,0x155cec7) f48e8df2b75f6b6475d44c3b01b985d168505f99cb847ad37f6c041d93142558
+0x155cdc2 -> 0x64e0b88 -> 0x150d640
+0x150d8d7 -> 0x64df6e8 -> 0x141e3a0
+0x150d85c -> 0x465c77 len=30 'string too short to be Address'
+0x150d846 -> 0x465c38 len=15 'invalid Address'
+0x150d895 -> 0x465c47 len=48 "leading characters of Address string must be '0'"
+150d654 4883fa02             cmp rdx, 2
+150d658 0f82fe010000         jb 0x150d85c
+150d65e 0fb73e               movzx edi, word ptr [rsi]
+150d661 488d42fe             lea rax, [rdx - 2]
+150d665 31c9                 xor ecx, ecx
+150d667 81ff30780000         cmp edi, 0x7830
+150d66d 400f94c7             sete dil
+150d671 480f45c2             cmovne rax, rdx
+150d675 4883f828             cmp rax, 0x28
+150d679 0f82dd010000         jb 0x150d85c
+150d67f 4088f9               mov cl, dil
+150d682 488d144e             lea rdx, [rsi + rcx*2]
+150d686 4883c0d8             add rax, -0x28
+150d68a 740a                 je 0x150d696
+150d68c 803c02bf             cmp byte ptr [rdx + rax], 0xbf
+150d690 0f8eb0010000         jle 0x150d846
+150d696 488d0c02             lea rcx, [rdx + rax]
+150d69a eb10                 jmp 0x150d6ac
+150d69c 0f1f4000             nop dword ptr [rax]
+150d6a0 48ffc2               inc rdx
+150d6a3 83fe30               cmp esi, 0x30
+150d6a6 0f85e9010000         jne 0x150d895
+150d6ac 4839ca               cmp rdx, rcx
+150d6af 7476                 je 0x150d727
+150d727 4885c0               test rax, rax
+150d72a 7409                 je 0x150d735
+150d72c 8039c0               cmp byte ptr [rcx], 0xc0
+150d72f 0f8c11010000         jl 0x150d846
+150d846 488d3deb83f5fe       lea rdi, [rip - 0x10a7c15]
+150d84d be0f000000           mov esi, 0xf
+150d852 e8e9e5fbff           call 0x14cbe40
+150d857 e9c9000000           jmp 0x150d925
+150d85c 488d051484f5fe       lea rax, [rip - 0x10a7bec]
+150d863 4889442410           mov qword ptr [rsp + 0x10], rax
+150d868 48c74424183d000000   mov qword ptr [rsp + 0x18], 0x3d
+150d871 488d442410           lea rax, [rsp + 0x10]
+150d876 4889442438           mov qword ptr [rsp + 0x38], rax
+150d87b 488d05de0efcff       lea rax, [rip - 0x3f122]
+150d882 4889442440           mov qword ptr [rsp + 0x40], rax
+150d887 488d35c9dff2fe       lea rsi, [rip - 0x10d2037]
+150d88e 4c8d742468           lea r14, [rsp + 0x68]
+150d893 eb3a                 jmp 0x150d8cf
+150d895 488d05ab83f5fe       lea rax, [rip - 0x10a7c55]
+150d89c 4889442410           mov qword ptr [rsp + 0x10], rax
+150d8a1 48c744241861000000   mov qword ptr [rsp + 0x18], 0x61
+150d8aa 488d442410           lea rax, [rsp + 0x10]
+150d8af 4889442438           mov qword ptr [rsp + 0x38], rax
+150d8b4 488d05a50efcff       lea rax, [rip - 0x3f15b]
+150d8bb 4889442440           mov qword ptr [rsp + 0x40], rax
+150d8c0 488d3590dff2fe       lea rsi, [rip - 0x10d2070]
+150d8c7 4c8db42480000000     lea r14, [rsp + 0x80]
+150d8cf 488d542438           lea rdx, [rsp + 0x38]
+150d8d4 4c89f7               mov rdi, r14
+150d8d7 ff150b1efd04         call qword ptr [rip + 0x4fd1e0b]
+150d8dd 4c89f7               mov rdi, r14
+150d8e0 e8ebe4fbff           call 0x14cbdd0
+150d8e5 eb3e                 jmp 0x150d925
+150d925 48894308             mov qword ptr [rbx + 8], rax
+150d929 c60301               mov byte ptr [rbx], 1
+155cdb7 488d7c2428           lea rdi, [rsp + 0x28]
+155cdbc 4c89ee               mov rsi, r13
+155cdbf 4889ea               mov rdx, rbp
+155cdc2 ff15c03df804         call qword ptr [rip + 0x4f83dc0]
+155cdc8 807c242801           cmp byte ptr [rsp + 0x28], 1
+155cdcd 7476                 je 0x155ce45
+rejected JLE -> JG: instruction 150d690
+address_text.rs a97470b33bfa82238b2beaa9d1174a3ad3a75edce887b32b23036472b06c2749
+Rust comparisons 2002 mismatches 0

@@ -113,9 +113,17 @@ pub fn backstop_order(
         }
     }
     let market = market(pair);
-    // The token was found above, so its row exists.
-    let row = spot.meta.tokens[token as usize];
-    let lots = amount / 10_u64.pow(u32::from(row.wei_decimals - row.sz_decimals));
+    // 0x2c7556e calls 0x434f580 with the requested token, which can differ
+    // from the listed pair's base. Model its panic exits as metadata errors.
+    let row = spot
+        .meta
+        .tokens
+        .get(token as usize)
+        .ok_or(MetaError::SpotTokenOutOfBounds {
+            token,
+            len: spot.meta.tokens.len(),
+        })?;
+    let lots = amount / row.wei_per_sz()?;
     let size = lots.min(MAX_BACKSTOP_VALUE / market.px);
     if sell && size == 0 {
         return Ok(None);
