@@ -1,7 +1,7 @@
 use node115_consensus::{
     commit::TwoChainCommitOutcome,
     voting::{
-        HotStuffVoteState, PendingBlockHeader,
+        HotStuffVoteState, PendingBlockHeader, QcSummary, StoredQc,
         batch_lookup::{BatchMap, BatchStore, BatchValue, PrimaryValue},
         request::{RequestAction, state::RequestBook, timed_requests},
     },
@@ -10,6 +10,10 @@ use node115_consensus::{
 fn fixture() -> (HotStuffVoteState, BatchStore) {
     let mut state = HotStuffVoteState {
         committed_round: 1,
+        highest_qc: Some(StoredQc::Summary(QcSummary {
+            round: 6,
+            block_hash: [6; 32],
+        })),
         ..Default::default()
     };
     for i in 1u8..=6 {
@@ -54,7 +58,7 @@ fn first_unavailable_block_stops_the_walk() {
             for _ in 0..2 {
                 let requests = timed_requests(&mut book, &mut actions, (0xfd0016, 0, 0), 71);
                 assert_eq!(
-                    state.commit_pending(&[6; 32], &batches, requests),
+                    state.commit_pending(&batches, requests),
                     TwoChainCommitOutcome::NoCommit
                 );
                 assert_eq!(state.committed_round, 1);
@@ -99,7 +103,7 @@ fn retry_ignores_certified_and_boundary_payloads() {
     let mut actions = vec![];
     let requests = timed_requests(&mut book, &mut actions, (0xfd0016, 0, 0), 71);
     assert_eq!(
-        state.commit_pending(&[6; 32], &batches, requests),
+        state.commit_pending(&batches, requests),
         TwoChainCommitOutcome::NoCommit
     );
     assert_eq!(state.committed_round, 1);
@@ -111,7 +115,7 @@ fn retry_ignores_certified_and_boundary_payloads() {
     let requests = timed_requests(&mut book, &mut actions, (0xfd0016, 0, 0), 71);
     let TwoChainCommitOutcome::Committed {
         committed_blocks, ..
-    } = state.commit_pending(&[6; 32], &batches, requests)
+    } = state.commit_pending(&batches, requests)
     else {
         panic!()
     };
@@ -124,4 +128,87 @@ fn retry_ignores_certified_and_boundary_payloads() {
         [2, 3, 4, 5]
     );
     assert_eq!(actions.len(), 1);
+}
+
+struct Leader;
+impl node115_consensus::ProposerProvider for Leader {
+    fn proposer_for_round(&self, _: u64) -> Option<[u8; 20]> {
+        Some([1; 20])
+    }
+}
+
+#[test]
+fn commit_reads_retained_certificate_after_conflict() {
+    use node115_consensus::{Certificate, RoundState, nested_certificate::sigmap::SigMap};
+    for bit in 0..256 {
+        let (mut state, batches) = fixture();
+        state.highest_qc = None;
+        let mut rounds = RoundState::<Certificate>::new([1; 20], 10);
+        let qc = |round, hash| Certificate {
+            sigs: SigMap::tree([]),
+            pair: [0; 2],
+            f30: round,
+            f38: 0,
+            f40: 0,
+            hash,
+        };
+        let mut retained = [6; 32];
+        retained[bit / 8] ^= 1 << (bit % 8);
+        state.process_certificate(&mut rounds, &Leader, qc(6, retained));
+        let out = state.process_certificate(&mut rounds, &Leader, qc(6, [6; 32]));
+        assert!(out.equivocation_alert.is_some());
+        state.process_certificate(&mut rounds, &Leader, qc(5, [5; 32]));
+        let mut book = RequestBook::new();
+        let mut actions = vec![];
+        let requests = timed_requests(&mut book, &mut actions, (0xfd0016, 0, 0), 22);
+        assert_eq!(
+            state.commit_pending(&batches, requests),
+            TwoChainCommitOutcome::NoCommit
+        );
+        assert_eq!(state.committed_round, 1);
+        assert_eq!(actions[0].hash, retained);
+        assert_eq!(book[&retained].reasons, [0].into());
+    }
+}
+
+#[test]
+fn only_higher_summary_redirects_commit() {
+    let (mut state, batches) = fixture();
+    let mut rounds = node115_consensus::RoundState::<u64>::new([1; 20], 10);
+    let mut book = RequestBook::new();
+    let mut actions = vec![];
+    for initial in [
+        None,
+        Some(StoredQc::Summary(QcSummary {
+            round: 5,
+            block_hash: [0; 32],
+        })),
+    ] {
+        state.highest_qc = initial;
+        let requests = timed_requests(&mut book, &mut actions, (0xfd0016, 0, 0), 22);
+        assert_eq!(
+            state.commit_pending(&batches, requests),
+            TwoChainCommitOutcome::NoCommit
+        );
+        assert!(actions.is_empty());
+    }
+    for round in [5, 6] {
+        let report = state.process_qc(
+            &mut rounds,
+            &Leader,
+            QcSummary {
+                round,
+                block_hash: [round as u8; 32],
+            },
+        );
+        assert_eq!(report.updated_highest_qc, round == 6);
+        let requests = timed_requests(&mut book, &mut actions, (0xfd0016, 0, 0), 22);
+        let result = state.commit_pending(&batches, requests);
+        assert_eq!(
+            matches!(result, TwoChainCommitOutcome::Committed { .. }),
+            round == 6
+        );
+        assert_eq!(state.committed_round, if round == 6 { 5 } else { 1 });
+        assert!(actions.is_empty());
+    }
 }
