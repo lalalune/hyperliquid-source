@@ -8,17 +8,17 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 | Required node component | Accepted gates | Milestones | Compared implementation bytes | Registered implementation windows |
 | --- | ---: | ---: | ---: | ---: |
-| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,074,759 | 5,561 |
+| [Foundation utilities](COMPONENTS.md#foundation) | 3/4 | 75% | 4,064,247 | 5,480 |
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 65,886 | 187 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 65,232 | 101 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 120,580 | 217 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 229,172 | 633 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 240,291 | 650 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 390,304 | 683 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 745,195 | 2,062 |
-| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,551,066 | 3,691 |
+| [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 3,551,174 | 3,693 |
 | [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 631,645 | 615 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 815,409 | 662 |
-| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,017,032 | 962 |
+| [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 1,017,240 | 964 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 496,221 | 841 |
 | [Assets and fixed-point quantities](COMPONENTS.md#assets) | 3/4 | 75% | 555,305 | 627 |
 | [Fees and volume](COMPONENTS.md#fees) | 3/4 | 75% | 337,681 | 340 |
@@ -34,7 +34,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 
 Accepted full-scope gates: **70/92**.
 
-**371 active Rust implementation areas · 369 top-level Cargo manifests · 9966 #115 research work items.**
+**371 active Rust implementation areas · 369 top-level Cargo manifests · 10005 #115 research work items.**
 
 These inventory counts describe available work, not completed components.
 
@@ -48,16 +48,16 @@ These inventory counts describe available work, not completed components.
 | Components fully built | 23/23 | 100.00% |
 | Components with full behavioral validation | 23/23 | 100.00% |
 | Components with full code/data identity | 1/23 | 4.35% |
-| Target .text bytes compared | 62,347,408/83,719,936 | 74.47140% |
-| Target .text bytes raw-equal | 59,884,896/83,719,936 | 71.53003% |
-| Target .text bytes relocation-qualified | 62,194,038/83,719,936 | 74.28821% |
-| Whole-ELF bytes compared | 62,347,408/105,896,032 | 58.87606% |
-| Whole-ELF bytes raw-equal | 59,884,896/105,896,032 | 56.55065% |
-| First-party .text bytes compared | 16,745,662/83,719,936 | 20.00200% |
-| Indexed unwind starts with a comparison window at the same address | 120,193/135,313 | 88.82591% |
+| Target .text bytes compared | 62,426,031/83,719,936 | 74.56531% |
+| Target .text bytes raw-equal | 59,957,931/83,719,936 | 71.61727% |
+| Target .text bytes relocation-qualified | 62,272,661/83,719,936 | 74.38212% |
+| Whole-ELF bytes compared | 62,426,031/105,896,032 | 58.95030% |
+| Whole-ELF bytes raw-equal | 59,957,931/105,896,032 | 56.61962% |
+| First-party .text bytes compared | 16,746,585/83,719,936 | 20.00310% |
+| Indexed unwind starts with a comparison window at the same address | 120,308/135,313 | 88.91090% |
 | Component work areas with registered Rust paths | 23/23 | 100.00% |
-| Active `src/` Rust areas registered in `components.json` | 368/371 | 99.19% |
-| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,838/9,966 | 98.72% |
+| Active `src/` Rust areas registered in `components.json` | 371/371 | 100.00% |
+| Research work items with top-level `MANIFEST.sha256`/`manifest.sha256` | 9,877/10,005 | 98.72% |
 | Tracked research questions with reviewed evidence | 4/5 | 80.00% |
 
 Gate percentages require acceptance of the full component scope.
@@ -66,7 +66,7 @@ they do not measure whole-node completion or remaining engineering effort.
 Unwind starts (`make index`) are not a complete function census, and inventory/registration percentages do not claim component completion.
 
 Registered bounded Rust work occurs in **23/23 component work areas**
-(**371 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
+(**374 implementation paths**, 100.00% of work areas). These are fragment registrations, not completed components.
 Each fragment keeps its own #115 contract; an integrated node executable remains unaccepted.
 
 ### Existing open-source dependency comparisons
@@ -79,11 +79,11 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 3,003/3,003 (100.00%) | 18/18 (100.00%) | 18/18 (100.00%) |
 | node115 | native-libraries | 7,132,888/7,132,888 (100.00%) | 12,353/12,353 (100.00%) | 12,353/12,353 (100.00%) |
-| node115 | rust-alloc | 6,031,032/6,147,843 (98.10%) | 5,533/9,472 (58.41%) | 9,428/9,472 (99.54%) |
-| node115 | rust-core | 6,601,982/6,770,657 (97.51%) | 9,806/18,463 (53.11%) | 18,309/18,463 (99.17%) |
+| node115 | rust-alloc | 6,075,438/6,195,153 (98.07%) | 5,533/9,514 (58.16%) | 9,470/9,514 (99.54%) |
+| node115 | rust-core | 6,622,127/6,792,343 (97.49%) | 9,806/18,581 (52.77%) | 18,427/18,581 (99.17%) |
 | node115 | rust-std | 503,654/523,522 (96.20%) | 609/1,273 (47.84%) | 1,264/1,273 (99.29%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
-| node115 | vendored-crates | 23,806,785/25,020,961 (95.15%) | 36,509/57,997 (62.95%) | 57,751/57,997 (99.58%) |
+| node115 | vendored-crates | 23,814,905/25,029,665 (95.15%) | 36,509/58,012 (62.93%) | 57,766/58,012 (99.58%) |
 | node115 | zstandard | 2,418/2,418 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
 
 ### Unmatched candidates with different extents
@@ -107,9 +107,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 62,347,408/83,719,936 bytes (74.47140%). Raw-equal positions: 59,884,896/83,719,936 (71.53003%). Whole ELF reproduced: no.
+Compared .text: 62,426,031/83,719,936 bytes (74.56531%). Raw-equal positions: 59,957,931/83,719,936 (71.61727%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 120,193 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 120,308 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 18 compared windows that start elsewhere; their 63,187 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -1982,6 +1982,7 @@ Of 135,313 node #115 unwind-index entries, 120,193 start at the address of a com
 | [parallel scan of a state into a sorted small map (state with rows at +0x970) (0x54a8800)](../research/work-items/RE-004-i3908-p02a-small-readers/windows.json) | `0x54a8800..0x54a8875` | independent Rust rebuild | 110/117 (94.02%) |
 | [true when more than 183 days have passed since a time (stake requirement caller) (0x55cf460)](../research/work-items/RE-004-i3908-p02a-small-readers/windows.json) | `0x55cf460..0x55cf5c2` | independent Rust rebuild | 330/354 (93.22%) |
 | [collect resting orders that no longer reduce the position (0x59442e0)](../research/work-items/RE-004-i3908-p02a-small-readers/windows.json) | `0x59442e0..0x59443c1` | independent Rust rebuild | 209/225 (92.89%) |
+| [consensus validator_set: LazyLock initializer of the proposer observer cell (parking_lot Mutex<Observer>, base observer constructor 0x1548bb0, sample Some(0.25)) (0x5945030)](../research/work-items/RE-004-i3908-p02f-proposer-observer/windows.json) | `0x5945030..0x594509f` | independent Rust rebuild | 97/111 (87.39%) |
 | [drop glue of a key with a deque-or-tree small map of 32-byte rows (0x59450b0)](../research/work-items/RE-004-i3908-p02a-small-readers/windows.json) | `0x59450b0..0x594515b` | independent Rust rebuild | 164/171 (95.91%) |
 | [serde_json 1.0.154 PrettyFormatter collect_seq monomorph (0x251f4a0); element types are layout stand-ins](../research/work-items/RE-002-i3929-json-collect-seq-p10/comparison.json) | `0x251f4a0..0x251fc52` | published-crate rebuild | 1,852/1,970 (94.01%) |
 | [serde_json 1.0.154 PrettyFormatter collect_seq monomorph (0x2522030); element types are layout stand-ins](../research/work-items/RE-002-i3929-json-collect-seq-p10/comparison.json) | `0x2522030..0x25227e2` | published-crate rebuild | 1,852/1,970 (94.01%) |
@@ -35874,6 +35875,7 @@ Of 135,313 node #115 unwind-index entries, 120,193 start at the address of a com
 | [core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x4df8850)](../research/work-items/RE-008-node115-indexmap-struct-drop/records.json) | `0x4df8850..0x4df8934` | rustc 1.95.0 compiler object (layout-equivalent harness) | 196/228 (85.96%) |
 | [core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x5638ae0)](../research/work-items/RE-008-node115-indexmap-struct-drop/records.json) | `0x5638ae0..0x5638bc4` | rustc 1.95.0 compiler object (layout-equivalent harness) | 204/228 (89.47%) |
 | [core (rustc 1.95.0) drop_in_place of a struct with 64 plain bytes at 0x0, an IndexMap of 64-byte buckets without drop at 0x40 (hashbrown 0.15.2 indices at 0x58) and an Option<Vec> of 80-byte plain rows at 0x88, dropped first [layout-equivalent representative] (0x5a50410)](../research/work-items/RE-008-node115-indexmap-struct-drop/records.json) | `0x5a50410..0x5a504f4` | rustc 1.95.0 compiler object (layout-equivalent harness) | 204/228 (89.47%) |
+| [core (rustc 1.95.0 sysroot) <NonZero<u32> as core::fmt::Display>::fmt, local instance (0x4304280)](../research/work-items/RE-010-node115-action-wire-display-thunks/records.json) | `0x4304280..0x4304376` | sysroot-crate rebuild | 238/246 (96.75%) |
 | [std::sys::backtrace::__rust_end_short_backtrace for rust_oom](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c78370..0x5c78379` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
 | [std::__rust_alloc_error_handler](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c827a0..0x5c827b3` | Placed Rust allocation failure dispatch | 19/19 (100.00%) |
 | [std::process::abort](../research/work-items/RE-001-node115-reserve-growth/comparison.json) | `0x5c9b050..0x5c9b059` | Placed Rust allocation failure dispatch | 9/9 (100.00%) |
@@ -100507,6 +100509,8 @@ Of 135,313 node #115 unwind-index entries, 120,193 start at the address of a com
 | [<BorrowLendError as Display>::fmt: 12 borrow/lend error messages, Minimum amount supplied is ${} with 1.0 (0x41c8ab0)](../research/work-items/RE-008-node115-lend-error-display/records.json) | `0x41c8ab0..0x41c8c1a` | first-party clean-room rebuild | 302/362 (83.43%) |
 | [<&FastCancelError as Display>::fmt: Order not eligible for fast cancel. / Order was never placed, already canceled, or filled. (0x41c6930)](../research/work-items/RE-008-node115-lend-error-display/records.json) | `0x41c6930..0x41c696a` | first-party clean-room rebuild | 50/58 (86.21%) |
 | [<&LendActionError as Display>::fmt: Internal error (tag 12), else the BorrowLendError Display (0x41c68e0)](../research/work-items/RE-008-node115-lend-error-display/records.json) | `0x41c68e0..0x41c6907` | first-party clean-room rebuild | 31/39 (79.49%) |
+| [action-wire error Display argument formatter, write!(f, '{}', *self.0) for a reference to String (0x4228d60)](../research/work-items/RE-010-node115-action-wire-display-thunks/records.json) | `0x4228d60..0x4228d96` | first-party clean-room rebuild | 42/54 (77.78%) |
+| [action-wire error Display argument formatter, write!(f, '{}', *self.0) for a reference to NonZeroU32 (0x4228de0)](../research/work-items/RE-010-node115-action-wire-display-thunks/records.json) | `0x4228de0..0x4228e16` | first-party clean-room rebuild | 43/54 (79.63%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x2ccdd80)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x2ccdd80..0x2ccddb1` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x43be060)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x43be060..0x43be091` | first-party clean-room rebuild | 49/49 (100.00%) |
 | [l1/qtys 256-bit unsigned subtraction with borrow (0x564c830)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x564c830..0x564c861` | first-party clean-room rebuild | 49/49 (100.00%) |
@@ -109984,6 +109988,8 @@ Of 135,313 node #115 unwind-index entries, 120,193 start at the address of a com
 | [TwapSpec duration written as field d (MessagePack, owned Vec<u8>) (0x2e472e0)](../research/work-items/RE-006-node115-orderbook-twap-writers/README.md) | `0x2e472e0..0x2e47449` | first-party rebuild | 345/361 (95.57%) |
 | [TwapSpec duration written as field d (MessagePack, owned Vec<u8>) (0x391a3e0)](../research/work-items/RE-006-node115-orderbook-twap-writers/README.md) | `0x391a3e0..0x391a549` | first-party rebuild | 349/361 (96.68%) |
 | [TwapSpec duration written as field d (MessagePack, owned Vec<u8>) (0x5aad830)](../research/work-items/RE-006-node115-orderbook-twap-writers/README.md) | `0x5aad830..0x5aad999` | first-party rebuild | 346/361 (95.84%) |
+| [Order admission error wrap: variant 0xc8 with the spot asset id and the inner error (0x2894640)](../research/work-items/RE-006-node115-admission-error-wrap/README.md) | `0x2894640..0x28946a8` | first-party rebuild | 93/104 (89.42%) |
+| [Order admission error wrap: variant 0xc8 with the spot asset id and the inner error (0x517a600)](../research/work-items/RE-006-node115-admission-error-wrap/README.md) | `0x517a600..0x517a668` | first-party rebuild | 92/104 (88.46%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x25d3ca0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x25d3ca0..0x25d3d42` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x44649e0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x44649e0..0x4464a82` | first-party clean-room rebuild | 162/162 (100.00%) |
 | [l1/clearinghouse OutcomeKind RMP visit_str (0x5479a10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5479a10..0x5479ab2` | first-party clean-room rebuild | 162/162 (100.00%) |
@@ -114014,6 +114020,14 @@ Of 135,313 node #115 unwind-index entries, 120,193 start at the address of a com
 | [Debug forwarder <&&&NaiveDate as Debug>::fmt (0x44dbf10)](../research/work-items/RE-009-node115-debug-forwarders/match.json) | `0x44dbf10..0x44dbf1f` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 12/15 (80.00%) |
 | [Debug forwarder <&&&NaiveDate as Debug>::fmt (0x5616480)](../research/work-items/RE-009-node115-debug-forwarders/match.json) | `0x5616480..0x561648f` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 12/15 (80.00%) |
 | [storage table Tables::delete (0x3d4c6a0)](../research/work-items/RE-009-node115-db-table-delete/match.json) | `0x3d4c6a0..0x3d4c7ba` | first-party clean-room rebuild | 226/282 (80.14%) |
+| [alloy-hardforks EthereumHardforks is_berlin_active_at_block (0x4523b40)](../research/work-items/RE-009-node115-evm-hardfork-activation/match.json) | `0x4523b40..0x4523c6d` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 293/301 (97.34%) |
+| [alloy-hardforks EthereumHardforks is_london_active_at_block (0x4523c70)](../research/work-items/RE-009-node115-evm-hardfork-activation/match.json) | `0x4523c70..0x4523d9d` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 293/301 (97.34%) |
+| [alloy-hardforks EthereumHardforks is_istanbul_active_at_block (0x4523da0)](../research/work-items/RE-009-node115-evm-hardfork-activation/match.json) | `0x4523da0..0x4523ecd` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 293/301 (97.34%) |
+| [alloy-hardforks EthereumHardforks is_byzantium_active_at_block (0x4523ed0)](../research/work-items/RE-009-node115-evm-hardfork-activation/match.json) | `0x4523ed0..0x4523ffd` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 293/301 (97.34%) |
+| [alloy-hardforks EthereumHardforks is_homestead_active_at_block (0x4524000)](../research/work-items/RE-009-node115-evm-hardfork-activation/match.json) | `0x4524000..0x452412d` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 293/301 (97.34%) |
+| [alloy-hardforks EthereumHardforks is_petersburg_active_at_block (0x4524130)](../research/work-items/RE-009-node115-evm-hardfork-activation/match.json) | `0x4524130..0x452425d` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 293/301 (97.34%) |
+| [alloy-hardforks EthereumHardforks is_spurious_dragon_active_at_block (0x4524260)](../research/work-items/RE-009-node115-evm-hardfork-activation/match.json) | `0x4524260..0x452438d` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 293/301 (97.34%) |
+| [alloy-hardforks EthereumHardforks is_tangerine_whistle_active_at_block (0x4524390)](../research/work-items/RE-009-node115-evm-hardfork-activation/match.json) | `0x4524390..0x45244bd` | rustc 1.95.0 sysroot instantiation rebuilt from a probe | 293/301 (97.34%) |
 | [std thread_local accessor of a lazily built value _ZN4core3ops8function6FnOnce9call_once17he8cf216937eb8e33E](../research/work-items/RE-002-node115-std-env-process-probe/census.json) | `0x162aed0..0x162af04` | rustc 1.95.0 ThinLTO build using published std | 36/52 (69.23%) |
 | [alloy-consensus Signed<TxEip4844Variant>::hash: OnceLock initializer _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hea57acc5cc240004E](../research/work-items/RE-002-node115-alloy-signed-hash/census.json) | `0x22f36d0..0x22f3730` | rustc 1.95.0 ThinLTO build of alloy-consensus 2.1.1, one codegen unit | 86/96 (89.58%) |
 | [alloy-consensus Signed<TxEip4844Variant>::hash: OnceLock initializer _ZN3std4sync4once4Once15call_once_force28_$u7b$$u7b$closure$u7d$$u7d$17hea57acc5cc240004E](../research/work-items/RE-002-node115-alloy-signed-hash/census.json) | `0x22f93f0..0x22f9450` | rustc 1.95.0 ThinLTO build of alloy-consensus 2.1.1, one codegen unit | 85/96 (88.54%) |
@@ -115337,6 +115351,100 @@ Of 135,313 node #115 unwind-index entries, 120,193 start at the address of a com
 | [core::ptr::drop_in_place::<UserStates> (clearinghouse user_to_state, users_with_positions, asset_to_oi_szi, open_order_tracker, ar) (0x44e28e0)](../research/work-items/RE-001-i3929-rust-core-p06-userstates-drop/census.json) | `0x44e28e0..0x44e2ccd` | sysroot drop glue of a project-authored type, rustc 1.95.0 ThinLTO rebuild | 887/1,005 (88.26%) |
 | [<serde_json::ser::Compound<&mut alloc::vec::Vec<u8>, serde_json::ser::PrettyFormatter> as serde_core::ser::SerializeMap>::serialize_key::<str> (0x1742e90)](../research/work-items/RE-004-i3908-assets-token-genesis-ser/records.json) | `0x1742e90..0x17432a6` | upstream source instantiated by a clean-room type | 966/1,046 (92.35%) |
 | [<tokgen::TokenGenesis as serde_core::ser::Serialize>::serialize::<&mut rmp_serde::encode::Serializer<alloc::vec::Vec<u8>>> (0x3bfdb40)](../research/work-items/RE-004-i3908-assets-token-genesis-ser/records.json) | `0x3bfdb40..0x3bfdf7b` | first-party clean-room rebuild | 1,049/1,083 (96.86%) |
+| [ValueState::visit_seq over a byte string, rmp-serde error type (0x1874830)](../research/work-items/RE-001-node115-foundation-value-state-visit-seq/records.json) | `0x1874830..0x1874ae0` | first-party clean-room rebuild | 625/688 (90.84%) |
+| [ValueState::visit_seq over a byte string, rmp-serde error type (0x1875770)](../research/work-items/RE-001-node115-foundation-value-state-visit-seq/records.json) | `0x1875770..0x1875a20` | first-party clean-room rebuild | 625/688 (90.84%) |
+| [ValueState::visit_seq over a byte string, rmp-serde error type (0x2ffc280)](../research/work-items/RE-001-node115-foundation-value-state-visit-seq/records.json) | `0x2ffc280..0x2ffc530` | first-party clean-room rebuild | 625/688 (90.84%) |
+| [ValueState::visit_seq over a byte string, rmp-serde error type (0x2ffca90)](../research/work-items/RE-001-node115-foundation-value-state-visit-seq/records.json) | `0x2ffca90..0x2ffcd40` | first-party clean-room rebuild | 625/688 (90.84%) |
+| [ValueState::visit_seq over a byte string, rmp-serde error type (0x4849780)](../research/work-items/RE-001-node115-foundation-value-state-visit-seq/records.json) | `0x4849780..0x4849a30` | first-party clean-room rebuild | 623/688 (90.55%) |
+| [ValueState::visit_seq over a byte string, rmp-serde error type (0x484a410)](../research/work-items/RE-001-node115-foundation-value-state-visit-seq/records.json) | `0x484a410..0x484a6c0` | first-party clean-room rebuild | 624/688 (90.70%) |
+| [ValueState::visit_seq over a byte string, rmp-serde error type (0x1874ae0)](../research/work-items/RE-001-node115-foundation-value-state-visit-seq/records.json) | `0x1874ae0..0x1874d90` | first-party clean-room rebuild | 625/688 (90.84%) |
+| [ValueState::visit_seq over a byte string, rmp-serde error type (0x1874fd0)](../research/work-items/RE-001-node115-foundation-value-state-visit-seq/records.json) | `0x1874fd0..0x1875280` | first-party clean-room rebuild | 625/688 (90.84%) |
+| [ValueState::visit_seq over a byte string, rmp-serde error type (0x1875280)](../research/work-items/RE-001-node115-foundation-value-state-visit-seq/records.json) | `0x1875280..0x1875530` | first-party clean-room rebuild | 625/688 (90.84%) |
+| [ValueState::visit_seq over a byte string, rmp-serde error type (0x2ffc530)](../research/work-items/RE-001-node115-foundation-value-state-visit-seq/records.json) | `0x2ffc530..0x2ffc7e0` | first-party clean-room rebuild | 625/688 (90.84%) |
+| [ValueState::visit_seq over a byte string, rmp-serde error type (0x2ffc7e0)](../research/work-items/RE-001-node115-foundation-value-state-visit-seq/records.json) | `0x2ffc7e0..0x2ffca90` | first-party clean-room rebuild | 625/688 (90.84%) |
+| [ValueState::visit_seq over a byte string, rmp-serde error type (0x2ffcd40)](../research/work-items/RE-001-node115-foundation-value-state-visit-seq/records.json) | `0x2ffcd40..0x2ffcff0` | first-party clean-room rebuild | 625/688 (90.84%) |
+| [ValueState::visit_seq over a byte string, rmp-serde error type (0x2ffcff0)](../research/work-items/RE-001-node115-foundation-value-state-visit-seq/records.json) | `0x2ffcff0..0x2ffd2a0` | first-party clean-room rebuild | 625/688 (90.84%) |
+| [ValueState::visit_seq over a byte string, rmp-serde error type (0x48494d0)](../research/work-items/RE-001-node115-foundation-value-state-visit-seq/records.json) | `0x48494d0..0x4849780` | first-party clean-room rebuild | 623/688 (90.55%) |
+| [ValueState::visit_seq over a byte string, rmp-serde error type (0x4849a30)](../research/work-items/RE-001-node115-foundation-value-state-visit-seq/records.json) | `0x4849a30..0x4849ce0` | first-party clean-room rebuild | 623/688 (90.55%) |
+| [ValueState::visit_seq over a byte string, rmp-serde error type (0x484a160)](../research/work-items/RE-001-node115-foundation-value-state-visit-seq/records.json) | `0x484a160..0x484a410` | first-party clean-room rebuild | 624/688 (90.70%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::bulk_push for a row layout read from the node [stand-in types] (0x1d22440)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x1d22440..0x1d22e19` | sysroot-crate rebuild | 2,393/2,521 (94.92%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of Vec for a row layout read from the node [stand-in types] (0x22fbe80)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x22fbe80..0x22fbf92` | sysroot-crate rebuild | 248/274 (90.51%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of Vec for a row layout read from the node [stand-in types] (0x2301e80)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x2301e80..0x2301f7f` | sysroot-crate rebuild | 228/255 (89.41%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of row for a row layout read from the node [stand-in types] (0x23045f0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x23045f0..0x2304684` | sysroot-crate rebuild | 122/148 (82.43%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of row for a row layout read from the node [stand-in types] (0x2312b50)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x2312b50..0x2312bb0` | sysroot-crate rebuild | 81/96 (84.38%) |
+| [alloc (rustc-1.95.0-sysroot) Vec::drop for a row layout read from the node [stand-in types] (0x23289d0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x23289d0..0x2328a84` | sysroot-crate rebuild | 161/180 (89.44%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::from_iter for a row layout read from the node [stand-in types] (0x23a64e0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x23a64e0..0x23a666d` | sysroot-crate rebuild | 352/397 (88.66%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::get for a row layout read from the node [stand-in types] (0x243cbb0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x243cbb0..0x243cc7a` | sysroot-crate rebuild | 198/202 (98.02%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque::Dropper for a row layout read from the node [stand-in types] (0x24b0930)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x24b0930..0x24b0a5a` | sysroot-crate rebuild | 267/298 (89.60%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque::Dropper for a row layout read from the node [stand-in types] (0x24b2130)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x24b2130..0x24b21d4` | sysroot-crate rebuild | 144/164 (87.80%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque::Dropper for a row layout read from the node [stand-in types] (0x24b3120)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x24b3120..0x24b325a` | sysroot-crate rebuild | 282/314 (89.81%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque::insert_mut for a row layout read from the node [stand-in types] (0x24bb6e0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x24bb6e0..0x24bb824` | sysroot-crate rebuild | 290/324 (89.51%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque::insert_mut for a row layout read from the node [stand-in types] (0x24be210)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x24be210..0x24be35c` | sysroot-crate rebuild | 298/332 (89.76%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x24fac90)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x24fac90..0x24faf82` | sysroot-crate rebuild | 686/754 (90.98%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x24fb0a0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x24fb0a0..0x24fb262` | sysroot-crate rebuild | 406/450 (90.22%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x24fb270)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x24fb270..0x24fb386` | sysroot-crate rebuild | 242/278 (87.05%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x24ff920)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x24ff920..0x24ffc02` | sysroot-crate rebuild | 670/738 (90.79%) |
+| [alloc (rustc-1.95.0-sysroot) DedupSortedIter::next for a row layout read from the node [stand-in types] (0x2672b10)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x2672b10..0x2672d81` | sysroot-crate rebuild | 601/625 (96.16%) |
+| [L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x2d9e630)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x2d9e630..0x2d9e7fb` | Rust 1.95.0 L1Map source rebuild | 409/459 (89.11%) |
+| [L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x2da9a70)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x2da9a70..0x2da9cbc` | Rust 1.95.0 L1Map source rebuild | 530/588 (90.14%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque for a row layout read from the node [stand-in types] (0x2df19c0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x2df19c0..0x2df1a97` | sysroot-crate rebuild | 187/215 (86.98%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque for a row layout read from the node [stand-in types] (0x2df3520)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x2df3520..0x2df35f7` | sysroot-crate rebuild | 187/215 (86.98%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of DedupSortedIter for a row layout read from the node [stand-in types] (0x34ab0b0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x34ab0b0..0x34ab104` | sysroot-crate rebuild | 67/84 (79.76%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::insert_recursing for a row layout read from the node [stand-in types] (0x35165f0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x35165f0..0x3517560` | sysroot-crate rebuild | 3,724/3,952 (94.23%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::split_off for a row layout read from the node [stand-in types] (0x3535a60)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3535a60..0x35360f4` | sysroot-crate rebuild | 1,588/1,684 (94.30%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::bulk_push for a row layout read from the node [stand-in types] (0x35454c0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x35454c0..0x3545ff0` | sysroot-crate rebuild | 2,741/2,864 (95.71%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::bulk_push for a row layout read from the node [stand-in types] (0x3551fb0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3551fb0..0x3552597` | sysroot-crate rebuild | 1,424/1,511 (94.24%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::bulk_push for a row layout read from the node [stand-in types] (0x3552dd0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3552dd0..0x3553841` | sysroot-crate rebuild | 2,550/2,673 (95.40%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::bulk_push for a row layout read from the node [stand-in types] (0x355c720)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x355c720..0x355d067` | sysroot-crate rebuild | 2,242/2,375 (94.40%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::bulk_push for a row layout read from the node [stand-in types] (0x35600d0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x35600d0..0x3560723` | sysroot-crate rebuild | 1,528/1,619 (94.38%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::bulk_push for a row layout read from the node [stand-in types] (0x3564b60)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3564b60..0x35651fa` | sysroot-crate rebuild | 1,574/1,690 (93.14%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::bulk_push for a row layout read from the node [stand-in types] (0x356b7a0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x356b7a0..0x356bde3` | sysroot-crate rebuild | 1,513/1,603 (94.39%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::bulk_push for a row layout read from the node [stand-in types] (0x3578500)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3578500..0x3578e47` | sysroot-crate rebuild | 2,242/2,375 (94.40%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::bulk_push for a row layout read from the node [stand-in types] (0x357a8c0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x357a8c0..0x357b207` | sysroot-crate rebuild | 2,242/2,375 (94.40%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::bulk_push for a row layout read from the node [stand-in types] (0x357fa60)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x357fa60..0x35803a7` | sysroot-crate rebuild | 2,242/2,375 (94.40%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::bulk_push for a row layout read from the node [stand-in types] (0x3581510)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3581510..0x3581af7` | sysroot-crate rebuild | 1,424/1,511 (94.24%) |
+| [alloc (rustc-1.95.0-sysroot) DedupSortedIter::next for a row layout read from the node [stand-in types] (0x3654e10)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3654e10..0x3655099` | sysroot-crate rebuild | 638/649 (98.31%) |
+| [alloc (rustc-1.95.0-sysroot) DedupSortedIter::next for a row layout read from the node [stand-in types] (0x3655380)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3655380..0x36555f1` | sysroot-crate rebuild | 603/625 (96.48%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::insert_entry for a row layout read from the node [stand-in types] (0x3708900)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3708900..0x3708a84` | sysroot-crate rebuild | 344/388 (88.66%) |
+| [L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x3cbed70)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3cbed70..0x3cbef3b` | Rust 1.95.0 L1Map source rebuild | 412/459 (89.76%) |
+| [L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x3cc3be0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3cc3be0..0x3cc3dc1` | Rust 1.95.0 L1Map source rebuild | 438/481 (91.06%) |
+| [L1Map entry for a row layout read from the node [stand-in types] (0x3cd6a50)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3cd6a50..0x3cd6e0f` | Rust 1.95.0 L1Map source rebuild | 922/959 (96.14%) |
+| [L1Map remove for a row layout read from the node [stand-in types] (0x3ce7060)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3ce7060..0x3ce7391` | Rust 1.95.0 L1Map source rebuild | 788/817 (96.45%) |
+| [alloc (rustc-1.95.0-sysroot) Vec::drop for a row layout read from the node [stand-in types] (0x3da7120)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3da7120..0x3da7197` | sysroot-crate rebuild | 103/119 (86.55%) |
+| [alloc (rustc-1.95.0-sysroot) Vec::from_iter for a row layout read from the node [stand-in types] (0x3dbf930)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3dbf930..0x3dbfc03` | sysroot-crate rebuild | 656/723 (90.73%) |
+| [alloc (rustc-1.95.0-sysroot) Vec::from_iter for a row layout read from the node [stand-in types] (0x3dc4970)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3dc4970..0x3dc4c16` | sysroot-crate rebuild | 611/678 (90.12%) |
+| [alloc (rustc-1.95.0-sysroot) Vec::from_iter for a row layout read from the node [stand-in types] (0x3dc5f20)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3dc5f20..0x3dc6161` | sysroot-crate rebuild | 522/577 (90.47%) |
+| [alloc (rustc-1.95.0-sysroot) Vec::from_iter for a row layout read from the node [stand-in types] (0x3dd2450)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x3dd2450..0x3dd2692` | sysroot-crate rebuild | 527/578 (91.18%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque::Dropper for a row layout read from the node [stand-in types] (0x452fad0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x452fad0..0x452fbfa` | sysroot-crate rebuild | 266/298 (89.26%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque::Dropper for a row layout read from the node [stand-in types] (0x4531a40)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x4531a40..0x4531b6a` | sysroot-crate rebuild | 266/298 (89.26%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque::Dropper for a row layout read from the node [stand-in types] (0x4533780)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x4533780..0x45338ba` | sysroot-crate rebuild | 282/314 (89.81%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x458dcb0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x458dcb0..0x458df92` | sysroot-crate rebuild | 670/738 (90.79%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x458eff0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x458eff0..0x458f2e2` | sysroot-crate rebuild | 686/754 (90.98%) |
+| [alloc (rustc-1.95.0-sysroot) BTreeMap::bulk_push for a row layout read from the node [stand-in types] (0x4d16ad0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x4d16ad0..0x4d174a9` | sysroot-crate rebuild | 2,392/2,521 (94.88%) |
+| [alloc (rustc-1.95.0-sysroot) DedupSortedIter::next for a row layout read from the node [stand-in types] (0x4d5fe30)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x4d5fe30..0x4d600a1` | sysroot-crate rebuild | 603/625 (96.48%) |
+| [L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x4dae610)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x4dae610..0x4dae7f1` | Rust 1.95.0 L1Map source rebuild | 439/481 (91.27%) |
+| [L1Map from_unique_rows for a row layout read from the node [stand-in types] (0x4db8900)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x4db8900..0x4db8acb` | Rust 1.95.0 L1Map source rebuild | 413/459 (89.98%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque for a row layout read from the node [stand-in types] (0x4df3880)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x4df3880..0x4df3957` | sysroot-crate rebuild | 190/215 (88.37%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque for a row layout read from the node [stand-in types] (0x4df3e90)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x4df3e90..0x4df3f67` | sysroot-crate rebuild | 190/215 (88.37%) |
+| [core (rustc-1.95.0-sysroot) sort for a row layout read from the node [stand-in types] (0x4e63060)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x4e63060..0x4e63127` | sysroot-crate rebuild | 191/199 (95.98%) |
+| [core (rustc-1.95.0-sysroot) insertion_sort_shift_left for a row layout read from the node [stand-in types] (0x53ef9f0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x53ef9f0..0x53efb10` | sysroot-crate rebuild | 278/288 (96.53%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque::Dropper for a row layout read from the node [stand-in types] (0x57ddd10)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x57ddd10..0x57dde3a` | sysroot-crate rebuild | 273/298 (91.61%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque::Dropper for a row layout read from the node [stand-in types] (0x57df5b0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x57df5b0..0x57df654` | sysroot-crate rebuild | 147/164 (89.63%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque for a row layout read from the node [stand-in types] (0x57e04a0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x57e04a0..0x57e0577` | sysroot-crate rebuild | 191/215 (88.84%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque::Dropper for a row layout read from the node [stand-in types] (0x57e0d70)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x57e0d70..0x57e0eaa` | sysroot-crate rebuild | 289/314 (92.04%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque for a row layout read from the node [stand-in types] (0x57e0eb0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x57e0eb0..0x57e0f87` | sysroot-crate rebuild | 191/215 (88.84%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x585b560)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x585b560..0x585b842` | sysroot-crate rebuild | 684/738 (92.68%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x585c480)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x585c480..0x585c642` | sysroot-crate rebuild | 412/450 (91.56%) |
+| [alloc (rustc-1.95.0-sysroot) VecDeque::drop for a row layout read from the node [stand-in types] (0x585e1b0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x585e1b0..0x585e4a2` | sysroot-crate rebuild | 700/754 (92.84%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of row for a row layout read from the node [stand-in types] (0x594da50)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x594da50..0x594dae4` | sysroot-crate rebuild | 124/148 (83.78%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of row for a row layout read from the node [stand-in types] (0x59586e0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x59586e0..0x5958740` | sysroot-crate rebuild | 83/96 (86.46%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of Vec for a row layout read from the node [stand-in types] (0x5b0be80)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x5b0be80..0x5b0bf92` | sysroot-crate rebuild | 252/274 (91.97%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of Vec for a row layout read from the node [stand-in types] (0x5b12ea0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x5b12ea0..0x5b12f9f` | sysroot-crate rebuild | 232/255 (90.98%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque for a row layout read from the node [stand-in types] (0x5b16960)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x5b16960..0x5b169bc` | sysroot-crate rebuild | 79/92 (85.87%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque for a row layout read from the node [stand-in types] (0x5b1a320)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x5b1a320..0x5b1a3f7` | sysroot-crate rebuild | 191/215 (88.84%) |
+| [core (rustc-1.95.0-sysroot) drop_in_place of VecDeque for a row layout read from the node [stand-in types] (0x5b1a7b0)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x5b1a7b0..0x5b1a887` | sysroot-crate rebuild | 191/215 (88.84%) |
+| [alloc (rustc-1.95.0-sysroot) Vec::drop for a row layout read from the node [stand-in types] (0x5b4c610)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x5b4c610..0x5b4c6c4` | sysroot-crate rebuild | 163/180 (90.56%) |
+| [alloc (rustc-1.95.0-sysroot) Vec::from_iter for a row layout read from the node [stand-in types] (0x5ba0c10)](../research/work-items/RE-002-node115-alloc-p03-unit-splits/records.json) | `0x5ba0c10..0x5ba0e8f` | sysroot-crate rebuild | 603/639 (94.37%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2920..0x38d2af8` | first-party clean-room rebuild | 410/472 (86.86%) |
 | [l1/utils rmp_blake3 (l1/src/utils.rs:28:43)](../research/work-items/RE-010-i3914-l1-shared-relocations-wave1/comparison.json) | `0x38d2b00..0x38d2cd8` | first-party clean-room rebuild | 461/472 (97.67%) |
 | [l1/utils rmp_keccak256 (l1/src/utils.rs:19:42)](../research/work-items/RE-010-node115-l1-shared-hash-byte-matches/records.json) | `0x38d2ce0..0x38d2ee5` | first-party clean-room rebuild | 463/517 (89.56%) |
@@ -120330,5 +120438,12 @@ Of 135,313 node #115 unwind-index entries, 120,193 start at the address of a com
 | [h2 0.3.26 _ZN2h25proto7streams4send4Send21apply_remote_settings17hc057117e117768f1E](../research/work-items/RE-002-i3929-p01-hyper-fork-client/census.json) | `0x16c44b0..0x16c4c6c` | published-crate rebuild | 1,752/1,980 (88.48%) |
 | [bytes 1.11.1 _ZN74_$LT$bytes..bytes_mut..BytesMut$u20$as$u20$bytes..buf..buf_mut..BufMut$GT$3put17h9c2838e366d4dd7bE](../research/work-items/RE-002-i3929-p01-hyper-fork-client/census.json) | `0x16fac80..0x16fb0d4` | published-crate rebuild | 984/1,108 (88.81%) |
 | [tokio 1.53.1 _ZN5tokio4task5spawn5spawn17h5fff8f11f9fbe3bfE](../research/work-items/RE-002-i3929-p01-hyper-fork-client/census.json) | `0x15c9140..0x15c9497` | published-crate rebuild | 770/855 (90.06%) |
+| [serde_core 1.0.229 SerializeMap::serialize_entry for serde_json CompactFormatter, &str key, value a map written by collect_map at 0x2eaefc0 (map type not established) (0x2ec1920)](../research/work-items/RE-002-i11389-pretty-halfs-entry/census.json) | `0x2ec1920..0x2ec1b6e` | published-crate rebuild | 560/590 (94.92%) |
+| [serde_core 1.0.229 SerializeMap::serialize_entry for serde_json PrettyFormatter, &str key, value [Levels; 2]; element writer Levels::serialize at 0x38ce3e0 (0x464be20)](../research/work-items/RE-002-i11389-pretty-halfs-entry/census.json) | `0x464be20..0x464c1d7` | published-crate rebuild | 864/951 (90.85%) |
+| [serde_core 1.0.229 SerializeMap::serialize_entry for serde_json PrettyFormatter, &str key, value [T; 2] with T a 0x20-byte struct written by 0x3c05360 (not Levels; T not established) (0x464ccd0)](../research/work-items/RE-002-i11389-pretty-halfs-entry/census.json) | `0x464ccd0..0x464d087` | published-crate rebuild | 864/951 (90.85%) |
+| [serde_core 1.0.229 SerializeMap::serialize_entry for serde_json PrettyFormatter, &str key, value [Levels; 2]; element writer Levels::serialize at 0x38ce1d0 (0x4654660)](../research/work-items/RE-002-i11389-pretty-halfs-entry/census.json) | `0x4654660..0x4654a17` | published-crate rebuild | 864/951 (90.85%) |
+| [serde_core 1.0.229 SerializeMap::serialize_entry for serde_json PrettyFormatter, &str key, value [Levels; 2]; element writer Levels::serialize at 0x5915930 (0x507e2a0)](../research/work-items/RE-002-i11389-pretty-halfs-entry/census.json) | `0x507e2a0..0x507e657` | published-crate rebuild | 876/951 (92.11%) |
+| [serde_core 1.0.229 SerializeMap::serialize_entry for serde_json PrettyFormatter, &str key, value [T; 2] with T a 0x20-byte struct written by 0x4d7b3c0 (not Levels; T not established) (0x5087f20)](../research/work-items/RE-002-i11389-pretty-halfs-entry/census.json) | `0x5087f20..0x50882d7` | published-crate rebuild | 873/951 (91.80%) |
+| [serde_core 1.0.229 SerializeMap::serialize_entry for serde_json PrettyFormatter, &str key, value [Levels; 2]; element writer Levels::serialize at 0x5915720 (0x5090450)](../research/work-items/RE-002-i11389-pretty-halfs-entry/census.json) | `0x5090450..0x5090807` | published-crate rebuild | 875/951 (92.01%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
