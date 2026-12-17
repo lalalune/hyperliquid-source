@@ -175,3 +175,62 @@ impl<'a> UserSignedAction<'a> {
         })
     }
 }
+
+impl<'a> crate::rmp_signable::DelayedActionRecord<'a> {
+    /// Serialize a #115 delayed snapshot containing a GovPropose or GovVote.
+    /// Invalid snapshots and unresolved strings return None before any write.
+    /// The child shares the outer buffer and mode. Its first scalar error
+    /// leaves the partial action in place and suppresses the envelope tail.
+    pub fn try_append_governance<'s, E>(
+        native: &'a [u8],
+        resolve: impl FnMut(u64, usize) -> Option<&'s str>,
+        out: &mut Vec<u8>,
+        mode: ContainerMode,
+        data: super::DataMode,
+        mut write: impl FnMut(&mut Vec<u8>, GovernanceValue<'_>) -> Result<(), E>,
+    ) -> Option<Result<(), E>> {
+        use super::DelayedWrite;
+        use crate::rmp_signable::{Broadcaster, DelayedActionId};
+        let header = native.get(..0x126)?;
+        let word =
+            |offset: usize| u64::from_le_bytes(header[offset..offset + 8].try_into().unwrap());
+        let expires_after = match u32::from_le_bytes(header[..4].try_into().unwrap()) {
+            0 => None,
+            1 => Some(word(8)),
+            _ => return None,
+        };
+        let is_frontend = match header[0x124] {
+            0 => false,
+            1 => true,
+            _ => return None,
+        };
+        let broadcaster = match header[0x125] {
+            0 => Broadcaster::Evm(native.get(0x126..0x146)?.try_into().ok()?),
+            1 => Broadcaster::Broadcaster(native.get(0x126..0x13a)?.try_into().ok()?),
+            _ => return None,
+        };
+        let action = &header[0x10..0x100];
+        let body = UserSignedAction::from_governance_record(action, resolve)?.governance()?;
+        // Keep the native slice local. Only the governance writer consumes
+        // this slot, bypassing the pre-encoded action copy and framing check.
+        let envelope = Self {
+            action,
+            user: header[0x110..0x124].try_into().ok()?,
+            id: DelayedActionId {
+                height: word(0x100),
+                tx_index: word(0x108),
+            },
+            is_frontend,
+            expires_after,
+            broadcaster,
+        };
+        Some(envelope.append_fields(out, mode, |buf, field| {
+            if let DelayedWrite::Action(_) = field {
+                body.try_append(buf, mode, &mut write)
+            } else {
+                field.append(buf, mode, data);
+                Ok(())
+            }
+        }))
+    }
+}
