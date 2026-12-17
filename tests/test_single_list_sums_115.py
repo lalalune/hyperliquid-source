@@ -158,6 +158,18 @@ def test_bool_and_float_fields_refuse():
         except ValueError:
             pass
 
+
+def test_link_zero_nodes_clears_previous_chain():
+    # Linking zero nodes yields the empty list (first node ==
+    # header), even when the header previously held a chain.
+    header = make_list([(7, 11), (1, 2)])
+    assert sum_a70(header) == 8
+    link(header, [])
+    assert header.first is header
+    assert sum_a70(header) == 0
+    assert sum_a78(header) == 0
+
+
 TESTS = [v for k, v in sorted(globals().items())
          if k.startswith("test_")]
 
