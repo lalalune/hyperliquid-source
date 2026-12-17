@@ -365,3 +365,24 @@ NEGATIVE RESULTS, scratch, built size / non-relocation differing bytes vs target
   per-arm tuple (c,d,k): 606 B / 419, c/d hoisted; per-arm full O2: 676 B / 494
   per-arm struct-pattern bindings c,d / d,c: 627 B / 457, c/d loaded inside both arms as in the target (kept)
   else-arm tag mapping via if-let / full match / unreachable_unchecked / wildcard: 627-628 B, tag rebuilt with setne, target copies the byte
+
+$ add bbo module, near miss for 0x469f430, to lib_jem.rs; KEEP gains bbo::drive (direct caller of the private body)
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --generate
+GENERATED 20 windows / 11903 B (10886 raw-equal), 17 unique bodies, 3 unmatched attempts
+CONFIRM 0x5573bb0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x2c31ae0 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+CONFIRM 0x5573680 (392 B, already registered elsewhere): built 392 B, non-relocation differences 0
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --verify --rebuild
+PASS: 20/20 complete-FDE windows relocation-qualified, 11903 B (10886/11903 raw-equal), 0 non-relocation diffs, 0 overlaps, rebuild=True
+$ python3 research/work-items/RE-006-node115-orderbook-fde-rebuild/census.py --diff 0x469f430 | head -1
+0x469f430 target 991 B, built _ZN6ob_jem3bbo15ob_bbo_t469f43017h540111c4cd1f8b6aE 975 B, 248 changed lines
+NEGATIVE RESULTS, scratch, built size / non-relocation differing bytes vs target 0x469f430 991 B:
+  pub fn returning the Result, address taken in KEEP: 1090-1149 B; repr(Rust) records reorder fields
+  btree Iter::next left to inline: 1197 B / 923 (target calls it out of line)
+  Iter::next yielding (&K, &V), key read in the caller: 1048 B / 827, dead VecDeque advance and swap stores stay
+  key read inside Iter::next, no adapter: 981 B / 855, iterator split per variant; with .map(|p| p): 999 B / 781
+  conversion returning Result<NonZeroU64, E> or (E, Option<NonZeroU64>): 16 B, returned in registers; target uses a 24-B sret
+  out pointer parameter with direct or per-arm writes: 969-1004 B; labelled-block result: 991 B / 857
+  sret return: mov rax, sret at exit, target has none; private fn called directly: no rax (ArgumentPromotion), but x promoted to a value: 977 B / 831
+  x.asset as AtomicUsize load(Relaxed): pointer kept, 981 B / 786
+  failure merge spellings: match (Ok,Ok)/(Err,_)|(_,Err): 975 B / 771 (kept); Err-first arms, and_then, Ok((na?, nb?)), sequential ?: 967-981 B; transposes in the match: 1062 B; Option<Result> match: 1030 B

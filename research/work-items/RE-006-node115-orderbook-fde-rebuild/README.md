@@ -280,6 +280,19 @@ by its `_t<address>` suffix.
   plain copy in MIR (`--emit=mir`), so the rebuild uses a conversion into a second type;
   still different: a/b scalar loads, entry store order, the tag copy in the non-payload arm and
   the frame size. No window is claimed; tried spellings are in `offline.log`.
+- Unmatched, localized only: `0x469f430` (991 B, two direct callers `0x3c0933b`/`0x3c09355`
+  and `0x3c4ab2c`/`0x3c4ab46` pass a four-reference record, flag 0/1 and the two halves of
+  one element) reads the best bid and ask of a book: `assets.get(x.asset).unwrap()`, a
+  one-book slice check (else Err 0), `books[b]`, first key of each side (SmallMap at Book+0xa8 /
+  +0xc8: VecDeque of 0x88-B entries, or BTreeMap with `Iter::next` `0x37c5dd0` out of line)
+  as `unsigned_abs`, then optionally both prices through a GOT call returning a 24-byte record
+  (code byte at +0, price at +8, 0 = failure). The `bbo` module builds 975 B with 248 changed
+  normalized lines (`census.py --diff 0x469f430`). Observed: the target has no rax return of
+  its result pointer; a private function called directly reproduces this (LLVM
+  ArgumentPromotion drops sret on internal functions). Still different: the target merges the
+  two conversion failures as flags (or, then cmov of the code) with the result pointer spilled at
+  rsp+0x60 (frame 0x68); the model branches (frame 0x58). No window is claimed; tried spellings
+  are in `offline.log`.
 - Source text that reproduces a body is not unique. The codegen-unit placement, enum
   representations and helper shapes are devices chosen to match and are not recovered source.
 - Not measured: data, vtables, unwind tables, callee identity behind relocation fields.

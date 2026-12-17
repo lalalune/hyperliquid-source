@@ -834,6 +834,94 @@ pub mod ordnew {
 }
 
 /// Keeps the entry points reachable from the throwaway bin.
+/// Near miss for 0x469f430 (991 B): best bid/ask of a book (sides = SmallMap at Book+0xa8/+0xc8,
+/// first key unsigned_abs), optionally converted through a GOT call. The real function is
+/// internal, so LLVM ArgumentPromotion drops its sret (no rax return); modelled as a private
+/// fn called directly from drive(). The AtomicUsize asset load only stops ArgumentPromotion
+/// from turning the x pointer into a value (modelling device, not a source claim).
+/// large_next stands for the out-of-line btree Iter::next 0x37c5dd0.
+pub mod bbo {
+    use core::num::{NonZeroI64, NonZeroU64};
+    use crate::SmallMap;
+
+    #[repr(C)]
+    pub struct Level(pub [u64; 16]);
+    #[repr(C)]
+    pub struct Bk { pub _a: [u64; 21], pub bids: SmallMap<NonZeroI64, Level>, pub asks: SmallMap<NonZeroI64, Level>, pub _b: [u64; 7] }
+    #[repr(C)]
+    pub struct Asset { pub _a: [u64; 10], pub books: Vec<usize>, pub _b: [u64; 30] }
+    #[repr(C)]
+    pub struct Assets { pub _a: [u64; 3], pub v: Vec<Asset> }
+    #[repr(C)]
+    pub struct X { pub _a: [u64; 3], pub asset: core::sync::atomic::AtomicUsize }
+    pub struct Cv(pub u64);
+    #[repr(C)]
+    pub struct Env<'a> { pub assets: &'a Assets, pub books: &'a Vec<Bk>, pub only: &'a Option<usize>, pub cv: &'a Cv }
+
+    #[derive(Clone, Copy)]
+    #[repr(u8)]
+    pub enum E { NotSingle, B, C }
+
+    pub enum Iter<'a, K, V> {
+        Large(std::collections::btree_map::Iter<'a, K, V>),
+        Small(std::collections::vec_deque::Iter<'a, (K, V)>),
+    }
+    impl<'a, V> Iterator for Iter<'a, NonZeroI64, V> {
+        type Item = NonZeroU64;
+        fn next(&mut self) -> Option<NonZeroU64> {
+            match self {
+                Iter::Large(it) => large_next(it),
+                Iter::Small(it) => it.next().map(|(k, v)| (k, v)),
+            }
+            .map(|(k, _)| k.unsigned_abs())
+        }
+    }
+    #[inline(never)]
+    pub fn large_next<'a, K, V>(it: &mut std::collections::btree_map::Iter<'a, K, V>) -> Option<(&'a K, &'a V)> { it.next() }
+    impl<K, V> SmallMap<K, V> {
+        pub fn iter(&self) -> Iter<'_, K, V> {
+            match self {
+                SmallMap::Small(d) => Iter::Small(d.iter()),
+                SmallMap::Large(m) => Iter::Large(m.iter()),
+            }
+        }
+    }
+
+    #[repr(C)]
+    pub struct ConvOut { pub code: E, pub px: Option<NonZeroU64>, pub extra: u64 }
+
+    unsafe extern "Rust" {
+        #[link_name = "ob_bbo_conv_ext"]
+        safe fn conv(cv: &Cv, book: usize, px: NonZeroU64, assets: &Assets) -> ConvOut;
+    }
+
+    #[inline]
+    fn best(m: &SmallMap<NonZeroI64, Level>) -> Option<NonZeroU64> {
+        m.iter().map(|p| p).next()
+    }
+
+    #[inline(never)]
+    fn ob_bbo_t469f430(env: &Env, flag: bool, x: &X) -> Result<(Option<NonZeroU64>, Option<NonZeroU64>), E> {
+        let a = env.assets.v.get(x.asset.load(core::sync::atomic::Ordering::Relaxed)).unwrap();
+        let [b] = a.books[..] else { return Err(E::NotSingle) };
+        let book = &env.books[b];
+        let bid = best(&book.bids);
+        let ask = best(&book.asks);
+        if env.only.map_or(flag, |v| v != b) {
+            let nb = bid.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();
+            let na = ask.map(|p| { let r = conv(env.cv, b, p, env.assets); r.px.ok_or(r.code) }).transpose();
+            match (nb, na) {
+                (Ok(nb), Ok(na)) => Ok((na, nb)),
+                (Err(e), _) | (_, Err(e)) => Err(e),
+            }
+        } else {
+            Ok((bid, ask))
+        }
+    }
+
+    pub fn drive(env: &Env, flag: bool, x: &X) { let r = ob_bbo_t469f430(env, flag, x); core::hint::black_box(&r); }
+}
+
 pub static KEEP: (
     fn(&ExL, usize, &[u8; 20], bool) -> Result<(), L1Err>,
     fn(&ExM, usize, &[u8; 20], bool) -> Result<(), L1Err>,
@@ -847,6 +935,7 @@ pub static KEEP: (
     for<'a> fn(&'a [usize], &'a Vec<Book>) -> Vec<(usize, &'a Book)>,
     fn(&mut sweep::Env, usize, u64) -> bool,
     fn(&mut ordnew::Out, ordnew::Args),
+    fn(&bbo::Env, bool, &bbo::X),
 ) = (
     ExL::ob_cancel_user_books_t55c7b00,
     ExM::ob_cancel_user_books_t55c7e10,
@@ -860,4 +949,5 @@ pub static KEEP: (
     bookrefs::book_refs,
     sweep::ob_sweep_t3d987f0,
     ordnew::ob_ordnew_t2415580,
+    bbo::drive,
 );
