@@ -286,3 +286,25 @@ fn encoded_misses_precede_reverse_membership_and_price() {
     put(&mut image, 0xf8, 0);
     assert_eq!(native(&image, 100_000_041, 3112), invalid);
 }
+
+#[test]
+fn encoded_membership_checks_only_selected_count_before_reverse() {
+    let mut image = fixture();
+    image.resize(0xc30, 0);
+    put(&mut image, 0xc10, BASE);
+    put(&mut image, 0x60, 0);
+    put(&mut image, 0x5b0, 0);
+    put(&mut image, 0x5b8, 1 << 32 | 1);
+    let invalid = Some(ReadPrecompileOutput::Error("Invalid spot".into()));
+    assert_eq!(native(&image, 100_000_030, 2056), invalid);
+    assert_eq!(native(&image, 100_000_031, 2056), None);
+    put(&mut image, 0xab8, 3);
+    assert_eq!(native(&image, 100_000_030, 2056), None);
+    put(&mut image, 0xab8, 1);
+    put(&mut image, 0x30, BASE + 0xc30 - 0x158 - 0x68);
+    // The selected count ends exactly at the image boundary.
+    assert_eq!(native(&image, 100_000_030, 2056), invalid);
+    assert_eq!(run(&image[..0xc2f], &[], 100_000_030), None);
+    put(&mut image, 0xc28, 1);
+    assert_eq!(native(&image, 100_000_030, 2056), None);
+}

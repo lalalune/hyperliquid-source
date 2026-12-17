@@ -737,7 +737,18 @@ impl SpotSnapshot<'_> {
             let key = u64::from(asset - 100_000_000) / 10;
             let pairs = self.pair_map(key)?;
             // 0x46aa709 clears the success bit before reverse resolution.
-            if !pairs.contains_key(&key) {
+            let Some(members) = pairs.get(&key) else {
+                return Some(ReadPrecompileOutput::Error("Invalid spot".into()));
+            };
+            // Admission limits the side to 0 or 1. The bounds failure at
+            // 0x46aa6dc is distinct from a non-singleton at 0x46aa6f2.
+            let token = members[(asset % 10) as usize];
+            if token >= self.word(self.state, 0x38)? {
+                return None;
+            }
+            let tokens = self.word(self.state, 0x30)?;
+            let row = (token as usize).checked_mul(0x158)?;
+            if self.word(tokens, row.checked_add(0x60)?)? != 1 {
                 return Some(ReadPrecompileOutput::Error("Invalid spot".into()));
             }
             (pairs, self.reverse_map(None)?)
