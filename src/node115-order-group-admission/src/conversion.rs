@@ -602,3 +602,64 @@ fn activation_exception_is_variant_specific() {
     state[0x60] = 1;
     assert_eq!(check(&state, &row), Ok(()));
 }
+
+impl Converted {
+    /// Complete validate_prices with the same row, user and destination.
+    /// Supply the eight constant rows from 0x421a520 (EXEMPT_KEYS in
+    /// node115-spot-price-band). Requires ordinary binary64 rounding.
+    pub fn finish_prices(
+        &self,
+        row: &InputRow,
+        user: &[u8; 20],
+        state: &ActivationState,
+        exempt: &[[u8; 20]; 8],
+        prices: Result<(u64, Image), Image>,
+        destination: Image,
+    ) -> Image {
+        let (reference, mut slot) = match prices {
+            Ok(values) => values,
+            Err(image) => return image,
+        };
+        if let Err(image) = check_activation(state, row, destination) {
+            return image;
+        }
+        if !exempt.contains(user) {
+            let distance = f64::from_le_bytes(state[0x4d90..0x4d98].try_into().unwrap());
+            let deviation = self.price as f64 / reference as f64 - 1.0;
+            let inside = deviation.abs() < distance;
+            let upper =
+                distance < 1.0 && deviation > 0.0 && deviation <= 1.0 / (1.0 - distance) - 1.0;
+            if !(inside || upper) {
+                slot[..2].copy_from_slice(&0x63u16.to_le_bytes());
+                slot[8..16].copy_from_slice(&(distance * 100.0).to_le_bytes());
+                return slot;
+            }
+        }
+        self.success(row, destination)
+    }
+}
+
+#[test]
+fn band_edges_and_earlier_failure_precedence() {
+    let mut row = [0; 56];
+    row[9] = 2;
+    row[0] = 1;
+    row[16..24].copy_from_slice(&10_000u64.to_le_bytes());
+    let order = Converted::scale(&row, 7, 0).unwrap();
+    let mut state = [0; 0x4e10];
+    state[0x4d90..0x4d98].copy_from_slice(&0.5f64.to_le_bytes());
+    let finish = |s: &ActivationState, key, prices| {
+        order.finish_prices(&row, &[key; 20], s, &[[1; 20]; 8], prices, [22; 112])
+    };
+    let lower = Ok((200, [37; 112]));
+    let mut expected = [37; 112];
+    expected[..2].copy_from_slice(&[0x63, 0]);
+    expected[8..16].copy_from_slice(&50.0f64.to_le_bytes());
+    assert_eq!(finish(&state, 0, lower), expected);
+    let success = order.success(&row, [22; 112]);
+    assert_eq!(finish(&state, 0, Ok((50, [37; 112]))), success);
+    assert_eq!(finish(&state, 1, lower), success);
+    state[0x4d98] = 1;
+    assert_eq!(finish(&state, 1, lower)[..4], [0x78, 0, 0, 22]);
+    assert_eq!(finish(&state, 1, Err([55; 112])), [55; 112]);
+}
