@@ -1,0 +1,26 @@
+python3 research/work-items/RE-005-node115-wire-high-order-drop/verify.py --write
+RE-005-node115-wire-high-order-drop a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 rustc 1.95.0 (59807616e 2026-04-14)
+clean build 1
+cargo +1.95.0 rustc --offline --locked --release --target x86_64-unknown-linux-gnu -- -C link-arg=-Wl,--emit-relocs -Ccodegen-units=16
+0x5636640 {'bytes': 61, 'raw_equal_bytes': 55, 'relocation_bytes': 8, 'non_relocation_bytes': 53, 'equal_non_relocation_bytes': 53, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [24, 25, 26, 55, 56, 57], 'non_relocation_difference_offsets': []} rejected [['compiled', 19], ['compiled', 24], ['compiled', 49], ['compiled', 55], ['target', 19], ['target', 24], ['target', 49], ['target', 55]]
+0x57aa380 {'bytes': 61, 'raw_equal_bytes': 55, 'relocation_bytes': 8, 'non_relocation_bytes': 53, 'equal_non_relocation_bytes': 53, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [24, 25, 26, 55, 56, 57], 'non_relocation_difference_offsets': []} rejected [['compiled', 19], ['compiled', 24], ['compiled', 49], ['compiled', 55], ['target', 19], ['target', 24], ['target', 49], ['target', 55]]
+{'bytes': 122, 'raw_equal_bytes': 110, 'relocation_bytes': 16, 'non_relocation_bytes': 106, 'equal_non_relocation_bytes': 106, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+clean build 2
+cargo +1.95.0 rustc --offline --locked --release --target x86_64-unknown-linux-gnu -- -C link-arg=-Wl,--emit-relocs -Ccodegen-units=16
+0x5636640 {'bytes': 61, 'raw_equal_bytes': 55, 'relocation_bytes': 8, 'non_relocation_bytes': 53, 'equal_non_relocation_bytes': 53, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [24, 25, 26, 55, 56, 57], 'non_relocation_difference_offsets': []} rejected [['compiled', 19], ['compiled', 24], ['compiled', 49], ['compiled', 55], ['target', 19], ['target', 24], ['target', 49], ['target', 55]]
+0x57aa380 {'bytes': 61, 'raw_equal_bytes': 55, 'relocation_bytes': 8, 'non_relocation_bytes': 53, 'equal_non_relocation_bytes': 53, 'raw_equal': False, 'relocation_qualified': True, 'raw_difference_offsets': [24, 25, 26, 55, 56, 57], 'non_relocation_difference_offsets': []} rejected [['compiled', 19], ['compiled', 24], ['compiled', 49], ['compiled', 55], ['target', 19], ['target', 24], ['target', 49], ['target', 55]]
+{'bytes': 122, 'raw_equal_bytes': 110, 'relocation_bytes': 16, 'non_relocation_bytes': 106, 'equal_non_relocation_bytes': 106, 'windows': 2, 'raw_equal_windows': 0, 'relocation_qualified_windows': 2}
+bodies.bin f64ded2aa93abd1aff23180053111d63abc5d6adbd573efcf41e7e24b461a1b2
+records.json 79ad9f8d9f27724cca6bd2a2996809386955c43afb746941cb84119736c9565b
+PASS two independent offline builds
+cargo test --offline --locked (empty CARGO_HOME, build-only probe)
+running 0 tests
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+python3 -m unittest -v tests.test_wire_high_order_drop_115
+test_got_and_controls (tests.test_wire_high_order_drop_115.OrderDrop.test_got_and_controls) ... ok
+test_orders_and_builders (tests.test_wire_high_order_drop_115.OrderDrop.test_orders_and_builders) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.866s
+
+OK

@@ -2,7 +2,7 @@
 
 - **Issue:** `#3923` (`abci`, Stream S3)
 - **Target binary:** Linux x86-64 Node `#115` (`artifacts/node/115/hl-node`), SHA-256 `a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301`
-- **Toolchain:** `rustc 1.95.0 --edition=2021 --crate-type=lib -C opt-level=3 -C overflow-checks=true -C codegen-units=1` (zero external Cargo dependencies, `#![forbid(unsafe_code)]`, deterministic double-build verified)
+- **Toolchain:** `rustc 1.95.0 --edition=2021 --target=x86_64-unknown-linux-gnu --crate-type=lib -C opt-level=3 -C overflow-checks=true -C codegen-units=1` (zero external Cargo dependencies, `#![forbid(unsafe_code)]`, deterministic double-build verified)
 
 ## Scope & Results
 

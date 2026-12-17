@@ -1,0 +1,239 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "inputs": {
+    "main.rs": "7f7c2329049e07d9966382a199937368e9830cca3fc984bd341b2d3da98e7ff0",
+    "Cargo.toml": "73cf67bcd4b2adc8781e3b2c4f2993010262adf9232354e112b465df8f118938",
+    "Cargo.lock": "6bcf97b0a9afd0481c2cb1a2351af2099d5ca5934d9964efeaa1e48933c39610"
+  },
+  "callers": {
+    "0x2af0d1a": {
+      "caller": 45024864,
+      "end": 45041121,
+      "callee": 38817856,
+      "raw": "e82143a1ff"
+    },
+    "0x2cbc31f": {
+      "caller": 46906336,
+      "end": 46922815,
+      "callee": 38817856,
+      "raw": "e81c8d84ff"
+    },
+    "0x2505590": {
+      "caller": 38817856,
+      "end": 38819265,
+      "callee": 38463040,
+      "raw": "e8ab90faff"
+    },
+    "0x2e1d63c": {
+      "caller": 48346800,
+      "end": 48355854,
+      "callee": 48231872,
+      "raw": "e87f1ffeff"
+    },
+    "0x2dff790": {
+      "caller": 48231872,
+      "end": 48232355,
+      "callee": 48097792,
+      "raw": "e86bf2fdff"
+    },
+    "0x2af1d6e": {
+      "location": 105153128,
+      "path": "node/src/consensus/server.rs",
+      "line": 83,
+      "column": 40
+    },
+    "0x2cbd441": {
+      "location": 105178224,
+      "path": "node/src/consensus/server.rs",
+      "line": 83,
+      "column": 40
+    },
+    "0x2af0cfe": {
+      "location": 105152504,
+      "path": "node/src/startup.rs",
+      "line": 98,
+      "column": 41
+    },
+    "0x2cbc303": {
+      "location": 105178008,
+      "path": "node/src/startup.rs",
+      "line": 98,
+      "column": 41
+    },
+    "0x2af0cf7": {
+      "label": "node_startup_validator_config",
+      "address": 6315905
+    },
+    "0x2cbc2fc": {
+      "label": "node_startup_validator_config",
+      "address": 6353766
+    }
+  },
+  "target_slot": 105772192,
+  "target_destination": 104193584,
+  "allocator_record": "node115-native-w3-tls-0320",
+  "compiled": {
+    "ServerValue": {
+      "symbol": "_ZN4core3ptr48drop_in_place$LT$status_cleanup..ServerValue$GT$17h39b7e8a1f7fdc289E",
+      "body": "534889fb488b77084885f6740c488b7b1031d2ff157f230800488b73204885f67410488b7b2848c1e60231d2ff1566230800488b7b704885ff7406488b075bff205bc3",
+      "slot": 747464,
+      "destination": 449344,
+      "unwind": {
+        "bounds": {
+          "fde": 49596,
+          "cie": 44008,
+          "start": 214064,
+          "end": 214131,
+          "lsda": null
+        },
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "1c000000d81500006c8202004300000000410e1083027e0e08420e10410e0800"
+      },
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 46,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        }
+      ]
+    },
+    "StatusTail": {
+      "symbol": "_ZN4core3ptr47drop_in_place$LT$status_cleanup..StatusTail$GT$17h84bab882c1aeaca0E",
+      "body": "534889fb488b374885f6740c488b7b0831d2ff15b0230800488b7b404885ff7406488b075bff205bc3",
+      "slot": 747464,
+      "destination": 449344,
+      "unwind": {
+        "bounds": {
+          "fde": 49564,
+          "cie": 44008,
+          "start": 214016,
+          "end": 214057,
+          "lsda": null
+        },
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "1c000000b81500005c8202002900000000410e108302640e08420e10410e0800"
+      },
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        }
+      ]
+    }
+  },
+  "records": [
+    {
+      "start": 38463040,
+      "end": 38463107,
+      "source_offset": 0,
+      "source_body_sha256": "6a0ebe8da389e7f5f44d601dbd0c8b3a7aea30ba74264dd1504a662efb4a181f",
+      "target_body_sha256": "c77f55022165352d970f2bc4fad6eaa366b563934cb1eedf04b1ad4e8daed417",
+      "target_unwind": {
+        "bounds": {
+          "fde": 13720832,
+          "cie": 13266648,
+          "start": 38463040,
+          "end": 38463107,
+          "lsda": null
+        },
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "1c0000002cee0600388979014300000000410e1083027e0e08420e10410e0800"
+      },
+      "metrics": {
+        "bytes": 67,
+        "raw_equal_bytes": 59,
+        "relocation_bytes": 8,
+        "non_relocation_bytes": 59,
+        "equal_non_relocation_bytes": 59,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          21,
+          22,
+          23,
+          24,
+          46,
+          47,
+          48,
+          49
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 21,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        },
+        {
+          "offset": 46,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        }
+      ],
+      "mutations_rejected": 134,
+      "control": false
+    },
+    {
+      "start": 48097792,
+      "end": 48097833,
+      "source_offset": 67,
+      "source_body_sha256": "cc7c7bc804a12bedd9889a4d7ee89cc04a93569260951277de497f0f7517bfcb",
+      "target_body_sha256": "026705b53b245001ca11d2ceda4e79e7ec16f7245fbd4f384016030810f5c843",
+      "target_unwind": {
+        "bounds": {
+          "fde": 14245440,
+          "cie": 13266648,
+          "start": 48097792,
+          "end": 48097833,
+          "lsda": null
+        },
+        "cie": "1400000000000000017a5200017810011b0c070890010000",
+        "fde": "1c0000006cef0e00b88b04022900000000410e108302640e08420e10410e0800"
+      },
+      "metrics": {
+        "bytes": 41,
+        "raw_equal_bytes": 37,
+        "relocation_bytes": 4,
+        "non_relocation_bytes": 37,
+        "equal_non_relocation_bytes": 37,
+        "raw_equal": false,
+        "relocation_qualified": true,
+        "raw_difference_offsets": [
+          20,
+          21,
+          22,
+          23
+        ],
+        "non_relocation_difference_offsets": []
+      },
+      "relocations": [
+        {
+          "offset": 20,
+          "width": 4,
+          "type": 9,
+          "addend": -4,
+          "symbol": "_rjem_sdallocx"
+        }
+      ],
+      "mutations_rejected": 82,
+      "control": true
+    }
+  ]
+}

@@ -30,8 +30,14 @@ class AgentErasePartial115Tests(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "tools"))
         from byte_progress import load_registry
         reg = load_registry(ROOT)
-        self.assertFalse([w for w in reg["windows"] if w.get("target") == "node115"
-                          and w["start"] < 0x3be7e79 and w["end"] > 0x3be79a0])
+        # This build is only partial. RE-010-node115-agent-erase-identity later matched the whole function;
+        # the registry may hold that window, never this packet's body.
+        rows = [w for w in reg["windows"] if w.get("target") == "node115"
+                and w["start"] < 0x3be7e79 and w["end"] > 0x3be79a0]
+        self.assertEqual([(w["start"], w["end"]) for w in rows], [(0x3be79a0, 0x3be7e79)])
+        self.assertIn("/RE-010-node115-agent-erase-identity/", rows[0]["source"]["path"])
+        self.assertFalse([w["id"] for w in reg["windows"]
+                          if "/RE-010-node115-agent-erase-partial/" in w["source"]["path"] + w["evidence"]])
 
 
 if __name__ == "__main__":
