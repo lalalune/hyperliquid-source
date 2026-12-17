@@ -152,36 +152,42 @@ def adjust_heap(container, first, hole, length, value, key, tiebreak):
     a leaf, then the value is pushed back up to its place."""
     second_child = 2 * hole + 2
     top = hole
-    while second_child < length:
-        left = second_child - 1
-        right = second_child
-        if less_than(container.slot(first + right),
-                     container.slot(first + left), key, tiebreak):
-            second_child = left
-        else:
-            second_child = right
-        container.store(first + hole,
-                        container.slot(first + second_child))
-        hole = second_child
-        second_child = 2 * hole + 2
-    if second_child == length:
-        container.store(first + hole,
-                        container.slot(first + second_child - 1))
-        hole = second_child - 1
-    # Push the value up from the hole (the 0x5d4bfc0 block), but
-    # only as far as the hole it started in: above that point the
-    # heap order already holds for this value, and later sift-downs
-    # from higher nodes assume the subtree below them is a heap.
-    while hole > top:
-        parent = (hole - 1) // 2
-        if less_than(value, container.slot(first + parent),
-                     key, tiebreak):
-            break
-        container.store(first + hole,
-                        container.slot(first + parent))
-        hole = parent
-    container.store(first + hole, value)
-
+    try:
+        while second_child < length:
+            left = second_child - 1
+            right = second_child
+            if less_than(container.slot(first + right),
+                         container.slot(first + left), key, tiebreak):
+                second_child = left
+            else:
+                second_child = right
+            container.store(first + hole,
+                            container.slot(first + second_child))
+            hole = second_child
+            second_child = 2 * hole + 2
+        if second_child == length:
+            container.store(first + hole,
+                            container.slot(first + second_child - 1))
+            hole = second_child - 1
+        # Push the value up from the hole (the 0x5d4bfc0 block), but
+        # only as far as the hole it started in: above that point the
+        # heap order already holds for this value, and later sift-downs
+        # from higher nodes assume the subtree below them is a heap.
+        while hole > top:
+            parent = (hole - 1) // 2
+            if less_than(value, container.slot(first + parent),
+                         key, tiebreak):
+                break
+            container.store(first + hole,
+                            container.slot(first + parent))
+            hole = parent
+        container.store(first + hole, value)
+    finally:
+        # Write the held value back into the hole the sift
+        # left, even when the key/tiebreak callee raises
+        # mid-sift; otherwise the container keeps a duplicate
+        # of the moved child and the held element is lost.
+        container.store(first + hole, value)
 
 def heapsort(container, lo, hi, key, tiebreak):
     """The 0x5d4c1c0 depth-exhausted fallback: make_heap over
@@ -229,12 +235,16 @@ def unguarded_linear_insert(container, index, key, tiebreak):
     it is not part of the pinned semantics."""
     value = container.slot(index)
     hole = index
-    while hole > 0 and less_than(
-            value, container.slot(hole - 1), key, tiebreak):
-        container.store(hole, container.slot(hole - 1))
-        hole -= 1
-    container.store(hole, value)
-
+    try:
+        while hole > 0 and less_than(
+                value, container.slot(hole - 1), key, tiebreak):
+            container.store(hole, container.slot(hole - 1))
+            hole -= 1
+        container.store(hole, value)
+    finally:
+        # Same writeback: a raising key/tiebreak callee must
+        # not lose the held element to a shifted duplicate.
+        container.store(hole, value)
 
 def insertion_sort(container, lo, hi, key, tiebreak):
     """The 0x5d4ba10 pass (__insertion_sort): for each element
