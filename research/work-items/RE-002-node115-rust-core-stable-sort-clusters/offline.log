@@ -1,0 +1,69 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+$ bash research/work-items/RE-002-node115-rust-core-stable-sort-clusters/build.sh OUT
+warning: unused imports: `BTreeMap` and `BTreeSet`
+ --> probe/src/lib.rs:4:24
+  |
+4 | use std::collections::{BTreeMap, BTreeSet};
+  |                        ^^^^^^^^  ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused macro definition: `ten`
+  --> probe/src/lib.rs:90:14
+   |
+90 | macro_rules! ten { ($($t:tt)*) => { $($t)* $($t)* $($t)* $($t)* $($t)* $($t)* $($t)* $($t)* $($t)* $($t)* } }
+   |              ^^^
+   |
+   = note: `#[warn(unused_macros)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused macro definition: `st`
+  --> probe/src/lib.rs:91:14
+   |
+91 | macro_rules! st { ($a:ident) => { $a[0] = $a[1].wrapping_mul(3).rotate_left(5) ^ $a[2]; } }
+   |              ^^
+
+warning: `p07_probe` (lib) generated 3 warnings (run `cargo fix --lib -p p07_probe` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s)
+warning: unused imports: `BTreeMap` and `BTreeSet`
+ --> probe/src/lib.rs:4:24
+  |
+4 | use std::collections::{BTreeMap, BTreeSet};
+  |                        ^^^^^^^^  ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused macro definition: `ten`
+  --> probe/src/lib.rs:90:14
+   |
+90 | macro_rules! ten { ($($t:tt)*) => { $($t)* $($t)* $($t)* $($t)* $($t)* $($t)* $($t)* $($t)* $($t)* $($t)* } }
+   |              ^^^
+   |
+   = note: `#[warn(unused_macros)]` (part of `#[warn(unused)]`) on by default
+
+warning: unused macro definition: `st`
+  --> probe/src/lib.rs:91:14
+   |
+91 | macro_rules! st { ($a:ident) => { $a[0] = $a[1].wrapping_mul(3).rotate_left(5) ^ $a[2]; } }
+   |              ^^
+
+warning: `p07_probe` (lib) generated 3 warnings (run `cargo fix --lib -p p07_probe` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s)
+warning: unused imports: `BTreeMap` and `BTreeSet`
+ --> probe/src/lib.rs:4:24
+  |
+4 | use std::collections::{BTreeMap, BTreeSet};
+  |                        ^^^^^^^^  ^^^^^^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `p07_probe` (lib) generated 1 warning (run `cargo fix --lib -p p07_probe` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s)
+$ python3 -B research/work-items/RE-002-node115-rust-core-stable-sort-clusters/tools/packet.py research/work-items/RE-002-node115-rust-core-stable-sort-clusters --rebuild --objects OUT/objects
+rebuild: all 9 distinct compiled bodies reproduced
+$ python3 -B research/work-items/RE-002-node115-rust-core-stable-sort-clusters/tools/packet.py research/work-items/RE-002-node115-rust-core-stable-sort-clusters --check
+    4 functions   5017 bytes  32 bytes, Option<u64> at 0x10 with None as 0
+    2 functions   2217 bytes  352 bytes, descending, u64 chosen by a five-variant enum at 0x10
+    2 functions   2161 bytes  64 bytes, [u8; 20] at 0 then u64 at 0x18
+    2 functions   3286 bytes  72 bytes, u64 at 0x40
+check: 10 functions, 12681 bytes, 12361 raw-equal, 0 differences outside 82 relocation fields
+operands: {'equal': 82} ; controls: 735 one-bit changes and 10 one-byte shifts rejected
