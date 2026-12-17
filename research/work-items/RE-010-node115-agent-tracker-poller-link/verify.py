@@ -8,17 +8,20 @@ Static evidence from the #115 ELF bytes. Paths use the restore-link engine (Flow
 RE-010-node115-agent-tracker-restore-link/verify.py, pinned by digest) on the shared decoder tools/x86_115.py.
 The census and reaching-definition scans use capstone CFGs with jump tables resolved. Nothing is executed.
 
-1. checks the digest, eight exact FDE extents, the materializer, selector and memcpy slots;
+1. checks the digest, eleven exact FDE extents, the materializer, selector, memcpy and deallocator slots;
 2. walks three explicit paths (every conditional branch has a stated outcome): the loader from the
    materializer argument setup 0x2cc19d4 through its Ready epilogue store 0x2cc9332 (23 branches); the parent's
    Ready path 0x2cbc4a2 through its epilogue store 0x2cbdb10; the poller 0x2cb775a..0x2cb7a0f (5 branches,
-   three of them derived from the state byte the parent walk leaves at the poller's rbx+0x1749);
+   three of them derived from the state byte the parent walk leaves at the poller's rbx+0x1749). The loader
+   walk starts with r12 = self+0x50 and the parent walk with r14 = self+0x28 (SEEDS, each checked by a
+   reaching-definition census). The three drops that receive a pointer into their caller's state (0x2c826a0,
+   0x2ca5a00, 0x2ca66b0) are walked from their entry with the caller's rdi and known bytes (DROPS);
 3. evaluates the loader's enum dispatch (0x2cc1457..0x2cc151d) on the tag the walk stores, and checks that it
    selects the stated outcomes; decodes the four variant names the loader logs;
 4. derives the census: writers of the loader's self+0x18/+0x20/+0xe0 and of [rsp+0x20], the tag/payload
    definitions at the join 0x2cc1295, the output-pointer slots of the loader and the parent, and the
    reaching definitions of the selector rdi and the parent-call rdi in both pollers;
-5. compares everything with the claims below and with facts.json, and checks that each of twenty one-byte
+5. compares everything with the claims below and with facts.json, and checks that each of twenty-seven one-byte
    patches breaks a claim.
 
     python3 verify.py            derive, compare and run the patch controls
@@ -56,8 +59,23 @@ TARGET = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
 MEMCPY_SLOT, MATERIALIZE_SLOT, SELECTOR_SLOT = 0x64DF508, 0x64E73A0, 0x64E7440
 LOADER, PARENT, POLLER, TWIN, TWIN_PARENT = 0x2CC1120, 0x2CBBBE0, 0x2CB6500, 0x2AEAEF0, 0x2AF0660
 CHILD_DROP = 0x2CA5A00                                  # called by the parent on its child future after Ready
+SUB_DROP, WRAPPER_DROP, BOX_DROP = 0x2C826A0, 0x2CA66B0, 0x2CA6E30
+DEALLOC_SLOT = 0x64DF4A0
 FDES = {LOADER: 0x2CC971B, PARENT: 0x2CBFC3F, POLLER: 0x2CBBBDF, TWIN: 0x2AF0654, TWIN_PARENT: 0x2AF45E1,
-        CHILD_DROP: 0x2CA5C9C, 0x3C13610: 0x3C136ED, 0x5A6BFB0: 0x5A6C8EC}
+        CHILD_DROP: 0x2CA5C9C, 0x3C13610: 0x3C136ED, 0x5A6BFB0: 0x5A6C8EC, SUB_DROP: 0x2C82750,
+        WRAPPER_DROP: 0x2CA6779, BOX_DROP: 0x2CA7BB8}
+# Callee-saved registers live into a walk, and their only reaching definitions (census "seeds"):
+# loader r12 = self+0x50 (lea r12, [r15+0x50] with r15 = the entry rsi); parent r14 = its rbx+0x28.
+SEEDS = {"loader fresh arm": {12: ("*at:rsp+0x0", 0x50)}, "parent ready": {14: ("*in:rbx", 0x28)}}
+# Drops called on the walks with a pointer into self, walked from their entry with the caller's argument and the
+# bytes the caller's walk knows at the call: name -> (caller path, call va, callee, decisions, stop (the ret)).
+DROPS = {
+    "sub-future drop": ("loader fresh arm", 0x2CC12AB, SUB_DROP, {0x2C826AB: "taken"}, 0x2C82707),
+    "child drop": ("parent ready", 0x2CBC4E1, CHILD_DROP, {0x2CA5A12: "fall", 0x2CA5A1B: "fall", 0x2CA5A20: "taken"},
+                   0x2CA5BC2),
+    "wrapper drop": ("parent ready", 0x2CBC520, WRAPPER_DROP, {0x2CA66C0: "fall", 0x2CA66C5: "taken"}, 0x2CA6738),
+}
+STATE_READS = (0x2C826A4, 0x2CA5A0C, 0x2CA66B7)                # the drops' state-byte reads
 BOX = "ret:*%#x@0x2cc19ea:rax" % MATERIALIZE_SLOT        # the materializer's return value
 SELF, OUT = "at:rsp+0x0", "at:rsp+0x98"                  # the loader's self and result pointers
 RESULT_WORDS = 0x3B8 // 8
@@ -103,12 +121,22 @@ PATCHES = [
     (0x2CBC563 + 1, 0x01, 0x04, "parent Ready path stores state 4 instead of 1"),
     (0x2CB77DE + 3, 0x49, 0x4A, "poller state read rbx+0x1749 -> rbx+0x174a"),
     (0x2CB77E5 + 2, 0x04, 0x01, "poller compares the state with 1 instead of 4"),
+    # review of 9fcbf4d04a, the sub-future drop 0x2c826a0(self+0x50) and the parent's wrapper drop
+    (0x2CC2BD2 + 9, 0x01, 0x03, "fresh arm leaves the sub-future state self+0xfda at 3"),
+    (0x2C826A4 + 6, 0x03, 0x01, "sub-future drop frees in state 1 instead of 3"),
+    (0x2CC12A8 + 2, 0xE7, 0xFF, "the join passes self (r15) instead of r12 to 0x2c826a0"),
+    (0x2CBC4FB + 6, 0x01, 0x03, "parent sets the wrapper state self+0x112a to 3"),
+    (0x2CA66C2 + 2, 0x03, 0x01, "wrapper drop runs its child drop in state 1 instead of 3"),
+    (0x2CC11C1 + 3, 0x50, 0x58, "r12 definition self+0x50 -> self+0x58"),
+    (0x2CBBC79 + 3, 0x28, 0x30, "parent r14 definition self+0x28 -> self+0x30"),
 ]
 
 
-def run(code, name, seed=None, effects=None):
+def run(code, name, seed=None, effects=None, snap=()):
     function, start, decisions, stop = PATHS[name]
-    flow = Flow(effects)
+    flow = Flow(effects, snap)
+    for reg, value in SEEDS.get(name, {}).items():
+        flow.regs[reg] = value
     if seed:
         seed(flow)
     branches = rl.walk(code, start, decisions, stop, flow)
@@ -146,13 +174,14 @@ class Flow(rl.Flow):
     - `effects`: va -> function(flow, arguments), run after the call at that VA."""
 
     WATCH = {0x2CC1354: 3, 0x2CC9332: 15, 0x2CBDB10: 3}       # rbx, r15, rbx
-    READS = (0x2CB77DE,)                                       # byte reads to record
+    READS = (0x2CB77DE,) + STATE_READS                         # byte reads to record
 
-    def __init__(self, effects=None):
+    def __init__(self, effects=None, snap=()):
         super().__init__()
         self.indexed, self.unplaced, self.seen = [], [], {}
         self.bytes, self.known, self.low, self.flags = {}, {}, {}, None
         self.derived, self.byte_reads, self.effects = {}, {}, effects or {}
+        self.snap, self.snaps = set(snap), {}
 
     def write(self, place, width, values, va):
         region, lo = place
@@ -162,6 +191,8 @@ class Flow(rl.Flow):
 
     def call(self, r, label):
         arguments = {rl.NAMES[g]: self.reg(g) for g in rl.ARGS}
+        if r.va in self.snap:
+            self.snaps[r.va] = (arguments, dict(self.bytes))
         super().call(r, label)
         regions = {rl.Flow.pointer(v)[0] for v in arguments.values()}
         self.bytes = {k: v for k, v in self.bytes.items() if k[0] not in regions}
@@ -188,6 +219,8 @@ class Flow(rl.Flow):
         if r.op in ("cmp", "test"):
             w = r.width
             x_, y_ = self.value(r.a, w), self.value(r.b, w)
+            if r.va in self.READS and r.a[0] == "m" and r.a[2] is None and w == 1:
+                self.byte_reads[r.va] = (self.where(r.a), x_)
             self.flags = None
             if x_ is not None and y_ is not None:
                 top = 8 * w - 1
@@ -299,7 +332,11 @@ def text(value):
 
 def hops(code):
     out = {}
-    flow, info = run(code, "loader fresh arm")
+    flows = {}
+    flow, info = run(code, "loader fresh arm", snap=(0x2CC12AB,))
+    flows["loader fresh arm"] = flow
+    loader_end = {off: v for (region, off), v in flow.bytes.items() if region == "*" + SELF}
+    info["self bytes at the end"] = {"%#x" % off: v for off, v in sorted(loader_end.items())}
     materialize = [[label, {k: text(p[k]) for k in ("rdi", "rsi", "rdx")}] for va, label, p in flow.calls
                    if va == 0x2CC19EA]
     stores = [s for s in flow.calls if s[1] == "memcpy" and isinstance(s[2]["rdi"], str) and s[2]["rdi"] == OUT]
@@ -313,7 +350,13 @@ def hops(code):
         into_box=pointers_into(flow, [("*" + BOX, 0, 0x42C8)]))
     out["loader fresh arm"] = info
 
-    flow, info = run(code, "parent ready")
+    def loader_returns(f, arguments):       # the loader's walk leaves these bytes in its self (the parent's rsi)
+        region, base = rl.Flow.pointer(arguments["rsi"])
+        for off, v in loader_end.items():
+            f.bytes[(region, base + off)] = v
+    flow, info = run(code, "parent ready", effects={0x2CBC4B4: loader_returns}, snap=(0x2CBC4E1, 0x2CBC520))
+    flows["parent ready"] = flow
+    info["self_calls"] = pointers_into(flow, [("*in:rbx", 0, 1 << 20)])
     # bytes the walk leaves known in the parent's self (in:rbx, its entry rsi per the census)
     parent_end = {off: v for (region, off), v in flow.bytes.items() if region == "*in:rbx"}
     info["self bytes at the end"] = {"%#x" % off: v for off, v in sorted(parent_end.items())}
@@ -333,6 +376,7 @@ def hops(code):
         for off, v in parent_end.items():
             f.bytes[(region, base + off)] = v
     flow, info = run(code, "poller", effects={0x2CB7771: parent_returns})
+    info["self_calls"] = pointers_into(flow, [("*in:rbx", 0, 1 << 20)])
     parent = [[label, {k: text(p[k]) for k in ("rdi", "rsi")}] for va, label, p in flow.calls if va == 0x2CB7771]
     info.update(parent=parent, rdi=text(flow.reg(7)), rsi=text(flow.reg(6)), rdx=text(flow.reg(2)),
                 setter_copy=[["%#x" % va, text(p["rdi"]), text(p["rsi"])] for va, label, p in flow.calls
@@ -340,7 +384,27 @@ def hops(code):
                 into_calls=pointers_into(flow, [("rsp", 0xAB0, 0xAB8)]),
                 into_box=pointers_into(flow, [("*at:rsp+0xab0", 0, 0x42C8)]))
     out["poller"] = info
+    for name, (caller, va, callee, decisions, stop) in DROPS.items():
+        out[name] = drop_walk(code, flows[caller], va, callee, decisions, stop)
     return out
+
+
+def drop_walk(code, caller, va, callee, decisions, stop):
+    """Walk a drop called at `va` from its entry to its `ret`, with the caller's rdi and the bytes the caller's
+    walk knows at the call (renamed so they cannot alias the callee's own frame)."""
+    arguments, known = caller.snaps[va]
+    flow = Flow()
+    region, base = rl.Flow.pointer(arguments["rdi"])
+    flow.regs[7] = ("caller:" + region, base)
+    flow.bytes = {("caller:" + r, off): v for (r, off), v in known.items() if r != "rsp"}
+    branches = rl.walk(code, callee, decisions, stop, flow)
+    r = x.decode(code.read, stop)
+    return dict(call="%#x" % va, callee="%#x" % callee, rdi=text(arguments["rdi"]), branches=len(branches),
+                state={"%#x" % v: [text(p), b] for v, (p, b) in sorted(flow.byte_reads.items())},
+                derived={"%#x" % v: d for v, d in sorted(flow.derived.items())},
+                contradicted=["%#x" % v for v, d in sorted(flow.derived.items()) if decisions[v] != d],
+                calls=["%#x" % c[0] for c in flow.calls], stores=sorted({k[0] for k in flow.store}),
+                ends=r.op)
 
 
 class Cfg:
@@ -534,12 +598,47 @@ def loader_census(code):
     out["dispatch arms 0 and 1"] = [row(g, va) for va in (0x2CC1523, 0x2CC1527, 0x2CC152B, 0x2CC1649, 0x2CC164D,
                                                           0x2CC1651)]
     out["pending stores"] = [row(g, va) for va in (0x2CC73F5, 0x2CC9329)]
+    out["seed r12"] = seed_chain(g, PATHS["loader fresh arm"][1], "r12")
     out["output pointer"] = dict(
         writers=[row(g, i.address) for i in g.rows if stores_to(i, rsp_base, 0x98, 0xA0)],
         loads=[row(g, i.address) for i in g.rows if i.mnemonic == "mov" and i.op_str.endswith("[rsp + 0x98]")],
         rdi_from_entry=[row(g, i.address) for i in g.rows if reads_reg(i, "rdi")
                         and g.reaching(i.address, writes_reg("rdi"))[1]])
     return out
+
+
+def seed_chain(g, va, reg):
+    """Reaching definitions of `reg` at `va`, then of the base register of each `lea`/`mov` definition, then of
+    that register's own source when it is a register copy (enough to reach the entry register)."""
+    defs, entry = g.reaching(va, writes_reg(reg))
+    out = dict(defs=[row(g, d) for d in defs], entry=entry, bases={})
+    for d in defs:
+        ins = g.ins(d)
+        src = ins.operands[1]
+        base = full(ins.reg_name(src.mem.base if src.type == cx.X86_OP_MEM else src.reg))
+        bdefs, bentry = g.reaching(d, writes_reg(base))
+        hop = dict(reg=base, defs=[row(g, b) for b in bdefs], entry=bentry)
+        for b in bdefs:
+            bins = g.ins(b)
+            if bins.mnemonic == "mov" and bins.operands[1].type == cx.X86_OP_REG:
+                srcreg = full(bins.reg_name(bins.operands[1].reg))
+                sdefs, sentry = g.reaching(b, writes_reg(srcreg))
+                hop["%#x %s" % (b, srcreg)] = dict(defs=[row(g, z) for z in sdefs], entry=sentry)
+        out["bases"]["%#x" % d] = hop
+    return out
+
+
+def drop_facts(code):
+    """What the freeing arms the walked drops skip would do: 0x2c826a0's state-3 arm passes [rdi+0x90]
+    (self+0x50+0x90 = self+0xe0, the box) to 0x2ca6e30, which ends by deallocating 0x42c8 bytes."""
+    g = Cfg(code, SUB_DROP, FDES[SUB_DROP])
+    b = Cfg(code, BOX_DROP, FDES[BOX_DROP])
+    return dict(sub_drop_state_3=[row(g, va) for va in (0x2C826A4, 0x2C826AB, 0x2C826ED, 0x2C826F4)],
+                box_drop_tail=[row(b, va) for va in (0x2CA7760, 0x2CA7765, 0x2CA7778)],
+                box_drop_tail_slot="%#x" % (0x2CA7778 + b.ins(0x2CA7778).size + b.ins(0x2CA7778).operands[0].mem.disp),
+                box_drop_rets=[row(b, i.address) for i in b.rows if i.mnemonic == "ret"],
+                wrapper_state_3=[row(c, va) for c in [Cfg(code, WRAPPER_DROP, FDES[WRAPPER_DROP])]
+                                 for va in (0x2CA66C7, 0x2CA66CB)])
 
 
 def child_drop(code):
@@ -556,6 +655,7 @@ def parent_census(code):
     rbx, rbx_entry = g.reaching(PATHS["parent ready"][1], writes_reg("rbx"))
     return {"jump tables": len(g.tables), "pending stores": [row(g, va) for va in (0x2CBC4D0, 0x2CBDB07)],
             "rbx at the walk start": dict(defs=[row(g, d) for d in rbx], entry=rbx_entry),
+            "seed r14": seed_chain(g, PATHS["parent ready"][1], "r14"),
             "ready state store": [row(g, va) for va in (0x2CBC563, 0x2CBC565, PARENT_STATE_STORE)],
             "output pointer": dict(
                 writers=[row(g, i.address) for i in g.rows if stores_to(i, rsp_base, 0x98, 0xA0)],
@@ -621,7 +721,7 @@ def slots(image):
             name = struct.unpack_from("<I", image.blob, dynsym["offset"] + 24 * index)[0]
             end = image.blob.index(b"\0", dynstr["offset"] + name)
             names["%#x" % slot] = image.blob[dynstr["offset"] + name:end].decode()
-    for slot in (MATERIALIZE_SLOT, SELECTOR_SLOT):
+    for slot in (MATERIALIZE_SLOT, SELECTOR_SLOT, DEALLOC_SLOT):
         names["%#x" % slot] = "%#x" % rel.get(slot, 0)
     return names
 
@@ -629,7 +729,18 @@ def slots(image):
 def analyse(image, patches=None):
     code = rl.Code(image, patches)
     return dict(hops=hops(code), dispatch=dispatch(code), loader=loader_census(code), parent=parent_census(code),
-                child_drop=child_drop(code), pollers=poller_census(code))
+                child_drop=child_drop(code), pollers=poller_census(code), drops=drop_facts(code))
+
+
+def seed_expected(reg, base, leas, entry_copy):
+    """The census shape of a seeded register: `lea reg, [base + disp]` definitions whose base is only the entry
+    rsi, copied at `entry_copy`; disp is the seed's offset."""
+    number = rl.NAMES.index(reg)
+    disp = next(v[number][1] for v in SEEDS.values() if number in v)
+    hop = {"reg": base, "defs": [[entry_copy, "mov", "%s, rsi" % base]], "entry": False,
+           "%s rsi" % entry_copy: {"defs": [], "entry": True}}
+    return {"defs": [[va, "lea", "%s, [%s + %#x]" % (reg, base, disp)] for va in leas], "entry": False,
+            "bases": {va: hop for va in leas}}
 
 
 def expectations(facts):
@@ -640,7 +751,8 @@ def expectations(facts):
                                and f["indexed"] == [["0x2cc136a", "abs+0x4588a0"], ["0x2cc1375", "abs+0x60fa04"],
                                                     ["0x2cc25c1", "at:*at:rsp+0x0+0x0"]]
                                and f["watch"] == {"0x2cc1354": "imm:0x8000000000000000", "0x2cc9332": SELF} and f["self_e0"] == BOX and f["self_20"] == BOX and f["rsp_20"] == BOX
-                               and f["result_380"] == BOX and f["self_18"] == fresh and not f["into_calls"]
+                               and f["result_380"] == BOX and f["self_18"] == fresh
+                               and f["into_calls"] == [["0x2cc12ab", "%#x" % SUB_DROP, "rdi", "*" + SELF, "0x50"]]
                                and f["materialize"] == [["*%#x" % MATERIALIZE_SLOT,
                                                          {"rdi": "in:r15", "rsi": "rsp+0x140", "rdx": "rsp+0x1440"}]]
                                and f["result_head"] == [["0x2cc293a", "rsp+0x1e60"]])
@@ -658,6 +770,30 @@ def expectations(facts):
                            and not p["into_calls"] and p["branches"] == 2 and not p["indexed"]
                            and p["watch"] == {"0x2cbdb10": "in:rbx"} and not p["into_box"]
                            and p["drops"] == [["0x2cbc4e1", "%#x" % CHILD_DROP, "*in:rbx+0x68"]])
+    # each drop that receives a pointer into its caller's self runs a no-op arm, derived from the state byte
+    states = {"sub-future drop": ("0x2c826a4", "caller:*at:rsp+0x0+0xfda", "*at:rsp+0x0+0x50"),
+              "child drop": ("0x2ca5a0c", "caller:*in:rbx+0xb6", "*in:rbx+0x68"),
+              "wrapper drop": ("0x2ca66b7", "caller:*in:rbx+0x112a", "*in:rbx+0x28")}
+    yield "drops", all(
+        h[name]["state"] == {states[name][0]: [states[name][1], 1]} and h[name]["rdi"] == states[name][2]
+        and h[name]["derived"] == {"%#x" % v: d for v, d in DROPS[name][3].items()} and not h[name]["contradicted"]
+        and not h[name]["calls"] and not h[name]["stores"] and h[name]["ends"] == "ret"
+        and h[name]["branches"] == len(DROPS[name][3]) for name in DROPS)
+    yield "self calls", (h["parent ready"]["self_calls"] == [["0x2cbc4b4", "%#x" % LOADER, "rsi", "*in:rbx", "0x68"],
+                                                           ["0x2cbc4e1", "%#x" % CHILD_DROP, "rdi", "*in:rbx", "0x68"],
+                                                           ["0x2cbc520", "%#x" % WRAPPER_DROP, "rdi", "*in:rbx", "0x28"]]
+                         and h["poller"]["self_calls"] == [["0x2cb7771", "%#x" % PARENT, "rsi", "*in:rbx", "0x1728"]]
+                         and h["loader fresh arm"]["self bytes at the end"].get("0x4e") == 1)
+    r = facts["drops"]
+    yield "drop facts", (r["sub_drop_state_3"] == [["0x2c826a4", "cmp", "byte ptr [rdi + 0xf8a], 3"],
+                                                   ["0x2c826ab", "jne", "0x2c82700"],
+                                                   ["0x2c826ed", "mov", "rdi, qword ptr [rbx + 0x90]"],
+                                                   ["0x2c826f4", "call", "%#x" % BOX_DROP]]
+                         and r["box_drop_tail"] == [["0x2ca7760", "mov", "esi, 0x42c8"], ["0x2ca7765", "mov", "rdi, rbp"],
+                                                    ["0x2ca7778", "jmp", "qword ptr [rip + 0x3837d22]"]]
+                         and r["box_drop_tail_slot"] == "%#x" % DEALLOC_SLOT and not r["box_drop_rets"]
+                         and r["wrapper_state_3"] == [["0x2ca66c7", "lea", "rdi, [rbx + 0x40]"],
+                                                      ["0x2ca66cb", "call", "%#x" % CHILD_DROP]])
     k = facts["child_drop"]
     yield "child drop", (k["head"] == [["0x2ca5a0c", "movzx", "eax, byte ptr [rdi + 0x4e]"],
                                        ["0x2ca5a10", "test", "eax, eax"], ["0x2ca5a12", "je", "0x2ca5aaa"],
@@ -697,6 +833,7 @@ def expectations(facts):
         and [r[1:] for r in c["pending stores"]] == [["mov", "qword ptr [rax], 2"]] * 2
         and c["ready epilogue"] == [["0x2cc2988", "mov", "al, 1"], ["0x2cc298a", "jmp", "0x2cc9332"],
                                     ["0x2cc9332", "mov", "byte ptr [r15 + 0x4e], al"]]
+        and c["seed r12"] == seed_expected("r12", "r15", ("0x2cc11c1", "0x2cc11db"), "0x2cc1154")
         and c["output pointer"]["writers"] == [["0x2cc1157", "mov", "qword ptr [rsp + 0x98], rdi"]]
         and [r[0] for r in c["output pointer"]["loads"]] == ["0x2cc292f", "0x2cc73ed", "0x2cc9321"]
         and [r[0] for r in c["output pointer"]["rdi_from_entry"]] == ["0x2cc1157"])
@@ -707,6 +844,7 @@ def expectations(facts):
                             and e["0x2cbee73 reaches"] == []
                             and [r[1:] for r in e["pending stores"]] == [["mov", "qword ptr [rax], 2"]] * 2
                             and e["rbx at the walk start"] == dict(defs=[["0x2cbbc21", "mov", "rbx, rsi"]], entry=False)
+                            and e["seed r14"] == seed_expected("r14", "rbx", ("0x2cbbc79", "0x2cbbcf3"), "0x2cbbc21")
                             and e["ready state store"] == [["0x2cbc563", "mov", "al, 1"], ["0x2cbc565", "jmp", "0x2cbdb10"],
                                                            ["0x2cbdb10", "mov", "byte ptr [rbx + 0x21], al"]])
     w = facts["pollers"]
@@ -727,7 +865,8 @@ def main():
         require(image.exact_fde(start) == (start, end), "FDE extent %#x" % start)
     names = slots(image)
     require(names == {"%#x" % MEMCPY_SLOT: "memcpy", "%#x" % MATERIALIZE_SLOT: "0x3c13610",
-                      "%#x" % SELECTOR_SLOT: "0x5a6bfb0"}, "slot relocations %s" % names)
+                      "%#x" % SELECTOR_SLOT: "0x5a6bfb0", "%#x" % DEALLOC_SLOT: "0x635de30"},
+            "slot relocations %s" % names)
     facts = analyse(image)
     failed = [name for name, ok in expectations(facts) if not ok]
     require(not failed, "expectations not met: %s" % failed)
@@ -745,11 +884,12 @@ def main():
     if "--write" in sys.argv:
         (HERE / "facts.json").write_text(out)
     require((HERE / "facts.json").read_text() == out, "facts.json differs from the derived facts")
-    print("verified: %d paths (%d stated branches, %d of them also derived from tracked bytes), the fresh-arm "
-          "tag selects variant %d (%s), box reaches the selector rdi through 0x2cbbbe0 and 0x2cb6500, "
-          "%d patch controls detected"
-          % (len(facts["hops"]), sum(len(p[2]) for p in PATHS.values()),
-             sum(len(facts["hops"][name]["derived"]) for name in PATHS),
+    hops = facts["hops"]
+    print("verified: %d paths (%d stated branches, %d of them also derived from tracked bytes) and %d drop walks "
+          "(%d branches, all derived), the fresh-arm tag selects variant %d (%s), box reaches the selector rdi "
+          "through 0x2cbbbe0 and 0x2cb6500, %d patch controls detected"
+          % (len(PATHS), sum(len(p[2]) for p in PATHS.values()), sum(len(hops[name]["derived"]) for name in PATHS),
+             len(DROPS), sum(hops[name]["branches"] for name in DROPS),
              facts["dispatch"]["outcomes"]["0x8000000000000001"][0], facts["dispatch"]["names"][1], len(controls)))
 
 

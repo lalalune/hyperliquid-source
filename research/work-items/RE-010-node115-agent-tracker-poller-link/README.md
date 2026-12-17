@@ -22,7 +22,8 @@
     output-pointer census, and the child-future drop `0x2ca5a00` it calls;
   - the poller `0x2cb6500` from `0x2cb775a` to the selector call `0x2cb7a0f`;
   - the reaching definitions of the selector `rdi` and the parent-call `rdi` in both pollers;
-  - eight exact FDE extents and three slots.
+  - eleven exact FDE extents and four slots;
+  - the drops `0x2c826a0` and `0x2ca66b0` on the walked states, and the box drop `0x2ca6e30`'s exit.
 - Scope excluded:
   - the other enum arms, "network upgrade" (0), "stale" (2) and "missing" (3), apart from their definitions at
     the join;
@@ -45,10 +46,12 @@ python3 research/work-items/RE-010-node115-agent-tracker-poller-link/verify.py
 `verify.py` first checks the digest, the FDE extents, the slots and the engine digest. It then:
 - walks three paths with 30 stated branch outcomes. Where a branch tests bytes or registers the walk knows
   concretely, it derives the outcome and requires it to equal the stated one (3 branches, Evidence 6);
+- walks the three drops that receive a pointer into their caller's state from their entry to their `ret`, with
+  the caller's argument and the bytes the caller's walk knows at the call (6 branches, all derived);
 - evaluates the enum dispatch on the stored tag and decodes the variant names;
 - builds five CFGs for the census;
 - compares everything with its claims and with `facts.json`;
-- reruns the analysis under twenty one-byte patches.
+- reruns the analysis under twenty-seven one-byte patches.
 
 It takes about 25 s.
 
@@ -82,8 +85,20 @@ as a pointer to offset 0 of itself.
      the box. The walk then stores `+0x388..+0x3b0`, sets `al = 1` (`0x2cc2988`) and jumps to `0x2cc9332`.
      There it stores `al` to `self+0x4e` (`r15` is self at that point), and the epilogue returns.
 
-   At the end of the walk, `result+0x380` is still the box. No call on the walk receives self, the result,
-   `rsp+0x20` or the box.
+   At the end of the walk, `result+0x380` is still the box.
+
+   The walk starts with `r12 = self+0x50`. The census shows that the only reaching definitions of `r12` at
+   `0x2cc19d4` are `lea r12, [r15+0x50]` (`0x2cc11c1`, `0x2cc11db`), and that `r15` there is only
+   `mov r15, rsi` (`0x2cc1154`) of the entry `rsi`. The walk does not redefine `r12`, so right after the join
+   `0x2cc12a8`/`0x2cc12ab` call `0x2c826a0(self+0x50)`, the drop of the sub-future at `self+0x50`. It is the
+   only call on the walk whose argument registers point into self, the result, `rsp+0x20` or the box.
+   - In state 3 (`cmp byte [rdi+0xf8a], 3` at `0x2c826a4`, that is `self+0xfda`), the drop frees the u32 vector
+     at `self+0xe8`/`+0xf0` and calls `0x2ca6e30` on `[rdi+0x90]` = `self+0xe0`, the box (`0x2c826ed`,
+     `0x2c826f4`). `0x2ca6e30` has no `ret`: its normal exit is `mov esi, 0x42c8` (`0x2ca7760`) and
+     `jmp [0x64df4a0]` (`0x2ca7778`, RELATIVE to the deallocator `0x635de30`).
+   - The fresh arm sets `self+0xfda` to 1 first: `0x2cc2bd2` stores the word `0x0100` at `self+0xfd9`. The
+     walk tracks that byte. The drop walk reads 1 at `0x2c826a4`, derives `jne 0x2c82700` taken and returns
+     with no call and no store, so the box is not freed.
 2. Enum dispatch. The decoded sequence is:
 
    ```
@@ -138,7 +153,15 @@ as a pointer to offset 0 of itself.
 4. Parent `0x2cbbbe0` Ready path. The walk runs from `0x2cbc4a2` to `0x2cbdb13`. Branch `0x2cbc4c1` is taken
    (tag ≠ 2) and branch `0x2cbc53e` falls through.
    - It calls the loader with `rdi = rsp+0x6a0` and `rsi = self+0x68`.
-   - It drops the child future with `0x2ca5a00(self+0x68)` at `0x2cbc4e1`.
+   - It drops the child future with `0x2ca5a00(self+0x68)` at `0x2cbc4e1` (Evidence 5).
+   - The walk starts with `r14 = self+0x28`: the only reaching definitions of `r14` at `0x2cbc4a2` are
+     `lea r14, [rbx+0x28]` (`0x2cbbc79`, `0x2cbbcf3`), with `rbx` only `mov rbx, rsi` (`0x2cbbc21`). After
+     setting the byte `self+0x112a` to 1 (`0x2cbc4fb`), it calls `0x2ca66b0(self+0x28)` at `0x2cbc520`. That
+     drop tests `[rdi+0x1102]` = `self+0x112a`. State 0 would release a u32 vector and two reference counts,
+     and state 3 would call the child drop `0x2ca5a00(rdi+0x40)` (`0x2ca66c7`, `0x2ca66cb`). The drop walk
+     reads 1, derives fall at `0x2ca66c0` and taken at `0x2ca66c5`, and returns with no call and no store.
+   - The only calls on the walk whose argument registers point into self are the loader, the child drop and
+     `0x2ca66b0`.
    - It copies the 0x3b8-byte result to `rsp+0x2d50`. It passes the byte `self+0x22` and `[box+0x18]` to the
      slot `0x64e7468`; the box here is `[rsp+0x30d0]`, result `+0x380`. The walk continues on a zero return.
    - It copies all 119 words to its own result at `0x2cbc559`, so its result `+0x380` is the loader's. It then
@@ -155,7 +178,9 @@ as a pointer to offset 0 of itself.
    - 4 falls through to `0x2ca5a26`;
    - any other value goes to `0x2ca5bb9`, which is only `add rsp, 0x60`, three pops and `ret`.
 
-   The loader stored 1 there on the walk, so the drop runs no callee and releases nothing.
+   The loader stored 1 there on the walk (`0x2cc9332`). The loader walk's known self bytes are carried into the
+   parent walk at the loader call. The drop walk reads 1 at `0x2ca5a0c`, derives fall, fall, taken, and
+   returns with no call and no store.
 6. Poller `0x2cb6500`. The walk runs from `0x2cb775a` to `0x2cb7a0f`. Branches `0x2cb777e` and `0x2cb77f1`
    are taken; `0x2cb77e8`, `0x2cb77ed` and `0x2cb7953` fall through. `rbx` below is its value at `0x2cb775a`.
    - It calls the parent with `rdi = rsp+0x730` (`lea` at `0x2cb7761`, the only reaching definition) and
@@ -174,7 +199,7 @@ as a pointer to offset 0 of itself.
    - In the twin `0x2aeaef0`, the only definition at `0x2aec3e9` is `[rsp+0x760]` (`0x2aec184`). That is word
      `+0x380` of `0x2af0660`'s result, because `rdi = rsp+0x3e0` (`0x2aec141`) at the call `0x2aec151`.
 
-Controls (`facts.json`): twenty one-byte patches each break a claim. They cover:
+Controls (`facts.json`): twenty-seven one-byte patches each break a claim. They cover:
 - the box store and its fresh-arm read;
 - the fresh tag;
 - the payload store and load;
@@ -183,7 +208,10 @@ Controls (`facts.json`): twenty one-byte patches each break a claim. They cover:
 - the parent's copy size and source, and the child drop's state compare;
 - the poller's box load, `rdi` register and parent `rsi`;
 - the twin's parent-result address;
-- the parent's Ready state value, the poller's state-byte address and its first state compare.
+- the parent's Ready state value, the poller's state-byte address and its first state compare;
+- the sub-future state the fresh arm stores (`0x2cc2bdb` 01->03), the sub-future drop's freeing state
+  (`0x2c826aa` 03->01), the join's `rdi` register (`0x2cc12aa` e7->ff, `rdi = self`), the parent's wrapper
+  state and the wrapper drop's compare, and both seed definitions.
 
 ## Results and limitations
 
@@ -202,7 +230,8 @@ Controls (`facts.json`): twenty one-byte patches each break a claim. They cover:
   (`0x2cc35d6`) were not walked here.
 - Assumptions:
   - Callees return normally, preserve callee-saved registers, and write only inside the objects their
-    arguments point to.
+    arguments point to. The three drops that receive a pointer into their caller's state are walked instead
+    (Evidence 1, 4 and 5).
   - Of the 28 branch outcomes outside the dispatch, the poller's three state branches are derived from the
     tracked state byte. The other 25 are stated, not proven feasible together.
   - Async state machines are traced within one invocation. Across invocations, the census shows only that
@@ -216,6 +245,11 @@ Controls (`facts.json`): twenty one-byte patches each break a claim. They cover:
 ## Corrections
 
 Review of `9fcbf4d04a` (the first version of this packet):
+- Finding 1. Evidence 1 said that no call on the walk receives self. The walk had started with `r12`
+  unseeded, so the call `0x2c826a0` at `0x2cc12ab` showed `rdi = in:r12`, though `r12` is `self+0x50`. In
+  state 3 that drop would free the box. `verify.py` now seeds `r12` (and the parent's `r14`, which hid the
+  same kind of call to `0x2ca66b0` at `0x2cbc520`) from a reaching-definition census, and walks the drops
+  with the state bytes the callers store (Evidence 1, 4 and 5).
 - Finding 2. The poller path stated `0x2cb77e8` taken, which runs the state-4 arm and its call `0x2ca66b0` at
   `0x2cb7824`. The tested byte is the parent's state byte, which the walked Ready path sets to 1, so that path
   was infeasible. The path now falls through `0x2cb77e8` and `0x2cb77ed` and takes `0x2cb77f1` to `0x2cb7830`,
