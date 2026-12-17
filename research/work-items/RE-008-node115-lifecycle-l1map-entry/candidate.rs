@@ -32,10 +32,11 @@ mod l1map;
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub struct K(pub [u8; 20]);
 
-/// Layout stand-in for the 12-byte value (the #115 caller at 0x3c35f8b compares a signed then two unsigned u32).
+/// Layout stand-in for the 12-byte value. The first word is a niche (0x3da86b0 tests it for zero as the end of
+/// iteration); the #115 caller at 0x3c35f8b compares it signed, then two unsigned u32.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 pub struct V {
-    pub a: i32,
+    pub a: std::num::NonZeroI32,
     pub b: u32,
     pub c: u32,
 }

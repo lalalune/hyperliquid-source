@@ -1,9 +1,13 @@
 $ python3 -B research/work-items/RE-008-node115-lifecycle-l1map-entry/verify.py > research/work-items/RE-008-node115-lifecycle-l1map-entry/verify-output.json
 exit status 0
 verify-output.json identical on rerun
+rustc 1.95.0 (59807616e 2026-04-14)
 {
- "rustc": "rustc 1.95.0 (59807616e 2026-04-14)",
- "source_symbol": ".text._ZN4down5l1map18L1Map$LT$K$C$V$GT$5entry17h9a6f6d557c7eadedE",
+ "fde": [
+  "0x3cd6600",
+  "0x3cd6a4f"
+ ],
+ "source_symbol": "_ZN4down5l1map18L1Map$LT$K$C$V$GT$5entry17h9a6f6d557c7eadedE",
  "source_symbol_binding": [
   "t"
  ],
@@ -26,4 +30,38 @@ resolved relocations:
   0x2f7 9 0x64dfb50 memcmp
   0x430 4 0x63f0a50 _Unwind_Resume
   0x44b 4 0x63f0a50 _Unwind_Resume
+{
+ "fde": [
+  "0x3da86b0",
+  "0x3da8951"
+ ],
+ "source_symbol": "_ZN98_$LT$alloc..vec..Vec$LT$T$GT$$u20$as$u20$alloc..vec..spec_from_iter..SpecFromIter$LT$T$C$I$GT$$GT$9from_iter17he409fbf054027eacE",
+ "source_symbol_binding": [
+  "T"
+ ],
+ "length": 673,
+ "relocation_fields": 14,
+ "nonreloc_diffs": 0,
+ "raw_equal_bytes": 618,
+ "lsda_bytes": 64,
+ "lsda_equal": true,
+ "target_body_sha256": "f9d54569d5c32327fb5aec3af8fa4e4f132dd1531343ed582493710edf0c19c8",
+ "source_body_sha256": "6e38efaf41dab12e5da1bbb8c57d303d481a5296f16d186dac9e52c511d48ad5"
+}
+resolved relocations:
+  0x40 9 0x64df498 _RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error
+  0x56 9 0x64df480 _rjem_malloc
+  0x127 4 0x3905a40 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_nex
+  0x197 4 0x3905a40 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_nex
+  0x1db 4 0x43bd910 _ZN5alloc7raw_vec20RawVecInner$LT$A$GT$7reserve21do_reserve_and_handle
+  0x205 4 0x3905a40 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_nex
+  0x215 9 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  0x237 4 0x3905a40 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_nex
+  0x247 9 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+  0x265 9 0x64df4a0 _rjem_sdallocx
+  0x26d 4 0x63f0a50 _Unwind_Resume
+  0x287 4 0x3905a40 _ZN5alloc11collections5btree3map25IntoIter$LT$K$C$V$C$A$GT$10dying_nex
+  0x297 4 0x63f0a50 _Unwind_Resume
+  0x29d 9 0x64df4c0 _RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup
+rel32 callers: [{"0x3c35f86": ["0x3c35a10", "0x3c35fdb"], "0x3c3cdec": ["0x3c3c260", "0x3c3cfb1"], "0x3ce3679": ["0x3ce3660", "0x3ce37c7"]}, {"0x3c3636c": ["0x3c35fe0", "0x3c36b95"], "0x3c3660f": ["0x3c35fe0", "0x3c36b95"], "0x3c367b8": ["0x3c35fe0", "0x3c36b95"], "0x3c369d6": ["0x3c35fe0", "0x3c36b95"], "0x3cd66c4": ["0x3cd6600", "0x3cd6a4f"]}]
 negative control: {"source": "control-other-module.rs", "symbol_binding": ["T"], "length": 1103, "nonreloc_diffs": 35, "diff_offsets": ["0x235", "0x239", "0x23c", "0x243", "0x247", "0x24b", "0x252", "0x2dc", "0x2ed", "0x38e", "0x392", "0x396", "0x39a", "0x39e", "0x3a3", "0x3a5", "0x3b1", "0x3b6", "0x3b9", "0x3bc", "0x3c9", "0x3cd", "0x3d1", "0x3d5", "0x3dd", "0x3e1", "0x3e5", "0x3ea", "0x3ed", "0x3f1", "0x3f4", "0x3f8", "0x3fb", "0x3fe", "0x413"], "lsda_equal": true}
