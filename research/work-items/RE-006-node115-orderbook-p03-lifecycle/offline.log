@@ -1,17 +1,19 @@
 $ python3 research/work-items/RE-006-node115-orderbook-p03-lifecycle/census.py --verify --rebuild
-OK 0x58e0280..0x58e06e0  1120 B raw-equal  1072 relocations 15 _ZN4book20Book$LT$book..Pm$GT$15cancel_t58e0280
-OK 0x58e06e0..0x58e0b38  1112 B raw-equal  1064 relocations 15 _ZN4book20Book$LT$book..Sm$GT$15cancel_t58e06e0
-OK 0x58e0b40..0x58e0f98  1112 B raw-equal  1064 relocations 15 _ZN4book20Book$LT$book..Sl$GT$15cancel_t58e0b40
-OK 0x58e0fa0..0x58e1400  1120 B raw-equal  1073 relocations 15 _ZN4book20Book$LT$book..Pl$GT$15cancel_t58e0fa0
-OK 0x58ebea0..0x58ec187   743 B raw-equal   722 relocations  6 _ZN4book20Book$LT$book..Pm$GT$13find_t58ebea0
-OK 0x58ec190..0x58ec477   743 B raw-equal   722 relocations  6 _ZN4book20Book$LT$book..Pl$GT$13find_t58ec190
-OK 0x58f5c30..0x58f6075  1093 B raw-equal  1046 relocations 14 _ZN4book20Book$LT$book..Pl$GT$12sib_t58f5c30
-OK 0x58f6080..0x58f64c5  1093 B raw-equal  1046 relocations 14 _ZN4book20Book$LT$book..Pm$GT$12sib_t58f6080
-OK 0x58f64d0..0x58f6915  1093 B raw-equal  1046 relocations 14 _ZN4book20Book$LT$book..Sl$GT$12sib_t58f64d0
-OK 0x58f6920..0x58f6d65  1093 B raw-equal  1046 relocations 14 _ZN4book20Book$LT$book..Sm$GT$12sib_t58f6920
-OK 0x58f7a30..0x58f7f32  1282 B raw-equal  1251 relocations  9 _ZN4book20Book$LT$book..Pm$GT$17classify_t58f7a30
-OK 0x58f7f40..0x58f8442  1282 B raw-equal  1250 relocations  9 _ZN4book20Book$LT$book..Pl$GT$17classify_t58f7f40
-VERIFIED 12 windows, 12886 B, 12402 raw-equal, 0 differences outside relocation fields, rebuild identical
+OK 0x58e0280..0x58e06e0  1120 B raw-equal  1072 relocations 15 _ZN4book22Book$LT$book..Perp$GT$15cancel_t58e0280
+OK 0x58e06e0..0x58e0b38  1112 B raw-equal  1064 relocations 15 _ZN4book22Book$LT$book..Spot$GT$15cancel_t58e06e0
+OK 0x58e0b40..0x58e0f98  1112 B raw-equal  1064 relocations 15 _ZN4book22Book$LT$book..Spot$GT$15cancel_t58e0b40
+OK 0x58e0fa0..0x58e1400  1120 B raw-equal  1073 relocations 15 _ZN4book22Book$LT$book..Perp$GT$15cancel_t58e0fa0
+OK 0x58e6960..0x58e6f0b  1451 B raw-equal  1415 relocations 10 _ZN4book22Book$LT$book..Perp$GT$15detach_t58e6960
+OK 0x58e6f10..0x58e74bb  1451 B raw-equal  1416 relocations 10 _ZN4book22Book$LT$book..Spot$GT$15detach_t58e6f10
+OK 0x58ebea0..0x58ec187   743 B raw-equal   722 relocations  6 _ZN4book22Book$LT$book..Perp$GT$13find_t58ebea0
+OK 0x58ec190..0x58ec477   743 B raw-equal   722 relocations  6 _ZN4book22Book$LT$book..Spot$GT$13find_t58ec190
+OK 0x58f5c30..0x58f6075  1093 B raw-equal  1046 relocations 14 _ZN4book22Book$LT$book..Perp$GT$12sib_t58f5c30
+OK 0x58f6080..0x58f64c5  1093 B raw-equal  1046 relocations 14 _ZN4book22Book$LT$book..Perp$GT$12sib_t58f6080
+OK 0x58f64d0..0x58f6915  1093 B raw-equal  1046 relocations 14 _ZN4book22Book$LT$book..Spot$GT$12sib_t58f64d0
+OK 0x58f6920..0x58f6d65  1093 B raw-equal  1046 relocations 14 _ZN4book22Book$LT$book..Spot$GT$12sib_t58f6920
+OK 0x58f7a30..0x58f7f32  1282 B raw-equal  1251 relocations  9 _ZN4book22Book$LT$book..Perp$GT$17classify_t58f7a30
+OK 0x58f7f40..0x58f8442  1282 B raw-equal  1250 relocations  9 _ZN4book22Book$LT$book..Spot$GT$17classify_t58f7f40
+VERIFIED 14 windows, 15788 B, 15233 raw-equal, 0 differences outside relocation fields, rebuild identical
 $ python3 research/work-items/RE-006-node115-orderbook-p03-lifecycle/census.py --negative
 rejected: non-relocation byte flipped
 rejected: FDE start shifted
