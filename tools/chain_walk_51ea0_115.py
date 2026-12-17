@@ -124,6 +124,26 @@ def chain_walk(dest, source, sentinel, setup1, setup2, virtual, events):
                          (virtual, "virtual")):
         if not callable(callee):
             raise ValueError("%s must be callable" % name)
+    # The sentinel and the chain prefix the walk will visit are
+    # likewise refused before setup1 runs: discovering a bad
+    # sentinel, a missing/null head, a malformed slot or a chain
+    # that runs out only after setup2 has filled the temp would
+    # strand that temp undisposed, with both setup calls already
+    # recorded. Only the visited prefix is checked -- nodes past
+    # the first differing slot (or past the fifth node) are never
+    # read by the walk, so a null link there stays unread, and
+    # the zero gate above never reaches this check at all.
+    previous_slot = _exact(sentinel, "sentinel slot") & MASK64
+    node = source["head"]
+    for index in range(MAX_NODES):
+        if node is None:
+            raise ValueError("null chain node at position %d" % index)
+        slot = _exact(node.slot, "vtable slot") & MASK64
+        if index < MAX_NODES - 1 and slot == previous_slot:
+            previous_slot = slot
+            node = node.next_node
+            continue
+        break
     value = setup1(source["field_0x330"], source)
     events.append("setup1 called (0x60a1500)")
     temp = setup2("temp-slot", value)
