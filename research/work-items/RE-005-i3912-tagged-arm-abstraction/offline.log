@@ -1,0 +1,68 @@
+$ CARGO_TARGET_DIR=<fresh> bash research/work-items/RE-005-i3912-tagged-arm-abstraction/build.sh work/i3912/arms-abstraction-build
+rustc 1.95.0 (59807616e 2026-04-14)
+cargo 1.95.0 (f2d3ce0bd 2026-03-21)
+    Finished `release` profile [optimized] target(s) in 0.19s
+ok
+ok
+Both offline builds and behavioral checks passed under work/i3912/arms-abstraction-build/{1,2}.
+
+$ PYTHONDONTWRITEBYTECODE=1 python3 research/work-items/RE-005-i3912-tagged-arm-abstraction/verify.py --self-test --build-dir work/i3912/arms-abstraction-build
+PASS: 2/2 FDEs relocation-qualified (451 B total, 395/395 non-reloc B, 14 relocations verified); negative controls rejected: 395 non-reloc byte flips, 14 +8B relocation shifts, 2 extent truncations, 7 rodata literal mutations.
+
+$ relocation-qualified scan of build 1 against node FDEs (size, qualified, symbol); None = size differs
+TARGET 0x3c29fe0 127
+   602 None _ZN14tagged_arm_rmp6action1_99_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..action..Validato p.5840797e3620cbc-cgu.2.rcg
+   1224 None _ZN14tagged_arm_rmp6action1_87_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..action..OrderAct p.5840797e3620cbc-cgu.2.rc
+   127 True _ZN14tagged_arm_rmp4lens1_85_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..lens..Abstraction$ p.5840797e3620cbc-cgu.2.rcg
+   292 None _ZN14tagged_arm_rmp4arms1_91_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..SetReferrerA p.5840797e3620cbc-cgu.5.rcg
+   198 None _ZN14tagged_arm_rmp4arms1_92_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..ReassessFees p.5840797e3620cbc-cgu.5.rcg
+   190 None _ZN14tagged_arm_rmp4arms1_94_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..ScheduleCanc p.5840797e3620cbc-cgu.5.rcg
+   324 None _ZN14tagged_arm_rmp4arms1_99_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..AgentSetAbst p.5840797e3620cbc-cgu.5.rcg
+TARGET 0x421c8a0 324
+   602 None _ZN14tagged_arm_rmp6action1_99_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..action..Validato p.5840797e3620cbc-cgu.2.rcg
+   1224 None _ZN14tagged_arm_rmp6action1_87_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..action..OrderAct p.5840797e3620cbc-cgu.2.rc
+   127 None _ZN14tagged_arm_rmp4lens1_85_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..lens..Abstraction$ p.5840797e3620cbc-cgu.2.rcg
+   292 None _ZN14tagged_arm_rmp4arms1_91_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..SetReferrerA p.5840797e3620cbc-cgu.5.rcg
+   198 None _ZN14tagged_arm_rmp4arms1_92_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..ReassessFees p.5840797e3620cbc-cgu.5.rcg
+   190 None _ZN14tagged_arm_rmp4arms1_94_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..ScheduleCanc p.5840797e3620cbc-cgu.5.rcg
+   324 True _ZN14tagged_arm_rmp4arms1_99_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..AgentSetAbst p.5840797e3620cbc-cgu.5.rcg
+TARGET 0x44c4360 190
+   602 None _ZN14tagged_arm_rmp6action1_99_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..action..Validato p.5840797e3620cbc-cgu.2.rcg
+   1224 None _ZN14tagged_arm_rmp6action1_87_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..action..OrderAct p.5840797e3620cbc-cgu.2.rc
+   127 None _ZN14tagged_arm_rmp4lens1_85_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..lens..Abstraction$ p.5840797e3620cbc-cgu.2.rcg
+   292 None _ZN14tagged_arm_rmp4arms1_91_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..SetReferrerA p.5840797e3620cbc-cgu.5.rcg
+   198 None _ZN14tagged_arm_rmp4arms1_92_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..ReassessFees p.5840797e3620cbc-cgu.5.rcg
+   190 True _ZN14tagged_arm_rmp4arms1_94_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..ScheduleCanc p.5840797e3620cbc-cgu.5.rcg
+   324 None _ZN14tagged_arm_rmp4arms1_99_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..AgentSetAbst p.5840797e3620cbc-cgu.5.rcg
+TARGET 0x36adf90 351
+   602 None _ZN14tagged_arm_rmp6action1_99_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..action..Validato p.5840797e3620cbc-cgu.2.rcg
+   1224 None _ZN14tagged_arm_rmp6action1_87_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..action..OrderAct p.5840797e3620cbc-cgu.2.rc
+   127 None _ZN14tagged_arm_rmp4lens1_85_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..lens..Abstraction$ p.5840797e3620cbc-cgu.2.rcg
+   292 None _ZN14tagged_arm_rmp4arms1_91_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..SetReferrerA p.5840797e3620cbc-cgu.5.rcg
+   198 None _ZN14tagged_arm_rmp4arms1_92_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..ReassessFees p.5840797e3620cbc-cgu.5.rcg
+   190 None _ZN14tagged_arm_rmp4arms1_94_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..ScheduleCanc p.5840797e3620cbc-cgu.5.rcg
+   324 None _ZN14tagged_arm_rmp4arms1_99_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..AgentSetAbst p.5840797e3620cbc-cgu.5.rcg
+TARGET 0x36ab7f0 284
+   602 None _ZN14tagged_arm_rmp6action1_99_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..action..Validato p.5840797e3620cbc-cgu.2.rcg
+   1224 None _ZN14tagged_arm_rmp6action1_87_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..action..OrderAct p.5840797e3620cbc-cgu.2.rc
+   127 None _ZN14tagged_arm_rmp4lens1_85_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..lens..Abstraction$ p.5840797e3620cbc-cgu.2.rcg
+   292 None _ZN14tagged_arm_rmp4arms1_91_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..SetReferrerA p.5840797e3620cbc-cgu.5.rcg
+   198 None _ZN14tagged_arm_rmp4arms1_92_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..ReassessFees p.5840797e3620cbc-cgu.5.rcg
+   190 None _ZN14tagged_arm_rmp4arms1_94_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..ScheduleCanc p.5840797e3620cbc-cgu.5.rcg
+   324 None _ZN14tagged_arm_rmp4arms1_99_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..AgentSetAbst p.5840797e3620cbc-cgu.5.rcg
+TARGET 0x44b4eb0 281
+   602 None _ZN14tagged_arm_rmp6action1_99_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..action..Validato p.5840797e3620cbc-cgu.2.rcg
+   1224 None _ZN14tagged_arm_rmp6action1_87_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..action..OrderAct p.5840797e3620cbc-cgu.2.rc
+   127 None _ZN14tagged_arm_rmp4lens1_85_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..lens..Abstraction$ p.5840797e3620cbc-cgu.2.rcg
+   292 None _ZN14tagged_arm_rmp4arms1_91_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..SetReferrerA p.5840797e3620cbc-cgu.5.rcg
+   198 None _ZN14tagged_arm_rmp4arms1_92_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..ReassessFees p.5840797e3620cbc-cgu.5.rcg
+   190 None _ZN14tagged_arm_rmp4arms1_94_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..ScheduleCanc p.5840797e3620cbc-cgu.5.rcg
+   324 None _ZN14tagged_arm_rmp4arms1_99_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..AgentSetAbst p.5840797e3620cbc-cgu.5.rcg
+TARGET 0x46d72c0 201
+   602 None _ZN14tagged_arm_rmp6action1_99_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..action..Validato p.5840797e3620cbc-cgu.2.rcg
+   1224 None _ZN14tagged_arm_rmp6action1_87_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..action..OrderAct p.5840797e3620cbc-cgu.2.rc
+   127 None _ZN14tagged_arm_rmp4lens1_85_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..lens..Abstraction$ p.5840797e3620cbc-cgu.2.rcg
+   292 None _ZN14tagged_arm_rmp4arms1_91_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..SetReferrerA p.5840797e3620cbc-cgu.5.rcg
+   198 None _ZN14tagged_arm_rmp4arms1_92_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..ReassessFees p.5840797e3620cbc-cgu.5.rcg
+   190 None _ZN14tagged_arm_rmp4arms1_94_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..ScheduleCanc p.5840797e3620cbc-cgu.5.rcg
+   324 None _ZN14tagged_arm_rmp4arms1_99_$LT$impl$u20$serde..ser..Serialize$u20$for$u20$tagged_arm_rmp..arms..AgentSetAbst p.5840797e3620cbc-cgu.5.rcg

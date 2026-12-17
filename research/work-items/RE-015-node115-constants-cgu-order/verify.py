@@ -86,7 +86,16 @@ def positional(app: Path, rows) -> dict:
                 refs += 1
                 consistent += pmap[d] == nd
         out.append(dict(node_va=hex(n), our_va=hex(o), size=node.fdes[n] - n, equal=c is not None))
+    pad = padeq = rel = 0
+    for (o, n), (o2, n2) in zip(zip(region, starts), zip(region[1:], starts[1:])):
+        rel += (n2 - starts[0]) == (o2 - region[0])
+        ne, oe = node.fdes[n], ours.fdes[o]
+        x, y = node.read(ne, n2 - ne), ours.read(oe, o2 - oe)
+        pad += len(x)
+        padeq += x == y
     return dict(our_region=[hex(lo), hex(hi)], harness_fdes_in_region=len(region),
+                relative_offsets_equal="%d/%d" % (rel + 1, len(starts)), padding_gaps_equal="%d/%d" % (padeq, len(starts) - 1),
+                padding_bytes=pad,
                 positional_equal="%d/%d" % (equal, len(starts)),
                 intra_cgu_refs_consistent="%d/%d" % (consistent, refs), rows=out)
 
@@ -102,7 +111,14 @@ def check_positional(pos) -> dict:
     assert [hex(ova[0]), hex(ova[-1])] == pos["our_region"], "region bounds"
     eq = sum(1 for r in rows if r["equal"])
     assert pos["positional_equal"] == "%d/%d" % (eq, len(starts)), "positional count"
-    return dict(positional_equal=pos["positional_equal"], intra_cgu_refs_consistent=pos["intra_cgu_refs_consistent"])
+    rel = sum(1 for r in rows if int(r["node_va"], 16) - starts[0] == int(r["our_va"], 16) - ova[0])
+    assert pos["relative_offsets_equal"] == "%d/%d" % (rel, len(starts)), "relative offsets"
+    gaps = [node.read(node.fdes[a], b - node.fdes[a]) for a, b in zip(starts, starts[1:])]
+    assert sum(len(g) for g in gaps) == pos["padding_bytes"], "padding byte count"
+    assert all(set(g) <= set(b"\xcc") for g in gaps), "node padding is not int3 fill"
+    return dict(positional_equal=pos["positional_equal"], intra_cgu_refs_consistent=pos["intra_cgu_refs_consistent"],
+                relative_offsets_equal=pos["relative_offsets_equal"], padding_gaps_equal=pos["padding_gaps_equal"],
+                padding_bytes=pos["padding_bytes"])
 
 
 def check_committed(rec=None):

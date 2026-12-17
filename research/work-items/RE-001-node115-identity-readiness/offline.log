@@ -1,0 +1,8 @@
+$ python3 -B readiness.py  [full clone, 7714665f0]
+readiness.py: OK {'components': 23, 'identity_true': 0, 'identity_decidable': 0, 'first_party_exact_fde_windows': 8012, 'first_party_bracketed_residual_extents': 5020, 'first_party_bracketed_residual_bytes': 4261767}
+$ python3 -B -m pytest -q tests/test_identity_readiness_115.py
+3 passed in 0.29s
+$ git clone --depth 1; python3 -B readiness.py  [shallow clone]
+readiness.py: OK {'components': 23, 'identity_true': 0, 'identity_decidable': 0, 'first_party_exact_fde_windows': 8012, 'first_party_bracketed_residual_extents': 5020, 'first_party_bracketed_residual_bytes': 4261767}
+$ python3 -B -m pytest -q tests/test_identity_readiness_115.py  [shallow clone]
+3 passed in 0.28s

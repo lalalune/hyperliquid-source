@@ -1,0 +1,132 @@
+{
+ "work_item": "RE-007-node115-risk-question-template",
+ "task": "RE-007",
+ "component": "risk",
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "crate": "src/node115-risk-question-template",
+ "compiler": "rustc 1.95.0 (59807616e 2026-04-14)",
+ "build": {
+  "command": [
+   "cargo",
+   "+1.95.0",
+   "rustc",
+   "--offline",
+   "--locked",
+   "--release",
+   "--bin",
+   "risk_question_template",
+   "-q",
+   "--",
+   "-C",
+   "save-temps"
+  ],
+  "profile": [
+   "opt-level=3",
+   "codegen-units=16",
+   "lto=thin",
+   "overflow-checks=true",
+   "tikv-jemallocator 0.6.0 global allocator",
+   "relocation-model=pie (cargo default)",
+   "post-ThinLTO object from -C save-temps"
+  ]
+ },
+ "boundary": "complete .eh_frame FDE extent at each start address",
+ "summary": {
+  "windows": 1,
+  "target_bytes": 236,
+  "raw_equal_windows": 0,
+  "relocation_qualified_windows": 1,
+  "unmatched_windows": 0,
+  "raw_equal_bytes": 209,
+  "relocation_bytes": 28,
+  "non_relocation_difference_bytes": 0
+ },
+ "records": [
+  {
+   "id": "node115-risk-question-template-3c0c7c0",
+   "function": "template_name",
+   "component": "risk",
+   "role": "Result<String, RiskError>: the part of a question name after the 9-byte prefix \"template:\" as a new String (Ok tag 0x1a2), else RiskError 0x191 \"question is not from a template\"; the eager ok_or error is dropped through drop_in_place<RiskError> 0x3d08df0 on success",
+   "attribution": "String literals \"template:\" and \"question is not from a template\" (0x7bb4b3) and the RiskError niche shared with the registered risk book functions 0x3c0a5b0/0x3c06c10 (Static 0x191, Ok 0x1a2). Placement next to the risk book functions is the only risk attribution.",
+   "start": 62965696,
+   "end": 62965932,
+   "start_hex": "0x3c0c7c0",
+   "end_hex": "0x3c0c8ac",
+   "target_fde_bytes": 236,
+   "built_bytes": 236,
+   "source_offset": 0,
+   "source_body_sha256": "839b975b62a1af2fec36cc20f9e22b935548401b807ff7bb8540f86290cbe99e",
+   "target_body_sha256": "5178c40ac439cd05d2c35cc3a6eb3d05bd818bdafa9ab000835be416a05104b2",
+   "status": "relocation-qualified",
+   "relocations": [
+    {
+     "offset": 60,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.483ca0d3c861c40c3ebf66883b3d1c19.1",
+     "resolved": "0x7bb4b3"
+    },
+    {
+     "offset": 97,
+     "width": 4,
+     "kind": 2,
+     "addend": -4,
+     "symbol": ".rodata..Lanon.483ca0d3c861c40c3ebf66883b3d1c19.1",
+     "resolved": "0x7bb4b3"
+    },
+    {
+     "offset": 125,
+     "width": 4,
+     "kind": 4,
+     "addend": -4,
+     "symbol": ".text._ZN4core3ptr54drop_in_place$LT$risk_question_template..RiskError$GT$17h2ad4ab2abdfdb63cE",
+     "resolved": "0x3d08df0"
+    },
+    {
+     "offset": 142,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "resolved": "0x64df498"
+    },
+    {
+     "offset": 153,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_rjem_malloc",
+     "resolved": "0x64df480"
+    },
+    {
+     "offset": 180,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "memcpy",
+     "resolved": "0x64df508"
+    },
+    {
+     "offset": 232,
+     "width": 4,
+     "kind": 9,
+     "addend": -4,
+     "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+     "resolved": "0x64df498"
+    }
+   ],
+   "bytes": 236,
+   "raw_equal_bytes": 209,
+   "relocation_bytes": 28,
+   "non_relocation_bytes": 208,
+   "equal_non_relocation_bytes": 208,
+   "raw_equal": false,
+   "relocation_qualified": true,
+   "non_relocation_difference_offsets": []
+  }
+ ]
+}

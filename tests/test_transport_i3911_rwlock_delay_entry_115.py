@@ -62,7 +62,7 @@ class TestTransportRwLockDelayEntry115(unittest.TestCase):
         bodies_sha = hashlib.sha256((PACKET_DIR / "bodies.bin").read_bytes()).hexdigest()
         records_sha = hashlib.sha256((PACKET_DIR / "records.json").read_bytes()).hexdigest()
 
-        base_reg = json.loads((REPO_ROOT / "research/byte-windows.json").read_text(encoding="utf-8"))
+        base_reg = bp.load_registry(REPO_ROOT)
         comps = json.loads((REPO_ROOT / "research/components.json").read_text(encoding="utf-8"))["components"]
 
         packet_rel = "research/work-items/RE-012-i3911-rwlock-delay-entry"
@@ -72,6 +72,11 @@ class TestTransportRwLockDelayEntry115(unittest.TestCase):
         if not new_ids.issubset(existing_ids):
             base_reg["evidence_sha256"][f"{packet_rel}/bodies.bin"] = bodies_sha
             base_reg["evidence_sha256"][f"{packet_rel}/records.json"] = records_sha
+            new_spans = [(r["start"], r["end"]) for r in doc["records"] if r["id"] not in existing_ids]
+            base_reg["windows"] = [
+                w for w in base_reg["windows"]
+                if not any(w["start"] < ne and ns < w["end"] for ns, ne in new_spans)
+            ]
             for idx, r in enumerate(doc["records"]):
                 if r["id"] in existing_ids:
                     continue

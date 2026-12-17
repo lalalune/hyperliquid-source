@@ -82,4 +82,6 @@ on reviewed windows tested the exclusive-caller rule used here. Where it names a
 1,677 cases; 1,434 of the others are library code. The 2,660 functions added by that rule
 are candidates, and the per-component totals that include them are not lower bounds. Five source files are also
 mapped to a different component than in `research/components.json`.
+A [scan for type names](../RE-001-node115-decoder-type-names/README.md) shows that about 15.2 MB of the "known
+dependency" bytes are derived decoders of named, mostly first-party types.
 The recorded numbers above are unchanged.
