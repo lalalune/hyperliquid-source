@@ -1,0 +1,38 @@
+
+running 3 tests
+cancel_ages_ordinary_cursor_before_unlink_but_size_change_does_not --- FAILED
+cancel_at_deadline_protects_fresh_predecessor_across_ordinary_replacement --- FAILED
+cancel_checks_slot_and_price_before_aging --- FAILED
+
+failures:
+
+---- cancel_ages_ordinary_cursor_before_unlink_but_size_change_does_not stdout ----
+
+thread 'cancel_ages_ordinary_cursor_before_unlink_but_size_change_does_not' (352324) panicked at tests/priority_expiry.rs:310:5:
+assertion failed: book.queue.priority_orders.is_empty()
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- cancel_at_deadline_protects_fresh_predecessor_across_ordinary_replacement stdout ----
+
+thread 'cancel_at_deadline_protects_fresh_predecessor_across_ordinary_replacement' (352325) panicked at tests/priority_expiry.rs:271:9:
+assertion `left == right` failed
+  left: [4, 2, 3]
+ right: [2, 4, 3]
+
+---- cancel_checks_slot_and_price_before_aging stdout ----
+
+thread 'cancel_checks_slot_and_price_before_aging' (352326) panicked at tests/priority_expiry.rs:334:5:
+assertion `left == right` failed
+  left: 0
+ right: 1
+
+
+failures:
+    cancel_ages_ordinary_cursor_before_unlink_but_size_change_does_not
+    cancel_at_deadline_protects_fresh_predecessor_across_ordinary_replacement
+    cancel_checks_slot_and_price_before_aging
+
+test result: FAILED. 0 passed; 3 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test priority_expiry`
+exit=101

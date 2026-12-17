@@ -85,7 +85,9 @@ def build(mode):
     cst = hits(rob, ro["address"], CST32)
     assert len(cst) == 1, cst
     escaped = sorted(w["start"] for w in regw if w["label"].startswith(ESCAPED))
-    reserve = sorted(w["start"] for w in regw if RESERVE in w["label"])
+    registered = set(w["start"] for w in regw if RESERVE in w["label"])
+    reserve = sorted(int(x, 16) for x in json.loads((PACKET_DIR / "reserve_candidates.json").read_text()))
+    assert set(reserve) <= registered, "frozen do_reserve_and_handle candidate is no longer registered"
     recs_all = json.loads((ROOT / CENSUS / "records.json").read_text())["records"]
     bodies = (ROOT / CENSUS / "bodies.bin").read_bytes()
     records, placed, previous, delta, alt_fail = [], bytearray(), [], [], 0

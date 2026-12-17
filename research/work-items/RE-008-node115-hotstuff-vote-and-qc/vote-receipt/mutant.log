@@ -1,0 +1,27 @@
+running 2 tests
+test admission_precedes_signer_update_then_last_vote_guard ... FAILED
+test stale_vote_skips_admission_except_before_the_same_round_cutoff ... FAILED
+
+failures:
+
+---- admission_precedes_signer_update_then_last_vote_guard stdout ----
+
+thread 'admission_precedes_signer_update_then_last_vote_guard' (342122) panicked at tests/vote_receipt.rs:76:5:
+assertion `left == right` failed
+  left: Ok(None)
+ right: Ok(Some(4))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- stale_vote_skips_admission_except_before_the_same_round_cutoff stdout ----
+
+thread 'stale_vote_skips_admission_except_before_the_same_round_cutoff' (342123) panicked at tests/vote_receipt.rs:29:54:
+stale vote reached admission
+
+
+failures:
+    admission_precedes_signer_update_then_last_vote_guard
+    stale_vote_skips_admission_except_before_the_same_round_cutoff
+
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test vote_receipt`

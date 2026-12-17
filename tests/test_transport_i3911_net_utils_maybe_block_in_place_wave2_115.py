@@ -41,7 +41,7 @@ class TestTransportNetUtilsMaybeBlockInPlaceWave2115(unittest.TestCase):
             for line in manifest.read_text().splitlines()
             if line.strip()
         ]
-        self.assertEqual(len(entries), 9)
+        self.assertEqual(len(entries), 10)
         for digest, rel in entries:
             path = PACKET / rel
             self.assertTrue(path.is_file(), f"missing manifest file {rel}")

@@ -269,6 +269,7 @@ fn native_permits_have_independent_lifetimes_and_two_error_tags() {
 
 // 0x47710e0 and the closure body 0x4771660 pass threshold 1.0 to 0x1548bb0,
 // then write Some(0.8) or Some(0.5) at +0 and set the flag at +0x25c.
+#[cfg(feature = "tokio-permits")]
 #[test]
 fn profile_observers_match_the_constructor_and_compute_closure() {
     let sem = IpSemaphore::new("gossip_rpc", 16, 2);

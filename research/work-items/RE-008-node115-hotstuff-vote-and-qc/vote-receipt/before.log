@@ -1,0 +1,50 @@
+error[E0599]: no method named `admit_vote_receipt` found for struct `HotStuffVoteState` in the current scope
+  --> tests/vote_receipt.rs:31:15
+   |
+31 |         state.admit_vote_receipt(&rounds, &v, &times, skip),
+   |               ^^^^^^^^^^^^^^^^^^ method not found in `HotStuffVoteState`
+
+error[E0599]: no method named `admit_vote_receipt` found for struct `HotStuffVoteState` in the current scope
+  --> tests/vote_receipt.rs:37:15
+   |
+37 |         state.admit_vote_receipt(&rounds, &v, &times, skip),
+   |               ^^^^^^^^^^^^^^^^^^ method not found in `HotStuffVoteState`
+
+error[E0599]: no method named `admit_vote_receipt` found for struct `HotStuffVoteState` in the current scope
+  --> tests/vote_receipt.rs:44:15
+   |
+44 |         state.admit_vote_receipt(&rounds, &v, &times, |_| Err(45)),
+   |               ^^^^^^^^^^^^^^^^^^ method not found in `HotStuffVoteState`
+
+error[E0599]: no method named `admit_vote_receipt` found for struct `HotStuffVoteState` in the current scope
+  --> tests/vote_receipt.rs:49:15
+   |
+49 |         state.admit_vote_receipt(&rounds, &v, &times, |_| Ok::<_, ()>(())),
+   |               ^^^^^^^^^^^^^^^^^^ method not found in `HotStuffVoteState`
+
+error[E0599]: no method named `admit_vote_receipt` found for struct `HotStuffVoteState` in the current scope
+  --> tests/vote_receipt.rs:64:15
+   |
+64 |         state.admit_vote_receipt(&rounds, &v, &times, |_| Err(1)),
+   |               ^^^^^^^^^^^^^^^^^^ method not found in `HotStuffVoteState`
+
+error[E0599]: no method named `admit_vote_receipt` found for struct `HotStuffVoteState` in the current scope
+  --> tests/vote_receipt.rs:70:15
+   |
+70 |         state.admit_vote_receipt(&rounds, &v, &times, admit),
+   |               ^^^^^^^^^^^^^^^^^^ method not found in `HotStuffVoteState`
+
+error[E0599]: no method named `admit_vote_receipt` found for struct `HotStuffVoteState` in the current scope
+  --> tests/vote_receipt.rs:77:15
+   |
+77 |         state.admit_vote_receipt(&rounds, &vote(11), &times, admit),
+   |               ^^^^^^^^^^^^^^^^^^ method not found in `HotStuffVoteState`
+
+error[E0599]: no method named `admit_vote_receipt` found for struct `HotStuffVoteState` in the current scope
+  --> tests/vote_receipt.rs:83:15
+   |
+83 |         state.admit_vote_receipt(&rounds, &vote(u64::MAX), &times, admit),
+   |               ^^^^^^^^^^^^^^^^^^ method not found in `HotStuffVoteState`
+
+For more information about this error, try `rustc --explain E0599`.
+error: could not compile `node115-consensus` (test "vote_receipt") due to 8 previous errors

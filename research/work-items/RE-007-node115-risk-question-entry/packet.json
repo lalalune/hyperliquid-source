@@ -1,0 +1,43 @@
+{
+ "task": "RE-007",
+ "component": "risk",
+ "crate": "src/node115-risk-question-entry",
+ "windows": [
+  {
+   "id": "node115-risk-question-entry-4649b80",
+   "function": "serialize_entry",
+   "instance_bytes": 1753,
+   "start": "0x4649b80",
+   "role": "SerializeMap::serialize_entry::<str, Vec<pair>> for serde_json Compound<&mut Vec<u8>, PrettyFormatter>: serialize_key 0x4713ba0, then a pretty JSON array of 0x60-byte elements, each written as the pair [u64 at +0x58 (itoa u64 write 0x3d169d0), 4-key question struct at +0x0 (call 0x3c03c10)]",
+   "attribution": "Element stride 0x60 (lea [n+n*2]; shl 5); u64 read from element+0x58; element+0x0 passed to 0x3c03c10, the 4-key QuestionSpec-shaped serializer of RE-007-node115-risk-question-json (keys N/D/u/o up to +0x50). The 8-byte word at +0x50 is not read here or by 0x3c03c10. The element and map-key names are not in the binary; only the shape is established.",
+   "calls": "..QuestionSpec$GT$9serialize"
+  },
+  {
+   "id": "node115-risk-question-entry-466e1a0",
+   "function": "serialize_entry",
+   "instance_bytes": 1753,
+   "calls": "..Question$GT$9serialize",
+   "start": "0x466e1a0",
+   "role": "Same serialize_entry::<str, Vec<pair>> shape as 0x4649b80 with 0x78-byte elements: [u64 at +0x70, 5-key Question serializer at +0x0 (call 0x3c0c1e0)]",
+   "attribution": "Element stride 0x78; u64 read from element+0x70; element+0x0 passed to 0x3c0c1e0 (5-key Question serializer, registered in RE-007-node115-risk-question-json unless noted). The 8-byte word before the id is not read. Element and map-key names are unknown."
+  },
+  {
+   "id": "node115-risk-question-entry-464fb00",
+   "function": "serialize_entry",
+   "instance_bytes": 1753,
+   "calls": "..OutcomeSpec$GT$9serialize",
+   "start": "0x464fb00",
+   "role": "Same serialize_entry::<str, Vec<pair>> shape as 0x4649b80 with 0xa0-byte elements: [u64 at +0x98, 5-key OutcomeSpec-shaped serializer at +0x0 (call 0x3c050b0)]",
+   "attribution": "Element stride 0xa0; u64 read from element+0x98; element+0x0 passed to 0x3c050b0 (5-key OutcomeSpec-shaped serializer, registered in RE-007-node115-risk-question-json unless noted). The 8-byte word before the id is not read. Element and map-key names are unknown."
+  },
+  {
+   "id": "node115-risk-question-entry-465cac0",
+   "function": "serialize_entry",
+   "instance_bytes": 1753,
+   "calls": "..OutcomeEntry$GT$9serialize",
+   "start": "0x465cac0",
+   "role": "Same serialize_entry::<str, Vec<pair>> shape as 0x4649b80 with 0xc0-byte elements: [u64 at +0xb8, 3-key o/f/d serializer, not registered (parked: 678 B target vs 558 B rebuild) at +0x0 (call 0x3c033f0)]",
+   "attribution": "Element stride 0xc0; u64 read from element+0xb8; element+0x0 passed to 0x3c033f0 (3-key o/f/d serializer, not registered (parked: 678 B target vs 558 B rebuild), registered in RE-007-node115-risk-question-json unless noted). The 8-byte word before the id is not read. Element and map-key names are unknown."
+  }
+ ]
+}

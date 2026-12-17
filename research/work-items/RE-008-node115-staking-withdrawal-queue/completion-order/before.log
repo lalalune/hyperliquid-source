@@ -1,0 +1,21 @@
+running 2 tests
+test completion_is_fifo_per_bucket_and_the_five_row_limit_is_per_user ... ok
+test pending_borrow_reports_even_for_skipped_rows_and_does_not_stop_payment ... FAILED
+
+failures:
+
+---- pending_borrow_reports_even_for_skipped_rows_and_does_not_stop_payment stdout ----
+
+thread 'pending_borrow_reports_even_for_skipped_rows_and_does_not_stop_payment' (299975) panicked at tests/withdrawal_completion_115.rs:80:5:
+assertion `left == right` failed
+  left: []
+ right: [(0, "l1/src/qtys/impl_wei.rs", 6), (0, "l1/src/qtys/impl_wei.rs", 6), (0, "l1/src/qtys/impl_wei.rs", 6)]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    pending_borrow_reports_even_for_skipped_rows_and_does_not_stop_payment
+
+test result: FAILED. 1 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+error: test failed, to rerun pass `--test withdrawal_completion_115`

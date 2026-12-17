@@ -24,6 +24,8 @@ TARGETS = [
          start=0x5a48650, end=0x5a486c3, symbol=(b"drop_in_place$LT$nested_future_drop..x$LT$nested_future_drop..fut..",)),
     dict(name="drop_in_place of the async fn x2<F> future whose awaitee is the async fn y2<F> future holding OuterG<F> and a 40-byte local",
          start=0x5a44740, end=0x5a447a1, symbol=(b"drop_in_place$LT$nested_future_drop..x2$LT$nested_future_drop..F$GT$",)),
+    dict(name="drop_in_place of the async fn y3<T> future (T = async move block future awaiting big()) holding OuterG<T> across a yield",
+         start=0x5a486d0, end=0x5a48720, symbol=(b"drop_in_place$LT$nested_future_drop..y3$LT$nested_future_drop..fut..",)),
 ]
 OUT = ROOT / "work/re008-nested-future-drop"
 UNWIND_RESUME = 0x63f0a50

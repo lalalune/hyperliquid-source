@@ -240,6 +240,21 @@ def cases():
         yield "ring_duplicate_value_hit", dict(base, form="ring", cap=4, head=0, live=[entry(1, B), entry(2, B)],
                                                query=B)
         yield "tree_duplicate_value_hit", dict(base, form="tree", live=[entry(1, B), entry(2, B)], query=B)
+    # Round-3 review rows, appended so the first 58 rows stay as retained. Rows 1..58 hit only for
+    # documentation queries, so a predicate refusing loopback, unspecified or private peers passed
+    # them. Here the second live value (ring slot 1 behind a non-matching value, or the tree's
+    # second value) equals a query of another address class: loopback, unspecified, private,
+    # link-local, limited broadcast, multicast and a public address.
+    for path in ("A", "B"):
+        base = dict(path=path, lock=0)
+        for q in CLASS_HITS:
+            yield "ring_class_hit_" + q, dict(base, form="ring", cap=4, head=0, live=[entry(1, A), entry(2, q)],
+                                              query=q)
+            yield "tree_class_hit_" + q, dict(base, form="tree", live=[entry(1, A), entry(2, q)], query=q)
+
+
+CLASS_HITS = ("127.0.0.2", "127.0.0.1", "0.0.0.0", "10.0.0.2", "192.168.1.1", "169.254.1.1", "255.255.255.255",
+              "224.0.0.1", "8.8.8.8")
 
 
 HEADER = "case\tform\tpath\tlock_in\tobj_118\tobj_6a0\tobj_718\tcap\thead\tlive\tstale\tquery\tal\tlock_out\tevents"
