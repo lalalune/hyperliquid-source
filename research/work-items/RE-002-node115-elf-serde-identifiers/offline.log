@@ -1,0 +1,33 @@
++ rustc +1.95.0 -V
+rustc 1.95.0 (59807616e 2026-04-14)
++ python3 -V
+Python 3.12.3
++ sha256sum work/elf-a/release/deps/identifier_probe-4edd73e71d3486d0.identifier_probe.7c63e57bc4173e10-cgu.0.rcgu.o work/elf-b/release/deps/identifier_probe-4edd73e71d3486d0.identifier_probe.7c63e57bc4173e10-cgu.0.rcgu.o
+f1d06099c2a24e382170a9022c9106cd0ba55805f3658eb6d01d9b4c7ed747b7  work/elf-a/release/deps/identifier_probe-4edd73e71d3486d0.identifier_probe.7c63e57bc4173e10-cgu.0.rcgu.o
+f1d06099c2a24e382170a9022c9106cd0ba55805f3658eb6d01d9b4c7ed747b7  work/elf-b/release/deps/identifier_probe-4edd73e71d3486d0.identifier_probe.7c63e57bc4173e10-cgu.0.rcgu.o
++ python3 -B research/work-items/RE-002-node115-elf-serde-identifiers/replay.py work/elf-a/release/deps/identifier_probe-4edd73e71d3486d0.identifier_probe.7c63e57bc4173e10-cgu.0.rcgu.o work/elf-b/release/deps/identifier_probe-4edd73e71d3486d0.identifier_probe.7c63e57bc4173e10-cgu.0.rcgu.o
+RE-002-node115-elf-serde-identifiers a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+field identifier 188 FDEs, 1555 slots, 1 literal VAs, 3948 raw equal bytes
+variant identifier 97 FDEs, 466 slots, 15 literal VAs, 2039 raw equal bytes
+All PC32 placements reproduce complete 25-byte target bodies.
++ PYTHONDONTWRITEBYTECODE=1
++ python3 -m unittest -v tests/test_elf_serde_identifiers_115.py
+test_complete_replay (tests.test_elf_serde_identifiers_115.Identifiers.test_complete_replay) ... ok
+test_corruption (tests.test_elf_serde_identifiers_115.Identifiers.test_corruption) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.448s
+
+OK
++ tail -n 5 work/a.log
+running 1 test
+test identifiers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
++ tail -n 5 work/b.log
+running 1 test
+test identifiers ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

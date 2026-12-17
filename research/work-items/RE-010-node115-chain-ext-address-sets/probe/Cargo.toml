@@ -1,0 +1,14 @@
+[package]
+name = "chain_ext_probe"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[profile.release]
+opt-level = 2
+lto = false
+codegen-units = 16
+overflow-checks = true
+
+[workspace]

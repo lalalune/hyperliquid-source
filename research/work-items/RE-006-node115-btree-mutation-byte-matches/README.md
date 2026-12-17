@@ -42,3 +42,17 @@ verify.py --self-test flips one byte of the first window and requires that windo
 
     python3 research/work-items/RE-006-node115-btree-mutation-byte-matches/verify.py --self-test
     python3 -m unittest tests/test_btree_mutation_byte_matches_115.py
+
+## Registry overlap (correction, 2026-12-17)
+
+An independent audit found that this packet reads as new coverage but adds none. Checked by
+`research/work-items/RE-006-node115-btree-registry-overlap/overlap.py` (output in that packet
+`overlap.json` and `offline.log`): **all 186 windows (27,984 B) were already registered** in
+`research/byte-windows.json` with the same extents, and every one of those registry entries has a
+source body hash equal to the target body hash (raw-equal), from the RE-002 link packets
+(`RE-002-node115-hashbrown-collections-drop-link`, `RE-002-node115-collections-peer-relocations`,
+`RE-002-node115-location-order-link`) and the thinlto wave censuses. This packet is independent
+corroboration with **0 new bytes**, and its 178 masked windows are a weaker state than the registry
+already holds. For the 175 one-relocation Drop windows the relocation-consistency rule is vacuous
+(a single rel32 always agrees with itself). These are foundation-owned std monomorphizations, not
+first-party orderbook bytes.

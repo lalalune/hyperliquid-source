@@ -26,7 +26,7 @@ ROOT = PACKET_DIR.parents[2]
 sys.path.insert(0, str(ROOT / 'tools'))
 
 import capstone
-from byte_progress import compare, load_coverage
+from byte_progress import compare, load_coverage, load_registry
 from elf_index import sections
 
 TARGET_REL = 'artifacts/node/115/hl-node'
@@ -196,6 +196,10 @@ def find_unique_slice_table_in_cgu(data: bytes, tro: dict, tdr: dict, rel_map: d
 
 
 def resolve_rels(w: dict, ev_cache: dict):
+    chain = [w]
+    while chain[-1].get('prior_candidate'):
+        chain.append(chain[-1]['prior_candidate'])
+    w = next((c for c in reversed(chain) if c.get('relocations') is not None), w)
     rref = w['relocations']
     if rref is None:
         return []
@@ -279,7 +283,7 @@ def build_or_check(check_only: bool = False):
     unwind_plt = resolve_unwind_resume_plt(data, secs)
 
     # 2. Load registry and resolve non-bridge witness targets for GOT + 10 unknown_field/unknown_variant helpers
-    bw = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    bw = load_registry(ROOT)
     by_id_reg = {w['id']: w for w in bw['windows']}
     ev_cache = {}
 
@@ -557,7 +561,7 @@ def build_or_check(check_only: bool = False):
     DELTA_PATH.write_text(json.dumps(delta, indent=2) + '\n')
 
     # Stage-validate with byte_progress.load_coverage
-    merged = json.loads((ROOT / 'research/byte-windows.json').read_text())
+    merged = load_registry(ROOT)
     merged['evidence_sha256'].update(delta['evidence_sha256'])
     by_id = {w['id']: w for w in delta['windows']}
     merged['windows'] = [by_id.get(w['id'], w) for w in merged['windows']]

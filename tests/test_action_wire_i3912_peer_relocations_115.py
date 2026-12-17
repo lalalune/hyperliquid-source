@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import runpy
 import struct
 import subprocess
 import sys
@@ -22,6 +23,19 @@ TARGET_SHA256 = "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b530
 
 
 class TestActionWireI3912PeerRelocations115(unittest.TestCase):
+    def test_prior_candidates_preserve_target_identity(self) -> None:
+        rebuild = runpy.run_path(str(PACKET / "rebuild.py"))
+        original = dict(target="node115", start=8, end=16, target_body_sha256="1" * 64,
+                        evidence=min(rebuild["CENSUS_DIRS"]) + "/census.json")
+        peer = dict(original, evidence="peer/comparison.json", prior_candidate=original)
+        later = dict(peer, evidence="later/comparison.json", prior_candidate=peer)
+        unwrap = rebuild["unwrap_original"]
+        self.assertIs(unwrap(later), original)
+        for field, value in (("start", 9), ("end", 17), ("target", "other"),
+                             ("target_body_sha256", "0" * 64)):
+            with self.subTest(field=field), self.assertRaisesRegex(ValueError, "extent or hash"):
+                unwrap(dict(later, prior_candidate=dict(peer, **{field: value})))
+
     def test_manifest_and_rebuild_self_test(self) -> None:
         self.assertFalse((PACKET / "__pycache__").exists())
         manifest_lines = [
@@ -64,7 +78,7 @@ class TestActionWireI3912PeerRelocations115(unittest.TestCase):
         self.assertEqual(hashlib.sha256(rejected).hexdigest(), comp["rejected_sha256"])
         self.assertEqual(len(comp["records"]), 193)
 
-        bw = json.loads((ROOT / "research/byte-windows.json").read_bytes())
+        bw = byte_progress.load_registry(ROOT)
         by_id = {w["id"]: w for w in bw["windows"]}
         comp_rel = str((PACKET / "comparison.json").relative_to(ROOT))
         placed_rel = str((PACKET / "placed.bin").relative_to(ROOT))
@@ -101,6 +115,8 @@ class TestActionWireI3912PeerRelocations115(unittest.TestCase):
                 raw_eq += 1
 
             w = by_id[rec["id"]]
+            self.assertEqual((w["component"], w["start"], w["end"]), ("action-wire", start, end))
+            self.assertEqual(w["target_body_sha256"], rec["target_body_sha256"])
             if w["evidence"] == comp_rel:
                 synced_count += 1
                 self.assertEqual(w["component"], "action-wire")
