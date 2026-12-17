@@ -23,7 +23,6 @@ use action_wire::user::nested::NestedAction;
 use action_wire::user::{ContainerMode, L1Action, NamedAction, SignedAction, SignedActionError, UserAction};
 use action_wire::{ActionContext, Address};
 use exchange::action_dispatch::order_batch::Batch;
-use exchange::orchestrator::Exchange;
 use exchange::trading::OrderError;
 use action_dispatch::accounts::builder_fee;
 use action_dispatch::builder_approval::{self, Status};
@@ -53,6 +52,7 @@ use crate::ledgers::{AccountSettings, Ledgers, put, take};
 use crate::leverage;
 use crate::modify;
 use crate::perp_ledger::{self, PerpLedger};
+use crate::trades::Venue;
 use crate::spot_send::{self, TokenIds};
 use crate::usd;
 use crate::signers;
@@ -373,6 +373,9 @@ impl Plan {
         let clock = clock(ledgers.replay.time_ms).expect("block times are checked in `plan`");
         let now = staking_time(ledgers.replay.time_ms).expect("block times are checked in `plan`");
         begin_block(ledgers, previous_ms, self.time_ms, now);
+        if let Some(trading) = &mut ledgers.perps.trading {
+            trading.begin_block(self.time_ms)?;
+        }
         // `0x5a052ed` does this for the whole block before the first action, so
         // an agent cannot act in the block that approves it.
         let actions: Vec<_> = self
@@ -381,15 +384,15 @@ impl Plan {
             .map(|action| (action.signer.and_then(|signer| account(ledgers, signer, action.known_user)), action))
             .collect();
         let native_token = native_token(&ledgers.spot);
-        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, .. } = ledgers;
-        perps.with_exchange(books, |ex, perps, books| {
+        let Ledgers { books, perps, replay, builder_approvals, withdrawals, spot, usd_sends, token_ids, settings, agents, delegations, validators, epochs, triggers, .. } = ledgers;
+        perps.with_exchange(books, |venue, perps, books| {
             let time_ms = replay.time_ms;
             let mut state = State {
                 time_ms,
                 replay,
                 books,
                 perps,
-                ex,
+                venue,
                 approvals: builder_approvals,
                 usd_sends,
                 token_ids,
@@ -410,7 +413,12 @@ impl Plan {
             let run = |(index, (who, action)): (usize, (Result<Who, u16>, Planned))| {
                 action.run(who, clock, &mut state).map_err(|reason| format!("action {index}: {reason}"))
             };
-            actions.into_iter().enumerate().map(run).collect()
+            let results = actions.into_iter().enumerate().map(run).collect::<Result<_, _>>()?;
+            // #115 cancels those of the market. Stored ones do not name it.
+            if triggers.iter().any(|order| state.venue.live.closed.contains(&order.user)) {
+                return Err("trigger orders of a closed position are not implemented".into());
+            }
+            Ok(results)
         })
     }
 }
@@ -440,13 +448,13 @@ fn account(ledgers: &Ledgers, signer: Address, known_user: bool) -> Result<Who, 
 }
 
 /// What actions change. `books` has the books of markets that `perps` does not
-/// list, and `ex` has the others.
+/// list, and `venue` has the others.
 struct State<'a> {
     time_ms: u64,
     replay: &'a mut ReplayLedger,
     books: &'a mut Books<u32>,
     perps: &'a PerpLedger,
-    ex: &'a mut Exchange,
+    venue: &'a mut Venue,
     approvals: &'a mut builder_approval::Users,
     /// Time of the last `usdSend` of each user.
     usd_sends: &'a mut BTreeMap<Address, u64>,
@@ -673,18 +681,18 @@ impl Planned {
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::ClassTransfer { amount, to_perp } => {
-                let dex = state.ex.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
+                let dex = state.venue.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 usd::class_transfer(&mut dex.clearinghouse, state.staking.spot, signer, &amount, to_perp)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::UsdSend(request) => {
-                let dex = state.ex.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
+                let dex = state.venue.dex_registry.get_mut(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 let (spot, native) = (&*state.staking.spot, state.staking.native_token);
                 usd::send(&mut dex.clearinghouse, spot, state.usd_sends, native, signer, &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
             Step::SpotSend(request) => {
-                let dex = state.ex.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
+                let dex = state.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
                 let Staking { spot, native_token, .. } = &mut state.staking;
                 spot_send::send(&dex.clearinghouse, spot, state.token_ids, *native_token, signer, &request)?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
@@ -709,7 +717,7 @@ impl Planned {
                     .approve(state.chain, state.time_ms, signer, (agent, has_account), name.as_deref())?
                     .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied)
             }
-            Step::Leverage(request) => leverage::update(state.ex, signer, request)?
+            Step::Leverage(request) => leverage::update(state.venue, signer, request)?
                 .map_or_else(ActionResult::Rejected, |()| ActionResult::Applied),
             // `0x2ceb570`
             Step::DustingOptOut(out) => {
@@ -721,7 +729,7 @@ impl Planned {
                 }
             }
             Step::Modify(request) => {
-                let results = modify::run(state.ex, state.perps, signer, state.time_ms, &request)?;
+                let results = modify::run(state.venue, state.perps, signer, state.time_ms, &request)?;
                 match results {
                     Err(tag) => ActionResult::Rejected(tag),
                     Ok(rows) if request.is_batch => ActionResult::Placed(rows),
@@ -732,7 +740,7 @@ impl Planned {
                 }
             }
             Step::Order(batch) => {
-                perp_ledger::place(state.ex, state.perps, signer, state.time_ms, &batch)?
+                perp_ledger::place(state.venue, state.perps, signer, state.time_ms, &batch)?
                     .map_or_else(ActionResult::Rejected, ActionResult::Placed)
             }
         })
@@ -741,7 +749,7 @@ impl Planned {
 
 impl State<'_> {
     fn has_account(&self, user: &Address) -> Result<bool, String> {
-        let dex = self.ex.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
+        let dex = self.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
         Ok(dex.clearinghouse.funding.accounts.contains_key(user)
             || self.staking.spot.user_states.contains_key(user))
     }
@@ -753,9 +761,12 @@ impl State<'_> {
                 // #115 panics without a DEX.
                 return Err("approving a builder needs a perpetual DEX".into());
             }
-            let dex = self.ex.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
-            // The summary in #115 adds positions, and there are none here.
+            let dex = self.venue.dex_registry.get(Pdi(0)).map_err(|e| format!("{e:?}"))?;
             let account = dex.clearinghouse.funding.accounts.get(&builder);
+            // The summary in #115 adds positions.
+            if account.is_some_and(|account| account.positions.values().any(|p| p.size != 0)) {
+                return Err("approving a builder with a position is not implemented".into());
+            }
             if account.map_or(0, |account| account.cross_balance) < MIN_BUILDER_BALANCE {
                 return Ok(ActionResult::Rejected(TAG_BUILDER_BALANCE));
             }
@@ -773,7 +784,7 @@ impl State<'_> {
         id: OrderId,
     ) -> Result<Result<u64, CancelError>, String> {
         if self.perps.lists(asset) {
-            return perp_ledger::cancel(self.ex, user, asset, id);
+            return perp_ledger::cancel(self.venue, user, asset, id);
         }
         let sink = &mut NoopOverflowSink;
         let removed = match id {
