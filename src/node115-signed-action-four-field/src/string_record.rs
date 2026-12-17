@@ -45,6 +45,20 @@ pub fn encode_string_record(
     };
 
     let action = word(0)?;
+    if action == 0xcc {
+        // 0x24110d0 reads the numeric rate before advancing to the builder.
+        let builder = address_hex(record.get(16..36)?.try_into().ok()?);
+        let mut out = prefix.to_vec();
+        out.push(if mode == ContainerMode::Map {
+            0x83
+        } else {
+            0x93
+        });
+        field_str(&mut out, mode, "type", b"SystemApproveBuilderFeeAction");
+        field_u64(&mut out, mode, "maxFeeRate", word(8)?);
+        field_str(&mut out, mode, "builder", &builder);
+        return Some(out);
+    }
     if matches!(action, 0xc1 | 0xd8) {
         // 0x2918c90 places the DEX string before the same (u64, bool)
         // pair that 0x2410a50 reads directly after the action word.
@@ -596,6 +610,25 @@ mod tests {
     }
 
     use super::*;
+
+    #[test]
+    fn system_builder_fee_uses_numeric_rate_and_fixed_address() {
+        let mut r = [0; 36];
+        r[0] = 0xcc;
+        let encode = |r: &[u8]| crate::encode_action_record(&[], ContainerMode::Array, r, 0, &[]);
+        // Frozen delayed-action-wire slot 70, flags 24.
+        assert_eq!(encode(&r).unwrap(),
+            b"\x93\xbdSystemApproveBuilderFeeAction\0\xd9*0x0000000000000000000000000000000000000000");
+        for end in 0..36 {
+            assert_eq!(encode(&r[..end]), None);
+        }
+        r[8..16].fill(255);
+        r[16] = 0xab;
+        r[35] = 0xcd;
+        assert!(encode(&r).unwrap().ends_with(
+            b"\xcf\xff\xff\xff\xff\xff\xff\xff\xff\xd9*0xab000000000000000000000000000000000000cd"
+        ));
+    }
 
     #[test]
     fn transfer_direction_follows_the_full_unsigned_amount() {
