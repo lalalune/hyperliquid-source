@@ -18,6 +18,7 @@ pub use replay::replay_caller;
 mod size;
 pub use size::{count_timeout_bytes, variant_zero_size};
 mod timeout_storage;
+mod tree_release;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Timestamp {
