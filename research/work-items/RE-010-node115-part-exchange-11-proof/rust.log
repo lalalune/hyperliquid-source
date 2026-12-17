@@ -1,0 +1,35 @@
+73554a0fc5dfef8d45202e6e06b6f009c626c443
+rustc 1.95.0 (59807616e 2026-04-14)
+77e996aa411f6fa4d19009fd86c55946f60a10120c0ff899c138ffe4545a9c2d  src/node115-outcome-account-projection/lib.rs
+fc27b36ce591f6ade8134e51fafdf4f253aa2d5f0c3f9c93707dd62d6134c9ea  src/node115-outcome-account-projection/tree.rs
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.00s
+     Running unittests lib.rs (work/ex11-target/debug/deps/node115_outcome_account_projection-7a4a77538dfa5df6)
+
+running 14 tests
+test tests::changing_any_reserved_address_byte_removes_that_exclusion ... ok
+test tests::coarse_weight_constructor_rejects_unreachable_values ... ok
+test tests::equal_identifiers_remain_separate_rows_and_zero_weight_keeps_balance_row ... ok
+test tests::first_product_overflow_precedes_second_balance_error ... ok
+test tests::held_balance_error_precedes_second_lookup ... ok
+test tests::nonfatal_subtraction_underflow_is_recorded_and_zero_balance_can_skip ... ok
+test tests::payout_sum_overflow_diagnoses_and_saturates ... ok
+test tests::reserved_addresses_skip_before_balance_lookups ... ok
+test tree::tests::projection_resolves_only_reachable_keys ... ok
+test tests::second_product_overflow_is_reported_after_both_lookups ... ok
+test tests::projects_the_coarse_weight_into_ordered_rows ... ok
+test tree::tests::missing_and_invalid_images_are_distinct ... ok
+test tree::tests::second_lookup_restarts_at_root ... ok
+test tests::matches_an_independent_u128_oracle_on_boundary_and_generated_inputs ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests node115_outcome_account_projection
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Compiling node115-outcome-account-projection v0.1.0 (/var/tmp/hl115/part-exchange-11/tree/src/node115-outcome-account-projection)
+    Finished `release` profile [optimized] target(s) in 0.14s
+error: 'cargo-clippy' is not installed for the toolchain '1.95.0-x86_64-unknown-linux-gnu'.
+help: run `rustup component add --toolchain 1.95.0-x86_64-unknown-linux-gnu clippy` to install it
