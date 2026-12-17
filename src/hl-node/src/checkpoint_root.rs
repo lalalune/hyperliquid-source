@@ -8,6 +8,7 @@ mod bucket_guards;
 mod clocks;
 mod funding_error;
 mod initial_balance;
+mod pmi;
 
 use std::fmt;
 
@@ -132,6 +133,7 @@ impl Node115RootReport {
             .chain(clocks::rows(image))
             .chain(funding_error::rows(image))
             .chain(initial_balance::rows(image))
+            .chain(pmi::rows(image))
         {
             // Indices are constants of the recovered visitors, never supplied
             // by the checkpoint. Do not compact the gaps between those indices.

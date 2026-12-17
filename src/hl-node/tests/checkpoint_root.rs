@@ -62,7 +62,7 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
         let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
         assert_eq!(report.source(), RootInputSource::CompactExchange);
         assert_eq!(report.height(), 41);
-        assert_eq!(report.missing_slots().count(), 36);
+        assert_eq!(report.missing_slots().count(), 35);
         assert_eq!(
             report
                 .slots()
@@ -71,11 +71,11 @@ fn compact_rows_keep_native_gaps_and_reproduce_the_reference_leaves() {
                 .collect::<Vec<_>>(),
             [
                 4, 5, 11, 12, 13, 14, 15, 16, 17, 20, 23, 24, 25, 26, 27, 33, 38, 43, 45, 46, 47,
-                50, 55
+                50, 54, 55
             ]
         );
         let text = report.to_string();
-        assert!(text.contains("missing 36/59 slots"));
+        assert!(text.contains("missing 35/59 slots"));
         assert!(text.contains("[34] user_to_evm_state"));
         assert!(!text.contains("[38] evm_enabled"));
         let mut count = 0;
@@ -454,5 +454,45 @@ fn initial_usdc_amount_has_a_real_empty_leaf_and_excludes_its_neighbors() {
                 &branch([(0, reference_word(amount)), (1, empty.clone())])
             );
         }
+    }
+}
+
+#[test]
+fn pmi_distinguishes_absence_and_a_zero_address_and_ignores_storage_padding() {
+    let mut image = compact_image();
+    image[0x42b1..].fill(0xff);
+    let absent = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+    assert_eq!(captured(&absent, 54), &branch([(1, reference_word(0))]));
+    image[0x42b0] = 1;
+    image[0x42b1..0x42c5].fill(0);
+    for position in 0..=20 {
+        let mut address = [0; 20];
+        if position < 20 {
+            address[position] = 0x80;
+        }
+        image[0x42b1..0x42c5].copy_from_slice(&address);
+        let report = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+        assert_eq!(
+            captured(&report, 54),
+            &branch([
+                (0, ReductionNode::Leaf(blake3_hash(&address))),
+                (1, reference_word(1))
+            ])
+        );
+        assert_ne!(captured(&report, 54), captured(&absent, 54));
+    }
+    let present = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+    image[0x42c5..].fill(0);
+    assert_eq!(
+        present,
+        Node115RootReport::from_compact_exchange(&image, 41).unwrap()
+    );
+    for tag in 0..=u8::MAX {
+        image[0x42b0] = tag;
+        let observed = Node115RootReport::from_compact_exchange(&image, 41).unwrap();
+        assert_eq!(
+            captured(&observed, 54),
+            captured(if tag == 1 { &present } else { &absent }, 54)
+        );
     }
 }
