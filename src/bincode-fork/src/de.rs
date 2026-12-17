@@ -200,9 +200,13 @@ impl<R: Reader> DecoderImpl<R> {
 
     /// Claim container payload bytes `len * size_of::<T>()`, matching `0x58245aa..0x58245ca`.
     pub fn claim_container_read<T>(&mut self, len: usize) -> Result<(), DecodeError> {
+        self.claim_items(len, core::mem::size_of::<T>())
+    }
+
+    fn claim_items(&mut self, len: usize, charge: usize) -> Result<(), DecodeError> {
         if let Limit::Bytes(limit) = self.config.limit() {
             let total = (len as u64)
-                .checked_mul(core::mem::size_of::<T>() as u64)
+                .checked_mul(charge as u64)
                 .ok_or(DecodeError::LimitExceeded)?;
             let next = self
                 .bytes_read
@@ -931,7 +935,7 @@ pub trait Decode: Sized {
 
     /// Decode a length-prefixed sequence. Only octets use the blob path.
     fn decode_vec<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Vec<Self>, DecodeError> {
-        decode_elements(decoder)
+        decode_elements(decoder, core::mem::size_of::<Self>())
     }
 
     fn decode_array<R: Reader, const N: usize>(
@@ -953,16 +957,18 @@ pub trait Decode: Sized {
 
 fn decode_elements<T: Decode, R: Reader>(
     decoder: &mut DecoderImpl<R>,
+    charge: usize,
 ) -> Result<Vec<T>, DecodeError> {
     let len = decoder.read_vector_len()?;
-    decoder.claim_container_read::<T>(len)?;
+    decoder.claim_items(len, charge)?;
+    // Bound local allocation by the actual Rust element size.
     let elem_size = core::mem::size_of::<T>();
     let cap = MAX_PREALLOCATION_SIZE
         .checked_div(elem_size)
         .map_or(0, |max_items| len.min(max_items));
     let mut vec = Vec::with_capacity(cap);
     for _ in 0..len {
-        decoder.unclaim_bytes_read(elem_size);
+        decoder.unclaim_bytes_read(charge);
         vec.push(T::decode(decoder)?);
     }
     Ok(vec)
@@ -995,7 +1001,7 @@ impl Decode for u8 {
         if decoder.reader().remaining_len().is_some() {
             decoder.decode_byte_vec()
         } else {
-            decode_elements(decoder)
+            decode_elements(decoder, core::mem::size_of::<Self>())
         }
     }
 
@@ -1373,5 +1379,19 @@ impl Decode for node115_bulk_record_decoder::Record {
         let fields = [decoder.read_usize()? as u64, decoder.read_usize()? as u64];
         let bytes = <[u8; 2048]>::decode(decoder)?;
         Ok(Self { fields, bytes })
+    }
+}
+
+impl Decode for node115_attachment_reader::Attachment {
+    fn decode<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Self, DecodeError> {
+        let id = <[u8; 32]>::decode(decoder)?;
+        let bytes = Vec::<u8>::decode(decoder)?.into();
+        Ok(Self { id, bytes })
+    }
+
+    fn decode_vec<R: Reader>(decoder: &mut DecoderImpl<R>) -> Result<Vec<Self>, DecodeError> {
+        // #115 0x5824878 reserves 32 ID bytes and one pointer per row.
+        // Our Arc<[u8]> also holds a length, which must not enter the budget.
+        decode_elements(decoder, 40)
     }
 }
