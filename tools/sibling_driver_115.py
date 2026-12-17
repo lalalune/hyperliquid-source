@@ -51,6 +51,18 @@ def _exact(value, name):
 
 
 
+def _is_null_first(value):
+    """True when [inner] reads as the null qword.
+
+    ``first`` mirrors the qword at [inner], so a plain integer 0
+    (or a wide spelling wrapping to it) is the same null the
+    binary tests, not only ``None``; opaque non-integer tokens
+    stay live.
+    """
+    return value is None or (type(value) is int
+                             and value & MASK64 == 0)
+
+
 def _flag_byte(value, name):
     if type(value) is not int:
         raise ValueError("%s is not an integer: %r" % (name, value))
@@ -102,7 +114,7 @@ def lazy_init(arg, callback):
         return
     if _flag_byte(arg["flag"], "lazy flag") != 0:
         return
-    if inner["first"] is not None or \
+    if not _is_null_first(inner["first"]) or \
             _exact(inner["field20"], "field20") & MASK64 != 0:
         callback(inner, arg["cb_arg"])
     arg["flag"] = 1
