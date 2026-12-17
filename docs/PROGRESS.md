@@ -16,7 +16,7 @@ Full-scope acceptance reviewed on **2026-12-17**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 127,107 | 451 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 632,345 | 1,748 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 2,088,230 | 2,716 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 290,312 | 426 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 393,060 | 478 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 218,834 | 404 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 235,996 | 517 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 203,437 | 631 |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 51,921,805/83,719,936 bytes (62.01845%). Raw-equal positions: 50,119,164/83,719,936 (59.86527%). Whole ELF reproduced: no.
+Compared .text: 52,024,553/83,719,936 bytes (62.14118%). Raw-equal positions: 50,219,021/83,719,936 (59.98454%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 107,284 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 107,336 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2422,6 +2422,58 @@ Of 135,313 node #115 unwind-index entries, 107,284 start at the address of a com
 | [Action dispatch timed/recording token and pair freeze check at 0x5551140](../research/work-items/RE-010-node115-timed-recording-routers-and-admission/records.json) | `0x5551140..0x555153b` | first-party rebuild | 993/1,019 (97.45%) |
 | [Action dispatch timed user-class admission check at 0x5551540](../research/work-items/RE-010-node115-timed-recording-routers-and-admission/records.json) | `0x5551540..0x5551914` | first-party rebuild | 932/980 (95.10%) |
 | [Action dispatch recording user-class admission check at 0x5551920](../research/work-items/RE-010-node115-timed-recording-routers-and-admission/records.json) | `0x5551920..0x5551cf4` | first-party rebuild | 932/980 (95.10%) |
+| [Action dispatch timed wrapper [5:claim_rewards] at 0x5507b80](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5507b80..0x5508342` | first-party rebuild | 1,933/1,986 (97.33%) |
+| [Action dispatch timed wrapper [64:reassess_fees] at 0x5528ee0](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5528ee0..0x5529667` | first-party rebuild | 1,870/1,927 (97.04%) |
+| [Action dispatch timed wrapper [72:agent_enable_dex_abstraction] at 0x5519050](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5519050..0x5519832` | first-party rebuild | 1,966/2,018 (97.42%) |
+| [Action dispatch timed wrapper [78:agent_set_abstraction] at 0x5535f80](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5535f80..0x5536762` | first-party rebuild | 1,966/2,018 (97.42%) |
+| [Action dispatch timed wrapper [61:cwithdraw] at 0x553c1d0](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x553c1d0..0x553c961` | first-party rebuild | 1,885/1,937 (97.32%) |
+| [Action dispatch timed wrapper [1:approve_agent3] at 0x553a100](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x553a100..0x553a86a` | first-party rebuild | 1,845/1,898 (97.21%) |
+| [Action dispatch timed wrapper [6:create_sub_account] at 0x5504260](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5504260..0x55049ca` | first-party rebuild | 1,845/1,898 (97.21%) |
+| [Action dispatch timed wrapper [8:evm_raw_tx] at 0x554fa40](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x554fa40..0x55501aa` | first-party rebuild | 1,848/1,898 (97.37%) |
+| [Action dispatch timed wrapper [21:validator_l1_vote] at 0x5538080](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5538080..0x55387ea` | first-party rebuild | 1,845/1,898 (97.21%) |
+| [Action dispatch timed wrapper [25:set_global] at 0x55177f0](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x55177f0..0x5517f5a` | first-party rebuild | 1,845/1,898 (97.21%) |
+| [Action dispatch timed wrapper [27:spot_deploy] at 0x550ee90](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x550ee90..0x550f5fa` | first-party rebuild | 1,846/1,898 (97.26%) |
+| [Action dispatch timed wrapper [45:vote_eth_deposit] at 0x5517080](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5517080..0x55177ea` | first-party rebuild | 1,847/1,898 (97.31%) |
+| [Action dispatch timed wrapper [55:start_fee_trial] at 0x54f4f50](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x54f4f50..0x54f56ba` | first-party rebuild | 1,845/1,898 (97.21%) |
+| [Action dispatch timed wrapper [80:gossip_priority_bid] at 0x55499d0](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x55499d0..0x554a13a` | first-party rebuild | 1,847/1,898 (97.31%) |
+| [Action dispatch timed wrapper [84:authorize_aqav2_role] at 0x5501b50](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5501b50..0x55022ba` | first-party rebuild | 1,845/1,898 (97.21%) |
+| [Action dispatch timed wrapper [47:vote_eth_finalized_withdrawal] at 0x551f510](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x551f510..0x551fcea` | first-party rebuild | 1,957/2,010 (97.36%) |
+| [Action dispatch timed wrapper [74:bole] at 0x55093b0](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x55093b0..0x5509b8a` | first-party rebuild | 1,958/2,010 (97.41%) |
+| [Action dispatch timed wrapper [17:cvalidator] at 0x5549200](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5549200..0x55499c8` | first-party rebuild | 1,942/1,992 (97.49%) |
+| [Action dispatch timed wrapper [7:create_vault] at 0x5542ad0](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5542ad0..0x55432de` | first-party rebuild | 2,000/2,062 (96.99%) |
+| [Action dispatch timed wrapper [13:net_child_vault_positions] at 0x5529670](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5529670..0x5529e7e` | first-party rebuild | 1,998/2,062 (96.90%) |
+| [Action dispatch timed wrapper [42:vault_distribute] at 0x5529e80](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5529e80..0x552a68e` | first-party rebuild | 1,999/2,062 (96.94%) |
+| [Action dispatch timed wrapper [44:vault_transfer] at 0x5501340](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5501340..0x5501b4e` | first-party rebuild | 1,998/2,062 (96.90%) |
+| [Action dispatch timed wrapper [48:withdraw3] at 0x5515600](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5515600..0x5515e0e` | first-party rebuild | 1,999/2,062 (96.94%) |
+| [Action dispatch timed wrapper [51:usd_class_transfer] at 0x5510e20](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5510e20..0x551162e` | first-party rebuild | 1,999/2,062 (96.94%) |
+| [Action dispatch timed wrapper [79:user_outcome] at 0x55225f0](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x55225f0..0x5522dfe` | first-party rebuild | 1,999/2,062 (96.94%) |
+| [Action dispatch timed wrapper [88:activate_outcome_deployer] at 0x54f67f0](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x54f67f0..0x54f6ffe` | first-party rebuild | 1,999/2,062 (96.94%) |
+| [Action dispatch recording wrapper [5:claim_rewards] at 0x550ac60](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x550ac60..0x550b422` | first-party rebuild | 1,933/1,986 (97.33%) |
+| [Action dispatch recording wrapper [64:reassess_fees] at 0x552f1f0](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x552f1f0..0x552f977` | first-party rebuild | 1,870/1,927 (97.04%) |
+| [Action dispatch recording wrapper [72:agent_enable_dex_abstraction] at 0x5540380](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5540380..0x5540b62` | first-party rebuild | 1,966/2,018 (97.42%) |
+| [Action dispatch recording wrapper [78:agent_set_abstraction] at 0x5537890](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5537890..0x5538072` | first-party rebuild | 1,966/2,018 (97.42%) |
+| [Action dispatch recording wrapper [61:cwithdraw] at 0x5547b70](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5547b70..0x5548301` | first-party rebuild | 1,887/1,937 (97.42%) |
+| [Action dispatch recording wrapper [1:approve_agent3] at 0x5548310](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5548310..0x5548a7a` | first-party rebuild | 1,847/1,898 (97.31%) |
+| [Action dispatch recording wrapper [6:create_sub_account] at 0x551eda0](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x551eda0..0x551f50a` | first-party rebuild | 1,845/1,898 (97.21%) |
+| [Action dispatch recording wrapper [8:evm_raw_tx] at 0x54fa100](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x54fa100..0x54fa86a` | first-party rebuild | 1,845/1,898 (97.21%) |
+| [Action dispatch recording wrapper [21:validator_l1_vote] at 0x55309b0](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x55309b0..0x553111a` | first-party rebuild | 1,845/1,898 (97.21%) |
+| [Action dispatch recording wrapper [25:set_global] at 0x5542360](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5542360..0x5542aca` | first-party rebuild | 1,847/1,898 (97.31%) |
+| [Action dispatch recording wrapper [27:spot_deploy] at 0x5545b30](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5545b30..0x554629a` | first-party rebuild | 1,847/1,898 (97.31%) |
+| [Action dispatch recording wrapper [45:vote_eth_deposit] at 0x552ea80](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x552ea80..0x552f1ea` | first-party rebuild | 1,846/1,898 (97.26%) |
+| [Action dispatch recording wrapper [55:start_fee_trial] at 0x552da50](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x552da50..0x552e1ba` | first-party rebuild | 1,845/1,898 (97.21%) |
+| [Action dispatch recording wrapper [80:gossip_priority_bid] at 0x5534900](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5534900..0x553506a` | first-party rebuild | 1,845/1,898 (97.21%) |
+| [Action dispatch recording wrapper [84:authorize_aqav2_role] at 0x55267a0](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x55267a0..0x5526f0a` | first-party rebuild | 1,845/1,898 (97.21%) |
+| [Action dispatch recording wrapper [47:vote_eth_finalized_withdrawal] at 0x551c360](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x551c360..0x551cb3a` | first-party rebuild | 1,957/2,010 (97.36%) |
+| [Action dispatch recording wrapper [74:bole] at 0x55432e0](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x55432e0..0x5543aba` | first-party rebuild | 1,961/2,010 (97.56%) |
+| [Action dispatch recording wrapper [17:cvalidator] at 0x5503a90](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5503a90..0x5504258` | first-party rebuild | 1,940/1,992 (97.39%) |
+| [Action dispatch recording wrapper [7:create_vault] at 0x5532170](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5532170..0x553297e` | first-party rebuild | 1,999/2,062 (96.94%) |
+| [Action dispatch recording wrapper [13:net_child_vault_positions] at 0x55501b0](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x55501b0..0x55509be` | first-party rebuild | 2,001/2,062 (97.04%) |
+| [Action dispatch recording wrapper [42:vault_distribute] at 0x54f7890](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x54f7890..0x54f809e` | first-party rebuild | 1,998/2,062 (96.90%) |
+| [Action dispatch recording wrapper [44:vault_transfer] at 0x5512e10](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5512e10..0x551361e` | first-party rebuild | 1,998/2,062 (96.90%) |
+| [Action dispatch recording wrapper [48:withdraw3] at 0x5506ad0](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5506ad0..0x55072de` | first-party rebuild | 1,999/2,062 (96.94%) |
+| [Action dispatch recording wrapper [51:usd_class_transfer] at 0x5527690](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5527690..0x5527e9e` | first-party rebuild | 1,999/2,062 (96.94%) |
+| [Action dispatch recording wrapper [79:user_outcome] at 0x5503280](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x5503280..0x5503a8e` | first-party rebuild | 2,001/2,062 (97.04%) |
+| [Action dispatch recording wrapper [88:activate_outcome_deployer] at 0x551a070](../research/work-items/RE-010-node115-timed-recording-account-wrappers-wave1/records.json) | `0x551a070..0x551a87e` | first-party rebuild | 1,999/2,062 (96.94%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x28838d0)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x28838d0..0x2883a17` | first-party clean-room rebuild | 315/327 (96.33%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x3668c00)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x3668c00..0x3668d47` | first-party clean-room rebuild | 319/327 (97.55%) |
 | [l1/action AgentAction (7-variant) RMP visit_str (0x5175f10)](../research/work-items/RE-007-alt-serde-visitor-links/comparison.json) | `0x5175f10..0x5176057` | first-party clean-room rebuild | 319/327 (97.55%) |
