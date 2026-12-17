@@ -38,9 +38,11 @@ def build_delta(records, bodies_sha, census_sha):
     windows = []
     for n, r in enumerate(records):
         a = r["start"]
+        label = (f"staking CValidatorStakes drop glue ({a:#x})" if a == 0x18a60e0 else
+                 f"staking {r['name']}::visit_seq over copied bytes ({a:#x})")
         windows.append(dict(
             id=WINDOW_PREFIX + f"{a:x}", target="node115", component="staking",
-            label=f"staking {r['name']}::visit_seq over copied bytes ({a:#x})",
+            label=label,
             start=a, end=r["end"], target_body_sha256=r["target_sha"],
             source=dict(path=src, encoding="binary", offset=r["source_offset"],
                         length=r["end"] - a, body_sha256=r["source_body_sha256"]),
@@ -63,14 +65,18 @@ def unwind(t, a, obj, section):
     assert start + hdr == a and rel(t, fde + 8) - 4 == a
     size = struct.unpack("<I", t.read(fde, 4))[0] + 4
     native = t.read(fde, size)
-    assert native[16] == 4 and struct.unpack_from("<I", native, 12)[0] == t.fde[a] - a
-    lsda = rel(t, fde + 17) - 4
+    assert native[16] in (0, 4) and struct.unpack_from("<I", native, 12)[0] == t.fde[a] - a
+
     eh, = [j for j, s in enumerate(obj.sections) if s.name == ".eh_frame"]
     x, = [x for x, (k, sym, add) in obj.relocs[eh].items()
           if k == 2 and sym["st_shndx"] == section and add == 0]
     data = obj.bytes(eh)
     length = struct.unpack_from("<I", data, x - 8)[0] + 4
     built = data[x - 8:x - 8 + length]
+    if native[16] == 0:
+        assert built[12:] == native[12:]
+        return dict(fde=hex(fde), cfi=built[17:].hex(), lsda=None, table="")
+    lsda = rel(t, fde + 17) - 4
     assert built[12:17] == native[12:17] and built[21:] == native[21:]
     k, sym, add = obj.relocs[eh][x + 9]
     j = sym["st_shndx"]
@@ -170,6 +176,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("objects", type=Path)
     parser.add_argument("global_objects", type=Path)
+    parser.add_argument("stakes_objects", type=Path)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
     if not __debug__:
@@ -201,6 +208,34 @@ def main():
             bodies.extend(fn[1])
         row["source_offset"] = offsets[fn[0]]
         records.append(row)
+    from cleanup import cleanup
+    drop, code = cleanup(t)
+    drop["source_offset"] = len(bodies)
+    bodies.extend(code)
+    records.append(drop)
+    # The dtor at 0x18a60e0 is compared above. Its counterpart in the
+    # upper decoder is a callee reference only, outside this lane.
+    twins = [(0x183a3b0, 0x1b95190, 0x1b95cf6), (0x2fc07d0, 0x322ae60, 0x322b9c6)]
+    candidates = []
+    for path in args.stakes_objects.glob("alt_state_decode_bin-*.alt_state_decode-*.rcgu.o.rcgu.o"):
+        if b"EpochTracker" not in path.read_bytes():
+            continue
+        obj = state.Obj(path)
+        for fn in obj.funcs:
+            if len(fn[1]) == 1280 and all(word in fn[0] for word in (
+                    "EpochTracker", "CValidatorStakes", "visit_seq", "SeqDeserializer", "Copied", "rmp_serde")):
+                candidates.append((obj, fn))
+    (obj, fn), = candidates
+    for a, caller, call in twins:
+        cleanup_va = 0x18a60e0 if a == twins[0][0] else 0x302e530
+        assert t.fde[cleanup_va] - cleanup_va == (216 if a == twins[0][0] else 314)
+        row = compare(t, (a, caller, call, "EpochTracker", 5), obj, fn, helpers | {cleanup_va})
+        edges = [(x, label) for x, _, dst, _, label in row["references"] if dst == hex(cleanup_va)]
+        assert [x for x, _ in edges] == [985, 1247]
+        assert all("drop_in_place" in label and "CValidatorStakes" in label for _, label in edges)
+        row.update(source_offset=len(bodies), name="EpochTracker<CValidatorStakes>")
+        records.append(row)
+    bodies.extend(fn[1])
     data = json.dumps(dict(target_sha256=state.SHA, records=records), indent=2) + "\n"
     for path, content in [(HERE/"census.json", data.encode()), (HERE/"bodies.bin", bodies)]:
         if args.write:

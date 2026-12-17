@@ -67,7 +67,7 @@ the relocated addresses themselves.
 These are observed bindings. Independent linker placement, full vtable
 semantics, helper type arguments, cross-component ownership of vote
 trackers, runtime behavior and the complete staking denominator remain
-open. No gate change. Next compare the 1,280 B EpochTracker pair at
+open. No gate change. The initial comparison excluded the 1,280 B EpochTracker pair at
 0x183a3b0 and 0x2fc07d0. The global-vote set of User yielded 1,274 B,
 so neither target is counted here.
 
@@ -92,7 +92,13 @@ for d in vote repeat; do
   gd=stake
   if [ "$d" = repeat ]; then gd=global-repeat; fi
   (cd "$g" && CARGO_TARGET_DIR="$OLDPWD/work/target-$gd" cargo +1.95.0 build --profile release --offline --locked)
-  python3 -B "$p/census.py" "$CARGO_TARGET_DIR/release/deps" "work/target-$gd/release/deps"
+  out=$(mktemp -d "$PWD/work/stakes-XXXXXXXX")
+  mkdir "$out/g"
+  cp -R "$g" "$out/g/"
+  patch --fuzz=0 -p1 -d "$out" < "$p/epoch.patch"
+  sed -n '/^--- a\/g\//,$p' "$p/diagnostics.patch" | patch --fuzz=0 -p1 -d "$out"
+  (cd "$out/g/harness" && CARGO_TARGET_DIR="$out/g/build" cargo +1.95.0 build --release --offline --locked --config 'profile.release.package.alt_state_decode.codegen-units=16')
+  python3 -B "$p/census.py" "$CARGO_TARGET_DIR/release/deps" "work/target-$gd/release/deps" "$out/g/build/release/deps"
 done
 objdump -d -Mintel --start-address=0x1840660 --stop-address=0x184081d artifacts/node/115/hl-node
 objdump -d -Mintel --start-address=0x2fead60 --stop-address=0x2feb16a artifacts/node/115/hl-node
@@ -103,7 +109,154 @@ python3 -B -m unittest -v tests.test_alt_state_decoders_115.VoteTrackers tests.t
 make verify catalogue-check
 ```
 
-To regenerate, run `python3 -B "$p/census.py" work/target-vote/release/deps work/target-stake/release/deps --write`,
+To regenerate, run `python3 -B "$p/census.py" work/target-vote/release/deps work/target-stake/release/deps "$out/g/build/release/deps" --write`,
 then `python3 -B "$p/register.py"` and `make catalogue`. The packet adapter
 runs register_census_delta and shard_registry on the staking delta so
 other inline registrations stay in place.
+
+## Following the error messages
+
+The ten registered bodies also provide a control for the limits of a
+relocation-qualified comparison. With the harnesses at b4817022ae, all ten
+matched but **eight of 27 diagnostic paths disagreed**. The following
+changes are confined to copies of those harnesses in work/. The historical
+builds, registered bytes and their negative results stay available.
+
+| Caller instruction | Invalid-type helper | Expected vtable | Formatter | Literal VA | Baseline → node #115 |
+|---|---|---|---|---|---|
+| 0x18406d9 | 0x2d46740 | 0x6450238 | 0x2d4a770 | 0x7c850f | a map → tuple struct L1ValidatorStakes |
+| 0x2fc04fe | 0x4524ba0 | 0x648f080 | 0x452a1c0 | 0x7d3a30 | tuple struct EpochPeriod → tuple struct NRounds |
+| 0x1808063, 0x1834699, 0x184f2f2 | 0x27274f0, 0x27269f0, 0x2728570 | 0x6438538, 0x6437b98, 0x64390f8 | 0x2772ff0 | 0x5f7437 | a map → a map or a sequence of tuples |
+| 0x2f8c8f3, 0x2feaddf, 0x2feae6e | 0x35fe3c0, 0x35fe640, 0x3601330 | 0x6465840, 0x6466b00, 0x6466340 | 0x36cce90 | 0x79dccb | a map → a map or a sequence of tuples |
+
+These are observed strings and unrebased ELF VAs. A derived newtype around
+the validator map, a separate nonzero round count type and a revised map
+visitor expectation explain all eight. The messages constrain the wire
+names. They cannot distinguish a Serde rename from the original Rust name
+or prove the wrapped representation. The period and map messages also
+do not settle the key ambiguity at 0x2fc03c0.
+
+Run `bash research/work-items/RE-008-staking-byte-sequences/replay-diagnostics.sh`
+from repository root with the toolchain above. It builds the baseline once
+and applies diagnostics.patch independently twice, using offline locked
+dependencies and four jobs. Each run checks the complete JSON including
+symbol names, body hashes, VAs, call sites, and the raw template bytes.
+See diagnostics.log for the compact results. The patch is an implementation
+experiment only. No captured code runs.
+
+chains.py follows 36 direct calls to 27 helpers (3,206 bytes). At each
+helper's first PC32 field it checks the null drop pointer, zero size and
+alignment one in both objects, then follows the object R_X86_64_64 and
+target RELATIVE entries at +24 to 23 distinct 25-byte formatters. Their
+PC32 fields at +14 and immediate lengths at +19 independently select the
+literal slices. It checks the other four helper operands against the
+invalid-type template and three support functions per path (five distinct
+target FDEs, 1,045 bytes). All 55 distinct downstream FDEs match after the
+correction, with two raw-equal 16-byte shims and 53 relocation-qualified bodies. See before.json and after.json for [offset, kind, resolved
+VA] fields. Kinds 2, 4 and 9 each mask four bytes with addend -4, with the
+VA for 9 naming the GOT slot. The visitor and helper object body hashes
+are unchanged across the correction. Shifted, truncated and mutated bodies,
+missing masks and shifted, truncated or changed matching literals fail
+the controls.
+
+These downstream checks bind the callers' edges, including references
+outside this lane. They add no separate windows or component ownership
+claims. Support functions' own outgoing targets, downstream unwind data,
+independent placement and the remaining staking paths are still open.
+
+## CValidatorStakes cleanup at 0x18a60e0
+
+At 1183c359e4, RE-001-node115-function-owners/owners.tsv.gz listed
+0x18a60e0 as unknown. The cleanup reached from the CValidatorStakes
+decoder now has a matching Rust implementation. The attribution uses the
+0x1977170 caller (direct E8 at 0x1978a39 and 0x1979113), the reviewed
+EpochTracker callers at 0x183a3b0 and 0x1b95190, and the layout from the
+global-vote harness. cleanup.py checks ten call sites in these three
+FDEs. This narrows the 1,280-byte EpochTracker lead to the stakes layout.
+The two matching callers are covered below.
+
+The target loads the word at +16. Negation overflow selects the tree
+branch at 0x18a60f6, while zero skips the free. Otherwise it multiplies
+capacity by 40 and calls through 0x64df4a0. At 0x18a6117 the second tree
+starts at +48. The loop calls 0x2447f90 at 0x18a6186 until a null result.
+If dropping the first tree unwinds, 0x18a619b drops the second tree via
+0x246e3a0 before resuming. These observations agree with a 16-byte
+optional count, a 32-byte ring/tree store with 20-byte keys and two
+64-bit stake fields, then a 24-byte ordered set. Field names and exact
+types remain inferences. The allocator model comes from the MIT
+RE-008-node115-lifecycle-vec-from-btree-iter probe.
+
+| FDE [start, end) | Candidate | Equal raw positions | Fields | CFI bytes | LSDA bytes |
+|---|---|---:|---:|---:|---:|
+| 0x18a60e0..0x18a61b8 | drop_in_place of CValidatorStakes | 195/216 | 6 | 31 | 32 |
+| 0x246e590..0x246e8e1 | drop_in_place of BTreeMap | 825/849 | 6 | 87 | 16 |
+| 0x2447f90..0x244833a | dying_next | 906/938 | 8 | 59 | 20 |
+| 0x246e3a0..0x246e42b | drop_in_place of BTreeSet | 135/139 | 1 | 27 | 0 |
+
+Only the first row is an additional staking window. The other three
+are already registered library code. Two clean compilations produced
+the same four relocation-qualified bodies, 2,061/2,142 raw positions
+and all 2,058 unmasked positions equal. The same four-byte masks
+and corruption controls as above apply. The two-codegen-unit object
+contains all three direct tree callees. Their local section relocations
+identify the compared symbols. The set cleanup also calls the same
+dying_next. The remaining fields check _Unwind_Resume@plt, GOT targets
+for sdallocx, panic_in_cleanup and unwrap_failed, and both navigate.rs
+Location records including source path, line and column (600/48 and
+198/39). CIE, personality, independent placement and deeper external
+callees remain open. No count for the other decoder cluster.
+
+The two exported drop pointers and set iteration in cleanup.rs retain
+generic instantiations without invoking them. With one codegen unit the
+body still has 216 bytes but branches differently at offset 20. With
+eight units the root matched but the two larger tree helpers differed
+at 14 and 766 unmasked positions respectively. These are compiler
+experiments, not evidence of original compiler options. Replay the
+two-unit builds and one-unit control with the census.py command above.
+See cleanup.log and the 0x18a60e0 record in census.json for comparisons,
+all masks, raw helper bytes and exception records. To inspect the frame
+directly run the following from the repository root.
+
+```sh
+objdump -d -Mintel --start-address=0x18a60e0 --stop-address=0x18a61b8 artifacts/node/115/hl-node
+```
+
+## EpochTracker with validator stakes
+
+The second field separates two initially similar candidates. From
+0x183a3b0 the call at 0x183a4cc reaches 0x27700f0, whose vtable
+at 0x6439558 selects 0x2773fb0 and the diagnostic at 0x7c8573,
+`struct CValidatorStakes`. In contrast the next visitor at 0x183a8b0
+calls 0x264cb00, which leads via 0x6435b30 and 0x26a13f0 to
+`a sequence` at 0x5f3f65. A 1,274-byte User set was the wrong lead for
+the 1,280-byte functions. The stakes specialization previously emitted
+1,417 bytes with a different inlining decision.
+
+Adding uses of the map and stakes drop functions and consuming one set
+iterator item in the separate global-votes harness exposes the following
+two matches. epoch.patch adds these compilation contexts. The global-votes
+part of diagnostics.patch retains the NRounds spelling. The objects use
+the same locked dependencies. These probes exercise compiler decisions
+only. No extra probe roots are attributed to the node.
+
+| E8 site | Target FDE | Raw positions | Four-byte fields | CFI | LSDA |
+|---|---|---:|---:|---:|---:|
+| 0x1b95cf6 | 0x183a3b0..0x183a8b0 | 1,148/1,280 | 35 | 59 | 88 |
+| 0x322b9c6 | 0x2fc07d0..0x2fc0cd0 | 1,145/1,280 | 35 | 59 | 88 |
+
+Both share one compiled source offset. Each has two cleanup references
+at field offsets 985 and 1,247. The first pair binds to 0x18a60e0.
+The second binds to a different **314-byte** FDE at 0x302e530 outside
+this lane, so the 216-byte cleanup proof does not transfer there.
+The operand checks for the other callees establish destination addresses
+and extents only. In particular they do not repair the existing alloc
+mismatch at 0x24fed70.
+
+The expanded census totals 13 disjoint FDEs, 12,918 target bytes, 11,667
+equal raw positions, 330 relocation fields, 11,598 equal unmasked positions
+and 832 matching LSDA bytes. All 13 are relocation-qualified. The three
+new windows add 2,776 target bytes. Library callees are excluded. At
+1183c359e4 the ownership table treats ActionTracker and PendingWithdrawals
+as split leads. The allocation follows their existing decoder packets,
+pending component review. No gate change. Next check the set specialization
+at 0x183a8b0 against its own sequence and drop edges.
