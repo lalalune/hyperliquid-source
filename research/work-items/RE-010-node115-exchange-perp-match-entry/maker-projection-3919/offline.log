@@ -1,0 +1,66 @@
+RE-010 #3919 baseline
+dde8ef3251c10e71e7771f49343de0c278dfda91
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 24 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+running 1 test
+fee=Some(0) lots=1000 entry_equal=true request_equal=true
+fee=Some(13) lots=1000 entry_equal=true request_equal=true
+fee=None lots=1001 entry_equal=false request_equal=false
+test builder_projection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s
+
+Same base with working patch
+dde8ef3251c10e71e7771f49343de0c278dfda91
+cargo 1.97.1 (c980f4866 2026-06-30)
+rustc 1.97.1 (8bab26f4f 2026-07-14)
+a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301  artifacts/node/115/hl-node
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 25 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+running 1 test
+fee=Some(0) lots=1000 entry_equal=false request_equal=false
+fee=Some(13) lots=1000 entry_equal=false request_equal=false
+fee=None lots=1001 entry_equal=false request_equal=false
+test builder_projection ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 25 filtered out; finished in 0.00s
+
+Full suites and hl-node check --tests exit codes
+node115-orderbook 0
+exchange 0
+hl-node 0
+test placement_builder_survives_reservation_partial_fill_and_cancel ... ok
+test maker_and_taker_quote_their_own_builder_across_a_crossing_remainder ... ok
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.21s
+Control on 96a63ff7efac84a95eb6d0fcce20cb6c9a8d2b78 plus patch with zero fee discarded, exit 101
+running 1 test
+test placement_builder_survives_reservation_partial_fill_and_cancel ... FAILED
+
+failures:
+
+---- placement_builder_survives_reservation_partial_fill_and_cancel stdout ----
+
+thread 'placement_builder_survives_reservation_partial_fill_and_cancel' (240279) panicked at tests/trading.rs:1810:9:
+assertion `left == right` failed
+  left: None
+ right: Some(OrderBuilder { recipient: [7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7], fee: 0, shares: [] })
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    placement_builder_survives_reservation_partial_fill_and_cancel
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 24 filtered out; finished in 0.00s
+Final fast-forward and repeat of full tests and caller check
+d39da64756c7b1405ebca63d0efa3fc9fc99e51b
+node115-orderbook 0
+exchange 0
+hl-node 0
+test placement_builder_survives_reservation_partial_fill_and_cancel ... ok
+test maker_and_taker_quote_their_own_builder_across_a_crossing_remainder ... ok
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s

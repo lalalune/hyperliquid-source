@@ -323,6 +323,7 @@ fn a_signed_cancel_reaches_a_follower_and_survives_its_kill() {
             reduce_only: false,
             timestamp: 1,
             cloid: None,
+            builder: None,
         };
         let mut risk = UnboundedRiskOracle::default();
         engine.books_mut().insert_order(7, request, &mut risk, &mut NoopOverflowSink).unwrap();

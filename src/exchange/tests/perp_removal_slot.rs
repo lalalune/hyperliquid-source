@@ -38,6 +38,7 @@ fn check_removal(exhaust: bool) {
                     reduce_only: false,
                     timestamp: 0,
                     cloid: None,
+                    builder: None,
                 },
                 &mut UnboundedRiskOracle::default(),
                 &mut sink,

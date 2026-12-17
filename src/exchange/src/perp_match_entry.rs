@@ -53,7 +53,7 @@ pub struct MatchBands {
     pub secondary: Option<f64>,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PerpMatchEntry {
     pub pending: PerpBookOrder,
     /// First opposing price for a cross, otherwise the original limit.
@@ -242,6 +242,7 @@ mod tests {
         let mut entry = PerpMatchEntry {
             pending: PerpBookOrder {
                 oid: 777,
+                builder: None,
                 order: PerpRiskOrder {
                     asset,
                     user,
@@ -261,23 +262,23 @@ mod tests {
             price: Px(100),
             requested_lots: 15,
         };
-        let decide = |ex: &Exchange, entry, left, filled| {
-            ex.perp_remainder_entry(entry, Sz(left), filled, &context)
+        let decide = |ex: &Exchange, entry: &PerpMatchEntry, left, filled| {
+            ex.perp_remainder_entry(entry.clone(), Sz(left), filled, &context)
         };
         let rejected = |reason| Err(asset.rejection((1_u64 << 63) | reason));
-        assert_eq!(decide(&ex, entry, 10, false), rejected(8));
-        assert_eq!(decide(&ex, entry, 4, false), rejected(8));
-        assert_eq!(decide(&ex, entry, 4, true), Ok(None));
+        assert_eq!(decide(&ex, &entry, 10, false), rejected(8));
+        assert_eq!(decide(&ex, &entry, 4, false), rejected(8));
+        assert_eq!(decide(&ex, &entry, 4, true), Ok(None));
 
         entry.pending.order.immediate = false;
         entry.pending.order.tif = Tif::Gtc;
-        assert_eq!(decide(&ex, entry, 0, true), Ok(None));
+        assert_eq!(decide(&ex, &entry, 0, true), Ok(None));
         ex.open_orders.counts.insert(user, 1000);
-        assert_eq!(decide(&ex, entry, 10, false), rejected(24));
-        assert_eq!(decide(&ex, entry, 4, true), Ok(None));
+        assert_eq!(decide(&ex, &entry, 10, false), rejected(24));
+        assert_eq!(decide(&ex, &entry, 4, true), Ok(None));
         ex.open_orders.counts.insert(user, 999);
         // A missing local input is never a target rejection.
-        assert_eq!(decide(&ex, entry, 4, true), Err(OrderError::InvalidLayout));
+        assert_eq!(decide(&ex, &entry, 4, true), Err(OrderError::InvalidLayout));
 
         let mut house = PerpDexClearinghouse::default();
         house.order_caps.reference_prices.insert(asset, 100);
@@ -299,14 +300,14 @@ mod tests {
                 house,
             )
             .unwrap();
-        let mut expected = entry;
+        let mut expected = entry.clone();
         expected.pending.order.crosses = false;
         expected.pending.order.lots = 4;
         expected.price = Px(125);
-        assert_eq!(decide(&ex, entry, 4, true), Ok(Some(expected)));
-        assert_eq!(decide(&ex, entry, 11, true), Err(OrderError::InvalidLayout));
+        assert_eq!(decide(&ex, &entry, 4, true), Ok(Some(expected)));
+        assert_eq!(decide(&ex, &entry, 11, true), Err(OrderError::InvalidLayout));
         entry.pending.order.price = 126;
-        assert_eq!(decide(&ex, entry, 10, false), rejected(19));
-        assert_eq!(decide(&ex, entry, 4, true), Ok(None));
+        assert_eq!(decide(&ex, &entry, 10, false), rejected(19));
+        assert_eq!(decide(&ex, &entry, 4, true), Ok(None));
     }
 }

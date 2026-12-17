@@ -26,6 +26,7 @@ use std::collections::BTreeMap;
 pub struct PerpExecutionContext<'a, A = AccountState> {
     pub accounts: &'a mut A,
     pub mode: u8,
+    /// Used by SpotExecutionContext. Perpetual orders carry their own terms.
     pub maker_builders: &'a BTreeMap<u64, Builder>,
 }
 
@@ -169,7 +170,7 @@ impl Exchange {
             let order = entry.pending.order;
             let mut sweep = if order.crosses {
                 ex.sweep_perp_levels(
-                    entry,
+                    entry.clone(),
                     SweepContext {
                         order: inputs.context,
                         accounts: execution.accounts,
@@ -205,7 +206,7 @@ impl Exchange {
                 &mut report,
             )?;
             let disposition = ex.finish_perp_remainder(
-                entry,
+                entry.clone(),
                 (&sweep).into(),
                 inputs.context,
                 |ex, candidate| ex.perp_trade_limits(TradeRequest::resting(candidate)),

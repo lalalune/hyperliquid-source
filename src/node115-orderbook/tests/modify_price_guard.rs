@@ -23,6 +23,7 @@ fn order(px: u64) -> OrderRecord {
         peer_oid: None,
         parent_oid: None,
         child_oids: Vec::new(),
+        builder: None,
     }
 }
 

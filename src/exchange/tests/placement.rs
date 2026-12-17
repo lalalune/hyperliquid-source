@@ -69,6 +69,7 @@ fn placement_real_book_multiple_prices_and_remainder() {
         reduce_only: false,
         timestamp: 100,
         cloid: None,
+        builder: None,
     };
     for (oid, price) in [(70, 10), (71, 13)] {
         ex.perp_books
@@ -108,6 +109,7 @@ fn placement_real_book_multiple_prices_and_remainder() {
                             reduce_only: row.reduce_only,
                             timestamp: 101,
                             cloid: row.client_id,
+                            builder: None,
                         },
                         &mut risk,
                         &mut NoopOverflowSink,
@@ -258,6 +260,7 @@ fn resting_priority_reads_remaining_size_and_checks_the_live_owner() {
         reduce_only: false,
         timestamp: 100,
         cloid: None,
+        builder: None,
     };
     ex.perp_books
         .insert_order(asset, req.clone(), &mut risk, &mut NoopOverflowSink)
@@ -369,6 +372,7 @@ fn resting_priority_spot_conversion_and_discarded_errors() {
                 reduce_only: false,
                 timestamp: 101,
                 cloid: None,
+                builder: None,
             },
             &mut UnboundedRiskOracle::default(),
             &mut NoopOverflowSink,
