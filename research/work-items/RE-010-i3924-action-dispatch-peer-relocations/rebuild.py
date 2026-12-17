@@ -505,9 +505,11 @@ def run_placement(root: Path, inputs_path: Path | None = None) -> tuple[bytes, b
 
 
 def stage_check(root: Path, delta: dict) -> dict:
-    bw = json.loads((root / "research/byte-windows.json").read_text(encoding="utf-8"))
+    bw = bp.load_registry(root)
     components = json.loads((root / "research/components.json").read_text(encoding="utf-8"))["components"]
     bw_copy = copy.deepcopy(bw)
+    bw_copy.pop("shards", None)
+    bw_copy["windows"] = [w for w in bw_copy["windows"] if w.get("component") == "action-dispatch"]
     bw_copy["evidence_sha256"].update(delta["evidence_sha256"])
     by_id = {w["id"]: i for i, w in enumerate(bw_copy["windows"])}
     by_span = {(w["start"], w["end"]): i for i, w in enumerate(bw_copy["windows"])}
