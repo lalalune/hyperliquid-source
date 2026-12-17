@@ -119,7 +119,7 @@ class TestActionWireI3912RelocationsWave1(unittest.TestCase):
         self.assertEqual(ce["raw_equal_bytes"], s["raw_equal_bytes"])
         self.assertEqual(ce["raw_equal_windows"], s["newly_raw_equal_windows"])
 
-    def test_live_double_build_against_target_binary_if_present(self) -> None:
+    def test_live_replay_rejects_withdrawn_placed_source(self) -> None:
         cands = [
             os.environ.get("HL_NODE_115_BIN", ""),
             str(ROOT / "artifacts" / "node" / "115" / "hl-node"),
@@ -135,8 +135,11 @@ class TestActionWireI3912RelocationsWave1(unittest.TestCase):
             capture_output=True,
             text=True,
         )
-        self.assertEqual(res.returncode, 0, f"rebuild.py failed:\n{res.stdout}\n{res.stderr}")
-        self.assertIn("PASS RE-010-i3912-action-wire-relocations-wave1:", res.stdout)
+        # Rule (g) withdrawal: the historical placement generator must no longer
+        # consume the active registry as though these were compiled ELF bodies.
+        # The other tests continue to authenticate and replay the frozen archive.
+        self.assertNotEqual(res.returncode, 0)
+        self.assertIn('Target span [0x14cef90, 0x14cf1c1) missing from live registry', res.stderr)
 
 
 if __name__ == "__main__":

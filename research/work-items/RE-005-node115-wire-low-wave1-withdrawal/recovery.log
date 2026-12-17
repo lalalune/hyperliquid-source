@@ -1,0 +1,54 @@
+Recovery base: f402f7d9a6
+Target: a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+
+targeted.log
+test_empty_placement_claim (test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_empty_placement_claim) ... ok
+test_extent (test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_extent) ... ok
+test_mutated_operand_even_with_rehashed_source (test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_mutated_operand_even_with_rehashed_source) ... ok
+test_partition (test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_partition) ... ok
+test_replay (test_action_wire_low_wave1_withdrawal_115.WithdrawalTests.test_replay) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.717s
+
+OK
+PASS #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301: 74 withdrawn windows / 100206 bytes / 879 placed fields
+test_live_replay_rejects_withdrawn_placed_source (test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_live_replay_rejects_withdrawn_placed_source) ... ok
+test_manifest_and_hygiene (test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_manifest_and_hygiene) ... ok
+test_post_promotion_safe_staged_byte_progress_coverage (test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_post_promotion_safe_staged_byte_progress_coverage) ... ok
+test_schema_zero_peeking_and_negative_controls (test_action_wire_i3912_relocations_wave1_115.TestActionWireI3912RelocationsWave1.test_schema_zero_peeking_and_negative_controls) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 5.591s
+
+OK
+
+reproduce.log
+python3 tools/reproduce.py
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+Reproduced hl-node-115 inventory.
+Reproduced hl-visor inventory.
+
+make verify (before full make test, still running)
+python3 tools/artifacts.py verify
+SHA-256 OK: artifacts/keys/pub_key.asc
+SHA-256 OK: artifacts/node/115/hl-node
+SHA-256 OK: artifacts/node/115/hl-node.asc
+SHA-256 OK: artifacts/node/115/node_metadata.json
+SHA-256 OK: artifacts/visor/captured/hl-visor
+SHA-256 OK: artifacts/visor/captured/hl-visor.asc
+Valid signature: artifacts/node/115/hl-node
+Valid signature: artifacts/visor/captured/hl-visor
+Pinned upstream binary, signature and public key match.
+python3 tools/verify_imports.py
+Verified 39 imported files and all pinned source repositories.
+python3 tools/verify_packets.py
+Verified 11300 evidence-packet manifests and 84588 entries (2 grandfathered rows reference no committed file).
