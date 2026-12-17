@@ -72,20 +72,20 @@ masking linked addresses. Another 20.3 MB is not yet assigned to a module or a m
 | [HyperEVM execution](docs/COMPONENTS.md#evm) | **67%** | 276 of 363 | 707 KB |
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **66%** | 561 of 690 | 838 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **65%** | 225 of 260 | 206 KB |
-| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **64%** | 285 of 345 | 305 KB |
+| [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **64%** | 280 of 338 | 302 KB |
 | [Foundation utilities](docs/COMPONENTS.md#foundation) | **63%** | 4,972 of 6,854 | 8,073 KB |
-| [DEX registry](docs/COMPONENTS.md#dex-registry) | **62%** | 477 of 610 | 776 KB |
-| [Block execution and state](docs/COMPONENTS.md#abci) | **57%** | 1,787 of 2,265 | 1,134 KB |
+| [DEX registry](docs/COMPONENTS.md#dex-registry) | **63%** | 478 of 610 | 776 KB |
+| [Block execution and state](docs/COMPONENTS.md#abci) | **57%** | 1,787 of 2,263 | 1,133 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **56%** | 179 of 213 | 138 KB |
 | [Storage and snapshots](docs/COMPONENTS.md#storage) | **48%** | 126 of 176 | 128 KB |
 | [Clearinghouses and risk](docs/COMPONENTS.md#risk) | **48%** | 653 of 793 | 453 KB |
 | [Consensus](docs/COMPONENTS.md#consensus) | **46%** | 718 of 847 | 631 KB |
 | [EVM JSON-RPC](docs/COMPONENTS.md#evm-rpc) | **40%** | 76 of 100 | 177 KB |
 | [Info API](docs/COMPONENTS.md#info-api) | **36%** | 417 of 566 | 483 KB |
-| [Order books and matching](docs/COMPONENTS.md#orderbook) | **30%** | 613 of 836 | 933 KB |
+| [Order books and matching](docs/COMPONENTS.md#orderbook) | **30%** | 617 of 838 | 934 KB |
 | [Remaining L1 state helpers](docs/COMPONENTS.md#l1-shared) | **28%** | 148 of 230 | 290 KB |
 | [Exchange orchestration](docs/COMPONENTS.md#exchange) | **22%** | 433 of 795 | 1,754 KB |
-| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **13%** | 479 of 805 | 1,130 KB |
+| [Node runtime and gossip](docs/COMPONENTS.md#node-runtime) | **13%** | 480 of 805 | 1,130 KB |
 
 These percentages measure matching code, not tested behavior. Totals can change as functions are assigned.
 See the [detailed progress tables](docs/PROGRESS.md) for gates, libraries and byte counts.
