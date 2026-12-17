@@ -13,18 +13,18 @@ value types? RE-005-node115-wave20-rmp-serde-c-census lists the 1,321 and 1,337 
 
 ## Result
 
-Counts from `census.py --verify` (see `offline.log`): 13 windows, 24,538 bytes, 23,427 raw-equal bytes, 1,268 bytes of relocation fields, 11 distinct compiled bodies, and no other differing byte. Callee roles against registered labels: 79 same.
+Counts from `census.py --verify` (see `offline.log`): 20 windows, 37,059 bytes, 35,376 raw-equal bytes, 1,924 bytes of relocation fields, 16 distinct compiled bodies, and no other differing byte. Callee roles against registered labels: 125 same, 1 unregistered.
 
 ## Method
 
-- `harness/` holds an independently written `L1Map` and key and value types. Each small crate (`e0` to `g5`) instantiates one group.
+- `harness/` holds an independently written `L1Map` and key and value types. Each small crate (`e0` to `g5`, `g7`, `g8`) instantiates one group.
 - Build: rustc 1.95.0, opt-level 3, overflow checks, ThinLTO, jemalloc, 16 codegen units, `RUSTFLAGS="-C save-temps"`.
 - `census.py` compares every compiled rmp-serde or serde_core function of at least 200 bytes with every complete, unregistered
   node 115 function of the same length. All bytes outside the compiler relocation fields must be equal.
 - Relocation fields stay as the compiler wrote them. No operand value is copied from the target.
 - A string operand must have the same bytes in the target. A panic location must have the same file tail, line and column.
-- If a callee is registered, its label must name the same library function. The log counts 132 such agreements and no
-  contradiction.
+- If a callee is registered, its label must name the same library function. The log counts 125 such agreements, one callee
+  with no registered label and no contradiction.
 
 ## Observations
 
@@ -34,6 +34,14 @@ Counts from `census.py --verify` (see `offline.log`): 13 windows, 24,538 bytes, 
 - In the 2,304 to 2,336 byte shapes the buffered writer takes the key by pointer. This was reproduced only in shards where
   one key type is used both by parents with `serde(flatten)` and by parents without it.
 - `0x529ae80` writes a one-byte enum as `Enabled` or `Disabled`. Both strings were checked in the target.
+- `0x52aa060` writes its value through `serialize_newtype_struct` with the name `SideMap` (7 bytes, checked in the target).
+  The out-of-line body `0x52fc590` writes a two-element array and calls the registered fee-state serializer
+  `0x548e850` (fields `b` and `s`, each skipped when zero) twice. The harness models this as
+  `SideMap(pub [Bs; 2])`. The derived wrapper is inlined into the encoder only when its shard holds 14 maps; in a 12-map
+  scratch build (not logged here) it stayed a separate call.
+- In `0x5276f10`, `0x52b4d30` and `0x52b6560` the value sits 0x20 or 0x40 bytes into each element and the key is
+  written through the same GOT slot as the 20-byte address key. The GOT target is a relocation field, so the code fixes
+  only the key size: 32-byte and 64-byte hex keys with a nine-word value reproduce the bodies.
 
 ## Inferences and unknowns
 
@@ -58,5 +66,5 @@ Counts from `census.py --verify` (see `offline.log`): 13 windows, 24,538 bytes, 
 
 ## Next
 
-Values written through `serialize_newtype_struct` (`0x52aa060`), two-variant enums (`0x527c5c0`), slices of enums
-(`0x5298230`) and nested maps (`0x52866d0`).
+Slices of enums (`0x5298230`), nested maps (`0x52866d0`) and the 638-byte sequence writer `0x52af290`, which
+differs from the closest harness body only in register allocation around a packed config load.
