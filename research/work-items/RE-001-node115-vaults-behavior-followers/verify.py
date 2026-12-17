@@ -7,6 +7,7 @@ artifacts/node/115/hl-node; the Rust integration tests in src/vaults/tests repla
 
 Sections (each: authenticated FDE, interpreted rows, byte-patch mutation controls):
   follower_equity_projection  0x44ab020..0x44ab49b  -> src/vaults/tests/follower_equity_projection_115.tsv
+  follower_state_summary      0x44ac610..0x44acdb8  -> src/vaults/tests/follower_state_summary_115.tsv
 
     python3 research/work-items/RE-001-node115-vaults-behavior-followers/verify.py           # re-derive and compare
     python3 research/work-items/RE-001-node115-vaults-behavior-followers/verify.py --write   # regenerate rows
@@ -338,6 +339,286 @@ FOL_EQ_CONTROLS = (  # (va, original, replacement)
 )
 
 
+# --------------------------------------------------------------------------- follower_state_summary (max_distributable)
+FOL_SUM, FOL_SUM_END = 0x44AC610, 0x44ACDB8
+DEC_FROM_F64 = 0x5C43C60
+DROP_ERR1 = 0x42320D0
+DROP_ERR2 = 0x44E0810
+SCALE_SLOT, SCALE_TARGET = 0x64E6468, 0x421E9D0
+USER_MAP_GET = 0x4716BE0
+PERP_TOTALS_SLOT, PERP_TOTALS_TARGET = 0x64E6D20, 0x3BEB980
+ONCE_CALL_SLOT, ONCE_CALL_TARGET = 0x64DF9F0, 0x5C87D50
+EMPTY_PERP_STATE = 0x64FDAF8
+EMPTY_PERP_ADDR = 0x64FDA80
+SUB_OVERFLOW_LOC = 0x648BA50
+
+DECIMAL_REAL_SLOTS = (
+    (0x64E6468, 0x421E9D0),
+    (0x64EA6A0, 0x5C457A0),
+    (0x64EA6B0, 0x5C442F0),
+    (0x64EA6A8, 0x5C448A0),
+    (0x64E0B20, 0x1560A40),
+)
+DECIMAL_REAL_FNS = frozenset({
+    DEQUE_BSEARCH,
+    DEC_FROM_F64,
+    DROP_ERR1,
+    DROP_ERR2,
+    0x421E9D0,
+    0x5C457A0,
+    0x5C442F0,
+    0x5C448A0,
+    0x1560A40,
+    0x5C46BB0,
+    0x5C456C0,
+    0x5C45180,
+    0x5C46390,
+    0x5C465C0,
+    0x5C45560,
+    0x5C46330,
+})
+
+PERPS_ADDR = x.HEAP_BASE + 0x500
+PERP_ACC_PTR = x.HEAP_BASE + 0x800
+LEADER_ADDR = 9001
+
+
+class FollowerStateSummaryRig(FollowerEquityRig):
+    def __init__(self, image, patches=None):
+        super().__init__(image, patches)
+        for slot, target in DECIMAL_REAL_SLOTS:
+            self.memory.statics[slot] = target
+        self.memory.statics[PERP_TOTALS_SLOT] = PERP_TOTALS_TARGET
+        self.memory.statics[ONCE_CALL_SLOT] = ONCE_CALL_TARGET
+        self.memory.statics[EMPTY_PERP_STATE] = 0
+        self.real = DECIMAL_REAL_FNS
+        self.calls = {
+            AMOUNT_FN: self.amount,
+            USER_MAP_GET: self.user_map_get,
+        }
+        self.slots = {
+            MEMCMP_TOKEN: self.memcmp,
+            REPORT_TARGET: self.report_any,
+            PERP_TOTALS_TARGET: self.perp_totals,
+            ONCE_CALL_TARGET: self.once_call,
+        }
+
+    def report_any(self, m):
+        if m.regs[x.RDI] != 0:
+            raise x.Halt("unexpected report kind")
+        loc = m.regs[x.RSI]
+        if loc == OVERFLOW_LOC:
+            self.add_overflows += 1
+        elif loc == SUB_OVERFLOW_LOC:
+            self.sub_overflows += 1
+        else:
+            raise x.Halt("unexpected overflow location: %#x" % loc)
+
+    def user_map_get(self, m):
+        if m.regs[x.RDI] != PERPS_ADDR + 0x60:
+            raise x.Halt("unexpected perps accounts ptr")
+        key = int.from_bytes(m.memory.bytes_at(m.regs[x.RSI], 20), "big")
+        self.perps_queries.append(key)
+        m.regs[x.RAX] = PERP_ACC_PTR if self.perp_present else 0
+
+    def once_call(self, m):
+        if m.regs[x.RDI] != EMPTY_PERP_STATE:
+            raise x.Halt("unexpected Once::call target")
+        self.once_calls += 1
+        self.memory.statics[EMPTY_PERP_STATE] = 0
+
+    def perp_totals(self, m):
+        expected_acc = PERP_ACC_PTR if self.perp_present else EMPTY_PERP_ADDR
+        if m.regs[x.RSI] != expected_acc:
+            raise x.Halt("unexpected perp account ptr: %#x != %#x" % (m.regs[x.RSI], expected_acc))
+        if (m.regs[x.RDX] & 0xFF) != 1 or (m.regs[x.RCX] & 0xFF) != 1:
+            raise x.Halt("unexpected totals flags")
+        if m.regs[x.R9] != PERPS_ADDR + 0x148:
+            raise x.Halt("unexpected assets ptr")
+        if m.memory.read(m.regs[x.RSP], 8) != PERPS_ADDR:
+            raise x.Halt("unexpected stack perps ptr")
+        self.totals_calls += 1
+        sret = m.regs[x.RDI]
+        m.memory.write(sret, 8, self.perp_value & M64)
+        m.memory.write(sret + 8, 8, 0)
+        m.memory.write(sret + 16, 8, 0)
+        m.memory.write(sret + 24, 8, 0)
+
+    def summarize(
+        self, map_spec, leader, followers, mode, parent, child_shape, child_height, children,
+        amounts, perp_present, perp_value, lazy_uninit=False,
+    ):
+        memory = self.memory
+        memory.reset(USED)
+        self.arena = ARENA_START
+        self.lookups = []
+        self.add_overflows = 0
+        self.sub_overflows = 0
+        self.perps_queries = []
+        self.totals_calls = 0
+        self.once_calls = 0
+        self.amounts = amounts
+        self.perp_present = perp_present
+        self.perp_value = perp_value
+        memory.statics[EMPTY_PERP_STATE] = 1 if lazy_uninit else 0
+        memory.write(CONTEXT, 8, PERPS_ADDR)
+        memory.write(VAULT, 4, mode)
+        memory.write(VAULT + 0x08, 8, self.set_node(child_shape, iter(children)) if children else 0)
+        memory.write(VAULT + 0x10, 8, child_height)
+        memory.write(VAULT + 0x18, 8, len(children))
+        if map_spec[0] == "deque":
+            _, cap, head = map_spec
+            self.write_deque(followers, cap, head)
+        else:
+            _, map_shape, map_height = map_spec
+            self.write_btree_map(followers, map_shape, map_height)
+        memory.put_bytes(VAULT + 0x8C, address(parent))
+        memory.put_bytes(VAULT + 0xA0, address(leader))
+        raw = self.run(FOL_SUM, {x.RDI: VAULT, x.RSI: CONTEXT})
+        return (raw & M64), self.add_overflows, self.sub_overflows, self.lookups, self.perps_queries, self.totals_calls
+
+
+def fol_sum_cases():
+    # 1. Leader lookup in BTreeMap & VecDeque (hits, misses, empty, multi-level, wrapped)
+    yield ("btree", leaf(0), 0), LEADER_ADDR, (), 0, PARENT_ADDR, leaf(0), 0, (), [500_000_000], True, 400_000_000, False
+    for count in (1, 3, 11):
+        entries = tuple((10 * (i + 1), bits(0.1 * (i + 1))) for i in range(count))
+        for query in (5, 10, 10 * (count // 2 + 1), 10 * count, 10 * count + 5):
+            yield ("btree", leaf(count), 0), query, entries, 0, PARENT_ADDR, leaf(0), 0, (), [2_000_000_000], True, 1_500_000_000, False
+    for height, fanout in ((1, 3), (2, 3)):
+        sh = tree(height, fanout)
+        n = shape_size(sh)
+        entries = tuple((10 * (i + 1), bits((i + 1) / (n + 1))) for i in range(n))
+        for query in (5, 10, 10 * (n // 2), 10 * n, 10 * n + 5):
+            yield ("btree", sh, height), query, entries, 0, PARENT_ADDR, leaf(0), 0, (), [5_000_000_000], True, 4_000_000_000, False
+    yield ("deque", 4, 0), LEADER_ADDR, (), 0, PARENT_ADDR, leaf(0), 0, (), [500_000_000], True, 400_000_000, False
+    for cap, head, count in ((4, 0, 1), (8, 0, 5), (4, 3, 3), (8, 6, 7)):
+        entries = tuple((10 * (i + 1), bits(0.2 * (i + 1))) for i in range(count))
+        for query in (5, 10, 10 * (count // 2 + 1), 10 * count, 10 * count + 5):
+            yield ("deque", cap, head), query, entries, 0, PARENT_ADDR, leaf(0), 0, (), [2_000_000_000], True, 1_500_000_000, False
+
+    # 2. Inlined equity child walk (modes, heights 0..9, fanouts, add overflows)
+    l_fol = ((LEADER_ADDR, bits(0.5)),)
+    for mode in (0, 1, 2, 3, 0xFFFFFFFF):
+        yield ("deque", 4, 0), LEADER_ADDR, l_fol, mode, PARENT_ADDR, leaf(2), 0, (1, 2), [300_000_000, 200_000_000, 50_000_000], True, 900_000_000, False
+    yield ("btree", leaf(1), 0), LEADER_ADDR, l_fol, 2, PARENT_ADDR, leaf(0), 0, (), [300_000_000], True, 500_000_000, False
+    for height, fanout in [(1, 2), (1, 6), (1, 12), (2, 3), *((h, 2) for h in range(2, 10))]:
+        sh = tree(height, fanout)
+        n = shape_size(sh)
+        kids = tuple(range(1, n + 1))
+        amts = [(10_000_000 + 130_000 * i) * (-1 if i % 4 == 3 else 1) for i in range(n + 1)]
+        yield ("btree", leaf(1), 0), LEADER_ADDR, l_fol, 2, PARENT_ADDR, sh, height, kids, amts, True, 9_000_000_000, False
+    # Add overflow + sub overflow
+    yield ("btree", leaf(1), 0), LEADER_ADDR, ((LEADER_ADDR, bits(1.0)),), 2, PARENT_ADDR, leaf(2), 0, (1, 2), [I64_MAX, 1, -50], True, I64_MAX, False
+    yield ("btree", leaf(1), 0), LEADER_ADDR, ((LEADER_ADDR, bits(1.0)),), 2, PARENT_ADDR, leaf(2), 0, (1, 2), [I64_MIN, -1, 10], True, I64_MAX, False
+    yield ("deque", 4, 0), LEADER_ADDR, ((LEADER_ADDR, bits(1.0)),), 0, PARENT_ADDR, leaf(0), 0, (), [I64_MIN], True, 500_000_000, False
+    yield ("deque", 4, 0), LEADER_ADDR, ((LEADER_ADDR, bits(1.0)),), 0, PARENT_ADDR, leaf(0), 0, (), [I64_MIN + 50_000_000], True, 500_000_000, False
+    yield ("deque", 4, 0), LEADER_ADDR, ((LEADER_ADDR, bits(1.0)),), 0, PARENT_ADDR, leaf(0), 0, (), [I64_MIN + 100_000_000], True, 500_000_000, False
+
+    # 3. Perps account absent / present, LazyLock uninit / init, perp_value cap boundaries
+    for present in (False, True):
+        for uninit in (False, True):
+            for pv in (I64_MIN, -100, -1, 0, 1, 50_000_000, 100_000_000, 100_000_001, 500_000_000, I64_MAX):
+                yield ("deque", 4, 0), LEADER_ADDR, ((LEADER_ADDR, bits(0.5)),), 0, PARENT_ADDR, leaf(0), 0, (), [300_000_000], present, pv, uninit
+
+    # 4. Share & decimal scaling edge cases (invalid, 1e-15 boundary, scaler Err(0xac), half-to-even ties, huge shares)
+    tiny = bits(1e-15)
+    shares = [
+        0, 1 << 63,
+        bits(-1.0), bits(-1e-15), bits(5e-16), tiny - 1, tiny, tiny + 1,
+        0x7FF0000000000000, 0xFFF0000000000000, 0x7FF8000000000000, 0xFFF8000000000000, 0x7FF4000000000000,
+        bits(1e-14), bits(1e-12), bits(1e-11), bits(1.0842021724855044e-11), bits(1.0842021724855045e-11),
+        bits(1e-10), bits(1e-8), bits(1e-6), bits(1e-4), bits(0.001), bits(0.01), bits(0.05),
+        bits(0.1), bits(0.125), bits(0.25), bits(0.3), bits(1.0 / 3.0), bits(0.5), bits(0.7), bits(1.0),
+        bits(1.5), bits(2.0), bits(3.0), bits(7.0), bits(100.0), bits(1e6),
+        bits(100.0 / 100.0000005), bits(100.0 / 100.0000015),
+        bits(200_000_000.0), bits(200_000_000.0 / 3.0), bits(200_000_000.0 / 5.0), bits(200_000_000.0 / 7.0),
+        bits(80_000_000.0), bits(40_000_000.0), bits(1e12), bits(1e20), bits(1.7976931348623157e308),
+    ]
+    for sh_bits in shares:
+        for eq in (0, 100_000_000, 500_000_000, 10_000_000_000_000, I64_MAX):
+            yield ("deque", 2, 0), LEADER_ADDR, ((LEADER_ADDR, sh_bits),), 0, PARENT_ADDR, leaf(0), 0, (), [eq], True, I64_MAX, False
+
+    # 5. Deterministic LCG random vectors
+    rng = lcg(0x115F02)
+    for idx in range(100):
+        use_btree = bool(idx & 1)
+        nfol = 1 + (next(rng) % 6)
+        base_keys = sorted({1 + (next(rng) % 40) for _ in range(nfol)})
+        entries = tuple((k, bits(max(1e-16, ((next(rng) % 20000) / 10000.0) * (10.0 ** ((next(rng) % 10) - 5))))) for k in base_keys)
+        leader = base_keys[next(rng) % len(base_keys)] if (idx % 5 != 0) else (1 + (next(rng) % 50))
+        if use_btree:
+            map_spec = ("btree", leaf(len(entries)), 0)
+        else:
+            cap = max(2, len(entries) + (next(rng) % 4))
+            head = next(rng) % cap
+            map_spec = ("deque", cap, head)
+        mode = 2 if (idx % 3 == 0) else (idx % 3)
+        nkids = (next(rng) % 4) if mode == 2 else (next(rng) % 2)
+        kids = tuple(200 + i for i in range(nkids))
+        amts = [s64(next(rng)) // (1 << (16 + (next(rng) % 30))) for _ in range(1 + nkids)]
+        pv = s64(next(rng)) // (1 << (16 + (next(rng) % 30)))
+        yield map_spec, leader, entries, mode, PARENT_ADDR, leaf(nkids), 0, kids, amts, bool(idx % 2), pv, (idx % 7 == 0)
+
+
+FOL_SUM_HEADER = (
+    "map_kind\tleader\tfollowers\tmode\tparent\tchildren\tamounts\tperp_present\tperp_value\t"
+    "max_distributable\tlookups\tperps_called\tadd_overflows\tsub_overflows"
+)
+
+
+def fol_sum_rows(image, patches=None, sink=None):
+    rig = FollowerStateSummaryRig(image, patches)
+    if sink is not None:
+        sink.append(rig)
+    for (
+        map_spec, leader, followers, mode, parent, child_shape, child_height, children,
+        amounts, perp_present, perp_value, lazy_uninit,
+    ) in fol_sum_cases():
+        dist, add_ovf, sub_ovf, lookups, perps_queries, totals_calls = rig.summarize(
+            map_spec, leader, followers, mode, parent, child_shape, child_height, children,
+            amounts, perp_present, perp_value, lazy_uninit,
+        )
+        expected_lookups = [parent, *(children if mode == 2 else ())]
+        if lookups != expected_lookups:
+            raise x.EvidenceError("lookups mismatch: got %s want %s" % (lookups[:8], expected_lookups[:8]))
+        is_leader_follower = any(k == leader for k, _ in followers)
+        expected_perps = [parent] if is_leader_follower else []
+        if perps_queries != expected_perps or totals_calls != len(expected_perps):
+            raise x.EvidenceError("perps call mismatch: queries=%s totals=%d want=%s" % (
+                perps_queries, totals_calls, expected_perps))
+        map_kind = "%s:%d:%d" % map_spec if map_spec[0] == "deque" else "btree"
+        fol_str = ",".join("%d:%#018x" % (k, b) for k, b in followers) or "-"
+        kids_str = ",".join(map(str, children)) or "-"
+        amts_str = ",".join(map(str, amounts))
+        lookups_str = ",".join(map(str, lookups)) or "-"
+        yield "\t".join((
+            map_kind, str(leader), fol_str, str(mode), str(parent), kids_str, amts_str,
+            "1" if perp_present else "0", str(perp_value),
+            str(dist), lookups_str, str(totals_calls), str(add_ovf), str(sub_ovf),
+        ))
+
+
+FOL_SUM_CONTROLS = (  # (va, original, replacement)
+    (0x44AC627, 0x8C, 0x8D),  # vault address offset +0x8c -> +0x8d
+    (0x44AC642, 0x02, 0x03),  # relationship parent tag 2 -> 3
+    (0x44AC8CB, 0xA0, 0xA1),  # leader address offset +0xa0 -> +0xa1
+    (0x44AC8DB, 0x81, 0x80),  # jno -> jo: VecDeque vs BTreeMap discriminant
+    (0x44AC90C, 0x18, 0x19),  # BTreeMap node key offset +0x218 -> +0x219
+    (0x44AC9E9, 0x43, 0x42),  # cmovae -> cmovb: VecDeque ring-buffer wraparound
+    (0x44AC9FE, 0x18, 0x20),  # VecDeque FollowerState offset +0x18 -> +0x20
+    (0x44ACA24, 0x9F, 0x9E),  # setg -> setle: share finite guard
+    (0x44ACA3B, 0x97, 0x96),  # seta -> setbe: 1e-15 > share threshold
+    (0x44ACA4F, 0x5E, 0x59),  # divsd -> mulsd: 100.0 / share
+    (0x44ACB44, 0x02, 0x00),  # Rounding::Always (2) -> Exact (0)
+    (0x44ACB49, 0x06, 0x05),  # scaler decimal digits 6 -> 5
+    (0x44ACB79, 0x80, 0x81),  # jo -> jno: equity - keep overflow branch
+    (0x44ACB85, 0x4F, 0x4E),  # cmovg -> cmovle: max(0, equity - keep)
+    (0x44ACCEA, 0x4F, 0x4E),  # cmovg -> cmovle: max(0, perp_value)
+    (0x44ACCF1, 0x43, 0x42),  # cmovae -> cmovb: min(spare, perp_value)
+)
+
+
 # --------------------------------------------------------------------------- driver
 def mutate(image, rows_fn, address_, original, replacement, baseline):
     if image.blob[image.offset(address_)] != original:
@@ -393,10 +674,17 @@ def main():
         raise x.EvidenceError("VecDeque binary_search FDE moved")
     if image.relative().get(REPORT_SLOT) != REPORT_TARGET:
         raise x.EvidenceError("overflow report slot moved")
+    for slot, target in (*DECIMAL_REAL_SLOTS, (PERP_TOTALS_SLOT, PERP_TOTALS_TARGET), (ONCE_CALL_SLOT, ONCE_CALL_TARGET)):
+        if image.relative().get(slot) != target:
+            raise x.EvidenceError("slot %#x moved" % slot)
     sections = {
         "follower_equity_projection": run_section(
             image, "follower_equity_projection", FOL_EQ, FOL_EQ_END, FOL_EQ_HEADER,
             fol_eq_rows, FOL_EQ_CONTROLS, TESTS / "follower_equity_projection_115.tsv", write,
+        ),
+        "follower_state_summary": run_section(
+            image, "follower_state_summary", FOL_SUM, FOL_SUM_END, FOL_SUM_HEADER,
+            fol_sum_rows, FOL_SUM_CONTROLS, TESTS / "follower_state_summary_115.tsv", write,
         ),
     }
     result = {"target_sha256": x.SHA256, "sections": sections}

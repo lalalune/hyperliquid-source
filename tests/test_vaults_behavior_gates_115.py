@@ -33,18 +33,23 @@ class VaultsBehaviorGates115Test(unittest.TestCase):
             check=True,
         )
         self.assertIn("withdraw_gate:", proc.stdout)
+        self.assertIn("deposit_move_core:", proc.stdout)
         rec = json.loads((PKT / "verification.json").read_text())
         self.assertEqual(
             rec["target_sha256"],
             "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
         )
-        wg = rec["sections"]["withdraw_gate"]
-        self.assertEqual(wg["start"], "0x44ab4a0")
-        self.assertEqual(wg["end"], "0x44abfaf")
-        self.assertGreaterEqual(wg["rows"]["count"], 200)
-        self.assertGreaterEqual(len(wg["controls"]), 7)
-        for ctrl in wg["controls"]:
-            self.assertTrue(ctrl["rows_changed"] > 0 or ctrl["stopped"], ctrl)
+        for name, start, end, min_rows in (
+            ("withdraw_gate", "0x44ab4a0", "0x44abfaf", 200),
+            ("deposit_move_core", "0x44ae810", "0x44af2e1", 200),
+        ):
+            sec = rec["sections"][name]
+            self.assertEqual(sec["start"], start)
+            self.assertEqual(sec["end"], end)
+            self.assertGreaterEqual(sec["rows"]["count"], min_rows)
+            self.assertGreaterEqual(len(sec["controls"]), 7)
+            for ctrl in sec["controls"]:
+                self.assertTrue(ctrl["rows_changed"] > 0 or ctrl["stopped"], (name, ctrl))
 
 
 if __name__ == "__main__":
