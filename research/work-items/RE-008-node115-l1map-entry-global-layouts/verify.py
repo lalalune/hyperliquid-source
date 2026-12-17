@@ -42,6 +42,8 @@ LAYOUTS = {
     "g_p20_l": {"key": "[u8; 20]", "value": "L1Map<u64, (String, [u64; 8])>", "targets": [0x2DB3010, 0x3CC73D0, 0x4DCD720]},
     "g_i32_q2": {"key": "NonZeroI32", "value": "[u64; 2]", "targets": [0x3CD2DD0, 0x3CD6230]},
     "g_i32_u64": {"key": "NonZeroI32", "value": "u64", "targets": [0x2DBBE70, 0x4DC7560]},
+    "g_p20_ss17": {"key": "[u8; 20]", "value": "SS17", "targets": [0x2DB8950, 0x4DCB8B0]},
+    "g_p20_ss16": {"key": "[u8; 20]", "value": "SS16", "targets": [0x4DCB0D0]},
 }
 IMPORTS = {"_Unwind_Resume": 0x63F0A50, "_rjem_sdallocx": 0x64DF4A0, "memcmp": 0x64DFB50, "_rjem_malloc": 0x64DF480,
            "handle_error": 0x64DF498, "panic_in_cleanup": 0x64DF4C0, "handle_alloc_error": 0x64DF490}

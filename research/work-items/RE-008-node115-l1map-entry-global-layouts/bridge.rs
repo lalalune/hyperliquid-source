@@ -20,3 +20,7 @@ pub fn up3(v: VecDeque<(u64, W)>) -> BTreeMap<u64, W> { v.into_iter().collect() 
 pub fn up4(v: VecDeque<(std::num::NonZeroI32, [u64; 2])>) -> BTreeMap<std::num::NonZeroI32, [u64; 2]> { v.into_iter().collect() }
 #[inline(never)]
 pub fn up5(v: VecDeque<(std::num::NonZeroI32, u64)>) -> BTreeMap<std::num::NonZeroI32, u64> { v.into_iter().collect() }
+#[derive(Clone)]
+pub struct SS17(pub String, pub String, pub [u64; 17]);
+#[derive(Clone)]
+pub struct SS16(pub String, pub String, pub [u64; 16]);
