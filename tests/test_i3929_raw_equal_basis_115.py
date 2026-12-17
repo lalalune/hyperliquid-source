@@ -28,7 +28,8 @@ class RawEqualBasis(unittest.TestCase):
                     self.assertIn(f'{value:,}', readme)
         for reuse in doc['shared_compiled_bodies'].values():
             for key in ('windows with other destinations', 'other-destination bytes',
-                        'windows calling a different function', 'different-function bytes'):
+                        'windows reaching code of another length', 'other-length bytes',
+                        'windows reading another constant', 'other-constant bytes'):
                 self.assertIn(f'{reuse[key]:,}', readme)
 
     def test_live_registry_replays(self):
