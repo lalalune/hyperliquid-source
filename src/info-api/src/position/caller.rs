@@ -13,6 +13,7 @@ pub enum CallerStop {
     UserInitialization,
     GroupAggregate,
     GroupModeTwo,
+    TokenLimit,
     GroupCacheConversion,
     CrossTree,
     RequirementOverflow,

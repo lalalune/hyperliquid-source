@@ -54,7 +54,7 @@ pub(super) fn indexed_user<'a>(
     probe::<96, 72>(map, user, resolve)
 }
 
-fn probe<'a, const STRIDE: u64, const KEY: usize>(
+pub(super) fn probe<'a, const STRIDE: u64, const KEY: usize>(
     map: &[u8],
     user: &[u8; 20],
     resolve: &impl Fn(u64) -> Option<&'a [u8]>,
