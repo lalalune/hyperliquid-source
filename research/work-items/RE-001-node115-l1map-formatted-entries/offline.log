@@ -1,0 +1,112 @@
+RE-001 #3906 Linux x86-64 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301 3.12.3 capstone 5.0.7 pyelftools 0.33
+research/work-items/RE-001-node115-l1map-formatted-entries/task.rs 3880c75890733ea930af6fb5f5e00ce8d79f4851c550e9b5c845fb1a143fa879
+research/work-items/RE-001-node115-l1map-formatted-entries/writer.rs 54ec4bd2c7fe594ada62ccc5530735fa98b8fb3e3ba02c1db2ccf3ee0b60235c
+research/work-items/RE-001-node115-l1map-formatted-entries/deps.rs 0c007faedbc1e6b0607895bdcceeeee019d2244a7f2f1a57385792db1f0dd45b
+research/work-items/RE-001-node115-l1map-sampler/observer.rs d3d02b877d121ccd96ead2274079081c13dbf77345258fa509f8750c1dc2797f
+research/work-items/RE-001-node115-l1map-sampler/jem.rs 6fb976a2ad2daf0c8ae5d74f4ee4c9d7c6da5dff2d17f674e2d26ce7757d772b
+src/node115-base/src/l1_map.rs f6a1e0247a6cf68398d65987470d1199cce8be77116e4df62c8a7b35f5039a1e
+rustc +1.95.0 -Vv
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+RELATIVE 0x64e5c08 0x581fe40
+RELATIVE 0x64e0ae0 0x150d0c0
+RELATIVE 0x64e0b78 0x5bb78a0
+RELATIVE 0x64ec1a8 0x5bb7fe0
+RELATIVE 0x64eaaf8 0x44e99a0
+RELATIVE 0x649cca0 0x9172e7
+RELATIVE 0x64df6e8 0x141e3a0
+RELATIVE 0x64e0f98 0x1546700
+RELATIVE 0x64e0fa0 0x1546000
+RELATIVE 0x64e1020 0x1548bb0
+RELATIVE 0x64df770 0x1680bd0
+RELATIVE 0x64df4a0 0x635de30
+RELATIVE 0x64efa28 0x5cad7b0
+RELATIVE 0x649cc08 0x4402cd
+0x64df508 memcpy
+0x64ee178 _Unwind_Resume
+factor 0.01, bounds message, entry.rs 64:17 and unwind PLT verified
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --crate-type=rlib research/work-items/RE-001-node115-l1map-sampler/observer.rs -o work/tmpejuw74in/first/libobserver.rlib
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --crate-type=rlib research/work-items/RE-001-node115-l1map-formatted-entries/deps.rs -o work/tmpejuw74in/first/libdeps.rlib
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --extern observer=work/tmpejuw74in/first/libobserver.rlib --extern deps=work/tmpejuw74in/first/libdeps.rlib research/work-items/RE-001-node115-l1map-formatted-entries/task.rs --crate-type=lib --emit=obj -o work/tmpejuw74in/first/task.o
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --extern observer=work/tmpejuw74in/first/libobserver.rlib --extern deps=work/tmpejuw74in/first/libdeps.rlib research/work-items/RE-001-node115-l1map-formatted-entries/task.rs --test -o work/tmpejuw74in/first/task-tests
+work/tmpejuw74in/first/task-tests --test-threads=1
+
+running 3 tests
+test base::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test base::tests::small_and_large_entry_operations_match ... ok
+test numeric_step_miss_then_hit ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --extern observer=work/tmpejuw74in/first/libobserver.rlib --extern deps=work/tmpejuw74in/first/libdeps.rlib research/work-items/RE-001-node115-l1map-formatted-entries/writer.rs --crate-type=lib --emit=obj -o work/tmpejuw74in/first/writer.o
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --extern observer=work/tmpejuw74in/first/libobserver.rlib --extern deps=work/tmpejuw74in/first/libdeps.rlib research/work-items/RE-001-node115-l1map-formatted-entries/writer.rs --test -o work/tmpejuw74in/first/writer-tests
+work/tmpejuw74in/first/writer-tests --test-threads=1
+
+running 4 tests
+test base::tests::lazy_insert_reads_the_input_only_on_a_miss ... ok
+test base::tests::small_and_large_entry_operations_match ... ok
+test ring_end - should panic ... ok
+test validator_miss_then_hit ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --crate-type=rlib research/work-items/RE-001-node115-l1map-sampler/observer.rs -o work/tmpejuw74in/second/libobserver.rlib
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --crate-type=rlib research/work-items/RE-001-node115-l1map-formatted-entries/deps.rs -o work/tmpejuw74in/second/libdeps.rlib
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --extern observer=work/tmpejuw74in/second/libobserver.rlib --extern deps=work/tmpejuw74in/second/libdeps.rlib research/work-items/RE-001-node115-l1map-formatted-entries/task.rs --crate-type=lib --emit=obj -o work/tmpejuw74in/second/task.o
+rustc +1.95.0 --edition=2024 --target=x86_64-unknown-linux-gnu -Copt-level=3 -Coverflow-checks=on -Crelocation-model=pie -Clto=off -Ccodegen-units=1 --extern observer=work/tmpejuw74in/second/libobserver.rlib --extern deps=work/tmpejuw74in/second/libdeps.rlib research/work-items/RE-001-node115-l1map-formatted-entries/writer.rs --crate-type=lib --emit=obj -o work/tmpejuw74in/second/writer.o
+caller 0x5b298d0 0x5b299ba e8b1092aff -> 0x4dca370
+caller 0x5b298d0 0x5b299d2 e889c327ff -> 0x4da5d60
+CFI equal, FDE lengths 84 84 LSDA ffff011100b7010000b70118870400cf01db020000000000
+CFI equal, FDE lengths 84 84 LSDA ffff011100b7010000b70118870400cf01db020000000000
+Display 0x5616320 object size 19 target size 19
+12insert_entry 0x51ef6f0 object size 3975 target size 395
+10insert_mut 0x57ebc00 object size 288 target size 286
+0x43 .Lanon.20cde74797911229f7a34661898901ae.3 -> 0x459820 slot/data/PLT
+0x62 .text._ZN44_$LT$$RF$T$u20$as$u20$core..fmt..Display$GT$3fmt17h71616f90e0e80a84E -> 0x5616320 slot/data/PLT
+0x6e .data.rel.ro..Lanon.20cde74797911229f7a34661898901ae.5 -> 0x649cca0 slot/data/PLT
+0x84 _ZN49_$LT$deps..Step$u20$as$u20$core..fmt..Display$GT$3fmt17hc1b7187db96d3640E -> 0x64eaaf8 slot/data/PLT
+0x90 .Lanon.20cde74797911229f7a34661898901ae.6 -> 0x440e47 slot/data/PLT
+0xa3 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x64df6e8 slot/data/PLT
+0xc0 .LCPI7_0 -> 0x458e48 slot/data/PLT
+0xcb _ZN8observer8Observer3new17hb05f3e43fa98e738E -> 0x64e1020 slot/data/PLT
+0xe3 _rjem_sdallocx -> 0x64df4a0 slot/data/PLT
+0x121 memcpy -> 0x64df508 slot/data/PLT
+0x156 .text._ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h32c7975ea406a26cE -> 0x51ef6f0 target size 395
+0x18e memcpy -> 0x64df508 slot/data/PLT
+0x19e .text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h6e382972a4f6f6dbE -> 0x57ebc00 target size 286
+0x1f1 .rodata..Lanon.20cde74797911229f7a34661898901ae.0 -> 0x9171a2 slot/data/PLT
+0x1f8 .data.rel.ro..Lanon.20cde74797911229f7a34661898901ae.2 -> 0x649cc08 slot/data/PLT
+0x203 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 slot/data/PLT
+0x21e _rjem_sdallocx -> 0x64df4a0 slot/data/PLT
+0x226 _Unwind_Resume -> 0x63f0a50 slot/data/PLT
+two builds agree ff93787428d79571bab3d75520d40aa3525c3b27e020d3e1723717a993338994 raw 485 / 554 outside fields equal 482 rejected short, long and 554 bit flips
+caller 0x514ef40 0x514f907 e8c4b7c7ff -> 0x4dcb0d0
+caller 0x514ef40 0x514f91c e88f71c5ff -> 0x4da6ab0
+caller 0x57d4af0 0x57d5069 e862605fff -> 0x4dcb0d0
+caller 0x57d4af0 0x57d507e e82d1a5dff -> 0x4da6ab0
+CFI equal, FDE lengths 76 76 LSDA ffff010f006400006421a903008501c402000000
+CFI equal, FDE lengths 76 76 LSDA ffff010f006400006421a903008501c402000000
+12insert_entry 0x51f2020 object size 4583 target size 430
+10insert_mut 0x57ed390 object size 301 target size 286
+0x3a _ZN52_$LT$deps..Address$u20$as$u20$core..fmt..Display$GT$3fmt17h64d13f837d477467E -> 0x64e5c08 slot/data/PLT
+0x46 .Lanon.4990563b8b8c9852c8ceed004e734067.21 -> 0x44924b slot/data/PLT
+0x56 _RNvNvNtCslNYArtu3iFV_5alloc3fmt6format12format_inner -> 0x64df6e8 slot/data/PLT
+0x6e _ZN4deps6Writer5daily17heade995a664b4095E -> 0x64e0f98 slot/data/PLT
+0x81 _ZN4deps6Writer6hourly17h336b62ca91d21848E -> 0x64e0fa0 slot/data/PLT
+0x96 _rjem_sdallocx -> 0x64df4a0 slot/data/PLT
+0xeb .text._ZN5alloc11collections5btree3map5entry28VacantEntry$LT$K$C$V$C$A$GT$12insert_entry17h61b225fce5ade572E -> 0x51f2020 target size 430
+0x131 memcpy -> 0x64df508 slot/data/PLT
+0x141 .text._ZN5alloc11collections9vec_deque21VecDeque$LT$T$C$A$GT$10insert_mut17h17bba62914ed8856E -> 0x57ed390 target size 286
+0x193 .rodata..Lanon.4990563b8b8c9852c8ceed004e734067.18 -> 0x9171a2 slot/data/PLT
+0x19a .data.rel.ro..Lanon.4990563b8b8c9852c8ceed004e734067.20 -> 0x649cc08 slot/data/PLT
+0x1a5 _RNvNtCsgEmfK2I1SDS_4core6option13expect_failed -> 0x64df770 slot/data/PLT
+0x1bd _rjem_sdallocx -> 0x64df4a0 slot/data/PLT
+0x1c5 _Unwind_Resume -> 0x63f0a50 slot/data/PLT
+two builds agree eff7749cb9a48d7a2c6c7335f59537e97441f486195043d306e1b5c8adb556fe raw 403 / 457 outside fields equal 401 rejected short, long and 457 bit flips
+census.json c2b83c8aadc817f0b8480bb864ab58402d6b8959b7fe9dcdae544dfbfae8f866
+bodies.bin 91243a2508f8add69a5d6fa4dbceb874fc886f31e4159ca800166ea467225e1d
