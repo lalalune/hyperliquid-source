@@ -256,3 +256,31 @@ pub fn batch_side_two(
     input[..40].copy_from_slice(&record[24..]);
     side_two_scalars(&input, pairs, tokens).map(Some)
 }
+
+/// Tag 418 after a successful lookup in 0x2d301b0. The caller supplies
+/// the selected 104-byte value (excluding the ring key) and the rows
+/// referenced at event +16. Assumes overflow diagnostics return normally.
+pub fn accumulate_side_two(value: &mut [u8; 104], rows: &[[u8; 648]]) {
+    fn read(bytes: &[u8], offset: usize) -> u64 {
+        u64::from_le_bytes(bytes[offset..offset + 8].try_into().unwrap())
+    }
+
+    let Some(first) = rows.first() else { return };
+    let mut amount = 0u64;
+    let mut fixed = 0u64;
+    for row in rows {
+        amount = amount.saturating_add(read(row, 608));
+        fixed = fixed.saturating_add(read(row, 616));
+        if row[600..608] != first[600..608] {
+            return;
+        }
+    }
+    // The predicate applies to the totals, not to individual rows.
+    if amount == 0 || amount > fixed {
+        return;
+    }
+    for (offset, delta) in [(48, amount), (56, fixed)] {
+        let next = read(value, offset).saturating_add(delta);
+        value[offset..offset + 8].copy_from_slice(&next.to_le_bytes());
+    }
+}
