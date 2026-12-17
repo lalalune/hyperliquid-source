@@ -286,7 +286,7 @@ def evaluate(built: dict, ctx: dict) -> tuple[dict, bytes]:
         src_off = len(bodies_buf)
         bodies_buf.extend(placed)
         src_sha = sha256_bytes(bytes(placed))
-        surviving_relocs = [{"offset": pr["offset"], "size": 4} for pr in placed_relocs if not pr["placed"]]
+        surviving_relocs = [{"offset": pr["offset"], "width": 4, "kind": pr["r_type"], "addend": pr["addend"]} for pr in placed_relocs if not pr["placed"]]
         bp_records.append(
             {
                 "id": wid,
