@@ -28,13 +28,33 @@ class SerdeW3ResidualVisitors115(unittest.TestCase):
         self.assertEqual(len(self.blob), 1223)
 
     def test_extent_was_residual_and_is_registered(self):
-        rows = (ROOT / self.doc["ledger"]).read_text().splitlines()
-        self.assertIn("0x14be160\t0x14be627\t1223\t", "\n".join(rows))
-        reg = census.load_registry(ROOT)
-        w = [x for x in reg["windows"] if x["id"] == self.rec["id"]]
-        self.assertEqual(len(w), 1)
-        self.assertEqual((w[0]["start"], w[0]["end"]), (self.rec["start"], self.rec["end"]))
-        self.assertEqual(w[0]["relocations"]["pointer"], ["records", 0, "relocations"])
+        # The Wave 3 search used 6c7957404. Later ledger refreshes
+        # classify the registered body, so replay the original input row.
+        original = (PACKET / "ledger-input/original.tsv").read_bytes()
+        self.assertEqual(census.sha(original), "63f018105046ce065fc6033f02c10415b3c13e9c435034c903cc74a3591a1c49")
+        row, = original.decode().splitlines()[1:]
+        self.assertEqual(row, "0x14be160\t0x14be627\t1223\t\t1107\tfirst-party:constants")
+        start, stop = (int(v, 16) for v in row.split("\t")[:2])
+        self.assertEqual((start, stop), (self.rec["start"], self.rec["end"]))
+        self.assertEqual(ROOT / self.doc["ledger"], census.LEDGER)
+        with census.LEDGER.open() as ledger:
+            self.assertFalse(any(line.startswith("0x14be160\t") for line in ledger))
+
+        windows = census.load_registry(ROOT)["windows"]
+        owners = [w for w in windows if w["target"] == "node115"
+                  and w["start"] < stop and start < w["end"]]
+        self.assertEqual(len(owners), 1)
+        owner = owners[0]
+        self.assertEqual(sum(w["id"] == self.rec["id"] for w in windows), 1)
+        self.assertEqual(owner["id"], "node115-fp-serde3r-constants-14be160")
+        for key in ("start", "end", "id", "component", "target_body_sha256"):
+            self.assertEqual(owner[key], self.rec[key], key)
+        source = owner["source"]
+        self.assertEqual(ROOT / source["path"], PACKET / "bodies.bin")
+        self.assertEqual((source["offset"], source["length"]), (0, stop - start))
+        self.assertEqual(source["body_sha256"], census.sha(self.body))
+        self.assertEqual(ROOT / owner["relocations"]["path"], PACKET / "records.json")
+        self.assertEqual(owner["relocations"]["pointer"], ["records", 0, "relocations"])
 
     def test_call_and_jump_table(self):
         roles = sorted(r["role"] for r in self.rec["relocations"])
