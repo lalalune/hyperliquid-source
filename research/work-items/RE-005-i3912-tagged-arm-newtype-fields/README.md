@@ -45,3 +45,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 "$d/verify.py" --self-test --build-dir work/i3
 (cd "$d" && sha256sum -c MANIFEST.sha256)
 PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v tests/test_action_wire_i3912_tagged_arm_newtype_fields_115.py
 ```
+
+## Registry status (2026-12-17)
+
+The 0x44b91b0 OutcomeDeploy extent is registered by RE-010-alt-action-serializers (commit 931325e41/98c1029d8, which landed alongside this packet). This packet therefore credits 2 windows (0x46d57a0, 0x36ab460; 905 B) in the registry; its 0x44b91b0 rebuild stays as an independent cross-check of the same bytes.
