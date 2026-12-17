@@ -1,0 +1,46 @@
+RE-009 #3923 node #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+caller 0x2af0660 0x2af07ba ff15a86c9f03 via 0x64e7468
+caller 0x2cbbbe0 0x2cbc535 ff152daf8203 via 0x64e7468
+0x57c392c mov rbx, rdi
+0x57c39a5 cmp r14, 2
+0x57c39a9 jne 0x57c39d4
+0x57c39ab lea rcx, [rsp + 0x10]
+0x57c39b0 mov rdx, qword ptr [rcx + 0x20]
+0x57c39b4 mov qword ptr [rbx + 0x30], rdx
+0x57c39c7 mov qword ptr [rbx + 8], rax
+0x57c39cb mov qword ptr [rbx], 0
+0x50d9c61 mov qword ptr [rsp + 8], r8
+0x50d9c66 mov qword ptr [rsp + 0x10], rcx
+0x50d9c70 mov rbx, rdi
+0x50d9f48 lea rdi, [rsp + 0x50]
+0x50d9f55 call 0x57c3920
+0x50d9f5f cmp dword ptr [rsp + 0x50], 1
+0x50d9f64 je 0x50d9ff0
+0x50d9f6a mov rax, qword ptr [rsp + 0x80]
+0x50d9f72 mov qword ptr [rsp + 0x48], rax
+0x50d9f90 cmp qword ptr [rsp + 0x10], 1
+0x50d9f96 jne 0x50d9fa7
+0x50d9fbf mov rdx, qword ptr [rsp + 0x48]
+0x50d9fc4 mov qword ptr [rbx + 0x30], rdx
+0x50d9fd4 mov qword ptr [rbx], 0
+0x595aff0 bytes 432 raw 385 outside fields 376 relocations 14 unwind equal, sites 6
+rejected 432 one-bit mutations, including 56 relocation bytes
+unique in lane 0x595aff0 source location differs check.rs:76:35 base/src/data_cache.rs:97:9
+0x5966e00 bytes 58 raw 47 outside fields 46 relocations 3 unwind equal, sites 0
+rejected 58 one-bit mutations, including 12 relocation bytes
+0x5955f30 bytes 173 raw 151 outside fields 145 relocations 7 unwind equal, sites 2
+rejected 173 one-bit mutations, including 28 relocation bytes
+two builds agree
+rejected != expected -> == expected 432 bytes by code
+rejected chain, None -> chain, Some(0) 438 bytes by code
+rejected node_metadata -> node_artifact 432 bytes by cache key
+rejected expected hardfork -> observed hardfork 432 bytes by diagnostic literal
+bodies.bin 5ba64f046cbec942ab72e78ad219eab7c917eb6829f1ad170a1cff1dc7cccb6f
+census.json d6d1124088aad9d49474ee604b6afc55f853112a7b658a835586049638f45129
