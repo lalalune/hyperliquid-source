@@ -1,0 +1,578 @@
+{
+ "schema_version": 1,
+ "issue": 3927,
+ "target": {
+  "path": "artifacts/node/115/hl-node",
+  "sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301"
+ },
+ "summary": {
+  "windows": 2,
+  "bytes": 1212,
+  "compared_code_bytes": 1060,
+  "raw_equal_bytes": 1088,
+  "operands": 38,
+  "first_party_windows": 2,
+  "first_party_bytes": 1212,
+  "node_runtime_first_party_bytes": 1212,
+  "changed_code_bytes_rejected": 1060
+ },
+ "records": [
+  {
+   "function": "args",
+   "start": 90492128,
+   "end": 90492726,
+   "bytes": 598,
+   "component": "node-runtime",
+   "dependency": null,
+   "equal_fdes": [
+    "0x564cce0"
+   ],
+   "source_offset": 0,
+   "raw_equal_bytes": 536,
+   "compared_code_bytes": 522,
+   "source_body_sha256": "191b70d2e0a79f7f7ef204f8510cf4acb943ab883db05b4dd6ba88714ebae22e",
+   "target_body_sha256": "e69561afd60a4ae323867f1eb25f2a6997c85c488524e15bf0ca9f9fed100e92",
+   "relocations": [
+    {
+     "offset": 26,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 39,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 149,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 156,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 163,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 179,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 194,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 207,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 231,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 269,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 296,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 377,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 518,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 524,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 531,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 537,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 553,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 583,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 594,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ]
+  },
+  {
+   "function": "wallet",
+   "start": 90481680,
+   "end": 90482294,
+   "bytes": 614,
+   "component": "node-runtime",
+   "dependency": null,
+   "equal_fdes": [
+    "0x564a410"
+   ],
+   "source_offset": 598,
+   "raw_equal_bytes": 552,
+   "compared_code_bytes": 538,
+   "source_body_sha256": "11e19fcf2618482bb5c53c86e9188aba321b35a99832784d590e62634600df4c",
+   "target_body_sha256": "6265a630ce3e404e26ea2d437f000f31d0877860ad42179f96bd208a9b86ead2",
+   "relocations": [
+    {
+     "offset": 50,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 105,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 236,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 360,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 385,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 392,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 403,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 423,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 430,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 437,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 456,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 471,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 483,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 490,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 497,
+     "kind": 2,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 513,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 536,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 602,
+     "kind": 9,
+     "width": 4,
+     "addend": -4
+    },
+    {
+     "offset": 610,
+     "kind": 4,
+     "width": 4,
+     "addend": -4
+    }
+   ]
+  }
+ ],
+ "operands": [
+  {
+   "function": "args",
+   "offset": 26,
+   "symbol": "data",
+   "literal": "chain",
+   "destination": "0x92a7be"
+  },
+  {
+   "function": "args",
+   "offset": 39,
+   "symbol": "_ZN4base4args10ArgMatches8value_of",
+   "destination": "0x4e4ca30"
+  },
+  {
+   "function": "args",
+   "offset": 149,
+   "symbol": "data",
+   "literal": "called `Result::unwrap()` on an `Err` value",
+   "destination": "0x92a732"
+  },
+  {
+   "function": "args",
+   "offset": 156,
+   "symbol": "data",
+   "data_bytes": 32,
+   "destination": "0x64aae00"
+  },
+  {
+   "function": "args",
+   "offset": 163,
+   "symbol": "data",
+   "location": "node/src/hl_node.rs",
+   "compiled": [
+    57,
+    60
+   ],
+   "target": [
+    21,
+    5
+   ],
+   "destination": "0x64ab288"
+  },
+  {
+   "function": "args",
+   "offset": 179,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+   "destination": "0x1680c30"
+  },
+  {
+   "function": "args",
+   "offset": 194,
+   "symbol": "data",
+   "literal": "key",
+   "destination": "0x92ab2c"
+  },
+  {
+   "function": "args",
+   "offset": 207,
+   "symbol": "_ZN4base4args10ArgMatches8value_of",
+   "destination": "0x4e4ca30"
+  },
+  {
+   "function": "args",
+   "offset": 231,
+   "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+   "destination": "0x141e264"
+  },
+  {
+   "function": "args",
+   "offset": 269,
+   "symbol": "_rjem_malloc",
+   "destination": "0x6355830"
+  },
+  {
+   "function": "args",
+   "offset": 296,
+   "symbol": "memcpy",
+   "destination": "memcpy"
+  },
+  {
+   "function": "args",
+   "offset": 377,
+   "symbol": "_ZN4node7hl_node7Command3new",
+   "destination": "0x5654bf0"
+  },
+  {
+   "function": "args",
+   "offset": 518,
+   "symbol": "data",
+   "location": "node/src/hl_node.rs",
+   "compiled": [
+    57,
+    43
+   ],
+   "target": [
+    22,
+    12
+   ],
+   "destination": "0x64ab258"
+  },
+  {
+   "function": "args",
+   "offset": 524,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+   "destination": "0x1680c10"
+  },
+  {
+   "function": "args",
+   "offset": 531,
+   "symbol": "data",
+   "location": "node/src/hl_node.rs",
+   "compiled": [
+    59,
+    55
+   ],
+   "target": [
+    26,
+    14
+   ],
+   "destination": "0x64ab270"
+  },
+  {
+   "function": "args",
+   "offset": 537,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13unwrap_failed",
+   "destination": "0x1680c10"
+  },
+  {
+   "function": "args",
+   "offset": 553,
+   "symbol": "_RNvNtCslNYArtu3iFV_5alloc7raw_vec12handle_error",
+   "destination": "0x141e264"
+  },
+  {
+   "function": "args",
+   "offset": 583,
+   "symbol": "_rjem_sdallocx",
+   "destination": "0x635de30"
+  },
+  {
+   "function": "args",
+   "offset": 594,
+   "symbol": "_Unwind_Resume",
+   "destination": "0x63f0a50"
+  },
+  {
+   "function": "wallet",
+   "offset": 50,
+   "symbol": "_ZN65_$LT$base..wallet..H256$u20$as$u20$core..str..traits..FromStr$GT$8from_str",
+   "destination": "0x5bb89f0"
+  },
+  {
+   "function": "wallet",
+   "offset": 105,
+   "symbol": "_ZN4base6wallet10SigningKey10from_bytes",
+   "destination": "0x15ae7f0"
+  },
+  {
+   "function": "wallet",
+   "offset": 236,
+   "symbol": "_ZN4base6wallet7address",
+   "destination": "0x16a22e0"
+  },
+  {
+   "function": "wallet",
+   "offset": 360,
+   "symbol": "_rjem_sdallocx",
+   "destination": "0x635de30"
+  },
+  {
+   "function": "wallet",
+   "offset": 385,
+   "symbol": "data",
+   "literal": "no wallet key provided",
+   "destination": "0x92a897"
+  },
+  {
+   "function": "wallet",
+   "offset": 392,
+   "symbol": "data",
+   "location": "node/src/hl_node.rs",
+   "compiled": [
+    66,
+    21
+   ],
+   "target": [
+    493,
+    21
+   ],
+   "destination": "0x64aaff8"
+  },
+  {
+   "function": "wallet",
+   "offset": 403,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core6option13expect_failed",
+   "destination": "0x1680bd0"
+  },
+  {
+   "function": "wallet",
+   "offset": 423,
+   "symbol": "data",
+   "literal": "could not parse wallet key",
+   "destination": "0x92a8ad"
+  },
+  {
+   "function": "wallet",
+   "offset": 430,
+   "symbol": "data",
+   "data_bytes": 32,
+   "destination": "0x64aada0"
+  },
+  {
+   "function": "wallet",
+   "offset": 437,
+   "symbol": "data",
+   "location": "node/src/hl_node.rs",
+   "compiled": [
+    66,
+    62
+   ],
+   "target": [
+    493,
+    62
+   ],
+   "destination": "0x64ab010"
+  },
+  {
+   "function": "wallet",
+   "offset": 456,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+   "destination": "0x1680c30"
+  },
+  {
+   "function": "wallet",
+   "offset": 471,
+   "symbol": "_ZN4base6wallet6Wallet3new28_$u7b$$u7b$closure$u7d$$u7d$",
+   "destination": "0x1588690"
+  },
+  {
+   "function": "wallet",
+   "offset": 483,
+   "symbol": "data",
+   "literal": "invalid wallet key",
+   "destination": "0x92a8c7"
+  },
+  {
+   "function": "wallet",
+   "offset": 490,
+   "symbol": "data",
+   "data_bytes": 32,
+   "destination": "0x64aad60"
+  },
+  {
+   "function": "wallet",
+   "offset": 497,
+   "symbol": "data",
+   "location": "node/src/hl_node.rs",
+   "compiled": [
+    67,
+    10
+   ],
+   "target": [
+    494,
+    10
+   ],
+   "destination": "0x64ab028"
+  },
+  {
+   "function": "wallet",
+   "offset": 513,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core6result13unwrap_failed",
+   "destination": "0x1680c30"
+  },
+  {
+   "function": "wallet",
+   "offset": 536,
+   "symbol": "_RNvNtCsgEmfK2I1SDS_4core9panicking16panic_in_cleanup",
+   "destination": "0x1680cab"
+  },
+  {
+   "function": "wallet",
+   "offset": 602,
+   "symbol": "_rjem_sdallocx",
+   "destination": "0x635de30"
+  },
+  {
+   "function": "wallet",
+   "offset": 610,
+   "symbol": "_Unwind_Resume",
+   "destination": "0x63f0a50"
+  }
+ ]
+}
