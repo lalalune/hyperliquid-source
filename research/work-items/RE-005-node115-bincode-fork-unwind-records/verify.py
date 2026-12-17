@@ -32,6 +32,16 @@ WI = HERE.parent
 CROSS_PY = WI / "RE-005-node115-bincode-fork-cross-cgu-reloc-placements/rebuild.py"
 CGU_DIR = WI / "RE-005-node115-bincode-fork-cgu-reloc-placements"
 GATE_DIR = WI / "RE-005-node115-bincode-fork-gate-closure"
+CENSUS_PY = WI / "RE-001-node115-first-party-byte-census/census.py"
+SIGNING_PY = WI / "RE-008-node115-consensus-signing-bindings/verify.py"
+LIMBS_PY = WI / "RE-008-node115-consensus-signature-limbs/replay_limbs.py"
+EXPECTING = [(0x22f5c20, "28exp_014_enum_transactionwire"), (0x44dc0f0, "28exp_014_enum_transactionwire"),
+             (0x5b09810, "28exp_014_enum_transactionwire"), (0x22f5be0, "36exp_130_struct_transactionsignedwire"),
+             (0x44dc510, "36exp_130_struct_transactionsignedwire"), (0x5b09670, "36exp_130_struct_transactionsignedwire"),
+             (0x29b0550, "37exp_075_struct_logflattendeserializer"), (0x50d9500, "37exp_075_struct_logflattendeserializer"),
+             (0x29b05d0, "39exp_076_struct_logunflattendeserializer"),
+             (0x50d93a0, "39exp_076_struct_logunflattendeserializer")]
+WORD = (0x5821f30, "6word32", 422)
 PC32 = 2
 DEC = "2de15decode_u8_array"
 U8 = "2dehNtB6_6Decode6decode"
@@ -128,6 +138,40 @@ def bind(obj, idx, name, start, target, group):
                 program=frame["program"].hex(), cie=frame["cie"].hex())
 
 
+def find(obj, token, size):
+    hits = [(name, idx) for name, kind, idx, value, sz in obj.syms
+            if kind == 2 and idx and token in name and value == 0 and sz == size == len(obj.section(idx))]
+    check(len(hits) == 1, "%d compiled functions for %s" % (len(hits), token))
+    return hits[0]
+
+
+def compile_other_packets(target, dest, Object):
+    "Bodies compiled by the byte census, signing-bindings and signature-limbs packets."
+    rows = []
+    census = runpy.run_path(str(CENSUS_PY))
+    obj = Object(census["compile_crate_obj"](ROOT)[0])
+    for start, token in EXPECTING:
+        name, idx = find(obj, "15expecting_wave3" + token, 25)
+        rows.append(bind(obj, idx, name, start, target, "byte-census"))
+    signing = runpy.run_path(str(SIGNING_PY))
+    (dest / "signing").mkdir()
+    regular, _ = signing["build"](dest / "signing")
+    obj = Object(regular)
+    name, idx = find(obj, WORD[1], WORD[2])
+    rows.append(bind(obj, idx, name, WORD[0], target, "signing-bindings"))
+    limbs = runpy.run_path(str(LIMBS_PY))
+    archive = next((Path.home() / ".cargo/registry/cache").glob("*/bincode-2.0.1.crate"))
+    (dest / "limbs").mkdir()
+    limbs["prepare"](dest / "limbs", archive)
+    for case in limbs["CASES"]:
+        start, upstream = case[0], case[-1]
+        limbs["compile_body"](dest / "limbs", upstream)
+        obj = Object((dest / "limbs/limbs.o").read_bytes())
+        name, idx = find(obj, "5limbs", target.fdes[start]["range"])
+        rows.append(bind(obj, idx, name, start, target, "signature-limbs"))
+    return rows
+
+
 def compile_records(target, dest):
     cross = runpy.run_path(str(CROSS_PY))
     cgu = runpy.run_path(str(CGU_DIR / "rebuild.py"))
@@ -158,6 +202,7 @@ def compile_records(target, dest):
                 pass
     check(hits, "cold_invalid_int bound")
     rows.append(hits[0])
+    rows += compile_other_packets(target, dest, cross["Object"])
     rows.sort(key=lambda r: int(r["start"], 16))
     return rows, len(hits)
 
