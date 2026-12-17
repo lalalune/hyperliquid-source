@@ -42,7 +42,7 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         coverage = byte_progress.load_coverage(ROOT, 'research/byte-windows.json', components)
         fp_rows = [r for r in coverage['windows'] if 'dependency' not in r]
         dep_rows = [r for r in coverage['windows'] if 'dependency' in r]
-        self.assertEqual(len(fp_rows), 5337)
+        self.assertEqual(len(fp_rows), 5345)
         risk = {
             'node115-risk-first-tier-38b4e20': (0x38b4e20, 346, 330),
             'node115-risk-oracle-notional-4485840': (0x4485840, 351, 341),
@@ -101,8 +101,8 @@ class FirstPartyByteCensus115Tests(unittest.TestCase):
         self.assertIn('node115-fp-held-identity-154cd10', {r['id'] for r in fp_rows})
         self.assertEqual(next(r for r in dep_rows if r['id'] == 'node115-held-identity-15d3ff0')['dependency'],
                          'rust-std')
-        self.assertEqual(len(dep_rows), 73564)
-        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5337)
+        self.assertEqual(len(dep_rows), 73567)
+        self.assertEqual(sum(c['windows'] for c in coverage['components'].values()), 5345)
         self.assertEqual(
             sum(c['bytes'] for c in coverage['components'].values()),
             sum(r['bytes'] for r in fp_rows),
