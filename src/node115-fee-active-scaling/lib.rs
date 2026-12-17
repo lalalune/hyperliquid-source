@@ -181,3 +181,73 @@ pub fn secondary_entry(raw: &[u8; 120]) -> Result<Option<SecondaryEntry>, Exit> 
         destination: active(&obs, 0x48),
     }))
 }
+
+/// Selected words in the payer cell and the resolved primary recipient cell.
+/// Lookup and insertion effects are outside this projection.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct PrimaryWords {
+    pub protocol: u64,
+    pub net: u64,
+    pub paid: u64,
+    pub recipient_credit: u64,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PrimaryDiagnostic {
+    ProtocolAdd,
+    RebateSubtract,
+    ProtocolSubtract,
+    NetAdd,
+    PaidAdd,
+    CreditAdd,
+}
+
+/// Observe the ledger words immediately before each arithmetic hook in
+/// 0x3c1ae50. Continue as if the hook and all lookups return normally.
+/// A scaling failure reaches neither the hook nor a ledger store.
+pub fn apply_primary(
+    raw: &[u8; 120],
+    words: &mut PrimaryWords,
+    mut report: impl FnMut(PrimaryDiagnostic, PrimaryWords),
+) -> Result<(), Exit> {
+    use PrimaryDiagnostic::*;
+    let obs = scale(raw, 0);
+    if obs.exit != Exit::Returned {
+        return Err(obs.exit);
+    }
+    let protocol = scaled_word(&obs, 0x70);
+    words.protocol = words.protocol.checked_add(protocol).unwrap_or_else(|| {
+        report(ProtocolAdd, *words);
+        u64::MAX
+    });
+    if scaled_word(&obs, 0) != 1 {
+        return Ok(());
+    }
+    let primary = scaled_word(&obs, 8);
+    let gross = scaled_word(&obs, 0x60);
+    let rebate = scaled_word(&obs, 0x68);
+    let after_rebate = gross.checked_sub(rebate).unwrap_or_else(|| {
+        report(RebateSubtract, *words);
+        0
+    });
+    let net = after_rebate.checked_sub(protocol).unwrap_or_else(|| {
+        report(ProtocolSubtract, *words);
+        0
+    });
+    words.net = words.net.checked_add(net).unwrap_or_else(|| {
+        report(NetAdd, *words);
+        u64::MAX
+    });
+    words.paid = words.paid.checked_add(primary).unwrap_or_else(|| {
+        report(PaidAdd, *words);
+        u64::MAX
+    });
+    words.recipient_credit = words
+        .recipient_credit
+        .checked_add(primary)
+        .unwrap_or_else(|| {
+            report(CreditAdd, *words);
+            u64::MAX
+        });
+    Ok(())
+}
