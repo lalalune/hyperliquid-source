@@ -50,7 +50,7 @@ Byte figures include open-source dependency windows; see the generated tables be
 | --- | ---: | ---: |
 | Milestones with complete evidence | 29 of 102 | **28%** |
 | Node code matched | 13.0 of 21.2 MB | **61%** |
-| All code matched, including libraries | 55.0 of 83.7 MB | 66% |
+| All code matched, including libraries | 55.1 of 83.7 MB | 66% |
 | Modules that build | 23 of 23 | 100% |
 | Modules finished | 1 of 23 | 4% |
 | Delivery requirements met | 3 of 9 | 33% |
@@ -64,7 +64,7 @@ masking linked addresses. Another 20.3 MB is not yet assigned to a module or a m
 | Module | Code matched | Functions matched | Known code |
 | --- | ---: | ---: | ---: |
 | [Global configuration](docs/COMPONENTS.md#constants) | **100%** | 47 of 47 | 36 KB |
-| [Serialization fork](docs/COMPONENTS.md#serialization) | **89%** | 175 of 182 | 70 KB |
+| [Serialization fork](docs/COMPONENTS.md#serialization) | **89%** | 180 of 187 | 74 KB |
 | [Staking and validator lifecycle](docs/COMPONENTS.md#staking) | **74%** | 550 of 619 | 859 KB |
 | [Assets and fixed-point quantities](docs/COMPONENTS.md#assets) | **73%** | 471 of 573 | 592 KB |
 | [Action wire and signing](docs/COMPONENTS.md#action-wire) | **68%** | 3,120 of 3,782 | 3,438 KB |
@@ -73,7 +73,7 @@ masking linked addresses. Another 20.3 MB is not yet assigned to a module or a m
 | [Action dispatch and handlers](docs/COMPONENTS.md#action-dispatch) | **66%** | 561 of 690 | 838 KB |
 | [Vaults and subaccounts](docs/COMPONENTS.md#vaults) | **65%** | 225 of 260 | 206 KB |
 | [Bridge and withdrawals](docs/COMPONENTS.md#bridge) | **64%** | 280 of 338 | 302 KB |
-| [Foundation utilities](docs/COMPONENTS.md#foundation) | **63%** | 4,972 of 6,854 | 8,073 KB |
+| [Foundation utilities](docs/COMPONENTS.md#foundation) | **63%** | 4,972 of 6,853 | 8,073 KB |
 | [DEX registry](docs/COMPONENTS.md#dex-registry) | **63%** | 478 of 610 | 776 KB |
 | [Block execution and state](docs/COMPONENTS.md#abci) | **57%** | 1,787 of 2,263 | 1,133 KB |
 | [Network transport](docs/COMPONENTS.md#transport) | **56%** | 179 of 213 | 138 KB |
