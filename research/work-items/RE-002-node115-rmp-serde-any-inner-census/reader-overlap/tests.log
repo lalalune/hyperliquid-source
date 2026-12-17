@@ -1,0 +1,53 @@
+RE-002 #3929 Linux x86-64 #115 a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+Python 3.14.10
+Original failure lines from all five unittest modules
+SystemExit: Window node115-rmp-anyinner-14a9ad0 (0x14a9ad0..0x14aa281) overlaps occupied windows
+SystemExit: Window node115-rmp-anynum-14b6870 (0x14b6870..0x14b6b2b) overlaps occupied windows
+SystemExit: Window node115-rmp-json-w13-14a1970 (0x14a1970..0x14a19f4) overlaps occupied windows
+SystemExit: Window node115-rmp-opaq-w16-22a4c00 (0x22a4c00..0x22a4cd9) overlaps occupied windows
+SystemExit: Window node115-rmp-stdv-w15-14ac270 (0x14ac270..0x14ace07) overlaps occupied windows
+AssertionError: True is not false : overlap at 0x14a9ad0
+AssertionError: True is not false : overlap at 0x14a1970
+AssertionError: True is not false : overlap at 0x22a4c00
+AssertionError: True is not false : overlap at 0x14ac270
+Ran 22 tests in 283.347s
+FAILED (failures=4, errors=5)
+Patched run A
+test_disjoint_from_registry_and_peers (test_rmp_serde_any_inner_census_115.RmpSerdeAnyInnerCensus115Tests.test_disjoint_from_registry_and_peers) ... ok
+test_negative_controls_reject_bad_symbols_mutation_jump_table_and_location (test_rmp_serde_any_inner_census_115.RmpSerdeAnyInnerCensus115Tests.test_negative_controls_reject_bad_symbols_mutation_jump_table_and_location) ... ok
+test_only_pinned_placements_match_the_same_census_row (test_rmp_serde_any_inner_census_115.RmpSerdeAnyInnerCensus115Tests.test_only_pinned_placements_match_the_same_census_row) ... ok
+test_packet_verifies_manifest_and_forbid_unsafe (test_rmp_serde_any_inner_census_115.RmpSerdeAnyInnerCensus115Tests.test_packet_verifies_manifest_and_forbid_unsafe) ... ok
+test_harness_forbid_unsafe_and_pinned_deps (test_rmp_serde_any_num_census_115.TestRmpSerdeAnyNumCensus115.test_harness_forbid_unsafe_and_pinned_deps) ... ok
+test_manifest_and_licenses (test_rmp_serde_any_num_census_115.TestRmpSerdeAnyNumCensus115.test_manifest_and_licenses) ... ok
+test_negative_controls_rejected (test_rmp_serde_any_num_census_115.TestRmpSerdeAnyNumCensus115.test_negative_controls_rejected) ... ok
+test_placement_upgrades_keep_the_original_intervals (test_rmp_serde_any_num_census_115.TestRmpSerdeAnyNumCensus115.test_placement_upgrades_keep_the_original_intervals) ... ok
+test_relinked_window_skips_only_its_pinned_record (test_rmp_serde_any_num_census_115.TestRmpSerdeAnyNumCensus115.test_relinked_window_skips_only_its_pinned_record) ... ok
+test_verify_packet_end_to_end (test_rmp_serde_any_num_census_115.TestRmpSerdeAnyNumCensus115.test_verify_packet_end_to_end) ... ok
+test_disjoint_from_registry_and_peers (test_rmp_serde_opaque_containers_census_115.RmpSerdeOpaqueContainersCensus115Tests.test_disjoint_from_registry_and_peers) ... ok
+test_negative_controls_reject_bad_symbols_mutation_and_first_party_leak (test_rmp_serde_opaque_containers_census_115.RmpSerdeOpaqueContainersCensus115Tests.test_negative_controls_reject_bad_symbols_mutation_and_first_party_leak) ... ok
+test_packet_verifies_manifest_and_forbid_unsafe (test_rmp_serde_opaque_containers_census_115.RmpSerdeOpaqueContainersCensus115Tests.test_packet_verifies_manifest_and_forbid_unsafe) ... ok
+test_peer_row_repeats_own_window_only_with_the_same_body (test_rmp_serde_opaque_containers_census_115.RmpSerdeOpaqueContainersCensus115Tests.test_peer_row_repeats_own_window_only_with_the_same_body) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 119.124s
+
+OK
+PASS: 711/711 relocation-qualified & triple-ELF-authenticated, 1,415,603 B (1,315,889/1,415,603 = 92.96% raw-equal), 0 overlaps, rebuild=False
+PASS: 1,117/1,117 relocation-qualified & dual-ELF-authenticated, 792,921 B (739,465/792,921 = 93.26% raw-equal), 0 overlaps, rebuild=False
+PASS: 99/99 relocation-qualified & Location-audited, 41,464 B (39,039/41,464 = 94.15% raw-equal), 0 first-party leakage, 0 overlaps, rebuild=False
+Patched run B
+test_disjoint_from_registry_and_peers (test_rmp_serde_json_monomorph_census_115.RmpSerdeJsonMonomorphCensus115Tests.test_disjoint_from_registry_and_peers) ... ok
+test_negative_controls_reject_bad_symbols_mutation_and_first_party_leak (test_rmp_serde_json_monomorph_census_115.RmpSerdeJsonMonomorphCensus115Tests.test_negative_controls_reject_bad_symbols_mutation_and_first_party_leak) ... ok
+test_packet_verifies_manifest_and_forbid_unsafe (test_rmp_serde_json_monomorph_census_115.RmpSerdeJsonMonomorphCensus115Tests.test_packet_verifies_manifest_and_forbid_unsafe) ... ok
+test_peer_row_repeats_own_window_only_with_the_same_body (test_rmp_serde_json_monomorph_census_115.RmpSerdeJsonMonomorphCensus115Tests.test_peer_row_repeats_own_window_only_with_the_same_body) ... ok
+test_shared_publication_requires_both_digests_and_bounds (test_rmp_serde_json_monomorph_census_115.RmpSerdeJsonMonomorphCensus115Tests.test_shared_publication_requires_both_digests_and_bounds) ... ok
+test_disjoint_from_registry_and_peers (test_rmp_serde_std_visitors_census_115.RmpSerdeStdVisitorsCensus115Tests.test_disjoint_from_registry_and_peers) ... ok
+test_negative_controls_reject_bad_symbols_mutation_and_first_party_leak (test_rmp_serde_std_visitors_census_115.RmpSerdeStdVisitorsCensus115Tests.test_negative_controls_reject_bad_symbols_mutation_and_first_party_leak) ... ok
+test_packet_verifies_manifest_and_forbid_unsafe (test_rmp_serde_std_visitors_census_115.RmpSerdeStdVisitorsCensus115Tests.test_packet_verifies_manifest_and_forbid_unsafe) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 107.711s
+
+OK
+PASS: 1,588/1,588 relocation-qualified & Location-audited, 332,234 B (298,832/332,234 = 89.95% raw-equal), 0 first-party leakage, 0 overlaps, rebuild=False
+PASS: 424/424 relocation-qualified & Location-audited, 439,116 B (411,396/439,116 = 93.69% raw-equal), 0 first-party leakage, 0 overlaps, rebuild=False
