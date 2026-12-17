@@ -13,7 +13,48 @@ pub fn encode_string_record(
     snapshot: &[u8],
 ) -> Option<Vec<u8>> {
     let word = |at: usize| Some(u64::from_le_bytes(record.get(at..at + 8)?.try_into().ok()?));
-    let (variant, keys, to_perp, timestamp): (_, &[&str], _, _) = match word(0)? {
+    let span = |at| {
+        let len = u32::try_from(word(at + 16)?).ok()? as usize;
+        if len == 0 {
+            return Some(&[][..]);
+        }
+        let address = word(at + 8)?;
+        address.checked_add(len as u64)?;
+        let start = usize::try_from(address.checked_sub(snapshot_base)?).ok()?;
+        snapshot.get(start..)?.get(..len)
+    };
+
+    let action = word(0)?;
+    if action == 0xbc {
+        // 0x240ba90 places the 20-byte builder between nonce and chain.
+        let chain = HyperliquidChain::from_byte(*record.get(92)?)?;
+        let address = address_hex(record.get(72..92)?.try_into().ok()?);
+        let mut out = prefix.to_vec();
+        if mode == ContainerMode::Map {
+            out.push(0x86);
+            write_str(&mut out, b"type");
+        } else {
+            out.push(0x96);
+        }
+        write_str(&mut out, b"approveBuilderFee");
+        field_str(
+            &mut out,
+            mode,
+            "signatureChainId",
+            &u256_hex(record[32..64].try_into().ok()?),
+        );
+        field_str(
+            &mut out,
+            mode,
+            "hyperliquidChain",
+            chain.as_str().as_bytes(),
+        );
+        field_str(&mut out, mode, "maxFeeRate", span(8)?);
+        field_str(&mut out, mode, "builder", &address);
+        field_u64(&mut out, mode, "nonce", word(64)?);
+        return Some(out);
+    }
+    let (variant, keys, to_perp, timestamp): (_, &[&str], _, _) = match action {
         0xbb => ("convertToMultiSigUser", &["signers"], None, "nonce"),
         0xb9 => {
             let flag = *record.get(72)?;
@@ -39,17 +80,6 @@ pub fn encode_string_record(
     let time = word(id_at + 32)?;
     let chain_at = id_at + 40 + usize::from(to_perp.is_some());
     let chain = HyperliquidChain::from_byte(*record.get(chain_at)?)?;
-    let span = |at| {
-        let len = u32::try_from(word(at + 16)?).ok()? as usize;
-        if len == 0 {
-            return Some(&[][..]);
-        }
-        let address = word(at + 8)?;
-        address.checked_add(len as u64)?;
-        let start = usize::try_from(address.checked_sub(snapshot_base)?).ok()?;
-        snapshot.get(start..)?.get(..len)
-    };
-
     let mut out = prefix.to_vec();
     let count = 4 + keys.len() as u8 + u8::from(to_perp.is_some());
     match mode {
@@ -80,9 +110,40 @@ pub fn encode_string_record(
     Some(out)
 }
 
+// 0x24a5850 passes a zero trim flag to 0x2eabb50.
+fn address_hex(bytes: &[u8; 20]) -> [u8; 42] {
+    let mut text = [0; 42];
+    text[..2].copy_from_slice(b"0x");
+    for (digits, byte) in text[2..].chunks_exact_mut(2).zip(bytes) {
+        digits[0] = super::hex_digit(byte >> 4);
+        digits[1] = super::hex_digit(byte & 15);
+    }
+    text
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn builder_preserves_leading_zeroes_and_nonce_width() {
+        let mut r = [0; 93];
+        r[0] = 0xbc;
+        r[24] = 2;
+        r[32] = 15;
+        r[68] = 1;
+        r[73] = 0xab;
+        r[91] = 0xcd;
+        r[92] = 3;
+        let encode = |r: &[u8]| encode_string_record(&[], ContainerMode::Array, r, 0, b"1%");
+        for n in 0..93 {
+            assert!(encode(&r[..n]).is_none());
+        }
+        assert_eq!(encode(&r).unwrap(),
+            b"\x96\xb1approveBuilderFee\xa30xf\xa7Mainnet\xa21%\xd9\x2a0x00ab0000000000000000000000000000000000cd\xcf\0\0\0\x01\0\0\0\0");
+        r[92] = 4;
+        assert!(encode(&r).is_none());
+    }
 
     #[test]
     fn span_is_bounded_by_length_and_snapshot() {
