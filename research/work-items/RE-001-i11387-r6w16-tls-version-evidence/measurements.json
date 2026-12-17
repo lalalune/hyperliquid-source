@@ -1,0 +1,1927 @@
+{
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "scope": "selected retained compiler bodies, no new compilation; relocation operands masked only",
+  "tools": {
+    "python": "3.12.3",
+    "pyelftools": "0.33",
+    "capstone": "5.0.7",
+    "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42"
+  },
+  "pins": {
+    "artifacts/node/115/hl-node": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+    "research/work-items/RE-002-node115-thinlto-wave2-census/census.json": "0051c4f37b083ab59bf51d1e5ba9fd0e430c565a67ee8c6a9226cf99415f8afc",
+    "research/work-items/RE-002-node115-thinlto-wave2-census/bodies.bin": "466f4a702c5536e88dda7fba08939243acb75ff0df66313f7ff84dbebb7983cf",
+    "research/work-items/RE-002-node115-zforks-thinlto-byte-matches/records.json": "72094a52fcf49e02bef297354f3cf132e1f03f40e9fd32e7c8c4d3e53e34c94c",
+    "research/work-items/RE-002-node115-zforks-thinlto-byte-matches/bodies.bin": "e8bc008b237e460c55ceb2bc267d551ef5c7a3a46fd85473585c985d03c689a7",
+    "research/work-items/RE-002-node115-rust-vendor-wave5-census/census.json": "8d1aa7eb2e738fd10eb7375fd228dfe256898fb6fc7c9e67861868230229c7f2",
+    "research/work-items/RE-002-node115-rust-vendor-wave5-census/bodies.bin": "6352e6ad579913d9402b7f79eebe22c5ee6f2807ac0524ce14d03781ea74e86f",
+    "research/work-items/RE-002-i3929-harness-same-extent-census/census.json": "a0f9ec4bf74ba8482d995cf1cd2d9c840e880ed7c52bfc872291e463311321cf",
+    "research/work-items/RE-002-i3929-harness-same-extent-census/bodies.bin": "01766d1b81aa41e9eef0f90ca444834740834f6f6b18c74a5d14c208c6b86ae3",
+    "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json": "41c6b3bb0ec561d5d4c9395350420bf18436a03c4da2e3fe5e96cbeee33c64c2",
+    "research/work-items/RE-002-i3929-harness-same-extent-wave2/bodies.bin": "b7016cd659bbbb8b289cef467e3db9b6a5942a1a4f49049626ec9adb711eb0f0"
+  },
+  "records": [
+    {
+      "input": "research/work-items/RE-002-node115-thinlto-wave2-census/census.json",
+      "index": 80,
+      "crate": "native-tls",
+      "candidate_versions": [
+        "0.2.14"
+      ],
+      "symbol": "_ZN10native_tls3imp12TlsConnector7connect17h25264de93ef8942bE",
+      "start": "0x15d1650",
+      "end": "0x15d1876",
+      "length": 550,
+      "source_offset": 64296,
+      "target_sha256": "b744cb6c89934bbc3188c809f0729230b8a457c9e52a070c77ddbe3f02b2a6c7",
+      "source_sha256": "9c8617340f96b00a87e2044b3576e92c9b603cbb4b47a4d151f5a7923f7f617a",
+      "raw_equal_bytes": 498,
+      "masked_bytes": 60,
+      "unmasked_bytes": 490,
+      "residual_offsets": [],
+      "qualified": true,
+      "relocations": [
+        {
+          "offset": 42,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 121,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 198,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 291,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 306,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 367,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 381,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 391,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 505,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 513,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 521,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 532,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 540,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 546,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "control": {
+        "offset": 0,
+        "rejected": true
+      }
+    },
+    {
+      "input": "research/work-items/RE-002-node115-thinlto-wave2-census/census.json",
+      "index": 233,
+      "crate": "tokio-native-tls",
+      "candidate_versions": [
+        "0.3.1"
+      ],
+      "symbol": "_ZN16tokio_native_tls18TlsStream$LT$S$GT$12with_context17hd014cb3ae384cd0cE",
+      "start": "0x1703500",
+      "end": "0x170368f",
+      "length": 399,
+      "source_offset": 141111,
+      "target_sha256": "654672cd8d029221155181fde4bf04bb8483090e919728d28b85d286a2a2c9c2",
+      "source_sha256": "44597dcb85f2accc033a6fe95a33e08a1cd796d00e8cebcbfa86911f5462a8b3",
+      "raw_equal_bytes": 317,
+      "masked_bytes": 84,
+      "unmasked_bytes": 315,
+      "residual_offsets": [],
+      "qualified": true,
+      "relocations": [
+        {
+          "offset": 29,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 38,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 95,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 126,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 146,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 211,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 232,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 266,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 275,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 295,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 302,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 313,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 322,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 329,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 340,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 349,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 355,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 370,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 379,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 395,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "control": {
+        "offset": 0,
+        "rejected": true
+      }
+    },
+    {
+      "input": "research/work-items/RE-002-node115-thinlto-wave2-census/census.json",
+      "index": 234,
+      "crate": "tokio-native-tls",
+      "candidate_versions": [
+        "0.3.1"
+      ],
+      "symbol": "_ZN16tokio_native_tls18TlsStream$LT$S$GT$12with_context17h490c46cb47afd87eE",
+      "start": "0x1703690",
+      "end": "0x170376d",
+      "length": 221,
+      "source_offset": 141510,
+      "target_sha256": "ff8376ba5c8fc811e50c6e894a7d90c0f7aa99d16676eb499fa83d05845f4c90",
+      "source_sha256": "ecb7875415b217e02534502ceb886cb36bc4f8ea0862acc6d8cf4f9eaf307080",
+      "raw_equal_bytes": 175,
+      "masked_bytes": 48,
+      "unmasked_bytes": 173,
+      "residual_offsets": [],
+      "qualified": true,
+      "relocations": [
+        {
+          "offset": 25,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 34,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 53,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 73,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 97,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 128,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 139,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 148,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 192,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 201,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 217,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "control": {
+        "offset": 0,
+        "rejected": true
+      }
+    },
+    {
+      "input": "research/work-items/RE-002-node115-thinlto-wave2-census/census.json",
+      "index": 289,
+      "crate": "tokio-native-tls",
+      "candidate_versions": [
+        "0.3.1"
+      ],
+      "symbol": "_ZN102_$LT$tokio_native_tls..StartedHandshakeFuture$LT$F$C$S$GT$$u20$as$u20$core..future..future..Future$GT$4poll17he5c1126525069c8fE",
+      "start": "0x229bb90",
+      "end": "0x229bcd2",
+      "length": 322,
+      "source_offset": 165337,
+      "target_sha256": "3127f49eb03ea84c007f2b61bdbe21465386fc346d632068c18aca70c8758900",
+      "source_sha256": "a730347e3057cb054fdd9a90eafeb6a5ea47f2eb948df3f4de9bf97aed67de3c",
+      "raw_equal_bytes": 291,
+      "masked_bytes": 32,
+      "unmasked_bytes": 290,
+      "residual_offsets": [],
+      "qualified": true,
+      "relocations": [
+        {
+          "offset": 105,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 138,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 147,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 239,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 300,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 307,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 318,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "control": {
+        "offset": 0,
+        "rejected": true
+      }
+    },
+    {
+      "input": "research/work-items/RE-002-node115-thinlto-wave2-census/census.json",
+      "index": 319,
+      "crate": "native-tls",
+      "candidate_versions": [
+        "0.2.14"
+      ],
+      "symbol": "_ZN10native_tls3imp30MidHandshakeTlsStream$LT$S$GT$9handshake17h97d877b053431325E",
+      "start": "0x2631a70",
+      "end": "0x2631b84",
+      "length": 276,
+      "source_offset": 175818,
+      "target_sha256": "ec41f52e2c9e10aa24c1353c619e93e9d1266102b31ed8791dca0a38d4c090d0",
+      "source_sha256": "3a8b14c4484bc96f258f5142a1fd2275399016d6dbec60ed90f86fc57aa2a73d",
+      "raw_equal_bytes": 260,
+      "masked_bytes": 16,
+      "unmasked_bytes": 260,
+      "residual_offsets": [],
+      "qualified": true,
+      "relocations": [
+        {
+          "offset": 67,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 157,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 181,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "control": {
+        "offset": 0,
+        "rejected": true
+      }
+    },
+    {
+      "input": "research/work-items/RE-002-node115-zforks-thinlto-byte-matches/records.json",
+      "index": 56,
+      "crate": "tokio-native-tls",
+      "candidate_versions": [
+        "0.3.1"
+      ],
+      "symbol": "_ZN16tokio_native_tls18TlsStream$LT$S$GT$12with_context17h8315ca7e94373c2cE",
+      "start": "0x15d2630",
+      "end": "0x15d26d9",
+      "length": 169,
+      "source_offset": 28763,
+      "target_sha256": "07715a77966b7d029351a663e9cb02c55997b08bf8c12e27e23dbb281aaf2178",
+      "source_sha256": "7b2fdd9eb07ff3c53d96c6f26a72e5018d8fc3e6b47a97fbc2cd96cca12bf676",
+      "raw_equal_bytes": 129,
+      "masked_bytes": 40,
+      "unmasked_bytes": 129,
+      "residual_offsets": [],
+      "qualified": true,
+      "relocations": [
+        {
+          "offset": 17,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 68,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 77,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 108,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 126,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 165,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "control": {
+        "offset": 0,
+        "rejected": true
+      }
+    },
+    {
+      "input": "research/work-items/RE-002-node115-zforks-thinlto-byte-matches/records.json",
+      "index": 100,
+      "crate": "tokio-native-tls",
+      "candidate_versions": [
+        "0.3.1"
+      ],
+      "symbol": "_ZN16tokio_native_tls18TlsStream$LT$S$GT$12with_context17hd3c3cb419fd40db9E",
+      "start": "0x1703390",
+      "end": "0x170344f",
+      "length": 191,
+      "source_offset": 43047,
+      "target_sha256": "4ac907b967968b0b2e157663cb76d3279cedbcdff2f2502c7f22a3938094ed92",
+      "source_sha256": "5f081fb9d787d99bffb6f8ef8004a02430818f8fa0d5e43715f34d9e943dfa10",
+      "raw_equal_bytes": 146,
+      "masked_bytes": 48,
+      "unmasked_bytes": 143,
+      "residual_offsets": [],
+      "qualified": true,
+      "relocations": [
+        {
+          "offset": 16,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 25,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 53,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 72,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 81,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 106,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 136,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 162,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 171,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 187,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "control": {
+        "offset": 0,
+        "rejected": true
+      }
+    },
+    {
+      "input": "research/work-items/RE-002-node115-zforks-thinlto-byte-matches/records.json",
+      "index": 101,
+      "crate": "tokio-native-tls",
+      "candidate_versions": [
+        "0.3.1"
+      ],
+      "symbol": "_ZN16tokio_native_tls18TlsStream$LT$S$GT$12with_context17h8315ca7e94373c2cE",
+      "start": "0x1703450",
+      "end": "0x17034f9",
+      "length": 169,
+      "source_offset": 43238,
+      "target_sha256": "d74821c42502d10cb9d4398296922722d0bfc11e34985354ee7d6981e39a907e",
+      "source_sha256": "7b2fdd9eb07ff3c53d96c6f26a72e5018d8fc3e6b47a97fbc2cd96cca12bf676",
+      "raw_equal_bytes": 129,
+      "masked_bytes": 40,
+      "unmasked_bytes": 129,
+      "residual_offsets": [],
+      "qualified": true,
+      "relocations": [
+        {
+          "offset": 17,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 30,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 68,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 77,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 108,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 115,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 126,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 140,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 149,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 165,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "control": {
+        "offset": 0,
+        "rejected": true
+      }
+    },
+    {
+      "input": "research/work-items/RE-002-node115-rust-vendor-wave5-census/census.json",
+      "index": 16,
+      "crate": "tokio-native-tls",
+      "candidate_versions": [
+        "0.3.1"
+      ],
+      "symbol": "_ZN16tokio_native_tls18TlsStream$LT$S$GT$12with_context17h7674c71e15fd3dedE",
+      "start": "0x15d2480",
+      "end": "0x15d2626",
+      "length": 422,
+      "source_offset": 8128,
+      "target_sha256": "78683a0e090af1fb37a514e5521f021599a95207e59e9bead17a9aa1f2c58c30",
+      "source_sha256": "ad28184956d68e61627636af4628d37ed6db57054f554bdf015d0ad813a4ae33",
+      "raw_equal_bytes": 340,
+      "masked_bytes": 84,
+      "unmasked_bytes": 338,
+      "residual_offsets": [],
+      "qualified": true,
+      "relocations": [
+        {
+          "offset": 33,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 42,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 99,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 130,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 155,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 222,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 231,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 254,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 285,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 294,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 317,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 324,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 335,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 344,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 351,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 362,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 371,
+          "kind": 2,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 377,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 393,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 402,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 418,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "control": {
+        "offset": 0,
+        "rejected": true
+      }
+    },
+    {
+      "input": "research/work-items/RE-002-node115-rust-vendor-wave5-census/census.json",
+      "index": 17,
+      "crate": "tokio-native-tls",
+      "candidate_versions": [
+        "0.3.1"
+      ],
+      "symbol": "_ZN16tokio_native_tls18TlsStream$LT$S$GT$12with_context17hf8d4aaa13678af79E",
+      "start": "0x15d26e0",
+      "end": "0x15d27cc",
+      "length": 236,
+      "source_offset": 8550,
+      "target_sha256": "0eb787f8e7b7894bad45bf6805e1b8ce4616ff0974f25e2580df1c49ffb4fc11",
+      "source_sha256": "26795779724f8333dc3f05dd52ce04ce8995c229e5aa2fb8f840d7eed8b39e45",
+      "raw_equal_bytes": 190,
+      "masked_bytes": 48,
+      "unmasked_bytes": 188,
+      "residual_offsets": [],
+      "qualified": true,
+      "relocations": [
+        {
+          "offset": 28,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 37,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 56,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 86,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 110,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 119,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 143,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 163,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 207,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 216,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 232,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "control": {
+        "offset": 0,
+        "rejected": true
+      }
+    },
+    {
+      "input": "research/work-items/RE-002-node115-rust-vendor-wave5-census/census.json",
+      "index": 18,
+      "crate": "tokio-native-tls",
+      "candidate_versions": [
+        "0.3.1"
+      ],
+      "symbol": "_ZN16tokio_native_tls18TlsStream$LT$S$GT$12with_context17hf15a18143e1f984cE",
+      "start": "0x15d27d0",
+      "end": "0x15d28a1",
+      "length": 209,
+      "source_offset": 8786,
+      "target_sha256": "afee8c7e4d6b9ac152b03c2c79f1d48816c66674b57699479902bbe810588a08",
+      "source_sha256": "caca55078888e2d48845cd9692f94b902c5673ac959efcf9db55bdc7c7d3342a",
+      "raw_equal_bytes": 163,
+      "masked_bytes": 48,
+      "unmasked_bytes": 161,
+      "residual_offsets": [],
+      "qualified": true,
+      "relocations": [
+        {
+          "offset": 23,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 32,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 44,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 65,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 84,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 118,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 127,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 150,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 180,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 189,
+          "kind": 9,
+          "width": 4,
+          "addend": -4
+        },
+        {
+          "offset": 205,
+          "kind": 4,
+          "width": 4,
+          "addend": -4
+        }
+      ],
+      "control": {
+        "offset": 0,
+        "rejected": true
+      }
+    },
+    {
+      "input": "research/work-items/RE-002-i3929-harness-same-extent-census/census.json",
+      "index": 714,
+      "crate": "native_tls",
+      "candidate_versions": [
+        "0.2.14"
+      ],
+      "symbol": "_ZN10native_tls30MidHandshakeTlsStream$LT$S$GT$9handshake17hbba05350fee5e4b8E",
+      "start": "0x1725b10",
+      "end": "0x1725c44",
+      "length": 308,
+      "source_offset": 68011,
+      "target_sha256": "921af78d3244e40755535b1f8bbd59b8e925a8d40efc94b56588d59ec373af22",
+      "source_sha256": "dc0b2bcaec815488015044ffd8fe068bf03439e1dad2f541752012e326008c3e",
+      "raw_equal_bytes": 282,
+      "masked_bytes": 16,
+      "unmasked_bytes": 292,
+      "residual_offsets": [
+        223,
+        224,
+        225,
+        226,
+        227,
+        228,
+        229,
+        230,
+        231,
+        232
+      ],
+      "qualified": false,
+      "relocations": [
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 172,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 185,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 196,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "control": null
+    },
+    {
+      "input": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+      "index": 33,
+      "crate": "native_tls",
+      "candidate_versions": [
+        "0.2.14"
+      ],
+      "symbol": "_ZN10native_tls3imp18TlsStream$LT$S$GT$8shutdown17hea9c9f1e588d2cfeE",
+      "start": "0x15d1880",
+      "end": "0x15d19cf",
+      "length": 335,
+      "source_offset": 6652,
+      "target_sha256": "ace8d677891a3c67d9b36f657abea359ee8708dd618f1373502b948d5ba3157a",
+      "source_sha256": "8fa4922be43bd48850ec2b6da87f6051ecc7509926fe9cc41fa81e7325bc92c5",
+      "raw_equal_bytes": 245,
+      "masked_bytes": 24,
+      "unmasked_bytes": 311,
+      "residual_offsets": [
+        82,
+        89,
+        134,
+        139,
+        140,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        183,
+        184,
+        185,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219
+      ],
+      "qualified": false,
+      "relocations": [
+        {
+          "offset": 22,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 135,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 326,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "control": null
+    },
+    {
+      "input": "research/work-items/RE-002-i3929-harness-same-extent-wave2/census.json",
+      "index": 84,
+      "crate": "native_tls",
+      "candidate_versions": [
+        "0.2.14"
+      ],
+      "symbol": "_ZN10native_tls3imp18TlsStream$LT$S$GT$8shutdown17hea9c9f1e588d2cfeE",
+      "start": "0x17259c0",
+      "end": "0x1725b0f",
+      "length": 335,
+      "source_offset": 6652,
+      "target_sha256": "3fbd6fe2d71d5ea0d70c51f62793f0252f18db1aae87767a75de9300a94c9173",
+      "source_sha256": "8fa4922be43bd48850ec2b6da87f6051ecc7509926fe9cc41fa81e7325bc92c5",
+      "raw_equal_bytes": 245,
+      "masked_bytes": 24,
+      "unmasked_bytes": 311,
+      "residual_offsets": [
+        82,
+        89,
+        134,
+        139,
+        140,
+        141,
+        142,
+        143,
+        144,
+        145,
+        146,
+        147,
+        148,
+        149,
+        155,
+        156,
+        157,
+        158,
+        159,
+        160,
+        161,
+        162,
+        165,
+        166,
+        167,
+        168,
+        169,
+        170,
+        171,
+        172,
+        173,
+        174,
+        175,
+        176,
+        177,
+        178,
+        183,
+        184,
+        185,
+        188,
+        189,
+        190,
+        191,
+        192,
+        193,
+        194,
+        195,
+        196,
+        197,
+        198,
+        199,
+        200,
+        201,
+        202,
+        203,
+        204,
+        205,
+        206,
+        207,
+        208,
+        209,
+        214,
+        215,
+        216,
+        217,
+        218,
+        219
+      ],
+      "qualified": false,
+      "relocations": [
+        {
+          "offset": 22,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 69,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 135,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 179,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 210,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 326,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "control": null
+    }
+  ],
+  "locations": [
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x6400f50",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 274,
+      "column": 35,
+      "raw": "000000000000000041000000000000001201000023000000"
+    },
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x6401098",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 310,
+      "column": 5,
+      "raw": "000000000000000041000000000000003601000005000000"
+    },
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x64010b0",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 124,
+      "column": 13,
+      "raw": "000000000000000041000000000000007c0000000d000000"
+    },
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x64010c8",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 249,
+      "column": 1,
+      "raw": "00000000000000004100000000000000f900000001000000"
+    },
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x6401af0",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 363,
+      "column": 39,
+      "raw": "000000000000000041000000000000006b01000027000000"
+    },
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x6401b68",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 195,
+      "column": 17,
+      "raw": "00000000000000004100000000000000c300000011000000"
+    },
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x640a898",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 310,
+      "column": 5,
+      "raw": "000000000000000041000000000000003601000005000000"
+    },
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x640a8b0",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 249,
+      "column": 1,
+      "raw": "00000000000000004100000000000000f900000001000000"
+    },
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x640bc58",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 274,
+      "column": 35,
+      "raw": "000000000000000041000000000000001201000023000000"
+    },
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x640bee0",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 124,
+      "column": 13,
+      "raw": "000000000000000041000000000000007c0000000d000000"
+    },
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x640c0b8",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 363,
+      "column": 39,
+      "raw": "000000000000000041000000000000006b01000027000000"
+    },
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x640c0d0",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 195,
+      "column": 17,
+      "raw": "00000000000000004100000000000000c300000011000000"
+    },
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x642c290",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 274,
+      "column": 35,
+      "raw": "000000000000000041000000000000001201000023000000"
+    },
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x642d100",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 124,
+      "column": 13,
+      "raw": "000000000000000041000000000000007c0000000d000000"
+    },
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x642ded0",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 363,
+      "column": 39,
+      "raw": "000000000000000041000000000000006b01000027000000"
+    },
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x642dee8",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 195,
+      "column": 17,
+      "raw": "00000000000000004100000000000000c300000011000000"
+    },
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x64438b0",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 310,
+      "column": 5,
+      "raw": "000000000000000041000000000000003601000005000000"
+    },
+    {
+      "crate": "tokio-native-tls",
+      "location_va": "0x64438c8",
+      "path_va": "0x442f84",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/tokio-native-tls/src/lib.rs",
+      "line": 249,
+      "column": 1,
+      "raw": "00000000000000004100000000000000f900000001000000"
+    },
+    {
+      "crate": "native-tls",
+      "location_va": "0x64960b8",
+      "path_va": "0x44057f",
+      "path": "/home/ubuntu/hl/code_Mainnet/z_vendor/native-tls/src/imp/openssl.rs",
+      "line": 90,
+      "column": 10,
+      "raw": "000000000000000043000000000000005a0000000a000000"
+    }
+  ],
+  "location_lea_xrefs": [
+    {
+      "location_va": "0x64010b0",
+      "instruction_va": "0x14e2feb",
+      "fde_start": "0x14e2fb0",
+      "fde_end": "0x14e30c7",
+      "bytes": "488d15bee0f104",
+      "instruction": "lea rdx, [rip + 0x4f1e0be]"
+    },
+    {
+      "location_va": "0x64010b0",
+      "instruction_va": "0x14e31eb",
+      "fde_start": "0x14e3100",
+      "fde_end": "0x14e32d5",
+      "bytes": "488d15bedef104",
+      "instruction": "lea rdx, [rip + 0x4f1debe]"
+    },
+    {
+      "location_va": "0x64010b0",
+      "instruction_va": "0x14e339c",
+      "fde_start": "0x14e32e0",
+      "fde_end": "0x14e3472",
+      "bytes": "488d150dddf104",
+      "instruction": "lea rdx, [rip + 0x4f1dd0d]"
+    },
+    {
+      "location_va": "0x6400f50",
+      "instruction_va": "0x15d12f2",
+      "fde_start": "0x15d09e0",
+      "fde_end": "0x15d14eb",
+      "bytes": "488d1557fce204",
+      "instruction": "lea rdx, [rip + 0x4e2fc57]"
+    },
+    {
+      "location_va": "0x6401af0",
+      "instruction_va": "0x15d1337",
+      "fde_start": "0x15d09e0",
+      "fde_end": "0x15d14eb",
+      "bytes": "488d15b207e304",
+      "instruction": "lea rdx, [rip + 0x4e307b2]"
+    },
+    {
+      "location_va": "0x6401098",
+      "instruction_va": "0x15d1365",
+      "fde_start": "0x15d09e0",
+      "fde_end": "0x15d14eb",
+      "bytes": "488d3d2cfde204",
+      "instruction": "lea rdi, [rip + 0x4e2fd2c]"
+    },
+    {
+      "location_va": "0x6401098",
+      "instruction_va": "0x15d1374",
+      "fde_start": "0x15d09e0",
+      "fde_end": "0x15d14eb",
+      "bytes": "488d3d1dfde204",
+      "instruction": "lea rdi, [rip + 0x4e2fd1d]"
+    },
+    {
+      "location_va": "0x64010c8",
+      "instruction_va": "0x15d1383",
+      "fde_start": "0x15d09e0",
+      "fde_end": "0x15d14eb",
+      "bytes": "488d3d3efde204",
+      "instruction": "lea rdi, [rip + 0x4e2fd3e]"
+    },
+    {
+      "location_va": "0x64010c8",
+      "instruction_va": "0x15d1392",
+      "fde_start": "0x15d09e0",
+      "fde_end": "0x15d14eb",
+      "bytes": "488d3d2ffde204",
+      "instruction": "lea rdi, [rip + 0x4e2fd2f]"
+    },
+    {
+      "location_va": "0x6401b68",
+      "instruction_va": "0x15d25c1",
+      "fde_start": "0x15d2480",
+      "fde_end": "0x15d2626",
+      "bytes": "488d15a0f5e204",
+      "instruction": "lea rdx, [rip + 0x4e2f5a0]"
+    },
+    {
+      "location_va": "0x6401b68",
+      "instruction_va": "0x15d25dc",
+      "fde_start": "0x15d2480",
+      "fde_end": "0x15d2626",
+      "bytes": "488d1585f5e204",
+      "instruction": "lea rdx, [rip + 0x4e2f585]"
+    },
+    {
+      "location_va": "0x64010b0",
+      "instruction_va": "0x15d26a0",
+      "fde_start": "0x15d2630",
+      "fde_end": "0x15d26d9",
+      "bytes": "488d1509eae204",
+      "instruction": "lea rdx, [rip + 0x4e2ea09]"
+    },
+    {
+      "location_va": "0x640a898",
+      "instruction_va": "0x16d890d",
+      "fde_start": "0x16d82c0",
+      "fde_end": "0x16d8ad1",
+      "bytes": "488d3d841fd304",
+      "instruction": "lea rdi, [rip + 0x4d31f84]"
+    },
+    {
+      "location_va": "0x640a898",
+      "instruction_va": "0x16d8921",
+      "fde_start": "0x16d82c0",
+      "fde_end": "0x16d8ad1",
+      "bytes": "488d3d701fd304",
+      "instruction": "lea rdi, [rip + 0x4d31f70]"
+    },
+    {
+      "location_va": "0x640a8b0",
+      "instruction_va": "0x16d893e",
+      "fde_start": "0x16d82c0",
+      "fde_end": "0x16d8ad1",
+      "bytes": "488d3d6b1fd304",
+      "instruction": "lea rdi, [rip + 0x4d31f6b]"
+    },
+    {
+      "location_va": "0x640a8b0",
+      "instruction_va": "0x16d895b",
+      "fde_start": "0x16d82c0",
+      "fde_end": "0x16d8ad1",
+      "bytes": "488d3d4e1fd304",
+      "instruction": "lea rdi, [rip + 0x4d31f4e]"
+    },
+    {
+      "location_va": "0x640bc58",
+      "instruction_va": "0x16fd045",
+      "fde_start": "0x16fcf20",
+      "fde_end": "0x16fd057",
+      "bytes": "488d150cecd004",
+      "instruction": "lea rdx, [rip + 0x4d0ec0c]"
+    },
+    {
+      "location_va": "0x640bee0",
+      "instruction_va": "0x17034c0",
+      "fde_start": "0x1703450",
+      "fde_end": "0x17034f9",
+      "bytes": "488d15198ad004",
+      "instruction": "lea rdx, [rip + 0x4d08a19]"
+    },
+    {
+      "location_va": "0x640c0d0",
+      "instruction_va": "0x170362b",
+      "fde_start": "0x1703500",
+      "fde_end": "0x170368f",
+      "bytes": "488d159e8ad004",
+      "instruction": "lea rdx, [rip + 0x4d08a9e]"
+    },
+    {
+      "location_va": "0x640c0d0",
+      "instruction_va": "0x1703646",
+      "fde_start": "0x1703500",
+      "fde_end": "0x170368f",
+      "bytes": "488d15838ad004",
+      "instruction": "lea rdx, [rip + 0x4d08a83]"
+    },
+    {
+      "location_va": "0x640c0b8",
+      "instruction_va": "0x17061d1",
+      "fde_start": "0x1706070",
+      "fde_end": "0x17061e3",
+      "bytes": "488d15e05ed004",
+      "instruction": "lea rdx, [rip + 0x4d05ee0]"
+    },
+    {
+      "location_va": "0x640bee0",
+      "instruction_va": "0x174294b",
+      "fde_start": "0x1742910",
+      "fde_end": "0x1742a27",
+      "bytes": "488d158e95cc04",
+      "instruction": "lea rdx, [rip + 0x4cc958e]"
+    },
+    {
+      "location_va": "0x640bee0",
+      "instruction_va": "0x1742b4c",
+      "fde_start": "0x1742a60",
+      "fde_end": "0x1742c36",
+      "bytes": "488d158d93cc04",
+      "instruction": "lea rdx, [rip + 0x4cc938d]"
+    },
+    {
+      "location_va": "0x640bee0",
+      "instruction_va": "0x1742cfd",
+      "fde_start": "0x1742c40",
+      "fde_end": "0x1742dd3",
+      "bytes": "488d15dc91cc04",
+      "instruction": "lea rdx, [rip + 0x4cc91dc]"
+    },
+    {
+      "location_va": "0x642c290",
+      "instruction_va": "0x229bcc0",
+      "fde_start": "0x229bb90",
+      "fde_end": "0x229bcd2",
+      "bytes": "488d15c9051904",
+      "instruction": "lea rdx, [rip + 0x41905c9]"
+    },
+    {
+      "location_va": "0x642dee8",
+      "instruction_va": "0x22deac6",
+      "fde_start": "0x22de850",
+      "fde_end": "0x22deb1b",
+      "bytes": "488d151bf41404",
+      "instruction": "lea rdx, [rip + 0x414f41b]"
+    },
+    {
+      "location_va": "0x642dee8",
+      "instruction_va": "0x22deae1",
+      "fde_start": "0x22de850",
+      "fde_end": "0x22deb1b",
+      "bytes": "488d1500f41404",
+      "instruction": "lea rdx, [rip + 0x414f400]"
+    },
+    {
+      "location_va": "0x642d100",
+      "instruction_va": "0x22dee42",
+      "fde_start": "0x22dedd0",
+      "fde_end": "0x22dee69",
+      "bytes": "488d15b7e21404",
+      "instruction": "lea rdx, [rip + 0x414e2b7]"
+    },
+    {
+      "location_va": "0x642ded0",
+      "instruction_va": "0x2331bd0",
+      "fde_start": "0x2331a80",
+      "fde_end": "0x2331be2",
+      "bytes": "488d15f9c20f04",
+      "instruction": "lea rdx, [rip + 0x40fc2f9]"
+    },
+    {
+      "location_va": "0x64438b0",
+      "instruction_va": "0x294fbef",
+      "fde_start": "0x294f520",
+      "fde_end": "0x294fdc8",
+      "bytes": "488d3dba3caf03",
+      "instruction": "lea rdi, [rip + 0x3af3cba]"
+    },
+    {
+      "location_va": "0x64438b0",
+      "instruction_va": "0x294fc03",
+      "fde_start": "0x294f520",
+      "fde_end": "0x294fdc8",
+      "bytes": "488d3da63caf03",
+      "instruction": "lea rdi, [rip + 0x3af3ca6]"
+    },
+    {
+      "location_va": "0x64438c8",
+      "instruction_va": "0x294fc20",
+      "fde_start": "0x294f520",
+      "fde_end": "0x294fdc8",
+      "bytes": "488d3da13caf03",
+      "instruction": "lea rdi, [rip + 0x3af3ca1]"
+    },
+    {
+      "location_va": "0x64438c8",
+      "instruction_va": "0x294fc3d",
+      "fde_start": "0x294f520",
+      "fde_end": "0x294fdc8",
+      "bytes": "488d3d843caf03",
+      "instruction": "lea rdi, [rip + 0x3af3c84]"
+    },
+    {
+      "location_va": "0x642d100",
+      "instruction_va": "0x2a0d2db",
+      "fde_start": "0x2a0d2a0",
+      "fde_end": "0x2a0d3b7",
+      "bytes": "488d151efea103",
+      "instruction": "lea rdx, [rip + 0x3a1fe1e]"
+    },
+    {
+      "location_va": "0x642d100",
+      "instruction_va": "0x2a0d4dc",
+      "fde_start": "0x2a0d3f0",
+      "fde_end": "0x2a0d5c6",
+      "bytes": "488d151dfca103",
+      "instruction": "lea rdx, [rip + 0x3a1fc1d]"
+    },
+    {
+      "location_va": "0x642d100",
+      "instruction_va": "0x2a0d68d",
+      "fde_start": "0x2a0d5d0",
+      "fde_end": "0x2a0d763",
+      "bytes": "488d156cfaa103",
+      "instruction": "lea rdx, [rip + 0x3a1fa6c]"
+    },
+    {
+      "location_va": "0x64960b8",
+      "instruction_va": "0x475c765",
+      "fde_start": "0x475c2e0",
+      "fde_end": "0x475c7f1",
+      "bytes": "4c8d054c99d301",
+      "instruction": "lea r8, [rip + 0x1d3994c]"
+    }
+  ],
+  "version_status": {
+    "native-tls": "0.2.14 is a compatible candidate for selected bodies, exact version unresolved",
+    "tokio-native-tls": "0.3.1 is a compatible candidate for selected bodies, exact version unresolved"
+  },
+  "summary": {
+    "bodies": 14,
+    "qualified": 11,
+    "raw_equal": 0,
+    "unmatched": 3,
+    "location_records": 19
+  }
+}
