@@ -1119,3 +1119,119 @@ fn wrapped_staking_links_keep_tag_positions_and_only_visited_payload_streams() {
         );
     }
 }
+
+#[test]
+fn all_five_map_iterators_visit_left_separator_right_in_the_same_order_as_ring_rows() {
+    // slot, field, row bytes, tree parent, keys, values, edge tag, child array
+    for (slot, base, stride, parent, keys, values, tag, children) in [
+        (49, 0x4138, 32, 0, 0x60, 8, 0x13c, 0x140),
+        (19, 0x3f88, 48, 0, 0x110, 8, 0x1ec, 0x1f0),
+        (21, 0x3fa8, 48, 0, 0x110, 8, 0x1ec, 0x1f0),
+        (34, 0x3ff8, 56, 0x160, 0x168, 0, 0x244, 0x248),
+        (40, 0x40a0, 41, 0, 8, 0xe8, 0xe4, 0x1d0),
+    ] {
+        let mut image = compact_image();
+        let mut ring = vec![0u8; stride * 11];
+        let mut names = Vec::new();
+        for (i, record) in ring.chunks_exact_mut(stride).enumerate() {
+            let u = i as u64;
+            record[..20].fill(i as u8 + 1);
+            match slot {
+                49 => record[24..32].copy_from_slice(&(u + 42).to_le_bytes()),
+                19 => {
+                    record[24..32].copy_from_slice(&1u64.to_le_bytes());
+                    record[32..40].copy_from_slice(&(100 + u).to_le_bytes());
+                    record[40..48].copy_from_slice(&1u64.to_le_bytes());
+                    names.push((100 + u, [b'A' + i as u8]));
+                }
+                21 => {
+                    record[24..32].copy_from_slice(&(u + 14).to_le_bytes());
+                    if i % 2 == 0 {
+                        put_clock(record, 32, 1970, 1, i as u32, 0);
+                    }
+                }
+                34 => {
+                    record[24..32].copy_from_slice(&(u + 67).to_le_bytes());
+                    record[32..40].copy_from_slice(&(u + 21).to_le_bytes());
+                    put_clock(record, 40, 1970, 1, i as u32, 73);
+                    record[52] = (i % 2) as u8;
+                }
+                40 => {
+                    record[20] = (i % 3) as u8;
+                    record[21..41].fill(i as u8 + 20);
+                }
+                _ => unreachable!(),
+            }
+        }
+        let offset = if slot == 40 { 20 } else { 24 };
+        let width = stride - offset;
+        let make_node = |first: usize, len: usize, child: Option<u16>| {
+            let mut node = vec![0x7d; children + if child.is_none() { 16 } else { 0 }];
+            node[parent..parent + 8].copy_from_slice(&u64::from(child.is_some()).to_le_bytes());
+            if let Some(edge) = child {
+                node[tag..tag + 2].copy_from_slice(&edge.to_le_bytes());
+            } else {
+                node[children..children + 8].copy_from_slice(&2u64.to_le_bytes());
+                node[children + 8..].copy_from_slice(&3u64.to_le_bytes());
+            }
+            node[tag + 2..tag + 4].copy_from_slice(&(len as u16).to_le_bytes());
+            for i in 0..len {
+                let entry = &ring[(first + i) * stride..(first + i + 1) * stride];
+                node[keys + i * 20..keys + (i + 1) * 20].copy_from_slice(&entry[..20]);
+                node[values + i * width..values + (i + 1) * width]
+                    .copy_from_slice(&entry[offset..]);
+            }
+            node
+        };
+        let root = make_node(5, 1, None);
+        let left = make_node(0, 5, Some(0));
+        let right = make_node(6, 5, Some(1));
+        let read = |image: &[u8], root: &[u8], right: &[u8]| {
+            let mut inputs = vec![
+                (1, root),
+                (2, left.as_slice()),
+                (3, right),
+                (4, ring.as_slice()),
+            ];
+            inputs.extend(names.iter().map(|(key, bytes)| (*key, bytes.as_slice())));
+            with_buffers(image, &inputs)
+        };
+        map_descriptor(&mut image, base, 11, 4, 0, 11);
+        let expected = read(&image, &root, &right);
+        captured(&expected, slot);
+        map_descriptor(&mut image, base, 1 << 63, 1, 1, 11);
+        assert_eq!(read(&image, &root, &right), expected, "slot {slot}");
+        assert!(
+            with_buffers(&image, &[])
+                .slots()
+                .nth(slot)
+                .unwrap()
+                .capture
+                .is_none()
+        );
+
+        // Failing on the last subtree must discard the earlier streams.
+        let missing = |report: Node115RootReport| {
+            assert!(report.slots().nth(slot).unwrap().capture.is_none())
+        };
+        missing(read(&image, &root, &right[..children - 1]));
+        missing(read(&image, &root[..children + 15], &right));
+        for at in [tag, parent, tag + 2, keys] {
+            let mut bad = right.clone();
+            bad[at] = 0;
+            if at == keys {
+                bad[keys..keys + 20].copy_from_slice(&left[keys..keys + 20]);
+            }
+            missing(read(&image, &root, &bad));
+        }
+        for pointer in [0u64, 1, 2, 90] {
+            let mut bad = root.clone();
+            bad[children + 8..].copy_from_slice(&pointer.to_le_bytes());
+            missing(read(&image, &bad, &right));
+        }
+        for (height, count) in [(1, 10), (1, 12), (u64::MAX, 11), (1, u64::MAX)] {
+            map_descriptor(&mut image, base, 1 << 63, 1, height, count);
+            missing(read(&image, &root, &right));
+        }
+    }
+}
