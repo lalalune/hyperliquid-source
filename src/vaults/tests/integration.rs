@@ -900,3 +900,20 @@ fn vault_lifecycle_0x44ae320_0x44aad40_0x44abfb0_match_node115_constants() {
     // Small vault ($150 total, 100% leader): leader must keep $100 floor -> $50 withdrawable.
     assert_eq!(max_withdrawable_for_user(150_000_000, 1.0, true), 50_000_000);
 }
+
+#[test]
+fn max_withdrawable_share_above_one_is_capped_at_total_equity() {
+    use vaults::lifecycle::max_withdrawable_for_user;
+
+    // A follower weight above 100% must not withdraw more than the vault
+    // holds: share 2.0 on $1,000 of equity caps at the full $1,000, the
+    // same as a 100% share, instead of reporting $2,000 withdrawable.
+    assert_eq!(max_withdrawable_for_user(1_000_000_000, 2.0, false), 1_000_000_000);
+    assert_eq!(max_withdrawable_for_user(1_000_000_000, 1.0, false), 1_000_000_000);
+    // Leader arm: share 2.0 behaves as 100%, so only the $100 minimum
+    // remaining is reserved ($1,000 - $100 = $900), not $2,000 - $100.
+    assert_eq!(max_withdrawable_for_user(1_000_000_000, 2.0, true), 900_000_000);
+    assert_eq!(max_withdrawable_for_user(1_000_000_000, 1.0, true), 900_000_000);
+    // Ordinary shares are unchanged.
+    assert_eq!(max_withdrawable_for_user(1_000_000_000, 0.25, false), 250_000_000);
+}
