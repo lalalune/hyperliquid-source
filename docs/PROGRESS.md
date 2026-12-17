@@ -16,7 +16,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 23,255 | 111 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 36,486 | 139 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 226,736 | 671 |
-| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 171,536 | 179 |
+| [Action dispatch and handlers](COMPONENTS.md#action-dispatch) | 3/4 | 75% | 180,126 | 181 |
 | [Exchange orchestration](COMPONENTS.md#exchange) | 3/4 | 75% | 55,010 | 283 |
 | [Order books and matching](COMPONENTS.md#orderbook) | 3/4 | 75% | 111,830 | 421 |
 | [Clearinghouses and risk](COMPONENTS.md#risk) | 3/4 | 75% | 114,281 | 516 |
@@ -59,8 +59,6 @@ Both complete source and target extents are authenticated. These candidates have
 | --- | --- | ---: | ---: | --- |
 | node115: Consensus signing write_tree (0x51ff790) | consensus | 781 | 763 | Unmatched; no aligned-byte comparison |
 | node115: Consensus signing write_set (0x542d2c0) | consensus | 721 | 703 | Unmatched; no aligned-byte comparison |
-| node115: Action dispatch direct router at 0x2bdbaa0 | action-dispatch | 4,293 | 4,173 | Unmatched; no aligned-byte comparison |
-| node115: Action dispatch timed router at 0x55f99b0 | action-dispatch | 4,297 | 4,177 | Unmatched; no aligned-byte comparison |
 | node115: action-dispatch token and pair freeze check | action-dispatch | 1,019 | 953 | Unmatched; no aligned-byte comparison |
 | node115: Consensus signing tree_size (0x5200190) | consensus | 761 | 743 | Unmatched; no aligned-byte comparison |
 | node115: Consensus signing set_size (0x542d860) | consensus | 676 | 658 | Unmatched; no aligned-byte comparison |
@@ -90,9 +88,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 30,235,978/83,719,936 bytes (36.11562%). Raw-equal positions: 29,772,604/83,719,936 (35.56214%). Whole ELF reproduced: no.
+Compared .text: 30,244,568/83,719,936 bytes (36.12589%). Raw-equal positions: 29,780,472/83,719,936 (35.57154%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 78,923 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 78,925 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -62905,6 +62903,8 @@ Of 135,313 node #115 unwind-index entries, 78,923 start at the address of a comp
 | [Storage _RNvXsq_NtCslNYArtu3iFV_5alloc6stringNtB5_6StringNtNtCsgEmfK2I1SDS_4core3fmt7Display3fmt (0x1696190)](../research/work-items/RE-009-node115-owned-dir-lifetime/records.json) | `0x1696190..0x16961a4` | sysroot-crate rebuild | 16/20 (80.00%) |
 | [Storage _ZN4core3ptr55drop_in_place$LT$dir_lifetime..singleton..Singleton$GT$17hf9d5788dcbf5b87eE (0x1696730)](../research/work-items/RE-009-node115-owned-dir-lifetime/records.json) | `0x1696730..0x169677f` | sysroot-crate rebuild | 63/79 (79.75%) |
 | [Action dispatch central router at 0x2bda7c0](../research/work-items/RE-010-node115-dispatch-switches/central-layout/offline.log) | `0x2bda7c0..0x2bdb225` | first-party rebuild | 2,661/2,661 (100.00%) |
+| [Action dispatch direct router at 0x2bdbaa0](../research/work-items/RE-010-node115-router-mode-guard/records.json) | `0x2bdbaa0..0x2bdcb65` | first-party rebuild | 3,921/4,293 (91.33%) |
+| [Action dispatch timed router at 0x55f99b0](../research/work-items/RE-010-node115-router-mode-guard/records.json) | `0x55f99b0..0x55faa79` | first-party rebuild | 3,947/4,297 (91.85%) |
 | [Exchange nonce admission with counters at +0x16b0/+0x16b8 (ABI probe, contracted callees)](../research/work-items/RE-010-node115-exchange-transitions/bindings.json) | `0x560dbb0..0x560dc99` | first-party clean-room rebuild | 227/233 (97.42%) |
 | [Traffic map mutex default (0x4780920)](../research/work-items/RE-002-node115-tokio-tcp-counters-link/linked-comparison.json) | `0x4780920..0x4780981` | Rust TCP stream counters | 97/97 (100.00%) |
 | [Compression map mutex default (0x47834c0)](../research/work-items/RE-002-node115-tokio-tcp-counters-link/linked-comparison.json) | `0x47834c0..0x4783521` | Rust TCP stream counters | 97/97 (100.00%) |
