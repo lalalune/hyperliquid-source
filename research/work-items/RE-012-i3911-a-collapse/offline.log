@@ -1,0 +1,59 @@
+rustc 1.95.0 (59807616e 2026-04-14)
+binary: rustc
+commit-hash: 59807616e1fa2540724bfbac14d7976d7e4a3860
+commit-date: 2026-04-14
+host: x86_64-unknown-linux-gnu
+release: 1.95.0
+LLVM version: 22.1.2
+verify_collapse.py --units 4
+RE-012-i3911-a-collapse a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x477c6b0 450 bytes, 434 raw equal
+137 bcmp 0x64df9f8 bcmp
+217 _rjem_sdallocx 0x64df4a0 104193584
+339 bcmp 0x64df9f8 bcmp
+417 _rjem_sdallocx 0x64df4a0 104193584
+verify_collapse.py --units 16
+RE-012-i3911-a-collapse a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301
+0x477c6b0 450 bytes, 434 raw equal
+137 bcmp 0x64df9f8 bcmp
+217 _rjem_sdallocx 0x64df4a0 104193584
+339 bcmp 0x64df9f8 bcmp
+417 _rjem_sdallocx 0x64df4a0 104193584
+test_byte_and_reference_corruption (test_transport_a_collapse_115.Collapse.test_byte_and_reference_corruption) ... ok
+test_exact_fde_and_caller (test_transport_a_collapse_115.Collapse.test_exact_fde_and_caller) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.296s
+
+OK
+net-utils --features channels,rate-files,profiled-lock
+test rw_lock::tests::delay_report_collisions_follow_small_drain_order ... ok
+test rw_lock::tests::delay_report_compares_full_byte_keys_and_preserves_winner_bits ... ok
+test rw_lock::tests::delay_report_compacts_entire_runs_including_owned_keys ... ok
+test rw_lock::tests::delay_report_keys_format_only_caller_locations ... ok
+test rw_lock::tests::delay_report_sorts_distinct_keys_across_the_dispatch_boundary ... ok
+test rw_lock::tests::delay_report_keeps_the_last_drained_payload_at_21_sites ... ok
+test result: ok. 72 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
