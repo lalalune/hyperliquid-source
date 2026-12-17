@@ -705,3 +705,32 @@ impl NonValidatorStartup {
         .await
     }
 }
+
+#[cfg(unix)]
+impl<L> NonValidatorGossip<L> {
+    /// Admit a successfully materialized checkpoint. At #115 0x2af4772
+    /// the local-state future receives the selected gossip configuration,
+    /// even though mode 2 supplied no explicit roots to the selector.
+    /// Query and wait are offline boundaries. The plan captures the roots
+    /// once, after the freeze check and before any retries.
+    pub fn check_checkpoint(
+        &self,
+        checkpoint: &mut node_runtime::LocalAbciCheckpoint,
+        age: std::time::Duration,
+        query: impl FnMut(
+            std::net::Ipv4Addr,
+            std::time::Duration,
+        ) -> Result<Option<net_utils::GossipStatus>, node_runtime::NodeError>,
+        wait: impl FnMut(std::time::Duration) -> Result<(), node_runtime::NodeError>,
+    ) -> Result<node_runtime::LocalStateDecision, node_runtime::NodeError> {
+        use node_runtime::gossip_config::GossipStartup;
+        let config = match &self.gossip {
+            GossipStartup::Fixed(config) => config,
+            GossipStartup::Override(file) => file.current(),
+        };
+        let plan = checkpoint.prepare(age, Some(&config.root_node_ips), || {
+            unreachable!("mode 2 always supplies a gossip configuration")
+        });
+        plan.resolve(query, wait)
+    }
+}

@@ -350,3 +350,146 @@ fn decimal_rejections_do_not_replace_an_earlier_index() {
     );
     assert_eq!((row.last, row.active), (0, 4));
 }
+
+#[cfg(unix)]
+mod checkpoint {
+    use super::*;
+    use net_utils::{GossipStatus, Hardfork};
+    use node_runtime::{LocalAbciCheckpoint, LocalStateDecision};
+    use std::task::{Context, Poll, Waker};
+    use std::time::Duration;
+
+    fn restored() -> LocalAbciCheckpoint {
+        LocalAbciCheckpoint {
+            height: 91,
+            round: 23,
+            hardfork_height: 11,
+            hardfork: Hardfork {
+                version: 7,
+                round: 5,
+            },
+            scheduled_freeze_height: None,
+        }
+    }
+
+    fn startup(chain: &str, directory: &std::path::Path) -> hl_node::cli::NonValidatorGossip<u8> {
+        let future = command(chain, "run-non-validator")
+            .prepare_non_validator(|_| Ok(GossipArtifact::default()))
+            .unwrap()
+            .unwrap()
+            .bind_and_resolve(directory, |_| std::future::ready(29));
+        let Poll::Ready(Ok(ready)) =
+            std::pin::pin!(future).poll(&mut Context::from_waker(Waker::noop()))
+        else {
+            panic!("expected selected roots");
+        };
+        ready
+    }
+
+    #[test]
+    fn root_deadline_and_freeze_are_applied_once_before_retries() {
+        let dir = std::env::temp_dir().join(format!("mode2-fixed-{}", std::process::id()));
+        assert!(!dir.exists());
+        let ready = startup("Testnet", &dir);
+        for (freeze, seconds) in [(None, 540), (Some(92), 540), (Some(91), 840)] {
+            for nanos in [0, 1] {
+                let mut state = restored();
+                state.scheduled_freeze_height = freeze;
+                let mut calls = Vec::new();
+                let mut waits = Vec::new();
+                let decision = ready
+                    .check_checkpoint(
+                        &mut state,
+                        Duration::new(seconds, nanos),
+                        |ip, timeout| {
+                            assert_eq!(timeout, Duration::from_secs(10));
+                            calls.push(ip.octets());
+                            match calls.len() {
+                                1 => Err(NodeError::Config("timeout".into())),
+                                2..=4 => Ok(Some(GossipStatus {
+                                    latest_height: if calls.len() == 2 { 20091 } else { 20090 },
+                                    hardfork_height: 91,
+                                    hardfork: Hardfork {
+                                        version: 8,
+                                        round: 23,
+                                    },
+                                    latest_consensus_round: None,
+                                })),
+                                _ => panic!("unexpected extra retry"),
+                            }
+                        },
+                        |delay| {
+                            waits.push(delay);
+                            Ok(())
+                        },
+                    )
+                    .unwrap();
+                if nanos == 0 {
+                    assert!(calls.is_empty() && waits.is_empty());
+                } else {
+                    assert_eq!(calls, [[13, 231, 133, 202], [54, 249, 160, 165]].repeat(2));
+                    assert_eq!(waits, [Duration::from_secs(2)]);
+                }
+                assert_eq!(
+                    decision,
+                    if nanos == 0 || freeze == Some(91) {
+                        LocalStateDecision::UseLocal
+                    } else {
+                        LocalStateDecision::StaleHardfork
+                    }
+                );
+                if freeze == Some(91) {
+                    assert_eq!(
+                        (
+                            state.hardfork.version,
+                            state.hardfork.round,
+                            state.hardfork_height,
+                            state.scheduled_freeze_height
+                        ),
+                        (8, 23, 91, None)
+                    );
+                }
+            }
+        }
+        assert_eq!(ready.listener, 29);
+    }
+
+    #[test]
+    fn selected_override_survives_file_removal_and_wait_interruption() {
+        let dir = std::env::temp_dir().join(format!("mode2-status-{}", std::process::id()));
+        std::fs::create_dir(&dir).unwrap();
+        let path = dir.join("override_gossip_config.json");
+        std::fs::write(
+            &path,
+            br#"{"root_node_ips":[{"Ip":"192.0.2.41"}],"try_new_peers":false,"chain":"Mainnet"}"#,
+        )
+        .unwrap();
+        let ready = startup("Mainnet", &dir);
+        std::fs::remove_file(path).unwrap();
+        std::fs::remove_dir(dir).unwrap();
+        for available in [false, true] {
+            let result = ready.check_checkpoint(
+                &mut restored(),
+                Duration::from_secs(541),
+                |ip, _| {
+                    assert_eq!(ip.octets(), [192, 0, 2, 41]);
+                    Ok(available.then_some(GossipStatus {
+                        latest_height: 20091,
+                        hardfork_height: 92,
+                        hardfork: restored().hardfork,
+                        latest_consensus_round: None,
+                    }))
+                },
+                |_| Err(NodeError::Config("interrupted".into())),
+            );
+            assert_eq!(
+                result,
+                if available {
+                    Ok(LocalStateDecision::StaleTooFarBehind)
+                } else {
+                    Err(NodeError::Config("interrupted".into()))
+                }
+            );
+        }
+    }
+}
