@@ -118,6 +118,7 @@ def test_cleanup_before_allocation_only_releases():
     assert events == [("release",), ("resume",)]
 
 
+
 def test_null_inputs_raise():
     try:
         adapter(Out("o"), None, _x(), [1], None, [])
@@ -233,6 +234,25 @@ def test_short_key_stops_before_allocation():
     raise AssertionError("short key must raise")
 
 
+def test_key_sized_x_short_of_blob_refused_before_mutation():
+    # 25 <= len(X) < 32 fits the 25-byte key but not the builder's
+    # 32-byte blob copy; it must be refused with the slot untouched
+    # and nothing allocated, not after the key copy.
+    slot = CacheSlot()
+    events = []
+    y = [5]
+    try:
+        cache_ensure(Out("o"), slot, 7, b"x" * 28, y, None, events)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("28-byte X must raise")
+    assert events == [("acquire",)]
+    assert slot.key == bytearray(25)
+    assert slot.record is None and slot.present == 0
+    assert y == [5]
+
+
 def test_cache_call_sites_and_exception_tables():
     import hashlib
     import struct
@@ -290,3 +310,26 @@ def test_native_width_exactness():
     out = Out("o")
     adapter(out, holder, [1, 2, 3], [True], None, [])
     assert out.writes[0x00] == ("dword", 11)
+
+
+def test_null_qword_record_takes_fresh_path():
+    # Slot +0x60 is a pointer qword: a plain 0 (or 2**64 wrapping
+    # to it) is the null record that builds/installs/notifies,
+    # exactly like None, not the cached arm. A null-qword owned
+    # allocation likewise frees nothing in cleanup.
+    for null_qword in (0, 2 ** 64):
+        holder = _fresh_holder()
+        holder.cache.record = null_qword
+        out = Out("o")
+        calls = []
+        events = []
+        adapter(out, holder, _x(), [7],
+                lambda o, r: calls.append(r), events)
+        assert out.writes == {}
+        assert holder.cache.record is not null_qword
+        assert holder.cache.present == 1
+        assert calls == [holder.cache.record]
+        assert ("alloc", 0x30) in events
+        events = []
+        cleanup(null_qword, events)
+        assert events == [("release",), ("resume",)], events
