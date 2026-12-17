@@ -28,7 +28,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Staking and validator lifecycle](COMPONENTS.md#staking) | 3/4 | 75% | 151,546 | 428 |
 | [DEX registry](COMPONENTS.md#dex-registry) | 3/4 | 75% | 186,479 | 363 |
 | [Remaining L1 state helpers](COMPONENTS.md#l1-shared) | 3/4 | 75% | 21,623 | 95 |
-| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 55,031 | 174 |
+| [Info API](COMPONENTS.md#info-api) | 3/4 | 75% | 57,514 | 179 |
 | [EVM JSON-RPC](COMPONENTS.md#evm-rpc) | 3/4 | 75% | 14,779 | 25 |
 | [Global configuration](COMPONENTS.md#constants) | 3/4 | 75% | 34,143 | 57 |
 
@@ -44,7 +44,7 @@ reconstruction. Published artifacts and bitcode alone do not prove a source buil
 | --- | --- | ---: | ---: | ---: |
 | node115 | compiler-builtins | 2,905/2,905 (100.00%) | 17/17 (100.00%) | 17/17 (100.00%) |
 | node115 | native-libraries | 7,132,652/7,132,652 (100.00%) | 12,346/12,346 (100.00%) | 12,346/12,346 (100.00%) |
-| node115 | rust-alloc | 4,888,960/4,955,944 (98.65%) | 4,160/7,376 (56.40%) | 7,376/7,376 (100.00%) |
+| node115 | rust-alloc | 4,889,697/4,956,744 (98.65%) | 4,160/7,377 (56.39%) | 7,377/7,377 (100.00%) |
 | node115 | rust-core | 4,975,814/5,036,035 (98.80%) | 7,702/11,793 (65.31%) | 11,793/11,793 (100.00%) |
 | node115 | rust-std | 443,015/455,942 (97.16%) | 559/1,056 (52.94%) | 1,056/1,056 (100.00%) |
 | node115 | socket2 | 454/454 (100.00%) | 2/2 (100.00%) | 2/2 (100.00%) |
@@ -76,9 +76,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 32,277,302/83,719,936 bytes (38.55390%). Raw-equal positions: 31,676,991/83,719,936 (37.83686%). Whole ELF reproduced: no.
+Compared .text: 32,280,585/83,719,936 bytes (38.55782%). Raw-equal positions: 31,679,984/83,719,936 (37.84043%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 83,298 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 83,304 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -83399,5 +83399,11 @@ Of 135,313 node #115 unwind-index entries, 83,298 start at the address of a comp
 | [JSON line writer, one per record type (0x50e7970)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e7970..0x50e7af4` | first-party clean-room rebuild | 347/388 (89.43%) |
 | [JSON line writer, one per record type (0x50e7b00)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e7b00..0x50e7c84` | first-party clean-room rebuild | 347/388 (89.43%) |
 | [JSON line writer, one per record type (0x50e91b0)](../research/work-items/RE-012-node115-json-line-writer/records.json) | `0x50e91b0..0x50e9334` | first-party clean-room rebuild | 347/388 (89.43%) |
+| [alloc (rustc-1.95.0-sysroot) Vec<(K, V)>::from_iter(btree_map::IntoIter<K, V>) (20-byte key, 88-byte value owning two byte buffers) called from c_staking_validator_lifecycle [layout-equivalent type parameters; original node types unknown]](../research/work-items/RE-008-node115-lifecycle-vec-from-btree-iter/records.json) | `0x3db1470..0x3db1790` | sysroot-crate rebuild | 737/800 (92.12%) |
+| [Position row builder](../research/work-items/RE-015-node115-info-api-identity-batch-3/records.json) | `0x514d080..0x514d953` | first-party clean-room rebuild | 2,071/2,259 (91.68%) |
+| [info_server save_l4_snapshots Order176 clone helper (0x2785d10)](../research/work-items/RE-012-i3921-save-l4-wrappers-and-ctor/records.json) | `0x2785d10..0x2785d24` | first-party clean-room rebuild | 16/20 (80.00%) |
+| [info_server save_l4_snapshots Order168 clone helper (0x2774990)](../research/work-items/RE-012-i3921-save-l4-wrappers-and-ctor/records.json) | `0x2774990..0x27749a4` | first-party clean-room rebuild | 16/20 (80.00%) |
+| [info_server save_l4_snapshots drop_in_place::<L1Map<Key, Val>> (0x2776b70)](../research/work-items/RE-012-i3921-save-l4-wrappers-and-ctor/records.json) | `0x2776b70..0x2776bde` | first-party clean-room rebuild | 90/110 (81.82%) |
+| [info_server abci_state_info_handler Box::pin future ctor for 0x29780e0 (0x2978090)](../research/work-items/RE-012-i3921-save-l4-wrappers-and-ctor/records.json) | `0x2978090..0x29780da` | first-party clean-room rebuild | 63/74 (85.14%) |
 
 The window list is not a function census. Data, calls, ABI, relocations and whole-program behavior remain acceptance requirements.
