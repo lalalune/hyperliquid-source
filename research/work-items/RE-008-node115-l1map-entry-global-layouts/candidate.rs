@@ -41,26 +41,28 @@ pub fn g_p20_q4_b(m: &mut L1Map<([u8; 20], u64), [u64; 4]>, k: &([u8; 20], u64),
 }
 
 #[unsafe(no_mangle)]
-pub fn g_u32_u8_a(m: &mut L1Map<u32, u8>, k: &u32, v: &u8) {
+pub fn g_u32_u8_a(m: &mut L1Map<u32, E3>, k: &u32, v: &E3) {
     *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
 }
 
 #[unsafe(no_mangle)]
-pub fn g_u32_u8_b(m: &mut L1Map<u32, u8>, k: &u32, v: &u8) -> usize {
+pub fn g_u32_u8_b(m: &mut L1Map<u32, E3>, k: &u32, v: &E3) -> usize {
     let _ = m.entry(k.clone()).or_insert(v.clone());
     m.len()
 }
 
 #[unsafe(no_mangle)]
-pub fn g_u64_q8_a(m: &mut L1Map<u64, [u64; 8]>, k: &u64, v: &[u64; 8]) {
+pub fn g_u64_q8_a(m: &mut L1Map<u64, W>, k: &u64, v: &W) {
     *m.entry(k.clone()).or_insert(v.clone()) = v.clone();
 }
 
 #[unsafe(no_mangle)]
-pub fn g_u64_q8_b(m: &mut L1Map<u64, [u64; 8]>, k: &u64, v: &[u64; 8]) -> usize {
+pub fn g_u64_q8_b(m: &mut L1Map<u64, W>, k: &u64, v: &W) -> usize {
     let _ = m.entry(k.clone()).or_insert(v.clone());
     m.len()
 }
 
 /// Links the upstream crate (bridge.rs), whose driftsort_main the downstream BTreeMap::from_iter reuses.
 pub use bridge::up;
+
+use bridge::{W, E3};
