@@ -1,0 +1,2946 @@
+{
+  "schema_version": 1,
+  "target": "artifacts/node/115/hl-node",
+  "target_sha256": "a6e2897cd051213d004802deca416e8eca62b7a8278fa39f249e98c3867b5301",
+  "toolchain": "rustc 1.95.0 (59807616e 2026-04-14)",
+  "profile": "opt-level=3, overflow-checks=true, lto=\"thin\", workspace rlib+bin, tikv-jemallocator=0.6.0",
+  "component": "foundation",
+  "dependency": "vendored-crates",
+  "window_prefix": "node115-i8595-is-",
+  "window_count": 26,
+  "raw_equal_windows": 0,
+  "tls_relaxed_windows": 0,
+  "location_proven_windows": 26,
+  "rejected_first_party_location": 0,
+  "total_bytes": 19164,
+  "raw_equal_bytes": 17819,
+  "unique_bodies": 18,
+  "bodies_sha256": "c20c104fc3d82cb7b34b441b0e744b283ef3062703e67525c9649ed1a61bdb0b",
+  "by_crate": {
+    "icu_normalizer": {
+      "windows": 7,
+      "bytes": 6741
+    },
+    "idna": {
+      "windows": 2,
+      "bytes": 2802
+    },
+    "impl-serde": {
+      "windows": 5,
+      "bytes": 1650
+    },
+    "smallvec": {
+      "windows": 12,
+      "bytes": 7971
+    }
+  },
+  "records": [
+    {
+      "id": "node115-i8595-is-2631490",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:impl-serde",
+      "crate": "impl-serde",
+      "crate_version": "0.4.0",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 40047760,
+      "end": 40048090,
+      "bytes": 330,
+      "raw_equal": false,
+      "raw_equal_bytes": 294,
+      "relocation_qualified": true,
+      "target_body_sha256": "201f9bd85806f96885aea5e615d00c4cb7db286c6f8d30d8c4e10316e38bb3f2",
+      "source_symbol": "_ZN10impl_serde9serialize14serialize_uint17hdbf5cd1f54bc57ebE",
+      "source_body_sha256": "da9e5117c7c932daeadfdb7751e3dd0f5ad46f6cc4691ef0fbe908cd25ef9c92",
+      "source_offset": 0,
+      "source_body_len": 330,
+      "relocations": [
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 146,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 217,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 272,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/impl-serde/src/serialize.rs:170"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-26315e0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:impl-serde",
+      "crate": "impl-serde",
+      "crate_version": "0.4.0",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 40048096,
+      "end": 40048426,
+      "bytes": 330,
+      "raw_equal": false,
+      "raw_equal_bytes": 294,
+      "relocation_qualified": true,
+      "target_body_sha256": "a2e9c2fcda70ceea52beca9d012548362e540b3d6c87ca368d33d70a402e374b",
+      "source_symbol": "_ZN10impl_serde9serialize14serialize_uint17hdbf5cd1f54bc57ebE",
+      "source_body_sha256": "da9e5117c7c932daeadfdb7751e3dd0f5ad46f6cc4691ef0fbe908cd25ef9c92",
+      "source_offset": 0,
+      "source_body_len": 330,
+      "relocations": [
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 146,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 217,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 272,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/impl-serde/src/serialize.rs:170"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2e9d100",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:icu_normalizer",
+      "crate": "icu_normalizer",
+      "crate_version": "1.5.0",
+      "license": "Unicode-3.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48877824,
+      "end": 48878032,
+      "bytes": 208,
+      "raw_equal": false,
+      "raw_equal_bytes": 199,
+      "relocation_qualified": true,
+      "target_body_sha256": "bdf9b54cf890865518613fdbe1abd3de7dfd3d2fdbb1dab1ced9caf46a7ea842",
+      "source_symbol": "_ZN14icu_normalizer22Decomposition$LT$I$GT$31attach_supplementary_trie_value17h734f85cd650722c4E",
+      "source_body_sha256": "1384dc451f29d30bb4960f7674b3d8a622a0d4b6568a38b0110f42275edf2fd1",
+      "source_offset": 330,
+      "source_body_len": 208,
+      "relocations": [
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/icu_collections/src/codepointtrie/cptrie.rs:243"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea3bb0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:idna",
+      "crate": "idna",
+      "crate_version": "1.0.3",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48905136,
+      "end": 48906533,
+      "bytes": 1397,
+      "raw_equal": false,
+      "raw_equal_bytes": 1317,
+      "relocation_qualified": true,
+      "target_body_sha256": "e8013d8b8ef82209fcbfc4b02b5ff04c489fb43abe405865f233e94b808b0adb",
+      "source_symbol": "_ZN4idna8punycode7Decoder6decode17hd086149fa739f20cE",
+      "source_body_sha256": "b8700b4b814637b8f80ce8a54e93f97b1ecf6e15d08e2c4444257c8165e20f2c",
+      "source_offset": 538,
+      "source_body_len": 1397,
+      "relocations": [
+        {
+          "offset": 1063,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1211,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1261,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1267,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1274,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1280,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1287,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1293,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1300,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1306,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1313,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1319,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1326,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1332,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1339,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1345,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1352,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1358,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1365,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1371,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1388,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:217",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:226",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:233",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:247",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:261",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:37",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:39",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1124"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea4130",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:idna",
+      "crate": "idna",
+      "crate_version": "1.0.3",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48906544,
+      "end": 48907949,
+      "bytes": 1405,
+      "raw_equal": false,
+      "raw_equal_bytes": 1325,
+      "relocation_qualified": true,
+      "target_body_sha256": "cced3533dada4922aca373b5191f364f0e9c35dff25562d6f0af700cfd3f27d7",
+      "source_symbol": "_ZN4idna8punycode7Decoder6decode17hb0751283764edebdE",
+      "source_body_sha256": "b7552442e0b7acde5540e1d641c9858b9d593b805f0c61341f4b9c15e611d0e8",
+      "source_offset": 1935,
+      "source_body_len": 1405,
+      "relocations": [
+        {
+          "offset": 1065,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1223,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1269,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1275,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1282,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1288,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1295,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1301,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1308,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1314,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1321,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1327,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1334,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1340,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1347,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1353,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1360,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1366,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1373,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1379,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1396,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:217",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:226",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:233",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:247",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:261",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:37",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:39",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1124"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea46b0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:smallvec",
+      "crate": "smallvec",
+      "crate_version": "1.13.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48907952,
+      "end": 48908882,
+      "bytes": 930,
+      "raw_equal": false,
+      "raw_equal_bytes": 854,
+      "relocation_qualified": true,
+      "target_body_sha256": "c2b6e87c10b27bffbdc0bef40ac1d84d0357ec2b01b45fdf268789e0712e8cc8",
+      "source_symbol": "_ZN133_$LT$smallvec..SmallVec$LT$A$GT$$u20$as$u20$core..iter..traits..collect..Extend$LT$$LT$A$u20$as$u20$smallvec..Array$GT$..Item$GT$$GT$6extend17h775d7c2a00f36a19E",
+      "source_body_sha256": "b5763cbee3ed596d906eeea2a09395a945e2dabbf7c6f48fcb9e7bd733fd236d",
+      "source_offset": 3340,
+      "source_body_len": 930,
+      "relocations": [
+        {
+          "offset": 164,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 302,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 309,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 720,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 773,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 779,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 822,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 829,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 836,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 847,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 854,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 860,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 867,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 873,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 882,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 891,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 897,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 904,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 910,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 926,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:288",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:294",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:307",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1124",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1241",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:321"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea4a60",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:smallvec",
+      "crate": "smallvec",
+      "crate_version": "1.13.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48908896,
+      "end": 48910041,
+      "bytes": 1145,
+      "raw_equal": false,
+      "raw_equal_bytes": 1110,
+      "relocation_qualified": true,
+      "target_body_sha256": "992f715afabfef006874e014ea48e8e799316468c5d3bc7ceea4c6051c2529db",
+      "source_symbol": "_ZN133_$LT$smallvec..SmallVec$LT$A$GT$$u20$as$u20$core..iter..traits..collect..Extend$LT$$LT$A$u20$as$u20$smallvec..Array$GT$..Item$GT$$GT$6extend17h9a8ef87c1b72e5d8E",
+      "source_body_sha256": "bd8b92851d8e78f35fd319e85f686df1255815a077c0d33935fccda40f3877a2",
+      "source_offset": 4270,
+      "source_body_len": 1145,
+      "relocations": [
+        {
+          "offset": 252,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 659,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 666,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 673,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 684,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1053,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1083,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1089,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1135,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1141,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1124",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1241",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:321"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea4ee0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:smallvec",
+      "crate": "smallvec",
+      "crate_version": "1.13.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48910048,
+      "end": 48910893,
+      "bytes": 845,
+      "raw_equal": false,
+      "raw_equal_bytes": 793,
+      "relocation_qualified": true,
+      "target_body_sha256": "87893af5e96b3f31d232d802648ca34d0486d13f7973a4f376801604e76605e0",
+      "source_symbol": "_ZN133_$LT$smallvec..SmallVec$LT$A$GT$$u20$as$u20$core..iter..traits..collect..Extend$LT$$LT$A$u20$as$u20$smallvec..Array$GT$..Item$GT$$GT$6extend17h240b5579f011961fE",
+      "source_body_sha256": "90819195c3ed50263cd3a06fe334712e21f01c92bd459275d165cc8f647fab63",
+      "source_offset": 5415,
+      "source_body_len": 845,
+      "relocations": [
+        {
+          "offset": 133,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 354,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 362,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 370,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 378,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 725,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 761,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 767,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 803,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 810,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 817,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 828,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 835,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 841,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1124",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1241",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:321"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea5230",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:smallvec",
+      "crate": "smallvec",
+      "crate_version": "1.13.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48910896,
+      "end": 48911479,
+      "bytes": 583,
+      "raw_equal": false,
+      "raw_equal_bytes": 547,
+      "relocation_qualified": true,
+      "target_body_sha256": "8cb1c56ed6134a5658eaf07d69a4decc556aef2c73197bf3be4ee22c2921e2a4",
+      "source_symbol": "_ZN133_$LT$smallvec..SmallVec$LT$A$GT$$u20$as$u20$core..iter..traits..collect..Extend$LT$$LT$A$u20$as$u20$smallvec..Array$GT$..Item$GT$$GT$6extend17h3355bb2d1efe63b8E",
+      "source_body_sha256": "be4d839eea3901647f3b436165511af19b073966ec7d6f09058f9f04296bcbf6",
+      "source_offset": 6260,
+      "source_body_len": 583,
+      "relocations": [
+        {
+          "offset": 141,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 474,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 528,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 535,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 542,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 553,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 560,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 566,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 573,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 579,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1124",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1241",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:321"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea5480",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:smallvec",
+      "crate": "smallvec",
+      "crate_version": "1.13.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48911488,
+      "end": 48912376,
+      "bytes": 888,
+      "raw_equal": false,
+      "raw_equal_bytes": 812,
+      "relocation_qualified": true,
+      "target_body_sha256": "29d6e63dc98a5d5e16f08d5ef44cba6ccde0cc7fba77413355f2444225cb8f36",
+      "source_symbol": "_ZN133_$LT$smallvec..SmallVec$LT$A$GT$$u20$as$u20$core..iter..traits..collect..Extend$LT$$LT$A$u20$as$u20$smallvec..Array$GT$..Item$GT$$GT$6extend17h3eadd1608ef8cc1dE",
+      "source_body_sha256": "d1ab989c28f94d8795b9dda9c63125e0c43d479c9ecac9f21cfeffbf41202efc",
+      "source_offset": 6843,
+      "source_body_len": 888,
+      "relocations": [
+        {
+          "offset": 166,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 297,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 684,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 735,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 741,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 785,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 792,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 799,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 810,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 817,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 823,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 830,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 836,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 845,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 854,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 860,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 867,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 873,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 884,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:288",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:294",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/punycode.rs:307",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1124",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1241",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:321"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea5800",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:smallvec",
+      "crate": "smallvec",
+      "crate_version": "1.13.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48912384,
+      "end": 48913084,
+      "bytes": 700,
+      "raw_equal": false,
+      "raw_equal_bytes": 644,
+      "relocation_qualified": true,
+      "target_body_sha256": "f0976fc9af1ad6a37cd09dcdde7768f94ab8701adb4423cdf9ffe23cfceddaee",
+      "source_symbol": "_ZN133_$LT$smallvec..SmallVec$LT$A$GT$$u20$as$u20$core..iter..traits..collect..Extend$LT$$LT$A$u20$as$u20$smallvec..Array$GT$..Item$GT$$GT$6extend17h85de2fff788f619aE",
+      "source_body_sha256": "08adf3a422a462ec7adf2a040af00a24eb0be6f57d79bd54a80ad00f753283a3",
+      "source_offset": 7731,
+      "source_body_len": 700,
+      "relocations": [
+        {
+          "offset": 135,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 536,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 580,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 586,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 618,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 625,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 632,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 643,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 650,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 656,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 663,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 669,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 678,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 684,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 696,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/idna/src/uts46.rs:221",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1124",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1241",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:321"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea5c90",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:smallvec",
+      "crate": "smallvec",
+      "crate_version": "1.13.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48913552,
+      "end": 48914051,
+      "bytes": 499,
+      "raw_equal": false,
+      "raw_equal_bytes": 424,
+      "relocation_qualified": true,
+      "target_body_sha256": "67ad78298bb61d217f74c1db600e92571839c0f29764802d84ed9a1ac56dbfe4",
+      "source_symbol": "_ZN8smallvec17SmallVec$LT$A$GT$21reserve_one_unchecked17h2e8485e39d817679E",
+      "source_body_sha256": "e4476dffb0e67e73a87293d79b838255095b6d0c9bf5070252886dd49d63998c",
+      "source_offset": 8431,
+      "source_body_len": 499,
+      "relocations": [
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 195,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 267,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 278,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 303,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 394,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 438,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 445,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 456,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 463,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 470,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 481,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 495,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1177",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1230",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:321",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:338"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea5fb0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:smallvec",
+      "crate": "smallvec",
+      "crate_version": "1.13.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48914352,
+      "end": 48914888,
+      "bytes": 536,
+      "raw_equal": false,
+      "raw_equal_bytes": 460,
+      "relocation_qualified": true,
+      "target_body_sha256": "4e33db1398fb51a2121aefeea27fd34ba19f416513764e9e19608ae606aa1efa",
+      "source_symbol": "_ZN8smallvec17SmallVec$LT$A$GT$21reserve_one_unchecked17hffcc98dc6a50b1beE",
+      "source_body_sha256": "d6c274f65c168de1268a4870fad054010f5a8eac553413ed2b09a18989dfc11b",
+      "source_offset": 8930,
+      "source_body_len": 536,
+      "relocations": [
+        {
+          "offset": 140,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 211,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 218,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 234,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 299,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 306,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 317,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 345,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 363,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 394,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 431,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 475,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 482,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 493,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 500,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 507,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 518,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 532,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1177",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1230",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:321",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:338"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea61d0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:smallvec",
+      "crate": "smallvec",
+      "crate_version": "1.13.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48914896,
+      "end": 48915351,
+      "bytes": 455,
+      "raw_equal": false,
+      "raw_equal_bytes": 407,
+      "relocation_qualified": true,
+      "target_body_sha256": "2aa9e8232df31d9322f330f6055b4d8f9317f0264b4fd2b0a42cdfa3077845f4",
+      "source_symbol": "_ZN8smallvec17SmallVec$LT$A$GT$8try_grow17h61651c21e8dc5e8eE",
+      "source_body_sha256": "4e4ae8b6678c588473c13871c6cfe71b5a4367f1c2aae0106136cc48265eca7e",
+      "source_offset": 9466,
+      "source_body_len": 455,
+      "relocations": [
+        {
+          "offset": 114,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 163,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 177,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 193,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 255,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 288,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 316,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 374,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 433,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 440,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 451,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1177",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:338"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea63a0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:smallvec",
+      "crate": "smallvec",
+      "crate_version": "1.13.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48915360,
+      "end": 48915808,
+      "bytes": 448,
+      "raw_equal": false,
+      "raw_equal_bytes": 400,
+      "relocation_qualified": true,
+      "target_body_sha256": "483c7da06a7d540b968cb44904a8e3e1b0a0496ed8371c57801cd0698c528ad4",
+      "source_symbol": "_ZN8smallvec17SmallVec$LT$A$GT$8try_grow17ha6a1ac45430d2bbaE",
+      "source_body_sha256": "22e03da2d3b860c9d7cc8451fd30546aae232f98c84d6acf052f93ea31279e0f",
+      "source_offset": 9921,
+      "source_body_len": 448,
+      "relocations": [
+        {
+          "offset": 103,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 156,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 163,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 170,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 186,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 241,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 287,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 314,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 375,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 426,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 433,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 444,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1177",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:338"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea6560",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:smallvec",
+      "crate": "smallvec",
+      "crate_version": "1.13.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48915808,
+      "end": 48916251,
+      "bytes": 443,
+      "raw_equal": false,
+      "raw_equal_bytes": 395,
+      "relocation_qualified": true,
+      "target_body_sha256": "b8a61fdc6a8cf04884024aa132bcd06c0bbd574d077f28d0249260d692195c49",
+      "source_symbol": "_ZN8smallvec17SmallVec$LT$A$GT$8try_grow17hd0867a59757b1df4E",
+      "source_body_sha256": "0d40addb0a0fc72667198476dfd1b9abadd047824d0e415ecb2d5bb90c83a5ec",
+      "source_offset": 10369,
+      "source_body_len": 443,
+      "relocations": [
+        {
+          "offset": 105,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 154,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 161,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 168,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 246,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 276,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 304,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 362,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 421,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 428,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 439,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1177",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:338"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea6c20",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:icu_normalizer",
+      "crate": "icu_normalizer",
+      "crate_version": "1.5.0",
+      "license": "Unicode-3.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48917536,
+      "end": 48919726,
+      "bytes": 2190,
+      "raw_equal": false,
+      "raw_equal_bytes": 2084,
+      "relocation_qualified": true,
+      "target_body_sha256": "091dc11adb9c28f4ebb49527c99c9477459c8c2cfa4f3411c3b00faef92128ba",
+      "source_symbol": "_ZN14icu_normalizer22Decomposition$LT$I$GT$16decomposing_next17h07c3666dc8ef7a25E",
+      "source_body_sha256": "8904653add3b145278d4c2b7dc6de09bd34db6e619d303c49183d9ee9da0dc55",
+      "source_offset": 10812,
+      "source_body_len": 2190,
+      "relocations": [
+        {
+          "offset": 633,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 724,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1185,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1210,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1252,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1297,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1342,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1387,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1550,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1759,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1820,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1832,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1844,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1856,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1882,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1993,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2014,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2023,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2031,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2080,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2093,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2129,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2135,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2143,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2167,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2173,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2180,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2186,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/icu_normalizer/src/lib.rs:857",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/icu_normalizer/src/lib.rs:864",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/icu_normalizer/src/lib.rs:986",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1124"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea74b0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:icu_normalizer",
+      "crate": "icu_normalizer",
+      "crate_version": "1.5.0",
+      "license": "Unicode-3.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48919728,
+      "end": 48921918,
+      "bytes": 2190,
+      "raw_equal": false,
+      "raw_equal_bytes": 2084,
+      "relocation_qualified": true,
+      "target_body_sha256": "25890738ecda6fddb329004d13feb234057d8f268f709486e95d6ee820302f00",
+      "source_symbol": "_ZN14icu_normalizer22Decomposition$LT$I$GT$16decomposing_next17h07c3666dc8ef7a25E",
+      "source_body_sha256": "8904653add3b145278d4c2b7dc6de09bd34db6e619d303c49183d9ee9da0dc55",
+      "source_offset": 10812,
+      "source_body_len": 2190,
+      "relocations": [
+        {
+          "offset": 633,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 724,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1185,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1210,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1252,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1297,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1342,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1387,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1550,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 1759,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1820,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1832,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1844,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1856,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 1882,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 1993,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2014,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2023,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2031,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2080,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2093,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2129,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2135,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2143,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 2167,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2173,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 2180,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 2186,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/icu_normalizer/src/lib.rs:857",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/icu_normalizer/src/lib.rs:864",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/icu_normalizer/src/lib.rs:986",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1124"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea7d40",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:icu_normalizer",
+      "crate": "icu_normalizer",
+      "crate_version": "1.5.0",
+      "license": "Unicode-3.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48921920,
+      "end": 48922570,
+      "bytes": 650,
+      "raw_equal": false,
+      "raw_equal_bytes": 616,
+      "relocation_qualified": true,
+      "target_body_sha256": "0507c0d1b5b24e707799799a1263ae36a30b5326a7ec88e88f7df64a0beeba88",
+      "source_symbol": "_ZN14icu_normalizer22Decomposition$LT$I$GT$20push_decomposition1617h6fa7d26dc7d1492bE",
+      "source_body_sha256": "57414a422e2c3f64af6155e4550505341738ca1197b7ee1897962a0b5d6b80aa",
+      "source_offset": 13002,
+      "source_body_len": 650,
+      "relocations": [
+        {
+          "offset": 257,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 517,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 579,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 614,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 620,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 627,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 633,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 640,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 646,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/icu_collections/src/codepointtrie/cptrie.rs:243",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/icu_normalizer/src/lib.rs:635",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1124"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea7fd0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:icu_normalizer",
+      "crate": "icu_normalizer",
+      "crate_version": "1.5.0",
+      "license": "Unicode-3.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48922576,
+      "end": 48923226,
+      "bytes": 650,
+      "raw_equal": false,
+      "raw_equal_bytes": 616,
+      "relocation_qualified": true,
+      "target_body_sha256": "565f3f5229c090cc2daf139cc46bfb005839ebbe32517c626cd547ec9d6f52e1",
+      "source_symbol": "_ZN14icu_normalizer22Decomposition$LT$I$GT$20push_decomposition1617h6fa7d26dc7d1492bE",
+      "source_body_sha256": "57414a422e2c3f64af6155e4550505341738ca1197b7ee1897962a0b5d6b80aa",
+      "source_offset": 13002,
+      "source_body_len": 650,
+      "relocations": [
+        {
+          "offset": 257,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 517,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 579,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 614,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 620,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 627,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 633,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 640,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 646,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/icu_collections/src/codepointtrie/cptrie.rs:243",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/icu_normalizer/src/lib.rs:635",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1124"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea8260",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:icu_normalizer",
+      "crate": "icu_normalizer",
+      "crate_version": "1.5.0",
+      "license": "Unicode-3.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48923232,
+      "end": 48923877,
+      "bytes": 645,
+      "raw_equal": false,
+      "raw_equal_bytes": 611,
+      "relocation_qualified": true,
+      "target_body_sha256": "441df88f013d7bead716902baf868d0d47c2a797648fc8fb876524d76f021b04",
+      "source_symbol": "_ZN14icu_normalizer22Decomposition$LT$I$GT$20push_decomposition3217h30f090e347a5e1ebE",
+      "source_body_sha256": "fa5eedd0ebbd7f80fad64a715a04d5f98d9404031ba4017ec4d8d2d4d7507ec5",
+      "source_offset": 13652,
+      "source_body_len": 645,
+      "relocations": [
+        {
+          "offset": 241,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 488,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 577,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 609,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 615,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 622,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 628,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 635,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 641,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/icu_collections/src/codepointtrie/cptrie.rs:243",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/icu_normalizer/src/lib.rs:680",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1124"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-2ea88e0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:icu_normalizer",
+      "crate": "icu_normalizer",
+      "crate_version": "1.5.0",
+      "license": "Unicode-3.0",
+      "source_kind": "published-crate rebuild",
+      "start": 48924896,
+      "end": 48925104,
+      "bytes": 208,
+      "raw_equal": false,
+      "raw_equal_bytes": 198,
+      "relocation_qualified": true,
+      "target_body_sha256": "ce312169c8d39e3f354f657b0f6ab63097604f0afe48b5a59584f7889245baa5",
+      "source_symbol": "_ZN14icu_normalizer22Decomposition$LT$I$GT$31attach_supplementary_trie_value17h734f85cd650722c4E",
+      "source_body_sha256": "1384dc451f29d30bb4960f7674b3d8a622a0d4b6568a38b0110f42275edf2fd1",
+      "source_offset": 330,
+      "source_body_len": 208,
+      "relocations": [
+        {
+          "offset": 89,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 198,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 204,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/icu_collections/src/codepointtrie/cptrie.rs:243"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-3ee77f0",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:impl-serde",
+      "crate": "impl-serde",
+      "crate_version": "0.4.0",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 65959920,
+      "end": 65960250,
+      "bytes": 330,
+      "raw_equal": false,
+      "raw_equal_bytes": 299,
+      "relocation_qualified": true,
+      "target_body_sha256": "5620a472152c1c206decd3047cb40543fd0767c2bcc511c77437c8b6e30defa3",
+      "source_symbol": "_ZN10impl_serde9serialize14serialize_uint17hdbf5cd1f54bc57ebE",
+      "source_body_sha256": "da9e5117c7c932daeadfdb7751e3dd0f5ad46f6cc4691ef0fbe908cd25ef9c92",
+      "source_offset": 0,
+      "source_body_len": 330,
+      "relocations": [
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 146,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 217,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 272,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/impl-serde/src/serialize.rs:170"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-4e1c360",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:impl-serde",
+      "crate": "impl-serde",
+      "crate_version": "0.4.0",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81904480,
+      "end": 81904810,
+      "bytes": 330,
+      "raw_equal": false,
+      "raw_equal_bytes": 299,
+      "relocation_qualified": true,
+      "target_body_sha256": "7a2ee30931de3fb4fe66f74f1ac84e6519e55ae60d0487a9aafa8119c1242acb",
+      "source_symbol": "_ZN10impl_serde9serialize14serialize_uint17hdbf5cd1f54bc57ebE",
+      "source_body_sha256": "da9e5117c7c932daeadfdb7751e3dd0f5ad46f6cc4691ef0fbe908cd25ef9c92",
+      "source_offset": 0,
+      "source_body_len": 330,
+      "relocations": [
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 146,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 217,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 272,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/impl-serde/src/serialize.rs:170"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-4e1c600",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:impl-serde",
+      "crate": "impl-serde",
+      "crate_version": "0.4.0",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 81905152,
+      "end": 81905482,
+      "bytes": 330,
+      "raw_equal": false,
+      "raw_equal_bytes": 299,
+      "relocation_qualified": true,
+      "target_body_sha256": "bdb38cb5d8c6753e66476486ab3dac146fe2f71b9da6faaa89a6d95a44d2f7cf",
+      "source_symbol": "_ZN10impl_serde9serialize14serialize_uint17hdbf5cd1f54bc57ebE",
+      "source_body_sha256": "da9e5117c7c932daeadfdb7751e3dd0f5ad46f6cc4691ef0fbe908cd25ef9c92",
+      "source_offset": 0,
+      "source_body_len": 330,
+      "relocations": [
+        {
+          "offset": 80,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 93,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 146,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 184,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 217,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 230,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 248,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 272,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        },
+        {
+          "offset": 311,
+          "width": 4,
+          "kind": 4,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/impl-serde/src/serialize.rs:170"
+      ]
+    },
+    {
+      "id": "node115-i8595-is-5bb5450",
+      "target": "node115",
+      "component": "foundation",
+      "dependency": "vendored-crates",
+      "dependency_identity": "vendored-crates:smallvec",
+      "crate": "smallvec",
+      "crate_version": "1.13.2",
+      "license": "MIT OR Apache-2.0",
+      "source_kind": "published-crate rebuild",
+      "start": 96162896,
+      "end": 96163395,
+      "bytes": 499,
+      "raw_equal": false,
+      "raw_equal_bytes": 438,
+      "relocation_qualified": true,
+      "target_body_sha256": "019d149eedf93d0f8b99931e3418e5fdbdd737e5dfca331ef9822dde1688dd73",
+      "source_symbol": "_ZN8smallvec17SmallVec$LT$A$GT$21reserve_one_unchecked17h2e8485e39d817679E",
+      "source_body_sha256": "e4476dffb0e67e73a87293d79b838255095b6d0c9bf5070252886dd49d63998c",
+      "source_offset": 8431,
+      "source_body_len": 499,
+      "relocations": [
+        {
+          "offset": 144,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 195,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 202,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 209,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 225,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 260,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 267,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 278,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 303,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 333,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 372,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 394,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 438,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 445,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 456,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 463,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 470,
+          "width": 4,
+          "kind": 2,
+          "addend": -4
+        },
+        {
+          "offset": 481,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        },
+        {
+          "offset": 495,
+          "width": 4,
+          "kind": 9,
+          "addend": -4
+        }
+      ],
+      "locations": [
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1177",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:1230",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:321",
+        "/home/ubuntu/hl/code_Mainnet/z_vendor/smallvec/src/lib.rs:338"
+      ]
+    }
+  ]
+}
