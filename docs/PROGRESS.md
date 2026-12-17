@@ -12,7 +12,7 @@ Full-scope acceptance reviewed on **2026-11-27**.
 | [Serialization fork](COMPONENTS.md#serialization) | 3/4 | 75% | 16,616 | 73 |
 | [Storage and snapshots](COMPONENTS.md#storage) | 3/4 | 75% | 31,689 | 82 |
 | [Network transport](COMPONENTS.md#transport) | 3/4 | 75% | 26,281 | 90 |
-| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 114,396 | 306 |
+| [Consensus](COMPONENTS.md#consensus) | 3/4 | 75% | 114,304 | 305 |
 | [Node runtime and gossip](COMPONENTS.md#node-runtime) | 3/4 | 75% | 27,362 | 125 |
 | [Block execution and state](COMPONENTS.md#abci) | 3/4 | 75% | 128,300 | 867 |
 | [Action wire and signing](COMPONENTS.md#action-wire) | 3/4 | 75% | 295,255 | 686 |
@@ -77,9 +77,9 @@ Both complete source and target extents are authenticated. These candidates have
 
 ## Full target coverage
 
-Compared .text: 31,577,569/83,719,936 bytes (37.71810%). Raw-equal positions: 31,027,771/83,719,936 (37.06139%). Whole ELF reproduced: no.
+Compared .text: 31,577,477/83,719,936 bytes (37.71799%). Raw-equal positions: 31,027,685/83,719,936 (37.06129%). Whole ELF reproduced: no.
 
-Of 135,313 node #115 unwind-index entries, 82,056 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
+Of 135,313 node #115 unwind-index entries, 82,055 start at the address of a compared window. This counts starting addresses regardless of the window's end. The [byte coverage record](../research/catalogue/byte-coverage.json) lists the 13 compared windows that start elsewhere; their 62,925 bytes are included in the .text comparison above. See the [node #115 unwind-gap provider comparison](../research/work-items/RE-001-fde-gap-classes/README.md#source-providers-for-the-gap-islands).
 
 | Whole ELF bytes | .text bytes | Other executable bytes | Allocated data/metadata bytes | Zero-fill bytes |
 | ---: | ---: | ---: | ---: | ---: |
@@ -2497,7 +2497,6 @@ Of 135,313 node #115 unwind-index entries, 82,056 start at the address of a comp
 | [Consensus packed-time bincode SizeWriter encoder (0x4eca960)](../research/work-items/RE-008-node115-consensus-identity-batch-10/records.json) | `0x4eca960..0x4ecaa82` | first-party clean-room rebuild | 284/290 (97.93%) |
 | [Consensus vote batch lookup (0x2e1f740)](../research/work-items/RE-008-node115-consensus-identity-batch-11/records.json) | `0x2e1f740..0x2e1f9a5` | first-party clean-room rebuild | 597/613 (97.39%) |
 | [Consensus Qc::validate (0x595fd20)](../research/work-items/RE-008-node115-consensus-identity-batch-12/records.json) | `0x595fd20..0x596000d` | first-party clean-room rebuild | 697/749 (93.06%) |
-| [ConsensusError drop glue (0x59539d0)](../research/work-items/RE-008-node115-consensus-identity-batch-12/records.json) | `0x59539d0..0x5953a2c` | first-party clean-room rebuild | 86/92 (93.48%) |
 | [Consensus Qc::verify_signatures (0x595f880)](../research/work-items/RE-008-node115-consensus-identity-batch-13/records.json) | `0x595f880..0x595fd17` | first-party clean-room rebuild | 1,140/1,175 (97.02%) |
 | [Consensus L1Map<Address, Signature> equality (0x4e08870)](../research/work-items/RE-008-node115-consensus-identity-batch-13/records.json) | `0x4e08870..0x4e08a19` | first-party clean-room rebuild | 422/425 (99.29%) |
 | [global_constants ChainName RMP visit_str (0x14be010)](../research/work-items/RE-001-node115-first-party-byte-census/census.json) | `0x14be010..0x14be0a6` | first-party clean-room rebuild | 142/150 (94.67%) |
