@@ -256,3 +256,5 @@ pub fn registration_reply(
 }
 
 pub mod vacant;
+
+pub mod insert;
