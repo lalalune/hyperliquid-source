@@ -528,7 +528,6 @@ pub struct NodeEngine {
     bucket_guard: BucketGuard,
     last_begin_block_phases: Vec<&'static str>,
     ledgers: Ledgers,
-    bridge2_state: Bridge2State,
     evm_state: EvmStateAdapter,
     abci_state_root: [u8; 32],
     restored_from_checkpoint: Option<u64>,
@@ -590,8 +589,8 @@ impl NodeEngine {
     }
 
     /// Continue from a detached engine whose checkpoint is already stored.
-    /// State outside checkpoints (bridge and EVM adapter) starts empty, as it
-    /// does after a restart.
+    /// The EVM adapter is outside checkpoints and starts empty, as it does
+    /// after a restart.
     /// After an error this engine has no live store and must not be used.
     pub(crate) fn adopt(&mut self, mut next: Self) -> Result<(), EngineError> {
         if let Some(store) = self.evm_kv_store.take() {
@@ -624,11 +623,7 @@ impl NodeEngine {
                     commit_store: TwoChainCommitStore::new(0, 0),
                     bucket_guard: BucketGuard::new(60_000),
                     last_begin_block_phases: Vec::new(),
-                    ledgers: Ledgers::default(),
-                    bridge2_state: Bridge2State::new(
-                        chain,
-                        canonical_bridge2_address(chain).unwrap_or([0u8; 20]),
-                    ),
+                    ledgers: Ledgers::new(chain),
                     evm_state: {
                         let mut adapter = EvmStateAdapter::new();
                         adapter.install_system_contract_markers();
@@ -713,7 +708,7 @@ impl NodeEngine {
         // The root below covers these bytes, including their absence.
         let ledger_path = cp_dir.join(LEDGERS_FILE);
         let ledgers = match fs::read(&ledger_path) {
-            Ok(bytes) => Ledgers::decode(&bytes).map_err(|e| {
+            Ok(bytes) => Ledgers::decode(chain, &bytes).map_err(|e| {
                 EngineError::CheckpointLoad(format!("{}: {e}", ledger_path.display()))
             })?,
             // An earlier format kept these ledgers outside the state root.
@@ -723,7 +718,7 @@ impl NodeEngine {
                     cp_dir.display()
                 )));
             }
-            Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ledgers::default(),
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ledgers::new(chain),
             Err(err) => return Err(err.into()),
         };
 
@@ -744,10 +739,6 @@ impl NodeEngine {
             bucket_guard: BucketGuard::new(60_000),
             last_begin_block_phases: Vec::new(),
             ledgers,
-            bridge2_state: Bridge2State::new(
-                chain,
-                canonical_bridge2_address(chain).unwrap_or([0u8; 20]),
-            ),
             evm_state: {
                 let mut adapter = EvmStateAdapter::new();
                 adapter.install_system_contract_markers();
@@ -1461,12 +1452,12 @@ impl NodeEngine {
 
     /// Borrow the integrated node #115 `Bridge2State` validator quorum/deposit/withdrawal engine.
     pub fn bridge2_state(&self) -> &Bridge2State {
-        &self.bridge2_state
+        &self.ledgers.bridge
     }
 
     /// Mutably borrow the integrated node #115 `Bridge2State` engine.
-    pub fn bridge2_state_mut(&mut self) -> &mut Bridge2State {
-        &mut self.bridge2_state
+    pub fn bridge2_state_mut(&mut self) -> LedgerMut<'_, Bridge2State> {
+        LedgerMut { engine: self, get: |l| &l.bridge, get_mut: |l| &mut l.bridge }
     }
 
     /// Borrow the integrated 3-keyspace (`Ea`/`Ec`/`Es`) HyperEVM state adapter.

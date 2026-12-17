@@ -1,6 +1,6 @@
 //! Account state that blocks and gossip do not carry: staking balances and
 //! withdrawals, spot balances, builder fee approvals, nonces, the block
-//! lane, trigger orders, order books and running TWAPs.
+//! lane, trigger orders, order books, running TWAPs and the bridge.
 //!
 //! The encoding is local to this engine. It is canonical, so one state has one
 //! digest, and `decode` refuses any other spelling of that state.
@@ -9,9 +9,11 @@ use std::cmp::Reverse;
 use std::collections::{BTreeMap, BTreeSet};
 
 use bincode_fork::{Decode, Encode, decode_from_slice, encode_to_vec, standard};
+use bridge::Bridge2State;
 use clearinghouse::spot_clearinghouse::{
     SpotBalance, SpotClearinghouse, SpotTokenSpec, TokenGenesis,
 };
+use global_constants::ChainName;
 use node115_base::l1_map::L1Map;
 use node115_assets::pdi::Side;
 use node115_assets::qtys::{NoopOverflowSink, Px, Sz};
@@ -26,6 +28,8 @@ use node115_staking::jailing::JailingTime;
 use node115_staking::withdrawal_queue::{
     PendingWithdrawalSummary, QueuedWithdrawal, WithdrawalQueueState,
 };
+
+use crate::bridge_ledger;
 
 type Address = [u8; 20];
 type Time = (i32, (u32, u32));
@@ -46,7 +50,6 @@ type BookRow = (u32, BookSettings, Vec<OrderRow>);
 /// Identity, progress, then due time, duration bits and price tick.
 type TwapRow = ((Address, (u64, u8)), (u64, (u64, u64)), (Time, (u64, u64)));
 
-#[derive(Default)]
 pub(crate) struct Ledgers {
     pub withdrawals: WithdrawalQueueState,
     pub spot: SpotClearinghouse,
@@ -58,13 +61,14 @@ pub(crate) struct Ledgers {
     pub twaps: TwapEngine,
     /// Liquidation orders built so far. Their local oids count up from one.
     pub bole_orders: u64,
+    pub bridge: Bridge2State,
 }
 
-fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
+pub(crate) fn put<T: Encode>(out: &mut Vec<u8>, value: T) {
     out.extend(encode_to_vec(value, standard()).expect("ledger rows encode to memory"));
 }
 
-fn take<T: Decode>(input: &mut &[u8]) -> Result<T, String> {
+pub(crate) fn take<T: Decode>(input: &mut &[u8]) -> Result<T, String> {
     let (value, used) = decode_from_slice(input, standard()).map_err(|e| format!("{e:?}"))?;
     *input = &input[used..];
     Ok(value)
@@ -241,6 +245,21 @@ fn take_twaps(input: &mut &[u8]) -> Result<TwapEngine, String> {
 }
 
 impl Ledgers {
+    pub fn new(chain: ChainName) -> Self {
+        Self {
+            withdrawals: WithdrawalQueueState::default(),
+            spot: SpotClearinghouse::default(),
+            builder_fees: BuilderFeeRegistry::default(),
+            nonces: L1Map::default(),
+            using_big_blocks: false,
+            triggers: TriggerBook::default(),
+            books: Books::new(),
+            twaps: TwapEngine::new(),
+            bole_orders: 0,
+            bridge: bridge_ledger::empty(chain),
+        }
+    }
+
     /// Empty when there is nothing to record, which keeps the state root of a
     /// checkpoint written before ledgers were stored.
     pub fn encode(&self) -> Vec<u8> {
@@ -313,27 +332,26 @@ impl Ledgers {
         put(&mut out, self.using_big_blocks);
         put(&mut out, self.triggers.iter().map(trigger_row).collect::<Vec<_>>());
 
-        // Empty vectors, zero and an unset flag are all zero bytes. Markets are
-        // left out when empty, which keeps the bytes of earlier checkpoints.
-        let unset = |bytes: &[u8]| bytes.iter().all(|&byte| byte == 0);
+        // Empty vectors, zero and an unset flag are all zero bytes. Empty
+        // sections at the end are left out, which keeps the bytes of
+        // checkpoints written before a section existed.
         let mut markets = Vec::new();
         put(&mut markets, self.books.iter().map(book_row).collect::<Vec<_>>());
         put_twaps(&mut markets, &self.twaps);
         put(&mut markets, self.bole_orders);
-        if !unset(&markets) {
-            out.extend(markets);
-        } else if unset(&out) {
-            out.clear();
+        let mut sections = vec![out, markets, bridge_ledger::encode(&self.bridge)];
+        while sections.last().is_some_and(|bytes| bytes.iter().all(|&byte| byte == 0)) {
+            sections.pop();
         }
-        out
+        sections.concat()
     }
 
-    pub fn decode(bytes: &[u8]) -> Result<Self, String> {
+    pub fn decode(chain: ChainName, bytes: &[u8]) -> Result<Self, String> {
         if bytes.is_empty() {
-            return Ok(Self::default());
+            return Ok(Self::new(chain));
         }
         let mut input = bytes;
-        let mut out = Self::default();
+        let mut out = Self::new(chain);
         let input = &mut input;
         let queue = &mut out.withdrawals;
         queue.user_balances = take::<Amounts>(input)?.into_iter().collect();
@@ -403,6 +421,9 @@ impl Ledgers {
             out.twaps = take_twaps(input)?;
             out.bole_orders = take(input)?;
         }
+        if !input.is_empty() {
+            out.bridge = bridge_ledger::decode(chain, input)?;
+        }
         // Trailing bytes, repeated keys and unsorted rows all fail here.
         if out.encode() != bytes {
             return Err("ledger encoding is not canonical".into());
@@ -414,9 +435,19 @@ impl Ledgers {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use bridge::{
+        BridgeRequestKey, BridgeTime, DepositVotePayload, EthEventId, Node115BridgeEvent,
+        ValidatorSetSnapshot, ValidatorStake,
+    };
+
+    const CHAIN: ChainName = ChainName::Testnet;
+
+    fn decode(bytes: &[u8]) -> Result<Ledgers, String> {
+        Ledgers::decode(CHAIN, bytes)
+    }
 
     fn full() -> Ledgers {
-        let mut l = Ledgers::default();
+        let mut l = Ledgers::new(CHAIN);
         let time = JailingTime { major: -3, seconds: 4, nanos: 5 };
         l.withdrawals.user_balances.insert([1; 20], u64::MAX);
         l.withdrawals.long_term_lockups.insert([2; 20], time);
@@ -507,18 +538,60 @@ mod tests {
         // Leaves its queue entry behind.
         l.twaps.cancel_twap([0xe; 20], 42).unwrap();
         l.bole_orders = 48;
+        l.bridge = full_bridge();
         l
+    }
+
+    fn full_bridge() -> Bridge2State {
+        let mut b = bridge_ledger::empty(CHAIN);
+        let event = |block_number, event_type| EthEventId {
+            block_number,
+            t: 49,
+            event_type,
+            log_index: 50,
+            tx_hash: [51; 32],
+        };
+        let vote = |power| ValidatorStake { hot_address: [52; 20], cold_address: [53; 20], power };
+        let one = ValidatorSetSnapshot { epoch: 0, validators: vec![vote(1)] };
+        let mut two = one.clone();
+        two.validators.push(ValidatorStake { hot_address: [54; 20], ..vote(1) });
+        let at = BridgeTime::new(-55, 56, 57);
+        let pay = |usd| DepositVotePayload { user: [58; 20], usd };
+        // Out of block order, because the queue is in order of completion.
+        b.vote_eth_deposit([52; 20], event(60, Node115BridgeEvent::Deposit), pay(900), at, &one).unwrap();
+        b.vote_eth_deposit([52; 20], event(59, Node115BridgeEvent::Deposit), pay(90), at, &one).unwrap();
+        let open = event(61, Node115BridgeEvent::RequestedValidatorSetUpdateEvent);
+        b.vote_eth_deposit([52; 20], open, pay(1), at, &two).unwrap();
+        b.vote_eth_deposit([54; 20], open, pay(2), at, &two).unwrap();
+        for nonce in [1, 2, 3] {
+            b.request_withdrawal([58; 20], [62; 20], 10 + nonce, nonce).unwrap();
+        }
+        let key = |word| BridgeRequestKey { address: [58; 20], word };
+        let signer = |_: &_, _: &_| Some([52; 20]);
+        b.sign_withdrawal([52; 20], [58; 20], [62; 20], 11, 1, [63; 65], &two, signer).unwrap();
+        b.vote_withdrawal_finalized([52; 20], key(1), at, &two).unwrap();
+        b.vote_withdrawal_finalized([52; 20], key(3), at, &one).unwrap();
+        let next = ValidatorSetSnapshot { epoch: 64, ..two.clone() };
+        b.sign_validator_set_update([52; 20], &next, &next, [65; 65], &two, signer).unwrap();
+        b.vote_validator_set_finalized([52; 20], &next, &next, &two).unwrap();
+        (b.last_pruned_deposit_block_number, b.current_validator_epoch, b.oaw) = (58, 63, 66);
+        b
+    }
+
+    /// The state before the bridge was stored.
+    fn without_bridge() -> Ledgers {
+        Ledgers { bridge: bridge_ledger::empty(CHAIN), ..full() }
     }
 
     /// The state before books and TWAPs were stored.
     fn without_markets() -> Ledgers {
-        Ledgers { books: Books::new(), twaps: TwapEngine::new(), bole_orders: 0, ..full() }
+        Ledgers { books: Books::new(), twaps: TwapEngine::new(), bole_orders: 0, ..without_bridge() }
     }
 
     #[test]
     fn every_ledger_field_survives_a_round_trip() {
         let (before, bytes) = (full(), full().encode());
-        let after = Ledgers::decode(&bytes).unwrap();
+        let after = decode(&bytes).unwrap();
         assert_eq!(after.withdrawals, before.withdrawals);
         assert_eq!(after.spot.tokens, before.spot.tokens);
         assert_eq!(after.spot.user_states, before.spot.user_states);
@@ -542,21 +615,36 @@ mod tests {
         );
         assert_eq!(after.twaps.tracker.queue.len(), 2);
         assert_eq!(after.bole_orders, 48);
+        let b = &after.bridge;
+        assert_eq!(*b, before.bridge);
+        // Every field holds something, or the comparison above would prove less.
+        assert!(!b.eth_id_to_deposit_votes.is_empty() && b.finished_deposits_data.len() == 2);
+        assert!(b.pending_withdrawals.len() == 2 && b.withdrawal_signatures.len() == 2);
+        assert!(!b.withdrawal_finalized_votes.is_empty() && b.bal == 990 - 36);
+        assert!(!b.finished_withdrawal_to_time.is_empty());
+        assert!(!b.validator_set_signatures.is_empty());
+        assert!(!b.validator_set_finalized_votes.is_empty());
     }
 
     #[test]
     fn only_the_canonical_bytes_decode() {
-        assert!(Ledgers::default().encode().is_empty());
-        assert!(Ledgers::decode(&[0; 13]).is_err());
+        assert!(Ledgers::new(CHAIN).encode().is_empty());
+        assert!(decode(&[0; 13]).is_err());
         let bytes = full().encode();
-        // A file from before markets were stored is a prefix of this one.
-        let earlier = without_markets().encode();
-        assert!(bytes.starts_with(&earlier) && earlier.len() < bytes.len());
-        assert_eq!(Ledgers::decode(&earlier).unwrap().encode(), earlier);
-        for end in (1..bytes.len()).filter(|&end| end != earlier.len()) {
-            assert!(Ledgers::decode(&bytes[..end]).is_err(), "prefix {end}");
+        // Files from before markets or the bridge were stored are prefixes.
+        let earlier = [without_markets().encode(), without_bridge().encode()];
+        assert!(earlier[0].len() < earlier[1].len() && earlier[1].len() < bytes.len());
+        for file in &earlier {
+            assert!(bytes.starts_with(file));
+            assert_eq!(decode(file).unwrap().encode(), *file);
+            for zeros in [1, 4, 20] {
+                assert!(decode(&[&file[..], &vec![0; zeros]].concat()).is_err());
+            }
         }
-        assert!(Ledgers::decode(&[&earlier[..], &[0; 4]].concat()).is_err());
-        assert!(Ledgers::decode(&[&bytes[..], &[0]].concat()).is_err());
+        let whole = |end| earlier.iter().any(|file| file.len() == end);
+        for end in (1..bytes.len()).filter(|&end| !whole(end)) {
+            assert!(decode(&bytes[..end]).is_err(), "prefix {end}");
+        }
+        assert!(decode(&[&bytes[..], &[0]].concat()).is_err());
     }
 }
