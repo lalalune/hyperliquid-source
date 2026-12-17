@@ -63,7 +63,9 @@ $ objdump caller keys of 0x44a3bd0 (lea rsi / mov edx / call)
 0x7d2a5c b'half_life'
 0x7d2a65 b'max_slippage'
 0x4549b0 b'max_n_depositors'
-$ python3 ~/bin/overlaps.py (prints overlapping node115 windows; empty = none)
+$ python3 tools/vaults_registry_i3925.py --overlaps   (re-run 2026-12-17 with the committed tool; replaces an earlier
+  step that ran an uncommitted personal script, review finding on 3e52421754)
+node115 window overlaps: 0
 $ python3 -m unittest tests.test_vaults_i3925_mode_enum_json_115
 ...
 ----------------------------------------------------------------------
